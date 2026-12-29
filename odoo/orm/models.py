@@ -41,15 +41,14 @@ from operator import call, itemgetter
 import psycopg2.errors
 import psycopg2.extensions
 
-from odoo.exceptions import AccessError, LockError, MissingError, ValidationError, UserError
+from odoo.exceptions import AccessError, LockError, MissingError, UserError, ValidationError
 from odoo.tools import (
     clean_context, format_list,
     frozendict, get_lang, OrderedSet,
     partition, split_every, unique,
     SQL, sql, groupby,
 )
-from odoo.tools.constants import BIG_RECORDSET_SIZE, IN_MAX
-from odoo.tools.func import deprecated
+from odoo.tools.constants import BIG_RECORDSET_SIZE
 from odoo.tools.lru import LRU
 from odoo.tools.misc import ReversedIterable, exception_to_unicode, unquote
 from odoo.tools.safe_eval import _UNSAFE_ATTRIBUTES, safe_checker, safe_eval
@@ -66,7 +65,7 @@ from .fields_textual import Char, StoredTranslations
 from .identifiers import NewId
 from .query import Query, TableSQL
 from .utils import (
-    OriginIds, Prefetch, ReversibleComparator, check_object_name, parse_field_expr,
+    OriginIds, Prefetch, RegistrySetupError, ReversibleComparator, check_object_name, parse_field_expr, setup_warning,
     COLLECTION_TYPES, SQL_OPERATORS,
     SUPERUSER_ID,
 )
@@ -216,7 +215,7 @@ def get_public_method(model: BaseModel, name: str) -> callable:
         e = f"The method '{model._name}.{name}' cannot be called remotely."
         raise AccessError(e)
 
-    for mro_cls in cls.mro():
+    for mro_cls in cls.__mro__:
         if not (cla_method := getattr(mro_cls, name, None)):
             continue
         if getattr(cla_method, '_api_private', False):
@@ -256,8 +255,8 @@ class MetaModel(type):
             # determine '_module'
             if '_module' not in attrs:
                 module = attrs['__module__']
-                assert module.startswith('odoo.addons.'), \
-                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+                if not module.startswith('odoo.addons.'):
+                    raise RegistrySetupError(f"Invalid import of {module}.{name}, it should start with 'odoo.addons'.")
                 attrs['_module'] = module.split('.')[2]
 
             _inherit = attrs.get('_inherit')
@@ -268,7 +267,7 @@ class MetaModel(type):
             if not attrs.get('_name'):
                 # add '.' before every uppercase letter preceded by any non-underscore char
                 attrs['_name'] = re.sub(r"(?<=[^_])([A-Z])", r".\1", name).lower()
-                _logger.warning("Class %s has no _name, please make it explicit: _name = %r", name, attrs['_name'])
+                setup_warning(f"class {name}", f"no _name, please make it explicit: _name = {attrs['_name']!r}", stacklevel=2)
 
             assert attrs.get('_name')
 
@@ -281,10 +280,34 @@ class MetaModel(type):
         super().__init__(name, bases, attrs)
 
         if '__init__' in attrs and len(inspect.signature(attrs['__init__']).parameters) != 4:
-            _logger.warning("The method %s.__init__ doesn't match the new signature in module %s", name, attrs.get('__module__'))
+            setup_warning(f"method {name}.__init__", f"doesn't match the new signature in module {attrs.get('__module__')}", stacklevel=2)
 
         if not attrs.get('_register', True):
             return
+
+        is_in_place_extension = tuple(self._inherit) == (self._name,)
+        self._init_descendants = attrs.get('_init_descendants', self._name != 'base' or not is_in_place_extension)
+
+        # detect incorrect _init_descendants = False
+        if not self._init_descendants and (
+            not is_in_place_extension
+            or self._field_definitions
+            or self._table_object_definitions
+            or any(key in attrs for key in (
+                '_auto', '_abstract', '_transient', '_table', '_inherits',
+                '_log_access', '_parent_store', '_parent_name', '_table_query',
+                '_description', '_order', '_fold_name', '_custom',
+                '_auto_init', 'init',
+            ))
+        ):
+            setup_warning(
+                f"{self.__module__}.{name}",
+                "_init_descendants=False is only allowed on in-place extensions without "
+                "fields, table objects, structural attributes, or database initialization "
+                "hooks. Falling back to _init_descendants=True.",
+                stacklevel=2,
+            )
+            self._init_descendants = True
 
         # Remember which models to instantiate for this module.
         if self._module:
@@ -299,7 +322,7 @@ class MetaModel(type):
 
             # make sure `id` field is still a `fields.Id`
             if not isinstance(self.id, Id):
-                raise TypeError(f"Field {self.id} is not an instance of fields.Id")
+                raise RegistrySetupError(f"{self._name}: field id {self.id!r} is not an instance of fields.Id")
 
             if attrs.get('_log_access', self._auto):
                 from .fields_relational import Many2one  # noqa: PLC0415
@@ -328,7 +351,7 @@ MAGIC_COLUMNS = ['id'] + LOG_ACCESS_COLUMNS
 # valid SQL aggregation functions
 READ_GROUP_AGGREGATE = {
     'sum': lambda table, expr: SQL('SUM(%s)', expr),
-    'avg': lambda table, expr: SQL('AVG(%s)', expr),
+    'avg': lambda table, expr: SQL('AVG(%s)::float', expr),
     'max': lambda table, expr: SQL('MAX(%s)', expr),
     'min': lambda table, expr: SQL('MIN(%s)', expr),
     'bool_and': lambda table, expr: SQL('BOOL_AND(%s)', expr),
@@ -351,6 +374,7 @@ READ_GROUP_DISPLAY_FORMAT = {
     # Mixing both formats, e.g. 'MMM YYYY' would yield wrong results,
     # such as 2006-01-01 being formatted as "January 2005" in some locales.
     # Cfr: http://babel.pocoo.org/en/latest/dates.html#date-fields
+    'minute': 'HH:mm dd MMM',
     'hour': 'HH:00 dd MMM',
     'day': 'dd MMM yyyy', # yyyy = normal year
     'week': "'W'w YYYY",  # w YYYY = ISO week-year
@@ -427,9 +451,26 @@ class BaseModel(metaclass=MetaModel):
 
     _name: str = None                   #: the model name (in dot-notation, module namespace)
     _description: str | None = None     #: the model's informal name
-    _explanation: str | None = None     #: the model's verbose explanation (what purpuse does it serve)
+    _explanation: str | None = None     #: the model's verbose explanation (what purpose does it serve)
     _module: str | None = None          #: the model's module (in the Odoo sense)
     _custom: bool = False               #: should be True for custom models only
+
+    _init_descendants: bool = True
+    """Whether this extension requires database initialization of its descendants.
+
+    Defaults to ``False`` for in-place extensions of ``base`` and ``True`` otherwise.
+    Use ``False`` only for in-place extensions that do not affect descendants'
+    schema, reflected metadata, or database initialization hooks, including
+    methods called by those hooks. Fields and table objects are not allowed.
+    Invalid opt-outs emit a setup warning and fall back to ``True``.
+    On upgrade, earlier versions must not leave descendant database changes to
+    reconcile, such as fields removed from the extension.
+
+    This option applies to each definition separately and is not inherited.
+    The directly extended model is still initialized. Python setup of all
+    affected models is unchanged, and other extensions may still require their
+    database initialization.
+    """
 
     _inherit: str | list[str] | tuple[str, ...] = ()
     """Python-inherited models:
@@ -466,7 +507,7 @@ class BaseModel(metaclass=MetaModel):
     _inherit_children: OrderedSet[str]
 
     _rec_name: str = ''                           #: field to use for labeling records, default: ``name``
-    _rec_names_search: Collection[str] = ()       #: fields to consider in ``name_search``
+    _rec_names_search: Collection[str] = ()       #: fields to search on when searching ``display_name``, default: ``_rec_name``
     _order: str = 'id'                            #: default order field for searching results
     _parent_name: str = 'parent_id'               #: the many2one field used as parent field
     _parent_store: bool = False
@@ -569,9 +610,9 @@ class BaseModel(metaclass=MetaModel):
             for name in func._constrains:
                 field = cls._fields.get(name)
                 if not field:
-                    _logger.warning("method %s.%s: @constrains parameter %r is not a field name", cls._name, attr, name)
+                    setup_warning(f"method {cls._name}.{attr}", f"@constrains parameter {name!r} is not a field name")
                 elif not (field.store or field.inverse or field.inherited):
-                    _logger.warning("method %s.%s: @constrains parameter %r is not writeable", cls._name, attr, name)
+                    setup_warning(f"method {cls._name}.{attr}", f"@constrains parameter {name!r} is not writeable")
             methods.append(func)
 
         # optimization: memoize result on cls, it will not be recomputed
@@ -599,16 +640,17 @@ class BaseModel(metaclass=MetaModel):
         # collect onchange methods on the model's class
         cls = self.env.registry[self._name]
         methods = defaultdict(list)
-        for _attr, func in getmembers(cls, is_onchange):
+        for attr, func in getmembers(cls, is_onchange):
             missing = []
             for name in func._onchange:
                 if name not in cls._fields:
                     missing.append(name)
                 methods[name].append(func)
             if missing:
-                _logger.warning(
-                    "@api.onchange%r parameters must be field names -> not valid: %s",
-                    func._onchange, missing
+                setup_warning(
+                    f"method {cls._name}.{attr}",
+                    f"@api.onchange{func._onchange!r} "
+                    f"parameters must be field names -> not valid: {missing}",
                 )
 
         # add onchange methods to implement "change_default" on fields
@@ -770,11 +812,15 @@ class BaseModel(metaclass=MetaModel):
 
                 fnames_by_path = dict(groupby(
                     [path for path in field_paths if path and path[0] not in ('id', '.id')],
-                    lambda path: path[0],
+                    # strip the language part of translated paths ('name@fr_FR')
+                    lambda path: path[0].split('@')[0],
                 ))
 
                 # Fetch needed fields (remove '.property_name' part)
                 fnames = list(unique(fname.split('.')[0] for fname in fnames_by_path))
+                if translated_fnames := [fname for fname in fnames if records._fields[fname].translate]:
+                    # fetch all the languages at once instead of one query each
+                    records.with_context(prefetch_langs=True).fetch(translated_fnames)
                 records.fetch(fnames)
                 # Fill the cache of the properties field
                 for fname in fnames:
@@ -828,15 +874,22 @@ class BaseModel(metaclass=MetaModel):
                     current[i] = (record._name, record.id)
                 else:
                     prop_name = None
-                    if '.' in name:  # Properties field
-                        fname, prop_name = name.split('.')
+                    fname, __, lang = name.partition('@')
+                    if '.' in fname:  # Properties field
+                        fname, prop_name = fname.split('.')
                         field = record._fields[fname]
                         field_type, cache_value = cache_properties[field].get(prop_name, ('char', None))
                         value = cache_value.get(record.id, '') if cache_value else ''
                     else:  # Normal field
-                        field = record._fields[name]
+                        field = record._fields[fname]
                         field_type = field.type
-                        value = record[name]
+                        if field.translate:
+                            # 'check_translations' skips the delayed translations,
+                            # which are not reimportable next to their source
+                            translated = record.with_context(check_translations=True)
+                            value = (translated.with_context(lang=lang) if lang else translated)[fname]
+                        else:
+                            value = record[fname]
 
                     # this part could be simpler, but it has to be done this way
                     # in order to reproduce the former behavior
@@ -903,7 +956,7 @@ class BaseModel(metaclass=MetaModel):
                 for record, xid in self.env[model].browse(ids).__ensure_xml_id():
                     for i, j in xidmap.pop((record._name, record.id)):
                         lines[i][j] = xid
-            assert not xidmap, "failed to export xids for %s" % ', '.join('{}:{}' % it for it in xidmap.items())
+            assert not xidmap, "failed to export xids for %s" % ', '.join('%s:%s' % it for it in xidmap.items())
 
         if _is_toplevel_call:
             self.env.cr.cache.pop('export_properties_cache', None)
@@ -915,17 +968,21 @@ class BaseModel(metaclass=MetaModel):
 
         This method is used when exporting data via client menu
 
+        A field path may be suffixed with ``@`` and a language code (e.g.
+        ``name@fr_FR``) to export the translation of a translated field in
+        that language, using the same convention as the import.
+
         :param list fields_to_export: list of fields
         :returns: dictionary with a *datas* matrix
         :rtype: dict
         """
-        if not (self.env.is_admin() or self.env.user.has_group('base.group_allow_export')):
+        if not (self.env.su or self.env.user._is_admin() or self.env.user.has_group('base.group_allow_export')):
             raise UserError(_("You don't have the rights to export data. Please contact an Administrator."))
         fields_to_export = [fix_import_export_id_paths(f) for f in fields_to_export]
         return {'datas': self._export_rows(fields_to_export)}
 
     @api.model
-    def load(self, fields, data):
+    def load(self, fields: list[str], data: list[list[str]], *, limit: int | None = None):
         """
         Attempts to load the data matrix, and returns a list of ids (or
         ``False`` if there was an error and no id could be generated) and a
@@ -936,9 +993,7 @@ class BaseModel(metaclass=MetaModel):
         directly to :meth:`~read`
 
         :param fields: list of fields to import, at the same index as the corresponding data
-        :type fields: list(str)
         :param data: row-major matrix of data to import
-        :type data: list(list(str))
         :returns: {ids: list(int)|False, messages: [Message][, lastrow: int]}
         """
         from .fields_relational import One2many  # noqa: PLC0415
@@ -950,149 +1005,150 @@ class BaseModel(metaclass=MetaModel):
         # add current module in context for the conversion of xml ids
         self = self.with_context(_import_current_module=current_module)
 
-        cr = self.env.cr
-        savepoint = cr.savepoint()
-
-        fields = [fix_import_export_id_paths(f) for f in fields]
-
-        ids = []
-        messages = []
-
-        # list of (xid, vals, info) for records to be created in batch
-        batch = []
-        batch_xml_ids = set()
-        # models in which we may have created / modified data, therefore might
-        # require flushing in order to name_search: the root model and any
-        # o2m
-        creatable_models = {self._name}
-        for field_path in fields:
-            if field_path[0] in (None, 'id', '.id'):
-                continue
-            model_fields = self._fields
-            for field_name in field_path:
-                if field_name in (None, 'id', '.id'):
-                    break
-
-                if isinstance(model_fields.get(field_name), One2many):
-                    comodel = model_fields[field_name].comodel_name
-                    creatable_models.add(comodel)
-                    model_fields = self.env[comodel]._fields
-
-        def flush(*, xml_id=None, model=None):
-            if not batch:
-                return
-
-            assert not (xml_id and model), \
-                "flush can specify *either* an external id or a model, not both"
-
-            if xml_id and xml_id not in batch_xml_ids:
-                if xml_id not in self.env:
-                    return
-            if model and model not in creatable_models:
-                return
-
-            data_list = [
-                dict(xml_id=xid, values=vals, info=info, noupdate=noupdate)
-                for xid, vals, info in batch
-            ]
-            batch.clear()
-            batch_xml_ids.clear()
-
-            # try to create in batch
-            global_error_message = None
-            try:
-                with cr.savepoint():
-                    recs = self._load_records(data_list, mode == 'update')
-                    ids.extend(recs.ids)
-                return
-            except psycopg2.InternalError as e:
-                # broken transaction, exit and hope the source error was already logged
-                if not any(message['type'] == 'error' for message in messages):
-                    info = data_list[0]['info']
-                    messages.append(dict(info, type='error', message=_(u"Unknown database error: '%s'", e)))
-                return
-            except UserError as e:
-                global_error_message = dict(data_list[0]['info'], type='error', message=str(e))
-            except Exception:
-                pass
-
-            errors = 0
-            # try again, this time record by record
-            for i, rec_data in enumerate(data_list, 1):
-                try:
-                    rec = self._load_records([rec_data], mode == 'update')
-                    cr.flush()  # make sure flush exceptions are raised here
-                    ids.append(rec.id)
-                except psycopg2.Warning as e:
-                    savepoint.rollback()
-                    info = rec_data['info']
-                    messages.append(dict(info, type='warning', message=str(e)))
-                except psycopg2.Error as e:
-                    savepoint.rollback()
-                    info = rec_data['info']
-                    pg_error_info = {'message': self._sql_error_to_message(e)}
-                    if e.diag.table_name == self._table:
-                        e_fields = get_columns_from_sql_diagnostics(self.env.cr, e.diag, check_registry=True)
-                        if len(e_fields) == 1:
-                            pg_error_info['field'] = e_fields[0]
-                    messages.append(dict(info, type='error', **pg_error_info))
-                    # Failed to write, log to messages, rollback savepoint (to
-                    # avoid broken transaction) and keep going
-                    errors += 1
-                except UserError as e:
-                    savepoint.rollback()
-                    info = rec_data['info']
-                    messages.append(dict(info, type='error', message=str(e)))
-                    errors += 1
-                except Exception as e:  # noqa: BLE001
-                    savepoint.rollback()
-                    _logger.debug("Error while loading record", exc_info=True)
-                    info = rec_data['info']
-                    message = _('Unknown error during import: %(error_type)s: %(error_message)s', error_type=e.__class__, error_message=e)
-                    moreinfo = _('Resolve other errors first')
-                    messages.append(dict(info, type='error', message=message, moreinfo=moreinfo))
-                    # Failed for some reason, perhaps due to invalid data supplied,
-                    # rollback savepoint and keep going
-                    errors += 1
-                if errors >= 10 and (errors >= i / 10):
-                    messages.append({
-                        'type': 'warning',
-                        'message': _("Found more than 10 errors and more than one error per 10 records, interrupted to avoid showing too many errors.")
-                    })
-                    break
-            if errors > 0 and global_error_message and global_error_message not in messages:
-                # If we cannot create the records 1 by 1, we display the error raised when we created the records simultaneously
-                messages.insert(0, global_error_message)
-
-        # make 'flush' available to the methods below, in the case where XMLID
-        # resolution fails, for instance
-        flush_recordset = self.with_context(import_flush=flush, import_cache=LRU(10000))
-
-        # TODO: break load's API instead of smuggling via context?
-        limit = self.env.context.get('_import_limit')
         if limit is None:
             limit = float('inf')
-        extracted = flush_recordset._extract_records(fields, data, log=messages.append, limit=limit)
 
-        converted = flush_recordset._convert_records(extracted, log=messages.append, savepoint=savepoint)
+        cr = self.env.cr
+        with cr.savepoint() as savepoint:
+            fields = [fix_import_export_id_paths(f) for f in fields]
 
-        info = {'rows': {'to': -1}}
-        for id, xid, record, info in converted:
-            if self.env.context.get('import_file') and self.env.context.get('import_skip_records'):
-                if any([record.get(field) is None for field in self.env.context['import_skip_records']]):
+            ids = []
+            messages = []
+
+            # list of (xid, vals, info) for records to be created in batch
+            batch = []
+            batch_xml_ids = set()
+            # models in which we may have created / modified data, therefore might
+            # require flushing in order to name_search: the root model and any
+            # o2m
+            creatable_models = {self._name}
+            # records found by name, by (comodel, name)
+            name_cache = LRU(10000)
+            for field_path in fields:
+                if field_path[0] in (None, 'id', '.id'):
                     continue
-            if xid:
-                xid = xid if '.' in xid else "%s.%s" % (current_module, xid)
-                batch_xml_ids.add(xid)
-            elif id:
-                record['id'] = id
-            batch.append((xid, record, info))
+                model_fields = self._fields
+                for field_name in field_path:
+                    if field_name in (None, 'id', '.id'):
+                        break
 
-        flush()
-        if any(message['type'] == 'error' for message in messages):
-            savepoint.rollback()
-            ids = False
-        savepoint.close(rollback=False)
+                    if isinstance(model_fields.get(field_name), One2many):
+                        comodel = model_fields[field_name].comodel_name
+                        creatable_models.add(comodel)
+                        model_fields = self.env[comodel]._fields
+
+            def flush(*, xml_id=None, model=None):
+                if not batch:
+                    return
+
+                assert not (xml_id and model), \
+                    "flush can specify *either* an external id or a model, not both"
+
+                if xml_id and xml_id not in batch_xml_ids:
+                    if xml_id not in self.env:
+                        return
+                if model and model not in creatable_models:
+                    return
+
+                data_list = [
+                    dict(xml_id=xid, values=vals, info=info, noupdate=noupdate)
+                    for xid, vals, info in batch
+                ]
+                batch.clear()
+                batch_xml_ids.clear()
+                # the created records may match names that were already looked up
+                name_cache.clear()
+
+                # try to create in batch
+                global_error_message = None
+                try:
+                    with cr.savepoint():
+                        recs = self._load_records(data_list, mode == 'update')
+                        ids.extend(recs.ids)
+                    return
+                except psycopg2.InternalError as e:
+                    # broken transaction, exit and hope the source error was already logged
+                    if not any(message['type'] == 'error' for message in messages):
+                        info = data_list[0]['info']
+                        messages.append(dict(info, type='error', message=_("Unknown database error: '%s'", e)))
+                    return
+                except UserError as e:
+                    global_error_message = dict(data_list[0]['info'], type='error', message=str(e))
+                except Exception:  # noqa: BLE001
+                    pass
+
+                errors = 0
+                # try again, this time record by record
+                with cr.savepoint() as retry_savepoint:
+                    for i, rec_data in enumerate(data_list, 1):
+                        try:
+                            rec = self._load_records([rec_data], mode == 'update')
+                            cr.flush()  # make sure flush exceptions are raised here
+                            ids.append(rec.id)
+                        except psycopg2.Warning as e:
+                            retry_savepoint.rollback()
+                            info = rec_data['info']
+                            messages.append(dict(info, type='error', message=str(e)))
+                            errors += 1
+                        except psycopg2.Error as e:
+                            retry_savepoint.rollback()
+                            info = rec_data['info']
+                            pg_error_info = {'message': self._sql_error_to_message(e)}
+                            if e.diag.table_name == self._table:
+                                e_fields = get_columns_from_sql_diagnostics(self.env.cr, e.diag, check_registry=True)
+                                if len(e_fields) == 1:
+                                    pg_error_info['field'] = e_fields[0]
+                            messages.append(dict(info, type='error', **pg_error_info))
+                            # Failed to write, log to messages, rollback savepoint (to
+                            # avoid broken transaction) and keep going
+                            errors += 1
+                        except UserError as e:
+                            retry_savepoint.rollback()
+                            info = rec_data['info']
+                            messages.append(dict(info, type='error', message=str(e)))
+                            errors += 1
+                        except Exception as e:  # noqa: BLE001
+                            retry_savepoint.rollback()
+                            _logger.debug("Error while loading record", exc_info=True)
+                            info = rec_data['info']
+                            message = _('Unknown error during import: %(error_type)s: %(error_message)s', error_type=e.__class__, error_message=e)
+                            moreinfo = _('Resolve other errors first')
+                            messages.append(dict(info, type='error', message=message, moreinfo=moreinfo))
+                            # Failed for some reason, perhaps due to invalid data supplied,
+                            # rollback savepoint and keep going
+                            errors += 1
+                        if errors >= 10 and (errors >= i / 10):
+                            messages.append({
+                                'type': 'warning',
+                                'message': _("Found more than 10 errors and more than one error per 10 records, interrupted to avoid showing too many errors.")
+                            })
+                            break
+                if errors > 0 and global_error_message and global_error_message not in messages:
+                    # If we cannot create the records 1 by 1, we display the error raised when we created the records simultaneously
+                    messages.insert(0, global_error_message)
+
+            # make 'flush' available to the methods below, in the case where XMLID
+            # resolution fails, for instance
+            flush_recordset = self.with_context(import_flush=flush, import_cache=LRU(10000), import_name_cache=name_cache)
+            extracted = flush_recordset._extract_records(fields, data, log=messages.append, limit=limit)
+            converted = flush_recordset._convert_records(extracted, log=messages.append, savepoint=savepoint)
+
+            info = {'rows': {'to': -1}}
+            for id, xid, record, info in converted:
+                if self.env.context.get('import_file') and self.env.context.get('import_skip_records'):
+                    if any(record.get(field) is None for field in self.env.context['import_skip_records']):
+                        continue
+                if xid:
+                    xid = xid if '.' in xid else "%s.%s" % (current_module, xid)
+                    batch_xml_ids.add(xid)
+                elif id:
+                    record['id'] = id
+                batch.append((xid, record, info))
+
+            flush()
+            if any(message['type'] == 'error' for message in messages):
+                savepoint.rollback()
+                ids = False
 
         nextrow = info['rows']['to'] + 1
         if nextrow < limit:
@@ -1300,7 +1356,7 @@ class BaseModel(metaclass=MetaModel):
 
     @api.model
     def default_get(self, fields: Sequence[str]) -> ValuesType:
-        """Return default values for the fields in ``fields_list``. Default
+        """Return default values for the fields in ``fields``. Default
         values are determined by the context, user defaults, user fallbacks
         and the model itself.
 
@@ -1311,7 +1367,7 @@ class BaseModel(metaclass=MetaModel):
         .. note::
 
             Unrequested defaults won't be considered, there is no need to return a
-            value for fields whose names are not in `fields_list`.
+            value for fields whose names are not in ``fields``.
         """
         defaults = {}
         parent_fields = defaultdict(list)
@@ -1329,8 +1385,11 @@ class BaseModel(metaclass=MetaModel):
             if not field:
                 continue
 
+            # when a default should be discarded
+            discarded = field.inherited and not self.has_field_access(field, 'write')
+
             # 2. look up default for non-company_dependent fields
-            if not field.company_dependent and name in ir_defaults:
+            if not field.company_dependent and name in ir_defaults and not discarded:
                 defaults[name] = ir_defaults[name]
                 continue
 
@@ -1340,12 +1399,12 @@ class BaseModel(metaclass=MetaModel):
                 continue
 
             # 4. look up fallback for company_dependent fields
-            if field.company_dependent and name in ir_defaults:
+            if field.company_dependent and name in ir_defaults and not discarded:
                 defaults[name] = ir_defaults[name]
                 continue
 
             # 5. delegate to parent model
-            if field.inherited and self.has_field_access(field, 'write'):
+            if field.inherited and not discarded:
                 field = field.related_field
                 parent_fields[field.model_name].append(field.name)
 
@@ -1487,12 +1546,16 @@ class BaseModel(metaclass=MetaModel):
 
     @api.depends(lambda self: (self._rec_name,) if self._rec_name else ())
     def _compute_display_name(self):
-        """Compute the value of the `display_name` field.
+        """Compute the value of the ``display_name`` field.
 
-        The `display_name` field is a textual representation of the record.
-        This method can be overridden to change the representation.  If needed,
-        it can be made field-dependent using :attr:`~odoo.api.depends` and
-        context-dependent using :attr:`~odoo.api.depends_context`.
+        ``display_name`` is the textual representation of the record. By
+        default, it is the display value of the
+        :attr:`~odoo.models.BaseModel._rec_name` field, or ``"<model>,<id>"``
+        when the model has no ``_rec_name``.
+
+        If needed, it can be made field-dependent using
+        :attr:`~odoo.api.depends` and context-dependent using
+        :attr:`~odoo.api.depends_context`.
         """
         if self._rec_name:
             convert = self._fields[self._rec_name].convert_to_display_name
@@ -1505,12 +1568,13 @@ class BaseModel(metaclass=MetaModel):
     @api.model
     def _search_display_name(self, operator, value):
         """
-        Returns a domain that matches records whose display name matches the
+        Return a domain that matches records whose display name matches the
         given ``name`` pattern when compared with the given ``operator``.
-        This method is used to implement the search on the ``display_name``
-        field, and can be overridden to change the search criteria.
-        The default implementation searches the fields defined in `_rec_names_search`
-        or `_rec_name`.
+        The default implementation searches the fields defined in
+        ``_rec_names_search`` or ``_rec_name``.
+
+        Override this method to change the search criteria, typically together
+        with :meth:`~odoo.models.Model._compute_display_name`.
         """
         search_fnames = self._rec_names_search or ([self._rec_name] if self._rec_name else [])
         if not search_fnames:
@@ -1653,8 +1717,13 @@ class BaseModel(metaclass=MetaModel):
 
         # delegate the default properties to the properties field
         for field in self._fields.values():
-            if field.type == 'properties':
-                defaults[field.name] = field._add_default_values(self.env, defaults)
+            if (
+                field.type != 'properties'
+                or avoid(field)
+                or (field.inherited and not self.has_field_access(field, 'write'))
+            ):
+                continue
+            defaults[field.name] = field._add_default_values(self.env, defaults)
 
         return defaults
 
@@ -1931,9 +2000,9 @@ class BaseModel(metaclass=MetaModel):
                 list to match all records.
         :param groupby: list of groupby descriptions by which the records will be grouped.
                 A groupby description is either a field (then it will be grouped by that field)
-                or a string `'field:granularity'`. Right now, the only supported granularities
-                are `'day'`, `'week'`, `'month'`, `'quarter'` or `'year'`, and they only make sense for
-                date/datetime fields.
+                or a string `'field:granularity'`. The supported granularities are
+                `'hour'`, `'day'`, `'week'`, `'month'`, `'quarter'` and `'year'`, and they only make
+                sense for date/datetime fields (`'hour'` for datetime only).
                 Additionally integer date parts are also supported:
                 `'year_number'`, `'quarter_number'`, `'month_number'`, `'iso_week_number'`, `'day_of_year'`, `'day_of_month'`,
                 'day_of_week', 'hour_number', 'minute_number' and 'second_number'.
@@ -1994,9 +2063,9 @@ class BaseModel(metaclass=MetaModel):
         :param domain: :ref:`A search domain <reference/orm/domains>`.
         :param groupby: list of groupby descriptions by which the records will be grouped.
                 A groupby description is either a field (then it will be grouped by that field)
-                or a string `'field:granularity'`. Right now, the only supported granularities
-                are `'day'`, `'week'`, `'month'`, `'quarter'` or `'year'`, and they only make sense for
-                date/datetime fields.
+                or a string `'field:granularity'`. The supported granularities are
+                `'hour'`, `'day'`, `'week'`, `'month'`, `'quarter'` and `'year'`, and they only make
+                sense for date/datetime fields (`'hour'` for datetime only).
                 Additionally integer date parts are also supported:
                 `'year_number'`, `'quarter_number'`, `'month_number'`, `'iso_week_number'`, `'day_of_year'`, `'day_of_month'`,
                 'day_of_week', 'hour_number', 'minute_number' and 'second_number'.
@@ -2095,7 +2164,7 @@ class BaseModel(metaclass=MetaModel):
 
             currency_field_name = field.get_currency_field(self)
             rate_sql = self.env['res.currency']._current_rate_sql(table, currency_field_name)
-            return SQL("SUM(%s / %s)", table[fname], rate_sql)
+            return SQL("SUM(%s / %s)::float", table[fname], rate_sql)
 
         if func not in READ_GROUP_AGGREGATE:
             raise ValueError(f"Invalid aggregate method {func!r} for {aggregate_spec!r}.")
@@ -2104,7 +2173,14 @@ class BaseModel(metaclass=MetaModel):
             raise ValueError(f"Aggregate method {func!r} can be only used on relational field (or id) (for {aggregate_spec!r}).")
 
         sql_field = table[fname]
-        return READ_GROUP_AGGREGATE[func](table, sql_field)
+        sql_aggregate = READ_GROUP_AGGREGATE[func](table, sql_field)
+        if field.type in ('float', 'monetary') and field.is_decimal:
+            # Aggregate exactly in numeric, return floats like other numeric aggregates.
+            if func in ('sum', 'max', 'min'):
+                return SQL("(%s)::float", sql_aggregate)
+            if func.startswith('array_agg'):
+                return SQL("(%s)::float[]", sql_aggregate)
+        return sql_aggregate
 
     def _read_group_groupby(self, table: TableSQL, groupby_spec: str) -> SQL:
         """ Return <SQL expression> corresponding to the given groupby element.
@@ -2144,6 +2220,9 @@ class BaseModel(metaclass=MetaModel):
                 raise ValueError(f"Granularity not set on a date(time) field: {groupby_spec!r}")
             sql_expr = table[fname][granularity]
             granularity = None
+
+        elif field.type in ('float', 'monetary') and field.is_decimal:
+            sql_expr = SQL("%s::float", table[fname])
 
         elif field.type == 'boolean':
             sql_expr = SQL("COALESCE(%s, FALSE)", table[fname])
@@ -2194,6 +2273,7 @@ class BaseModel(metaclass=MetaModel):
         :param order: the order specification
         :param groupby_terms: the group by terms mapping ({spec: sql_expression})
         """
+        from .fields_properties import SQLWithSelection  # noqa: PLC0415
         if order:
             traverse_many2one = True
         else:
@@ -2245,8 +2325,14 @@ class BaseModel(metaclass=MetaModel):
                         query._order_groupby.insert(0, groupby_terms[term])
                         groupby_terms[term] = SQL(", ").join(query._order_groupby)
                         query._order_groupby.clear()
-            elif field and field.type == 'selection':
-                sql_keys = list(field.get_values(self.env))
+            elif (
+                (field and field.type == 'selection' and not field.order_by_key)
+                or isinstance(groupby_terms[term], SQLWithSelection)
+            ):
+                if field and field.type == 'selection':
+                    sql_keys = list(field.get_values(self.env))
+                else:
+                    sql_keys = groupby_terms[term].selection_keys
                 sql_expr = SQL("array_position(%s::text[], %s::text)", sql_keys, groupby_terms[term])
                 orderby_terms.append(SQL("%s %s %s", sql_expr, sql_direction, sql_nulls))
             elif granularity == 'day_of_week':
@@ -2472,22 +2558,6 @@ class BaseModel(metaclass=MetaModel):
             if row['attnotnull']:
                 sql.drop_not_null(cr, self._table, row['attname'])
 
-    @deprecated("Since 20.0, field initialization is defined in Field.init_storage")
-    def _init_column(self, column_name):
-        """ Initialize the value of the given column for existing rows. """
-        field = self._fields[column_name]
-        columns = sql.table_columns(self.env.cr, self._table)
-        field.update_db(self, columns)
-
-    @api.ormcache()
-    @deprecated("Since 20.0, _table_has_rows is removed")
-    def _table_has_rows(self) -> bool:
-        """ Return whether the model's table has rows. This method should only
-            be used when updating the database schema (:meth:`~._auto_init`).
-        """
-        self.env.cr.execute(SQL('SELECT 1 FROM %s LIMIT 1', SQL.identifier(self._table)))
-        return bool(self.env.cr.rowcount)
-
     def _auto_init(self) -> None:
         """ Initialize the database schema of ``self``:
             - create the corresponding table,
@@ -2516,11 +2586,16 @@ class BaseModel(metaclass=MetaModel):
         update_custom_fields = self.env.context.get('update_custom_fields', False)
         must_create_table = not sql.table_exists(cr, self._table)
         parent_path_compute = False
+        # parent_path is compared character by character (see
+        # _parent_store_update), whatever the collation of the database
+        parent_path_type = SQL('varchar COLLATE "C"')
 
         if self._auto:
             if must_create_table:
                 def make_type(field):
                     typ = field.stored_sql_column_type
+                    if self._parent_store and field.name == 'parent_path':
+                        typ = parent_path_type
                     if field.required:
                         typ = SQL("%s NOT NULL", typ)
                     return typ
@@ -2544,10 +2619,16 @@ class BaseModel(metaclass=MetaModel):
                         (self._table, self._table))
 
             if self._parent_store:
+                field = self._fields.get('parent_path')
+                if field is None:
+                    setup_warning(self._name, "add a field parent_path: `parent_path = fields.Char(index=True)`.")
+                elif not field.index:
+                    setup_warning(self._name, "parent_path field should be indexed! Add index=True to the field definition.")
                 if not sql.column_exists(cr, self._table, 'parent_path'):
-                    sql.create_column(self.env.cr, self._table, 'parent_path', 'varchar')
+                    sql.create_column(self.env.cr, self._table, 'parent_path', parent_path_type)
                     parent_path_compute = True
-                self._check_parent_path()
+                elif sql.column_collation(cr, self._table, 'parent_path') != 'C':
+                    sql.convert_column(cr, self._table, 'parent_path', parent_path_type)
 
             if not must_create_table:
                 self._check_removed_columns(log=False)
@@ -2573,13 +2654,6 @@ class BaseModel(metaclass=MetaModel):
         """ This method is called after :meth:`~._auto_init`, and may be
             overridden to create or modify a model's database schema.
         """
-
-    def _check_parent_path(self):
-        field = self._fields.get('parent_path')
-        if field is None:
-            _logger.error("add a field parent_path on model %r: `parent_path = fields.Char(index=True)`.", self._name)
-        elif not field.index:
-            _logger.error('parent_path field on model %r should be indexed! Add index=True to the field definition.', self._name)
 
     def _add_sql_constraints(self):
         """ Modify this model's database table objects so they match the one
@@ -2636,7 +2710,7 @@ class BaseModel(metaclass=MetaModel):
                 **info,
             )
 
-        if isinstance(exc, psycopg2.errors.ForeignKeyViolation):
+        if isinstance(exc, (psycopg2.errors.ForeignKeyViolation, psycopg2.errors.RestrictViolation)):
             if len(columns) != 1:
                 info['field_display'] = info['constraint_name']
             return self.env._(
@@ -2686,7 +2760,7 @@ class BaseModel(metaclass=MetaModel):
 
     @api.model
     def has_field_access(self, field: Field, operation: typing.Literal['read', 'write']) -> bool:
-        """ Determine whether the user access rights on the given field for the given operation.
+        """ Return whether the current user can perform ``operation`` on the given field.
 
         :param field: the field to check
         :param operation: one of ``read``, ``write``
@@ -2773,11 +2847,6 @@ class BaseModel(metaclass=MetaModel):
             )
 
         raise AccessError(error_msg)
-
-    @api.model
-    @deprecated("Since 20.0, use check_field_access()")
-    def _check_field_access(self, field: Field, operation: typing.Literal['read', 'write']) -> None:
-        return self.check_field_access(field, operation)
 
     @api.readonly
     def read(self, fields: Sequence[str] | None = None, load: str = '_classic_read') -> list[ValuesType]:
@@ -3164,7 +3233,7 @@ class BaseModel(metaclass=MetaModel):
 
         :param field_names: the collection of requested fields, or ``None`` for
             all accessible fields marked with ``prefetch=True``
-        :param ignore_when_in_cache: whether to ignore fields that are alreay in cache for ``self``
+        :param ignore_when_in_cache: whether to ignore fields that are already in cache for ``self``
         :return: the list of fields that must be fetched
         :raise AccessError: when trying to fetch fields to which the user does not have access
         """
@@ -3339,9 +3408,9 @@ class BaseModel(metaclass=MetaModel):
         :param list fnames: names of relational fields to check
         :raises UserError: if the `company_id` of the value of any field is not
             in `[False, self.company_id]` (or `self` if
-            :class:`~odoo.addons.base.models.res_company`).
+            :class:`~odoo.addons.base.models.res_company.ResCompany`).
 
-        For :class:`~odoo.addons.base.models.res_users` relational fields,
+        For :class:`~odoo.addons.base.models.res_users.ResUsers` relational fields,
         verifies record company is in `company_ids` fields.
 
         User with main company A, having access to company A and B, could be
@@ -3455,6 +3524,7 @@ class BaseModel(metaclass=MetaModel):
             return True
 
         origin = self._origin
+        # check the records for read access
         if operation == 'read' and origin:
             access = self.env._access_cache[self._name]
             if all(map(access.get, origin._ids)):
@@ -3463,13 +3533,23 @@ class BaseModel(metaclass=MetaModel):
             origin.__check_access_fill_cache(access, domain)
             return all(map(access.__getitem__, origin._ids))
 
-        domain = self._access_domain(operation)
         # resolve the 'access' operator if just checking model access
         # so that a rule `('order_id', 'access', 'read')` may become false
         if not origin:
+            if operation == 'read':
+                access = self.env._access_cache[self._name]
+                if isinstance(result := access.get(0), bool):
+                    return result
+            domain = self._access_domain(operation)
             domain = domain.map_conditions(
                 lambda cond: cond.optimize_dynamic(self.sudo()) if cond.operator == 'access' else cond)
-            return not domain.is_false()
+            result = not domain.is_false()
+            if operation == 'read':
+                access[0] = result
+            return result
+
+        # check the records for other access
+        domain = self._access_domain(operation)
         if domain.is_false():
             return False
         if domain.is_true():
@@ -3546,32 +3626,6 @@ class BaseModel(metaclass=MetaModel):
             for id_ in records._ids:
                 access[id_] = id_ in accessible_ids
 
-    @deprecated("Since 20.0, use Model._access_domain instead")
-    def _check_access(self, operation: str) -> tuple[Self, Callable] | None:
-        """ Return ``None`` if the current user has permission to perform
-        ``operation`` on the records ``self``. Otherwise, return a pair
-        ``(records, function)`` where ``records`` are the forbidden records, and
-        ``function`` can be used to create some corresponding exception.
-
-        This method provides the base implementation of
-        methods :meth:`check_access`, :meth:`has_access`
-        and :meth:`_filtered_access`. The method may be overridden in order to
-        restrict the access to ``self``.
-        """
-        domain = self._access_domain(operation)
-        if domain.is_false():
-            return self, functools.partial(self._make_access_error_message, operation, domain)
-
-        origin = self._origin
-        if (
-            origin
-            and domain
-            and (forbidden := origin - origin.with_context(active_test=False).sudo().filtered_domain(domain))
-        ):
-            return forbidden, functools.partial(forbidden._make_access_error_message, operation, domain)
-
-        return None
-
     @api.model
     @api.ormcache('operation', 'self.env._access_context')
     def _access_domain(self, operation: str) -> Domain:
@@ -3632,149 +3686,362 @@ class BaseModel(metaclass=MetaModel):
     def unlink(self) -> typing.Literal[True]:
         """ Delete the records in ``self``.
 
+        The ORM first determines all the records impacted by the deletion:
+
+        * the records linked to ``self`` by another field with ``ondelete='cascade'``
+        * the records returned by :meth:`_delete_extra`
+        * recursively, the records impacted by the deletion of the above.
+
+        The methods decorated with :func:`~odoo.api.ondelete` are then called
+        on *all* the records to delete, including the cascade-deleted ones,
+        before anything is removed from the database. The callables they
+        return are called once the records have been deleted.
+
+        The cache is updated accordingly afterwards: fields with ``ondelete='set
+        null'`` are set to ``False``, and the fields depending on the deleted
+        records are marked to recompute.
+
+        .. note::
+
+            Avoid overriding this method to customize deletion. Implement
+            :meth:`_delete_extra` to delete additional records, and use
+            :func:`~odoo.api.ondelete` methods to prevent the deletion or to
+            run some code after it. Contrary to an override of ``unlink``,
+            both are also applied on the records deleted in cascade.
+
+            Override only when you need an action when the user directly unlinks
+            that record.
+
         :raise AccessError: if the user is not allowed to delete all the given records
-        :raise UserError: if the record is default property for other records
+        :raise UserError: if a record is used as the default value of a
+            company-dependent field
+        :raise ValidationError: if a record is referenced by a field with
+            ``ondelete='restrict'``
         """
         if not self:
             return True
 
+        assert all(self._ids), "unlink cannot be called with new ids"
         self.check_access('unlink')
         self.env.transaction._wrote__ = True
 
-        for func in self._ondelete_methods:
-            # func._ondelete is True => should be called during uninstallation
-            # func._ondelete is False => should be called unless its module is being uninstalled
-            if (
-                func._ondelete
-                or not self.pool.uninstalling_modules
-                or func.__module__.split('.')[2] not in self.pool.uninstalling_modules
-            ):
-                func(self)
+        # determine the records that must be deleted (explicit_deletions) and
+        # the ones that will be automatically cascade-deleted (implicit_deletions)
+        explicit_deletions = defaultdict(OrderedSet, {self._name: OrderedSet(self.ids)})
+        implicit_deletions = defaultdict(OrderedSet)
 
-        # TOFIX: this avoids an infinite loop when trying to recompute a
-        # field, which triggers the recomputation of another field using the
-        # same compute function, which then triggers again the computation
-        # of those two fields
-        for field in self._fields.values():
-            self.env.remove_to_compute(field, self)
+        todo = explicit_deletions.copy()
+        done = defaultdict(set)
+        env = self.with_context(active_test=False).sudo().env
+        many2one_targeting = env.registry.many2one_targeting
+        many2many_targeting = env.registry.many2many_targeting
 
-        self.env.flush_all()
+        def many2one_references(referenced_model, ondelete):
+            return [
+                field
+                for field in env.registry.many2one_references
+                if field.ondelete == ondelete or (
+                    callable(field.ondelete)
+                    and field.ondelete(env[field.model_name], referenced_model) == ondelete
+                )
+            ]
 
-        cr = self.env.cr
-        Data = self.env['ir.model.data'].sudo().with_context({})
-        Defaults = self.env['ir.default'].sudo()
-        Attachment = self.env['ir.attachment'].sudo()
-        ir_model_data_unlink = Data
-        ir_attachment_unlink = Attachment
+        while todo:
+            model_name, ids = todo.popitem()
+            ids = ids - done[model_name]
+            if not ids:
+                continue
 
-        # mark fields that depend on 'self' to recompute them after 'self' has
-        # been deleted (like updating a sum of lines after deleting one line)
-        with self.env.protecting(self._fields.values(), self):
-            self.modified(self._fields, before=True)
+            done[model_name].update(ids)
+            records = env[model_name].browse(ids)
 
-        for sub_ids in split_every(IN_MAX, self.ids):
-            records = self.browse(sub_ids)
+            # The todo mapping is used as a stack, so the first items being
+            # pushed have a higher chance to collect ids, and therefore to be
+            # processed in large recordsets. That's why we process
+            # many2one_reference fields first, since they may refer to multiple
+            # models in the records that will be cascade-deleted.
 
-            cr.execute(SQL(
-                "DELETE FROM %s WHERE id IN %s",
-                SQL.identifier(self._table), sub_ids,
-            ))
+            # get the records that will be cascade-delete from 'records' by the ORM
+            for field in many2one_references(records, 'cascade'):
+                if corecords := records._get_records_linked_by(field):
+                    explicit_deletions[corecords._name].update(corecords._ids)
+                    todo[corecords._name].update(corecords._ids)
 
-            # Removing the ir_model_data reference if the record being deleted
-            # is a record created by xml/csv file, as these are not connected
-            # with real database foreign keys, and would be dangling references.
-            #
-            # Note: the following steps are performed as superuser to avoid
-            # access rights restrictions, and with no context to avoid possible
-            # side-effects during admin calls.
-            data = Data.search([('model', '=', self._name), ('res_id', 'in', sub_ids)])
-            ir_model_data_unlink |= data
+            # get the records that will be cascade-deleted from 'records'
+            for field in many2one_targeting.get(model_name, ()):
+                if field.ondelete == 'cascade' and (
+                    corecords := records._get_records_linked_by(field)
+                ):
+                    implicit_deletions[corecords._name].update(corecords._ids)
+                    todo[corecords._name].update(corecords._ids)
 
-            # For the same reason, remove the relevant records in ir_attachment
-            # (the search is performed with sql as the search method of
-            # ir_attachment is overridden to hide attachments of deleted
-            # records)
-            cr.execute(SQL(
-                "SELECT id FROM ir_attachment WHERE res_model=%s AND res_id IN %s",
-                self._name, sub_ids,
-            ))
-            ir_attachment_unlink |= Attachment.browse(row[0] for row in cr.fetchall())
+            # get the extra records to delete with 'records'
+            for corecords in records._delete_extra():
+                if corecords:
+                    explicit_deletions[corecords._name].update(corecords._ids)
+                    todo[corecords._name].update(corecords._ids)
 
-            # don't allow fallback value in ir.default for many2one company dependent fields to be deleted
-            # Exception: when 'force_delete', these fallbacks can be deleted by Defaults.discard_records(records)
-            if (many2one_fields := self.env.registry.many2one_company_dependents[self._name]) and not self.env.context.get('force_delete'):
-                IrModelFields = self.env["ir.model.fields"]
-                field_ids = tuple(IrModelFields._get_ids(field.model_name).get(field.name) for field in many2one_fields)
-                sub_ids_json_text = tuple(json.dumps(id_) for id_ in sub_ids)
-                if default := Defaults.search([('field_id', 'in', field_ids), ('json_value', 'in', sub_ids_json_text)], limit=1, order='id desc'):
-                    ir_field = default.field_id.sudo()
-                    field = self.env[ir_field.model]._fields[ir_field.name]
-                    record = self.browse(json.loads(default.json_value))
-                    raise UserError(_('Unable to delete %(record)s because it is used as the default value of %(field)s', record=record, field=field))
+        # aggregate all deleted records
+        all_deletions = defaultdict(OrderedSet)
+        for deletions in (explicit_deletions, implicit_deletions):
+            for model_name, ids in deletions.items():
+                all_deletions[model_name].update(ids)
+        all_deleted_records = tuple(
+            self.env[model_name].browse(ids)
+            for model_name, ids in all_deletions.items()
+        )
 
+        # process ondelete methods of all the deleted records
+        post_delete_hooks = []
+        for records in all_deleted_records:
+            for func in records._ondelete_methods:
+                # func._ondelete is True => should be called during uninstallation
+                # func._ondelete is False => should be called unless its module is being uninstalled
+                if (
+                    func._ondelete
+                    or not self.pool.uninstalling_modules
+                    or func.__module__.split('.')[2] not in self.pool.uninstalling_modules
+                ):
+                    post_delete = func(records)
+                    if post_delete is not None:
+                        assert callable(post_delete), f"ondelete {func} should return a Callable or None"
+                        post_delete_hooks.append(post_delete)
+
+        # ensure that many2one fields are up to date before deletion
+        for records in all_deleted_records:
+            targeting_fields = many2one_targeting.get(records._name, ())
+            for model_name, fields in groupby(targeting_fields, lambda f: f.model_name):
+                records.env[model_name].flush_model([field.name for field in fields])
+
+        # collect all the many2one fields to nullify
+        nullify_many2one: list[tuple[Field, BaseModel]] = []
+        for records in all_deleted_records:
+            for field in many2one_targeting.get(records._name, ()):
+                if field.ondelete != 'set null':
+                    continue
+                corecords = records._get_records_linked_by(field)
+                if ids := all_deletions.get(corecords._name):
+                    corecords -= corecords.browse(ids)
+                if corecords:
+                    nullify_many2one.append((field, corecords))
+
+        # add hooks for many2one_reference fields to remove references
+        nullify_many2one_ref: list[tuple[Field, BaseModel]] = []
+        for records in all_deleted_records:
+            for field in many2one_references(records, 'restrict'):
+                corecords = records._get_records_linked_by(field)
+                if ids := all_deletions.get(corecords._name):
+                    corecords -= corecords.browse(ids)
+                if corecords:
+                    raise ValidationError(self.env._("Cannot remove %(records)s referenced by %(corecords)s", records=records, corecords=corecords))
+            for field in many2one_references(records, 'set null'):
+                corecords = records._get_records_linked_by(field)
+                if ids := all_deletions.get(corecords._name):
+                    corecords -= corecords.browse(ids)
+                if corecords:
+                    nullify_many2one_ref.append((field, corecords))
+
+        # collect all the many2many fields that contain deleted records
+        discard_many2many: list[tuple[Field, BaseModel]] = []
+        for records in all_deleted_records:
+            for field in many2many_targeting.get(records._name, ()):
+                corecords = records._get_records_linked_by(field)
+                if ids := all_deletions.get(corecords._name):
+                    corecords -= corecords.browse(ids)
+                if corecords:
+                    discard_many2many.append((field, corecords))
+
+        # inside this block, we should not call any ORM method or hooks
+        protecting_info = [(records._fields.values(), records) for records in all_deleted_records]
+        with self.env.protecting(protecting_info):
+            # mark fields that depend on 'records' to recompute after 'records' have
+            # been deleted or updated (e.g., updating a sum of lines after deleting a line).
+            for records in all_deleted_records:
+                records.modified(records._fields, before=True)
+            # since we drop records from many2one/many2many fields, calling modify() once is enough
+            for field, records in nullify_many2one:
+                records.modified([field.name], before=True)
+            for field, records in discard_many2many:
+                records.modified([field.name], before=True)
+            for field, records in nullify_many2one_ref:
+                records.modified([field.name, field.model_field], before=True)
+
+            # delete the records that must be deleted from database
+            for model_name, ids in explicit_deletions.items():
+                sql_table = SQL.identifier(self.env[model_name]._table)
+                self.env.execute_query(SQL(
+                    'DELETE FROM %s WHERE "id" IN %s', sql_table, tuple(ids),
+                ))
+
+            # invalidate cache, dirty fields and recomputation of deleted records
+            for records in all_deleted_records:
+                records.invalidate_recordset(flush=False)
+                for field in records._fields.values():
+                    records.env.remove_to_compute(field, records)
+                    if field in records.env._field_dirty:
+                        records.env._field_dirty[field].difference_update(records._ids)
+
+            # update the cache of the many2one fields that are set to NULL in database
+            for field, records in nullify_many2one:
+                field._update_cache(records, None, dirty=False)
+                # update parent_path if necessary
+                if records._parent_store and field.name == records._parent_name:
+                    records._parent_store_update()
+
+            for field, records in nullify_many2one_ref:
+                field._update_cache(records, None, dirty=field.store)
+                model_field = records._fields[field.model_field]
+                model_field._update_cache(records, None, dirty=model_field.store)
+
+            # invalidate many2many fields that contained deleted records
+            for field, records in discard_many2many:
+                records.invalidate_recordset([field.name], flush=False)
+
+            # invalidate the ORM cache if necessary
+            for records in all_deleted_records:
+                if cache_name := records._clear_cache_name:
+                    records.env.transaction.invalidate_ormcache(cache_name)
+
+        # process post-delete hooks (from ondelete methods)
+        for post_delete in post_delete_hooks:
+            post_delete()
+
+        # auditing: deletions are infrequent and leave no trace in the database
+        msg = 'User #%s deleted %s records with IDs: %r'
+        args = [self.env.uid, self._name, self.ids]
+        for records in all_deleted_records:
+            if records._name == self._name:
+                records -= self
+                if not records:
+                    continue
+            msg += '\n cascading delete %s records with IDs: %r'
+            args.extend((records._name, records.ids))
+        _unlink.info(msg, *args)
+
+        return True
+
+    def _delete_extra(self) -> Iterator[BaseModel]:
+        """ Return records that must also be deleted whenever ``self`` is deleted.
+
+        This method is aimed at being overridden by models, instead of
+        overriding :meth:`unlink`. It is called by :meth:`unlink` on every
+        record to delete, including the ones deleted in cascade, and the
+        yielded records are deleted in the same operation (their own
+        :meth:`_delete_extra` and :func:`~odoo.api.ondelete` methods are
+        processed too).
+
+        The method is called in superuser mode, without the active test.
+        Overrides should yield the records of the parent method, then yield
+        recordsets (possibly empty) to delete::
+
+            def _delete_extra(self):
+                yield from super()._delete_extra()
+                # delete the messages of mails that are not notifications
+                yield self.filtered(lambda m: not m.is_notification).mail_message_id
+
+        :return: an iterator of recordsets to delete together with ``self``
+        """
+        env = self.env
+        assert env.su and not env.context['active_test']
+
+        # Simulate discard_records behavior.
+        yield env['ir.default'].search([
+            ('field_id.ttype', '=', 'many2one'), ('field_id.relation', '=', self._name),
+            ('json_value', 'in', list(map(json.dumps, self._ids))),
+        ], order='id')
+
+    @typing.final
+    def _get_records_linked_by(self, field: Field) -> BaseModel:
+        """ Return the records linked to ``self`` by ``field``, i.e., the ones
+        such that ``records[field.name] <= self``.
+        """
+        assert field.type in ('many2one', 'many2one_reference', 'many2many')
+        # TODO remove skip_res_field_check needed for ir.attachment
+        env = self.with_context(active_test=False, skip_res_field_check=True).sudo().env
+        if field.type == 'many2one_reference':
+            return env[field.model_name].search(Domain(field.name, 'in', self.ids) & Domain(field.model_field, '=', self._name), order='id')
+        # use an inverse field to avoid a search query when possible
+        if not self.env.registry.uninstalling_modules:
+            for invf in self.env.registry.field_inverses[field]:
+                if not invf.store or (invf.type in ('one2many', 'many2many') and invf.domain):
+                    continue
+                return self.with_env(env)[invf.name]
+        return env[field.model_name].search(Domain(field.name, 'in', self.ids), order='id')
+
+    @api.ondelete(at_uninstall=False)
+    def _prevent_deletion_default(self):
+        many2one_fields = self.env.registry.many2one_company_dependents[self._name]
+        if not many2one_fields:
+            return None
+        ids = self._ids
+
+        # don't allow fallback value in ir.default for many2one company dependent fields to be deleted
+        # Exception: when 'force_delete', these fallbacks can be deleted by Defaults.discard_records(records)
+        if not self.env.context.get('force_delete'):
+            IrModelFields = self.env["ir.model.fields"].sudo()
+            Defaults = self.env['ir.default'].sudo()
+
+            field_ids = tuple(IrModelFields._get_ids(field.model_name).get(field.name) for field in many2one_fields)
+            json_ids = tuple(json.dumps(id) for id in ids)
+            if default := Defaults.search([('field_id', 'in', field_ids), ('json_value', 'in', json_ids)], limit=1, order='id'):
+                ir_field = default.field_id.sudo()
+                field = self.env[ir_field.model]._fields[ir_field.name]
+                record = self.browse(json.loads(default.json_value))
+                raise UserError(_('Unable to delete %(record)s because it is used as the default value of %(field)s', record=record, field=field))
+
+        for field in many2one_fields:
+            model = self.env[field.model_name]
+            if field.ondelete == 'restrict' and not self.env.context.get('force_delete'):
+                # check there is no records with company-dependent field containing given ids for any company
+                if res := self.env.execute_query(SQL(
+                    """
+                    SELECT id, %(field)s
+                    FROM %(table)s
+                    WHERE %(field)s IS NOT NULL
+                    AND %(field)s @? %(jsonpath)s
+                    ORDER BY id
+                    LIMIT 1
+                    """,
+                    table=SQL.identifier(model._table),
+                    field=SQL.identifier(field.name),
+                    jsonpath=f"$.* ? ({' || '.join(f'@ == {id_}' for id_ in ids)})",
+                )):
+                    on_restrict_id, field_json = res[0]
+                    to_delete_id = next(iter(id_ for id_ in field_json.values()))
+                    on_restrict_record = model.browse(on_restrict_id)
+                    to_delete_record = self.browse(to_delete_id)
+                    raise UserError(_('You cannot delete %(to_delete_record)s, as it is used by %(on_restrict_record)s',
+                                        to_delete_record=to_delete_record, on_restrict_record=on_restrict_record))
+
+        def _post_delete_hook():
             # on delete set null/restrict for jsonb company dependent many2one
             for field in many2one_fields:
                 model = self.env[field.model_name]
                 if field.ondelete == 'restrict' and not self.env.context.get('force_delete'):
-                    if res := self.env.execute_query(SQL(
-                        """
-                        SELECT id, %(field)s
-                        FROM %(table)s
-                        WHERE %(field)s IS NOT NULL
-                        AND %(field)s @? %(jsonpath)s
-                        ORDER BY id
-                        LIMIT 1
-                        """,
-                        table=SQL.identifier(model._table),
-                        field=SQL.identifier(field.name),
-                        jsonpath=f"$.* ? ({' || '.join(f'@ == {id_}' for id_ in sub_ids)})",
-                    )):
-                        on_restrict_id, field_json = res[0]
-                        to_delete_id = next(iter(id_ for id_ in field_json.values()))
-                        on_restrict_record = model.browse(on_restrict_id)
-                        to_delete_record = self.browse(to_delete_id)
-                        raise UserError(_('You cannot delete %(to_delete_record)s, as it is used by %(on_restrict_record)s',
-                                          to_delete_record=to_delete_record, on_restrict_record=on_restrict_record))
-                else:
-                    self.env.execute_query(SQL(
-                        """
-                        UPDATE %(table)s
-                        SET %(field)s = (
-                            SELECT jsonb_object_agg(
-                                key,
-                                CASE
-                                    WHEN value::int4 in %(ids)s THEN NULL
-                                    ELSE value::int4
-                                END)
-                            FROM jsonb_each_text(%(field)s)
-                        )
-                        WHERE %(field)s IS NOT NULL
-                        AND %(field)s @? %(jsonpath)s
-                        """,
-                        table=SQL.identifier(model._table),
-                        field=SQL.identifier(field.name),
-                        ids=sub_ids,
-                        jsonpath=f"$.* ? ({' || '.join(f'@ == {id_}' for id_ in sub_ids)})",
-                    ))
+                    continue
+                res = self.env.execute_query(SQL(
+                    """
+                    UPDATE %(table)s
+                    SET %(field)s = (
+                        SELECT jsonb_object_agg(
+                            key,
+                            CASE
+                                WHEN value::int4 in %(ids)s THEN NULL
+                                ELSE value::int4
+                            END)
+                        FROM jsonb_each_text(%(field)s)
+                    )
+                    WHERE %(field)s IS NOT NULL AND %(field)s @? %(jsonpath)s
+                    RETURNING %(table)s."id"
+                    """,
+                    table=SQL.identifier(model._table),
+                    field=SQL.identifier(field.name, to_flush=field),
+                    ids=ids,
+                    jsonpath=f"$.* ? ({' || '.join(f'@ == {id_}' for id_ in ids)})",
+                ))
+                model.browse(id_ for id_, in res).invalidate_recordset([field.name])
 
-            # For the same reason, remove the defaults having some of the
-            # records as value
-            Defaults.discard_records(records)
-
-        # invalidate the *whole* cache, since the orm does not handle all
-        # changes made in the database, like cascading delete!
-        self.env.invalidate_all(flush=False)
-        if ir_model_data_unlink:
-            ir_model_data_unlink.unlink()
-        if ir_attachment_unlink:
-            ir_attachment_unlink.unlink()
-        if cache_name := self._clear_cache_name:
-            self.env.transaction.invalidate_ormcache(cache_name)
-
-        # auditing: deletions are infrequent and leave no trace in the database
-        _unlink.info('User #%s deleted %s records with IDs: %r', self.env.uid, self._name, self.ids)
-
-        return True
+        return _post_delete_hook
 
     def write(self, vals: ValuesType) -> typing.Literal[True]:
         """ Update all records in ``self`` with the provided values.
@@ -3820,6 +4087,10 @@ class BaseModel(metaclass=MetaModel):
         if not self:
             return True
 
+        if not all(self._ids):
+            # unexpected write() on new records
+            raise ValueError(f"write() forbidden on {self}, use update() instead")
+
         self.check_access('write')
         for field_name in vals:
             try:
@@ -3864,7 +4135,7 @@ class BaseModel(metaclass=MetaModel):
                 if field.store or field.type not in ('one2many', 'many2many'):
                     # Protect the field from being recomputed while being
                     # inversed. In the case of non-stored x2many fields, the
-                    # field's value may contain unexpeced new records (created
+                    # field's value may contain unexpected new records (created
                     # by command 0). Those new records are necessary for
                     # inversing the field, but should no longer appear if the
                     # field is recomputed afterwards. Not protecting the field
@@ -3875,11 +4146,9 @@ class BaseModel(metaclass=MetaModel):
 
         # force the computation of fields that are computed with some assigned
         # fields, but are not assigned themselves
-        to_compute = [field.name
-                      for field in protected
-                      if field.compute and field.name not in vals]
-        if to_compute:
-            self._recompute_recordset(to_compute)
+        for field in protected:
+            if field.compute and field.store and field.name not in vals:
+                field.recompute(self)
 
         # protect fields being written against recomputation
         with env.protecting(protected, self):
@@ -3902,8 +4171,6 @@ class BaseModel(metaclass=MetaModel):
             # sales order: the line's order before the modification, and the
             # line's order after the modification.
             self.modified(fnames_modifying_relations, before=True)
-
-            real_recs = self.filtered('id')
 
             for field, value in field_values:
                 field.write(self, value)
@@ -3928,17 +4195,17 @@ class BaseModel(metaclass=MetaModel):
 
             # validate non-inversed fields first
             inverse_fields = [f.name for fs in determine_inverses.values() for f in fs]
-            real_recs._validate_fields(vals, inverse_fields)
+            self._validate_fields(vals, inverse_fields)
 
             for fields in determine_inverses.values():
                 # write again on non-stored fields that have been invalidated from cache
                 for field in fields:
-                    if not field.store and (not field.inherited or field.type not in ('one2many', 'many2many')) and any(field._cache_missing_ids(real_recs)):
-                        field.write(real_recs, vals[field.name])
+                    if not field.store and (not field.inherited or field.type not in ('one2many', 'many2many')) and any(field._cache_missing_ids(self)):
+                        field.write(self, vals[field.name])
 
                 # inverse records that are not being computed
                 try:
-                    fields[0].determine_inverse(real_recs)
+                    fields[0].determine_inverse(self)
                 except AccessError as e:
                     if fields[0].inherited:
                         description = self.env['ir.model']._get(self._name).name
@@ -3951,14 +4218,14 @@ class BaseModel(metaclass=MetaModel):
                     raise
 
             # invalidate the cache
-            if real_recs and (cache_name := self._clear_cache_name) and (
+            if (cache_name := self._clear_cache_name) and (
                 self._clear_cache_on_fields is None
                 or not vals.keys().isdisjoint(self._clear_cache_on_fields)
             ):
                 self.env.transaction.invalidate_ormcache(cache_name)
 
             # validate inversed fields
-            real_recs._validate_fields(inverse_fields)
+            self._validate_fields(inverse_fields)
 
         if self._check_company_auto:
             self._check_company(list(vals))
@@ -4313,7 +4580,8 @@ class BaseModel(metaclass=MetaModel):
                     # computed stored fields with a column
                     # have to be computed before create
                     # s.t. required and constraints can be applied on those fields.
-                    vals[fname] = field.convert_to_write(record[fname], self)
+                    field_value = record.sudo()[fname] if field.compute_sudo else record[fname]
+                    vals[fname] = field.convert_to_write(field_value, self)
                     precomputed.add(field)
 
     @api.model
@@ -4507,19 +4775,27 @@ class BaseModel(metaclass=MetaModel):
                         ir_model.name,
                     ))
 
-            # update parent_path of all records and their descendants
+            # update parent_path of all records and their descendants. The
+            # descendants were matched with
+            #     AND child.parent_path LIKE concat(node.parent_path, '%')
+            # whose pattern comes from a column, so PostgreSQL gets no index
+            # bounds and scans the table. The range below selects the same rows
+            # from the index: parent_path ends with '/' and '0' is the next
+            # character, so left(parent_path, -1) || '0' closes the range. This
+            # holds because the column has the "C" collation: others, like
+            # glibc's en_US.UTF-8, ignore the '/' and sort '12/14/' after '120'.
             updated = dict(self.env.execute_query(SQL(
                 """ UPDATE %(table)s child
                     SET parent_path = concat(%(prefix)s, substr(child.parent_path,
                             length(node.parent_path) - length(node.id || '/') + 1))
                     FROM %(table)s node
                     WHERE node.id IN %(ids)s
-                    AND child.parent_path LIKE concat(node.parent_path, %(wildcard)s)
+                    AND child.parent_path >= node.parent_path
+                    AND child.parent_path < left(node.parent_path, -1) || '0'
                     RETURNING child.id, child.parent_path """,
                 table=SQL.identifier(self._table),
                 prefix=prefix,
                 ids=tuple(records.ids),
-                wildcard='%',
             )))
 
             # update the cache of updated nodes, and determine what to recompute
@@ -4753,6 +5029,7 @@ class BaseModel(metaclass=MetaModel):
         :param direction: one of ``SQL("ASC")``, ``SQL("DESC")``, ``SQL()``
         :param nulls: one of ``SQL("NULLS FIRST")``, ``SQL("NULLS LAST")``, ``SQL()``
         """
+        from .fields_properties import SQLWithSelection  # noqa: PLC0415
         # field_name is an expression
         fname, property_name = parse_field_expr(field_expr)
         field = self._fields.get(fname)
@@ -4784,9 +5061,12 @@ class BaseModel(metaclass=MetaModel):
             # order on many2one values
             terms = []
             nulls_code = nulls._sql_tuple[0]
+            # The null-ordering expression must be grouped too.
             if nulls_code == 'NULLS FIRST':
+                table._query._order_groupby.append(sql_field)
                 terms.append(SQL("%s IS NOT NULL", sql_field))
             elif nulls_code == 'NULLS LAST':
+                table._query._order_groupby.append(sql_field)
                 terms.append(SQL("%s IS NULL", sql_field))
 
             # LEFT JOIN the comodel table, in order to include NULL values, too
@@ -4807,8 +5087,11 @@ class BaseModel(metaclass=MetaModel):
             sql_field = sql_field[property_name]
         if field.type == 'boolean' and field not in self.env.registry.not_null_fields:
             sql_field = SQL("COALESCE(%s, FALSE)", sql_field)
-        elif field.type == 'selection':
-            sql_keys = list(field.get_values(self.env))
+        elif (
+            (field.type == 'selection' and not field.order_by_key)
+            or isinstance(sql_field, SQLWithSelection)
+        ):
+            sql_keys = list(field.get_values(self.env)) if field.type == 'selection' else sql_field.selection_keys
             sql_field = SQL("array_position(%s::text[], %s::text)", sql_keys, sql_field)
 
         table._query._order_groupby.append(sql_field)
@@ -4825,6 +5108,7 @@ class BaseModel(metaclass=MetaModel):
         *,
         active_test: bool = True,
         bypass_access: bool = False,
+        search_from_field: Field | None = None,
     ) -> Query:
         """
         Private implementation of search() method.
@@ -4841,14 +5125,15 @@ class BaseModel(metaclass=MetaModel):
 
         The `active_test` flag specifies whether to filter only active records.
         The `bypass_access` controls whether or not permissions should be
-        checked on the model and record rules should be applied.
+        checked on the model and access rules should be applied.
         """
         if self.env.su or bypass_access:
             sec_domain = Domain.TRUE
         else:
             sec_domain = self._access_domain('read')
             if sec_domain.is_false():
-                raise self._make_access_error_message('read', sec_domain)
+                self.browse().check_access('read')
+                domain = Domain.FALSE
 
         domain = Domain(domain)
         # inactive records unless they were explicitly asked for
@@ -4863,7 +5148,7 @@ class BaseModel(metaclass=MetaModel):
             domain = Domain(self._active_name, 'in', OrderedSet((True,))) & domain
 
         # build the query
-        domain = domain.optimize_full(self)
+        domain = domain.optimize_full(self, search_from_field=search_from_field)
         if domain.is_false():
             return self.browse()._as_query()
         query = Query(self)
@@ -4873,7 +5158,7 @@ class BaseModel(metaclass=MetaModel):
         # security access domain
         if not sec_domain.is_true():
             self_sudo = self.sudo().with_context(active_test=False)
-            sec_domain = sec_domain.optimize_full(self_sudo, search_domain=domain)
+            sec_domain = sec_domain.optimize_full(self_sudo, search_domain=domain, search_from_field=search_from_field)
             if sec_domain.is_false():
                 return self.browse()._as_query()
             if (
@@ -5036,7 +5321,7 @@ class BaseModel(metaclass=MetaModel):
             return
         query = Query(self)
         query.add_where(SQL("%s IN %s", SQL.identifier(self._table, 'id'), tuple(ids)))
-        # Use SKIP LOCKED instead of NOWAIT because the later aborts the
+        # Use SKIP LOCKED instead of NOWAIT because the latter aborts the
         # transaction and we do not want to use SAVEPOINTS.
         if allow_referencing:
             lock_sql = SQL("FOR NO KEY UPDATE SKIP LOCKED")
@@ -5108,7 +5393,7 @@ class BaseModel(metaclass=MetaModel):
         if not self.ids or not self[field_name]:
             return False
 
-        # must ignore 'active' flag, ir.rules, etc.
+        # must ignore 'active' flag, ir.access, etc.
         # direct recursive SQL query with cycle detection for performance
         self.flush_model([field_name])
         if field.type == 'many2many':
@@ -5351,30 +5636,16 @@ class BaseModel(metaclass=MetaModel):
             return list(self._ids)  # already real records
         return list(OriginIds(self._ids))
 
-    @property
-    @deprecated("Deprecated since 19.0, use self.env.cr directly")
-    def _cr(self):
-        return self.env.cr
-
-    @property
-    @deprecated("Deprecated since 19.0, use self.env.uid directly")
-    def _uid(self):
-        return self.env.uid
-
-    @property
-    @deprecated("Deprecated since 19.0, use self.env.context directly")
-    def _context(self):
-        return self.env.context
-
     #
     # Conversion methods
     #
 
+    @typing.final
     @api.private
     def ensure_one(self) -> Self:
         """Verify that the current recordset holds a single record.
 
-        :raise odoo.exceptions.ValueError: ``len(self) != 1``
+        :raise ValueError: if ``len(self) != 1``
         """
         try:
             # unpack to ensure there is only one value is faster than len when true and
@@ -5384,6 +5655,7 @@ class BaseModel(metaclass=MetaModel):
         except ValueError:
             raise ValueError("Expected singleton: %s" % self)
 
+    @typing.final
     @api.private
     def with_env(self, env: Environment) -> Self:
         """Return a new version of this recordset attached to the provided environment.
@@ -5393,6 +5665,7 @@ class BaseModel(metaclass=MetaModel):
         """
         return self.__class__(env, self._ids, self._prefetch_ids)
 
+    @typing.final
     @api.private
     def sudo(self, flag: bool = True) -> Self:
         """ Return a new version of this recordset with superuser mode enabled or
@@ -5402,7 +5675,7 @@ class BaseModel(metaclass=MetaModel):
         .. warning::
 
             Using ``sudo`` could cause data access to cross the
-            boundaries of record rules, possibly mixing records that
+            boundaries of access rules, possibly mixing records that
             are meant to be isolated (e.g. records from different
             companies in multi-company environments).
 
@@ -5459,6 +5732,7 @@ class BaseModel(metaclass=MetaModel):
 
         return self.with_context(allowed_company_ids=allowed_company_ids)
 
+    @typing.final
     @api.private
     def with_context(self, ctx: dict[str, typing.Any] | None = None, /, **overrides) -> Self:
         """ Return a new version of this recordset attached to an extended
@@ -5474,7 +5748,7 @@ class BaseModel(metaclass=MetaModel):
             r2 = records.with_context(key2=True)
             # -> r2.env.context is {'key1': True, 'key2': True}
 
-        .. note:
+        .. note::
 
             The returned recordset has the same prefetch object as ``self``.
         """  # noqa: RST210
@@ -5490,6 +5764,7 @@ class BaseModel(metaclass=MetaModel):
             context['allowed_company_ids'] = self.env.context['allowed_company_ids']
         return self.with_env(self.env(context=context))
 
+    @typing.final
     @api.private
     def with_prefetch(self, prefetch_ids: Reversible[IdType] | None = None) -> Self:
         """ Return a new version of this recordset that uses the given prefetch ids,
@@ -5499,6 +5774,7 @@ class BaseModel(metaclass=MetaModel):
             prefetch_ids = self._ids
         return self.__class__(self.env, self._ids, prefetch_ids)
 
+    @typing.final
     def _update_cache(self, values: ValuesType, validate: bool = True) -> None:
         """ Update the cache of ``self`` with ``values``.
 
@@ -5519,7 +5795,7 @@ class BaseModel(metaclass=MetaModel):
 
             # set inverse fields on new records in the comodel
             if field.relational:
-                inv_recs = self[field.name].filtered(lambda r: not r.id)
+                inv_recs = field.convert_to_record(value, self).filtered(lambda r: not r.id)
                 if not inv_recs:
                     continue
                 # we need to adapt the value of the inverse fields to integrate self into it:
@@ -5527,15 +5803,7 @@ class BaseModel(metaclass=MetaModel):
                 for invf in self.pool.field_inverses[field]:
                     invf._update_inverse(inv_recs, self)
 
-    def _convert_to_record(self, values):
-        """ Convert the ``values`` dictionary from the cache format to the
-        record format.
-        """
-        return {
-            name: self._fields[name].convert_to_record(value, self)
-            for name, value in values.items()
-        }
-
+    @typing.final
     def _convert_to_write(self, values):
         """ Convert the ``values`` dictionary into the format of :meth:`write`. """
         fields = self._fields
@@ -5560,6 +5828,7 @@ class BaseModel(metaclass=MetaModel):
     def mapped[T](self, func: Callable[[Self], T]) -> list[T] | BaseModel:
         ...
 
+    @typing.final
     @api.private
     def mapped[T](self, func: str | Callable[[Self], T]) -> list | BaseModel:
         """Apply ``func`` on all records in ``self``, and return the result as a
@@ -5615,7 +5884,7 @@ class BaseModel(metaclass=MetaModel):
             return vals if isinstance(vals, BaseModel) else []
 
     @api.private
-    def filtered(self, func: str | Callable[[Self], bool] | Domain) -> Self:
+    def filtered(self, func: str | Callable[[Self], object] | Domain) -> Self:
         """Return the records in ``self`` satisfying ``func``.
 
         :param func: a function, Domain or a dot-separated sequence of field names
@@ -5632,24 +5901,61 @@ class BaseModel(metaclass=MetaModel):
         if not func:
             # align with mapped()
             return self
-
-        if callable(func):
-            # normal function
-            pass
-        elif isinstance(func, str):
-            if '.' in func:
-                seq_fnames = func
-                func = lambda record: any(record.mapped(seq_fnames))  # noqa: E731
-            else:
-                # avoid costly mapped
-                func = self._fields[func].__get__
-        elif isinstance(func, Domain):
+        if isinstance(func, Domain):
             return self.filtered_domain(func)
-        else:
-            raise TypeError(f"Invalid function {func!r} to filter on {self._name}")
 
+        func = self._get_predicate(func)
         ids = tuple(id_ for id_, rec in zip(self._ids, self) if func(rec))
         return self.__class__(self.env, ids, self._prefetch_ids)
+
+    @api.private
+    def partitioned(self, *predicates: str | Callable[[Self], object] | Domain | None) -> tuple[Self, ...]:
+        """Split the records of ``self`` according to ``predicates``, returning
+        ``len(predicates) + 1`` recordsets. Each record is put in the recordset
+        of the first predicate it satisfies, or in the last recordset if it
+        satisfies none of them. All the resulting recordsets are guaranteed to
+        be part of the same prefetch-set.
+
+        :param predicates: anything accepted by :meth:`filtered`
+
+        .. code-block:: python3
+
+            invoices, posted, others = moves.partitioned(
+                lambda m: m.is_invoice(),
+                Domain('state', '=', 'posted'),  # posted non-invoices
+            )
+        """
+        predicates = [self._get_predicate(predicate) for predicate in predicates]
+        partitions = [[] for _ in range(len(predicates) + 1)]
+        for record in self:
+            for ids, predicate in zip(partitions, predicates):
+                if predicate(record):
+                    ids.append(record._ids[0])
+                    break
+            else:
+                partitions[-1].append(record._ids[0])
+
+        cls, env, prefetch_ids = self.__class__, self.env, self._prefetch_ids
+        return tuple(cls(env, tuple(ids), prefetch_ids) for ids in partitions)
+
+    def _get_predicate(self, func: str | Callable[[Self], object] | Domain | None) -> Callable[[Self], object]:
+        """Return a function mapping a single record to a value tested for
+        truthiness, from anything accepted by :meth:`filtered`.
+        """
+        if not func:
+            # align with filtered()
+            return lambda record: True
+        if isinstance(func, Domain):
+            return func._as_predicate(self)
+        if callable(func):
+            # normal function
+            return func
+        if isinstance(func, str):
+            if '.' in func:
+                return lambda record: any(record.mapped(func))
+            # avoid costly mapped
+            return self._fields[func].__get__
+        raise TypeError(f"Invalid function {func!r} to filter on {self._name}")
 
     @typing.overload
     def grouped(self, key: str) -> dict[typing.Any, Self]:
@@ -5659,6 +5965,7 @@ class BaseModel(metaclass=MetaModel):
     def grouped[T](self, key: Callable[[Self], T]) -> dict[T, Self]:
         ...
 
+    @typing.final
     @api.private
     def grouped[T](self, key: str | Callable[[Self], T]) -> dict[typing.Any, Self]:
         """Eagerly groups the records of ``self`` by the ``key``, returning a
@@ -5781,11 +6088,72 @@ class BaseModel(metaclass=MetaModel):
         ]
         return lambda rec: tuple(fn(rec) for fn in item_makers)
 
+    @typing.final
     @api.private
     def update(self, values: ValuesType) -> None:
         """ Update the records in ``self`` with ``values``. """
-        for name, value in values.items():
-            self[name] = value
+        if not self._ids or not values:
+            return
+
+        env = self.env
+        fields = self._fields
+
+        # group updates by ids {ids: [(field, value)]} for new and real records
+        new_updates = defaultdict(list)
+        real_updates = defaultdict(list)
+
+        for fname, value in values.items():
+            field = fields[fname]
+            ids = self._ids
+
+            if ((protected_ids := env._protected.get(field, ())) and
+                (protected_ids := tuple(id_ for id_ in ids if id_ in protected_ids))
+            ):
+                # records being computed: no business logic, no recomputation
+                protected_records = self.__class__(env, protected_ids, self._prefetch_ids)
+                field.write(protected_records, value)
+                if len(protected_ids) == len(ids):
+                    continue
+                ids = tuple(id_ for id_ in ids if id_ not in protected_ids)
+
+            new_ids = tuple(id_ for id_ in ids if not id_)
+            if new_ids:
+                new_updates[new_ids].append((field, value))
+                if len(new_ids) == len(ids):
+                    continue
+                ids = tuple(id_ for id_ in ids if id_)
+
+            real_updates[ids].append((field, value))
+
+        # new records: no business logic
+        for ids, field_vals in new_updates.items():
+            new_records = self.__class__(env, ids, self._prefetch_ids)
+            fields_to_protect = OrderedSet(
+                f
+                for field, _ in field_vals
+                for f in env.registry.field_computed.get(field, (field,))
+            )
+            with env.protecting(fields_to_protect, new_records):
+                new_records.modified(
+                    [field.name for field, _ in field_vals if field.relational], before=True,
+                )
+                for field, value in field_vals:
+                    field.write(new_records, value)
+                new_records.modified([field.name for field, _ in field_vals])
+
+            # special case: also assign parent records if they are new
+            for field, value in field_vals:
+                if field.inherited:
+                    parents = new_records[field.related.split('.')[0]]
+                    parents.filtered(lambda r: not r.id)[field.name] = value
+
+        # base case: full business logic
+        for ids, field_vals in real_updates.items():
+            records = self.__class__(env, ids, self._prefetch_ids)
+            records.write({
+                field.name: field.convert_to_write(value, records)
+                for field, value in field_vals
+            })
 
     @api.private
     def flush_model(self, fnames: Collection[str] | None = None) -> None:
@@ -5796,9 +6164,18 @@ class BaseModel(metaclass=MetaModel):
 
         :param fnames: optional iterable of field names to flush
         """
-        self._recompute_model(fnames)
+        if fnames is None:
+            fields = self._fields.values()
+        else:
+            fields = [self._fields[fname] for fname in fnames]
+        tocompute = self.env.transaction.tocompute
+        for field in fields:
+            if field.compute and field.store and (ids := tocompute.get(field)):
+                # do not force recomputation on new records; those will be
+                # recomputed by accessing the field on the records
+                field.recompute(self.browse(id_ for id_ in ids if id_))
         dirty_fields = self.env._field_dirty
-        if fnames is None or any(self._fields[fname] in dirty_fields for fname in fnames):
+        if fnames is None or any(field in dirty_fields for field in fields):
             self._flush()
 
     @api.private
@@ -5812,11 +6189,15 @@ class BaseModel(metaclass=MetaModel):
         """
         if not self:
             return
-        self._recompute_recordset(fnames)
         if fnames is None:
             fields = self._fields.values()
         else:
             fields = [self._fields[fname] for fname in fnames]
+        # do not force recomputation on new records; those will be
+        # recomputed by accessing the field on the records
+        for field in fields:
+            if field.compute and field.store:
+                field.recompute(self.browse(id_ for id_ in self._ids if id_))
         ids = set(self._ids)
         dirty_fields = self.env._field_dirty
         if not all(ids.isdisjoint(dirty_fields.get(field, ())) for field in fields):
@@ -5936,7 +6317,7 @@ class BaseModel(metaclass=MetaModel):
             yield cls(env, (id_,), prefetch_ids)
 
     def __reversed__(self) -> Iterator[Self]:
-        """ Return an reversed iterator over ``self``. """
+        """ Return a reversed iterator over ``self``. """
         # same as __iter__ but reversed
         ids = self._ids
         size = len(ids)
@@ -5976,11 +6357,12 @@ class BaseModel(metaclass=MetaModel):
                 raise TypeError(f"inconsistent models in: {self} + {other}")
             if other:
                 ids = self._ids + other._ids
-                return self.__class__(self.env, ids, Prefetch.union(ids, self._prefetch_ids, other._prefetch_ids))
+                return self.__class__(self.env, ids, Prefetch.union(self._prefetch_ids, other._prefetch_ids))
         except AttributeError:
             raise TypeError(f"unsupported operand types in: {self} + {other!r}")
         return self
 
+    @typing.final
     @api.private
     def concat(self, it: Iterable[Self] = (), /, *args: Self) -> Self:
         """ Return the concatenation of ``self`` with all the arguments (in
@@ -6006,7 +6388,7 @@ class BaseModel(metaclass=MetaModel):
         if len(prefetch_ids_list) == 1:
             prefetch_ids = prefetch_ids_list[0]
         else:
-            prefetch_ids = Prefetch.union(ids, *prefetch_ids_list)
+            prefetch_ids = Prefetch.union(*prefetch_ids_list)
         return self.__class__(self.env, ids, prefetch_ids)
 
     def __sub__(self, other) -> Self:
@@ -6018,7 +6400,7 @@ class BaseModel(metaclass=MetaModel):
                 raise TypeError(f"inconsistent models in: {self} - {other}")
             other_ids = set(other._ids)
             ids = tuple(id_ for id_ in self._ids if id_ not in other_ids)
-            return self.__class__(self.env, ids, Prefetch.union(ids, self._prefetch_ids))
+            return self.__class__(self.env, ids, self._prefetch_ids)
         except AttributeError:
             raise TypeError(f"unsupported operand types in: {self} - {other!r}")
 
@@ -6031,7 +6413,7 @@ class BaseModel(metaclass=MetaModel):
                 raise TypeError(f"inconsistent models in: {self} & {other}")
             other_ids = set(other._ids)
             ids = tuple({id_: None for id_ in self._ids if id_ in other_ids})
-            return self.__class__(self.env, ids, Prefetch.union(ids, self._prefetch_ids))
+            return self.__class__(self.env, ids, self._prefetch_ids)
         except AttributeError:
             raise TypeError(f"unsupported operand types in: {self} & {other!r}")
 
@@ -6044,11 +6426,12 @@ class BaseModel(metaclass=MetaModel):
                 raise TypeError(f"inconsistent models in: {self} | {other}")
             if other:
                 ids = tuple(dict.fromkeys(self._ids + other._ids))
-                return self.__class__(self.env, ids, Prefetch.union(ids, self._prefetch_ids, other._prefetch_ids))
+                return self.__class__(self.env, ids, Prefetch.union(self._prefetch_ids, other._prefetch_ids))
         except AttributeError:
             raise TypeError(f"unsupported operand types in: {self} | {other!r}")
         return self
 
+    @typing.final
     @api.private
     def union(self, it: Iterable[Self] = (), /, *args: Self) -> Self:
         """ Return the union of ``self`` with all the arguments (in linear time
@@ -6074,7 +6457,7 @@ class BaseModel(metaclass=MetaModel):
         if len(prefetch_ids_list) == 1:
             prefetch_ids = prefetch_ids_list[0]
         else:
-            prefetch_ids = Prefetch.union(ids, *prefetch_ids_list)
+            prefetch_ids = Prefetch.union(*prefetch_ids_list)
         return self.__class__(self.env, ids, prefetch_ids)
 
     def __eq__(self, other):
@@ -6160,16 +6543,13 @@ class BaseModel(metaclass=MetaModel):
             return self._fields[key].__get__(self)
         if isinstance(key, slice):
             ids = self._ids[key]
-            prefetch_ids = Prefetch.union(ids, self._prefetch_ids)
         else:
             ids = (self._ids[key],)
-            prefetch_ids = self._prefetch_ids
-        return self.__class__(self.env, ids, prefetch_ids)
+        return self.__class__(self.env, ids, self._prefetch_ids)
 
     def __setitem__(self, key: str, value: typing.Any):
         """ Assign the field ``key`` to ``value`` in record ``self``. """
-        # important: one must call the field's setter
-        return self._fields[key].__set__(self, value)
+        self.update({key: value})
 
     #
     # Cache and recomputation management
@@ -6193,7 +6573,24 @@ class BaseModel(metaclass=MetaModel):
         """
         if flush:
             self.flush_model(fnames)
-        self._invalidate_cache(fnames)
+
+        if fnames is None:
+            fields = self._fields.values()
+        else:
+            fields = [self._fields[fname] for fname in fnames]
+
+        env = self.env
+        for field in fields:
+            field._invalidate_cache(env)
+            if field.type == 'one2many':
+                # skip invalidation of inverse for o2m fields
+                # (o2m is "computed" from m2o)
+                continue
+            for invf in self.pool.field_inverses[field]:
+                if flush:
+                    self.env[invf.model_name].flush_model([invf.name])
+                invf._invalidate_cache(env)
+        self.env.transaction.invalidate_access_cache(self._name)
 
     @api.private
     def invalidate_recordset(self, fnames: Collection[str] | None = None, flush: bool = True) -> None:
@@ -6206,13 +6603,11 @@ class BaseModel(metaclass=MetaModel):
             It is ``True`` by default, which ensures cache consistency.
             Do not use this parameter unless you know what you are doing.
         """
+        if not self._ids:  # Avoid invalidating field_inverses for no reason
+            return
+
         if flush:
             self.flush_recordset(fnames)
-        self._invalidate_cache(fnames, self._ids)
-
-    def _invalidate_cache(self, fnames: Collection[str] | None = None, ids: Sequence[IdType] | None = None) -> None:
-        if ids is not None and not ids:  # Avoid invalidating field_inverses for no reason
-            return
 
         if fnames is None:
             fields = self._fields.values()
@@ -6221,16 +6616,62 @@ class BaseModel(metaclass=MetaModel):
 
         env = self.env
         for field in fields:
-            field._invalidate_cache(env, ids)
+            field._invalidate_cache(env, self._ids)
             if field.type == 'one2many':
                 # skip invalidation of inverse for o2m fields
                 # (o2m is "computed" from m2o)
                 continue
             for invf in self.pool.field_inverses[field]:
-                self.env[invf.model_name].flush_model([invf.name])
+                if flush:
+                    self.env[invf.model_name].flush_model([invf.name])
                 invf._invalidate_cache(env)
         self.env.transaction.invalidate_access_cache(self._name)
 
+    @typing.final
+    @api.private
+    def mark_to_compute(self, fnames: Collection[str]) -> None:
+        """ Mark the fields ``fnames`` to be recomputed on ``self``, together
+        with all the fields that depend on them.
+
+        Stored computed fields are marked to compute, and non-stored computed
+        fields are invalidated from the cache; both are effectively recomputed
+        when accessed (or flushed, for stored ones).
+
+        This is useful when a value changed without the ORM noticing it, for
+        instance when the result of a compute method depends on data that is
+        not declared as a dependency.
+
+        Records that are protected for a field (see
+        :meth:`~odoo.api.Environment.protecting`) keep their value for that
+        field. The fields depending on it are marked anyway, even when the
+        field is protected on all the records.
+
+        :raise ValueError: if a field is not computed
+        """
+        if not self:
+            return
+
+        fields = [self._fields[fname] for fname in fnames]
+        if f := next((field for field in fields if not field.compute), None):
+            raise ValueError(f"mark_to_compute() called with non-computed field {f}")
+
+        self.modified(fnames, before=True)
+
+        for field in fields:
+            # recompute non-protected records only
+            if protected_ids := self.env._protected.get(field):
+                records = self.browse(id_ for id_ in self._ids if id_ not in protected_ids)
+            else:
+                records = self
+            if records:
+                if field.store:
+                    self.env.add_to_compute(field, records)
+                else:
+                    records.invalidate_recordset([field.name], flush=False)
+
+        self.modified([field.name for field in fields if self.pool.is_modifying_relations(field)])
+
+    @typing.final
     @api.private
     def modified(self, fnames: Collection[str], create: bool = False, before: bool = False) -> None:
         """ Notify that fields will be or have been modified on ``self``. This
@@ -6274,7 +6715,7 @@ class BaseModel(metaclass=MetaModel):
         else:
             # When called after modification, one should traverse backwards
             # dependencies by taking into account all fields already known to
-            # be recomputed.  In that case, we mark fieds to compute as soon as
+            # be recomputed.  In that case, we mark fields to compute as soon as
             # possible.
             marked = {}
             tomark = self.env.transaction.tocompute
@@ -6316,6 +6757,7 @@ class BaseModel(metaclass=MetaModel):
                 records = self.env[field.model_name].browse(ids)
                 self.env.add_to_compute(field, records)
 
+    @typing.final
     def _modified(self, fields: list[Field], create: bool) -> Iterable[tuple[Field, BaseModel, bool]]:
         """ Return an iterator traversing a tree of field triggers on ``self``,
         traversing backwards field dependencies along the way, and yielding
@@ -6338,6 +6780,7 @@ class BaseModel(metaclass=MetaModel):
 
         return self.sudo().with_context(active_test=False)._modified_triggers(tree, create)
 
+    @typing.final
     def _modified_triggers(self, tree: TriggerTree, create: bool = False) -> Iterable[tuple[Field, BaseModel, bool]]:
         """ Return an iterator traversing a tree of field triggers on ``self``,
         traversing backwards field dependencies along the way, and yielding
@@ -6389,8 +6832,7 @@ class BaseModel(metaclass=MetaModel):
                             records = records.browse(it and NewId(it) for it in records._ids)
                         break
             else:
-                new_records = self.filtered(lambda r: not r.id)
-                real_records = self - new_records
+                new_records, real_records = self.partitioned(lambda r: not r.id)
                 records = model.browse()
                 if real_records:
                     records = model.search([(field.name, 'in', real_records.ids)], order='id')
@@ -6401,48 +6843,6 @@ class BaseModel(metaclass=MetaModel):
                     records |= cache_records.filtered(lambda r: not set(r[field.name]._ids).isdisjoint(new_ids))
 
             yield from records._modified_triggers(subtree)
-
-    def _recompute_model(self, fnames: Collection[str] | None = None) -> None:
-        """ Process the pending computations of the fields of ``self``'s model.
-
-        :param fnames: optional iterable of field names to compute
-        """
-        if fnames is None:
-            fields = self._fields.values()
-        else:
-            fields = [self._fields[fname] for fname in fnames]
-
-        for field in fields:
-            if field.compute and field.store:
-                self._recompute_field(field)
-
-    def _recompute_recordset(self, fnames: Collection[str] | None = None) -> None:
-        """ Process the pending computations of the fields of the records in ``self``.
-
-        :param fnames: optional iterable of field names to compute
-        """
-        if fnames is None:
-            fields = self._fields.values()
-        else:
-            fields = [self._fields[fname] for fname in fnames]
-
-        for field in fields:
-            if field.compute and field.store:
-                self._recompute_field(field, self._ids)
-
-    def _recompute_field(self, field: Field, ids: Sequence[IdType] | None = None) -> None:
-        ids_to_compute = self.env.transaction.tocompute.get(field, ())
-        if ids is None:
-            ids = ids_to_compute
-        else:
-            ids = [id_ for id_ in ids if id_ in ids_to_compute]
-        if not ids:
-            return
-
-        # do not force recomputation on new records; those will be
-        # recomputed by accessing the field on the records
-        records = self.browse(tuple(id_ for id_ in ids if id_))
-        field.recompute(records)
 
     #
     # Generic onchange method
@@ -6477,9 +6877,6 @@ class BaseModel(metaclass=MetaModel):
                     res['warning'].get('message') or "",
                     res['warning'].get('type') or "",
                 ))
-
-    def onchange(self, values: dict, field_names: list[str], fields_spec: dict) -> dict:
-        raise NotImplementedError("onchange() is implemented in module 'web'")
 
     def _get_placeholder_filename(self, field: str) -> bool:
         """ Returns the filename of the placeholder to use,

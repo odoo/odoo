@@ -14,7 +14,7 @@ class CrmLead(models.Model):
 
     partner_latitude = fields.Float('Latitude', digits=(10, 7))
     partner_longitude = fields.Float('Longitude', digits=(10, 7))
-    partner_assigned_id = fields.Many2one('res.partner', 'Assigned Partner', tracking=True, domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]", index='btree_not_null')
+    partner_assigned_id = fields.Many2one('res.partner', 'Assigned Partner', tracking=True, ui_domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]", index='btree_not_null')
     partner_declined_ids = fields.Many2many(
         'res.partner',
         'crm_lead_declined_partner',
@@ -43,9 +43,15 @@ class CrmLead(models.Model):
 
     def _get_partner_email_update(self, force_void=True):
         self.ensure_one()
-        if self.env.user and self.env.user._is_portal() and self.partner_id.user_id:
+        if 'lead_no_partner_update' in self.env.context:
             return False
         return super()._get_partner_email_update(force_void)
+
+    def _get_partner_phone_update(self, force_void=True):
+        self.ensure_one()
+        if 'lead_no_partner_update' in self.env.context:
+            return False
+        return super()._get_partner_phone_update(force_void)
 
     def write(self, vals):
         if self.env.user._is_portal() and not self.env.su:
@@ -76,8 +82,7 @@ class CrmLead(models.Model):
             set (see method 'assign_geo_localize' and 'search_geo_partner'). So for leads that does not
             have country set, we show the notification, and for the rest, we geo-localize them.
         """
-        leads_with_country = self.filtered(lambda lead: lead.country_id)
-        leads_without_country = self - leads_with_country
+        leads_with_country, leads_without_country = self.partitioned(lambda lead: lead.country_id)
         if leads_without_country:
             self.env.user._bus_send('simple_notification', {
                 'type': 'danger',
@@ -283,7 +288,7 @@ class CrmLead(models.Model):
             'city', 'zip', 'state_id', 'country_id']
         if any([key not in fields for key in values]):
             raise UserError(_("Not allowed to update the following field(s): %s.", ", ".join([key for key in values if not key in fields])))
-        return self.sudo().write(values)
+        return self.sudo().with_context(lead_no_partner_update=True).write(values)
 
     def update_stage_from_portal(self, stage_id):
         """ Allow portal users to update the stage of their assigned leads """

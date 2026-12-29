@@ -30,11 +30,55 @@
             </field>
         </record>
 
+        <record id="action_install_barcode" model="ir.actions.server">
+            <field name="name">Install Barcode</field>
+            <field name="model_id" ref="stock.model_stock_picking_type"/>
+            <field name="binding_model_id" ref="stock.model_stock_picking_type"/>
+            <field name="state">code</field>
+            <field name="code">
+                action = model.action_redirect_to_barcode_installation()
+            </field>
+        </record>
+
+        <record id="stock_picking_view_help" model="ir.ui.view">
+            <field name="name">stock.picking.help</field>
+            <field name="model">stock.picking</field>
+            <field name="arch" type="xml">
+                <help data_method="get_help_data">
+                    <p name="top_help_message" class="o_view_nocontent_smiling_face o_view_nocontent_stock">
+                        <t name="receipt_message" invisible="data.get('picking_type_code') != 'incoming'">
+                            No receipts yet! Create a new one.
+                        </t>
+                        <t name="delivery_message" invisible="data.get('picking_type_code') != 'outgoing'">
+                            No delivery to do!
+                        </t>
+                        <t name="transfer_message" invisible="data.get('picking_type_code') in ['incoming', 'outgoing']">
+                            No transfer found. Let's create one!
+                        </t>
+                    </p>
+                    <p name="bottom_help_message" class="text-muted">
+                        <t name="receipt_message" invisible="data.get('picking_type_code') != 'incoming'">
+                            Reduce stockouts with alerts, barcode app, replenishment propositions,
+                            locations management traceability, quality control, etc.
+                        </t>
+                        <t name="delivery_message" invisible="data.get('picking_type_code') != 'outgoing'"/>
+                        <t name="transfer_message" invisible="data.get('picking_type_code') in ['incoming', 'outgoing']">
+                            Transfers allow you to move products from one location to another.
+                        </t>
+                    </p>
+                    <p name="footer_help_message" class="text-muted">
+                        <br/>
+                        Want to speed up operations? <a class="btn-link" name="%(stock.action_install_barcode)d" type="action" role="button">Install</a> the barcode app
+                    </p>
+                </help>
+            </field>
+        </record>
+
         <record model="ir.ui.view" id="stock_picking_kanban">
             <field name="name">stock.picking.kanban</field>
             <field name="model">stock.picking</field>
             <field name="arch" type="xml">
-                <kanban class="o_kanban_mobile" sample="1">
+                <kanban class="o_kanban_mobile" sample="1" help_id="%(stock.stock_picking_view_help)d">
                     <field name="scheduled_date"/>
                     <field name="picking_type_id"/>
                     <progressbar field="activity_state" colors='{"planned": "success", "today": "warning", "overdue": "danger"}'/>
@@ -67,11 +111,11 @@
             <field name="name">stock.picking.list</field>
             <field name="model">stock.picking</field>
             <field name="arch" type="xml">
-                <list string="Picking list" multi_edit="1" sample="1" js_class="stock_list_view">
+                <list string="Picking list" multi_edit="1" sample="1" help_id="%(stock.stock_picking_view_help)d">
                     <header>
-                        <button name="action_assign" type="object" string="Reserve"/>
+                        <button name="action_assign" type="object" string="Reserve" invisible="context.get('hide_list_header')"/>
                     </header>
-                    <field name="company_id" column_invisible="True"/>
+                    <field name="company_id" column_invisible="True"/> <!-- loaded for multi-company logic; the visible company_id column below is a separate field instance -->
                     <field name="priority" optional="show" widget="priority" nolabel="1" width="20px"/>
                     <field name="name" width="110px" decoration-bf="1"/>
                     <field name="location_id" options="{'no_create': True}" string="From" groups="stock.group_stock_multi_locations" optional="show" readonly="state == 'done'"/>
@@ -80,8 +124,6 @@
                     <field name="is_signed" string="Signed" optional="hide" groups="stock.group_stock_sign_delivery"/>
                     <field name="user_id" optional="hide" widget="many2one_avatar_user" readonly="state in ['cancel', 'done']"/>
                     <field name="scheduled_date" optional="show" widget="relative_date" invisible="state in ('done', 'cancel')" readonly="1"/>
-                    <field name="picking_type_code" column_invisible="True"/>
-                    <field name="products_availability_state" column_invisible="True" options='{"lazy": true}'/>
                     <field name="products_availability" options='{"lazy": true}'
                         optional="hide"
                         invisible="picking_type_code not in ('outgoing', 'internal') or state not in ['confirmed', 'waiting', 'assigned']"
@@ -92,6 +134,9 @@
                     <field name="date_done" string="Effective Date" optional="hide"/>
                     <field name="origin" optional="show" readonly="state in ['cancel', 'done']"/>
                     <field name="backorder_id" optional="hide"/>
+                    <field name="weight" optional="hide"/>
+                    <field name="shipping_weight" sum="Total Shipping Weight" string="Shipping Weight" optional="hide"/>
+                    <field name="shipping_volume" sum="Total Shipping Volume" string="Shipping Volume" optional="hide"/>
                     <field name="picking_type_id" options="{'no_quick_create': True}" optional="hide"/>
                     <field name="batch_id" optional="show"
                            groups="stock.group_stock_picking_batch"
@@ -117,13 +162,24 @@
         </record>
 
         <record id="stock_picking_view_batch_tree_ref" model="ir.ui.view">
-            <field name="name">stock.picking.view.list.inherit.stock.picking.batch</field>
+            <field name="name">stock.picking.list.inherit.stock.picking.batch</field>
             <field name="model">stock.picking</field>
             <field name="inherit_id" ref="stock.vpicktree"/>
             <field name="mode">primary</field>
             <field name="arch" type="xml">
                 <xpath expr="//list" position="attributes">
                     <attribute name="default_order">batch_sequence</attribute>
+                    <attribute name="create">False</attribute>
+                    <attribute name="help_id"></attribute>
+                </xpath>
+                <xpath expr="//list" position="inside">
+                    <control>
+                        <create string="Add a transfer" context="{'list_view_ref': 'stock.stock_picking_view_list_create_from_batch'}"/>
+                        <button name="stock.action_add_move_lines"
+                            type="action"
+                            string="Add a move line"
+                            class="px-4 btn-link"/>
+                    </control>
                 </xpath>
                 <field name="company_id" position="before">
                     <field name="batch_sequence" widget="handle"/>
@@ -139,17 +195,36 @@
             </field>
         </record>
 
+        <record id="stock_picking_view_list_create_from_batch" model="ir.ui.view">
+            <field name="name">stock.picking.view.list.create.from.batch</field>
+            <field name="model">stock.picking</field>
+            <field name="mode">primary</field>
+            <field name="inherit_id" ref="stock.stock_picking_view_batch_tree_ref"/>
+            <field name="arch" type="xml">
+                <field name="location_id" position="replace">
+                    <field name="location_id" string="From" groups="stock.group_stock_multi_locations" column_invisible="context.get('picking_type_code') == 'incoming'"/>
+                    <field name="location_id" string="From" groups="stock.group_stock_multi_locations" column_invisible="context.get('picking_type_code') != 'incoming'" optional="hide"/>
+                </field>
+                <field name="location_dest_id" position="replace">
+                    <field name="location_dest_id" string="To" groups="stock.group_stock_multi_locations" column_invisible="context.get('picking_type_code') == 'outgoing'"/>
+                    <field name="location_dest_id" string="To" groups="stock.group_stock_multi_locations" column_invisible="context.get('picking_type_code') != 'outgoing'" optional="hide"/>
+                </field>
+            </field>
+        </record>
+
         <record id="view_picking_form" model="ir.ui.view">
             <field name="name">stock.picking.form</field>
             <field name="model">stock.picking</field>
             <field eval="12" name="priority"/>
             <field name="arch" type="xml">
-                <form string="Transfer">
+                <form string="Transfer" js_class="picking_from_controller">
                 <header>
                     <button name="action_confirm" invisible="state != 'draft'" string="Mark as To Do" type="object" class="oe_highlight" groups="base.group_user" data-hotkey="q"/>
                     <button name="action_assign" invisible="not show_check_availability" string="Reserve" type="object" class="oe_highlight" groups="base.group_user" data-hotkey="w"/>
-                    <button name="button_validate" invisible="state in ('draft', 'confirmed', 'done', 'cancel')" string="Validate" type="object" class="oe_highlight" groups="stock.group_stock_user" data-hotkey="v"/>
-                    <button name="button_validate" invisible="state in ('waiting', 'assigned', 'done', 'cancel')" string="Validate" type="object" groups="stock.group_stock_user" class="o_btn_validate" data-hotkey="v"/>
+                    <button name="button_validate" string="Validate" type="object" class="oe_highlight" groups="stock.group_stock_user" data-hotkey="v"
+                            invisible="validate_button_style != 'primary'"/>
+                    <button name="button_validate" string="Validate" type="object" class="btn-secondary" groups="stock.group_stock_user" data-hotkey="v"
+                            invisible="validate_button_style != 'secondary'"/>
                     <widget name="signature" string="Sign" highlight="1"
                             invisible="not id or picking_type_code != 'outgoing' or state != 'done' or is_signed"
                             full_name="partner_id" groups="stock.group_stock_sign_delivery"/>
@@ -160,8 +235,8 @@
                     <button name="%(action_report_delivery)d" string="Print" invisible="state != 'done'" type="action" groups="base.group_user" data-hotkey="o"/>
                     <button name="action_return" string="Return" invisible="not show_return or state != 'done'" type="object" groups="base.group_user" data-hotkey="k"/>
                     <button name="action_exchange" string="Exchange" invisible="show_return or state not in ('assigned', 'done')" type="object" groups="base.group_user"/>
-                    <field name="state" widget="stock_picking_locked_statusbar" invisible="picking_type_code != 'incoming'" statusbar_visible="draft,assigned,done"/>
-                    <field name="state" widget="stock_picking_locked_statusbar" invisible="picking_type_code == 'incoming'" statusbar_visible="draft,confirmed,assigned,done"/>
+                    <field name="state" widget="locked_statusbar" invisible="picking_type_code != 'incoming'" statusbar_visible="draft,assigned,done"/>
+                    <field name="state" widget="locked_statusbar" invisible="picking_type_code == 'incoming'" statusbar_visible="draft,confirmed,assigned,done"/>
                     <button name="action_cancel" invisible="state not in ('assigned', 'confirmed', 'draft', 'waiting')" string="Cancel" groups="base.group_user" type="object" confirm="Are you sure you want to cancel this transfer?" data-hotkey="x"/>
                     <button name="action_toggle_is_locked" string="Lock" groups="stock.group_stock_manager" type="object" invisible="is_locked or state == 'cancel'" class="btn btn-primary"/>
                     <button name="action_toggle_is_locked" string="Unlock" groups="stock.group_stock_manager" type="object" invisible="not is_locked or state not in ('done', 'cancel')"/>
@@ -180,14 +255,14 @@
                             class="oe_stat_button" icon="height"
                             invisible="not has_scrap_move"/>
                         <button name="action_see_packages" string="Packages" type="object"
-                            class="oe_stat_button" icon="inventory_2"
+                            class="oe_stat_button" icon="package_2"
                             invisible="state == 'done' or not packages_count" groups="stock.group_tracking_lot">
                             <div class="o_stat_info">
                                 <span class="o_stat_text">Packages</span>
                             </div>
                         </button>
                         <button name="action_see_package_histories" string="Packages" type="object"
-                            class="oe_stat_button" icon="inventory_2"
+                            class="oe_stat_button" icon="package_2"
                             invisible="state != 'done' or not packages_count" groups="stock.group_tracking_lot">
                             <div class="o_stat_info">
                                 <span class="o_stat_text">Packages</span>
@@ -266,8 +341,8 @@
                             <field name="picking_type_id" options="{'no_open': True, 'no_quick_create': True}"
                                    readonly="state in ('done', 'cancel')"
                                    domain="[('code', 'in', ('incoming', 'outgoing', 'internal'))]" />
-                            <field name="location_id" groups="!stock.group_stock_multi_locations" invisible="1" readonly="state == 'done'"/>
-                            <field name="location_dest_id" groups="!stock.group_stock_multi_locations" invisible="1" readonly="state == 'done'"/>
+                            <field name="location_id" groups="!stock.group_stock_multi_locations" invisible="1" readonly="state == 'done'"/> <!-- kept to provide default source location value when multi-locations group is disabled -->
+                            <field name="location_dest_id" groups="!stock.group_stock_multi_locations" invisible="1" readonly="state == 'done'"/> <!-- kept to provide default destination location value when multi-locations group is disabled -->
                             <field name="location_id" options="{'no_create': True}" groups="stock.group_stock_multi_locations" invisible="picking_type_code == 'incoming'" readonly="state == 'done'"/>
                             <field name="location_dest_id" options="{'no_create': True}" groups="stock.group_stock_multi_locations" invisible="picking_type_code == 'outgoing'" readonly="state == 'done'"/>
                             <field name="backorder_id" invisible="not backorder_id"/>
@@ -286,7 +361,6 @@
                                 invisible="state in ('done', 'cancel') or not date_deadline"
                                 decoration-danger="date_deadline and date_deadline &lt; current_date"
                                 decoration-bf="date_deadline and date_deadline &lt; current_date"/>
-                            <field name="products_availability_state" invisible="1"/>
                             <field name="products_availability"
                                 invisible="picking_type_code not in ('outgoing', 'internal') or state not in ['confirmed', 'waiting', 'assigned']"
                                 decoration-success="state == 'assigned' or products_availability_state == 'available'"
@@ -312,39 +386,49 @@
                                         <create string="Add a Product" hotkey="shift+p"/>
                                     </control>
                                     <field name="sequence" widget="handle"/>
-                                    <field name="company_id" column_invisible="True"/>
-                                    <field name="state" readonly="0" column_invisible="True"/>
-                                    <field name="picking_type_id" column_invisible="True"/>
-                                    <field name="location_id" column_invisible="True"/>
-                                    <field name="location_dest_id" column_invisible="True"/>
-                                    <field name="partner_id" column_invisible="True" readonly="state == 'done'"/>
-                                    <field name="picking_code" column_invisible="True"/>
-                                    <field name="show_details_visible" column_invisible="True"/>
-                                    <field name="additional" column_invisible="True"/>
-                                    <field name="move_lines_count" column_invisible="True"/>
-                                    <field name="is_locked" column_invisible="True"/>
-                                    <field name="is_storable" column_invisible="True"/>
-                                    <field name="has_tracking" column_invisible="True"/>
-                                    <field name="product_id" context="{'default_is_storable': True}" required="1" readonly="(state != 'draft' and not additional) or move_lines_count &gt; 0" force_save="1" widget="move_product_label_field"/>
+                                    <field name="company_id" column_invisible="True"/> <!-- provides default_company_id used elsewhere; not meant to be shown as a column -->
+                                    <field name="state" readonly="0" column_invisible="True"/> <!-- used by decoration-muted and readonly conditions on this list's fields -->
+                                    <field name="picking_type_id" column_invisible="True"/> <!-- kept for domain/context of fields like batch_id on other views; not shown as a column -->
+                                    <field name="location_id" column_invisible="True"/> <!-- used in default_location_id context for embedded operations -->
+                                    <field name="location_dest_id" column_invisible="True"/> <!-- used in default_location_dest_id context for embedded operations -->
+                                    <field name="partner_id" column_invisible="True" readonly="state == 'done'"/> <!-- used as default_partner_id/address_in_id context, not shown as a column -->
+                                    <field name="picking_code" column_invisible="True"/> <!-- drives has_tracking-based invisible on lot_ids below -->
+                                    <field name="additional" column_invisible="True"/> <!-- drives readonly on product_id and uom_id -->
+                                    <field name="is_storable" column_invisible="True"/> <!-- provides default_is_storable context for product_id -->
+                                    <column>
+                                        <field
+                                            name="product_id"
+                                            context="{'default_is_storable': True}"
+                                            required="1"
+                                            readonly="(state != 'draft' and not additional) or move_lines_count &gt; 0"
+                                            force_save="1"
+                                            placeholder="Select a Product..."
+                                        />
+                                        <field
+                                            name="description_picking"
+                                            string="Description"
+                                            optional="show"
+                                            placeholder="Enter a Description..."
+                                            readonly="parent.state in ('cancel', 'done')"
+                                            widget="description_picking_text"
+                                        />
+                                    </column>
                                     <field name="forecast_availability" string="" widget="forecast_widget"
                                            column_invisible="parent.state in ('cancel', 'done') or parent.picking_type_code not in ['internal', 'outgoing']"/>
                                     <field name="packaging_uom_qty" optional="hide" groups="uom.group_uom"/>
                                     <field name="packaging_uom_id" optional="hide" groups="uom.group_uom"/>
                                     <field name="forecasted_location_id" optional="hide" groups="stock.group_stock_multi_locations"/>
-                                    <field name="description_picking" string="Description" optional="show"/>
                                     <field name="date" optional="hide"/>
                                     <field name="date_deadline" optional="hide"/>
-                                    <field name="is_quantity_done_editable" column_invisible="True"/>
-                                    <field name="show_quant" column_invisible="True"/>
-                                    <field name="show_lots_text" column_invisible="True"/>
-                                    <field name="show_lots_m2o" column_invisible="True"/>
-                                    <field name="is_initial_demand_editable" column_invisible="True"/>
-                                    <field name="display_import_lot" column_invisible="True"/>
-                                    <field name="has_lines_without_result_package" column_invisible="True"/>
+                                    <field name="show_quant" column_invisible="True"/> <!-- read by stock_move_line_x2_many_field.js to decide quant display -->
+                                    <field name="show_lots_text" column_invisible="True"/> <!-- kept for stock.move.line list rendering of lot info -->
+                                    <field name="show_lots_m2o" column_invisible="True"/> <!-- kept for stock.move.line list rendering of lot info -->
+                                    <field name="display_import_lot" column_invisible="True"/> <!-- kept for lot import/assign serial UI logic -->
+                                    <field name="has_lines_without_result_package" column_invisible="True"/> <!-- read by stock_package_m2m.js to show the "None" tag -->
                                     <field name="package_ids" optional="show" widget="package_m2m" groups="stock.group_tracking_lot" width="200px" readonly="1"/>
                                     <field name="product_uom_qty" string="Demand" readonly="not is_initial_demand_editable"/>
-                                    <field name="forecast_expected_date" column_invisible="True"/>
-                                    <field name="product_qty" readonly="1" column_invisible="True"/>
+                                    <field name="forecast_expected_date" column_invisible="True"/> <!-- read by forecast_widget.js to flag late forecasts -->
+                                    <field name="product_qty" readonly="1" column_invisible="True"/> <!-- kept for onchange/compute comparisons against quantity -->
                                     <field name="quantity" string="Quantity" readonly="not is_quantity_done_editable" column_invisible="parent.state=='draft'" decoration-danger="product_uom_qty and quantity > product_uom_qty and parent.state not in ['done', 'cancel']"/>
                                     <field name="uom_id" readonly="state != 'draft' and not additional" options="{'no_open': True, 'no_create': True}" widget="many2one_uom" groups="uom.group_uom"/>
                                     <field name="picked" optional="hide" column_invisible="parent.state=='draft'"/>
@@ -361,13 +445,30 @@
                                             invisible="not show_details_visible"/>
                                 </list>
                             </field>
-                            <field name="id" invisible="1"/>
-                            <button class="btn-secondary float-end" name="action_put_in_pack" type="object" string="Put in Pack" invisible="state in ('draft', 'done', 'cancel')" groups="stock.group_tracking_lot" data-hotkey="shift+g"/>
+                            <field name="id" invisible="1"/> <!-- used in invisible conditions on the title header (new record vs saved) -->
+                            <button class="btn-secondary float-end" name="action_put_in_pack" type="object" context="{'confirm_pack_in_pack': 1}" string="Put in Pack" invisible="state in ('draft', 'done', 'cancel')" groups="stock.group_tracking_lot" data-hotkey="shift+g"/>
                             <button class="btn-secondary float-end me-2" name="action_return_all" type="object" string="Return All" invisible="state != 'draft' or not return_id" groups="base.group_user"/>
                             <button class="btn-secondary float-end me-2" name="action_clear_return" type="object" string="Clear" invisible="state != 'draft' or not return_id" groups="base.group_user"/>
                         </page>
                         <page string="Additional Info" name="extra">
                             <group>
+                                <group name='carrier_data' string="Shipping Information">
+                                    <label for="weight" string="Weight"/>
+                                    <div>
+                                        <field name="weight" class="oe_inline"/>
+                                        <field name="weight_uom_name" nolabel="1" class="oe_inline" style="margin-left:5px"/>
+                                    </div>
+                                    <label for="shipping_weight" string="Weight for shipping"/>
+                                    <div>
+                                        <field name="shipping_weight" class="oe_inline"/>
+                                        <field name="weight_uom_name" nolabel="1" class="oe_inline" style="margin-left:5px"/>
+                                    </div>
+                                    <label for="shipping_volume" string="Volume for shipping"/>
+                                    <div>
+                                        <field name="shipping_volume" class="oe_inline"/>
+                                        <field name="volume_uom_name" nolabel="1" class="oe_inline" style="margin-left:5px"/>
+                                    </div>
+                                </group>
                                 <group string="Other Information" name="other_infos">
                                     <field name="move_type" invisible="picking_type_code == 'incoming'" readonly="state in ['cancel', 'done']"/>
                                     <field name="user_id" widget="many2one_avatar_user" domain="[('share', '=', False)]" readonly="state in ['cancel', 'done']"/>
@@ -412,7 +513,7 @@
             <field name="model">stock.picking</field>
             <field name="arch" type="xml">
                 <search string="Picking Lists">
-                    <field name="name" string="Transfer" filter_domain="['|', ('name', 'ilike', self), ('origin', 'ilike', self)]"/>
+                    <field name="name" string="Transfer" filter_domain="['|', '|', ('name', 'ilike', self), ('origin', 'ilike', self), ('partner_id', 'ilike', self)]"/>
                     <field name="partner_id" filter_domain="[('partner_id', 'child_of', self)]"/>
                     <field name="origin"/>
                     <field name="product_id"/>
@@ -661,55 +762,6 @@
             <field name="context">{'contact_display': 'partner_address', 'search_default_backorder': 1}</field>
         </record>
 
-        <template id="help_message_template" name="Help Message" groups="base.group_user">
-            <p name="top_help_message" class="o_view_nocontent_smiling_face o_view_nocontent_stock">
-                <t name="receipt_message">
-                    <t t-if="picking_type_code == 'incoming'">
-                        No receipt yet! Create a new one.
-                    </t>
-                </t>
-                <t name="delivery_message">
-                    <t t-if="picking_type_code == 'outgoing'">
-                        No delivery to do!
-                    </t>
-                </t>
-                <t name="transfer_message">
-                    <t t-if="picking_type_code not in ['incoming', 'outgoing']">
-                        No transfer found. Let's create one!
-                    </t>
-                </t>
-            </p>
-            <p name="bottom_help_message" class="text-muted">
-                <t name="receipt_message">
-                    <t t-if="picking_type_code == 'incoming'">
-                        Reduce stockouts with alerts, barcode app, replenishment propositions,
-                        locations management traceability, quality control, etc.
-                    </t>
-                </t>
-                <t name="delivery_message">
-                    <t t-if="picking_type_code == 'outgoing'"></t>
-                </t>
-                <t name="transfer_message">
-                    <t t-if="picking_type_code not in ['incoming', 'outgoing']">
-                        Transfers allow you to move products from one location to another.
-                    </t>
-                </t>
-            </p>
-            <p name="footer_help_message" class="text-muted">
-                <br/>
-                Want to speed up operations? <a class="btn-link" name="stock.action_install_barcode" type="action">Install</a> the barcode app
-            </p>
-        </template>
-
-        <record id="action_install_barcode" model="ir.actions.server">
-            <field name="name">Install Barcode</field>
-            <field name="model_id" ref="stock.model_stock_picking_type"/>
-            <field name="binding_model_id" ref="stock.model_stock_picking_type"/>
-            <field name="state">code</field>
-            <field name="code">
-                action = model.action_redirect_to_barcode_installation()
-            </field>
-        </record>
 
         <record id="action_get_picking_type_operations" model="ir.actions.act_window">
             <field name="name">Operations</field>

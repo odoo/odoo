@@ -74,13 +74,18 @@ import { selectElements } from "@html_editor/utils/dom_traversal";
  *      dragState: DragState,
  * }) => void)[]} on_element_over_dropzone_handlers
  * @typedef {(() => (() => void))[]} on_prepare_drag_handlers
- *
- * @typedef {((el: HTMLElement) => boolean | undefined)[]} is_draggable_predicates
  */
 
 export class DragAndDropPlugin extends Plugin {
     static id = "dragAndDrop";
-    static dependencies = ["dropzone", "history", "operation", "builderOptions"];
+    static dependencies = [
+        "dropzone",
+        "history",
+        "operation",
+        "builderOptions",
+        "properties",
+        "remove",
+    ];
     /** @type {import("plugins").BuilderResources} */
     resources = {
         has_overlay_options: { hasOption: (el) => this.isDraggable(el) },
@@ -121,7 +126,7 @@ export class DragAndDropPlugin extends Plugin {
             return false;
         }
 
-        if (!(this.checkPredicates("is_draggable_predicates", el) ?? true)) {
+        if (!this.dependencies.properties.get(el, "draggable", true)) {
             return false;
         }
         return true;
@@ -448,6 +453,12 @@ export class DragAndDropPlugin extends Plugin {
                         startParentEl === parentEl;
                 }
                 if (!hasSamePositionAsStart) {
+                    // Check if the old parent is now empty and needs to be
+                    // removed.
+                    if (this.dependencies.remove.isEmptyAndRemovable(startParentEl, [])) {
+                        this.dependencies.remove.removeElement(startParentEl, false);
+                    }
+
                     this.dependencies.history.commit();
                 } else {
                     this.cancelDragAndDrop();

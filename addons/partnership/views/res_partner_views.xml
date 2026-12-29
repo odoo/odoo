@@ -6,14 +6,6 @@
         <field name="view_mode">list,kanban,form,activity</field>
         <field name="context">{"search_default_specific_property_product_pricelist": active_id, "default_specific_property_product_pricelist": active_id}</field>
         <field name="domain">[('specific_property_product_pricelist', '=', active_id)]</field>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">
-                No data yet!
-            </p>
-            <p>
-                Add this pricelist to a grade in order to assign it to a partner or a member.
-            </p>
-        </field>
     </record>
     <record id="action_grade_partners" model="ir.actions.act_window">
         <field name="name">Members / Partners</field>
@@ -21,14 +13,6 @@
         <field name="view_mode">list,kanban,form,activity</field>
         <field name="domain">[('grade_id', '=', active_id)]</field>
         <field name="context">{"search_default_grade_id": active_id, "default_grade_id": active_id}</field>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">
-                No data yet!
-            </p>
-            <p>
-                Add this grade to a partner or member.
-            </p>
-        </field>
     </record>
     <record id="view_res_partner_filter_assign" model="ir.ui.view">
         <field name="name">res.partner.inherit.search</field>

@@ -22,6 +22,8 @@ class ResPartner(models.Model):
     is_in_call = fields.Boolean(compute="_compute_is_in_call", groups="base.group_system")
     rtc_session_ids = fields.One2many("discuss.channel.rtc.session", "partner_id")
 
+    _internal_active_idx = models.Index("(active) WHERE partner_share IS NOT TRUE")
+
     @api.depends("rtc_session_ids")
     def _compute_is_in_call(self):
         for partner in self:
@@ -41,7 +43,7 @@ class ResPartner(models.Model):
 
     @api.readonly
     @api.model
-    def search_for_channel_invite(self, search_term, channel_id=None, limit=30):
+    def search_for_channel_invite(self, search_term, channel_id=None, limit=30, with_portal_users=False):
         """Returns partners matching search_term that can be invited to a channel.
 
         - If `channel_id` is specified, only partners that can actually be invited to the channel
@@ -51,9 +53,18 @@ class ResPartner(models.Model):
           then the method may return `selectable_email` as a fallback direct email invite, provided that
           the channel allows invites by email.
 
+        :param with_portal_users: whether portal users may be included in the results. Should
+            only be set when the channel configuration actually allows portal users to be
+            invited (e.g. a "group" channel), as including them is significantly more expensive.
         """
         store = Store()
-        partner_ids = self._search_for_channel_invite(store, search_term, channel_id, limit)
+        partner_ids = self._search_for_channel_invite(
+            store,
+            search_term,
+            channel_id,
+            limit,
+            with_portal_users,
+        )
         selectable_email = None
         email_already_sent = None
         if not partner_ids and single_email_re.match(search_term):
@@ -91,7 +102,7 @@ class ResPartner(models.Model):
         }
 
     @api.model
-    def _get_channel_invite_domain(self, channel):
+    def _get_channel_invite_domain(self, channel, with_portal_users=False):
         """Returns the domain of the partners that may be invited to ``channel``.
 
         Shared by the Discuss invitation panel and the back-end channel form, so
@@ -100,14 +111,19 @@ class ResPartner(models.Model):
         :param channel: channel to invite to, empty recordset to only apply the
             channel independent conditions.
         :type channel: discuss.channel
+        :param with_portal_users: whether portal users may be included in the results.
         """
         domain = Domain.AND(
             [
                 [("active", "=", True)],
                 [("user_ids", "!=", False)],
                 [("user_ids.active", "=", True)],
-            ]
+            ],
         )
+        if not with_portal_users:
+            # Same as "user_ids.share = False" but the planner starts from res_partner_internal_active_idx
+            # instead of walking the partners by name.
+            domain &= Domain("partner_share", "=", False)
         if channel:
             domain &= Domain("channel_ids", "not in", channel.id)
             if channel.group_public_id:
@@ -116,16 +132,28 @@ class ResPartner(models.Model):
 
     @api.readonly
     @api.model
-    def _search_for_channel_invite(self, store: Store, search_term, channel_id=None, limit=30):
+    def _search_for_channel_invite(
+        self,
+        store: Store,
+        search_term,
+        channel_id=None,
+        limit=30,
+        with_portal_users=False,
+    ):
         channel = self.env["discuss.channel"]
         if channel_id:
             channel = self.env["discuss.channel"].search([("id", "=", int(channel_id))])
-        domain = self._get_channel_invite_domain(channel) & Domain.AND(
+        domain = self._get_channel_invite_domain(channel, with_portal_users) & Domain.AND(
             [
                 Domain("name", "ilike", search_term) | Domain("email", "ilike", search_term),
                 [('id', '!=', self.env.user.partner_id.id)],
             ]
         )
+        if not with_portal_users:
+            # The planner otherwise walks every partner by name when the term is short or empty.
+            # sudo: res.users - can read the internal users to start the search from their partners
+            internal_partners = self.env["res.users"].sudo().search_fetch([("share", "=", False)], ["partner_id"])
+            domain &= Domain("id", "in", internal_partners.partner_id.ids)
         selectable_partners = self.search(domain, limit=limit + 1, order="name, id")
         store.add(
             selectable_partners,
@@ -177,10 +205,21 @@ class ResPartner(models.Model):
         store.add(channel, ["group_public_id"])
         if allowed_group:
             for p in partners:
-                store.add(p, {"group_ids": [("ADD", (allowed_group & p.user_ids.all_group_ids).ids)]})
+                store.add(
+                    p,
+                    lambda res: res.attr(
+                        "group_ids",
+                        [("ADD", (allowed_group & p.user_ids.all_group_ids).ids)],
+                        version=False,
+                    ),
+                )
         try:
             roles = self.env["res.role"].search([("name", "ilike", search)], limit=8)
-            store.add(roles, ["name", "user_ids_count"])
+            # Counts the role members: no write_date reflects it.
+            store.add(
+                roles,
+                lambda res: (res.attr("active"), res.attr("name"), res.attr("user_ids_count", version=False)),
+            )
         except AccessError:
             pass
         return store

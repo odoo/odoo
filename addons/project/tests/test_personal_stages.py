@@ -2,7 +2,7 @@
 
 from odoo import Command
 from odoo.exceptions import UserError
-from odoo.tests import HttpCase, tagged, new_test_user
+from odoo.tests import tagged, new_test_user
 
 from .test_project_base import TestProjectCommon
 
@@ -46,6 +46,11 @@ class TestPersonalStages(TestProjectCommon):
         self.task_2.with_user(self.user_projectmanager).personal_stage_type_id = self.manager_stages[1]
         self.assertEqual(self.task_1.with_user(self.user_projectmanager).personal_stage_type_id, task_1_manager_stage,
             'Modifying the personal stage on task 2 for Project Manager should not have affected the stage on task 1.')
+
+        task = self.env['project.task'].with_user(self.user_projectuser).with_context(
+            default_personal_stage_type_ids=[self.user_stages[1].id],
+        ).create({'name': 'Personal task'})
+        self.assertEqual(task.personal_stage_type_id, self.user_stages[1])
 
     def test_personal_stage_search(self):
         self.task_2.user_ids += self.user_projectuser
@@ -95,6 +100,13 @@ class TestPersonalStages(TestProjectCommon):
             'read_group should not have returned more tasks than the user is assigned to.')
         self.assertEqual(1, total_stage_0)
         self.assertEqual(1, total_stage_1)
+
+    def test_personal_stage_read_grouping_sets(self):
+        groups = self.env['project.task'].with_context(read_group_expand=True).with_user(self.user_projectuser).formatted_read_grouping_sets(
+            [('user_ids', '=', self.user_projectuser.id)],
+            grouping_sets=[['personal_stage_type_id']],
+        )[0]
+        self.assertEqual(len(self.user_stages), len(groups))
 
     def test_delete_personal_stage(self):
         """
@@ -293,6 +305,7 @@ class TestPersonalStages(TestProjectCommon):
                          "Superuser should be able to delete personal stages in batch.")
         self.assertEqual(self.env['project.task'].with_user(user_1.id).search_count([('user_ids', 'in', user_1.ids)]), 4,
                          "Tasks in personal stages removed in batch by superuser should not be unlinked.")
+        self.env['project.task'].invalidate_model(['personal_stage_id', 'personal_stage_type_id'])  # No depends on _compute_personal_stage_id
         for private_task in private_tasks:
             self.assertEqual(private_task.with_user(user_1.id).personal_stage_type_id.id, user_1_stages[4].id,
                              "Tasks in a personal stage removed in batch should be moved to a stage with a higher sequence if no stage with lower sequence have been found")
@@ -385,10 +398,3 @@ class TestPersonalStages(TestProjectCommon):
             groups="base.group_public",
         )
         self.assertEqual(0, ProjectTaskType.search_count([("user_id", "=", public_user.id)]), "Public users should never have personal stages when created")
-
-@tagged('-at_install', 'post_install')
-class TestPersonalStageTour(HttpCase, TestProjectCommon):
-
-    def test_personal_stage_tour(self):
-        # Test customizing personal stages as a project user
-        self.start_tour('/odoo', 'personal_stage_tour', login="armandel")

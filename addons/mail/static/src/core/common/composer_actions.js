@@ -1,24 +1,49 @@
-import { signal } from "@odoo/owl";
+import { usePlugin } from "@odoo/owl";
 import { CreatePollDialog } from "@mail/core/common/create_poll_dialog";
 
 import { EmojiPicker, useEmojiPickerStoreScroll } from "@web/core/emoji_picker/emoji_picker";
 
-import { Action, ACTION_TAGS, useAction, UseActions } from "@mail/core/common/action";
-import { SUGGESTION_DELIMITERS } from "@mail/core/common/suggestion_hook";
+import {
+    Action,
+    ACTION_TAGS,
+    IS_ACTION_GROUP_DESCRIPTION_SYM,
+    IS_ACTION_DEFINITION_SYM,
+    useAction,
+    UseActions,
+} from "@mail/core/common/action";
+import { CannedResponseSuggestionPlugin } from "@mail/core/common/plugin/suggestion/canned_response_suggestion_plugin";
 import { _t } from "@web/core/l10n/translation";
-import { usePopover } from "@web/core/popover/popover_hook";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
-import { markEventHandled } from "@web/core/utils/misc";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 export const composerActionsRegistry = registry.category("mail.composer/actions");
 
-/** @typedef {import("@odoo/owl").Component} Component */
 /** @typedef {import("models").Composer} Composer */
 /**
- * @typedef {Object} ComposerActionSpecificParams
- * @property {Composer} composer
+ * Params the composer gives to its actions. Modules add more by patching
+ * `Composer.composerActionsParams`. A param must not reuse a key of `Action.params` (e.g.
+ * `action`, `store`), as it would replace it. A value that can change, or is only set after
+ * `setup`, is given as a function so that actions always read its current value.
+ *
+ * @typedef {Object} ComposerActionComponentParams
+ * @property {(emoji: string) => void} addEmoji
+ * @property {() => boolean} allowAdvancedComposer
+ * @property {() => boolean} allowUpload
+ * @property {() => boolean} areAllActionsDisabled
+ * @property {() => "message"|"note"|false|undefined} composerType
+ * @property {import("@odoo/owl").Signal<HTMLButtonElement>} fileUploaderRef
+ * @property {(ev: MouseEvent) => void} insertCannedResponse
+ * @property {() => boolean} isExtended
+ * @property {() => boolean} isFullComposerOpen
+ * @property {() => boolean} isSendButtonDisabled
+ * @property {() => void} openFullComposer
+ * @property {(body: string, postData?: Object) => Promise} postMessage posts `body` instead of
+ *   the content of the composer, e.g. a GIF
+ * @property {() => import("@html_editor/editor").Editor|undefined} readyEditor once attached
+ * @property {() => Promise} sendMessage
+ * @property {() => boolean} showFullComposer
  */
+/** @typedef {{composer: Composer} & ComposerActionComponentParams} ComposerActionSpecificParams */
 /** @typedef {import("@mail/core/common/action").ActionParams<ComposerAction, UseComposerActions_Def> & ComposerActionSpecificParams} ComposerActionParams */
 /** @typedef {import("@mail/core/common/action").ActionDefinition<ComposerActionParams, ComposerAction>} ComposerActionDefinition */
 
@@ -27,114 +52,98 @@ export const composerActionsRegistry = registry.category("mail.composer/actions"
  * @param {ComposerActionDefinition} definition
  */
 export function registerComposerAction(id, definition) {
-    composerActionsRegistry.add(id, definition);
+    composerActionsRegistry.add(
+        id,
+        Object.assign(definition, { [IS_ACTION_DEFINITION_SYM]: true })
+    );
 }
 
-export function pickerGetAnchor({ action, owner }) {
-    if (owner.ui.isSmall) {
-        return null;
-    }
-    if (action.sequenceQuick) {
-        return owner.quickActionsRef();
-    } else {
-        return owner.moreActionsRef() ?? owner.extraActionsRef();
-    }
+export function describeComposerActionGroup(id, definition) {
+    composerActionsRegistry.add(
+        id,
+        Object.assign(definition, { [IS_ACTION_GROUP_DESCRIPTION_SYM]: true })
+    );
 }
 
 registerComposerAction("send-message", {
-    btnClass: ({ action }) => (action.isActive ? "o-sendMessageActive o-text-white shadow-sm" : ""),
-    condition: ({ composer, owner, store }) =>
-        (store.env.services.ui.isSmall && composer.message) ||
-        (!owner.env.inChatter && !composer.message),
-    disabledCondition: ({ owner }) => owner.isSendButtonDisabled,
+    condition: ({ ancestors, composer, store }) =>
+        (store.ui.isSmall() && composer.message) || (!ancestors.inChatter && !composer.message),
+    disabledCondition: ({ isSendButtonDisabled }) => isSendButtonDisabled(),
+    hasBtnBg: true,
     icon: "send",
-    isActive: ({ owner }) => !owner.isSendButtonDisabled,
-    name: ({ composer, owner }) =>
+    isActive: ({ isSendButtonDisabled }) => !isSendButtonDisabled(),
+    name: ({ composer, composerType }) =>
         composer.message
             ? _t("Save editing")
             : composer.targetThread?.channel
             ? _t("Send")
-            : owner.props.type === "note"
+            : composerType() === "note"
             ? _t("Log")
             : _t("Send"),
-    onSelected: ({ owner }) => owner.sendMessage(),
+    onSelected: ({ sendMessage }) => sendMessage(),
     sequenceQuick: 30,
     tags: ({ action }) => (action.isActive ? ACTION_TAGS.PRIMARY : undefined),
 });
 registerComposerAction("add-emoji", {
-    actionPanelComponent: EmojiPicker,
-    actionPanelComponentProps: ({ action, owner }) => ({
-        onSelect: (emoji) => owner.addEmoji(emoji),
-        onClose: () => action.actionPanelClose(),
-        storeScroll: action.emojiStoreScroll,
-    }),
-    actionPanelName: _t("Emoji"),
-    actionPanelOpen(...args) {
-        const anchorEl = pickerGetAnchor(...args);
-        this.popover?.open(anchorEl, this.actionPanelComponentProps);
-    },
-    disabledCondition: ({ owner }) => owner.areAllActionsDisabled,
+    disabledCondition: ({ areAllActionsDisabled }) => areAllActionsDisabled(),
     icon: "sentiment_satisfied",
     name: _t("Add Emojis"),
-    onSelected(params, ev) {
-        markEventHandled(ev, "Composer.onClickAddEmoji");
+    panel: {
+        component: EmojiPicker,
+        name: _t("Emoji"),
+        props: ({ action, addEmoji }) => ({
+            onSelect: (emoji) => addEmoji(emoji),
+            onClose: () => action.closePanel(),
+            storeScroll: action.emojiStoreScroll,
+        }),
     },
     setup({ store }) {
-        if (store.env.services.ui.isSmall) {
-            return;
+        if (!store.ui.isSmall()) {
+            this.emojiStoreScroll = useEmojiPickerStoreScroll();
         }
-        this.emojiStoreScroll = useEmojiPickerStoreScroll();
-        this.popover = usePopover(EmojiPicker, {
-            arrow: false,
-            onClose: () => this.actionPanelClose(),
-        });
     },
     sequenceQuick: 20,
 });
 registerComposerAction("upload-files", {
-    disabledCondition: ({ owner }) => owner.areAllActionsDisabled,
-    condition: ({ owner }) => owner.allowUpload,
+    disabledCondition: ({ areAllActionsDisabled }) => areAllActionsDisabled(),
+    condition: ({ allowUpload }) => allowUpload(),
     icon: "attach_file",
     name: _t("Attach Files"),
-    onSelected: ({ composer, owner }, ev) => {
-        owner.fileUploaderRef()?.click();
-        markEventHandled(ev, "composer.clickOnAddAttachment");
+    onSelected: ({ composer, fileUploaderRef }) => {
+        fileUploaderRef()?.click();
         composer.autofocus++;
     },
-    setup: ({ owner }) => (owner.fileUploaderRef = signal.ref()),
     sequence: 20,
 });
 registerComposerAction("open-full-composer", {
-    condition: ({ composer, owner }) =>
-        !composer.message &&
-        owner.props.showFullComposer &&
+    condition: ({ ancestors, composer, showFullComposer }) =>
+        showFullComposer() &&
         composer.targetThread &&
-        composer.targetThread.model !== "discuss.channel" &&
-        !owner.env.inFrontendPortalChatter,
-    hasBtnBg: ({ composer, owner }) =>
-        (composer.restoredFromFullComposer && !owner.state.isFullComposerOpen) || undefined,
+        !composer.targetThread.channel &&
+        !ancestors.inFrontendPortalChatter,
+    hasBtnBg: ({ composer, isFullComposerOpen }) =>
+        (composer.restoredFromFullComposer && !isFullComposerOpen()) || undefined,
     hotkey: "shift+c",
     icon: "expand_content",
-    isActive: ({ composer, owner }) =>
-        (composer.restoredFromFullComposer && !owner.state.isFullComposerOpen) || undefined,
-    name: _t("Open Full Composer"),
-    onSelected: ({ owner }) => owner.onClickFullComposer(),
+    isActive: ({ composer, isFullComposerOpen }) =>
+        (composer.restoredFromFullComposer && !isFullComposerOpen()) || undefined,
+    name: ({ composer }) =>
+        composer.message ? _t("Edit in Full Composer") : _t("Open Full Composer"),
+    onSelected: ({ openFullComposer }) => openFullComposer(),
     sequence: 30,
-    tags: ({ composer, owner }) =>
-        composer.restoredFromFullComposer && !owner.state.isFullComposerOpen
+    tags: ({ composer, isFullComposerOpen }) =>
+        composer.restoredFromFullComposer && !isFullComposerOpen()
             ? [ACTION_TAGS.PRIMARY]
             : undefined,
 });
 registerComposerAction("add-canned-response", {
-    condition: ({ composer, store }) =>
+    condition: ({ composer, readyEditor, store }) =>
         store.hasCannedResponses &&
         composer.targetThread &&
-        store.env.services["mail.suggestion"]
-            .getSupportedDelimiters(composer.targetThread)
-            .find(([delimiter]) => delimiter === SUGGESTION_DELIMITERS.CANNED_RESPONSE),
+        Boolean(readyEditor()?.shared[CannedResponseSuggestionPlugin.id]),
     icon: "article",
     name: _t("Insert Canned Response"),
-    onSelected: ({ owner }, ev) => owner.onClickInsertCannedResponse(ev),
+    onSelected: ({ insertCannedResponse }, ev) => insertCannedResponse(ev),
     sequence: 5,
 });
 registerComposerAction("create-poll", {
@@ -146,29 +155,49 @@ registerComposerAction("create-poll", {
         }
         return ["channel", "group"].includes(composer.targetThread?.channel?.channel_type);
     },
-    onSelected: ({ action, composer, owner }) => {
-        owner.dialogService.add(
+    onSelected: ({ action, composer }) => {
+        action.dialog.add(
             CreatePollDialog,
             { thread: composer.targetThread },
             { rootRef: action.actionRef }
         );
     },
-    setup: ({ owner }) => {
-        owner.dialogService = useService("dialog");
+    sequence: 35,
+    setup: ({ action }) => {
+        action.dialog = usePlugin(DialogPlugin);
     },
+});
+registerComposerAction("advanced-composer", {
+    condition: ({ allowAdvancedComposer, composer }) =>
+        allowAdvancedComposer() && !composer.message,
+    disabledCondition: ({ areAllActionsDisabled }) => areAllActionsDisabled(),
+    icon: "text_fields",
+    isActive: ({ store }) => store.settings.useAdvancedComposer,
+    name: _t("Advanced Composer"),
+    onSelected: ({ composer, store }) => {
+        store.settings.useAdvancedComposer = !store.settings.useAdvancedComposer;
+        composer.autofocus++;
+    },
+    sequence: 40,
+    // an extended composer has no "+" menu
+    sequenceQuick: ({ isExtended }) => (isExtended() ? 12 : undefined),
 });
 
 export class ComposerAction extends Action {
     /** @type {() => Composer} */
     composerFn;
+    /** @type {ComposerActionComponentParams} */
+    componentParams;
 
     /**
      * @param {Object} param0
-     * @param {Composer|() => Composer} composer
+     * @param {Composer|() => Composer} param0.composer
+     * @param {ComposerActionComponentParams} [param0.componentParams]
      */
-    constructor({ composer }) {
+    constructor({ composer, componentParams }) {
         super(...arguments);
         this.composerFn = typeof composer === "function" ? composer : () => composer;
+        this.componentParams = componentParams ?? {};
     }
 
     /**
@@ -183,21 +212,27 @@ export class ComposerAction extends Action {
     }
 
     get params() {
-        return Object.assign(super.params, { composer: this.composerFn() });
+        return Object.assign(super.params, this.componentParams, { composer: this.composerFn() });
     }
 }
 
 /** @typedef {UseActions<ComposerActionParams, ComposerAction>} UseComposerActions_Def */
 class UseComposerActions extends UseActions {
     ActionClass = ComposerAction;
+
+    /** Takes the same flat params as `useComposerActions`, which the composer gives to both. */
+    more({ composer, rootRef, ...componentParams } = {}, data) {
+        return super.more({ composer, componentParams, rootRef }, data);
+    }
 }
 
 /**
- * @param {import("@mail/core/common/action").ActionRootRefParam & {composer?: Composer|() => Composer}} [params0={}]
+ * @param {import("@mail/core/common/action").ActionRootRefParam & {composer?: Composer|() => Composer} & ComposerActionComponentParams} params0
  * @returns {UseComposerActions_Def}
  */
-export function useComposerActions({ composer, rootRef } = {}) {
+export function useComposerActions({ composer, rootRef, ...componentParams } = {}) {
     return useAction(composerActionsRegistry, UseComposerActions, ComposerAction, {
+        componentParams,
         composer,
         rootRef,
     });

@@ -1,5 +1,8 @@
-import { registry } from "@web/core/registry";
+import { usePlugin, useScope } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
+import { registry } from "@web/core/registry";
+import { useService } from "@web/core/utils/hooks";
 
 const base64Decode = (base64) => {
   const binary = atob(base64);
@@ -11,13 +14,18 @@ const base64Decode = (base64) => {
 }
 
 
-const baseRequestParams = (report) => {
-    return {
+const printerFetch = (address, path, report, extraParams = {}) => {
+    const host = new URL(`http://${address}`).hostname;
+    const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+    const protocol = isIp || host === "localhost" ? "http" : "https";
+    return fetch(`${protocol}://${address}${path}`, {
         method: "POST",
         body: report,
         signal: AbortSignal.timeout(15000),
-    }
-}
+        targetAddressSpace: isIp ? "local" : undefined,
+        ...extraParams,
+    });
+};
 
 
 /**
@@ -26,17 +34,14 @@ const baseRequestParams = (report) => {
  * so we have to use "no-cors" mode and can't check the response status.
  */
 async function zplPrint(ip, report) {
-    const params = {
-        ...baseRequestParams(report),
-        headers: {
-            "Content-Length": report.length,
-            "Content-Type": "text/plain; charset=utf-8",
-        },
-        mode: "no-cors",
-    };
-
     try {
-        await fetch(`http://${ip}/pstprnt`, params);
+        await printerFetch(ip, "/pstprnt", report, {
+            headers: {
+                "Content-Length": report.length,
+                "Content-Type": "text/plain; charset=utf-8",
+            },
+            mode: "no-cors",
+        });
         return { result: true };
     } catch {
         return { result: false };
@@ -45,10 +50,7 @@ async function zplPrint(ip, report) {
 
 async function ePosPrint(ip, report) {
     try {
-        const res = await fetch(
-            `http://${ip}/cgi-bin/epos/service.cgi?devid=local_printer`,
-            baseRequestParams(report),
-        );
+        const res = await printerFetch(ip, "/cgi-bin/epos/service.cgi?devid=local_printer", report);
         const body = await res.text();
         const parser = new DOMParser();
         const parsedBody = parser.parseFromString(body, "application/xml");
@@ -65,7 +67,9 @@ async function ePosPrint(ip, report) {
     }
 }
 
-export async function printJobs(printer, jobs, { notification }) {
+export async function printJobs(printer, jobs) {
+    const notification = usePlugin(NotificationPlugin);
+
     jobs = [...jobs]; // copy to allow using the same array for multiple printers
     // print jobs one by one and retry if the printers is waiting for the user to eject the paper
     while (jobs.length > 0) {
@@ -99,11 +103,13 @@ export async function printJobs(printer, jobs, { notification }) {
 }
 
 const printerTypeRegistry = registry.category("printer.type.handlers");
-printerTypeRegistry.add("epos", (printer, _duplex, jobs, services) => printJobs(printer, jobs, services));
-printerTypeRegistry.add("zpl", (printer, _duplex, jobs, services) => printJobs(printer, jobs, services));
+printerTypeRegistry.add("epos", (printer, _duplex, jobs) => printJobs(printer, jobs));
+printerTypeRegistry.add("zpl", (printer, _duplex, jobs) => printJobs(printer, jobs));
 
-async function printActionHandler(action, options, { services }) {
-    const printersCache = services.report_printers_cache;
+async function printActionHandler(action, options) {
+    const scope = useScope();
+
+    const printersCache = useService("report_printers_cache");
     const { report_id, jobs } = action.context;
     if (!jobs?.length) {
         return false;
@@ -117,7 +123,9 @@ async function printActionHandler(action, options, { services }) {
 
     for (const printer of printerSettings.selectedPrinters) {
         const handler = printerTypeRegistry.get(printer.type);
-        await handler?.(printer, printerSettings.duplex, jobs, services);
+        if (handler) {
+            await scope.run(handler, printer, printerSettings.duplex, jobs);
+        }
     }
     options.onClose?.();
     return true;

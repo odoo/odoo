@@ -1,0 +1,51 @@
+.o-mail-Chatter .o-mail-Message-body [summary~="o_mail_notification"] {
+    display: none;
+}
+
+.o-mail-Chatter-top {
+    z-index: calc(var(--o-mail-NavigableList-zIndex) - 2);
+    background-color: var(--o-webclient-background-color);
+
+    &.o-is-sticky {
+        &:after {
+            position: absolute;
+            left: 0;
+            top: 100%;
+            display: block;
+            width: 100%;
+            height: var(--o-bs-spacer-1);
+            background: radial-gradient(ellipse 50% 100% at 50% 0%, rgba(0, 0, 0, .1) 0%, transparent 100%);
+            content: '';
+        }
+    }
+}
+
+.o-mail-Chatter-top, .o-mail-Chatter-content {
+    --Chatter-default-padding-x: var(--o-spacer);
+
+    padding-right: var(--Chatter-default-padding-x);
+}
+
+.o-mail-Chatter-top .o-mail-Composer {
+    --Chatter-default-padding-x: var(--o-spacer);
+    --mail-Chatter-contentPaddingLeft: var(--ChatterAsideForm-padding-left, calc(var(--Chatter-default-padding-x) / 2));
+    margin-left: calc((var(--mail-Chatter-contentPaddingLeft)) * -1);
+}
+
+.o-mail-Chatter-top {
+    padding-left: var(--ChatterAsideForm-padding-left, var(--Chatter-default-padding-x));
+}
+
+.o-mail-Chatter-content {
+    --mail-Chatter-contentPaddingLeft: var(--ChatterAsideForm-padding-left, var(--Chatter-default-padding-x));
+    padding-left: calc(var(--mail-Chatter-contentPaddingLeft) - ((var(--o-mail-Message-sidebarWidth) - var(--o-mail-Avatar-size)) / 2));
+}
+
+.o-mail-Followers-button:focus {
+    background-color: var(--gray-200);
+}
+
+.o-mail-Followers-dropdown:not(.o_bottom_sheet_body) {
+    width: min(400px, 95vw);
+    max-height: min(500px, 50vh);
+}

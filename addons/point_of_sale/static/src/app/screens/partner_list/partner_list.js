@@ -3,12 +3,15 @@ import { Input } from "@point_of_sale/app/components/inputs/input/input";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { ResPartner } from "@point_of_sale/app/models/res_partner";
 import { PartnerLine } from "@point_of_sale/app/screens/partner_list/partner_line/partner_line";
+import { PosOrder } from "@point_of_sale/app/models/pos_order";
 import { Dialog } from "@web/core/dialog/dialog";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { _t } from "@web/core/l10n/translation";
 import { localeCompare, normalize } from "@web/core/l10n/utils";
-import { useService } from "@web/core/utils/hooks";
 import { debounce } from "@web/core/utils/timing";
+
+const DISPLAY_LIMIT_STEP = 100;
+const MAX_DISPLAY_LIMIT = 1000;
 
 export class PartnerList extends Component {
     static components = { PartnerLine, Dialog, Input };
@@ -17,26 +20,29 @@ export class PartnerList extends Component {
         partner: t.or([t.instanceOf(ResPartner), t.literal(null)]).optional(),
         getPayload: t.function(),
         close: t.function(),
+        order: t.instanceOf(PosOrder).optional(),
     });
 
     setup() {
         this.pos = usePos();
-        this.ui = useService("ui");
-        this.notification = useService("notification");
-        this.dialog = useService("dialog");
+        this.ui = this.pos.ui;
+        this.notification = this.pos.notification;
+        this.dialog = this.pos.dialog;
         this.modalRef = signal.ref();
         this.modalContent = computed(() => this.modalRef()?.querySelector(".modal-body") ?? null);
         this.searchInputRef = signal.ref();
+        this.initialPartners = this.pos.models["res.partner"].toRaw().filter((p) => {
+            const par = p.property_account_receivable_id;
+            return !par || par.non_trade !== true;
+        });
+        this.sortedInitialPartners = this.sortPartners(this.initialPartners);
         this.state = proxy({
-            initialPartners: this.pos.models["res.partner"].filter((p) => {
-                const par = p.property_account_receivable_id;
-                return !par || par.non_trade !== true;
-            }),
             loadedPartners: [],
             query: "",
             loading: false,
+            displayLimit: DISPLAY_LIMIT_STEP,
         });
-        this.loadedPartnerIds = new Set(this.state.initialPartners.map((p) => p.id));
+        this.loadedPartnerIds = new Set(this.initialPartners.map((p) => p.id));
         useHotkey("enter", () => this.onEnter(), {
             bypassEditableProtection: true,
         });
@@ -56,9 +62,23 @@ export class PartnerList extends Component {
         const scrollTop = modalContent.scrollTop;
         const scrollHeight = modalContent.scrollHeight;
 
-        if (scrollTop + height >= scrollHeight * 0.8) {
-            this.getNewPartners();
+        if (scrollTop + height < scrollHeight * 0.8) {
+            return;
         }
+        if (!this.state.query?.trim()) {
+            const maxLocalDisplay = Math.min(this.initialPartners.length, MAX_DISPLAY_LIMIT);
+            if (this.state.displayLimit < maxLocalDisplay) {
+                this.state.displayLimit = Math.min(
+                    this.state.displayLimit + DISPLAY_LIMIT_STEP,
+                    maxLocalDisplay
+                );
+                return;
+            }
+            if (maxLocalDisplay + this.state.loadedPartners.length >= MAX_DISPLAY_LIMIT) {
+                return;
+            }
+        }
+        this.getNewPartners();
     }
     async editPartner(p = false) {
         if (this.state.query) {
@@ -113,39 +133,47 @@ export class PartnerList extends Component {
         this.props.resolve({ confirmed: true, payload: this.state.selectedPartner });
         this.pos.closeTempScreen();
     }
-    getPartners(partners) {
+    sortPartners(partners) {
+        const selectedPartnerId = this.props.partner?.id;
+        return partners
+            .slice(0, MAX_DISPLAY_LIMIT)
+            .toSorted(
+                (a, b) =>
+                    (b.id === selectedPartnerId) - (a.id === selectedPartnerId) ||
+                    localeCompare(a.name, b.name) ||
+                    a.id - b.id
+            );
+    }
+    getPartners(partners, limit = MAX_DISPLAY_LIMIT) {
         const searchWord = normalize(this.state.query?.trim() ?? "");
-        const exactMatches = partners.filter((partner) => partner.exactMatch(searchWord));
+        if (!searchWord) {
+            if (partners === this.initialPartners) {
+                return this.sortedInitialPartners.slice(0, limit);
+            }
+            return this.sortPartners(partners).slice(0, limit);
+        }
 
+        const exactMatches = partners.filter((partner) => partner.exactMatch(searchWord));
         if (exactMatches.length > 0) {
             return exactMatches;
         }
+
         const numberString = searchWord.replace(/[+\s()-]/g, "");
         const isSearchWordNumber = /^[0-9]+$/.test(numberString);
-
         const patternBase = isSearchWordNumber ? numberString : searchWord;
-        // Build a RegExp that mimics SQL ILIKE behavior:
-        // 1) Escape all RegExp metacharacters so user input is treated literally
-        //    (e.g. '.', '+', '[', ']' should not change regex meaning or cause errors)
-        // 2) Replace SQL wildcard '%' with RegExp wildcard '.*'
         const regex = new RegExp(
-            patternBase
-                .replace(/[.*+?^${}()|[\]\\]/g, "\\$&") // escape regex special characters
-                .replace(/%/g, ".*") // convert SQL wildcard to regex wildcard
+            patternBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*")
         );
 
-        const availablePartners = searchWord
-            ? partners.filter((p) => regex.test(normalize(p.searchString))).slice(0, 50)
-            : partners
-                  .slice(0, 1000)
-                  .toSorted((a, b) =>
-                      this.props.partner?.id === a.id
-                          ? -1
-                          : this.props.partner?.id === b.id
-                          ? 1
-                          : localeCompare(a.name, b.name)
-                  );
-
+        const availablePartners = [];
+        for (const partner of partners) {
+            if (regex.test(partner.searchString)) {
+                availablePartners.push(partner);
+                if (availablePartners.length === 50) {
+                    break;
+                }
+            }
+        }
         return availablePartners;
     }
     _getSearchFields(query) {
@@ -181,16 +209,14 @@ export class PartnerList extends Component {
         return partner;
     }
     async getNewPartners() {
+        const query = this.state.query;
         let domain = [];
-        const offset = this.globalState.offsetBySearch[this.state.query] || 0;
-        if (offset > this.loadedPartnerIds.size) {
-            return [];
-        }
-        if (this.state.query) {
-            const search_fields = this._getSearchFields(this.state.query);
+        const offset = this.globalState.offsetBySearch[query] || 0;
+        if (query) {
+            const search_fields = this._getSearchFields(query);
             domain = [
                 ...Array(search_fields.length - 1).fill("|"),
-                ...search_fields.map((field) => [field, "ilike", this.state.query]),
+                ...search_fields.map((field) => [field, "ilike", query]),
             ];
         }
 
@@ -210,13 +236,11 @@ export class PartnerList extends Component {
                 ["res.partner", "account.fiscal.position"],
                 modelDomain,
                 modelOffset,
-                modelLimit,
-                {},
-                false
+                modelLimit
             );
 
-            this.globalState.offsetBySearch[this.state.query] =
-                offset + (modelLimit["res.partner"] || 0);
+            this.globalState.offsetBySearch[query] =
+                offset + (modelLimit["res.partner"] || this.pos.config._limited_partner_count);
 
             for (const partner of result["res.partner"]) {
                 if (!this.loadedPartnerIds.has(partner.id)) {

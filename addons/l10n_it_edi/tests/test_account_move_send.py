@@ -54,11 +54,11 @@ class TestItAccountMoveSend(TestItEdi, TestAccountMoveSendCommon):
         # Asserts
         self.assertEqual((invoice1 + invoice2).mapped('sending_data'), [False, False])
         self.assertEqual(1, len(self.get_attachments(invoice1.id)))
-        self.assertTrue(invoice1.invoice_pdf_report_id)
+        self.assertTrue(invoice1.invoice_pdf_report_file)
         self.assertFalse(invoice1.l10n_it_edi_attachment_file)
         self.assertFalse(invoice1.is_being_sent)
         self.assertEqual(1, len(self.get_attachments(invoice2.id)))
-        self.assertTrue(invoice2.invoice_pdf_report_id)
+        self.assertTrue(invoice2.invoice_pdf_report_file)
         self.assertFalse(invoice2.l10n_it_edi_attachment_file)
         self.assertFalse(invoice2.is_being_sent)
 
@@ -80,11 +80,11 @@ class TestItAccountMoveSend(TestItEdi, TestAccountMoveSendCommon):
         # Asserts
         self.assertEqual((invoice1 + invoice2).mapped('sending_data'), [False, False])
         self.assertEqual(2, len(self.get_attachments(invoice1.id)))
-        self.assertTrue(invoice1.invoice_pdf_report_id)
+        self.assertTrue(invoice1.invoice_pdf_report_file)
         self.assertTrue(invoice1.l10n_it_edi_attachment_file)
         self.assertFalse(invoice1.is_being_sent)
         self.assertEqual(2, len(self.get_attachments(invoice2.id)))
-        self.assertTrue(invoice2.invoice_pdf_report_id)
+        self.assertTrue(invoice2.invoice_pdf_report_file)
         self.assertTrue(invoice2.l10n_it_edi_attachment_file)
         self.assertFalse(invoice2.is_being_sent)
 
@@ -167,6 +167,45 @@ class TestItAccountMoveSend(TestItEdi, TestAccountMoveSendCommon):
             self.assertEqual(res_invoice2, invoice2)
             self.assertEqual(res_invoice1.company_id.l10n_it_edi_proxy_user_id, self.proxy_user)
             self.assertEqual(res_invoice2.company_id.l10n_it_edi_proxy_user_id, second_proxy)
+
+    def test_cron_l10n_it_edi_download_and_update_multi_company(self):
+        second_company = self.company_data['company']
+        second_proxy = self.env['account_edi_proxy_client.user'].create({
+            'proxy_type': 'l10n_it_edi',
+            'id_client': 'l10n_it_edi_test_second_company',
+            'company_id': second_company.id,
+            'edi_identification': 'l10n_it_edi_test_second_company',
+            'private_key_id': self.private_key_id.id,
+            'edi_mode': 'test',
+        })
+
+        self.proxy_user.edi_mode = 'test'
+
+        l10n_it_move = 'odoo.addons.l10n_it_edi.models.account_move.AccountMove'
+        with (
+            patch(f'{l10n_it_move}._l10n_it_edi_check_send_state', autospec=True) as mock_check_send_state,
+            patch(f'{l10n_it_move}._l10n_it_edi_download_invoices', return_value=False, autospec=True) as mock_download,
+        ):
+            self.env['account.move'].cron_l10n_it_edi_download_and_update()
+
+            mock_check_send_state.assert_called_once()
+            called_companies = mock_check_send_state.call_args[0][1]
+            self.assertEqual(called_companies, self.company | second_company)
+
+            self.assertEqual(mock_download.call_count, 2)
+            called_proxies = {call.args[1] for call in mock_download.call_args_list}
+            self.assertEqual(called_proxies, {self.proxy_user, second_proxy})
+
+    def test_cron_update_send_state_multiple_invoices_demo_mode(self):
+        """Test that the cron updates the SdI state of multiple invoices in demo mode."""
+        self.proxy_user.edi_mode = 'demo'
+
+        invoices = self._create_invoice_it() + self._create_invoice_it()
+        self.env['account.move.send']._generate_and_send_invoices(invoices)
+
+        with patch.object(self.env.cr, 'commit'):
+            self.env['account.move']._l10n_it_edi_check_send_state()
+        self.assertEqual(invoices.mapped('l10n_it_edi_state'), ['forwarded'] * 2)
 
     def test_l10n_it_edi_send_success(self):
         invoice = self._create_invoice_it()
@@ -429,8 +468,21 @@ class TestItAccountMoveSend(TestItEdi, TestAccountMoveSendCommon):
 
         settings_email = {'sending_methods': ['email'], 'extra_edis': list()}
         self.env['account.move.send']._generate_and_send_invoices(invoice, **settings_email)
-        self.assertTrue(invoice.invoice_pdf_report_id)
+        self.assertTrue(invoice.invoice_pdf_report_file)
         self.assertFalse(invoice.l10n_it_edi_attachment_file)
 
         wizard = self.env['account.move.send.wizard'].create({'move_id': invoice.id})
         self.assertIn('l10n_it_edi_pdf_already_generated', wizard.alerts)
+
+    def test_invoice_send_sdi_after_pdf_only_send(self):
+        invoice = self._create_invoice_it(partner_id=self.partner_a)
+        self.partner_a.with_company(invoice.company_id).invoice_edi_format = False
+        self.env['account.move.send']._generate_and_send_invoices(invoice, sending_methods=['email'], extra_edis=[])
+        self.assertTrue(invoice.invoice_pdf_report_file)
+        self.assertFalse(invoice.l10n_it_edi_attachment_file)
+
+        # the pdf is not rendered again, so there is no xml to send for this move
+        invoice_data = self.env['account.move.send']._get_default_sending_settings(
+            invoice, sending_methods=[], extra_edis=['it_edi_send'])
+        self.env['account.move.send']._call_web_service_after_invoice_pdf_render({invoice: invoice_data})
+        self.assertFalse(invoice.l10n_it_edi_attachment_file)

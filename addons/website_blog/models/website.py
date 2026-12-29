@@ -3,14 +3,25 @@
 
 from odoo import models, _
 
+CTA_PRIORITY_BLOG = 60
+
 
 class Website(models.Model):
     _inherit = "website"
 
     def get_suggested_controllers(self):
         suggested_controllers = super(Website, self).get_suggested_controllers()
-        suggested_controllers.append((_('Blog'), self.env['ir.http']._url_for('/blog'), 'website_blog'))
+        suggested_controllers.append((_('Blog'), self.env['ir.http']._url_for('/blog')))
         return suggested_controllers
+
+    def _get_cta_candidates(self, website_type):
+        candidates = super()._get_cta_candidates(website_type)
+        if website_type == 'blog':
+            candidates.append((CTA_PRIORITY_BLOG, {
+                'cta_btn_text': self.env._("Read Blog"),
+                'cta_btn_href': '/blog',
+            }))
+        return candidates
 
     def configurator_set_menu_links(self, menu_company, module_data):
         blogs = module_data.get('#blog', [])
@@ -32,6 +43,12 @@ class Website(models.Model):
             else:
                 self.env['website.menu'].create(blog_menu_values)
         super().configurator_set_menu_links(menu_company, module_data)
+
+    def _get_search_scopes(self):
+        return {
+            **super()._get_search_scopes(),
+            'blogs': {'label': self.env._("Blogs"), 'url': '/blog'},
+        }
 
     def _search_get_details(self, search_type, order, options):
         result = super()._search_get_details(search_type, order, options)

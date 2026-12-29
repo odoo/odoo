@@ -11,6 +11,7 @@ from odoo.exceptions import UserError, ValidationError, AccessError
 from odoo.fields import Domain
 from odoo.tools import sql, SQL
 from odoo.tools.mail import email_normalize, formataddr
+from odoo.addons.website.tools import add_seo_rels_to_links
 
 _logger = logging.getLogger(__name__)
 
@@ -83,7 +84,7 @@ class ForumPost(models.Model):
     self_reply = fields.Boolean('Reply to own question', compute='_compute_self_reply', store=True)
     child_ids = fields.One2many(
         'forum.post', 'parent_id', string='Post Answers',
-        domain="[('forum_id', '=', forum_id)]")
+        ui_domain="[('forum_id', '=', forum_id)]")
     child_count = fields.Integer('Answers', compute='_compute_child_count', store=True)
     uid_has_answered = fields.Boolean('Has Answered', compute='_compute_uid_has_answered')
     has_validated_answer = fields.Boolean(
@@ -235,8 +236,8 @@ class ForumPost(models.Model):
 
     @api.depends_context('uid')
     def _compute_user_vote(self):
-        votes = self.env['forum.post.vote'].sudo().search_read([('post_id', 'in', self._ids), ('user_id', '=', self.env.uid)], ['vote', 'post_id'])
-        mapped_vote = {v['post_id'][0]: v['vote'] for v in votes}
+        votes = self.env['forum.post.vote'].sudo().search_fetch([('post_id', 'in', self._ids), ('user_id', '=', self.env.uid)], ['vote', 'post_id'])
+        mapped_vote = {v.post_id.id: v.vote for v in votes}
         for vote in self:
             vote.user_vote = mapped_vote.get(vote.id, 0)
 
@@ -296,7 +297,7 @@ class ForumPost(models.Model):
     @api.depends_context('uid')
     def _compute_post_karma_rights(self):
         user = self.env.user
-        is_admin = self.env.is_admin()
+        is_admin = self.env.su or self.env.user._is_admin()
         # sudoed recordset instead of individual posts so values can be
         # prefetched in bulk
         for post, post_sudo in zip(self, self.sudo()):
@@ -332,7 +333,7 @@ class ForumPost(models.Model):
             return NotImplemented
 
         # Won't impact sitemap, search() in converter is forced as public user
-        if self.env.is_admin():
+        if self.env.su or self.env.user._is_admin():
             return Domain.TRUE
 
         sql = SQL("""
@@ -375,7 +376,7 @@ class ForumPost(models.Model):
             if post.parent_id.state == 'flagged':
                 raise UserError(_('Posting answer on a [Flagged] question is not possible.'))
             if post.forum_id.mode == 'questions' and \
-                post.create_uid in (post.parent_id.child_ids - post).create_uid:
+                post.create_uid in (post.parent_id.child_ids.filtered('active') - post).create_uid:
                 raise UserError(_('You can post only one answer.'))
 
     @api.model_create_multi
@@ -473,7 +474,11 @@ class ForumPost(models.Model):
             self._notify_content_update()
 
         if 'active' in vals:
-            answers = self.env['forum.post'].with_context(active_test=False).search([('parent_id', 'in', self.ids)])
+            domain = Domain('parent_id', 'in', self.ids)
+            if vals['active']:
+                # answers marked as offensive must stay archived
+                domain &= Domain('state', '!=', 'offensive')
+            answers = self.env['forum.post'].with_context(active_test=False).search(domain)
             if answers:
                 answers.write({'active': vals['active']})
         return res
@@ -499,12 +504,8 @@ class ForumPost(models.Model):
 
     def _update_content(self, content, forum_id):
         forum = self.env['forum.forum'].browse(forum_id)
-        if content and self.env.user.karma < forum.karma_dofollow:
-            for match in re.findall(r'<a\s.*href=".*?">', content):
-                escaped_match = re.escape(match)  # replace parenthesis or special char in regex
-                url_match = re.match(r'^.*href="(.*)".*', match) # extracting the link allows to rebuild a clean link tag
-                url = url_match.group(1)
-                content = re.sub(escaped_match, f'<a rel="nofollow" href="{url}">', content)
+        if content:
+            content = add_seo_rels_to_links(content, forum.get_base_url())
 
         if self.env.user.karma < forum.karma_editor:
             filter_regexp = r'(<img.*?>)|(<a[^>]*?href[^>]*?>)|(<[a-z|A-Z]+[^>]*style\s*=\s*[\'"][^\'"]*\s*background[^:]*:[^url;]*url)'
@@ -626,7 +627,7 @@ class ForumPost(models.Model):
         return True
 
     def reopen(self):
-        if any(post.parent_id or post.state != 'close' for post in self):
+        if any(post.parent_id or post.state != 'close' or not post.can_close for post in self):
             return False
 
         reason_offensive = self.env.ref('website_forum.reason_7')
@@ -826,8 +827,9 @@ class ForumPost(models.Model):
         items.extend([
             (self.env._("Forums"), '/forum'),
             (self.forum_id.name, f'/forum/{forum_slug}'),
-            (self.name, self.website_url),
         ])
+        if is_detail_page:
+            items.append((self.name, self.website_url))
         return items
 
     def _prepare_jsonld_vals(self):
@@ -837,14 +839,15 @@ class ForumPost(models.Model):
         return self._prepare_question_jsonld_vals()
 
     def _prepare_question_jsonld_vals(self):
+        post_url = self._get_localized_absolute_url()
         vals = {
             '@type': 'Question',
-            '@id': f'{self.website_absolute_url}/#question',
+            '@id': f'{post_url}/#question',
             'name': self.name,
             'answerCount': self.child_count,
             'upvoteCount': self.vote_count,
             'datePublished': self._to_iso_datetime(self.create_date),
-            'url': self.website_absolute_url,
+            'url': post_url,
             'author': {'@type': 'Person', 'name': self.create_uid.name},
         }
         if self.plain_content:
@@ -854,12 +857,13 @@ class ForumPost(models.Model):
         return vals
 
     def _prepare_reply_jsonld_vals(self, schema_type='Answer'):
+        post_url = self._get_localized_absolute_url()
         vals = {
             '@type': schema_type,
-            '@id': f'{self.website_absolute_url}/#{schema_type.lower()}-{self.id}',
+            '@id': f'{post_url}/#{schema_type.lower()}-{self.id}',
             'upvoteCount': self.vote_count,
             'datePublished': self._to_iso_datetime(self.create_date),
-            'url': self.website_absolute_url,
+            'url': post_url,
             'author': {'@type': 'Person', 'name': self.create_uid.name},
         }
         if self.plain_content:
@@ -896,14 +900,15 @@ class ForumPost(models.Model):
         self.ensure_one()
         if self.parent_id:
             return {}
+        post_url = self._get_localized_absolute_url()
         vals = {
             '@type': 'DiscussionForumPosting',
-            '@id': f'{self.website_absolute_url}/#discussionforumposting',
+            '@id': f'{post_url}/#discussionforumposting',
             'headline': self.name,
             'text': self.plain_content or self.name,
             'commentCount': self.child_count,
             'datePublished': self._to_iso_datetime(self.create_date),
-            'url': self.website_absolute_url,
+            'url': post_url,
             'author': {'@type': 'Person', 'name': self.create_uid.name},
         }
         if date_modified := self._to_iso_datetime(self.write_date_content):
@@ -924,6 +929,10 @@ class ForumPost(models.Model):
             elif self.forum_id.mode == 'questions':
                 if qapage := self._build_qapage_jsonld_vals():
                     schemas.append(qapage)
+        elif self:
+            schemas.append(self._build_collectionpage_jsonld_vals(
+                self.forum_id.name, self.forum_id.website_url, self,
+            ))
         return schemas
 
     def go_to_website(self):

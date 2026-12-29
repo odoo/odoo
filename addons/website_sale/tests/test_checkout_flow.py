@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from odoo.exceptions import UserError
 from odoo.fields import Command
 from odoo.tests import patch, tagged
 from odoo.tests.common import HttpCase
@@ -15,13 +16,13 @@ from odoo.addons.website_sale.tests.common import WebsiteSaleCommon
 @tagged("post_install", "-at_install")
 class TestCheckoutFlow(WebsiteSaleCommon, PaymentCommon, HttpCase):
     _test_user_groups = (
-        'base.group_user',
-        'product.group_product_manager',
-        'sales_team.group_sale_manager',  # FIXME: use sales_team.group_sale_salesman
-        'website.group_website_designer',  # website config (account_on_checkout, ...)
+        "base.group_user",
+        "product.group_product_manager",
+        "sales_team.group_sale_manager",  # FIXME: use sales_team.group_sale_salesman
+        "website.group_website_designer",  # website config (account_on_checkout, ...)
     )
 
-    _test_user_name = 'Test Sales & Product Manager'
+    _test_user_name = "Test Sales & Product Manager"
 
     @classmethod
     def setUpClass(cls):
@@ -180,14 +181,14 @@ class TestCheckoutFlow(WebsiteSaleCommon, PaymentCommon, HttpCase):
 
         self.assert_redirected_to(response, "/shop/checkout")  # Redirected back to the checkout
 
-    def test_alerts_cleared_when_rendering_a_checkout_step(self):
+    def test_alerts_cleared_when_rendering_cart_components(self):
         self.authenticate(None, None)
         self.update_session(**{CART_SESSION_CACHE_KEY: self.cart.id})
 
         with patch(
             "odoo.addons.website_sale.models.sale_order.SaleOrder._clear_alerts", autospec=True
         ) as clear_alerts_mock:
-            self.url_open("/shop/cart")
+            self.make_jsonrpc_request("/shop/cart/data")
 
             clear_alerts_mock.assert_called_once()
 
@@ -236,7 +237,7 @@ class TestCheckoutFlow(WebsiteSaleCommon, PaymentCommon, HttpCase):
         self.cart._set_delivery_method(self.free_delivery)
 
         self.pricelist.item_ids = [
-            Command.create({"percent_price": 50, "compute_price": "percentage"})
+            Command.create({"price_discount": 50, "compute_price": "discount"})
         ]
 
         response = self.make_jsonrpc_request(
@@ -254,3 +255,81 @@ class TestCheckoutFlow(WebsiteSaleCommon, PaymentCommon, HttpCase):
 
         self.assertEqual(response["redirect"], "/shop/payment")
         self.assertIn("Prices have changed.", response["state_message"])
+
+    def test_add_to_cart_blocked_when_partially_paid(self):
+        self._create_transaction(
+            flow="direct",
+            amount=self.cart.amount_total / 2,
+            sale_order_ids=[self.cart.id],
+            state="done",
+        )
+        with self.mock_request(sale_order_id=self.cart.id), self.assertRaises(UserError):
+            self.CartController.add_to_cart(
+                product_template_id=self.product.product_tmpl_id.id,
+                product_id=self.product.id,
+                quantity=1,
+            )
+
+    def test_update_cart_blocked_when_partially_paid(self):
+        self._create_transaction(
+            flow="direct",
+            amount=self.cart.amount_total / 2,
+            sale_order_ids=[self.cart.id],
+            state="done",
+        )
+        with self.mock_request(sale_order_id=self.cart.id), self.assertRaises(UserError):
+            self.CartController.update_cart(line_id=self.cart.order_line[0].id, quantity=1)
+
+    def test_user_is_redirected_to_payment_page_when_partially_paid(self):
+        self._create_transaction(
+            flow="direct",
+            amount=self.cart.amount_total / 2,
+            sale_order_ids=[self.cart.id],
+            state="done",
+        )
+        with self.mock_request(path="/shop/payment/validate", sale_order_id=self.cart.id):
+            response = self.CheckoutController.shop_payment_validate()
+        self.assert_redirected_to(response, "/shop/payment")
+
+    def test_skip_cart_reset_when_partially_paid(self):
+        self._create_transaction(
+            flow="direct",
+            amount=self.cart.amount_total / 2,
+            sale_order_ids=[self.cart.id],
+            state="done",
+        )
+        with self.mock_request(sale_order_id=self.cart.id) as request:
+            self.assertEqual(request.cart, self.cart)
+
+    def test_impossible_to_checkout_if_a_product_was_unpublished(self):
+        self.product.website_published = False
+
+        with self.mock_request(path="/shop/checkout", sale_order_id=self.cart.id):
+            response = self.CheckoutController.shop_checkout()
+
+        self.assert_redirected_to(response, "/shop/cart")
+
+    def test_impossible_to_pay_if_a_product_was_unpublished(self):
+        self.cart._set_delivery_method(self.free_delivery)
+        self.product.website_published = False
+
+        self.authenticate(None, None)
+        response = self.make_jsonrpc_request(
+            f"/shop/payment/transaction/{self.cart.id}",
+            params={
+                "provider_id": self.provider.id,
+                "payment_method_id": self.payment_method.id,
+                "token_id": None,
+                "flow": "direct",
+                "tokenization_requested": False,
+                "landing_route": "/shop/payment/validate",
+                "access_token": self.cart._portal_ensure_token(),
+            },
+        )
+
+        self.assertEqual(response["state"], "error")
+        self.assertEqual(response["redirect"], "/shop/cart")
+
+        with self.mock_request(path="/shop/cart", sale_order_id=self.cart.id):
+            self.CartController.cart()
+        self.assertNotIn(self.product, self.cart.order_line.product_id)

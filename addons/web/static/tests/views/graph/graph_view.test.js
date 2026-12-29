@@ -5,6 +5,7 @@ import {
     editFavoriteName,
     fields,
     getService,
+    isSmall,
     makeMockServer,
     mockService,
     models,
@@ -191,6 +192,18 @@ defineModels([Foo, Color, Product, Currency]);
 
 setupChartJsForTests();
 
+function mockFilledTemporalReadGroup() {
+    // the MockServer doesn't handle fill_temporal: simulate it with an empty day in the range
+    onRpc("formatted_read_group", ({ kwargs }) => {
+        expect.step(`fill_temporal: ${kwargs.context.fill_temporal}`);
+        return ["2016-01-01", "2016-01-02", "2016-01-03"].map((day, index) => ({
+            "date:day": [day, day],
+            __extra_domain: [["date", "=", day]],
+            __count: index === 1 ? 0 : 1,
+        }));
+    });
+}
+
 test('graph view with "class" attribute', async () => {
     await mountView({
         type: "graph",
@@ -223,7 +236,7 @@ test("simple bar chart rendering", async () => {
         stack: "",
     });
     checkLegend(view, []);
-    checkMeasure("Count");
+    checkMeasure(view, "__count");
     checkTooltip(view, { lines: [{ label: "Total", value: "8" }] }, 0);
 });
 
@@ -259,7 +272,7 @@ test("simple bar chart rendering (one groupBy)", async () => {
     });
     // No legend when there's only one groupBy: already shown in the measures button
     checkLegend(view, []);
-    checkMeasure("Count");
+    checkMeasure(view, "__count");
     checkTooltip(view, { lines: [{ label: "false", value: "5" }] }, 0);
     checkTooltip(view, { lines: [{ label: "true", value: "3" }] }, 1);
 });
@@ -330,7 +343,7 @@ test("bar chart many2many groupBy", async () => {
         label: "Revenue",
     });
     checkLegend(view, []);
-    checkMeasure("Revenue");
+    checkMeasure(view, "revenue");
     checkTooltip(view, { lines: [{ label: "black", value: "10" }], title: "Revenue" }, 0);
     checkTooltip(view, { lines: [{ label: "red", value: "13" }], title: "Revenue" }, 1);
     checkTooltip(view, { lines: [{ label: "None", value: "8" }], title: "Revenue" }, 2);
@@ -383,7 +396,7 @@ test("line chart rendering (no groupBy)", async () => {
         stack: undefined,
     });
     checkLegend(view, []);
-    checkMeasure("Count");
+    checkMeasure(view, "__count");
     checkTooltip(view, { lines: [{ label: "Total", value: "8" }] }, 1);
 });
 
@@ -407,7 +420,7 @@ test("line chart rendering (one groupBy)", async () => {
         label: "Count",
     });
     checkLegend(view, []);
-    checkMeasure("Count");
+    checkMeasure(view, "__count");
     checkTooltip(view, { lines: [{ label: "false", value: "5" }] }, 0);
     checkTooltip(view, { lines: [{ label: "true", value: "3" }] }, 1);
 });
@@ -488,7 +501,7 @@ test("line chart many2many groupBy", async () => {
         label: "Revenue",
     });
     checkLegend(view, []);
-    checkMeasure("Revenue");
+    checkMeasure(view, "revenue");
     checkTooltip(view, { lines: [{ label: "black", value: "10" }], title: "Revenue" }, 0);
     checkTooltip(view, { lines: [{ label: "red", value: "13" }], title: "Revenue" }, 1);
 });
@@ -572,7 +585,7 @@ test("format total in hh:mm when measure is unit_amount", async () => {
     expect("div.o_graph_canvas_container canvas").toHaveCount(1);
     expect(measure).toBe("unit_amount", { message: `the measure should be "unit_amount"` });
     checkLegend(view, []);
-    checkMeasure("Unit Amount");
+    checkMeasure(view, "unit_amount");
     checkLabels(view, ["Total"]);
     expect(fieldAttrs[measure].widget).toBe("float_time", {
         message: "should be a float_time widget",
@@ -601,9 +614,9 @@ test("Stacked button visible in the line chart", async () => {
     expect(getScaleY(view).stacked).toBe(true, {
         message: "The y axes should have stacked property set to true",
     });
-    expect(`#switchStacked`).toHaveCount(1);
+    expect(`[name="switchStacked"]`).toHaveCount(1);
 
-    await contains(`#switchStacked`).click();
+    await contains(`[name="switchStacked"]`).click();
 
     expect(model.metaData.stacked).toBe(false, {
         message: "graph should be a classic line chart.",
@@ -611,6 +624,22 @@ test("Stacked button visible in the line chart", async () => {
     expect(getScaleY(view).stacked).toBe(undefined, {
         message: "The y axes should have stacked property set to undefined",
     });
+});
+
+test("switch labels target their own view when mounted twice", async () => {
+    const arch = /* xml */ `
+        <graph type="line">
+            <field name="bar" />
+            <field name="product_id" />
+        </graph>
+    `;
+    const view1 = await mountView({ type: "graph", resModel: "foo", arch });
+    const view2 = await mountView({ type: "graph", resModel: "foo", arch });
+
+    await contains(`label:contains(Stacked):eq(1)`).click();
+
+    expect(getGraphModel(view1).metaData.stacked).toBe(true);
+    expect(getGraphModel(view2).metaData.stacked).toBe(false);
 });
 
 test("Stacked line prop click false", async () => {
@@ -625,7 +654,7 @@ test("Stacked line prop click false", async () => {
         `,
     });
 
-    await contains(`#switchStacked`).click();
+    await contains(`[name="switchStacked"]`).click();
 
     expect(getGraphModel(view).metaData.stacked).toBe(false, {
         message: "graph should be a classic line chart.",
@@ -715,7 +744,7 @@ test("Cumulative prop and default line chart", async () => {
         message: "should not be cumulative by default.",
     });
 
-    await contains('#switchCumulated').click();
+    await contains(`[name="switchCumulated"]`).click();
 
     expect(getGraphModel(view).metaData.cumulated).toBe(true, {
         message: "should be in cumulative",
@@ -796,6 +825,149 @@ test("Cumulative prop and cumulated start", async () => {
         },
     ];
     checkDatasets(view, ["data"], expectedDatasets);
+});
+
+test("bar chart: all dates switch is not visible when the x-axis is not a date", async () => {
+    await mountView({
+        type: "graph",
+        resModel: "foo",
+        arch: /* xml */ `
+            <graph>
+                <field name="product_id" />
+            </graph>
+        `,
+    });
+    expect(`[name="switchAllDates"]`).toHaveCount(0);
+});
+
+test("bar chart: all dates switch is only visible in bar mode when grouped by date", async () => {
+    await mountView({
+        type: "graph",
+        resModel: "foo",
+        groupBy: ["date:month"],
+        arch: /* xml */ `<graph/>`,
+    });
+    expect(`[name="switchAllDates"]`).toHaveCount(1);
+    expect(`[name="switchAllDates"]`).not.toBeChecked();
+
+    await selectMode("line");
+    expect(`[name="switchAllDates"]`).toHaveCount(0);
+    await selectMode("pie");
+    expect(`[name="switchAllDates"]`).toHaveCount(0);
+    await selectMode("bar");
+    expect(`[name="switchAllDates"]`).toHaveCount(1);
+});
+
+test("bar chart: all dates switch is visible when grouped by datetime", async () => {
+    Foo._fields.datetime = fields.Datetime();
+    await mountView({
+        type: "graph",
+        resModel: "foo",
+        groupBy: ["datetime:month"],
+        arch: /* xml */ `<graph/>`,
+    });
+    expect(`[name="switchAllDates"]`).toHaveCount(1);
+});
+
+test("bar chart: all dates switch displays empty dates", async () => {
+    mockFilledTemporalReadGroup();
+    const view = await mountView({
+        type: "graph",
+        resModel: "foo",
+        groupBy: ["date:day"],
+        arch: /* xml */ `<graph/>`,
+    });
+    expect.verifySteps(["fill_temporal: true"]);
+    expect(getGraphModelMetaData(view).allDates).toBe(false);
+    checkLabels(view, ["2016-01-01", "2016-01-03"]);
+    checkDatasets(view, ["data"], { data: [1, 1] });
+
+    await contains(`[name="switchAllDates"]`).click();
+    expect(`[name="switchAllDates"]`).toBeChecked();
+    expect(getGraphModelMetaData(view).allDates).toBe(true);
+    checkLabels(view, ["2016-01-01", "2016-01-02", "2016-01-03"]);
+    checkDatasets(view, ["data"], { data: [1, 0, 1] });
+
+    await contains(`[name="switchAllDates"]`).click();
+    expect(getGraphModelMetaData(view).allDates).toBe(false);
+    checkLabels(view, ["2016-01-01", "2016-01-03"]);
+    // toggling the switch doesn't reload the data
+    expect.verifySteps([]);
+});
+
+test("bar chart: all dates can be activated through the context", async () => {
+    mockFilledTemporalReadGroup();
+    const view = await mountView({
+        type: "graph",
+        resModel: "foo",
+        groupBy: ["date:day"],
+        arch: /* xml */ `<graph/>`,
+        context: { graph_all_dates: true },
+    });
+    expect.verifySteps(["fill_temporal: true"]);
+    expect(`[name="switchAllDates"]`).toBeChecked();
+    checkLabels(view, ["2016-01-01", "2016-01-02", "2016-01-03"]);
+});
+
+test("bar chart: all dates context key is saved in favorites", async () => {
+    onRpc("create_filter", ({ args }) => {
+        expect.step("create_filter");
+        expect(args[0].context.graph_all_dates).toBe(true);
+        return [1];
+    });
+    await mountView({
+        type: "graph",
+        resModel: "foo",
+        groupBy: ["date:day"],
+        arch: /* xml */ `<graph/>`,
+    });
+    await contains(`[name="switchAllDates"]`).click();
+    await toggleSaveFavorite();
+    await editFavoriteName("All dates");
+    await saveFavorite();
+    expect.verifySteps(["create_filter"]);
+});
+
+test("bar chart: all dates with a sub-groupby doesn't display a 'None' dataset", async () => {
+    // the MockServer doesn't handle fill_temporal: the empty day has no product
+    onRpc("formatted_read_group", () => [
+        {
+            "date:day": ["2016-01-01", "2016-01-01"],
+            product_id: [100, "xphone"],
+            __extra_domain: [],
+            __count: 1,
+        },
+        {
+            "date:day": ["2016-01-02", "2016-01-02"],
+            product_id: false,
+            __extra_domain: [],
+            __count: 0,
+        },
+        {
+            "date:day": ["2016-01-03", "2016-01-03"],
+            product_id: [200, "xpad"],
+            __extra_domain: [],
+            __count: 1,
+        },
+    ]);
+    const view = await mountView({
+        type: "graph",
+        resModel: "foo",
+        groupBy: ["date:day", "product_id"],
+        arch: /* xml */ `<graph/>`,
+        context: { graph_all_dates: true },
+    });
+    checkLabels(view, ["2016-01-01", "2016-01-02", "2016-01-03"]);
+    checkDatasets(
+        view,
+        ["label", "data"],
+        [
+            { label: "xphone", data: [1, 0, 0] },
+            { label: "xpad", data: [0, 0, 1] },
+            { label: "Sum", data: [1, 0, 1] },
+        ]
+    );
+    checkLegend(view, ["xphone", "xpad", "Sum"]);
 });
 
 test("displaying line chart with only 1 data point", async () => {
@@ -1004,7 +1176,7 @@ test("field id not in groupBy", async () => {
         stack: "",
     });
     checkLegend(view, []);
-    checkMeasure("Count");
+    checkMeasure(view, "__count");
 });
 
 test("props modifications", async () => {
@@ -1061,15 +1233,126 @@ test("switching mode", async () => {
 });
 
 test("switching measure", async () => {
-    await mountView({ type: "graph", resModel: "foo" });
+    const view = await mountView({ type: "graph", resModel: "foo" });
 
     await contains(`.o_report_measures`).click();
 
-    checkMeasure("Count");
+    checkMeasure(view, "__count");
 
     await toggleMenuItem("Foo");
 
-    checkMeasure("Foo");
+    checkMeasure(view, "foo");
+
+    // in modes other than pie, the menu is closed after each selection
+    await contains(`.o_report_measures`).click();
+    await toggleMenuItem("Revenue");
+
+    checkMeasure(view, "revenue");
+});
+
+test("toggling pie measures and switching chart modes", async () => {
+    onRpc("formatted_read_group", ({ kwargs }) => {
+        expect.step(kwargs.aggregates.join(","));
+    });
+    const view = await mountView({
+        type: "graph",
+        resModel: "foo",
+        arch: `<graph type="pie"><field name="product_id" /></graph>`,
+    });
+
+    await contains(`.o_report_measures`).click();
+    await toggleMenuItem("Foo");
+    checkMeasure(view, ["__count", "foo"]);
+    checkDatasets(view, "data", [{ data: [4, 4] }, { data: [82, 157] }]);
+    checkLegend(view, ["xphone", "xpad"]);
+    checkTooltip(
+        view,
+        {
+            title: "Measures",
+            lines: [
+                { label: "xphone / Foo", value: "82 (34.31%)" },
+                { label: "xphone / Count", value: "4 (50.00%)" },
+            ],
+        },
+        0
+    );
+    checkTooltip(
+        view,
+        { title: "Foo", lines: [{ label: "xphone / Foo", value: "82 (34.31%)" }] },
+        0,
+        1
+    );
+
+    // Other modes display only the first measure and preserve the pie selection.
+    await contains(`.o_report_measures`).click();
+    for (const mode of ["bar", "line"]) {
+        await selectMode(mode);
+        checkMeasure(view, ["__count", "foo"]);
+        checkDatasets(view, ["label", "data"], { label: "Count", data: [4, 4] });
+        expect(".o_report_measures").toHaveText("Count");
+        await contains(`.o_report_measures`).click();
+        expect(queryAllTexts(".o_menu_item.selected")).toEqual(["Count"]);
+        await contains(`.o_report_measures`).click();
+    }
+    await selectMode("pie");
+    checkDatasets(view, "data", [{ data: [4, 4] }, { data: [82, 157] }]);
+
+    await contains(`.o_report_measures`).click();
+    await toggleMenuItem("Count");
+    checkMeasure(view, "foo");
+    await toggleMenuItem("Foo"); // The last measure cannot be removed.
+    checkMeasure(view, "foo");
+    expect.verifySteps(["__count", "__count,foo:sum", "__count,foo:sum"]);
+});
+
+test("pie measures with matching labels keep separate datasets and number formats", async () => {
+    Foo._fields.revenue.string = "Count";
+    Foo._records = [
+        { id: 1, product_id: 100, revenue: 1.5 },
+        { id: 2, product_id: 200, revenue: 2 },
+    ];
+    const view = await mountView({
+        type: "graph",
+        resModel: "foo",
+        arch: `<graph type="pie"><field name="product_id" /></graph>`,
+        // Invalid and duplicate entries are discarded from the context list.
+        context: { graph_measure: ["__count", "revenue", "missing", "revenue"] },
+        searchViewArch: `
+            <search>
+                <filter name="integer_values" string="Integer values" domain="[('product_id', '=', 200)]" />
+            </search>`,
+    });
+
+    checkMeasure(view, ["__count", "revenue"]);
+    checkDatasets(
+        view,
+        ["measure", "label", "data"],
+        [
+            { measure: "__count", label: "Count", data: [1, 1] },
+            { measure: "revenue", label: "Count", data: [1.5, 2] },
+        ]
+    );
+    checkTooltip(
+        view,
+        {
+            title: "Measures",
+            lines: [
+                { label: "xpad / Count", value: "2.00 (57.14%)" },
+                { label: "xpad / Count", value: "1 (50.00%)" },
+            ],
+        },
+        1
+    );
+
+    // Reloading with integer values resets the decimal formatting for Revenue.
+    await toggleSearchBarMenu();
+    await toggleMenuItem("Integer values");
+    checkTooltip(
+        view,
+        { title: "Count", lines: [{ label: "xpad / Count", value: "2 (100.00%)" }] },
+        0,
+        1
+    );
 });
 
 test("process default view description", async () => {
@@ -1321,36 +1604,40 @@ test("save params succeeds", async () => {
     const expectedContexts = [
         {
             graph_mode: "bar",
-            graph_measure: "__count",
+            graph_measure: ["__count"],
             graph_groupbys: ["product_id"],
             graph_order: null,
             graph_stacked: true,
+            graph_all_dates: false,
             group_by: [],
         },
         {
             graph_mode: "bar",
-            graph_measure: "foo",
+            graph_measure: ["foo"],
             graph_groupbys: ["product_id"],
             graph_order: null,
             graph_stacked: true,
+            graph_all_dates: false,
             group_by: [],
         },
         {
             graph_mode: "line",
-            graph_measure: "foo",
+            graph_measure: ["foo"],
             graph_cumulated: false,
             graph_groupbys: ["product_id"],
             graph_order: null,
             graph_stacked: true,
+            graph_all_dates: false,
             group_by: [],
         },
         {
             graph_mode: "line",
-            graph_measure: "foo",
+            graph_measure: ["foo"],
             graph_cumulated: false,
             graph_groupbys: ["product_id", "color_id"],
             graph_order: null,
             graph_stacked: true,
+            graph_all_dates: false,
             group_by: ["product_id", "color_id"],
         },
     ];
@@ -1404,6 +1691,7 @@ test("save params succeeds", async () => {
     await toggleMenuItem("Product");
     await toggleMenuItem("Color");
 
+    await toggleSaveFavorite();
     await editFavoriteName("Fourth Favorite");
     await saveFavorite();
 });
@@ -1428,7 +1716,7 @@ test("correctly uses graph_ keys from the context", async () => {
 
     checkLabels(view, ["black", "red"]);
     checkLegend(view, []);
-    checkMeasure("Foo");
+    checkMeasure(view, "foo");
     checkModeIs(view, "line");
     expect(getYAxisLabel(view)).toBe("Foo");
     expect(getGraphModelMetaData(view).mode).toBe("line");
@@ -1451,7 +1739,7 @@ test("correctly uses graph_ keys from the context (at reload)", async () => {
     });
 
     checkLegend(view, []);
-    checkMeasure("Count");
+    checkMeasure(view, "__count");
     expect(getYAxisLabel(view)).toBe("Count");
     checkModeIs(view, "bar");
 
@@ -1459,9 +1747,22 @@ test("correctly uses graph_ keys from the context (at reload)", async () => {
     await toggleMenuItem("Context");
 
     checkLegend(view, []);
-    checkMeasure("Foo");
+    checkMeasure(view, "foo");
     expect(getYAxisLabel(view)).toBe("Foo");
     checkModeIs(view, "line");
+});
+
+test("graph_ keys from the context do not override the user changes", async () => {
+    const view = await mountView({
+        type: "graph",
+        resModel: "foo",
+        context: { graph_measure: "foo", graph_mode: "bar" },
+    });
+    await selectMode("pie");
+    await contains(`.o_report_measures`).click();
+    await toggleMenuItem("Revenue");
+    checkModeIs(view, "pie");
+    checkMeasure(view, ["foo", "revenue"]);
 });
 
 test("correctly use group_by key from the context", async () => {
@@ -1491,7 +1792,7 @@ test("correctly use group_by key from the context", async () => {
 
     checkLabels(view, ["black", "red"]);
     checkLegend(view, []);
-    checkMeasure("Foo");
+    checkMeasure(view, "foo");
     checkModeIs(view, "line");
     expect(getYAxisLabel(view)).toBe("Foo");
     expect(getGraphModelMetaData(view).mode).toBe("line");
@@ -1604,7 +1905,7 @@ test("initial groupby is kept when reloading", async () => {
 
     checkLabels(view, ["xphone", "xpad"]);
     checkLegend(view, []);
-    checkMeasure("Foo");
+    checkMeasure(view, "foo");
     checkDatasets(view, "data", { data: [82, 157] });
     expect(getYAxisLabel(view)).toBe("Foo");
 
@@ -1626,7 +1927,7 @@ test("use a many2one as a measure should work (without groupBy)", async () => {
 
     checkLabels(view, ["Total"]);
     checkLegend(view, []);
-    checkMeasure("Product");
+    checkMeasure(view, "product_id");
     checkDatasets(view, "data", { data: [2] });
     expect(getYAxisLabel(view)).toBe("Product");
 });
@@ -1645,7 +1946,7 @@ test("use a many2one as a measure should work (with groupBy)", async () => {
 
     checkLabels(view, ["false", "true"]);
     checkLegend(view, []);
-    checkMeasure("Product");
+    checkMeasure(view, "product_id");
     checkDatasets(view, "data", { data: [2, 1] });
 });
 
@@ -1663,7 +1964,7 @@ test("use a many2one as a measure and as a groupby should work", async () => {
 
     checkLabels(view, ["xphone", "xpad"]);
     checkLegend(view, []);
-    checkMeasure("Product");
+    checkMeasure(view, "product_id");
     checkDatasets(view, "data", { data: [1, 1] });
     expect(getYAxisLabel(view)).toBe("Product");
 });
@@ -1742,7 +2043,7 @@ test("a many2one field can be added as measure in arch", async () => {
     });
 
     checkLegend(view, []);
-    checkMeasure("Product");
+    checkMeasure(view, "product_id");
     expect(getYAxisLabel(view)).toBe("Product");
 });
 
@@ -1776,7 +2077,7 @@ test("graph view `graph_measure` field in context", async () => {
 
     expect(getYAxisLabel(view)).toBe("Product");
     checkLegend(view, []);
-    checkMeasure("Product");
+    checkMeasure(view, "product_id");
     checkTooltip(view, { title: "Product", lines: [{ label: "Total", value: "2" }] }, 0);
 });
 
@@ -1796,7 +2097,7 @@ test("`graph_measure` in context is prefered to measure in arch", async () => {
 
     expect(getYAxisLabel(view)).toBe("Product");
     checkLegend(view, []);
-    checkMeasure("Product");
+    checkMeasure(view, "product_id");
     checkTooltip(view, { title: "Product", lines: [{ label: "Total", value: "2" }] }, 0);
 });
 
@@ -1904,7 +2205,7 @@ test("clicking on bar charts triggers a do_action", async () => {
                     [false, "form"],
                 ],
             });
-            expect(options).toEqual({ newWindow: false, viewType: "list" });
+            expect(options).toEqual({ newWindow: false });
         },
     });
 
@@ -1945,7 +2246,7 @@ test("middle click on bar charts triggers a do_action", async () => {
                     [false, "form"],
                 ],
             });
-            expect(options).toEqual({ newWindow: true, viewType: "list" });
+            expect(options).toEqual({ newWindow: true });
         },
     });
 
@@ -1986,7 +2287,7 @@ test("Clicking on bar charts removes group_by and search_default_* context keys"
                     [false, "form"],
                 ],
             });
-            expect(options).toEqual({ newWindow: false, viewType: "list" });
+            expect(options).toEqual({ newWindow: false });
         },
     });
 
@@ -2013,9 +2314,17 @@ test("clicking on a pie chart trigger a do_action with correct views", async () 
 
     Foo._views[["list", 364]] = /* xml */ `<list />`;
     Foo._views[["form", 29]] = /* xml */ `<form />`;
+    Foo._views[["kanban", 12]] = /* xml */ `<kanban />`;
 
     mockService("action", {
         doAction(actionRequest, options) {
+            const expectedViews = [
+                [364, "list"],
+                [29, "form"],
+            ];
+            if (isSmall()) {
+                expectedViews.unshift([12, "kanban"]);
+            }
             expect(actionRequest).toEqual({
                 context: { allowed_company_ids: [1], lang: "en", tz: "taht", uid: 7 },
                 domain: [["bar", "=", false]],
@@ -2024,12 +2333,9 @@ test("clicking on a pie chart trigger a do_action with correct views", async () 
                 search_view_id: [67, "search"],
                 target: "current",
                 type: "ir.actions.act_window",
-                views: [
-                    [364, "list"],
-                    [29, "form"],
-                ],
+                views: expectedViews,
             });
-            expect(options).toEqual({ newWindow: false, viewType: "list" });
+            expect(options).toEqual({ newWindow: false });
         },
     });
 
@@ -2046,6 +2352,7 @@ test("clicking on a pie chart trigger a do_action with correct views", async () 
             views: [
                 [364, "list"],
                 [29, "form"],
+                [12, "kanban"],
             ],
         },
     });
@@ -2079,7 +2386,7 @@ test("middle click on a pie chart trigger a do_action with correct views", async
                     [29, "form"],
                 ],
             });
-            expect(options).toEqual({ newWindow: true, viewType: "list" });
+            expect(options).toEqual({ newWindow: true });
         },
     });
 
@@ -2204,7 +2511,7 @@ test("graph view sort by measure", async () => {
     expect("[data-icon='south']").toHaveCount(1);
 
     checkLegend(view, []);
-    checkMeasure("Count");
+    checkMeasure(view, "__count");
     expect("[data-icon='south']").toHaveClass("active");
     checkDatasets(view, "data", { data: [4, 3, 1] });
 
@@ -2230,7 +2537,7 @@ test("graph view sort by measure", async () => {
     expect("[data-icon='south']").toHaveCount(1);
 
     checkLegend(view, []);
-    checkMeasure("Count");
+    checkMeasure(view, "__count");
     expect("[data-icon='south']").not.toHaveClass("active");
     checkDatasets(view, "data", { data: [4, 1, 3] });
 
@@ -2497,11 +2804,11 @@ test("change mode, stacked, or order via the graph buttons does not reload datap
     await selectMode("bar");
 
     checkModeIs(view, "bar");
-    expect(`#switchStacked`).toBeChecked();
+    expect(`[name="switchStacked"]`).toBeChecked();
 
-    await contains(`#switchStacked`).click();
+    await contains(`[name="switchStacked"]`).click();
 
-    expect(`#switchStacked`).not.toBeChecked();
+    expect(`[name="switchStacked"]`).not.toBeChecked();
     expect(`[data-tooltip="Ascending"]`).not.toHaveClass("active");
 
     await contains(`[data-tooltip="Ascending"]`).click();
@@ -2566,6 +2873,24 @@ test("concurrent reloads: add a filter, and directly toggle a measure", async ()
         data: [82, 4],
         label: "Foo",
     });
+});
+
+test("concurrent reloads: add a filter with graph_mode, and directly toggle a measure", async () => {
+    const view = await mountView({
+        type: "graph",
+        resModel: "foo",
+        searchViewArch: `<search><filter name="pie" string="Pie" context="{'graph_mode': 'pie'}"/></search>`,
+    });
+    const def = Promise.withResolvers();
+    onRpc("formatted_read_group", () => def.promise);
+    await toggleSearchBarMenu();
+    await toggleMenuItem("Pie");
+    await contains(`.o_report_measures`).click();
+    await toggleMenuItem("Foo");
+    def.resolve();
+    await animationFrame();
+    checkModeIs(view, "pie");
+    checkMeasure(view, "foo");
 });
 
 test("change graph mode while loading a filter", async () => {
@@ -2736,7 +3061,7 @@ test("graph_groupbys should be also used after first load", async () => {
     checkModeIs(view, "bar");
     checkLabels(view, ["Q1 2016", "Q2 2016", "None"]);
     checkLegend(view, []);
-    checkMeasure("Count");
+    checkMeasure(view, "__count");
 
     await toggleSearchBarMenu();
     await toggleMenuItem("Favorite");
@@ -2744,7 +3069,7 @@ test("graph_groupbys should be also used after first load", async () => {
     checkModeIs(view, "bar");
     checkLabels(view, ["red", "None"]);
     checkLegend(view, []);
-    checkMeasure("Revenue");
+    checkMeasure(view, "revenue");
 });
 
 test("order='desc' on arch", async () => {
@@ -3046,10 +3371,67 @@ test("monetary chart rendering with multiple currencies", async () => {
         label: "Amount",
     });
     checkLegend(view, []);
-    checkMeasure("Amount");
+    checkMeasure(view, "amount");
     // should display the sum in the company currency, i.e. EUR
     checkTooltip(view, { title: "Amount", lines: [{ label: "false", value: "1,200.00 €" }] }, 0);
     checkTooltip(view, { title: "Amount", lines: [{ label: "true", value: "1,000.00 €" }] }, 1);
+});
+
+test.tags("desktop");
+test("monetary chart rendering with multiple currencies and a non-sum aggregator", async () => {
+    serverState.companies[0].currency_id = 2;
+
+    Foo._fields.amount = fields.Monetary({ currency_field: "currency_id", aggregator: "max" });
+    Foo._fields.currency_id = fields.Many2one({ relation: "res.currency", default: 1 });
+    Foo._records = [
+        { id: 1, bar: true, amount: 500 },
+        { id: 2, bar: false, amount: 400, currency_id: 2 },
+        { id: 3, bar: false, amount: 100 },
+    ];
+    const view = await mountView({
+        type: "graph",
+        resModel: "foo",
+        arch: /* xml */ `
+            <graph>
+                <field name="bar" />
+                <field name="amount" type="measure" />
+            </graph>
+        `,
+    });
+
+    // the "false" group mixes currencies, so its maximum has no currency
+    checkTooltip(view, { title: "Amount", lines: [{ label: "false", value: "400" }] }, 0);
+    checkTooltip(view, { title: "Amount", lines: [{ label: "true", value: "$ 500.00" }] }, 1);
+});
+
+test.tags("desktop");
+test("monetary chart rendering with a sum_currency aggregator", async () => {
+    serverState.companies[0].currency_id = 2;
+
+    Foo._fields.amount = fields.Monetary({
+        currency_field: "currency_id",
+        aggregator: "sum_currency",
+    });
+    Foo._fields.currency_id = fields.Many2one({ relation: "res.currency", default: 1 });
+    Foo._records = [
+        { id: 1, bar: true, amount: 500 },
+        { id: 2, bar: false, amount: 400 },
+        { id: 3, bar: false, amount: 100 },
+    ];
+    const view = await mountView({
+        type: "graph",
+        resModel: "foo",
+        arch: /* xml */ `
+            <graph>
+                <field name="bar" />
+                <field name="amount" type="measure" />
+            </graph>
+        `,
+    });
+
+    // sums are in the company currency, even for groups in a single other currency
+    checkTooltip(view, { title: "Amount", lines: [{ label: "false", value: "500.00 €" }] }, 0);
+    checkTooltip(view, { title: "Amount", lines: [{ label: "true", value: "500.00 €" }] }, 1);
 });
 
 test("graph renders percentage widget measures", async () => {
@@ -3067,7 +3449,7 @@ test("graph renders percentage widget measures", async () => {
     });
 
     expect(".o_graph_canvas_container canvas").toHaveCount(1);
-    checkMeasure("Ratio");
+    checkMeasure(view, "ratio");
     checkTooltip(view, { title: "Ratio", lines: [{ label: "Total", value: "33.33%" }] }, 0);
 });
 

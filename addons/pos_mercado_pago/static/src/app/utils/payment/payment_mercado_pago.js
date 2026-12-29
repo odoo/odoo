@@ -43,7 +43,11 @@ export class PaymentMercadoPago extends PaymentInterface {
             if (payload.config_id === this.pos.config.id) {
                 const pendingLine = this.pos.getPendingPaymentLine("mercado_pago");
 
-                if (pendingLine && pendingLine.payment_method_id.id === payload.payment_method_id) {
+                if (
+                    pendingLine &&
+                    pendingLine.payment_method_id.id === payload.payment_method_id &&
+                    pendingLine.pos_order_id.uuid === payload.pos_order_uuid
+                ) {
                     pendingLine.payment_method_id.payment_interface.handleMercadoPagoWebhook();
                 }
             }
@@ -257,7 +261,7 @@ export class PaymentMercadoPago extends PaymentInterface {
     }
 
     _showMsg(msg, title) {
-        this.env.services.dialog.add(AlertDialog, {
+        this.dialog.add(AlertDialog, {
             title: _t("Mercado Pago %s", title),
             body: msg,
         });

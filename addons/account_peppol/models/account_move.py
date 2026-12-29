@@ -2,7 +2,7 @@
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
-from odoo.addons.account.models.company import PEPPOL_MAILING_COUNTRIES
+from odoo.addons.account.models.res_company import PEPPOL_MAILING_COUNTRIES
 
 
 class AccountMove(models.Model):
@@ -66,6 +66,9 @@ class AccountMove(models.Model):
             'domain': [('id', 'in', self.peppol_response_ids.ids)],
         }
 
+    def _get_peppol_move_state_responses(self):
+        return self.peppol_response_ids.filtered(lambda r: r.peppol_state == 'done')
+
     def action_send_and_print(self):
         for move in self:
             move.commercial_partner_id.button_account_peppol_check_partner_endpoint(company=move.company_id)
@@ -74,8 +77,11 @@ class AccountMove(models.Model):
     def action_cancel_peppol_documents(self):
         # if the peppol_move_state is processing/done/has been replied to
         # then it means it has been already sent to peppol proxy and we can't cancel
-        if any(move.peppol_is_sent for move in self):
-            raise UserError(_("Cannot cancel an entry that has already been sent to Peppol"))
+        if sent_move := self.filtered('peppol_is_sent')[:1]:
+            raise UserError(_(
+                "Cannot cancel an entry that has already been sent via %(network_name)s",
+                network_name=sent_move.company_id._get_einvoicing_network_name(),
+            ))
         self.peppol_move_state = False
         self.sending_data = False
 
@@ -86,10 +92,18 @@ class AccountMove(models.Model):
             if move._is_exportable_as_self_invoice():
                 move.display_send_button = True
 
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_sent_peppol(self):
+        if self.filtered(lambda move: move.is_sale_document(include_receipts=True) and move.peppol_is_sent):
+            raise UserError(self.env._(
+                "You cannot delete invoices that were sent via Peppol / PDP. "
+                "If you need to modify them, you must issue a credit or debit note.",
+            ))
+
     @api.depends('state', 'peppol_response_ids.peppol_state')
     def _compute_peppol_move_state(self):
         for move in self:
-            if valid_statuses := move.peppol_response_ids.filtered(lambda r: r.peppol_state == 'done').mapped('response_code'):
+            if valid_statuses := move._get_peppol_move_state_responses().mapped('response_code'):
                 if 'RE' in valid_statuses:
                     move.peppol_move_state = 'RE'
                 elif any(status in {'AP', 'PD'} for status in valid_statuses):
@@ -117,12 +131,6 @@ class AccountMove(models.Model):
     def _compute_peppol_is_sent(self):
         for move in self:
             move.peppol_is_sent = move.peppol_move_state not in {False, 'ready', 'to_send', 'error', 'skipped'}
-
-    @api.depends('peppol_is_sent')
-    def _compute_show_reset_to_draft_button(self):
-        # EXTEND 'account' to hide the reset to draft button for sent Peppol invoices
-        super()._compute_show_reset_to_draft_button()
-        self.filtered(lambda move: move.peppol_is_sent and move.is_sale_document(include_receipts=True)).show_reset_to_draft_button = False
 
     @api.depends("peppol_response_ids.peppol_state")
     def _compute_peppol_can_send_response(self):
@@ -155,6 +163,7 @@ class AccountMove(models.Model):
                 'is_peppol_sent': invoice.peppol_is_sent,
                 'is_partner_b2c': not invoice.commercial_partner_id.has_vat,
                 'partner_on_peppol': invoice.commercial_partner_id.peppol_verification_state in ('valid', 'not_valid_format'),
+                'network_name': invoice.company_id._get_einvoicing_network_name(),
             }
         return render_context
 
@@ -172,3 +181,11 @@ class AccountMove(models.Model):
         self.filtered(lambda m: m.state not in ('draft', 'cancel') and not m.inalterable_hash).button_draft()
         if ids_to_delete:
             self.env['account.move'].browse(ids_to_delete).exists().unlink()
+
+    def _get_edi_decoder(self, file_data, new=False):
+        # EXTENDS account
+        # The sender identifier of the Peppol envelope, if any, so that the decoders can use it.
+        # TODO master: pass it explicitly through `_extend_with_attachments` instead of the context.
+        if sender_identifier := self.env.context.get('peppol_sender_identifier'):
+            file_data['peppol_sender_identifier'] = sender_identifier
+        return super()._get_edi_decoder(file_data, new=new)

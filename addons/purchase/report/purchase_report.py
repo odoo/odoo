@@ -103,7 +103,7 @@ class PurchaseReport(models.Model):
         ]
 
     def _groupby_list(self, table: TableSQL):
-        return [
+        groupby_list = [
             table.price_unit,
             table.date_planned,
             table.order_id.id,
@@ -114,13 +114,16 @@ class PurchaseReport(models.Model):
             table.product_id.product_tmpl_id.uom_id.id,
             table.uom_id.id,
         ]
+        if table.consolidation_rate != SQL('1'):
+            groupby_list.append(table.consolidation_rate)
+        return groupby_list
 
     def _read_group_select(self, table, aggregate_spec: str) -> SQL:
         """ This override allows us to correctly calculate the average price of products. """
         if aggregate_spec != 'price_average:avg':
             return super()._read_group_select(table, aggregate_spec)
         return SQL(
-            'SUM(%(f_price)s * %(f_qty)s) / NULLIF(SUM(%(f_qty)s), 0.0)',
+            '(SUM(%(f_price)s * %(f_qty)s) / NULLIF(SUM(%(f_qty)s), 0.0))::float',
             f_price=table.price_average,
             f_qty=table.qty_ordered,
         )

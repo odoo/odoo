@@ -1,4 +1,4 @@
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { getCSSVariableValue, getHtmlStyle } from "@html_editor/utils/formatting";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
@@ -13,7 +13,7 @@ import { withSequence } from "@html_editor/utils/resource";
 
 export class BuilderFontPlugin extends Plugin {
     static id = "builderFont";
-    static shared = ["getFontsCache", "getFontsData"];
+    static shared = shared(["getFontsCache", "getFontsData"]);
     static dependencies = ["toolbar"];
     /** @type {import("plugins").BuilderResources} */
     resources = {
@@ -80,9 +80,9 @@ export class BuilderFontPlugin extends Plugin {
             ? googleLocalFontsProperty.slice(1, -1).split(/\s*,\s*/g)
             : [];
         const uploadedLocalFontsProperty = getCSSVariableValue("uploaded-local-fonts", style);
-        const uploadedLocalFonts = uploadedLocalFontsProperty
-            ? uploadedLocalFontsProperty.slice(1, -1).split(/\s*,\s*/g)
-            : [];
+        // Uploaded font names may contain commas, so match the "'name': id"
+        // pairs instead of splitting the map on commas.
+        const uploadedLocalFonts = uploadedLocalFontsProperty.match(/'[^']*'\s*:\s*\d+/g) || [];
         // If a same font exists both remotely and locally, we remove the remote
         // font to prioritize the local font. The remote one will never be
         // displayed or loaded as long as the local one exists.

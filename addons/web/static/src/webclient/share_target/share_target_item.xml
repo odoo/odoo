@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="web.ShareTargetItem">
-        <div t-if="this.hasMultiCompanies" class="d-flex flex-column p-2">
+        <div t-if="this.hasMultiCompanies" class="d-flex flex-column">
             <Record t-props="this.multiCompaniesRecordProps" t-slot-scope="data">
-                <h3>In Company</h3>
-                <Field id="'company'" name="'company'" record="data.record" canOpen="false"/>
+                <label class="o_form_label" for="company">Company</label>
+                <div class="o_outlined">
+                    <Field class="'w-100'" id="'company'" name="'company'" record="data.record" canOpen="false"/>
+                </div>
             </Record>
         </div>
     </t>

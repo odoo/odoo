@@ -10,7 +10,7 @@ from werkzeug.exceptions import Forbidden
 from odoo import http
 from odoo.exceptions import ValidationError
 from odoo.http import request
-from odoo.tools import file_open, mute_logger
+from odoo.tools import mute_logger
 
 from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.logging import get_payment_logger
@@ -23,7 +23,6 @@ _logger = get_payment_logger(__name__, const.SENSITIVE_KEYS)
 class StripeController(http.Controller):
     _return_url = "/payment/stripe/return"
     _webhook_url = "/payment/stripe/webhook"
-    _apple_pay_domain_association_url = "/.well-known/apple-developer-merchantid-domain-association"
     WEBHOOK_AGE_TOLERANCE = 10 * 60  # seconds
 
     @http.route(_return_url, type="http", methods=["GET"], auth="public")
@@ -54,7 +53,7 @@ class StripeController(http.Controller):
         else:
             if tx_sudo.reference != response_content["description"]:
                 _logger.warning("Received payment data with incorrect reference")
-                raise Forbidden()
+                raise Forbidden
             if tx_sudo.operation != "validation":
                 self._include_payment_intent_in_payment_data(response_content, data)
             else:
@@ -65,6 +64,31 @@ class StripeController(http.Controller):
         # Redirect the user to the status page.
         with mute_logger("werkzeug"):  # avoid logging secret URL params
             return request.redirect("/payment/status")
+
+    @http.route("/payment/stripe/client_secret", type="jsonrpc", auth="public")
+    def stripe_acss_client_secret_route(
+        self,
+        provider_id,
+        access_token,
+        partner_id=False,
+        amount=False,
+        currency_id=False,
+        payment_method_id=False,
+    ):
+        """Stripe route returning the client_secret.
+
+        :raise Forbidden: If the access token is invalid.
+        """
+        if not payment_utils.check_access_token(access_token, partner_id, amount, currency_id):
+            raise Forbidden
+
+        provider_sudo = self.env["payment.provider"].sudo().browse(int(provider_id))
+        return provider_sudo._stripe_acss_get_client_secret({
+            "partner_id": partner_id,
+            "payment_method_id": payment_method_id,
+            "currency_id": currency_id,
+            "amount": amount,
+        })
 
     @http.route(_webhook_url, type="http", methods=["POST"], auth="public", csrf=False)
     def stripe_webhook(self):
@@ -95,7 +119,8 @@ class StripeController(http.Controller):
                 self._verify_signature(tx_sudo)
 
                 if event["type"].startswith("payment_intent"):  # Payment operation.
-                    if tx_sudo.tokenize:
+                    # Failed payments can come without a payment method
+                    if tx_sudo.tokenize and stripe_object["payment_method"]:
                         payment_method = tx_sudo._send_api_request(
                             "GET", f"payment_methods/{stripe_object['payment_method']}"
                         )
@@ -132,9 +157,11 @@ class StripeController(http.Controller):
                     # Include refunds of capture transactions, as they are grandchildren of the
                     # source transaction found from the charge.
                     child_txs = tx_sudo.child_transaction_ids
-                    processed_refund_ids = (child_txs | child_txs.child_transaction_ids).filtered(
-                        lambda tx: tx.operation == "refund"
-                    ).mapped("provider_reference")
+                    processed_refund_ids = (
+                        (child_txs | child_txs.child_transaction_ids)
+                        .filtered(lambda tx: tx.operation == "refund")
+                        .mapped("provider_reference")
+                    )
                     for refund in filter(lambda r: r["id"] not in processed_refund_ids, refunds):
                         refund_tx_sudo = self._create_refund_tx_from_refund(tx_sudo, refund)
                         self._include_refund_in_payment_data(refund, data)
@@ -183,10 +210,9 @@ class StripeController(http.Controller):
         :rtype: recordset of `payment.transaction`
         """
         amount_to_refund = refund_object["amount"]
-        converted_amount = payment_utils.to_major_currency_units(
+        converted_amount = source_tx_sudo.provider_id._to_major_currency_units(
             amount_to_refund,
             source_tx_sudo.currency_id,
-            arbitrary_decimal_number=const.CURRENCY_DECIMALS.get(source_tx_sudo.currency_id.name),
         )
         return source_tx_sudo._create_child_transaction(converted_amount, is_refund=True)
 
@@ -233,21 +259,3 @@ class StripeController(http.Controller):
         if not hmac.compare_digest(received_signature, expected_signature):
             _logger.warning("Received payment data with invalid signature")
             raise Forbidden
-
-    @http.route(_apple_pay_domain_association_url, type="http", auth="public", csrf=False)
-    def stripe_apple_pay_get_domain_association_file(self):
-        """Get the domain association file for Stripe's Apple Pay.
-
-        Stripe handles the process of "merchant validation" described in Apple's documentation for
-        Apple Pay on the Web. Stripe and Apple will access this route to check the content of the
-        file and verify that the web domain is registered.
-
-        See https://stripe.com/docs/stripe-js/elements/payment-request-button#verifying-your-domain-with-apple-pay.
-
-        :return: The content of the domain association file.
-        :rtype: str
-        """
-        with file_open(
-            "payment_stripe/static/files/apple-developer-merchantid-domain-association"
-        ) as f:
-            return f.read()

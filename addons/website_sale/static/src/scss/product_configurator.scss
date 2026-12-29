@@ -1,7 +1,18 @@
+label:is(.css_attribute_color, .css_attribute_image, .css_attribute_thumbnail) {
+    vertical-align: top;
+}
+
+:is(.css_attribute_color, .css_attribute_image, .css_attribute_thumbnail, .o_variant_pills) > input:is([type="radio"], [type="checkbox"]) {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    appearance: none;
+}
+
 .css_attribute_color {
     --o-wsale-css-attribute-color__size: 1.6rem;
 
-    @include media-breakpoint-down(sm) {
+    @media (max-width: 575.98px) {
         --o-wsale-css-attribute-color__size: 2rem;
     }
 
@@ -9,40 +20,24 @@
     display: inline-block;
     height: var(--o-wsale-css-attribute-color__size);
     width: var(--o-wsale-css-attribute-color__size);
-    border: $border-width solid var(--o-wsale-attribute-color-border-color, #{$border-color});
+    border: var(--o-bs-border-width) solid var(--o-wsale-attribute-color-border-color, var(--o-border-color));
     border-radius: 50%;
-    transition: $transition-base;
-
-    input {
-        opacity: 0;
-    }
+    transition: var(--o-bs-transition-base);
 
     &:hover, &.active, &.active:hover {
-        box-shadow: inset 0 0 0 ($border-width * 2) $body-bg;
+        box-shadow: inset 0 0 0 calc(var(--o-bs-border-width) * 2) var(--body-bg);
     }
 
     &:hover {
-        // Let borders color adapt according to body and CCs. Also, set a fallback
-        // value for browsers that don't support the color-mix function (used by
-        // 'fade-currentColor').
+        /* Let borders color adapt according to body and CCs. Also, set a fallback
+           value for browsers that don't support the color-mix function (used by
+           'fade-currentColor'). */
         --o-wsale-attribute-color-border-color: #{o-color('600')};
         --o-wsale-attribute-color-border-color: #{fade-currentColor(60%)};
     }
 
     &.active, &.active:hover {
-        --o-wsale-attribute-color-border-color: #{$primary};
-    }
-
-    &:has(input:focus-visible)::before {
-        @include o-position-absolute($top: 50%, $left: 50%);
-
-        content:" ";
-        width: 140%;
-        height: 140%;
-        border-radius: 100%;
-        z-index: -1;
-        background-color: $focus-ring-color;
-        transform: translate(-50%, -50%);
+        --o-wsale-attribute-color-border-color: var(--primary);
     }
 
     &.custom_value {
@@ -52,24 +47,37 @@
     &.transparent {
         background-image: url(/web/static/img/transparent.png);
     }
+
+    > input:focus-visible {
+        --o-focus-ring: var(--o-focus-ring-inset);
+
+        /* Hide the rounded border rendering bug on all browsers. */
+        outline-width: 3px;
+        outline-offset: -1px;
+    }
 }
 
 .css_attribute_image {
     --o-wsale-css-attribute-image__height: 4rem;
-    --o-wsale-css-attribute-image__outline-width: #{$border-width};
+    --o-wsale-css-attribute-image__outline-width: var(--o-bs-border-width);
 
     height: calc(var(--o-wsale-css-attribute-image__height) - var(--o-wsale-css-attribute-image__outline-width));
     aspect-ratio: 1;
-    border: $border-width * 5 solid $body-bg;
-    outline: var(--o-wsale-css-attribute-image__outline-width) solid $border-color;
-    transition: $input-transition;
+    border: calc(var(--o-bs-border-width) * 5) solid var(--body-bg);
+    outline: var(--o-wsale-css-attribute-image__outline-width) solid var(--o-border-color);
+    transition: var(--o-bs-input-transition);
 
     &:hover, &.active {
-        outline-color: map-get($theme-colors, 'primary');
+        outline-color: var(--primary);
     }
 
-    &:where(:has(input:focus-visible)) {
-        box-shadow: $focus-ring-box-shadow;
+    > input[type] {
+        border-radius: calc(var(--o-bs-border-radius-lg) - var(--o-bs-border-width) * 5);
+
+        &:focus-visible {
+            outline-width: 3px;
+            outline-offset: -2px;
+        }
     }
 
     &.custom_value {
@@ -82,25 +90,25 @@
 
     &.size_small {
         --o-wsale-css-attribute-image__height: 3rem;
-        --o-wsale-css-attribute-image__outline-width: #{$border-width};
+        --o-wsale-css-attribute-image__outline-width: var(--o-bs-border-width);
     }
 }
 
 .css_attribute_thumbnail {
     box-sizing: content-box;
-    border: 1px solid $body-bg;
+    border: 1px solid var(--body-bg);
     border-radius: MIN(var(--o-wsale-product-image-radius), var(--border-radius));
-    outline: $border-width solid $border-color;
+    outline: var(--o-bs-border-width) solid var(--o-border-color);
     aspect-ratio: var(--o-wsale-product-image-ratio);
     width: 64px;
 
     &:hover, &.active {
-        outline-color: $primary;
+        outline-color: var(--primary);
     }
+}
 
-    &:where(:has(input:focus-visible)) {
-        box-shadow: $focus-ring-box-shadow;
-    }
+.o_variant_pills {
+    position: relative;
 }
 
 .o_wsale_product_page_opt_image_ratio_auto label.css_attribute_thumbnail {
@@ -131,40 +139,40 @@
 }
 
 .css_quantity {
-    width: initial; // We don't want the quantity form to be full-width
-    border-radius: $btn-border-radius;
+    width: initial; /* We don't want the quantity form to be full-width */
+    border-radius: var(--o-bs-btn-border-radius);
 
     input {
-        // Needs !important because themes customize btns' padding direclty
-        // rather than change '$input-btn-padding-X' (shared with inputs).
+        /* Needs !important because themes customize btns' padding direclty
+           rather than change '$input-btn-padding-X' (shared with inputs). */
         height: auto !important;
         max-width: 4ch;
     }
 
     &.input-group-lg {
         &:not(.css_quantity_50) {
-            @include media-breakpoint-up(lg) {
+            @media (min-width: 992px) {
                 width: 100%;
             }
 
-            @include media-breakpoint-up(xl) {
+            @media (min-width: 1200px) {
                 width: auto;
             }
 
             input {
-                @include media-breakpoint-up(lg)  {
+                @media (min-width: 992px) {
                     max-width: 100%;
                 }
 
-                @include media-breakpoint-up(xl)  {
+                @media (min-width: 1200px) {
                     max-width: 4ch;
                 }
             }
         }
 
         .btn {
-            padding-top: $btn-padding-y-lg;
-            padding-bottom: $btn-padding-y-lg;
+            padding-top: var(--o-bs-btn-padding-y-lg);
+            padding-bottom: var(--o-bs-btn-padding-y-lg);
         }
     }
 }
@@ -185,10 +193,10 @@ select.form-select.css_attribute_select {
         }
     }
 }
-// In the case of a modal, we cannot rely on '$input-color' to define the color
-// of the select arrow because '$input-color' is set based on the background
-// color of the body. In modals, the input color is adjusted based on the
-// modal's background color (see 'bootstrap_review_frontend.scss').
+/* In the case of a modal, we cannot rely on '$input-color' to define the color
+   of the select arrow because '$input-color' is set based on the background
+   color of the body. In modals, the input color is adjusted based on the
+   modal's background color (see 'bootstrap_review_frontend.scss'). */
 @if ($modal-content-color == null) and ($form-select-bg == $body-bg) {
     .modal-content {
         select.form-select.css_attribute_select {
@@ -199,11 +207,7 @@ select.form-select.css_attribute_select {
 
 .variant_attribute {
     .o_variant_pills {
-        border: $border-width solid $border-color;
-
-        &:has(input:focus-visible) {
-            box-shadow: $btn-focus-box-shadow;
-        }
+        border: var(--o-bs-border-width) solid var(--o-border-color);
     }
 
     label, .o_variant_pills {
@@ -216,7 +220,9 @@ select.form-select.css_attribute_select {
 label.css_attribute_color.css_not_available {
     &:after {
         content: "";
-        @include o-position-absolute($top: 50%, $left: 50%);
+        position: absolute;
+        top: 50%;
+        inset-inline-start: 50%;
         width: 2px;
         height: 110%;
         background-color: var(--body-bg);
@@ -256,7 +262,7 @@ label.css_attribute_color.css_not_available {
         width: 120px;
     }
 
-    @include media-breakpoint-down(md) {
+    @media (max-width: 767.98px) {
         .td-img {
             display: none;
         }

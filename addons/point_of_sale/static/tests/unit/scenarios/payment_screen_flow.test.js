@@ -1,8 +1,13 @@
 import { expect, test } from "@odoo/hoot";
 import { animationFrame, waitFor, advanceTime } from "@odoo/hoot-dom";
-import { contains, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { contains } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 import { localization } from "@web/core/l10n/localization";
-import { setupAndMountPosApp, enableCashRounding } from "@point_of_sale/../tests/unit/utils";
+import {
+    setupAndMountPosApp,
+    enableCashRounding,
+    addTestTerminals,
+} from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import * as Utils from "@point_of_sale/../tests/unit/ui_utils";
 
@@ -163,7 +168,7 @@ test.tags("desktop");
 
 test("test_add_money_button_with_different_decimal_separator: +50 button works with comma separator", async () => {
     await setupAndMountPosApp();
-    patchWithCleanup(localization, { decimalPoint: ",", thousandsSep: "." });
+    patch(localization, { decimalPoint: ",", thousandsSep: "." });
 
     await Utils.clickDisplayedProduct("TEST");
     await Utils.clickPayButton();
@@ -204,9 +209,31 @@ test("PaymentScreenTour2: change without cash payment method shows error", async
     expect(remaining).toBe(null);
 });
 
+test("Check flow with multi currency payment lines", async () => {
+    const store = await setupAndMountPosApp();
+    store.models["pos.payment.method"].get(1).currency_ids = [1, 125];
+    await Utils.clickDisplayedProduct("Steel desk");
+    await Utils.clickPayButton();
+    await waitFor(".payment-screen");
+    await Utils.clickCurrencyWisePaymentMethod("Cash", "USD");
+    expect(await Utils.selectedPaymentLineHasAmount("$875.00")).toBe(true);
+    await Utils.paymentScreenAmountTotal("875.00");
+    await Utils.deletePaymentline({ name: "Cash", amount: "875.00" });
+    await Utils.clickCurrencyWisePaymentMethod("Cash", "EUR");
+    expect(await Utils.selectedPaymentLineHasAmount("761.25€")).toBe(true);
+    await Utils.paymentScreenAmountTotal("761.25");
+    await Utils.sendBufferKeys("5");
+    await Utils.paymentScreenRemainingTotal("756.25");
+    expect(await Utils.selectedPaymentLineHasAmount("5.00€")).toBe(true);
+    await Utils.deletePaymentline({ name: "Cash", amount: "5.00" });
+    await Utils.clickCurrencyWisePaymentMethod("Cash", "EUR");
+    await Utils.clickValidatePayment();
+    await waitFor(".feedback-screen");
+});
+
 test("AutofillCashCount: cash count autofill with comma decimal separator", async () => {
     const store = await setupAndMountPosApp({ use_pricelist: false });
-    patchWithCleanup(localization, { decimalPoint: ",", thousandsSep: "." });
+    patch(localization, { decimalPoint: ",", thousandsSep: "." });
 
     const productTmpl = store.models["product.template"].get(5);
     productTmpl.list_price = 123456;
@@ -231,12 +258,42 @@ test("AutofillCashCount: cash count autofill with comma decimal separator", asyn
         ".pos-leftheader button:has([data-icon='menu']), .pos-topheader button:has([data-icon='menu'])"
     ).click();
     await animationFrame();
-    await contains(
-        '.dropdown-item:contains("Close Register"), .o-dropdown-item:contains("Close Register")'
-    ).click();
+    await contains(".o_pos_burger_menu_actions button:contains('Close Register')").click();
     await animationFrame();
 
     await waitFor(".close-pos-popup");
-    expect(document.querySelector(".close-pos-popup .cash-difference").textContent).toInclude("0");
-    expect(document.querySelector(".close-pos-popup .cash-input input").value).toBe("123.456,00");
+    expect(".close-pos-popup .amount-difference").toHaveCount(0);
+    expect(".close-pos-popup .cash-input input").toHaveValue("123.456,00");
+    await contains(".close-pos-popup .cash-input input").edit("456");
+    await animationFrame();
+    expect(".close-pos-popup .amount-difference").toHaveText("($ -123.000,00)");
+});
+
+test("Default payment method: selected once, then used directly", async () => {
+    const store = await setupAndMountPosApp({
+        module_pos_restaurant: false,
+        available_preset_ids: [],
+        fast_payment_method_ids: [],
+    });
+    const [terminal1, terminal2] = addTestTerminals(store);
+
+    await Utils.clickDisplayedProduct("TEST");
+    await Utils.clickPayButton();
+    await waitFor(".payment-screen");
+    expect(".paymentmethod:contains('Test Terminal')").toHaveCount(0);
+
+    // The provider button asks for the default, then adds the payment line
+    await Utils.clickPaymentMethod("Test Provider");
+    await Utils.selectDefaultPaymentMethodInPopup("Test Terminal 2");
+    await animationFrame();
+    expect(store.paymentMethods.getDefault("test_terminal")).toBe(terminal2);
+    expect(Utils.selectedPaymentline().name).toBe("Test Terminal 2");
+    expect(".paymentmethod:contains('Test Provider')").toHaveCount(0);
+    expect(".paymentmethod:contains('Test Terminal 1')").toHaveCount(0);
+
+    // The default can be changed from the burger menu
+    await Utils.clickPaymentMethod("Test Terminal 1", true);
+    expect(store.paymentMethods.getDefault("test_terminal")).toBe(terminal1);
+    expect(Utils.selectedPaymentline().name).toBe("Test Terminal 1");
+    expect(".paymentmethod:contains('Test Terminal 2')").toHaveCount(0);
 });

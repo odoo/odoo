@@ -1,5 +1,14 @@
-import { describe, expect, press, test } from "@odoo/hoot";
-import { drag, queryAll, queryAllTexts, queryFirst, scroll } from "@odoo/hoot-dom";
+import { after, describe, expect, press, test } from "@odoo/hoot";
+import {
+    drag,
+    queryAll,
+    queryAllTexts,
+    queryFirst,
+    queryOne,
+    queryRect,
+    resize,
+    scroll,
+} from "@odoo/hoot-dom";
 import { animationFrame } from "@odoo/hoot-mock";
 import { Component, useOnChange, useProps, xml } from "@odoo/owl";
 import {
@@ -8,8 +17,10 @@ import {
     defineModels,
     fields,
     getService,
+    isItemSelected,
     MockServer,
     models,
+    mountView,
     mountWithCleanup,
     mountWithSearch,
     onRpc,
@@ -1330,9 +1341,8 @@ test("concurrency: misordered get_filters", async () => {
     const abcDef = promise;
     await contains(`.o_search_panel_category_value header:eq(1)`).click();
 
-    // 'All' should still be selected
     expect(`.o_search_panel_category_value .active`).toHaveCount(1);
-    expect(`.o_search_panel_category_value:first .active`).toHaveCount(1);
+    expect(`.o_search_panel_category_value:eq(1) .active`).toHaveCount(1);
     expect(component.domain).toEqual([["state", "=", "abc"]]);
 
     // select 'ghi' (delay the reload)
@@ -1340,9 +1350,8 @@ test("concurrency: misordered get_filters", async () => {
     const ghiDef = promise;
     await contains(`.o_search_panel_category_value header:eq(3)`).click();
 
-    // 'All' should still be selected
     expect(`.o_search_panel_category_value .active`).toHaveCount(1);
-    expect(`.o_search_panel_category_value:first .active`).toHaveCount(1);
+    expect(`.o_search_panel_category_value:eq(3) .active`).toHaveCount(1);
     expect(component.domain).toEqual([["state", "=", "ghi"]]);
 
     // unlock ghi search
@@ -1374,24 +1383,62 @@ test("concurrency: delayed get_filter", async () => {
 
     let promise;
     onRpc("search_panel_select_multi_range", () => promise?.promise);
-    await mountWithSearch(TestComponent, {
+    const component = await mountWithSearch(TestComponent, {
         resModel: "partner",
         searchViewId: false,
     });
 
     expect(".o_search_panel_filter_value").toHaveCount(2);
+    expect(component.domain).toEqual([]);
 
-    // trigger a reload and delay the get_filter
     promise = Promise.withResolvers();
     await toggleSearchBarMenu();
     await toggleMenuItem("Filter");
 
+    expect(isItemSelected("Filter")).toBe(true);
     expect(".o_search_panel_filter_value").toHaveCount(2);
+    expect(component.domain).toEqual([], {
+        message: "the view waits for the search panel values matching the new search",
+    });
 
     promise.resolve();
     await animationFrame();
 
     expect(".o_search_panel_filter_value").toHaveCount(1);
+    expect(component.domain).toEqual([["id", "=", 1]]);
+});
+
+test("concurrency: data is loaded once when sections are reloaded", async () => {
+    Partner._views.search = /* xml */ `
+        <search>
+            <filter name="Filter" domain="[('id', '=', 1)]"/>
+            <searchpanel>
+                <field name="company_id" select="multi" enable_counters="1"/>
+            </searchpanel>
+        </search>
+    `;
+
+    let promise;
+    onRpc("search_panel_select_multi_range", () => promise?.promise);
+    onRpc("web_search_read", ({ kwargs }) => {
+        expect.step(kwargs.domain);
+    });
+    await mountView({ resModel: "partner", type: "kanban" });
+
+    expect(".o_search_panel_filter_value").toHaveCount(2);
+    expect.verifySteps([[]]);
+
+    promise = Promise.withResolvers();
+    await toggleSearchBarMenu();
+    await toggleMenuItem("Filter");
+
+    expect.verifySteps([]);
+
+    promise.resolve();
+    await animationFrame();
+
+    expect(".o_kanban_record:not(.o_kanban_ghost)").toHaveCount(1);
+    expect.verifySteps([[["id", "=", 1]]]);
 });
 
 test("use filter (on many2one) to refine search", async () => {
@@ -2029,6 +2076,10 @@ test("search panel with view_types attribute", async () => {
     await getService("action").switchView("pivot");
     expect(`.o_content.o_component_with_search_panel .o_pivot`).toHaveCount(1);
     expect(`.o_content.o_component_with_search_panel .o_search_panel`).toHaveCount(1);
+    expect(`.o_component_with_search_panel > .o_pivot_renderer`).toHaveStyle(
+        { overflow: "auto" },
+        { message: "the pivot scrolls on its own, next to the search panel" }
+    );
 });
 
 test("search panel state is shared between views", async () => {
@@ -2274,7 +2325,7 @@ test("search panel is not instantiated in dialogs", async () => {
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1, { viewType: "form" });
     await contains(`.o_field_widget[name="company_id"] .dropdown input`).click();
-    await contains(`.o_field_widget[name="company_id"] .o_m2o_dropdown_option_search_more`).click();
+    await contains(`.o_m2o_dropdown_option_search_more`).click();
     expect(`.modal .o_list_view`).toHaveCount(1);
     expect(`.modal .o_search_panel`).toHaveCount(0);
 });
@@ -3272,28 +3323,6 @@ test("Category with counters and filter with domain and context", async () => {
     expect.verifySteps(["special_key", "special_key"]);
 });
 
-test("Display message when no filter availible", async () => {
-    Partner._records = [];
-    Company._records = [];
-    Category._records = [];
-
-    await mountWithSearch(TestComponent, {
-        resModel: "partner",
-        searchViewId: false,
-    });
-    await contains(`.o_search_panel_sidebar button`).click();
-    expect(`.o_search_panel_empty_state`).toHaveCount(1);
-    expect(`.o_search_panel_empty_state button`).toHaveCount(1);
-});
-
-test("Don't display empty state message when some filters are available", async () => {
-    await mountWithSearch(TestComponent, {
-        resModel: "partner",
-        searchViewId: false,
-    });
-    expect(`.o_search_panel_empty_state`).toHaveCount(0);
-});
-
 test("search panel can be collapsed/expanded", async () => {
     patchWithCleanup(localStorage, {
         setItem(key, value) {
@@ -3308,32 +3337,29 @@ test("search panel can be collapsed/expanded", async () => {
     expect(`.o_search_panel`).toHaveCount(1);
     expect(`.o_search_panel_section`).toHaveCount(2);
 
-    await contains(`.o_search_panel button`).click();
-    expect.verifySteps([["setItem", "search_panel_expanded,false,1", false]]);
+    await contains(".o_side_panel_toggle").click();
+    expect.verifySteps([["setItem", "search_panel_expanded,partner,1", false]]);
     expect(`.o_search_panel`).toHaveCount(0);
-    expect(`.o_search_panel_sidebar`).toHaveCount(1);
-    expect(`.o_search_panel_sidebar`).toHaveText("All");
+    expect(`.o_resizable_panel_folded`).toHaveText("All");
 
-    await contains(`.o_search_panel_sidebar button`).click();
-    expect.verifySteps([["setItem", "search_panel_expanded,false,1", true]]);
+    await contains(".o_side_panel_toggle").click();
+    expect.verifySteps([["setItem", "search_panel_expanded,partner,1", true]]);
     expect(`.o_search_panel`).toHaveCount(1);
 
     await contains(queryAll`.o_search_panel_category_value header`[1]).click();
     await contains(queryAll`.o_search_panel_filter_value input`[1]).click();
-    await contains(`.o_search_panel button`).click();
-    expect.verifySteps([["setItem", "search_panel_expanded,false,1", false]]);
+    await contains(".o_side_panel_toggle").click();
+    expect.verifySteps([["setItem", "search_panel_expanded,partner,1", false]]);
     expect(`.o_search_panel`).toHaveCount(0);
-    expect(`.o_search_panel_sidebar`).toHaveCount(1);
-    expect(`.o_search_panel_sidebar`).toHaveText("asusteksilver");
+    expect(`.o_resizable_panel_folded`).toHaveText("asusteksilver");
 });
 
 test("search panel can be collapsed by default if it was set in local storage beforehand", async () => {
-    localStorage.setItem("search_panel_expanded,false,1", false);
+    localStorage.setItem("search_panel_expanded,partner,1", false);
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
     expect(`.o_search_panel`).toHaveCount(0);
-    expect(`.o_search_panel_sidebar`).toHaveCount(1);
-    expect(`.o_search_panel_sidebar`).toHaveText("All");
+    expect(`.o_resizable_panel_folded`).toHaveText("All");
 });
 
 test("search panel collapse with multiple filter categories selected", async () => {
@@ -3359,43 +3385,77 @@ test("search panel collapse with multiple filter categories selected", async () 
     await contains(queryAll`.o_search_panel_category_value header`[1]).click();
     await contains(queryAll`.o_search_panel_filter_value input`[1]).click();
     await contains(queryAll`.o_search_panel_filter_value input`[2]).click();
-    await contains(`.o_search_panel button`).click();
+    await contains(".o_side_panel_toggle").click();
     expect(`.o_search_panel`).toHaveCount(0);
-    expect(`.o_search_panel_sidebar`).toHaveCount(1);
-    expect(`.o_search_panel_sidebar`).toHaveText("asusteksilverABC");
+    expect(`.o_resizable_panel_folded`).toHaveText("asusteksilverABC");
 });
 
 test("expand/collapse state is kept when switching between controllers", async () => {
     onRpc("has_group", () => true);
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
-    await contains(`.o_search_panel button`).click();
+    await contains(".o_side_panel_toggle").click();
     expect(`.o_search_panel`).toHaveCount(0);
-    expect(`.o_search_panel_sidebar`).toHaveCount(1);
+    expect(`.o_resizable_panel_folded`).toHaveCount(1);
     await getService("action").switchView("list");
     expect(`.o_search_panel`).toHaveCount(0);
-    expect(`.o_search_panel_sidebar`).toHaveCount(1);
-    await contains(`.o_search_panel_sidebar button`).click();
+    expect(`.o_resizable_panel_folded`).toHaveCount(1);
+    await contains(`.o_resizable_panel_folded`).click();
     expect(`.o_search_panel`).toHaveCount(1);
-    expect(`.o_search_panel_sidebar`).toHaveCount(0);
+    expect(`.o_resizable_panel_folded`).toHaveCount(0);
     await getService("action").switchView("kanban");
     expect(`.o_search_panel`).toHaveCount(1);
-    expect(`.o_search_panel_sidebar`).toHaveCount(0);
+    expect(`.o_resizable_panel_folded`).toHaveCount(0);
 });
 
-test("search panel should be resizable", async () => {
+test("non foldable search panel fits its content", async () => {
+    Partner._views = {
+        search: /* xml */ `
+            <search>
+                <searchpanel foldable="0">
+                    <field name="company_id"/>
+                </searchpanel>
+            </search>
+        `,
+    };
+    await mountWithSearch(TestComponent, {
+        resModel: "partner",
+        searchViewId: false,
+    });
+    expect(".o_search_panel").toHaveCount(1);
+    expect(".o_search_panel_container").toHaveCount(0);
+    expect(".o_resizable_panel_handle").toHaveCount(0);
+    expect(".o_side_panel_toggle").toHaveCount(0);
+    const searchPanel = queryOne(".o_search_panel");
+    expect(searchPanel.offsetWidth).toBe(searchPanel.scrollWidth, {
+        message: "the content is not cut",
+    });
+    expect(searchPanel.offsetWidth).toBeLessThan(220, {
+        message: "the panel does not take the min width of a resizable one",
+    });
+});
+
+test("search panel keeps the same end gap whatever space its scrollbar takes", async () => {
     await mountWithSearch(TestComponent, {
         resModel: "partner",
         searchViewId: false,
     });
 
-    const searchPanel = queryFirst(".o_search_panel");
-    const resizeHandle = queryFirst(".o_search_panel_resize");
-    const originalWidth = searchPanel.offsetWidth;
+    const searchPanel = queryOne(".o_search_panel");
+    const endGap = () =>
+        Math.round(queryRect(searchPanel).right - queryRect(".o_search_panel_section:first").right);
+    expect(searchPanel.offsetWidth).toBeGreaterThan(searchPanel.clientWidth);
+    expect(endGap()).toBe(16);
 
-    const { drop } = await drag(resizeHandle);
-    await drop(resizeHandle, { position: { x: 500 } });
-    expect(searchPanel.offsetWidth).toBeGreaterThan(originalWidth);
+    // Like a browser with overlay scrollbars, which keep no space, measured again on a zoom.
+    const style = document.createElement("style");
+    style.textContent = "* { scrollbar-width: none !important; }";
+    document.head.append(style);
+    after(() => style.remove());
+    patchWithCleanup(window, { devicePixelRatio: window.devicePixelRatio * 2 });
+    await resize();
+    expect(searchPanel.offsetWidth).toBe(searchPanel.clientWidth);
+    expect(endGap()).toBe(16);
 });
 
 test("search panel width is kept when switching between controllers", async () => {
@@ -3403,10 +3463,10 @@ test("search panel width is kept when switching between controllers", async () =
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
     const searchPanel = queryFirst(".o_search_panel");
-    const resizeHandle = queryFirst(".o_search_panel_resize");
+    const resizeHandle = queryFirst(".o_resizable_panel_handle");
     const originalWidth = searchPanel.offsetWidth;
 
-    const { drop } = await drag(resizeHandle);
+    let { drop } = await drag(resizeHandle);
     await drop(resizeHandle, { position: { x: 500 } });
 
     const newWidth = searchPanel.offsetWidth;
@@ -3415,15 +3475,22 @@ test("search panel width is kept when switching between controllers", async () =
     expect(queryFirst(".o_search_panel").offsetWidth).toBe(newWidth);
     await getService("action").switchView("kanban");
     expect(queryFirst(".o_search_panel").offsetWidth).toBe(newWidth);
+
+    ({ drop } = await drag(".o_resizable_panel_handle"));
+    await drop(".o_resizable_panel_handle", {
+        position: { x: queryRect(".o_search_panel").left + 0.75 * originalWidth },
+    });
+    expect(".o_search_panel").toHaveCount(1);
+    expect(queryFirst(".o_search_panel").offsetWidth).toBe(originalWidth);
 });
 
-test("hide search panel if there is no records", async () => {
-    Partner._records = [];
+test("search with and without records next to the search panel", async () => {
     Partner._views = {
         search: /* xml */ `
             <search>
+                <filter name="no_record" string="No Record" domain="[('id', '=', 0)]"/>
                 <searchpanel>
-                    <field name="company_id" enable_counters="1"/>
+                    <field name="company_id" select="multi" enable_counters="1"/>
                 </searchpanel>
             </search>
         `,
@@ -3432,10 +3499,19 @@ test("hide search panel if there is no records", async () => {
     await mountWithSearch(TestComponent, {
         resModel: "partner",
         searchViewId: false,
+        context: { search_default_no_record: 1 },
     });
+    expect(`.o_search_panel_container`).toHaveCount(0);
+    expect(`.o_side_panel_toggle`).toHaveCount(0);
 
-    expect(`.o_search_panel_sidebar`).toHaveCount(1);
-    expect(`.o_search_panel`).toHaveCount(0);
+    await toggleSearchBarMenu();
+    await toggleMenuItem("No Record");
+    expect(`.o_search_panel_section`).toHaveCount(1);
+    expect(`.o_search_panel_empty_state`).toHaveCount(0);
+
+    await toggleMenuItem("No Record");
+    expect(`.o_search_panel_section`).toHaveCount(0);
+    expect(`.o_search_panel_empty_state`).toHaveText("All");
 });
 
 test("many2one: select one, hierarchize and depth", async () => {
@@ -3628,4 +3704,38 @@ test("search panel with sample data", async () => {
 
     await getService("action").switchView("list");
     expect(`.o_search_panel_filter_value:eq(0) input`).toHaveStyle({ "pointer-events": "auto" });
+});
+
+test("save search is displayed when the search panel adds a filter on top of a favorite", async () => {
+    await mountWithSearch(TestComponent, {
+        resModel: "partner",
+        searchViewId: false,
+        irFilters: [
+            {
+                context: "{}",
+                domain: "[('bar', '=', true)]",
+                id: 7,
+                is_default: true,
+                name: "My favorite",
+                sort: "[]",
+                user_ids: [2],
+            },
+        ],
+    });
+    await toggleSearchBarMenu();
+    expect(`.o_favorite_menu`).toHaveCount(1);
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(0);
+
+    await contains(queryAll`.o_search_panel_category_value header`[1]).click();
+    await toggleSearchBarMenu();
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(1);
+
+    await contains(queryAll`.o_search_panel_category_value header`[0]).click();
+    await toggleSearchBarMenu();
+    expect(`.o_favorite_menu`).toHaveCount(1);
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(0);
+
+    await contains(`.o_search_panel_filter_value input`).click();
+    await toggleSearchBarMenu();
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(1);
 });

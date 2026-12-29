@@ -41,7 +41,7 @@ class AccountAnalyticLine(models.Model):
         'account.move.line',
         string='Journal Item',
         ondelete='cascade',
-        index=True,
+        index='btree_not_null',
         check_company=True,
     )
     code = fields.Char(size=8)
@@ -177,6 +177,11 @@ class AccountAnalyticLine(models.Model):
                 affected_move_lines |= self.move_line_id
             affected_move_lines._update_analytic_distribution()
         return res
+
+    @api.ondelete(at_uninstall=False)
+    def _ondelete_invalidate(self):
+        # invalidate once we delete the lines
+        return self.env.invalidate_all
 
     def unlink(self):
         affected_move_lines = self.move_line_id

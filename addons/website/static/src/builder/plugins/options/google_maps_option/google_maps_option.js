@@ -49,7 +49,7 @@ export class GoogleMapsOption extends BaseOptionComponent {
     initializeAutocomplete(inputEl) {
         const editingElement = this.env.getEditingElement();
         this.unmountAutocomplete = mountAutocompleteComponent(this.app, PlacesAutoComplete, {
-            targetDropdown: inputEl,
+            dropdownTarget: inputEl,
             maps: this.getMapsAPI(),
             onPlaceSelected: this.onPlaceSelected.bind(this),
             onError: () => this.dependencies.googleMapsOption.notifyGMapsError(editingElement),

@@ -1,35 +1,43 @@
-import { useLayoutEffect, useSubEnv } from "@web/owl2/utils";
-import { useChildRefs, useForwardRefsToParent, useScrollState } from "@mail/utils/common/hooks";
-import { Component, signal, t, useEffect, useProps, xml } from "@odoo/owl";
+import { useAncestors } from "@mail/core/common/ancestor_plugin";
+import { propStatic, useChildRefs, usePropsPlus, useScrollState } from "@mail/utils/common/hooks";
+import {
+    Component,
+    onMounted,
+    onPatched,
+    onWillUnmount,
+    Portal,
+    signal,
+    t,
+    useEffect,
+    useOnChange,
+    useProps,
+} from "@odoo/owl";
 
 export class Tabs extends Component {
     static template = "mail.Tabs";
 
     setup() {
-        this.props = useProps({
+        this.props = usePropsPlus({
             direction: t.selection(["h", "v"]).optional("v"),
             initialTabId: t.or([t.string(), t.number()]).optional(),
+            /** Root element, either owned by the parent (`ref` prop) or local. */
+            ref: propStatic(t.signal(t.ref()).optional(() => signal.ref())),
         });
-        /** Root element, either owned by the parent (`ref` prop) or local. */
-        this.rootRef = useProps.static(
-            "ref",
-            t.signal(t.ref()).optional(() => signal.ref())
-        );
         this.activeHeaderId = signal(this.props.initialTabId);
         this.headerRefs = useChildRefs();
         this.navRef = signal();
         this.scrollState = useScrollState(this.navRef);
-        useSubEnv({
-            tabsContext: {
+        useAncestors({
+            inTabs: {
+                navRef: this.navRef,
                 headerRefs: this.headerRefs,
                 isActive: (id) => this.activeHeaderId() === id,
                 setActiveTab: (id) => this.activeHeaderId.set(id),
             },
         });
         useEffect(() => {
-            const headerEls = this.navRef()?.children;
-            if (!this.headerRefs.has(this.activeHeaderId()) && headerEls?.length) {
-                this.activeHeaderId.set(headerEls[0].dataset.headerId);
+            if (!this.headerRefs.has(this.activeHeaderId()) && this.headerRefs.size) {
+                this.activeHeaderId.set(this.headerRefs.keys().next().value);
             }
         });
     }
@@ -49,65 +57,57 @@ export class Tabs extends Component {
     }
 }
 
-export class InternalTabHeader extends Component {
-    static template = "mail.InternalTabHeader";
+/**
+ * One tab inside the `Tabs` component. The `header` slot is rendered in the tabs' navbar
+ * while the content is displayed in place when this tab is the active one.
+ */
+export class Tab extends Component {
+    static template = "mail.Tab";
+    static components = { Portal };
 
     setup() {
         super.setup(...arguments);
+        this.ancestors = useAncestors();
         this.props = useProps({
-            headerRefs: t.instanceOf(Map),
             id: t.or([t.string(), t.number()]),
             title: t.string().optional(),
-        });
-        this.rootRef = signal();
-        useForwardRefsToParent("headerRefs", (props) => props.id, this.rootRef);
-    }
-
-    onClick() {
-        this.env.tabsContext.setActiveTab(this.props.id);
-    }
-
-    get isActive() {
-        return this.env.tabsContext.isActive(this.props.id);
-    }
-}
-
-/**
- * Owl doesn’t support dynamic slot names (`t-set-slot`). Tabs therefore define
- * two static slots: one for the headers and one for the content. To manage header
- * refs internally, we use `useForwardRefsToParent`. `TabHeader` is a thin wrapper
- * around `InternalTabHeader` that forwards these refs while keeping the external
- * API simple.
- */
-export class TabHeader extends Component {
-    static template = xml`<InternalTabHeader id="this.props.id" title="this.props.title" headerRefs="this.env.tabsContext.headerRefs"><t t-call-slot="default"/></InternalTabHeader>`;
-    static components = { InternalTabHeader };
-
-    setup() {
-        super.setup(...arguments);
-        this.props = useProps({
-            id: t.any(),
-            title: t.string().optional(),
-        });
-    }
-}
-
-export class TabPanel extends Component {
-    static template = "mail.TabPanel";
-
-    setup() {
-        super.setup();
-        this.props = useProps({
-            id: t.any(),
             onBecameVisible: t.function([]).optional(),
         });
-        useLayoutEffect(
+        this.rootRef = signal();
+        // tied to mount/unmount rather than setup/destroy, see `UseForwardRefsToParent`
+        let registeredId;
+        const unregisterHeader = () => {
+            if (registeredId !== undefined) {
+                this.ancestors.inTabs.headerRefs.delete(registeredId);
+                registeredId = undefined;
+            }
+        };
+        const registerHeader = () => {
+            if (registeredId === this.props.id) {
+                return;
+            }
+            unregisterHeader();
+            registeredId = this.props.id;
+            this.ancestors.inTabs.headerRefs.set(registeredId, this.rootRef);
+        };
+        onMounted(registerHeader);
+        onPatched(registerHeader);
+        onWillUnmount(unregisterHeader);
+        useOnChange(
+            () => [this.isActive],
             (active) => {
                 if (active) {
                     this.props.onBecameVisible?.();
                 }
-            },
-            () => [this.env.tabsContext.isActive(this.props.id)]
+            }
         );
+    }
+
+    onClick() {
+        this.ancestors.inTabs.setActiveTab(this.props.id);
+    }
+
+    get isActive() {
+        return this.ancestors.inTabs.isActive(this.props.id);
     }
 }

@@ -1,11 +1,12 @@
 import { registry } from "@web/core/registry";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
-import { Component } from "@odoo/owl";
+import { Component, useProps } from "@odoo/owl";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { useService } from "@web/core/utils/hooks";
 import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
+import { UserDeactivationDialog } from "./user_deactivation_dialog";
 
 // Visual representation of res.users.state, mirrored on the employee.
 const STATUS = {
@@ -23,12 +24,13 @@ const STATUS = {
 export class EmployeeUserStatus extends Component {
     static template = "hr.EmployeeUserStatus";
     static components = { Dropdown, DropdownItem };
-    static props = { ...standardFieldProps };
+    props = useProps(standardFieldProps);
 
     setup() {
         this.orm = useService("orm");
         this.notification = useService("notification");
         this.action = useService("action");
+        this.dialog = useService("dialog");
     }
 
     get state() {
@@ -51,7 +53,7 @@ export class EmployeeUserStatus extends Component {
         switch (this.state) {
             case "new":
                 return [
-                    { key: "send", label: _t("Resend Invitation"), icon: "send", method: "action_reset_password" },
+                    { key: "send", label: _t("Resend Invitation"), icon: "send", method: "action_send_invitation" },
                     { key: "copy", label: _t("Copy Invitation Link"), icon: "content_copy", method: "action_copy_invitation_link" },
                     { key: "deactivate", label: _t("Deactivate"), icon: "block", method: "action_toggle_user_active" },
                 ];
@@ -77,6 +79,9 @@ export class EmployeeUserStatus extends Component {
         if (!resId) {
             return;
         }
+        if (item.key === 'deactivate') {
+            return this.confirmDeactivation(resId, item.method);
+        }
         const result = await this.orm.call("hr.employee", item.method, [resId]);
         if (item.key === 'create_user') {
             await this.action.doAction(result); // will soft reload.
@@ -87,6 +92,28 @@ export class EmployeeUserStatus extends Component {
             await this.action.doAction(result, { onClose: () => this.props.record.load() });
         } else {
             await this.props.record.load();
+        }
+    }
+
+    async confirmDeactivation(resId, method) {
+        const [employee] = await this.orm.read("hr.employee", [resId], ["is_in_contract"]);
+        this.dialog.add(UserDeactivationDialog, {
+            canEndCollaboration: Boolean(employee.is_in_contract),
+        }, {
+            onClose: (choice) => this.applyDeactivation(resId, method, choice),
+        });
+    }
+
+    async applyDeactivation(resId, method, choice) {
+        if (choice === "deactivate") {
+            await this.orm.call("hr.employee", method, [resId]);
+            await this.props.record.load();
+        }
+        else if (choice === "end_collaboration") {
+            const action = await this.orm.call("hr.employee", "action_deactivate_user_and_depart", [resId], {
+                context: this.props.record.context,
+            });
+            await this.action.doAction(action, { onClose: () => this.props.record.load() });
         }
     }
 }

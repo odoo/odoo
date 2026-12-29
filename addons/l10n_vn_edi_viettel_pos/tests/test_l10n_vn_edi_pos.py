@@ -20,7 +20,7 @@ class TestVNEDIPOS(TestVNEDI, TestPointOfSaleHttpCommon):
         super().setUpClass()
 
         cls.template_2 = "2/0024"
-        cls.symbol_2 = cls.env['l10n_vn_edi_viettel.sinvoice.symbol'].create({
+        cls.symbol_2 = cls.env['l10n_vn.symbol'].create({
             'name': 'C25MNK',
             'invoice_template_code': cls.template_2,
         })
@@ -43,14 +43,15 @@ class TestVNEDIPOS(TestVNEDI, TestPointOfSaleHttpCommon):
                             "product_id": self.product.product_variant_id.id,
                             "qty": 3,
                             "price_unit": 1.0,
+                            "tax_ids": [Command.set(self.tax_sale_a.ids)],
                             "price_subtotal": 3.0,
-                            "price_subtotal_incl": 3.0,
+                            "price_subtotal_incl": 3.3,
                         }
                     )
                 ],
                 "partner_id": self.walk_in_customer.id,
-                "amount_tax": 0.0,
-                "amount_total": 3.0,
+                "amount_tax": 0.3,
+                "amount_total": 3.3,
                 "amount_paid": 0.0,
                 "amount_return": 0.0,
             }
@@ -61,7 +62,7 @@ class TestVNEDIPOS(TestVNEDI, TestPointOfSaleHttpCommon):
         pos_order = self._create_simple_order()
         invoice_vals = pos_order._prepare_invoice_vals()
         self.assertEqual(
-            invoice_vals["l10n_vn_edi_invoice_symbol"],
+            invoice_vals["l10n_vn_symbol_id"],
             self.symbol.id,
             "The invoice symbol on the invoice values should be the default symbol of the company.",
         )
@@ -72,7 +73,7 @@ class TestVNEDIPOS(TestVNEDI, TestPointOfSaleHttpCommon):
         pos_order = self._create_simple_order()
         invoice_vals = pos_order._prepare_invoice_vals()
         self.assertEqual(
-            invoice_vals["l10n_vn_edi_invoice_symbol"],
+            invoice_vals["l10n_vn_symbol_id"],
             self.symbol_2.id,
             "The invoice symbol on the invoice values should be the symbol set in the POS configuration.",
         )
@@ -104,7 +105,7 @@ class TestVNEDIPOS(TestVNEDI, TestPointOfSaleHttpCommon):
         self.assertRecordValues(
             invoice,
             [{
-                'l10n_vn_edi_invoice_number': 'K24TUT01',
+                'l10n_vn_invoice_number': 'K24TUT01',
                 'l10n_vn_edi_reservation_code': '123456',
                 'l10n_vn_edi_invoice_state': 'sent',
             }]
@@ -128,7 +129,7 @@ class TestVNEDIPOS(TestVNEDI, TestPointOfSaleHttpCommon):
         self.assertRecordValues(
             refund_invoice,
             [{
-                'l10n_vn_edi_invoice_number': 'K24TUT01',
+                'l10n_vn_invoice_number': 'K24TUT01',
                 'l10n_vn_edi_reservation_code': '123456',
                 'l10n_vn_edi_invoice_state': 'sent',
             }]
@@ -147,8 +148,8 @@ class TestVNEDIPOS(TestVNEDI, TestPointOfSaleHttpCommon):
         self.assertEqual(invoice.l10n_vn_edi_invoice_state, 'sent')
 
         # Clear the files so we can verify that fetch_invoice_files re-fetches them
-        invoice.l10n_vn_edi_sinvoice_pdf_file_id.unlink()
-        invoice.l10n_vn_edi_sinvoice_xml_file_id.unlink()
+        invoice.l10n_vn_edi_sinvoice_pdf_file = False
+        invoice.l10n_vn_edi_sinvoice_xml_file = False
         self.assertFalse(invoice.l10n_vn_edi_sinvoice_pdf_file)
         self.assertFalse(invoice.l10n_vn_edi_sinvoice_xml_file)
 

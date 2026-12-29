@@ -1,8 +1,10 @@
 import * as hootDom from "@odoo/hoot-dom";
-import { enableEventLogs, setupEventActions } from "@web/../lib/hoot-dom/helpers/events";
+import { _enableEventLogs, _setupEventActions } from "@web/../lib/hoot-dom/helpers/events";
+import { _setDefaultWaitTimeout } from "@web/../lib/hoot-dom/helpers/time";
 import { browser } from "@web/core/browser/browser";
 import { Macro } from "@web/core/macro";
 import { config as transitionConfig } from "@web/core/transition";
+import { config as scrollingConfig } from "@web/core/utils/scrolling";
 import { TourStepAutomatic } from "@web_tour/tour_automatic/tour_step_automatic";
 import { tourState } from "@web_tour/tour_state";
 
@@ -28,8 +30,9 @@ export class TourAutomatic {
     }
 
     start() {
-        setupEventActions(document.createElement("div"), { allowSubmit: true });
-        enableEventLogs(this.debugMode);
+        _setupEventActions(document.createElement("div"), { allowSubmit: true });
+        _setDefaultWaitTimeout(10_000);
+        _enableEventLogs(this.debugMode);
         const macroSteps = this.steps
             .filter((step) => step.index >= this.currentIndex)
             .flatMap((step) => step.actions);
@@ -37,6 +40,7 @@ export class TourAutomatic {
         const end = () => {
             delete window[hootNameSpace];
             transitionConfig.disabled = false;
+            scrollingConfig.disabled = false;
             tourState.clear();
             //No need to catch error yet.
             window.addEventListener(
@@ -99,6 +103,7 @@ export class TourAutomatic {
             debugger;
         }
         transitionConfig.disabled = true;
+        scrollingConfig.disabled = true;
         const hootNameSpace = hootDom.exposeHelpers(hootDom);
         console.debug(`Hoot DOM helpers available from \`window.${hootNameSpace}\``);
         this.macro.start();

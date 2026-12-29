@@ -1057,6 +1057,27 @@ class TestAPI(ThreadRecipients):
                 for sugg, expected_sugg in zip(suggested_recipients, expected_recipients, strict=True):
                     self.assertDictEqual(sugg, expected_sugg)
 
+    @users("employee")
+    def test_message_pin(self):
+        """ Test (un)pinning a message sends the updated pinned messages count. """
+        test_record = self.ticket_record.with_env(self.env)
+        message = test_record.message_post(body="<p>Pinned</p>", message_type="comment")
+
+        for pinned, pinned_at, count in [(True, "2025-04-08 10:00:00", 1), (False, False, 0)]:
+            with self.subTest(pinned=pinned), freeze_time("2025-04-08 10:00:00"), self.assertBus(
+                BusResult(
+                    self.user_employee,
+                    "mail.record/insert",
+                    {
+                        "mail.message": [{"id": message.id, "pinned_at": pinned_at}],
+                        "mail.thread": [
+                            {"id": test_record.id, "model": test_record._name, "pinned_message_count": count},
+                        ],
+                    },
+                ),
+            ):
+                self.assertTrue(test_record.set_message_pin(message.id, pinned))
+
     @mute_logger('openerp.addons.mail.models.mail_mail')
     @users('employee')
     def test_message_update_content(self):
@@ -1133,7 +1154,28 @@ class TestAPI(ThreadRecipients):
                 message,
                 body=Markup("line1<br>edit<br>line2<br>line3"),
             )
-        self.assertEqual(message.body, Markup('<p>line1 <br>edit<br>line2<br>line3<span class="o-mail-Message-edited" data-o-datetime="2025-04-08 13:00:00"></span></p>'))
+            self.assertEqual(
+                message.body,
+                Markup(
+                    '<p>line1<br>edit<br>line2<br>line3 <span class="o-mail-Message-edited" data-o-datetime="2025-04-08 13:00:00"></span></p>'
+                ),
+            )
+
+            ticket_record._message_update_content(message, body=Markup("<p>Hello<b>world</b></p>"))
+            self.assertEqual(
+                message.body,
+                Markup(
+                    '<p>Hello<b>world</b><span class="o-mail-Message-edited" data-o-datetime="2025-04-08 13:00:00"></span></p>'
+                ),
+            )
+
+            ticket_record._message_update_content(message, body=Markup("Hello <b>world</b>"))
+            self.assertEqual(
+                message.body,
+                Markup(
+                    '<p>Hello <b>world</b><span class="o-mail-Message-edited" data-o-datetime="2025-04-08 13:00:00"></span></p>'
+                ),
+            )
 
     @mute_logger('openerp.addons.mail.models.mail_mail')
     @users('employee')
@@ -1259,6 +1301,7 @@ class TestChatterTweaks(ThreadRecipients):
 
     def test_chatter_mail_notrack(self):
         """ Test disable of automatic value tracking at create and write """
+        self.env = self.env(context={**self.env.context, 'lang': 'en_US'})
         rec = self.env['mail.test.track'].with_user(self.user_employee).create({'name': 'Test', 'user_id': self.user_employee.id})
         self.flush_tracking()
         self.assertEqual(len(rec.message_ids), 1,
@@ -1280,6 +1323,7 @@ class TestChatterTweaks(ThreadRecipients):
 
     def test_chatter_tracking_disable(self):
         """ Test disable of all chatter features at create and write """
+        self.env = self.env(context={**self.env.context, 'lang': 'en_US'})
         rec = self.env['mail.test.track'].with_user(self.user_employee).with_context({'tracking_disable': True}).create({'name': 'Test', 'user_id': self.user_employee.id})
         self.flush_tracking()
         self.assertEqual(rec.sudo().message_ids, self.env['mail.message'])
@@ -1333,7 +1377,7 @@ class TestDiscuss(HttpCase, MailCommon, TestRecipients):
 
         with patch.object(MailTestSimple, '_access_domain', autospec=True, side_effect=_employee_crash):
             with self.assertRaises(exceptions.AccessError):
-                self.env['mail.test.simple'].with_user(self.user_employee).browse(self.test_record.ids).read(['name'])
+                self.env['mail.test.simple'].with_user(self.user_employee).browse(self.test_record.ids).fetch(['name'])
 
             employee_partner = self.env['res.partner'].with_user(self.user_employee).browse(self.partner_employee.ids)
 
@@ -1409,6 +1453,65 @@ class TestDiscuss(HttpCase, MailCommon, TestRecipients):
         self.assertEqual(res["messages"][0].id, message2.id)
         res = self.env['mail.message'].with_user(user2)._message_fetch(domain=[['needaction', '=', True]])
         self.assertEqual(len(res["messages"]), 2)
+
+    def test_message_fetch_search_filters(self):
+        record = self.test_record.with_user(self.user_employee)
+        comment = record.message_post(body="Conversation", message_type="comment", subtype_xmlid="mail.mt_comment")
+        email = record.message_post(body="Incoming email", message_type="email", subtype_xmlid="mail.mt_comment")
+        note = record.message_post(body="Note", message_type="comment", subtype_xmlid="mail.mt_note")
+        tracking = record.message_post(body="Tracking", message_type="tracking")
+        activity = record.message_post(
+            body="Activity",
+            message_type="notification",
+            subtype_xmlid="mail.mt_activities",
+            mail_activity_type_id=self.env.ref("mail.mail_activity_data_todo").id,
+        )
+        # messages intentionally in no specific filter: only reachable through 'All'
+        auto_comment = record.message_post(
+            body="Acknowledgement", message_type="auto_comment", subtype_xmlid="mail.mt_comment",
+        )
+        logged_note = record._message_log(body="Logged note")
+        for search_filter, expected in (
+            ("messages", email + comment),
+            ("notes", note),
+            ("activities", activity),
+            ("changes", tracking),
+        ):
+            with self.subTest(search_filter=search_filter):
+                res = self.env["mail.message"].with_user(self.user_employee)._message_fetch(
+                    [], thread=record, search_filter=search_filter,
+                )
+                self.assertEqual(res["messages"], expected)
+
+        # no filter (All) returns everything, including the unbucketed messages
+        all_res = self.env["mail.message"].with_user(self.user_employee)._message_fetch([], thread=record)
+        posted = comment + email + note + tracking + activity + auto_comment + logged_note
+        self.assertEqual(all_res["messages"] & posted, posted)
+
+        # an unknown filter is ignored
+        res = self.env["mail.message"].with_user(self.user_employee)._message_fetch(
+            [], thread=record, search_filter="unknown",
+        )
+        self.assertEqual(res["messages"], all_res["messages"])
+
+    def test_message_fetch_exclude_ids(self):
+        record = self.test_record.with_user(self.user_employee)
+        messages = self.env["mail.message"]
+        for index in range(6):
+            messages += record.message_post(body=f"Message {index}", message_type="comment")
+        MailMessage = self.env["mail.message"].with_user(self.user_employee)
+        # messages known client-side are skipped, the page is the next closest messages
+        res = MailMessage._message_fetch([], thread=record, before=messages[5].id, exclude_ids=messages[3:5].ids, limit=2)
+        self.assertEqual(res["messages"], messages[1:3].sorted("id", reverse=True))
+        res = MailMessage._message_fetch([], thread=record, after=messages[0].id, exclude_ids=messages[1:3].ids, limit=2)
+        self.assertEqual(res["messages"], messages[3:5].sorted("id", reverse=True))
+        # without reference, the newest messages that are not known yet
+        res = MailMessage._message_fetch([], thread=record, exclude_ids=messages[4:].ids, limit=2)
+        self.assertEqual(res["messages"], messages[2:4].sorted("id", reverse=True))
+        # after 0 is a reference too: the oldest messages, not the newest ones
+        all_messages = MailMessage._message_fetch([], thread=record, limit=None)["messages"]
+        res = MailMessage._message_fetch([], thread=record, after=0, limit=2)
+        self.assertEqual(res["messages"], all_messages[-2:])
 
     @users("employee")
     def test_unlink_notification_message(self):
@@ -1526,6 +1629,33 @@ class TestNoThread(MailCommon, TestRecipients):
                 'notif': [{'partner': self.partner_1, 'type': 'email',}],
             }],
         )
+
+    @users('employee')
+    def test_mail_composer_layout(self):
+        """ Test email layout rendering for non-thread models. Should work
+        even if not inheriting from thread, thread notification methods being
+        called on mixin itself instead of record. """
+        test_records, test_partners = self._create_records_for_batch('mail.test.nothread', 2)
+        test_template = self.env['mail.template'].sudo().create({
+            'body_html': '<p>TemplateBody</p>',
+            'email_layout_xmlid': 'mail.mail_notification_light',
+            'model_id': self.env['ir.model']._get_id('mail.test.nothread'),
+            'partner_to': '{{ object.customer_id.id }}',
+        })
+        composer = self.env['mail.compose.message'].with_context(
+            self._get_mail_composer_web_context(test_records, default_template_id=test_template.id)
+        ).create({})
+
+        with self.mock_mail_gateway():
+            composer._action_send_mail()
+
+        for partner in test_partners:
+            self.assertMailMail(
+                partner,
+                'sent',
+                author=self.partner_employee,
+                email_values={'body_content': 'Your NoThread Model'},
+            )
 
     @users('employee')
     def test_mail_composer_mail_with_template(self):

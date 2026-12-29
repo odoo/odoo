@@ -79,12 +79,6 @@ SPANISH_CREDIT_REASON_TYPE = {
 class AccountMove(models.Model):
     _inherit = 'account.move'
 
-    l10n_es_edi_facturae_xml_id = fields.Many2one(
-        comodel_name='ir.attachment',
-        string="Facturae Attachment",
-        compute=lambda self: self._compute_linked_attachment_id('l10n_es_edi_facturae_xml_id', 'l10n_es_edi_facturae_xml_file'),
-        depends=['l10n_es_edi_facturae_xml_file']
-    )
     l10n_es_edi_facturae_xml_file = fields.Binary(
         attachment=True,
         string="Facturae File",
@@ -169,6 +163,12 @@ class AccountMove(models.Model):
         fields_list = super()._get_fields_to_detach()
         fields_list.append("l10n_es_edi_facturae_xml_file")
         return fields_list
+
+    def _get_invoice_files(self):
+        invoice_files = super()._get_invoice_files()
+        if xml_file := self.l10n_es_edi_facturae_xml_file:
+            invoice_files.append({'file': xml_file, 'send': True, 'chatter': True})
+        return invoice_files
 
     def _l10n_es_edi_facturae_export_data_check(self):
         """ This function checks the Settings, Company, Partners involved in the
@@ -343,7 +343,7 @@ class AccountMove(models.Model):
             'FileReference': invoice_ref,
             'ReceiverContractReference': invoice_ref,
             'FileDate': fields.Date.context_today(self),
-            'ItemDescription': line.name,
+            'ItemDescription': line.label,
             'Quantity': line.quantity,
             'UnitOfMeasure': line.product_uom_id.l10n_es_edi_facturae_uom_code,
             'DiscountsAndRebates': [],
@@ -436,7 +436,7 @@ class AccountMove(models.Model):
         invoice_values = {
             'invoice_record': self,
             'invoice_currency': inv_curr,
-            'InvoiceDocumentType': 'FA' if self.l10n_es_is_simplified else 'FC',
+            'InvoiceDocumentType': 'FA' if self.l10n_es_invoice_type in ('F2', 'R5') else 'FC',
             'InvoiceClass': 'OR' if self.is_refund() else 'OO',
             'Corrective': self._l10n_es_edi_facturae_get_corrective_data(),
             'InvoiceIssueData': {
@@ -516,6 +516,7 @@ class AccountMove(models.Model):
             + invoice_values['TotalGeneralSurcharges']
         )
         refund_multiplier = -1 if self.is_refund() else 1
+        center_partner = self.partner_id if 'facturae_ac' in self.partner_id.child_ids.mapped('type') else partner
 
         template_values = {
             'self_party': company.partner_id,
@@ -526,7 +527,7 @@ class AccountMove(models.Model):
             'other_party_country_code': COUNTRY_CODE_MAP[partner.country_id.code],
             'other_party_phone': partner.phone.translate(PHONE_CLEAN_TABLE) if partner.phone else False,
             'other_party_name': extract_party_name(partner),
-            'other_party_administrative_centers': self._l10n_es_edi_facturae_get_administrative_centers(partner),
+            'other_party_administrative_centers': self._l10n_es_edi_facturae_get_administrative_centers(center_partner),
             'is_outstanding': self.move_type.startswith('out_'),
             'float_repr': float_repr,
             'file_currency': inv_curr,
@@ -810,7 +811,7 @@ class AccountMove(models.Model):
         return logs
 
     def _search_tax_for_import(self, company, amount, is_fixed, is_withheld, is_purchase, price_included):
-        taxes = self.env['account.tax'].search([
+        taxes = self.env['account.tax'].with_context(active_test=False).search([
             ('company_id', '=', company.id),
             ('amount', '=', -1.0 * amount if is_withheld else amount),
             ('amount_type', '=', 'fixed' if is_fixed else 'percent'),
@@ -832,7 +833,7 @@ class AccountMove(models.Model):
     # -------------------------------------------------------------------------
 
     def action_invoice_download_facturae(self):
-        if invoices_with_facturae := self.filtered('l10n_es_edi_facturae_xml_id'):
+        if invoices_with_facturae := self.filtered('l10n_es_edi_facturae_xml_file'):
             return {
                 'type': 'ir.actions.act_url',
                 'url': f'/account/download_invoice_documents/{",".join(map(str, invoices_with_facturae.ids))}/facturae',
@@ -898,18 +899,18 @@ class AccountMove(models.Model):
         # EXTENDS 'account'
         self.ensure_one()
         if filetype == 'facturae':
-            if facturae_attachment := self.l10n_es_edi_facturae_xml_id:
+            if facturae_xml := self.l10n_es_edi_facturae_xml_file:
                 return [{
-                    'filename': facturae_attachment.name,
+                    'filename': facturae_xml.filename,
                     'filetype': 'xml',
-                    'content': facturae_attachment.raw,
+                    'content': facturae_xml,
                 }]
         return super()._get_invoice_legal_documents(filetype, allow_fallback=allow_fallback)
 
     def get_extra_print_items(self):
         # EXTENDS 'account' - add possibility to download Factura-e XML files
         print_items = super().get_extra_print_items()
-        if self.filtered('l10n_es_edi_facturae_xml_id'):
+        if self.filtered('l10n_es_edi_facturae_xml_file'):
             print_items.append({
                 'key': 'download_xml_facturae',
                 'description': _('Factura-e XML'),

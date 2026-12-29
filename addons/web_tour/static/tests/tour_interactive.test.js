@@ -1,27 +1,40 @@
 /** @odoo-module **/
 
-import { after, beforeEach, describe, expect, test } from "@odoo/hoot";
-import { queryFirst, waitFor, press, waitForNone } from "@odoo/hoot-dom";
-import { advanceTime, animationFrame } from "@odoo/hoot-mock";
+import {
+    advanceTime,
+    after,
+    animationFrame,
+    beforeEach,
+    describe,
+    expect,
+    getFixture,
+    press,
+    queryFirst,
+    test,
+    waitFor,
+    waitForNone,
+    waitUntil,
+} from "@odoo/hoot";
 import { Component, onMounted, onPatched, proxy, xml } from "@odoo/owl";
 import {
     contains,
+    defineModels,
+    fields,
     getService,
+    models,
     mountWithCleanup,
     onRpc,
     patchWithCleanup,
-    models,
-    fields,
-    defineModels,
 } from "@web/../tests/web_test_helpers";
-import { browser } from "@web/core/browser/browser";
+import { location, browser } from "@web/core/browser/browser";
 import { Dialog } from "@web/core/dialog/dialog";
 import { registry } from "@web/core/registry";
 import { session } from "@web/session";
 import { WebClient } from "@web/webclient/webclient";
 import { TourInteractive } from "@web_tour/tour_interactive/tour_interactive";
+import { TourInteractiveObserver } from "@web_tour/tour_interactive/tour_interactive_observer";
+import { TourPointer, pointerState } from "@web_tour/tour_pointer/tour_pointer";
 import { Tour, TourStep } from "./tour_models";
-import { TourPointer } from "@web_tour/tour_pointer/tour_pointer";
 
 describe.current.tags("desktop");
 
@@ -48,7 +61,6 @@ class Product extends models.Model {
 defineModels([Partner, Product, Tour, TourStep]);
 
 class Counter extends Component {
-    static props = ["*"];
     static template = xml/*html*/ `
         <div class="counter">
             <div class="interval">
@@ -90,7 +102,7 @@ beforeEach(() => {
 });
 
 after(() => {
-    TourInteractive.observer.disconnect();
+    TourInteractive.current?.stop();
 });
 
 test("registering test tour after service is started doesn't auto-start the tour", async () => {
@@ -103,7 +115,6 @@ test("registering test tour after service is started doesn't auto-start the tour
                     <Counter />
                 </t>
             `;
-        static props = ["*"];
     }
 
     await mountWithCleanup(Root);
@@ -136,7 +147,6 @@ test("perform edit on next step", async () => {
         ],
     });
     class Root extends Component {
-        static props = ["*"];
         static components = { Counter };
         static template = xml/*html*/ `
             <t>
@@ -173,7 +183,6 @@ test("robot mode performs every step automatically, without any human interactio
         ],
     });
     class Root extends Component {
-        static props = ["*"];
         static components = { Counter };
         static template = xml/*html*/ `
             <t>
@@ -201,7 +210,6 @@ test("robot mode waits for its trigger to re-enable if it got disabled after bei
     });
     const state = proxy({ disabled: false, value: 0 });
     class Root extends Component {
-        static props = ["*"];
         static template = xml/*html*/ `
             <t>
                 <button class="inc" t-att-disabled="this.state.disabled" t-on-click="this.onClick">+</button>
@@ -271,7 +279,6 @@ test("manual tour with inactive steps", async () => {
         ],
     });
     class Root extends Component {
-        static props = ["*"];
         static components = { Counter };
         static template = xml/*html*/ `
             <t>
@@ -327,7 +334,6 @@ test("manual tour with alternative trigger", async () => {
         },
     ];
     class Root extends Component {
-        static components = {};
         static template = xml/*html*/ `
             <t>
                 <div class="container">
@@ -340,10 +346,12 @@ test("manual tour with alternative trigger", async () => {
                 </div>
             </t>
         `;
-        static props = ["*"];
     }
     await mountWithCleanup(Root);
-    await getService("tour_service").startTour("tour_des_flandres_2", { mode: "manual" });
+    await getService("tour_service").startTour("tour_des_flandres_2", {
+        mode: "manual",
+        fromDB: true,
+    });
     await contains(".button2").click();
     await contains(".button4").click();
     await contains(".button5").click();
@@ -361,9 +369,7 @@ test("Tour backward when the pointed element disappear", async () => {
     });
 
     class Dummy extends Component {
-        static props = ["*"];
         state = proxy({ bool: true });
-        static components = {};
         static template = xml`
             <button class="fool w-100" t-on-click="() => { this.state.bool = true; }">You fool</button>
             <button class="foo w-100" t-if="this.state.bool" t-on-click="() => { this.state.bool = false; }">Foo</button>
@@ -382,8 +388,8 @@ test("Tour backward when the pointed element disappear", async () => {
     expect(".o_tour_pointer").toHaveCount(1);
 
     await contains("button.fool").click();
-    await animationFrame();
-    expect(".o_tour_pointer").toHaveCount(1);
+    await waitUntil(() => pointerState.trigger === queryFirst("button.foo"));
+    await waitFor(".o_tour_pointer");
 
     await contains("button.foo").click();
     await animationFrame();
@@ -423,9 +429,7 @@ test("Tour backward when the pointed element disappear and ignore warn step", as
     });
 
     class Dummy extends Component {
-        static props = ["*"];
         state = proxy({ bool: true });
-        static components = {};
         static template = xml`
             <button class="fool" t-on-click="() => { this.state.bool = true; }">You fool</button>
             <button class="foo" t-if="this.state.bool" t-on-click="() => { this.state.bool = false; }">Foo</button>
@@ -444,8 +448,8 @@ test("Tour backward when the pointed element disappear and ignore warn step", as
     expect(".o_tour_pointer").toHaveCount(1);
 
     await contains("button.fool").click();
-    await animationFrame();
-    expect(".o_tour_pointer").toHaveCount(1);
+    await waitUntil(() => pointerState.trigger === queryFirst("button.foo"));
+    await waitFor(".o_tour_pointer");
 
     await contains("button.foo").click();
     await animationFrame();
@@ -457,6 +461,89 @@ test("Tour backward when the pointed element disappear and ignore warn step", as
     expect.verifySteps(["Step 'button.foo' ignored.", "Step 'button.foo' ignored."]);
 });
 
+test("Lost tour goes backward as soon as a previous trigger is back", async () => {
+    Tour._records = [{ name: "tour1" }];
+    registry.category("web_tour.tours").add("tour1", {
+        steps: () => [
+            { trigger: "button.foo", run: "click" },
+            { trigger: "button.bar", run: "click" },
+        ],
+    });
+
+    class Dummy extends Component {
+        state = proxy({ page: "foo" });
+        static template = xml`
+            <button class="other w-100" t-on-click="() => { this.state.page = 'other'; }">Other</button>
+            <button class="back w-100" t-on-click="() => { this.state.page = 'foo'; }">Back</button>
+            <button class="foo w-100" t-if="this.state.page === 'foo'" t-on-click="() => { this.state.page = 'bar'; }">Foo</button>
+            <button class="bar w-100" t-if="this.state.page === 'bar'">Bar</button>
+        `;
+    }
+
+    await mountWithCleanup(Dummy);
+
+    await getService("tour_service").startTour("tour1", { mode: "manual" });
+    await waitUntil(() => pointerState.trigger === queryFirst("button.foo"));
+
+    await contains("button.foo").click();
+    await waitUntil(() => pointerState.trigger === queryFirst("button.bar"));
+
+    await contains("button.other").click();
+    await waitForNone(".o_tour_pointer");
+
+    await contains("button.back").click();
+    await waitUntil(() => pointerState.trigger === queryFirst("button.foo"));
+
+    await contains("button.foo").click();
+    await waitUntil(() => pointerState.trigger === queryFirst("button.bar"));
+    await contains("button.bar").click();
+    await animationFrame();
+    expect(".o_tour_pointer").toHaveCount(0);
+});
+
+test("Tour only looks for a previous trigger among the last actions when going backward", async () => {
+    Tour._records = [{ name: "tour1" }];
+    const pages = [...Array(TourInteractive.MAX_BACKWARD_ACTIONS + 1).keys()].map((i) => i + 1);
+    registry.category("web_tour.tours").add("tour1", {
+        steps: () => [
+            { trigger: "button.first", run: "click" },
+            ...pages.map((page) => ({ trigger: `button.page${page}`, run: "click" })),
+        ],
+    });
+
+    class Dummy extends Component {
+        state = proxy({ page: 0 });
+        pages = pages;
+        static template = xml`
+            <button class="first w-100" t-on-click="() => { this.state.page = 1; }">First</button>
+            <button class="away w-100" t-on-click="() => { this.state.page = 0; }">Away</button>
+            <button class="back w-100" t-on-click="() => { this.state.page = 5; }">Back</button>
+            <t t-foreach="this.pages" t-as="page" t-key="page">
+                <button t-if="this.state.page === page" t-attf-class="page{{page}} w-100" t-on-click="() => { this.state.page = page + 1; }">Page</button>
+            </t>
+        `;
+    }
+
+    await mountWithCleanup(Dummy);
+
+    await getService("tour_service").startTour("tour1", { mode: "manual" });
+    await waitUntil(() => pointerState.trigger === queryFirst("button.first"));
+    await contains("button.first").click();
+    for (const page of pages.slice(0, -1)) {
+        await waitUntil(() => pointerState.trigger === queryFirst(`button.page${page}`));
+        await contains(`button.page${page}`).click();
+    }
+    await waitUntil(() => pointerState.trigger === queryFirst(`button.page${pages.at(-1)}`));
+
+    await contains("button.away").click();
+    await waitForNone(".o_tour_pointer");
+    await animationFrame();
+    await animationFrame();
+    expect(".o_tour_pointer").toHaveCount(0);
+
+    await contains("button.back").click();
+    await waitUntil(() => pointerState.trigger === queryFirst("button.page5"));
+});
 test("Tour started by the URL", async () => {
     Tour._records = [
         {
@@ -469,12 +556,10 @@ test("Tour started by the URL", async () => {
         { trigger: "button.foo", tour_id: 1 },
         { trigger: "button.bar", run: "click", tour_id: 1 },
     ];
-    browser.location.href = `${browser.location.origin}?tour=tour1`;
+    location.href = `${location.origin}?tour=tour1`;
 
     class Dummy extends Component {
-        static props = ["*"];
         state = proxy({ bool: true });
-        static components = {};
         static template = xml`
             <button class="foo w-100" t-if="this.state.bool" t-on-click="() => { this.state.bool = false; }">Foo</button>
             <button class="bar w-100" t-if="!this.state.bool">Bar</button>
@@ -513,9 +598,7 @@ test("Log a warning if step ignored", async () => {
     });
 
     class Dummy extends Component {
-        static props = ["*"];
         state = proxy({ bool: true });
-        static components = {};
         static template = xml`
             <button class="foo w-100" t-if="this.state.bool" t-on-click="() => { this.state.bool = false; }">Foo</button>
             <button class="bar w-100" t-if="!this.state.bool">Bar</button>
@@ -550,7 +633,6 @@ test("check alternative trigger that appear after the initial trigger", async ()
         ],
     });
     class Root extends Component {
-        static components = {};
         static template = xml/*html*/ `
             <t>
                 <div class="container">
@@ -559,7 +641,6 @@ test("check alternative trigger that appear after the initial trigger", async ()
                 </div>
             </t>
         `;
-        static props = ["*"];
     }
     await mountWithCleanup(Root);
     getService("tour_service").startTour("rainbow_tour", { mode: "manual" });
@@ -641,8 +722,8 @@ test("validating edit step on autocomplete by selecting autocomplete item (valid
     expect(".o_tour_pointer").toHaveCount(1);
     await contains(".o-autocomplete--input").click();
     await contains(".o-autocomplete--dropdown-item:first-child").click();
-    await animationFrame();
-    expect(".o_tour_pointer").toHaveCount(1);
+    await waitUntil(() => pointerState.trigger === queryFirst(".o_form_button_save"));
+    await waitFor(".o_tour_pointer");
     await contains(".o_form_button_save").click();
     await animationFrame();
     expect(".o_tour_pointer").toHaveCount(0);
@@ -678,14 +759,12 @@ test("validating click on autocomplete item by pressing Enter", async () => {
     await waitFor(".o_tour_pointer_tip");
     expect(".o_tour_pointer_tip").toHaveCount(1);
     await contains(".o-autocomplete--input").click();
-    await animationFrame();
-    expect(".o_tour_pointer_tip").toHaveCount(1);
+    await waitFor(".o_tour_pointer_tip");
     await press("Enter");
-    await animationFrame();
-    expect(".o_tour_pointer_tip").toHaveCount(1);
+    await waitUntil(() => pointerState.trigger === queryFirst(".o_form_button_save"));
+    await waitFor(".o_tour_pointer_tip");
     await contains(".o_form_button_save").click();
-    await animationFrame();
-    expect(".o_tour_pointer_tip").toHaveCount(0);
+    await waitForNone(".o_tour_pointer_tip");
 });
 
 test("Tour don't backward when dropdown loading", async () => {
@@ -739,8 +818,7 @@ test("Tour don't backward when dropdown loading", async () => {
     def.resolve();
 
     await waitFor(".o-autocomplete--dropdown-item:eq(1)");
-    await animationFrame();
-    expect(".o_tour_pointer_tip").toHaveCount(1);
+    await waitFor(".o_tour_pointer_tip");
     await contains(".o-autocomplete--dropdown-item:eq(1)").click();
     await animationFrame();
     expect(".o_tour_pointer_tip").toHaveCount(1);
@@ -748,6 +826,51 @@ test("Tour don't backward when dropdown loading", async () => {
     await contains(".o_form_button_save").click();
     await animationFrame();
     expect(".o_tour_pointer_tip").toHaveCount(0);
+});
+
+test("edit step on autocomplete input is not consumed by the first keystroke", async () => {
+    Tour._records = [{ name: "create_tour" }];
+    registry.category("web_tour.tours").add("create_tour", {
+        steps: () => [
+            {
+                trigger: ".o-autocomplete--input",
+                run: "edit Zorro",
+            },
+            {
+                trigger: ".o_m2o_dropdown_option_create_edit a",
+                run: "click",
+            },
+            {
+                trigger: ".modal-content button.btn-primary",
+                run: "click",
+            },
+        ],
+    });
+
+    await mountWithCleanup(WebClient);
+
+    await getService("action").doAction({
+        res_model: "partner",
+        type: "ir.actions.act_window",
+        views: [[false, "form"]],
+    });
+
+    onRpc("product", "web_name_search", () => []);
+
+    getService("tour_service").startTour("create_tour", { mode: "manual" });
+    await waitFor(".o_tour_pointer_tip");
+
+    await contains(".o-autocomplete--input").click();
+    await contains(".o-autocomplete--input").fill("Zorro", { confirm: false });
+    await animationFrame();
+    expect(".o-autocomplete--input").toHaveValue("Zorro");
+
+    await waitFor(".o_m2o_dropdown_option_create_edit a");
+    await contains(".o_m2o_dropdown_option_create_edit a").click();
+    await animationFrame();
+
+    await waitFor(".modal-content button.btn-primary");
+    await waitFor(".o_tour_pointer_tip");
 });
 
 test("Don't backward when action manager is busy", async () => {
@@ -760,9 +883,7 @@ test("Don't backward when action manager is busy", async () => {
     });
 
     class Dummy extends Component {
-        static props = ["*"];
         state = proxy({ bool: true });
-        static components = {};
         static template = xml`
             <button class="fool w-100" t-on-click="() => { this.state.bool = true; }">You fool</button>
             <button class="foo w-100" t-if="this.state.bool" t-on-click="() => { this.state.bool = false; }">Foo</button>
@@ -784,19 +905,17 @@ test("Don't backward when action manager is busy", async () => {
     await animationFrame();
 
     await contains("button.fool").click();
-    await animationFrame();
-    expect(".o_tour_pointer").toHaveCount(0);
+    await waitForNone(".o_tour_pointer");
 
     await contains("button.foo").click();
-    await animationFrame();
-    expect(".o_tour_pointer").toHaveCount(1);
+    await waitUntil(() => pointerState.trigger === queryFirst("button.bar"));
+    await waitFor(".o_tour_pointer");
 
     comp.env.bus.trigger("ACTION_MANAGER:UI-UPDATED");
 
     await contains("button.fool").click();
-    await animationFrame();
-    await animationFrame();
-    expect(".o_tour_pointer").toHaveCount(1);
+    await waitUntil(() => pointerState.trigger === queryFirst("button.foo"));
+    await waitFor(".o_tour_pointer");
 
     await contains("button.foo").click();
     await animationFrame();
@@ -826,7 +945,6 @@ test("check rainbowManMessage", async () => {
         ],
     });
     class Root extends Component {
-        static components = {};
         static template = xml/*html*/ `
             <t>
                 <div class="container">
@@ -836,7 +954,6 @@ test("check rainbowManMessage", async () => {
                 </div>
             </t>
         `;
-        static props = ["*"];
     }
     await mountWithCleanup(Root);
     await getService("tour_service").startTour("rainbow_tour", {
@@ -859,7 +976,6 @@ test("pointer hidden when trigger is behind overlay", async () => {
     });
 
     class DummyDialog extends Component {
-        static props = ["*"];
         static components = { Dialog };
         static template = xml`
             <Dialog>
@@ -869,8 +985,6 @@ test("pointer hidden when trigger is behind overlay", async () => {
     }
 
     class Dummy extends Component {
-        static props = ["*"];
-        static components = {};
         static template = xml`
             <button class="foo w-100">Foo</button>
         `;
@@ -901,13 +1015,12 @@ test("start a tour that no longer exist should clear tourstate", async () => {
                     <Counter />
                 </t>
             `;
-        static props = ["*"];
     }
     await mountWithCleanup(Root);
-    await getService("tour_service").startTour("tour69", { mode: "manual" });
+    await getService("tour_service").startTour("tour69", { mode: "manual", fromDB: true });
     expect(browser.localStorage.getItem("current_tour")).toBe("tour69");
     registry.category("web_tour.tours").remove("tour69");
-    await getService("tour_service").startTour("tour69", { mode: "manual" });
+    await getService("tour_service").startTour("tour69", { mode: "manual", fromDB: true });
     expect(browser.localStorage.getItem("current_tour")).toBe(null);
 });
 
@@ -930,8 +1043,6 @@ test("avoid rendering loop of pointer", async () => {
     });
     const state = proxy({ hasFoo: true });
     class Dummy extends Component {
-        static props = ["*"];
-        static components = {};
         static template = xml`
             <div class="o_home_menu">Dummy menu to allow pointer to disappear</div>
             <button t-if="this.state.hasFoo" class="foo w-100">Foo</button>
@@ -953,4 +1064,212 @@ test("avoid rendering loop of pointer", async () => {
     expect(patchCount).toBe(3);
     await animationFrame();
     expect(patchCount).toBe(3);
+});
+
+test("robot mode logs an error and removes the pointer when a step times out", async () => {
+    Tour._records = [{ name: "tour_robot_timeout" }];
+    registry.category("web_tour.tours").add("tour_robot_timeout", {
+        steps: () => [{ trigger: "button.inc", run: "click" }],
+    });
+    patchWithCleanup(console, {
+        error: (msg) => {
+            if (typeof msg === "string" && msg.startsWith("Robot: no progress")) {
+                expect.step("timeout");
+            }
+        },
+    });
+    const state = proxy({ disabled: false });
+    class Root extends Component {
+        static template = xml`<button class="inc" t-att-disabled="this.state.disabled">+</button>`;
+        setup() {
+            this.state = state;
+        }
+    }
+
+    await mountWithCleanup(Root);
+    await getService("tour_service").startTour("tour_robot_timeout", {
+        mode: "manual",
+        robot: true,
+    });
+    state.disabled = true;
+    await waitFor(".o_tour_pointer");
+
+    await advanceTime(10000);
+    await animationFrame();
+    expect.verifySteps(["timeout"]);
+    expect(".o_tour_pointer").toHaveCount(0);
+});
+
+test("failed drop goes back to the drag action", async () => {
+    Tour._records = [{ name: "tour_dnd" }];
+    registry.category("web_tour.tours").add("tour_dnd", {
+        steps: () => [
+            { trigger: ".drag-src", run: "drag_and_drop .drop-zone" },
+            { trigger: "button.done", run: "click" },
+        ],
+    });
+
+    const state = proxy({ blocked: true });
+    class Root extends Component {
+        static template = xml`
+            <div class="drag-src" style="width: 50px; height: 50px;">Drag</div>
+            <div class="drop-zone" t-att-style="'width: 100px; height: 100px;' + (this.state.blocked ? 'pointer-events: none;' : '')">Zone</div>
+            <button class="done w-100">Done</button>
+        `;
+        setup() {
+            this.state = state;
+        }
+    }
+
+    await mountWithCleanup(Root);
+    await getService("tour_service").startTour("tour_dnd", { mode: "manual" });
+    await waitUntil(() => pointerState.trigger === queryFirst(".drag-src"));
+
+    let dragActions = await contains(".drag-src").drag();
+    await waitUntil(() => pointerState.trigger === queryFirst(".drop-zone"));
+    await dragActions.moveTo("button.done");
+    await dragActions.drop();
+    await waitUntil(() => pointerState.trigger === queryFirst(".drag-src"));
+
+    state.blocked = false;
+    await animationFrame();
+    dragActions = await contains(".drag-src").drag();
+    await waitUntil(() => pointerState.trigger === queryFirst(".drop-zone"));
+    await dragActions.moveTo(".drop-zone");
+    await dragActions.drop();
+    await waitUntil(() => pointerState.trigger === queryFirst("button.done"));
+
+    await contains("button.done").click();
+    await animationFrame();
+    expect(".o_tour_pointer").toHaveCount(0);
+});
+
+test("edit step on autocomplete as last step can be validated by selecting an item", async () => {
+    Tour._records = [{ name: "last_autocomplete_tour" }];
+    registry.category("web_tour.tours").add("last_autocomplete_tour", {
+        steps: () => [{ trigger: ".o-autocomplete--input", run: "edit A" }],
+    });
+
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction({
+        res_model: "partner",
+        type: "ir.actions.act_window",
+        views: [[false, "form"]],
+    });
+    getService("tour_service").startTour("last_autocomplete_tour", { mode: "manual" });
+    await waitFor(".o_tour_pointer");
+
+    await contains(".o-autocomplete--input").click();
+    await contains(".o-autocomplete--dropdown-item:first-child").click();
+    await waitUntil(() => tourConsumed.includes("last_autocomplete_tour"));
+    await waitForNone(".o_tour_pointer");
+});
+
+test("finished tour is released and no longer listens to the bus", async () => {
+    Tour._records = [{ name: "release_tour" }];
+    registry.category("web_tour.tours").add("release_tour", {
+        steps: () => [{ trigger: "button.foo", run: "click" }],
+    });
+
+    class Root extends Component {
+        static template = xml`<button class="foo w-100">Foo</button>`;
+    }
+
+    const comp = await mountWithCleanup(Root);
+    await getService("tour_service").startTour("release_tour", { mode: "manual" });
+    await waitFor(".o_tour_pointer");
+    const tour = TourInteractive.current;
+
+    await contains("button.foo").click();
+    await waitUntil(() => tourConsumed.includes("release_tour"));
+    expect(TourInteractive.current).toBe(null);
+
+    comp.env.bus.trigger("ACTION_MANAGER:UPDATE");
+    expect(tour.isBusy).toBe(false);
+});
+
+test("trigger is only looked for again once the DOM changed or the periodic check fired", async () => {
+    Tour._records = [{ name: "search_flag_tour" }];
+    registry.category("web_tour.tours").add("search_flag_tour", {
+        steps: () => [{ trigger: "button.bar", run: "click" }],
+    });
+    let searches = 0;
+    patchWithCleanup(TourInteractive.prototype, {
+        track() {
+            searches++;
+            return super.track(...arguments);
+        },
+    });
+    const state = proxy({ showBar: false, value: 0 });
+    class Root extends Component {
+        static template = xml`
+            <span class="value" t-out="this.state.value"/>
+            <button class="bar w-100" t-if="this.state.showBar">Bar</button>
+        `;
+        setup() {
+            this.state = state;
+        }
+    }
+
+    await mountWithCleanup(Root);
+    await getService("tour_service").startTour("search_flag_tour", { mode: "manual" });
+    await animationFrame();
+    await animationFrame();
+    const initialSearches = searches;
+    expect(initialSearches).toBeGreaterThan(0);
+
+    await animationFrame();
+    await animationFrame();
+    await animationFrame();
+    expect(searches).toBe(initialSearches);
+
+    state.value++;
+    await animationFrame();
+    await animationFrame();
+    await animationFrame();
+    expect(searches).toBe(initialSearches + 1);
+
+    await advanceTime(TourInteractiveObserver.CHECK_INTERVAL);
+    await animationFrame();
+    expect(searches).toBe(initialSearches + 2);
+
+    state.showBar = true;
+    await waitFor(".o_tour_pointer");
+});
+
+test("a change inside a shadow root added after the start triggers a new search", async () => {
+    Tour._records = [{ name: "shadow_tour" }];
+    registry.category("web_tour.tours").add("shadow_tour", {
+        steps: () => [{ trigger: ".host:shadow button.bar", run: "click" }],
+    });
+    let searches = 0;
+    patchWithCleanup(TourInteractive.prototype, {
+        track() {
+            searches++;
+            return super.track(...arguments);
+        },
+    });
+    class Root extends Component {
+        static template = xml`<div class="o_root"/>`;
+    }
+
+    await mountWithCleanup(Root);
+    await getService("tour_service").startTour("shadow_tour", { mode: "manual" });
+    await animationFrame();
+
+    const host = document.createElement("div");
+    host.classList.add("host");
+    const shadowRoot = host.attachShadow({ mode: "open" });
+    const wrapper = document.createElement("div");
+    wrapper.append(host);
+    getFixture().append(wrapper);
+    await animationFrame();
+    await animationFrame();
+    const searchesBeforeShadowChange = searches;
+
+    shadowRoot.innerHTML = `<span>Changed</span>`;
+    await animationFrame();
+    await animationFrame();
+    await animationFrame();
+    expect(searches).toBe(searchesBeforeShadowChange + 1);
 });

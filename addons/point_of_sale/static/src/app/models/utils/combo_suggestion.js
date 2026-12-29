@@ -1,5 +1,4 @@
 import { accountTaxHelpers } from "@account/helpers/account_tax";
-import { computeComboItems } from "./compute_combo_items";
 
 /**
  * Combo suggestion helpers shared by the POS and self-order flows.
@@ -115,14 +114,10 @@ export class ComboSuggestion {
     }
 
     _getComboBaseLines(order, comboProduct, includedItems, extraItems) {
-        const comboPrices = computeComboItems(
-            comboProduct,
+        const comboPrices = comboProduct.getComboPrice(
             includedItems,
-            order.pricelist_id,
-            this.models["decimal.precision"].getAll(),
-            this.models["product.template.attribute.value"].getAllBy("id"),
             extraItems,
-            this.currency
+            order.pricelist_id
         );
         return comboPrices.map((comboPrice) =>
             accountTaxHelpers.prepare_base_line_for_taxes_computation(
@@ -156,7 +151,8 @@ export class ComboSuggestion {
         for (const item of itemLines) {
             const comboItem = item.combo_item;
             const comboId = comboItem.combo_id.id;
-            const remainingFree = remainingFreeByCombo.get(comboId) ?? comboItem.combo_id.qty_free;
+            const remainingFree =
+                remainingFreeByCombo.get(comboId) ?? comboItem.combo_id.included_qty;
             const freeQty = Math.min(item.qty, remainingFree);
             const extraQty = item.qty - freeQty;
             const baseItem = {
@@ -300,10 +296,10 @@ export class ComboSuggestion {
             }
 
             const availableQty = totalQtyAvailable[combo.id] || 0;
-            if (availableQty < combo.qty_free) {
+            if (availableQty < combo.included_qty) {
                 return { comboQty: 0, hasUpsell };
             }
-            const qtyToAdd = availableQty / combo.qty_free;
+            const qtyToAdd = availableQty / combo.included_qty;
             comboQty = comboQty ? Math.min(qtyToAdd, comboQty) : qtyToAdd;
         }
 

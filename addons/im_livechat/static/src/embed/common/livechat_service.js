@@ -6,18 +6,13 @@ import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { session } from "@web/session";
-import { canLoadLivechat } from "@im_livechat/embed/common/misc";
+import { canLoadLivechat, GUEST_TOKEN_STORAGE_KEY } from "@im_livechat/embed/common/misc";
 
 export const RATING = Object.freeze({
     GOOD: 5,
     OK: 3,
     BAD: 1,
 });
-
-export const ODOO_VERSION_KEY = `${location.origin.replace(
-    /:\/{0,2}/g,
-    "_"
-)}_im_livechat.odoo_version`;
 
 const OPERATOR_STORAGE_KEY = "im_livechat_previous_operator";
 
@@ -31,18 +26,43 @@ export class LivechatService {
     /**
      * @param {import("@web/env").OdooEnv} env
      * @param {{
-     * "mail.store": import("@mail/core/common/store_service").Store
+     * bus_service: ReturnType<typeof import("@bus/services/bus_plugin").busService.start>,
+     * "mail.store": import("@mail/core/common/store_plugin").Store
      * }} services
      */
     setup(env, services) {
         this.env = env;
-        this.notificationService = services.notification;
+        this.busService = services.bus_service;
         this.store = services["mail.store"];
+        this.notificationService = this.store.notification;
         this.initializedPromise = new Promise((r) => (this._resolveInitializedPromise = r));
+        expirableStorage.onChange(
+            GUEST_TOKEN_STORAGE_KEY,
+            (value) => (this.store.guest_token = value)
+        );
+        this.store.guest_token = expirableStorage.getItem(GUEST_TOKEN_STORAGE_KEY);
+        this.store.onChange(
+            () => [this.store.guest_token],
+            (guestToken) => {
+                if (!guestToken) {
+                    expirableStorage.removeItem(GUEST_TOKEN_STORAGE_KEY);
+                    return;
+                }
+                expirableStorage.setItem(GUEST_TOKEN_STORAGE_KEY, guestToken);
+                const channel = `mail.guest_${guestToken}`;
+                this.busService.addChannel(channel);
+                return () => this.busService.deleteChannel(channel);
+            },
+            { immediate: true }
+        );
+        if (this.store.guest_token) {
+            this.store.ensureInitialized();
+        }
     }
 
     async initialize() {
         this.store.fetchStoreData("init_livechat", this.options.channel_id).then(() => {
+            this.store.rtc.start();
             this._resolveInitializedPromise();
         });
         if (this.options.chatbot_test_store) {
@@ -166,7 +186,7 @@ export class LivechatService {
 }
 
 export const livechatService = {
-    dependencies: ["mail.store", "notification"],
+    dependencies: ["bus_service", "mail.store"],
     start(env, services) {
         const livechat = proxy(new LivechatService(env, services));
         if (canLoadLivechat()) {

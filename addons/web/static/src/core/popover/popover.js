@@ -53,9 +53,16 @@ function useClickAway(popover, callback, targetWindow = window) {
         callback(ev.composedPath()[0]);
     }
 
+    function clickHandler(ev) {
+        if (ev.detail === 0) {
+            callback(ev.composedPath()[0]);
+        }
+    }
+
     useEarlyExternalListener(targetWindow, "pointerdown", pointerDownHandler, { capture: true });
     useEarlyExternalListener(targetWindow, "blur", blurHandler, { capture: true });
     useEarlyExternalListener(targetWindow, "popstate", navigationHandler, { capture: true });
+    useEarlyExternalListener(targetWindow, "click", clickHandler, { capture: true });
     for (const iframeEl of document.querySelectorAll("iframe")) {
         try {
             useEarlyExternalListener(
@@ -115,6 +122,7 @@ export const popoverProps = {
     arrow: t.boolean().optional(true),
     class: t.any().optional(""),
     role: t.string().optional(),
+    id: t.string().optional(),
 
     // Positioning props
     fixedPosition: t.boolean().optional(false),
@@ -205,13 +213,18 @@ export class Popover extends Component {
     }
 
     animate(direction) {
-        const transform = {
-            top: ["translateY(-5%)", "translateY(0)"],
-            right: ["translateX(5%)", "translateX(0)"],
-            bottom: ["translateY(5%)", "translateY(0)"],
-            left: ["translateX(-5%)", "translateX(0)"],
-        }[direction];
-        return this.ref().animate({ opacity: [0, 1], transform }, this.constructor.animationTime);
+        const ANIMATION_OFFSETS = {
+            top: "0, -5%",
+            right: "5%, 0",
+            bottom: "0, 5%",
+            left: "-5%, 0",
+        };
+        const keyframes = { opacity: [0, 1] };
+        const offset = ANIMATION_OFFSETS[direction];
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            keyframes.transform = [`translate(${offset})`, "translate(0)"];
+        }
+        return this.ref().animate(keyframes, this.constructor.animationTime);
     }
 
     isInside(target) {

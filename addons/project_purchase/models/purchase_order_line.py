@@ -26,10 +26,10 @@ class PurchaseOrderLine(models.Model):
                         for account_ids, percentage in line.analytic_distribution.items()
                     }
             else:
-                line.analytic_distribution = project._get_analytic_distribution()
+                line.analytic_distribution = project._get_analytic_distribution() or None
 
     @api.model_create_multi
     def create(self, vals_list):
         lines = super().create(vals_list)
-        lines._recompute_recordset(fnames=['analytic_distribution'])
+        lines.mapped('analytic_distribution')  # force recompute
         return lines

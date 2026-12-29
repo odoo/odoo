@@ -1,12 +1,12 @@
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 import { StyleAction } from "@html_builder/core/core_builder_action_plugin";
 import { BuilderAction } from "@html_builder/core/builder_action";
 
 export class PortalOptionPlugin extends Plugin {
     static id = "portalOption";
-    static dependencies = ["customizeWebsite", "domObserver"];
-    static shared = ["getPortalCards", "loadPortalCards", "updatePortalCards"];
+    static dependencies = ["customizeWebsite", "history"];
+    static shared = shared(["getPortalCards", "loadPortalCards", "updatePortalCards"]);
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         builder_actions: {
@@ -15,7 +15,7 @@ export class PortalOptionPlugin extends Plugin {
             UpdatePortalCardListAction,
         },
         anchor_excluded_selectors: ".o_portal_index_card",
-        immutable_link_selectors: [".o_portal_index_card > *"],
+        properties: { predicate: ".o_portal_index_card > *", immutableLink: true },
         on_will_save_handlers: this.savePortalOptions.bind(this),
     };
 
@@ -49,10 +49,7 @@ export class PortalOptionPlugin extends Plugin {
     async updatePortalCards(entries) {
         const previousEntries = this.portalCards;
         const hadPendingChanges = this.hasPendingChanges;
-        this.portalCards = entries;
-        this.hasPendingChanges = true;
-        this.applyPortalCardsToDOM(entries);
-        this.dependencies.domObserver.stageCustomMutation({
+        this.dependencies.history.stageCustomOperation({
             apply: () => {
                 this.portalCards = entries;
                 this.hasPendingChanges = true;
@@ -115,7 +112,7 @@ export class PortalOptionPlugin extends Plugin {
 
 export class SetPortalCardGapAction extends BuilderAction {
     static id = "setPortalCardGap";
-    static dependencies = ["customizeWebsite", "domObserver"];
+    static dependencies = ["customizeWebsite", "history"];
 
     getValue() {
         return (
@@ -124,15 +121,12 @@ export class SetPortalCardGapAction extends BuilderAction {
         );
     }
 
-    apply({ isPreviewing, value }) {
+    apply({ value }) {
         const previousValue = this.getValue();
-        this.setGap(value);
-        if (!isPreviewing) {
-            this.dependencies.domObserver.stageCustomMutation({
-                apply: () => this.setGap(value),
-                revert: () => this.setGap(previousValue),
-            });
-        }
+        this.dependencies.history.stageCustomOperation({
+            apply: () => this.setGap(value),
+            revert: () => this.setGap(previousValue),
+        });
     }
 
     setGap(value) {

@@ -2,7 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import _, api, fields, models
-from odoo.addons.account.models.company import PEPPOL_LIST
+from odoo.addons.account.models.res_company import PEPPOL_LIST
 
 
 class ResConfigSettings(models.TransientModel):
@@ -16,7 +16,7 @@ class ResConfigSettings(models.TransientModel):
         related='company_id.currency_exchange_journal_id', readonly=False,
         string="Currency Exchange Journal",
         check_company=True,
-        domain="[('type', '=', 'general')]",
+        ui_domain="[('type', '=', 'general')]",
         help='The accounting journal where automatic exchange differences will be registered')
     income_currency_exchange_account_id = fields.Many2one(
         comodel_name="account.account",
@@ -24,7 +24,7 @@ class ResConfigSettings(models.TransientModel):
         string="Gain Exchange Rate Account",
         readonly=False,
         check_company=True,
-        domain="[('internal_group', '=', 'income')]")
+        ui_domain="[('internal_group', '=', 'income')]")
     income_currency_exchange_account_active = fields.Boolean(related='income_currency_exchange_account_id.active', string="Gain Exchange Rate Account Active")
     expense_currency_exchange_account_id = fields.Many2one(
         comodel_name="account.account",
@@ -32,7 +32,7 @@ class ResConfigSettings(models.TransientModel):
         string="Loss Exchange Rate Account",
         readonly=False,
         check_company=True,
-        domain="[('account_type', 'in', ('expense', 'expense_other'))]")
+        ui_domain="[('account_type', 'in', ('expense', 'expense_other'))]")
     expense_currency_exchange_account_active = fields.Boolean(related='expense_currency_exchange_account_id.active', string="Loss Exchange Rate Account Active")
     has_chart_of_accounts = fields.Boolean(compute='_compute_has_chart_of_accounts', string='Company has a chart of accounts')
     chart_template = fields.Selection(selection=lambda self: self.env.company._chart_template_selection(), default=lambda self: self.env.company.chart_template)
@@ -57,6 +57,9 @@ class ResConfigSettings(models.TransientModel):
         required=True,
         help="Default on whether the sales price used on the product and invoices with this Company includes its taxes."
     )
+    vat_disabled = fields.Boolean(string="Not Subject to VAT", related='company_id.vat_disabled', readonly=False)
+    # Technical field to hide / show the `vat_disabled`
+    vat_disabled_available = fields.Boolean(string="Not Subject to VAT Available", related='company_id.vat_disabled_available')
 
     tax_calculation_rounding_method = fields.Selection(
         related='company_id.tax_calculation_rounding_method', string='Tax calculation rounding method', readonly=False)
@@ -66,7 +69,7 @@ class ResConfigSettings(models.TransientModel):
         readonly=False,
         related='company_id.account_journal_suspense_account_id',
         check_company=True,
-        domain="[('account_type', 'in', ('asset_current', 'liability_current'))]",
+        ui_domain="[('account_type', 'in', ('asset_current', 'liability_current'))]",
         help='Bank Transactions are posted immediately after import or synchronization. '
              'Their counterparty is the bank suspense account.\n'
              'Reconciliation replaces the latter by the definitive account(s).')
@@ -121,8 +124,8 @@ class ResConfigSettings(models.TransientModel):
     account_cash_basis_base_account_active = fields.Boolean(related='account_cash_basis_base_account_id.active', string="Base Tax Received Account Active")
     account_fiscal_country_id = fields.Many2one(string="Fiscal Country Code", related="company_id.account_fiscal_country_id", readonly=False, store=False)
 
-    qr_code = fields.Boolean(string='Display SEPA QR-code', related='company_id.qr_code', readonly=False)
-    link_qr_code = fields.Boolean(string='Display Link QR-code', related='company_id.link_qr_code', readonly=False)
+    display_qr_code = fields.Boolean(string='Display SEPA QR-code', related='company_id.display_qr_code', readonly=False)
+    display_payment_link = fields.Boolean(string='Display Payment Link', related='company_id.display_payment_link', readonly=False)
     incoterm_id = fields.Many2one('account.incoterms', string='Default incoterm', related='company_id.incoterm_id', help='International Commercial Terms are a series of predefined commercial terms used in international transactions.', readonly=False)
     invoice_terms = fields.Html(related='company_id.invoice_terms', string="Terms & Conditions", readonly=False)
     invoice_terms_html = fields.Html(related='company_id.invoice_terms_html', string="Terms & Conditions as a Web page",
@@ -167,7 +170,7 @@ class ResConfigSettings(models.TransientModel):
     # Quick encoding (fiduciary mode)
     quick_edit_mode_enabled = fields.Boolean(string="Quick encoding", readonly=False, related='company_id.quick_edit_mode_enabled')
     quick_edit_mode = fields.Selection(readonly=False, related='company_id.quick_edit_mode')
-    document_sequence_editable = fields.Boolean(string="Document's sequence editable", readonly=False, related='company_id.document_sequence_editable')
+    document_sequence_editable = fields.Boolean(string="Editable Document Sequence", readonly=False, related='company_id.document_sequence_editable')
     set_to_review_documents = fields.Boolean(string="Review data", readonly=False, related='company_id.set_to_review_documents')
 
     account_journal_early_pay_discount_loss_account_id = fields.Many2one(
@@ -177,7 +180,7 @@ class ResConfigSettings(models.TransientModel):
         readonly=False,
         related='company_id.account_journal_early_pay_discount_loss_account_id',
         check_company=True,
-        domain="[('account_type', 'in', ('expense', 'expense_other', 'income', 'income_other'))]",
+        ui_domain="[('account_type', 'in', ('expense', 'expense_other', 'income', 'income_other'))]",
     )
     account_journal_early_pay_discount_loss_account_active = fields.Boolean(related='account_journal_early_pay_discount_loss_account_id.active', string="Early Discount Loss Account Active")
     account_journal_early_pay_discount_gain_account_id = fields.Many2one(
@@ -187,7 +190,7 @@ class ResConfigSettings(models.TransientModel):
         readonly=False,
         check_company=True,
         related='company_id.account_journal_early_pay_discount_gain_account_id',
-        domain="[('account_type', 'in', ('income', 'income_other', 'expense', 'expense_other'))]",
+        ui_domain="[('account_type', 'in', ('income', 'income_other', 'expense', 'expense_other'))]",
     )
     account_journal_early_pay_discount_gain_account_active = fields.Boolean(related='account_journal_early_pay_discount_gain_account_id.active', string="Early Discount Gain Account Active")
 
@@ -197,7 +200,7 @@ class ResConfigSettings(models.TransientModel):
         string='Vendor Bills Discounts Account',
         readonly=False,
         related='company_id.account_discount_income_allocation_id',
-        domain="[('account_type', 'in', ('income', 'income_other', 'expense', 'expense_other'))]",
+        ui_domain="[('account_type', 'in', ('income', 'income_other', 'expense', 'expense_other'))]",
     )
     account_discount_income_allocation_active = fields.Boolean(related='account_discount_income_allocation_id.active', string="Vendor Bills Discounts Account Active")
     account_discount_expense_allocation_id = fields.Many2one(
@@ -205,7 +208,7 @@ class ResConfigSettings(models.TransientModel):
         string='Customer Invoices Discounts Account',
         readonly=False,
         related='company_id.account_discount_expense_allocation_id',
-        domain="[('account_type', 'in', ('income', 'income_other', 'expense', 'expense_other'))]",
+        ui_domain="[('account_type', 'in', ('income', 'income_other', 'expense', 'expense_other'))]",
     )
     account_discount_expense_allocation_active = fields.Boolean(related='account_discount_expense_allocation_id.active', string="Customer Invoices Discounts Account Active")
 
@@ -225,6 +228,18 @@ class ResConfigSettings(models.TransientModel):
     income_account_active = fields.Boolean(related='income_account_id.active', string="Income Account Active")
     expense_account_id = fields.Many2one(related='company_id.expense_account_id', readonly=False, check_company=True)
     expense_account_active = fields.Boolean(related='expense_account_id.active', string="Expense Account Active")
+
+    # Cash rounding default accounts
+    cash_rounding_profit_account_id = fields.Many2one(
+        related='company_id.cash_rounding_profit_account_id',
+        ui_domain="[('internal_group', '=', 'income')]",
+        readonly=False, check_company=True,
+    )
+    cash_rounding_loss_account_id = fields.Many2one(
+        related='company_id.cash_rounding_loss_account_id',
+        ui_domain="[('internal_group', '=', 'expense')]",
+        readonly=False, check_company=True,
+    )
 
     @api.depends('country_code')
     def _compute_is_account_peppol_eligible(self):
@@ -271,6 +286,11 @@ class ResConfigSettings(models.TransientModel):
     def onchange_analytic_accounting(self):
         if self.group_analytic_accounting:
             self.module_account_accountant = True
+
+    @api.onchange('module_account_payment')
+    def _onchange_module_account_payment(self):
+        if not self.module_account_payment:
+            self.display_payment_link = False
 
     @api.onchange('module_account_budget')
     def onchange_module_account_budget(self):
@@ -320,3 +340,13 @@ class ResConfigSettings(models.TransientModel):
             if l10n_eu_oss_module.state != 'installed':
                 l10n_eu_oss_module.button_immediate_install()
             self.env.companies._map_eu_taxes()
+            return {
+                'type': 'ir.actions.client',
+                'tag': 'display_notification',
+                'params': {
+                    'type': 'success',
+                    'message': self.env._("EU OSS tax mapping has been successfully activated and updated."),
+                    # Reload the settings as when the button returns nothing, else the next save fails on required fields.
+                    'next': {'type': 'ir.actions.act_window_close'},
+                },
+            }

@@ -1,4 +1,4 @@
-import { onWillStart, xml } from "@odoo/owl";
+import { onMounted, onWillStart, xml } from "@odoo/owl";
 import { beforeEach, describe, expect, test } from "@odoo/hoot";
 import { advanceTime, animationFrame, click, press, queryOne, waitFor } from "@odoo/hoot-dom";
 import { Builder } from "@html_builder/builder";
@@ -11,20 +11,26 @@ import {
     waitForEndOfOperation,
 } from "@html_builder/../tests/helpers";
 import { BuilderAction } from "@html_builder/core/builder_action";
+import { BlockTab } from "@html_builder/sidebar/block_tab";
 import {
     contains,
     defineModels,
     fields,
+    getService,
     models,
+    mountWithCleanup,
     onRpc,
-    patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
+import { OfflinePlugin } from "@web/core/offline/offline_plugin";
+import { patch } from "@web/core/utils/patch";
 import {
+    addActionOption,
     addPlugin,
     defineWebsiteModels,
     setupWebsiteBuilder,
     toggleMobilePreview,
 } from "./website_helpers";
+import { MainComponentsContainer } from "@web/core/main_components_container";
 import { WebsiteBuilderClientAction } from "@website/client_actions/website_preview/website_builder_action";
 
 beforeEach(defineWebsiteModels);
@@ -36,9 +42,33 @@ test("trigger mobile view", async () => {
     expect(".o_website_preview.o_is_mobile").toHaveCount(1);
 });
 
+test("the editor is frozen while offline", async () => {
+    await setupWebsiteBuilder(`<h1> Homepage </h1>`);
+    expect(".o_blockUI:not(.o_blockUI_invisible)").toHaveCount(0);
+    expect("iframe[data-src^='/website/force/1']").not.toHaveAttribute("inert");
+
+    getService(OfflinePlugin).setOffline(true);
+    await animationFrame();
+    expect(".o_blockUI:not(.o_blockUI_invisible)").toHaveCount(1);
+    expect("iframe[data-src^='/website/force/1']").toHaveAttribute("inert");
+
+    getService(OfflinePlugin).setOffline(false);
+    await animationFrame();
+    expect(".o_blockUI:not(.o_blockUI_invisible)").toHaveCount(0);
+    expect("iframe[data-src^='/website/force/1']").not.toHaveAttribute("inert");
+});
+
+test("the editor is not frozen while offline when it is closed", async () => {
+    await setupWebsiteBuilder(`<h1> Homepage </h1>`, { openEditor: false });
+    getService(OfflinePlugin).setOffline(true);
+    await animationFrame();
+    expect(".o_blockUI:not(.o_blockUI_invisible)").toHaveCount(0);
+    expect("iframe[data-src^='/website/force/1']").not.toHaveAttribute("inert");
+});
+
 test("top window url in action context parameter", async () => {
     let websiteBuilder;
-    patchWithCleanup(WebsiteBuilderClientAction.prototype, {
+    patch(WebsiteBuilderClientAction.prototype, {
         setup() {
             websiteBuilder = this;
             this.props.action.context = {
@@ -97,7 +127,7 @@ test("getRecordInfo retrieves the info from the #wrap element", async () => {
 
 test("elements within iframe can't be clicked while the builder is being set up", async () => {
     const def = Promise.withResolvers();
-    patchWithCleanup(WebsiteBuilderClientAction.prototype, {
+    patch(WebsiteBuilderClientAction.prototype, {
         async loadIframeAndBundles(isEditing) {
             super.loadIframeAndBundles(isEditing);
             await def.promise;
@@ -112,7 +142,7 @@ test("elements within iframe can't be clicked while the builder is being set up"
     await contains(":iframe .test-section button").click();
     expect.verifySteps(["button clicked"]);
     // Reimplementation of openBuilderSidebar().
-    await click(".o-website-btn-custo-primary");
+    await click(".o_website_btn_custo_primary");
     // The button should not be clickable.
     await expect(click(":iframe .test-section button")).rejects.toThrow(
         `found 0 elements instead of 1: 1 matching ":iframe .test-section button" (1 iframe element), including 0 interactive elements`
@@ -220,7 +250,7 @@ test("Builder is disabled when reloading", async () => {
         `<section class="target">Section</section>`
     );
     const builderStart = Promise.withResolvers();
-    patchWithCleanup(Builder.prototype, {
+    patch(Builder.prototype, {
         setup() {
             super.setup();
             onWillStart(async () => {
@@ -230,16 +260,90 @@ test("Builder is disabled when reloading", async () => {
     });
     await contains(":iframe .target").click();
     await waitSidebarUpdated();
-    await contains(".options-container [data-action-id='testReload']").click();
-    expect(".o-website-builder_sidebar .o_builder_disabled").toHaveCount(1);
+    await contains(".o_hb_options_container [data-action-id='testReload']").click();
+    expect(".o_website_builder_sidebar .o_builder_disabled").toHaveCount(1);
     // when builder is disabled we can't go to another tab, or do anything else
     // in the builder
-    await contains(".o-snippets-tabs [data-name='blocks']").click();
-    expect(".o-snippets-tabs [data-name='customize']").toHaveClass("active");
+    await contains(".o_hb_snippets_tabs [data-name='blocks']").click();
+    expect(".o_hb_snippets_tabs [data-name='customize']").toHaveClass("active");
     // new instance of the builder shouldn't be disabled
     builderStart.resolve();
     await waitSidebarUpdated();
-    expect(".o-website-builder_sidebar .o_builder_disabled").toHaveCount(0);
-    await contains(".o-snippets-tabs [data-name='blocks']").click();
-    expect(".o-snippets-tabs [data-name='blocks']").toHaveClass("active");
+    expect(".o_website_builder_sidebar .o_builder_disabled").toHaveCount(0);
+    await contains(".o_hb_snippets_tabs [data-name='blocks']").click();
+    expect(".o_hb_snippets_tabs [data-name='blocks']").toHaveClass("active");
+});
+
+test.tags("desktop");
+test("Installed module is only handled on the first builder mount", async () => {
+    const newInstalledModule = encodeURIComponent(JSON.stringify({ snippetTitle: "Test" }));
+    patch(WebsiteBuilderClientAction.prototype, {
+        setup() {
+            super.setup();
+            this.newInstalledModule = newInstalledModule;
+        },
+        reloadIframeAndCloseEditor() {
+            // Already cleared by reloadEditor: set it again before closing.
+            this.newInstalledModule = newInstalledModule;
+            return super.reloadIframeAndCloseEditor(...arguments);
+        },
+    });
+    patch(BlockTab.prototype, {
+        setup() {
+            super.setup();
+            onMounted(() => expect.step(`mounted ${this.props.newInstalledModule}`));
+        },
+    });
+    addActionOption({
+        testAction: class extends BuilderAction {
+            static id = "testAction";
+            reload = {};
+            apply() {}
+        },
+    });
+    addBuilderOption({
+        selector: ".test-option",
+        template: xml`<BuilderButton action="'testAction'"/>`,
+    });
+    await setupWebsiteBuilder(`<div class="test-option">b</div>`);
+    await expect.waitForSteps([`mounted ${newInstalledModule}`]);
+
+    await contains(":iframe .test-option").click();
+    await contains("[data-action-id=testAction]").click();
+    await contains(".o_website_builder_sidebar button[data-name=blocks]").click();
+    await expect.waitForSteps(["mounted undefined"]);
+
+    await contains(".o_hb_snippets_top_actions button[data-action='cancel']").click();
+    await contains(".o_edit_website_container button").click();
+    await expect.waitForSteps(["mounted undefined"]);
+});
+
+test("the traceback of an error dialog in the iframe can be toggled", async () => {
+    expect.errors(1);
+    let setupClickListener;
+    patch(WebsiteBuilderClientAction.prototype, {
+        setup() {
+            setupClickListener = this.setupClickListener.bind(this);
+            super.setup();
+        },
+    });
+    await setupWebsiteBuilder(`
+        <details class="content">
+            <summary>Content</summary>
+        </details>
+    `);
+    // The iframe of the tests does not setup click listeners, we need to do
+    // it manually.
+    setupClickListener();
+    await contains(":iframe .content summary").click();
+    expect(":iframe .content").not.toHaveAttribute("open");
+
+    // The iframe of the tests does not load the JS of the page, which is
+    // what mounts the container of its error dialogs.
+    await mountWithCleanup(MainComponentsContainer, { target: queryOne(":iframe body") });
+    Promise.reject(new Error("boom"));
+    await animationFrame();
+    await contains(":iframe .o_error_dialog summary").click();
+    expect(":iframe .o_error_dialog details").toHaveAttribute("open");
+    expect.verifyErrors(["boom"]);
 });

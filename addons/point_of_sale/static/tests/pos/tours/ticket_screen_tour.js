@@ -11,6 +11,7 @@ import { inLeftSide } from "@point_of_sale/../tests/pos/tours/utils/common";
 import { registry } from "@web/core/registry";
 import * as OfflineUtil from "@point_of_sale/../tests/generic_helpers/offline_util";
 import { formatDate, today } from "@web/core/l10n/dates";
+import { refresh } from "@point_of_sale/../tests/generic_helpers/utils";
 
 registry.category("web_tour.tours").add("TicketScreenTour", {
     steps: () =>
@@ -19,8 +20,11 @@ registry.category("web_tour.tours").add("TicketScreenTour", {
             Chrome.startPoS(),
             Dialog.confirm("Open Register"),
             OfflineUtil.setOfflineMode(),
-            Chrome.clickOrders(),
+            // ensure that even after refreshing the page while being offline all data is correctly reloaded
+            refresh(),
             Dialog.confirm("Continue with limited functionality"),
+            Chrome.clickOrders(),
+            TicketScreen.nbOrdersIs(1),
             OfflineUtil.setOnlineMode(),
             Chrome.createFloatingOrder(),
             ProductScreen.addOrderline("Desk Pad", "1", "3"),
@@ -30,7 +34,7 @@ registry.category("web_tour.tours").add("TicketScreenTour", {
             TicketScreen.nthRowContains(1, "001"),
             TicketScreen.nthRowIsHighlighted(1),
             Chrome.clickRegister(),
-            ProductScreen.orderIsEmpty(),
+            Order.doesNotHaveLine(),
             ProductScreen.addOrderline("Desk Pad", "1", "2"),
             Chrome.clickOrders(),
             TicketScreen.deleteOrder("001"),
@@ -57,29 +61,22 @@ registry.category("web_tour.tours").add("TicketScreenTour", {
             PaymentScreen.clickPaymentMethod("Bank"),
             PaymentScreen.clickValidate(),
             FeedbackScreen.isShown(),
-            FeedbackScreen.clickScreen(),
+            FeedbackScreen.isContinueEnabled(),
             Chrome.clickOrders(),
-            TicketScreen.nthRowContains(3, "Receipt"),
-            TicketScreen.selectFilter("Receipt"),
-            TicketScreen.nthRowContains(1, "Receipt"),
+            TicketScreen.selectFilter("Paid"),
+            TicketScreen.search("Receipt Number", "-00003"),
+            TicketScreen.nthRowContains(1, "003"),
+            TicketScreen.search("Receipt Number", ""),
             TicketScreen.selectFilter("Payment"),
             TicketScreen.nthRowContains(1, "Payment"),
             TicketScreen.selectFilter("Ongoing"),
             TicketScreen.nthRowContains(1, "Ongoing"),
             TicketScreen.selectFilter("Active"),
-            TicketScreen.nthRowContains(3, "Receipt"),
-            TicketScreen.search("Receipt Number", "-00003"),
-            TicketScreen.nthRowContains(1, "Receipt"),
             TicketScreen.search("Customer", "Partner Test 1"),
             TicketScreen.nthRowContains(1, "Partner Test 1", false),
             TicketScreen.search("Customer", "Partner Test 2"),
             TicketScreen.nthRowContains(1, "Partner Test 2", false),
-            // Close the TicketScreen to see the current order which is in FeedbackScreen.
-            // This is just to remove the search string in the search bar.
-            Chrome.clickRegister(),
-            FeedbackScreen.isShown(),
-            // Open again the TicketScreen to check the Paid filter.
-            Chrome.clickOrders(),
+            TicketScreen.search("Customer", ""),
             TicketScreen.selectFilter("Paid"),
             TicketScreen.nthRowContains(1, "003"),
             TicketScreen.selectOrder("003"),
@@ -107,14 +104,14 @@ registry.category("web_tour.tours").add("TicketScreenTour", {
             TicketScreen.clickControlButton("Invoice"),
             Dialog.confirm(),
             PartnerList.clickPartner("Partner Test 3"),
-            TicketScreen.invoicePrinted(),
+            TicketScreen.orderIsInvoiced("003"),
             TicketScreen.back(),
             // When going back, the ticket screen should be in its previous state.
             TicketScreen.filterIs("Paid"),
             // Test refund //
             Chrome.clickRegister(),
             ProductScreen.isShown(),
-            ProductScreen.orderIsEmpty(),
+            Order.doesNotHaveLine(),
             ...ProductScreen.clickRefund(),
             //Filter should be automatically 'Paid'.
             TicketScreen.filterIs("Paid"),
@@ -127,7 +124,7 @@ registry.category("web_tour.tours").add("TicketScreenTour", {
             Chrome.clickRegister(),
             { ...ProductScreen.back(), isActive: ["mobile"] },
             ProductScreen.isShown(),
-            ProductScreen.orderIsEmpty(),
+            Order.doesNotHaveLine(),
             ...ProductScreen.clickRefund(),
             TicketScreen.selectOrder("003"),
             inLeftSide(Order.hasLine({ productName: "Desk Pad", withClass: ".selected" })),
@@ -150,10 +147,10 @@ registry.category("web_tour.tours").add("TicketScreenTour", {
                 ...["%", "5"].map(Numpad.click),
                 Dialog.confirm(),
             ]),
-            // Check if the amount being refunded changed to 2.
+            // The rejected edits must leave the refund quantity unchanged.
             ...ProductScreen.clickRefund(),
             TicketScreen.selectOrder("003"),
-            TicketScreen.toRefundTextContains("Refunding 1.00"),
+            TicketScreen.toRefundQtyIs("1"),
             Chrome.clickRegister(),
             { ...ProductScreen.back(), isActive: ["mobile"] },
             // Pay the refund order.
@@ -165,13 +162,14 @@ registry.category("web_tour.tours").add("TicketScreenTour", {
             // Check refunded quantity.
             ...ProductScreen.clickRefund(),
             TicketScreen.selectOrder("003"),
-            TicketScreen.refundedNoteContains("1.00 Refunded"),
+            TicketScreen.refundedNoteContains("1 Refunded"),
             // Check date search works with l10n format
             TicketScreen.selectFilter("Paid"),
             TicketScreen.search("Date", formatDate(today())),
-            TicketScreen.nthRowContains(2, formatDate(today())),
-            TicketScreen.nthRowContains(3, formatDate(today())),
-            TicketScreen.nthRowContains(4, formatDate(today())),
+            TicketScreen.nbOrdersIs(3),
+            TicketScreen.nthRowContains(1, "Today"),
+            TicketScreen.nthRowContains(2, "Today"),
+            TicketScreen.nthRowContains(3, "Today"),
             Chrome.endTour(),
         ].flat(),
 });
@@ -267,9 +265,12 @@ registry.category("web_tour.tours").add("test_order_refund_flow", {
             Chrome.createFloatingOrder(),
             ProductScreen.clickRefund(),
             TicketScreen.selectOrder("001"),
+            inLeftSide(Order.hasLine({ productName: "Desk Pad", withClass: ".selected" })),
+            ProductScreen.clickNumpad("2"),
             inLeftSide([...ProductScreen.clickLine("Letter Tray", "3")]),
             ProductScreen.clickNumpad("1"),
-            TicketScreen.toRefundTextContains("1"),
+            TicketScreen.toRefundTextContains("1", "Letter Tray"),
+            TicketScreen.toRefundTextContains("1", "Desk Pad"),
             TicketScreen.confirmRefund(),
             PaymentScreen.isShown(),
             PaymentScreen.clickBack(),
@@ -442,9 +443,10 @@ registry.category("web_tour.tours").add("test_order_invoice_search", {
             TicketScreen.search("Invoice Number", "00001"),
             TicketScreen.nthRowContains(1, "001", false),
             Chrome.clickMenuOption("Close Register"),
+            Chrome.closeRegisterPopupIsShown(),
             {
                 content: `Select button close register`,
-                trigger: `button:contains(close register)`,
+                trigger: `.modal .modal-footer .btn:contains(close register)`,
                 run: "click",
                 expectUnloadPage: true,
             },
@@ -475,5 +477,27 @@ registry.category("web_tour.tours").add("test_not_available_pricelist_not_set_on
             PaymentScreen.clickPaymentMethod("Bank"),
             PaymentScreen.clickValidate(),
             FeedbackScreen.isShown(),
+        ].flat(),
+});
+
+registry.category("web_tour.tours").add("test_ticket_screen_search_suggestions", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            ProductScreen.clickDisplayedProduct("Desk Pad"),
+            Chrome.clickOrders(),
+            {
+                content: "wait for the loading overlay to be gone before probing what is on top",
+                trigger: "body:not(:has(.pos-loader))",
+            },
+            {
+                content: "type a search term to display the search field suggestions",
+                trigger: ".pos-search-bar input",
+                run: "edit 001",
+            },
+            TicketScreen.suggestionIsOnTop("Receipt Number"),
+            TicketScreen.suggestionIsOnTop("Date"),
+            TicketScreen.suggestionIsOnTop("Customer"),
         ].flat(),
 });

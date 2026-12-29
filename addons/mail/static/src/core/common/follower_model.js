@@ -5,11 +5,22 @@ import { _t } from "@web/core/l10n/translation";
 export class Follower extends Record {
     static _name = "mail.followers";
 
+    setup() {
+        super.setup(...arguments);
+        this.onChange(
+            () => [this.thread],
+            (thread) => {
+                if (!thread) {
+                    this.delete();
+                }
+            },
+            { immediate: true, initialRun: false }
+        );
+    }
+
     thread = fields.One("mail.thread");
     /** @type {string} */
     display_name;
-    /** @type {string} */
-    email;
     /** @type {number} */
     id;
     /** @type {boolean} */
@@ -38,6 +49,7 @@ export class Follower extends Record {
             partner_ids: [this.partner_id.id],
         });
         this.store.insert(data);
+        this.delete();
     }
 
     removeRecipient() {

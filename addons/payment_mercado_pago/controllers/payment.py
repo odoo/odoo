@@ -17,13 +17,10 @@ _logger = get_payment_logger(__name__)
 
 class MercadoPagoPaymentController(http.Controller):
     @http.route("/payment/mercado_pago/payments", type="jsonrpc", auth="public")
-    def mercado_pago_payment(
-        self, reference, transaction_amount, token, installments, payment_method_brand, issuer_id
-    ):
+    def mercado_pago_payment(self, reference, token, installments, payment_method_brand, issuer_id):
         """Make a payment request and process the payment data.
 
         :param str reference: The reference of the transaction
-        :param int transaction_amount: The amount of the transaction in minor units of the currency
         :param int token: The transaction token of card received from Mercado Pago.
         :param int installments:
         :param int payment_method_brand: The payment method of the transaction.
@@ -38,7 +35,7 @@ class MercadoPagoPaymentController(http.Controller):
         )
         payload = tx_sudo._mercado_pago_prepare_payment_request_payload()
         payload.update({
-            "transaction_amount": float(transaction_amount),
+            "transaction_amount": tx_sudo._mercado_pago_convert_amount(),
             "token": token,
             "installments": installments,
             "payment_method_id": payment_method_brand,
@@ -48,7 +45,9 @@ class MercadoPagoPaymentController(http.Controller):
             "POST",
             endpoint="/v1/payments",
             json=payload,
-            idempotency_key=payment_utils.generate_idempotency_key(tx_sudo, scope="direct_payment"),
+            idempotency_key=payment_utils.generate_idempotency_key(
+                tx_sudo, scope=f"direct_payment_{token}"
+            ),
         )
         tx_sudo._record(dict(response_content, merchantReference=reference, token=token))
 

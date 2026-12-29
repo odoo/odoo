@@ -1,5 +1,5 @@
 import { BackgroundOption } from "@html_builder/plugins/background_option/background_option";
-import { addBuilderOption } from "@html_builder/../tests/helpers";
+import { addBuilderOption, dummyBase64Img } from "@html_builder/../tests/helpers";
 import { Plugin } from "@html_editor/plugin";
 import { t } from "@odoo/owl";
 import {
@@ -12,9 +12,11 @@ import {
     test,
     waitForNone,
 } from "@odoo/hoot";
-import { animationFrame, queryOne, scroll, waitFor } from "@odoo/hoot-dom";
+import { animationFrame, press, queryOne, scroll, waitFor } from "@odoo/hoot-dom";
 import { contains } from "@web/../tests/web_test_helpers";
 import { PLATFORMS } from "@html_editor/main/media/media_dialog/video_selector";
+import { encodeOptionsToParams } from "@html_editor/main/media/video/utils";
+import { VIDEO_URLS } from "@html_editor/../tests/_helpers/video";
 import {
     addPlugin,
     defineWebsiteModels,
@@ -58,12 +60,12 @@ test("change the background shape of elements", async () => {
             </div>
         </div>`);
     await contains(":iframe .selector").click();
-    await contains("div[data-label='Shape'] button.o-hb-btn").click();
+    await contains("div[data-label='Shape'] button.o_hb_btn").click();
     expect(
-        ".o_pager_container .o-hb-bg-shape-btn:nth-child(1) .btn.active[data-action-id='setBackgroundShape']"
+        ".o_pager_container .o_hb_bg_shape_btn:nth-child(1) .btn.active[data-action-id='setBackgroundShape']"
     ).toHaveCount();
     await contains(
-        ".o_pager_container .o-hb-bg-shape-btn:nth-child(2) .btn:not(.active)[data-action-id='setBackgroundShape']"
+        ".o_pager_container .o_hb_bg_shape_btn:nth-child(2) .btn:not(.active)[data-action-id='setBackgroundShape']"
     ).click();
     expect(":iframe .selector div#first").toHaveAttribute(
         "data-oe-shape-data",
@@ -134,24 +136,29 @@ test("Change the background position and click out of the iframe", async () => {
     expect("button[data-icon='undo']").not.toBeEnabled();
 });
 
+test("Change the background position and save with Alt+S", async () => {
+    await dragAndDropBgImage();
+    await press(["alt", "s"]);
+    await waitForNone(".o_we_image_position_overlay");
+});
+
 test("Background position overlay layout", async () => {
     expect.assertions(18);
 
     const { getEditor, waitSidebarUpdated } = await setupWebsiteBuilder(
         `<section>
             <div class="container">
-                <section style="background-image: url('/web/image/123/transparent.png'); width: 500px; height: 500px">
+                <section style="background-image: url('${dummyBase64Img}'); width: 500px; height: 500px">
                 </section>
             </div>
         </section>`
     );
 
     const iframe = getEditor().editable.ownerDocument.defaultView.frameElement;
-    const body = queryOne(":iframe body");
     const section = queryOne(":iframe .container section");
 
     const testLayout = async (mobile) => {
-        // In mobile preview, the iframe is scaled by the o-mobile-phone SCSS mixin.
+        // In mobile preview, the iframe is scaled by the o_mobile_phone class.
         // This mixin creates multiple similar CSS rules with different scales
         // that activate depending on the screen size.
         // The following scale of 0.87 is just one of them. It is here to have
@@ -163,22 +170,22 @@ test("Background position overlay layout", async () => {
         }
         await openBgPositionOverlay(section, waitSidebarUpdated);
 
-        // The overlay should cover exactly the iframe
+        // The overlay should cover the whole builder viewport.
         const iframeRect = iframe.getBoundingClientRect();
         const bgOverlayRect = queryOne(".o_we_image_position_overlay").getBoundingClientRect();
-        expect(bgOverlayRect.left).toBeCloseTo(iframeRect.left);
-        expect(bgOverlayRect.top).toBeCloseTo(iframeRect.top);
-        expect(bgOverlayRect.width).toBeCloseTo(body.clientWidth * iframeContainerScale);
-        expect(bgOverlayRect.height).toBeCloseTo(body.clientHeight * iframeContainerScale);
+        expect(bgOverlayRect.left).toBe(0);
+        expect(bgOverlayRect.top).toBe(0);
+        expect(bgOverlayRect.width).toBe(window.innerWidth);
+        expect(bgOverlayRect.height).toBe(window.innerHeight);
 
         // The content of the overlay should cover the editing element
         const editingElementRect = section.getBoundingClientRect();
         const overlayContentStyle = getComputedStyle(queryOne(".o_we_overlay_content"));
         expect(parseFloat(overlayContentStyle.left)).toBeCloseTo(
-            editingElementRect.left * iframeContainerScale
+            iframeRect.left + editingElementRect.left * iframeContainerScale
         );
         expect(parseFloat(overlayContentStyle.top)).toBeCloseTo(
-            editingElementRect.top * iframeContainerScale
+            iframeRect.top + editingElementRect.top * iframeContainerScale
         );
         expect(parseFloat(overlayContentStyle.width)).toBeCloseTo(
             editingElementRect.width * iframeContainerScale
@@ -224,7 +231,7 @@ test("Background position overlay behavior", async () => {
     const { getEditor, waitSidebarUpdated } = await setupWebsiteBuilder(
         `<section>
             <div class="container">
-                <section style="background-image: url('/web/image/123/transparent.png'); width: 500px;">
+                <section style="background-image: url('${dummyBase64Img}'); width: 500px;">
                 </section>
             </div>
         </section>`,
@@ -330,6 +337,20 @@ test("Color filter doesn't disappear when video background is set", async () => 
     expect(":iframe .gradient-target .o_we_bg_filter").toHaveCount(1);
 });
 
+test("Color filter set with a color class doesn't disappear when video background is set", async () => {
+    const { waitSidebarUpdated } = await setupWebsiteBuilder(`
+        <section class="o_background_video" data-snippet="s_text_image" data-name="Text - Image" data-bg-video-src="/test_route">
+            <div class="o_bg_video_container" contenteditable="false">
+                <div class="o_bg_video_loading d-flex justify-content-center align-items-center text-primary"></div>
+            </div>
+            <div class="o_we_bg_filter bg-white-50"></div>
+            <div class="container"><p>Some text</p></div>
+        </section>`);
+    await contains(":iframe section").click();
+    await waitSidebarUpdated();
+    expect(":iframe section > .o_we_bg_filter").toHaveClass("bg-white-50");
+});
+
 async function openBgPositionOverlay(editingElement, waitSidebarUpdated) {
     await contains(editingElement).click();
     await waitSidebarUpdated();
@@ -340,7 +361,7 @@ async function openBgPositionOverlay(editingElement, waitSidebarUpdated) {
 async function dragAndDropBgImage(builderOptions = {}) {
     const { waitSidebarUpdated } = await setupWebsiteBuilder(
         `
-        <section style="background-image: url('/web/image/123/transparent.png'); width: 500px; height:500px">
+        <section style="background-image: url('${dummyBase64Img}'); width: 500px; height:500px">
             <div class="o_we_shape o_html_builder_Connections_01">
                 AAAA
             </div>
@@ -399,7 +420,7 @@ test("open the media dialog to toggle the image background but do not choose an 
 
 test("remove the background image of a snippet", async () => {
     const { waitSidebarUpdated } = await setupWebsiteBuilder(`
-        <section style="background-image: url('/web/image/123/transparent.png'); width: 500px; height:500px">
+        <section style="background-image: url('${dummyBase64Img}'); width: 500px; height:500px">
             <div class="o_we_shape o_html_builder_Connections_01">
                 AAAA
             </div>
@@ -422,9 +443,9 @@ test("changing shape's background color doesn't hide the shape itself", async ()
         }
     );
     await contains(":iframe section").click();
-    await contains("div[data-label='Shape'] button.o-hb-btn").click();
+    await contains("div[data-label='Shape'] button.o_hb_btn").click();
     await contains(
-        ".o_pager_container .o-hb-bg-shape-btn [data-action-value='html_builder/Connections/01'][data-action-id='setBackgroundShape']"
+        ".o_pager_container .o_hb_bg_shape_btn [data-action-value='html_builder/Connections/01'][data-action-id='setBackgroundShape']"
     ).click();
     await waitSidebarUpdated();
     const backgroundImageValue = getComputedStyle(queryOne(":iframe .o_we_shape")).backgroundImage;
@@ -435,23 +456,22 @@ test("changing shape's background color doesn't hide the shape itself", async ()
 });
 
 test("remove background image removes color filter", async () => {
-    const backgroundImageUrl = "url('/web/image/123/transparent.png')";
     await setupWebsiteBuilder(`
         <section>
         <span class="s_parallax_bg_wrap">
-            <span class='s_parallax_bg oe_img_bg o_bg_img_center' style="background-image: ${backgroundImageUrl} !important;">aaa</span>
+            <span class='s_parallax_bg oe_img_bg o_bg_img_center' style="background-image: url('${dummyBase64Img}') !important;">aaa</span>
         </span>
             <div class="o_we_bg_filter bg-black-50"><br></div>
         </section>`);
     await contains(":iframe section").click();
-    expect(":iframe section .o_we_bg_filter").toHaveCount();
+    expect(":iframe section .o_we_bg_filter").toHaveCount(1);
     await contains("[data-action-id='toggleBgImage']").click();
     expect(":iframe section .o_we_bg_filter").not.toHaveCount();
 });
 
 test("remove background image removes gradient color filter", async () => {
     await setupWebsiteBuilder(`
-        <section style="background-image: url('/web/image/123/transparent.png');">
+        <section style="background-image: url('${dummyBase64Img}');">
             <div class="o_we_bg_filter"
                 style="background-image: linear-gradient(135deg, red, blue);"></div>
             AAAA
@@ -463,7 +483,7 @@ test("remove background image removes gradient color filter", async () => {
 
 test("change background size", async () => {
     const { waitSidebarUpdated } = await setupWebsiteBuilder(`
-        <section class="o_bg_img_opt_repeat" style="background-image: url('/web/image/123/transparent.png'); width: 500px; height:500px; background-size: 100px;">
+        <section class="o_bg_img_opt_repeat" style="background-image: url('${dummyBase64Img}'); width: 500px; height:500px; background-size: 100px;">
         </section>`);
 
     const section = await waitFor(":iframe section");
@@ -483,21 +503,21 @@ test("change background size", async () => {
     await contains(heightInput).edit("0");
     await animationFrame();
     expect(heightInput).toHaveValue(1, { message: "minimum value is 1" });
-    expect(section).toHaveStyle("background-size: 100px 1px");
+    expect(section).toHaveStyle("background-size: 100px 1px, cover", { inline: true });
 
     await contains(heightInput).edit("");
     expect(heightInput).toHaveValue(NaN);
-    expect(section).toHaveStyle("background-size: 100px");
+    expect(section).toHaveStyle({ "background-size": /^100px/ });
 
     await contains(widthInput).edit("");
     expect(widthInput).toHaveValue(NaN, { message: "height input should stay empty" });
     expect(heightInput).toHaveValue(NaN, { message: "height input should stay empty" });
-    expect(section).toHaveStyle("background-size: auto");
+    expect(section).toHaveStyle("background-size: auto, cover", { inline: true });
 
     await contains(widthInput).edit("0");
     await animationFrame();
     expect(widthInput).toHaveValue(1, { message: "minimum value is 1" });
-    expect(section).toHaveStyle("background-size: 1px");
+    expect(section).toHaveStyle({ "background-size": /^1px/ });
 });
 
 test("background shape detection is compatible with previous ones (web_editor)", async () => {
@@ -565,9 +585,9 @@ test("can customize background shape groups", async () => {
 
     await setupWebsiteBuilder(`<section>AAAA</section>`);
     await contains(":iframe section").click();
-    await contains("div[data-label='Shape'] button.o-hb-btn").click();
+    await contains("div[data-label='Shape'] button.o_hb_btn").click();
     expect(".o_pager_container").toHaveText(/Custom/);
-    expect("button.o-hb-select-pager-tab[data-group-id='extra']").toHaveCount(1);
+    expect("button.o_hb_select_pager_tab[data-group-id='extra']").toHaveCount(1);
     expect("[data-action-value='html_builder/Connections/01']").toHaveCount(1);
     expect("[data-action-value='html_builder/Connections/02']").toHaveCount(1);
     await contains("[data-action-value='html_builder/Connections/01']").click();
@@ -728,11 +748,11 @@ test("Change the background position when multiple background layer is applied",
     expect(section).toHaveStyle("background-size: cover");
     await contains("[data-label='Background'] .o_we_color_preview").click();
     await contains(".o_font_color_selector .gradient-tab").click();
-    await contains(".o_colorpicker_sections .o_gradient_color_button").click();
+    await contains(".o_colorpicker_gradient_section .o_gradient_color_button").click();
     await contains("[data-label='Position'] .dropdown-toggle").click();
     await contains("[data-action-value='repeat-pattern']").click();
     expect(section).toHaveClass("o_bg_img_opt_repeat");
-    expect(section).toHaveStyle("background-size: 100px, cover");
+    expect(section).toHaveStyle({ "background-size": /^100px.+cover$/ });
     expect("[data-action-value='repeat-pattern']").toHaveClass("active");
 });
 
@@ -740,7 +760,7 @@ for (const [platform, platformClass] of Object.entries(PLATFORMS)) {
     if ("hideControls" in platformClass.optionsConfig) {
         test(`background video applies hideControls & hideFullscreen options to video selector ${platform}`, async () => {
             await setupWebsiteBuilderWithSnippet("s_cover");
-            const videoUrl = platformClass.exampleUrls.base;
+            const videoUrl = VIDEO_URLS[platform].base;
 
             mockFetch(() => '{"data": "mockFetch api result data"}');
 
@@ -757,15 +777,10 @@ for (const [platform, platformClass] of Object.entries(PLATFORMS)) {
             await waitForNone(`div.modal`);
 
             const videoSrc = queryAttribute(":iframe .o_background_video", "data-bg-video-src");
-            for (const paramName of platformClass.optionsConfig.hideControls.params) {
-                expect(videoSrc).toMatch(`${paramName}=0`);
-            }
-
-            if (platformClass.optionsConfig.hideControls?.linkedParams?.length) {
-                for (const paramName of platformClass.optionsConfig.hideControls.linkedParams) {
-                    expect(videoSrc).toMatch(`${paramName}=0`);
-                }
-            }
+            // e.g. "controls=0" for YouTube, "hideEmbedTopBar=true&hide_share=true&…" for Loom
+            expect(videoSrc).toInclude(
+                encodeOptionsToParams({ hideControls: true }, platformClass.optionsConfig)
+            );
         });
     }
 }
@@ -774,7 +789,7 @@ for (const [platform, platformClass] of Object.entries(PLATFORMS)) {
     if ("loop" in platformClass.optionsConfig) {
         test(`background video applies the loop option to video selector ${platform}`, async () => {
             await setupWebsiteBuilderWithSnippet("s_cover");
-            const videoUrl = platformClass.exampleUrls.base;
+            const videoUrl = VIDEO_URLS[platform].base;
 
             mockFetch(() => '{"data": "mockFetch api result data"}');
 

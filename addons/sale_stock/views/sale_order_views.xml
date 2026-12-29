@@ -24,7 +24,7 @@
                 <attribute name="string">Delivery</attribute>
             </group>
             <field name="incoterm_location" position="after">
-                <field name="warehouse_id" options="{'no_create': True}" force_save="1" readonly="state == 'sale'"/>
+                <field name="warehouse_id" options="{'no_create': True}" force_save="1" readonly="delivery_count > 0"/>
                 <field name="picking_policy" required="True" readonly="state not in ['draft', 'sent']"/>
             </field>
             <div name="commitment_date_div" position="after">
@@ -32,6 +32,9 @@
             </div>
             <field name="commitment_date" position="after">
                 <field string=" " name="json_popover" widget="stock_rescheduling_popover" invisible="not show_json_popover"/>
+            </field>
+            <field name="delivery_status" position="attributes">
+                <attribute name="decoration-danger">delivery_status == 'cancel'</attribute>
             </field>
             <xpath expr="//field[@name='order_line']//form//field[@name='analytic_distribution']" position="before">
                 <field name="route_ids" widget="many2many_tags" groups="stock.group_adv_location" options="{'no_create': True}"/>
@@ -62,19 +65,11 @@
                 <field
                     name="warehouse_id"
                     options="{'no_create': True}"
-                    readonly="state == 'sale'"
+                    readonly="delivery_count > 0"
                     groups="stock.group_stock_multi_warehouses"
                     optional="hide"
                 />
             </field>
-        </field>
-    </record>
-
-    <record id="view_order_tree" model="ir.ui.view">
-        <field name="name">sale.order.list.inherit.sale.stock</field>
-        <field name="model">sale.order</field>
-        <field name="inherit_id" ref="sale.view_order_tree"/>
-        <field name="arch" type="xml">
             <field name="delivery_date" position="attributes">
                 <attribute name="decoration-danger">
                     (
@@ -91,6 +86,9 @@
                         or delivery_status == 'partial'
                     )
                 </attribute>
+            </field>
+            <field name="delivery_status" position="attributes">
+                <attribute name="decoration-danger">delivery_status == 'cancel'</attribute>
             </field>
         </field>
     </record>

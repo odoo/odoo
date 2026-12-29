@@ -3,31 +3,29 @@
 
     <t t-name="point_of_sale.Navbar">
         <div class="pos-topheader position-relative d-flex align-items-center justify-content-between gap-1 p-2 m-0 bg-view border-bottom">
-            <div class="pos-leftheader d-flex align-items-center flex-grow-1 overflow-auto min-w-0" t-att-class="{'d-none': this.ui.isSmall and this.state.searchBarOpen, 'mw-100': this.pos.getOrder()}">
-                <div class="d-flex flex-shrink-0 align-items-center gap-2 gap-lg-3 position-relative pe-2 min-w-0" t-att-class="{ 'w-100': !this.ui.isSmall }">
+            <div class="pos-leftheader col-xl d-flex align-items-center flex-grow-1 overflow-auto min-w-0" t-att-class="{'d-none': this.ui.isSmall() and this.state.searchBarOpen}">
+                <div class="d-flex flex-shrink-0 align-items-center gap-2 gap-lg-3 position-relative pe-2 min-w-0" t-att-class="{ 'w-100': !this.ui.isSmall() }">
                     <div class="navbar-menu btn-group" role="group" aria-label="Navigation Menu">
                         <button class="register-label btn btn-outline-secondary btn-lg lh-lg" t-att-class="{'active': this.mainButton === 'register'}" t-on-click="() => this.onClickRegister()">
-                            <span t-if="!this.ui.isSmall">Register</span>
-                            <i t-else="" class="oi oi-fw oi-filled" data-icon="edit" t-att-class="{'oi-lg' : !this.ui.isSmall}"/>
+                            <span t-if="!this.ui.isSmall()">Register</span>
+                            <i t-else="" class="oi oi-fw oi-filled" data-icon="edit" t-att-class="{'oi-lg' : !this.ui.isSmall()}"/>
                         </button>
                         <button class="orders-button btn btn-outline-secondary btn-lg lh-lg" t-att-class="{'active': this.mainButton === 'order'}" t-on-click="() => this.onTicketButtonClick()">
-                            <t t-if="!this.ui.isSmall">
+                            <t t-if="!this.ui.isSmall()">
                                 <span>Orders</span>
                             </t>
-                            <i t-else="" class="oi oi-fw" data-icon="book" t-att-class="{'oi-lg' : !this.ui.isSmall}"/>
+                            <i t-else="" class="oi oi-fw" data-icon="book" t-att-class="{'oi-lg' : !this.ui.isSmall()}"/>
                         </button>
                     </div>
                     <OrderTabs orders="this.getOrderTabs()" class="'h-50'"/>
-                    <button class="btn btn-secondary d-flex align-items-center gap-1 h-100 ms-2 p-2 preset-time-btn" t-on-click="this.openPresetTiming" t-if="this.shouldDisplayPresetTime">
+                    <button class="btn btn-secondary d-flex align-items-center gap-1 align-self-stretch ms-2 p-2 text-nowrap preset-time-btn" t-on-click="this.openPresetTiming" t-if="this.shouldDisplayPresetTime">
                         <i class="oi" data-icon="schedule" aria-hidden="true"/>
                         <span class="fw-bolder lh-1" t-out="this.pos.getOrder()?.presetTime || '--:--'" />
                     </button>
                 </div>
             </div>
-            <div t-if="!this.pos.getOrder()" class="pos-centerheader d-none d-xl-flex position-absolute start-50 translate-middle-x">
-                <div class="pos-logo mw-100" />
-            </div>
-            <div class="pos-rightheader flex-shrink-0">
+            <div class="pos-centerheader pos-logo d-none d-xl-block flex-shrink-0" />
+            <div class="pos-rightheader col-xl flex-shrink-0">
                 <div class="status-buttons d-flex align-items-center justify-content-end gap-1">
                     <div t-if="this.pos.data.network.offline or this.pos.data.network.loading" class="oe_status px-3">
                         <span t-if="this.pos.data.network.unsyncData.length > 0" t-out="this.pos.data.network.unsyncData.length" />
@@ -35,8 +33,8 @@
                         <div t-else="" class="oi oi-fw oi-spin text-warning" data-icon="autorenew"/>
                     </div>
                     <Input tModel="[this.pos, 'searchProductWord']"
-                    class="this.ui.isSmall ? 'p-0' : 'w-100 w-xl-50 me-0 me-lg-2'"
-                    isSmall="this.ui.isSmall"
+                    class="this.ui.isSmall() ? 'p-0' : 'w-100 w-xl-50 me-0 me-lg-2'"
+                    isSmall="this.ui.isSmall()"
                     placeholder.translate="Search products..."
                     icon="'search'"
                     iconClass="'oi-lg oi-fw'"
@@ -46,57 +44,15 @@
                     isOpenCallback="(isOpen) => this.state.searchBarOpen = isOpen" />
                     <OrderTrackerDropdown t-if="this.showOderTrackerDropdown"/>
                     <button class="btn btn-light btn-lg lh-lg" t-if="this.isBarcodeScannerSupported() and ['ProductScreen', 'TicketScreen'].includes(this.pos.router.currentScreen()) and !this.pos.config.module_pos_restaurant" t-on-click="this.onClickScan">
-                        <i class="oi oi-fw oi-lg" data-icon="barcode"/><span t-if="this.pos.scanning" class="ms-1">Stop</span>
+                        <i class="oi oi-fw oi-lg" data-icon="barcode"/><span t-if="this.pos.ui.isCameraScanActive()" class="ms-1">Stop</span>
                     </button>
                     <!-- No need to show the cashier name on small screens -->
-                    <CashierName t-if="!this.ui.isSmall"/>
-                    <Dropdown>
-                        <button class="btn btn-light btn-lg lh-lg">
-                            <i class="oi oi-fw" data-icon="menu"/>
-                        </button>
-                        <t t-set-slot="content">
-                            <div class="d-flex gap-2 p-2 border-bottom">
-                                <span t-on-click="this.openLnaPopup" role="button" t-attf-class="d-flex align-items-center justify-content-center gap-1 py-1 btn btn-{{this.pos.lnaState.type}} w-100 text-center {{this.pos.config.use_iot_box ? 'flex-column' : '' }}" title="Local Network Access">
-                                    <i class="oi oi-fw" data-icon="wifi"/><span class="lna-label">LNA</span>
-                                </span>
-                            </div>
-                            <div class="p-2 pos-burger-menu-items">
-                                <DropdownItem onSelected="() => this.openCustomerDisplay()">
-                                    <i class="oi oi-fw" data-icon="desktop_windows" aria-hidden="true" /> Customer Display
-                                </DropdownItem>
-                                <DropdownItem t-if="!this.isDisplayStandalone and this.pos.cashier._role != 'minimal'" onSelected="() => window.open(this.appUrl)">
-                                    <i class="oi oi-fw" data-icon="download" aria-hidden="true" /> Install App
-                                </DropdownItem>
-                                <DropdownItem t-if="this.showCashMoveButton and this.pos.cashier._role != 'minimal'" onSelected="() => this.pos.cashMove()">
-                                    <i class="oi oi-fw" data-icon="payments" aria-hidden="true" /> Cash In/Out
-                                </DropdownItem>
-                                <DropdownItem t-if="!this.pos.data.network.offline" onSelected="() => this.pos.reloadData(true)">
-                                    <i class="oi oi-fw" data-icon="refresh" aria-hidden="true" /> Reload Data
-                                </DropdownItem>
-                                <DropdownItem t-if="this.showCreateProductButton" onSelected="() => this.pos.editProduct()">
-                                    <i class="oi oi-fw" data-icon="add" aria-hidden="true" /> Create Product
-                                </DropdownItem>
-                                <DropdownItem t-if="this.showPrinterButton" onSelected="() => this.pos.ticketPrinter.selectPrinter(true)">
-                                    <i class="oi oi-fw" data-icon="print" aria-hidden="true" /> Printers
-                                </DropdownItem>
-                                <DropdownItem t-if="this.isBarcodeScannerSupported() and this.pos.router.currentScreen() == 'ProductScreen' and this.ui.isSmall and !this.pos.config.module_pos_restaurant" onSelected="() => this.onClickScan()">
-                                    <i class="oi oi-fw" data-icon="barcode" aria-hidden="true" /> <t t-if="this.pos.scanning">Stop</t> Barcode Scanner
-                                </DropdownItem>
-                                <DropdownItem t-if="this.pos.ticketPrinter.hasReceiptPrinters" onSelected="() => this.showSaleDetails()">
-                                    <i class="oi oi-fw" data-icon="picture_as_pdf" aria-hidden="true" /> Print Report
-                                </DropdownItem>
-                                <DropdownItem onSelected="() => this.pos.closePos()">
-                                    <i class="oi oi-fw" data-icon="chevron_left" aria-hidden="true" /> Backend
-                                </DropdownItem>
-                                <DropdownItem onSelected="() => this.pos.closeSession()">
-                                    <i class="oi oi-fw" data-icon="key" aria-hidden="true" /> Close Register
-                                </DropdownItem>
-                            </div>
-                        </t>
-                    </Dropdown>
+                    <CashierName t-if="!this.ui.isSmall()"/>
+                    <button class="btn btn-light btn-lg lh-lg" t-on-click="this.openBurgerMenu" aria-label="Open Menu">
+                        <i class="oi oi-fw" data-icon="menu" aria-hidden="true"/>
+                    </button>
                 </div>
             </div>
         </div>
     </t>
-
 </templates>

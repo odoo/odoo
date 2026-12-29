@@ -225,7 +225,7 @@ class SequenceMixin(models.AbstractModel):
         ))
 
     def _validate_fiscalyear_difference(self, start_year, end_year):
-        return self._truncate_year_to_length(int(start_year) + 1, len(start_year)) == int(end_year)
+        return self._truncate_year_to_length(int(start_year) + 1, len(end_year)) == int(end_year)
 
     def _make_regex_non_capturing(self, regex):
         r""" Replace the "named capturing group" found in the regex by
@@ -444,7 +444,7 @@ class SequenceMixin(models.AbstractModel):
                 if not triggered_field.store or not triggered_field.compute:
                     continue
                 for field in registry.field_inverses[inverse_field[0]] if inverse_field else [None]:
-                    self.env.add_to_compute(triggered_field, self[field.name] if field else self)
+                    (self[field.name] if field else self).mark_to_compute([triggered_field.name])
 
         self._compute_split_sequence()
 

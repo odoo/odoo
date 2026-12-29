@@ -1,4 +1,5 @@
 import { Plugin } from "@html_editor/plugin";
+import { isBlock } from "@html_editor/utils/blocks";
 import { closestElement, selectElements } from "@html_editor/utils/dom_traversal";
 import { removeClass } from "@html_editor/utils/dom";
 import { isProtected, isProtecting } from "@html_editor/utils/dom_info";
@@ -10,10 +11,13 @@ import { isProtected, isProtecting } from "@html_editor/utils/dom_info";
     Every link receives 4 zero-width non-breaking spaces (unicode FEFF
     characters, hereafter referred to as ZWNBSP):
     - one before the link
-    - one as the link's first child
-    - one as the link's last child
+    - one before the first leaf of the link
+    - one after the last leaf of the link
     - one after the link
     like so: `//ZWNBSP//<a>//ZWNBSP//label//ZWNBSP//</a>//ZWNBSP`.
+    The inner ones go inside the formats of the label, like so:
+    `<a><s>//ZWNBSP//label//ZWNBSP//</s></a>`, so that text typed at the inner
+    edges of the link keeps them.
 
     A visual indication ( `o_link_in_selection` class) is added to a link when
     the selection is contained within it.
@@ -28,12 +32,11 @@ import { isProtected, isProtecting } from "@html_editor/utils/dom_info";
 
 /**
  * @typedef {((link: HTMLLinkElement) => boolean | void)[]} is_link_eligible_for_visual_indication_predicates
- * @typedef {((link: HTMLLinkElement) => boolean | void)[]} is_link_eligible_for_zwnbsp_predicates
  */
 
 export class LinkSelectionPlugin extends Plugin {
     static id = "linkSelection";
-    static dependencies = ["selection", "feff"];
+    static dependencies = ["selection", "feff", "properties"];
     /** @type {import("plugins").EditorResources} */
     resources = {
         /** Handlers */
@@ -43,17 +46,64 @@ export class LinkSelectionPlugin extends Plugin {
         clean_for_save_processors: (root) => this.clearLinkInSelectionClass(root),
         normalize_processors: (root) => {
             this.resetLinkInSelection();
-            return root;
+            // Normalize the whole link holding the root, as its inner FEFFs can
+            // be outside the root.
+            return closestElement(root, "a") || root;
         },
 
         /** Providers */
         feff_providers: this.addFeffsToLinks.bind(this),
 
+        /** Predicates */
+        is_feff_legit_predicates: (node) => {
+            const link = closestElement(node, "a");
+            if (
+                link?.classList.contains("o_link_in_selection") &&
+                (node === this.dependencies.feff.getDeepestFeffContainer(link, 0).firstChild ||
+                    node === this.dependencies.feff.getDeepestFeffContainer(link, -1).lastChild)
+            ) {
+                // The inner FEFFs of the focused link are legit where its
+                // provider puts them, so that an emptied link is not removed
+                // with the cursor.
+                return true;
+            } else if (
+                link &&
+                this.isLinkEligibleForZwnbsp(link) &&
+                node.previousSibling?.nodeName !== "BR"
+            ) {
+                // In a link, only the FEFFs of its provider and the ones
+                // following a line break are legit.
+                return false;
+            }
+        },
+
+        /** Properties */
+        properties: {
+            predicate: (link) =>
+                selectElements(link, "*").some((el) => el.nodeName === "IMG" || isBlock(el)),
+            feff: false,
+        },
+
         system_classes: ["o_link_in_selection"],
     };
 
+    setup() {
+        this.addDomListener(this.editable, "pointerdown", () => {
+            this.isPointerDown = true;
+        });
+        const onPointerUp = () => {
+            if (this.isPointerDown) {
+                this.isPointerDown = false;
+                this.resetLinkInSelection();
+            }
+        };
+        this.addDomListener(this.document, "pointerup", onPointerUp);
+        this.addDomListener(this.document, "pointercancel", onPointerUp);
+    }
+
     addFeffsToLinks(root, cursors) {
-        return selectElements(root, "a")
+        // The inner FEFFs of the link holding the root can be in the root.
+        return selectElements(closestElement(root, "a") || root, "a")
             .filter(this.isLinkEligibleForZwnbsp.bind(this))
             .flatMap((link) => this.dependencies.feff.surroundWithFeffs(link, cursors));
     }
@@ -73,7 +123,7 @@ export class LinkSelectionPlugin extends Plugin {
             this.editable.contains(link) &&
             !isProtected(link) &&
             !isProtecting(link) &&
-            (this.checkPredicates("is_link_eligible_for_zwnbsp_predicates", link) ?? true)
+            this.dependencies.properties.get(link, "feff", true)
         );
     }
 
@@ -92,6 +142,10 @@ export class LinkSelectionPlugin extends Plugin {
      * @param {SelectionData} [selectionData]
      */
     resetLinkInSelection(selectionData = this.dependencies.selection.getSelectionData()) {
+        if (this.isPointerDown) {
+            // The selection may still change until the pointer is released.
+            return;
+        }
         this.clearLinkInSelectionClass(this.editable);
 
         const { anchorNode, focusNode } = selectionData.editableSelection;

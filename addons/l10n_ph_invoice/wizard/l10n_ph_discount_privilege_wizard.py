@@ -48,7 +48,6 @@ class L10nPhDiscountPrivilegeWizard(models.TransientModel):
     )
     available_product_ids = fields.Many2many(
         "product.product",
-        relation="l10n_ph_discount_privilege_wizard_available_product_rel",
         compute="_compute_available_filters",
     )
     available_category_ids = fields.Many2many(
@@ -363,7 +362,7 @@ class L10nPhDiscountPrivilegeWizardLine(models.TransientModel):
     def _compute_name(self):
         for line in self:
             source = line._get_line_source()
-            line.name = source.translated_product_name or source.name
+            line.name = source.label
 
     @api.depends("invoice_line_id.product_id.categ_id")
     def _compute_category_id(self):

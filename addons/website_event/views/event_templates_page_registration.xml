@@ -38,7 +38,7 @@
             <div class="container d-flex flex-grow-1 h-100 w-100">
                 <div id="o_wevent_event_main_cover_content" class="d-flex flex-column align-items-baseline w-100 py-3">
                     <span t-if="event.is_participating" class="badge text-bg-success o_wevent_badge">
-                        <i class="oi me-2" data-icon="check" role="img"/>Registered
+                        <i class="oi me-2" data-icon="check" role="img" aria-hidden="true"/>Registered
                     </span>
                     <div class="w-100 mt-auto">
                         <h2 t-field="event.name" placeholder="Event Title" class="mt-3"/>
@@ -72,7 +72,7 @@
 
                                 <div id="o_wevent_event_main_cover_content" class="p-3 mt-auto">
                                     <span t-if="event.is_participating" class="badge text-bg-success o_wevent_badge">
-                                        <i class="oi me-2" data-icon="check" role="img"/>Registered
+                                        <i class="oi me-2" data-icon="check" role="img" aria-hidden="true"/>Registered
                                     </span>
                                     <h1 t-field="event.name" placeholder="Event Title" class="mt-3 h2-fs"/>
                                     <p class="lead" t-field="event.subtitle" placeholder="Event Subtitle"/>
@@ -127,7 +127,7 @@
                         </div>
                         <div t-elif="opt_event_location_block" class="o_wevent_sidebar_block o_wevent_bordered_block pb-3 mb-4">
                             <h6 class="o_wevent_sidebar_title">Location</h6>
-                            <i class="oi" data-icon="location_on" title="Location"/> Online event
+                            <i class="oi" data-icon="location_on" role="img" aria-hidden="true"/> Online event
                         </div>
                         <!-- Organizer -->
                         <div t-if="opt_event_organizer_block and event.organizer_id" class="o_wevent_sidebar_block o_wevent_bordered_block pb-3 mb-4">
@@ -172,7 +172,7 @@
         <div t-elif="not event.event_registrations_started and not event.event_registrations_sold_out" class="alert alert-info mb-3 small" role="status">
             Registrations will open on
             <b t-out="event.start_sale_datetime" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'MMMM dd, y'}"/>, at
-            <b t-out="event.start_sale_datetime" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'h:mm a'}"/>
+            <b t-out="event.start_sale_datetime" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'time_only': 'true', 'hide_seconds': 'true'}"/>
             <small t-if="website_visitor_timezone != event.date_tz">(<t t-out="event.date_tz"/> time)</small>
         </div>
         <!-- Sold Out -->
@@ -188,17 +188,17 @@
 
 <!-- Event - Calendar Links -->
 <template id="event_calendar_links">
-    <h5>Add to your calendar</h5>
-    <div id="add_to_calendar" class="o_event_add_to_calendar_btns d-flex flex-wrap gap-3 mt-2">
-        <a role="button" class="o_outlook_calendar btn bg-white"
-            t-att-href="iCal_url">
-            <img src="/event/static/src/img/outlook-calendar.svg" alt="Outlook" loading="lazy"/>
-            Add to iCal/Outlook
+    <h5 class="fs-6" aria-hidden="true">Add to</h5>
+    <div id="add_to_calendar" class="o_event_add_to_calendar_btns d-flex flex-wrap gap-2 mt-2">
+        <a role="button" class="o_outlook_calendar btn flex-grow-1 flex-md-grow-0 bg-white"
+            t-att-href="iCal_url" aria-label="Add to iCal/Outlook">
+            <img src="/event/static/src/img/outlook-calendar.svg" alt="Outlook" loading="lazy" aria-hidden="true"/>
+            <span class="d-none d-sm-inline-block" aria-hidden="true">iCal/Outlook</span>
         </a>
-        <a role="button" class="o_google_calendar btn bg-white"
-            t-att-href="google_url">
-            <img src="/event/static/src/img/google-calendar.svg" alt="Google Agenda" loading="lazy"/>
-            Add to Google Agenda
+        <a role="button" class="o_google_calendar btn flex-grow-1 flex-md-grow-0 bg-white"
+            t-att-href="google_url" aria-label="Add to Google Calendar">
+            <img src="/event/static/src/img/google-calendar.svg" alt="Google Calendar" loading="lazy" aria-hidden="true"/>
+            <span class="d-none d-sm-inline-block" aria-hidden="true">Google Calendar</span>
         </a>
     </div>
 </template>
@@ -225,7 +225,7 @@
                                         #{'bg-danger text-white' if slot.is_sold_out else 'btn-light'}">
                                         <span t-if="slot.is_sold_out" class="lh-1">Sold Out</span>
                                         <time t-else="" t-out="slot.start_datetime" t-att-datetime="slot.start_datetime" class="lh-1"
-                                            t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'time_only': 'true', 'format': 'short'}"/>
+                                            t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'time_only': 'true', 'hide_seconds': 'true'}"/>
                                     </button>
                                 </div>
                             </div>
@@ -243,10 +243,10 @@
             <div t-elif="event.is_one_day" class="card bg-transparent d-inline-flex align-items-end flex-row flex-grow-1 w-lg-100 gap-2 p-2 p-md-3">
                 <time t-out="event.date_begin" t-att-datetime="event.date_begin" class="o_wevent_day_header_number lh-1" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'dd', 'date_only': 'true'}"/>
                 <div class="small">
-                    <time t-out="event.date_begin" t-att-datetime="event.date_begin" class="d-block lh-1" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'MMMM Y', 'date_only': 'true'}"/>
-                    <time t-out="event.date_begin"  t-att-datetime="event.date_begin" class="fw-bold lh-1" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'time_only': 'true', 'format': 'short'}"/>
-                    <i class="oi mx-1 text-muted" data-icon="east" role="img"/>
-                    <time t-out="event.date_end"  t-att-datetime="event.date_end" class="fw-bold lh-1" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'time_only': 'true', 'format': 'short'}"/>
+                    <time t-out="event.date_begin" t-att-datetime="event.date_begin" class="d-block lh-1" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'MMMM y', 'date_only': 'true'}"/>
+                    <time t-out="event.date_begin"  t-att-datetime="event.date_begin" class="fw-bold lh-1" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'time_only': 'true', 'hide_seconds': 'true'}"/>
+                    <i class="oi mx-1 text-muted" data-icon="east" role="img" aria-label="until"/>
+                    <time t-out="event.date_end"  t-att-datetime="event.date_end" class="fw-bold lh-1" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'time_only': 'true', 'hide_seconds': 'true'}"/>
                     <span t-if="website_visitor_timezone != event.date_tz" class="d-block lh-1" t-out="event.date_tz"/>
                 </div>
             </div>
@@ -258,8 +258,8 @@
                         <div class="card bg-transparent d-flex align-items-end flex-row flex-grow-1 gap-2 py-3 px-2 px-md-3">
                             <time t-out="event.date_begin" t-att-datetime="event.date_begin" class="o_wevent_day_header_number lh-1" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'dd', 'date_only': 'true'}"/>
                             <div class="small">
-                                <time t-out="event.date_begin" t-att-datetime="event.date_begin" class="d-block lh-1" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'MMMM Y', 'date_only': 'true'}"/>
-                                <time t-out="event.date_begin"  t-att-datetime="event.date_begin" class="fw-bold lh-1" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'time_only': 'true', 'format': 'short'}"/>
+                                <time t-out="event.date_begin" t-att-datetime="event.date_begin" class="d-block lh-1" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'MMMM y', 'date_only': 'true'}"/>
+                                <time t-out="event.date_begin"  t-att-datetime="event.date_begin" class="fw-bold lh-1" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'time_only': 'true', 'hide_seconds': 'true'}"/>
                                 <small t-if="website_visitor_timezone != event.date_tz" class="d-block lh-1" t-out="event.date_tz"/>
                             </div>
                         </div>
@@ -269,8 +269,8 @@
                         <div class="card bg-transparent d-flex align-items-end flex-row flex-grow-1 gap-2 py-3 px-2 px-md-3">
                             <time t-out="event.date_end" t-att-datetime="event.date_end" class="o_wevent_day_header_number lh-1" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'dd', 'date_only': 'true'}"/>
                             <div class="small">
-                                <time t-out="event.date_end" t-att-datetime="event.date_end" class="d-block lh-1" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'MMMM Y', 'date_only': 'true'}"/>
-                                <time t-out="event.date_end"  t-att-datetime="event.date_end" class="fw-bold lh-1" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'time_only': 'true', 'format': 'short'}"/>
+                                <time t-out="event.date_end" t-att-datetime="event.date_end" class="d-block lh-1" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'MMMM y', 'date_only': 'true'}"/>
+                                <time t-out="event.date_end"  t-att-datetime="event.date_end" class="fw-bold lh-1" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'time_only': 'true', 'hide_seconds': 'true'}"/>
                                 <small t-if="website_visitor_timezone != event.date_tz" class="d-block lh-1" t-out="event.date_tz"/>
                             </div>
                         </div>
@@ -361,6 +361,7 @@
     <t t-if="question.question_type in ['name', 'email', 'phone', 'company_name']">
         <input class="form-control" t-att-type="input_type_by_question_type[question.question_type]"
                t-attf-name="#{registration_index}-#{question.question_type}-#{question.id}"
+               t-att-autocomplete="'section-attendee%s %s' % (registration_index, {'name': 'name', 'email': 'email', 'phone': 'tel', 'company_name': 'organization'}[question.question_type])"
                t-att-required="question.is_mandatory_answer" t-att-value="default_first_attendee.get(question.question_type, '') if counter in (0,1) else ''"/>
     </t>
     <t t-elif="question.question_type == 'simple_choice'">
@@ -381,44 +382,64 @@
 <template id="registration_complete" name="Registration Completed">
     <t t-call="website_event.layout">
         <div class="container my-5 o_wereg_confirmed">
-            <div class="row mb-3">
-                <div class="col-12">
+            <div class="row mx-0 mb-3">
+                <div class="col-12 px-0">
                     <h1 class="h3-fs">Registration confirmed!</h1>
-                    <u><a class="h4 text-primary" t-out="event.name" t-att-href="event.website_url" /></u>
                 </div>
             </div>
-            <div class="d-flex flex-column justify-content-between flex-lg-row">
-                <div>
-                    <t t-if="attendees" t-call="website_event.registration_ticket_access"/>
-                    <div class="mt-4">
-                        <t t-call="website_event.event_calendar_links"/>
+            <div class="row mx-0">
+                <div class="col px-0">
+                    <div class="row mx-0 border ps-0 rounded">
+                        <div class="col-4 position-relative p-0">
+                            <t t-set="no_cover" t-value="json.loads(event.cover_properties).get('background-image') in (None, '', 'none')"/>
+                            <t t-call="website.record_cover"
+                                _record="event"
+                                use_size="True"
+                                use_text_align="True"
+                                additionnal_classes.f="d-block h-100 w-100 overflow-hidden ratio ratio-4x3 rounded-start {{'bg-secondary' if no_cover else ''}}">
+                            </t>
+                        </div>
+                        <div class="col-8 d-flex flex-column align-items-start my-3">
+                            <a class="h4 text-primary" t-att-href="event.website_url">
+                                <i t-if="not event.address_id" class="oi oi-filled me-1" data-icon="videocam" role="img" aria-label="Online event"/>
+                                <t t-out="event.name"/>
+                            </a>
+                            <div>
+                                <div class="row">
+                                    <div class="col-12 col-md-2">
+                                        <b>Start</b>
+                                    </div>
+                                    <div class="col-12 col-md-auto ps-md-0">
+                                        <t t-set="date_begin" t-value="slot.start_datetime if event.is_multi_slots else event.date_begin"/>
+                                        <span t-out="date_begin" t-options='{"widget": "datetime", "date_only": "true", "format": "medium", "tz_name": event.date_tz}'/>,
+                                        <span t-out="date_begin" t-options='{"widget": "datetime", "time_only": "true", "hide_seconds": "true", "tz_name": event.date_tz}'/>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12 col-md-2">
+                                        <b>End</b>
+                                    </div>
+                                    <div class="col-12 col-md-auto ps-md-0">
+                                        <t t-set="date_end" t-value="slot.end_datetime if event.is_multi_slots else event.date_end"/>
+                                        <span t-out="date_end" t-options='{"widget": "datetime", "date_only": "true", "format": "medium", "tz_name": event.date_tz}'/>,
+                                        <span t-out="date_end" t-options='{"widget": "datetime", "time_only": "true", "hide_seconds": "true", "tz_name": event.date_tz}'/>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <span t-if="website_visitor_timezone != event.date_tz" class="smaller opacity-75">(<t t-out="event.date_tz"/>)</span>
+                                </div>
+                                <div t-if="attendees" class="mt-2 mb-3">
+                                    <t t-call="website_event.registration_ticket_access"/>
+                                </div>
+                                <div class="mt-4">
+                                    <t t-call="website_event.event_calendar_links"/>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="mt-4 mt-lg-0">
-                    <h5>Event Details</h5>
-                    <div class="row">
-                        <div class="col-auto">
-                            <b>Start</b>
-                        </div>
-                        <div class="col-auto ps-0">
-                            <span t-out="slot.start_datetime if event.is_multi_slots else event.date_begin"
-                                t-options='{"widget": "datetime", "show_seconds": False, "tz_name": event.date_tz, "format": "medium"}'/>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-auto">
-                            <b>End</b>
-                        </div>
-                        <div class="col-auto ps-0">
-                            <span t-out="slot.end_datetime if event.is_multi_slots else event.date_end"
-                                t-options='{"widget": "datetime", "show_seconds": False, "tz_name": event.date_tz, "format": "medium"}'/>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <span t-if="website_visitor_timezone != event.date_tz">(<t t-out="event.date_tz"/>)</span>
-                    </div>
-                    <div class="mt-4">
-                        <h5 t-field="event.address_id" class="text-secondary fw-bold" t-options='{
+                <div class="col-12 col-lg-5 col-xxl-4 offset-xxl-1 mt-4 mt-lg-0 px-0 px-lg-3">
+                    <h5 t-field="event.address_id" class="text-secondary fw-bold" t-options='{
                             "widget": "contact",
                             "fields": ["name"]
                             }'/>
@@ -430,7 +451,6 @@
                             "widget": "contact",
                             "fields": ["phone", "mobile", "email"]
                             }'/>
-                    </div>
                 </div>
             </div>
         </div>
@@ -439,17 +459,12 @@
 </template>
 
 <template id="registration_ticket_access" name="Registration Ticket Access">
-    <div class="row mb-2 o_wevent_registration_ticket_access">
-        <div class="col-12 mb-2 d-flex flex-column flex-md-row align-items-stretch align-items-md-baseline justify-content-md-start">
-            <a t-if="event.address_id" class="btn btn-primary" title="Download All Tickets" target="_blank"
-                t-attf-href="/event/{{ event.id }}/my_tickets?registration_ids={{ attendees.ids }}&amp;tickets_hash={{ event._get_tickets_access_hash(attendees.ids) }}">
-                Download Tickets
-            </a>
-            <a t-else="" class="btn btn-primary" title="Join online" target="_blank"
-                t-att-href="event.event_url or event.website_url">
-                Join online <i class="oi ms-1" data-icon="public"/>
-            </a>
-        </div>
+    <div class="o_wevent_registration_ticket_access">
+        <a t-if="event.address_id" class="btn btn-primary text-nowrap" title="Download All Tickets" target="_blank"
+            t-attf-href="/event/{{ event.id }}/my_tickets?registration_ids={{ attendees.ids }}&amp;tickets_hash={{ event._get_tickets_access_hash(attendees.ids) }}">
+            <i class="oi me-1" data-icon="download"/>
+            Tickets
+        </a>
     </div>
 </template>
 
@@ -487,7 +502,7 @@
                     <!-- If some tickets expired and there is only one type left, we keep the same layout -->
                     <t t-if="len(event.event_ticket_ids) &gt; 1">
                         <span t-if="not event.event_registrations_open" class="text-danger">
-                            <i class="oi me-2" data-icon="block"/>Sold Out
+                            <i class="oi me-2" data-icon="block" role="img" aria-hidden="true"/>Sold Out
                         </span>
                         <div id="o_wevent_tickets_collapse" class="modal-body collapse show">
                             <div t-foreach="tickets" t-as="ticket"
@@ -501,14 +516,15 @@
                                     </t>
                                     <small t-if="ticket.end_sale_datetime and ticket.sale_available and not ticket.is_expired"
                                         class="text-muted me-3">Sales end on
-                                        <span t-out="ticket.end_sale_datetime"
-                                        t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'short'}"/>
+                                        <span t-out="ticket.end_sale_datetime" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'date_only': 'true'}"/>,
+                                        <span t-out="ticket.end_sale_datetime" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'time_only': 'true', 'hide_seconds': 'true'}"/>
                                         <span t-if="website_visitor_timezone != event.date_tz">(<t t-out="event.date_tz"/>)</span>
                                     </small>
                                     <small t-if="ticket.start_sale_datetime and not ticket.sale_available and not ticket.is_expired"
                                         class="text-muted me-3">
                                         Sales start on <span t-out="ticket.start_sale_datetime"
-                                        t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'short'}"/>
+                                        t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'date_only': 'true'}"/>,
+                                        <span t-out="ticket.start_sale_datetime" t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'time_only': 'true', 'hide_seconds': 'true'}"/>
                                         <span t-if="website_visitor_timezone != event.date_tz">(<t t-out="event.date_tz"/>)</span>
                                     </small>
                                 </div>
@@ -529,8 +545,9 @@
                                             <div class="rounded input-group d-inline-flex border" style="width: 120px;">
                                                 <button
                                                     class="btn d-md-inline-block border-0 pe-2" data-increment-type="minus" type="button"
-                                                    t-att-disabled="True" t-attf-data-input-name="nb_register-#{ticket.id}">
-                                                    <i class="oi text-600" data-icon="remove"/>
+                                                    t-att-disabled="True" t-attf-data-input-name="nb_register-#{ticket.id}"
+                                                    aria-label="Remove a ticket">
+                                                    <i class="oi text-600" data-icon="remove" role="img" aria-hidden="true"/>
                                                 </button>
                                                 <input
                                                     class="o_wevent_input_nb_tickets form-control text-center border-0 p-0"
@@ -538,8 +555,9 @@
                                                     t-attf-max="#{max_input_value}" t-attf-name="nb_register-#{ticket.id}"/>
                                                 <button
                                                     class="btn d-md-inline-block border-0 ps-2" data-increment-type="plus" type="button"
-                                                    t-attf-data-input-name="nb_register-#{ticket.id}">
-                                                    <i class="oi text-600" data-icon="add"/>
+                                                    t-attf-data-input-name="nb_register-#{ticket.id}"
+                                                    aria-label="Add a ticket">
+                                                    <i class="oi text-600" data-icon="add" role="img" aria-hidden="true"/>
                                                 </button>
                                             </div>
                                             <div>
@@ -584,7 +602,7 @@
                                     class="text-muted">
                                     Sales end on
                                     <span t-out="tickets.end_sale_datetime"
-                                        t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'short'}"/>
+                                        t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'hide_seconds': 'true'}"/>
                                     <span t-if="website_visitor_timezone != event.date_tz">(<t t-out="event.date_tz"/>)</span>
                                 </small>
                             </div>
@@ -605,8 +623,9 @@
                                             <t t-set="register_id" t-value="tickets.id if tickets else 0"/>
                                             <button
                                                 class="btn d-md-inline-block border-0 pe-2" data-increment-type="minus" type="button"
-                                                t-attf-data-input-name="nb_register-#{register_id}">
-                                                <i class="oi text-600" data-icon="remove"/>
+                                                t-attf-data-input-name="nb_register-#{register_id}"
+                                                aria-label="Remove">
+                                                <i class="oi text-600" data-icon="remove" role="img" aria-hidden="true"/>
                                             </button>
                                             <input
                                                 class="o_wevent_input_nb_tickets form-control quantity text-center border-0 p-0"
@@ -614,8 +633,9 @@
                                                 t-attf-max="#{max_input_value}" t-attf-name="nb_register-#{register_id}"/>
                                             <button
                                                 class="btn d-md-inline-block border-0 ps-2" data-increment-type="plus" type="button"
-                                                t-att-disabled="seats_max == 1" t-attf-data-input-name="nb_register-#{register_id}">
-                                                <i class="oi text-600" data-icon="add"/>
+                                                t-att-disabled="seats_max == 1" t-attf-data-input-name="nb_register-#{register_id}"
+                                                aria-label="Add">
+                                                <i class="oi text-600" data-icon="add" role="img" aria-hidden="true"/>
                                             </button>
                                         </div>
                                         <div>
@@ -627,7 +647,7 @@
                                 </t>
                                 <t t-else="">
                                     <span class="text-danger">
-                                        <i class="oi me-2" data-icon="block"/>Sold Out
+                                        <i class="oi me-2" data-icon="block" role="img" aria-hidden="true"/>Sold Out
                                     </span>
                                 </t>
                             </div>
@@ -672,12 +692,12 @@
                         <ul class="pagination d-flex flex-nowrap gap-3 user-select-none">
                             <li class="o_wevent_slot_previous page-item">
                                 <button class="btn btn-link text-decoration-none p-1">
-                                    <i class="oi me-2" data-icon="arrow_left"/><small>Previous</small>
+                                    <i class="oi me-2" data-icon="arrow_left" role="img" aria-hidden="true"/><small>Previous</small>
                                 </button>
                             </li>
                             <li class="o_wevent_slot_next page-item">
                                 <button class="btn btn-link text-decoration-none p-1">
-                                    <small>Next</small><i class="oi ms-2" data-icon="arrow_right"/>
+                                    <small>Next</small><i class="oi ms-2" data-icon="arrow_right" role="img" aria-hidden="true"/>
                                 </button>
                             </li>
                         </ul>
@@ -690,8 +710,8 @@
                                 <button type="button" t-foreach="slots[date]" t-as="slot" class="o_wevent_slot_btn btn btn-sm btn-light"
                                     t-att-data-slot-id="slot.id" t-att-data-event-tz="event.date_tz"
                                     t-att-data-slot-start="slot.start_datetime" t-att-data-slot-end="slot.end_datetime">
-                                    <time t-out="slot.start_datetime" class="lh-1"
-                                        t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'time_only': 'true', 'format': 'short'}"/>
+                                    <time t-out="slot.start_datetime" class="lh-1" name="slot_start"
+                                        t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'time_only': 'true', 'hide_seconds': 'true'}"/>
                                 </button>
                             </div>
                         </div>

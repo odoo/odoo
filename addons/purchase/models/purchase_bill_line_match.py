@@ -51,13 +51,16 @@ class PurchaseBillLineMatch(models.Model):
     @api.onchange('product_uom_qty')
     def _inverse_product_uom_qty(self):
         for line in self:
+            qty = line.product_uom_qty
+            if line.product_id:
+                qty = line.product_uom_id._compute_quantity(qty, line.line_uom_id)
             if line.aml_id:
-                line.aml_id.quantity = line.product_uom_qty
+                line.aml_id.quantity = qty
             else:
                 # on POL, setting product_qty will recompute price_unit to have the old value
                 # this prevents the price to revert by saving the previous price and re-setting them again
                 previous_price_unit = line.pol_id.price_unit
-                line.pol_id.product_qty = line.product_uom_qty
+                line.pol_id.product_qty = qty
                 line.pol_id.price_unit = previous_price_unit
 
     def _compute_amount_untaxed_fields(self):
@@ -187,7 +190,12 @@ class PurchaseBillLineMatch(models.Model):
         if not self.pol_id:  # we need POL(s) to either match or create bill
             raise UserError(_("You must select at least one Purchase Order line to match or create bill."))
         if not self.aml_id:  # select POL(s) without AML -> create a draft bill with the POL(s)
-            return self._action_create_bill_from_po_lines(self.partner_id, self.pol_id)
+            partner = self.partner_id
+            if len(partner) > 1:
+                partner = partner.commercial_partner_id
+            if len(partner) > 1:
+                raise UserError(_("Please select purchase order lines with the same vendor."))
+            return self._action_create_bill_from_po_lines(partner, self.pol_id)
 
         pol_by_product = self.pol_id.grouped('product_id')
         aml_by_product = self.aml_id.grouped('product_id')

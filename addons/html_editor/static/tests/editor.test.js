@@ -132,10 +132,9 @@ test("Element is not editable if any plugin marks it non-editable", async () => 
     class TestPlugin extends Plugin {
         static id = "test";
         resources = {
-            is_node_editable_predicates: (node) => {
-                if (node.classList.contains("o-will-break-if-edited")) {
-                    return false;
-                }
+            properties: {
+                predicate: ".o-will-break-if-edited",
+                editable: false,
             },
         };
     }
@@ -224,13 +223,13 @@ test("Remove `width`, `height` attributes from image and apply them to style", a
     );
 });
 
-test("Remove `width`, `height` attributes from image and apply them to style with default unit (px)", async () => {
+test("Keep `width`, `height` attributes on image if they don't have units", async () => {
     const { el } = await setupEditor(`
         <div>
             <img src="#" width="50" height="50">
         </div>
     `);
     expect(el.innerHTML.trim().replace(/\s+/g, " ")).toBe(
-        `<div class="o-paragraph"> <img src="#" style="width: 50px; height: 50px;"> </div>`
+        `<div class="o-paragraph"> <img src="#" width="50" height="50"> </div>`
     );
 });

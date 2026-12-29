@@ -9,70 +9,96 @@ class AccountEdiUBLCenEn16931(models.AbstractModel):
     _description = "UBL CEN-EN16931"
 
     # -------------------------------------------------------------------------
-    # EXPORT: NODES
+    # EXPORT
     # -------------------------------------------------------------------------
 
-    def _ubl_add_line_allowance_charge_nodes(self, vals):
-        super()._ubl_add_line_allowance_charge_nodes(vals)
+    def _ubl_export_early_payment_discount_as(self, vals, base_line):
+        return 'allowances_charges'
 
-        # Discount.
-        self._ubl_add_line_allowance_charge_nodes_for_discount(vals)
+    def _ubl_export_global_discount_lines_as(self, vals, base_line):
+        return 'allowances_charges'
 
-        # Recycling contribution taxes.
-        self._ubl_add_line_allowance_charge_nodes_for_recycling_contribution_taxes(vals)
+    def _ubl_export_cash_rounding_as(self, vals, base_line):
+        return 'payable_rounding_amount'
 
-        # Excise taxes.
-        self._ubl_add_line_allowance_charge_nodes_for_excise_taxes(vals)
+    def _ubl_add_notes_nodes(self, vals):
+        super()._ubl_add_notes_nodes(vals)
 
-    def _line_nodes_filter_base_lines(self, vals, filter_function=None):
-        # Early payment discount lines should not appear as lines but as allowances/charges.
-        # Cash rounding lines should not appear as lines but in PayableRoundingAmount.
-        def new_filter_function(base_line):
-            if (
-                self._ubl_is_early_payment_base_line(base_line)
-                or self._ubl_is_global_discount_base_line(base_line)
-                or self._ubl_is_cash_rounding_base_line(base_line)
-            ):
-                return False
-            return not filter_function or filter_function(base_line)
+        # [BR-FR-MAP-18] EN16931 caps the Note (BT-22) to 1024 characters.
+        for note in vals['document_node']['cbc:Note']:
+            if isinstance(note['_text'], str):
+                note['_text'] = note['_text'][:1024]
 
-        return super()._line_nodes_filter_base_lines(vals, filter_function=new_filter_function)
+    def _ubl_add_invoice_period_nodes(self, vals):
+        # EXTENDS account.edi.ubl
+        super()._ubl_add_invoice_period_nodes(vals)
+        base_lines = [sub_vals['line_vals']['base_line'] for sub_vals in self._line_nodes_filter_base_lines(vals)]
+        start_date, end_date = self._get_invoice_period_dates(base_lines)
+        if start_date or end_date:
+            vals['document_node']['cac:InvoicePeriod'].update({
+                'cbc:StartDate': {'_text': start_date},
+                'cbc:EndDate': {'_text': end_date},
+            })
 
-    def _ubl_add_party_tax_scheme_nodes(self, vals):
-        super()._ubl_add_party_tax_scheme_nodes(vals)
+    def _ubl_get_partner_address_node(self, vals, partner):
+        # EXTENDS account.edi.ubl
+        node = super()._ubl_get_partner_address_node(vals, partner)
 
+        # [BR-FR-MAP-17/BR-FR-MAP-19] EN16931 caps these address lines to 255 characters (postal code: 10).
+        for field in ('cbc:StreetName', 'cbc:AdditionalStreetName', 'cbc:CityName', 'cbc:CountrySubentity'):
+            if isinstance(node[field]['_text'], str):
+                node[field]['_text'] = node[field]['_text'][:255]
+
+        if (
+            (postal_zone_node := node['cbc:PostalZone'])
+            and isinstance(postal_zone_node['_text'], str)
+        ):
+            postal_zone_node['_text'] = postal_zone_node['_text'][:10]
+
+        return node
+
+    def _ubl_add_line_item_name_description_nodes(self, vals):
+        # EXTENDS account.edi.ubl
+        super()._ubl_add_line_item_name_description_nodes(vals)
+
+        # [BR-FR-MAP-17] EN16931 caps the Item name (BT-153) to 255 characters.
+        item_name_node = vals['item_node'].get('cbc:Name')
+        if item_name_node and isinstance(item_name_node['_text'], str):
+            item_name_node['_text'] = item_name_node['_text'][:255]
+
+    def _ubl_get_allowance_charge_early_payment_node(self, vals, early_payment_values):
+        # EXTENDS account.edi.ubl
+        node = super()._ubl_get_allowance_charge_early_payment_node(vals, early_payment_values)
+        self._ubl_truncate_allowance_charge_reason(node)
+        return node
+
+    def _ubl_get_allowance_charge_global_discount_node(self, vals, global_discount_values):
+        # EXTENDS account.edi.ubl
+        node = super()._ubl_get_allowance_charge_global_discount_node(vals, global_discount_values)
+        self._ubl_truncate_allowance_charge_reason(node)
+        return node
+
+    def _ubl_truncate_allowance_charge_reason(self, node):
+        # [BR-FR-MAP-18] EN16931 caps the document level allowance/charge reason (BT-120, BT-127) to 1024 characters.
+
+        if (
+            (allowance_charge_reason_node := node['cbc:AllowanceChargeReason'])
+            and isinstance(allowance_charge_reason_node['_text'], str)
+        ):
+            allowance_charge_reason_node['_text'] = allowance_charge_reason_node['_text'][:1024]
+
+    def _need_party_tax_scheme_nodes(self, vals):
         # [BR-O-03]/[BR-O-04]/[BR-O-05] no party tax scheme with "Not subject to VAT" VAT Category Code
-        base_lines = vals['base_lines']
-        vals['no_party_tax_scheme'] = (
+        if (
             'ubl_cii_tax_category_code' in self.env['account.tax']._fields
             and any(
                 tax_data['tax'].ubl_cii_tax_category_code == 'O'
-                for base_line in base_lines
+                for base_line in vals['base_lines']
                 for tax_data in base_line['tax_details']['taxes_data']
             )
-        )
-
-    def _ubl_add_allowance_charge_nodes(self, vals):
-        super()._ubl_add_allowance_charge_nodes(vals)
-
-        if self._is_document(vals, 'invoice', 'credit_note', 'self_invoice', 'self_credit_note'):
-            # Early payment discount lines are treated as allowances/charges.
-            self._ubl_add_allowance_charge_nodes_early_payment_discount(vals)
-            # Global discount lines are treated as allowances/charges.
-            self._ubl_add_allowance_charge_nodes_global_discount(vals)
-
-    def _ubl_default_tax_category_grouping_key(self, base_line, tax_data, vals, currency):
-        # Recycling contribution taxes / excises should not appear anywhere as taxes but as allowances/charges.
-        # Cash rounding lines should not appear as lines but in PayableRoundingAmount.
-        # Since this method produces a default 0% tax automatically when no tax is set on the line by default,
-        # we have to do something here to avoid it.
-        if (
-            self._ubl_is_cash_rounding_base_line(base_line)
-            or self._ubl_is_recycling_contribution_tax(tax_data)
-            or self._ubl_is_excise_tax(tax_data)
         ):
-            return
-        return super()._ubl_default_tax_category_grouping_key(base_line, tax_data, vals, currency)
+            return False
+        return super()._need_party_tax_scheme_nodes(vals)
 
     def _ubl_tax_totals_node_grouping_key(self, base_line, tax_data, vals, currency):
         tax_total_keys = super()._ubl_tax_totals_node_grouping_key(base_line, tax_data, vals, currency)
@@ -165,14 +191,24 @@ class AccountEdiUBLCenEn16931(models.AbstractModel):
         if has_service_outside_scope_of_tax and not has_only_service_outside_scope_of_tax:
             constraints['cen_en16931_tax_category_o'] = _("Taxes of category 'Service outside scope of tax' shall not be mixed with tax from other categories. You should split your invoice in two")
 
-        for party_node, role in (
-            (document_node['cac:AccountingSupplierParty'], 'supplier'),
-            (document_node['cac:AccountingCustomerParty'], 'customer'),
+        for party_node, role, country_error_msg, vat_country_code_error_msg in (
+            (
+                document_node['cac:AccountingSupplierParty'],
+                'supplier',
+                self.env._("The country is required for the supplier."),
+                self.env._("The VAT of the supplier should be prefixed with its country code."),
+            ),
+            (
+                document_node['cac:AccountingCustomerParty'],
+                'customer',
+                self.env._("The country is required for the customer."),
+                self.env._("The VAT of the customer should be prefixed with its country code."),
+            ),
         ):
             # [BR-09] Seller postal address must contain Seller country code (BT-40).
             # [BR-11] Buyer postal address must contain Buyer country code (BT-55).
             if dict_to_xml(party_node['cac:Party']['cac:PostalAddress']['cac:Country']['cbc:IdentificationCode'], nsmap=nsmap, tag='cbc:IdentificationCode') is None:
-                constraints[f'cen_en16931_{role}_country'] = _("The country is required for the %s.", role)
+                constraints[f'cen_en16931_{role}_country'] = country_error_msg
 
             # [BR-CO-09]-The Seller VAT identifier (BT-31), the Seller tax representative VAT identifier (BT-63)
             # and the Buyer VAT identifier (BT-48) shall have a prefix in accordance with ISO code ISO 3166-1
@@ -182,7 +218,7 @@ class AccountEdiUBLCenEn16931(models.AbstractModel):
                     tax_scheme_node['cac:TaxScheme']['cbc:ID']['_text'] == 'VAT'
                     and not tax_scheme_node['cbc:CompanyID']['_text'][:2].isalpha()
                 ):
-                    constraints[f'cen_en16931_{role}_vat_country_code'] = _("The VAT of the %s should be prefixed with its country code.", role)
+                    constraints[f'cen_en16931_{role}_vat_country_code'] = vat_country_code_error_msg
 
         # [BR-57]-Each Deliver to address (BG-15) shall contain a Deliver to country code (BT-80).
         if (

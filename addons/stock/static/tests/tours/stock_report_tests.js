@@ -18,6 +18,10 @@ registry.category("web_tour.tours").add("test_stock_route_diagram_report", {
         run: "click",
     },
     {
+        trigger: '.btn[name="print_report"]',
+        run: "click",
+    },
+    {
         trigger: ':iframe .o_report_stock_rule',
     },
     ],
@@ -138,6 +142,10 @@ registry.category("web_tour.tours").add("test_forecast_replenishment", {
         {
             trigger:
                 ".o_notification:contains(The following replenishment order have been generated)",
+        },
+        {
+            content: "The report is reloaded and shows the replenished quantity as incoming",
+            trigger: "div.col-md-auto:has(> div:not(.h3):contains(Incoming)) > .h3:contains(1.00)",
         },
     ],
 });

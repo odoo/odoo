@@ -1,6 +1,6 @@
 import { getValueFromVar } from "@html_builder/utils/utils";
 import { getBgImageURLFromEl, isBackgroundImageAttribute } from "@html_builder/utils/utils_css";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { removeOnImageChangeAttrs } from "@html_editor/utils/image_processing";
 import { registry } from "@web/core/registry";
 import { convertCSSColorToRgba } from "@web/core/utils/colors";
@@ -19,12 +19,12 @@ import { withSequence } from "@html_editor/utils/resource";
 export class BackgroundImageOptionPlugin extends Plugin {
     static id = "backgroundImageOption";
     static dependencies = ["builderActions", "media", "style"];
-    static shared = [
+    static shared = shared([
         "changeEditingEl",
         "setImageBackground",
         "applyReplaceBackgroundImage",
         "removeBackgroundImage",
-    ];
+    ]);
     /** @type {import("plugins").BuilderResources} */
     resources = {
         builder_actions: {
@@ -115,6 +115,7 @@ export class BackgroundImageOptionPlugin extends Plugin {
             }
             Object.assign(editingElement.dataset, imageEl.dataset);
         }
+        this.trigger("on_image_updated_handlers", { imageEl: editingElement });
     }
     /**
      *
@@ -177,13 +178,12 @@ export class SelectFilterColorAction extends StyleAction {
     static id = "selectFilterColor";
     static dependencies = ["color", "backgroundImageOption", "builderActions"];
     apply({ editingElement, value }) {
+        // No value means the filter should remain unchanged.
+        if (value === undefined) {
+            return;
+        }
         // Find the filter element.
         let filterEl = editingElement.querySelector(":scope > .o_we_bg_filter");
-
-        // If no value is provided, use the current one if any.
-        if (filterEl && value === undefined) {
-            value = filterEl.style.backgroundImage || filterEl.style.backgroundColor;
-        }
         // If the filter would be transparent, remove it / don't create it.
         const rgba = value && convertCSSColorToRgba(value);
         if (!value || (rgba && rgba.opacity < 0.001)) {

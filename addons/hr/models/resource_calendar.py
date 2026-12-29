@@ -1,7 +1,11 @@
 
+from datetime import UTC
+
 from odoo import api, fields, models
 from odoo.fields import Domain
 from odoo.exceptions import ValidationError
+from odoo.tools import SQL
+from odoo.tools.intervals import Intervals
 
 
 class ResourceCalendar(models.Model):
@@ -11,6 +15,24 @@ class ResourceCalendar(models.Model):
     employees_count = fields.Integer(string="Employees Count", compute="_compute_employees_count")
     material_resources_count = fields.Integer(string="Material Resources Count", compute="_compute_material_resources_count")
 
+    def _access_domain(self, operation):
+        """Grant read access to the working schedules of the resources of the employees having a version in the
+        current companies.
+
+        The resource of an employee moved to another company follows its current version, and so does its working
+        schedule: without this, reading the employee from the companies of its other versions (e.g. its working
+        hours) would fail (see ``resource.resource._access_domain``).
+        """
+        domain = super()._access_domain(operation)
+        if operation != 'read' or domain.is_false() or domain.is_true():
+            return domain
+        versions = self.env['hr.version'].sudo()._search([('company_id', 'in', self.env.companies.ids)])
+        resources = self.env['resource.resource'].sudo()._search([
+            ('employee_id', 'any', Domain('id', 'in', versions.select(SQL('employee_id')))),
+            ('calendar_id', '!=', False),
+        ])
+        return domain | Domain('id', 'in', resources.select(SQL('calendar_id')))
+
     @api.constrains('company_id')
     def _check_company_id(self):
         for res_calendar in self:
@@ -19,9 +41,37 @@ class ResourceCalendar(models.Model):
                     raise ValidationError(self.env._("The working schedule '%s' is linked to version(s) not compatible with its new company.") % res_calendar.name)
 
     def write(self, vals):
+        """Refuse to modify a calendar used by versions of companies the user has not selected.
+
+        :raise ValidationError: if a version using the calendar belongs to a
+            company outside ``env.companies``
+        """
         if self.sudo().version_ids.company_id - self.env.companies:
             raise ValidationError(self.env._("You can't change this working schedule, it's used by employees from other companies you don't have access to. Contact your admin or create a new working schedule."))
         return super().write(vals)
+
+    def _unavailable_intervals_batch(self, start_dt, end_dt, resources_per_tz=None, domain=None):
+        """ Employees with a flexible calendar have no working hours: they are unavailable
+        the whole period, except during their leaves counted as working time (e.g. a
+        training). The other resources keep the ``resource`` behavior. """
+        result = super()._unavailable_intervals_batch(start_dt, end_dt, resources_per_tz, domain)
+        flexible_employees = {
+            resource
+            for resources in (resources_per_tz or {}).values()
+            for resource in resources
+            if resource._is_flexible_employee()
+        }
+        if not flexible_employees:
+            return result
+        working_time_leaves = self._leave_intervals_batch(
+            start_dt, end_dt, resources_per_tz, [('count_as', '=', 'working_time')])
+        full_interval = Intervals([(start_dt.astimezone(UTC), end_dt.astimezone(UTC), self.env['resource.calendar'])])
+        for resource in flexible_employees:
+            result[resource.id] = full_interval - Intervals([
+                (start.astimezone(UTC), stop.astimezone(UTC), self.env['resource.calendar.attendance'])
+                for start, stop, _leave in working_time_leaves[resource.id]
+            ])
+        return result
 
     def _compute_employees_count(self):
         employees_per_calendar = dict(self.env['hr.version']._read_group(
@@ -48,10 +98,15 @@ class ResourceCalendar(models.Model):
             calendar.material_resources_count = materials_per_calendar.get(calendar, 0)
 
     def transfer_leaves_to(self, other_calendar, resources=None, from_date=None):
-        """
-            Transfer some resource.calendar.leaves from 'self' to another calendar 'other_calendar'.
-            Transfered leaves linked to `resources` (or all if `resources` is None) and starting
-            after 'from_date' (or today if None).
+        """Move the leaves of these calendars starting from ``from_date`` to ``other_calendar``.
+
+        :param other_calendar: the target calendar
+        :type other_calendar: resource.calendar
+        :param resources: only move the leaves of these resources (all leaves if empty/``None``)
+        :type resources: resource.resource or None
+        :param from_date: only move leaves with ``date_from >= from_date``;
+            today 00:00 (naive UTC) by default
+        :type from_date: datetime.datetime or None
         """
         from_date = from_date or fields.Datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
         domain = [

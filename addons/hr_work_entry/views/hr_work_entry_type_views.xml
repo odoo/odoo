@@ -5,7 +5,7 @@
         <field name="model">hr.work.entry.type</field>
         <field name="arch" type="xml">
             <search string="Search Time Type">
-                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <field name="name" string="Time Type" filter_domain="['|', '|', '|', ('name', 'ilike', self), ('code', 'ilike', self), ('display_code', 'ilike', self), ('description', 'ilike', self)]"/>
                 <separator/>
                 <filter name="working_time" string="Working Time" domain="[('count_as', '=', 'working_time')]"/>
                 <filter name="absence_time" string="Absence Time" domain="[('count_as', '=', 'absence')]"/>
@@ -36,13 +36,12 @@
         <field name="arch" type="xml">
             <list>
                 <field name="sequence" widget="handle"/>
-                <field name="name"/>
-                <field name="code" string="Code"/>
-                <field name="display_code" string="Display"/>
+                <field name="display_code" string="Name" widget="work_entry_type_badge" width="220px"/>
+                <field name="code" string="Code" width="160px"/>
+                <field name="description" class="text-muted"/>
                 <field name="external_code" optional="hide"/>
                 <field string="Considered as" name="count_as"/>
                 <field name="country_id" optional="hide"/>
-                <field name="color" widget="color_picker"/>
             </list>
         </field>
     </record>
@@ -62,10 +61,13 @@
                     </div>
                     <group name="main_group">
                         <group name="identification" class="o_form_fw_labels">
-                            <field name="active" invisible="1"/>
-                            <field name="code" string="Code" placeholder="e.g. WORK100, LEAVE210, OUT, ..."/>
+                            <field name="active" invisible="1"/> <!-- drives invisible of the Archived web_ribbon widget -->
+                            <field name="code" string="Code" placeholder="e.g. 002.00, 128.00, 000.00, ..."/>
                             <field string="Considered as" name="count_as" widget="radio" options="{'horizontal': True}" />
-                            <span class="fw-bold">Availability</span>
+                            <span class="o_wrap_label">
+                                <span class="o_form_label oe_edit_only">Availability</span>
+                                <span class="o_form_label o_form_label_readonly oe_read_only">Availability</span>
+                            </span>
                             <div class="o_row" name="availability_row">
                                 <field name="resource_calendar_selectable" nolabel="1" help="Tells whether this time type can be selected in working schedules or not"/>
                                 <label for="resource_calendar_selectable" string="Working Schedule"/>
@@ -116,7 +118,7 @@
                     <t t-name="menu" t-if="!selection_mode">
                         <field name="color" widget="kanban_color_picker"/>
                     </t>
-                    <t t-name="card" t-attf-class="#{!selection_mode ? record.color.raw_value : ''}">
+                    <t t-name="card">
                         <field class="fw-bold fs-5" name="name"/>
                         <span class="text-muted">
                             <field name="code"/>

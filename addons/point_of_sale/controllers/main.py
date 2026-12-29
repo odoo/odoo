@@ -6,6 +6,7 @@ import json
 from odoo import http, _
 from odoo.fields import Domain
 from odoo.http import request
+from odoo.http.session import touch
 from odoo.tools import format_amount, file_open
 from odoo.addons.account.controllers.portal import PortalAccount
 from odoo.exceptions import UserError
@@ -15,19 +16,6 @@ _logger = logging.getLogger(__name__)
 
 
 class PosController(PortalAccount):
-
-    @http.route('/pos/receipt/<order_id>', type='http', auth='user')
-    def pos_receipt_download(self, order_id=None, company_id=None):
-        pos_order = request.env['pos.order'].with_company(company_id).browse(int(order_id))
-        if not pos_order.exists():
-            return request.not_found()
-
-        image = pos_order.order_receipt_generate_image()
-        return request.make_response(image, [
-            ('Content-Type', 'image/png'),
-            ('Content-Length', len(image)),
-            ('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"),
-        ])
 
     @http.route('/pos/service-worker.js', type='http', auth='user')
     def pos_web_service_worker(self):
@@ -69,6 +57,11 @@ class PosController(PortalAccount):
         pos_config = False
         if not is_internal_user:
             return request.not_found()
+
+        # Touch the session to update its last activity timestamp.
+        # Without this a POS user session could be considered inactive even if the user is actively using the POS.
+        touch(request.session)
+
         domain = [
                 ('state', 'in', ['opening_control', 'opened']),
                 ('user_id', '=', request.session.uid),
@@ -101,10 +94,10 @@ class PosController(PortalAccount):
         session_info['user_context']['allowed_company_ids'] = company.ids
         session_info['user_companies'] = {'current_company': company.id, 'allowed_companies': {company.id: session_info['user_companies']['allowed_companies'][company.id]}}
         session_info['nomenclature_id'] = pos_session.company_id.nomenclature_id.id
-        session_info['fallback_nomenclature_id'] = pos_session.config_id.fallback_nomenclature_id.id
+        fallback_nomenclature = pos_session.config_id.fallback_nomenclature_id
+        session_info['fallback_nomenclature_id'] = fallback_nomenclature.id if fallback_nomenclature != company.nomenclature_id else False
         context = {
             'from_backend': 1 if from_backend else 0,
-            'use_pos_fake_tours': True if k.get('tours', False) else False,
             'session_info': session_info,
             'pos_session_id': pos_session.id,
             'pos_config_id': pos_session.config_id.id,
@@ -117,8 +110,11 @@ class PosController(PortalAccount):
         response.headers['Cache-Control'] = 'no-store'
         return response
 
-    @http.route(['/pos/ping'], type='jsonrpc', auth='user')
+    @http.route(['/pos/ping'], type='jsonrpc', auth='user', replica=True)
     def pos_ping(self):
+        # Touch the session to update its last activity timestamp.
+        # Without this a POS user session could be considered inactive even if the user is actively using the POS.
+        touch(request.session)
         return {'response': 'pong'}
 
     @http.route('/pos/sale_details_report', type='http', auth='user')
@@ -134,10 +130,11 @@ class PosController(PortalAccount):
         form_values = {}
         if request.httprequest.method == 'POST':
             for field in ['pos_reference', 'date_order', 'ticket_code']:
-                if not kwargs.get(field):
+                value = (kwargs.get(field) or '').strip()
+                if not value:
                     errors[field] = " "
                 else:
-                    form_values[field] = kwargs.get(field)
+                    form_values[field] = value
 
             if errors:
                 errors['generic'] = _("Please fill all the required fields.")
@@ -146,10 +143,11 @@ class PosController(PortalAccount):
             else:
                 date_order = datetime(*[int(i) for i in form_values['date_order'].split('-')])
                 order = request.env['pos.order'].sudo().search([
-                    ('pos_reference', '=like', '%' + form_values['pos_reference'].strip().replace('%', r'\%').replace('_', r'\_')),
+                    ('pos_reference', '=like', '%' + form_values['pos_reference'].replace('%', r'\%').replace('_', r'\_')),
                     ('date_order', '>=', date_order - timedelta(days=1)),
                     ('date_order', '<', date_order + timedelta(days=2)),
                     ('ticket_code', '=', form_values['ticket_code']),
+                    ('state', 'in', ('paid', 'done')),
                 ], limit=1)
                 if order:
                     return request.redirect('/pos/ticket/validate?access_token=%s' % (order.access_token))
@@ -158,7 +156,10 @@ class PosController(PortalAccount):
 
         elif request.httprequest.method == 'GET':
             if kwargs.get('order_uuid'):
-                order = self.env['pos.order'].sudo().search([('uuid', '=', kwargs['order_uuid'])], limit=1)
+                order = self.env['pos.order'].sudo().search([
+                    ('uuid', '=', kwargs['order_uuid']),
+                    ('state', 'in', ('paid', 'done')),
+                ], limit=1)
                 if order:
                     return request.redirect('/pos/ticket/validate?access_token=%s' % (order.access_token))
 
@@ -184,13 +185,24 @@ class PosController(PortalAccount):
                     res_prefixed[key] = val
             return res, res_prefixed
 
+        def _validate_connected_user_data(partner):
+            missing_fields, error_message = set(), []
+            for field in partner._get_mandatory_billing_address_fields(partner.country_id):
+                if not partner[field]:
+                    missing_fields.add(field)
+                    error_message.append(_('The %s must be filled in your details.', request.env['ir.model.fields']._get('res.partner', field).field_description))
+            return missing_fields, error_message
+
         # If the route is called directly, return a 404
         if not access_token:
-            return request.not_found()
+            raise request.not_found()
         # Get the order using the access token. We can't use the id in the route because we may not have it yet when the QR code is generated.
-        pos_order = request.env['pos.order'].sudo().search([('access_token', '=', access_token)])
+        pos_order = request.env['pos.order'].sudo().search([
+            ('access_token', '=', access_token),
+            ('state', 'in', ('paid', 'done')),
+        ], limit=1)
         if not pos_order:
-            return request.not_found()
+            raise request.not_found()
 
         # Set the proper context in case of unauthenticated user accessing
         # from the main company website
@@ -212,7 +224,8 @@ class PosController(PortalAccount):
 
         # Validate the form by ensuring required fields are filled and the VAT is correct.
         form_values = {'extra_field_values': {}}
-        partner = (user_is_connected and request.env.user.partner_id) or pos_order.partner_id
+        has_order_partner = bool(pos_order.partner_id)
+        partner = (user_is_connected and (pos_order.partner_id or request.env.user.partner_id)) or pos_order.partner_id
         if kwargs and request.httprequest.method == 'POST':
             form_values.update(kwargs)
             # Extract the additional fields values from the kwargs now as they can't be there when validating the 'regular' partner form.
@@ -221,16 +234,19 @@ class PosController(PortalAccount):
             # Do the same for invoice values, separately as they are only needed for the invoice creation.
             invoice_values, prefixed_invoice_values = _parse_additional_values(additional_invoice_fields, 'invoice_', kwargs)
             form_values['extra_field_values'].update(prefixed_invoice_values)
-            # Check the basic form fields if the user is not connected as we will need these information to create the new user.
-            partner, feedback_dict = self._create_or_update_address(partner, **(kwargs | partner_values))
-            form_values.update(feedback_dict)
+            # Allow partner creation for anonymous and connected users, only connected users may modify it.
+            if not partner or (user_is_connected and self._user_can_edit_partner(partner, request.env.user.partner_id)):
+                authorized_partner_fields = request.env['res.partner']._get_frontend_writable_fields()
+                address_values = {k: v for k, v in kwargs.items() if k in authorized_partner_fields} | partner_values
+                partner, feedback_dict = self._create_or_update_address(partner, **address_values)
+                form_values.update(feedback_dict)
             missing_fields, error_messages = self._validate_extra_form_details(
                 partner_values | invoice_values,
                 additional_partner_fields + additional_invoice_fields
             )
             form_values.update({
                 'invalid_field': form_values.get('invalid_fields', []) + list(missing_fields),
-                'messages': form_values.get('messages', []) + error_messages
+                'error_message': form_values.get('messages', []) + error_messages
             })
             if not form_values.get('invalid_fields'):
                 return self._get_invoice(partner, invoice_values, pos_order, additional_invoice_fields, kwargs)
@@ -241,7 +257,19 @@ class PosController(PortalAccount):
             ))
 
         elif user_is_connected:
-            return self._get_invoice(partner, {}, pos_order, additional_invoice_fields, kwargs)
+            partner_to_check = pos_order.partner_id or request.env.user.partner_id
+            missing_fields, error_messages = set(), []
+            if self._user_can_edit_partner(partner_to_check, request.env.user.partner_id):
+                missing_fields, error_messages = _validate_connected_user_data(partner_to_check)
+            if not missing_fields:
+                return self._get_invoice(partner, {}, pos_order, additional_invoice_fields, kwargs)
+            else:
+                form_values.update({
+                    'invalid_field': form_values.get('invalid_fields', []) + list(missing_fields),
+                    'error_message': form_values.get('messages', []) + error_messages
+                })
+        elif pos_order.partner_id:
+            return self._get_invoice(pos_order.partner_id, {}, pos_order, additional_invoice_fields, kwargs)
 
         # Prefill the customer extra values if there is any and an user is connected
         if partner:
@@ -255,18 +283,10 @@ class PosController(PortalAccount):
             else:
                 form_values['partner_address'] = partner.contact_address
 
-        address_form_vals = self._prepare_address_form_values(partner, **kwargs)
-        # Most of the time, the country of the customer will be the same as the order. We can prefill it by default with the country of the company.
-        if not address_form_vals.get('country'):
-            address_form_vals['country'] = pos_order_country
-
-        # In POS most of the time user isn't logged in & the customer will be the same as the partner
-        if not address_form_vals.get('current_partner'):
-            address_form_vals['current_partner'] = partner
-
         return request.render("point_of_sale.ticket_validation_screen", {
-            **address_form_vals,
+            **self._prepare_address_form_values(partner, pos_order=pos_order, **kwargs),
             'partner': partner,
+            'has_order_partner': has_order_partner,
             'address_url': f'/my/account?redirect=/pos/ticket/validate?access_token={access_token}',
             'user_is_connected': user_is_connected,
             'format_amount': format_amount,
@@ -278,6 +298,13 @@ class PosController(PortalAccount):
             'invoice_sending_methods': {'email': _("by Email")},
             **form_values,
         })
+
+    def _get_default_country(self, pos_order=False, **kwargs):
+        if pos_order:
+            # Most of the time, the country of the customer will be the same as the order. We can
+            # prefill it by default with the country of the company.
+            return pos_order.company_id.account_fiscal_country_id
+        return super()._get_default_country(pos_order=pos_order, **kwargs)
 
     def _validate_extra_form_details(self, addtional_form_values, additional_required_fields):
         """ Ensure that all additional required fields have a value in the data. """
@@ -299,3 +326,10 @@ class PosController(PortalAccount):
         # Allowing default values for moves is important for some localizations that would need specific fields to be set on the invoice, such as Mexico.
         pos_order.with_context(with_context).action_pos_order_invoice()
         return request.redirect('/my/invoices/%s?access_token=%s' % (pos_order.account_move.id, pos_order.account_move._portal_ensure_token()))
+
+    def _user_can_edit_partner(self, partner_to_edit, partner_edited_by):
+        children_partner_ids = request.env['res.partner']._search([
+            ('id', 'child_of', partner_edited_by.commercial_partner_id.id),
+            ('type', 'in', ('invoice', 'delivery', 'other')),
+        ])
+        return partner_to_edit == partner_edited_by or partner_to_edit.id in children_partner_ids

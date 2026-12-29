@@ -1,7 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import io
 import logging
+from collections import defaultdict
 from unittest import skipIf
+
+from lxml import etree
 
 import odoo.tests
 from odoo import tools
@@ -39,6 +42,11 @@ class TestReports(odoo.tests.TransactionCase):
                 "company": self.env["res.company"].search([], limit=1)
             },
         }
+        if "return.reason" in self.env:
+            extra_data_reports["sale_stock.return_label"] = {
+                "return_reason": self.env["return.reason"].search([], limit=1),  # noqa: OLS03001,OLS03002
+                "move_qty_by_picking": defaultdict(lambda: defaultdict(int)),
+            }
         Report = self.env['ir.actions.report']
         for report in Report.search([('report_type', 'like', 'qweb')]):
             report_model = 'report.%s' % report.report_name
@@ -158,6 +166,46 @@ class TestReports(odoo.tests.TransactionCase):
             "Expecting the merged pdf to have twice the number of pages as the original pdf"
         )
 
+    def test_report_specific_paperformat_args_from_headers(self):
+        """
+            Documents printed together share their margins: the largest margins
+            set by their headers are kept, and the root html tag overrides them.
+            Margins customized on the paperformat are kept over the headers.
+        """
+        report = self.env.ref('base.report_ir_model_overview')
+        report.paperformat_id = self.env.ref('base.paperformat_euro')
+        headers = [
+            etree.Element('div', {'data-report-margin-top': '40', 'data-report-header-spacing': '40', 'data-report-margin-bottom': '22'}),
+            etree.Element('div', {'data-report-margin-top': '46', 'data-report-header-spacing': '46', 'data-report-margin-bottom': '20'}),
+        ]
+        self.assertEqual(report._get_specific_paperformat_args(headers, etree.Element('html')), {
+            'data-report-margin-top': '46',
+            'data-report-header-spacing': '46',
+            'data-report-margin-bottom': '22',
+        })
+        # The content of a header, like a localized header, can ask for more room than its layout
+        localized_header = etree.Element('div', {'data-report-margin-top': '44', 'data-report-header-spacing': '44'})
+        etree.SubElement(localized_header, 'div', {'data-report-margin-top': '50', 'data-report-header-spacing': '50'})
+        self.assertEqual(report._get_specific_paperformat_args([*headers, localized_header], etree.Element('html')), {
+            'data-report-margin-top': '50',
+            'data-report-header-spacing': '50',
+            'data-report-margin-bottom': '22',
+        })
+        root = etree.Element('html', {'data-report-margin-top': '30', 'data-report-landscape': 'True'})
+        self.assertEqual(report._get_specific_paperformat_args(headers, root), {
+            'data-report-margin-top': '30',
+            'data-report-header-spacing': '46',
+            'data-report-margin-bottom': '22',
+            'data-report-landscape': 'True',
+        })
+
+        report.paperformat_id = self.env.ref('base.paperformat_euro').copy({'margin_top': 60, 'header_spacing': 60})
+        self.assertEqual(report._get_specific_paperformat_args(headers, etree.Element('html')), {})
+        self.assertEqual(report._get_specific_paperformat_args(headers, root), {
+            'data-report-margin-top': '30',
+            'data-report-landscape': 'True',
+        })
+
 
 # Some paper format examples
 PAPER_SIZES = {
@@ -221,27 +269,28 @@ class Box:
 @skipIf(pdfminer is False, "pdfminer not installed")
 class TestReportsRenderingCommon(odoo.tests.HttpCase):
 
-    def setUp(self):
-        super().setUp()
-        self.report = self.env['ir.actions.report'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.report = cls.env['ir.actions.report'].create({
             'name': 'Test Report Partner',
             'model': 'res.partner',
             'report_name': 'test_report.test_report_partner',
-            'paperformat_id': self.env.ref('base.paperformat_euro').id,
+            'paperformat_id': cls.env.ref('base.paperformat_euro').id,
         })
 
-        self.partners = self.env['res.partner'].create([{
+        cls.partners = cls.env['res.partner'].create([{
             'name': f'Report record {i}',
         } for i in range(2)])
 
-        self.report_view = self.env['ir.ui.view'].create({
+        cls.report_view = cls.env['ir.ui.view'].create({
             'type': 'qweb',
             'name': 'test_report_partner',
             'key': 'test_report.test_report_partner',
             'arch': "<t></t>",
         })
-        self.last_pdf_content = None
-        self.last_pdf_content_saved = False
+        cls.last_pdf_content = None
+        cls.last_pdf_content_saved = False
 
     def _addError(self, result, test, exc_info):
         if self.last_pdf_content and not self.last_pdf_content_saved:
@@ -488,7 +537,7 @@ class TestReportsRendering(TestReportsRenderingCommon):
         self.assertEqual(pages_contents, expected_pages_contents)
 
     def test_pdf_render_page_overflow(self):
-        nb_lines = 80
+        nb_lines = 100
 
         page_content = f'''
             <div class="page">
@@ -758,13 +807,13 @@ class TestAggregatePdfReports(odoo.tests.HttpCase):
 
         # Make sure the attachment is created.
         report = reports._get_report(report_ref)
-        self.assertTrue(report.retrieve_attachment(record_to_report), "Attachment not generated")
+        self.assertTrue(report.retrieve_attachments(record_to_report), "Attachment not generated")
 
         aggregate_report_content, content_type = reports._render_qweb_pdf(report_ref, res_ids=records.ids)
         self.assertEqual(content_type, "pdf", "Report is not a PDF")
         self.assertTrue(aggregate_report_content, "PDF not generated")
         for record in records:
-            self.assertTrue(report.retrieve_attachment(record), "Attachment not generated")
+            self.assertTrue(report.retrieve_attachments(record), "Attachment not generated")
 
 
 def cleanup_string(s):

@@ -22,6 +22,7 @@ import {
 } from "@odoo/hoot-dom";
 import { advanceTime, animationFrame, tick } from "@odoo/hoot-mock";
 import { nodeSize } from "@html_editor/utils/position";
+import { isMacOS } from "@web/core/browser/feature_detection";
 
 function expectContentToBe(el, html) {
     expect(getContent(el)).toBe(unformat(html));
@@ -44,7 +45,7 @@ describe("custom selection", () => {
         expect(getContent(el)).toBe(
             unformat(`
                 <p data-selection-placeholder=""><br></p>
-                <table class="o_selected_table">
+                <div class="o_table_wrapper"><table class="o_selected_table">
                 <tbody>
                     <tr>
                         <td>ab</td>
@@ -52,8 +53,8 @@ describe("custom selection", () => {
                         <td class="o_selected_td">e]f</td>
                     </tr>
                 </tbody>
-            </table>
-            <p data-selection-placeholder=""><br></p>`)
+            </table></div>
+            <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`)
         );
         const overlayColorTDs = queryAll("table td").map(
             (td) => getComputedStyle(td)["box-shadow"]
@@ -174,7 +175,7 @@ describe("custom selection", () => {
         expect(getContent(el)).toBe(
             unformat(`
             <p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr>
                         <td class="a o_selected_td"><p>[<br></p></td>
@@ -187,7 +188,7 @@ describe("custom selection", () => {
                         <td class="f"><p><br></p></td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
         `)
         );
@@ -200,7 +201,7 @@ describe("custom selection", () => {
         expect(getContent(el)).toBe(
             unformat(`
             <p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr>
                         <td class="a o_selected_td"><p>[<br></p></td>
@@ -213,7 +214,7 @@ describe("custom selection", () => {
                         <td class="f"><p><br></p></td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
         `)
         );
@@ -226,7 +227,7 @@ describe("custom selection", () => {
         expect(getContent(el)).toBe(
             unformat(`
             <p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr>
                         <td class="a o_selected_td"><p>[<br></p></td>
@@ -239,7 +240,7 @@ describe("custom selection", () => {
                         <td class="f o_selected_td"><p>]<br></p></td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
         `)
         );
@@ -251,7 +252,7 @@ describe("custom selection", () => {
         expect(getContent(el)).toBe(
             unformat(`
             <p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr>
                         <td class="a o_selected_td"><p>[<br></p></td>
@@ -264,7 +265,7 @@ describe("custom selection", () => {
                         <td class="f o_selected_td"><p>]<br></p></td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
         `)
         );
@@ -318,7 +319,7 @@ describe("custom selection", () => {
         expect(getContent(el)).toBe(
             unformat(`
             <p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr>
                         <td class="a"><p><br></p></td>
@@ -331,7 +332,7 @@ describe("custom selection", () => {
                         <td class="f o_selected_td"><p>[<br></p></td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
         `)
         );
@@ -344,7 +345,7 @@ describe("custom selection", () => {
         expect(getContent(el)).toBe(
             unformat(`
             <p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr>
                         <td class="a"><p><br></p></td>
@@ -357,7 +358,7 @@ describe("custom selection", () => {
                         <td class="f o_selected_td"><p>[<br></p></td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
         `)
         );
@@ -370,7 +371,7 @@ describe("custom selection", () => {
         expect(getContent(el)).toBe(
             unformat(`
             <p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr>
                         <td class="a o_selected_td"><p>]<br></p></td>
@@ -383,7 +384,7 @@ describe("custom selection", () => {
                         <td class="f o_selected_td"><p>[<br></p></td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
         `)
         );
@@ -395,7 +396,7 @@ describe("custom selection", () => {
         expect(getContent(el)).toBe(
             unformat(`
             <p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr>
                         <td class="a o_selected_td"><p>]<br></p></td>
@@ -408,10 +409,108 @@ describe("custom selection", () => {
                         <td class="f o_selected_td"><p>[<br></p></td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
         `)
         );
+    });
+});
+
+describe("ctrl/cmd+click multi-cell selection", () => {
+    /** Simulate a multi-select click at the center of a table cell. */
+    function multiSelectClickCell(td) {
+        const rect = td.getBoundingClientRect();
+        return manuallyDispatchProgrammaticEvent(td, "mousedown", {
+            detail: 1,
+            [isMacOS() ? "metaKey" : "ctrlKey"]: true,
+            clientX: rect.x + rect.width / 2,
+            clientY: rect.y + rect.height / 2,
+        });
+    }
+
+    test.tags("desktop");
+    test("should select and toggle non-adjacent cells with ctrl/cmd+click to format them", async () => {
+        const { el, editor } = await setupEditor(
+            unformat(`
+                <table class="table table-bordered o_table">
+                    <tbody>
+                        <tr><td>ab[]</td><td>cd</td><td>ef</td></tr>
+                    </tbody>
+                </table>`)
+        );
+        const [td0, td1, td2] = queryAll("td");
+
+        // Ctrl/cmd+click builds a non-contiguous selection.
+        await multiSelectClickCell(td0);
+        await multiSelectClickCell(td2);
+        await animationFrame();
+
+        expect(td0).toHaveClass("o_selected_td");
+        expect(td1).not.toHaveClass("o_selected_td");
+        expect(td2).toHaveClass("o_selected_td");
+        expect(el.querySelector("table")).toHaveClass("o_selected_table");
+
+        const selection = editor.shared.selection.getEditableSelection();
+        expect(selection.isCollapsed).toBe(false);
+
+        // The format applies to all the selected cells.
+        bold(editor);
+        await animationFrame();
+
+        expect(td0.innerHTML).toBe("<strong>ab</strong>");
+        expect(td1.innerHTML).toBe("cd");
+        expect(td2.innerHTML).toBe("<strong>ef</strong>");
+        expect(td0).toHaveClass("o_selected_td");
+        expect(td2).toHaveClass("o_selected_td");
+
+        bold(editor);
+        await animationFrame();
+
+        expect(td0.innerHTML).toBe("ab");
+        expect(td2.innerHTML).toBe("ef");
+
+        // Ctrl/cmd+clicking a selected cell again toggles it back out.
+        await multiSelectClickCell(td0);
+        await animationFrame();
+
+        expect(td0).not.toHaveClass("o_selected_td");
+        expect(td2).toHaveClass("o_selected_td");
+    });
+
+    test.tags("desktop");
+    test("should keep the selection on a selected cell when toggling a cell out", async () => {
+        const { el, editor } = await setupEditor(
+            unformat(`
+                <table class="table table-bordered o_table">
+                    <tbody>
+                        <tr><td>[]ab</td><td>cd</td><td>ef</td></tr>
+                    </tbody>
+                </table>`)
+        );
+        const [td0, td1, td2] = queryAll("td");
+
+        await multiSelectClickCell(td0);
+        await multiSelectClickCell(td2);
+        await animationFrame();
+
+        // Toggling out the cell holding the selection moves it to a selected one.
+        await multiSelectClickCell(td2);
+        await animationFrame();
+
+        const selection = editor.shared.selection.getEditableSelection();
+        expect(selection.isCollapsed).toBe(false);
+        bold(editor);
+        await animationFrame();
+        expect(td0.innerHTML).toBe("<strong>ab</strong>");
+        expect(td1.innerHTML).toBe("cd");
+        expect(td2.innerHTML).toBe("ef");
+
+        // Toggling out the last selected cell lets the browser place the caret.
+        await multiSelectClickCell(td0);
+        await animationFrame();
+
+        expect(td0).not.toHaveClass("o_selected_td");
+        expect(el.querySelector("table")).not.toHaveClass("o_selected_table");
     });
 });
 
@@ -423,20 +522,20 @@ describe("select a full table on cross over", () => {
                     "<p>a[bc</p><table><tbody><tr><td>a]b</td><td>cd</td><td>ef</td></tr></tbody></table>",
                 contentBeforeEdit:
                     "<p>a[bc</p>" +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td">ab</td>' +
                     '<td class="o_selected_td">cd</td>' +
                     '<td class="o_selected_td">ef]</td>' +
-                    "</tr></tbody></table>" +
-                    '<p data-selection-placeholder=""><br></p>',
+                    "</tr></tbody></table></div>" +
+                    '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
                 contentAfterEdit:
                     "<p>a[bc</p>" +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td">ab</td>' +
                     '<td class="o_selected_td">cd</td>' +
                     '<td class="o_selected_td">ef]</td>' +
-                    "</tr></tbody></table>" +
-                    '<p data-selection-placeholder=""><br></p>',
+                    "</tr></tbody></table></div>" +
+                    '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
             });
         });
 
@@ -446,16 +545,16 @@ describe("select a full table on cross over", () => {
                     "<table><tbody><tr><td>ab</td><td>cd</td><td>e[f</td></tr></tbody></table><p>a]bc</p>",
                 contentBeforeEdit:
                     '<p data-selection-placeholder=""><br></p>' +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td">[ab</td>' +
                     '<td class="o_selected_td">cd</td>' +
-                    '<td class="o_selected_td">ef</td></tr></tbody></table><p>a]bc</p>',
+                    '<td class="o_selected_td">ef</td></tr></tbody></table></div><p>a]bc</p>',
                 contentAfterEdit:
                     '<p data-selection-placeholder=""><br></p>' +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td">[ab</td>' +
                     '<td class="o_selected_td">cd</td>' +
-                    '<td class="o_selected_td">ef</td></tr></tbody></table><p>a]bc</p>',
+                    '<td class="o_selected_td">ef</td></tr></tbody></table></div><p>a]bc</p>',
             });
         });
 
@@ -464,10 +563,10 @@ describe("select a full table on cross over", () => {
                 contentBefore:
                     "<p>a[bc</p><table><tbody><tr><td>ab</td><td>cd</td><td>ef</td></tr></tbody></table><p>a]bc</p>",
                 contentAfterEdit:
-                    '<p>a[bc</p><table class="o_selected_table"><tbody><tr>' +
+                    '<p>a[bc</p><div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td">ab</td>' +
                     '<td class="o_selected_td">cd</td>' +
-                    '<td class="o_selected_td">ef</td></tr></tbody></table><p>a]bc</p>',
+                    '<td class="o_selected_td">ef</td></tr></tbody></table></div><p>a]bc</p>',
             });
         });
 
@@ -476,25 +575,25 @@ describe("select a full table on cross over", () => {
                 contentBefore:
                     "<p>a[bc</p><table><tbody><tr><td>ab</td><td>cd</td><td>ef</td></tr></tbody></table><p>abc</p><table><tbody><tr><td>a]b</td><td>cd</td><td>ef</td></tr></tbody></table>",
                 contentBeforeEdit:
-                    '<p>a[bc</p><table class="o_selected_table"><tbody><tr>' +
+                    '<p>a[bc</p><div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td">ab</td>' +
                     '<td class="o_selected_td">cd</td>' +
-                    '<td class="o_selected_td">ef</td></tr></tbody></table>' +
-                    '<p>abc</p><table class="o_selected_table"><tbody><tr>' +
+                    '<td class="o_selected_td">ef</td></tr></tbody></table></div>' +
+                    '<p>abc</p><div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td">ab</td>' +
                     '<td class="o_selected_td">cd</td>' +
-                    '<td class="o_selected_td">ef]</td></tr></tbody></table>' +
-                    '<p data-selection-placeholder=""><br></p>',
+                    '<td class="o_selected_td">ef]</td></tr></tbody></table></div>' +
+                    '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
                 contentAfterEdit:
-                    '<p>a[bc</p><table class="o_selected_table"><tbody><tr>' +
+                    '<p>a[bc</p><div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td">ab</td>' +
                     '<td class="o_selected_td">cd</td>' +
-                    '<td class="o_selected_td">ef</td></tr></tbody></table>' +
-                    '<p>abc</p><table class="o_selected_table"><tbody><tr>' +
+                    '<td class="o_selected_td">ef</td></tr></tbody></table></div>' +
+                    '<p>abc</p><div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td">ab</td>' +
                     '<td class="o_selected_td">cd</td>' +
-                    '<td class="o_selected_td">ef]</td></tr></tbody></table>' +
-                    '<p data-selection-placeholder=""><br></p>',
+                    '<td class="o_selected_td">ef]</td></tr></tbody></table></div>' +
+                    '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
             });
         });
 
@@ -503,14 +602,14 @@ describe("select a full table on cross over", () => {
                 contentBefore:
                     "<p>a[bc</p><table><tbody><tr><td>ab</td><td>cd</td><td>ef</td></tr></tbody></table><p>abc</p><table><tbody><tr><td>ab</td><td>cd</td><td>ef</td></tr></tbody></table><p>a]bc</p>",
                 contentAfterEdit:
-                    '<p>a[bc</p><table class="o_selected_table"><tbody><tr>' +
+                    '<p>a[bc</p><div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td">ab</td>' +
                     '<td class="o_selected_td">cd</td>' +
-                    '<td class="o_selected_td">ef</td></tr></tbody></table>' +
-                    '<p>abc</p><table class="o_selected_table"><tbody><tr>' +
+                    '<td class="o_selected_td">ef</td></tr></tbody></table></div>' +
+                    '<p>abc</p><div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td">ab</td>' +
                     '<td class="o_selected_td">cd</td>' +
-                    '<td class="o_selected_td">ef</td></tr></tbody></table><p>a]bc</p>',
+                    '<td class="o_selected_td">ef</td></tr></tbody></table></div><p>a]bc</p>',
             });
         });
     });
@@ -527,12 +626,12 @@ describe("select a full table on cross over", () => {
                 stepFunction: bold,
                 contentAfterEdit:
                     "<p>a<strong>[bc</strong></p>" +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td"><strong>ab</strong></td>' +
                     '<td class="o_selected_td"><strong>cd</strong></td>' +
                     '<td class="o_selected_td"><strong>ef]</strong></td>' +
-                    "</tr></tbody></table>" +
-                    '<p data-selection-placeholder=""><br></p>',
+                    "</tr></tbody></table></div>" +
+                    '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
             });
         });
 
@@ -546,20 +645,20 @@ describe("select a full table on cross over", () => {
                     "</tr></tbody></table><p>a]bc</p>",
                 contentBeforeEdit:
                     '<p data-selection-placeholder=""><br></p>' +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td">[ab</td>' +
                     '<td class="o_selected_td">cd</td>' +
                     '<td class="o_selected_td">ef</td>' +
-                    "</tr></tbody></table>" +
+                    "</tr></tbody></table></div>" +
                     "<p>a]bc</p>",
                 stepFunction: bold,
                 contentAfterEdit:
                     '<p data-selection-placeholder=""><br></p>' +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td"><strong>[ab</strong></td>' +
                     '<td class="o_selected_td"><strong>cd</strong></td>' +
                     '<td class="o_selected_td"><strong>ef</strong></td>' +
-                    "</tr></tbody></table>" +
+                    "</tr></tbody></table></div>" +
                     "<p><strong>a]</strong>bc</p>",
             });
         });
@@ -577,11 +676,11 @@ describe("select a full table on cross over", () => {
                 stepFunction: bold,
                 contentAfterEdit:
                     "<p>a<strong>[bc</strong></p>" +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td"><strong>ab</strong></td>' +
                     '<td class="o_selected_td"><strong>cd</strong></td>' +
                     '<td class="o_selected_td"><strong>ef</strong></td>' +
-                    "</tr></tbody></table>" +
+                    "</tr></tbody></table></div>" +
                     "<p><strong>a]</strong>bc</p>",
             });
         });
@@ -604,18 +703,18 @@ describe("select a full table on cross over", () => {
                 stepFunction: bold,
                 contentAfterEdit:
                     "<p>a<strong>[bc</strong></p>" +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td"><strong>ab</strong></td>' +
                     '<td class="o_selected_td"><strong>cd</strong></td>' +
                     '<td class="o_selected_td"><strong>ef</strong></td>' +
-                    "</tr></tbody></table>" +
+                    "</tr></tbody></table></div>" +
                     "<p><strong>abc</strong></p>" +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td"><strong>ab</strong></td>' +
                     '<td class="o_selected_td"><strong>cd</strong></td>' +
                     '<td class="o_selected_td"><strong>ef]</strong></td>' +
-                    "</tr></tbody></table>" +
-                    '<p data-selection-placeholder=""><br></p>',
+                    "</tr></tbody></table></div>" +
+                    '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
             });
         });
 
@@ -638,17 +737,17 @@ describe("select a full table on cross over", () => {
                 stepFunction: bold,
                 contentAfterEdit:
                     "<p>a<strong>[bc</strong></p>" +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td"><strong>ab</strong></td>' +
                     '<td class="o_selected_td"><strong>cd</strong></td>' +
                     '<td class="o_selected_td"><strong>ef</strong></td>' +
-                    "</tr></tbody></table>" +
+                    "</tr></tbody></table></div>" +
                     "<p><strong>abc</strong></p>" +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td"><strong>ab</strong></td>' +
                     '<td class="o_selected_td"><strong>cd</strong></td>' +
                     '<td class="o_selected_td"><strong>ef</strong></td>' +
-                    "</tr></tbody></table>" +
+                    "</tr></tbody></table></div>" +
                     "<p><strong>a]</strong>bc</p>",
             });
         });
@@ -670,7 +769,7 @@ describe("select a full table on cross over", () => {
                     </table>`),
                 contentBeforeEdit: unformat(`
                     <p>a[bc</p>
-                    <table class="o_selected_table">
+                    <div class="o_table_wrapper"><table class="o_selected_table">
                         <tbody>
                             <tr>
                                 <td class="o_selected_td">ab</td>
@@ -678,8 +777,8 @@ describe("select a full table on cross over", () => {
                                 <td class="o_selected_td">ef]</td>
                             </tr>
                         </tbody>
-                    </table>
-                    <p data-selection-placeholder=""><br></p>`),
+                    </table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`),
                 stepFunction: async (editor) => {
                     // Table selection happens on selectionchange
                     // event which is fired in the next tick.
@@ -690,7 +789,7 @@ describe("select a full table on cross over", () => {
                     <p>
                         a<font style="color: aquamarine;">[bc</font>
                     </p>
-                    <table class="o_selected_table">
+                    <div class="o_table_wrapper"><table class="o_selected_table">
                         <tbody>
                             <tr>
                                 <td class="o_selected_td">
@@ -704,8 +803,8 @@ describe("select a full table on cross over", () => {
                                 </td>
                             </tr>
                         </tbody>
-                    </table>
-                    <p data-selection-placeholder=""><br></p>`),
+                    </table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`),
             });
         });
 
@@ -719,14 +818,14 @@ describe("select a full table on cross over", () => {
                     "</tr></tbody></table><p>a]bc</p>",
                 contentBeforeEdit:
                     '<p data-selection-placeholder=""><br></p>' +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td">[ab</td>' +
                     '<td class="o_selected_td">cd</td>' +
-                    '<td class="o_selected_td">ef</td></tr></tbody></table><p>a]bc</p>',
+                    '<td class="o_selected_td">ef</td></tr></tbody></table></div><p>a]bc</p>',
                 stepFunction: setColor("aquamarine", "color"),
                 contentAfterEdit: unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table class="o_selected_table">
+                    <div class="o_table_wrapper"><table class="o_selected_table">
                         <tbody><tr>
                             <td class="o_selected_td">
                                 <font style="color: aquamarine;">[ab</font>
@@ -738,7 +837,7 @@ describe("select a full table on cross over", () => {
                                 <font style="color: aquamarine;">ef</font>
                             </td>
                         </tr></tbody>
-                    </table>
+                    </table></div>
                     <p>
                         <font style="color: aquamarine;">a]</font>bc
                     </p>`),
@@ -760,7 +859,7 @@ describe("select a full table on cross over", () => {
                     <p>
                         a<font style="color: aquamarine;">[bc</font>
                     </p>
-                    <table class="o_selected_table">
+                    <div class="o_table_wrapper"><table class="o_selected_table">
                         <tbody><tr>
                             <td class="o_selected_td">
                                 <font style="color: aquamarine;">ab</font>
@@ -772,7 +871,7 @@ describe("select a full table on cross over", () => {
                                 <font style="color: aquamarine;">ef</font>
                             </td>
                         </tr></tbody>
-                    </table>
+                    </table></div>
                     <p>
                         <font style="color: aquamarine;">a]</font>bc
                     </p>`),
@@ -796,18 +895,18 @@ describe("select a full table on cross over", () => {
                     "</tr></tbody></table>",
                 contentBeforeEdit:
                     "<p>a[bc</p>" +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td">ab</td>' +
                     '<td class="o_selected_td">cd</td>' +
                     '<td class="o_selected_td">ef</td>' +
-                    "</tr></tbody></table>" +
+                    "</tr></tbody></table></div>" +
                     "<p>abc</p>" +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td">ab</td>' +
                     '<td class="o_selected_td">cd</td>' +
                     '<td class="o_selected_td">ef]</td>' +
-                    "</tr></tbody></table>" +
-                    '<p data-selection-placeholder=""><br></p>',
+                    "</tr></tbody></table></div>" +
+                    '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
                 stepFunction: async (editor) => {
                     // Table selection happens on selectionchange
                     // event which is fired in the next tick.
@@ -818,7 +917,7 @@ describe("select a full table on cross over", () => {
                     <p>
                         a<font style="color: aquamarine;">[bc</font>
                     </p>
-                    <table class="o_selected_table">
+                    <div class="o_table_wrapper"><table class="o_selected_table">
                         <tbody><tr>
                             <td class="o_selected_td">
                                 <font style="color: aquamarine;">ab</font>
@@ -830,11 +929,11 @@ describe("select a full table on cross over", () => {
                                 <font style="color: aquamarine;">ef</font>
                             </td>
                         </tr></tbody>
-                    </table>
+                    </table></div>
                     <p>
                         <font style="color: aquamarine;">abc</font>
                     </p>
-                    <table class="o_selected_table">
+                    <div class="o_table_wrapper"><table class="o_selected_table">
                         <tbody><tr>
                             <td class="o_selected_td">
                                 <font style="color: aquamarine;">ab</font>
@@ -846,8 +945,8 @@ describe("select a full table on cross over", () => {
                                 <font style="color: aquamarine;">ef]</font>
                             </td>
                         </tr></tbody>
-                    </table>
-                    <p data-selection-placeholder=""><br></p>`),
+                    </table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`),
             });
         });
 
@@ -872,7 +971,7 @@ describe("select a full table on cross over", () => {
                     <p>
                         a<font style="color: aquamarine;">[bc</font>
                     </p>
-                    <table class="o_selected_table">
+                    <div class="o_table_wrapper"><table class="o_selected_table">
                         <tbody><tr>
                             <td class="o_selected_td">
                                 <font style="color: aquamarine;">ab</font>
@@ -884,9 +983,9 @@ describe("select a full table on cross over", () => {
                                 <font style="color: aquamarine;">ef</font>
                             </td>
                         </tr></tbody>
-                    </table>
+                    </table></div>
                     <p><font style="color: aquamarine;">abc</font></p>
-                    <table class="o_selected_table">
+                    <div class="o_table_wrapper"><table class="o_selected_table">
                         <tbody><tr>
                             <td class="o_selected_td">
                                 <font style="color: aquamarine;">ab</font>
@@ -898,7 +997,7 @@ describe("select a full table on cross over", () => {
                                 <font style="color: aquamarine;">ef</font>
                             </td>
                         </tr></tbody>
-                    </table>
+                    </table></div>
                     <p><font style="color: aquamarine;">a]</font>bc</p>`),
             });
         });
@@ -913,12 +1012,12 @@ describe("select columns on cross over", () => {
                     "<table><tbody><tr><td>a[b</td><td>c]d</td><td>ef</td></tr></tbody></table>",
                 contentAfterEdit:
                     '<p data-selection-placeholder=""><br></p>' +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td">a[b</td>' +
                     '<td class="o_selected_td">c]d</td>' +
                     "<td>ef</td>" +
-                    "</tr></tbody></table>" +
-                    '<p data-selection-placeholder=""><br></p>',
+                    "</tr></tbody></table></div>" +
+                    '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
             });
         });
 
@@ -928,12 +1027,12 @@ describe("select columns on cross over", () => {
                     "<table><tbody><tr><td>a[b</td><td>cd</td><td>e]f</td></tr><tr><td>ab</td><td>cd</td><td>ef</td></tr></tbody></table>",
                 contentAfterEdit:
                     '<p data-selection-placeholder=""><br></p>' +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td">a[b</td>' +
                     '<td class="o_selected_td">cd</td>' +
                     '<td class="o_selected_td">e]f</td>' +
-                    "</tr><tr><td>ab</td><td>cd</td><td>ef</td></tr></tbody></table>" +
-                    '<p data-selection-placeholder=""><br></p>',
+                    "</tr><tr><td>ab</td><td>cd</td><td>ef</td></tr></tbody></table></div>" +
+                    '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
             });
         });
 
@@ -947,7 +1046,7 @@ describe("select columns on cross over", () => {
                     "</tbody></table>",
                 contentAfterEdit:
                     '<p data-selection-placeholder=""><br></p>' +
-                    '<table class="o_selected_table"><tbody>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody>' +
                     "<tr>" +
                     '<td class="o_selected_td">a[b</td>' +
                     "<td>cd</td>" +
@@ -963,8 +1062,8 @@ describe("select columns on cross over", () => {
                     "<td>cd</td>" +
                     "<td>ef</td>" +
                     "</tr>" +
-                    "</tbody></table>" +
-                    '<p data-selection-placeholder=""><br></p>',
+                    "</tbody></table></div>" +
+                    '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
             });
         });
 
@@ -978,7 +1077,7 @@ describe("select columns on cross over", () => {
                     "</tbody></table>",
                 contentAfterEdit:
                     '<p data-selection-placeholder=""><br></p>' +
-                    '<table class="o_selected_table"><tbody>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody>' +
                     "<tr>" +
                     '<td class="o_selected_td">a[b</td>' +
                     '<td class="o_selected_td">cd</td>' +
@@ -994,8 +1093,8 @@ describe("select columns on cross over", () => {
                     "<td>cd</td>" +
                     "<td>ef</td>" +
                     "</tr>" +
-                    "</tbody></table>" +
-                    '<p data-selection-placeholder=""><br></p>',
+                    "</tbody></table></div>" +
+                    '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
             });
         });
 
@@ -1009,7 +1108,7 @@ describe("select columns on cross over", () => {
                     "</tbody></table>",
                 contentAfterEdit:
                     '<p data-selection-placeholder=""><br></p>' +
-                    '<table class="o_selected_table"><tbody>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody>' +
                     "<tr>" +
                     '<td class="o_selected_td">a[b</td>' +
                     '<td class="o_selected_td">cd</td>' +
@@ -1025,8 +1124,8 @@ describe("select columns on cross over", () => {
                     '<td class="o_selected_td">cd</td>' +
                     '<td class="o_selected_td">e]f</td>' +
                     "</tr>" +
-                    "</tbody></table>" +
-                    '<p data-selection-placeholder=""><br></p>',
+                    "</tbody></table></div>" +
+                    '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
             });
         });
     });
@@ -1043,12 +1142,12 @@ describe("select columns on cross over", () => {
                 stepFunction: bold,
                 contentAfterEdit:
                     '<p data-selection-placeholder=""><br></p>' +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td"><strong>a[b</strong></td>' +
                     '<td class="o_selected_td"><strong>c]d</strong></td>' +
                     "<td>ef</td>" +
-                    "</tr></tbody></table>" +
-                    '<p data-selection-placeholder=""><br></p>',
+                    "</tr></tbody></table></div>" +
+                    '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
             });
         });
 
@@ -1063,12 +1162,12 @@ describe("select columns on cross over", () => {
                 stepFunction: bold,
                 contentAfterEdit:
                     '<p data-selection-placeholder=""><br></p>' +
-                    '<table class="o_selected_table"><tbody><tr>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody><tr>' +
                     '<td class="o_selected_td"><strong>a[b</strong></td>' +
                     '<td class="o_selected_td"><strong>cd</strong></td>' +
                     '<td class="o_selected_td"><strong>e]f</strong></td>' +
-                    "</tr><tr><td>ab</td><td>cd</td><td>ef</td></tr></tbody></table>" +
-                    '<p data-selection-placeholder=""><br></p>',
+                    "</tr><tr><td>ab</td><td>cd</td><td>ef</td></tr></tbody></table></div>" +
+                    '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
             });
         });
 
@@ -1095,7 +1194,7 @@ describe("select columns on cross over", () => {
                 stepFunction: bold,
                 contentAfterEdit:
                     '<p data-selection-placeholder=""><br></p>' +
-                    '<table class="o_selected_table"><tbody>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody>' +
                     "<tr>" +
                     '<td class="o_selected_td"><strong>a[b</strong></td>' +
                     "<td>cd</td>" +
@@ -1111,8 +1210,8 @@ describe("select columns on cross over", () => {
                     "<td>cd</td>" +
                     "<td>ef</td>" +
                     "</tr>" +
-                    "</tbody></table>" +
-                    '<p data-selection-placeholder=""><br></p>',
+                    "</tbody></table></div>" +
+                    '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
             });
         });
 
@@ -1139,7 +1238,7 @@ describe("select columns on cross over", () => {
                 stepFunction: bold,
                 contentAfterEdit:
                     '<p data-selection-placeholder=""><br></p>' +
-                    '<table class="o_selected_table"><tbody>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody>' +
                     "<tr>" +
                     '<td class="o_selected_td"><strong>a[b</strong></td>' +
                     '<td class="o_selected_td"><strong>cd</strong></td>' +
@@ -1155,8 +1254,8 @@ describe("select columns on cross over", () => {
                     "<td>cd</td>" +
                     "<td>ef</td>" +
                     "</tr>" +
-                    "</tbody></table>" +
-                    '<p data-selection-placeholder=""><br></p>',
+                    "</tbody></table></div>" +
+                    '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
             });
         });
 
@@ -1183,7 +1282,7 @@ describe("select columns on cross over", () => {
                 stepFunction: bold,
                 contentAfterEdit:
                     '<p data-selection-placeholder=""><br></p>' +
-                    '<table class="o_selected_table"><tbody>' +
+                    '<div class="o_table_wrapper"><table class="o_selected_table"><tbody>' +
                     "<tr>" +
                     '<td class="o_selected_td"><strong>a[b</strong></td>' +
                     '<td class="o_selected_td"><strong>cd</strong></td>' +
@@ -1199,8 +1298,8 @@ describe("select columns on cross over", () => {
                     '<td class="o_selected_td"><strong>cd</strong></td>' +
                     '<td class="o_selected_td"><strong>e]f</strong></td>' +
                     "</tr>" +
-                    "</tbody></table>" +
-                    '<p data-selection-placeholder=""><br></p>',
+                    "</tbody></table></div>" +
+                    '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
             });
         });
     });
@@ -1398,7 +1497,7 @@ describe("select columns on cross over", () => {
                 stepFunction: setColor("aquamarine", "color"),
                 contentAfterEdit: unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table class="o_selected_table">
+                    <div class="o_table_wrapper"><table class="o_selected_table">
                         <tbody><tr>
                             <td class="o_selected_td">
                                 <font style="color: aquamarine;">a[b</font>
@@ -1408,8 +1507,8 @@ describe("select columns on cross over", () => {
                             </td>
                             <td>ef</td>
                         </tr></tbody>
-                    </table>
-                    <p data-selection-placeholder=""><br></p>`),
+                    </table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`),
             });
         });
 
@@ -1424,7 +1523,7 @@ describe("select columns on cross over", () => {
                 stepFunction: setColor("aquamarine", "color"),
                 contentAfterEdit: unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table class="o_selected_table">
+                    <div class="o_table_wrapper"><table class="o_selected_table">
                         <tbody><tr>
                             <td class="o_selected_td">
                                 <font style="color: aquamarine;">a[b</font>
@@ -1441,8 +1540,8 @@ describe("select columns on cross over", () => {
                             <td>cd</td>
                             <td>ef</td>
                         </tr></tbody>
-                    </table>
-                    <p data-selection-placeholder=""><br></p>`),
+                    </table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`),
             });
         });
 
@@ -1469,7 +1568,7 @@ describe("select columns on cross over", () => {
                 stepFunction: setColor("aquamarine", "color"),
                 contentAfterEdit: unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table class="o_selected_table">
+                    <div class="o_table_wrapper"><table class="o_selected_table">
                         <tbody><tr>
                             <td class="o_selected_td">
                                 <font style="color: aquamarine;">a[b</font>
@@ -1491,8 +1590,8 @@ describe("select columns on cross over", () => {
                             <td>cd</td>
                             <td>ef</td>
                         </tr></tbody>
-                    </table>
-                    <p data-selection-placeholder=""><br></p>`),
+                    </table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`),
             });
         });
 
@@ -1519,7 +1618,7 @@ describe("select columns on cross over", () => {
                 stepFunction: setColor("aquamarine", "color"),
                 contentAfterEdit: unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table class="o_selected_table">
+                    <div class="o_table_wrapper"><table class="o_selected_table">
                         <tbody><tr>
                             <td class="o_selected_td">
                                 <font style="color: aquamarine;">a[b</font>
@@ -1543,8 +1642,8 @@ describe("select columns on cross over", () => {
                             <td>cd</td>
                             <td>ef</td>
                         </tr></tbody>
-                    </table>
-                    <p data-selection-placeholder=""><br></p>`),
+                    </table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`),
             });
         });
 
@@ -1571,7 +1670,7 @@ describe("select columns on cross over", () => {
                 stepFunction: setColor("aquamarine", "color"),
                 contentAfterEdit: unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table class="o_selected_table">
+                    <div class="o_table_wrapper"><table class="o_selected_table">
                         <tbody><tr>
                             <td class="o_selected_td">
                                 <font style="color: aquamarine;">a[b</font>
@@ -1605,8 +1704,8 @@ describe("select columns on cross over", () => {
                                 <font style="color: aquamarine;">e]f</font>
                             </td>
                         </tr></tbody>
-                    </table>
-                    <p data-selection-placeholder=""><br></p>`),
+                    </table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`),
             });
         });
     });
@@ -1788,7 +1887,7 @@ describe("move cursor with arrow keys", () => {
                 },
                 contentAfterEdit: unformat(
                     `<p data-selection-placeholder=""><br></p>
-                    <table>
+                    <div class="o_table_wrapper"><table>
                         <tbody>
                             <tr>
                                 <td><br></td>
@@ -1799,9 +1898,9 @@ describe("move cursor with arrow keys", () => {
                                 <td><br></td>
                             </tr>
                         </tbody>
-                    </table>
-                    <p data-selection-placeholder="" o-we-hint-text='Type "/" for commands' class="o-we-hint o-horizontal-caret">[]<br></p>
-                    <table>
+                    </table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;" o-we-hint-text='Type "/" for commands' class="o-we-hint o-horizontal-caret">[]<br></p>
+                    <div class="o_table_wrapper"><table>
                         <tbody>
                             <tr>
                                 <td><br></td>
@@ -1812,8 +1911,8 @@ describe("move cursor with arrow keys", () => {
                                 <td><br></td>
                             </tr>
                         </tbody>
-                    </table>
-                    <p data-selection-placeholder=""><br></p>`
+                    </table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
                 ),
                 contentAfter: unformat(`
                     <table>
@@ -1862,13 +1961,13 @@ describe("move cursor with arrow keys", () => {
             expectContentToBe(
                 el,
                 `<p data-selection-placeholder=""><br></p>
-                <table class="table table-bordered o_table">
+                <div class="o_table_wrapper"><table class="table table-bordered o_table">
                     <tbody>
                         <tr><td><br></td><td><br></td><td><br></td></tr>
                         <tr><td><br></td><td colspan="2">[]<br></td></tr>
                         <tr><td><br></td><td><br></td><td><br></td></tr>
                     </tbody>
-                </table>
+                </table></div>
                 <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
             );
 
@@ -1878,13 +1977,13 @@ describe("move cursor with arrow keys", () => {
             expectContentToBe(
                 el,
                 `<p data-selection-placeholder=""><br></p>
-                <table class="table table-bordered o_table">
+                <div class="o_table_wrapper"><table class="table table-bordered o_table">
                     <tbody>
                         <tr><td><br></td><td>[]<br></td><td><br></td></tr>
                         <tr><td><br></td><td colspan="2"><br></td></tr>
                         <tr><td><br></td><td><br></td><td><br></td></tr>
                     </tbody>
-                </table>
+                </table></div>
                 <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
             );
         });
@@ -1907,14 +2006,14 @@ describe("move cursor with arrow keys", () => {
             expectContentToBe(
                 el,
                 `<p data-selection-placeholder=""><br></p>
-                <table class="table table-bordered o_table">
+                <div class="o_table_wrapper"><table class="table table-bordered o_table">
                     <tbody>
                         <tr><td><br></td><td><br></td></tr>
                         <tr><td><br></td><td rowspan="2">[]<br></td></tr>
                         <tr><td><br></td></tr>
                         <tr><td><br></td><td><br></td></tr>
                     </tbody>
-                </table>
+                </table></div>
                 <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
             );
 
@@ -1924,14 +2023,14 @@ describe("move cursor with arrow keys", () => {
             expectContentToBe(
                 el,
                 `<p data-selection-placeholder=""><br></p>
-                <table class="table table-bordered o_table">
+                <div class="o_table_wrapper"><table class="table table-bordered o_table">
                     <tbody>
                         <tr><td><br></td><td>[]<br></td></tr>
                         <tr><td><br></td><td rowspan="2"><br></td></tr>
                         <tr><td><br></td></tr>
                         <tr><td><br></td><td><br></td></tr>
                     </tbody>
-                </table>
+                </table></div>
                 <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
             );
         });
@@ -2112,7 +2211,7 @@ describe("move cursor with arrow keys", () => {
                 },
                 contentAfterEdit: unformat(
                     `<p data-selection-placeholder=""><br></p>
-                    <table>
+                    <div class="o_table_wrapper"><table>
                         <tbody>
                             <tr>
                                 <td><br></td>
@@ -2123,9 +2222,9 @@ describe("move cursor with arrow keys", () => {
                                 <td><br></td>
                             </tr>
                         </tbody>
-                    </table>
-                    <p data-selection-placeholder="" o-we-hint-text='Type "/" for commands' class="o-we-hint o-horizontal-caret">[]<br></p>
-                    <table>
+                    </table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;" o-we-hint-text='Type "/" for commands' class="o-we-hint o-horizontal-caret">[]<br></p>
+                    <div class="o_table_wrapper"><table>
                         <tbody>
                             <tr>
                                 <td><br></td>
@@ -2136,8 +2235,8 @@ describe("move cursor with arrow keys", () => {
                                 <td><br></td>
                             </tr>
                         </tbody>
-                    </table>
-                    <p data-selection-placeholder=""><br></p>`
+                    </table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
                 ),
                 contentAfter: unformat(`
                     <table>
@@ -2186,13 +2285,13 @@ describe("move cursor with arrow keys", () => {
             expectContentToBe(
                 el,
                 `<p data-selection-placeholder=""><br></p>
-                <table class="table table-bordered o_table">
+                <div class="o_table_wrapper"><table class="table table-bordered o_table">
                     <tbody>
                         <tr><td><br></td><td><br></td><td><br></td></tr>
                         <tr><td><br></td><td colspan="2">[]<br></td></tr>
                         <tr><td><br></td><td><br></td><td><br></td></tr>
                     </tbody>
-                </table>
+                </table></div>
                 <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
             );
 
@@ -2202,13 +2301,13 @@ describe("move cursor with arrow keys", () => {
             expectContentToBe(
                 el,
                 `<p data-selection-placeholder=""><br></p>
-                <table class="table table-bordered o_table">
+                <div class="o_table_wrapper"><table class="table table-bordered o_table">
                     <tbody>
                         <tr><td><br></td><td><br></td><td><br></td></tr>
                         <tr><td><br></td><td colspan="2"><br></td></tr>
                         <tr><td><br></td><td>[]<br></td><td><br></td></tr>
                     </tbody>
-                </table>
+                </table></div>
                 <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
             );
         });
@@ -2231,14 +2330,14 @@ describe("move cursor with arrow keys", () => {
             expectContentToBe(
                 el,
                 `<p data-selection-placeholder=""><br></p>
-                <table class="table table-bordered o_table">
+                <div class="o_table_wrapper"><table class="table table-bordered o_table">
                     <tbody>
                         <tr><td><br></td><td><br></td></tr>
                         <tr><td><br></td><td rowspan="2">[]<br></td></tr>
                         <tr><td><br></td></tr>
                         <tr><td><br></td><td><br></td></tr>
                     </tbody>
-                </table>
+                </table></div>
                 <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
             );
 
@@ -2248,14 +2347,14 @@ describe("move cursor with arrow keys", () => {
             expectContentToBe(
                 el,
                 `<p data-selection-placeholder=""><br></p>
-                <table class="table table-bordered o_table">
+                <div class="o_table_wrapper"><table class="table table-bordered o_table">
                     <tbody>
                         <tr><td><br></td><td><br></td></tr>
                         <tr><td><br></td><td rowspan="2"><br></td></tr>
                         <tr><td><br></td></tr>
                         <tr><td><br></td><td>[]<br></td></tr>
                     </tbody>
-                </table>
+                </table></div>
                 <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
             );
         });
@@ -2282,12 +2381,12 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[]<br></td><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2298,12 +2397,12 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td class="o_selected_td">]<br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2314,12 +2413,12 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td class="o_selected_td"><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td class="o_selected_td">]<br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2330,12 +2429,12 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td">]<br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2346,12 +2445,12 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[]<br></td><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
     });
@@ -2374,13 +2473,13 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[]<br></td><td><br></td><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td colspan="2"><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2389,13 +2488,13 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td class="o_selected_td">]<br></td><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td colspan="2"><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2404,13 +2503,13 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td class="o_selected_td"><br></td><td><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td colspan="2" class="o_selected_td">]<br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2419,13 +2518,13 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td class="o_selected_td"><br></td><td><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td colspan="2" class="o_selected_td"><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td class="o_selected_td">]<br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2434,13 +2533,13 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td class="o_selected_td"><br></td><td class="o_selected_td"><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td colspan="2" class="o_selected_td"><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td class="o_selected_td"><br></td><td class="o_selected_td">]<br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2449,13 +2548,13 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td class="o_selected_td"><br></td><td class="o_selected_td"><br></td><td class="o_selected_td"><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td colspan="2" class="o_selected_td"><br></td><td class="o_selected_td"><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td class="o_selected_td"><br></td><td class="o_selected_td"><br></td><td class="o_selected_td">]<br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2464,13 +2563,13 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td class="o_selected_td"><br></td><td class="o_selected_td"><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td colspan="2" class="o_selected_td"><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td class="o_selected_td"><br></td><td class="o_selected_td">]<br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2479,13 +2578,13 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td class="o_selected_td"><br></td><td><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td colspan="2" class="o_selected_td"><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td class="o_selected_td">]<br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2494,13 +2593,13 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td><br></td><td><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td colspan="2"><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td">]<br></td><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2509,13 +2608,13 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td><br></td><td><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td">]<br></td><td colspan="2"><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
     });
@@ -2538,14 +2637,14 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[]<br></td><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td rowspan="2"><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2554,14 +2653,14 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td class="o_selected_td">]<br></td><td><br></td></tr>
                     <tr><td><br></td><td rowspan="2"><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2570,14 +2669,14 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td class="o_selected_td"><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td rowspan="2" class="o_selected_td">]<br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2586,14 +2685,14 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td class="o_selected_td"><br></td><td class="o_selected_td"><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td rowspan="2" class="o_selected_td"><br></td><td class="o_selected_td">]<br></td></tr>
                     <tr><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2602,14 +2701,14 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td class="o_selected_td"><br></td><td class="o_selected_td"><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td rowspan="2" class="o_selected_td"><br></td><td class="o_selected_td"><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td class="o_selected_td">]<br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2618,14 +2717,14 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td class="o_selected_td"><br></td><td class="o_selected_td"><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td rowspan="2" class="o_selected_td"><br></td><td class="o_selected_td"><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td class="o_selected_td"><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td class="o_selected_td"><br></td><td class="o_selected_td">]<br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2634,14 +2733,14 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td class="o_selected_td"><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td rowspan="2" class="o_selected_td"><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td class="o_selected_td">]<br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2650,14 +2749,14 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[<br></td><td><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td rowspan="2"><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td"><br></td><td><br></td></tr>
                     <tr><td class="o_selected_td">]<br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
     });
@@ -2679,12 +2778,12 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table">
                 <tbody>
                     <tr><td>ab[]</td><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
         const firstTd = el.querySelector("td");
@@ -2701,12 +2800,12 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[ab]</td><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
     });
@@ -2737,12 +2836,12 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td><br></td><td class="o_selected_td">]ab[</td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -2752,12 +2851,12 @@ describe("symmetrical selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">]<br></td><td class="o_selected_td">ab[</td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
     });
@@ -2797,12 +2896,12 @@ describe("single cell selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[]<br></td><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
     });
@@ -2840,12 +2939,12 @@ describe("single cell selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[abc]<br></td><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
     });
@@ -2872,12 +2971,12 @@ describe("single cell selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table">
                 <tbody>
                     <tr><td>ab[]c<br></td><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
     });
@@ -2905,12 +3004,12 @@ describe("single cell selection", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table">
                 <tbody>
                     <tr><td>[]<br></td><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
     });
@@ -3042,12 +3141,12 @@ describe("deselecting table", () => {
         expectContentToBe(
             el,
             `<p>[abc</p>
-                <table class="table table-bordered o_table o_selected_table">
+                <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                     <tbody>
                         <tr><td class="o_selected_td"><br></td><td class="o_selected_td"><br></td><td class="o_selected_td"><br></td></tr>
                         <tr><td class="o_selected_td"><br></td><td class="o_selected_td"><br></td><td class="o_selected_td">]<br></td></tr>
                     </tbody>
-                </table>
+                </table></div>
                 <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -3058,12 +3157,12 @@ describe("deselecting table", () => {
         expectContentToBe(
             el,
             `<p>[abc]</p>
-            <table class="table table-bordered o_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table">
                 <tbody>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
     });
@@ -3098,12 +3197,12 @@ describe("deselecting table", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr><td class="o_selected_td">[]<br></td><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
 
@@ -3115,12 +3214,12 @@ describe("deselecting table", () => {
         expectContentToBe(
             el,
             `<p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table">
                 <tbody>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                     <tr><td><br></td><td><br></td><td><br></td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
     });
@@ -3147,7 +3246,7 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table><tbody>
+                    <div class="o_table_wrapper"><table><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td>C2[]</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td>
@@ -3155,8 +3254,8 @@ describe("keyboard navigation with multiline", () => {
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td>C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
         });
@@ -3178,7 +3277,7 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table><tbody>
+                    <div class="o_table_wrapper"><table><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td>C2</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td>
@@ -3186,8 +3285,8 @@ describe("keyboard navigation with multiline", () => {
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td>C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
         });
@@ -3210,7 +3309,7 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table><tbody>
+                    <div class="o_table_wrapper"><table><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td>C2</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td>
@@ -3218,8 +3317,8 @@ describe("keyboard navigation with multiline", () => {
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td>[]C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
         });
@@ -3241,7 +3340,7 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table><tbody>
+                    <div class="o_table_wrapper"><table><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td>C2</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td>
@@ -3249,8 +3348,8 @@ describe("keyboard navigation with multiline", () => {
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td>C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
         });
@@ -3272,7 +3371,7 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table><tbody>
+                    <div class="o_table_wrapper"><table><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td>C2</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td>
@@ -3280,8 +3379,8 @@ describe("keyboard navigation with multiline", () => {
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td>C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
         });
@@ -3303,7 +3402,7 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table><tbody>
+                    <div class="o_table_wrapper"><table><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td>C2</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td>
@@ -3311,8 +3410,8 @@ describe("keyboard navigation with multiline", () => {
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td>C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
         });
@@ -3336,16 +3435,16 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table class="o_selected_table"><tbody>
+                    <div class="o_table_wrapper"><table class="o_selected_table"><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td>C2</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td class="o_selected_td">
-                        <div class="o-paragraph">P1[]L1<br>P1L2</div><div class="o-paragraph">P2L1<br>P2L2</div>
+                        [<div class="o-paragraph">P1L1<br>P1L2</div><div class="o-paragraph">P2L1<br>P2L2</div>]
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td>C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
         });
@@ -3367,7 +3466,7 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table><tbody>
+                    <div class="o_table_wrapper"><table><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td>C2</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td>
@@ -3375,8 +3474,8 @@ describe("keyboard navigation with multiline", () => {
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td>C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
         });
@@ -3398,16 +3497,16 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table class="o_selected_table"><tbody>
+                    <div class="o_table_wrapper"><table class="o_selected_table"><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td>C2</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td class="o_selected_td">
-                        <div class="o-paragraph">P1L1<br>P1L2</div><div class="o-paragraph">P2L1<br>P2[]L2</div>
+                        [<div class="o-paragraph">P1L1<br>P1L2</div><div class="o-paragraph">P2L1<br>P2L2</div>]
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td>C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
         });
@@ -3429,7 +3528,7 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table><tbody>
+                    <div class="o_table_wrapper"><table><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td>C2</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td>
@@ -3437,8 +3536,8 @@ describe("keyboard navigation with multiline", () => {
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td>C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
         });
@@ -3460,16 +3559,16 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table class="o_selected_table"><tbody>
+                    <div class="o_table_wrapper"><table class="o_selected_table"><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td>C2</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td class="o_selected_td">
-                        <div class="o-paragraph">P1L1<br>P1L2</div><div class="o-paragraph">P2[]L1<br>P2L2</div>
+                        [<div class="o-paragraph">P1L1<br>P1L2</div><div class="o-paragraph">P2L1<br>P2L2</div>]
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td>C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
         });
@@ -3491,16 +3590,16 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table class="o_selected_table"><tbody>
+                    <div class="o_table_wrapper"><table class="o_selected_table"><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td>C2</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td class="o_selected_td">
-                        <div class="o-paragraph">P1L1<br>P1L2</div><div class="o-paragraph">P2[]L1<br>P2L2</div>
+                        [<div class="o-paragraph">P1L1<br>P1L2</div><div class="o-paragraph">P2L1<br>P2L2</div>]
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td>C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
         });
@@ -3526,16 +3625,16 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table class="o_selected_table"><tbody>
+                    <div class="o_table_wrapper"><table class="o_selected_table"><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td>C2</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td class="o_selected_td">
-                        <div class="o-paragraph">P1[]L1<br>P1L2</div><div class="o-paragraph">P2L1<br>P2L2</div>
+                        [<div class="o-paragraph">P1L1<br>P1L2</div><div class="o-paragraph">P2L1<br>P2L2</div>]
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td>C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
             events = await press("ArrowUp");
@@ -3545,16 +3644,16 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table class="o_selected_table"><tbody>
+                    <div class="o_table_wrapper"><table class="o_selected_table"><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td class="o_selected_td">C2]</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td class="o_selected_td">
-                        <div class="o-paragraph">P1[L1<br>P1L2</div><div class="o-paragraph">P2L1<br>P2L2</div>
+                        <div class="o-paragraph">[P1L1<br>P1L2</div><div class="o-paragraph">P2L1<br>P2L2</div>
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td>C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
             events = await press("ArrowUp");
@@ -3563,7 +3662,7 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table><tbody>
+                    <div class="o_table_wrapper"><table><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1[]</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td>C2</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td>
@@ -3571,8 +3670,8 @@ describe("keyboard navigation with multiline", () => {
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td>C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
         });
@@ -3596,16 +3695,16 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table class="o_selected_table"><tbody>
+                    <div class="o_table_wrapper"><table class="o_selected_table"><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td>C2</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td class="o_selected_td">
-                        <div class="o-paragraph">P1L1<br>P1L2</div><div class="o-paragraph">P2L1<br>P2[]L2</div>
+                        [<div class="o-paragraph">P1L1<br>P1L2</div><div class="o-paragraph">P2L1<br>P2L2</div>]
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td>C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
             events = await press("ArrowDown");
@@ -3615,16 +3714,16 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table class="o_selected_table"><tbody>
+                    <div class="o_table_wrapper"><table class="o_selected_table"><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td>C2</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td class="o_selected_td">
-                        <div class="o-paragraph">P1L1<br>P1L2</div><div class="o-paragraph">P2L1<br>P2[L2</div>
+                        <div class="o-paragraph">[P1L1<br>P1L2</div><div class="o-paragraph">P2L1<br>P2L2</div>
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td class="o_selected_td">]C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
             events = await press("ArrowDown");
@@ -3633,7 +3732,7 @@ describe("keyboard navigation with multiline", () => {
             expect(getContent(el)).toBe(
                 unformat(`
                     <p data-selection-placeholder=""><br></p>
-                    <table><tbody>
+                    <div class="o_table_wrapper"><table><tbody>
                     <tr><td>A1</td><td>B1</td><td>C1</td><td>D1</td><td>E1</td></tr>
                     <tr><td>A2</td><td>B2</td><td>C2</td><td>D2</td><td>E2</td></tr>
                     <tr><td>A3</td><td>B3</td><td>
@@ -3641,8 +3740,8 @@ describe("keyboard navigation with multiline", () => {
                     </td><td>D3</td><td>E3</td></tr>
                     <tr><td>A4</td><td>B4</td><td>C4</td><td>D4</td><td>E4</td></tr>
                     <tr><td>A5</td><td>B5</td><td>[]C5</td><td>D5</td><td>E5</td></tr>
-                    </tbody></table>
-                    <p data-selection-placeholder=""><br></p>
+                    </tbody></table></div>
+                    <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
                 `)
             );
         });

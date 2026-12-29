@@ -4,7 +4,7 @@
     <template id="profile_access_denied" inherit_id="website_profile.profile_access_denied">
         <xpath expr="//div[@id='profile_access_denied_return_link_container']" position="inside">
             <t t-if="request.params.get('channel_id')">
-                <p><a t-attf-href="/slides/course-#{request.params.get('channel_id')}" class="o_translate_inline">Return to the course.</a></p>
+                <p><a t-attf-href="/slides/course-#{request.params.get('channel_id')}">Return to the course.</a></p>
             </t>
         </xpath>
     </template>
@@ -18,12 +18,12 @@
                     <div t-elif="env.user == user" class="text-muted d-inline-block">
                         Go through all its content to see a Course in this section. <br />
                         <a href="/slides/" class="btn-link">
-                            <i class="oi" data-icon="arrow_forward"></i> Start Learning
+                            <i class="oi" data-icon="arrow_forward" role="img" aria-hidden="true"></i> Start Learning
                         </a>
                     </div>
                     <div t-else="" class="text-muted d-inline-block">No completed courses yet!</div>
                     <div t-if="env.user != user" class="text-end d-inline-block pull-right">
-                        <a href="/slides" class="btn btn-link btn-sm"><i class="oi me-1" data-icon="east"/>All Courses</a>
+                        <a href="/slides" class="btn btn-link btn-sm"><i class="oi me-1" data-icon="east" role="img" aria-hidden="true"/>All Courses</a>
                     </div>
                 </div>
                 <div class="mb32">
@@ -31,8 +31,8 @@
                     <t t-if="courses_ongoing" t-call="website_slides.display_course" courses="courses_ongoing"/>
                      <p t-elif="env.user == user" class="text-muted">
                         All the courses you attend will appear here. <br />
-                        <a href="/slides/" class="btn-link o_translate_inline">
-                            <i class="oi" data-icon="arrow_forward"></i> Start Learning
+                        <a href="/slides/" class="btn-link">
+                            <i class="oi" data-icon="arrow_forward" role="img" aria-hidden="true"></i> Start Learning
                         </a>
                     </p>
                     <p t-else="" class="text-muted">No ongoing courses yet!</p>

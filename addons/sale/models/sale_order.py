@@ -2,6 +2,7 @@
 # ruff: noqa: PLW0642
 
 import json
+import math
 from datetime import timedelta
 from itertools import groupby
 
@@ -101,7 +102,7 @@ class SaleOrder(models.Model):
     )
     has_archived_products = fields.Boolean(compute="_compute_has_archived_products")
 
-    client_order_ref = fields.Char(string="Customer Reference", copy=False)
+    client_order_ref = fields.Char(string="Customer Reference", copy=False, index="trigram")
     create_date = fields.Datetime(  # Override of default create_date field from ORM
         string="Creation Date", index=True, readonly=True
     )
@@ -125,7 +126,7 @@ class SaleOrder(models.Model):
         help="Reference of the document that generated this sales order request",
     )
     reference = fields.Char(
-        string="Payment Ref.", help="The payment communication of this sale order.", copy=False
+        string="Payment Ref.", help="The payment reference of this sale order.", copy=False
     )
     pending_email_template_id = fields.Many2one(
         string="Pending Email Template",
@@ -167,7 +168,8 @@ class SaleOrder(models.Model):
 
     validity_date = fields.Date(
         string="Expiration",
-        help="Validity of the quotation. After this date, you will no longer be able to sign and pay it.",
+        help="Validity of the quotation. After this date, you will no longer be able to sign and"
+        " pay it.",
         compute="_compute_validity_date",
         store=True,
         readonly=False,
@@ -247,7 +249,7 @@ class SaleOrder(models.Model):
         readonly=False,
         precompute=True,
         check_company=True,  # Unrequired company
-        domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
+        ui_domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
     )
     preferred_payment_method_line_id = fields.Many2one(
         comodel_name="account.payment.method.line",
@@ -257,7 +259,7 @@ class SaleOrder(models.Model):
         precompute=True,
         readonly=False,
         check_company=True,
-        domain="[('payment_type', '=', 'inbound'), ('company_id', '=', company_id)]",
+        domain=[("payment_type", "=", "inbound")],
     )
     pricelist_id = fields.Many2one(
         comodel_name="product.pricelist",
@@ -268,7 +270,7 @@ class SaleOrder(models.Model):
         precompute=True,
         check_company=True,  # Unrequired company
         tracking=1,
-        domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
+        ui_domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
         help="If you change the pricelist, the prices of all order lines will be updated"
         " accordingly.",
     )
@@ -276,6 +278,7 @@ class SaleOrder(models.Model):
         comodel_name="res.currency",
         compute="_compute_currency_id",
         store=True,
+        readonly=False,
         precompute=True,
         ondelete="restrict",
     )
@@ -313,7 +316,7 @@ class SaleOrder(models.Model):
         check_company=True,  # Unrequired company
         tracking=True,
         index=True,
-        domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
+        ui_domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
     )
     incoterm = fields.Many2one(
         comodel_name="account.incoterms",
@@ -349,9 +352,18 @@ class SaleOrder(models.Model):
     amount_total = fields.Monetary(
         string="Total", store=True, compute="_compute_amounts", tracking=4
     )
-    amount_to_invoice = fields.Monetary(
-        string="Un-invoiced Balance", compute="_compute_amount_to_invoice"
+    margin = fields.Monetary(
+        string="Margin", compute="_compute_margin", store=True, groups="base.group_user"
     )
+    margin_percent = fields.Float(
+        string="Margin (%)",
+        compute="_compute_margin",
+        store=True,
+        groups="base.group_user",
+        aggregator=None,
+    )
+    amount_to_pay = fields.Monetary(string="Amount to Pay", compute="_compute_amount_to_pay")
+    amount_to_invoice = fields.Monetary(string="To Invoice", compute="_compute_amount_to_invoice")
     amount_invoiced = fields.Monetary(string="Already invoiced", compute="_compute_amount_invoiced")
 
     invoice_count = fields.Integer(string="Invoice Count", compute="_get_invoiced")
@@ -407,6 +419,12 @@ class SaleOrder(models.Model):
         " 'done' or 'authorized' and linked to this order.",
         compute="_compute_amount_paid",
         compute_sudo=True,
+    )
+    amount_unpaid = fields.Monetary(
+        string="Amount Remaining",
+        help="Amount left to pay to avoid double payment or double invoicing.",
+        compute="_compute_amount_unpaid",
+        store=True,
     )
 
     # UTMs - enforcing the fact that we want to 'set null' when relation is unlinked
@@ -732,6 +750,15 @@ class SaleOrder(models.Model):
             order.amount_tax = tax_totals["tax_amount_currency"]
             order.amount_total = tax_totals["total_amount_currency"]
 
+    @api.depends("amount_total")
+    def _compute_amount_to_pay(self):
+        """Compute the amount paid online to settle the order, the order total by default.
+
+        Override to charge another amount upfront, e.g. only the prorated first period of a subscription
+        """
+        for order in self:
+            order.amount_to_pay = order.amount_total
+
     def _add_base_lines_for_early_payment_discount(self):
         """Add the necessary lines in case of mixed early payment discount.
 
@@ -788,7 +815,7 @@ class SaleOrder(models.Model):
         # directly linked to the SO.
         for order in self:
             invoices = order.order_line.invoice_lines.move_id.filtered(
-                lambda r: r.move_type in ("out_invoice", "out_refund")
+                lambda r: r.move_type in ("out_invoice", "out_refund", "out_receipt")
             )
             order.invoice_ids = invoices
             order.invoice_count = len(invoices)
@@ -820,7 +847,7 @@ class SaleOrder(models.Model):
                     (
                         "order_line",
                         "not any",
-                        [("invoice_lines.move_id.move_type", "in", ("out_invoice", "out_refund"))],
+                        [("invoice_lines.move_id.move_type", "in", ("out_invoice", "out_refund", "out_receipt"))],
                     )
                 ]
                 if len(value) == 1:
@@ -835,7 +862,7 @@ class SaleOrder(models.Model):
                         JOIN account_move_line aml ON aml.id = soli_rel.invoice_line_id
                         JOIN account_move am ON am.id = aml.move_id
                     WHERE
-                        am.move_type in ('out_invoice', 'out_refund') AND
+                        am.move_type in ('out_invoice', 'out_refund', 'out_receipt') AND
                         am.id = ANY(%s)
                     """,
                     list(value),
@@ -848,7 +875,7 @@ class SaleOrder(models.Model):
                 "order_line.invoice_lines",
                 "any",
                 [
-                    ("move_id.move_type", "in", ("out_invoice", "out_refund")),
+                    ("move_id.move_type", "in", ("out_invoice", "out_refund", "out_receipt")),
                     ("move_id", operator, value),
                 ],
             )
@@ -916,12 +943,32 @@ class SaleOrder(models.Model):
             )
             trans.has_authorized_transaction_ids = bool(trans.authorized_transaction_ids)
 
-    @api.depends("transaction_ids")
+    @api.depends("transaction_ids.state", "transaction_ids.amount")
     def _compute_amount_paid(self):
         """Sum of the amount paid through all transactions for this SO."""
         for order in self:
             order.amount_paid = sum(
                 tx.amount for tx in order.transaction_ids if tx.state in ("authorized", "done")
+            )
+
+    @api.depends("amount_total", "amount_paid", "amount_invoiced", "transaction_ids.invoice_ids")
+    def _compute_amount_unpaid(self):
+        for order in self:
+            online_payments_invoices = order.transaction_ids.filtered(
+                lambda tx: tx.state in {"authorized", "done"}
+            ).invoice_ids
+            offline_invoice_lines = order.order_line.invoice_lines.filtered(
+                lambda line: (
+                    line.parent_state in {"draft", "posted"}
+                    and line.move_id not in online_payments_invoices
+                )
+            )
+            offline_invoice_amount = sum(
+                math.copysign(line.price_total, -line.balance) for line in offline_invoice_lines
+            )
+
+            order.amount_unpaid = max(
+                order.amount_total - order.amount_paid - offline_invoice_amount, 0
             )
 
     def _get_advantages(self):
@@ -1029,6 +1076,8 @@ class SaleOrder(models.Model):
             "state",
         ])
 
+        accessible_orders = self.env["sale.order"]._search([])
+
         result = self.env.execute_query(
             SQL(
                 """
@@ -1044,10 +1093,12 @@ class SaleOrder(models.Model):
                         sale_order.origin = duplicate_order.name
                         OR sale_order.client_order_ref = duplicate_order.client_order_ref
                        )
+                   AND duplicate_order.id IN %(accessible_orders)s
                  WHERE sale_order.id IN %(orders)s
               GROUP BY sale_order.id
             """,
                 orders=tuple(orders.ids),
+                accessible_orders=accessible_orders.subselect(),
             )
         )
         return {order_id: set(duplicate_ids) for order_id, duplicate_ids in result}
@@ -1120,6 +1171,7 @@ class SaleOrder(models.Model):
                 record.tax_country_id = record.company_id.account_fiscal_country_id
 
     @api.depends("order_line.amount_to_invoice")
+    @api.depends_context("credit_limit")
     def _compute_amount_to_invoice(self):
         for order in self:
             order.amount_to_invoice = sum(order.order_line.mapped("amount_to_invoice"))
@@ -1161,8 +1213,31 @@ class SaleOrder(models.Model):
                 company=order.company_id,
             )
 
+    @api.depends("order_line.margin", "amount_untaxed")
+    def _compute_margin(self):
+        if not all(self._ids):
+            for order in self:
+                order.margin = sum(order.order_line.mapped("margin"))
+                order.margin_percent = order.amount_untaxed and order.margin / order.amount_untaxed
+        else:
+            # On batch records recomputation (e.g. at install), compute the margins
+            # with a single read_group query for better performance.
+            # This isn't done in an onchange environment because (part of) the data
+            # may not be stored in database (new records or unsaved modifications).
+            grouped_order_lines_data = self.env["sale.order.line"]._read_group(
+                [("order_id", "in", self.ids)], ["order_id"], ["margin:sum"]
+            )
+            mapped_data = {order.id: margin for order, margin in grouped_order_lines_data}
+            for order in self:
+                order.margin = mapped_data.get(order.id, 0.0)
+                order.margin_percent = order.amount_untaxed and order.margin / order.amount_untaxed
+
     @api.depends(
-        "order_line", "order_line.discount", "order_line.price_unit", "order_line.product_uom_qty"
+        "margin",
+        "order_line",
+        "order_line.discount",
+        "order_line.price_unit",
+        "order_line.product_uom_qty",
     )
     def _compute_extra_total_fields(self):
         for order in self:
@@ -1172,6 +1247,13 @@ class SaleOrder(models.Model):
                 basic_group["lines"].append({
                     "label": self.env._("Total Advantage"),
                     "value": abs(incl),
+                })
+            if order.margin:
+                basic_group["lines"].append({
+                    "label": self.env._(
+                        "Margin (%(percent).0f%%)", percent=order.margin_percent * 100
+                    ),
+                    "value": order.margin,
                 })
 
             order.extra_total_fields = [basic_group]
@@ -1193,9 +1275,6 @@ class SaleOrder(models.Model):
 
     @api.depends("partner_id.name", "partner_id.sale_warn_msg", "order_line.sale_line_warn_msg")
     def _compute_sale_warning_text(self):
-        if not self.env.user.has_group("sale.group_warning_sale"):
-            self.sale_warning_text = ""
-            return
         for order in self:
             warnings = OrderedSet()
             if partner_msg := order.partner_id.sale_warn_msg:
@@ -1329,8 +1408,13 @@ class SaleOrder(models.Model):
         # DO NOT ADD the `pricelist_id` as dependency to the order lines compute methods as it
         # would trigger unwanted recomputations as the orm recomputes all depending fields
         # regardless of whether the field was effectively modified.
-        if self.order_line:
+        if self.order_line and not self.env.context.get("sale_onchange_first_call"):
             self._recompute_prices()
+
+    @api.onchange("currency_id")
+    def _onchange_currency_id_recompute_prices(self):
+        if self.order_line:
+            self.with_context(sale_keep_discount=True)._recompute_prices()
 
     @api.onchange("prepayment_amount")
     def _onchange_prepayment_amount(self):
@@ -1480,6 +1564,7 @@ class SaleOrder(models.Model):
             "name": self.env._("Discount"),
             "type": "ir.actions.act_window",
             "res_model": "sale.order.discount",
+            "views": [(False, "form")],
             "view_mode": "form",
             "target": "new",
         }
@@ -1508,9 +1593,6 @@ class SaleOrder(models.Model):
             "proforma": self.env.context.get("proforma", False),
         }
 
-        for order in self:
-            order._portal_ensure_token()
-
         if len(self) > 1:
             ctx["default_composition_mode"] = "mass_mail"
         else:
@@ -1519,6 +1601,9 @@ class SaleOrder(models.Model):
                 mail_template = self._find_mail_template()
                 if mail_template:
                     ctx.update({"default_template_id": mail_template.id, "mark_so_as_sent": True})
+            else:
+                for order in self:
+                    order._portal_ensure_token()
 
         action = {
             "name": self.env._("Send"),
@@ -1533,7 +1618,7 @@ class SaleOrder(models.Model):
         if (
             self.env.context.get("check_document_layout")
             and not self.env.context.get("discard_logo_check")
-            and self.env.is_admin()
+            and (self.env.su or self.env.user._is_admin())
             and not self.env.company.external_report_layout_id
         ):
             layout_action = self.env["ir.actions.report"]._action_configure_external_report_layout(
@@ -1619,6 +1704,17 @@ class SaleOrder(models.Model):
 
         return True
 
+    def _action_confirm_demo(self):
+        """ Reset already-confirmed demo SOs (and remove their demo invoices) before
+        confirming so reinstallation of downstream modules cleanly regenerates demo data. """
+        orders_to_reset = self.filtered(lambda so: so.state not in ('draft', 'sent'))
+        if orders_to_reset:
+            if invoices := orders_to_reset.invoice_ids:
+                invoices.filtered(lambda m: m.state == 'posted').button_draft()
+                invoices.with_context(force_delete=True).unlink()
+            orders_to_reset.with_context(tracking_disable=True).write({'state': 'draft'})
+        return self.action_confirm()
+
     def _should_be_locked(self):
         self.ensure_one()
         # Public user can confirm SO, so we check the group on any record creator.
@@ -1690,12 +1786,17 @@ class SaleOrder(models.Model):
         cron = self.env.ref("sale.send_pending_emails_cron", raise_if_not_found=False)
         cron_enabled = cron and cron.sudo().active
         if async_send and cron_enabled and allow_deferred_sending:
+            if self.pending_email_template_id and mail_template == self.env.ref(
+                'sale.mail_template_sale_payment_executed', raise_if_not_found=False
+            ):
+                # Only one email can wait, and the waiting one is what the customer expects.
+                return
             # Schedule the email to be sent asynchronously.
             self.pending_email_template_id = mail_template
             cron._trigger()
         else:  # Async emails are disabled, either by the user or we are in the cron job.
             # Send the email synchronously.
-            self.with_context(force_send=True).message_post_with_source(
+            self.with_context(mail_notify_force_send=True).message_post_with_source(
                 mail_template,
                 email_layout_xmlid="mail.mail_notification_light",
                 subtype_xmlid="mail.mt_comment",
@@ -1785,6 +1886,8 @@ class SaleOrder(models.Model):
         lines_to_recompute = self._get_update_prices_lines()
         lines_to_recompute.invalidate_recordset(["pricelist_item_id"])
         lines_to_recompute.with_context(force_price_recomputation=True)._compute_price_unit()
+        if self.env.context.get("sale_keep_discount"):
+            return
         # Special case: we want to overwrite the existing discount on _recompute_prices call
         # i.e. to make sure the discount is correctly reset
         # if pricelist rule is different than when the price was first computed.
@@ -1801,6 +1904,9 @@ class SaleOrder(models.Model):
             "res_id": self.id,
             "views": [(False, "form")],
         }
+
+    def _get_order_creation_context(self):
+        return {}
 
     # INVOICING #
 
@@ -1911,6 +2017,7 @@ class SaleOrder(models.Model):
             "fiscal_position_id",
             "invoice_incoterm_id",
             "incoterm_location",
+            "document_tax_mode",
         ]
 
     def _nothing_to_invoice_error_message(self):
@@ -1929,7 +2036,7 @@ class SaleOrder(models.Model):
 
     def _get_update_prices_lines(self):
         """Determine the lines whose prices should be recomputed on pricelist change."""
-        return self.order_line.filtered(lambda line: not line.display_type)
+        return self.order_line.filtered(lambda line: not line.display_type and line.product_id)
 
     def _get_invoiceable_lines(self, final=False):
         """Return the invoiceable lines for order `self`."""
@@ -2274,15 +2381,12 @@ class SaleOrder(models.Model):
         self.ensure_one()
         payment_utils.check_rights_on_recordset(self)
 
-        # In sudo mode to bypass the checks on the rights on the transactions.
-        return self.sudo().transaction_ids.action_capture()
-
-    def payment_action_void(self):
-        """Void all transactions linked to this sale order."""
-        payment_utils.check_rights_on_recordset(self)
-
-        # In sudo mode to bypass the checks on the rights on the transactions.
-        self.sudo().authorized_transaction_ids.action_void()
+        return (
+            self
+            .sudo()  # To bypass the checks on the rights on the transactions
+            .transaction_ids.with_context(suggested_amount=self.amount_total)
+            .action_capture()
+        )
 
     def get_portal_last_transaction(self):
         self.ensure_one()
@@ -2315,7 +2419,8 @@ class SaleOrder(models.Model):
 
         prepayment_amount = self._get_prepayment_required_amount()
         if self.state in ("draft", "sent") and self.prepayment_percent > 0:
-            suggested_amount = prepayment_amount  # Suggest the amount needed to confirm the quote.
+            # Suggest the amount needed to confirm the quote.
+            suggested_amount = max(prepayment_amount - self.amount_paid, 0)
         else:  # The order is confirmed or doesn't require payment.
             suggested_amount = max(self.amount_total - self.amount_paid, 0.0)
         return {
@@ -2380,6 +2485,7 @@ class SaleOrder(models.Model):
         - it is not expired;
         - the prepayment percent is strictly positive;
         - the total amount is strictly positive.
+        - confirmation amount is not reached
 
         Note: self.ensure_one()
 
@@ -2392,6 +2498,7 @@ class SaleOrder(models.Model):
             and not self.is_expired
             and self.prepayment_percent > 0
             and self.amount_total > 0
+            and not self._is_confirmation_amount_reached()
         )
 
     def _get_portal_return_action(self):
@@ -2421,11 +2528,6 @@ class SaleOrder(models.Model):
         return f"{self.type_name} {self.name}"
 
     # === CORE METHODS OVERRIDES ===#
-
-    @api.model
-    def get_empty_list_help(self, help_message):
-        self = self.with_context(empty_list_help_document_name=self.env._("sale order"))
-        return super().get_empty_list_help(help_message)
 
     def _compute_field_value(self, field):
         if field.name != "invoice_status" or self.env.context.get("mail_activity_automation_skip"):
@@ -2584,7 +2686,26 @@ class SaleOrder(models.Model):
 
         if self.prepayment_percent == 0:
             return 0
-        return self.currency_id.round(self.amount_total * self.prepayment_percent)
+        return self.currency_id.round(self.amount_to_pay * self.prepayment_percent)
+
+    def _is_confirmation_amount_reached(self):
+        """Return whether `self.amount_paid` is higher than the prepayment required amount.
+
+        Note: self.ensure_one()
+
+        If no prepayment is required, the full amount must be paid to prevent partial (e.g., split)
+        payments from confirming the order.
+
+        :return: Whether `self.amount_paid` is higher than the prepayment required amount.
+        :rtype: bool
+        """
+        self.ensure_one()
+        if not self.prepayment_percent:
+            return self._is_paid()
+        amount_comparison = self.currency_id.compare_amounts(
+            self._get_prepayment_required_amount(), self.amount_paid
+        )
+        return amount_comparison <= 0
 
     def _generate_downpayment_invoices(self):
         """Generate invoices as down payments for sale order.
@@ -2597,8 +2718,8 @@ class SaleOrder(models.Model):
         for order in self:
             downpayment_wizard = order.env["sale.advance.payment.inv"].create({
                 "sale_order_ids": order,
-                "advance_payment_method": "fixed",
-                "fixed_amount": self.env.context.get("downpayment_fixed_amount", order.amount_paid),
+                "advance_payment_method": "downpayment",
+                "amount": self.env.context.get("downpayment_fixed_amount", order.amount_paid),
             })
             generated_invoices |= downpayment_wizard._create_invoices(order)
 
@@ -2644,27 +2765,15 @@ class SaleOrder(models.Model):
     def _get_catalog_currency(self):
         return self.currency_id or super()._get_catalog_currency()
 
-    def _get_product_catalog_domain(self):
-        return super()._get_product_catalog_domain() & Domain("sale_ok", "=", True)
-
-    def _get_product_price_type(self) -> str:
-        """Specify the price type that should be computed as product 'price' in the catalog."""
-        self.ensure_one()
-        # Disable the default price computation as the pricelist should be considered instead
-        return ""
-
-    def _get_product_catalog_order_data(self, products, **kwargs):
-        res = super()._get_product_catalog_order_data(products, **kwargs)
-        prices = self.pricelist_id._get_products_price(
+    def _get_product_catalog_default_prices(self, products, **kwargs) -> dict:
+        # Override the default price computation to consider the pricelist prices instead.
+        return self.pricelist_id._get_products_price(
             quantity=1.0,
             products=products,
-            currency=self.currency_id,
+            currency=self._get_catalog_currency(),
             date=self.date_order,
             **kwargs,
         )
-        for product in products:
-            res[product.id]["price"] = prices.get(product.id)
-        return res
 
     def _is_readonly(self) -> bool:
         """Return whether the sale order is read-only or not based on the state or the lock status.
@@ -2676,20 +2785,9 @@ class SaleOrder(models.Model):
 
     def _get_product_catalog_product_data(self, product, **kwargs) -> dict:
         product_data = super()._get_product_catalog_product_data(product, **kwargs)
-        has_warning_group = self.env["res.groups"]._is_feature_enabled("sale.group_warning_sale")
-        if product.sale_line_warn_msg and has_warning_group:
+        if product.sale_line_warn_msg:
             product_data.update(warning=product.sale_line_warn_msg)
         return product_data
-
-    def _get_product_catalog_default_unit_price(self, product, uom, **kwargs):
-        return self.pricelist_id._get_product_price(
-            product=product,
-            quantity=1.0,
-            currency=self.currency_id,
-            uom=uom,
-            date=self.date_order,
-            **kwargs,
-        )
 
     def _has_sections(self) -> bool:
         return True
@@ -2715,17 +2813,49 @@ class SaleOrder(models.Model):
 
     # === TOOLING ===#
 
-    def _is_paid(self):
-        """Return whether the sale order is paid or not based on the linked transactions.
+    def _is_partially_paid(self):
+        """Return whether the sales order has a confirmed partial payment.
 
-        A sale order is considered paid if the sum of all the linked transaction is equal to or
-        higher than `self.amount_total`.
+        The order is not considered "partially" paid if it's fully paid.
 
-        :return: Whether the sale order is paid or not.
+        :return: Whether the order is partially paid
         :rtype: bool
         """
         self.ensure_one()
-        return self.currency_id.compare_amounts(self.amount_paid, self.amount_total) >= 0
+
+        if self.state == "cancel":
+            return False  # Allow resetting the cart when it's canceled from the backend
+
+        if self._is_paid():
+            return False
+
+        return any(self.transaction_ids.filtered(lambda tx: tx.state in {"authorized", "done"}))
+
+    def _is_paid(self):
+        """Return whether the sale order is paid or not based on the linked transactions.
+
+        A sales order is considered paid if the sum of all the paid (i.e., `authorized` or `done`)
+        transactions' amount is equal to or higher than the amount to pay.
+
+        :return: Whether the order is considered paid
+        :rtype: bool
+        """
+        self.ensure_one()
+        return self.currency_id.compare_amounts(self.amount_paid, self.amount_to_pay) >= 0
+
+    def _check_not_partially_paid(self):
+        """Check if the order is partially paid, and raises an error if so.
+
+        :rtype: None
+        :raise UserError: If the error is partially paid
+        """
+        if self._is_partially_paid():
+            raise UserError(
+                self.env._(
+                    "It seems that there is already a payment in progress for your order; you can't"
+                    " modify it anymore."
+                )
+            )
 
     def _get_lang(self):
         self.ensure_one()
@@ -2744,28 +2874,6 @@ class SaleOrder(models.Model):
             }
         ]
 
-    @api.model
-    def batch_onchange_sol(self, lines_data, order_changes, fields_spec):
-        """Batch `sale.order.line` onchange calls into a single RPC.
-
-        :param dict lines_data: {line_id: {"ids", "changes", "field_name"}}, one entry per line
-        :param dict fields_spec: onchange fields spec, shared by every line
-        :return: {line_id: recomputed values}
-        :rtype: dict
-        """
-        SaleOrderLine = self.env["sale.order.line"]
-        result = {}
-        for line_id, data in lines_data.items():
-            onchange_values = {**data["changes"], **order_changes}
-            values = (
-                SaleOrderLine
-                .browse(data["ids"])
-                .onchange(onchange_values, data["changed_fields"], fields_spec)
-                .get("value", {})
-            )
-            result[line_id] = values
-        return result
-
     # For `sale_management`, to control optional products on portal
     def _can_be_edited_on_portal(self):
         self.ensure_one()
@@ -2774,7 +2882,7 @@ class SaleOrder(models.Model):
     # === DASHBOARD METHODS ===#
 
     @api.model
-    def retrieve_sale_dashboard(self, period_days):
+    def retrieve_sale_dashboard(self, domain=None, period_days=7):
         """Retrieve statistics for the Sales dashboard for a given period (number of days).
 
         :param int period_days: The number of days used to filter orders.
@@ -2788,7 +2896,14 @@ class SaleOrder(models.Model):
             "to_fulfill": 0,
             "to_confirm": 0,
             "to_invoice": 0,
-            "currency_id": self.env.company.currency_id.id,
+            "cards": {
+                "to_confirm": {"label": self.env._("To Confirm"), "title": self.env._("Orders to Confirm")},
+                "to_fulfill": {"label": self.env._("To Deliver"), "title": self.env._("Orders to Deliver")},
+                "to_invoice": {"label": self.env._("To Invoice"), "title": self.env._("Orders to Invoice")},
+                "to_upsell": {"label": self.env._("To Upsell"), "title": self.env._("Orders to Upsell")},
+                "orders": {"label": self.env._("Sales Orders")},
+                "sales_amount": {"label": self.env._("Sales Revenue")},
+            },
         }
 
         confirmed_domain = Domain("state", "=", "sale")
@@ -2797,6 +2912,9 @@ class SaleOrder(models.Model):
         previous_totals = self._get_sale_period_totals(period_days, confirmed_domain, previous=True)
 
         self._fill_dashboard_gains(dashboard_data, current_totals, previous_totals)
+        dashboard_data["sales_amount"]["total"] = format_amount(
+            self.env, dashboard_data["sales_amount"]["total"], self.env.company.currency_id,
+        )
 
         dashboard_data.update({
             "to_upsell": self.search_count(

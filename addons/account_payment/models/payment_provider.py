@@ -23,7 +23,7 @@ class PaymentProvider(models.Model):
         compute='_compute_journal_id',
         inverse='_inverse_journal_id',
         check_company=True,
-        domain='[("type", "=", "bank")]',
+        ui_domain='[("type", "=", "bank")]',
         copy=False,
     )
     available_pricelist_ids = fields.Many2many(
@@ -51,7 +51,7 @@ class PaymentProvider(models.Model):
         if not self.journal_id:
             if pay_method_line:
                 pay_method_line.unlink()
-                return
+            return
 
         if not pay_method_line:
             pay_method_line = self.env['account.payment.method.line'].search(
@@ -79,6 +79,7 @@ class PaymentProvider(models.Model):
                 [
                     *self.env['account.payment.method.line']._check_company_domain(self.company_id),
                     ('code', '=', self._get_code()),
+                    ('payment_account_id', '!=', False),
                 ],
                 limit=1,
             )
@@ -112,7 +113,7 @@ class PaymentProvider(models.Model):
             else:
                 domain = provider._get_journal_domain()
                 provider.journal_id = self.env["account.journal"].search(domain, limit=1)
-                if provider.id:
+                if provider.id and not self.env.cr.readonly:
                     provider._ensure_payment_method_line()
 
     def _get_journal_domain(self):

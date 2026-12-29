@@ -34,6 +34,7 @@ self.addEventListener("fetch", (event) => {
         url.includes("extension") ||
         url.includes("web/dataset") ||
         url.includes("Cashdro3WS/index3.php") ||
+        event.request.headers.get("X-No-SW-Cache") ||
         event.request.method !== "GET"
     ) {
         return;
@@ -45,7 +46,7 @@ self.addEventListener("fetch", (event) => {
 // Handle notification
 self.addEventListener("message", (event) => {
     const data = event.data;
-    if (data.urlsToCache && navigator.onLine) {
+    if (data.urlsToCache) {
         for (const url of data.urlsToCache) {
             cacheResources({ request: { url } });
         }

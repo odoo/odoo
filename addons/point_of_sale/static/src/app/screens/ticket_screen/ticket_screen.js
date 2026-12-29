@@ -1,6 +1,5 @@
 import { useLayoutEffect } from "@web/owl2/utils";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
 import { parseDate, parseDateTime, serializeDate, serializeDateTime } from "@web/core/l10n/dates";
 import { parseFloat } from "@web/views/fields/parsers";
 import { _t } from "@web/core/l10n/translation";
@@ -13,6 +12,7 @@ import { Orderline } from "@point_of_sale/app/components/orderline/orderline";
 import { CenteredIcon } from "@point_of_sale/app/components/centered_icon/centered_icon";
 import { SearchBar } from "@point_of_sale/app/screens/ticket_screen/search_bar/search_bar";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { useBarcodeReader } from "@point_of_sale/app/hooks/barcode_reader_hook";
 import {
     Component,
     onMounted,
@@ -58,6 +58,7 @@ export const ticketScreenProps = {
     reuseSavedUIState: t.boolean().optional(false),
     stateOverride: t.object().optional(),
     ui: t.object().optional({}),
+    orderUuid: t.string().optional(),
 };
 
 export class TicketScreen extends Component {
@@ -82,13 +83,17 @@ export class TicketScreen extends Component {
 
     setup() {
         this.pos = usePos();
-        this.ui = useService("ui");
-        this.dialog = useService("dialog");
+        this.ui = this.pos.ui;
+        this.dialog = this.pos.dialog;
+        this.notification = this.pos.notification;
         this.numberBuffer = usePlugin(PosNumberBufferPlugin);
         this.doPrint = useTrackedAsync((_selectedSyncedOrder) => this.print(_selectedSyncedOrder));
         this.numberBuffer.use({
             triggerAtInput: (event) => this._onUpdateSelectedOrderline(event),
             useWithBarcode: true,
+        });
+        useBarcodeReader({
+            order: (parsedBarcode) => this.onClickScanOrder(parsedBarcode.code),
         });
 
         this.state = proxy({
@@ -143,8 +148,15 @@ export class TicketScreen extends Component {
     }
     onMounted() {
         setTimeout(() => {
-            // Show updated list of synced orders when going back to the screen.
-            this.onFilterSelected(this.state.filter);
+            const scannedOrder =
+                this.props.orderUuid &&
+                this.pos.models["pos.order"].getBy("uuid", this.props.orderUuid);
+            if (scannedOrder) {
+                this.selectScannedOrder(scannedOrder);
+            } else {
+                // Show updated list of synced orders when going back to the screen.
+                this.onFilterSelected(this.state.filter);
+            }
         });
     }
     clearOrderTimers() {
@@ -221,26 +233,47 @@ export class TicketScreen extends Component {
         );
     }
     async onClickScanOrder(qrcode) {
-        if (qrcode) {
-            const uuid = new URL(qrcode).searchParams.get("order_uuid");
-            const orders = await this.pos.data.loadServerOrders([["uuid", "=", uuid]]);
-            const order = orders[0];
-            if (order) {
-                this.state.filter = "SYNCED";
-                this.setSelectedOrder(order);
-                this.pos.scanning = !this.pos.scanning;
-            } else {
-                this.env.services.notification.add(_t("Invalid QR Code! Please, Scan again!"), {
-                    type: "warning",
-                });
-            }
-        } else {
+        if (!qrcode) {
             this.env.services.notification.add(_t("Please, Scan again!"), {
                 type: "warning",
             });
+            return;
         }
+        const uuid = this.pos.getScannedOrderUuid(qrcode);
+        const order = uuid && (await this.pos.loadScannedOrder(uuid));
+        if (!order) {
+            this.env.services.notification.add(_t("Invalid QR Code! Please, Scan again!"), {
+                type: "warning",
+            });
+            return;
+        }
+        this.pos.ui.stopCameraScan();
+        if (!order.finalized) {
+            await this.setOrder(order);
+            return;
+        }
+        await this.selectScannedOrder(order);
+    }
+    async selectScannedOrder(order) {
+        // Reset what could hide the scanned order from the list
+        this.state.selectedPreset = null;
+        this.state.search = { fieldName: this.state.search.fieldName, searchTerm: "" };
+        this.state.page = 1;
+
+        const filter = this.isOrderCancelled(order)
+            ? "CANCELLED"
+            : this.isOrderDoneOrPaid(order) && order.getScreenData().name !== "TipScreen"
+            ? "SYNCED"
+            : "ACTIVE_ORDERS";
+        await this.onFilterSelected(filter);
+        const index = this.getSortedOrderList().findIndex((o) => o.uuid === order.uuid);
+        this.state.page = Math.floor(Math.max(index, 0) / this.state.nbrByPage) + 1;
+        this.setSelectedOrder(order);
     }
     async onSearch(search) {
+        if (this.pos.getScannedOrderUuid(search.searchTerm)) {
+            return this.onClickScanOrder(search.searchTerm);
+        }
         this.state.search = search;
         this.state.page = 1;
         await this._updateSyncedOrders();
@@ -276,10 +309,7 @@ export class TicketScreen extends Component {
         });
     }
     async onClickReprintAll(order) {
-        const printingChanges = order.lastPrints;
-        if (printingChanges.length) {
-            await this.pos.ticketPrinter.printOrderChanges({ order, opts: printingChanges });
-        }
+        await this.pos.ticketPrinter.reprintOrderChanges({ order });
     }
     async onNextPage() {
         if (this.state.page < this.getNbrPages()) {
@@ -298,6 +328,9 @@ export class TicketScreen extends Component {
         this.setSelectedOrder(order);
     }
     onClickOrderline(orderline) {
+        if (!this.pos.accessRight.canClickOrderLine) {
+            return;
+        }
         const order = this.getSelectedOrder();
         if (this.isOrderSynced) {
             // A refund line (one that already refunds another line) must not
@@ -327,16 +360,9 @@ export class TicketScreen extends Component {
             this.numberBuffer.reset();
         }
     }
-    onClickRefundOrderUid(orderUuid) {
-        // Open the refund order.
-        const refundOrder = this.pos.models["pos.order"].find((order) => order.uuid == orderUuid);
-        if (refundOrder) {
-            this.setOrder(refundOrder);
-        }
-    }
     _setToRefundDetail(toRefundDetail, buffer) {
         // When already linked to an order, do not modify the to refund quantity.
-        if (toRefundDetail.destionation_order_id) {
+        if (toRefundDetail.destination_order_uuid) {
             return this.numberBuffer.reset();
         }
 
@@ -476,7 +502,7 @@ export class TicketScreen extends Component {
         await this.addAdditionalRefundInfo(order, destinationOrder);
 
         this.postRefund(destinationOrder);
-        this.pos.ticket_screen_mobile_pane = "left";
+        this.pos.ui.setTicketScreenMobileDisplayMode("order");
         destinationOrder.setScreenData({ name: "PaymentScreen" });
         this.pos.navigate("PaymentScreen", { orderUuid: destinationOrder.uuid });
     }
@@ -497,8 +523,10 @@ export class TicketScreen extends Component {
     }
 
     async onDeleteOrder(order) {
-        await this.pos.onDeleteOrder(order);
-        this.setSelectedOrder(this.pos.getOrder());
+        const isDeleted = await this.pos.onDeleteOrder(order);
+        if (isDeleted && !this.getSelectedOrder()) {
+            this.setSelectedOrder(this.pos.getOrder());
+        }
     }
 
     postRefund(destinationOrder) {}
@@ -533,9 +561,9 @@ export class TicketScreen extends Component {
             (order.getScreenData().name === "" || this.state.filter === "SYNCED")
         );
     }
-    // Used to override inside `pos_hr`
+
     get showSubPads() {
-        return this.isOrderSynced;
+        return this.isOrderSynced && this.pos.accessRight.canShowPads;
     }
 
     // Used to override inside `l10n_cl_edi_pos`
@@ -548,6 +576,12 @@ export class TicketScreen extends Component {
     }
 
     getFilteredOrderList() {
+        return this.getSortedOrderList().slice(
+            (this.state.page - 1) * this.state.nbrByPage,
+            this.state.page * this.state.nbrByPage
+        );
+    }
+    getSortedOrderList() {
         const orderModel = this.pos.models["pos.order"];
         let orders =
             this.state.filter === "SYNCED"
@@ -615,11 +649,7 @@ export class TicketScreen extends Component {
             this.pos.screenState.ticketScreen.totalCount = orders.length;
             sortedOrders = sortOrders(orders, true);
         }
-
-        return sortedOrders.slice(
-            (this.state.page - 1) * this.state.nbrByPage,
-            this.state.page * this.state.nbrByPage
-        );
+        return sortedOrders;
     }
     get buttonClasses() {
         return this.getHasItemsToRefund() ? "btn-primary" : "btn-secondary disabled";
@@ -684,7 +714,7 @@ export class TicketScreen extends Component {
         const orders = this.pos.models["pos.order"].filter((o) => !o.finalized);
         return (
             (orders.length === 1 && orders[0].lines.length === 0) ||
-            (this.ui.isSmall && order != this.getSelectedOrder()) ||
+            (this.ui.isSmall() && order != this.getSelectedOrder()) ||
             this.isDefaultOrderEmpty(order) ||
             order.finalized ||
             order.payment_ids.some(
@@ -745,9 +775,6 @@ export class TicketScreen extends Component {
 
         return !this.pos.isProductQtyZero(total);
     }
-    switchPane() {
-        this.pos.switchPaneTicketScreen();
-    }
     /**
      * Find the empty order with the following priority:
      * - The empty order with the same parter as the provided.
@@ -760,7 +787,7 @@ export class TicketScreen extends Component {
         let emptyOrderForPartner = null;
         let emptyOrder = null;
         for (const order of this.pos.models["pos.order"].filter(
-            (order) => !order.finalized && !this.pos.syncingOrders.has(order.uuid)
+            (order) => !order.finalized && !this.pos.isOrderSyncing(order, false)
         )) {
             if (order.isEmptyOrder()) {
                 if (order.getPartner() === partner) {
@@ -850,14 +877,7 @@ export class TicketScreen extends Component {
     }
 
     async setOrder(order) {
-        if (this.pos.isOrderSyncing(order)) {
-            return;
-        }
-        if (this.pos.config.isShareable) {
-            await this.pos.syncAllOrders();
-        }
-        this.pos.setOrder(order);
-        this.pos.navigateToOrderScreen(order);
+        return await this.pos.openExistingOrder(order);
     }
 
     onClickNewOrder() {

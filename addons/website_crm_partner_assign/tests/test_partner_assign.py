@@ -22,20 +22,21 @@ from odoo.addons.website_crm_partner_assign.controllers.main import (
 
 class TestPartnerAssign(TransactionCase):
 
-    def setUp(self):
-        super(TestPartnerAssign, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.customer_uk = self.env['res.partner'].create({
+        cls.customer_uk = cls.env['res.partner'].create({
             'name': 'Nigel',
-            'country_id': self.env.ref('base.uk').id,
+            'country_id': cls.env.ref('base.uk').id,
             'city': 'Birmingham',
             'zip': 'B46 3AG',
             'street': 'Cannon Hill Park',
         })
-        self.lead_uk = self.env['crm.lead'].create({
+        cls.lead_uk = cls.env['crm.lead'].create({
             'type': 'opportunity',
             'name': 'Office Design and Architecture',
-            'partner_id': self.customer_uk.id
+            'partner_id': cls.customer_uk.id
         })
 
         def geo_find(addr, **kw):
@@ -45,7 +46,7 @@ class TestPartnerAssign(TransactionCase):
             }.get(addr)
 
         patcher = patch('odoo.addons.base_geolocalize.models.base_geocoder.BaseGeocoder.geo_find', wraps=geo_find)
-        self.startPatcher(patcher)
+        cls.startClassPatcher(patcher)
 
     def test_partner_assign(self):
         """ Test the automatic assignation using geolocalisation """
@@ -99,33 +100,34 @@ class TestPartnerAssign(TransactionCase):
 @tagged('lead_portal')
 class TestPartnerLeadPortal(TestCrmCommon, HttpCase):
 
-    def setUp(self):
-        super(TestPartnerLeadPortal, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
         # Partner Grade
-        self.grade = self.env['res.partner.grade'].create({
+        cls.grade = cls.env['res.partner.grade'].create({
             'name': "Grade Test",
             'partner_weight': 42,
             'sequence': 3,
         })
         # Integrating user/partner, having a salesman
-        self.user_portal = mail_new_test_user(
-            self.env, login='user_portal',
+        cls.user_portal = mail_new_test_user(
+            cls.env, login='user_portal',
             name='Patrick Portal', email='portal@test.example.com',
-            company_id=self.env.ref("base.main_company").id,
-            grade_id=self.grade.id,
-            user_id=self.user_sales_manager.id,
+            company_id=cls.env.ref("base.main_company").id,
+            grade_id=cls.grade.id,
+            user_id=cls.user_sales_manager.id,
             notification_type='email',
             groups='base.group_portal',
         )
 
         # New lead, assigned to the new portal
-        self.lead_portal = self.env['crm.lead'].create({
+        cls.lead_portal = cls.env['crm.lead'].create({
             'type': "lead",
             'name': "Test lead new",
             'user_id': False,
             'team_id': False,
             'description': "This is the description of the test new lead.",
-            'partner_assigned_id': self.user_portal.partner_id.id
+            'partner_assigned_id': cls.user_portal.partner_id.id
         })
 
     def test_partner_lead_accept(self):
@@ -189,14 +191,13 @@ class TestPartnerLeadPortal(TestCrmCommon, HttpCase):
         })
         opportunity = self.env['crm.lead'].browse(data['id'])
 
-        email_1 = 'test_partner@test.com'
+        origin_email = 'test_partner@test.com'
         test_user = self.env['res.users'].create({
             'name': 'test user',
             'login': 'user',
-            'email': email_1,
+            'email': origin_email,
         })
         test_partner = test_user.partner_id
-        test_partner.user_id = test_user
 
         with self.assertRaises(AccessError):
             opportunity.with_user(self.user_portal).write({
@@ -218,18 +219,24 @@ class TestPartnerLeadPortal(TestCrmCommon, HttpCase):
         opportunity.with_user(self.user_portal).update_lead_portal(update_values)
         self.assertEqual(opportunity.expected_revenue, 9999.0, "Portal user should be able to update revenue or other details via portal method")
 
-        email_2 = 'test_partner_updated@test.com'
-        opportunity.with_user(self.user_portal).update_contact_details_from_portal({
-            'email_from': email_2,
-        })
-        self.assertEqual(opportunity.email_from, email_2, 'Address email on the opportunity must be updated')
-        self.assertEqual(test_partner.email, email_1, 'Adress email on the partner should not be updated')
+        # `update_contact_details_from_portal` should not update partner's email address
 
+        # Lead linked to a user via a partner
+        new_email = 'test_partner_update1@test.com'
+        opportunity.with_user(self.user_portal).update_contact_details_from_portal({
+            'email_from': new_email,
+        })
+        self.assertEqual(opportunity.email_from, new_email, 'Address email on the opportunity must be updated')
+        self.assertEqual(test_partner.email, origin_email, 'Adress email on the partner should not be updated')
+
+        # Lead not linked to a user via a parter
+        new_email = 'test_partner_update2@test.com'
         test_user.unlink()
         opportunity.with_user(self.user_portal).update_contact_details_from_portal({
-            'email_from': email_2,
+            'email_from': new_email,
         })
-        self.assertEqual(test_partner.email, email_2, 'Adress email on the partner must be updated')
+        self.assertEqual(opportunity.email_from, new_email, 'Address email on the opportunity must be updated')
+        self.assertEqual(test_partner.email, origin_email, 'Adress email on the partner should not be updated')
 
         # Portal user must be able to write to the thread
         old_message_ids = opportunity.message_ids

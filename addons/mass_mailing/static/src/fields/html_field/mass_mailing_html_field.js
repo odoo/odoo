@@ -3,26 +3,44 @@ import { htmlField, HtmlField, htmlFieldProps } from "@html_editor/fields/html_f
 import { LocalOverlayContainer } from "@html_editor/local_overlay_container";
 import { MAIN_PLUGINS as MAIN_EDITOR_PLUGINS } from "@html_editor/plugin_sets";
 import { normalizeHTML, parseHTML } from "@html_editor/utils/html";
+import { fixInvalidHTML } from "@html_editor/utils/sanitize";
+import { useEmailHtmlConverter, useEmailPendingImageTools } from "@mail/convert_inline/hooks";
 import { MassMailingIframe } from "@mass_mailing/iframe/mass_mailing_iframe";
 import { ThemeSelectorIframe } from "@mass_mailing/themes/theme_selector/theme_selector_iframe";
 import {
-    useProps,
     signal,
-    status,
     t,
     toRaw,
     useEffect,
     useListener,
     useOnChange,
     usePlugin,
+    useProps,
 } from "@odoo/owl";
 import { loadBundle } from "@web/core/assets";
-import { Domain } from "@web/core/domain";
+import { DebugModePlugin } from "@web/core/debug_mode_plugin";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { useEmailHtmlConverter } from "@mail/convert_inline/hooks";
-import { fixInvalidHTML } from "@html_editor/utils/sanitize";
-import { DebugModePlugin } from "@web/core/debug_mode_plugin";
+
+function validateUrl(url) {
+    return new Promise((resolve) => {
+        const image = new Image();
+        image.onload = () => {
+            try {
+                const canvas = document.createElement("canvas");
+                canvas.width = image.naturalWidth || 1;
+                canvas.height = image.naturalHeight || 1;
+                canvas.getContext("2d").drawImage(image, 0, 0);
+                canvas.toDataURL(); // throws SecurityError if tainted
+                resolve(true);
+            } catch {
+                resolve(false);
+            }
+        };
+        image.onerror = () => resolve(false);
+        image.src = url;
+    });
+}
 
 export class MassMailingHtmlField extends HtmlField {
     static template = "mass_mailing.HtmlField";
@@ -49,10 +67,18 @@ export class MassMailingHtmlField extends HtmlField {
     setup() {
         super.setup();
         this.converter = useEmailHtmlConverter({
+            Plugins: [
+                ...registry.category("mail-html-conversion-core-plugins").getAll(),
+                ...registry.category("mail-html-conversion-main-plugins").getAll(),
+                ...registry.category("mass-mailing-html-conversion-plugins").getAll(),
+            ],
             bundles: ["mass_mailing.assets_iframe_style"],
         });
+        this.imageTools = useEmailPendingImageTools({
+            getLastChangeId: () => this.lastChangeId,
+            setLastChangeId: (id) => (this.lastChangeId = id),
+        });
         this.themeService = useService("mass_mailing.themes");
-        this.ui = useService("ui");
         Object.assign(this.state, {
             showThemeSelector: this.props.record.isNew,
             activeTheme: undefined,
@@ -103,7 +129,7 @@ export class MassMailingHtmlField extends HtmlField {
 
         let currentKey = this.state.key;
         useEffect(() => {
-            if (status(this) === "destroyed") {
+            if (this.scope.isDestroyed()) {
                 return;
             }
             if (this.state.key !== currentKey) {
@@ -230,6 +256,10 @@ export class MassMailingHtmlField extends HtmlField {
         this.state.key++;
     }
 
+    onEditorReady() {
+        return this.commitChanges();
+    }
+
     /**
      * @override
      */
@@ -239,7 +269,7 @@ export class MassMailingHtmlField extends HtmlField {
         } else if (this.withBuilder) {
             return this.getBuilderConfig();
         } else {
-            return this.getSimpleEditorConfig();
+            return this.getBasicEditorConfig();
         }
     }
 
@@ -265,12 +295,13 @@ export class MassMailingHtmlField extends HtmlField {
             allowTextColumnResize: false,
             record: this.props.record,
             mobileBreakpoint: "md",
-            defaultImageMimetype: "image/png",
-            onEditorReady: () => this.commitChanges(),
+            onEditorReady: () => this.onEditorReady(),
+            measureReference: this.converter.measureReference,
+            mediaModalParams: { ...config.mediaModalParams, validateUrl },
         };
     }
 
-    getSimpleEditorConfig() {
+    getBasicEditorConfig() {
         const config = super.getConfig();
         const codeViewCommand = [config.resources?.user_commands]
             .filter(Boolean)
@@ -281,10 +312,16 @@ export class MassMailingHtmlField extends HtmlField {
         }
         return {
             ...config,
-            onEditorReady: () => this.commitChanges(),
-            Plugins: [...MAIN_EDITOR_PLUGINS, ...DYNAMIC_FIELD_PLUGINS]
+            onEditorReady: () => this.onEditorReady(),
+            measureReference: this.converter.measureReference,
+            mediaModalParams: { ...config.mediaModalParams, validateUrl },
+            Plugins: [
+                ...MAIN_EDITOR_PLUGINS,
+                ...DYNAMIC_FIELD_PLUGINS,
+                ...registry.category("mail-core-plugins").getAll(),
+            ]
                 .filter((P) => !["banner", "prompt", "link"].includes(P.id))
-                .concat(registry.category("basic-editor-plugins").getAll()),
+                .concat(registry.category("mass_mailing-basic-editor-plugins").getAll()),
         };
     }
 
@@ -300,7 +337,7 @@ export class MassMailingHtmlField extends HtmlField {
                     }
                     // The inlineField can not be updated to its final value at
                     // this point since the editor is needed to process the
-                    // theme template. (i.e. applying the default style).
+                    // theme template (i.e. to insert the Design Tab style).
                     // It will be updated onEditorReady since it has become empty.
                     return record
                         .update({
@@ -325,6 +362,7 @@ export class MassMailingHtmlField extends HtmlField {
                 });
             },
             filterTemplates: this.props.filterTemplates,
+            isTemplate: this.props.record.data.is_template,
             mailingModelId: this.props.record.data.mailing_model_id.id,
             mailingModelName: this.props.record.data.mailing_model_id.display_name || "",
         };
@@ -364,7 +402,7 @@ export class MassMailingHtmlField extends HtmlField {
         if (isTargetOutsideActiveElement && !shouldIgnoreTarget) {
             this.activeElement = undefined;
             this.onBlur();
-        } else if (this.iframeWrapperRef().contains(ev.target)) {
+        } else if (this.iframeWrapperRef()?.contains(ev.target)) {
             this.activeElement = this.iframeWrapperRef();
         }
     }
@@ -389,6 +427,22 @@ export class MassMailingHtmlField extends HtmlField {
             });
         }
         return super.commitChanges(...arguments);
+    }
+
+    /**
+     * @see useEmailPendingImageTools
+     * @override
+     */
+    prepareSaveWithPendingImages() {
+        this.imageTools.prepareSaveWithPendingImages({ editor: this.editor });
+    }
+
+    /**
+     * @see useEmailPendingImageTools
+     * @override
+     */
+    async savePendingImages(content) {
+        await this.imageTools.savePendingImages({ content, editor: this.editor });
     }
 
     /**
@@ -444,11 +498,10 @@ export class MassMailingHtmlField extends HtmlField {
         const valueFragment = parseHTML(document, value);
         let inlineValue;
         try {
-            inlineValue = await this.converter.convertToEmailHtml(valueFragment, {
-                preProcessCallbacks: [this.preprocessFilterDomains.bind(this)],
-            });
+            const template = await this.converter.convertToEmailHtml(valueFragment);
+            inlineValue = template ? template.innerHTML : null;
         } catch (error) {
-            if (status(this) !== "destroyed") {
+            if (!this.scope.isDestroyed()) {
                 throw error;
             }
             inlineValue = null;
@@ -467,24 +520,6 @@ export class MassMailingHtmlField extends HtmlField {
         );
         record.model.bus.trigger("FIELD_IS_DIRTY", this.isDirty);
     }
-    /**
-     * Processes the data-filter-domain to be converted to a t-if that will be interpreted on send
-     * by QWeb.
-     * TODO EGGMAIL: move in a convert_inline plugin when they are implemented.
-     * @param {HTMLElement} htmlEl
-     */
-    preprocessFilterDomains(htmlEl) {
-        htmlEl.querySelectorAll("[data-filter-domain]").forEach((el) => {
-            let domain;
-            try {
-                domain = new Domain(JSON.parse(el.dataset.filterDomain));
-            } catch {
-                el.setAttribute("t-if", "false");
-                return;
-            }
-            el.setAttribute("t-if", `object.filtered_domain(${domain.toString()})`);
-        });
-    }
 }
 
 export const massMailingHtmlField = {
@@ -493,6 +528,7 @@ export const massMailingHtmlField = {
     extractProps({ attrs, options }) {
         const props = htmlField.extractProps(...arguments);
         props.editorConfig.allowChecklist = false;
+        props.editorConfig.allowScrollableTables = false;
         props.editorConfig.allowVideo = false;
         props.editorConfig.baseContainers = ["P"];
         Object.assign(props, {

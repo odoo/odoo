@@ -12,6 +12,7 @@ Uzbekistan accounting chart and localization.
     'depends': [
         'account',
     ],
+    'auto_install': ['account'],
     'demo': [
         'demo/demo_company.xml'
     ],

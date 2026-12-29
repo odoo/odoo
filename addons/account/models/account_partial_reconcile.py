@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from psycopg2 import sql
 
 from odoo import api, fields, models, _, Command
@@ -115,6 +114,18 @@ class AccountPartialReconcile(models.Model):
 
         # Get the payments without journal entry to reset once the amount residual is reset
         to_update_payments = self._get_to_update_payments(from_state='reconciled')
+
+        # Get the links between the payments and the moves they are no longer reconciled with
+        moves_to_detach_per_payment = defaultdict(lambda: self.env['account.move'])
+        for partial in self:
+            # The moves of both reconciled lines (e.g. an invoice and the journal entry of a payment), at most 2 per partial
+            moves = (partial.debit_move_id | partial.credit_move_id).move_id
+            if (
+                (payment := moves.origin_payment_id)
+                and (linked_moves := (moves - payment.move_id) & payment.invoice_ids)
+            ):
+                moves_to_detach_per_payment[payment] |= linked_moves
+
         # Retrieve the CABA entries to reverse.
         moves_to_reverse = self.env['account.move'].search([('tax_cash_basis_rec_id', 'in', self.ids)])
         # Same for the exchange difference entries.
@@ -128,10 +139,17 @@ class AccountPartialReconcile(models.Model):
 
         # Reverse or unlink CABA/exchange move entries.
         if moves_to_reverse:
-            default_values_list = [{
-                'date': move._get_accounting_date(move.date, move._affect_tax_report()),
-                'ref': move.env._('Reversal of: %s', move.name),
-            } for move in moves_to_reverse]
+            default_values_list = []
+            for move in moves_to_reverse:
+                has_tax = move._affect_tax_report()
+                # Keep the reversal in the origin's period
+                reversal_date = move.date
+                if lock_dates := move._get_violated_lock_dates(move.date, has_tax):
+                    reversal_date = lock_dates[-1][0] + timedelta(days=1)
+                default_values_list.append({
+                    'date': reversal_date,
+                    'ref': move.env._('Reversal of: %s', move.name),
+                })
             moves_to_reverse._unlink_or_reverse(default_values_list=default_values_list)
 
         # Unlink partials before doing anything else to avoid 'Record has already been deleted' due to the recursion.
@@ -139,6 +157,12 @@ class AccountPartialReconcile(models.Model):
 
         # Remove the matching numbers before reversing the moves to avoid trying to remove the full twice.
         full_to_unlink.unlink()
+
+        for payment, moves in moves_to_detach_per_payment.items():
+            # Keep the link with the moves still reconciled with the payment through another partial
+            lines = payment.move_id.line_ids
+            still_reconciled_moves = (lines.matched_debit_ids.debit_move_id | lines.matched_credit_ids.credit_move_id).move_id
+            payment.invoice_ids -= (moves - still_reconciled_moves)
 
         all_reconciled = all_reconciled.exists()
         self._update_matching_number(all_reconciled)
@@ -262,8 +286,8 @@ class AccountPartialReconcile(models.Model):
                 if not move_values:
                     continue
 
-                # No payment, no CABA
-                if not self.env['account.move.line'].is_payment((move + counterpart_move).line_ids):
+                # CABA move should only be considered if at least one of the moves is not an invoice.
+                if move.is_invoice(include_receipts=True) and counterpart_move.is_invoice(include_receipts=True):
                     continue
 
                 # Check the cash basis configuration only when at least one cash basis tax entry need to be created.
@@ -295,7 +319,10 @@ class AccountPartialReconcile(models.Model):
                     source_line = partial.credit_move_id
                     counterpart_line = partial.debit_move_id
 
-                payment_date = counterpart_line.date
+                if counterpart_line.move_id.is_invoice(include_receipts=True):
+                    payment_date = move.date
+                else:
+                    payment_date = counterpart_line.date
 
                 if move_values['currency'] == move.company_id.currency_id:
                     # Ignore the exchange difference.
@@ -565,6 +592,7 @@ class AccountPartialReconcile(models.Model):
                     amount_currency = line.currency_id.round(line.amount_currency * partial_values['percentage'])
                     if (
                         caba_treatment == 'tax'
+                        and line.account_id.reconcile
                         and (
                             move_values['is_fully_paid']
                             or line.currency_id.compare_amounts(abs(line.amount_residual_currency), abs(amount_currency)) < 0

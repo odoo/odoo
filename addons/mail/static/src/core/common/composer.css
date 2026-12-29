@@ -1,0 +1,282 @@
+/* .o-mail-ChatWindow is in this rule because the radius of its corners uses the pill radius of its composer */
+.o-mail-Composer,
+.o-mail-ChatWindow {
+    --o-mail-Composer-lineHeight: 1.42857143; /* 20px with the default 14px base font size */
+    --o-mail-Composer-lineSize: calc(var(--o-font-size-base) * var(--o-mail-Composer-lineHeight));
+    /* Half the text line plus the 1px container border; vertical padding is added at use sites */
+    --o-mail-Composer-pillRadiusBase: calc(var(--o-mail-Composer-lineSize) / 2 + 1px);
+}
+
+.o-mail-Composer {
+    grid-template-areas:
+        "sidebar-header core-header"
+        "sidebar-main core-main"
+        "sidebar-footer core-footer";
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto 1fr auto;
+
+    /* Text input vertical padding, used to derive the single-line pill radius below. */
+    --o-mail-Composer-vPadding: 10px;
+
+    &.o-chatWindow, &.o-isUiSmall {
+        --o-mail-Composer-vPadding: var(--o-mail-Composer-chatWindowVPadding);
+    }
+
+    &.o-isUiSmall:not(.o-editing) {
+        --o-mail-Composer-vPadding: 12px;
+    }
+
+    &.o-hasSelfAvatar {
+        grid-template-columns: var(--o-mail-Message-sidebarWidth) 1fr;
+    }
+
+    .o-mail-Composer-sidebarMain {
+        padding-top: 0.3125rem; /* avatar centered with composer text input: 32px (avatar) + 2*5px (this value) = 20px + 2 * { 10px (padding) + 1px (border) } */
+        width: var(--o-mail-Message-sidebarWidth);
+    }
+
+    .o-mail-Composer-coreHeader {
+        grid-area: core-header;
+    }
+
+    .o-mail-Composer-coreMain {
+        grid-area: core-main;
+    }
+
+    .o-mail-Composer-sidebarMain {
+        grid-area: sidebar-main;
+    }
+
+    .o-mail-Composer-footer {
+        grid-area: core-footer;
+    }
+
+    .o-mail-Composer-mainActions {
+        margin-top: calc(var(--o-bs-spacer-1) * 5 / 4);
+    }
+
+    &.o-chatWindow .o-mail-Composer-mainActions {
+        margin-top: calc(var(--o-bs-spacer-1) / 2);
+    }
+
+    &.o-isUiSmall:not(.o-editing) .o-mail-Composer-mainActions {
+        margin-top: var(--o-bs-spacer-1);
+    }
+
+    &.o-focused {
+        .o-mail-Composer-mainActions button:not(.active) {
+            opacity: 85%;
+
+            &:disabled {
+                opacity: 50%;
+            }
+        }
+    }
+    &:not(.o-focused) {
+        .o-we-hint::after {
+            opacity: 50%;
+        }
+        .o-mail-Composer-mainActions button:not(.active) {
+            opacity: 50%;
+        }
+    }
+}
+
+.o-mail-Composer-actions {
+
+    button {
+        --btn-border-color: transparent;
+        --btn-hover-border-color: transparent;
+        --btn-active-bg: var(--btn-hover-bg);
+
+        &.o-sendMessageActive {
+            --btn-bg: var(--mail-Composer-sendBg, hsl(from var(--primary) h s calc(l + 7.5)));
+            --btn-border-color: var(--mail-Composer-sendBg, var(--primary));
+            color: var(--mail-Composer-sendColor, #FFF) !important;
+            opacity: 100% !important;
+            &:focus-visible {
+                outline: hsl(from var(--o-action) h s calc(l - 15)) solid 1px;
+            }
+        }
+        i[data-icon="send"] {
+            transform: translate(1px);
+        }
+        &:hover, &:focus, &.active {
+            opacity: 100% !important;
+            color: var(--mail-Composer-actionHoverColor, black);
+            &::before {
+                backdrop-filter: invert(.025);
+            }
+        }
+        &.active[name="advanced-composer"] {
+            color: var(--o-action);
+            &::before {
+                background-color: color-mix(in srgb, var(--o-action) 15%, transparent);
+            }
+        }
+        &.o-mail-Composer-send.btn-link:not(:disabled) {
+            background-color: color-mix(in srgb, var(--o-action) 75%, transparent);
+            opacity: 100% !important;
+            &:focus-visible {
+                outline: hsl(from var(--o-action) h s calc(l - 15)) solid 1px;
+            }
+            i[data-icon="send"] {
+                color: #FFF;
+                transform: translate(-1px);
+                scale: .85;
+            }
+        }
+    }
+}
+
+.o-mail-Composer-bg {
+    background-color: var(--mail-Composer-bg, var(--o-view-background-color));
+
+    &:disabled {
+        background-color: var(--mail-Composer-bg, var(--o-view-background-color));
+    }
+}
+
+.o-mail-Composer-html {
+    padding-top: var(--o-mail-Composer-vPadding);
+    padding-bottom: var(--o-mail-Composer-vPadding);
+    padding-left: var(--o-bs-spacer-1);
+    padding-right: var(--o-bs-spacer-1);
+    border-radius: calc(var(--o-mail-Composer-vPadding) + var(--o-mail-Composer-pillRadiusBase)); /* Matches the outer container's pill radius */
+    line-height: var(--o-mail-Composer-lineHeight) !important;
+
+    .o-mail-Composer.o-editing & {
+        padding-left: var(--o-bs-spacer-2);
+        padding-right: var(--o-bs-spacer-2);
+    }
+
+    /* Right after the "+", spaced enough from the text. */
+    .o-mail-Composer.o-editing .o-mail-Composer-inputContainer:has(.o-mail-Composer-moreActions) & {
+        padding-left: calc(var(--o-bs-spacer-1) / 2);
+    }
+
+    .o-mail-Composer.o-extended & {
+        padding-left: calc(var(--o-bs-spacer-2) + var(--o-bs-spacer-1));
+        padding-right: var(--o-bs-spacer-2);
+        /* Always multi-line: pill radius would look out of place, use rounded-3 instead. */
+        border-radius: var(--o-bs-border-radius-lg);
+    }
+
+    .o-mail-Composer.o-chatWindow & {
+        padding-left: calc(var(--o-bs-spacer-1) / 2);
+        padding-right: calc(var(--o-bs-spacer-1) / 2);
+    }
+}
+
+.o-mail-Composer-html {
+    max-height: Min(400px, 60vh);
+    resize: none;
+
+    .o-mail-Composer.o-chatWindow & {
+        @media (min-height: 325px) {
+            max-height: Min(350px, 70vh);
+        }
+    }
+
+    .o-mail-Composer.o-discussApp & {
+        @media (min-height: 425px) {
+            max-height: 50vh;
+        }
+    }
+
+    .o-mail-Composer.o-extended & {
+        max-height: Min(400px, 30vh);
+    }
+
+    .o-we-hint::after {
+        opacity: 40%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        .o-mail-Composer.o-focused & {
+            opacity: 50%;
+        }
+    }
+}
+
+.o-mail-Composer-quickActions {
+    margin-right: var(--o-bs-spacer-1);
+    
+    .o-mail-Composer.o-chatWindow & {
+        margin-right: 1px;
+    }
+}
+
+.o-mail-Composer-avatar {
+    --Avatar-size: var(--o-mail-Avatar-size);
+}
+
+.o-mail-Composer-inputContainer {
+    --border-color: color-mix(in srgb, var(--dark) calc(var(--mail-Composer-inputContainerUnfocusedBorderOpacity, .2) * 100%), transparent);
+    border-radius: calc(var(--o-mail-Composer-vPadding) + var(--o-mail-Composer-pillRadiusBase)); /* Keep the single-line pill radius when the composer grows. */
+
+    .o-mail-Composer.o-extended & {
+        border-radius: var(--o-bs-border-radius-lg);
+    }
+
+    &:has(.o-mail-Composer-html:focus) {
+        --border-color: color-mix(in srgb, var(--o-component-active-border) 65%, transparent);
+    }
+}
+
+.o-mail-Composer-pickerContainer.o-active {
+    height: 50vh;
+}
+
+.o-mail-Composer-replyingToJumpClickable:hover {
+    backdrop-filter: contrast(.8);
+}
+
+.o-mail-Composer-suggestionList:has(.o-open) {
+    border: var(--o-bs-border-width) solid var(--o-border-color, var(--o-bs-border-color));
+}
+
+.o-mail-Composer-suggestionPartner-name.o-has-email {
+    max-width: 70%;
+}
+
+@keyframes o-mail-Composer-fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.o-mail-Composer.o-extended {
+    max-height: 50dvh;
+
+    .o-mail-Composer-footer {
+        &::before,
+        &::after {
+            content: "";
+            position: sticky;
+            z-index: 1;
+            display: block;
+            height: 0.2rem;
+            pointer-events: none;
+            opacity: 0;
+            @supports (animation-timeline: scroll()) {
+                animation: o-mail-Composer-fadeIn linear both;
+                animation-timeline: scroll();
+                animation-duration: 1ms;
+            }
+        }
+        &::before {
+            top: 0;
+            margin-bottom: -0.2rem;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.075), transparent);
+            animation-range: 0 1rem;
+        }
+        &::after {
+            bottom: 0;
+            margin-top: -0.2rem;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.075), transparent);
+            animation-direction: reverse;
+            animation-range: calc(100% - 1rem) 100%;
+        }
+    }
+}

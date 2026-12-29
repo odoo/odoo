@@ -10,17 +10,16 @@ import { setContent } from "@html_editor/../tests/_helpers/selection";
 import { insertText } from "@html_editor/../tests/_helpers/user_actions";
 import { LocalOverlayContainer } from "@html_editor/local_overlay_container";
 import { Plugin } from "@html_editor/plugin";
-import { defineMailModels } from "@mail/../tests/mail_test_helpers";
 import { after, click, queryAll, queryFirst } from "@odoo/hoot";
 import { advanceTime, animationFrame, queryOne, tick, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { Component, onMounted, proxy, signal, t, useProps, xml } from "@odoo/owl";
 import {
     contains,
     defineModels,
+    defineWebModels,
     models,
     mountWithCleanup,
     onRpc,
-    patchWithCleanup,
     waitUntilIdle,
 } from "@web/../tests/web_test_helpers";
 import { loadBundle } from "@web/core/assets";
@@ -28,17 +27,18 @@ import { isBrowserFirefox } from "@web/core/browser/feature_detection";
 import { registry } from "@web/core/registry";
 import { delay } from "@web/core/utils/concurrency";
 import { uniqueId } from "@web/core/utils/functions";
+import { patch } from "@web/core/utils/patch";
 
 // Avoid server requests for test snippet thumbnails.
 export const dummyThumbnailImg =
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z9DwHwAGBQKA3H7sNwAAAABJRU5ErkJggg==";
 
-export function patchWithCleanupImg() {
+export function patchImg() {
     const defaultImg = dummyThumbnailImg;
-    patchWithCleanup(Image, {
+    patch(Image, {
         template: xml`<img t-att-data-src="this.props.src" t-att-alt="this.props.alt" t-att-class="this.props.class" t-att-style="this.props.style" t-att="this.props.attrs" src="${defaultImg}"/>`,
     });
-    patchWithCleanup(Image.prototype, {
+    patch(Image.prototype, {
         loadImage: () => {},
         getSvg: function () {
             this.isSvg = () => false;
@@ -120,7 +120,7 @@ class BuilderContainer extends Component {
                 </div>
             </div>
             <LocalOverlayContainer localOverlay="this.overlayRef" identifier="this.localOverlayContainerKey"/>
-            <div t-if="this.state.isEditing" t-att-class="{'o_builder_sidebar_open': this.state.isEditing and this.state.showSidebar}" class="o-website-builder_sidebar border-start border-dark">
+            <div t-if="this.state.isEditing" t-att-class="{'o_builder_sidebar_open': this.state.isEditing and this.state.showSidebar}" class="o_website_builder_sidebar border-start border-dark">
                 <Builder t-props="this.getBuilderProps()"/>
             </div>
         </div>`;
@@ -133,6 +133,7 @@ class BuilderContainer extends Component {
         onEditorLoad: t.function(),
         iframeLangDir: t.string(),
         builderProps: t.object().optional(),
+        config: t.object().optional(),
     });
 
     containerRef = signal.ref();
@@ -186,6 +187,7 @@ class BuilderContainer extends Component {
             Plugins: this.props.Plugins,
             config: {
                 builderOptionsTemplate: "html_builder.TestBuilderOptions",
+                ...this.props.config,
             },
             ...this.props.builderProps,
         };
@@ -209,6 +211,7 @@ class IrUiView extends models.Model {
  * @param {*} options.dropzoneSelectors
  * @param {*} options.snippets
  * @param {*} options.styleContent
+ * @param {Object} options.config
  * @returns {Promise<{
  * getEditor: () => Editor,
  * getEditableContent: () => HTMLElement,
@@ -230,13 +233,14 @@ export async function setupHTMLBuilder(
         iframeLangDir = "ltr",
         patchImages = true,
         builderProps,
+        config,
     } = {}
 ) {
-    defineMailModels();
+    defineWebModels();
     defineModels([IrUiView]);
 
     if (patchImages) {
-        patchWithCleanupImg();
+        patchImg();
     }
 
     if (!snippets) {
@@ -262,7 +266,7 @@ export async function setupHTMLBuilder(
         };
     }
 
-    patchWithCleanup(IrUiView.prototype, {
+    patch(IrUiView.prototype, {
         render_public_asset: () => getSnippetView(snippets),
     });
 
@@ -292,10 +296,10 @@ export async function setupHTMLBuilder(
         await animationFrame();
         await waitUntilIdle(comp);
     };
-    patchWithCleanup(Builder.prototype, {
+    patch(Builder.prototype, {
         setup() {
             super.setup();
-            patchWithCleanup(this.env.editorBus, {
+            patch(this.env.editorBus, {
                 trigger(eventName, detail) {
                     if (eventName === "DOM_UPDATED") {
                         lastUpdatePromise = detail.updatePromise;
@@ -313,7 +317,7 @@ export async function setupHTMLBuilder(
 
     let editableContent;
     // hack to get a promise that resolves when editor is ready
-    patchWithCleanup(SetupEditorPlugin.prototype, {
+    patch(SetupEditorPlugin.prototype, {
         setup() {
             super.setup();
             _resolve();
@@ -325,7 +329,7 @@ export async function setupHTMLBuilder(
 
     // Remove as soon as the background shape are not always instantiated when
     // entering in edit mode.
-    patchWithCleanup(BackgroundShapeOptionPlugin.prototype, {
+    patch(BackgroundShapeOptionPlugin.prototype, {
         getShapeStylePosition(shapeId, flip) {
             if (!this.shapeStyles[this.convertShapeIdForStyleSearch(shapeId)]) {
                 return [50, 50];
@@ -352,6 +356,7 @@ export async function setupHTMLBuilder(
             },
             iframeLangDir,
             builderProps,
+            config,
         },
     });
     await comp.iframeLoaded;
@@ -368,7 +373,7 @@ export async function setupHTMLBuilder(
         getEditor: () => attachedEditor,
         getEditableContent: () => editableContent,
         contentEl: comp.iframeRef().contentDocument.body.firstChild.firstChild,
-        builderEl: comp.containerRef().querySelector(".o-website-builder_sidebar"),
+        builderEl: comp.containerRef().querySelector(".o_website_builder_sidebar"),
         waitSidebarUpdated,
     };
 }
@@ -385,7 +390,7 @@ let isBuilderOptionPatched = false;
 
 export function addBuilderOption(option) {
     if (!isBuilderOptionPatched) {
-        patchWithCleanup(BuilderOptionsPlugin.prototype, {
+        patch(BuilderOptionsPlugin.prototype, {
             computeBuilderOptionsFromTemplate() {
                 const options = super.computeBuilderOptionsFromTemplate();
                 const normalizedTestOptions = testBuilderOptions.map(
@@ -615,7 +620,7 @@ export async function editBuilderRangeValue(selector, newValue) {
 }
 
 export async function unfoldAllOptionsGroups() {
-    for (const i of queryAll(".options-container-header i[data-icon='arrow_right']")) {
+    for (const i of queryAll(".o_hb_options_container_header i[data-icon='arrow_right']")) {
         await click(i);
     }
     await animationFrame();

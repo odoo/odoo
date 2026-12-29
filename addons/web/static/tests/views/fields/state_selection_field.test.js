@@ -1,6 +1,13 @@
-import { expect, test } from "@odoo/hoot";
-import { click, press, queryAll, queryAllTexts, queryFirst } from "@odoo/hoot-dom";
-import { animationFrame } from "@odoo/hoot-mock";
+import {
+    animationFrame,
+    click,
+    expect,
+    press,
+    queryAll,
+    queryAllTexts,
+    queryFirst,
+    test,
+} from "@odoo/hoot";
 import { defineModels, fields, models, mountView, onRpc } from "@web/../tests/web_test_helpers";
 
 class Partner extends models.Model {
@@ -329,7 +336,7 @@ test("StateSelectionField in editable list view", async () => {
     expect(".o-dropdown--menu").toHaveCount(0, { message: "there should not be a dropdown" });
 
     // save
-    await click(".o_control_panel_main_buttons .o_list_button_save");
+    await click(".o_control_panel_main .o_form_button_save");
     await animationFrame();
     expect(".o_state_selection_cell .o_field_state_selection span.o_status").toHaveCount(5, {
         message: "should have five status selection widgets",
@@ -492,7 +499,7 @@ test("StateSelectionField - hotkey handling when there are more than 3 options a
             ["martine", "Martine"],
         ],
     });
-    Partner._records[0].selection = null;
+    delete Partner._records[0].selection;
 
     await mountView({
         type: "form",

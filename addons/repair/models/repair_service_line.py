@@ -11,17 +11,17 @@ class RepairServiceLine(models.Model):
     repair_id = fields.Many2one('repair.order', check_company=True, index='btree_not_null', copy=False, ondelete='cascade')
     product_id = fields.Many2one(
         'product.product', string='Service',
-        domain="[('type', '=', 'service'), '|', ('company_id', '=', company_id), ('company_id', '=', False)]",
+        ui_domain="[('type', '=', 'service'), '|', ('company_id', '=', company_id), ('company_id', '=', False)]",
         check_company=True)
     uom_id = fields.Many2one(
-        'uom.uom', 'Unit', domain="[('id', 'in', allowed_uom_ids)]",
+        'uom.uom', 'Unit', ui_domain="[('id', 'in', allowed_uom_ids)]",
         readonly=False, required=True, compute='_compute_uom_id', store=True, copy=True, precompute=True)
     allowed_uom_ids = fields.Many2many('uom.uom', compute='_compute_allowed_uom_ids')
     quantity = fields.Float(
         'Quantity', digits='Product Unit', required=True, default=1.0)
     company_id = fields.Many2one(related='repair_id.company_id')
-    sale_line_id = fields.One2many('sale.order.line', 'repair_service_line_id', 'Sale Line', index='btree_not_null')
-    invoice_line_ids = fields.One2many('account.move.line', 'repair_service_line_id', string='Invoice Line', index='btree_not_null')
+    sale_line_id = fields.One2many('sale.order.line', 'repair_service_line_id', 'Sale Line')
+    invoice_line_ids = fields.One2many('account.move.line', 'repair_service_line_id', string='Invoice Line')
     sequence = fields.Integer('Sequence', default=0)
     description = fields.Text(string="Description", translate=True)
 
@@ -62,11 +62,11 @@ class RepairServiceLine(models.Model):
 
     @api.ondelete(at_uninstall=True)
     def _unlink_repair_service_line(self):
-        self.filtered(
+        self.sudo().filtered(
             lambda r: r.repair_id and r.sale_line_id
         ).sale_line_id.write({'product_uom_qty': 0.0})
 
-        self.filtered(
+        self.sudo().filtered(
             lambda r: r.repair_id and r.invoice_line_ids and r.invoice_line_ids.move_id.state != 'posted'
         ).invoice_line_ids.write({'quantity': 0.0})
 

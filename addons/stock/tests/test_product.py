@@ -4,12 +4,13 @@
 # Author: Leonardo Pistone
 # Copyright 2015 Camptocamp SA
 
+from unittest import skip
 from freezegun import freeze_time
 
 from odoo.addons.stock.tests.common import TestStockCommon
 from odoo.exceptions import UserError
 from odoo.fields import Command
-from odoo.tests import Form, tagged
+from odoo.tests import Form, new_test_user, tagged
 
 
 class TestVirtualAvailable(TestStockCommon):
@@ -346,6 +347,7 @@ class TestVirtualAvailable(TestStockCommon):
         product = product_form.save()
         self.assertEqual(product.tracking, False)
 
+    @skip('TODO: Temporarily skipped as the "none" option was removed from `tracking`.')
     def test_duplicate_service_with_legacy_tracking_keeps_is_storable_false(self):
         """Test that an imported service template with tracking='none' compute the is_storable field to False"""
         template = self.env['product.template'].create({
@@ -467,6 +469,20 @@ class TestVirtualAvailable(TestStockCommon):
             location=self.warehouse_1.lot_stock_id.id,
         ).qty_available
         self.assertEqual(qty_parent, 5, "Parent location should have 5 units total at past date")
+
+    def test_archive_product_without_stock_access(self):
+        """ A user who may edit products but not the reordering rules can archive a product:
+        its reordering rules are archived with it. """
+        user = new_test_user(self.env, login='product_editor', groups='base.group_user,base.group_system')
+        orderpoint = self.env['stock.warehouse.orderpoint'].create({
+            'product_id': self.product_3.id,
+            'location_id': self.stock_location.id,
+            'product_min_qty': 0.0,
+            'product_max_qty': 5.0,
+        })
+        self.product_3.with_user(user).action_archive()
+        self.assertFalse(self.product_3.active)
+        self.assertFalse(orderpoint.active)
 
 
 @tagged('post_install', '-at_install')

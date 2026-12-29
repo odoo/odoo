@@ -1,8 +1,9 @@
 import { Component } from "@odoo/owl";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
+import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { _t } from "@web/core/l10n/translation";
+import { useEnv } from "@web/owl2/utils";
 import { ACTIONS_GROUP_NUMBER } from "@web/search/action_menus/action_menus";
 
 const cogMenuRegistry = registry.category("cogMenu");
@@ -25,8 +26,8 @@ const BUTTON_CONFIG = {
 };
 
 function getButtonConfig(searchModel) {
-    const { globalContext, context } = searchModel;
-    const defaultMoveType = context.default_move_type || "";
+    const globalContext = searchModel.globalContext();
+    const defaultMoveType = searchModel.context.default_move_type || "";
     for (const buttonConfig of Object.values(BUTTON_CONFIG)) {
         if (globalContext[buttonConfig.field] || defaultMoveType.startsWith(buttonConfig.moveTypePrefix)) {
             return buttonConfig;
@@ -51,9 +52,9 @@ async function getRelevantJournalIds(searchModel, buttonConfig = getButtonConfig
         return [];
     }
 
-    const journalId = searchModel.globalContext.default_journal_id;
+    const journalId = searchModel.globalContext().default_journal_id;
     if (journalId) {
-        if (searchModel.globalContext[buttonConfig.field]) {
+        if (searchModel.globalContext()[buttonConfig.field]) {
             return [journalId];
         }
 
@@ -80,7 +81,6 @@ async function getActionData(searchModel) {
 
 export class FetchEInvoices extends Component {
     static template = "account.FetchEInvoices";
-    static props = {};
     static components = { DropdownItem };
 
     setup() {
@@ -117,12 +117,16 @@ export class FetchEInvoices extends Component {
 export const fetchEInvoicesActionMenu = {
     Component: FetchEInvoices,
     groupNumber: ACTIONS_GROUP_NUMBER,
-    isDisplayed: async ({ searchModel }) => {
-        if (searchModel.resModel !== "account.move") {
+    async isDisplayed() {
+        const env = useEnv();
+        if (env.searchModel.resModel !== "account.move") {
             return false;
         }
 
-        return Boolean(await getActionData(searchModel));
+        const visibilitySearchModel = Object.create(env.searchModel, {
+            orm: { value: env.searchModel.orm.cache({ maxAge: 60_000 }) },
+        });
+        return Boolean(await getActionData(visibilitySearchModel));
     },
 };
 

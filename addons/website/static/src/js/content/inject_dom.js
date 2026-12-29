@@ -3,7 +3,8 @@ import {
     setUtmsHtmlDataset,
     getClosestLiEls,
     unhideConditionalElements,
-} from "@website/utils/misc";
+    hideOutOfDatetimeRangeElements,
+} from "@website/js/content/visibility";
 
 document.addEventListener("DOMContentLoaded", () => {
     // Transfer cookie/session data as HTML element's attributes so that CSS
@@ -17,6 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
     htmlEl.dataset.logged = !session.is_website_user;
 
     unhideConditionalElements();
+    hideOutOfDatetimeRangeElements();
 
     document
         .querySelectorAll(".o_mega_menu > section.o_snippet_desktop_invisible")

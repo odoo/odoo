@@ -44,6 +44,16 @@ const RE_PADDING = /([\d.]+)/;
 const RE_WHITESPACE = /[\s\u200b]*/;
 const SELECTORS_IGNORE = /(^\*$|:hover|:before|:after|:active|:link|::|')|@page/; // :not(:has) should be legal
 const RE_THEME_COLOR_CLASS = /^bg-o-color-\d+$/;
+const VERTICAL_ALIGNS = {
+    start: "top",
+    "flex-start": "top",
+    "flow-start": "top", // Computed `flex-start` since Chrome 158
+    center: "middle",
+    end: "bottom",
+    "flex-end": "bottom",
+    "flow-end": "bottom", // Computed `flex-end` since Chrome 158
+    baseline: "bottom",
+};
 const CONVERT_INLINE_BLACKLIST_CLASSES = ["o_mail_redirect"];
 // CSS properties relating to font, which Outlook seem to have trouble inheriting.
 const FONT_PROPERTIES_TO_INHERIT = [
@@ -541,8 +551,13 @@ export function classToStyle(element, cssRules) {
         // Flexbox
         for (const styleName of node.style) {
             if (styleName.includes("flex") || `${node.style[styleName]}`.includes("flex")) {
+                // inline-flex falls back to inline-block so inline elements (e.g. buttons) keep their box
+                const fallback =
+                    styleName === "display" && node.style[styleName] === "inline-flex"
+                        ? "inline-block"
+                        : "";
                 writes.push(() => {
-                    node.style[styleName] = "";
+                    node.style[styleName] = fallback;
                 });
             }
         }
@@ -679,45 +694,6 @@ export function classToStyle(element, cssRules) {
                 }
             }
         });
-
-        const matchedBlacklistRules = nodeRules?.filter((rule) =>
-            CONVERT_INLINE_BLACKLIST_CLASSES.some(
-                (cls) => rule.selector.includes(cls) && node.classList.contains(cls)
-            )
-        );
-
-        const blacklistedStyles = {};
-        for (const rule of matchedBlacklistRules) {
-            for (const [key, value] of Object.entries(rule.style)) {
-                if (
-                    !blacklistedStyles[key] ||
-                    !blacklistedStyles[key].includes("important") ||
-                    value.includes("important")
-                ) {
-                    blacklistedStyles[key] = value;
-                }
-            }
-        }
-
-        for (const [key, value] of Object.entries(blacklistedStyles)) {
-            if (value && value.endsWith("important")) {
-                blacklistedStyles[key] = value.replace(/\s*!important\s*$/, "");
-            }
-        }
-
-        // Find styles to remove if they are from a blacklisted class and match
-        // existing styles.
-        const stylesToRemove = Object.fromEntries(
-            Object.entries(css).filter(([key, value]) => blacklistedStyles[key] === value)
-        );
-        // Remove style from blacklisted classes.
-        writes.push(() => {
-            for (const [key] of Object.entries(stylesToRemove)) {
-                if (node.style[key]) {
-                    node.style.removeProperty(key);
-                }
-            }
-        });
     }
     writes.forEach((fn) => fn());
 }
@@ -744,9 +720,10 @@ function enforceTablesResponsivity(element) {
         let index = 0;
         for (const td of tds) {
             const width = td.style.maxWidth;
+            const verticalAlign = _getVerticalAlign(td);
             const div = document.createElement("div");
             div.style.display = "inline-block";
-            div.style.verticalAlign = "top";
+            div.style.verticalAlign = verticalAlign;
             div.classList.add("o_stacking_wrapper");
             commonTd.appendChild(div);
             const newTable = _createTable();
@@ -763,10 +740,12 @@ function enforceTablesResponsivity(element) {
                     createMso(`
                     <table cellpadding="0" cellspacing="0" border="0" role="presentation" style="width: 100%;">
                         <tr>
-                            <td valign="top" style="width: ${width};">`)
+                            <td valign="${verticalAlign}" style="width: ${width};">`)
                 );
             } else {
-                div.before(createMso(`</td><td valign="top" style="width: ${width};">`));
+                div.before(
+                    createMso(`</td><td valign="${verticalAlign}" style="width: ${width};">`)
+                );
             }
             if (index === tds.length - 1) {
                 div.after(createMso(`</td></tr></table>`));
@@ -958,6 +937,17 @@ export async function toInline(element, cssRules) {
         const images = element.querySelectorAll("img");
         for (const image of images) {
             if (image.style[attributeName] !== "auto") {
+                if (
+                    attributeName === "width" &&
+                    !image.naturalWidth &&
+                    getComputedStyle(image).display === "block"
+                ) {
+                    // The image hasn't loaded yet (naturalWidth is 0). Its
+                    // src is populated server-side later (qweb compiled).
+                    // A block level img with no intrinsic size falls back to its
+                    // container's width which will stretch the image.
+                    continue;
+                }
                 const value =
                     image.getAttribute(attributeName) ||
                     (attributeName === "height" && image.offsetHeight) ||
@@ -974,6 +964,11 @@ export async function toInline(element, cssRules) {
         if (centeredImage.parentElement.children.length === 1) {
             centeredImage.parentElement.style.setProperty("text-align", "center");
         }
+    }
+
+    // Fix mx-auto, ms-auto image display.
+    for (const centeredImage of element.querySelectorAll("img.mx-auto, img.ms-auto")) {
+        centeredImage.style.setProperty("display", "block");
     }
 
     // Remove contenteditable attributes
@@ -1067,15 +1062,12 @@ function isIconFilled(beforeStyle, content) {
 function fontToImg(element) {
     for (const font of element.querySelectorAll(".oi")) {
         const beforeStyle = getComputedStyle(font, "::before");
-        const content = beforeStyle["content"].trim().replace(/['"]/g, "");
-        let icon = content;
-        let fill = 0;
-        if (font.matches("[data-icon^='oi_']")) {
-            icon = content.codePointAt(0);
-        } else {
-            icon = content.replace(/_f$/, "");
-            fill = isIconFilled(beforeStyle, content) ? 1 : 0;
-        }
+        // The content is `"name" / ""`: the icon's name, then an empty
+        // alternative text for screen readers.
+        const content = beforeStyle["content"].split("/")[0].trim().replace(/['"]/g, "");
+        const icon = content.replace(/_f$/, "");
+        const fill = isIconFilled(beforeStyle, content) ? 1 : 0;
+
         if (icon) {
             const color =
                 convertCSSColorToPILRgba(_getStylePropertyValue(font, "color")) || "000000ff";
@@ -1263,8 +1255,10 @@ export function formatTables(element) {
             parent = parent.parentElement;
             height = parent.style.getPropertyValue("height");
         }
-        if (parent) {
-            parent.style.setProperty("height", parent.getBoundingClientRect().height);
+        if (parent && !height) {
+            // A 0 height lets the children resolve their percent heights while
+            // the cell still grows with its content.
+            parent.style.setProperty("height", "0");
         }
     }
     // Align self and justify content don't work on table cells.
@@ -1541,6 +1535,7 @@ async function convertToPng(img) {
     // Make sure the image is loaded before we convert it.
     await new Promise((resolve) => {
         img.onload = () => resolve();
+        img.onerror = () => resolve();
         if (img.complete) {
             resolve();
         }
@@ -1552,13 +1547,17 @@ async function convertToPng(img) {
 
     canvas.setAttribute("width", width);
     canvas.setAttribute("height", height);
-    canvas.getContext("2d").drawImage(img, 0, 0, width, height);
 
     for (const attribute of img.attributes) {
         image.setAttribute(attribute.name, attribute.value);
     }
 
-    image.setAttribute("src", canvas.toDataURL("png"));
+    try {
+        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+        image.setAttribute("src", canvas.toDataURL("png"));
+    } catch {
+        // A broken or cross-origin image can't be converted: keep its source.
+    }
     image.setAttribute("width", width);
     image.setAttribute("height", height);
     return image;
@@ -1848,6 +1847,24 @@ function _getColumnOffsetSize(column) {
     return offsetSize;
 }
 /**
+ * Return the `vertical-align` matching the flex alignment of a cell converted
+ * from a Bootstrap column: its own `align-self`, else its row's `align-items`.
+ * In a row stacking its columns vertically, those are horizontal alignments.
+ * Computed styles are read as `classToStyle` drops the inline flex values.
+ *
+ * @param {Element} td
+ * @returns {string}
+ */
+function _getVerticalAlign(td) {
+    const rowStyle = getComputedStyle(td.parentElement);
+    if (rowStyle.flexDirection.startsWith("column")) {
+        return "top";
+    }
+    const alignSelf = getComputedStyle(td).alignSelf;
+    const alignment = alignSelf === "auto" ? rowStyle.alignItems : alignSelf;
+    return VERTICAL_ALIGNS[alignment] || "top";
+}
+/**
  * Return the CSS rules which applies on an element, tweaked so that they are
  * browser/mail client ok.
  *
@@ -1865,7 +1882,18 @@ function _getMatchedCSSRules(node, cssRules) {
         node.msMatchesSelector ||
         node.oMatchesSelector;
 
-    const styles = cssRules.map((rule) => removeBlacklistedStyles(rule, node)).filter(Boolean);
+    const styles = cssRules
+        .map((rule) => {
+            if (matchesBlacklistedClass(rule, node)) {
+                const declaredStyle = {};
+                for (const styleName of rule.rawRule.style || []) {
+                    declaredStyle[styleName] = rule.style?.[styleName] || "";
+                }
+                return [declaredStyle, true];
+            }
+            return [removeBlacklistedStyles(rule, node), false];
+        })
+        .filter(([style]) => style);
 
     // Add inline styles at the highest specificity.
     if (node.style.length) {
@@ -1873,11 +1901,12 @@ function _getMatchedCSSRules(node, cssRules) {
         for (const styleName of node.style) {
             inlineStyles[styleName] = node.style[styleName];
         }
-        styles.push(inlineStyles);
+        styles.push([inlineStyles, false]);
     }
 
     const processedStyle = {};
-    for (const style of styles) {
+    const wonByBlacklistedClass = new Set();
+    for (const [style, isFromBlacklistedClass] of styles) {
         for (const [key, value] of Object.entries(style)) {
             if (
                 !processedStyle[key] ||
@@ -1885,8 +1914,17 @@ function _getMatchedCSSRules(node, cssRules) {
                 value.includes("important")
             ) {
                 processedStyle[key] = value;
+                if (isFromBlacklistedClass) {
+                    wonByBlacklistedClass.add(key);
+                } else {
+                    wonByBlacklistedClass.delete(key);
+                }
             }
         }
+    }
+
+    for (const key of wonByBlacklistedClass) {
+        delete processedStyle[key];
     }
 
     for (const [key, value] of Object.entries(processedStyle)) {
@@ -1913,6 +1951,9 @@ function _getMatchedCSSRules(node, cssRules) {
             continue;
         }
         for (const styleName of GROUPED_STYLES[groupName]) {
+            if (wonByBlacklistedClass.has(styleName)) {
+                continue;
+            }
             const styleValue = computedStyle.getPropertyValue(styleName);
             if (styleValue && typeof styleValue === "string" && styleValue.length) {
                 processedStyle[styleName] = styleValue;
@@ -1996,7 +2037,12 @@ function _getMatchedCSSRules(node, cssRules) {
     // flexboxes are not supported in Windows Outlook
     for (const styleName in processedStyle) {
         if (styleName.includes("flex") || `${processedStyle[styleName]}`.includes("flex")) {
-            delete processedStyle[styleName];
+            if (styleName === "display" && processedStyle[styleName] === "inline-flex") {
+                // inline-flex falls back to inline-block so inline elements (e.g. buttons) keep their box
+                processedStyle[styleName] = "inline-block";
+            } else {
+                delete processedStyle[styleName];
+            }
         }
     }
 
@@ -2106,6 +2152,12 @@ function _wrap(element, wrapperTag, wrapperClass, wrapperStyle) {
     element.parentElement.insertBefore(wrapper, element);
     wrapper.append(element);
     return wrapper;
+}
+
+function matchesBlacklistedClass(rule, node) {
+    return CONVERT_INLINE_BLACKLIST_CLASSES.some(
+        (cls) => rule.selector.includes(cls) && node.classList.contains(cls)
+    );
 }
 
 function isBlacklistedStyle(node, selector, key) {

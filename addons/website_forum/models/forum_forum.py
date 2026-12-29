@@ -33,7 +33,7 @@ class ForumForum(models.Model):
                 <div class="text-white">
                     <p class="lead" style="text-align: center;">%(message_post)s</p>
                     <p style="text-align: center;">
-                        <a class="btn btn-primary forum_register_url o_translate_inline" href="/web/login">%(register_text)s</a>
+                        <a class="btn btn-primary forum_register_url o_link_readonly" href="/web/signup">%(register_text)s</a>
                         <button type="button" class="btn btn-light js_close_intro" aria-label="Dismiss message">
                             %(hide_text)s
                         </button>
@@ -126,7 +126,6 @@ class ForumForum(models.Model):
     karma_comment_unlink_own = fields.Integer(string='Delete own comments', default=50)
     karma_comment_unlink_all = fields.Integer(string='Delete all comments', default=500)
     karma_flag = fields.Integer(string='Flag a post as offensive', default=500)
-    karma_dofollow = fields.Integer(string='Nofollow links', help='If the author has not enough karma, a nofollow attribute is added to links', default=500)
     karma_editor = fields.Integer(string='Editor Features: image and links',
                                   default=30)
     karma_user_bio = fields.Integer(string='Display detailed user biography', default=750)
@@ -141,6 +140,10 @@ class ForumForum(models.Model):
     tag_ids = fields.One2many('forum.tag', 'forum_id', string='Tags')
     tag_most_used_ids = fields.One2many('forum.tag', string="Most used tags", compute='_compute_tag_most_used_ids')
     tag_unused_ids = fields.One2many('forum.tag', string="Unused tags", compute='_compute_tag_unused_ids')
+
+    # specific custom view
+    custom_forum_top = fields.Html('Top HTML Container', sanitize_attributes=False, translate=html_translate)
+    custom_forum_header_bottom = fields.Html('Bottom HTML Container', sanitize_attributes=False, translate=html_translate)
 
     def _compute_website_url(self):
         super()._compute_website_url()
@@ -157,14 +160,7 @@ class ForumForum(models.Model):
 
     def _get_jsonld_dict(self, is_detail_page=False):
         schemas = super()._get_jsonld_dict(is_detail_page)
-        if is_detail_page:
-            if questions := self.post_ids.filtered(
-                lambda post: not post.parent_id and post.state == 'active',
-            ):
-                schemas.append(self._build_collectionpage_jsonld_vals(
-                    self.name, self.website_url, questions,
-                ))
-        elif self:
+        if not is_detail_page and self:
             schemas.append(self._build_collectionpage_jsonld_vals(
                 self.env._("Forum"), '/forum', self,
             ))
@@ -330,7 +326,14 @@ class ForumForum(models.Model):
         res = super().write(vals)
         if 'active' in vals:
             # archiving/unarchiving a forum does it on its posts, too
-            self.env['forum.post'].with_context(active_test=False).search([('forum_id', 'in', self.ids)]).write({'active': vals['active']})
+            domain = Domain('forum_id', 'in', self.ids)
+            if vals['active']:
+                # posts marked as offensive must stay archived
+                domain &= (
+                    Domain('state', '!=', 'offensive')
+                    & Domain('parent_id', 'not any', Domain('state', '=', 'offensive'))
+                )
+            self.env['forum.post'].with_context(active_test=False).search(domain).write({'active': vals['active']})
 
         if 'active' in vals or 'website_id' in vals:
             self.env['website'].sudo()._update_forum_count()

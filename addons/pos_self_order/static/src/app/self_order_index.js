@@ -18,6 +18,7 @@ import { hasTouch } from "@web/core/browser/feature_detection";
 import { init as initDebugFormatters } from "@point_of_sale/app/utils/debug-formatter";
 import { insertKioskStyle } from "./kiosk_style";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
+import { IntervalPlugin } from "@point_of_sale/app/plugins/interval_plugin";
 
 export class selfOrderIndex extends Component {
     static template = "pos_self_order.selfOrderIndex";
@@ -41,6 +42,11 @@ export class selfOrderIndex extends Component {
     setup() {
         this.selfOrder = useSelfOrder();
         window.posmodel = this.selfOrder;
+        this.interval = usePlugin(IntervalPlugin);
+        this.selfSnooze = this.interval.watch(
+            (now) => this.selfOrder.config.getActiveSnooze("self-ordering", { now }),
+            1000
+        );
 
         // Disable cursor on touch devices (required on IoT Box Kiosk)
         if (hasTouch()) {

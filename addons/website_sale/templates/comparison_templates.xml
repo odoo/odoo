@@ -14,7 +14,7 @@
                         id="miniStickyComparison"
                     >
                         <div t-attf-class="px-3 #{website.shop_page_container == 'fluid' and 'container-fluid' or 'container'}">
-                            <div class="o_wsale_comparison_scroll_container overflow-x-auto">
+                            <div class="o_wsale_comparison_scroll_container overflow-x-auto scrollbar-width-none">
                                 <ul class="list-unstyled d-flex align-items-stretch mb-0 py-3">
                                     <li
                                         t-foreach="products"
@@ -98,7 +98,7 @@
                                         aria-label="Remove product from comparison"
                                         t-att-data-product-id="product.id"
                                     >
-                                        <i class="oi" data-icon="close_small"/>
+                                        <i class="oi" data-icon="close_small" role="img" aria-hidden="true"/>
                                     </button>
                                 </li>
                             </ul>
@@ -119,6 +119,13 @@
                                         <a t-att-href="product.website_url">
                                             <h6 t-out="product.display_name"/>
                                         </a>
+                                        <span
+                                            t-if="product._is_sold_out()"
+                                            class="o_wsale_stock_badge badge text-bg-danger align-self-start align-top"
+                                        >
+                                            <i class="oi oi-filled me-2 text-danger" data-icon="circle" role="img" aria-hidden="true"/>
+                                            Out of stock
+                                        </span>
                                         <span t-if="not combination_info['hide_price']">
                                             <span t-out="combination_info['price']"
                                                   t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
@@ -157,8 +164,9 @@
                                                 t-att-data-product-type="product.product_tmpl_id.type"
                                                 t-att-data-ptav-ids="json.dumps(product.product_template_attribute_value_ids.ids)"
                                                 t-att-data-show-quantity="is_view_active('website_sale.product_quantity')"
+                                                t-att-disabled="product._is_sold_out()"
                                             >
-                                                <i class="oi me-2" data-icon="shopping_cart" aria-hidden="true"/>Add to Cart
+                                                <i class="oi me-2" data-icon="shopping_cart" role="img" aria-hidden="true"/>Add to Cart
                                             </button>
                                         </div>
                                     </div>
@@ -230,7 +238,7 @@
                                 class="btn btn-link ps-0 text-decoration-none"
                                 aria-label="Continue shopping"
                             >
-                                <i class="oi me-1" data-icon="chevron_backward"/> Back to shop
+                                <i class="oi me-1" data-icon="chevron_backward" role="img" aria-hidden="true"/> Back to shop
                             </a>
                             <button
                                 class="button btn btn-light ms-auto"
@@ -256,7 +264,7 @@
             t-att-data-product-id="product_variant.id"
             t-att-data-product-template-id="product.id"
         >
-            <span class="oi oi-fw o_not-animable" data-icon="swap_horiz"/>
+            <span class="oi oi-fw o_not-animable" data-icon="swap_horiz" role="img" aria-hidden="true"/>
             <span class="o_label small ms-2">Compare</span>
         </button>
     </template>

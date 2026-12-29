@@ -17,8 +17,4 @@ export class MailGuest extends models.ServerModel {
         res.attr("im_status", (g) => g.im_status || "offline");
         res.attr("im_status_access_token", (g) => g.id); // mock: token is the record id
     }
-
-    _set_auth_cookie(guestId) {
-        this.env.cookie.set("dgid", guestId);
-    }
 }

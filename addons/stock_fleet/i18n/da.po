@@ -3,13 +3,15 @@
 # * stock_fleet
 #
 # "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025.
+# Weblate <noreply-mt-weblate@weblate.org>, 2026.
+# "Kira Petersen François (peti)" <peti@odoo.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
-"PO-Revision-Date: 2026-06-21 19:05+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"PO-Revision-Date: 2026-09-09 14:01+0000\n"
+"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
 "stock_fleet/da/>\n"
 "Language: da\n"
@@ -17,7 +19,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #. module: stock_fleet
 #. odoo-python
@@ -72,18 +74,21 @@ msgstr ""
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_picking_batch_inherit
+#, fuzzy
 msgid "<strong>Dock:</strong>"
-msgstr ""
+msgstr "<strong>Dok:</strong>"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_picking_batch_inherit
+#, fuzzy
 msgid "<strong>Vehicle Category:</strong>"
-msgstr ""
+msgstr "<strong>Køretøjskategori:</strong>"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_picking_batch_inherit
+#, fuzzy
 msgid "<strong>Vehicle:</strong>"
-msgstr ""
+msgstr "<strong>Køretøj:</strong>"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -108,6 +113,11 @@ msgid "Annexed documents"
 msgstr ""
 
 #. module: stock_fleet
+#: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_type__auto_print_cmr_report
+msgid "Auto Print Consignment Note (CMR)"
+msgstr ""
+
+#. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
 msgid "Balance"
 msgstr ""
@@ -120,8 +130,9 @@ msgstr "Parti overførsel"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_type_kanban_inherit_stock_fleet
+#, fuzzy
 msgid "Batches by Route"
-msgstr ""
+msgstr "Partier efter rute"
 
 #. module: stock_fleet
 #: model:ir.model,name:stock_fleet.model_report_stock_fleet_report_cmr_batch
@@ -165,8 +176,9 @@ msgstr ""
 
 #. module: stock_fleet
 #: model:ir.model,name:stock_fleet.model_fleet_vehicle_model_category
+#, fuzzy
 msgid "Category of the model"
-msgstr ""
+msgstr "Modellens kategori"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -186,6 +198,7 @@ msgstr ""
 #. module: stock_fleet
 #: model:ir.actions.report,name:stock_fleet.action_report_cmr
 #: model:ir.actions.report,name:stock_fleet.action_report_cmr_batch
+#: model_terms:ir.ui.view,arch_db:stock_fleet.view_picking_type_form
 msgid "Consignment Note (CMR)"
 msgstr ""
 
@@ -217,8 +230,9 @@ msgstr ""
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__has_dispatch_management
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_type__dispatch_management
+#, fuzzy
 msgid "Dispatch Management"
-msgstr ""
+msgstr "Forsendelsesstyring"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_fleet_vehicle_model_category__display_name
@@ -229,7 +243,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_type__display_name
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_warehouse__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Visningsnavn"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__dock_id
@@ -239,13 +253,15 @@ msgstr ""
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_type_kanban_inherit_stock_fleet
+#, fuzzy
 msgid "Dock Dispatching"
-msgstr ""
+msgstr "Dokforsendelse"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_filter
+#, fuzzy
 msgid "Dock Location"
-msgstr ""
+msgstr "Doklokation"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.view_picking_type_form
@@ -264,6 +280,8 @@ msgid ""
 "Enable this option to display dispatch management related details in the "
 "batch/wave form view and operations kanban overview."
 msgstr ""
+"Aktivér denne indstilling for at vise detaljer om forsendelsesstyring i "
+"parti-/bølgeformularer og i operationskanban-oversigten."
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__end_date
@@ -304,6 +322,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_type__id
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_warehouse__id
 msgid "ID"
+msgstr "ID"
+
+#. module: stock_fleet
+#: model:ir.model.fields,help:stock_fleet.field_stock_picking_type__auto_print_cmr_report
+msgid ""
+"If this checkbox is ticked, Odoo will automatically print the Consignment "
+"Note (CMR) of a delivery when it is validated."
 msgstr ""
 
 #. module: stock_fleet
@@ -318,8 +343,9 @@ msgstr ""
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_type_kanban_inherit_stock_fleet
+#, fuzzy
 msgid "Manage Batches"
-msgstr ""
+msgstr "Håndtér partier"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -328,13 +354,15 @@ msgstr ""
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_fleet_vehicle_model_category__volume_capacity
+#, fuzzy
 msgid "Max Volume"
-msgstr ""
+msgstr "Maks. volumen"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__vehicle_volume_capacity
+#, fuzzy
 msgid "Max Volume (m³)"
-msgstr ""
+msgstr "Maks. volumen (m³)"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_fleet_vehicle_model_category__weight_capacity
@@ -363,8 +391,9 @@ msgstr ""
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_filter
+#, fuzzy
 msgid "Next 7 Days"
-msgstr ""
+msgstr "Næste 7 dage"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -378,18 +407,14 @@ msgstr ""
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_filter
-msgid "Operation Type"
-msgstr "Operation type"
-
-#. module: stock_fleet
-#: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_filter
+#, fuzzy
 msgid "Own Fleet"
-msgstr ""
+msgstr "Egen flåde"
 
 #. module: stock_fleet
 #: model:ir.model,name:stock_fleet.model_stock_picking_type
 msgid "Picking Type"
-msgstr ""
+msgstr "Plukningstype"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -438,8 +463,9 @@ msgstr "Sekvens"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
+#, fuzzy
 msgid "Shipping Volume"
-msgstr ""
+msgstr "Forsendelsesvolumen"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
@@ -498,13 +524,14 @@ msgstr ""
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_filter
+#, fuzzy
 msgid "Third Party Carrier"
-msgstr ""
+msgstr "Tredjepartsudbyder"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_form
 msgid "Third Party Provider"
-msgstr ""
+msgstr "Tredjepartsudbyder"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -536,13 +563,15 @@ msgstr "I morgen"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
+#, fuzzy
 msgid "Total Shipping Volume"
-msgstr ""
+msgstr "Samlet forsendelsesvolumen"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
+#, fuzzy
 msgid "Total Shipping Weight"
-msgstr ""
+msgstr "Samlet forsendelsesvægt"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -571,13 +600,15 @@ msgstr "Transport"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_type_kanban_inherit_stock_fleet
+#, fuzzy
 msgid "Transport Management"
-msgstr ""
+msgstr "Transportstyring"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__vehicle_weight_capacity
+#, fuzzy
 msgid "Vehcilce Payload Capacity"
-msgstr ""
+msgstr "Køretøjets nyttelastkapacitet"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__vehicle_id
@@ -588,8 +619,9 @@ msgstr "Køretøj"
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__vehicle_category_id
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_filter
+#, fuzzy
 msgid "Vehicle Category"
-msgstr ""
+msgstr "Køretøjskategori"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_form
@@ -598,8 +630,9 @@ msgstr "Volumen"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__used_volume_percentage
+#, fuzzy
 msgid "Volume %"
-msgstr ""
+msgstr "Volumen %"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -614,8 +647,9 @@ msgstr "Volumen måleenhed mærkat"
 
 #. module: stock_fleet
 #: model:ir.model,name:stock_fleet.model_stock_warehouse
+#, fuzzy
 msgid "Warehouse"
-msgstr ""
+msgstr "Lagerstyring"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_form
@@ -624,8 +658,9 @@ msgstr "Vægt"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__used_weight_percentage
+#, fuzzy
 msgid "Weight %"
-msgstr ""
+msgstr "Vægt %"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_fleet_vehicle_model_category__weight_capacity_uom_name
@@ -640,8 +675,9 @@ msgstr "Postnummer"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_form
+#, fuzzy
 msgid "semi-truck"
-msgstr ""
+msgstr "sættevogn"
 
-#~ msgid "Today"
-#~ msgstr "I dag"
+#~ msgid "Operation Type"
+#~ msgstr "Operation type"

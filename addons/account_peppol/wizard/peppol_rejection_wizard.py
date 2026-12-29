@@ -8,14 +8,14 @@ class PeppolRejectionWizard(models.TransientModel):
 
     move_ids = fields.Many2many(
         comodel_name='account.move',
-        required=True,
+        ui_required=True,
     )
     reason_ids = fields.Many2many(
         comodel_name='account.peppol.clarification',
         relation='account_peppol_rejection_reason_rel',
         default=lambda self: self.env.ref('account_peppol.peppol_clarification_reason_unr', raise_if_not_found=False),
-        domain="[('list_identifier', '=', 'OPStatusReason')]",
-        required=True,
+        ui_domain="[('list_identifier', '=', 'OPStatusReason')]",
+        ui_required=True,
         string='Rejection reasons',
         help="The reasons to reject the received PEPPOL document. "
         "These will be sent to the document's sender.",
@@ -23,9 +23,9 @@ class PeppolRejectionWizard(models.TransientModel):
     action_ids = fields.Many2many(
         comodel_name='account.peppol.clarification',
         relation='account_peppol_rejection_action_rel',
-        domain="[('list_identifier', '=', 'OPStatusAction')]",
+        ui_domain="[('list_identifier', '=', 'OPStatusAction')]",
         string='Rejection actions',
-        help="The actions to be suggested to the document's sender in order for the document to be accepted when sent again (eventually). "
+        help="The actions to be suggested to the document's sender in order for the document to be potentially accepted when sent again. "
         "These will be sent to the document's sender. Not mandatory.",
     )
 

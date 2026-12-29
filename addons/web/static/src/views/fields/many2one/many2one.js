@@ -62,8 +62,8 @@ export function computeM2OProps(fieldProps) {
         string: fieldProps.string || fieldProps.record.fields[fieldProps.name].string || "",
         update: (value, options = {}) =>
             fieldProps.record.update({ [fieldProps.name]: value }, options),
-        willOpenRecordInDialog: () => fieldProps.record.save(),
-        onRecordSaved: () => fieldProps.record.load(),
+        willOpenRecordInDialog: () => fieldProps.record.safeSave(),
+        onRecordSaved: () => fieldProps.record.safeLoad(),
         value: toRaw(fieldProps.record.data[fieldProps.name]),
     };
 }
@@ -85,6 +85,7 @@ export const many2OneProps = {
     domain: t.any().optional([]),
     id: t.string().optional(),
     linkCssClass: t.string().optional(""),
+    menuClass: t.string().optional(),
     nameCreateField: t.string().optional("name"),
     openActionContext: t.function().optional(() => () => ({})),
     openRecordAction: t.function().optional(),
@@ -124,7 +125,7 @@ export class Many2One extends Component {
                 fieldString: this.props.string,
                 isToMany: false,
                 onClose: () => {
-                    this.input.focus();
+                    this.input?.focus();
                 },
                 onRecordSaved: this.props.onRecordSaved,
                 onRecordDiscarded: () => {},
@@ -150,6 +151,7 @@ export class Many2One extends Component {
             fieldString: this.props.string,
             getDomain: this.props.domain,
             id: this.props.id,
+            menuClass: this.props.menuClass,
             nameCreateField: this.props.nameCreateField,
             otherSources: this.props.otherSources,
             placeholder: this.props.placeholder,
@@ -214,12 +216,6 @@ export class Many2One extends Component {
             ? this.props.relation
             : `m-${this.props.relation}`;
         return `/odoo/${relation}/${this.props.value.id}`;
-    }
-
-    onExtraLinesClick() {
-        this.rootRef()
-            ?.querySelector(this.props.readonly ? ".o_form_uri" : "input")
-            .click();
     }
 
     async openBarcodeScanner() {

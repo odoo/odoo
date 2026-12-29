@@ -1,12 +1,14 @@
 import {
     click,
-    contains,
+    contains as mailContains,
     defineMailModels,
+    hover,
     insertText,
     listenStoreFetch,
     openDiscuss,
     openFormView,
     openMessagingMenu,
+    rightClick,
     setupChatHub,
     start,
     startServer,
@@ -14,11 +16,32 @@ import {
     waitStoreFetch,
     MENU_ACTIVE_IDS,
 } from "@mail/../tests/mail_test_helpers";
-import { describe, expect, test, waitFor } from "@odoo/hoot";
-import { animationFrame, press, rightClick } from "@odoo/hoot-dom";
-import { mockDate } from "@odoo/hoot-mock";
-import { Command, getService, onRpc, serverState } from "@web/../tests/web_test_helpers";
+import {
+    containsTextInComposer,
+    insertTextInComposer,
+} from "@mail/../tests/mail_test_helpers_composer";
+import { PEEK_DELAY } from "@mail/utils/common/hooks";
+import { toRawValue } from "@mail/utils/common/local_storage";
+import { describe, expect, mockTouch, test, waitFor } from "@odoo/hoot";
+import {
+    animationFrame,
+    leave,
+    manuallyDispatchProgrammaticEvent,
+    press,
+    queryOne,
+    waitForNone,
+} from "@odoo/hoot-dom";
+import { advanceTime, mockDate } from "@odoo/hoot-mock";
+import {
+    Command,
+    contains,
+    getService,
+    mockService,
+    onRpc,
+    serverState,
+} from "@web/../tests/web_test_helpers";
 
+import { router } from "@web/core/browser/router";
 import { deserializeDateTime } from "@web/core/l10n/dates";
 import { rpc } from "@web/core/network/rpc";
 import { getOrigin } from "@web/core/utils/urls";
@@ -26,6 +49,83 @@ import { range } from "@web/core/utils/numbers";
 
 describe.current.tags("desktop");
 defineMailModels();
+
+test("sidebar shows draft indicator and drafts are sorted first", async () => {
+    const pyEnv = await startServer();
+    const [zuluId, alphaId] = pyEnv["discuss.channel"].create([
+        { name: "Zulu", channel_type: "channel" },
+        { name: "Alpha", channel_type: "channel" },
+    ]);
+    pyEnv["mail.message"].create({
+        body: "Hi",
+        message_type: "comment",
+        model: "discuss.channel",
+        res_id: alphaId,
+    });
+    await start();
+    await openDiscuss(zuluId);
+    await insertTextInComposer(".o-mail-Composer", "Hello");
+    await waitFor(
+        ".o-mail-NotificationItem:has(:text('Zulu')) .text-danger:text('Draft'):count(1)"
+    );
+    await waitFor(
+        ".o-mail-NotificationItem:has(:text('Zulu')) .o-mail-MessagingMenuItem-body:text('Hello')"
+    );
+    await mailContains(".o-mail-NotificationItem:has(:text('Zulu'))", {
+        before: [".o-mail-NotificationItem:has(:text('Alpha'))"],
+    });
+    await contains(".o-mail-NotificationItem:has(:text('Alpha')):count(1)").click();
+    await waitFor(".o-mail-DiscussContent-threadName:value(Alpha):count(1)");
+    await waitFor(
+        ".o-mail-NotificationItem:has(:text('Zulu')) .text-danger:text('Draft'):count(1)"
+    );
+    await waitFor(
+        ".o-mail-NotificationItem:has(:text('Zulu')) .o-mail-MessagingMenuItem-body:text('Hello')"
+    );
+    await mailContains(".o-mail-NotificationItem:has(:text('Zulu'))", {
+        before: [".o-mail-NotificationItem:has(:text('Alpha'))"],
+    });
+    await contains(".o-mail-NotificationItem:has(:text('Zulu')):count(1)").click();
+    await waitFor(".o-mail-DiscussContent-threadName:value(Zulu):count(1)");
+    await containsTextInComposer(".o-mail-Composer", "Hello");
+    await mailContains(".o-mail-NotificationItem:has(:text('Zulu'))", {
+        before: [".o-mail-NotificationItem:has(:text('Alpha'))"],
+    });
+    await press("Enter");
+    await waitFor(".o-mail-Message-content:text('Hello')");
+    await contains(".o-mail-NotificationItem:has(:text('Alpha')):count(1)").click();
+    await waitFor(".o-mail-DiscussContent-threadName:value(Alpha):count(1)");
+    await waitFor(
+        ".o-mail-NotificationItem:has(:text('Zulu')) .o-mail-MessagingMenuItem-body:text('You: Hello')"
+    );
+    await waitForNone(".o-mail-NotificationItem:has(:text('Zulu')) .text-danger:text('Draft')");
+});
+
+test("sidebar loads a draft channel first even when older than a full page", async () => {
+    const pyEnv = await startServer();
+    const draftId = pyEnv["discuss.channel"].create({
+        channel_type: "channel",
+        last_interest_dt: "2020-01-01 00:00:00",
+        name: "Drafty",
+    });
+    pyEnv["discuss.channel"].create(
+        range(0, 20).map((i) => ({
+            channel_type: "channel",
+            last_interest_dt: "2025-01-01 00:00:00",
+            name: `Recent ${i}`,
+        }))
+    );
+    localStorage.setItem(`discuss.channel,${draftId}:draftPreview`, toRawValue("Not sent yet"));
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-MessagingMenu-tab[data-id='channel']:count(1)").click();
+    await waitFor(
+        ".o-mail-NotificationItem:has(:text('Drafty')) .text-danger:text('Draft'):count(1)"
+    );
+    await mailContains(".o-mail-NotificationItem:has(:text('Drafty'))", {
+        before: [".o-mail-NotificationItem:has(:text('Recent 19'))"],
+    });
+});
 
 test("default thread rendering", async () => {
     const pyEnv = await startServer();
@@ -50,43 +150,43 @@ test("default thread rendering", async () => {
     });
     await start();
     await openDiscuss();
-    await contains(".o-mail-MessagingMenu-tab:has(:text('Notifications'))");
-    await click(".o-mail-MessagingMenu-tab[data-id='notification']");
-    await contains(".o-mail-MessagingMenu-tab.active:has(:text('Notifications'))");
-    await contains(".o-mail-MessagingMenuEmpty:has(:text('You\\'re all caught up!'))");
-    await click(".o-mail-MessagingMenu-tab[data-id='channel']");
-    await click(".o-mail-NotificationItem:has(:text('General'))");
-    await contains(
-        ".o-mail-MessagingMenuItem:has(.o-mail-NotificationItem.o-active):has(:text('General'))"
+    await waitFor(".o-mail-MessagingMenu-tab:has(:text('Notifications')):count(1)");
+    await contains(".o-mail-MessagingMenu-tab[data-id='notification']:count(1)").click();
+    await waitFor(".o-mail-MessagingMenu-tab.active:has(:text('Notifications')):count(1)");
+    await waitFor(`.o-mail-MessagingMenuEmpty:has(:text("You're all caught up!")):count(1)`);
+    await contains(".o-mail-MessagingMenu-tab[data-id='channel']:count(1)").click();
+    await contains(".o-mail-NotificationItem:has(:text('General')):count(1)").click();
+    await waitFor(
+        ".o-mail-MessagingMenuItem:has(.o-mail-NotificationItem.o-active):has(:text('General')):count(1)"
     );
-    await contains(".o-mail-Thread:has(:text('Welcome to #General!'))");
-    await click(".o-mail-MessagingMenu-tab[data-id='chat']");
-    await click(".o-mail-NotificationItem:has(:text('MyGroup'))");
-    await contains(
-        ".o-mail-MessagingMenuItem:has(.o-mail-NotificationItem.o-active):has(:text('MyGroup'))"
+    await waitFor(".o-mail-Thread:has(:text('Welcome to #General!')):count(1)");
+    await contains(".o-mail-MessagingMenu-tab[data-id='chat']:count(1)").click();
+    await contains(".o-mail-NotificationItem:has(:text('MyGroup')):count(1)").click();
+    await waitFor(
+        ".o-mail-MessagingMenuItem:has(.o-mail-NotificationItem.o-active):has(:text('MyGroup')):count(1)"
     );
-    await click(".o-mail-NotificationItem:has(:text('Demo'))");
-    await contains(
-        ".o-mail-MessagingMenuItem:has(.o-mail-NotificationItem.o-active):has(:text('Demo'))"
+    await contains(".o-mail-NotificationItem:has(:text('Demo')):count(1)").click();
+    await waitFor(
+        ".o-mail-MessagingMenuItem:has(.o-mail-NotificationItem.o-active):has(:text('Demo')):count(1)"
     );
-    await contains(".o-mail-Thread:has(:text('Demo'))");
+    await waitFor(".o-mail-Thread:has(:text('Demo')):count(1)");
 });
 
-test("sidebar: basic chat rendering", async () => {
+test("sidebar: can open chat actions", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
     pyEnv["discuss.channel"].create({
         channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId, channel_role: "owner" }),
+            Command.create({ partner_id: serverState.partnerId }),
             Command.create({ partner_id: partnerId }),
         ],
         channel_type: "chat",
     });
     await start();
     await openDiscuss();
-    await contains(".o-mail-MessagingMenuItem");
-    await contains(".o-mail-MessagingMenuItem:has(:text('Demo'))");
-    await contains(".o-mail-MessagingMenuItem img[alt='Thread Image']");
+    await waitFor(".o-mail-MessagingMenuItem:count(1)");
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('Demo')):count(1)");
+    await waitFor(".o-mail-MessagingMenuItem img[alt='Thread Image']:count(1)");
     await click("[title='Chat Actions']");
     await waitFor(".o-dropdown-item:count(7)", { timeout: 3000 });
     await waitFor(".o-mail-ActionList-group:count(4)");
@@ -99,10 +199,56 @@ test("sidebar: basic chat rendering", async () => {
     await waitFor(`${group[1]} .o-dropdown-item:eq(1):text('Add to Favorites')`);
     await waitFor(`${group[2]} .o-dropdown-item:count(2)`);
     await waitFor(`${group[2]} .o-dropdown-item:eq(0):text('Mute Conversation')`);
-    await waitFor(`${group[2]} .o-dropdown-item:eq(1):text('Advanced Settings')`);
+    await waitFor(`${group[2]} .o-dropdown-item:eq(1):text('View Recordings')`);
     await waitFor(`${group[3]} .o-dropdown-item:count(1)`);
     await waitFor(`${group[3]} .o-dropdown-item:text('Hide Until New Message')`);
-    await contains(".o-mail-MessagingMenuItem .badge", { count: 0 });
+    await waitForNone(".o-mail-MessagingMenuItem .badge");
+    await click(".o-mail-DiscussApp-sidebar");
+    await waitForNone(".o-dropdown-item");
+    // Can also right-click to see messaging menu item actions
+    await rightClick(".o-mail-MessagingMenuItem");
+    await waitFor(".o-mail-MessagingMenuItem[data-right-clicking]:count(1)");
+    await waitFor(".o-dropdown-item:count(7)");
+});
+
+test("sidebar: dispatch recording action", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: partnerId }),
+        ],
+        channel_type: "chat",
+    });
+    const expectedAction = {
+        type: "ir.actions.act_window",
+        res_model: "discuss.call.history",
+        views: [[false, "form"]],
+        res_id: 42,
+    };
+    onRpc("discuss.channel", "action_view_recordings", ({ args }) => {
+        expect(args).toEqual([[channelId]]);
+        expect.step("action_view_recordings");
+        return expectedAction;
+    });
+    mockService("action", {
+        doAction(action) {
+            if (action.res_model !== "discuss.call.history") {
+                return super.doAction(...arguments);
+            }
+            expect(action).toEqual(expectedAction);
+            expect.step("doAction");
+        },
+    });
+    await start();
+    await openDiscuss();
+    await click("[title='Chat Actions']");
+    const recordingGroup = ".o-mail-ActionList-group:eq(2)";
+    await waitFor(`${recordingGroup} .o-dropdown-item:eq(0):text('Mute Conversation')`);
+    await waitFor(`${recordingGroup} .o-dropdown-item:eq(1):text('View Recordings')`);
+    await click(`${recordingGroup} .o-dropdown-item:eq(1)`);
+    await expect.waitForSteps(["action_view_recordings", "doAction"]);
 });
 
 test("sidebar: open pinned channel", async () => {
@@ -111,8 +257,8 @@ test("sidebar: open pinned channel", async () => {
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
     await click(".o-mail-NotificationItem:has(:text('General'))");
-    await contains(".o-mail-Composer-input[placeholder='Message #General…']");
-    await contains(".o-mail-DiscussContent-threadName", { value: "General" });
+    await waitFor(".o-mail-Composer [o-we-hint-text='Message #General…']:count(1)");
+    await mailContains(".o-mail-DiscussContent-threadName", { value: "General" });
 });
 
 test("sidebar: open channel and leave it", async () => {
@@ -126,13 +272,13 @@ test("sidebar: open channel and leave it", async () => {
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
     await click(".o-mail-NotificationItem:has(:text('General'))");
-    await contains(".o-mail-DiscussContent-threadName", { value: "General" });
+    await mailContains(".o-mail-DiscussContent-threadName", { value: "General" });
     await expect.waitForSteps([]);
     await click("[title='Channel Actions']");
     await click(".o-dropdown-item:contains('Leave Conversation')");
     await click(".o_dialog button:text('Leave Conversation')");
-    await contains(".o-mail-MessagingMenuItem:has(:text('General'))", { count: 0 });
-    await contains(".o-mail-DiscussContent:text(No conversation selected.)");
+    await waitForNone(".o-mail-MessagingMenuItem:has(:text('General'))");
+    await waitFor(".o-mail-DiscussContent:text(No conversation selected.):count(1)");
     await expect.waitForSteps(["action_unfollow"]);
 });
 
@@ -156,11 +302,13 @@ test("chat - channel should count unread message", async () => {
     });
     await start();
     await openDiscuss();
-    await contains(".o-mail-MessagingMenu-tab:has(:text('Chats')) .o-discuss-badge:text(1)");
-    await contains(".o-mail-NotificationItem:has(:text('Demo')) .o-discuss-badge:text(1)");
+    await waitFor(
+        ".o-mail-MessagingMenu-tab:has(:text('Chats')) .o-discuss-badge:text(1):count(1)"
+    );
+    await waitFor(".o-mail-NotificationItem:has(:text('Demo')) .o-discuss-badge:text(1):count(1)");
     await click(".o-mail-NotificationItem:has(:text('Demo'))");
-    await contains(".o-mail-Message");
-    await contains(".o-discuss-badge", { count: 0 });
+    await waitFor(".o-mail-Message:count(1)");
+    await waitForNone(".o-discuss-badge");
 });
 
 test.tags("focus required");
@@ -179,9 +327,9 @@ test("mark channel as seen on last message visible", async () => {
     });
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
-    await click(".o-mail-NotificationItem.o-interest:has(:text(test))");
-    await contains(".o-mail-Message");
-    await contains(".o-mail-NotificationItem.o-interest:has(:text(test))", { count: 0 });
+    await contains(".o-mail-NotificationItem.o-interest:has(:text(test)):count(1)").click();
+    await waitFor(".o-mail-Message:count(1)");
+    await waitForNone(".o-mail-NotificationItem.o-interest:has(:text(test))");
 });
 
 test("sidebar: public channel rendering", async () => {
@@ -193,7 +341,7 @@ test("sidebar: public channel rendering", async () => {
     });
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
-    await contains(".o-mail-MessagingMenuItem:has(:text('channel1'))", {
+    await mailContains(".o-mail-MessagingMenuItem:has(:text('channel1'))", {
         contains: ["[data-icon='public']"],
     });
 });
@@ -206,9 +354,9 @@ test("channel - avatar: should have correct avatar", async () => {
     });
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
-    await contains(".o-mail-MessagingMenuItem img");
-    await contains(
-        `img[data-src='${getOrigin()}/web/image/discuss.channel/${channelId}/avatar_128?unique=notaDateCache']`
+    await waitFor(".o-mail-MessagingMenuItem img:count(1)");
+    await waitFor(
+        `img[data-src='${getOrigin()}/web/image/discuss.channel/${channelId}/avatar_128?unique=notaDateCache']:count(1)`
     );
 });
 
@@ -220,9 +368,8 @@ test("channel - avatar: should update avatar url from bus", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(
-        `img[data-src='${getOrigin()}/web/image/discuss.channel/${channelId}/avatar_128?unique=notaDateCache']`,
-        { count: 2 }
+    await waitFor(
+        `img[data-src='${getOrigin()}/web/image/discuss.channel/${channelId}/avatar_128?unique=notaDateCache']:count(2)`
     );
     await getService("orm").call("discuss.channel", "write", [
         [channelId],
@@ -230,9 +377,8 @@ test("channel - avatar: should update avatar url from bus", async () => {
     ]);
     const result = pyEnv["discuss.channel"].search_read([["id", "=", channelId]]);
     const newCacheKey = result[0]["avatar_cache_key"];
-    await contains(
-        `img[data-src='${getOrigin()}/web/image/discuss.channel/${channelId}/avatar_128?unique=${newCacheKey}']`,
-        { count: 3 }
+    await waitFor(
+        `img[data-src='${getOrigin()}/web/image/discuss.channel/${channelId}/avatar_128?unique=${newCacheKey}']:count(3)`
     );
 });
 
@@ -250,11 +396,11 @@ test("chat - avatar: should have correct avatar", async () => {
     });
     await start();
     await openDiscuss();
-    await contains(".o-mail-MessagingMenuItem img");
-    await contains(
+    await waitFor(".o-mail-MessagingMenuItem img:count(1)");
+    await waitFor(
         `img[data-src='${getOrigin()}/web/image/res.partner/${partnerId}/avatar_128?unique=${
             deserializeDateTime(partner.write_date).ts
-        }']`
+        }']:count(1)`
     );
 });
 
@@ -286,14 +432,16 @@ test("chat should be sorted by last activity time", async () => {
     ]);
     await start();
     await openDiscuss();
-    await contains(".o-mail-MessagingMenuItem:has(:text('Yoshi'))", {
+    await mailContains(".o-mail-MessagingMenuItem:has(:text('Yoshi'))", {
         before: [".o-mail-MessagingMenuItem:has(:text('Demo'))"],
     });
-    await click(".o-mail-NotificationItem:has(:text('Demo'))");
-    await insertText(".o-mail-Composer-input[placeholder='Message Demo…']", "Blabla");
+    await contains(".o-mail-NotificationItem:has(:text('Demo')):count(1)").click();
+    // post a new message on the last channel
+    await waitFor(".o-mail-Composer [o-we-hint-text='Message Demo…']:count(1)");
+    await insertTextInComposer(".o-mail-Composer", "Blabla");
     await press("Enter");
-    await contains(".o-mail-Message:has(:text('Blabla'))");
-    await contains(".o-mail-MessagingMenuItem:has(:text('Demo'))", {
+    await waitFor(".o-mail-Message:has(:text('Blabla')):count(1)");
+    await mailContains(".o-mail-MessagingMenuItem:has(:text('Demo'))", {
         before: [".o-mail-MessagingMenuItem:has(:text('Yoshi'))"],
     });
 });
@@ -303,15 +451,14 @@ test("Can unpin chat channel", async () => {
     pyEnv["discuss.channel"].create({ channel_type: "chat" });
     await start();
     await openDiscuss();
-    await contains(".o-mail-MessagingMenuItem:has(:text('Mitchell Admin'))");
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('Mitchell Admin')):count(1)");
     await click("[title='Chat Actions']");
     await click(".o-dropdown-item:text('Hide Until New Message')");
-    await contains(".o-mail-MessagingMenuItem:has(:text('Mitchell Admin'))", { count: 0 });
+    await waitForNone(".o-mail-MessagingMenuItem:has(:text('Mitchell Admin'))");
 });
 
 test("No 'Hide Until New Message' on conversation with self in call", async () => {
     const pyEnv = await startServer();
-    onRpc("/mail/rtc/session/notify_call_members", () => true);
     const partnerId = pyEnv["res.partner"].create({ name: "Partner1" });
     const channelId = pyEnv["discuss.channel"].create({
         channel_type: "chat",
@@ -331,14 +478,27 @@ test("No 'Hide Until New Message' on conversation with self in call", async () =
     await start();
     await openDiscuss(channelId);
     await click("button[title='Join Call']");
-    await contains(".o-discuss-Call.o-selfInCall");
+    await waitFor(".o-discuss-Call.o-selfInCall:count(1)");
     await click("[title='Chat Actions']");
-    await contains(".o-dropdown-item:text('Invite People')");
-    await contains(".o-dropdown-item:text('Hide Until New Message')", { count: 0 });
+    await waitFor(".o-dropdown-item:text('Invite People'):count(1)");
+    await waitForNone(".o-dropdown-item:text('Hide Until New Message')");
     await click("button[title='Disconnect']");
-    await contains(".o-discuss-Call.o-selfInCall", { count: 0 });
+    await waitForNone(".o-discuss-Call.o-selfInCall");
     await click("[title='Chat Actions']");
-    await contains(".o-dropdown-item:text('Hide Until New Message')");
+    await waitFor(".o-dropdown-item:text('Hide Until New Message'):count(1)");
+});
+
+test("sidebar opens the invitation of a channel in a dialog", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
+    await click("[title='Channel Actions']");
+    await click(".o-dropdown-item:text('Invite People')");
+    await waitFor(".modal .o-discuss-ChannelActionDialog .modal-title:text('General'):count(1)");
+    await waitFor(".modal .o-discuss-ChannelInvitation-search:count(1)");
+    await click(".modal .btn-close");
+    await waitForNone(".modal");
 });
 
 test("opening a hidden channel re-pins it", async () => {
@@ -361,11 +521,11 @@ test("opening a hidden channel re-pins it", async () => {
     ]);
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
-    await contains(".o-mail-MessagingMenuItem:has(:text('InitialChannel'))");
-    await contains(".o-mail-MessagingMenuItem:has(:text('General'))", { count: 0 });
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('InitialChannel')):count(1)");
+    await waitForNone(".o-mail-MessagingMenuItem:has(:text('General'))");
     await triggerHotkey("control+k");
-    await click(".o-mail-DiscussCommand-nameContainer:text('General')");
-    await contains(".o-mail-MessagingMenuItem:has(:text('General'))");
+    await contains(".o-mail-DiscussCommand-nameContainer:text('General'):count(1)").click();
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('General')):count(1)");
 });
 
 test("Can leave channel", async () => {
@@ -383,11 +543,61 @@ test("Can leave channel", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-MessagingMenuItem:has(:text('General'))");
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('General')):count(1)");
     await click("[title='Channel Actions']");
     await click(".o-dropdown-item:contains('Leave Conversation')");
     await click(".o_dialog button:text('Leave Conversation')");
-    await contains(".o-mail-MessagingMenuItem:has(:text('General'))", { count: 0 });
+    await waitForNone(".o-mail-MessagingMenuItem:has(:text('General'))");
+});
+
+test("sidebar: switching tab re-opens the last conversation of the tab", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
+    pyEnv["discuss.channel"].create([
+        { name: "General" },
+        { name: "Sales" },
+        {
+            channel_member_ids: [
+                Command.create({ partner_id: serverState.partnerId }),
+                Command.create({ partner_id: partnerId }),
+            ],
+            channel_type: "chat",
+        },
+    ]);
+    await start();
+    await openDiscuss();
+    await waitFor(".o-mail-MessagingMenu-tab[data-id=chat].active:count(1)");
+    await waitFor(".o-mail-DiscussContent:text(No conversation selected.):count(1)");
+    await click(".o-mail-NotificationItem:has(:text('Demo'))");
+    await waitFor(".o-mail-DiscussContent-threadName:value(Demo):count(1)");
+    await click(".o-mail-MessagingMenu-tab[data-id=channel]");
+    await waitFor(".o-mail-DiscussContent:text(No conversation selected.):count(1)");
+    await click(".o-mail-NotificationItem:has(:text('Sales'))");
+    await waitFor(".o-mail-DiscussContent-threadName:value(Sales):count(1)");
+    await click(".o-mail-MessagingMenu-tab[data-id=chat]");
+    await waitFor(".o-mail-DiscussContent-threadName:value(Demo):count(1)");
+    await click(".o-mail-MessagingMenu-tab[data-id=channel]");
+    await waitFor(".o-mail-DiscussContent-threadName:value(Sales):count(1)");
+});
+
+test("Leaving channel does not open another conversation", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    pyEnv["discuss.channel"].create({ name: "Sales" });
+    await start();
+    await openDiscuss(channelId);
+    await mailContains(".o-mail-DiscussContent-threadName", { value: "General" });
+    await waitFor(
+        ".o-mail-MessagingMenuItem:has(.o-mail-NotificationItem.o-active):has(:text('General')):count(1)"
+    );
+    await waitFor(".o-mail-NotificationItem.o-active:count(1)");
+    await click(".o-mail-MessagingMenuItem:has(:text('General')) [title='Channel Actions']");
+    await click(".o-dropdown-item:contains('Leave Conversation')");
+    await click(".o_dialog button:text('Leave Conversation')");
+    await waitForNone(".o-mail-MessagingMenuItem:has(:text('General'))");
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('Sales')):count(1)");
+    await waitFor(".o-mail-DiscussContent:text(No conversation selected.):count(1)");
+    await waitForNone(".o-mail-NotificationItem.o-active");
 });
 
 test("Do no channel_info after unpin", async () => {
@@ -448,9 +658,9 @@ test("Tab unread counter up to date after mention is marked as seen", async () =
     ]);
     await start();
     await openDiscuss();
-    await contains(".o-mail-MessagingMenuItem .o-discuss-badge");
+    await waitFor(".o-mail-MessagingMenuItem .o-discuss-badge:count(1)");
     await click(".o-mail-NotificationItem");
-    await contains(".o-mail-MessagingMenuItem .o-discuss-badge", { count: 0 });
+    await waitForNone(".o-mail-MessagingMenuItem .o-discuss-badge");
 });
 
 test("Unpinning channel closes its chat window", async () => {
@@ -460,12 +670,12 @@ test("Unpinning channel closes its chat window", async () => {
     await openFormView("discuss.channel");
     await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
     await click(".o-mail-NotificationItem");
-    await contains(".o-mail-ChatWindow-displayName:text('Sales')");
+    await waitFor(".o-mail-ChatWindow-displayName:text('Sales'):count(1)");
     await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
     await click("[title='Channel Actions']");
     await click(".o-dropdown-item:contains('Leave Conversation')");
     await openFormView("discuss.channel");
-    await contains(".o-mail-ChatWindow-displayName:text('Sales')", { count: 0 });
+    await waitForNone(".o-mail-ChatWindow-displayName:text('Sales')");
 });
 
 test.tags("focus required");
@@ -480,10 +690,10 @@ test("Update channel data via bus notification", async () => {
     const env2 = await start({ asTab: true, waitUntilSubscribe: false });
     await openDiscuss(channelId, { target: env1 });
     await openDiscuss(channelId, { target: env2 });
-    await contains(`${env1.selector} .o-mail-MessagingMenuItem:has(:text('Sales'))`);
+    await waitFor(`${env1.selector} .o-mail-MessagingMenuItem:has(:text('Sales')):count(1)`);
     await insertText(`${env1.selector} .o-mail-DiscussContent-threadName`, "test");
     await triggerHotkey("Enter");
-    await contains(`${env2.selector} .o-mail-MessagingMenuItem:has(:text('Salestest'))`);
+    await waitFor(`${env2.selector} .o-mail-MessagingMenuItem:has(:text('Salestest')):count(1)`);
 });
 
 test("Redirect to the thread containing the bookmark and highlight the message", async () => {
@@ -500,14 +710,14 @@ test("Redirect to the thread containing the bookmark and highlight the message",
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
     await click(".o-mail-NotificationItem:has(:text('General'))");
-    await contains(".o-mail-Message");
+    await waitFor(".o-mail-Message:count(1)");
     await rightClick(".o-mail-Message");
     await click(".o-dropdown-item:contains('Bookmark')");
     await click(".o-mail-MessagingMenu-tab[data-id='bookmark']:has(.badge:text(1))");
-    await contains(".o-mail-MessagingMenu-tab.active:has(:text('Bookmarks'))");
+    await waitFor(".o-mail-MessagingMenu-tab.active:has(:text('Bookmarks')):count(1)");
     await click(".o-mail-NotificationItem:has(:text('You: Hello there!!!'))");
-    await contains(".o-mail-NotificationItem:has(:text('General'))");
-    await contains(".o-mail-Message.o-highlighted:has(:text('Hello there!!!'))");
+    await waitFor(".o-mail-NotificationItem:has(:text('General')):count(1)");
+    await waitFor(".o-mail-Message.o-highlighted:has(:text('Hello there!!!')):count(1)");
 });
 
 test("Sidebar channels show correct notification counter based on settings", async () => {
@@ -563,14 +773,14 @@ test("Sidebar channels show correct notification counter based on settings", asy
     ]);
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
-    await contains(".o-mail-MessagingMenuItem:has(:text('Mentions')) .badge:text('2')");
-    await contains(".o-mail-MessagingMenuItem:has(:text('Regular')) .badge:text('1')");
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('Mentions')) .badge:text('2'):count(1)");
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('Regular')) .badge:text('1'):count(1)");
     rpc("/discuss/settings/custom_notifications", { custom_notifications: false }); // default: @mention only
-    await contains(".o-mail-MessagingMenuItem:has(:text('Mentions')) .badge:text('1')");
-    await contains(".o-mail-MessagingMenuItem:has(:text('Regular')) .badge.o-empty");
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('Mentions')) .badge:text('1'):count(1)");
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('Regular')) .badge.o-empty:count(1)");
     rpc("/discuss/settings/custom_notifications", { custom_notifications: "no_notif" });
-    await contains(".o-mail-MessagingMenuItem:has(:text('Mentions')) .badge.o-empty");
-    await contains(".o-mail-MessagingMenuItem:has(:text('Regular')) .badge.o-empty");
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('Mentions')) .badge.o-empty:count(1)");
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('Regular')) .badge.o-empty:count(1)");
 });
 
 test("add and remove channel from favorites updates sidebar", async () => {
@@ -581,14 +791,16 @@ test("add and remove channel from favorites updates sidebar", async () => {
     });
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
-    await click(".o-mail-NotificationItem:has(:text('General')) button [data-icon='more_horiz']");
+    await click(
+        ".o-mail-NotificationItem:has(:text('General')) .o-mail-MessagingMenu-actions button"
+    );
     await click(".o-dropdown-item:contains('Add to Favorites')");
-    await contains(".o-mail-MessagingMenuItem:has(:text('General')) [data-icon='star']");
-    await click(".o-mail-NotificationItem:has(:text('General')) button [data-icon='more_horiz']");
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('General')) [data-icon='star']:count(1)");
+    await click(
+        ".o-mail-NotificationItem:has(:text('General')) .o-mail-MessagingMenu-actions button"
+    );
     await click(".o-dropdown-item:contains('Remove from Favorites')");
-    await contains(".o-mail-MessagingMenuItem:has(:text('General')) [data-icon='star']", {
-        count: 0,
-    });
+    await waitForNone(".o-mail-MessagingMenuItem:has(:text('General')) [data-icon='star']");
 });
 
 test("Muted group chats show notification counter from mentions-only", async () => {
@@ -642,10 +854,233 @@ test("Muted group chats show notification counter from mentions-only", async () 
     ]);
     await start();
     await openDiscuss();
-    await contains(".o-mail-MessagingMenuItem:has(:text('Sales Team')) .badge:text('1')");
-    await contains(".o-mail-MessagingMenuItem:has(:text('Development Team')) .badge:text('2')");
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('Sales Team')) .badge:text('1'):count(1)");
+    await waitFor(
+        ".o-mail-MessagingMenuItem:has(:text('Development Team')) .badge:text('2'):count(1)"
+    );
     rpc("/discuss/settings/mute", { minutes: -1, channel_id: channelId_1 });
     rpc("/discuss/settings/mute", { minutes: -1, channel_id: channelId_2 });
-    await contains(".o-mail-MessagingMenuItem:has(:text('Sales Team')) .badge", { count: 0 });
-    await contains(".o-mail-MessagingMenuItem:has(:text('Development Team')) .badge:text('1')");
+    await waitForNone(".o-mail-MessagingMenuItem:has(:text('Sales Team')) .badge");
+    await waitFor(
+        ".o-mail-MessagingMenuItem:has(:text('Development Team')) .badge:text('1'):count(1)"
+    );
+});
+
+test("collapse and expand the sidebar from its tabs", async () => {
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
+    await click(".o-mail-MessagingMenu-tab.active[data-id='channel']");
+    await waitFor(".o_resizable_panel_folded .o-mail-MessagingMenu-tab[data-id='channel']:count(1)");
+    expect(".o-mail-DiscussApp-sidebar").toHaveCount(0);
+    expect(".o-mail-MessagingMenu").toHaveCount(0);
+    expect(".o_side_panel_toggle").toHaveCount(0);
+
+    await openFormView("res.partner", serverState.partnerId);
+    await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
+    await waitFor(".o_resizable_panel_folded .o-mail-MessagingMenu-tab[data-id='channel']:count(1)");
+    expect(".o-mail-DiscussApp-sidebar").toHaveCount(0);
+
+    await click(".o-mail-MessagingMenu-tab[data-id='chat']");
+    await waitFor(".o-mail-DiscussApp-sidebar .o-mail-MessagingMenu:count(1)");
+    expect(".o_resizable_panel_folded").toHaveCount(0);
+    await waitFor(".o-mail-MessagingMenu-tab.active[data-id='chat']:count(1)");
+    expect(router.current.active_id).toBe("discuss.tab_chat");
+
+    await click(".o-mail-MessagingMenu-tab[data-id='channel']");
+    await waitFor(".o-mail-MessagingMenu-tab.active[data-id='channel']:count(1)");
+    expect(".o-mail-DiscussApp-sidebar").toHaveCount(1);
+    expect(".o_resizable_panel_folded").toHaveCount(0);
+});
+
+test("expanding the collapsed sidebar from another tab keeps the conversation open", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General", channel_type: "channel" });
+    await start();
+    await openDiscuss(channelId);
+    await click(".o-mail-MessagingMenu-tab.active[data-id='channel']");
+    await waitFor(".o_resizable_panel_folded:count(1)");
+    await click(".o-mail-MessagingMenu-tab[data-id='chat']");
+    await waitFor(".o-mail-DiscussApp-sidebar:count(1)");
+    await waitFor(".o-mail-MessagingMenu-tab.active[data-id='chat']:count(1)");
+    await waitFor(".o-mail-DiscussContent-threadName:value(General):count(1)");
+});
+
+test("folding and unfolding the sidebar keeps its search without searching again", async () => {
+    const pyEnv = await startServer();
+    // more than a page, so that searching asks the server
+    for (let id = 1; id <= 25; id++) {
+        pyEnv["discuss.channel"].create({ name: `General ${id}`, channel_type: "channel" });
+    }
+    let searchCount = 0;
+    onRpc("/mail/store", async (request) => {
+        const { params } = await request.json();
+        for (const [name, fetchParams] of params.fetch_params) {
+            if (name.endsWith("/load_more") && fetchParams?.search_term) {
+                searchCount++;
+            }
+        }
+    });
+    const waitForSearchesToSettle = async () => {
+        let count;
+        do {
+            count = searchCount;
+            await animationFrame();
+            await animationFrame();
+        } while (count !== searchCount);
+    };
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
+    await insertText(".o-mail-MessagingMenu input", "gen");
+    await waitForSearchesToSettle();
+    const searchCountBeforeFolding = searchCount;
+    expect(searchCountBeforeFolding).toBeGreaterThan(0);
+    await click(".o-mail-MessagingMenu-tab.active[data-id='channel']");
+    await waitFor(".o_resizable_panel_folded:count(1)");
+    await click(".o-mail-MessagingMenu-tab[data-id='channel']");
+    await waitFor(".o-mail-DiscussApp-sidebar .o-mail-MessagingMenu:count(1)");
+    await waitForSearchesToSettle();
+    expect(".o-mail-MessagingMenu input").toHaveValue("gen");
+    expect(searchCount).toBe(searchCountBeforeFolding);
+});
+
+test("hovering a conversation of the sidebar shows a preview of its last message", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: partnerId }),
+        ],
+        channel_type: "chat",
+    });
+    pyEnv["mail.message"].create({
+        author_id: partnerId,
+        body: "Hello!",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    await start();
+    await openDiscuss();
+    await hover(".o-mail-MessagingMenuItem:has(:text('Demo')) .o-mail-NotificationItem");
+    await advanceTime(PEEK_DELAY);
+    await waitFor(".o-mail-ThreadPreview:text('Demo Hello!'):count(1)");
+    expect(".o-mail-ThreadPreview-description").toHaveCount(0);
+    await leave();
+    await waitForNone(".o-mail-ThreadPreview");
+});
+
+test("hovering the call participants of a conversation does not show its preview", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    pyEnv["discuss.channel.rtc.session"].create({
+        channel_id: channelId,
+        channel_member_id: pyEnv["discuss.channel.member"].create({
+            channel_id: channelId,
+            partner_id: pyEnv["res.partner"].create({ name: "Demo" }),
+        }),
+    });
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
+    await hover(
+        ".o-mail-MessagingMenuItem:has(:text('General')) .o-mail-MessagingMenuCallParticipants"
+    );
+    await advanceTime(PEEK_DELAY);
+    await animationFrame();
+    expect(".o-mail-ThreadPreview").toHaveCount(0);
+    await hover(".o-mail-MessagingMenuItem:has(:text('General')) .o-mail-NotificationItem");
+    await advanceTime(PEEK_DELAY);
+    await waitFor(".o-mail-ThreadPreview:count(1)");
+});
+
+test("clicking a conversation of the sidebar closes its preview and shows none while it is open", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
+    await hover(".o-mail-MessagingMenuItem:has(:text('General')) .o-mail-NotificationItem");
+    await advanceTime(PEEK_DELAY);
+    await waitFor(".o-mail-ThreadPreview:count(1)");
+    await click(".o-mail-MessagingMenuItem:has(:text('General')) .o-mail-NotificationItem");
+    await waitFor(".o-mail-DiscussContent-threadName:value(General)");
+    await waitForNone(".o-mail-ThreadPreview");
+    await leave();
+    await hover(".o-mail-MessagingMenuItem:has(:text('General')) .o-mail-NotificationItem");
+    await advanceTime(PEEK_DELAY);
+    await animationFrame();
+    expect(".o-mail-ThreadPreview").toHaveCount(0);
+});
+
+test("hovering a conversation shows no preview while a menu of the sidebar is open", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create([{ name: "General" }, { name: "Sales" }]);
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
+    await click(".o-mail-MessagingMenuItem:has(:text('General')) [title='Channel Actions']");
+    await waitFor(".o-discuss-dropdownMenu:count(1)");
+    await hover(".o-mail-MessagingMenuItem:has(:text('Sales')) .o-mail-NotificationItem");
+    await advanceTime(PEEK_DELAY);
+    await animationFrame();
+    expect(".o-mail-ThreadPreview").toHaveCount(0);
+    await press("Escape");
+    await waitForNone(".o-discuss-dropdownMenu");
+    await leave();
+    await hover(".o-mail-MessagingMenuItem:has(:text('Sales')) .o-mail-NotificationItem");
+    await advanceTime(PEEK_DELAY);
+    await waitFor(".o-mail-ThreadPreview:count(1)");
+});
+
+test("tapping a conversation of the sidebar shows no preview", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
+    const channelItem = ".o-mail-MessagingMenuItem:has(:text('General')) .o-mail-NotificationItem";
+    mockTouch(true);
+    await hover(channelItem);
+    // browsers follow a tap with compatibility mouse events
+    await manuallyDispatchProgrammaticEvent(queryOne(channelItem), "mouseenter");
+    await advanceTime(PEEK_DELAY);
+    await animationFrame();
+    expect(".o-mail-ThreadPreview").toHaveCount(0);
+    mockTouch(false);
+    await leave();
+    await hover(channelItem);
+    await advanceTime(PEEK_DELAY);
+    await waitFor(".o-mail-ThreadPreview:count(1)");
+});
+
+test("preview of a conversation shows its whole name and its description", async () => {
+    const pyEnv = await startServer();
+    const name = "Customer support for the delivery of the spring collection";
+    pyEnv["discuss.channel"].create({ description: "Delays and returns", name });
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
+    await hover(`.o-mail-MessagingMenuItem:has(:text('${name}')) .o-mail-NotificationItem`);
+    await advanceTime(PEEK_DELAY);
+    await waitFor(`.o-mail-ThreadPreview-name:text('${name}'):count(1)`);
+    expect(".o-mail-ThreadPreview-description:text('Delays and returns')").toHaveCount(1);
+    expect(
+        ".o-mail-ThreadPreview[data-tail-side='left'] .o-mail-ThreadPreview-tail:visible"
+    ).toHaveCount(1);
+    const nameEl = queryOne(".o-mail-ThreadPreview-name");
+    expect(nameEl.scrollWidth).toBe(nameEl.clientWidth);
+});
+
+test("a conversation moving under a still pointer shows no preview", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
+    const channelItem = ".o-mail-MessagingMenuItem:has(:text('General')) .o-mail-NotificationItem";
+    await waitFor(`${channelItem}:count(1)`);
+    // a list reordered under a still pointer fires the enter events, but no move
+    await manuallyDispatchProgrammaticEvent(queryOne(channelItem), "pointerenter");
+    await manuallyDispatchProgrammaticEvent(queryOne(channelItem), "mouseenter");
+    await advanceTime(PEEK_DELAY);
+    await animationFrame();
+    expect(channelItem).toHaveCount(1);
+    expect(".o-mail-ThreadPreview").toHaveCount(0);
+    await hover(channelItem);
+    await advanceTime(PEEK_DELAY);
+    await waitFor(".o-mail-ThreadPreview:count(1)");
 });

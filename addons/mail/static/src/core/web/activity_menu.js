@@ -1,14 +1,16 @@
-import { Component } from "@odoo/owl";
+import { Component, usePlugin } from "@odoo/owl";
 
 import { useDiscussSystray } from "@mail/utils/common/hooks";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { registry } from "@web/core/registry";
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
 import { Domain } from "@web/core/domain";
 import { user } from "@web/core/user";
 import { useCommand } from "@web/core/commands/command_hook";
 import { _t } from "@web/core/l10n/translation";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class ActivityMenu extends Component {
     static components = { Dropdown };
@@ -17,9 +19,9 @@ export class ActivityMenu extends Component {
     setup() {
         super.setup();
         this.store = useService("mail.store");
-        this.action = useService("action");
+        this.action = usePlugin(ActionPlugin);
         this.userId = user.userId;
-        this.ui = useService("ui");
+        this.ui = usePlugin(UIPlugin);
         this.dropdown = useDropdownState();
         this.discussSystray = useDiscussSystray(this.dropdown);
         useCommand(_t("Activity"), () => this.store.scheduleActivity(false, false), {
@@ -28,9 +30,9 @@ export class ActivityMenu extends Component {
             global: true,
             hotkeyOptions: { bypassEditableProtection: true },
             isAvailable: () =>
-                !this.ui.activeElement.querySelector(
-                    "[data-hotkey='shift+a'], .o_mail_activity_schedule_wizard"
-                ),
+                !this.ui
+                    .activeElement()
+                    .querySelector("[data-hotkey='shift+a'], .o_mail_activity_schedule_wizard"),
         });
     }
 
@@ -85,6 +87,11 @@ export class ActivityMenu extends Component {
                 },
             });
             return;
+        }
+
+        // Sets the kanban view as by default on mobile
+        if (this.ui.isSmall()) {
+            group.view_type = "kanban";
         }
 
         let domain = [];

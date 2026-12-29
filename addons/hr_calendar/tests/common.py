@@ -12,18 +12,18 @@ class TestHrContractCalendarCommon(common.TransactionCase):
         super().setUpClass()
         cls.env.user.tz = 'Europe/Brussels'
 
-        cls.company_A, cls.company_B = cls.env['res.company'].create([
-            {
-                'name': 'Test company A',
-                'tz': "Europe/Brussels",
-            },
-            {
-                'name': 'Test company B',
-                'tz': "Europe/Brussels",
-            },
-        ])
+        cls.company_A = cls.add_class_company('base.test_company', {
+            'name': 'Test company A',
+            'tz': "Europe/Brussels",
+            'country_id': cls.env.ref('base.us').id,
+        })
+        cls.company_B = cls.add_class_company('base.test_company_with_branch', {
+            'name': 'Test company B',
+            'tz': "Europe/Brussels",
+            'country_id': cls.env.ref('base.us').id,
+        })
         cls.env.user.company_id = cls.company_A
-        cls.calendar_35h, cls.calendar_28h, cls.calendar_35h_night, cls.sunday_morning_calendar, cls.sunday_afternoon_calendar = cls.env['resource.calendar'].create([
+        cls.calendar_35h, cls.calendar_28h, cls.calendar_35h_night, cls.sunday_morning_calendar, cls.sunday_afternoon_calendar, cls.calendar_fully_flexible, cls.calendar_flexible = cls.env['resource.calendar'].create([
             {
                 'name': '35h calendar',
                 'hours_per_day': 7.0,
@@ -74,6 +74,18 @@ class TestHrContractCalendarCommon(common.TransactionCase):
                 "attendance_ids": [
                     (0, 0, {"dayofweek": "6", "hour_from": 8, "hour_to": 17}),
                 ],
+            },
+            {
+                'name': 'Fully Flexible Calendar',
+                'calendar_type': 'undefined',
+                'attendance_ids': [],
+            },
+            {
+                'name': 'Flexible Calendar',
+                'calendar_type': 'undefined',
+                'attendance_ids': [],
+                'hours_per_week': 56,
+                'hours_per_day': 8,
             },
         ])
         cls.partnerA, cls.partnerB, cls.partnerC, cls.partnerD, cls.partnerE,\
@@ -174,7 +186,7 @@ class TestHrContractCalendarCommon(common.TransactionCase):
             {
                 'name': 'Partner F - Fully Flexible',
                 'tz': "Europe/Brussels",
-                'resource_calendar_id': False,
+                'resource_calendar_id': cls.calendar_fully_flexible.id,
                 'work_contact_id': cls.partnerF.id,
                 'company_id': cls.company_A.id,
                 'date_version': datetime(2023, 12, 1),

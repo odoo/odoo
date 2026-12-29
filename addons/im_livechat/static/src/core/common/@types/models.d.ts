@@ -36,6 +36,7 @@ declare module "models" {
         chatbot_current_step_id: ChatbotScriptStep;
         chatbotTriggerFailedError: import("@web/core/network/rpc").RPCError|import("@web/core/network/rpc").ConnectionLostError|import("@web/core/network/rpc").ConnectionAbortedError|undefined;
         country_id: Country;
+        has_more_recent_channels: boolean|undefined;
         livechat_agent_history_ids: LivechatChannelMemberHistory[];
         livechat_bot_history_ids: LivechatChannelMemberHistory[];
         livechat_channel_id: LivechatChannel;
@@ -51,8 +52,13 @@ declare module "models" {
         livechat_outcome: string|undefined;
         livechat_status: "in_progress"|"need_help"|undefined;
         livechatNoteText: string|undefined;
+        livechatRecentChannelsFetcher: ReturnType<Store['makeCachedFetchData']>;
+        livechatSessionDataFetcher: ReturnType<Store['makeCachedFetchData']>;
         livechatShouldAskLeaveConfirmation: Readonly<boolean>;
         livechatVisitorMember: ChannelMember;
+        livechatWelcomeMessage: Message;
+        recent_channel_ids: DiscussChannel[];
+        storeAsActiveVisitorLivechats: Store;
         transcriptUrl: Readonly<string>;
     }
     export interface LivechatChannel {
@@ -60,6 +66,8 @@ declare module "models" {
     }
     export interface Message {
         chatbotStep: ChatbotStep;
+        disableChatbotAnswers: boolean;
+        isWelcomeMessage: boolean;
     }
     export interface ResPartner {
         invite_by_self_count: number|undefined;
@@ -78,6 +86,7 @@ declare module "models" {
         livechat_username: string|undefined;
     }
     export interface Store {
+        activeVisitorLivechats: DiscussChannel[];
         can_download_transcript: boolean|undefined;
         Chatbot: StaticMailRecord<Chatbot, typeof ChatbotClass>;
         "chatbot.message": StaticMailRecord<ChatbotMessage, typeof ChatbotMessageClass>;
@@ -85,11 +94,21 @@ declare module "models" {
         "chatbot.script.answer": StaticMailRecord<ChatbotScriptStepAnswer, typeof ChatbotScriptStepAnswerClass>;
         "chatbot.script.step": StaticMailRecord<ChatbotScriptStep, typeof ChatbotScriptStepClass>;
         ChatbotStep: StaticMailRecord<ChatbotStep, typeof ChatbotStepClass>;
+        guest_token: string|null;
         has_access_livechat: boolean;
         "im_livechat.channel": StaticMailRecord<LivechatChannel, typeof LivechatChannelClass>;
         "im_livechat.channel.member.history": StaticMailRecord<LivechatChannelMemberHistory, typeof LivechatChannelMemberHistoryClass>;
         "im_livechat.channel.rule": StaticMailRecord<LivechatChannelRule, typeof LivechatChannelRuleClass>;
         "im_livechat.expertise": StaticMailRecord<LivechatExpertise, typeof LivechatExpertiseClass>;
+        livechat_available: boolean;
+        livechat_rule: LivechatChannelRule;
+        translationLanguagesRequested: boolean;
+    }
+    export interface Thread {
+        _prevComposerDisabled: boolean;
+        livechatTranslationLang: string|undefined;
+        readyToSwapPromise: Promise<void>|undefined;
+        resolveReadyToSwap: ((value: unknown) => void)|undefined;
     }
 
     export interface Models {

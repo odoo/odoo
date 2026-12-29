@@ -7,7 +7,7 @@ from odoo.tests import tagged, common, new_test_user
 from odoo import Command, fields
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestFormattedReadGroup(common.TransactionCase):
     ''' Test formatted_read_group, similar tests are done in test_private_read_group
     for _read_group.'''
@@ -510,7 +510,8 @@ class TestFormattedReadGroup(common.TransactionCase):
             [
                 {'datetime': False, 'value': 13},
                 {'datetime': '1916-08-18 12:30:00', 'value': 1},
-                {'datetime': '1916-08-18 12:50:00', 'value': 3},
+                {'datetime': '1916-08-18 12:50:00', 'value': 2},
+                {'datetime': '1916-08-18 12:50:45', 'value': 1},
                 {'datetime': '1916-08-19 01:30:00', 'value': 7},
                 {'datetime': '1916-10-18 23:30:00', 'value': 5},
             ],
@@ -584,6 +585,22 @@ class TestFormattedReadGroup(common.TransactionCase):
                 },
                 {'__extra_domain': [('datetime', '=', False)], 'datetime:hour': False, 'value:sum': 13},
             ]
+        )
+        self.assertEqual(
+            Model.formatted_read_group([('id', 'in', records.ids)], ['datetime:minute'], ['value:sum']),
+            [
+                {
+                    '__extra_domain': ['&', ('datetime', '>=', start), ('datetime', '<', end)],
+                    'datetime:minute': (start, label),
+                    'value:sum': value,
+                }
+                for start, end, label, value in [
+                    ('1916-08-18 12:30:00', '1916-08-18 12:31:00', '12:30 18 Aug', 1),
+                    ('1916-08-18 12:50:00', '1916-08-18 12:51:00', '12:50 18 Aug', 3),
+                    ('1916-08-19 01:30:00', '1916-08-19 01:31:00', '01:30 19 Aug', 7),
+                    ('1916-10-18 23:30:00', '1916-10-18 23:31:00', '23:30 18 Oct', 5),
+                ]
+            ] + [{'__extra_domain': [('datetime', '=', False)], 'datetime:minute': False, 'value:sum': 13}]
         )
 
         # With 'Europe/Brussels' [+01:00 UTC | +02:00 UTC DST] timezone
@@ -1344,6 +1361,65 @@ class TestFormattedReadGroup(common.TransactionCase):
                 'same number of records as counted in the group',
             )
 
+    def test_groupby_reference(self):
+        Model = self.env['test_orm.mixed']
+        deleted = self.env['test_orm.mixed_relations'].create({'name': 'Deleted'})
+        aggregate = self.env['test_read_group.aggregate'].create({'display_name': 'Aggregate'})
+        partner = self.env['test_read_group.partner'].create({'name': 'Partner'})
+        Model.create([
+            {'reference': f'test_orm.mixed_relations,{deleted.id}'},
+            {'reference': f'test_read_group.aggregate,{aggregate.id}'},
+            {'reference': f'test_read_group.partner,{partner.id}'},
+            {},
+        ])
+        deleted.unlink()
+        # as if the module of the model was uninstalled
+        uninstalled = Model.create({})
+        self.env.cr.execute("UPDATE test_orm_mixed SET reference = 'unknown.model,1' WHERE id = %s", [uninstalled.id])
+        self.env.invalidate_all()
+
+        # base_user can't read 'test_read_group.aggregate', so its name is not shown
+        self.assertEqual(
+            Model.with_user(self.base_user).formatted_read_group([], ['reference'], ['__count']),
+            [
+                {
+                    '__extra_domain': [('reference', '=', f'test_orm.mixed_relations,{deleted.id}')],
+                    'reference': (f'test_orm.mixed_relations,{deleted.id}', f'test_orm.mixed_relations,{deleted.id}'),
+                    '__count': 1,
+                },
+                {
+                    '__extra_domain': [('reference', '=', f'test_read_group.aggregate,{aggregate.id}')],
+                    'reference': (f'test_read_group.aggregate,{aggregate.id}', f'test_read_group.aggregate,{aggregate.id}'),
+                    '__count': 1,
+                },
+                {
+                    '__extra_domain': [('reference', '=', f'test_read_group.partner,{partner.id}')],
+                    'reference': (f'test_read_group.partner,{partner.id}', 'Partner'),
+                    '__count': 1,
+                },
+                {
+                    '__extra_domain': [('reference', '=', 'unknown.model,1')],
+                    'reference': ('unknown.model,1', 'unknown.model,1'),
+                    '__count': 1,
+                },
+                {
+                    '__extra_domain': [('reference', '=', False)],
+                    'reference': False,
+                    '__count': 1,
+                },
+            ],
+        )
+
+    def test_groupby_reference_perf(self):
+        Model = self.env['test_orm.mixed']
+        partners = self.env['test_read_group.partner'].create([{'name': f'Partner {i}'} for i in range(5)])
+        Model.create([{'reference': f'test_read_group.partner,{partner.id}'} for partner in partners])
+        self.env.invalidate_all()
+
+        # groups, exists() and display names: the names are read in batch
+        with self.assertQueryCount(3):
+            Model.formatted_read_group([], ['reference'], ['__count'])
+
     def test_related(self):
         RelatedBar = self.env['test_read_group.related_bar']
         RelatedFoo = self.env['test_read_group.related_foo']
@@ -2026,7 +2102,7 @@ class TestFormattedReadGroup(common.TransactionCase):
             self.assertEqual(group['__count'], RelatedBase.search_count(group['__extra_domain']))
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestFormattedReadGroupMonetary(common.TransactionCase):
 
     @classmethod
@@ -2143,12 +2219,12 @@ class TestFormattedReadGroupMonetary(common.TransactionCase):
 
         with self.assertQueries(["""
             SELECT
-                SUM("test_read_group_aggregate_monetary"."total_in_currency_id"),
+                (SUM("test_read_group_aggregate_monetary"."total_in_currency_id"))::float,
                 ARRAY_AGG(
                     DISTINCT "test_read_group_aggregate_monetary"."currency_id"
                     ORDER BY "test_read_group_aggregate_monetary"."currency_id"
                 ),
-                SUM("test_read_group_aggregate_monetary"."total_in_currency_id" / COALESCE("test_read_group_aggregate_monetary__currency_id__rate"."rate", 1.0))
+                SUM("test_read_group_aggregate_monetary"."total_in_currency_id" / COALESCE("test_read_group_aggregate_monetary__currency_id__rate"."rate", 1.0))::float
             FROM
                 "test_read_group_aggregate_monetary"
             LEFT JOIN LATERAL (SELECT * FROM UNNEST(%s, %s) AS v(currency_id, rate)) AS "test_read_group_aggregate_monetary__currency_id__rate"
@@ -2230,12 +2306,12 @@ class TestFormattedReadGroupMonetary(common.TransactionCase):
         self.MonetaryAgg.formatted_read_group([], [], aggregates)
         with self.assertQueries(["""
             SELECT
-                SUM("test_read_group_aggregate_monetary"."total_in_currency_id"),
+                (SUM("test_read_group_aggregate_monetary"."total_in_currency_id"))::float,
                 ARRAY_AGG(
                     DISTINCT "test_read_group_aggregate_monetary"."currency_id"
                     ORDER BY "test_read_group_aggregate_monetary"."currency_id"
                 ),
-                SUM("test_read_group_aggregate_monetary"."total_in_currency_id" / COALESCE("test_read_group_aggregate_monetary__currency_id__rate"."rate", 1.0))
+                SUM("test_read_group_aggregate_monetary"."total_in_currency_id" / COALESCE("test_read_group_aggregate_monetary__currency_id__rate"."rate", 1.0))::float
             FROM
                 "test_read_group_aggregate_monetary"
             LEFT JOIN LATERAL (SELECT * FROM UNNEST(%s, %s) AS v(currency_id, rate)) AS "test_read_group_aggregate_monetary__currency_id__rate"

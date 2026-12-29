@@ -2,6 +2,7 @@ from datetime import time
 import logging
 import math
 import re
+from decimal import Decimal
 
 import babel.dates
 from markupsafe import Markup, escape, escape_silent
@@ -164,7 +165,10 @@ class IrQwebField(models.AbstractModel):
         """
         if not record:
             return False
-        value = record.with_context(**self.env.context)[field_name]
+        record = record.with_context(**self.env.context)
+        if record.env.context.get('edit_translations') and not options.get('translate'):
+            record = record.with_context(edit_translations=False)
+        value = record[field_name]
         return False if value is False else self.value_to_html(value, options=options)
 
     @api.model
@@ -215,14 +219,12 @@ class IrQwebFieldFloat(models.AbstractModel):
 
     @api.model
     def value_to_html(self, value, options):
-        min_precision = options.get('min_precision')
+        min_precision = options.get('min_precision') or 0
         if 'decimal_precision' in options:
             precision = self.env['decimal.precision'].precision_get(options['decimal_precision'])
         elif options.get('precision') is None:
             # We display maximum 6 decimal digits
             precision = 6
-            if min_precision is None:
-                min_precision = 1
         else:
             precision = options['precision']
 
@@ -232,7 +234,7 @@ class IrQwebFieldFloat(models.AbstractModel):
         precision = min(precision, max_dec_digits)
 
         fmt = f'%.{precision}f'
-        if min_precision is not None and min_precision < precision:
+        if min_precision < precision:
             _, dec_part = float_utils.float_split_str(value, precision)
             digits_count = len(dec_part.rstrip('0'))
             if digits_count < min_precision:
@@ -526,9 +528,9 @@ class IrQwebFieldMonetary(models.AbstractModel):
 
     @api.model
     def value_to_html(self, value, options):
-        display_currency = options['display_currency']
+        display_currency = options.get('display_currency') or self.env.company.currency_id
 
-        if not isinstance(value, (int, float)):
+        if not isinstance(value, (int, float, Decimal)):
             raise ValueError(_("The value send to monetary field is not a number."))
 
         # lang.format mandates a sprintf-style format. These formats are non-
@@ -545,9 +547,9 @@ class IrQwebFieldMonetary(models.AbstractModel):
                 company = self.env['res.company'].browse(company_id)
             else:
                 company = self.env.company
-            value = options['from_currency']._convert(value, display_currency, company, date)
+            value = options['from_currency']._convert(float(value), display_currency, company, date)
 
-        if float_is_zero(value, precision_digits=display_currency.decimal_places):
+        if float_is_zero(float(value), precision_digits=display_currency.decimal_places):
             value = 0.0
 
         lang = self.user_lang()
@@ -580,8 +582,16 @@ class IrQwebFieldMonetary(models.AbstractModel):
             # search on the model if they are a res.currency field to set as default
             fields = record._fields.items()
             currency_fields = [k for k, v in fields if v.type == 'many2one' and v.comodel_name == 'res.currency']
-            if currency_fields:
+            if currency_fields and record[currency_fields[0]]:
                 options['display_currency'] = record[currency_fields[0]]
+            else:
+                company = (
+                    options.get('company_id')
+                    or ('company_id' in record._fields and record.company_id)
+                    or record.env.company
+                )
+                options['display_currency'] = company.currency_id
+
         if 'date' not in options:
             options['date'] = record.env.context.get('date')
         if 'company_id' not in options:

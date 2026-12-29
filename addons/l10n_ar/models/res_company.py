@@ -1,6 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from odoo import fields, models, api, _
-from odoo.exceptions import UserError
+from odoo import fields, models, api
 
 
 class ResCompany(models.Model):
@@ -13,12 +12,18 @@ class ResCompany(models.Model):
         related='partner_id.l10n_ar_gross_income_type', string='Gross Income', readonly=False,
         help="This field is required in order to print the invoice report properly")
     l10n_ar_afip_responsibility_type_id = fields.Many2one(
-        domain="[('code', 'in', [1, 4, 6])]", related='partner_id.l10n_ar_afip_responsibility_type_id', readonly=False)
+        ui_domain="[('code', 'in', [1, 4, 6])]", related='partner_id.l10n_ar_afip_responsibility_type_id', readonly=False)
     l10n_ar_company_requires_vat = fields.Boolean(compute='_compute_l10n_ar_company_requires_vat', string='Company Requires Vat?')
     l10n_ar_afip_start_date = fields.Date('Activities Start')
     l10n_ar_arca_activity_id = fields.Many2one(
         'l10n_ar.arca.activity', string='Principal Activity',
         help="Principal registered activity of the company. This is used to generate the IVA Simple CSV Tax Reports.")
+    l10n_ar_final_consumer_limit = fields.Monetary(
+        string="AR Final Consumer Max Amount",
+        default=10_000_000,
+        help="Order total above which a Consumidor Final must provide their DNI."
+        " Set by ARCA for sales to an unidentified Consumidor Final.",
+    )
 
     @api.onchange('country_id')
     def onchange_country(self):
@@ -37,15 +42,3 @@ class ResCompany(models.Model):
         """ Argentinean localization use documents """
         self.ensure_one()
         return self.chart_template in {'ar_base', 'ar_ex', 'ar_ri'} or self.account_fiscal_country_id.code == "AR" or super()._localization_use_documents()
-
-    def write(self, vals):
-        if 'l10n_ar_afip_responsibility_type_id' in vals:
-            for company in self:
-                if vals['l10n_ar_afip_responsibility_type_id'] != company.l10n_ar_afip_responsibility_type_id.id and company.sudo()._existing_accounting():
-                    raise UserError(_('Could not change the ARCA Responsibility of this company because there are already accounting entries.'))
-
-        return super().write(vals)
-
-    def _get_l10n_latam_base_country_codes(self):
-        # EXTENDS 'l10n_latam_base' - adds AR
-        return super()._get_l10n_latam_base_country_codes() + ['AR']

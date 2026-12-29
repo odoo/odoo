@@ -8,7 +8,7 @@ class FleetVehicleSendMail(models.TransientModel):
     _inherit = ['mail.composer.mixin']
     _description = 'Send mails to Drivers'
 
-    vehicle_ids = fields.Many2many('fleet.vehicle', string='Vehicles', required=True)
+    vehicle_ids = fields.Many2many('fleet.vehicle', string='Vehicles', ui_required=True)
     author_id = fields.Many2one('res.partner', 'Author', required=True, default=lambda self: self.env.user.partner_id.id)
     template_id = fields.Many2one(domain=lambda self: [('model_id', '=', self.env['ir.model']._get('fleet.vehicle').id)])
     attachment_ids = fields.Many2many(
@@ -52,6 +52,7 @@ class FleetVehicleSendMail(models.TransientModel):
                 body=bodies[vehicle.id],
                 email_layout_xmlid='mail.mail_notification_light',
                 message_type='comment',
+                attachment_ids=self.attachment_ids.copy({'res_model': 'fleet.vehicle', 'res_id': vehicle.id}).ids,
                 partner_ids=vehicle.driver_id.ids,
                 subject=subjects[vehicle.id],
             )

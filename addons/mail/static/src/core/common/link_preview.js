@@ -1,9 +1,12 @@
 import { Gif } from "@mail/core/common/gif";
 import { LinkPreviewConfirmDelete } from "@mail/core/common/link_preview_confirm_delete";
+import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
-import { Component, proxy, signal, types, useOnChange, useProps } from "@odoo/owl";
+import { Component, proxy, signal, types, useOnChange, usePlugin, useProps } from "@odoo/owl";
 
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 export class LinkPreview extends Component {
     static components = { Gif };
@@ -14,12 +17,13 @@ export class LinkPreview extends Component {
 
     setup() {
         super.setup();
+        this.ancestors = useAncestors();
         this.store = useService("mail.store");
         this.props = useProps({
             messageLinkPreview: types.instanceOf(this.store["mail.message.link.preview"]),
         });
-        this.dialogService = useService("dialog");
-        this.ui = useService("ui");
+        this.dialog = usePlugin(DialogPlugin);
+        this.ui = usePlugin(UIPlugin);
         this.state = proxy({ startVideo: false, videoLoaded: false });
         useOnChange(
             () => [this.videoRef()],
@@ -36,7 +40,7 @@ export class LinkPreview extends Component {
     }
 
     onClick() {
-        this.dialogService.add(LinkPreviewConfirmDelete, {
+        this.dialog.add(LinkPreviewConfirmDelete, {
             LinkPreview,
             messageLinkPreview: this.props.messageLinkPreview,
         });
@@ -50,6 +54,6 @@ export class LinkPreview extends Component {
         const aspectRatio = img.naturalWidth / img.naturalHeight;
         // Determine if image is squarish (aspect ratio between 2:3 and 3:2)
         this.linkPreview.hasSquarishCardImage = aspectRatio >= 0.67 && aspectRatio <= 1.5;
-        this.env.onImageLoaded?.();
+        this.ancestors.inThread?.onImageLoaded();
     }
 }

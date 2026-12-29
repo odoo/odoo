@@ -2,19 +2,20 @@
 
 import re
 import logging
+from zoneinfo import ZoneInfo
 
 from odoo import api, models
 from odoo.fields import Command, Domain
 from odoo.tools import email_normalize
 
-from odoo.addons.google_calendar.utils.google_calendar import GoogleCalendarService
+from odoo.addons.google_calendar.utils.google_calendar_service import GoogleCalendarService
 
 _logger = logging.getLogger(__name__)
 
 
 class CalendarRecurrence(models.Model):
     _name = 'calendar.recurrence'
-    _inherit = ['calendar.recurrence', 'google.calendar.sync']
+    _inherit = ['calendar.recurrence', 'google.event.sync']
 
 
     def _apply_recurrence(self, specific_values_creation=None, no_send_edit=False, generic_values_creation=None):
@@ -36,12 +37,13 @@ class CalendarRecurrence(models.Model):
                 vals += [{
                     'name': event.name,
                     'google_id': event.google_id,
+                    'calendar_id': event.calendar_id.id,
                     'start': event.start,
                     'stop': event.stop,
                     'active': False,
                     'need_sync': True,
                 }]
-                event.with_user(event._get_event_user())._google_delete(google_service, event.google_id)
+                event.with_user(event._get_event_user())._google_delete(google_service, event._get_google_calendar_path(), event.google_id)
                 event.google_id = False
         self.env['calendar.event'].with_context(skip_contact_description=True).create(vals)
 
@@ -82,23 +84,27 @@ class CalendarRecurrence(models.Model):
             'need_sync': True,
         })
 
-    def _write_from_google(self, gevent, vals):
+    def _write_from_google(self, gevent, vals, calendar):
         current_rrule = self.rrule
-        current_parsed_rrule = self._rrule_parse(current_rrule, self.dtstart)
+        current_tz = ZoneInfo(self.event_tz) if self.event_tz else None
+        current_parsed_rrule = self._rrule_parse(current_rrule, self.dtstart, until_tz=current_tz)
         # event_tz is written on event in Google but on recurrence in Odoo
         vals['event_tz'] = gevent.start.get('timeZone')
-        super()._write_from_google(gevent, vals)
+        super()._write_from_google(gevent, vals, calendar)
 
         base_event_time_fields = ['start', 'stop', 'allday']
-        new_event_values = self.env["calendar.event"]._odoo_values(gevent)
-        new_parsed_rrule = self._rrule_parse(self.rrule, self.dtstart)
+        new_event_values = self.env["calendar.event"]._odoo_values(gevent, calendar)
+        new_tz = ZoneInfo(self.event_tz) if self.event_tz else None
+        new_parsed_rrule = self._rrule_parse(self.rrule, self.dtstart, until_tz=new_tz)
         # We update the attendee status for all events in the recurrence
         google_attendees = gevent.attendees or []
-        emails = [a.get('email') for a in google_attendees]
+        emails = [a.get('email') for a in google_attendees if not a.get('resource', False)]
         partners = self._get_sync_partner(emails)
         existing_attendees = self.calendar_event_ids.attendee_ids
         partners_by_email = {(p.email_normalized or p.email): p for p in partners}
         for google_attendee in google_attendees:
+            if google_attendee.get('resource'):
+                continue
             attendee_email = google_attendee.get('email')
             attendee_email_normalized = email_normalize(attendee_email)
             if attendee_email in existing_attendees.mapped('email'):
@@ -170,11 +176,11 @@ class CalendarRecurrence(models.Model):
             _logger.info(log_msg)
             detached_events.unlink()
 
-    def _create_from_google(self, gevents, vals_list):
+    def _create_from_google(self, gevents, calendar, vals_list):
         attendee_values = {}
         for gevent, vals in zip(gevents, vals_list):
             base_values = dict(
-                self.env['calendar.event']._odoo_values(gevent),  # FIXME default reminders
+                self.env['calendar.event']._odoo_values(gevent, calendar),  # FIXME default reminders
                 need_sync=False,
             )
             # If we convert a single event into a recurrency on Google, we should reuse this event on Odoo
@@ -192,7 +198,7 @@ class CalendarRecurrence(models.Model):
             vals['event_tz'] = gevent.start.get('timeZone')
             attendee_values[base_event.id] = {'attendee_ids': base_values.get('attendee_ids')}
 
-        recurrence = super(CalendarRecurrence, self.with_context(dont_notify=True))._create_from_google(gevents, vals_list)
+        recurrence = super(CalendarRecurrence, self.with_context(dont_notify=True))._create_from_google(gevents, calendar, vals_list)
         generic_values_creation = {
             rec.id: attendee_values[rec.base_event_id.id]
             for rec in recurrence if attendee_values.get(rec.base_event_id.id)
@@ -208,11 +214,15 @@ class CalendarRecurrence(models.Model):
         return Domain('calendar_event_ids.user_id', '=', self.env.user.id) & Domain('rrule', '!=', False)
 
     @api.model
-    def _odoo_values(self, google_recurrence, default_reminders=()):
-        return {
+    def _odoo_values(self, google_recurrence, calendar, default_reminders=()):
+        values = {
             'rrule': google_recurrence.rrule,
             'google_id': google_recurrence.id,
         }
+        # Same as for events, see calendar.event._odoo_values
+        if not calendar.is_primary or self.env.user.id == google_recurrence.owner(self.env).id:
+            values['calendar_id'] = calendar.id
+        return values
 
     def _google_values(self):
         event = self._get_first_event()
@@ -248,8 +258,27 @@ class CalendarRecurrence(models.Model):
             return event._get_event_user()
         return self.env.user
 
-    def _is_google_insertion_blocked(self, sender_user):
+    def _get_event_owner(self):
         self.ensure_one()
-        has_base_event = self.base_event_id
-        has_different_owner = self.base_event_id.user_id and self.base_event_id.user_id != sender_user
-        return has_base_event and has_different_owner
+        event = self._get_first_event()
+        if event:
+            return event._get_event_owner()
+        return self.env['res.users']
+
+    def _should_be_synced(self):
+        self.ensure_one()
+        if self.calendar_id and not self.calendar_id.google_sync_enabled:
+            return False
+
+        event = self._get_first_event()
+        if not event:
+            return False
+
+        return self.need_sync and event.user_can_edit
+
+    def _before_calendar_cascade_unlink(self):
+        # Detach the recurrences from the calendar before mass unlinking them to avoid removing all the events
+        # on Google's side. If the user wants to remove all events from Google, they should unlink them
+        # specifically first (e.g.: mass selection from a list view) before deleting the calendar.
+        self.write({'google_id': False})
+        return super()._before_calendar_cascade_unlink()

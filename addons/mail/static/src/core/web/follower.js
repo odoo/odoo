@@ -1,26 +1,28 @@
 import { useService } from "@web/core/utils/hooks";
-import { Component, types, useProps } from "@odoo/owl";
+import { Component, signal, types, usePlugin, useProps } from "@odoo/owl";
 import { FollowerSubtypeDialog } from "@mail/core/web/follower_subtype_dialog";
 import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
-import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { usePopover } from "@web/core/popover/popover_hook";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 export class Follower extends Component {
     static template = "mail.Follower";
-    static components = { DropdownItem };
+
+    isEditing = signal(false);
 
     setup() {
         this.store = useService("mail.store");
+        this.dialog = usePlugin(DialogPlugin);
         this.props = useProps({
-            close: types.function([]).optional(),
             follower: types.instanceOf(this.store["mail.followers"]),
             onFollowerChanged: types.function([]).optional(),
         });
         this.avatarCard = usePopover(AvatarCard, { position: "right" });
     }
 
+    /** @param {MouseEvent} ev */
     onClickDetails(ev) {
-        if (this.avatarCard.isOpen) {
+        if (this.avatarCard.isOpen()) {
             return;
         }
         this.avatarCard.open(ev.currentTarget, {
@@ -29,15 +31,25 @@ export class Follower extends Component {
         });
     }
 
-    async onClickEdit() {
-        this.env.services.dialog.add(FollowerSubtypeDialog, {
-            follower: this.props.follower,
-            onFollowerChanged: (thread) => this.props.onFollowerChanged?.(thread),
-        });
-        this.props.close?.();
+    onClickEdit() {
+        this.isEditing.set(true);
+        this.dialog.add(
+            FollowerSubtypeDialog,
+            {
+                follower: this.props.follower,
+                onFollowerChanged: (thread) => this.props.onFollowerChanged?.(thread),
+            },
+            { onClose: () => this.isEditing.set(false) }
+        );
     }
 
-    async onClickRemove() {
+    /** @param {MouseEvent} ev */
+    async onClickRemove(ev) {
+        // The navigator refocuses the same index: don't leave it on the next row's Remove.
+        ev.currentTarget
+            .closest(".o-mail-Follower")
+            .querySelector(".o-mail-Follower-details")
+            .focus();
         const thread = this.props.follower.thread;
         await this.props.follower.remove();
         this.props.onFollowerChanged?.(thread);

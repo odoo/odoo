@@ -22,6 +22,7 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.partner_b = cls.env['res.partner'].create({'name': 'Partner B'})
+        (cls.product_standard_auto | cls.product_avco_auto | cls.product_fifo_auto).invoice_policy = 'order'
 
     def _fifo_in_one_eight_one_ten(self):
         # Put two items in stock.
@@ -35,7 +36,6 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         """Standard price set to 10. Get 2 units in stock. Sale order 2@12. Standard price set
         to 14. Invoice 2 without delivering. The amount in Stock OUT and COGS should be 14*2.
         """
-        self.product_standard_auto.invoice_policy = 'order'
         self.product_standard_auto.standard_price = 10.0
 
         # Put two items in stock.
@@ -71,7 +71,6 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         """Standard price set to 10. Get 2 units in stock. Sale order 2@12. Deliver 1, invoice 1,
         change the standard price to 14, deliver one, change the standard price to 16, invoice 1.
         The amounts used in Stock OUT and COGS should be 10 then 14."""
-        self.product_standard_auto.invoice_policy = 'order'
         self.product_standard_auto.standard_price = 10.0
 
         with freeze_time(fields.Datetime.now()) as frozen:
@@ -133,7 +132,6 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         """Standard price set to 10. Get 2 units in stock. Sale order 2@12. Deliver 1, change the
         standard price to 14, deliver one, invoice 2. The amounts used in Stock OUT and COGS should
         be 12*2."""
-        self.product_standard_auto.invoice_policy = 'order'
         self.product_standard_auto.standard_price = 10
         self._use_inventory_location_accounting()
 
@@ -154,6 +152,10 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
 
         # change the standard price to 14
         self.product_standard_auto.standard_price = 14.0
+        self.assertRecordValues(amls, [
+            {'account_id': self.account_inventory.id, 'debit': 0.0, 'credit': 28.0},
+            {'account_id': self.account_stock_valuation.id, 'debit': 28.0, 'credit': 0.0},
+        ])
 
         # deliver the backorder
         sale_order.picking_ids.filtered('backorder_id').move_ids.write({'quantity': 1, 'picked': True})
@@ -179,11 +181,9 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         self.assertEqual(income_aml.debit, 0)
         self.assertEqual(income_aml.credit, 24)
 
-        closing_move = self._close()
-        self.assertRecordValues(closing_move.line_ids, [
-            {'account_id': self.account_stock_variation.id, 'debit': 0.0, 'credit': 8.0},
-            {'account_id': self.account_stock_valuation.id, 'debit': 8.0, 'credit': 0.0},
-        ])
+        with self.assertRaises(UserError):
+            # Since the amls from the first receipt got updated with the new value, there is nothing to close.
+            self._close()
 
     # -------------------------------------------------------------------------
     # Standard Delivered
@@ -229,6 +229,10 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
 
         # change the standard price to 14
         self.product_standard_auto.standard_price = 14.0
+        self.assertRecordValues(amls, [
+            {'account_id': self.account_inventory.id, 'debit': 0.0, 'credit': 28.0},
+            {'account_id': self.account_stock_valuation.id, 'debit': 28.0, 'credit': 0.0},
+        ])
 
         # deliver the backorder
         sale_order.picking_ids.filtered('backorder_id').move_ids.write({'quantity': 1, 'picked': True})
@@ -254,18 +258,15 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         self.assertEqual(income_aml.debit, 0)
         self.assertEqual(income_aml.credit, 24)
 
-        closing_move = self._close()
-        self.assertRecordValues(closing_move.line_ids, [
-            {'account_id': self.account_stock_variation.id, 'debit': 0.0, 'credit': 8.0},
-            {'account_id': self.account_stock_valuation.id, 'debit': 8.0, 'credit': 0.0},
-        ])
+        with self.assertRaises(UserError):
+            # Since the amls from the first receipt got updated with the new value, there is nothing to close.
+            self._close()
 
     # -------------------------------------------------------------------------
     # AVCO Ordered
     # -------------------------------------------------------------------------
     def test_avco_ordered_invoice_pre_delivery(self):
         """Standard price set to 10. Sale order 2@12. Invoice without delivering."""
-        self.product_avco_auto.invoice_policy = 'order'
         self.product_avco_auto.standard_price = 10
 
         # Put two items in stock.
@@ -296,7 +297,6 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
 
     def test_avco_ordered_invoice_post_partial_delivery(self):
         """Standard price set to 10. Sale order 2@12. Invoice after delivering 1."""
-        self.product_avco_auto.invoice_policy = 'order'
         self.product_avco_auto.standard_price = 10
 
         # Put two items in stock.
@@ -331,7 +331,6 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
 
     def test_avco_ordered_invoice_post_delivery(self):
         """Standard price set to 10. Sale order 2@12. Invoice after full delivery."""
-        self.product_avco_auto.invoice_policy = 'order'
         self.product_avco_auto.standard_price = 10
 
         # Put two items in stock.
@@ -363,7 +362,6 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
     def test_avco_ordered_return_and_receipt(self):
         """ Sell and deliver some products before the user encodes the products receipt """
         product = self.product_avco_auto
-        product.invoice_policy = 'order'
         product.is_storable = True
         product.categ_id.property_cost_method = 'average'
         product.categ_id.property_valuation = 'real_time'
@@ -606,6 +604,7 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         # Invoice
         invoice01 = sale_order._create_invoices()
         invoice01.action_post()
+        self.env.invalidate_all()  # re-read the values to avoid formatting issues
 
         # COGS should ignore the owned product
         self.assertRecordValues(invoice01.line_ids, [
@@ -624,7 +623,12 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         self.product_avco_auto.invoice_policy = 'delivery'
         self.product_avco_auto.standard_price = 10
 
-        self.env['stock.quant']._update_available_quantity(self.product_avco_auto, self.stock_location, 2, owner_id=self.partner_b)
+        self.env['stock.quant'].create({
+            'product_id': self.product_avco_auto.id,
+            'location_id': self.stock_location.id,
+            'owner_id': self.partner_b.id,
+            'inventory_quantity': 2,
+        }).action_apply_inventory()
 
         sale_order = self._so_deliver(self.product_avco_auto, 2, 12, picking=False)
         sale_order.picking_ids.move_line_ids.write({'quantity': 2, 'picked': True})
@@ -639,8 +643,6 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
             # pylint: disable=bad-whitespace
             {'account_id': self.account_income.id,     'debit': 0,     'credit': 24},
             {'account_id': self.account_receivable.id,  'debit': 24,    'credit': 0},
-            {'account_id': self.account_stock_valuation.id, 'debit': 0, 'credit': 0},
-            {'account_id': self.account_expense.id, 'debit': 0, 'credit': 0},
         ])
 
     # -------------------------------------------------------------------------
@@ -649,8 +651,6 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
     def test_fifo_ordered_invoice_pre_delivery(self):
         """Receive at 8 then at 10. Sale order 2@12. Invoice without delivering.
         As no standard price is set, the Stock OUT and COGS amounts are 0."""
-        self.product_fifo_auto.invoice_policy = 'order'
-
         self._fifo_in_one_eight_one_ten()
 
         # Create and confirm a sale order for 2@12
@@ -709,7 +709,6 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
     def test_fifo_ordered_invoice_post_partial_delivery(self):
         """Receive 1@8, 1@10, so 2@12, standard price 12, deliver 1, invoice 2: the COGS amount
         should be 20: 1 really delivered at 10 and the other valued at the standard price 10."""
-        self.product_fifo_auto.invoice_policy = 'order'
 
         self._fifo_in_one_eight_one_ten()
 
@@ -746,8 +745,6 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
 
     def test_fifo_ordered_invoice_post_delivery(self):
         """Receive at 8 then at 10. Sale order 2@12. Invoice after delivering everything."""
-        self.product_fifo_auto.invoice_policy = 'order'
-
         self._fifo_in_one_eight_one_ten()
 
         # Create and confirm a sale order for 2@12
@@ -1494,8 +1491,8 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
 
         # Do a 100% down payment
         self.env['sale.advance.payment.inv'].sudo().create({
-            'advance_payment_method': 'percentage',
-            'amount': 100,
+            'advance_payment_method': 'downpayment',
+            'percentage': 1.0,
             'sale_order_ids': so.ids,
         }).create_invoices()
 
@@ -1830,4 +1827,58 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         self.assertRecordValues(cogs_aml, [
             {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 10.0},
             {'account_id': self.account_expense.id, 'debit': 10.0, 'credit': 0.0},
+        ])
+
+    def test_cogs_average_multiple_invoices_and_deliveries(self):
+        """
+        In average perpetual
+        Deliver and Invoice 10 units with average cost at $10
+        In the same SO: Deliver and Invoice 1 unit with average cost at $5
+
+        The global COGS should be $105, with an average cogs of ~$9,55.
+        """
+
+        # INVOICE 1: Sell and Invoice 10 units with an average price of $10
+        self._make_in_move(self.product_avco_auto, 10, 10)
+        self.assertEqual(self.product_avco_auto.standard_price, 10)
+
+        sale_order = self._so_deliver(self.product_avco_auto, 10, 20)
+
+        invoice1 = sale_order._create_invoices()
+        invoice1.action_post()
+
+        # INVOICE 2: Add 1 unit when average price is $5
+        self._make_in_move(self.product_avco_auto, 1, 5)
+        self.assertEqual(self.product_avco_auto.standard_price, 5)
+
+        order_line = sale_order.order_line
+        order_line.product_uom_qty = 11
+
+        move = order_line.move_ids.filtered(lambda sm: sm.state != "done")
+        move.write({'quantity': 1, 'picked': True})
+        move.picking_id.button_validate()
+        self.assertEqual(move.value, -5)
+
+        # Change price to $7, should not impact the COGS
+        self._make_in_move(self.product_avco_auto, 1, 7)
+        self.assertEqual(self.product_avco_auto.standard_price, 7)
+
+        invoice2 = sale_order._create_invoices()
+        invoice2.action_post()
+
+        # COGS: Ensure the COGS and Move value matches
+        moves_value = sum(order_line.move_ids.mapped("value"))
+        self.assertEqual(moves_value, -105)
+
+        cogs_line_1 = invoice1.line_ids.filtered(lambda l: l.display_type == 'cogs').sorted('debit')
+        cogs_line_2 = invoice2.line_ids.filtered(lambda l: l.display_type == 'cogs').sorted('debit')
+
+        cogs_value = sum((cogs_line_1 | cogs_line_2).mapped('credit'))
+        self.assertEqual(cogs_value, 105)
+
+        self.assertRecordValues((cogs_line_1 | cogs_line_2), [
+            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 95.45},
+            {'account_id': self.account_expense.id, 'debit': 95.45, 'credit': 0.0},
+            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 9.55},
+            {'account_id': self.account_expense.id, 'debit': 9.55, 'credit': 0.0},
         ])

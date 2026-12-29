@@ -13,7 +13,6 @@ export class LandingPage extends Component {
         this.selfOrder = useSelfOrder();
         this.router = useService("router");
         this.dialog = useService("dialog");
-        this.activeSelected = false;
 
         onWillStart(() => {
             if (this.selfOrder.config.self_ordering_mode === "kiosk") {
@@ -22,6 +21,7 @@ export class LandingPage extends Component {
                     order.delete();
                 }
                 this.selfOrder.selectedOrderUuid = null;
+                this.selfOrder.resetCategorySelection();
             }
             this.selfOrder.rpcLoading = false;
         });
@@ -37,14 +37,6 @@ export class LandingPage extends Component {
 
     get languages() {
         return this.selfOrder.config.self_ordering_available_language_ids;
-    }
-
-    get activeImage() {
-        if (!this.activeSelected) {
-            this.activeSelected = true;
-            return "active";
-        }
-        return "";
     }
 
     get draftOrder() {
@@ -98,7 +90,7 @@ export class LandingPage extends Component {
             const availablePresets = this.selfOrder.availablePresets;
             if (availablePresets.length === 1) {
                 this.selfOrder.currentOrder.setPreset(availablePresets[0]);
-            } else {
+            } else if (availablePresets.length > 1) {
                 this.router.navigate("location");
                 return;
             }

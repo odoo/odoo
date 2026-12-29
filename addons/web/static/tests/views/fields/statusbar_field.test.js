@@ -1,4 +1,4 @@
-import { expect, resize, test } from "@odoo/hoot";
+import { expect, resize, test, waitFor } from "@odoo/hoot";
 import {
     click,
     edit,
@@ -7,6 +7,8 @@ import {
     queryAllTexts,
     queryAttribute,
     queryFirst,
+    queryOne,
+    queryRect,
 } from "@odoo/hoot-dom";
 import { animationFrame, runAllTimers } from "@odoo/hoot-mock";
 import {
@@ -29,6 +31,7 @@ import {
 import { EventBus } from "@odoo/owl";
 import { range } from "@web/core/utils/numbers";
 import { WebClient } from "@web/webclient/webclient";
+import { patch } from "@web/core/utils/patch";
 
 class Partner extends models.Model {
     name = fields.Char();
@@ -925,7 +928,7 @@ test("correctly load statusbar when dynamic domain changes", async () => {
     expect.verifySteps([[["project_ids", "in", 1]]]);
     await click(`[name="project_id"] .dropdown input`);
     await animationFrame();
-    await click(`[name="project_id"] .dropdown .dropdown-menu .ui-menu-item:contains("Project 2")`);
+    await click(`.o-autocomplete--dropdown-menu .ui-menu-item:contains("Project 2")`);
     await animationFrame();
 
     expect(queryAllTexts(".o_statusbar_status button:not(.d-none)")).toEqual(["Stage Project 2"]);
@@ -1260,4 +1263,171 @@ test("[adjust] statusbar with a lot of stages, click to change stage", async () 
         "Stage with very long name 5",
         "Stage with very long name 6",
     ]);
+});
+
+test.tags("desktop");
+test("statusbar ignores sub-pixel measurement noise", async () => {
+    // Some browser zoom/OS scaling combinations make the statusbar's
+    // measured height come out a fraction of a pixel taller than a
+    // genuine single line (rects are rounded to physical pixels). This
+    // must not be mistaken for real wrapping and collapse everything
+    // into a single dropdown.
+    class Stage extends models.Model {
+        name = fields.Char();
+        _records = [
+            { id: 1, name: "New" },
+            { id: 2, name: "Qualified" },
+            { id: 3, name: "Won" },
+        ];
+    }
+    defineModels([Stage]);
+    Partner._fields.stage_id = fields.Many2one({ relation: "stage" });
+    Partner._records[0].stage_id = 1;
+
+    patch(Element.prototype, {
+        getBoundingClientRect() {
+            const rect = super.getBoundingClientRect();
+            if (this.matches(".o_statusbar_status")) {
+                return { ...rect.toJSON(), height: rect.height + 0.4 };
+            }
+            return rect;
+        },
+    });
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: /* xml */ `
+            <form>
+                <header>
+                    <field name="stage_id" widget="statusbar" options="{'clickable': 1}" />
+                </header>
+            </form>
+        `,
+    });
+
+    expect(".o_statusbar_status button:visible:not(.dropdown-toggle)").toHaveCount(3);
+    expect(".o_statusbar_status button.dropdown-toggle:visible").toHaveCount(0);
+});
+
+test.tags("desktop");
+test("the highlight lands on the current stage, after a change and after paging", async () => {
+    class Stage extends models.Model {
+        name = fields.Char();
+        _records = [
+            { id: 1, name: "New" },
+            { id: 2, name: "Qualified for a long time" },
+            { id: 3, name: "Won" },
+        ];
+    }
+    defineModels([Stage]);
+    Partner._fields.stage_id = fields.Many2one({ relation: "stage" });
+    Partner._records[0].stage_id = 1;
+    Partner._records[1].stage_id = 3;
+
+    const roundRect = ({ x, y, width, height }) => [x, y, width, height].map(Math.round);
+
+    async function expectHighlightOnStage(stageName) {
+        const highlighter = queryOne(".o_statusbar_highlighter");
+        await Promise.all(highlighter.getAnimations().map(({ finished }) => finished));
+        expect(".o_arrow_button_current").toHaveText(stageName);
+        expect(roundRect(queryRect(highlighter))).toEqual(
+            roundRect(queryRect(".o_arrow_button_current")),
+            { message: `the highlight covers "${stageName}"` }
+        );
+    }
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        resIds: [1, 2],
+        arch: /* xml */ `
+            <form>
+                <header>
+                    <field name="stage_id" widget="statusbar" options="{'clickable': 1}" />
+                </header>
+            </form>
+        `,
+    });
+    await expectHighlightOnStage("New");
+
+    // a stage change sends the highlight onto a wider stage, further left
+    await contains(".o_statusbar_status button[data-value='2']").click();
+    await expectHighlightOnStage("Qualified for a long time");
+    await clickSave();
+
+    // the next record sits in another stage: the highlight is placed there too
+    await contains(".o_pager_next").click();
+    await expectHighlightOnStage("Won");
+    await contains(".o_pager_previous").click();
+    await expectHighlightOnStage("Qualified for a long time");
+});
+
+test("correctly rerenders when rpc comes back after a while", async () => {
+    Partner._fields.parent_id = fields.Many2one({ relation: "partner" });
+
+    Partner._records = [
+        {
+            name: "1",
+            id: 1,
+            trululu: 11,
+        },
+        {
+            name: "2",
+            id: 2,
+            trululu: 21,
+        },
+        {
+            name: "11",
+            id: 11,
+            parent_id: 1,
+        },
+        {
+            name: "12",
+            id: 12,
+            parent_id: 1,
+        },
+        {
+            name: "21",
+            id: 21,
+            parent_id: 2,
+        },
+        {
+            name: "22",
+            id: 22,
+            parent_id: 2,
+        },
+    ];
+
+    let def;
+    onRpc("search_read", async ({ kwargs }) => {
+        await def?.promise;
+        expect.step(`search_read: ${kwargs.domain}`);
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        resIds: [1, 2],
+        arch: /* xml */ `
+            <form>
+                <header>
+                    <field name="trululu" widget="statusbar" domain="[['parent_id', '=', id]]" options="{'clickable': true}" />
+                </header>
+            </form>
+        `,
+    });
+    expect.verifySteps(["search_read: parent_id,=,1"]);
+    def = Promise.withResolvers();
+    await contains(".o_pager_next").click();
+    await waitFor(".o_last_breadcrumb_item:contains(2)");
+    def.resolve();
+    await def.promise;
+    expect.verifySteps(["search_read: parent_id,=,2"]);
+
+    await animationFrame();
+    const statuses = queryAll(".o_field_statusbar[name='trululu'] .o_arrow_button_wrap");
+    expect([...statuses].map((el) => el.textContent)).toEqual(["22", "21"]);
 });

@@ -1,6 +1,5 @@
 import { Component, t, useProps } from "@odoo/owl";
 import { FormLabel } from "../form_label";
-import { DocumentationLink } from "@web/views/widgets/documentation_link/documentation_link";
 import { user } from "@web/core/user";
 
 export const settingProps = {
@@ -24,7 +23,6 @@ export class Setting extends Component {
     static template = "web.Setting";
     static components = {
         FormLabel,
-        DocumentationLink,
     };
     props = useProps(settingProps);
 
@@ -62,5 +60,10 @@ export class Setting extends Component {
             this.props.record.fields[this.props.fieldName] &&
             this.props.record.fields[this.props.fieldName].string;
         return label || "";
+    }
+
+    documentationUrl() {
+        const path = this.props.documentation;
+        return /^https?:\/\//.test(path) ? path : "/web/documentation" + path;
     }
 }

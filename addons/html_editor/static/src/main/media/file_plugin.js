@@ -12,11 +12,11 @@ import { DISABLED_NAMESPACE } from "../toolbar/toolbar_plugin";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { FileModel } from "@web/core/file_viewer/file_model";
 import { downloadFile } from "@web/core/network/download";
-import { isLinkSupported } from "../link/link_plugin";
+import { useFileViewer } from "@web/core/file_viewer/file_viewer_plugin";
 
 export class FilePlugin extends Plugin {
     static id = "file";
-    static dependencies = ["dom", "history", "selection"];
+    static dependencies = ["dom", "history", "link", "selection"];
     static defaultConfig = {
         allowFile: true,
     };
@@ -29,7 +29,8 @@ export class FilePlugin extends Plugin {
             icon: "upload",
             run: this.uploadAndInsertFiles.bind(this),
             isAvailable: (selection) =>
-                this.isUploadCommandAvailable(selection) && isLinkSupported(selection),
+                this.isUploadCommandAvailable(selection) &&
+                this.dependencies.link.supportsLink(selection),
         },
         powerbox_items: {
             categoryId: "media",
@@ -40,11 +41,6 @@ export class FilePlugin extends Plugin {
             commandId: "uploadFile",
             description: _t("Upload a file"),
         }),
-        is_node_splittable_predicates: (node) => {
-            if (node.classList?.contains("o_file_box")) {
-                return false;
-            }
-        },
         ...(this.config.allowFile &&
             this.config.allowMediaDocuments && {
                 media_dialog_extra_tabs: {
@@ -55,31 +51,15 @@ export class FilePlugin extends Plugin {
                 },
             }),
         selectors_for_feff_providers: () => ".o_file_box",
-        toolbar_namespace_providers: withSequence(
-            80,
-            (targetedNodes, editableSelection) =>
-                closestElement(editableSelection.anchorNode, ".o_file_box") && DISABLED_NAMESPACE
-        ),
-        is_functional_empty_node_predicates: (node) => {
-            if (node?.nodeName === "SPAN" && node.classList.contains("o_file_box")) {
-                return true;
-            }
-        },
-        is_node_editable_predicates: (node) => {
-            if (node?.nodeName === "SPAN" && node.classList.contains("o_file_box")) {
-                return false;
-            }
-        },
-        is_powerbox_available_predicates: (node) => {
-            if (closestElement(node, ".o_file_box")) {
-                return false;
-            }
-        },
-        are_shorthands_available_predicates: (node) => {
-            if (closestElement(node, ".o_file_box")) {
-                return false;
-            }
-        },
+        properties: [
+            {
+                predicate: (node) => closestElement(node, ".o_file_box"),
+                powerbox: false,
+                shorthands: false,
+                toolbar: DISABLED_NAMESPACE,
+            },
+            { predicate: ".o_file_box", editable: false, functionalEmpty: true, splittable: false },
+        ],
 
         /** Predicates */
         should_paste_as_text_predicates: (selection) => {
@@ -90,10 +70,10 @@ export class FilePlugin extends Plugin {
     };
 
     setup() {
-        this.attachmentViewer = this.services.fileViewer();
-        this.editable.addEventListener("click", this.onClick.bind(this));
-        this.editable.addEventListener("keydown", this.onKeyDown.bind(this));
-        this.document.addEventListener("pointerdown", this.onPointerDown.bind(this));
+        this.attachmentViewer = useFileViewer();
+        this.addDomListener(this.editable, "click", this.onClick);
+        this.addDomListener(this.editable, "keydown", this.onKeyDown);
+        this.addDomListener(this.document, "pointerdown", this.onPointerDown);
     }
 
     onClick(ev) {
@@ -210,6 +190,15 @@ export class FilePlugin extends Plugin {
             this.editable.focus();
             return;
         }
+        if (!this.config.publicAttachments) {
+            const { id, resId, fieldName } = this.recordInfo;
+            this.config.pendingAttachmentPlugin?.addPendingAttachments(
+                id,
+                attachments.map((attachment) => attachment.id),
+                !resId,
+                fieldName
+            );
+        }
         if (this.config.onAttachmentChange) {
             attachments.forEach(this.config.onAttachmentChange);
         }
@@ -232,9 +221,12 @@ export class FilePlugin extends Plugin {
 
     onClickFileImage(fileImage) {
         const fileBox = closestElement(fileImage, ".o_file_box");
+        // We use the url text content as file name.
+        const fileName =
+            fileBox.querySelector(".o_file_name_container")?.textContent || fileImage.title;
         const fileModel = Object.assign(new FileModel(), {
             id: fileBox.dataset.attachmentId,
-            name: fileImage.title,
+            name: fileName,
             mimetype: fileImage.dataset.mimetype,
         });
         if (fileModel.isViewable) {

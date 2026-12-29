@@ -1,13 +1,5 @@
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { getElementsWithOption } from "@html_builder/utils/utils";
-
-/**
- * @typedef { Object } VisibilityShared
- * @property { VisibilityPlugin['getVisibleSibling'] } getVisibleSibling
- * @property { VisibilityPlugin['toggleTargetVisibility'] } toggleTargetVisibility
- * @property { VisibilityPlugin['onOptionVisibilityUpdate'] } onOptionVisibilityUpdate
- * @property { VisibilityPlugin['hideElement'] } hideElement
- */
 
 /**
  * @typedef {((targetEl: HTMLElement) => void)[]} on_target_hidden_handlers
@@ -21,12 +13,12 @@ const deviceInvisibleSelector = ".o_snippet_mobile_invisible, .o_snippet_desktop
 export class VisibilityPlugin extends Plugin {
     static id = "visibility";
     static dependencies = ["builderOptions", "disableSnippets", "history"];
-    static shared = [
+    static shared = shared([
         "getVisibleSibling",
         "toggleTargetVisibility",
         "onOptionVisibilityUpdate",
         "hideElement",
-    ];
+    ]);
     /** @type {import("plugins").BuilderResources} */
     resources = {
         on_mobile_view_switched_handlers: this.onMobileViewSwitched.bind(this),
@@ -60,6 +52,7 @@ export class VisibilityPlugin extends Plugin {
                 invisibleEl.removeAttribute("data-invisible");
             }
         });
+        this.ignoredSiblingSelectors = this.getResource("ignored_sibling_selectors").join(", ");
     }
 
     getVisibleSibling(target, direction) {
@@ -67,7 +60,7 @@ export class VisibilityPlugin extends Plugin {
         const siblingEls = [...target.parentNode.children];
         const visibleSiblingEls = siblingEls.filter(
             (el) =>
-                !el.classList.contains("o_we_no_overlay") &&
+                !el.matches(this.ignoredSiblingSelectors) &&
                 window.getComputedStyle(el).display !== "none" &&
                 !el.closest(systemNodeSelectors)
         );
@@ -103,9 +96,12 @@ export class VisibilityPlugin extends Plugin {
         this.config.updateInvisibleElementsPanel();
     }
 
-    cleanForSaveVisibility(rootEl) {
+    cleanForSaveVisibility(rootEl, { saveSnippet } = {}) {
         const invisibleEls = getElementsWithOption(rootEl, invisibleElementsSelector);
         for (const invisibleEl of invisibleEls) {
+            if (saveSnippet && rootEl === invisibleEl) {
+                continue;
+            }
             // Hide the invisible elements.
             this.toggleTargetVisibility(invisibleEl, false, false, true);
             // Remove the `data-invisible` attribute from conditionally hidden

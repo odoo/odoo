@@ -118,7 +118,7 @@ class FetchmailServer(models.Model):
     error_message = fields.Text(string='Last Error Message', readonly=True)
     user = fields.Char(string='Username', readonly=False)
     password = fields.Char()
-    object_id = fields.Many2one('ir.model', string="Create a New Record", help="Process each incoming mail as part of a conversation "
+    object_id = fields.Many2one('ir.model', string="Create a New Record", help="Process each incoming email as part of a conversation "
                                                                                 "corresponding to this document type. This will create "
                                                                                 "new documents for new conversations, or attach follow-up "
                                                                                 "emails to the existing conversations (documents).")
@@ -167,10 +167,10 @@ odoo_mailgate: "|/path/to/odoo-mailgate.py --host=localhost -u %(uid)d -p PASSWO
         self._update_cron()
         return res
 
-    def unlink(self):
-        res = super().unlink()
-        self._update_cron()
-        return res
+    @api.ondelete(at_uninstall=False)
+    def _unlink_update_cron(self):
+        # update the cron after unlink
+        return self._update_cron
 
     def set_draft(self):
         self.write({'state': 'draft'})

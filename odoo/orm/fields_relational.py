@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import itertools
 import logging
 import typing
@@ -17,22 +18,25 @@ from .fields_reference import Many2oneReference
 from .identifiers import NewId
 from .models import BaseModel
 from .query import FieldSQL, Query, TableSQL
-from .utils import COLLECTION_TYPES, Prefetch, SQL_OPERATORS, check_pg_name
+from .utils import COLLECTION_TYPES, Prefetch, RegistrySetupError, SQL_OPERATORS, check_pg_name, setup_warning
 
 if typing.TYPE_CHECKING:
+    from collections.abc import Callable
     from odoo.tools.misc import Collector
-    from .types import CommandValue, ContextType, DomainType, Environment, Registry
+    from collections.abc import Iterable
+    from .types import CommandValue, ContextType, DomainType, Environment, IdType, Registry
 
     OnDelete = typing.Literal['cascade', 'set null', 'restrict']
 
 _schema = logging.getLogger('odoo.schema')
 
 
-class _Relational(Field[BaseModel]):
+class _Relational[C](Field[BaseModel, C]):
     """ Abstract class for relational fields. """
     relational: typing.Literal[True] = True
     comodel_name: str = ''
-    domain: DomainType = []         # domain for searching values
+    domain: DomainType | Callable[[BaseModel], DomainType] = Domain.TRUE  # domain for searching values
+    ui_domain: str | DomainType | Callable[[BaseModel], str | DomainType] | None = None  # domain used in views
     context: ContextType = {}       # context for searching values
     bypass_search_access: bool = False  # whether access rights are bypassed on the comodel
     check_company: bool = False
@@ -79,10 +83,35 @@ class _Relational(Field[BaseModel]):
         """
         raise NotImplementedError
 
-    def setup_nonrelated(self, model):
-        super().setup_nonrelated(model)
-        assert self.comodel_name in model.pool, \
-            f"Field {self} with unknown comodel_name {self.comodel_name or '???'!r}"
+    def _setup(self, model):
+        super()._setup(model)
+        if self.comodel_name not in model.pool:
+            raise RegistrySetupError(f"Field {self} with unknown comodel_name {self.comodel_name or '???'!r}")
+        if isinstance(self.domain, str):
+            setup_warning(self, "string is not accepted as domain, use ui_domain")
+        if self.ui_domain is None and (related_field := self.related_field):
+            # copy the ui_domain for related and inherited fields
+            def validated(domain):
+                if isinstance(domain, str) and not self.inherited:
+                    # string domains are expressions that are not valid for self's model
+                    return None
+                return domain
+            domain = related_field.ui_domain
+            if callable(domain):
+                self.ui_domain = lambda recs: validated(domain(recs.env[related_field.model_name]))
+            else:
+                self.ui_domain = validated(domain)
+        if self.check_company:
+            comodel_cls = model.pool[self.comodel_name]
+            if (
+                'company_id' not in comodel_cls._fields
+                and comodel_cls._check_company_domain is BaseModel._check_company_domain
+            ):
+                setup_warning(
+                    self,
+                    f"check_company attribute makes no sense: {self.comodel_name} has no company_id field "
+                    "and does not override _check_company_domain"
+                )
 
     def setup_inverses(self, registry: Registry, inverses: Collector[Field, Field]):
         """ Populate ``inverses`` with ``self`` and its inverse fields. """
@@ -93,29 +122,22 @@ class _Relational(Field[BaseModel]):
         if callable(domain):
             # the callable can return either a list, Domain or a string
             domain = domain(model)
-        if not domain or isinstance(domain, str):
-            # if we don't have a domain or
+        if not domain:
+            return Domain.TRUE
+        if isinstance(domain, str):
             # domain=str is used only for the client-side
+            setup_warning(self, "string is not accepted as domain, use ui_domain (compute)")
             return Domain.TRUE
         return Domain(domain)
 
     @property
     def _related_domain(self) -> DomainType | None:
-        def validated(domain):
-            if isinstance(domain, str) and not self.inherited:
-                # string domains are expressions that are not valid for self's model
-                return None
-            return domain
+        domain = self.domain
+        if callable(domain):
+            return lambda recs: domain(recs.env[self.model_name])
+        return domain
 
-        if callable(self.domain):
-            # will be called with another model than self's
-            return lambda recs: validated(self.domain(recs.env[self.model_name]))  # pylint: disable=not-callable
-        else:
-            return validated(self.domain)
-
-    # property used by setup_related() to copy values from related field
     _related_comodel_name = property(attrgetter('comodel_name'))
-
     _related_context = property(attrgetter('context'))
 
     _description_relation = property(attrgetter('comodel_name'))
@@ -138,11 +160,11 @@ class _Relational(Field[BaseModel]):
                 cids = 'company_ids'
                 field_to_check = 'company_ids'
             else:
-                _logger.warning(env._(
-                    "Couldn't generate a company-dependent domain for field %s. "
-                    "The model doesn't have a 'company_id' or 'company_ids' field, and isn't company-dependent either.",
-                    self.model_name + '.' + self.name,
-                ))
+                setup_warning(
+                    self,
+                    "Couldn't generate a company-dependent domain for field. "
+                    "The model doesn't have a 'company_id' or 'company_ids' field, and isn't company-dependent either."
+                )
                 return domain
             company_domain = env[self.comodel_name]._check_company_domain(companies=unquote(cids))
             if not field_to_check:
@@ -158,7 +180,7 @@ class _Relational(Field[BaseModel]):
         return comodel._parent_name in comodel._fields
 
     def _internal_description_domain_raw(self, env) -> str | list:
-        domain = self.domain
+        domain = self.ui_domain if self.ui_domain is not None else self.domain
         if callable(domain):
             domain = domain(env[self.model_name])
         if isinstance(domain, Domain):
@@ -204,14 +226,16 @@ class _Relational(Field[BaseModel]):
         return lambda rec: any(id_ in ids for val in getter(rec) for id_ in val._ids)
 
 
-class Many2one(_Relational):
+class Many2one(_Relational['IdType']):
     """ The value of such a field is a recordset of size 0 (no
     record) or 1 (a single record).
 
     :param str comodel_name: name of the target model
         ``Mandatory`` except for related or extended fields.
 
-    :param domain: an optional domain to set on candidate values on the
+    :param domain: no special effect, same as ``ui_domain``
+
+    :param ui_domain: an optional domain to set on candidate values on the
         client side (domain or a python expression that will be evaluated
         to provide domain)
 
@@ -253,41 +277,46 @@ class Many2one(_Relational):
             self.bypass_search_access = True
         elif self.delegate:
             comodel_name = self.comodel_name or 'comodel_name'
-            raise TypeError(
+            raise RegistrySetupError(
                 f"The delegate field {self} must be declared in the model class e.g.\n"
                 f"_inherits = {{{comodel_name!r}: {name!r}}}"
             )
 
-    def setup_nonrelated(self, model):
-        super().setup_nonrelated(model)
-        # 3 cases:
-        # 1) The ondelete attribute is not defined, we assign it a sensible default
-        # 2) The ondelete attribute is defined and its definition makes sense
-        # 3) The ondelete attribute is explicitly defined as 'set null' for a required m2o,
-        #    this is considered a programming error.
-        if not self.ondelete:
-            comodel = model.env[self.comodel_name]
-            # Safe to update shared fields' attributes
-            # because _check_model_extension guarantees model_cls._transient is not overridable.
-            if model.is_transient() and not comodel.is_transient():
-                # Many2one relations from TransientModel Model are annoying because
-                # they can block deletion due to foreign keys. So unless stated
-                # otherwise, we default them to ondelete='cascade'.
-                self.ondelete = 'cascade' if self.required else 'set null'
-            else:
-                self.ondelete = 'restrict' if self.required else 'set null'
-        if self.ondelete == 'set null' and self.required:
-            raise ValueError(
-                "The m2o field %s of model %s is required but declares its ondelete policy "
-                "as being 'set null'. Only 'restrict' and 'cascade' make sense."
-                % (self.name, model._name)
-            )
-        if self.ondelete == 'restrict' and self.comodel_name in IR_MODELS:
-            raise ValueError(
-                f"Field {self.name} of model {model._name} is defined as ondelete='restrict' "
-                f"while having {self.comodel_name} as comodel, the 'restrict' mode is not "
-                f"supported for this type of field as comodel."
-            )
+    def _setup(self, model):
+        super()._setup(model)
+        if self.store or self.delegate:
+            # 3 cases:
+            # 1) The ondelete attribute is not defined, we assign it a sensible default
+            # 2) The ondelete attribute is defined and its definition makes sense
+            # 3) The ondelete attribute is explicitly defined as 'set null' for a required m2o,
+            #    this is considered a programming error.
+            if not self.ondelete:
+                comodel = model.env[self.comodel_name]
+                # Safe to update shared fields' attributes
+                # because _check_model_extension guarantees model_cls._transient is not overridable.
+                if model.is_transient() and not comodel.is_transient():
+                    # Many2one relations from TransientModel Model are annoying because
+                    # they can block deletion due to foreign keys. So unless stated
+                    # otherwise, we default them to ondelete='cascade'.
+                    self.ondelete = 'cascade' if self.required else 'set null'
+                else:
+                    self.ondelete = 'restrict' if self.required else 'set null'
+            if self.ondelete == 'set null' and self.required:
+                raise RegistrySetupError(
+                    "The m2o field %s of model %s is required but declares its ondelete policy "
+                    "as being 'set null'. Only 'restrict' and 'cascade' make sense."
+                    % (self.name, model._name)
+                )
+            if self.ondelete == 'restrict' and self.comodel_name in IR_MODELS:
+                raise RegistrySetupError(
+                    f"Field {self.name} of model {model._name} is defined as ondelete='restrict' "
+                    f"while having {self.comodel_name} as comodel, the 'restrict' mode is not "
+                    f"supported for this type of field as comodel."
+                )
+        elif self.ondelete:
+            # no foreign key, hence no ondelete; delegate fields must declare
+            # their ondelete, even when not stored
+            setup_warning(self, "unexpected ondelete on non-stored field")
 
     def update_db(self, model, columns):
         comodel = model.env[self.comodel_name]
@@ -295,8 +324,8 @@ class Many2one(_Relational):
             raise ValueError('Many2one %s from Model to TransientModel is forbidden' % self)
         return super().update_db(model, columns)
 
-    def update_db_column(self, model, column):
-        super().update_db_column(model, column)
+    def update_db_column(self, model, column, init_value=None):
+        super().update_db_column(model, column, init_value)
         model.pool.post_init(self.update_db_foreign_key, model, column)
 
     def update_db_foreign_key(self, model, column):
@@ -319,25 +348,27 @@ class Many2one(_Relational):
         for record in records:
             self._update_cache(record, self.convert_to_cache(value, record, validate=False))
 
-    def convert_to_column(self, value, record, values=None, validate=True):
-        return value or None
+    def convert_to_column(self, value: IdType | typing.Literal[False] | None, record, values=None, validate=True) -> IdType | None:
+        return self.convert_to_cache(value, record, validate=validate) or None
 
     def convert_to_cache(self, value, records, validate=True):
         # cache format: id or None
         if type(value) is int or type(value) is NewId:
-            id_ = value
+            id_ = None if value == 0 else value
         elif isinstance(value, BaseModel):
             if validate and (value._name != self.comodel_name or len(value) > 1):
                 raise ValueError("Wrong value for %s: %r" % (self, value))
             id_ = value._ids[0] if value._ids else None
         elif isinstance(value, tuple):
             # value is either a pair (id, name), or a tuple of ids
-            id_ = value[0] if value else None
+            return self.convert_to_cache(value[0], records, validate=validate) if value else None
         elif isinstance(value, dict):
             # return a new record (with the given field 'id' as origin)
             comodel = records.env[self.comodel_name]
             origin = comodel.browse(value.get('id'))
             id_ = comodel.new(value, origin=origin).id
+        elif validate and value:
+            raise ValueError(f"Wrong value for {self}: {value!r}")
         else:
             id_ = None
 
@@ -353,27 +384,32 @@ class Many2one(_Relational):
         prefetch_ids = Prefetch.relational(self, record)
         return record.pool[self.comodel_name](record.env, ids, prefetch_ids)
 
-    def convert_to_record_multi(self, values, records):
+    def convert_to_record_multi(self, values: Iterable[IdType], records: BaseModel) -> BaseModel:
         # return the ids as a recordset without duplicates
-        prefetch_ids = Prefetch.relational(self, records)
         ids = tuple(unique(id_ for id_ in values if id_ is not None))
+        prefetch_ids = Prefetch.relational(self, records, ids)
         return records.pool[self.comodel_name](records.env, ids, prefetch_ids)
 
-    def convert_to_read(self, value, record, use_display_name=True):
-        if use_display_name and value:
-            # evaluate display_name as superuser, because the visibility of a
-            # many2one field value (id and name) depends on the current record's
-            # access rights, and not the value's access rights.
-            try:
-                # performance: value.sudo() prefetches the same records as value
-                return (value.id, value.sudo().display_name)
-            except MissingError:
-                # Should not happen, unless the foreign key is missing.
-                return False
-        else:
-            return value.id
+    @staticmethod
+    def get_display_name(record) -> str | None:
+        # If access is denied, fall back to a default placeholder
+        # indicating that the related record is not accessible.
+        try:
+            if record.has_access('read'):
+                return record.display_name
+            record.sudo().display_name  # potentially trigger missing error
+            return record.env._("Restricted record")
+        except MissingError:
+            # Should not happen, unless the foreign key is missing.
+            return None
 
-    def convert_to_write(self, value, record):
+    def convert_to_read(self, value, record, use_display_name=True) -> IdType | tuple[IdType, str] | typing.Literal[False]:
+        if use_display_name and value:
+            name = self.get_display_name(value)
+            return False if name is None else (value.id, name)
+        return value.id
+
+    def convert_to_write(self, value, record) -> IdType | typing.Literal[False]:
         if type(value) is int or type(value) is NewId:
             return value
         if not value:
@@ -444,10 +480,13 @@ class Many2one(_Relational):
 
     def _update_inverses(self, records: BaseModel, value):
         """ Add `records` to the cached values of the inverse fields (o2m) of `self`. """
-        if value is None:
+        if value is None or not (inverse_fields := records.pool.field_inverses[self]):
             return
         corecord = self.convert_to_record(value, records)
-        for invf in records.pool.field_inverses[self]:
+        if corecord.id:
+            # the inverse of a real record only contains real records
+            records = records.filtered('id')
+        for invf in inverse_fields:
             valid_records = records.filtered_domain(invf.get_comodel_domain(corecord))
             if not valid_records:
                 continue
@@ -494,10 +533,10 @@ class Many2one(_Relational):
         # Decide whether to use a LEFT JOIN or JOIN
         use_join = bypass_access and isinstance(value, Domain)
         if use_join and not positive:
-            # For 'not any!', we get a better query with a NOT IN when we have a
-            # lot of positive conditions which have a better chance to use
-            # indexes.
-            #   `field NOT IN (SELECT ... WHERE z = y)` better than
+            # For 'not any!', we get a better query with a NOT EXISTS when we
+            # have a lot of positive conditions which have a better chance to
+            # use indexes.
+            #   `NOT EXISTS (SELECT ... WHERE z = y AND id = field)` better than
             #   `LEFT JOIN ... ON field = id WHERE z <> y`
             # There are some exceptions: we filter on 'id'.
             use_join = sum(
@@ -512,9 +551,8 @@ class Many2one(_Relational):
             assert bypass_access
             cotable = self.join(table._sudo())
             cotable = cotable._with_model(comodel)  # reset env
-            if not positive:
-                value = (~value).optimize_full(comodel)
-            sql = value._to_sql(cotable)
+            codomain = value if positive else (~value).optimize_full(comodel)
+            sql = codomain._to_sql(cotable)
             if self.company_dependent:
                 sql = self._condition_to_sql_company(table, sql, field_expr, operator, value)
             if can_be_null:
@@ -524,24 +562,43 @@ class Many2one(_Relational):
                     sql = SQL("(%s IS NOT NULL AND %s IS NOT NULL AND %s)", sql_field, cotable.id, sql)
                 else:
                     sql = SQL("(%s IS NULL OR %s)", sql_field, sql)
+            elif positive and table._query._joins[cotable._alias][0]._sql_tuple[0] == 'LEFT JOIN':
+                # PERF: The field is required, but the join could not be turned
+                # into a JOIN because the left table is itself LEFT JOINed.
+                # PostgreSQL does not infer non-nullability from the foreign
+                # key, so reject NULLs on the joined primary key explicitly.
+                sql = SQL("(%s IS NOT NULL AND %s)", cotable.id, sql)
             return sql
 
         if isinstance(value, Domain):
-            value = comodel._search(value, active_test=False, bypass_access=bypass_access)
+            value = comodel._search(value, active_test=False, bypass_access=bypass_access, search_from_field=self)
         if isinstance(value, Query):
             subselect = value.subselect()
         elif isinstance(value, SQL):
             subselect = SQL("(%s)", value)
         else:
             raise TypeError(f"condition_to_sql() 'any' operator accepts Domain, SQL or Query, got {value}")
-        sql = SQL(
-            "%s%s%s",
-            sql_field,
-            SQL(" IN ") if positive else SQL(" NOT IN "),
-            subselect,
-        )
-        if can_be_null and not positive:
-            sql = SQL("(%s IS NULL OR %s)", sql_field, sql)
+        if not positive and isinstance(value, Query) and value._ids is None:
+            # PERF: NOT EXISTS is generally faster than NOT IN (SELECT ...)
+            # because it can be planned as an anti-join. No `field IS NULL OR`:
+            # it would prevent the anti-join and a NULL never matches anyway.
+            coalias = table._make_alias(f"{self.name}__exists")
+            sql = SQL(
+                "NOT EXISTS (SELECT 1 FROM %s AS %s WHERE %s = %s)",
+                subselect,
+                coalias,
+                coalias.id,
+                sql_field,
+            )
+        else:
+            sql = SQL(
+                "%s%s%s",
+                sql_field,
+                SQL(" IN ") if positive else SQL(" NOT IN "),
+                subselect,
+            )
+            if can_be_null and not positive:
+                sql = SQL("(%s IS NULL OR %s)", sql_field, sql)
         if self.company_dependent:
             sql = self._condition_to_sql_company(table, sql, field_expr, operator, value)
         return sql
@@ -553,10 +610,10 @@ class Many2one(_Relational):
         model = table._model
         comodel = model.env[self.comodel_name]
         can_be_null = self not in model.env.registry.not_null_fields
-        if self.compute_sudo or self.delegate or model.env.su:
+        if self.delegate or model.env.su:
             coquery = None
         else:
-            coquery = comodel.with_context(_generating_sql_for_fields=True)._search(Domain.TRUE, active_test=False)
+            coquery = comodel.with_context(_generating_sql_for_fields=True)._search(Domain.TRUE, active_test=False, search_from_field=self)
             if not coquery.where_clause:
                 coquery = None
         if coquery is None:
@@ -582,7 +639,7 @@ class Many2one(_Relational):
         return coalias
 
 
-class _RelationalMulti(_Relational):
+class _RelationalMulti(_Relational[tuple['IdType', ...]]):
     r"Abstract class for relational fields \*2many."
     # X2many fields must be written last, because they flush other fields when deleting lines.
     write_sequence = 20
@@ -590,6 +647,11 @@ class _RelationalMulti(_Relational):
     # Important: the cache contains the ids of all the records in the relation,
     # including inactive records.  Inactive records are filtered out by
     # convert_to_record(), depending on the context.
+
+    def _setup(self, model):
+        super()._setup(model)
+        if self.required:
+            setup_warning(self, "required not enforced, use @api.constrains that locks comodel records")
 
     def _update_inverse(self, records, value):
         new_id = value.id
@@ -688,9 +750,9 @@ class _RelationalMulti(_Relational):
 
         raise ValueError("Wrong value for %s: %s" % (self, value))
 
-    def convert_to_record(self, value, record: BaseModel):
+    def convert_to_record(self, value, record):
         # use registry to avoid creating a recordset for the model
-        prefetch_ids = Prefetch.relational(self, record)
+        prefetch_ids = Prefetch.relational(self, record, value)
         env = record.env
         Comodel = env.registry[self.comodel_name]
         corecords = Comodel(env, value, prefetch_ids)
@@ -702,7 +764,7 @@ class _RelationalMulti(_Relational):
             read_access = env._access_cache[Comodel._name]
             if all(map(read_access.get, corecords._ids)):
                 pass  # all records are accessible
-            elif all(map(read_access.__contains__, corecords._origin)):
+            elif all(map(read_access.__contains__, corecords._origin._ids)):
                 # we have a value for all origins in access
                 # consider inaccessible records as inaccessible
                 if not corecords.browse().has_access('read'):
@@ -723,16 +785,16 @@ class _RelationalMulti(_Relational):
             corecords = corecords.filtered(Comodel._active_name).with_prefetch(prefetch_ids)
         return corecords
 
-    def convert_to_record_multi(self, values, records: BaseModel):
+    def convert_to_record_multi(self, values: Iterable[IdType], records: BaseModel) -> BaseModel:
         # return the list of ids as a recordset without duplicates
         # same logic as convert_to_record (but references multiple source records)
         ids = tuple(unique(id_ for ids in values for id_ in ids))
         return self.convert_to_record(ids, records)
 
-    def convert_to_read(self, value, record, use_display_name=True):
+    def convert_to_read(self, value, record, use_display_name=True) -> list[IdType]:
         return value.ids
 
-    def convert_to_write(self, value, record):
+    def convert_to_write(self, value, record) -> list[Command]:
         if isinstance(value, tuple):
             # a tuple of ids, this is the cache format
             value = record.env[self.comodel_name].browse(value)
@@ -856,27 +918,33 @@ class _RelationalMulti(_Relational):
         if isinstance(value, Domain):
             domain = value & field_domain
             bypass_access = self.bypass_search_access or operator in ('any!', 'not any!')
-            if domain.is_condition('id', operator='any!', value=Query):
-                # ('id', 'any!', Query), so we can just use the query
+            registry = model.env.registry
+            if (
+                bypass_access
+                and domain.is_condition('id', operator='any!', value=Query)
+                and registry[comodel._name]._search is BaseModel._search
+                and not (comodel._active_name and comodel.env.context.get('active_test', True))
+            ):
+                # ('id', 'any!', Query), and comodel._search() would neither
+                # add access rules, nor filter on active, nor be overridden:
+                # so we can just use the query
                 query = domain.value
-                # XXX only when no overwrites? # no active test?
             else:
-                registry = model.env.registry
                 for inverse_field in registry.field_inverses[self]:
                     # if the inverse is a column, already make sure it's set
                     # this is usually the case for one2many
-                    if inverse_field.column_type and inverse_field not in comodel.env.registry.not_null_fields:
+                    if inverse_field.column_type and inverse_field not in registry.not_null_fields:
                         domain &= Domain(inverse_field.name, '!=', False)
-                query = comodel._search(domain, bypass_access=bypass_access)
+                query = comodel._search(domain, bypass_access=bypass_access, search_from_field=self)
             assert isinstance(query, Query)
         elif isinstance(value, Query):
             domain = field_domain.optimize_full(comodel)
             if not domain.is_true():
-                # TODO should clone/copy Query value
+                value = copy.copy(value)
                 value.add_where(domain._to_sql(value.table._with_model(comodel)))
             query = value
         elif isinstance(value, SQL):
-            query = comodel._search(field_domain & Domain('id', 'any!', value), active_test=False, bypass_access=True)
+            query = comodel._search(field_domain & Domain('id', 'any!', value), active_test=False, bypass_access=True, search_from_field=self)
         else:
             assert False, f"Unimplemented condition on {self} for {type(value)}"
 
@@ -895,10 +963,13 @@ class One2many(_RelationalMulti):
 
     :param str comodel_name: name of the target model
 
-    :param str inverse_name: name of the inverse ``Many2one`` field in
-        ``comodel_name``
+    :param str inverse_name: name of the inverse ``Many2one`` or reference field
+        in ``comodel_name``
 
-    :param domain: an optional domain to set on candidate values on the
+    :param domain: an optional domain that the comodel records must match in
+        order to be linked or read through this relation
+
+    :param ui_domain: an optional domain to set on candidate values on the
         client side (domain or a python expression that will be evaluated
         to provide domain)
 
@@ -925,25 +996,33 @@ class One2many(_RelationalMulti):
             **kwargs
         )
 
-    def setup_nonrelated(self, model):
-        super().setup_nonrelated(model)
-        if self.inverse_name:
+    def _setup(self, model):
+        super()._setup(model)
+        if self.inverse_name and not self.related:
             # link self to its inverse field and vice-versa
             comodel = model.env[self.comodel_name]
             try:
                 field = comodel._fields[self.inverse_name]
                 field.setup(comodel)
             except KeyError:
-                raise ValueError(f"{self.inverse_name!r} declared in {self!r} does not exist on {comodel._name!r}.")
+                raise RegistrySetupError(f"{self.inverse_name!r} declared in {self!r} does not exist on {comodel._name!r}.")
 
     def setup_inverses(self, registry, inverses):
         if self.inverse_name:
             # link self to its inverse field and vice-versa
+            if self.manual and self.inverse_name not in registry[self.comodel_name]._fields:
+                # ignore manual fields (e.g. from Studio) that may reference a
+                # non-existent inverse field in the registry to avoid crashing
+                setup_warning(self, f"ignoring manual field with invalid inverse name {self.inverse_name!r}")
+                return
             invf = registry[self.comodel_name]._fields[self.inverse_name]
             if isinstance(invf, (Many2one, Many2oneReference)):
                 # setting one2many fields only invalidates many2one inverses;
-                # integer inverses (res_model/res_id pairs) are not supported
                 inverses.add(self, invf)
+                if not hasattr(invf, 'ondelete'):
+                    raise RegistrySetupError(f"Missing ondelete on {invf}")
+            else:
+                setup_warning(self, f"inverse field {invf} is not a many2one or many2one_reference")
             inverses.add(invf, self)
 
     _description_relation_field = property(attrgetter('inverse_name'))
@@ -982,8 +1061,10 @@ class One2many(_RelationalMulti):
             # force the computation of the inverse field to ensure that the
             # cache value of self is consistent
             inverse_field = records.pool[self.comodel_name]._fields[self.inverse_name]
-            if inverse_field.compute:
-                records.env[self.comodel_name]._recompute_model([self.inverse_name])
+            if inverse_field.compute and inverse_field.store and (
+                ids := records.env.transaction.tocompute.get(inverse_field)
+            ):
+                inverse_field.recompute(records.env[self.comodel_name].browse(ids))
         return super().__get__(records, owner)
 
     def read(self, records):
@@ -1045,7 +1126,15 @@ class One2many(_RelationalMulti):
             comodel_domain = self.get_comodel_domain(model).optimize_dynamic(comodel)
 
             def unlink(lines):
-                if getattr(comodel._fields[inverse], 'ondelete', False) == 'cascade':
+                if not lines:
+                    return
+                inverse_field = comodel._fields[inverse]
+                ondelete = inverse_field.ondelete
+                if callable(ondelete):  # many2one_reference may be dynamic
+                    inverse_values = [line[inverse] for line in lines]
+                    assert all(isinstance(inverse_value, int) for inverse_value in inverse_values)
+                    ondelete = ondelete(lines, model.browse(inverse_values))
+                if ondelete == 'cascade':
                     to_delete.extend(lines._ids)
                 else:
                     lines[inverse] = False
@@ -1080,7 +1169,7 @@ class One2many(_RelationalMulti):
                         allow_full_delete = False
                     elif command[0] == Command.UPDATE:
                         prefetch_ids = recs[self.name]._prefetch_ids
-                        browse((command[1],)).with_prefetch(prefetch_ids).write(command[2])
+                        browse((command[1],)).with_prefetch(prefetch_ids).update(command[2])
                     elif command[0] == Command.DELETE:
                         to_delete.append(command[1])
                     elif command[0] == Command.UNLINK:
@@ -1161,11 +1250,7 @@ class One2many(_RelationalMulti):
                         for record in recs:
                             link(record, comodel.new(command[2], ref=command[1]))
                     elif command[0] == Command.UPDATE:
-                        lines = browse(command[1])
-                        if is_real:
-                            lines.write(command[2])
-                        else:
-                            lines.update(command[2])
+                        browse(command[1]).update(command[2])
                     elif command[0] in (Command.DELETE, Command.UNLINK):
                         unlink(browse((command[1],)))
                     else:
@@ -1178,7 +1263,7 @@ class One2many(_RelationalMulti):
         model = table._model
         comodel = model.env[self.comodel_name].with_context(**self.context)
         codomain = self.get_comodel_domain(model)
-        coquery = comodel._search(codomain, bypass_access=self.bypass_search_access)
+        coquery = comodel._search(codomain, bypass_access=self.bypass_search_access, search_from_field=self)
 
         coalias = table._make_alias(self.name, comodel)
         condition = SQL(
@@ -1255,7 +1340,10 @@ class Many2many(_RelationalMulti):
 
     - at least one field belongs to a model with ``_auto = False``.
 
-    :param domain: an optional domain to set on candidate values on the
+    :param domain: an optional domain that the comodel records must match in
+        order to be linked or read through this relation
+
+    :param ui_domain: an optional domain to set on candidate values on the
         client side (domain or a python expression that will be evaluated
         to provide domain)
 
@@ -1265,6 +1353,12 @@ class Many2many(_RelationalMulti):
     :param bool check_company: Mark the field to be verified in
         :meth:`~odoo.models.Model._check_company`. Add a default company
         domain depending on the field attributes.
+
+    :param bool bypass_search_access: whether access rights are bypassed on the
+        comodel (default: ``False``)
+
+    :param str ondelete: ``'cascade'`` (default) or ``'restrict'``, the policy
+        of the foreign key to the comodel in the relation table
 
     """
     type = 'many2many'
@@ -1287,14 +1381,19 @@ class Many2many(_RelationalMulti):
             **kwargs
         )
 
-    def setup_nonrelated(self, model: BaseModel) -> None:
-        super().setup_nonrelated(model)
+    def _setup(self, model):
+        if not self.store and 'ondelete' in self.__dict__:
+            setup_warning(self, "unexpected ondelete on non-stored field")
+        if not self.store and (self.relation or self.column1 or self.column2):
+            setup_warning(self, "relation, column1 and column2 are ignored on non-stored field")
+        super()._setup(model)
+
         # 2 cases:
         # 1) The ondelete attribute is defined and its definition makes sense
         # 2) The ondelete attribute is explicitly defined as 'set null' for a m2m,
         #    this is considered a programming error.
         if self.ondelete not in ('cascade', 'restrict'):
-            raise ValueError(
+            raise RegistrySetupError(
                 "The m2m field %s of model %s declares its ondelete policy "
                 "as being %r. Only 'restrict' and 'cascade' make sense."
                 % (self.name, model._name, self.ondelete)
@@ -1307,10 +1406,11 @@ class Many2many(_RelationalMulti):
                 comodel = model.env[self.comodel_name]
                 if not self.relation:
                     tables = sorted([model._table, comodel._table])
-                    assert tables[0] != tables[1], \
-                        "%s: Implicit/canonical naming of many2many relationship " \
-                        "table is not possible when source and destination models " \
-                        "are the same" % self
+                    if tables[0] == tables[1]:
+                        raise RegistrySetupError(
+                            f"{self}: implicit/canonical naming of many2many relationship "
+                            "table is not possible when source and destination models are the same"
+                        )
                     self.relation = '%s_%s_rel' % tuple(tables)
                 # Safe to update shared fields' attributes
                 # because _check_model_extension guarantees model_cls._table is not overridable.
@@ -1340,7 +1440,7 @@ class Many2many(_RelationalMulti):
                 ):
                     continue
                 msg = "Many2many fields %s and %s use the same table and columns"
-                raise TypeError(msg % (self, field))
+                raise RegistrySetupError(msg % (self, field))
             fields.add((self.model_name, self.name))
 
     def setup_inverses(self, registry, inverses):
@@ -1523,13 +1623,10 @@ class Many2many(_RelationalMulti):
                         relation_add(recs._ids, line_id)
                 elif command[0] == Command.UPDATE:
                     line_id = command[1]
-                    if is_real and line_id:
-                        prefetch_ids = recs[self.name]._prefetch_ids
-                        comodel.browse((line_id,)).with_prefetch(prefetch_ids).write(command[2])
-                    else:
-                        if line_id:
-                            line_id = NewId(line_id)
-                        comodel.browse((line_id,)).update(command[2])
+                    if not is_real:
+                        line_id = line_id and NewId(line_id)
+                    prefetch_ids = recs[self.name]._prefetch_ids
+                    comodel.browse((line_id,)).with_prefetch(prefetch_ids).update(command[2])
                 elif command[0] == Command.DELETE:
                     line_id = command[1]
                     if is_real and line_id:
@@ -1710,7 +1807,7 @@ class Many2many(_RelationalMulti):
         comodel = model.env[self.comodel_name].with_context(**self.context)
         rel_table, rel_id1, rel_id2 = self.relation, self.column1, self.column2
         codomain = self.get_comodel_domain(model)
-        coquery = comodel._search(codomain, bypass_access=self.bypass_search_access)
+        coquery = comodel._search(codomain, bypass_access=self.bypass_search_access, search_from_field=self)
 
         rel_alias = table._make_alias(f'{self.name}__rel')
         condition = SQL(

@@ -1,12 +1,16 @@
-import { setupHTMLBuilder } from "@html_builder/../tests/helpers";
+import { addBuilderPlugin, setupHTMLBuilder } from "@html_builder/../tests/helpers";
 import { undo } from "@html_editor/../tests/_helpers/user_actions";
 import { setSelection } from "@html_editor/../tests/_helpers/selection";
 import { execCommand } from "@html_editor/../tests/_helpers/userCommands";
+import { Plugin } from "@html_editor/plugin";
+import { selectElements } from "@html_editor/utils/dom_traversal";
 import { describe, expect, test } from "@odoo/hoot";
 import { queryOne } from "@odoo/hoot-dom";
 import { contains, onRpc } from "@web/../tests/web_test_helpers";
 
 describe.current.tags("desktop");
+
+const allowedRootAttrsConfig = { allowedRootAttrs: ["style", "class", "target", "href"] };
 
 describe("replicate changes", () => {
     test("translated elements", async () => {
@@ -24,43 +28,6 @@ describe("replicate changes", () => {
         const editor = getEditor();
         editor.shared.history.commit();
         expect(":iframe span:contains(Contactez-nous ici)").toHaveCount(2);
-    });
-
-    test("link and non-link elements", async () => {
-        const { getEditor } = await setupHTMLBuilder(
-            `
-            <div class="test-4">
-                <a data-oe-xpath="/t[1]/nav[1]/div[1]/div[1]/t[2]/ul[1]/li[2]/a[1]/" href="/blog/travel-1" data-oe-model="blog.blog" data-oe-id="1" data-oe-field="name" data-oe-type="char" data-oe-expression="nav_blog.name">Travel</a>
-            </div>
-            `,
-            {
-                headerContent: `
-            <div class="test-1">
-                <b data-oe-xpath="/t[1]/nav[1]/div[1]/ul[1]/li[3]/a[1]/b[1]" data-oe-model="blog.blog" data-oe-id="1" data-oe-field="name" data-oe-type="char" data-oe-expression="nav_blog.name">Travel</b>
-            </div>
-            <div class="test-2">
-                <a data-oe-xpath="/t[1]/div[1]/div[1]/b[1]/a[1]" href="/blog/travel-1" data-oe-model="blog.post" data-oe-id="1" data-oe-field="blog_id" data-oe-type="many2one" data-oe-expression="blog_post.blog_id" data-oe-many2one-id="1" data-oe-many2one-model="blog.blog">Travel</a>
-            </div>
-            <div class="test-3">
-                <span data-oe-xpath="/t[1]/nav[1]/div[1]/div[1]/t[2]/ul[1]/li[2]/a[1]/span[1]" data-oe-model="blog.blog" data-oe-id="1" data-oe-field="name" data-oe-type="char" data-oe-expression="nav_blog.name">Travel</span>
-            </div>
-        `,
-            }
-        );
-        const editor = getEditor();
-        queryOne(":iframe .test-1 b").append(" Abroad");
-        editor.shared.history.commit();
-        expect(":iframe .test-1 b").toHaveText("Travel Abroad");
-        expect(":iframe .test-2 a").toHaveText("Travel Abroad");
-        expect(":iframe .test-3 span").toHaveText("Travel Abroad");
-        expect(":iframe .test-4 a").toHaveInnerHTML("\u{FEFF}Travel Abroad\u{FEFF}"); // link in editable get feff
-
-        queryOne(":iframe .test-4 a").append("!"); // the feff should not be forwarded
-        editor.shared.history.commit();
-        expect(":iframe .test-1 b").toHaveText("Travel Abroad!");
-        expect(":iframe .test-2 a").toHaveText("Travel Abroad!", { raw: true });
-        expect(":iframe .test-3 span").toHaveText("Travel Abroad!");
-        expect(":iframe .test-4 a").toHaveInnerHTML("\u{FEFF}Travel Abroad!\u{FEFF}");
     });
 
     test("menu items", async () => {
@@ -209,5 +176,103 @@ describe("replicate changes", () => {
         expect(":iframe span:contains(Contactez-nousx)").toHaveCount(2);
         execCommand(editor, "deleteBackward");
         expect(":iframe span:contains(Contactez-nousx)").toHaveCount(0);
+    });
+
+    test("attribute and class changes should be replicated", async () => {
+        const { getEditor } = await setupHTMLBuilder("", {
+            headerContent: `
+                <div>
+                    <table>
+                        <tbody>
+                            <tr>
+                                <td class="data_1">
+                                    <a class="btn btn-sm btn-primary" role="button" data-oe-model="ir.ui.view" data-oe-id="2986" data-oe-field="arch" data-oe-xpath="/data/xpath[2]/td[2]/a[1]"><span class="d-none">Pay Now</span></a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="data_2">
+                                    <a class="btn btn-sm btn-primary" role="button" data-oe-model="ir.ui.view" data-oe-id="2986" data-oe-field="arch" data-oe-xpath="/data/xpath[2]/td[2]/a[1]"><span class="d-none">Pay Now</span></a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `,
+            config: allowedRootAttrsConfig,
+        });
+        const button1 = queryOne(":iframe .data_1 .btn");
+        const button2 = queryOne(":iframe .data_2 .btn");
+        expect(button1).not.toHaveClass("btn-secondary");
+        expect(button2).not.toHaveClass("btn-secondary");
+        await contains(":iframe .data_1 .btn").click();
+        await contains(".o_hb_select_toggle").click();
+        await contains(".o_hb_select_dropdown_item[data-action-value='secondary']").click();
+        expect(button1).toHaveClass("btn-secondary");
+        expect(button2).toHaveClass("btn-secondary");
+        expect(button1).toHaveClass("o_dirty");
+        expect(button2).not.toHaveClass("o_dirty");
+
+        const editor = getEditor();
+        button1.setAttribute("target", "_blank");
+        editor.shared.history.commit();
+        expect(button2).toHaveAttribute("target", "_blank");
+
+        button1.removeAttribute("target");
+        editor.shared.history.commit();
+        expect(button2).not.toHaveAttribute("target");
+    });
+
+    test("descendant class changes should not be replicated on root", async () => {
+        const { getEditor } = await setupHTMLBuilder(
+            `
+            <div class="data_1">
+                <a class="btn" data-oe-model="ir.ui.view" data-oe-id="2986" data-oe-field="arch" data-oe-xpath="/data/a[1]"><span>Pay Now</span></a>
+            </div>
+            <div class="data_2">
+                <a class="btn" data-oe-model="ir.ui.view" data-oe-id="2986" data-oe-field="arch" data-oe-xpath="/data/a[1]"><span>Pay Now</span></a>
+            </div>
+        `,
+            { config: allowedRootAttrsConfig }
+        );
+        queryOne(":iframe .data_1 span").classList.add("text-danger");
+        getEditor().shared.history.commit();
+        expect(":iframe .data_2 span").toHaveClass("text-danger");
+        expect(":iframe .data_1 .btn").not.toHaveClass("text-danger");
+        expect(":iframe .data_2 .btn").not.toHaveClass("text-danger");
+    });
+
+    test("mutations made by normalization should not be replicated", async () => {
+        addBuilderPlugin(
+            class extends Plugin {
+                static id = "testNormalizeMutation";
+                static dependencies = ["domObserver"];
+                resources = {
+                    normalize_processors: (root) => {
+                        for (const el of selectElements(root, ".test-1 b")) {
+                            el.dataset.counter = parseInt(el.dataset.counter || 0) + 1;
+                        }
+                        // `ignore` stages pending mutations, sending these automatic
+                        // ones to `on_pending_mutations_staged_handlers`.
+                        this.dependencies.domObserver.ignore(() => {});
+                        return root;
+                    },
+                };
+            }
+        );
+        const { getEditor } = await setupHTMLBuilder("", {
+            headerContent: `
+            <div class="test-1">
+                <span data-oe-model="ir.ui.view" data-oe-id="600" data-oe-field="arch_db"><b>Hello</b></span>
+            </div>
+            <div class="test-2">
+                <span data-oe-model="ir.ui.view" data-oe-id="600" data-oe-field="arch_db"><b>Hello</b></span>
+            </div>
+        `,
+        });
+
+        queryOne(":iframe .test-1").dataset.changed = "true";
+        getEditor().shared.history.commit();
+        expect(":iframe .test-1 b").toHaveAttribute("data-counter");
+        expect(":iframe .test-2 b").not.toHaveAttribute("data-counter");
     });
 });

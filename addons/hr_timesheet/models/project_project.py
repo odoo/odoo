@@ -10,12 +10,10 @@ from odoo.tools.translate import _
 class ProjectProject(models.Model):
     _inherit = "project.project"
 
-    allow_timesheets = fields.Boolean(
-        "Timesheets", compute='_compute_allow_timesheets', store=True, readonly=False,
-        default=True)
+    allow_timesheets = fields.Boolean("Timesheets", default=True)
     account_id = fields.Many2one(
         # note: replaces ['|', ('company_id', '=', False), ('company_id', '=', company_id)]
-        domain="""[
+        ui_domain="""[
             '|', ('company_id', '=', False), ('company_id', '=?', company_id),
             ('partner_id', '=?', partner_id),
         ]"""
@@ -45,11 +43,6 @@ class ProjectProject(models.Model):
     def _compute_timesheet_encode_uom_id(self):
         for project in self:
             project.timesheet_encode_uom_id = project.company_id.timesheet_encode_uom_id or self.env.company.timesheet_encode_uom_id
-
-    @api.depends('account_id')
-    def _compute_allow_timesheets(self):
-        without_account = self.filtered(lambda t: t._origin and not t.account_id)
-        without_account.update({'allow_timesheets': False})
 
     @api.depends('company_id')
     def _compute_is_internal_project(self):
@@ -169,6 +162,19 @@ class ProjectProject(models.Model):
             total_time /= project.timesheet_encode_uom_id.factor
             project.total_timesheet_time = float_round(total_time, precision_digits=2)
 
+    def action_print_timesheets(self):
+        if not self.timesheet_ids:
+            return {
+                'type': 'ir.actions.client',
+                'tag': 'display_notification',
+                'params': {
+                    'message': self.env._('There are no timesheets to print for this project'),
+                    'type': 'warning',
+                    'sticky': False,
+                }
+            }
+        return self.env.ref('hr_timesheet.timesheet_report_project').report_action(self)
+
     @api.model_create_multi
     def create(self, vals_list):
         """ Create an analytic account if project allow timesheet and don't provide one
@@ -181,6 +187,8 @@ class ProjectProject(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
+        if 'account_id' in vals and not vals.get('account_id') and 'allow_timesheets' not in vals:
+            vals['allow_timesheets'] = False
         # create the AA for project still allowing timesheet
         if vals.get('allow_timesheets') and not vals.get('account_id'):
             project_wo_account = self.filtered(lambda project: not project.account_id and not project.is_template)
@@ -220,15 +228,6 @@ class ProjectProject(models.Model):
             raise RedirectWarning(
                 warning_msg, self.env.ref('hr_timesheet.timesheet_action_project').id,
                 _('See timesheet entries'), {'active_ids': projects_with_timesheets.ids})
-
-    @api.model
-    def get_create_edit_project_ids(self):
-        return []
-
-    def _convert_project_uom_to_timesheet_encode_uom(self, time):
-        uom_from = self.company_id.project_time_mode_id
-        uom_to = self.env.company.timesheet_encode_uom_id
-        return round(uom_from._compute_quantity(time, uom_to, raise_if_failure=False), 2)
 
     def action_project_timesheets(self):
         action = self.env['ir.actions.act_window']._for_xml_id('hr_timesheet.act_hr_timesheet_line_by_project')

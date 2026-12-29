@@ -12,7 +12,7 @@ import { contains, onRpc } from "@web/../tests/web_test_helpers";
 import { setupEditor, testEditor } from "../_helpers/editor";
 import { cleanLinkArtifacts, unformat } from "../_helpers/format";
 import { getContent, setSelection } from "../_helpers/selection";
-import { deleteBackward, insertText } from "../_helpers/user_actions";
+import { deleteBackward, insertText, undo } from "../_helpers/user_actions";
 
 describe("button style", () => {
     test("editable button should have cursor text", async () => {
@@ -77,9 +77,50 @@ describe("button style", () => {
         expect(el).toHaveInnerHTML(
             unformat(`
                 <div class="o-paragraph">
-                    <span class="display-1-fs">a\ufeff<a href="/test" class="btn btn-primary">\ufeffb\ufeff</a>\ufeffc</span>
+                    <span class="display-1-fs">a\ufeff<a href="/test" class="btn btn-primary o_link_in_selection">\ufeffb\ufeff</a>\ufeffc</span>
                 </div>
             `)
+        );
+    });
+
+    test("Button containing a font size keeps its own font size", async () => {
+        const { el, editor } = await setupEditor(
+            unformat(`
+                <p>
+                    <span class="display-1-fs"><a href="#" class="btn btn-primary"><span style="font-size: 12px;">b</span></a></span>
+                    <span class="display-1-fs"><a href="#" class="btn btn-primary"><span class="h6-fs foo">c</span></a></span>
+                </p>
+            `)
+        );
+        const [inlineButton, classButton] = el.querySelectorAll("a.btn");
+        const outerSpan = el.querySelector("span.display-1-fs");
+        for (const button of [inlineButton, classButton]) {
+            expect(button).toHaveClass("o_btn_with_font_size");
+            expect(getComputedStyle(button).fontSize).not.toBe(
+                getComputedStyle(outerSpan).fontSize
+            );
+        }
+        expect(editor.getContent()).not.toInclude("o_btn_with_font_size");
+    });
+
+    test("Font size mark follows the button content", async () => {
+        const { el, editor } = await setupEditor(
+            '<p><span class="display-1-fs"><a href="#" class="btn btn-primary">b</a></span></p>'
+        );
+        const button = el.querySelector("a.btn");
+        expect(button).not.toHaveClass("o_btn_with_font_size");
+
+        const innerSpan = editor.document.createElement("span");
+        innerSpan.className = "h6-fs";
+        innerSpan.append(...button.childNodes);
+        button.append(innerSpan);
+        editor.shared.history.commit();
+        expect(button).toHaveClass("o_btn_with_font_size");
+
+        undo(editor);
+        expect(button).not.toHaveClass("o_btn_with_font_size");
+        expect(getComputedStyle(button).fontSize).toBe(
+            getComputedStyle(el.querySelector("span.display-1-fs")).fontSize
         );
     });
 
@@ -100,9 +141,7 @@ describe("button style", () => {
                 <div>
                     <span class="display-1-fs">
                         a
-                        <a class="btn btn-fill-primary" href="#">
-                            <span class="h1-fs">[b]</span>
-                        </a>
+                        <a class="btn btn-fill-primary" href="#"><span class="h1-fs">[b]</span></a>
                         c
                     </span>
                 </div>
@@ -110,7 +149,7 @@ describe("button style", () => {
         });
     });
 
-    test("backspace on button should not remove editor", async () => {
+    test("backspace should behave correctly", async () => {
         const { el, editor } = await setupEditor(
             '<p><a href="https://test.com/" class="btn btn-lg btn-primary">#</a>[]</p>'
         );
@@ -118,7 +157,19 @@ describe("button style", () => {
             `<p>\ufeff<a href="https://test.com/" class="btn btn-lg btn-primary">\ufeff#\ufeff</a>\ufeff[]</p>`
         );
         deleteBackward(editor);
+        // Selection jumps into the button on first backspace, unlike normal links
+        expect(getContent(el)).toBe(
+            `<p>\ufeff<a href="https://test.com/" class="btn btn-lg btn-primary">\ufeff#[]\ufeff</a>\ufeff</p>`
+        );
+        await animationFrame();
+        expect(getContent(el)).toBe(
+            `<p>\ufeff<a href="https://test.com/" class="btn btn-lg btn-primary o_link_in_selection">\ufeff#[]\ufeff</a>\ufeff</p>`
+        );
         deleteBackward(editor);
+        await animationFrame();
+        expect(getContent(el)).toBe(
+            `<p>\ufeff<a href="https://test.com/" class="btn btn-lg btn-primary o_link_in_selection">\ufeff[]\ufeff</a>\ufeff</p>`
+        );
         deleteBackward(editor);
         expect(getContent(el)).toBe(
             `<p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]<br></p>`
@@ -213,16 +264,16 @@ describe("Custom button style", () => {
             ".o-we-link-type-dropdown .dropdown-item:contains('Button Primary')"
         ).click();
         await contains("select[name='link_style_size']").select("lg");
-        await contains("select[name='link_style_shape']").select("fill rounded-circle");
+        await contains("select[name='link_style_shape']").select("fill rounded-pill");
 
         expect(cleanLinkArtifacts(getContent(el))).toBe(
-            '<p><a href="http://test.test/" class="btn btn-lg rounded-circle btn-fill-primary">Hello</a></p>'
+            '<p><a href="http://test.test/" class="btn btn-lg rounded-pill btn-fill-primary">Hello</a></p>'
         );
 
         await contains(".o_we_apply_link").click();
 
         expect(cleanLinkArtifacts(getContent(el))).toBe(
-            '<p><a href="http://test.test/" class="btn btn-lg rounded-circle btn-fill-primary">Hello[]</a></p>'
+            '<p><a href="http://test.test/" class="btn btn-lg rounded-pill btn-fill-primary o_link_in_selection">Hello[]</a></p>'
         );
     });
 
@@ -239,13 +290,29 @@ describe("Custom button style", () => {
         expect(a).toHaveClass("btn btn-outline-primary");
 
         // test fill + rounded
-        await contains('select[name="link_style_shape"]').select("fill rounded-circle");
-        expect(a).toHaveClass("btn btn-fill-primary rounded-circle");
+        await contains('select[name="link_style_shape"]').select("fill rounded-pill");
+        expect(a).toHaveClass("btn btn-fill-primary rounded-pill");
 
         await contains(".o_we_apply_link").click();
 
-        expect(a).toHaveClass("btn btn-fill-primary rounded-circle");
+        expect(a).toHaveClass("btn btn-fill-primary rounded-pill");
         expect(cleanLinkArtifacts(getContent(a))).toBe("link[]Label");
+    });
+
+    test("Editor should replace rounded-circle with rounded-pill", async () => {
+        await setupEditor(
+            '<p><a href="https://test.com/" class="btn btn-fill-primary rounded-circle">link[]Label</a></p>'
+        );
+        const a = queryOne("p > a");
+        await waitFor(".o-we-linkpopover");
+        await click(".o_we_edit_link");
+        await animationFrame();
+        expect('select[name="link_style_shape"]').toHaveValue("fill rounded-pill");
+
+        await click(".o_we_apply_link");
+        await animationFrame();
+        expect(a).toHaveClass("btn btn-fill-primary rounded-pill");
+        expect(a).not.toHaveClass("rounded-circle");
     });
 });
 
@@ -313,14 +380,14 @@ describe("button edit", () => {
         manuallyDispatchProgrammaticEvent(button, "mousedown", { detail: 3 });
         await animationFrame();
         expect(getContent(el)).toBe(
-            '<p>this is a \ufeff<a href="http://test.test/" class="btn btn-fill-primary">\ufeff[test btn]\ufeff</a>\ufeff</p>'
+            '<p>this is a \ufeff<a href="http://test.test/" class="btn btn-fill-primary o_link_in_selection">\ufeff[test btn]\ufeff</a>\ufeff</p>'
         );
         expect(cleanLinkArtifacts(getContent(el))).toBe(
-            '<p>this is a <a href="http://test.test/" class="btn btn-fill-primary">[test btn]</a></p>'
+            '<p>this is a <a href="http://test.test/" class="btn btn-fill-primary o_link_in_selection">[test btn]</a></p>'
         );
         await insertText(editor, "X");
         expect(cleanLinkArtifacts(getContent(el))).toBe(
-            '<p>this is a <a href="http://test.test/" class="btn btn-fill-primary">X[]</a></p>'
+            '<p>this is a <a href="http://test.test/" class="btn btn-fill-primary o_link_in_selection">X[]</a></p>'
         );
     });
 
@@ -352,7 +419,7 @@ describe("button edit", () => {
         await contains(".o-we-linkpopover input.o_we_label_link").fill("b");
         await click(".o_we_apply_link");
         expect(cleanLinkArtifacts(getContent(el))).toBe(
-            '<p><a href="http://test.test/" class="invisible btn btn-primary">ab[]</a></p>'
+            '<p><a href="http://test.test/" class="invisible btn btn-primary o_link_in_selection">ab[]</a></p>'
         );
     });
 });

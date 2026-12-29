@@ -10,17 +10,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-06-21 12:24+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Indonesian <https://translate.odoo.com/projects/odoo-master/"
+"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"PO-Revision-Date: 2026-08-31 14:54+0000\n"
+"Last-Translator: \"Nurul Aini Akrima Sabila (nuaas)\" <nuaas@odoo.com>\n"
+"Language-Team: Indonesian <https://translate.odoo.com/projects/odoo-s19-4/"
 "hr_work_entry/id/>\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #. module: hr_work_entry
 #. odoo-python
@@ -829,6 +829,7 @@ msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_economic_unemployment
+#: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_economic_unemployment_refused_by_administration
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_temporary_economic_unemployement_employee
 msgid "ECO"
 msgstr "ECO"
@@ -1313,9 +1314,13 @@ msgstr "IW1"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_work_incapacity_worker_second_week
-#: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_work_incapacity_worker_second_week_short_term_employee
 msgid "IW2"
 msgstr "IW2"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_work_incapacity_worker_second_week_short_term_employee
+msgid "IW2EMP"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_work_incapacity
@@ -1874,7 +1879,7 @@ msgstr "Layanan bebas pajak untuk wakil politik"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_normal_inactivity
 msgid "Normal days of inactivity in the employment schedule"
-msgstr "Hari-hari tidak aktif normal di jadwal karyawan"
+msgstr "Hari tidak aktif normal di jadwal karyawan"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_notice
@@ -1955,7 +1960,7 @@ msgstr "OT"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_overtime_recoverable
-msgid "OT2"
+msgid "OT26"
 msgstr ""
 
 #. module: hr_work_entry
@@ -2107,7 +2112,7 @@ msgstr ""
 #: model:hr.work.entry.type,name:hr_work_entry.tr_work_entry_type_overtime
 #: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_overtime
 msgid "Overtime Hours"
-msgstr "Jam-Jam Lembur"
+msgstr "Jam Lembur"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_ph_hr_payroll_overtime_dbl_hol
@@ -2374,6 +2379,7 @@ msgstr "PTO"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_public_holiday_temporary_unemployment
+#: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_public_holiday_temporary_unemployment_no_onss
 msgid "PUT"
 msgstr "PUT"
 
@@ -2590,6 +2596,12 @@ msgid "Public holiday during periods of temporary unemployment"
 msgstr "Tanggal merah pada periode tidak kerja sementara"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_public_holiday_temporary_unemployment_no_onss
+msgid ""
+"Public holiday during unemployment paid with taxable salary only (no onss)"
+msgstr ""
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_public_holiday_working_with_recovery
 msgid "Public holiday worked (to recover)"
 msgstr ""
@@ -2723,7 +2735,6 @@ msgstr "SPT"
 #: model:hr.work.entry.type,display_code:hr_work_entry.au_work_entry_type_sick_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.bd_work_entry_type_sick_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.be_work_entry_type_sick_leave
-#: model:hr.work.entry.type,display_code:hr_work_entry.be_work_entry_type_sick_leave_without_certificate
 #: model:hr.work.entry.type,display_code:hr_work_entry.ch_work_entry_type_sick_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.fr_work_entry_type_sick_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.generic_work_entry_type_sick_leave
@@ -2756,6 +2767,11 @@ msgstr "SPT"
 #: model:hr.work.entry.type,display_code:hr_work_entry.us_work_entry_type_sick_leave
 msgid "STO"
 msgstr "STO"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,display_code:hr_work_entry.be_work_entry_type_sick_leave_without_certificate
+msgid "STOWC"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_strike
@@ -3125,6 +3141,11 @@ msgid ""
 msgstr ""
 "Kerusakan teknis di perusahaan atau penutupan perusahaan untuk alasan "
 "perlindungan lingkungan"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_economic_unemployment_refused_by_administration
+msgid "Technical unemployment paid due to a refused request"
+msgstr ""
 
 #. module: hr_work_entry
 #: model_terms:ir.ui.view,arch_db:hr_work_entry.hr_work_entry_type_view_form
@@ -3497,9 +3518,13 @@ msgstr "WAP"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_work_accident_second_week
-#: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_work_accident_second_week_short_term_employee
 msgid "WAS"
 msgstr "WAS"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_work_accident_second_week_short_term_employee
+msgid "WASEMP"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_work_accident_unpaid
@@ -3587,6 +3612,11 @@ msgstr "Karyawan Entri Kerja"
 #. module: hr_work_entry
 #: model:ir.model,name:hr_work_entry.model_hr_export_work_entries_employee
 msgid "Work Entry Export Employee"
+msgstr ""
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_hk_work_entry_type_work_injury_sick_leave_80
+msgid "Work Injury Sick Leave 80%"
 msgstr ""
 
 #. module: hr_work_entry
@@ -3708,43 +3738,6 @@ msgstr ""
 #: code:addons/hr_work_entry/wizard/hr_export_work_entries.py:0
 msgid "workentries_"
 msgstr ""
-
-#~ msgid "Added to Monthly Pay"
-#~ msgstr "Ditambahkan ke Pembayaran Bulanan"
-
-#~ msgid ""
-#~ "Check this setting if you want the hours to be considered as extra time "
-#~ "and added as a bonus to the basic salary."
-#~ msgstr ""
-#~ "Centang pengaturan ini bila Anda ingin jam-jam untuk dianggap jam ekstra "
-#~ "dan ditambahkan sebagai bonus ke gaji standar."
-
-#~ msgid "YSO"
-#~ msgstr "YSO"
-
-#~ msgid "Youth / Senior Time Off"
-#~ msgstr "Cuti Anak / Lansia"
-
-#~ msgid "Cash Out of Leave in Service"
-#~ msgstr "Uang Cuti Tahunan"
-
-#~ msgid "Other Paid Leave"
-#~ msgstr "Cuti Berbayar Lainnya"
-
-#~ msgid "Overtime: Public Time Off"
-#~ msgstr "Lembur: Hari Libur Nasional"
-
-#~ msgid "Overtime: Regular"
-#~ msgstr "Lembur: Reguler"
-
-#~ msgid "Overtime: Saturday & Public Time Off"
-#~ msgstr "Lembur: Sabtu & Hari Libur Nasional"
-
-#~ msgid "Overtime: Sunday & Public Time Off"
-#~ msgstr "Lembur: Minggu & Hari Libur Nasional"
-
-#~ msgid "Unused Leave on Termination"
-#~ msgstr "Cuti yang Tidak Digunakan pada Pemutusan Kerja"
 
 #~ msgid "Brief Holiday (Birth)"
 #~ msgstr "Hari Merah Singkat (Kelahiran)"

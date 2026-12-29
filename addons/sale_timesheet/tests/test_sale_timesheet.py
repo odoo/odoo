@@ -2,8 +2,7 @@
 from datetime import timedelta
 
 from odoo import Command
-from odoo.fields import Date
-from odoo.fields import Domain
+from odoo.fields import Date, Domain
 from odoo.tools import float_is_zero
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.addons.sale_timesheet.tests.common import TestCommonSaleTimesheet
@@ -497,7 +496,7 @@ class TestSaleTimesheet(TestCommonSaleTimesheet):
         })
 
         with self.assertRaises(AccessError, msg="The user should not have access to the SOL"):
-            so_line_deliver_timesheet.with_user(self.user_employee_without_sales_access).read(['name'])
+            so_line_deliver_timesheet.with_user(self.user_employee_without_sales_access).fetch(['name'])
 
         # invalidate cache to make sure the SOL set on the timesheet is not in the cache since the user
         # should not be able to access on the SOL.
@@ -650,6 +649,23 @@ class TestSaleTimesheet(TestCommonSaleTimesheet):
         self.assertEqual(timesheet_count1, 1, "One timesheet in project_global")
         self.assertEqual(timesheet_count2, 1, "One timesheet in project_template")
         self.assertEqual(len(task.timesheet_ids), 2, "The 2 timesheets still should be linked to task")
+
+    def test_cancel_invoice_preserves_timesheet_sale_line(self):
+        """After the task switches sale lines, cancelling the draft invoice must
+        keep the timesheet and its delivered hours on the original line.
+        """
+        order = self._create_order_with_timesheet_lines(count=2)
+        original_line, new_line = order.order_line
+        timesheet = self._create_timesheet(original_line, Date.today(), 2)
+        invoice = order._create_invoices()
+        original_line.task_id.sale_line_id = new_line
+        self.assertEqual(timesheet.so_line, original_line)
+        invoice.button_cancel()
+        self.assertEqual(timesheet.so_line, original_line)
+        self.assertRecordValues(order.order_line, [
+            {'qty_delivered': 2},
+            {'qty_delivered': 0},
+        ])
 
     def test_change_customer_and_SOL_after_invoiced_timesheet(self):
         sale_order1 = self.env['sale.order'].create({
@@ -1090,18 +1106,23 @@ class TestSaleTimesheet(TestCommonSaleTimesheet):
         self.assertEqual(len(invoices), 2, "The number of invoices created should be equal to the number of sales orders.")
 
     def test_timesheet_with_negative_time_spent(self):
-        """ Check the billable type of a timesheet with negative time spent """
+        """
+        Check the billable type of a timesheet with negative time spent
+        and ensure that invoices can properly be created with negative timesheet
+        """
         sale_order = self.env['sale.order'].create([{
             'partner_id': self.partner_a.id,
             'order_line': [Command.create({
                 'product_id': self.product_delivery_timesheet2.id,
             })],
         }])
+        so_line = sale_order.order_line
         sale_order.action_confirm()
         task1 = sale_order.tasks_ids
         timesheet = self.env['account.analytic.line'].create([
             {
                 'name': 'Timesheet',
+                'date': '2026-09-15',
                 'task_id': task1.id,
                 'project_id': task1.project_id.id,
                 'unit_amount': -1,
@@ -1109,6 +1130,14 @@ class TestSaleTimesheet(TestCommonSaleTimesheet):
             },
         ])
         self.assertEqual(timesheet.billable_type, '04_billable_time')
+        invoice = self._create_invoice_timesheet_over_period(sale_order, '2026-09-01', '2026-09-30')
+        self.assertEqual(invoice.move_type, 'out_refund', 'Invoicing negative timesheets should create credit notes')
+        self.assertEqual(self._get_valid_invoiced_lines(invoice).quantity, 1.0)
+        invoice.action_post()
+        self.assertRecordValues(so_line, [{
+            'qty_delivered': -1.0,
+            'qty_invoiced': -1.0,
+        }])
 
     def test_linked_timesheet_after_invoice_reversal(self):
         """Test that timesheet entries end up linked to the correct invoice (or unlinked)
@@ -1358,6 +1387,90 @@ class TestSaleTimesheet(TestCommonSaleTimesheet):
         self.assertEqual(invoice_2.invoice_line_ids.sale_line_ids, sol)
         self.assertEqual(invoice_2.invoice_line_ids.quantity, 4.0,
             "The second invoice should bill the remaining delivered hours.")
+
+    def test_invoice_rounding_after_separate_timesheets(self):
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({
+                'product_id': self.product_delivery_timesheet2.id,
+                'product_uom_qty': 1.0,
+            })],
+        })
+        sale_order.action_confirm()
+        sale_order_line = sale_order.order_line
+        task = sale_order.tasks_ids
+        context = {
+            'active_model': 'sale.order',
+            'active_ids': sale_order.ids,
+            'active_id': sale_order.id,
+        }
+
+        invoice_quantities = []
+        for minutes in [15, 50, 225, 75, 35]:
+            self.env['account.analytic.line'].create({
+                'name': f'Timesheet of {minutes} minutes',
+                'project_id': task.project_id.id,
+                'task_id': task.id,
+                'unit_amount': minutes / 60,
+                'employee_id': self.employee_user.id,
+            })
+            wizard = self.env['sale.advance.payment.inv'].with_context(context).create({
+                'advance_payment_method': 'delivered',
+            })
+            invoice = self.env['account.move'].browse(wizard.create_invoices()['res_id'])
+            invoice_quantities.append(invoice.invoice_line_ids.quantity)
+
+        self.assertEqual(invoice_quantities, [0.25, 0.83, 3.75, 1.25, 0.59])
+        self.assertEqual(sale_order_line.qty_delivered, 6.67)
+        self.assertEqual(sale_order_line.qty_invoiced, sale_order_line.qty_delivered)
+
+    def test_invoice_rounding_with_partial_period(self):
+        sale_order = self._create_order_with_timesheet_lines()
+        sale_order_line = sale_order.order_line
+        selected_timesheet = self._create_timesheet(sale_order_line, '2026-01-01', 50 / 60)
+        excluded_timesheet = self._create_timesheet(sale_order_line, '2026-01-02', 35 / 60)
+
+        invoice = self._create_invoice_timesheet_over_period(
+            sale_order, '2026-01-01', '2026-01-01'
+        )
+
+        self.assertEqual(self._get_valid_invoiced_lines(invoice).quantity, 0.83)
+        self.assertEqual(selected_timesheet.reinvoice_move_id, invoice)
+        self.assertFalse(excluded_timesheet.reinvoice_move_id)
+        self.assertEqual(sale_order_line.qty_delivered, 1.42)
+        self.assertEqual(sale_order_line.qty_invoiced, 0.83)
+
+    def test_invoice_rounding_with_completely_bounded_period(self):
+        sale_order = self._create_order_with_timesheet_lines()
+        sale_order_line = sale_order.order_line
+        self._create_timesheet(sale_order_line, '2026-01-01', 50 / 60)
+        first_invoice = self._create_invoice_timesheet_over_period(sale_order)
+        self.assertEqual(self._get_valid_invoiced_lines(first_invoice).quantity, 0.83)
+
+        self._create_timesheet(sale_order_line, '2026-01-02', 35 / 60)
+        final_invoice = self._create_invoice_timesheet_over_period(
+            sale_order, '2026-01-02', '2026-01-02'
+        )
+
+        self.assertEqual(self._get_valid_invoiced_lines(final_invoice).quantity, 0.59)
+        self.assertEqual(sale_order_line.qty_delivered, 1.42)
+        self.assertEqual(sale_order_line.qty_invoiced, sale_order_line.qty_delivered)
+
+    def test_invoice_rounding_up_with_completely_bounded_period(self):
+        sale_order = self._create_order_with_timesheet_lines()
+        sale_order_line = sale_order.order_line
+        self._create_timesheet(sale_order_line, '2026-01-01', 43 / 60)
+        first_invoice = self._create_invoice_timesheet_over_period(sale_order)
+        self.assertEqual(self._get_valid_invoiced_lines(first_invoice).quantity, 0.72)
+
+        self._create_timesheet(sale_order_line, '2026-01-02', 43 / 60)
+        final_invoice = self._create_invoice_timesheet_over_period(
+            sale_order, '2026-01-02', '2026-01-02'
+        )
+
+        self.assertEqual(self._get_valid_invoiced_lines(final_invoice).quantity, 0.71)
+        self.assertEqual(sale_order_line.qty_delivered, 1.43)
+        self.assertEqual(sale_order_line.qty_invoiced, sale_order_line.qty_delivered)
 
     def test_invoice_timesheet_uom_conversion_with_period(self):
         """
@@ -1721,6 +1834,42 @@ class TestSaleTimesheet(TestCommonSaleTimesheet):
         self.assertEqual(move.move_type, 'out_invoice')
         self.assertEqual(self._get_valid_invoiced_lines(move).quantity, 1.0)
 
+    def test_period_invoicing_after_manual_over_invoicing(self):
+        sale_order = self._create_order_with_timesheet_lines()
+        so_line = sale_order.order_line
+
+        self.env['account.analytic.line'].create([
+            {
+                'name': 'Timesheet June (1 hour)',
+                'date': '2026-06-15',
+                'unit_amount': 1.0,
+                'project_id': so_line.task_id.project_id.id,
+                'task_id': so_line.task_id.id,
+                'employee_id': self.employee_user.id,
+            },
+            {
+                'name': 'Timesheet July (1 hour)',
+                'date': '2026-07-15',
+                'unit_amount': 1.0,
+                'project_id': so_line.task_id.project_id.id,
+                'task_id': so_line.task_id.id,
+                'employee_id': self.employee_user.id,
+            }
+        ])
+
+        invoice_june = self._create_invoice_timesheet_over_period(sale_order, '2026-06-01', '2026-06-30')
+        self.assertEqual(self._get_valid_invoiced_lines(invoice_june).quantity, 1.0, "Should invoice the one hour of June")
+        self._get_valid_invoiced_lines(invoice_june).write({'quantity': 11.0})
+        invoice_june.action_post()
+
+        self.assertEqual(so_line.qty_delivered, 2.0, "Should reflect both the hours of June and July")
+        self.assertEqual(so_line.qty_invoiced, 11.0, "Should reflect the manual over-invoicing")
+
+        invoice_july = self._create_invoice_timesheet_over_period(sale_order, '2026-07-01', '2026-07-31')
+        self.assertEqual(self._get_valid_invoiced_lines(invoice_july).quantity, 1.0,
+                         'We should invoice the timesheet of July, depsite over-billing the one of June')
+
+
 @tagged('-at_install', 'post_install')
 class TestSaleTimesheetAnalyticPlan(TestCommonSaleTimesheet):
 
@@ -1756,7 +1905,7 @@ class TestSaleTimesheetAnalyticPlan(TestCommonSaleTimesheet):
             'product_id': self.product_order_timesheet4.id,
             'product_uom_qty': 10,
             'order_id': sale_order.id,
-            'analytic_distribution': {f'{analytic_account1.id}, {analytic_account2.id}': 100},
+            'analytic_distribution': {f'{analytic_account1.id},{analytic_account2.id}': 100},
         })
         timesheet = self.env['account.analytic.line'].create({
             'name': 'Test Line',
@@ -1778,7 +1927,7 @@ class TestSaleTimesheetAnalyticPlan(TestCommonSaleTimesheet):
             'product_id': self.product_order_timesheet4.id,
             'product_uom_qty': 10,
             'order_id': sale_order.id,
-            'analytic_distribution': {f'{analytic_account1.id}, {analytic_account3.id}': 100},
+            'analytic_distribution': {f'{analytic_account1.id},{analytic_account3.id}': 100},
         })
         timesheet.so_line = so_line2
         self.assertEqual(timesheet.account_id, analytic_account1)
@@ -1945,3 +2094,56 @@ class TestSaleTimesheetAnalyticPlan(TestCommonSaleTimesheet):
         ])._compute_so_line()
         self.assertEqual(first_sol.qty_delivered, 3.0)
         self.assertEqual(second_sol.qty_delivered, 5.0)
+
+    def test_archive_employee_with_invoiced_timesheet(self):
+        """ Test that registering departure ignores future timesheets linked to posted invoices,
+            allowing the departure to succeed while preserving the invoiced timesheet. """
+        today = Date.context_today(self.env.user)
+        yesterday = today - timedelta(days=1)
+        tomorrow = today + timedelta(days=1)
+
+        self.employee_manager.version_ids.sudo().write({
+            'date_version': today - timedelta(days=10),
+            'contract_date_start': today - timedelta(days=10),
+        })
+
+        invoiced_timesheet = self.env['account.analytic.line'].create({
+            'project_id': self.project_global.id,
+            'name': 'Future Invoiced Timesheet',
+            'unit_amount': 2,
+            'employee_id': self.employee_manager.id,
+            'date': tomorrow,
+        })
+
+        standard_timesheet = self.env['account.analytic.line'].create({
+            'project_id': self.project_global.id,
+            'name': 'Future Standard Timesheet',
+            'unit_amount': 2,
+            'employee_id': self.employee_manager.id,
+            'date': tomorrow,
+        })
+
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_a.id,
+            'invoice_date': today,
+            'invoice_line_ids': [Command.create({
+                'name': 'Consulting Services',
+                'price_unit': 100.0,
+                'quantity': 2.0,
+            })],
+        })
+        invoice.action_post()
+
+        invoiced_timesheet.sudo().write({
+            'reinvoice_move_id': invoice.id,
+        })
+
+        self.env['hr.employee.departure'].sudo().with_context(employee_termination=True).create({
+            'employee_id': self.employee_manager.id,
+            'departure_date': yesterday,
+        }).action_register()
+
+        self.assertFalse(self.employee_manager.active, "The employee should be successfully archived.")
+        self.assertFalse(standard_timesheet.exists(), "The standard future timesheet should be deleted.")
+        self.assertTrue(invoiced_timesheet.exists(), "The invoiced future timesheet should be ignored and kept in the database.")

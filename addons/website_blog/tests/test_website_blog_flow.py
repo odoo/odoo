@@ -1,6 +1,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import json
 
+from werkzeug.exceptions import NotFound
+from markupsafe import Markup
+
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import users, HttpCase, tagged, TransactionCase
 from odoo.addons.http_routing.tests.common import MockRequest
@@ -9,10 +12,11 @@ from odoo.addons.mail.controllers.thread import ThreadController
 
 
 class TestWebsiteBlogFlow(TestWebsiteBlogCommon):
-    def setUp(self):
-        super(TestWebsiteBlogFlow, self).setUp()
-        group_portal = self.env.ref('base.group_portal')
-        self.user_portal = self.env['res.users'].with_context({'no_reset_password': True}).create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        group_portal = cls.env.ref('base.group_portal')
+        cls.user_portal = cls.env['res.users'].with_context({'no_reset_password': True}).create({
             'name': 'Dorian Portal',
             'login': 'portal_user',
             'email': 'portal_user@example.com',
@@ -75,9 +79,38 @@ class TestWebsiteBlogFlow(TestWebsiteBlogCommon):
             self.user_employee.partner_id, self.test_blog_post.message_partner_ids,
             'website_blog: people commenting a post should follow it afterwards')
 
+    @users('cedric', 'portal_user')
+    def test_blog_post_comment_permissions(self):
+        """ Test that public and portal users are prevented from posting comments via RPC
+        when comments are disabled in the website editor options. """
+        def post_comment(body):
+            ThreadController().mail_message_post(
+                "blog.post",
+                self.test_blog_post.id,
+                {
+                    "body": f"<p>{body}</p>",
+                    "message_type": "comment",
+                    "subtype_xmlid": "mail.mt_comment",
+                },
+            )
+            return self.env['mail.message'].sudo().search([
+                ('model', '=', 'blog.post'),
+                ('res_id', '=', self.test_blog_post.id),
+                ('body', "=", f'<p>{body}</p>'),
+            ])
+
+        opt_blog_post_comment_view = self.env.ref('website_blog.opt_blog_post_comment').sudo()
+        opt_blog_post_comment_view.active = False
+        with MockRequest(self.env):
+            with self.assertRaises(NotFound):
+                post_comment("UNAUTHENTICATED_BOT_SPAM_TEST")
+            opt_blog_post_comment_view.active = True
+            self.assertTrue(post_comment("ALLOWED_PUBLIC_COMMENT"))
+
     @users('portal_user')
     def test_blog_comment(self):
         """Test comment on blog post with attachment."""
+        self.env.ref('website_blog.opt_blog_post_comment').sudo().active = True
         attachment = self.env['ir.attachment'].sudo().create({
             'name': 'some_attachment.pdf',
             'res_model': 'mail.compose.message',
@@ -153,9 +186,69 @@ class TestWebsiteBlogFlow(TestWebsiteBlogCommon):
 
         self.assertEqual(self.test_blog_post.teaser, "Test Content...")
 
+    def test_blog_post_jsonld_image_from_content(self):
+        """ Without a cover, the JSON-LD image is the first image of the
+            content, even when it is hosted on another website. """
+        external_image = 'https://download.odoocdn.com/icons/website/static/description/icon.svg'
+        self.test_blog_post.content = f'<p><img src="{external_image}"></p>'
+        self.assertEqual(self.test_blog_post._prepare_jsonld_vals()['image'], external_image)
+
+    def test_links_in_comments_created_by_users_have_seo_rel_attributes(self):
+        body = '<p>Check <a href="https://example.com">this</a> blog post</p>'
+        message = self.test_blog_post.message_post(body=Markup(body))
+        self.assertEqual(message.body, '<p>Check <a href="https://example.com" rel="nofollow noopener noreferrer ugc">this</a> blog post</p>')
+
+    def test_links_in_comments_updated_by_users_have_seo_rel_attributes(self):
+        message = self.test_blog_post.message_post(body=Markup('<p>No links</p>'))
+        message.write({'body': '<p><a href="https://example.com">click here</a></p>'})
+        self.assertEqual(message.body, '<p><a href="https://example.com" rel="nofollow noopener noreferrer ugc">click here</a></p>')
+
+    def test_website_blog_content_sanitize(self):
+        """ Blog managers can save website snippets in the content but not
+            executable code, which is reserved to users allowed to bypass the
+            sanitization (e.g. website designers). """
+        user_designer = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Jimbo Designer',
+            'login': 'jimbo',
+            'email': 'jimbo.designer@example.com',
+            'group_ids': [(6, 0, [
+                self.ref('base.group_user'),
+                self.ref('website_blog.group_website_blog_manager'),
+                self.ref('website.group_website_designer'),
+            ])],
+        })
+        snippet = (
+            '<section class="s_accordion" data-snippet="s_accordion" data-name="Accordion">'
+            '<button class="accordion-button" type="button" data-bs-toggle="collapse" '
+            'data-bs-target="#acc_1" aria-expanded="true" aria-controls="acc_1">Title</button>'
+            '<div id="acc_1" class="accordion-collapse collapse show"><p>Body</p></div>'
+            '</section>'
+        )
+        dangerous_script = '<script>alert("Looks like the joke\'s on us!");</script>'
+        for record in (self.test_blog_post, self.test_blog):
+            # keep snippets saved by a blog manager
+            record.with_user(self.user_blogmanager).content = snippet
+            for attribute in ('data-snippet="s_accordion"', 'data-bs-target="#acc_1"', 'aria-controls="acc_1"'):
+                self.assertIn(attribute, record.content)
+
+            # content with snippets remains editable by a blog manager
+            record.with_user(user_designer).content = snippet
+            record.with_user(self.user_blogmanager).content = snippet + '<p>More</p>'
+            self.assertIn('data-bs-target="#acc_1"', record.content)
+
+            # scripts are stripped for blog managers
+            record.with_user(self.user_blogmanager).content = snippet + dangerous_script
+            self.assertNotIn('<script', record.content)
+
+            # scripts are kept for designers, and the field is then locked for blog managers
+            record.with_user(user_designer).content = dangerous_script
+            self.assertIn('<script', record.content)
+            with self.assertRaises(UserError):
+                record.with_user(self.user_blogmanager).content = snippet
+
 
 @tagged('-at_install', 'post_install')
-class TestWebsiteBlogTranslationFlow(HttpCase, TestWebsiteBlogCommon):
+class TestWebsiteBlogTranslationFlow(TestWebsiteBlogCommon, HttpCase):
     
     @classmethod
     def setUpClass(cls):
@@ -291,46 +384,47 @@ class TestWebsiteBlogTranslationFlow(HttpCase, TestWebsiteBlogCommon):
 @tagged("-at_install", "post_install")
 class TestBlogSearch(TransactionCase):
 
-    def setUp(self):
-        super().setUp()
-        self.website = self.env.ref("base.default_website")
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.website = cls.env.ref("base.default_website")
         # Blog
-        self.blog = self.env['blog.blog'].create({
+        cls.blog = cls.env['blog.blog'].create({
             'name': 'Test Blog',
         })
         # Categories
-        self.cat_a = self.env['blog.tag.category'].create({'name': 'Cat A'})
-        self.cat_b = self.env['blog.tag.category'].create({'name': 'Cat B'})
+        cls.cat_a = cls.env['blog.tag.category'].create({'name': 'Cat A'})
+        cls.cat_b = cls.env['blog.tag.category'].create({'name': 'Cat B'})
         # Tags
-        self.tag_a1 = self.env['blog.tag'].create({
+        cls.tag_a1 = cls.env['blog.tag'].create({
             'name': 'A1',
-            'category_id': self.cat_a.id,
+            'category_id': cls.cat_a.id,
         })
-        self.tag_a2 = self.env['blog.tag'].create({
+        cls.tag_a2 = cls.env['blog.tag'].create({
             'name': 'A2',
-            'category_id': self.cat_a.id,
+            'category_id': cls.cat_a.id,
         })
-        self.tag_b1 = self.env['blog.tag'].create({
+        cls.tag_b1 = cls.env['blog.tag'].create({
             'name': 'B1',
-            'category_id': self.cat_b.id,
+            'category_id': cls.cat_b.id,
         })
         # Posts
-        self.post_a1 = self.env['blog.post'].create({
+        cls.post_a1 = cls.env['blog.post'].create({
             'name': 'Post A1',
-            'blog_id': self.blog.id,
-            'tag_ids': [(6, 0, [self.tag_a1.id])],
+            'blog_id': cls.blog.id,
+            'tag_ids': [(6, 0, [cls.tag_a1.id])],
             'website_published': True,
         })
-        self.post_a2 = self.env['blog.post'].create({
+        cls.post_a2 = cls.env['blog.post'].create({
             'name': 'Post A2',
-            'blog_id': self.blog.id,
-            'tag_ids': [(6, 0, [self.tag_a2.id])],
+            'blog_id': cls.blog.id,
+            'tag_ids': [(6, 0, [cls.tag_a2.id])],
             'website_published': True,
         })
-        self.post_a1_b1 = self.env['blog.post'].create({
+        cls.post_a1_b1 = cls.env['blog.post'].create({
             'name': 'Post A1 B1',
-            'blog_id': self.blog.id,
-            'tag_ids': [(6, 0, [self.tag_a1.id, self.tag_b1.id])],
+            'blog_id': cls.blog.id,
+            'tag_ids': [(6, 0, [cls.tag_a1.id, cls.tag_b1.id])],
             'website_published': True,
         })
 

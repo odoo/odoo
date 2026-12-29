@@ -1,11 +1,14 @@
+import { HIGHLIGHT_CLASS } from "@mail/core/common/message_search_plugin";
 import { AvatarStack } from "@mail/discuss/core/common/avatar_stack";
 import { htmlToTextContentInline } from "@mail/utils/common/format";
-import { propComputed } from "@mail/utils/common/hooks";
+import { propComputed, propStatic, usePropsPlus } from "@mail/utils/common/hooks";
+import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
-import { Component, t, useProps } from "@odoo/owl";
+import { Component, computed, t } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
+import { highlightText } from "@web/core/utils/html";
 
 /** @param {import("models").Store} store */
 export const subChannelPreviewOnClickType = (store) =>
@@ -20,12 +23,22 @@ export class SubChannelPreview extends Component {
 
     setup() {
         super.setup(...arguments);
+        this.ancestors = useAncestors();
         this.store = useService("mail.store");
-        this.channel = propComputed("channel", t.instanceOf(this.store["discuss.channel"]));
-        this.class = propComputed("class", t.string().optional());
-        this.onClick = useProps.static(
-            "onClick",
-            subChannelPreviewOnClickType(this.store).optional()
+        this.props = usePropsPlus({
+            channel: propComputed(t.instanceOf(this.store["discuss.channel"])),
+            class: propComputed(t.string().optional()),
+            onClick: propStatic(subChannelPreviewOnClickType(this.store).optional()),
+            searchTerm: propComputed(t.string().optional("")),
+        });
+        this.threadName = computed(() =>
+            this.props
+                .searchTerm()
+                .split(" ")
+                .reduce(
+                    (name, word) => highlightText(word, name, HIGHLIGHT_CLASS),
+                    this.props.channel().displayName
+                )
         );
     }
 
@@ -34,13 +47,13 @@ export class SubChannelPreview extends Component {
     }
 
     get messageCountText() {
-        if (this.channel().message_count === 1) {
+        if (this.props.channel().message_count === 1) {
             return _t("1 Message");
         }
-        return _t("%(count)s Messages", { count: this.channel().message_count });
+        return _t("%(count)s Messages", { count: this.props.channel().message_count });
     }
 
     get startedByText() {
-        return _t("Started by %(name)s", { name: this.channel().create_uid.name });
+        return _t("Started by %(name)s", { name: this.props.channel().create_uid.name });
     }
 }

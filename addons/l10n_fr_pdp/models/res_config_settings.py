@@ -26,26 +26,34 @@ class ResConfigSettings(models.TransientModel):
         string="Approved Platform Registered",
     )
     l10n_fr_pdp_periodicity = fields.Selection(
-        string="Flow 10 Report Periodicity",
+        string="Flow 10 Report Frequency",
         related='company_id.l10n_fr_pdp_periodicity', readonly=False,
         required=True,
         help="""Legal reporting period for transaction and payments flows according to the TVA regime table.
-        Real Monthly Normal Regime : transactions reported by decade, payments reported monthly
+        Real Monthly Normal Regime : transactions reported every 10 days, payments reported monthly
         Real Normal Quarterly Regime : transactions reported monthly, payments reported monthly
         Simplified VAT Regime (Monthly) : transactions reported monthly, payments reported monthly
         Franchised VAT Regime (Bimonthly) : transactions reported bimonthly, payments reported bimonthly
         """,
     )
 
-    def action_open_pdp_form(self):
-        registration_wizard = self.env['pdp.registration'].create({'company_id': self.company_id.id})
-        return registration_wizard._action_open_pdp_form(reopen=False)
+    l10n_fr_pdp_late_payment_penalties_applicable = fields.Boolean(
+        related='company_id.l10n_fr_pdp_late_payment_penalties_applicable',
+    )
+    l10n_fr_pdp_manual_late_payment_penalties_rate = fields.Float(
+        related='company_id.l10n_fr_pdp_manual_late_payment_penalties_rate',
+        readonly=False,
+    )
+    l10n_fr_pdp_late_payment_penalties_automatic = fields.Boolean(
+        related='company_id.l10n_fr_pdp_late_payment_penalties_automatic',
+        readonly=False,
+    )
 
     def action_open_peppol_form(self):
         self.ensure_one()
         if self.country_code != 'FR' and self.routing_scheme != '0225':
             return super().action_open_peppol_form()
-        return self.action_open_pdp_form()
+        return self.company_id._action_open_pdp_form()
 
     @api.depends('company_id.l10n_fr_pdp_pilot_phase')
     def _compute_l10n_fr_pdp_pilot_phase(self):
@@ -54,10 +62,6 @@ class ResConfigSettings(models.TransientModel):
 
     def _inverse_l10n_fr_pdp_pilot_phase(self):
         pass
-
-    def _peppol_allows_document_reception(self):
-        self.ensure_one()
-        return super()._peppol_allows_document_reception() and self.country_code != 'FR'
 
     # TODO: remove in master
     @api.model

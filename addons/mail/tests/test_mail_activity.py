@@ -1,6 +1,6 @@
 from freezegun import freeze_time
 
-from odoo import exceptions
+from odoo import exceptions, models
 from odoo.addons.mail.models import mail_activity as mail_activity_module
 from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.addons.mail.tests.common_activity import ActivityScheduleCase
@@ -33,13 +33,6 @@ class TestMailActivityChatter(HttpCase):
                 "mail_activity_date_format",
                 login="admin",
             )
-
-    def test_mail_activity_schedule_from_chatter(self):
-        self.start_tour(
-            f"/odoo/res.partner/{self.test_partner.id}",
-            "mail_activity_schedule_from_chatter",
-            login="admin",
-        )
 
 
 @tagged("mail_activity")
@@ -192,26 +185,10 @@ class TestMailActivityIntegrity(ActivityScheduleCase):
         self.assertEqual(activities.search(domain, limit=100), accessible)
         self.assertEqual(activities.sudo().search(domain, limit=100), activities)
 
-        Activity = self.registry[activities._name]
         with (
             patch.object(mail_activity_module, 'IN_MAX', 3),
-            patch.object(Activity, '_search', autospec=True, side_effect=Activity._search) as search_func,
+            # super is called x times
+            patch.object(models.BaseModel, '_search', autospec=True, side_effect=models.BaseModel._search) as search_func,
         ):
             self.assertEqual(activities.search(domain, limit=100), accessible)
             self.assertGreaterEqual(search_func.call_count, 4)
-
-
-@tagged("mail_activity")
-class TestMailActivityInternals(ActivityScheduleCase):
-
-    def test_call_activity_phone(self):
-        partner = self.env['res.partner'].create({
-            'name': 'Partner with phone',
-            'phone': '+1 202 555 0182',
-        })
-
-        call_activity = partner.activity_schedule('mail.mail_activity_data_call')
-        todo_activity = partner.activity_schedule('mail.mail_activity_data_todo')
-
-        self.assertEqual(call_activity.phone, partner.phone)
-        self.assertFalse(todo_activity.phone)

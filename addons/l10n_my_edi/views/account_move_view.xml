@@ -22,12 +22,12 @@
                 <button name="action_l10n_my_edi_send_invoice" string="Send To MyInvois" type="object"
                         groups="account.group_account_invoice"
                         class="oe_highlight"
-                        invisible="not l10n_my_invoice_need_edi or l10n_my_edi_state or move_type not in ('out_invoice', 'out_refund')"/>
+                        invisible="not l10n_my_edi_is_applicable or l10n_my_edi_state not in (False, 'invalid', 'cancelled') or move_type not in ('out_invoice', 'out_refund')"/>
             </button>
             <button name="action_register_payment" position="after">
                 <button name="action_l10n_my_edi_send_invoice" string="Send To MyInvois" type="object"
                         groups="account.group_account_invoice"
-                        invisible="not l10n_my_invoice_need_edi or l10n_my_edi_state or move_type not in ('in_invoice', 'in_refund')"/>
+                        invisible="not l10n_my_edi_is_applicable or l10n_my_edi_state not in (False, 'invalid', 'cancelled') or move_type not in ('in_invoice', 'in_refund')"/>
             </button>
             <xpath expr="//header" position="inside">
                 <!-- The invalid/cancelled states should be final. -->
@@ -37,7 +37,7 @@
                         invisible="not l10n_my_edi_state or (l10n_my_edi_state not in ['in_progress', 'valid']) or (l10n_my_edi_state == 'rejected' and move_type not in ('out_invoice', 'out_refund'))"/>
             </xpath>
             <!-- Add the classification code to the invoice lines -->
-            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='name']" position="after">
+            <xpath expr="//field[@name='invoice_line_ids']/list/column[@name='product_and_description']" position="after">
                 <field name="l10n_my_edi_classification_code" optional="hide"/>
             </xpath>
             <!-- There are quite a few fields, and with other modules adding some too it would be too messy to not put them in a tab. -->
@@ -47,8 +47,8 @@
                         <group>
                             <!-- Only displayed if the invoice contains a tax of type Exempt -->
                             <field name="l10n_my_edi_state" invisible="not l10n_my_edi_state"/>
-                            <field name="l10n_my_edi_exemption_reason" invisible="not l10n_my_edi_display_tax_exemption_reason" readonly="l10n_my_edi_state != False"/>
-                            <field name="l10n_my_edi_custom_form_reference" readonly="l10n_my_edi_state != False"/>
+                            <field name="l10n_my_edi_exemption_reason" invisible="not l10n_my_edi_display_tax_exemption_reason" readonly="l10n_my_edi_state and l10n_my_edi_state not in ('invalid', 'cancelled')"/>
+                            <field name="l10n_my_edi_custom_form_reference" readonly="l10n_my_edi_state and l10n_my_edi_state not in ('invalid', 'cancelled')"/>
                         </group>
                     </group>
                 </page>
@@ -61,6 +61,9 @@
         <field name="model">account.move</field>
         <field name="inherit_id" ref="account.view_invoice_tree" />
         <field name="arch" type="xml">
+            <field name="invoice_date_due" position="after">
+                <field name="l10n_my_edi_validation_time" optional="hide" options="{'show_time': false}"/>
+            </field>
             <field name="status_in_payment" position="before">
                 <field name="l10n_my_edi_state" optional="hide" widget="badge"
                        decoration-info="l10n_my_edi_state == 'in_progress'"

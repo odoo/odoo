@@ -1,3 +1,4 @@
+import { registry } from "@web/core/registry";
 import { renderToMarkup } from "@web/core/utils/render";
 import { useSetupAction } from "@web/search/action_hook";
 import { listView } from "@web/views/list/list_view";
@@ -5,7 +6,7 @@ import { kanbanView } from "@web/views/kanban/kanban_view";
 import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog";
 import { WebClient } from "@web/webclient/webclient";
 
-import { xml } from "@odoo/owl";
+import { Component, xml } from "@odoo/owl";
 
 import {
     clickModalButton,
@@ -380,9 +381,7 @@ test("SelectCreateDialog cascade x2many in create mode on desktop", async () => 
     await contains(".o_field_x2many_list_row_add button").click();
     await contains(".o_field_widget[name=instrument] input").edit("ABC", { confirm: false });
     await runAllTimers();
-    await contains(
-        `[name="instrument"] .dropdown .dropdown-menu li:contains("Create and edit...")`
-    ).click();
+    await contains(`.o-autocomplete--dropdown-menu li:contains("Create and edit...")`).click();
 
     expect(".modal .modal-lg").toHaveCount(1);
 
@@ -798,6 +797,23 @@ test("SelectCreateDialog empty list, default no content helper", async () => {
         </div>`
     );
 });
+
+test.tags("desktop");
+test("SelectCreateDialog doesn't display the cog menu", async () => {
+    class CogItem extends Component {
+        static template = xml`<span class="test-cog"/>`;
+    }
+    registry.category("cogMenu").add("test-cog", { Component: CogItem, isDisplayed: () => true });
+    Partner._views["list"] = /* xml */ `<list><field name="name"/></list>`;
+
+    await mountWithCleanup(WebClient);
+    getService("dialog").add(SelectCreateDialog, { resModel: "partner" });
+    await animationFrame();
+
+    expect(".o_dialog .o_list_view").toHaveCount(1);
+    expect(".o_dialog .o_cp_action_menus").toHaveCount(0);
+});
+
 test.tags("mobile");
 test("SelectCreateDialog empty kanban, default no content helper", async () => {
     Partner._records = [];
@@ -889,7 +905,7 @@ test("SelectCreateDialog with open action", async () => {
         `,
     });
     await contains(`.o_field_widget[name="instrument"] .dropdown input`).click();
-    await contains(`.o_field_widget[name="instrument"] .o_m2o_dropdown_option_search_more`).click();
+    await contains(`.o_m2o_dropdown_option_search_more`).click();
     await contains(
         `.o_list_renderer .o_data_row .o_field_cell.o_list_char:text("Instrument 10")`
     ).click();
@@ -898,7 +914,7 @@ test("SelectCreateDialog with open action", async () => {
 
     await contains(".o_field_widget[name=instrument] input").edit("Instrument", { confirm: false });
     await runAllTimers();
-    await contains(`.o_field_widget[name="instrument"] .o_m2o_dropdown_option_search_more`).click();
+    await contains(`.o_m2o_dropdown_option_search_more`).click();
     expect.verifySteps(["name_search"]);
     expect(searchLimit).toBe(1000, {
         message: "The name_search should have been called with a limit of 1000",

@@ -10,19 +10,20 @@ from odoo.addons.pos_online_payment.tests.online_payment_common import OnlinePay
 class TestSelfOrderOnlinePaymentMethod(SelfOrderCommonTest, OnlinePaymentCommon):
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        self.online_payment_method = self.env["pos.payment.method"].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.online_payment_method = cls.env["pos.payment.method"].create({
             "name": "Online",
-            "journal_id": self.bank_journal.id,
+            "journal_id": cls.bank_journal.id,
             "type": 'online',
-            "online_payment_provider_ids": [Command.set([self.dummy_provider.id])],
+            "online_payment_provider_ids": [Command.set([cls.dummy_provider.id])],
         })
 
-        self.pos_config.write(
+        cls.pos_config.write(
             {
-                "self_order_online_payment_method_id": self.online_payment_method.id,
-                "payment_method_ids": [Command.set([self.online_payment_method.id])],
+                "self_order_online_payment_method_id": cls.online_payment_method.id,
+                "payment_method_ids": [Command.set([cls.online_payment_method.id])],
             }
         )
 

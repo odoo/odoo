@@ -13,8 +13,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:43+0000\n"
-"PO-Revision-Date: 2026-06-19 00:47+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"PO-Revision-Date: 2026-09-10 07:24+0000\n"
+"Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-master/"
 "website_links/it/>\n"
 "Language: it\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == "
 "0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #. module: website_links
 #: model:ir.module.module,description:base.module_website_links
@@ -35,6 +35,13 @@ msgid ""
 "or in Odoo reports to analyze the efficiency of those campaigns in terms of "
 "lead generation, related revenues (sales orders), recruitment, etc.\n"
 msgstr ""
+"\n"
+"Genera link brevi con tracker analitici (UTM) per condividere le pagine "
+"tramite campagne marketing.\n"
+"I tracker possono essere utilizzati in Google Analytics per tenere traccia "
+"di clic e visitatori oppure nei resoconti Odoo per analizzare l'efficienza "
+"delle campagne in termini di generazione di contatti, relativi ricavi "
+"(ordini di vendita), assunzioni, ecc.\n"
 
 #. module: website_links
 #. odoo-javascript
@@ -108,6 +115,18 @@ msgid ""
 "a>\n"
 "                                        </span>"
 msgstr ""
+"<span class=\"o_website_links_short_url d-flex align-items-center text-"
+"nowrap text-truncate\" id=\"short_url\"><span id=\"short-url-host\" "
+"class=\"text-truncate\"/><span id=\"o_website_links_code\"/></span>\n"
+"                                       <span "
+"class=\"o_website_links_edit_tools text-nowrap d-none\">\n"
+"                                            <a role=\"button\" "
+"class=\"o_website_links_ok_edit btn btn-sm btn-primary o_translate_inline\" "
+"href=\"#\"> ok</a> o\n"
+"                                           <a "
+"class=\"o_website_links_cancel_edit o_translate_inline\" href=\"#\"> "
+"annulla</a>\n"
+"                                        </span>"
 
 #. module: website_links
 #: model_terms:ir.ui.view,arch_db:website_links.create_shorten_url
@@ -179,7 +198,7 @@ msgstr "Crea un altro link di monitoraggio"
 #. odoo-javascript
 #: code:addons/website_links/static/src/xml/website_links_tags_wrapper.xml:0
 msgid "Create option \""
-msgstr ""
+msgstr "Crea opzione \""
 
 #. module: website_links
 #: model:ir.model.fields,field_description:website_links.field_link_tracker__display_name
@@ -200,7 +219,7 @@ msgstr "Genera link di monitoraggio"
 #. module: website_links
 #: model:ir.module.module,summary:base.module_website_links
 msgid "Generate trackable & short URLs"
-msgstr ""
+msgstr "Genera URL tracciabili e brevi"
 
 #. module: website_links
 #: model:ir.model.fields,field_description:website_links.field_link_tracker__id
@@ -264,6 +283,8 @@ msgid ""
 "Only letters (A–Z, a–z), numbers (0–9), underscores (_) and hyphens (-) are "
 "allowed. No spaces."
 msgstr ""
+"Sono consentiti solo lettere (A–Z, a–z), numeri (0–9), trattini bassi (_) e "
+"trattini (-). Nessuno spazio."
 
 #. module: website_links
 #: model_terms:ir.ui.view,arch_db:website_links.create_shorten_url
@@ -276,8 +297,8 @@ msgid ""
 "Share this page with a <strong>short link</strong> that includes "
 "<strong>analytics trackers</strong>."
 msgstr ""
-"Condividi questa pagina con un <strong>link abbreviato</strong> che include "
-"i <strong>monitoraggi analitici</strong>."
+"Condividi questa pagina con un <strong>link breve</strong> che include i "
+"<strong>monitoraggi analitici</strong>."
 
 #. module: website_links
 #: model_terms:ir.ui.view,arch_db:website_links.create_shorten_url

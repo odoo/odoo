@@ -12,7 +12,7 @@ import {
     onWillUnmount,
 } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
-import { cleanZWChars, deduceURLfromText } from "./utils";
+import { cleanZWChars, deduceLinkUrl, normalizeLinkUrlInput } from "./utils";
 import { CheckBox } from "@web/core/checkbox/checkbox";
 import { isAbsoluteURLInCurrentDomain } from "@html_editor/utils/url";
 import { Dropdown } from "@web/core/dropdown/dropdown";
@@ -26,35 +26,36 @@ import {
     getButtonSize,
     getButtonType,
 } from "@html_editor/utils/button_style";
-import { trapFocus } from "@html_editor/utils/dom_traversal";
+import { closestElement, trapFocus } from "@html_editor/utils/dom_traversal";
+import { ICON_SELECTOR } from "@html_editor/utils/dom_info";
 
 export const linkPopoverProps = {
-    document: t.customValidator(t.any(), (p) => p.nodeType === Node.DOCUMENT_NODE),
-    linkElement: t.customValidator(t.any(), (el) => el.nodeType === Node.ELEMENT_NODE),
-    containerElement: t.customValidator(t.any(), (el) => el.nodeType === Node.ELEMENT_NODE),
-    onApply: t.function(),
-    onChange: t.function(),
-    onDiscard: t.function(),
-    onRemove: t.function(),
-    onCopy: t.function(),
-    onEdit: t.function(),
-    getInternalMetaData: t.function(),
-    getExternalMetaData: t.function(),
-    getAttachmentMetadata: t.function(),
-    isImage: t.boolean(),
-    showReplaceTitleBanner: t.boolean(),
-    type: t.string(),
-    LinkPopoverState: t.object(),
-    recordInfo: t.object(),
+    advancedAttributeOptions: t.array().optional(),
+    allowStripDomain: t.boolean().optional(),
+    allowTargetBlank: t.boolean().optional(),
     canEdit: t.boolean().optional(true),
     canRemove: t.boolean().optional(true),
     canUpload: t.boolean().optional(),
-    onUpload: t.function().optional(),
+    containerElement: t.customValidator(t.object(), (el) => el.nodeType === Node.ELEMENT_NODE),
+    document: t.customValidator(t.object(), (p) => p.nodeType === Node.DOCUMENT_NODE),
+    getAttachmentMetadata: t.function(),
+    getExternalMetaData: t.function(),
+    getInternalMetaData: t.function(),
     includeStyling: t.boolean().optional(true),
-    allowTargetBlank: t.boolean().optional(),
-    allowStripDomain: t.boolean().optional(),
+    isImage: t.boolean(),
+    linkElement: t.customValidator(t.object(), (el) => el.nodeType === Node.ELEMENT_NODE),
+    LinkPopoverState: t.object(),
+    onApply: t.function(),
+    onChange: t.function(),
+    onCopy: t.function(),
+    onDiscard: t.function(),
+    onEdit: t.function(),
+    onRemove: t.function(),
+    onUpload: t.function().optional(),
     publicAttachments: t.boolean().optional(),
-    advancedAttributeOptions: t.array().optional(),
+    recordInfo: t.object(),
+    showReplaceTitleBanner: t.boolean(),
+    type: t.string(),
 };
 
 function useContentChange(el, callback) {
@@ -106,7 +107,9 @@ export class LinkPopover extends Component {
         this.state = proxy({
             editing: this.props.LinkPopoverState.editing,
             // `.getAttribute("href")` instead of `.href` to keep relative url
-            url: linkElement.getAttribute("href") || this.deduceUrl(textContent),
+            url: this.setUrlFileNamePath(
+                linkElement.getAttribute("href") || deduceLinkUrl(textContent, linkElement)
+            ),
             label: labelEqualsUrl ? "" : textContent,
             previewIcon: {
                 /** @type {'oi'|'imgSrc'|'mimetype'} */
@@ -124,7 +127,9 @@ export class LinkPopover extends Component {
             buttonShape: getButtonShape(linkElement),
             isImage: this.props.isImage,
             showReplaceTitleBanner: this.props.showReplaceTitleBanner,
-            showLabel: !linkElement.childElementCount,
+            canReplaceTitle: !linkElement.querySelector(`img, ${ICON_SELECTOR}`),
+            showLabel: !linkElement.querySelector(`img, ${ICON_SELECTOR}`),
+            showUrl: !linkElement.hasAttribute("t-attf-href"),
             stripDomain: true,
             showAdvancedOptions: false,
             advancedAttributeOptions,
@@ -148,14 +153,40 @@ export class LinkPopover extends Component {
                 return;
             }
             this.state.url ||= "#";
-            if (this.editingWrapper() && !this.editingWrapper().contains(ev.target)) {
+            if (
+                this.editingWrapper() &&
+                !this.editingWrapper().contains(ev.target) &&
+                !ev.target.closest(".o-autocomplete--dropdown-menu")
+            ) {
                 this.onClickApply();
             }
         };
         useCrossDocumentListener(this.props.document, "pointerdown", onPointerDown);
         useContentChange(this.props.linkElement, () => {
-            this.state.urlTitle = this.props.linkElement.textContent;
+            const fileName = this.props.linkElement.textContent;
+            this.state.urlTitle = fileName;
+            this.state.url = this.setUrlFileNamePath(this.state.url);
         });
+    }
+    setUrlFileNamePath(url) {
+        const fileName = this.props.linkElement.textContent;
+        const file = closestElement(this.props.linkElement, ".o_file_box");
+        if (!file) {
+            return url;
+        }
+        const hadOrigin = /^https?:\/\//i.test(url);
+        const urlObj = new URL(url, window.location.origin);
+        const match = urlObj.pathname.match(/^(\/web\/content\/\d+)(?:\/[^/]*)?$/);
+        if (!match) {
+            return url;
+        }
+        let cleanName = fileName.replace(/\ufeff/g, "");
+        const extension = file.dataset.extension;
+        if (extension && !cleanName.toLowerCase().endsWith(`.${extension.toLowerCase()}`)) {
+            cleanName += `.${extension}`;
+        }
+        urlObj.pathname = `${match[1]}/${encodeURIComponent(cleanName)}`;
+        return hadOrigin ? urlObj.toString() : urlObj.toString().replace(urlObj.origin, "");
     }
 
     toggleAdvancedOptions() {
@@ -220,10 +251,7 @@ export class LinkPopover extends Component {
         if (this.state.label === "") {
             this.state.label = this.state.url;
         }
-        const deducedUrl = this.deduceUrl(this.state.url);
-        this.state.url = deducedUrl
-            ? this.correctLink(deducedUrl)
-            : this.correctLink(this.state.url);
+        this.state.url = normalizeLinkUrlInput(this.state.url, this.props.linkElement);
         if (
             this.props.allowStripDomain &&
             this.state.stripDomain &&
@@ -331,32 +359,6 @@ export class LinkPopover extends Component {
             this.state.directDownload = true;
         }
     }
-    correctLink(url) {
-        if (
-            url &&
-            !url.startsWith("tel:") &&
-            !url.startsWith("mailto:") &&
-            !url.includes("://") &&
-            !url.startsWith("/") &&
-            !url.startsWith("#") &&
-            !url.startsWith("${")
-        ) {
-            url = "https://" + url;
-        }
-        if (url && (url.startsWith("http:") || url.startsWith("https:"))) {
-            url = URL.parse(url) ? url : "";
-        }
-        return url;
-    }
-    deduceUrl(text) {
-        text = text.trim();
-        if (/^(https?:|mailto:|tel:)/.test(text)) {
-            // Text begins with a known protocol, accept it as valid URL.
-            return text;
-        } else {
-            return deduceURLfromText(text, this.props.linkElement) || "";
-        }
-    }
     /**
      * link preview in the popover
      */
@@ -371,6 +373,13 @@ export class LinkPopover extends Component {
         if (this.state.url === "") {
             this.resetPreview();
             this.state.previewIcon.value = "help_outline";
+            return;
+        }
+        if (this.isLogoutUrl()) {
+            // The session ends if we fetch this url, so the preview is hardcoded
+            this.resetPreview();
+            this.state.urlTitle = _t("Logout");
+            this.state.previewIcon.value = "logout";
             return;
         }
         if (this.isAttachmentUrl()) {
@@ -419,9 +428,9 @@ export class LinkPopover extends Component {
                     return {};
                 });
 
-            this.state.urlTitle = externalMetadata?.og_title || this.state.url;
-            this.state.urlDescription = externalMetadata?.og_description || "";
-            this.state.imgSrc = externalMetadata?.og_image || "";
+            this.state.urlTitle = externalMetadata?.og_title?.trim() || this.state.url;
+            this.state.urlDescription = externalMetadata?.og_description?.trim() || "";
+            this.state.imgSrc = externalMetadata?.og_image?.trim() || "";
             if (
                 externalMetadata?.og_image &&
                 this.state.label &&
@@ -518,6 +527,14 @@ export class LinkPopover extends Component {
         this.state.label ||= attachment.name;
         this.state.attachmentId = attachment.id;
         this.onChange();
+    }
+
+    isLogoutUrl() {
+        return (
+            !!this.state.url.match(/\/hr_attendance\/kiosk_mode_menu\/\d+/) ||
+            !!this.state.url.match(/\/hr_attendance\/[0-9a-f]{32}/) ||
+            !!this.state.url.match(/\/hr_attendance\/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}/)
+        );
     }
 
     isAttachmentUrl() {

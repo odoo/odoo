@@ -1,4 +1,4 @@
-import { render, useLayoutEffect, useSubEnv } from "@web/owl2/utils";
+import { render, useLayoutEffect } from "@web/owl2/utils";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
@@ -7,6 +7,7 @@ import { omit } from "@web/core/utils/objects";
 import { evaluateBooleanExpr } from "@web/core/py_js/py";
 import { useSetupAction } from "@web/search/action_hook";
 import { ActionMenus, STATIC_ACTIONS_GROUP_NUMBER } from "@web/search/action_menus/action_menus";
+import { CogMenu } from "@web/search/cog_menu/cog_menu";
 import { Layout } from "@web/search/layout";
 import { usePager } from "@web/search/pager_hook";
 import { OfflineSearchBar } from "@web/search/search_bar/offline_search_bar";
@@ -20,7 +21,6 @@ import { MultiRecordViewButton } from "@web/views/view_button/multi_record_view_
 import { useViewButtons } from "@web/views/view_button/view_button_hook";
 import { useExportRecords, useDeleteRecords } from "@web/views/view_hook";
 import { addFieldDependencies, extractFieldsFromArchInfo } from "@web/model/relational_model/utils";
-import { KanbanCogMenu } from "./kanban_cog_menu";
 import { KanbanRenderer } from "./kanban_renderer";
 import { ProgressBarState, useProgressBar } from "./progress_bar_hook";
 import { SelectionBox } from "@web/views/view_components/selection_box";
@@ -54,7 +54,7 @@ export class KanbanController extends Component {
         MultiRecordViewButton,
         OfflineSearchBar,
         SearchBar,
-        CogMenu: KanbanCogMenu,
+        CogMenu,
         SelectionBox,
     };
     static ProgressBarStateClass = ProgressBarState;
@@ -232,7 +232,6 @@ export class KanbanController extends Component {
                 : "x_active" in this.props.fields
                 ? !this.props.fields.x_active.readonly
                 : false;
-        useSubEnv({ model: this.model });
         this.exportRecords = useExportRecords(this.env, this.props.context, () =>
             this.getExportableFields()
         );
@@ -325,16 +324,8 @@ export class KanbanController extends Component {
             activeIdsLimit: session.active_ids_limit,
             hooks: {
                 onRecordSaved: this.onRecordSaved.bind(this),
+                onSavedMulti: this.onSavedMulti.bind(this),
             },
-        };
-    }
-
-    get modelOptions() {
-        return {
-            lazy:
-                !this.env.config.isReloadingController &&
-                !this.env.inDialog &&
-                !!this.props.display.controlPanel,
         };
     }
 
@@ -443,10 +434,10 @@ export class KanbanController extends Component {
         this.props.selectRecord(record.resId, { activeIds, newWindow });
     }
 
-    async createRecord() {
+    async createRecord(newWindow) {
         const { onCreate } = this.props.archInfo;
         const { root } = this.model;
-        if (this.canQuickCreate && onCreate === "quick_create") {
+        if (this.canQuickCreate && onCreate === "quick_create" && !newWindow) {
             const firstGroup = root.groups.find((group) => !group.isFolded) || root.groups[0];
             if (firstGroup.isFolded) {
                 await firstGroup.toggle();
@@ -457,15 +448,16 @@ export class KanbanController extends Component {
                 additionalContext: root.context,
                 onClose: async ({ noReload } = {}) => {
                     if (!noReload) {
-                        await root.load();
+                        await this.model.load();
                         this.model.useSampleModel = false;
                         render(this, true); // FIXME WOWL reactivity
                     }
                 },
+                newWindow,
             };
             await this.actionService.doAction(onCreate, options);
         } else {
-            await this.props.createRecord();
+            await this.props.createRecord(newWindow);
         }
     }
 
@@ -521,10 +513,16 @@ export class KanbanController extends Component {
 
     onRecordSaved(record) {
         if (this.model.root.isGrouped) {
-            const group = this.model.root.groups.find((l) =>
-                l.records.find((r) => r.id === record.id)
-            );
-            this.progressBarState?.updateCounts(group);
+            this.progressBarState?.updateCounts(record.group);
+        }
+    }
+
+    /**
+     * Records saved together always land in the same group, so one update is enough.
+     */
+    onSavedMulti(records) {
+        if (this.model.root.isGrouped) {
+            this.progressBarState?.updateCounts(records[0].group);
         }
     }
 

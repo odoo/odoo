@@ -27,6 +27,9 @@ class WhatsappOptionPlugin extends Plugin {
             WhatsappNumberAction,
         },
         floating_snippets_selectors: ".s_whatsapp",
+        // Whatsapp snippet shouldn't create a new dropzone or be regarded as a
+        // visible sibling since it is visually independent of other snippets
+        ignored_sibling_selectors: ".s_whatsapp",
         system_attributes: ["data-should-show-chatbox"],
         should_remove_overlay_options_predicates: (el) => {
             if (el.matches(".s_whatsapp")) {
@@ -61,7 +64,7 @@ export class ShowChatBoxAction extends BuilderAction {
 
 export class ReplaceAgentAvatarAction extends ShowChatBoxAction {
     static id = "replaceAgentAvatar";
-    static dependencies = ["media"];
+    static dependencies = ["media", "imageSave"];
 
     setup() {
         super.setup();
@@ -75,7 +78,11 @@ export class ReplaceAgentAvatarAction extends ShowChatBoxAction {
         // That’s why we didn’t use the standard replaceMedia action.
         await this.dependencies.media.openMediaDialog({
             onlyImages: true,
-            save: (newMediaEl) => {
+            node: editingElement.querySelector(".s_whatsapp_header img"),
+            save: async (newMediaEl) => {
+                // Save the image as an attachment so that the snippet only
+                // keeps its URL.
+                await this.dependencies.imageSave.savePendingImages(newMediaEl);
                 const src = newMediaEl.getAttribute("src");
                 if (src) {
                     editingElement.dataset.agentAvatarSrc = src;

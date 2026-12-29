@@ -69,6 +69,7 @@ class TestCreateEvents(TestCommon):
         self.assertEqual(len(new_records), 1)
         self.assert_odoo_event(new_records, self.expected_odoo_event_from_outlook)
         self.assertEqual(new_records.user_id, self.organizer_user)
+        self.assertEqual(new_records.calendar_id, self.organizer_user._find_or_create_primary_calendar())
         self.assertEqual(new_records.need_sync_m, False)
 
     @patch.object(MicrosoftCalendarService, 'get_events')
@@ -275,6 +276,59 @@ class TestCreateEvents(TestCommon):
         self.assert_odoo_recurrence(new_recurrences, self.expected_odoo_recurrency_from_outlook)
         for i, e in enumerate(sorted(new_events, key=lambda e: e.id)):
             self.assert_odoo_event(e, self.expected_odoo_recurrency_events_from_outlook[i])
+
+    @patch.object(MicrosoftCalendarService, 'get_events')
+    def test_create_recurrence_from_outlook_keeps_exception_ids_and_state(self, mock_get_events):
+        """
+        Ensure an exception imported from a new Outlook recurrence keeps its
+        Microsoft identifiers and remains detached from the recurrence.
+        """
+        master = dict(
+            self.recurrent_event_from_outlook_organizer[0],
+            id='NEW_REC_MASTER',
+            iCalUId='NEW_REC_UID',
+        )
+        exception_start = self.start_date + timedelta(days=self.recurrent_event_interval, minutes=67)
+        exception_stop = self.end_date + timedelta(days=self.recurrent_event_interval, minutes=67)
+        events = [
+            master,
+            dict(
+                self.recurrent_event_from_outlook_organizer[2],
+                id='NEW_REC_EXCEPTION_2',
+                iCalUId='NEW_REC_EXCEPTION_UID_2',
+                seriesMasterId='NEW_REC_MASTER',
+                type='exception',
+                start={
+                    'dateTime': exception_start.strftime("%Y-%m-%dT%H:%M:%S.0000000"),
+                    'timeZone': 'UTC',
+                },
+                end={
+                    'dateTime': exception_stop.strftime("%Y-%m-%dT%H:%M:%S.0000000"),
+                    'timeZone': 'UTC',
+                },
+            ),
+        ]
+        for index in (1, 3, 4):
+            events.append(dict(
+                self.recurrent_event_from_outlook_organizer[index],
+                id=f'NEW_REC_OCC_{index}',
+                iCalUId=f'NEW_REC_OCC_UID_{index}',
+                seriesMasterId='NEW_REC_MASTER',
+            ))
+        mock_get_events.return_value = (MicrosoftEvent(events), None)
+
+        self.organizer_user.with_user(self.organizer_user).sudo()._sync_microsoft_calendar()
+
+        recurrence = self.env['calendar.recurrence'].search([('microsoft_id', '=', 'NEW_REC_MASTER')])
+        exception = recurrence.calendar_event_ids.filtered(
+            lambda event: event.microsoft_id == 'NEW_REC_EXCEPTION_2'
+        )
+        self.assertTrue(exception, "the Outlook exception should keep its Microsoft id")
+        self.assertEqual(exception.ms_universal_event_id, 'NEW_REC_EXCEPTION_UID_2')
+        self.assertEqual(exception.microsoft_recurrence_master_id, 'NEW_REC_MASTER')
+        self.assertFalse(exception.follow_recurrence)
+        self.assertEqual(exception.start, exception_start)
+        self.assertEqual(exception.stop, exception_stop)
 
     @patch.object(MicrosoftCalendarService, 'get_events')
     def test_create_recurrent_event_from_outlook_attendee_calendar(self, mock_get_events):
@@ -588,8 +642,8 @@ class TestCreateEvents(TestCommon):
             'department_id': self.rd_dept.id,
         })
         self.hr_work_entry_type = self.env['hr.work.entry.type'].with_user(self.user_hrmanager).create({  # noqa: OLS03001
-            'name': 'Time Off Type',
-            'code': 'Time Off Type',
+            'name': 'Time Type',
+            'code': 'Time Type',
             'requires_allocation': False,
             'request_unit': 'day',
             'unit_of_measure': 'day',
@@ -611,7 +665,7 @@ class TestCreateEvents(TestCommon):
         ]
         record = self.env['calendar.event'].search(search_domain)
         self.assertTrue(record, "The time off event should exist.")
-        self.assertEqual(record.name, "Marc Demo on Time Off : 1 days",
+        self.assertEqual(record.name, "Marc Demo on Time Off : 1 day",
                         "The event name should match the employee's time off description.")
         self.assertEqual(record.start_date, datetime(2020, 1, 15).date(),
                         "The start date should match the time off request.")

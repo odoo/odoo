@@ -1,6 +1,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from unittest.mock import patch
+
 from odoo import fields
+from odoo.exceptions import UserError
 from odoo.fields import Command
 from odoo.tests import tagged
 from odoo.tools import format_date
@@ -22,7 +25,7 @@ class PoSSaleSyncCommon:
         self.main_pos_config.open_ui()
         session = self.main_pos_config.current_session_id
         currency = session.currency_id
-        payment_method = payment_method or self.main_pos_config.payment_method_ids[0]
+        payment_method = payment_method or self.main_pos_config.payment_method_ids.filtered(lambda pm: pm.type == 'cash')[:1]  # pick a usable one
         order_uuid = str(uuid.uuid4())
         amount_total = 0
         amount_tax = 0
@@ -128,6 +131,21 @@ class PoSSaleSyncCommon:
         return self._sync_paid_pos_order(
             down_payment_lines, partner=sale_order.partner_id, to_invoice=to_invoice)
 
+    def _settle_in_pos(self, sale_order):
+        pos_order_id = self._sync_paid_pos_order(
+            [{
+                'product': line.product_id,
+                'qty': line.product_uom_qty,
+                'price_unit': line.price_unit,
+                'extra_values': {
+                    'sale_order_line_id': line.id,
+                    'sale_order_origin_id': sale_order.id,
+                },
+            } for line in sale_order.order_line],
+            partner=sale_order.partner_id,
+        )
+        return self.env['pos.order'].browse(pos_order_id)
+
 
 class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
     _test_user_groups = None  # FIXME list needed groups
@@ -232,9 +250,10 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
         }], partner=partner_1)
         current_session = order.session_id
         payment_context = {"active_ids": order.ids, "active_id": order.id}
+        payment_method = current_session.payment_method_ids.filtered(lambda pm: pm.type == 'cash')[:1]  # pick a usable one
         order_payment = self.env['pos.make.payment'].with_context(**payment_context).create({
             'amount': order.amount_total,
-            'payment_method_id': current_session.payment_method_ids[0].id,
+            'payment_method_id': payment_method.id,
         })
         order_payment.with_context(**payment_context).check()
 
@@ -374,8 +393,8 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
         so.action_confirm()
 
         self.env['sale.advance.payment.inv'].sudo().create({
-            'advance_payment_method': 'fixed',
-            'fixed_amount': 20,
+            'advance_payment_method': 'downpayment',
+            'amount': 20,
             'sale_order_ids': so.ids,
         }).create_invoices()
         # Invoice the delivered part from the down payment
@@ -633,8 +652,8 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
             'active_id': sale_order.id,
             'default_journal_id': self.company_data['default_journal_sale'].id,
         }).create({
-            'advance_payment_method': 'fixed',
-            'fixed_amount': 100,
+            'advance_payment_method': 'downpayment',
+            'amount': 100,
         }).create_invoices()
 
         selected_groups = self.user.group_ids
@@ -844,6 +863,134 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
 
         self.assertAlmostEqual(order.amount_total, invoice.amount_total, places=2, msg="Order and Invoice amounts do not match.")
 
+    def test_full_down_payment_so_still_listed(self):
+        """
+        Tests that a Sale Order fully paid by a down payment in the PoS is still listed, so it can be settled
+        """
+        product_a = self.env['product.product'].create({
+            'name': 'Product A',
+            'lst_price': 10.0,
+        })
+        so = self.env['sale.order'].sudo().create({
+            'name': 'Full Down Payment SO',
+            'partner_id': self.env['res.partner'].create({'name': 'Test Partner'}).id,
+            'order_line': [(0, 0, {
+                'product_id': product_a.id,
+                'product_uom_qty': 1,
+                'price_unit': product_a.lst_price,
+            })]
+        })
+        so.action_confirm()
+        self.main_pos_config.down_payment_product_id = self.env.ref("pos_sale.default_downpayment_product")
+        self.main_pos_config.open_ui()
+        self.start_pos_tour('test_full_down_payment_so_still_listed', login="accountman")
+
+    def test_zero_and_negative_so_listed(self):
+        """
+        Tests that Sale Orders with a zero or negative total are listed in the PoS, so they can be settled
+        """
+        product_a = self.env['product.product'].create({
+            'name': 'Product A',
+            'lst_price': 10.0,
+            'taxes_id': False,
+        })
+        partner = self.env['res.partner'].create({'name': 'Test Partner'})
+        zero_so, negative_so, return_so = self.env['sale.order'].sudo().create([{
+            'name': name,
+            'partner_id': partner.id,
+            'order_line': [(0, 0, {
+                'product_id': product_a.id,
+                'product_uom_qty': qty,
+                'price_unit': price_unit,
+                'tax_ids': False,
+            })],
+        } for name, qty, price_unit in [('Zero SO', 1, 0.0), ('Negative SO', 1, -10.0), ('Return SO', -1, 10.0)]])
+        (zero_so | negative_so | return_so).action_confirm()
+        self.main_pos_config.open_ui()
+        self.start_pos_tour('test_zero_and_negative_so_listed', login="accountman")
+
+        for sale_order, amount in [(zero_so, 0.0), (negative_so, -10.0), (return_so, -10.0)]:
+            pos_order = sale_order.order_line.pos_order_line_ids.order_id
+            self.assertEqual(pos_order.state, 'paid')
+            self.assertEqual(pos_order.amount_total, amount)
+            self.assertEqual(sum(pos_order.payment_ids.mapped('amount')), amount)
+            self.assertEqual(sale_order.invoice_status, 'invoiced')
+
+        session = self.main_pos_config.current_session_id
+        session.close_session_from_ui()
+        self.assertEqual(session.state, 'closed')
+
+    def test_down_payment_deducted_only_by_settled_order(self):
+        """
+        Tests that the down payment of a Sale Order stays to deduct until a non-draft
+        PoS order deducts it, so a settled Sale Order is no longer listed in the PoS
+        """
+        product_a = self.env['product.product'].create({
+            'name': 'Product A',
+            'type': 'service',
+            'lst_price': 10.0,
+            'taxes_id': False,
+        })
+        so = self.env['sale.order'].sudo().create({
+            'partner_id': self.partner_a.id,
+            'order_line': [(0, 0, {
+                'product_id': product_a.id,
+                'product_uom_qty': 1,
+                'price_unit': 10.0,
+                'tax_ids': False,
+            })],
+        })
+        so.action_confirm()
+        down_payment_product = self.env.ref("pos_sale.default_downpayment_product")
+        self.main_pos_config.down_payment_product_id = down_payment_product
+        self.main_pos_config.open_ui()
+        session = self.main_pos_config.current_session_id
+
+        def order_data(uuid, lines, paid):
+            total = sum(line['price_subtotal_incl'] for line in lines)
+            return {
+                'amount_paid': total if paid else 0.0,
+                'amount_return': 0,
+                'amount_tax': 0,
+                'amount_total': total,
+                'date_order': fields.Datetime.to_string(fields.Datetime.now()),
+                'partner_id': self.partner_a.id,
+                'pricelist_id': self.main_pos_config.available_pricelist_ids[0].id,
+                'lines': [(0, 0, {'discount': 0, 'tax_ids': [], 'sale_order_origin_id': so.id, **line}) for line in lines],
+                'name': f'Order {uuid}',
+                'session_id': session.id,
+                'sequence_number': 1,
+                'payment_ids': [(0, 0, {
+                    'amount': total,
+                    'name': fields.Datetime.now(),
+                    'payment_method_id': self.main_pos_config.payment_method_ids[0].id,
+                })] if paid and total else [],
+                'state': 'paid' if paid else 'draft',
+                'uuid': uuid,
+                'user_id': self.env.uid,
+            }
+
+        to_deduct_domain = [('id', '=', so.id), ('order_line.is_downpayment', '=', True), ('order_line.qty_to_invoice', '<', 0)]
+        self.env['pos.order'].sync_from_ui([order_data('00001-001-0001', [{
+            'product_id': down_payment_product.id, 'qty': 1, 'price_unit': 10.0, 'price_subtotal': 10.0, 'price_subtotal_incl': 10.0,
+        }], paid=True)])
+        self.assertEqual(so.amount_unpaid, 0)
+        self.assertTrue(self.env['sale.order'].search(to_deduct_domain))
+
+        down_payment_line = so.order_line.filtered(lambda l: l.is_downpayment and not l.display_type)
+        settle_lines = [{
+            'product_id': product_a.id, 'qty': 1, 'price_unit': 10.0, 'price_subtotal': 10.0, 'price_subtotal_incl': 10.0,
+            'sale_order_line_id': so.order_line.filtered(lambda l: l.product_id == product_a).id,
+        }, {
+            'product_id': down_payment_product.id, 'qty': -1, 'price_unit': 10.0, 'price_subtotal': -10.0, 'price_subtotal_incl': -10.0,
+            'sale_order_line_id': down_payment_line.id,
+        }]
+        self.env['pos.order'].sync_from_ui([order_data('00001-001-0002', settle_lines, paid=False)])
+        self.assertTrue(self.env['sale.order'].search(to_deduct_domain), "A draft order must not deduct the down payment")
+
+        self.env['pos.order'].sync_from_ui([order_data('00001-001-0003', settle_lines, paid=True)])
+        self.assertFalse(self.env['sale.order'].search(to_deduct_domain))
+
     def test_amount_to_invoice(self):
         """
         Checks that the amount to invoice is updated correctly when paying an order in the PoS
@@ -1040,15 +1187,23 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
         self.assertEqual(converted_line['product_uom_qty'], 12.0, "quantity should be 12.0")
         self.assertEqual(round(converted_line['price_unit'], 2), 0.83, "price of product should be 0.83")
 
-        self._sync_paid_pos_order([{
+        pos_order_id = self._sync_paid_pos_order([{
             'product': product_a,
             'qty': converted_line['product_uom_qty'],
-            'price_unit': 0.83,
+            'price_unit': converted_line['price_unit'],
             'extra_values': {
                 'sale_order_line_id': sale_order.order_line.id,
                 'sale_order_origin_id': sale_order.id,
             },
         }], partner=test_partner)
+        pos_order = self.env['pos.order'].browse(pos_order_id)
+
+        self.assertEqual(pos_order.lines[0].price_unit, sale_order.order_line.price_unit / 12)
+        self.assertEqual(pos_order.amount_total, sale_order.amount_total)
+
+        session = self.main_pos_config.current_session_id
+        session.close_session_from_ui()
+        self.assertEqual(session.state, 'closed')
 
         # The quantity sold in the PoS is converted back in the unit of the sale order line.
         self.assertEqual(sale_order.order_line.qty_invoiced, 1.0, "1 dozen should be invoiced")
@@ -1192,8 +1347,8 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
         }
 
         payment = self.env['sale.advance.payment.inv'].with_context(context).create({
-            'advance_payment_method': 'fixed',
-            'fixed_amount': 300,
+            'advance_payment_method': 'downpayment',
+            'amount': 300,
         })
         res = payment.create_invoices()
         invoice = self.env['account.move'].browse(res['res_id'])
@@ -1214,6 +1369,31 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
         invoice.action_post()
 
         self.assertEqual(sale_order.amount_unpaid, 0.0)
+
+    def test_settled_line_price_is_not_crossed_out(self):
+        """
+        The french module crosses out the price when the cashier changed it. The
+        price of a settled line comes from the sale order, so it must not be
+        crossed out.
+        """
+        if not self.env["ir.module.module"].search([("name", "=", "l10n_fr_pos_cert"), ("state", "=", "installed")]):
+            self.skipTest("l10n_fr_pos_cert module is required for this test")
+        self.main_pos_config.company_id.sudo().country_id = self.env.ref('base.fr')
+        product = self.env['product.product'].create({
+            'name': 'Test Product',
+            'available_in_pos': True,
+            'lst_price': 100.0,
+            'taxes_id': False,
+        })
+        self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [(0, 0, {
+                'product_id': product.id,
+                'product_uom_qty': 1,
+                'price_unit': product.lst_price,
+            })],
+        })
+        self.start_tour("/pos/ui?config_id=%d" % self.main_pos_config.id, 'test_settled_line_price_is_not_crossed_out', login="accountman")
 
     def test_advance_payment_with_extra_lines(self):
         so = self.env['sale.order'].sudo().create({
@@ -1236,7 +1416,22 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
         self.start_tour("/pos/ui?config_id=%d" % self.main_pos_config.id, 'PoSApplyDownpaymentWithExtraLine', login="accountman")
         self.assertEqual(so.amount_unpaid, 90)
 
-    def test_ensure_downpayment_product_in_multiple_company(self):
+    def test_default_products_cannot_be_deleted_when_unused(self):
+        default_products = (
+            self.env.ref('pos_sale.default_downpayment_product')
+            | self.env.ref('pos_sale.default_sol_product')
+        )
+        self.env['pos.config'].with_context(active_test=False).search([]).write({
+            'down_payment_product_id': self.product_a.id,
+            'default_product_id': self.product_a.id,
+        })
+        for product in default_products:
+            with self.assertRaisesRegex(UserError, "a special product in a Point of Sale configuration"):
+                product.unlink()
+            with self.assertRaisesRegex(UserError, "a special product in a Point of Sale configuration"):
+                product.product_tmpl_id.unlink()
+
+    def test_ensure_default_products_in_multiple_company(self):
         if self.env['ir.module.module']._get('pos_hr').state != 'installed':
             self.skipTest("pos_hr module is required for this test")
 
@@ -1248,7 +1443,9 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
         self.env["pos.config"].with_company(branch).create({
             "name": "Branch Point of Sale"
         })
-        self.env['pos.config']._ensure_default_products()
+        records = self.env['pos.config'].search_read([], ["down_payment_product_id", "default_product_id"])
+        self.assertTrue(all(record['down_payment_product_id'] for record in records))
+        self.assertTrue(all(record['default_product_id'] for record in records))
 
     def test_amount_unpaid_with_refund_pos_order(self):
         product = self.env['product.product'].create({
@@ -1313,48 +1510,136 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
             "a positive refund line must be treated as negative in the computation",
         )
 
-    def test_for_ecommerce_postpaid_order_amount_unpaid_equals_amount_paid(self):
-        if self.env['ir.module.module']._get('website_sale_collect').state != 'installed':
-            self.skipTest("This test requires 'Click & Collect' module to be installed.")
-        partner_1 = self.env['res.partner'].create({'name': 'A Test Partner 1'})
-        self.env.user.group_ids += self.quick_ref('sales_team.group_sale_salesman')
-        product_a = self.env['product.product'].create({
-            'name': 'Product A',
-            'available_in_pos': True,
-            'lst_price': 10.0,
+    def test_invoice_settled_so_with_combo_product(self):
+        self.main_pos_config.open_ui()
+        product = self.desk_pad.product_variant_id
+        combo = self.env['product.combo'].create({
+            'name': 'Desk Combo',
+            'combo_item_ids': [Command.create({'product_id': product.id, 'extra_price': 0})],
         })
+        combo_product = self.env['product.product'].create({
+            'name': 'Combo Product',
+            'type': 'combo',
+            'list_price': product.lst_price,
+            'taxes_id': [],
+            'combo_ids': [Command.set(combo.ids)],
+        })
+        so = self.env['sale.order'].sudo().create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({'product_id': combo_product.id, 'product_uom_qty': 1})],
+        })
+        so.order_line = [Command.create({
+            'product_id': product.id,
+            'product_uom_qty': 1,
+            'linked_line_id': so.order_line.id,
+            'combo_item_id': combo.combo_item_ids.id,
+        })]
+        so.action_confirm()
+        combo_so_line, item_so_line = so.order_line.sorted('id')
+        pos_order = self.env['pos.order'].create({
+            'company_id': self.env.company.id,
+            'session_id': self.main_pos_config.current_session_id.id,
+            'partner_id': self.partner_a.id,
+            'lines': [Command.create({
+                'product_id': combo_product.id, 'price_unit': 0.0, 'qty': 1.0,
+                'tax_ids': [], 'price_subtotal': 0.0, 'price_subtotal_incl': 0.0,
+                'sale_order_line_id': combo_so_line.id,
+                'sale_order_origin_id': so.id,
+            })],
+            'amount_total': product.lst_price, 'amount_tax': 0.0,
+            'amount_paid': 0.0, 'amount_return': 0.0,
+        })
+        pos_order.lines = [Command.create({
+            'product_id': product.id, 'price_unit': product.lst_price, 'qty': 1.0,
+            'tax_ids': [], 'price_subtotal': product.lst_price,
+            'price_subtotal_incl': product.lst_price,
+            'sale_order_line_id': item_so_line.id,
+            'sale_order_origin_id': so.id,
+            'combo_parent_id': pos_order.lines.id,
+            'combo_item_id': combo.combo_item_ids.id,
+        })]
+        pos_order.action_pos_order_invoice()
+        invoice_lines = pos_order.account_move.invoice_line_ids
+        self.assertEqual(invoice_lines.mapped('display_type'), ['line_section', 'product'])
+        self.assertEqual(invoice_lines.filtered(lambda l: l.display_type == 'product').price_subtotal, product.lst_price)
+
+    def test_pos_downpayment_deducted_once_by_final_invoice(self):
+        """ A PoS down payment must be deducted by the first final invoice only. """
+        self.main_pos_config.down_payment_product_id = self.env.ref('pos_sale.default_downpayment_product')
+        self.product_a.invoice_policy = 'delivery'
         sale_order = self.env['sale.order'].create({
-            'partner_id': partner_1.id,
+            'partner_id': self.partner_a.id,
             'order_line': [Command.create({
-                'product_id': product_a.id,
-                'product_uom_qty': 2,
-                'price_unit': product_a.lst_price
-            })]
+                'product_id': self.product_a.id,
+                'product_uom_qty': 1.0,
+                'price_unit': 100.0,
+                'tax_ids': False,
+            })],
         })
-        provider = self.env['payment.provider'].create({
-            'name': 'Test',
-            'code': 'custom',
-            'custom_mode': 'on_site',
-        })
-        payment_method = self.env["payment.method"].create({
-            "name": "Payment method",
-            "code": "pay_on_site",
-            "provider_id": provider.id,
-        })
-        self.assertTrue(payment_method._is_postpaid())
-        self.env['payment.transaction'].create({
-            'provider_id': provider.id,
-            'payment_method_id': payment_method.id,
-            'amount': sale_order.amount_total,
-            'currency_id': sale_order.currency_id.id,
-            'partner_id': sale_order.partner_id.id,
-            'state': 'done',
-            'sale_order_ids': [Command.set(sale_order.ids)],
-        })
-        self.assertEqual(
-            sale_order.amount_unpaid, sale_order.amount_paid,
-            "The amount_unpaid for the SO should be equal to amount_paid after a postpaid transaction."
-        )
+        sale_order.action_confirm()
+
+        self.main_pos_config.open_ui()
+        current_session = self.main_pos_config.current_session_id
+        self.env['pos.order'].sync_from_ui([{
+            'amount_paid': 100.0,
+            'amount_return': 0,
+            'amount_tax': 0,
+            'amount_total': 100.0,
+            'company_id': self.env.company.id,
+            'date_order': fields.Datetime.to_string(fields.Datetime.now()),
+            'fiscal_position_id': False,
+            'partner_id': self.partner_a.id,
+            'pricelist_id': self.main_pos_config.available_pricelist_ids[0].id,
+            'lines': [Command.create({
+                'discount': 0,
+                'price_unit': 100.0,
+                'product_id': self.main_pos_config.down_payment_product_id.id,
+                'price_subtotal': 100.0,
+                'price_subtotal_incl': 100.0,
+                'sale_order_origin_id': sale_order.id,
+                'qty': 1.0,
+                'tax_ids': [],
+            })],
+            'name': 'Order 00044-003-0017',
+            'session_id': current_session.id,
+            'sequence_number': 1,
+            'payment_ids': [Command.create({
+                'amount': 100.0,
+                'name': fields.Datetime.now(),
+                'payment_method_id': self.main_pos_config.payment_method_ids[0].id,
+            })],
+            'user_id': self.env.uid,
+            'uuid': str(uuid.uuid4()),
+        }])
+        product_line = sale_order.order_line.filtered(lambda l: l.product_id == self.product_a)
+        downpayment_line = sale_order.order_line.filtered(lambda l: l.is_downpayment and not l.display_type)
+        self.assertEqual(downpayment_line.qty_invoiced, 1.0)
+        self.assertEqual(downpayment_line.qty_to_invoice, -1.0)
+
+        product_line.qty_delivered = 1.0
+        invoice = sale_order._create_invoices(final=True)
+        self.assertEqual(invoice.amount_total, 0.0)
+        # Draft final invoice already deducts it
+        self.assertEqual(downpayment_line.qty_invoiced, 0.0)
+        self.assertEqual(downpayment_line.qty_to_invoice, 0.0)
+        invoice.action_post()
+        self.assertEqual(downpayment_line.qty_invoiced, 0.0)
+        self.assertEqual(downpayment_line.qty_to_invoice, 0.0)
+        with self.assertRaises(UserError):
+            sale_order._create_invoices(final=True)
+
+        product_line.qty_delivered = 0.0
+        credit_note = sale_order._create_invoices(final=True)
+        self.assertEqual(credit_note.move_type, 'out_refund')
+        self.assertEqual(credit_note.amount_total, 100.0)
+        self.assertFalse(credit_note.invoice_line_ids.filtered('is_downpayment'))
+
+        # Cancelled final invoice gives the down payment back
+        credit_note.button_cancel()
+        invoice.button_draft()
+        invoice.button_cancel()
+        self.assertEqual(downpayment_line.qty_invoiced, 1.0)
+        self.assertEqual(downpayment_line.qty_to_invoice, -1.0)
 
 
 @tagged('post_install', '-at_install')
@@ -1366,6 +1651,15 @@ class TestPoSSalePayment(PoSSaleSyncCommon, TestPointOfSaleHttpCommon, PaymentCo
         """Ensure that the POS correctly handles Sale Orders where a down payment was processed
         via a payment transaction with the automatic invoicing setting enabled.
         """
+        # Disable account payment generation while keeping Sales' post-processing
+        self._disable_post_process_patcher()
+        self.startPatcher(
+            patch(
+                "odoo.addons.account_payment.models.payment_transaction.PaymentTransaction"
+                "._post_process",
+                autospec=True,
+            )
+        )
         self.product_a.available_in_pos = True
         self.env.company.sale_automatic_invoice = True
         self.partner_a.email = "test.customer@example.com"
@@ -1376,27 +1670,26 @@ class TestPoSSalePayment(PoSSaleSyncCommon, TestPointOfSaleHttpCommon, PaymentCo
                 'product_uom_qty': 1,
                 'price_unit': self.product_a.lst_price,
             })],
-            'require_signature': False,
             'prepayment_percent': 0.3,
         })
         # Manual downpayment invoice
         down_payment = self.env['sale.advance.payment.inv'].sudo().create({
-            'advance_payment_method': 'fixed',
-            'fixed_amount': 50,
+            'advance_payment_method': 'downpayment',
+            'amount': 50,
             'sale_order_ids': sale_order.ids,
         })
         down_payment.create_invoices()
         down_payment_invoices = sale_order.invoice_ids
         down_payment_invoices.action_post()
         # Online payment transaction for 30% downpayment
-        tx = self._create_transaction(
+        self._create_transaction(
                 flow='direct',
                 amount=sale_order.amount_total * sale_order.prepayment_percent,
                 sale_order_ids=[sale_order.id],
                 state='done',
                 reference='Test Transaction',
             )
-        self._run_post_processing(tx)
+        self._run_post_processing()
         self.main_pos_config.down_payment_product_id = self.env.ref("pos_sale.default_downpayment_product")
 
         # Both down payments are deducted when settling the order, which is
@@ -1454,3 +1747,88 @@ class TestPoSSalePayment(PoSSaleSyncCommon, TestPointOfSaleHttpCommon, PaymentCo
         so_downpayment_lines = invoice.invoice_line_ids.filtered('is_downpayment')
         self.assertTrue(so_downpayment_lines.is_downpayment)
         self.assertEqual(so_downpayment_lines.account_id.id, account.id)
+
+    def test_settled_so_invoice_keeps_so_customer_reference(self):
+        self.main_pos_config.open_ui()
+        product = self.desk_pad.product_variant_id
+        partner = self.env['res.partner'].create({'name': 'Test Partner Ref'})
+
+        def _settled_invoice(client_order_ref):
+            so = self.env['sale.order'].sudo().create({
+                'partner_id': partner.id,
+                'client_order_ref': client_order_ref,
+                'order_line': [Command.create({'product_id': product.id, 'product_uom_qty': 1})],
+            })
+            so.action_confirm()
+            pos_order = self.env['pos.order'].create({
+                'company_id': self.env.company.id,
+                'session_id': self.main_pos_config.current_session_id.id,
+                'partner_id': partner.id,
+                'lines': [Command.create({
+                    'product_id': product.id, 'price_unit': product.lst_price, 'qty': 1.0,
+                    'tax_ids': [], 'price_subtotal': product.lst_price,
+                    'price_subtotal_incl': product.lst_price,
+                    'sale_order_line_id': so.order_line[0].id,
+                    'sale_order_origin_id': so.id,
+                })],
+                'amount_total': product.lst_price, 'amount_tax': 0.0,
+                'amount_paid': 0.0, 'amount_return': 0.0,
+            })
+            pos_order.action_pos_order_invoice()
+            return so, pos_order, pos_order.account_move
+
+        so, pos_order, invoice = _settled_invoice('CUSTOMER-PO-12345')
+        self.assertEqual(invoice.ref, 'CUSTOMER-PO-12345')
+        self.assertEqual(invoice.invoice_origin, so.name)
+        self.assertIn(pos_order, invoice.pos_order_ids)
+
+        so, _, invoice = _settled_invoice(client_order_ref=False)
+        self.assertEqual(invoice.ref, so.name)
+
+    def test_consolidated_invoice_mixed_pos_and_so_orders(self):
+        self.main_pos_config.open_ui()
+        product = self.desk_pad.product_variant_id
+        partner = self.env['res.partner'].create({'name': 'Test Partner Mixed Consolidated'})
+
+        so = self.env['sale.order'].sudo().create({
+            'partner_id': partner.id,
+            'client_order_ref': 'PO-MIXED-999',
+            'order_line': [Command.create({'product_id': product.id, 'product_uom_qty': 1})],
+        })
+        so.action_confirm()
+
+        pos_order_so = self.env['pos.order'].create({
+            'company_id': self.env.company.id,
+            'session_id': self.main_pos_config.current_session_id.id,
+            'partner_id': partner.id,
+            'pos_reference': 'Order 00099-001-0001',
+            'lines': [Command.create({
+                'product_id': product.id, 'price_unit': product.lst_price, 'qty': 1.0,
+                'tax_ids': [], 'price_subtotal': product.lst_price,
+                'price_subtotal_incl': product.lst_price,
+                'sale_order_line_id': so.order_line[0].id,
+                'sale_order_origin_id': so.id,
+            })],
+            'amount_total': product.lst_price, 'amount_tax': 0.0,
+            'amount_paid': 0.0, 'amount_return': 0.0,
+        })
+
+        pos_order_pos_only = self.env['pos.order'].create({
+            'company_id': self.env.company.id,
+            'session_id': self.main_pos_config.current_session_id.id,
+            'partner_id': partner.id,
+            'pos_reference': 'Order 00099-001-0002',
+            'lines': [Command.create({
+                'product_id': product.id, 'price_unit': product.lst_price, 'qty': 1.0,
+                'tax_ids': [], 'price_subtotal': product.lst_price,
+                'price_subtotal_incl': product.lst_price,
+            })],
+            'amount_total': product.lst_price, 'amount_tax': 0.0,
+            'amount_paid': 0.0, 'amount_return': 0.0,
+        })
+
+        invoice = (pos_order_so | pos_order_pos_only)._generate_pos_order_invoice()
+        self.assertEqual(invoice.ref, 'PO-MIXED-999')
+        self.assertIn(so.name, invoice.invoice_origin)
+        self.assertIn('Order 00099-001-0002', invoice.invoice_origin)
+        self.assertEqual(set(invoice.pos_order_ids.ids), {pos_order_so.id, pos_order_pos_only.id})

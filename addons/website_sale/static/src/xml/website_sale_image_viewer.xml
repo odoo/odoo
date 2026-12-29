@@ -8,7 +8,7 @@
                     <div class="o_wsale_image_viewer_header d-flex w-100 text-white">
                         <div class="flex-grow-1"/>
                         <div class="d-flex align-items-center mb-0 px-3 h4 text-reset cursor-pointer">
-                            <span class="oi" data-icon="close" t-on-click="this.data.close"/>
+                            <span class="oi" data-icon="close" role="button" aria-label="Close" t-on-click="this.data.close"/>
                         </div>
                     </div>
                     <!-- Content -->
@@ -30,7 +30,7 @@
                         <!-- Footer -->
                         <div
                             class="o_wsale_image_viewer_carousel position-absolute bottom-0 d-flex"
-                            t-attf-class="o_wsale_image_viewer_ratio_{{ this.viewerProps.imageRatio }} o_wsale_image_viewer_ratio_mobile_{{ this.viewerProps.imageRatioMobile }}"
+                            t-att-style="this.ratioStyle"
                             t-on-touchstart="this._onTouchstartCarousel"
                             t-on-touchmove="this._onTouchmoveCarousel"
                             role="toolbar"

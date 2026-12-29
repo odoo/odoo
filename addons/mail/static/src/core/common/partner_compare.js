@@ -1,4 +1,6 @@
-import { localeCompare, normalize } from "@web/core/l10n/utils";
+import { compareStartsWithTerm } from "@mail/utils/common/misc";
+
+import { localeCompare } from "@web/core/l10n/utils";
 import { registry } from "@web/core/registry";
 
 /**
@@ -78,16 +80,9 @@ partnerCompareRegistry.add(
 
 partnerCompareRegistry.add(
     "mail.followers",
-    function followers(p1, p2, { thread }) {
-        if (!thread) {
-            return undefined;
-        }
-        const followerList = [...thread.followers];
-        if (thread.selfFollower) {
-            followerList.push(thread.selfFollower);
-        }
-        const isFollower1 = followerList.some((follower) => p1.eq(follower.partner_id));
-        const isFollower2 = followerList.some((follower) => p2.eq(follower.partner_id));
+    function followers(p1, p2, { context: { followerPartnerIds } }) {
+        const isFollower1 = followerPartnerIds.has(p1.id);
+        const isFollower2 = followerPartnerIds.has(p2.id);
         if (isFollower1 && !isFollower2) {
             return -1;
         }
@@ -108,24 +103,18 @@ partnerCompareRegistry.add(
         if (!name1 && !name2) {
             return undefined;
         }
-        // 1. prioritize partners with a name over those without
+        // prioritize partners with a name over those without
         if (name1 && !name2) {
             return -1;
         }
         if (!name1 && name2) {
             return 1;
         }
-        const normalizedName1 = normalize(name1);
-        const normalizedName2 = normalize(name2);
-        // 2. partners whose name starts with the search terms
-        if (normalizedName1.startsWith(searchTerm) && !normalizedName2.startsWith(searchTerm)) {
-            return -1;
-        }
-        if (!normalizedName1.startsWith(searchTerm) && normalizedName2.startsWith(searchTerm)) {
-            return 1;
-        }
-        // 3. locale-sensitive alphabetical order
-        return localeCompare(name1, name2) || undefined;
+        return (
+            compareStartsWithTerm(name1, name2, searchTerm) ||
+            localeCompare(name1, name2) ||
+            undefined
+        );
     },
     { sequence: 50 }
 );
@@ -133,28 +122,24 @@ partnerCompareRegistry.add(
 partnerCompareRegistry.add(
     "mail.email",
     function email(p1, p2, { searchTerm }) {
+        const email1 = p1.displayEmail;
+        const email2 = p2.displayEmail;
         // no emails to compare: not applicable
-        if (!p1.email && !p2.email) {
+        if (!email1 && !email2) {
             return undefined;
         }
-        // 1. prioritize partners with an email over those without
-        if (p1.email && !p2.email) {
+        // prioritize partners with an email over those without
+        if (email1 && !email2) {
             return -1;
         }
-        if (!p1.email && p2.email) {
+        if (!email1 && email2) {
             return 1;
         }
-        const normalizedEmail1 = normalize(p1.email);
-        const normalizedEmail2 = normalize(p2.email);
-        // 2. partners whose email starts with the search terms
-        if (normalizedEmail1.startsWith(searchTerm) && !normalizedEmail2.startsWith(searchTerm)) {
-            return -1;
-        }
-        if (!normalizedEmail1.startsWith(searchTerm) && normalizedEmail2.startsWith(searchTerm)) {
-            return 1;
-        }
-        // 3. locale-sensitive alphabetical order
-        return localeCompare(p1.email, p2.email) || undefined;
+        return (
+            compareStartsWithTerm(email1, email2, searchTerm) ||
+            localeCompare(email1, email2) ||
+            undefined
+        );
     },
     { sequence: 55 }
 );

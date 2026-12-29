@@ -7,7 +7,6 @@ import werkzeug
 
 from odoo import api, fields, models
 from odoo.exceptions import MissingError
-from odoo.http import request
 from odoo.modules import Manifest
 from odoo.tools import SQL, split_every
 from odoo.tools.constants import IN_MAX
@@ -41,6 +40,7 @@ class IrModuleModule(models.Model):
     # for kanban view
     is_installed_on_current_website = fields.Boolean(compute='_compute_is_installed_on_current_website')
 
+    @api.depends_context('website_id', 'host_id')
     def _compute_is_installed_on_current_website(self):
         """
             Compute for every theme in ``self`` if the current website is using it or not.
@@ -49,8 +49,16 @@ class IrModuleModule(models.Model):
             the current website as having multiple different themes installed at the same time,
             which would be confusing for the user.
         """
+        website = self.env.website or self.env['website'].browse(self.env.context.get('host_id'))
         for module in self:
-            module.is_installed_on_current_website = module == self.env.website.theme_id
+            module.is_installed_on_current_website = module == website.theme_id
+
+    def _button_immediate_function(self, func):
+        website = self.env.website or self.env['website'].browse(self.env.context.get('host_id'))
+        self.env['ir.config_parameter'].sudo().set_int('website.apply_new_theme', website.id)
+        res = super()._button_immediate_function(func)
+        self.env['ir.config_parameter'].sudo().set_int('website.apply_new_theme', False)
+        return res
 
     def write(self, vals):
         """
@@ -79,20 +87,17 @@ class IrModuleModule(models.Model):
 
                     -> We want to upgrade every website using this theme.
         """
-        if request and request.db and request.env and request.env.context.get('apply_new_theme'):
-            self = self.with_context(apply_new_theme=True)
-
         for module in self:
             if module.name.startswith('theme_') and vals.get('state') == 'installed':
                 _logger.info('Module %s has been loaded as theme template (%s)' % (module.name, module.state))
 
                 if module.state in ['to install', 'to upgrade']:
                     websites_to_update = module._theme_get_stream_website_ids()
-
-                    if module.state == 'to upgrade' and request:
-                        Website = self.env['website']
-                        website = request.env.website
-                        websites_to_update = website if website in websites_to_update else Website
+                    if module.state == 'to upgrade' and (website_restriction := int(self.env['ir.config_parameter'].sudo().get_int('website.apply_new_theme', 0))):
+                        if website_restriction in websites_to_update.ids:
+                            websites_to_update = websites_to_update.browse(website_restriction)
+                        else:
+                            websites_to_update = websites_to_update.browse()
 
                     for website in websites_to_update:
                         module._theme_load(website)
@@ -242,13 +247,8 @@ class IrModuleModule(models.Model):
                 module._update_records(model_name, website)
 
             if self.env.context.get('apply_new_theme'):
-                # Both the theme install and upgrade flow ends up here.
-                # The _post_copy() is supposed to be called only when the theme
-                # is installed for the first time on a website.
-                # It will basically select some header and footer template.
-                # We don't want the system to select again the theme footer or
-                # header template when that theme is updated later. It could
-                # erase the change the user made after the theme install.
+                # TODO Kept for backward compatibility with design-themes tests
+                # and web_studio. This could become a parameter in master.
                 self.env['theme.utils'].with_context(website_id=website.id)._post_copy(module)
 
     def _theme_unload(self, website):
@@ -410,16 +410,16 @@ class IrModuleModule(models.Model):
         website.theme_id = self
 
         # this will install 'self' if it is not installed yet
-        if request:
-            request.update_context(website_id=website.id, apply_new_theme=True)
-        self.with_context(website_id=website.id, apply_new_theme=True)._theme_upgrade_upstream()
+        self._theme_upgrade_upstream()
+        self.env['theme.utils'].with_context(website_id=website.id)._post_copy(self)
 
         result = website.button_go_website()
         return result
 
     def button_remove_theme(self):
         """Remove the current theme of the current website."""
-        self._theme_remove(self.env.website)
+        website = self.env.website or self.env['website'].browse(self.env.context.get('host_id'))
+        self._theme_remove(website)
 
     def button_refresh_theme(self):
         """
@@ -428,7 +428,8 @@ class IrModuleModule(models.Model):
             To refresh it, we only need to upgrade the modules.
             Indeed the (re)loading of the theme will be done automatically on ``write``.
         """
-        self.env.website.theme_id._theme_upgrade_upstream()
+        website = self.env.website or self.env['website'].browse(self.env.context.get('host_id'))
+        website.theme_id._theme_upgrade_upstream()
 
     @api.model
     def update_list(self):
@@ -778,8 +779,8 @@ class IrModuleModule(models.Model):
                     'arch': f'<div id="wrap">\n    {calls}\n</div>',
                 })
         keys = [values['key'] for values in create_values]
-        existing_primary_templates = View.search_read([('mode', '=', 'primary'), ('key', 'in', keys)], ['key'])
-        existing_primary_template_keys = {data['key']: data['id'] for data in existing_primary_templates}
+        existing_primary_templates = View.search_fetch([('mode', '=', 'primary'), ('key', 'in', keys)], ['key'])
+        existing_primary_template_keys = {data.key: data.id for data in existing_primary_templates}
         missing_create_values = []
         update_count = 0
         for create_value in create_values:

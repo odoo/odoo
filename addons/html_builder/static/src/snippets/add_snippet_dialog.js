@@ -1,14 +1,14 @@
-import { onWillRender } from "@web/owl2/utils";
-import { Component, onMounted, onWillUnmount, useProps, proxy, signal, t, useApp } from "@odoo/owl";
+import { Component, onMounted, useProps, proxy, signal, t, useEffect } from "@odoo/owl";
 import { loadBundle, loadCSS } from "@web/core/assets";
 import { isBrowserFirefox } from "@web/core/browser/feature_detection";
 import { Dialog } from "@web/core/dialog/dialog";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
 import { localization } from "@web/core/l10n/localization";
 import { _t } from "@web/core/l10n/translation";
+import { useTabsKeyboardNavigation } from "@web/core/navigation/navigation";
 import { getFirstAndLastTabableElements } from "@web/core/ui/ui_utils";
 import { cookie } from "@web/core/browser/cookie";
-import { useAutofocus, useService } from "@web/core/utils/hooks";
+import { useAutofocus, useRootCreator, useService } from "@web/core/utils/hooks";
 import { SnippetViewer } from "./snippet_viewer";
 
 /**
@@ -19,6 +19,8 @@ import { SnippetViewer } from "./snippet_viewer";
 export class AddSnippetDialog extends Component {
     static template = "html_builder.AddSnippetDialog";
     static components = { Dialog };
+
+    createRoot = useRootCreator();
     props = useProps({
         title: t.string().optional(_t("Insert a block")),
         selectedSnippet: t.object(),
@@ -31,6 +33,7 @@ export class AddSnippetDialog extends Component {
 
     iframeRef = signal.ref();
     autofocusRef = signal.ref();
+    tabListRef = signal.ref();
 
     setup() {
         useAutofocus({ ref: this.autofocusRef });
@@ -58,9 +61,11 @@ export class AddSnippetDialog extends Component {
                 ? "rtl"
                 : "ltr",
         };
+        useTabsKeyboardNavigation({
+            ref: this.tabListRef,
+            isTabActive: (el) => `tab_${this.state.groupSelected}` === el.id,
+        });
 
-        const app = useApp();
-        let root;
         onMounted(async () => {
             const isFirefox = isBrowserFirefox();
             if (isFirefox && !(this.iframeRef()?.contentDocument.readyState === "complete")) {
@@ -86,8 +91,7 @@ export class AddSnippetDialog extends Component {
 
             this.hotkeyService.registerIframe(this.iframeRef());
 
-            root = app.createRoot(SnippetViewer, {
-                env: Object.create(this.env),
+            const root = this.createRoot(SnippetViewer, {
                 props: this.snippetViewerProps,
             });
             root.mount(iframeDocument.body);
@@ -96,14 +100,10 @@ export class AddSnippetDialog extends Component {
             this.state.showIframe = true;
         });
 
-        onWillRender(() => {
+        useEffect(() => {
             if (!this.props.snippetModel.hasCustomGroup && this.state.groupSelected === "custom") {
                 this.state.groupSelected = this.props.snippetModel.snippetGroups[0].groupName;
             }
-        });
-
-        onWillUnmount(() => {
-            root.destroy();
         });
     }
 
@@ -170,24 +170,7 @@ export class AddSnippetDialog extends Component {
         metaElement.setAttribute("name", "color-scheme");
         metaElement.content = colorScheme;
         iframeDocument.head.appendChild(metaElement);
-        iframeDocument.body.parentElement.classList.add("o_add_snippets_preview--" + colorScheme);
-    }
-
-    /**
-     * Handles the tablist navigation.
-     *
-     * @param {KeyboardEvent} ev
-     */
-    onTabKeydown(ev) {
-        const hotkey = getActiveHotkey(ev);
-        if (!["arrowleft", "arrowright", "arrowdown", "arrowup"].includes(hotkey)) {
-            return;
-        }
-        if (["arrowleft", "arrowup"].includes(hotkey)) {
-            ev.currentTarget.previousElementSibling?.focus();
-        } else {
-            ev.currentTarget.nextElementSibling?.focus();
-        }
+        iframeDocument.body.parentElement.classList.add("o_add_snippets_preview_" + colorScheme);
     }
     /**
      * The mix of focused elements within the dialog and within the iframe does

@@ -1,6 +1,5 @@
 import { usePlugin } from "@odoo/owl";
 import { Interaction } from "@web/public/interaction";
-import { browser } from "@web/core/browser/browser";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
@@ -32,7 +31,7 @@ export class CarouselSlider extends Interaction {
             "t-on-load": this.computeMaxHeight,
         },
         _window: {
-            "t-on-resize": this.debounced(this.computeMaxHeight, 250),
+            "t-on-resize.passive": this.debounced(this.computeMaxHeight, 250),
         },
         ".carousel-item": {
             "t-att-style": () => ({
@@ -40,7 +39,9 @@ export class CarouselSlider extends Interaction {
             }),
             "t-att-role": () => (this.areIndicatorsVisible ? "tabpanel" : "group"),
         },
-        ".slide-link": { "t-att-class": () => ({ "d-none": !this.showClickableSlideLinks }) },
+        // Kept for compatibility pre-20.1, as previous ".slide-link" elements
+        // could have been saved with the class "d-none", which was removed here
+        ".slide-link": { "t-att-class": () => ({ "d-none": false }) },
         ".carousel-indicators button, .carousel-indicators li": {
             "t-on-pointerdown": (ev) => {
                 const toLoadEl = this.carouselItemEls.at(ev.currentTarget.dataset.bsSlideTo);
@@ -67,11 +68,10 @@ export class CarouselSlider extends Interaction {
         },
     };
     carouselOptions = undefined;
-    showClickableSlideLinks = true;
-
     setup() {
         this.bootstrap = usePlugin(BootstrapInstance);
         this.maxHeight = undefined;
+        this.isMaxHeightOutdated = false;
         this.carouselInnerEl = this.el.querySelector(".carousel-inner");
         if (this.carouselInnerEl) {
             this.carouselItemEls = [...this.carouselInnerEl.querySelectorAll(".carousel-item")];
@@ -132,6 +132,13 @@ export class CarouselSlider extends Interaction {
     }
 
     computeMaxHeight() {
+        // Measuring the items toggles their "active" class, which cancels the
+        // running slide transitions: wait for the "slid" event instead.
+        if (this.el.querySelector(".carousel-item-next, .carousel-item-prev")) {
+            this.isMaxHeightOutdated = true;
+            return;
+        }
+        this.isMaxHeightOutdated = false;
         this.maxHeight = undefined;
         // "updateContent()" is necessary to reset the min-height before the
         // following check.
@@ -200,20 +207,21 @@ export class CarouselSlider extends Interaction {
      * @param {Event} ev The Bootstrap Carousel slid event.
      */
     onSlidCarousel(ev) {
-        if (this.el.querySelector(".carousel-indicators button")) {
-            // For indicators, aria-selected with role=tab is a better default
-            // than Bootstrap's aria-current.
-            this.el
-                .querySelector(".carousel-indicators button[aria-selected='true']")
-                .setAttribute("aria-selected", "false");
-            const activeIndicatorEl = this.el.querySelector(".carousel-indicators button.active");
-            // Somehow `activeIndicatorEl` is sometimes null in edit mode.
-            activeIndicatorEl?.setAttribute("aria-selected", "true");
-            activeIndicatorEl?.removeAttribute("aria-current");
+        // For indicators, aria-selected with role=tab is a better default than
+        // Bootstrap's aria-current.
+        for (const indicatorEl of this.el.querySelectorAll(".carousel-indicators button")) {
+            const isActive = indicatorEl.classList.contains("active");
+            indicatorEl.setAttribute("aria-selected", isActive ? "true" : "false");
+            if (isActive) {
+                indicatorEl.removeAttribute("aria-current");
+            }
         }
 
         if (this.options.scrollMode === "single") {
             this.onSlidSingleScroll(ev);
+        }
+        if (this.isMaxHeightOutdated) {
+            this.computeMaxHeight();
         }
         this.loadItemsToAppear(); // Preload future items after a slide
     }
@@ -227,7 +235,9 @@ export class CarouselSlider extends Interaction {
     onSlideSingleScroll(ev) {
         // We need to keep the active element at the beginning of the carousel-items elements
         // This allows to have a smooth transition when the carousel is sliding
-        if (ev.direction === "right") {
+        const isRTL = !!ev.currentTarget.closest(".o_rtl, [dir='rtl']");
+        const targetDirection = isRTL ? "left" : "right";
+        if (ev.direction === targetDirection) {
             const carouselItemsEls = Array.from(
                 this.carouselInnerEl.querySelectorAll(".carousel-item")
             );
@@ -246,7 +256,9 @@ export class CarouselSlider extends Interaction {
         // element at the beginning of the carousel-items list in the DOM. So
         // when animation is done, we move the first item (which is not active
         // anymore) to the end.
-        if (ev.direction === "left") {
+        const isRTL = !!ev.currentTarget.closest(".o_rtl, [dir='rtl']");
+        const targetDirection = isRTL ? "right" : "left";
+        if (ev.direction === targetDirection) {
             const carouselItemsEls = this.carouselInnerEl.querySelectorAll(".carousel-item");
             this.carouselInnerEl.appendChild(carouselItemsEls[0]);
         }
@@ -287,7 +299,7 @@ export class CarouselSlider extends Interaction {
      * value otherwise
      */
     handleBsRide() {
-        if (browser.matchMedia(`(prefers-reduced-motion: reduce)`).matches) {
+        if (matchMedia(`(prefers-reduced-motion: reduce)`).matches) {
             // Only recreate the Bootstrap carousel the 1st time.
             if (this.el.dataset.bsRide !== "false") {
                 this.bootstrap.disposeBootstrapInstance(window.Carousel.getInstance(this.el), {

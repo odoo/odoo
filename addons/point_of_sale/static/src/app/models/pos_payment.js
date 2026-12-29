@@ -1,6 +1,6 @@
 import { registry } from "@web/core/registry";
 import { Base } from "./related_models";
-import { formatCurrency } from "@point_of_sale/app/models/utils/currency";
+import { formatMonetary } from "@web/views/fields/formatters";
 const { DateTime } = luxon;
 
 export class PosPayment extends Base {
@@ -17,7 +17,7 @@ export class PosPayment extends Base {
 
     initState() {
         super.initState();
-        this.uiState = { qrCode: null, initStateDate: DateTime.now() };
+        this.uiState = { initStateDate: DateTime.now() };
     }
 
     get config() {
@@ -35,24 +35,14 @@ export class PosPayment extends Base {
         );
     }
 
-    getQrPopupProps(customerDisplay = false) {
-        return customerDisplay
-            ? {
-                  qrCode: this.uiState.qrCode,
-                  amount: this.getAmount(),
-                  provider: this.payment_provider,
-                  isCustomerDisplay: true,
-                  footer: false,
-              }
-            : {
-                  qrCode: this.qr_code,
-                  amount: formatCurrency(this.getAmount(), this.currency),
-                  provider: this.payment_provider,
-              };
-    }
-
-    updateCustomerDisplayQrCode(qrCode) {
-        this.uiState.qrCode = qrCode;
+    getQrPopupProps() {
+        return {
+            qrCode: this.qr_code,
+            amount: formatMonetary(this.amount_currency || this.getAmount(), {
+                currencyId: this.currency.id,
+            }),
+            provider: this.payment_provider,
+        };
     }
 
     /**
@@ -90,16 +80,28 @@ export class PosPayment extends Base {
     }
 
     setAmount(value, currency = this.pos_order_id.currency) {
-        this.pos_order_id.assertEditable();
+        const order = this.pos_order_id;
+        order.assertEditable();
+        const orderCurrency = order.currency;
 
-        if (currency != this.pos_order_id.currency) {
-            this.amount_currency = parseFloat(value) || 0;
-            this.amount = this.pos_order_id.currency.round(
-                this.currency.convertToDefaultCurrency(this.amount_currency)
-            );
+        if (currency.id !== orderCurrency.id) {
+            this.amount_currency = currency.round(parseFloat(value) || 0);
+            this.amount = orderCurrency.convert(this.amount_currency, currency);
+
+            // When this line settles the order in the foreign currency, book the exact amount
+            // due in the POS currency: the converted amount can be a few cents off.
+            // A pending line is not counted yet in the remaining nor in the amount paid.
+            // A line of 0 in the foreign currency stays at 0 in the POS currency.
+            const isDone = this.isDone();
+            const remaining =
+                order.getRemainingDueCurrency(currency) - (isDone ? 0 : this.amount_currency);
+            if (this.amount_currency && currency.isZero(remaining)) {
+                const paidByOthers = order.amountPaid - (isDone ? this.amount : 0);
+                this.amount = orderCurrency.round(order.totalDue - paidByOthers);
+            }
         } else {
-            this.amount = this.pos_order_id.currency.round(parseFloat(value) || 0);
-            this.amount_currency = this.currency.convert(this.amount);
+            this.amount = orderCurrency.round(parseFloat(value) || 0);
+            this.amount_currency = order.convertAmountToCurrency(this.amount, this.currency);
         }
     }
 
@@ -129,8 +131,8 @@ export class PosPayment extends Base {
             : false;
     }
 
-    setCashierReceipt(value) {
-        this.cashier_receipt = value;
+    isForceDoneAllowed() {
+        return true;
     }
 
     isElectronic() {
@@ -183,10 +185,18 @@ export class PosPayment extends Base {
 
     // ----- Payment Force State -----
     forceDone() {
+        if (this.isDone()) {
+            return;
+        }
+        this.payment_interface?.onForceDone();
+        this.is_forced = true;
         this.setPaymentStatus("done");
     }
 
     forceCancel() {
+        if (this.isDone()) {
+            return;
+        }
         this.setPaymentStatus("retry");
     }
 

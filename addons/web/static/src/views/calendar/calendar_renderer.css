@@ -1,0 +1,178 @@
+.o_calendar_renderer {
+    background-color: var(--o-view-background-color);
+
+    @media screen and (max-width: 991.98px), print and (max-width: 189.98mm) {
+        border-top: 1px solid var(--o-calendar-border);
+    }
+
+    /* Reset all link (A tag) the normal color (to override Bootstrap rule) */
+    /* And also override WebEditor rules */
+    .o_calendar_widget a {
+        color: inherit;
+    }
+
+    .o_calendar_widget .o_calendar_fc_view {
+        border-right: var(--border-width) solid var(--o-calendar-border);
+        border-bottom: var(--border-width) solid var(--o-calendar-border);
+    }
+
+    .o_calendar_widget .o_calendar_fc_view_multiMonthYear {
+        border: 0;
+    }
+}
+
+/* ===============  Records =============== */
+.o_calendar_event {
+    @media screen and (max-width: 767.98px), print and (max-width: 187.98mm) {
+        line-height: 1.2;
+    }
+
+    &:hover {
+        color: var(--body-color);
+
+        &:not(.o_event_dot) .o_calendar_event_bg {
+            --o-calendar-bg-opacity: .35;
+        }
+    }
+
+    &.o_calendar_event_mirror, &.o_calendar_event_dragging {
+        --o-calendar-bg-opacity: .25;
+        border-color: color-mix(in srgb, var(--o-calendar-primary) 50%, transparent);
+
+        .o_calendar_event_bg {
+            background-color: color-mix(in srgb, var(--o-calendar-primary) calc(var(--o-calendar-bg-opacity) * 100%), transparent);
+        }
+    }
+
+    &.o_calendar_event_mirror {
+        background-color: color-mix(in srgb, var(--o-calendar-primary) calc(var(--o-calendar-bg-opacity) * 100%), transparent);
+    }
+
+    &.o_past_event::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        display: block;
+        z-index: 3;
+        background-color: color-mix(in srgb, var(--o-view-background-color) calc(var(--o-calendar-overlay-opacity) * 100%), transparent);
+    }
+
+    &:not(.o_event_dot):not(.o_calendar_event_dragging) {
+        &.o_calendar_custom_highlight, &.o_calendar_popover_open {
+            box-shadow: 0px 8px 2px -7px rgba(0, 0, 0, 0.5);
+            z-index: 2; /* for the shadow to go over the events below */
+        }
+    }
+
+    .o_calendar_event_bg {
+        position: absolute;
+        inset: 0;
+        @media (prefers-reduced-motion: no-preference) {
+            transition: var(--o-bs-transition-base);
+        }
+    }
+
+    .o_calendar_event_main > .o_event_title {
+        @media screen and (max-width: 991.98px), print and (max-width: 189.98mm) {
+            text-overflow: unset;
+            white-space: break-spaces;
+
+            > span {
+                word-break: break-word;
+            }
+        }
+    }
+
+    &:not(.o_event_dot) {
+        --o-calendar-overlay-opacity: .5;
+
+        &.o_event_hatched {
+            --o-calendar-bg-opacity: .5;
+        }
+    }
+
+    &.o_event_dot {
+        --o-calendar-overlay-opacity: .25;
+
+        display: flex;
+        align-items: center;
+        gap: var(--o-bs-spacer-1);
+        border: none;
+
+        &:before {
+            z-index: 2;
+            display: inline-block;
+            font-family: "Material Symbols Outlined";
+            content: 'circle_f';
+        }
+
+        &:hover {
+            --o-calendar-bg-opacity: 1;
+        }
+
+        &.o_event_hatched:before {
+            --o-calendar-event-bg: var(--fc-event-contrast-color);
+
+            content: "radio_button_unchecked";
+        }
+    }
+}
+
+:is(.o_calendar_fc_view_timeGridDay, .o_calendar_fc_view_timeGridWeek) .o_calendar_event {
+    --o-calendar-bg-opacity: .25;
+}
+
+/* ===============  Generate color classes =============== */
+
+.o_calendar_color {
+    --o-calendar-event-bg: var(--o-calendar-color, var(--o-colorlist-color));
+    --o-calendar-event-bg-subtle: var(--o-colorlist-bg-subtle, color-mix(in srgb, var(--o-white) 55%, var(--o-calendar-event-bg)));
+    --fc-event-color: var(--o-calendar-event-bg-subtle);
+    --fc-event-contrast-color: var(--o-colorlist-text-emphasis, var(--o-black));
+    /* Undefined without a badge color, the border then takes the fallback below */
+    --o-calendar-event-border-badge: color-mix(in srgb, var(--o-colorlist-border) 50%, transparent);
+    --o-calendar-event-border-color: var(--o-calendar-event-border-badge, color-mix(in srgb, var(--o-white) 50%, var(--o-calendar-event-bg)));
+
+    &.o_event_hatched:has(.o_calendar_event_bg), &.o_attendee_status_tentative:has(.o_calendar_event_bg) {
+        --fc-event-color: var(--o-view-background-color);
+    }
+    &.o_event_hatched:not(.o_event_dot):not(.o_calendar_row_event):not(.o_calendar_column_event), &.o_event_hatched .o_calendar_event_bg, &.o_attendee_status_tentative:not(.o_event_dot) .o_calendar_event_bg {
+        background: repeating-linear-gradient(
+            45deg,
+            rgb(from var(--o-calendar-event-bg) r g b / .3),
+            rgb(from var(--o-calendar-event-bg) r g b / .3) 10px,
+            rgb(from var(--o-calendar-event-bg) r g b / .6) 10px,
+            rgb(from var(--o-calendar-event-bg) r g b / .6) 20px
+        ) !important;
+    }
+
+    &.o_event_striked:not(.o_event_dot) {
+        background: linear-gradient(
+            transparent 0 45%,
+            var(--o-calendar-event-bg) 45% 55%,
+            transparent 55% 100%);
+    }
+
+    &.o_event_dot {
+        background-color: rgb(from var(--o-calendar-event-bg-subtle) r g b / var(--o-calendar-bg-opacity));
+
+        &:before {
+            color: var(--o-calendar-event-bg, var(--info));
+        }
+    }
+}
+
+.o_calendar_filter_color {
+    --o-calendar-filter-color-checked: var(--o-colorlist-border, color-mix(in srgb, white 30%, var(--o-calendar-filter-color)));
+
+    &.form-check:hover .o_calendar_filter_input_bg:not(.no_filter_color),
+    .o_calendar_filter_input_bg:not(.no_filter_color):checked {
+        border-color: var(--o-calendar-filter-color-checked);
+    }
+
+    .o_calendar_filter_input_bg:checked {
+        /* Black in both color schemes, unlike --o-check-mark-black-image */
+        --form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e"), var(--gradient);
+        background-color: var(--o-calendar-filter-color-checked);
+    }
+}

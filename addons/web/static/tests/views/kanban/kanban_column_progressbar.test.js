@@ -1209,6 +1209,33 @@ test("progress bar with monetary aggregate and multi currencies", async () => {
     );
 });
 
+test("progress bar with a monetary aggregate in the company currency", async () => {
+    Partner._fields.salary = fields.Monetary({
+        aggregator: "sum_currency",
+        currency_field: "currency_id",
+    });
+    Partner._records[1].currency_id = 2;
+    Partner._records[3].currency_id = 2;
+    await mountView({
+        type: "kanban",
+        resModel: "partner",
+        arch: `
+            <kanban>
+                <progressbar field="foo" colors='{"yop": "success", "gnap": "warning", "blip": "danger"}' sum_field="salary"/>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo"/>
+                        <field name="salary"/>
+                    </t>
+                </templates>
+            </kanban>`,
+        groupBy: ["product_id"],
+    });
+
+    expect(".o_kanban_counter:last .o_animated_number").toHaveText("$ 3,722");
+});
+
 test("progress bar with monetary aggregate and multi currencies: quick create record", async () => {
     Partner._views["form,some_view_ref"] = `
         <form>
@@ -1816,7 +1843,8 @@ test("filtered column is reloaded when dragging out its last record", async () =
     expect(getKanbanRecordTexts(0)).toEqual(["4blip", "1yop"]);
     expect(getKanbanColumnTooltips(1)).toEqual(["1 blip", "1 Other"]);
     expect(getKanbanRecordTexts(1)).toEqual(["2blip", "3gnap"]);
-    expect.verifySteps(["web_save", "read_progress_bar", "web_search_read", "web_resequence"]);
+    // the column reload goes through the model mutex, which the move holds until the end
+    expect.verifySteps(["web_save", "read_progress_bar", "web_resequence", "web_search_read"]);
 });
 
 test.tags("desktop");
@@ -2315,7 +2343,7 @@ test("Correct values for progress bar with toggling filter and slow RPC", async 
 test.tags("desktop");
 test("[Offline] search in kanban with progressbar", async () => {
     expect.errors(2);
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
 
     await mountView({
         type: "kanban",
@@ -2372,5 +2400,11 @@ test("[Offline] search in kanban with progressbar", async () => {
     expect.verifyErrors([
         `Connection to "/web/dataset/call_kw/partner/web_read_group" couldn't be established`,
         `Connection to "/web/dataset/call_kw/partner/web_read_group" couldn't be established`,
+    ]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/read_progress_bar",
+        "offline: /web/dataset/call_kw/partner/web_read_group",
+        "offline: /web/dataset/call_kw/partner/read_progress_bar",
+        "offline: /web/dataset/call_kw/partner/web_read_group",
     ]);
 });

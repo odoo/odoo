@@ -1,39 +1,19 @@
-import { expirableStorage } from "@im_livechat/core/common/expirable_storage";
-import { Store } from "@mail/core/common/store_service";
-import { fields } from "@mail/model/export";
+import { Store } from "@mail/core/common/store_plugin";
 
 import { patch } from "@web/core/utils/patch";
 
-export const GUEST_TOKEN_STORAGE_KEY = "im_livechat_guest_token";
 /** @type {import("models").Store} */
 const StorePatch = {
-    setup() {
-        super.setup(...arguments);
-        this.activeVisitorLivechats = fields.Many("discuss.channel", {
-            inverse: "storeAsActiveVisitorLivechats",
-        });
-        expirableStorage.onChange(GUEST_TOKEN_STORAGE_KEY, (value) => (this.guest_token = value));
-        this.guest_token = fields.Attr(expirableStorage.getItem(GUEST_TOKEN_STORAGE_KEY), {
-            onUpdate() {
-                if (this.guest_token) {
-                    expirableStorage.setItem(GUEST_TOKEN_STORAGE_KEY, this.guest_token);
-                    this.store.env.services.bus_service.addChannel(
-                        `mail.guest_${this.guest_token}`
-                    );
-                    return;
-                }
-                expirableStorage.removeItem(GUEST_TOKEN_STORAGE_KEY);
-                this.store.env.services.bus_service.deleteChannel(`mail.guest_${this.guest_token}`);
-            },
-            eager: true,
-        });
-        this.livechat_rule = fields.One("im_livechat.channel.rule");
-        this.livechat_available = false;
-    },
-    onStarted() {
-        super.onStarted(...arguments);
-        if (this.guest_token) {
-            this.ensureInitialized();
+    async loadTranslationLanguages() {
+        if (this.translationLanguagesRequested) {
+            return;
+        }
+        this.translationLanguagesRequested = true;
+        try {
+            await this.fetchStoreData("/mail/message/translate/languages");
+        } finally {
+            // a failed request is made again the next time the languages are shown
+            this.translationLanguagesRequested = this.translationLanguages.length > 0;
         }
     },
 };

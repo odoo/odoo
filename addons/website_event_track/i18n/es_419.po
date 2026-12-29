@@ -9,9 +9,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
-"PO-Revision-Date: 2026-06-21 14:32+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"POT-Creation-Date: 2026-09-04 17:46+0000\n"
+"PO-Revision-Date: 2026-09-10 21:07+0000\n"
+"Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
 "odoo-master/website_event_track/es_419/>\n"
 "Language: es_419\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #. module: website_event_track
 #. odoo-python
@@ -44,6 +44,12 @@ msgstr "%(name)s de %(company)s"
 #: code:addons/website_event_track/models/event_track.py:0
 msgid "%(name)s, %(function)s at %(company)s"
 msgstr "%(name)s, %(function)s en %(company)s"
+
+#. module: website_event_track
+#. odoo-python
+#: code:addons/website_event_track/controllers/location_display.py:0
+msgid "%(start_time)s – %(end_time)s"
+msgstr "%(start_time)s – %(end_time)s"
 
 #. module: website_event_track
 #. odoo-python
@@ -158,6 +164,19 @@ msgstr ""
 "</div>"
 
 #. module: website_event_track
+#: model_terms:ir.ui.view,arch_db:website_event_track.event_track_location_display
+msgid ""
+"<i class=\"oi me-1 align-middle\" data-icon=\"link_off\" aria-"
+"hidden=\"true\"/>\n"
+"                <span>Last updated at</span>\n"
+"                <time/>"
+msgstr ""
+"<i class=\"oi me-1 align-middle\" data-icon=\"link_off\" aria-"
+"hidden=\"true\"/>\n"
+"                <span>Última actualización el</span>\n"
+"                <time/>"
+
+#. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.tracks_search
 msgid ""
 "<i class=\"oi oi-filled mx-2 text-muted\" data-icon=\"notifications\"/> "
@@ -170,6 +189,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_event_track.track_list_item
 msgid "<span class=\"d-none d-md-block\">&amp;bull;</span>"
 msgstr "<span class=\"d-none d-md-block\">&amp;bull;</span>"
+
+#. module: website_event_track
+#: model_terms:ir.ui.view,arch_db:website_event_track.event_event_view_form
+msgid "<span class=\"o_stat_text\">Track Locations</span>"
+msgstr ""
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_track_proposal
@@ -207,6 +231,15 @@ msgstr ""
 "<span class=\"o_wetrack_proposal_label_content\">Título de la plática</"
 "span>\n"
 "                                        <span>*</span>"
+
+#. module: website_event_track
+#: model_terms:ir.ui.view,arch_db:website_event_track.event_track_location_display_content
+msgid ""
+"<span class=\"o_wevent_location_display_live_badge d-inline-block align-"
+"middle me-2 bg-danger rounded-pill\"/>Live Now"
+msgstr ""
+"<span class=\"o_wevent_location_display_live_badge d-inline-block align-"
+"middle me-2 bg-danger rounded-pill\"/>En vivo"
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.agenda_online
@@ -1319,7 +1352,7 @@ msgstr "Construir una cabaña desde cero"
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__website_cta_url
 msgid "Button Target URL"
-msgstr "URL objetivo del botón"
+msgstr "URL de destino del botón"
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__website_cta_title
@@ -1391,6 +1424,11 @@ msgid "Color Index"
 msgstr "Índice de color"
 
 #. module: website_event_track
+#: model:ir.model.fields,field_description:website_event_track.field_event_event__location_display_upcoming_track_count
+msgid "Coming Up Sessions"
+msgstr ""
+
+#. module: website_event_track
 #. odoo-python
 #: code:addons/website_event_track/controllers/event_track.py:0
 msgid "Coming soon"
@@ -1400,6 +1438,11 @@ msgstr "Próximamente"
 #: model_terms:ir.ui.view,arch_db:website_event_track.tracks_display_cards
 msgid "Coming soon ..."
 msgstr "Próximamente..."
+
+#. module: website_event_track
+#: model_terms:ir.ui.view,arch_db:website_event_track.event_track_location_display_content
+msgid "Coming up"
+msgstr ""
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__company_id
@@ -1440,9 +1483,9 @@ msgid ""
 "information about a construction process and final result. Step by step "
 "simple explanation! Interested?"
 msgstr ""
-"¿Quiere construir una casa de madera? Vea este video para obtener más "
-"información sobre el proceso de construcción y ver el resultado final. La "
-"explicación lo guiará paso por paso de la manera más sencilla, ¿le interesa?"
+"¿Estás pensando en construir una casa de madera? Mira este video para "
+"conocer más sobre el proceso de construcción y ver el resultado final. ¡Una "
+"explicación sencilla paso a paso! ¿Te interesa?"
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__partner_id
@@ -1685,6 +1728,11 @@ msgid "Email*"
 msgstr "Correo electrónico*"
 
 #. module: website_event_track
+#: model_terms:ir.ui.view,arch_db:website_event_track.event_track_location_display_empty_state
+msgid "End of the day"
+msgstr "Al final del día"
+
+#. module: website_event_track
 #: model:ir.model,name:website_event_track.model_event_event
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__event_id
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_track_content
@@ -1793,7 +1841,7 @@ msgstr "Marcado como favorito"
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.session_topbar
 msgid "Favorites"
-msgstr "Favoritos"
+msgstr "Favoritas"
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.agenda_topbar
@@ -2309,6 +2357,16 @@ msgid "Location"
 msgstr "Ubicación"
 
 #. module: website_event_track
+#: model:ir.model.fields,field_description:website_event_track.field_event_event__location_display_background
+msgid "Location Display Background"
+msgstr ""
+
+#. module: website_event_track
+#: model:ir.model.fields,field_description:website_event_track.field_event_track_location__location_display_url
+msgid "Location Display Link"
+msgstr ""
+
+#. module: website_event_track
 #: model:event.track,name:website_event_track.event_7_track_13
 msgid "Log House Building"
 msgstr "Construcción de casas de madera"
@@ -2350,7 +2408,7 @@ msgstr ""
 #. module: website_event_track
 #: model:ir.model.fields,help:website_event_track.field_event_track__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Icono de Material Symbols, por ejemplo, checklist"
 
 #. module: website_event_track
 #: model:ir.model.fields.selection,name:website_event_track.selection__event_track__priority__1
@@ -2471,16 +2529,21 @@ msgid "No Track Visitors yet!"
 msgstr "Todavía no hay visitantes en la sesión."
 
 #. module: website_event_track
-#. odoo-javascript
-#: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
-msgid "No thanks"
+#: model_terms:ir.ui.view,arch_db:website_event_track.event_track_location_display_empty_state
+msgid "No talks today"
 msgstr ""
 
 #. module: website_event_track
 #. odoo-javascript
 #: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
+msgid "No thanks"
+msgstr "No, gracias"
+
+#. module: website_event_track
+#. odoo-javascript
+#: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
 msgid "No thanks & don't ask again"
-msgstr ""
+msgstr "No y no volver a preguntar"
 
 #. module: website_event_track
 #: model_terms:ir.actions.act_window,help:website_event_track.event_track_action_from_visitor
@@ -2505,6 +2568,16 @@ msgid "Note that colorless tags won't be available on the website."
 msgstr ""
 "Tome en cuenta que las etiquetas sin color no estarán disponibles desde el "
 "sitio web."
+
+#. module: website_event_track
+#: model_terms:ir.ui.view,arch_db:website_event_track.event_track_location_display_empty_state
+msgid "Nothing is scheduled in this room today."
+msgstr "Hoy no hay nada programado en esta sala."
+
+#. module: website_event_track
+#: model_terms:ir.ui.view,arch_db:website_event_track.event_track_location_display_content
+msgid "Nothing planned right now"
+msgstr "No hay nada planeado por el momento"
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__message_needaction_counter
@@ -2584,6 +2657,57 @@ msgid ""
 "You can activate a blog for each event allowing you to communicate on "
 "specific events. Visitors can subscribe to news to get informed."
 msgstr ""
+"Organiza eventos, capacitaciones y webinarios\n"
+"-------------------------------------\n"
+"\n"
+"### Planifica, promociona, vende y organiza\n"
+"\n"
+"Obtén funciones adicionales para cada evento: varias páginas, "
+"patrocinadores, diversas pláticas y formularios de propuesta para ellas, "
+"agenda, noticias relacionadas con el evento, documentos (diapositivas de las "
+"presentaciones) y menús específicos para el evento.\n"
+"\n"
+"Organiza tus sesiones\n"
+"--------------------\n"
+"\n"
+"### Desde la propuesta de la plática hasta su publicación\n"
+"\n"
+"Agrega un formulario de propuesta de pláticas a tus eventos para permitir "
+"que los visitantes envíen sus pláticas y datos de los ponentes. Organiza el "
+"proceso de validación de cada plática y programa todo con facilidad.\n"
+"\n"
+"La integración única del frontend y del backend de Odoo facilita la "
+"organización y la publicación. Diseña con mucha facilidad y profesionalidad "
+"las biografías de los ponentes y las descripciones de las pláticas.\n"
+"\n"
+"Agenda y lista de pláticas\n"
+"------------------------\n"
+"\n"
+"### Una interfaz muy eficaz\n"
+"\n"
+"Elabora una increíble agenda para cada evento que se publica en automático "
+"en tu sitio web. Deja que tus visitantes busquen y accedan con facilidad a "
+"las pláticas y las filtren por etiquetas, ubicaciones o ponentes.\n"
+"\n"
+"Gestiona a los patrocinadores\n"
+"---------------\n"
+"\n"
+"### Vende patrocinios y promociona a tus patrocinadores\n"
+"\n"
+"Agrega patrocinadores a tus eventos y publícalos por niveles (por ejemplo, "
+"bronce, plata, oro) en la parte inferior de todas las páginas del evento.\n"
+"\n"
+"Vende paquetes de patrocinio en línea a través de Comercio electrónico de "
+"Odoo para integrar todo el ciclo de ventas.\n"
+"\n"
+"Comunícate con eficacia\n"
+"-----------------------\n"
+"\n"
+"### Crea un blog para algunos eventos\n"
+"\n"
+"Puedes crear un blog para los eventos para comunicar información sobre "
+"eventos específicos. Los visitantes pueden suscribirse a las noticias para "
+"recibir información."
 
 #. module: website_event_track
 #: model:event.track,name:website_event_track.event_7_track_20
@@ -2883,7 +3007,7 @@ msgstr "Ponentes"
 #. module: website_event_track
 #: model:ir.module.module,summary:base.module_website_event_track
 msgid "Sponsors, Tracks, Agenda, Event News"
-msgstr ""
+msgstr "Patrocinadores, sesiones, agenda y noticias de eventos"
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__stage_id
@@ -3006,7 +3130,17 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_event_track/static/src/xml/event_track_proposal_templates.xml:0
 msgid "Thank you for your proposal."
-msgstr "Gracias por su propuesta."
+msgstr "Gracias por tu propuesta."
+
+#. module: website_event_track
+#: model_terms:ir.ui.view,arch_db:website_event_track.event_track_location_display_empty_state
+msgid "Thanks for joining us."
+msgstr "Gracias por acompañarnos."
+
+#. module: website_event_track
+#: model_terms:ir.ui.view,arch_db:website_event_track.event_track_location_display_empty_state
+msgid "That’s all for today"
+msgstr "Eso es todo por hoy"
 
 #. module: website_event_track
 #: model:ir.model.fields,help:website_event_track.field_event_track__website_absolute_url
@@ -3030,6 +3164,11 @@ msgstr "La nueva estrategia de marketing"
 #: model:event.track,name:website_event_track.event_track5
 msgid "The new way to promote your creations"
 msgstr "La nueva manera de promocionar sus creaciones"
+
+#. module: website_event_track
+#: model_terms:ir.ui.view,arch_db:website_event_track.event_track_location_display_content
+msgid "The next session will begin shortly."
+msgstr "La próxima sesión comenzará pronto."
 
 #. module: website_event_track
 #. odoo-python
@@ -3166,6 +3305,12 @@ msgid "Today Activities"
 msgstr "Actividades de hoy"
 
 #. module: website_event_track
+#. odoo-python
+#: code:addons/website_event_track/controllers/location_display.py:0
+msgid "Tomorrow · %(date_label)s"
+msgstr ""
+
+#. module: website_event_track
 #: model:event.track,name:website_event_track.event_7_track_22
 msgid "Tools for the Woodworking Beginner"
 msgstr "Herramientas para los que apenas comiencen a trabajar con la madera"
@@ -3221,6 +3366,8 @@ msgid "Track End Date"
 msgstr "Fecha final de la sesión"
 
 #. module: website_event_track
+#. odoo-python
+#: code:addons/website_event_track/models/event_event.py:0
 #: model:ir.ui.menu,name:website_event_track.menu_event_track_location
 msgid "Track Locations"
 msgstr "Ubicación de las sesiones"
@@ -3228,7 +3375,7 @@ msgstr "Ubicación de las sesiones"
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_type_view_form_inherit_track
 msgid "Track Proposals Menu Item"
-msgstr "Elemento del menú de propuestas para sesiones"
+msgstr "Elemento del menú de propuestas de sesiones"
 
 #. module: website_event_track
 #: model:mail.message.subtype,name:website_event_track.mt_track_ready
@@ -3562,7 +3709,7 @@ msgstr "Imagen Open Graph del sitio web"
 #. module: website_event_track
 #: model:event.track,name:website_event_track.event_7_track_10
 msgid "Welcome to Day 2"
-msgstr "Bienvenido al día 2"
+msgstr "Te damos la bienvenida al día 2"
 
 #. module: website_event_track
 #: model:event.track,name:website_event_track.event_7_track_1
@@ -3680,6 +3827,7 @@ msgstr "horas"
 
 #. module: website_event_track
 #. odoo-python
+#: code:addons/website_event_track/models/event_event.py:0
 #: code:addons/website_event_track/models/event_track.py:0
 msgid "id"
 msgstr "ID"

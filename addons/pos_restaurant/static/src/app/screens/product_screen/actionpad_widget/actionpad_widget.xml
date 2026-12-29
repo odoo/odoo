@@ -24,7 +24,7 @@
                     t-if="!this.currentOrder.isDirectSale and categoryChangesData.length"
                     t-att-disabled="this.doSubmitOrder.status === 'loading'"
                 >
-                    <div t-if="!(this.pos.isSmallProductScreen or categoryChangesData.length > 2) or (!categoryChangesData.length and this.pos.isSmallProductScreen)" class="text-truncate text-start">Send</div>
+                    <div t-if="!(this.pos.ui.isMedium() or categoryChangesData.length > 2) or (!categoryChangesData.length and this.pos.ui.isMedium())" class="text-truncate text-start">Send</div>
                     <div t-attf-class="{{ !(categoryChangesData.length > 2) ? 'd-flex flex-column align-items-end gap-1' : 'row row-cols-2 g-1 gx-2' }} {{ categoryChangesData &gt; 4 ? 'mt-n3' : ''}}">
                         <t t-if="categoryChangesData.length">
                             <t t-foreach="categoryChangesData" t-as="categoryCountLine"  t-key="categoryCountLine_index">
@@ -48,9 +48,9 @@
                     <span t-out="this.fireCourseBtnText"></span>
                 </button>
                 <button
-                    class="button w-50 btn btn-secondary btn-lg d-flex flex-row align-items-center justify-content-center"
+                    class="reprint-btn button w-50 btn btn-secondary btn-lg d-flex flex-row align-items-center justify-content-center"
                     t-on-click="() => this.doReprintOrder.call()"
-                    t-elif="!this.ui.isSmall and this.pos.ticketPrinter.hasPreparationPrinters and this.currentOrder.lastPrints.length"
+                    t-elif="!this.pos.ui.isMedium() and this.pos.ticketPrinter.hasPreparationPrinters and this.currentOrder.prep_order_ids.length"
                     t-att-disabled="this.doReprintOrder.status === 'loading'">
                     Reprint
                 </button>
@@ -92,6 +92,7 @@
                     </button>
                 </t>
                 <button t-if="!this.currentOrder.isEmpty() and this.pos.numpadMode != 'table'"
+                    t-att-disabled="this.pos.accessRight.disableClickPayment"
                     t-on-click="() => this.pos.pay()"
                     class="button pay-order-button pay-order-button-restaurant btn btn-lg w-50"
                     t-attf-class="{{ this.highlightPay ? 'highlight btn-primary' : 'btn-secondary' }}"

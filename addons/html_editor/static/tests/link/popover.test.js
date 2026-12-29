@@ -9,6 +9,7 @@ import { getContent, setContent, setSelection } from "../_helpers/selection";
 import { expectElementCount } from "../_helpers/ui_expectations";
 import { insertText } from "../_helpers/user_actions";
 import { execCommand } from "../_helpers/userCommands";
+import { expandToolbar } from "../_helpers/toolbar";
 
 describe("should open a popover", () => {
     test("should open a popover when the selection is inside a link and close outside of a link", async () => {
@@ -57,6 +58,19 @@ describe("should open a popover", () => {
         await expectElementCount(".o-we-linkpopover", 1);
         expect(".o_we_label_link").toHaveValue("link");
         expect(".o_we_href_input_link").toHaveValue("");
+    });
+    test("link popover inputs and upload button should have an accessible name", async () => {
+        await setupEditor("<p>this is a <a>li[]nk</a></p>");
+        await expectElementCount(".o-we-linkpopover", 1);
+        expect("label[for='o_we_label_link'] svg").toHaveAttribute("role", "img");
+        expect("label[for='o_we_label_link'] svg title").toHaveText("Label");
+        expect("label[for='o_linkpopover_url'] .oi").toHaveAttribute("role", "img");
+        expect("label[for='o_linkpopover_url'] .oi").toHaveAttribute("aria-label", "URL");
+        expect(".o-we-linkpopover button:has(.oi[data-icon='upload'])").toHaveAttribute(
+            "aria-label",
+            "Upload a file"
+        );
+        expect(".o-we-linkpopover .oi[data-icon='upload']").toHaveAttribute("aria-hidden", "true");
     });
     test("link popover should have buttons for link operation when the link has href", async () => {
         await setupEditor('<p>this is a <a href="http://test.test/">li[]nk</a></p>');
@@ -252,6 +266,19 @@ describe("popover should edit,copy,remove the link", () => {
             '<p>this is a <a href="http://test.com/">li[]nk</a></p>'
         );
     });
+    test("link popover should hide the url input of a link with a t-attf-href", async () => {
+        const { el } = await setupEditor(
+            '<p>this is a <a t-attf-href="/web/login?auth_login={{object.email}}">li[]nk</a></p>'
+        );
+        await waitFor(".o-we-linkpopover");
+        expect(".o_we_label_link").toBeVisible();
+        expect(".o_we_href_input_link").not.toBeVisible();
+
+        await contains(".o-we-linkpopover input.o_we_label_link").edit("new");
+        const link = el.querySelector("a");
+        expect(link).toHaveText("new");
+        expect(link).toHaveAttribute("t-attf-href", "/web/login?auth_login={{object.email}}");
+    });
     test("after clicking on remove button, the link element should be unwrapped", async () => {
         const { el } = await setupEditor('<p>this is a <a href="http://test.com/">li[]nk</a></p>');
         await waitFor(".o-we-linkpopover");
@@ -284,6 +311,45 @@ describe("popover should edit,copy,remove the link", () => {
         expect(cleanLinkArtifacts(getContent(el))).toBe(
             '<p>this is a <a class="text-wrap o_link_in_selection" href="http://test.com/">linknew[]</a></p>'
         );
+    });
+    test("after edit the label of a formatted link, its format should be kept", async () => {
+        const { el } = await setupEditor(
+            '<p>this is a <a href="http://test.com/"><s>li[]nk</s></a></p>'
+        );
+        await waitFor(".o-we-linkpopover");
+        await click(".o_we_edit_link");
+
+        await contains(".o-we-linkpopover input.o_we_label_link").fill("new");
+        await click(".o_we_apply_link");
+        expect(cleanLinkArtifacts(getContent(el))).toBe(
+            '<p>this is a <a href="http://test.com/"><s>linknew[]</s></a></p>'
+        );
+    });
+    test("after edit the label of a link with several formats, its whole label should be replaced", async () => {
+        const { el } = await setupEditor(
+            '<p>this is a <a href="http://test.com/"><s>li</s>n[]k</a></p>'
+        );
+        await waitFor(".o-we-linkpopover");
+        await click(".o_we_edit_link");
+
+        await contains(".o-we-linkpopover input.o_we_label_link").edit("new");
+        await click(".o_we_apply_link");
+        expect(cleanLinkArtifacts(getContent(el))).toBe(
+            '<p>this is a <a href="http://test.com/">new[]</a></p>'
+        );
+    });
+    test("applying a link whose text contains template line breaks should not add <br> in the link", async () => {
+        const { el } = await setupEditor(`<p><a href="http://test.com/">
+    Go to My Acc[]ount
+</a></p>`);
+        await waitFor(".o-we-linkpopover");
+        await click(".o_we_edit_link");
+        await waitFor(".o_we_apply_link");
+        await click(".o_we_apply_link");
+        expect(el.querySelector("a br")).toBe(null);
+        expect(cleanLinkArtifacts(getContent(el))).toBe(`<p><a href="http://test.com/">
+    Go to My Acc[]ount
+</a></p>`);
     });
     test("when the label is empty, it should be set as the URL", async () => {
         const { el } = await setupEditor('<p>this is a <a href="http://test.com/">li[]nk</a></p>');
@@ -651,7 +717,7 @@ describe("popover should show link preview", () => {
             link_preview_name: "Task name | Project name",
         }));
         onRpc("/odoo/project/1/tasks/8", () => "");
-        const { editor } = await setupEditor(`<p>[]</p>`, {
+        const { editor } = await setupEditor(`<p>[]<br></p>`, {
             config: {
                 allowStripDomain: false,
             },
@@ -749,6 +815,9 @@ describe("popover for file uploads", () => {
     });
 
     test("direct download option works as expected", async () => {
+        onRpc("ir.attachment", "read", () => [
+            { name: "file.txt", mimetype: "text/plain", type: "binary" },
+        ]);
         const { editor } = await setupEditor("<p>[]<br></p>", {
             config: { allowTargetBlank: true },
         });
@@ -793,6 +862,95 @@ describe("popover for file uploads", () => {
         );
         const favIcon = await waitFor(".o_we_preview_favicon span.o_image");
         expect(favIcon).toHaveAttribute("data-mimetype", "text/plain");
+    });
+
+    test("popover in preview mode should not crash when attachment was deleted", async () => {
+        onRpc("ir.attachment", "read", () => []);
+        await setupEditor(
+            '<p><a href="/web/content/1?download=true&unique=123">file.txt[]</a></p>',
+            {
+                config: { allowTargetBlank: true },
+            }
+        );
+        await waitFor(".o-we-linkpopover");
+        expect(".o_we_url_link").toHaveText("file.txt");
+        await click(".o_we_edit_link");
+        await waitFor(".o_we_href_input_link");
+        expect(".direct-download-option").toHaveCount(0);
+    });
+
+    test("updating the file name updates the link URL in popover to include the filename in the path", async () => {
+        onRpc("ir.attachment", "read", () => [{ name: "abc", mimetype: "text/plain" }]);
+        const { el, editor } = await setupEditor(
+            '<p><span class="o_file_box"><a href="/web/content/1?download=true&unique=123">abc[]</a></span></p>'
+        );
+        await waitFor(".o-we-linkpopover");
+        expect(".o_we_url_link").toHaveAttribute(
+            "href",
+            "/web/content/1/abc?download=true&unique=123"
+        );
+
+        await insertText(editor, "def");
+        const link = el.querySelector("a");
+        link.dispatchEvent(new KeyboardEvent("keyup"));
+        await animationFrame();
+        expect(".o_we_url_link").toHaveAttribute(
+            "href",
+            "/web/content/1/abcdef?download=true&unique=123"
+        );
+    });
+
+    test("updating file name in file box appends extension to link URL if missing", async () => {
+        onRpc("ir.attachment", "read", () => [{ name: "report.pdf", mimetype: "application/pdf" }]);
+        const { el } = await setupEditor(
+            '<p><span class="o_file_box" data-extension="pdf"><a href="/web/content/1?download=true&unique=123">report.pdf[]</a></span></p>'
+        );
+        await waitFor(".o-we-linkpopover");
+        expect(".o_we_url_link").toHaveAttribute(
+            "href",
+            "/web/content/1/report.pdf?download=true&unique=123"
+        );
+
+        const link = el.querySelector("a");
+        link.textContent = "my_report";
+        link.dispatchEvent(new KeyboardEvent("keyup"));
+        await animationFrame();
+        expect(".o_we_url_link").toHaveAttribute(
+            "href",
+            "/web/content/1/my_report.pdf?download=true&unique=123"
+        );
+    });
+
+    test("updating file name in file box does not duplicate extension if already present", async () => {
+        onRpc("ir.attachment", "read", () => [{ name: "report.pdf", mimetype: "application/pdf" }]);
+        const { el } = await setupEditor(
+            '<p><span class="o_file_box" data-extension="pdf"><a href="/web/content/1?download=true&unique=123">report.pdf[]</a></span></p>'
+        );
+        await waitFor(".o-we-linkpopover");
+
+        const link = el.querySelector("a");
+        link.textContent = "my_report.pdf";
+        link.dispatchEvent(new KeyboardEvent("keyup"));
+        await animationFrame();
+        expect(".o_we_url_link").toHaveAttribute(
+            "href",
+            "/web/content/1/my_report.pdf?download=true&unique=123"
+        );
+    });
+
+    test("popover in preview mode correctly fetches metadata for URL with filename", async () => {
+        onRpc("ir.attachment", "read", ({ args }) => {
+            expect(args[0]).toEqual([1]);
+            return [{ id: 1, name: "report.pdf", mimetype: "application/pdf", type: "binary" }];
+        });
+        await setupEditor(
+            '<p><a href="/web/content/1/report.pdf?download=true&unique=123">report.pdf[]</a></p>',
+            {
+                config: { allowTargetBlank: true },
+            }
+        );
+        const favIcon = await waitFor(".o_we_preview_favicon span.o_image");
+        expect(favIcon).toHaveAttribute("data-mimetype", "application/pdf");
     });
 
     test("should not insert attachment as link if popover is discarded during file upload", async () => {
@@ -873,6 +1031,8 @@ describe("popover with empty URL", () => {
         await expectElementCount(".o-we-linkpopover", 1);
     });
     test("should close the popover and create a link with href '#' when URL is empty and clicking outside", async () => {
+        onRpc("/web/tests", () => "");
+        onRpc("/html_editor/link_preview_internal", () => ({}));
         const { editor, el } = await setupEditor("<p>ab[]</p>");
         await insertText(editor, "/link");
         await animationFrame();
@@ -900,6 +1060,8 @@ describe("popover with empty URL", () => {
         expect(getContent(el)).toBe('<p>[]ab\ufeff<a href="#">\ufefflabel\ufeff</a>\ufeff</p>');
     });
     test("should close the popover and fallback href to '#' on empty URL when clicking outside", async () => {
+        onRpc("/web/tests", () => "");
+        onRpc("/html_editor/link_preview_internal", () => ({}));
         const { el } = await setupEditor("<p>[abc]</p>");
         await waitFor(".o-we-toolbar");
         await click(".o-we-toolbar [data-icon='link']");
@@ -1109,11 +1271,63 @@ test("Should should show link popover without edit", async () => {
     expectElementCount(".o_we_edit_link", 0);
 });
 
-test("Should open link popover in read only mode when link is not editable", async () => {
+test("Should open link popover in read only mode when link is not editable (1)", async () => {
     onRpc("/html_editor/link_preview_internal", () => ({}));
     onRpc("/link", () => ({}));
-    await setupEditor('<p><a contenteditable="false" href="/link">link</a></p>');
-    await click(queryOne(`a[contenteditable="false"]`));
+    const { el } = await setupEditor('<p><a contenteditable="false" href="/link">link</a></p>');
+    setSelection({ anchorNode: el.querySelector("a"), anchorOffset: 1 });
     await waitFor(".o-we-linkpopover");
     expect(".o_we_edit_link").toHaveCount(0);
+});
+
+test("Should open link popover in read only mode when link is not editable (2)", async () => {
+    onRpc("/html_editor/link_preview_internal", () => ({}));
+    onRpc("/link", () => ({}));
+    const { el } = await setupEditor(
+        '<p contenteditable="false"><a href="/link"><span contenteditable="false">link</span></a></p>'
+    );
+    setSelection({ anchorNode: el.querySelector("span"), anchorOffset: 0 });
+    await waitFor(".o-we-linkpopover");
+    expect(".o_we_edit_link").toHaveCount(0);
+});
+
+test("Should change selection when clicking inside a contenteditable under non editable link", async () => {
+    onRpc("/html_editor/link_preview_internal", () => ({}));
+    onRpc("/link", () => ({}));
+    const { el } = await setupEditor(
+        '<p><a contenteditable="false" href="/link"><span contenteditable="true">abc</span></a></p>'
+    );
+    setSelection({ anchorNode: el.querySelector("span"), anchorOffset: 1 });
+    await click(queryOne(`a[contenteditable="false"]`));
+    await waitFor(".o-we-linkpopover");
+    expect(getContent(el)).toBe(
+        '<p><a contenteditable="false" href="/link"><span contenteditable="true">abc[]</span></a></p>'
+    );
+});
+
+test("when editing the link url of a whole block, the popover should not reposition", async () => {
+    const { el } = await setupEditor("<p>[Hello]</p>");
+    await waitFor(".o-we-toolbar");
+    await expandToolbar();
+    await click(`.o-we-toolbar button[name="link"]`);
+    await animationFrame();
+    await waitFor(".o-we-linkpopover");
+    const popoverEl = queryOne(".o-we-linkpopover").parentElement;
+    const initialPopoverBox = popoverEl.getBoundingClientRect();
+
+    queryOne(".o-we-linkpopover input.o_we_href_input_link").focus();
+    await fill("test.com");
+    await animationFrame();
+    const newPopoverBox = popoverEl.getBoundingClientRect();
+
+    // Once the link is created, the popover is anchored to the block
+    // instead of the selected text: allow the small vertical gap.
+    expect(newPopoverBox.top).toBeCloseTo(initialPopoverBox.top, { margin: 10 });
+    expect(Math.floor(newPopoverBox.left)).toBe(Math.floor(initialPopoverBox.left));
+
+    await waitFor(".o_we_apply_link:not([disabled])");
+    await click(".o_we_apply_link");
+    expect(cleanLinkArtifacts(getContent(el))).toBe(
+        '<p><a href="https://test.com">Hello[]</a></p>'
+    );
 });

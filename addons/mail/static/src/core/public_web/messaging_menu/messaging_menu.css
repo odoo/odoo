@@ -1,0 +1,131 @@
+.o-mail-MessagingMenu {
+    background-color: var(--o-view-background-color);
+
+    &.o-cards {
+        background-color: var(--o-webclient-background-color);
+
+        .o-mail-MessagingMenu-searchContainer,
+        .o-mail-MessagingMenu-tabContent > * {
+            align-self: center;
+            width: 100%;
+            max-width: 768px;
+        }
+
+        .o-mail-MessagingMenu-tabContent {
+            padding-bottom: var(--o-bs-spacer-3);
+        }
+    }
+}
+
+.o-mail-NotificationItem-counterArea:not(:empty) {
+    height: 25px;
+    min-width: 25px;
+    min-height: 25px;
+    /* Center the counter on the preview line rather than on the whole row. */
+    margin-top: calc((var(--mail-NotificationItem-lineHeight) - 25px) * 0.5);
+}
+
+.o-mail-MessagingMenuItem:hover .o-mail-MessagingMenu-actions,
+.o-mail-MessagingMenu-actions:has(button[aria-expanded="true"]) {
+    display: flex !important;
+}
+
+.o-mail-MessagingMenu-tabCounter {
+    left: auto;
+    right: calc(50% - var(--o-badge-min-width) * 1.5);
+    transform: translate(0, 25%);
+}
+
+.o-mail-MessagingMenu-navbar {
+    --o-mail-MessagingMenu-navbarPaddingY: calc((var(--o-bs-spacer-2) + var(--o-bs-spacer-3)) / 2);
+    padding-block: var(--o-mail-MessagingMenu-navbarPaddingY);
+    background-color: var(--o-webclient-background-color);
+    width: 4.5rem;
+}
+
+.o-mail-MessagingMenu-filters {
+    overflow-x: auto;
+}
+
+.o-mail-MessagingMenu-filter {
+    --btn-hover-color: var(--o-bs-body-color);
+    --btn-hover-bg: var(--mail-MessagingMenu-filterHoverBg, var(--gray-200));
+    --btn-border-color: var(--mail-MessagingMenu-filterBorderColor, var(--o-bs-border-color));
+    --btn-hover-border-color: var(--mail-MessagingMenu-filterBorderColor, var(--o-bs-border-color));
+
+    &:not(.o-active):hover {
+        color: var(--btn-hover-color) !important; /* over the resting .text-muted */
+    }
+
+    &.o-active {
+        --btn-color: var(--o-enterprise-action-color);
+        --btn-hover-color: var(--o-enterprise-action-color);
+        --btn-bg: color-mix(in srgb, var(--o-enterprise-action-color) calc(var(--mail-MessagingMenu-filterActiveBgOpacity, 0.12) * 100%), transparent);
+        --btn-hover-bg: color-mix(in srgb, var(--o-enterprise-action-color) calc(var(--mail-MessagingMenu-filterActiveBgOpacity, 0.12) * 100%), transparent);
+        --btn-border-color: color-mix(in srgb, var(--o-enterprise-action-color) calc(var(--mail-MessagingMenu-filterActiveBorderOpacity, 0.35) * 100%), transparent);
+        --btn-hover-border-color: color-mix(in srgb, var(--o-enterprise-action-color) calc(var(--mail-MessagingMenu-filterActiveBorderOpacity, 0.35) * 100%), transparent);
+    }
+}
+
+.o-mail-MessagingMenu-searchRow {
+    /* Keep the quick-action toggle button on its plain primary color while its */
+    /* dropdown is open, instead of Bootstrap's pale ".show" active shade. */
+    .btn-primary.show {
+        --btn-active-bg: var(--btn-bg);
+        --btn-active-color: var(--btn-color);
+    }
+}
+
+.o-mail-MessagingMenu-tab {
+    --mail-MessagingMenu-tabLabelOpacity: .65;
+
+    &:hover {
+        --mail-MessagingMenu-tabLabelOpacity: 1;
+
+        .o-mail-MessagingMenu-tabIcon {
+            background: var(--gray-200);
+        }
+    }
+
+    &.active {
+        --btn-active-color: var(--o-enterprise-action-color);
+        --mail-MessagingMenu-tabLabelOpacity: 1;
+
+        .o-mail-MessagingMenu-tabIcon {
+            background: var(--o-component-active-bg);
+            color: var(--o-enterprise-action-color);
+            outline: var(--border-width) solid color-mix(in srgb, var(--o-enterprise-action-color) 15%, transparent);
+            outline-offset: calc(var(--o-bs-border-width) * -1);
+        }
+    }
+
+    .o-mail-MessagingMenu-tabIcon {
+        width: calc(var(--o-bs-spacer) * 3);
+    }
+}
+
+.o-mail-MessagingMenu-tabLabel {
+    opacity: var(--mail-MessagingMenu-tabLabelOpacity);
+}
+
+.o-mail-MessagingMenu-dropdownMenu {
+    max-width: 250px !important;
+
+    .o_bottom_sheet & {
+        max-width: none !important;
+    }
+}
+
+.o-mail-MessagingMenu-filter,
+.o-mail-MessagingMenu-searchRow button,
+.o-mail-MessagingMenu-searchRow input,
+.o-mail-MessagingMenu-tab {
+    &:focus-visible {
+        box-shadow: none;
+    }
+
+    &.focus:focus-visible, .o-mail-Discuss &:focus-visible {
+        outline: var(--border-width) solid var(--o-enterprise-action-color) !important;
+        outline-offset: calc(var(--border-width) * -1);
+    }
+}

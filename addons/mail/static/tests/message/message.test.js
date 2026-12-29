@@ -4,11 +4,10 @@ import { tripleClick } from "@html_editor/../tests/_helpers/user_actions";
 import { mailChatterMessageActionsInvisibleWhenNotHovered } from "@mail/../tests/mail_shared_tests";
 import {
     click,
-    contains,
+    contains as mailContains,
     defineMailModels,
     focus,
     hover,
-    insertText,
     listenStoreFetch,
     onRpcBefore,
     openDiscuss,
@@ -23,30 +22,41 @@ import {
     MENU_ACTIVE_IDS,
 } from "@mail/../tests/mail_test_helpers";
 import { htmlInsertText } from "@mail/../tests/mail_test_helpers_html";
+import {
+    containsSelectionInComposer,
+    containsTextInComposer,
+    insertTextInComposer,
+} from "@mail/../tests/mail_test_helpers_composer";
+import { mail_store } from "@mail/../tests/mock_server/mail_mock_server";
 import { MailMessage } from "@mail/../tests/mock_server/mock_models/mail_message";
+import { Store } from "@mail/../tests/mock_server/store";
+import { Gif } from "@mail/core/common/gif";
 import { Message } from "@mail/core/common/message";
 import { LONG_PRESS_DELAY } from "@mail/utils/common/hooks";
-import { describe, expect, test } from "@odoo/hoot";
+import { describe, expect, queryAll, test } from "@odoo/hoot";
 import {
     animationFrame,
     leave,
+    manuallyDispatchProgrammaticEvent,
     pointerDown,
     press,
     queryFirst,
     rightClick,
     waitFor,
+    waitForNone,
 } from "@odoo/hoot-dom";
-import { advanceTime, mockDate, mockTouch, mockUserAgent, tick } from "@odoo/hoot-mock";
+import { advanceTime, mockDate, mockTouch, mockUserAgent } from "@odoo/hoot-mock";
 import {
-    contains as webContains,
+    contains,
     Command,
+    MockServer,
     mockService,
-    patchWithCleanup,
+    mountWithCleanup,
     serverState,
     withUser,
     getService,
 } from "@web/../tests/web_test_helpers";
-import { browser } from "@web/core/browser/browser";
+import { patch } from "@web/core/utils/patch";
 import { deserializeDateTime } from "@web/core/l10n/dates";
 import { user } from "@web/core/user";
 import { getOrigin, url } from "@web/core/utils/urls";
@@ -76,14 +86,14 @@ test("Start edition on click edit", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await contains(".o-mail-Message .o-mail-Composer-input", { value: "Hello world" });
+    await mailContains(".o-mail-Message .o-mail-Composer-html", { textContent: "Hello world" });
     await click("button:text('cancel')");
-    await contains(".o-mail-Message .o-mail-Composer-input", { count: 0 });
+    await waitForNone(".o-mail-Message .o-mail-Composer-html");
 });
 
-test.tags("html composer");
 test("edit a message with styling keeps the styling", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
@@ -99,14 +109,15 @@ test("edit a message with styling keeps the styling", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    const composerService = getService("mail.composer");
-    composerService.setHtmlComposer();
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await contains(".o-mail-Composer-html.odoo-editor-editable strong:contains('Hello world')");
+    await waitFor(
+        ".o-mail-Composer-html.odoo-editor-editable strong:contains('Hello world'):count(1)"
+    );
 });
 
-test.tags("html composer");
+test.tags("advanced composer");
 test("edit a message styling", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
@@ -121,13 +132,11 @@ test("edit a message styling", async () => {
         message_type: "comment",
     });
     await start();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
-    const composerService = getService("mail.composer");
-    composerService.setHtmlComposer();
-    await contains(".o-mail-Message[data-persistent] strong:contains(Hello world)", { count: 1 });
-    await contains(".o-mail-Message[data-persistent] em:contains(Hello world)", {
-        count: 0,
-    });
+    await waitFor(".o-mail-Message[data-persistent] strong:contains(Hello world):count(1)");
+    await waitForNone(".o-mail-Message[data-persistent] em:contains(Hello world)");
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
     await focus(".o-mail-Message .o-mail-Composer-html.odoo-editor-editable");
@@ -141,11 +150,9 @@ test("edit a message styling", async () => {
     await press("Control+b");
     await press("Control+i");
     await click(".o-mail-Message button:text('save')");
-    await contains(".o-mail-Message[data-persistent] strong:contains(Hello world)", { count: 0 });
-    await contains(".o-mail-Message[data-persistent] em:contains(Hello world)", {
-        count: 1,
-    });
-    await contains(".o-mail-Message-content:text('Hello world (edited)')");
+    await waitForNone(".o-mail-Message[data-persistent] strong:contains(Hello world)");
+    await waitFor(".o-mail-Message[data-persistent] em:contains(Hello world):count(1)");
+    await waitFor(".o-mail-Message-content:text('Hello world (edited)'):count(1)");
 });
 
 test("Can only edit one message at a time", async () => {
@@ -169,21 +176,23 @@ test("Can only edit one message at a time", async () => {
     ]);
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message:has(:text('Goodbye!'))");
     await click(".o-mail-Message [title='Expand']", {
         parent: [".o-mail-Message:has(:text('Goodbye!'))"],
     });
-    await click(".o-dropdown-item:text('Edit')");
-    await contains(".o-mail-Composer-input", { value: "Goodbye!" });
+    await contains(".o-dropdown-item:text('Edit'):count(1)").click();
+    await mailContains(".o-mail-Composer-html", { textContent: "Goodbye!" });
+    await hover(".o-mail-Message:has(:text('Hello!'))");
     await click(".o-mail-Message [title='Expand']", {
         parent: [".o-mail-Message:has(:text('Hello!'))"],
     });
-    await click(".o-dropdown-item:text('Edit')");
-    await contains(".o-mail-Message .o-mail-Composer-input", { count: 1 });
-    await contains(".o-mail-Composer-input", { value: "Hello!" });
-    await focus(".o-mail-Composer-input", { value: "" });
+    await contains(".o-dropdown-item:text('Edit'):count(1)").click();
+    await waitFor(".o-mail-Message .o-mail-Composer-html:count(1)");
+    await mailContains(".o-mail-Composer-html", { textContent: "Hello!" });
+    await focus(".o-mail-Composer-html", { textContent: "" });
     await press("ArrowUp");
-    await contains(".o-mail-Message .o-mail-Composer-input", { count: 1 });
-    await contains(".o-mail-Composer-input", { value: "Goodbye!" });
+    await waitFor(".o-mail-Message .o-mail-Composer-html:count(1)");
+    await mailContains(".o-mail-Composer-html", { textContent: "Goodbye!" });
 });
 
 test("Edit message (mobile)", async () => {
@@ -202,18 +211,21 @@ test("Edit message (mobile)", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message");
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:contains('Edit')");
-    await contains(".o-mail-Message.o-editing .o-mail-Composer-input", { value: "Hello world" });
+    await containsTextInComposer(".o-mail-Message.o-editing .o-mail-Composer", "Hello world");
     await click("button:text('Discard editing')");
-    await contains(".o-mail-Message.o-editing .o-mail-Composer", { count: 0 });
-    await contains(".o-mail-Message-content:text('Hello world')");
+    await waitForNone(".o-mail-Message.o-editing .o-mail-Composer");
+    await waitFor(".o-mail-Message-content:text('Hello world'):count(1)");
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:contains('Edit')");
-    await insertText(".o-mail-Message .o-mail-Composer-input", "edited message", { replace: true });
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", "edited message", {
+        replace: true,
+    });
     await click(".o-mail-Message [data-icon='send']");
-    await contains(".o-mail-Message-content:text('edited message (edited)')");
+    await waitFor(".o-mail-Message-content:text('edited message (edited)'):count(1)");
 });
 
 test("Can add reaction to a message on an ipad", async () => {
@@ -234,12 +246,12 @@ test("Can add reaction to a message on an ipad", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message");
+    await waitFor(".o-mail-Message:count(1)");
     await pointerDown(".o-mail-Message");
     await advanceTime(LONG_PRESS_DELAY);
     await click("button:contains('Add a Reaction')");
     await click(".o-EmojiPicker-content .o-Emoji:contains('😀')");
-    await contains(".o-mail-MessageReaction:contains('😀 1')");
+    await waitFor(".o-mail-MessageReaction:contains('😀 1'):count(1)");
 });
 
 test("Editing message keeps the mentioned roles", async () => {
@@ -248,17 +260,18 @@ test("Editing message keeps the mentioned roles", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     await start();
     await openDiscuss(channelId);
-    await insertText(".o-mail-Composer-input", "@");
+    await insertTextInComposer(".o-mail-Composer", "@");
     await click(".o-mail-Composer-suggestion strong", { text: "admin" });
     await press("Enter");
-    await contains(".o-mail-Message .o-discuss-mention", { text: "@admin" });
+    await mailContains(".o-mail-Message .o-discuss-mention", { text: "@admin" });
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await contains(".o-mail-Message .o-mail-Composer-input", { value: "@admin" });
-    await insertText(".o-mail-Message .o-mail-Composer-input", "@admin edit", { replace: true });
+    await containsTextInComposer(".o-mail-Message .o-mail-Composer", "\uFEFF@admin\uFEFF");
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", " edit");
     await click(".o-mail-Message button", { text: "save" });
-    await contains(".o-mail-Message-content", { text: "@admin edit (edited)" });
-    await contains(".o-mail-Message .o-discuss-mention", { text: "@admin" });
+    await mailContains(".o-mail-Message-content", { text: "@admin edit (edited)" });
+    await mailContains(".o-mail-Message .o-discuss-mention", { text: "@admin" });
 });
 
 async function canEditMessageCommentInChatter({ isMacOS = false } = {}) {
@@ -276,41 +289,46 @@ async function canEditMessageCommentInChatter({ isMacOS = false } = {}) {
     }
     await start();
     await openFormView("res.partner", partnerId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await contains(".o-mail-Message .o-mail-Composer.o-focused");
-    await webContains(".o-mail-Message .o-mail-Composer-input").edit("edited message");
+    await waitFor(".o-mail-Message .o-mail-Composer.o-focused:count(1)");
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", "edited message", {
+        replace: true,
+    });
     await click(".o-mail-Message button:text('save')");
-    await contains(".o-mail-Message-content:text('edited message (edited)')");
+    await waitFor(".o-mail-Message-content:text('edited message (edited)'):count(1)");
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await contains(
-        `.o-mail-Message:contains('Press ESC to cancel, ${isMacOS ? "CMD" : "CTRL"}-Enter to save')`
+    await waitFor(
+        `.o-mail-Message:contains('Press ESC to cancel, ${
+            isMacOS ? "CMD" : "CTRL"
+        }-Enter to save'):count(1)`
     );
-    await contains(".o-mail-Message .o-mail-Composer.o-focused");
-    await webContains(".o-mail-Message .o-mail-Composer-input").edit("edited again");
-    await webContains(".o-mail-Message .o-mail-Composer-input").press("Enter");
+    await waitFor(".o-mail-Message .o-mail-Composer.o-focused:count(1)");
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", "edited again", {
+        replace: true,
+    });
+    await press("Enter");
     await animationFrame();
-    await contains(".o-mail-Message .o-mail-Composer-input"); // still editing message
-    await contains(".o-mail-Message .o-mail-Composer-input:value('edited again')"); // FIXME: even though value has trailing '\n', HOOT selector doesn't see it on the node
-    await webContains(".o-mail-Message .o-mail-Composer-input").press([
-        isMacOS ? "Command" : "Control",
-        "Enter",
-    ]);
-    await contains(".o-mail-Message-content:text('edited again (edited)')");
+    await waitFor(".o-mail-Message .o-mail-Composer:count(1)"); // still editing message
+    await containsTextInComposer(".o-mail-Message .o-mail-Composer", "edited again");
+    await press([isMacOS ? "Command" : "Control", "Enter"]);
+    await waitFor(".o-mail-Message-content:text('edited again (edited)'):count(1)");
     // save without change should keep (edited)
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await contains(".o-mail-Message .o-mail-Composer.o-focused");
-    await contains(".o-mail-Message .o-mail-Composer-input:value('edited again')");
-    await contains(
-        `.o-mail-Message:contains('Press ESC to cancel, ${isMacOS ? "CMD" : "CTRL"}-Enter to save')`
+    await waitFor(".o-mail-Message .o-mail-Composer.o-focused:count(1)");
+    await containsTextInComposer(".o-mail-Message .o-mail-Composer", "edited again");
+    await waitFor(
+        `.o-mail-Message:contains('Press ESC to cancel, ${
+            isMacOS ? "CMD" : "CTRL"
+        }-Enter to save'):count(1)`
     );
-    await webContains(".o-mail-Message .o-mail-Composer-input").press([
-        isMacOS ? "Command" : "Control",
-        "Enter",
-    ]);
-    await contains(".o-mail-Message-content:text('edited again (edited)')");
+    await press([isMacOS ? "Command" : "Control", "Enter"]);
+    await waitFor(".o-mail-Message-content:text('edited again (edited)'):count(1)");
 }
 
 test("Can edit message comment in chatter", async () => {
@@ -319,6 +337,91 @@ test("Can edit message comment in chatter", async () => {
 
 test("Can edit message comment in chatter (MacOS)", async () => {
     await canEditMessageCommentInChatter({ isMacOS: true });
+});
+
+test("Can edit message using full composer", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "TestPartner" });
+    pyEnv["mail.message"].create({
+        author_id: serverState.partnerId,
+        body: "original message",
+        message_type: "comment",
+        model: "res.partner",
+        res_id: partnerId,
+    });
+    mockService("action", {
+        doAction(action) {
+            if (action.res_model === "mail.compose.message") {
+                expect(action.context.default_res_ids).toEqual([partnerId]);
+                action.context.default_res_ids = JSON.stringify(action.context.default_res_ids);
+            }
+            return super.doAction(...arguments);
+        },
+    });
+    await start();
+    await openFormView("res.partner", partnerId);
+    await hover(".o-mail-Message");
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:text('Edit')");
+    await waitFor(".o-mail-Composer:count(1)");
+    await click(".o-mail-Composer button[title='More Actions']");
+    await click(".dropdown-item:contains('Edit in Full Composer')");
+
+    const paragraph = await waitFor(".modal .odoo-editor-editable .o-paragraph");
+    setSelection({
+        anchorNode: paragraph.firstChild,
+        anchorOffset: paragraph.textContent.length,
+    });
+    await waitFor(".modal .o_form_view:count(1)");
+    const editor = { document, editable: document.querySelector(".modal .odoo-editor-editable") };
+    await htmlInsertText(editor, " updated");
+    await click(".modal button:contains('Save')");
+    await waitFor(".o-mail-Message-content:text('original message updated'):count(1)");
+});
+
+test("Full composer opens with the message's live edited content", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "TestPartner" });
+    pyEnv["mail.message"].create({
+        author_id: serverState.partnerId,
+        body: "original message",
+        message_type: "comment",
+        model: "res.partner",
+        res_id: partnerId,
+    });
+    await start();
+    await openFormView("res.partner", partnerId);
+    await hover(".o-mail-Message");
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:text('Edit')");
+    await waitFor(".o-mail-Composer:count(1)");
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", "new text", { replace: true });
+    await click(".o-mail-Composer button[title='More Actions']");
+    await click(".dropdown-item:contains('Edit in Full Composer')");
+    await waitFor(".modal .odoo-editor-editable .o-paragraph:text('new text'):count(1)");
+    await waitFor(".modal .odoo-editor-editable:not(:text('original message')):count(1)");
+});
+
+test("Editing a message written with the full composer offers to reopen it", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "TestPartner" });
+    pyEnv["mail.message"].create({
+        author_id: serverState.partnerId,
+        body: '<span data-o-mail-full-composer="1"></span><p>rich <strong>content</strong></p>',
+        message_type: "comment",
+        model: "res.partner",
+        res_id: partnerId,
+    });
+    await start();
+    await openFormView("res.partner", partnerId);
+    await hover(".o-mail-Message");
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:text('Edit')");
+    await waitFor(".o-mail-Message .o-mail-Composer-html[contenteditable='false']:count(1)");
+    await waitFor(".o_popover:has(:text('Continue with Full Composer?')):count(1)");
+    await click(".o_popover button:contains('No')");
+    await waitForNone(".o_popover");
+    await waitFor(".o-mail-Message .o-mail-Composer-html[contenteditable='true']:count(1)");
 });
 
 test("Basic list of edit message actions in chatter", async () => {
@@ -333,12 +436,36 @@ test("Basic list of edit message actions in chatter", async () => {
     });
     await start();
     await openFormView("res.partner", partnerId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await contains(".o-mail-Message .o-mail-Composer.o-focused");
+    await waitFor(".o-mail-Message .o-mail-Composer.o-focused:count(1)");
     await click(".o-mail-Message .o-mail-Composer button[title='More Actions']");
-    await contains(".dropdown-menu .dropdown-item", { count: 1 });
-    await contains(".dropdown-menu .dropdown-item:has(:text('Attach Files'))");
+    await waitFor(".dropdown-menu .dropdown-item:count(2)");
+    await waitFor(".dropdown-menu .dropdown-item:has(:text('Attach Files')):count(1)");
+    await waitFor(".dropdown-menu .dropdown-item:has(:text('Edit in Full Composer')):count(1)");
+});
+
+test("Basic list of edit message actions in channel", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    pyEnv["mail.message"].create({
+        author_id: serverState.partnerId,
+        body: "original message",
+        message_type: "comment",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await hover(".o-mail-Message");
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:text('Edit')");
+    await mailContains(".o-mail-Message .o-mail-Composer.o-focused");
+    await click(".o-mail-Message .o-mail-Composer button[title='More Actions']");
+    await mailContains(".dropdown-menu .dropdown-item", { count: 2 });
+    await mailContains(".dropdown-menu .dropdown-item:has(:text('Attach Files'))");
+    await mailContains(".dropdown-menu .dropdown-item:has(:text('Voice Message'))");
 });
 
 test("Cursor is at end of composer input on edit", async () => {
@@ -355,54 +482,13 @@ test("Cursor is at end of composer input on edit", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    const textarea = queryFirst(".o-mail-Composer-input");
-    const contentLength = textarea.value.length;
-    expect(textarea.selectionStart).toBe(contentLength);
-    expect(textarea.selectionEnd).toBe(contentLength);
-});
-
-test("Stop edition on click cancel", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "general",
-        channel_type: "channel",
+    await containsSelectionInComposer(".o-mail-Message .o-mail-Composer", {
+        start: "sattva".length,
+        end: "sattva".length,
     });
-    pyEnv["mail.message"].create({
-        author_id: serverState.partnerId,
-        body: "Hello world",
-        model: "discuss.channel",
-        res_id: channelId,
-        message_type: "comment",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await click(".o-mail-Message [title='Expand']");
-    await click(".o-dropdown-item:text('Edit')");
-    await click(".o-mail-Message button:text('cancel')");
-    await contains(".o-mail-Message.o-editing .o-mail-Composer", { count: 0 });
-});
-
-test("Stop edition on press escape", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "general",
-        channel_type: "channel",
-    });
-    pyEnv["mail.message"].create({
-        author_id: serverState.partnerId,
-        body: "Hello world",
-        model: "discuss.channel",
-        res_id: channelId,
-        message_type: "comment",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await click(".o-mail-Message [title='Expand']");
-    await click(".o-dropdown-item:text('Edit')");
-    triggerHotkey("Escape", false);
-    await contains(".o-mail-Message.o-editing .o-mail-Composer", { count: 0 });
 });
 
 test("Stop edition on click save", async () => {
@@ -420,10 +506,11 @@ test("Stop edition on click save", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
     await click(".o-mail-Message button:text('save')");
-    await contains(".o-mail-Message.o-editing .o-mail-Composer", { count: 0 });
+    await waitForNone(".o-mail-Message.o-editing .o-mail-Composer");
 });
 
 test("Stop edition on press enter", async () => {
@@ -441,10 +528,11 @@ test("Stop edition on press enter", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
     triggerHotkey("Enter", false);
-    await contains(".o-mail-Message.o-editing .o-mail-Composer", { count: 0 });
+    await waitForNone(".o-mail-Message.o-editing .o-mail-Composer");
 });
 
 test("Do not stop edition on click away when clicking on emoji", async () => {
@@ -462,11 +550,12 @@ test("Do not stop edition on click away when clicking on emoji", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
     await click(".o-mail-Composer button[title='Add Emojis']");
     await click(".o-EmojiPicker-content :nth-child(1 of .o-Emoji)");
-    await contains(".o-mail-Message.o-editing .o-mail-Composer");
+    await waitFor(".o-mail-Message.o-editing .o-mail-Composer:count(1)");
 });
 
 test("Edit and click save", async () => {
@@ -485,12 +574,15 @@ test("Edit and click save", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await insertText(".o-mail-Message .o-mail-Composer-input", "Goodbye World", { replace: true });
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", "Goodbye World", {
+        replace: true,
+    });
     await click(".o-mail-Message button:text('save')");
-    await contains(".o-mail-Message-body:text('Goodbye World (edited)')");
-    await contains("span[title='Last edited Jan 1, 2025, 1:00 PM']:contains('(edited)')");
+    await waitFor(".o-mail-Message-body:text('Goodbye World (edited)'):count(1)");
+    await waitFor("span[title='Last edited Jan 1, 2025, 1:00 PM']:contains('(edited)'):count(1)");
 });
 
 test("Do not call server on save if no changes", async () => {
@@ -509,15 +601,18 @@ test("Do not call server on save if no changes", async () => {
     onRpcBefore("/mail/message/update_content", () => expect.step("update_content"));
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
     await click(".o-mail-Message button:text('save')");
     await expect.waitForSteps([]);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await insertText(".o-mail-Message .o-mail-Composer-input", " - updated");
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", " - updated");
     await click(".o-mail-Message button:text('save')");
     await expect.waitForSteps(["update_content"]);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
     await click(".o-mail-Message button:text('save')");
@@ -540,13 +635,14 @@ test("Update the link previews when a message is edited", async () => {
     onRpcBefore("/mail/link_preview", (args) => expect.step("link_preview"));
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await insertText(".o-mail-Message .o-mail-Composer-input", "http://odoo.com", {
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", "http://odoo.com", {
         replace: true,
     });
     await click(".o-mail-Message button:text('save')");
-    await contains(".o-mail-Message-body:has(:text('http://odoo.com'))");
+    await waitFor(".o-mail-Message-body:has(:text('http://odoo.com')):count(1)");
     await expect.waitForSteps(["link_preview"]);
 });
 
@@ -565,15 +661,16 @@ test("Scroll bar to the top when edit starts", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await contains(".o-mail-Message .o-mail-Composer-input");
-    const textarea = document.querySelector(".o-mail-Message .o-mail-Composer-input");
-    expect(textarea.scrollHeight).toBeGreaterThan(textarea.clientHeight);
-    await contains(".o-mail-Message .o-mail-Composer-input", { scroll: 0 });
+    await waitFor(".o-mail-Message .o-mail-Composer-html:count(1)");
+    const editable = document.querySelector(".o-mail-Message .o-mail-Composer-html");
+    expect(editable.scrollHeight).toBeGreaterThan(editable.clientHeight);
+    await mailContains(".o-mail-Message .o-mail-Composer-html", { scroll: 0 });
 });
 
-test("[text composer] mentions and special mentions are kept when editing message", async () => {
+test("mentions and special mentions are kept when editing message", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
         name: "general",
@@ -589,17 +686,22 @@ test("[text composer] mentions and special mentions are kept when editing messag
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message:has(:text('Hello @Mitchell Admin and @everyone'))", {
+    await mailContains(".o-mail-Message:has(:text('Hello @Mitchell Admin and @everyone'))", {
         contains: [
             ["a.o_mail_redirect:text('@Mitchell Admin')"],
             ["a.o-discuss-mention:text('@everyone')"],
         ],
     });
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await insertText(".o-mail-Message .o-mail-Composer-input", " abc");
+    await containsTextInComposer(
+        ".o-mail-Message .o-mail-Composer",
+        "Hello \uFEFF@Mitchell Admin\uFEFF and \uFEFF@everyone\uFEFF"
+    );
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", " abc");
     await click(".o-mail-Message button:text('save')");
-    await contains(
+    await mailContains(
         ".o-mail-Message:has(:text('Hello @Mitchell Admin and @everyone abc (edited)'))",
         {
             contains: [
@@ -610,14 +712,13 @@ test("[text composer] mentions and special mentions are kept when editing messag
     );
 });
 
-test.tags("html composer");
-test("mentions and special mentions are kept when editing message", async () => {
+test.tags("advanced composer");
+test("advanced composer: mentions and special mentions are kept when editing message", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
         name: "general",
         channel_type: "channel",
     });
-    await start();
     pyEnv["mail.message"].create({
         author_id: serverState.partnerId,
         body: '<div>Hello <a class="o_mail_redirect" target="_blank">@Mitchell Admin</a> and <a href="#" class="o-discuss-mention">@everyone</a></div>',
@@ -626,38 +727,25 @@ test("mentions and special mentions are kept when editing message", async () => 
         res_id: channelId,
         message_type: "comment",
     });
-    const composerService = getService("mail.composer");
-    composerService.setHtmlComposer();
+    await start();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
-    await contains(".o-mail-Message:has(:text('Hello @Mitchell Admin and @everyone'))", {
+    await mailContains(".o-mail-Message:has(:text('Hello @Mitchell Admin and @everyone'))", {
         contains: [
             ["a.o_mail_redirect:text('@Mitchell Admin')"],
             ["a.o-discuss-mention:text('@everyone')"],
         ],
     });
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await contains(".o-mail-Message .o-mail-Composer-html", {
-        text: "Hello \uFEFF@Mitchell Admin\uFEFF and \uFEFF@everyone",
-        contains: [
-            ["a.o_mail_redirect[contenteditable=false]", { text: "@Mitchell Admin" }],
-            ["a.o-discuss-mention[contenteditable=false]", { text: "@everyone" }],
-        ],
-    });
-    const editor = {
-        document,
-        editable: document.querySelector(
-            ".o-mail-Message .o-mail-Composer-html.odoo-editor-editable"
-        ),
-    };
-    const paragraph = editor.editable.querySelector("div.o-paragraph");
-    setSelection({
-        anchorNode: paragraph,
-        anchorOffset: paragraph.childNodes.length,
-    });
-    await htmlInsertText(editor, " abc");
+    await containsTextInComposer(
+        ".o-mail-Message .o-mail-Composer",
+        "Hello \uFEFF@Mitchell Admin\uFEFF and \uFEFF@everyone\uFEFF"
+    );
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", " abc");
     await click(".o-mail-Message button:text('save')");
-    await contains(
+    await mailContains(
         ".o-mail-Message:has(:text('Hello @Mitchell Admin and @everyone abc (edited)'))",
         {
             contains: [
@@ -692,13 +780,18 @@ test("can add new mentions when editing message", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await waitFor(".o-mail-Composer-html:focus:count(1)");
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await insertText(".o-mail-Message .o-mail-Composer-input", " @");
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", " @");
     await click(".o-mail-Composer-suggestion strong:text('TestPartner')");
-    await contains(".o-mail-Composer-input", { value: "Hello @TestPartner " });
+    await containsTextInComposer(
+        ".o-mail-Message .o-mail-Composer",
+        "Hello\u00a0\uFEFF@TestPartner\uFEFF\u00a0"
+    );
     await click(".o-mail-Message button:text('save')");
-    await contains(".o-mail-Message:has(:text('Hello @TestPartner (edited)'))", {
+    await mailContains(".o-mail-Message:has(:text('Hello @TestPartner (edited)'))", {
         contains: ["a.o_mail_redirect:text('@TestPartner')"],
     });
 });
@@ -729,10 +822,15 @@ test("edit message with multiple mentions keeps the links", async () => {
         pyEnv["res.partner"].write(p, idOverrides[i]);
     });
 
+    const mention = (id, name) =>
+        `<a href="/odoo/res.partner/${id}" class="o_mail_redirect" data-oe-id="${id}" data-oe-model="res.partner">@${name}</a>`;
     pyEnv["mail.message"].create([
         {
             author_id: serverState.partnerId,
-            body: "@Other Partner says hi to @Test Partner",
+            body: `<p>${mention(1234, "Other Partner")} says hi to ${mention(
+                123,
+                "Test Partner"
+            )}</p>`,
             model: "res.partner",
             message_type: "comment",
             partner_ids: [123, 1234],
@@ -740,7 +838,10 @@ test("edit message with multiple mentions keeps the links", async () => {
         },
         {
             author_id: serverState.partnerId,
-            body: "@Test Partner Junior says hi to @Test Partner",
+            body: `<p>${mention(125, "Test Partner Junior")} says hi to ${mention(
+                123,
+                "Test Partner"
+            )}</p>`,
             model: "res.partner",
             message_type: "comment",
             partner_ids: [123, 125],
@@ -749,24 +850,28 @@ test("edit message with multiple mentions keeps the links", async () => {
     ]);
     await start();
     await openFormView("res.partner", serverState.partnerId);
+    await hover(".o-mail-Message:eq(0)");
     await click(".o-mail-Message:eq(0) [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await insertText(".o-mail-Message:eq(0) .o-mail-Composer-input", " with edit");
+    await insertTextInComposer(".o-mail-Message:eq(0) .o-mail-Composer", " with edit");
     await click(".o-mail-Message button", { text: "save" });
-    await contains('.o-mail-Message:eq(0) a.o_mail_redirect[data-oe-id="125"]', {
+    await waitFor(".o-mail-Message:eq(0) .o-mail-Message-body:contains('with edit'):count(1)");
+    await mailContains('.o-mail-Message:eq(0) a.o_mail_redirect[data-oe-id="125"]', {
         text: "@Test Partner Junior",
     });
-    await contains('.o-mail-Message:eq(0) a.o_mail_redirect[data-oe-id="123"]', {
+    await mailContains('.o-mail-Message:eq(0) a.o_mail_redirect[data-oe-id="123"]', {
         text: "@Test Partner",
     });
+    await hover(".o-mail-Message:eq(1)");
     await click(".o-mail-Message:eq(1) [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await insertText(".o-mail-Message:eq(1) .o-mail-Composer-input", " with edit");
+    await insertTextInComposer(".o-mail-Message:eq(1) .o-mail-Composer", " with edit");
     await click(".o-mail-Message button", { text: "save" });
-    await contains('.o-mail-Message:eq(1) a.o_mail_redirect[data-oe-id="1234"]', {
+    await waitFor(".o-mail-Message:eq(1) .o-mail-Message-body:contains('with edit'):count(1)");
+    await mailContains('.o-mail-Message:eq(1) a.o_mail_redirect[data-oe-id="1234"]', {
         text: "@Other Partner",
     });
-    await contains('.o-mail-Message:eq(1) a.o_mail_redirect[data-oe-id="123"]', {
+    await mailContains('.o-mail-Message:eq(1) a.o_mail_redirect[data-oe-id="123"]', {
         text: "@Test Partner",
     });
 });
@@ -783,16 +888,16 @@ test("Other messages are grayed out when replying to another one", async () => {
     ]);
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message", { count: 2 });
+    await waitFor(".o-mail-Message:count(2)");
     await rightClick(".o-mail-Message", {
         parent: [".o-mail-Message:has(:text('Hello world'))"],
     });
     await click(".o-dropdown-item:contains('Reply')");
-    await contains(".o-mail-Message.o-selected:has(:text('Hello world'))");
+    await waitFor(".o-mail-Message.o-selected:has(:text('Hello world')):count(1)");
     expect(
         getComputedStyle(queryFirst(".o-mail-Message:has(:text('Goodbye world'))")).opacity
     ).toBe("0.5");
-    expect(getComputedStyle(queryFirst(".o-mail-Message:has(:text('Hello world))")).opacity).toBe(
+    expect(getComputedStyle(queryFirst(".o-mail-Message:has(:text('Hello world'))")).opacity).toBe(
         "1"
     );
 });
@@ -810,12 +915,12 @@ test("Parent message body is displayed on replies", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message");
+    await waitFor(".o-mail-Message:count(1)");
     await rightClick(".o-mail-Message");
-    await click(".o-dropdown-item:contains('Reply')");
-    await insertText(".o-mail-Composer-input", "FooBarFoo");
+    await contains(".o-dropdown-item:contains('Reply'):count(1)").click();
+    await insertTextInComposer(".o-mail-Composer", "FooBarFoo");
     await press("Enter");
-    await contains(".o-mail-MessageInReply-message:text('Hello world')");
+    await waitFor(".o-mail-MessageInReply-message:text('Hello world'):count(1)");
 });
 
 test("Updating the parent message of a reply also updates the visual of the reply", async () => {
@@ -839,13 +944,14 @@ test("Updating the parent message of a reply also updates the visual of the repl
     });
     await start();
     await openDiscuss(channelId);
+    await hover(":nth-child(1 of .o-mail-Message)");
     await click(":nth-child(1 of .o-mail-Message) [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await insertText(".o-mail-Message .o-mail-Composer-input", "Goodbye World", {
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", "Goodbye World", {
         replace: true,
     });
     triggerHotkey("Enter");
-    await contains(".o-mail-MessageInReply-message:text('Goodbye World (edited)')");
+    await waitFor(".o-mail-MessageInReply-message:text('Goodbye World (edited)'):count(1)");
 });
 
 test("Deleting parent message of a reply should adapt reply visual", async () => {
@@ -862,14 +968,16 @@ test("Deleting parent message of a reply should adapt reply visual", async () =>
     });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:contains('Reply')");
-    await insertText(".o-mail-Composer-input", "FooBarFoo");
+    await insertTextInComposer(".o-mail-Composer", "FooBarFoo");
     triggerHotkey("Enter", false);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:contains('Delete')");
     await click(".modal button:text('Delete')");
-    await contains(".o-mail-MessageInReply:text('Original message was deleted')");
+    await waitFor(".o-mail-MessageInReply:text('Original message was deleted'):count(1)");
 });
 
 test("Can open emoji picker after edit mode", async () => {
@@ -886,13 +994,15 @@ test("Can open emoji picker after edit mode", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
     await click(".o-mail-Message button:text('save')");
-    await contains(".o-mail-Message:has(:text('Hello world'))");
+    await waitFor(".o-mail-Message:has(:text('Hello world')):count(1)");
+    await hover(".o-mail-Message");
     await click("[title='Add a Reaction']");
     await click(".o-mail-QuickReactionMenu [title='Toggle Emoji Picker']");
-    await contains(".o-EmojiPicker");
+    await waitFor(".o-EmojiPicker:count(1)");
 });
 
 test("Can add a reaction", async () => {
@@ -909,10 +1019,11 @@ test("Can add a reaction", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click("[title='Add a Reaction']");
     await click(".o-mail-QuickReactionMenu [title='Toggle Emoji Picker']");
     await click(".o-Emoji:text('😅')");
-    await contains(".o-mail-MessageReaction:text('😅 1')");
+    await waitFor(".o-mail-MessageReaction:text('😅 1'):count(1)");
 });
 
 test("Can add a reaction (small but desktop)", async () => {
@@ -930,9 +1041,10 @@ test("Can add a reaction (small but desktop)", async () => {
     patchUiSize({ size: SIZES.SM });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click("[title='Add a Reaction']");
     await click(".o-Emoji", { text: "😅" });
-    await contains(".o-mail-MessageReaction", { text: "😅1" });
+    await mailContains(".o-mail-MessageReaction", { text: "😅1" });
 });
 
 test("Can remove a reaction", async () => {
@@ -949,10 +1061,11 @@ test("Can remove a reaction", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click("[title='Add a Reaction']");
     await click(".o-mail-QuickReactionMenu button:text('😅')");
     await click(".o-mail-MessageReaction");
-    await contains(".o-mail-MessageReaction", { count: 0 });
+    await waitForNone(".o-mail-MessageReaction");
 });
 
 test("Two users reacting with the same emoji", async () => {
@@ -982,9 +1095,9 @@ test("Two users reacting with the same emoji", async () => {
     ]);
     await start();
     await openDiscuss(channelId);
-    await click(".o-mail-MessageReaction:text('😅 2')");
-    await click(".o-mail-MessageReaction:text('😅 1')");
-    await contains(".o-mail-MessageReaction:text('😅 2')");
+    await contains(".o-mail-MessageReaction:text('😅 2'):count(1)").click();
+    await contains(".o-mail-MessageReaction:text('😅 1'):count(1)").click();
+    await waitFor(".o-mail-MessageReaction:text('😅 2'):count(1)");
 });
 
 test("Reaction summary", async () => {
@@ -1001,7 +1114,7 @@ test("Reaction summary", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message:has(:text('Hello world'))");
+    await waitFor(".o-mail-Message:has(:text('Hello world')):count(1)");
     const partnerNames = ["Foo", "Bar", "FooBar", "Bob", "Baz"];
     const expectedSummaries = [
         "😅 :sweat_smile: reacted by Foo",
@@ -1015,6 +1128,7 @@ test("Reaction summary", async () => {
         const userId = pyEnv["res.users"].create({ partner_id });
         pyEnv["res.partner"].create({ name, user_ids: [Command.link(userId)] });
         await withUser(userId, async () => {
+            await hover(".o-mail-Message");
             await click(".o-mail-Message-actions [title='Add a Reaction']");
             await click(".o-mail-QuickReactionMenu button:text('😅')");
             await waitFor(`.o-mail-MessageReaction:text(😅 ${idx + 1})`, {
@@ -1022,10 +1136,121 @@ test("Reaction summary", async () => {
                 timeout: 3000,
             });
             await hover(".o-mail-MessageReaction");
-            await contains(`.o-mail-MessageReactionList-preview:text('${expectedSummaries[idx]}')`);
+            await waitFor(
+                `.o-mail-MessageReactionList-preview:text('${expectedSummaries[idx]}'):count(1)`
+            );
             await leave(".o-mail-MessageReaction");
         });
     }
+});
+
+test("Reaction with long content stays inside the thread", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_type: "channel",
+        name: "channel1",
+    });
+    const messageId = pyEnv["mail.message"].create({
+        body: "Hello world",
+        res_id: channelId,
+        message_type: "comment",
+        model: "discuss.channel",
+    });
+    const content = "long".repeat(100);
+    pyEnv["mail.message.reaction"].create({
+        message_id: messageId,
+        content,
+        partner_id: serverState.partnerId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-MessageReaction:count(1)");
+    const contentRect = queryFirst(".o-mail-DiscussContent").getBoundingClientRect();
+    const reactionRect = queryFirst(".o-mail-MessageReaction").getBoundingClientRect();
+    expect(reactionRect.right).not.toBeGreaterThan(contentRect.right);
+    await hover(".o-mail-Message");
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:text('View Reactions')");
+    await waitFor(".o-mail-MessageReactionMenu-persona:count(1)");
+    const persona = queryFirst(".o-mail-MessageReactionMenu-persona");
+    expect(persona.scrollWidth).not.toBeGreaterThan(persona.clientWidth);
+    await waitFor(`.o-mail-MessageReactionMenu button[title='${content}']:count(1)`);
+});
+
+test("Reaction summary closes when leaving it", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_type: "channel",
+        name: "channel1",
+    });
+    const messageId = pyEnv["mail.message"].create({
+        body: "Hello world",
+        res_id: channelId,
+        message_type: "comment",
+        model: "discuss.channel",
+    });
+    pyEnv["mail.message.reaction"].create({
+        message_id: messageId,
+        content: "😅",
+        partner_id: serverState.partnerId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await hover(".o-mail-MessageReaction");
+    await waitFor(".o-mail-MessageReactionList-preview:count(1)");
+    await hover(".o-mail-MessageReactionList-preview");
+    await hover(".o-mail-Composer-html");
+    await waitForNone(".o-mail-MessageReactionList-preview");
+});
+
+test("Reaction summary opens again after clicking it", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_type: "channel",
+        name: "channel1",
+    });
+    const messageId = pyEnv["mail.message"].create({
+        body: "Hello world",
+        res_id: channelId,
+        message_type: "comment",
+        model: "discuss.channel",
+    });
+    pyEnv["mail.message.reaction"].create({
+        message_id: messageId,
+        content: "😅",
+        partner_id: serverState.partnerId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await hover(".o-mail-MessageReaction");
+    await waitFor(".o-mail-MessageReactionList-preview:count(1)");
+    await hover(".o-mail-MessageReactionList-preview");
+    await click(".o-mail-MessageReactionList-preview");
+    await waitFor(".o-mail-MessageReactionMenu:count(1)");
+    await press("Escape");
+    await waitForNone(".o-mail-MessageReactionMenu");
+    await waitForNone(".o-mail-MessageReactionList-preview");
+    await hover(".o-mail-MessageReaction");
+    await waitFor(".o-mail-MessageReactionList-preview:count(1)");
+    await hover(".o-mail-Message-body");
+    await hover(".o-mail-MessageReactionList-preview");
+    await click(".o-mail-MessageReactionList-preview");
+    await waitFor(".o-mail-MessageReactionMenu:count(1)");
+    await press("Escape");
+    await waitForNone(".o-mail-MessageReactionMenu");
+    await waitForNone(".o-mail-MessageReactionList-preview");
+    await hover(".o-mail-MessageReaction");
+    await waitFor(".o-mail-MessageReactionList-preview:count(1)");
+    await hover(".o-mail-Message-body");
+    await hover(".o-mail-MessageReaction");
+    await hover(".o-mail-MessageReactionList-preview");
+    await click(".o-mail-MessageReactionList-preview");
+    await waitFor(".o-mail-MessageReactionMenu:count(1)");
+    await press("Escape");
+    await waitForNone(".o-mail-MessageReactionMenu");
+    await waitForNone(".o-mail-MessageReactionList-preview");
+    await hover(".o-mail-MessageReaction");
+    await waitFor(".o-mail-MessageReactionList-preview:count(1)");
 });
 
 test("Select already reacted emoji from quick reaction removes the reaction on message", async () => {
@@ -1042,12 +1267,14 @@ test("Select already reacted emoji from quick reaction removes the reaction on m
     });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message-actions [title='Add a Reaction']");
     await click(".o-mail-QuickReactionMenu button:text('😅')");
-    await contains(".o-mail-MessageReaction:text('😅 1')");
+    await waitFor(".o-mail-MessageReaction:text('😅 1'):count(1)");
+    await hover(".o-mail-Message");
     await click(".o-mail-Message-actions [title='Add a Reaction']");
     await click(".o-mail-QuickReactionMenu button:text('😅')");
-    await contains(".o-mail-MessageReaction", { count: 0 });
+    await waitForNone(".o-mail-MessageReaction");
 });
 
 test("basic rendering of message", async () => {
@@ -1067,21 +1294,21 @@ test("basic rendering of message", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message");
-    await contains(".o-mail-Message .o-mail-Message-content:text('body')");
+    await waitFor(".o-mail-Message:count(1)");
+    await waitFor(".o-mail-Message .o-mail-Message-content:text('body'):count(1)");
     const partner = pyEnv["res.partner"].search_read([["id", "=", partnerId]])[0];
-    await contains(
+    await waitFor(
         `.o-mail-Message .o-mail-Message-sidebar .o-mail-Message-avatarContainer img.cursor-pointer[data-src='${getOrigin()}/web/image/res.partner/${partnerId}/avatar_128?unique=${
             deserializeDateTime(partner.write_date).ts
-        }']`
+        }']:count(1)`
     );
-    await contains(
-        ".o-mail-Message .o-mail-Message-header .o-mail-Message-author.cursor-pointer:text('Demo')"
+    await waitFor(
+        ".o-mail-Message .o-mail-Message-header .o-mail-Message-author.cursor-pointer:text('Demo'):count(1)"
     );
-    await contains(
+    await waitFor(
         `.o-mail-Message .o-mail-Message-header .o-mail-Message-date[title='${deserializeDateTime(
             "2019-04-20 10:00:00"
-        ).toLocaleString({ ...DateTime.DATETIME_MED }, { locale: user.lang })}']`
+        ).toLocaleString({ ...DateTime.DATETIME_MED }, { locale: user.lang })}']:count(1)`
     );
 });
 
@@ -1091,40 +1318,9 @@ test("should not be able to reply to temporary/transient messages", async () => 
     await start();
     await openDiscuss(channelId);
     // these user interactions is to forge a transient message response from channel command "/who"
-    await insertText(".o-mail-Composer-input", "/who");
-    await click(".o-mail-Composer button[title='Send']:enabled");
-    await contains(".o-mail-Message [title='Reply']", { count: 0 });
-});
-
-test.skip("squashed transient message should not have date in the sidebar", async () => {
-    // FIXME: mock timezone not working
-    mockDate("2024-03-26 10:00:00", 0);
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "Channel 1" });
-    pyEnv["mail.message"].create([
-        {
-            body: "Hello world 1",
-            model: "discuss.channel",
-            res_id: channelId,
-        },
-        {
-            body: "Hello world 2",
-            model: "discuss.channel",
-            res_id: channelId,
-        },
-    ]);
-    await start();
-    await openDiscuss(channelId);
-    await click(".o-mail-Message.o-squashed");
-    await contains(".o-mail-Message.o-squashed .o-mail-Message-sidebar:text('11:00')"); // FIXME: should be 10:00
-    await insertText(".o-mail-Composer-input", "/who");
-    await click(".o-mail-Composer button[title='Send']:enabled");
-    await contains(".o-mail-Message:has(:text('You are alone in this channel.'))");
-    await insertText(".o-mail-Composer-input", "/who");
-    await click(".o-mail-Composer button[title='Send']:enabled");
-    await click(":nth-child(2 of .o-mail-Message.o-squashed");
-    await tick();
-    await contains(".o-mail-Message.o-squashed:eq(1) .o-mail-Message-sidebar:text('11:00')"); // FIXME: should be 10:00
+    await insertTextInComposer(".o-mail-Composer", "/who");
+    await contains(".o-mail-Composer button[title='Send']:enabled:count(1)").click();
+    await waitForNone(".o-mail-Message [title='Reply']");
 });
 
 test("message comment of same author within 5min. should be squashed", async () => {
@@ -1159,30 +1355,30 @@ test("message comment of same author within 5min. should be squashed", async () 
     ]);
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message", { count: 3 });
-    await contains(".o-mail-Message", {
+    await waitFor(".o-mail-Message:count(3)");
+    await mailContains(".o-mail-Message", {
         contains: [
             [".o-mail-Message-content:text('body1')"],
             [".o-mail-Message-header"],
             [".o-mail-Message-sidebar", { contains: [".o-mail-Message-date", { count: 0 }] }],
         ],
     });
-    await contains(".o-mail-Message", {
+    await mailContains(".o-mail-Message", {
         contains: [
             [".o-mail-Message-content:text('body2')"],
             [".o-mail-Message-header", { count: 0 }],
             [".o-mail-Message-sidebar", { contains: [".o-mail-Message-date", { count: 0 }] }],
         ],
     });
-    await click(".o-mail-Message:has(:text('body2'))");
-    await contains(".o-mail-Message", {
+    await contains(".o-mail-Message:has(:text('body2')):count(1)").click();
+    await mailContains(".o-mail-Message", {
         contains: [
             [".o-mail-Message-content:text('body2')"],
             [".o-mail-Message-sidebar .o-mail-Message-date:text('10:02 AM')"],
         ],
     });
     // body3 has a different message_type than body2, so it is not squashed.
-    await contains(".o-mail-Message:has(:text('body3')) .o-mail-Message-header");
+    await waitFor(".o-mail-Message:has(:text('body3')) .o-mail-Message-header:count(1)");
 });
 
 test("pending message is squashed while it is being sent", async () => {
@@ -1195,12 +1391,25 @@ test("pending message is squashed while it is being sent", async () => {
         model: "discuss.channel",
         res_id: channelId,
     });
+    const { promise: loadPromise, resolve: loadResolve } = Promise.withResolvers();
+    // Simulate the answer reaching the client after the post.
+    listenStoreFetch("/discuss/channel/messages", {
+        async onRpc(request) {
+            const res = await mail_store.bind(MockServer.current)(request);
+            await loadPromise;
+            return res;
+        },
+    });
     onRpcBefore("/mail/message/post", () => new Promise(() => {}));
     await start();
     await openDiscuss(channelId);
-    await insertText(".o-mail-Composer-input", "second");
-    await click("button[title='Send']:enabled");
-    await contains(".o-mail-Message.o-squashed:has(:text('second'))");
+    await waitFor(".o-mail-Thread-empty:count(1)");
+    await insertTextInComposer(".o-mail-Composer", "second");
+    await contains("button[title='Send']:enabled:count(1)").click();
+    await waitForNone(".o-mail-Thread-empty"); // wait for the pending message
+    loadResolve();
+    await waitStoreFetch("/discuss/channel/messages");
+    await waitFor(".o-mail-Message.o-squashed:has(:text('second')):count(1)");
 });
 
 test("open author avatar card", async () => {
@@ -1232,13 +1441,12 @@ test("open author avatar card", async () => {
     });
     await start();
     await openDiscuss(channelId_1);
-    await contains(".o-mail-NotificationItem.o-active:has(:text('General'))");
-    await contains(".o-mail-DiscussContent .o-mail-Message-avatarContainer img");
-    await click(".o-mail-DiscussContent .o-mail-Message-avatarContainer img");
-    await contains(".o_avatar_card");
-    await contains(".o-mail-avatar-card-name:text('Demo')");
-    await contains(".o_card_user_infos > a:text('demo@example.com')");
-    await contains(".o_card_user_infos > a:text('+5646548')");
+    await waitFor(".o-mail-NotificationItem.o-active:has(:text('General')):count(1)");
+    await contains(".o-mail-DiscussContent .o-mail-Message-avatarContainer img:count(1)").click();
+    await waitFor(".o_avatar_card:count(1)");
+    await waitFor(".o-mail-avatar-card-name:text('Demo'):count(1)");
+    await waitFor(".o_card_user_infos > a:text('demo@example.com'):count(1)");
+    await waitFor(".o_card_user_infos > a:text('+5646548'):count(1)");
 });
 
 test("add message to bookmark", async () => {
@@ -1252,15 +1460,15 @@ test("add message to bookmark", async () => {
     listenStoreFetch("add_bookmark", { logParams: ["add_bookmark"] });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message");
+    await waitFor(".o-mail-Message:count(1)");
     await rightClick(".o-mail-Message");
-    await contains(".o-dropdown-item:text('Bookmark')");
-    await contains(".o-dropdown-item:text('Bookmark') i[data-icon='bookmark']");
-    await contains("button:has(:text('Bookmarks'))", { count: 0 });
-    await click(".o-dropdown-item:text('Bookmark')");
-    await contains("button:has(:text('Bookmarks'))", { contains: [".badge:text('1')"] });
+    await waitFor(".o-dropdown-item:text('Bookmark'):count(1)");
+    await waitFor(".o-dropdown-item:text('Bookmark') i[data-icon='bookmark']:count(1)");
+    await waitForNone("button:has(:text('Bookmarks'))");
+    await contains(".o-dropdown-item:text('Bookmark'):count(1)").click();
+    await mailContains("button:has(:text('Bookmarks'))", { contains: [".badge:text('1')"] });
     await waitStoreFetch([["add_bookmark", { message_id: messageId }]]);
-    await contains(".o-mail-Message [title='Bookmarked']");
+    await waitFor(".o-mail-Message [title='Bookmarked']:count(1)");
 });
 
 test("remove message from bookmarks", async () => {
@@ -1275,19 +1483,21 @@ test("remove message from bookmarks", async () => {
     listenStoreFetch("remove_bookmark", { logParams: ["remove_bookmark"] });
     await start();
     await openDiscuss(channelId);
-    await contains("button:has(:text('Bookmarks'))", { contains: [".badge:text('1')"] });
-    await contains(".o-mail-Message [title='Bookmarked']");
+    await mailContains("button:has(:text('Bookmarks'))", { contains: [".badge:text('1')"] });
+    await waitFor(".o-mail-Message [title='Bookmarked']:count(1)");
     await rightClick(".o-mail-Message");
-    await contains(".o-mail-Message[data-right-clicking]");
-    await contains(".o-dropdown-item:text('Remove from Bookmarks') i[data-icon='bookmark']");
-    await click(".o-dropdown-item:text('Remove from Bookmarks')");
-    await contains("button:has(:text('Bookmarks'))", { count: 0 });
+    await waitFor(".o-mail-Message[data-right-clicking]:count(1)");
+    await waitFor(
+        ".o-dropdown-item:text('Remove from Bookmarks') i[data-icon='bookmark']:count(1)"
+    );
+    await contains(".o-dropdown-item:text('Remove from Bookmarks'):count(1)").click();
+    await waitForNone("button:has(:text('Bookmarks'))");
     await waitStoreFetch([["remove_bookmark", { message_id: messageId }]]);
-    await contains(".o-mail-Message:not(:has([title='Bookmarked']))");
-    await contains(".o-mail-Message:not([data-right-clicking])");
+    await waitFor(".o-mail-Message:not(:has([title='Bookmarked'])):count(1)");
+    await waitFor(".o-mail-Message:not([data-right-clicking]):count(1)");
     await rightClick(".o-mail-Message");
-    await contains(".o-mail-Message[data-right-clicking]");
-    await contains(".o-dropdown-item:text('Bookmark') i[data-icon='bookmark']");
+    await waitFor(".o-mail-Message[data-right-clicking]:count(1)");
+    await waitFor(".o-dropdown-item:text('Bookmark') i[data-icon='bookmark']:count(1)");
 });
 
 test("can bookmark a persistent message without thread", async () => {
@@ -1306,10 +1516,10 @@ test("can bookmark a persistent message without thread", async () => {
     });
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
-    await click(".o-mail-MessagingMenuItem:has(:text('You: Test')) [title='Message Actions']");
+    await click(".o-mail-MessageInCard [title='Message Actions']");
     await click(".o-dropdown-item:text('Bookmark')");
     await click(".o-mail-MessagingMenu-tab:has(:text('Bookmarks'))");
-    await contains(".o-mail-MessagingMenuItem:has(:text('You: Test'))");
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('You: Test')):count(1)");
 });
 
 test("Name of message author is only displayed in chat window for partners others than the current user", async () => {
@@ -1331,8 +1541,8 @@ test("Name of message author is only displayed in chat window for partners other
     ]);
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
-    await click(".o-mail-NotificationItem");
-    await contains(".o-mail-Message-author:text('Not the current user')");
+    await contains(".o-mail-NotificationItem:count(1)").click();
+    await waitFor(".o-mail-Message-author:text('Not the current user'):count(1)");
 });
 
 test("Name of message author is not displayed in chat window for channel of type chat", async () => {
@@ -1354,24 +1564,8 @@ test("Name of message author is not displayed in chat window for channel of type
     ]);
     await start();
     await openMessagingMenu();
-    await click(".o-mail-NotificationItem");
-    await contains(".o-mail-Message-author", { count: 0 });
-});
-
-test("click on message edit button should open edit composer", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    pyEnv["mail.message"].create({
-        body: "not empty",
-        message_type: "comment",
-        model: "discuss.channel",
-        res_id: channelId,
-    });
-    await start();
-    await openDiscuss(channelId);
-    await click(".o-mail-Message [title='Expand']");
-    await click(".o-dropdown-item:text('Edit')");
-    await contains(".o-mail-Message .o-mail-Composer");
+    await contains(".o-mail-NotificationItem:count(1)").click();
+    await waitForNone(".o-mail-Message-author");
 });
 
 test("Notification Sent", async () => {
@@ -1400,13 +1594,13 @@ test("Notification Sent", async () => {
     ]);
     await start();
     await openFormView("res.partner", threadId);
-    await contains(".o-mail-Message");
-    await contains(".o-mail-Message-notification");
-    await contains(".o-mail-Message-notification i");
+    await waitFor(".o-mail-Message:count(1)");
+    await waitFor(".o-mail-Message-notification:count(1)");
+    await waitFor(".o-mail-Message-notification i:count(1)");
     expect(".o-mail-Message-notification i:first").toHaveAttribute("data-icon", "mail");
-    await click(".o-mail-Message-notification");
-    await contains(".o-mail-MessageNotificationPopover");
-    await contains(".o-mail-MessageNotificationPopover i", { count: 2 });
+    await contains(".o-mail-Message-notification:count(1)").click();
+    await waitFor(".o-mail-MessageNotificationPopover:count(1)");
+    await waitFor(".o-mail-MessageNotificationPopover i:count(2)");
     expect(".o-mail-MessageNotificationPopover i:first[data-icon='check']").toHaveAttribute(
         "data-icon",
         "check"
@@ -1415,7 +1609,32 @@ test("Notification Sent", async () => {
         "data-icon",
         "check"
     );
-    await contains(".o-mail-MessageNotificationPopover:text('ToSomeone CcSomeoneInCc')");
+    await waitFor(".o-mail-MessageNotificationPopover:text('ToSomeone CcSomeoneInCc'):count(1)");
+});
+
+test("notification popover shows the normalized email of a partner whose email holds a name", async () => {
+    const pyEnv = await startServer();
+    const [threadId, partnerId] = pyEnv["res.partner"].create([
+        {},
+        { email: '"Pierre" <pierre@odoo.test>', name: "Pierre" },
+    ]);
+    const messageId = pyEnv["mail.message"].create({
+        body: "not empty",
+        message_type: "email",
+        model: "res.partner",
+        partner_ids: [partnerId],
+        res_id: threadId,
+    });
+    pyEnv["mail.notification"].create({
+        mail_message_id: messageId,
+        notification_status: "sent",
+        notification_type: "email",
+        res_partner_id: partnerId,
+    });
+    await start();
+    await openFormView("res.partner", threadId);
+    await contains(".o-mail-Message-notification:count(1)").click();
+    await waitFor(".o-mail-MessageNotificationPopover:text('ToPierre(pierre@odoo.test)'):count(1)");
 });
 
 test("Check notification popover for incoming messages", async () => {
@@ -1448,7 +1667,7 @@ test("Check notification popover for incoming messages", async () => {
     ]);
     // We patch the store mock as it doesn't support incoming_email_to and incoming_email_cc.
     const originalStoreMessageFields = MailMessage.prototype._store_message_fields;
-    patchWithCleanup(MailMessage.prototype, {
+    patch(MailMessage.prototype, {
         _store_message_fields(res) {
             originalStoreMessageFields.apply(this, arguments);
             res.attr("incoming_email_to", [["incomingTo", emailTo]], {
@@ -1461,10 +1680,10 @@ test("Check notification popover for incoming messages", async () => {
     });
     await start();
     await openFormView("res.partner", threadId);
-    await contains(".o-mail-Message", { count: 2 });
+    await waitFor(".o-mail-Message:count(2)");
     await click(".o-mail-Message-notification:first");
-    await contains(".o-mail-MessageNotificationPopover");
-    await contains(".o-mail-MessageNotificationPopover i", { count: 2 });
+    await waitFor(".o-mail-MessageNotificationPopover:count(1)");
+    await waitFor(".o-mail-MessageNotificationPopover i:count(2)");
     expect(".o-mail-MessageNotificationPopover div:first i[data-icon='check']").toHaveAttribute(
         "data-icon",
         "check"
@@ -1473,12 +1692,12 @@ test("Check notification popover for incoming messages", async () => {
         "data-icon",
         "send"
     );
-    await contains(
-        ".o-mail-MessageNotificationPopover:text('ToSomeone CcincomingCc(incomingCc@ex.com)')"
+    await waitFor(
+        ".o-mail-MessageNotificationPopover:text('ToSomeone CcincomingCc(incomingCc@ex.com)'):count(1)"
     );
     await click(".o-mail-Message-notification:last");
-    await contains(".o-mail-MessageNotificationPopover");
-    await contains(".o-mail-MessageNotificationPopover i", { count: 2 });
+    await waitFor(".o-mail-MessageNotificationPopover:count(1)");
+    await waitFor(".o-mail-MessageNotificationPopover i:count(2)");
     expect(".o-mail-MessageNotificationPopover div:first i[data-icon='check']").toHaveAttribute(
         "data-icon",
         "check"
@@ -1487,8 +1706,8 @@ test("Check notification popover for incoming messages", async () => {
         "data-icon",
         "send"
     );
-    await contains(
-        ".o-mail-MessageNotificationPopover:text('ToSomeone ToincomingTo(incomingTo@ex.com)')"
+    await waitFor(
+        ".o-mail-MessageNotificationPopover:text('ToSomeone ToincomingTo(incomingTo@ex.com)'):count(1)"
     );
 });
 
@@ -1512,13 +1731,15 @@ test("Notification Error", async () => {
     });
     await start();
     await openFormView("res.partner", threadId);
-    await contains(".o-mail-Message");
-    await contains(".o-mail-Message-notification");
-    await contains(".o-mail-Message-notification i");
-    expect(".o-mail-Message-notification i:first").toHaveAttribute("data-icon", "mail");
-    await click(".o-mail-Message-notification").then(() => {});
-    await contains(".o-mail-MessageNotificationPopover");
-    expect(".o-mail-MessageNotificationPopover i[data-icon='close'].text-danger").toHaveCount(1);
+    await waitFor(".o-mail-Message:count(1)");
+    await waitFor(".o-mail-Message-notification:count(1)");
+    await waitFor(".o-mail-Message-notification i:count(1)");
+    expect(".o-mail-Message-notification i:first").toHaveAttribute("data-icon", "cancel");
+    await contains(".o-mail-Message-notification:count(1)")
+        .click()
+        .then(() => {});
+    await waitFor(".o-mail-MessageNotificationPopover:count(1)");
+    expect(".o-mail-MessageNotificationPopover i[data-icon='cancel'].text-danger").toHaveCount(1);
 });
 
 test("click on notification icon opens recipients list when no recipient", async () => {
@@ -1537,8 +1758,8 @@ test("click on notification icon opens recipients list when no recipient", async
     });
     await start();
     await openFormView("res.partner", partnerId);
-    await click(".o-mail-Message-notification");
-    await contains(".o-mail-MessageNotificationPopover:text('(Exception)')");
+    await contains(".o-mail-Message-notification:count(1)").click();
+    await waitFor(".o-mail-MessageNotificationPopover:text('(Exception)'):count(1)");
 });
 
 test('Quick edit (edit from Composer with ArrowUp) ignores empty ("deleted") messages.', async () => {
@@ -1563,10 +1784,10 @@ test('Quick edit (edit from Composer with ArrowUp) ignores empty ("deleted") mes
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message", { count: 2 }); // shows "This message has been removed" too
+    await waitFor(".o-mail-Message:count(2)"); // shows "This message has been removed" too
     triggerHotkey("ArrowUp");
-    await contains(".o-mail-Message.o-editing");
-    await contains(".o-mail-Message .o-mail-Composer-input", { value: "not empty" });
+    await waitFor(".o-mail-Message.o-editing:count(1)");
+    await containsTextInComposer(".o-mail-Message .o-mail-Composer", "not empty");
 });
 
 test("Can delete a message", async () => {
@@ -1585,16 +1806,17 @@ test("Can delete a message", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await insertText(".o-mail-Message .o-mail-Composer-input", "", { replace: true });
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", "", { replace: true });
     triggerHotkey("Enter");
-    await contains(".o-mail-Message:has(:text('not empty'))");
-    await contains(
-        ".modal-body p:text('Are you sure you want to permanently delete this message?')"
+    await waitFor(".o-mail-Message:has(:text('not empty')):count(1)");
+    await waitFor(
+        ".modal-body p:text('Are you sure you want to permanently delete this message?'):count(1)"
     );
     await click("button:text('Delete')");
-    await contains(".o-mail-Message:has(:text('This message has been removed'))");
+    await waitFor(".o-mail-Message:has(:text('This message has been removed')):count(1)");
 });
 
 test("Message in message delete dialog should be read-only", async () => {
@@ -1620,20 +1842,21 @@ test("Message in message delete dialog should be read-only", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-MessageReaction");
-    await contains(".o-mail-MessageReaction:text(😅 1)");
+    await waitFor(".o-mail-MessageReaction:count(1)");
+    await waitFor(".o-mail-MessageReaction:text(😅 1):count(1)");
     const messageActionsSelector = ".o-mail-Message-actions";
-    await contains(`${messageActionsSelector} [title='Add a Reaction']`);
+    await hover(".o-mail-Message");
+    await waitFor(`${messageActionsSelector} [title='Add a Reaction']:count(1)`);
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Delete')");
-    await contains(
-        ".modal-body p:text('Are you sure you want to permanently delete this message?')"
+    await waitFor(
+        ".modal-body p:text('Are you sure you want to permanently delete this message?'):count(1)"
     );
-    await contains(".modal .pe-none .o-mail-Message"); // pe-none around message prevents any button click
-    await contains(".modal .o-mail-MessageReaction");
-    await contains(".modal .o-mail-MessageReaction:text(😅 1)");
-    await contains(".modal .o-mail-Message [title='Add a Reaction']", { count: 0 });
-    await contains(`.modal ${messageActionsSelector}`, { count: 0 });
+    await waitFor(".modal .pe-none .o-mail-Message:count(1)"); // pe-none around message prevents any button click
+    await waitFor(".modal .o-mail-MessageReaction:count(1)");
+    await waitFor(".modal .o-mail-MessageReaction:text(😅 1):count(1)");
+    await waitForNone(".modal .o-mail-Message [title='Add a Reaction']");
+    await waitForNone(`.modal ${messageActionsSelector}`);
 });
 
 test("Clear message body should not open message delete dialog if it has attachments", async () => {
@@ -1655,9 +1878,10 @@ test("Clear message body should not open message delete dialog if it has attachm
     onRpcBefore("/mail/message/update_content", () => expect.step("update_content"));
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await insertText(".o-mail-Message .o-mail-Composer-input", "", { replace: true });
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", "", { replace: true });
     triggerHotkey("Enter");
     await expect.waitForSteps(["update_content"]);
 });
@@ -1676,15 +1900,16 @@ test("Clear message body and remove attachments should open message delete dialo
     });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await insertText(".o-mail-Message .o-mail-Composer-input", "", { replace: true });
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", "", { replace: true });
     await click(
         ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('test.txt')) .o-mail-Attachment-unlink"
     );
     triggerHotkey("Enter");
-    await contains(
-        ".modal-body p:text('Are you sure you want to permanently delete this message?')"
+    await waitFor(
+        ".modal-body p:text('Are you sure you want to permanently delete this message?'):count(1)"
     );
 });
 
@@ -1711,29 +1936,29 @@ test("Can remove saved attachments while editing a message", async () => {
     onRpcBefore("/mail/message/update_content", () => expect.step("update_content"));
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await contains(
-        ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('rick.txt'))"
+    await waitFor(
+        ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('rick.txt')):count(1)"
     );
-    await contains(
-        ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('morty.txt'))"
+    await waitFor(
+        ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('morty.txt')):count(1)"
     );
     await click(
         ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('rick.txt')) .o-mail-Attachment-unlink"
     );
-    await contains(
-        ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('rick.txt'))",
-        { count: 0 }
+    await waitForNone(
+        ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('rick.txt'))"
     );
-    await contains(
-        ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('morty.txt'))"
+    await waitFor(
+        ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('morty.txt')):count(1)"
     );
     await click(".o-mail-Message button:text('save')");
     await expect.waitForSteps(["update_content"]);
-    await contains(".o-mail-Message .o-mail-Composer", { count: 0 });
-    await contains(".o-mail-Message .o-mail-AttachmentContainer", { count: 1 });
-    await contains(".o-mail-Message .o-mail-AttachmentContainer:has(:text('morty.txt'))");
+    await waitForNone(".o-mail-Message .o-mail-Composer");
+    await waitFor(".o-mail-Message .o-mail-AttachmentContainer:count(1)");
+    await waitFor(".o-mail-Message .o-mail-AttachmentContainer:has(:text('morty.txt')):count(1)");
 });
 
 test("highlight the message mentioning the current user inside the channel", async () => {
@@ -1753,7 +1978,7 @@ test("highlight the message mentioning the current user inside the channel", asy
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message-bubble.o-orange");
+    await waitFor(".o-mail-Message-bubble.o-orange:count(1)");
 });
 
 test("not highlighting the message if not mentioning the current user inside the channel", async () => {
@@ -1776,7 +2001,7 @@ test("not highlighting the message if not mentioning the current user inside the
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message-bubble:not(.o-orange)");
+    await waitFor(".o-mail-Message-bubble:not(.o-orange):count(1)");
 });
 
 test("allow attachment delete on authored message", async () => {
@@ -1799,13 +2024,13 @@ test("allow attachment delete on authored message", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-AttachmentImage");
+    await waitFor(".o-mail-AttachmentImage:count(1)");
     await click("button[title='Remove']");
-    await contains(
-        ".modal-dialog .modal-body p:text('Are you sure you want to delete \"BLAH\"? This action cannot be undone.')"
+    await waitFor(
+        ".modal-dialog .modal-body p:text('Are you sure you want to delete \"BLAH\"? This action cannot be undone.'):count(1)"
     );
     await click(".modal-footer .btn-primary");
-    await contains(".o-mail-AttachmentImage", { count: 0 });
+    await waitForNone(".o-mail-AttachmentImage");
 });
 
 test("prevent attachment delete on non-authored message in channels", async () => {
@@ -1828,8 +2053,8 @@ test("prevent attachment delete on non-authored message in channels", async () =
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-AttachmentImage");
-    await contains(".o-mail-AttachmentImage div[title='Remove']", { count: 0 });
+    await waitFor(".o-mail-AttachmentImage:count(1)");
+    await waitForNone(".o-mail-AttachmentImage div[title='Remove']");
 });
 
 test("Toggle bookmark should update bookmark counter on all tabs", async () => {
@@ -1849,10 +2074,10 @@ test("Toggle bookmark should update bookmark counter on all tabs", async () => {
     const env2 = await start({ asTab: true, waitUntilSubscribe: false });
     await openDiscuss(channelId, { target: env1 });
     await openDiscuss(undefined, { target: env2 });
-    await contains(`${env1.selector} .o-mail-Message`);
+    await waitFor(`${env1.selector} .o-mail-Message:count(1)`);
     await rightClick(`${env1.selector} .o-mail-Message`);
     await click(`.o-dropdown-item:contains('Bookmark')`);
-    await contains(`${env2.selector} button:has(:text('Bookmarks'))`, {
+    await mailContains(`${env2.selector} button:has(:text('Bookmarks'))`, {
         contains: [".badge:text('1')"],
     });
 });
@@ -1872,8 +2097,8 @@ test("allow attachment image download on message", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-AttachmentImage");
-    await contains("button[title='Download']");
+    await waitFor(".o-mail-AttachmentImage:count(1)");
+    await waitFor("button[title='Download']:count(1)");
 });
 
 test("Can download all files of a message", async () => {
@@ -1901,10 +2126,12 @@ test("Can download all files of a message", async () => {
     ]);
     await start();
     await openDiscuss(channelId);
+    await hover(":nth-child(1 of .o-mail-Message)");
     await click(":nth-child(1 of .o-mail-Message) [title='Expand']");
-    await contains(".o-dropdown-item:contains('Download Files')");
+    await waitFor(".o-dropdown-item:contains('Download Files'):count(1)");
+    await hover(":nth-child(2 of .o-mail-Message)");
     await click(":nth-child(2 of .o-mail-Message) [title='Expand']");
-    await contains(".o-dropdown-item:contains('Download Files')", { count: 0 });
+    await waitForNone(".o-dropdown-item:contains('Download Files')");
 });
 
 test("Can remove files of message individually", async () => {
@@ -1941,17 +2168,16 @@ test("Can remove files of message individually", async () => {
     ]);
     await start();
     await openDiscuss(channelId);
-    await contains(
+    await waitFor(
         ":nth-child(1 of .o-mail-Message) :nth-child(1 of .o-mail-AttachmentContainer) [title='Remove']"
     );
-    await contains(
+    await waitFor(
         ":nth-child(1 of .o-mail-Message) :nth-child(2 of .o-mail-AttachmentContainer) [title='Remove']"
     );
-    await contains(
-        ":nth-child(2 of .o-mail-Message) .o-mail-AttachmentContainer [title='Remove']",
-        { count: 0 }
+    await waitForNone(
+        ":nth-child(2 of .o-mail-Message) .o-mail-AttachmentContainer [title='Remove']"
     );
-    await contains(":nth-child(3 of .o-mail-Message) .o-mail-AttachmentContainer [title='Remove']");
+    await waitFor(":nth-child(3 of .o-mail-Message) .o-mail-AttachmentContainer [title='Remove']");
 });
 
 test("avatar card from author should be opened after clicking on their avatar", async () => {
@@ -1972,13 +2198,13 @@ test("avatar card from author should be opened after clicking on their avatar", 
     });
     await start();
     await openFormView("res.partner", partnerId_1);
-    await contains(".o-mail-Message-avatar");
+    await waitFor(".o-mail-Message-avatar:count(1)");
     expect(".o-mail-Message-avatarContainer:first").toHaveClass("cursor-pointer");
-    await click(".o-mail-Message-avatar");
-    await contains(".o_avatar_card");
-    await contains(".o-mail-avatar-card-name:text('Partner_2')");
-    await contains(".o_card_user_infos > a:text('partner2@mail.com')");
-    await contains(".o_card_user_infos > a:text('+15968415')");
+    await contains(".o-mail-Message-avatar:count(1)").click();
+    await waitFor(".o_avatar_card:count(1)");
+    await waitFor(".o-mail-avatar-card-name:text('Partner_2'):count(1)");
+    await waitFor(".o_card_user_infos > a:text('partner2@mail.com'):count(1)");
+    await waitFor(".o_card_user_infos > a:text('+15968415'):count(1)");
 });
 
 test("avatar card from author should be opened after clicking on their name", async () => {
@@ -2000,11 +2226,158 @@ test("avatar card from author should be opened after clicking on their name", as
     });
     await start();
     await openFormView("res.partner", partnerId);
-    await click(".o-mail-Message-author:text('Demo')");
-    await contains(".o_avatar_card");
-    await contains(".o-mail-avatar-card-name:text('Demo')");
-    await contains(".o_card_user_infos > a:text('demo@example.com')");
-    await contains(".o_card_user_infos > a:text('+5646548')");
+    await contains(".o-mail-Message-author:text('Demo'):count(1)").click();
+    await waitFor(".o_avatar_card:count(1)");
+    await waitFor(".o-mail-avatar-card-name:text('Demo'):count(1)");
+    await waitFor(".o_card_user_infos > a:text('demo@example.com'):count(1)");
+    await waitFor(".o_card_user_infos > a:text('+5646548'):count(1)");
+});
+
+test("clicking the avatar then the name of a mention keeps a single avatar card", async () => {
+    const pyEnv = await startServer();
+    const [threadId, partnerId] = pyEnv["res.partner"].create([{}, { name: "Zara" }]);
+    pyEnv["mail.message"].create({
+        body: `<a class="o_mail_redirect" data-oe-id="${partnerId}" data-oe-model="res.partner">@Zara</a>`,
+        message_type: "comment",
+        model: "res.partner",
+        res_id: threadId,
+    });
+    await start();
+    await openFormView("res.partner", threadId);
+    await contains(".o-mail-Message a.o_mail_redirect img.o-mail-partnerMention-avatar").click();
+    await waitFor(".o-mail-avatar-card-name:text('Zara'):count(1)");
+    await contains(".o-mail-Message a.o_mail_redirect").click();
+    await animationFrame();
+    await waitFor(".o-mail-avatar-card-name:text('Zara'):count(1)");
+});
+
+test("mention color and card status follow the delivery of its notification", async () => {
+    const pyEnv = await startServer();
+    const [threadId, sentPartnerId, failedPartnerId, duplicatePartnerId, blacklistedPartnerId] =
+        pyEnv["res.partner"].create([
+            {},
+            { name: "Zara" },
+            { name: "Yan" },
+            { name: "Xu" },
+            { name: "Wei" },
+        ]);
+    const messageId = pyEnv["mail.message"].create({
+        body: `<a class="o_mail_redirect" data-oe-id="${sentPartnerId}" data-oe-model="res.partner">@Zara</a> <a class="o_mail_redirect" data-oe-id="${failedPartnerId}" data-oe-model="res.partner">@Yan</a> <a class="o_mail_redirect" data-oe-id="${duplicatePartnerId}" data-oe-model="res.partner">@Xu</a> <a class="o_mail_redirect" data-oe-id="${blacklistedPartnerId}" data-oe-model="res.partner">@Wei</a>`,
+        message_type: "comment",
+        model: "res.partner",
+        partner_ids: [sentPartnerId, failedPartnerId, duplicatePartnerId, blacklistedPartnerId],
+        res_id: threadId,
+    });
+    const baseNotification = { mail_message_id: messageId, notification_type: "email" };
+    pyEnv["mail.notification"].create([
+        { ...baseNotification, notification_status: "sent", res_partner_id: sentPartnerId },
+        {
+            ...baseNotification,
+            failure_type: "mail_email_invalid",
+            notification_status: "exception",
+            res_partner_id: failedPartnerId,
+        },
+        {
+            ...baseNotification,
+            failure_type: "mail_dup",
+            notification_status: "canceled",
+            res_partner_id: duplicatePartnerId,
+        },
+        {
+            ...baseNotification,
+            failure_type: "mail_bl",
+            notification_status: "canceled",
+            res_partner_id: blacklistedPartnerId,
+        },
+    ]);
+    await start();
+    await openFormView("res.partner", threadId);
+    await waitFor(
+        ".o-mail-Message a.o-mail-partnerMention-failed:text('@Yan') .o-mail-partnerMention-failureIcon[data-icon='error']"
+    );
+    await waitFor(
+        ".o-mail-Message a.o-mail-partnerMention-sent:text('@Zara'):not(:has(.o-mail-partnerMention-failureIcon))"
+    );
+    await waitFor(".o-mail-Message a.o-mail-partnerMention-sent:text('@Xu'):count(1)");
+    await waitFor(".o-mail-Message a.o-mail-partnerMention-failed:text('@Wei'):count(1)");
+    await contains(".o-mail-Message a.o-mail-partnerMention-sent:text('@Zara')").click();
+    await waitFor(
+        ".o_avatar_card:has(.o-mail-avatar-card-name:text('Zara')) .o-mail-avatar-card-notification:text('Delivered'):count(1)"
+    );
+    await contains(".o-mail-avatar-card-notification").click();
+    await waitFor(".o-tooltip:text('Delivered via email'):count(1)");
+    await contains(".o-mail-Message a.o-mail-partnerMention-failed:text('@Yan')").click();
+    await waitFor(
+        ".o_avatar_card:has(.o-mail-avatar-card-name:text('Yan')) .o-mail-avatar-card-notification:text('Error'):count(1)"
+    );
+    await contains(".o-mail-avatar-card-notification").click();
+    await waitFor(".o-tooltip:text('Invalid email address'):count(1)");
+});
+
+test("partner mention copied from a message is copied as text", async () => {
+    const pyEnv = await startServer();
+    const [threadId, partnerId] = pyEnv["res.partner"].create([{}, { name: "Zara" }]);
+    pyEnv["mail.message"].create({
+        body: `<p>Hello <a class="o_mail_redirect" data-oe-id="${partnerId}" data-oe-model="res.partner">@Zara</a></p>`,
+        message_type: "comment",
+        model: "res.partner",
+        res_id: threadId,
+    });
+    await start();
+    await openFormView("res.partner", threadId);
+    await waitFor(
+        ".o-mail-Message a.o_mail_redirect:has(img.o-mail-partnerMention-avatar):text('@Zara'):count(1)"
+    );
+    const bodyEl = queryFirst(".o-mail-Message-body");
+    const range = document.createRange();
+    range.selectNodeContents(bodyEl);
+    document.getSelection().removeAllRanges();
+    document.getSelection().addRange(range);
+    const clipboardData = new DataTransfer();
+    await manuallyDispatchProgrammaticEvent(bodyEl, "copy", { clipboardData });
+    const copiedMentionEl = new DOMParser()
+        .parseFromString(clipboardData.getData("text/html"), "text/html")
+        .querySelector("a.o_mail_redirect");
+    expect(copiedMentionEl).toHaveAttribute("class", "o_mail_redirect");
+    expect(copiedMentionEl.innerHTML).toBe("@Zara");
+    expect(clipboardData.getData("text/plain")).toBe("Hello @Zara");
+});
+
+test("mention color follows its notification when it fails once the message is shown", async () => {
+    const pyEnv = await startServer();
+    const [threadId, partnerId] = pyEnv["res.partner"].create([{}, { name: "Zara" }]);
+    const messageId = pyEnv["mail.message"].create({
+        body: `<a class="o_mail_redirect" data-oe-id="${partnerId}" data-oe-model="res.partner">@Zara</a>`,
+        message_type: "comment",
+        model: "res.partner",
+        partner_ids: [partnerId],
+        res_id: threadId,
+    });
+    const notificationId = pyEnv["mail.notification"].create({
+        mail_message_id: messageId,
+        notification_status: "ready",
+        notification_type: "email",
+        res_partner_id: partnerId,
+    });
+    await start();
+    await openFormView("res.partner", threadId);
+    await waitFor(".o-mail-Message a.o-mail-partnerMention-pending:text('@Zara'):count(1)");
+    pyEnv["mail.notification"].write([notificationId], {
+        failure_type: "mail_email_invalid",
+        notification_status: "exception",
+    });
+    const [partner] = pyEnv["res.partner"].read(serverState.partnerId);
+    pyEnv["bus.bus"]._sendone(
+        partner,
+        "mail.record/insert",
+        new Store()
+            .add(pyEnv["mail.notification"].browse(notificationId), [
+                "failure_type",
+                "notification_status",
+            ])
+            .as_dict()
+    );
+    await waitFor(".o-mail-Message a.o-mail-partnerMention-failed:text('@Zara'):count(1)");
 });
 
 test("subtype description should be displayed if it is different than body", async () => {
@@ -2019,7 +2392,7 @@ test("subtype description should be displayed if it is different than body", asy
     });
     await start();
     await openFormView("res.partner", threadId);
-    await contains(".o-mail-Message-body:text('Hello Bonjour')");
+    await waitFor(".o-mail-Message-body:text('Hello Bonjour'):count(1)");
 });
 
 test("subtype description should not be displayed if it is similar to body", async () => {
@@ -2034,7 +2407,7 @@ test("subtype description should not be displayed if it is similar to body", asy
     });
     await start();
     await openFormView("res.partner", threadId);
-    await contains(".o-mail-Message-body:text('Hello')");
+    await waitFor(".o-mail-Message-body:text('Hello'):count(1)");
 });
 
 test("data-oe-id & data-oe-model link redirection on click", async () => {
@@ -2058,7 +2431,7 @@ test("data-oe-id & data-oe-model link redirection on click", async () => {
     });
     await start();
     await openFormView("res.partner", partnerId);
-    await click(".o-mail-Message-body a");
+    await contains(".o-mail-Message-body a:count(1)").click();
     await expect.waitForSteps(["do-action:openFormView_some.model_250"]);
 });
 
@@ -2072,16 +2445,16 @@ test("Partner's avatar card should be opened after clicking on their mention", a
     await start();
     await openFormView("res.partner", serverState.partnerId);
     await click("button:text('Send message')");
-    await insertText(".o-mail-Composer-input", "@Te");
+    await insertTextInComposer(".o-mail-Composer", "@Te");
     await click(".o-mail-Composer-suggestion strong:text('Test Partner')");
-    await contains(".o-mail-Composer-input", { value: "@Test Partner " });
+    await containsTextInComposer(".o-mail-Composer", "\uFEFF@Test Partner\uFEFF\u00a0");
     await click(".o-mail-Composer-send:enabled");
-    await click(".o_mail_redirect");
-    await contains(".o_avatar_card:contains('Test Partner')");
+    await click(".o-mail-Message .o_mail_redirect");
+    await waitFor(".o_avatar_card:contains('Test Partner'):count(1)");
     // Ensure clicking the button closes the popover
     await click(".o_avatar_card_buttons button:text('View Profile')");
-    await contains(".o_last_breadcrumb_item:text('Test Partner')");
-    await contains(".o_avatar_card", { count: 0 });
+    await waitFor(".o_last_breadcrumb_item:text('Test Partner'):count(1)");
+    await waitForNone(".o_avatar_card");
 });
 
 test("delete all attachments of message without content should mark message as deleted", async () => {
@@ -2099,11 +2472,11 @@ test("delete all attachments of message without content should mark message as d
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message");
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Delete')");
     await click(".modal button:text('Delete')");
-    await contains(".o-mail-Message:has(:text('This message has been removed'))");
+    await waitFor(".o-mail-Message:has(:text('This message has been removed')):count(1)");
 });
 
 test("delete all attachments of a message with some text content should still keep it displayed", async () => {
@@ -2122,10 +2495,10 @@ test("delete all attachments of a message with some text content should still ke
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message");
+    await waitFor(".o-mail-Message:count(1)");
     await click(".o-mail-AttachmentContainer button[title='Remove']");
     await click(".modal button:text('Delete Attachment')");
-    await contains(".o-mail-Message");
+    await waitFor(".o-mail-Message:count(1)");
 });
 
 test("message with subtype should be displayed (and not considered as empty)", async () => {
@@ -2139,7 +2512,7 @@ test("message with subtype should be displayed (and not considered as empty)", a
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message-content:text('Task created')");
+    await waitFor(".o-mail-Message-content:text('Task created'):count(1)");
 });
 
 test("message considered deleted", async () => {
@@ -2193,8 +2566,8 @@ test("message considered deleted", async () => {
     ]);
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message", { count: 9 });
-    await contains(".o-mail-Message:has(:text('This message has been removed'))", { count: 9 });
+    await waitFor(".o-mail-Message:count(9)");
+    await waitFor(".o-mail-Message:has(:text('This message has been removed')):count(9)");
 });
 
 test("message with html not to be considered empty", async () => {
@@ -2207,20 +2580,7 @@ test("message with html not to be considered empty", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message");
-});
-
-test("message with body 'test' should not be considered empty", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    pyEnv["mail.message"].create({
-        body: "test",
-        model: "discuss.channel",
-        res_id: channelId,
-    });
-    await start();
-    await openDiscuss(channelId);
-    await contains(".o-mail-Message");
+    await waitFor(".o-mail-Message:count(1)");
 });
 
 test("Mark as unread", async () => {
@@ -2243,10 +2603,11 @@ test("Mark as unread", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Mark as Unread')");
-    await contains(".o-mail-Thread-newMessage");
-    await contains(".o-mail-MessagingMenuItem .o-discuss-badge:text('1')");
+    await waitFor(".o-mail-Thread-newMessage:count(1)");
+    await waitFor(".o-mail-MessagingMenuItem .o-discuss-badge:text('1'):count(1)");
 });
 
 test("Avatar of unknown author for email message", async () => {
@@ -2262,7 +2623,9 @@ test("Avatar of unknown author for email message", async () => {
     });
     await start();
     await openFormView("res.partner", serverState.partnerId);
-    await contains(".o-mail-Message-avatar[data-src*='mail/static/src/img/email_icon.png']");
+    await waitFor(
+        ".o-mail-Message-avatar[data-src*='mail/static/src/img/email_icon.png']:count(1)"
+    );
 });
 
 test("Show email_from of message without author for email message", async () => {
@@ -2278,7 +2641,7 @@ test("Show email_from of message without author for email message", async () => 
     });
     await start();
     await openFormView("res.partner", serverState.partnerId);
-    await contains(".o-mail-Message-author:text('md@oilcompany.fr')");
+    await waitFor(".o-mail-Message-author:text('md@oilcompany.fr'):count(1)");
 });
 
 test("Avatar of unknown author for not email message", async () => {
@@ -2294,7 +2657,9 @@ test("Avatar of unknown author for not email message", async () => {
     });
     await start();
     await openFormView("res.partner", serverState.partnerId);
-    await contains(".o-mail-Message-avatar[data-src*='/mail/static/src/img/smiley/avatar.jpg']");
+    await waitFor(
+        ".o-mail-Message-avatar[data-src*='/mail/static/src/img/smiley/avatar.jpg']:count(1)"
+    );
 });
 
 test("Show email_from of message without author for not email message", async () => {
@@ -2310,7 +2675,7 @@ test("Show email_from of message without author for not email message", async ()
     });
     await start();
     await openFormView("res.partner", serverState.partnerId);
-    await contains(".o-mail-Message-author:text('md@oilcompany.fr')");
+    await waitFor(".o-mail-Message-author:text('md@oilcompany.fr'):count(1)");
 });
 
 test("Message actions for 'email_outgoing' messages", async () => {
@@ -2324,18 +2689,20 @@ test("Message actions for 'email_outgoing' messages", async () => {
     });
     await start();
     await openFormView("res.partner", partnerId);
-    await contains(".o-mail-Message-actions button", { count: 2 });
-    await contains(".o-mail-Message-actions button[title='Add a Reaction']");
-    await contains(".o-mail-Message-actions button[title='Expand']");
+    await hover(".o-mail-Message");
+    await waitFor(".o-mail-Message-actions button:count(2)");
+    await waitFor(".o-mail-Message-actions button[title='Add a Reaction']:count(1)");
+    await waitFor(".o-mail-Message-actions button[title='Expand']:count(1)");
     await click(".o-mail-Message [title='Expand']");
-    await contains(".o-dropdown-item", { count: 7 });
-    await contains(".o-dropdown-item:has(:text('Forward'))");
-    await contains(".o-dropdown-item:has(:text('Reply All'))");
-    await contains(".o-dropdown-item:has(:text('Pin'))");
-    await contains(".o-dropdown-item:has(:text('Bookmark'))");
-    await contains(".o-dropdown-item:has(:text('Copy Text'))");
-    await contains(".o-dropdown-item:has(:text('Copy Message Link'))");
-    await contains(".o-dropdown-item:has(:text('Translate'))");
+    await waitFor(".o-dropdown-item:count(8)");
+    await waitFor(".o-dropdown-item:has(:text('Forward')):count(1)");
+    await waitFor(".o-dropdown-item:has(:text('Reply All')):count(1)");
+    await waitFor(".o-dropdown-item:has(:text('Pin')):count(1)");
+    await waitFor(".o-dropdown-item:has(:text('Bookmark')):count(1)");
+    await waitFor(".o-dropdown-item:has(:text('Copy Text')):count(1)");
+    await waitFor(".o-dropdown-item:has(:text('Copy Message Link')):count(1)");
+    await waitFor(".o-dropdown-item:has(:text('Translate')):count(1)");
+    await waitFor(".o-dropdown-item:has(:text('Send Again')):count(1)");
 });
 
 test("Message should display attachments in order", async () => {
@@ -2358,9 +2725,9 @@ test("Message should display attachments in order", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-AttachmentContainer:eq(0):has(:text('A.txt'))");
-    await contains(".o-mail-AttachmentContainer:eq(1):has(:text('B.txt'))");
-    await contains(".o-mail-AttachmentContainer:eq(2):has(:text('C.txt'))");
+    await waitFor(".o-mail-AttachmentContainer:eq(0):has(:text('A.txt')):count(1)");
+    await waitFor(".o-mail-AttachmentContainer:eq(1):has(:text('B.txt')):count(1)");
+    await waitFor(".o-mail-AttachmentContainer:eq(2):has(:text('C.txt')):count(1)");
 });
 
 test("Can edit a message only containing an attachment", async () => {
@@ -2383,9 +2750,10 @@ test("Can edit a message only containing an attachment", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await contains(".o-mail-Message.o-editing .o-mail-Composer-input");
+    await waitFor(".o-mail-Message.o-editing .o-mail-Composer:count(1)");
 });
 
 test("Click on view reactions shows the reactions on the message", async () => {
@@ -2402,14 +2770,47 @@ test("Click on view reactions shows the reactions on the message", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message");
     await click("[title='Add a Reaction']");
     await click(".o-mail-QuickReactionMenu button:text('😅')");
-    await contains(".o-mail-MessageReaction:text('😅 1')");
+    await hover(".o-mail-Message");
+    await waitFor(".o-mail-MessageReaction:text('😅 1'):count(1)");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('View Reactions')");
-    await contains(".o-mail-MessageReactionMenu:has(:text('😅 1'))");
+    await waitFor(".o-mail-MessageReactionMenu:has(:text('😅 1')):count(1)");
     await click(".o-mail-MessageReactionMenu-persona button[title=Remove]");
-    await contains(".o-mail-MessageReactionMenu", { count: 0 });
+    await waitForNone(".o-mail-MessageReactionMenu");
+});
+
+test("View reactions dialog has a title and closes on click outside", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_type: "channel",
+        name: "channel1",
+    });
+    pyEnv["mail.message"].create({
+        body: "Hello world",
+        res_id: channelId,
+        message_type: "comment",
+        model: "discuss.channel",
+        reaction_ids: [
+            pyEnv["mail.message.reaction"].create({
+                content: "😅",
+                partner_id: serverState.partnerId,
+            }),
+        ],
+    });
+    await start();
+    await openDiscuss(channelId);
+    await hover(".o-mail-Message");
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:text('View Reactions')");
+    await waitFor(".o-mail-MessageReactionMenu .modal-title:text('Message Reactions')");
+    await click(".o-mail-MessageReactionMenu .modal-title");
+    await animationFrame();
+    expect(".o-mail-MessageReactionMenu:has(:text('😅 1'))").toHaveCount(1);
+    await click(".modal");
+    await waitForNone(".o-mail-MessageReactionMenu");
 });
 
 test("Click on view reactions from right-click on message shows the reactions", async () => {
@@ -2432,10 +2833,10 @@ test("Click on view reactions from right-click on message shows the reactions", 
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message");
+    await waitFor(".o-mail-Message:count(1)");
     await rightClick(".o-mail-Message");
-    await click(".o-dropdown-item:contains('View Reactions')");
-    await contains(".o-mail-MessageReactionMenu:has(:text('😅 1'))");
+    await contains(".o-dropdown-item:contains('View Reactions'):count(1)").click();
+    await waitFor(".o-mail-MessageReactionMenu:has(:text('😅 1')):count(1)");
 });
 
 test("Reactions are ordered by id", async () => {
@@ -2462,8 +2863,8 @@ test("Reactions are ordered by id", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-MessageReaction:eq(0):text('🔰 1')");
-    await contains(".o-mail-MessageReaction:eq(1):text('🔢 1')");
+    await waitFor(".o-mail-MessageReaction:eq(0):text('🔰 1'):count(1)");
+    await waitFor(".o-mail-MessageReaction:eq(1):text('🔢 1'):count(1)");
 });
 
 test("discuss - bigger font size when there is only emoji", async () => {
@@ -2474,12 +2875,12 @@ test("discuss - bigger font size when there is only emoji", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await insertText(".o-mail-Composer-input", "🥳");
+    await insertTextInComposer(".o-mail-Composer", "🥳");
     await press("Enter");
-    await contains(".o-mail-Message-body:text('🥳')");
-    await insertText(".o-mail-Composer-input", "not only emoji!! 😅");
+    await waitFor(".o-mail-Message-body:text('🥳'):count(1)");
+    await insertTextInComposer(".o-mail-Composer", "not only emoji!! 😅");
     await press("Enter");
-    await contains(".o-mail-Message-body:text('not only emoji!! 😅')");
+    await waitFor(".o-mail-Message-body:text('not only emoji!! 😅'):count(1)");
     const [emojiMessage, textMessage] = document.querySelectorAll(".o-mail-Message-body");
     expect(
         parseFloat(getComputedStyle(emojiMessage).getPropertyValue("font-size"))
@@ -2491,13 +2892,13 @@ test("chatter - font size unchanged when there is only emoji", async () => {
     await start();
     await openFormView("res.partner", serverState.partnerId);
     await click(".o-mail-Chatter-sendMessage");
-    await insertText(".o-mail-Composer-input", "🥳");
+    await insertTextInComposer(".o-mail-Composer", "🥳");
     await click(".o-mail-Composer-send:enabled");
-    await contains(".o-mail-Message-body:text('🥳')");
+    await waitFor(".o-mail-Message-body:text('🥳'):count(1)");
     await click(".o-mail-Chatter-sendMessage");
-    await insertText(".o-mail-Composer-input", "not only emoji!! 😅");
+    await insertTextInComposer(".o-mail-Composer", "not only emoji!! 😅");
     await click(".o-mail-Composer-send:enabled");
-    await contains(".o-mail-Message-body:text('not only emoji!! 😅')");
+    await waitFor(".o-mail-Message-body:text('not only emoji!! 😅'):count(1)");
     const [emojiMessage, textMessage] = document.querySelectorAll(".o-mail-Message-body");
     expect(parseFloat(getComputedStyle(emojiMessage).getPropertyValue("font-size"))).toBe(
         parseFloat(getComputedStyle(textMessage).getPropertyValue("font-size"))
@@ -2505,7 +2906,7 @@ test("chatter - font size unchanged when there is only emoji", async () => {
 });
 
 test("Copy Message Link", async () => {
-    patchWithCleanup(browser.navigator.clipboard, {
+    patch(window.navigator.clipboard, {
         writeText(text) {
             expect.step(text);
             super.writeText(text);
@@ -2528,16 +2929,18 @@ test("Copy Message Link", async () => {
     ]);
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message", { count: 2 });
+    await waitFor(".o-mail-Message:count(2)");
+    await hover(".o-mail-Message:eq(0)");
     await click(".o-mail-Message:eq(0) [title='Expand']");
-    await contains(".o-dropdown-item:contains('Copy Message Link')", { count: 0 });
+    await waitForNone(".o-dropdown-item:contains('Copy Message Link')");
+    await hover(".o-mail-Message:eq(1)");
     await click(".o-mail-Message:eq(1) [title='Expand']");
     await click(".o-dropdown-item:contains('Copy Message Link')");
     const link = url(`/mail/message/${messageId_2}`);
     await expect.waitForSteps([link]);
-    await insertText(".o-mail-Composer-input", link);
+    await insertTextInComposer(".o-mail-Composer", link);
     await click("button[title='Send']:enabled");
-    await contains(`.o-mail-Message a[href='${link}']:text('channel1')`);
+    await waitFor(`.o-mail-Message a[href='${link}']:text('channel1'):count(1)`);
 });
 
 test("deleted message should not have translate feature", async () => {
@@ -2552,24 +2955,26 @@ test("deleted message should not have translate feature", async () => {
     });
     await start();
     await openFormView("res.partner", partnerId);
-    await contains(".o-mail-Message:contains('not empty')");
+    await waitFor(".o-mail-Message:contains('not empty'):count(1)");
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
-    await contains(".dropdown-menu");
-    await contains(".dropdown-item:contains('Translate')");
+    await waitFor(".dropdown-menu:count(1)");
+    await waitFor(".dropdown-item:contains('Translate'):count(1)");
     await click(".dropdown-item:contains('Delete')");
     await click(".modal button:contains('Delete')");
-    await contains(".o-mail-Message:contains('This message has been removed')");
-    await contains(".o-mail-Message [title='Add a Reaction']");
-    await contains(".o-mail-Message [title*='Translate']", { count: 0 });
+    await waitFor(".o-mail-Message:contains('This message has been removed'):count(1)");
+    await waitFor(".o-mail-Message [title='Add a Reaction']:count(1)");
+    await waitForNone(".o-mail-Message [title*='Translate']");
     await animationFrame(); // in case some extra rendering for expand
     if (queryFirst(".o-mail-Message [title='Expand']")) {
         // Translate could hide itself in 'Expand' menu
+        await hover(".o-mail-Message");
         await click(".o-mail-Message [title='Expand']");
-        await contains(".dropdown-menu");
+        await waitFor(".dropdown-menu:count(1)");
         await animationFrame(); // in case some rendering
-        await contains(".dropdown-item:contains('Pin')");
-        await contains(".dropdown-item:contains('Copy Message Link')");
-        await contains(".dropdown-item:contains('Translate')", { count: 0 });
+        await waitFor(".dropdown-item:contains('Pin'):count(1)");
+        await waitFor(".dropdown-item:contains('Copy Message Link'):count(1)");
+        await waitForNone(".dropdown-item:contains('Translate')");
     }
 });
 
@@ -2594,7 +2999,9 @@ test("display the notification message's posting date and time", async () => {
     const time = deserializeDateTime(date).toLocaleString(DateTime.TIME_SIMPLE, {
         locale: user.lang,
     });
-    await contains(`.o-mail-NotificationMessage:text('Tom Riddle joined the channel${time}')`);
+    await waitFor(
+        `.o-mail-NotificationMessage:text('Tom Riddle joined the channel${time}'):count(1)`
+    );
 });
 
 test("Pause GIF attachment when thread is not focused", async () => {
@@ -2615,13 +3022,26 @@ test("Pause GIF attachment when thread is not focused", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message");
+    await waitFor(".o-mail-Message:count(1)");
     await focus(".o-mail-Thread");
-    await contains(".o-mail-AttachmentImage:not([data-paused])");
+    await waitFor(".o-mail-AttachmentImage:not([data-paused]):count(1)");
     queryFirst(".o-mail-Thread").blur();
-    await contains(".o-mail-AttachmentImage[data-paused]");
+    await waitFor(".o-mail-AttachmentImage[data-paused]:count(1)");
     await focus(".o-mail-Thread");
-    await contains(".o-mail-AttachmentImage:not([data-paused])");
+    await waitFor(".o-mail-AttachmentImage:not([data-paused]):count(1)");
+});
+
+test("GIF snapshot loads same-origin URLs in CORS mode", async () => {
+    patch(CanvasRenderingContext2D.prototype, {
+        drawImage(image) {
+            expect.step(`crossOrigin: ${image.crossOrigin}`);
+            return super.drawImage(...arguments);
+        },
+    });
+    await mountWithCleanup(Gif, {
+        props: { src: `${window.location.origin}/web/static/img/sep-a.gif`, paused: true },
+    });
+    await expect.waitForSteps(["crossOrigin: anonymous"]);
 });
 
 test("Prettify message links", async () => {
@@ -2638,18 +3058,18 @@ test("Prettify message links", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await insertText(
-        ".o-mail-Composer-input",
+    await insertTextInComposer(
+        ".o-mail-Composer",
         `${url(`/mail/message/${messageId_1}`)} ${url(`/mail/message/100`)}`
     );
     await press("Enter");
-    await contains(".o-mail-Message:has(:text('TestPartner'))");
-    await contains(".o-mail-Message [data-icon='chat_bubble']");
-    await contains(".o-mail-Message:has(:text('" + url(`/mail/message/100`) + "'))");
+    await waitFor(".o-mail-Message:has(:text('TestPartner')):count(1)");
+    await waitFor(".o-mail-Message [data-icon='chat_bubble']:count(1)");
+    await mailContains(".o-mail-Message:has(:text('" + url(`/mail/message/100`) + "'))");
 });
 
 test("Clicking message link does not open a new tab", async () => {
-    patchWithCleanup(window, {
+    patch(window, {
         open() {
             throw new Error("Clicking message link should not open a new tab");
         },
@@ -2664,12 +3084,12 @@ test("Clicking message link does not open a new tab", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-DiscussContent-threadName[title='Channel']");
-    await insertText(".o-mail-Composer-input", `${url(`/mail/message/${messageId}`)}`);
+    await waitFor(".o-mail-DiscussContent-threadName[title='Channel']:count(1)");
+    await insertTextInComposer(".o-mail-Composer", `${url(`/mail/message/${messageId}`)}`);
     await press("Enter");
-    await click(".o-mail-Message .o_message_redirect");
-    await contains(".o-mail-DiscussContent-threadName[title='Other Channel']");
-    await contains(".o-mail-Message:has(:text('Message on other channel'))");
+    await contains(".o-mail-Message .o_message_redirect:count(1)").click();
+    await waitFor(".o-mail-DiscussContent-threadName[title='Other Channel']:count(1)");
+    await waitFor(".o-mail-Message:has(:text('Message on other channel')):count(1)");
 });
 
 test("should delete link preview along with message", async () => {
@@ -2690,11 +3110,12 @@ test("should delete link preview along with message", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-LinkPreviewCard");
+    await waitFor(".o-mail-LinkPreviewCard:count(1)");
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:contains('Delete')");
     await click(".modal button:text('Delete')");
-    await contains(".o-mail-LinkPreviewCard", { count: 0 });
+    await waitForNone(".o-mail-LinkPreviewCard");
 });
 
 test("context menu should not open on right-click when editing a message", async () => {
@@ -2706,30 +3127,29 @@ test("context menu should not open on right-click when editing a message", async
         model: "discuss.channel",
         res_id: channelId,
     });
-    patchWithCleanup(Message.prototype, {
+    patch(Message.prototype, {
         onContextMenu() {
             expect.step("Message.onContextMenu");
             super.onContextMenu(...arguments);
         },
-        showRightClickMessageActions() {
-            expect.step("Message.showRightClickMessageActions");
-            super.showRightClickMessageActions(...arguments);
+        onOpenRightClickMenu() {
+            expect.step("Message.onOpenRightClickMenu");
+            super.onOpenRightClickMenu(...arguments);
         },
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message");
+    await waitFor(".o-mail-Message:count(1)");
     await rightClick(".o-mail-Message");
-    await expect.waitForSteps(["Message.onContextMenu", "Message.showRightClickMessageActions"]);
-    await click(".o-dropdown-item:contains('Edit')");
-    await contains(".o-mail-Message.o-editing .o-mail-Composer-input", { value: "Batman" });
+    await expect.waitForSteps(["Message.onContextMenu", "Message.onOpenRightClickMenu"]);
+    await contains(".o-dropdown-item:contains('Edit'):count(1)").click();
+    await containsTextInComposer(".o-mail-Message.o-editing .o-mail-Composer", "Batman");
     await rightClick(".o-mail-Message");
     await expect.waitForSteps(["Message.onContextMenu"]);
     await animationFrame();
     expect.verifySteps([]);
 });
 
-test.tags("html composer");
 test("(edited) label is not included in editor when editing an already-edited message", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
@@ -2744,39 +3164,57 @@ test("(edited) label is not included in editor when editing an already-edited me
         message_type: "comment",
     });
     await start();
-    const composerService = getService("mail.composer");
-    composerService.setHtmlComposer();
     await openDiscuss(channelId);
     // First edit to produce an "(edited)" label in the body
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await focus(".o-mail-Message  .o-mail-Composer-html.odoo-editor-editable");
-    let editor = {
-        document,
-        editable: document.querySelector(
-            ".o-mail-Message .o-mail-Composer-html.odoo-editor-editable"
-        ),
-    };
-    await htmlInsertText(editor, " world");
+    await focus(".o-mail-Message  .o-mail-Composer-html");
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", " world");
     await click(".o-mail-Message button:text('save')");
-    await contains(".o-mail-Message-content:text('Hello world (edited)')");
+    await waitFor(".o-mail-Message-content:text('Hello world (edited)'):count(1)");
     // Open editor again — assert (edited) is NOT inside the editable
+    await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
-    await focus(".o-mail-Message .o-mail-Composer-html.odoo-editor-editable");
-    editor = {
-        document,
-        editable: document.querySelector(
-            ".o-mail-Message .o-mail-Composer-html.odoo-editor-editable"
-        ),
-    };
-    expect(editor.editable.querySelectorAll(".o-mail-Message-edited").length).toBe(0);
+    await focus(".o-mail-Message .o-mail-Composer-html");
+    expect(queryAll(".o-mail-Message .o-mail-Composer .o-mail-Message-edited").length).toBe(0);
     // CTRL+A selects all — then type replacement text
     await press(["ctrl", "a"]);
-    await htmlInsertText(editor, "a");
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", "a");
     await click(".o-mail-Message button:text('save')");
     // New text should be the only content; "(edited)" must be at the very end
-    await contains(".o-mail-Message-content:text('a (edited)')");
+    await waitFor(".o-mail-Message-content:text('a (edited)'):count(1)");
+});
+
+test("Do not call server on save if body only differs by HTML comments", async () => {
+    const pyEnv = await startServer();
+    // Body has MSO conditional comments, stripped by the editor on parse.
+    pyEnv["mail.message"].create({
+        author_id: serverState.partnerId,
+        body: '<div>Hello world<img src="/web/image/1" alt="img"><!--<![endif]--></div>',
+        model: "res.partner",
+        res_id: serverState.partnerId,
+        message_type: "comment",
+    });
+    onRpcBefore("/mail/message/update_content", (args) => {
+        expect.step(`update_content:${args.update_data.body}`);
+    });
+    await start();
+    await openFormView("res.partner", serverState.partnerId);
+    await hover(".o-mail-Message");
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:text('Edit')");
+    await click(".o-mail-Message button:text('save')");
+    // Real edit next, so the final step also proves the earlier save was a no-op.
+    await hover(".o-mail-Message");
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:text('Edit')");
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", " edited");
+    await click(".o-mail-Message button:text('save')");
+    await expect.waitForSteps([
+        `update_content:<div>Hello world<img src="/web/image/1" alt="img"> edited</div>`,
+    ]);
 });
 
 test("show actions of 'tracking' in message header", async () => {
@@ -2790,5 +3228,37 @@ test("show actions of 'tracking' in message header", async () => {
     });
     await start();
     await openFormView("res.partner", partnerId);
-    await contains(".o-mail-Message-header .o-mail-Message-actions");
+    await waitFor(".o-mail-Message-header .o-mail-Message-actions:count(1)");
+});
+
+test("self-user sees self-guest messages as self-authored", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({
+        name: "general",
+        channel_type: "channel",
+    });
+    const guestId = pyEnv["mail.guest"].create({ name: "Batman" });
+    pyEnv["mail.message"].create([
+        {
+            author_guest_id: guestId,
+            body: "Guest",
+            model: "discuss.channel",
+            res_id: channelId,
+            message_type: "comment",
+        },
+        {
+            author_id: serverState.partnerId,
+            body: "Partner",
+            model: "discuss.channel",
+            res_id: channelId,
+            message_type: "comment",
+        },
+    ]);
+    pyEnv.cookie.set("dgid", guestId);
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-Message.o-selfAuthored:eq(0) .o-mail-Message-body:text(Guest):count(1)");
+    await waitFor(
+        ".o-mail-Message.o-selfAuthored:eq(1) .o-mail-Message-body:text(Partner):count(1)"
+    );
 });

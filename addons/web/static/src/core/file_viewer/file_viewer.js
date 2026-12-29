@@ -1,6 +1,18 @@
-import { Component, proxy, signal, t, useEffect, useProps } from "@odoo/owl";
+import {
+    Component,
+    onPatched,
+    onWillPatch,
+    proxy,
+    signal,
+    t,
+    toRaw,
+    useEffect,
+    useListener,
+    useOnChange,
+    useProps,
+} from "@odoo/owl";
 import { hasTouch } from "@web/core/browser/feature_detection";
-import { download } from "@web/core/network/download";
+import { downloadFile } from "@web/core/network/download";
 import { useAutofocus, useBackButton, useService } from "@web/core/utils/hooks";
 import { clamp } from "@web/core/utils/numbers";
 import { hidePDFJSButtons } from "@web/core/utils/pdfjs";
@@ -11,6 +23,7 @@ const IMAGE_BUFFER_PADDING = 20;
  * @typedef {Object} File
  * @property {string} name
  * @property {string} downloadUrl
+ * @property {string} [checksum]
  * @property {boolean} [isImage]
  * @property {boolean} [isPdf]
  * @property {boolean} [isVideo]
@@ -20,7 +33,7 @@ const IMAGE_BUFFER_PADDING = 20;
  * @property {string} [mimetype]
  * @property {boolean} [isViewable]
  * @typedef {Object} Props
- * @property {Array<File>} files
+ * @property {File[] | import("@odoo/owl").Signal<File[]>} files
  * @property {number} startIndex
  * @property {function} close
  * @property {boolean} [modal]
@@ -30,7 +43,7 @@ export class FileViewer extends Component {
     static template = "web.FileViewer";
     static components = {};
     props = useProps({
-        files: t.any(),
+        files: t.or([t.array(t.object()), t.signal(t.array(t.object()))]),
         startIndex: t.any(),
         close: t.any().optional(),
         modal: t.any().optional(true),
@@ -46,7 +59,22 @@ export class FileViewer extends Component {
 
     setup() {
         useAutofocus({ ref: this.autofocusRef });
+        // The root owns the keyboard shortcuts, but focus moves to the buttons
+        // when they are clicked or tabbed to. If the focused button is removed
+        // (e.g. the image toolbar when switching to a PDF), focus falls back to
+        // the body and the shortcuts stop working: give it back to the root.
+        // Only when the focus was in the viewer, not to steal it from elsewhere.
+        let hadFocus = false;
+        onWillPatch(() => {
+            hadFocus = this.autofocusRef()?.contains(document.activeElement);
+        });
+        onPatched(() => {
+            if (hadFocus && document.activeElement === document.body) {
+                this.autofocusRef()?.focus();
+            }
+        });
         this.hasTouch = hasTouch();
+        this.pressAppliesCounterDraft = false;
 
         this.isDragging = false;
         this.dragStartX = 0;
@@ -67,11 +95,13 @@ export class FileViewer extends Component {
 
         this.state = proxy({
             index: this.props.startIndex,
-            file: this.props.files[this.props.startIndex],
+            file: this.getFiles()[this.props.startIndex],
             imageLoaded: false,
             scale: 1,
             angle: 0,
             isIframeLoaded: false,
+            /** @type {string | null} text typed in the counter, not yet applied */
+            counterDraft: null,
         });
         this.ui = useService("ui");
         useEffect(() => {
@@ -82,6 +112,72 @@ export class FileViewer extends Component {
             }
         });
         useBackButton(() => this.close());
+        // on touch devices the blur applies the typed position before the click: drop it first
+        // when a button or anything outside the viewer is pressed, to act on the file shown
+        useListener(
+            window,
+            "pointerdown",
+            (ev) => {
+                const path = ev.composedPath();
+                const isInViewer = path.includes(this.autofocusRef());
+                if (!isInViewer || path[0].closest("a, button")) {
+                    this.discardCounterDraft();
+                }
+                this.pressAppliesCounterDraft = this.hasTouch && this.state.counterDraft !== null;
+            },
+            { capture: true }
+        );
+        if (typeof this.props.files === "function") {
+            this.followedFiles = this.getFiles().map((file) => toRaw(file));
+            useOnChange(
+                () => [this.props.files()],
+                (files) => this.onFilesChange(files),
+                { initialRun: false }
+            );
+        }
+    }
+
+    /** @returns {File[]} */
+    getFiles() {
+        return typeof this.props.files === "function" ? this.props.files() : this.props.files;
+    }
+
+    /**
+     * Called when the list given as a function changes. The shown file stays shown and its position
+     * is updated. If it left the list, the viewer shows the copy that replaces it, or else the next
+     * file still listed, or else the last one. It closes when no file is left.
+     *
+     * @param {File[]} files
+     */
+    onFilesChange(files) {
+        if (files.length === 0) {
+            this.close();
+            return;
+        }
+        if (files.length === 1) {
+            // the counter is hidden: don't show stale text if it comes back
+            this.state.counterDraft = null;
+        }
+        const previousFiles = this.followedFiles;
+        const rawFiles = files.map((file) => toRaw(file));
+        this.followedFiles = rawFiles;
+        const index = rawFiles.indexOf(toRaw(this.state.file));
+        if (index !== -1) {
+            this.state.index = index;
+            return;
+        }
+        // in a list that groups copies, one that was not listed takes the place of the shown one
+        const { checksum } = this.state.file;
+        const newCopyIndex = files.findIndex(
+            (file) => checksum && file.checksum === checksum && !previousFiles.includes(toRaw(file))
+        );
+        if (newCopyIndex !== -1) {
+            this.activateFile(newCopyIndex);
+            return;
+        }
+        const laterFiles = previousFiles.slice(this.state.index + 1);
+        const nextFile = laterFiles.find((file) => rawFiles.includes(file));
+        this.activateFile(nextFile ? rawFiles.indexOf(nextFile) : files.length - 1);
     }
 
     onImageLoaded() {
@@ -98,19 +194,76 @@ export class FileViewer extends Component {
         this.props.close && this.props.close();
     }
 
+    onClickBackdrop() {
+        // a tap that applies the typed position keeps the viewer open
+        if (!this.pressAppliesCounterDraft) {
+            this.close();
+        }
+    }
+
     next() {
-        const last = this.props.files.length - 1;
+        const last = this.getFiles().length - 1;
         this.activateFile(this.state.index === last ? 0 : this.state.index + 1);
     }
 
     previous() {
-        const last = this.props.files.length - 1;
+        const last = this.getFiles().length - 1;
         this.activateFile(this.state.index === 0 ? last : this.state.index - 1);
     }
 
     activateFile(index) {
         this.state.index = index;
-        this.state.file = this.props.files[index];
+        this.state.file = this.getFiles()[index];
+    }
+
+    getCounterDigits() {
+        return String(this.getFiles().length).length;
+    }
+
+    getCounterValue() {
+        return this.state.counterDraft ?? String(this.state.index + 1);
+    }
+
+    jumpToCounterDraft() {
+        if (this.state.counterDraft === null) {
+            return;
+        }
+        const position = Number(this.state.counterDraft.trim());
+        this.state.counterDraft = null;
+        const fileCount = this.getFiles().length;
+        if (Number.isInteger(position) && position >= 1 && position <= fileCount) {
+            this.activateFile(position - 1);
+        }
+    }
+
+    discardCounterDraft() {
+        this.state.counterDraft = null;
+    }
+
+    onCounterBlur() {
+        // touch keypads have no Enter key: leaving the counter is how a position is applied
+        if (this.hasTouch) {
+            this.jumpToCounterDraft();
+        } else {
+            this.discardCounterDraft();
+        }
+    }
+
+    /** @param {KeyboardEvent} ev */
+    onCounterKeydown(ev) {
+        if (ev.key === "Tab") {
+            // applied before the blur, which discards what is typed
+            this.jumpToCounterDraft();
+            return;
+        }
+        if (ev.key === "Enter") {
+            this.jumpToCounterDraft();
+        } else if (ev.key === "Escape") {
+            this.discardCounterDraft();
+        } else {
+            return;
+        }
+        this.autofocusRef().focus();
     }
 
     onKeydown(ev) {
@@ -357,9 +510,6 @@ export class FileViewer extends Component {
     }
 
     onClickDownload() {
-        download({
-            data: {},
-            url: this.state.file.downloadUrl,
-        });
+        downloadFile(this.state.file.downloadUrl);
     }
 }

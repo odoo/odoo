@@ -13,6 +13,14 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
     _test_user_groups = None  # FIXME list needed groups
 
     @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.ubl_namespaces = {
+            'cbc': "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2",
+            'cac': "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2",
+        }
+
+    @classmethod
     def subfolders(cls):
         subfolder_format, _subfolder_document, subfolder_country = super().subfolders()
         return subfolder_format, 'invoice', subfolder_country
@@ -34,6 +42,41 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
 
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_item_description_name')
+
+    def test_ubl_line_without_product_name(self):
+        """ Test that an invoice line with an empty name correctly generates an error instead of a traceback. """
+        invoice = self._create_invoice_one_line(product_id=False)
+        invoice.invoice_line_ids.name = ""
+        invoice.action_post()
+        _xml_content, errors = self.env['account.edi.xml.ubl_bis3']._export_invoice(invoice)
+        self.assertTrue(
+            any("Line 1: Item name is missing" in str(err) for err in errors),
+            f"Expected constraint error for missing item name was not found. Actual errors: {errors}"
+        )
+
+    def test_invoice_line_zero_quantity_not_missing(self):
+        """
+        [IBR-022] Generic PINT constraint (defined on account.edi.ubl_pint, inherited by BIS3
+        for EU invoices as well as by non-EU PINT CIUS such as MY/SG/JP/ANZ): a quantity of 0.0 is
+        a valid value and must not block the invoice export nor be dropped from the XML.
+        """
+        product = self._create_product(lst_price=100.0, taxes_id=self.tax_sale_a)
+        invoice = self._create_invoice_one_line(
+            product_id=product,
+            quantity=0.0,
+            partner_id=self.partner_be,
+            post=True,
+        )
+        self._generate_invoice_ubl_file(invoice)
+        self.assertTrue(
+            invoice.ubl_cii_xml_file,
+            "Invoice export should not be blocked by a line with quantity 0.0 [IBR-022]"
+        )
+
+        xml_tree = etree.fromstring(invoice.ubl_cii_xml_file.content)
+        invoiced_quantity = xml_tree.find('.//{*}InvoicedQuantity')
+        self.assertIsNotNone(invoiced_quantity)
+        self.assertEqual(invoiced_quantity.text, '0.0')
 
     def test_invoice_buyer_reference_uses_partner_ref(self):
         tax_21 = self.percent_tax(21.0)
@@ -180,6 +223,37 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
 
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_PEPPOL_EN16931_R120_line_extension_amount_huge_number_of_decimals')
+
+    def test_invoice_PEPPOL_EN16931_R040_allowance_amount_base_amount_percentage(self):
+        """ [PEPPOL-EN16931-R040] Allowance/charge amount must equal base amount * percentage/100 if base amount and percentage exist. """
+        self.env.company.tax_calculation_rounding_method = 'round_globally'
+        tax_6 = self.percent_tax(6.0, price_include_override='tax_included')
+        tax_21 = self.percent_tax(21.0, price_include_override='tax_included')
+        lines_data = [
+            (10.0, 17.95, tax_6), (10.0, 9.95, tax_6), (10.0, 9.95, tax_6), (10.0, 9.95, tax_6), (10.0, 9.95, tax_6),
+            (10.0, 9.95, tax_6), (10.0, 18.95, tax_21), (10.0, 19.95, tax_6), (10.0, 15.95, tax_6), (10.0, 15.95, tax_6),
+            (10.0, 12.50, tax_6), (10.0, 12.50, tax_6), (10.0, 15.95, tax_6), (1.0, 15.95, tax_6), (10.0, 15.95, tax_6),
+            (10.0, 15.95, tax_6), (6.0, 14.95, tax_6), (10.0, 15.95, tax_6), (10.0, 19.95, tax_6), (6.0, 15.95, tax_6),
+            (10.0, 7.95, tax_6), (10.0, 7.95, tax_6), (10.0, 7.95, tax_6), (10.0, 6.95, tax_6), (10.0, 6.95, tax_6),
+            (10.0, 15.95, tax_6), (10.0, 8.95, tax_6),
+        ]
+        invoice = self._create_invoice(
+            partner_id=self.partner_be,
+            invoice_line_ids=[
+                self._prepare_invoice_line(product_id=self.product_a, quantity=quantity, price_unit=price_unit, discount=52.3, tax_ids=tax)
+                for quantity, price_unit, tax in lines_data
+            ],
+            post=True,
+        )
+
+        self._generate_invoice_ubl_file(invoice)
+        xml_tree = etree.fromstring(invoice.ubl_cii_xml_file.content)
+        for line_node in xml_tree.findall('./{*}InvoiceLine'):
+            allowance_node = line_node.find('./{*}AllowanceCharge')
+            base_amount = float(allowance_node.findtext('./{*}BaseAmount'))
+            percentage = float(allowance_node.findtext('./{*}MultiplierFactorNumeric'))
+            amount = float(allowance_node.findtext('./{*}Amount'))
+            self.assertLessEqual(abs(base_amount * percentage / 100.0 - amount), 0.02, f"R040 failed on line {line_node.findtext('./{*}ID')}")
 
     def test_invoice_price_amount_rounding_precision_with_price_included_taxes(self):
         tax_21 = self.percent_tax(21.0, price_include_override='tax_included')
@@ -621,6 +695,19 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_early_pay_discount_with_0_tax')
 
+    def test_invoice_early_pay_discount_zero_amount(self):
+        invoice = self._create_invoice_one_line(
+            partner_id=self.partner_be,
+            product_id=self.product_a,
+            price_unit=0.0,
+            tax_ids=self.percent_tax(21.0),
+            invoice_payment_term_id=self._create_mixed_early_payment_term(),
+            invoice_date="2026-05-12",
+            post=True,
+        )
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'test_invoice_early_pay_discount_zero_amount')
+
     def test_invoice_with_global_discount_line_sale_order(self):
         self.ensure_installed('sale')
 
@@ -663,6 +750,17 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
 
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_cash_rounding_biggest_tax')
+
+    def test_pint_cash_rounding_line_without_tax_category(self):
+        # testing PINT itself, not on an exported file: BIS3 also inherits the EN 16931
+        # since another format could be exluding the line by itself.
+        vals = {'customer': self.partner_be, 'supplier': self.env.company.partner_id}
+        currency = self.env.company.currency_id
+        cash_rounding_line = {'special_type': 'cash_rounding'}
+        product_line = {'special_type': False}
+
+        self.assertTrue(self.env['account.edi.ubl_pint']._ubl_default_tax_category_grouping_key(product_line, None, vals, currency))
+        self.assertFalse(self.env['account.edi.ubl_pint']._ubl_default_tax_category_grouping_key(cash_rounding_line, None, vals, currency))
 
     def test_invoice_tax_currency_code_tax_totals_foreign_currency(self):
         tax_21 = self.percent_tax(21.0)
@@ -709,7 +807,7 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
 
     def test_invoice_send_and_print_additional_documents(self):
         """ Ensure an additional document is added to the UBL under AdditionalDocumentReference. """
-        self.ensure_installed('test_orm')
+        self.ensure_installed('test_base')
 
         tax_21 = self.percent_tax(21.0)
         product = self._create_product(lst_price=1039.99, taxes_id=tax_21)
@@ -954,6 +1052,69 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
             test_file='test_invoice_customer_party_identifiers_partner_nl_vat_eas_oin_company_registry',
         )
 
+    def test_ubl_use_correct_vat(self):
+        """Test that UBL use the foreign VAT when available, else the company VAT."""
+        germany = self.env.ref("base.de")
+        tax_group = self.env['account.tax.group'].create({
+            'name': 'German Taxes',
+            'company_id': self.company.id,
+            'country_id': germany.id,
+        })
+        tax = self.env['account.tax'].create({
+            'name': 'DE VAT 19%',
+            'amount': 19,
+            'amount_type': 'percent',
+            'type_tax_use': 'sale',
+            'country_id': germany.id,
+            'tax_group_id': tax_group.id,
+        })
+
+        fiscal_position = self.env['account.fiscal.position'].create({
+            'name': 'German FP',
+            'vat_required': True,
+            'foreign_vat': 'DE123456788',
+            'country_id': germany.id,
+        })
+
+        invoice_with_fp = self.env['account.move'].create({
+            'partner_id': self.partner_be.id,
+            'move_type': 'out_invoice',
+            'fiscal_position_id': fiscal_position.id,
+            'invoice_date': fields.Date.from_string('2025-12-22'),
+            'invoice_line_ids': [Command.create({
+                'product_id': self.product_a.id,
+                'tax_ids': [Command.set(tax.ids)],
+            })],
+        })
+        local_invoice = self.env['account.move'].create({
+            'partner_id': self.partner_be.id,
+            'move_type': 'out_invoice',
+            'invoice_date': fields.Date.from_string('2025-12-22'),
+            'invoice_line_ids': [Command.create({
+                'product_id': self.product_a.id,
+            })],
+        })
+        invoice_with_fp.action_post()
+        local_invoice.action_post()
+
+        # Check XML for foreign VAT
+        self._generate_invoice_ubl_file(invoice_with_fp)
+        xml_tree = etree.fromstring(invoice_with_fp.ubl_cii_xml_file.content)
+        node = xml_tree.xpath(
+            "//cac:AccountingSupplierParty//cac:PartyTaxScheme/cbc:CompanyID",
+            namespaces=self.ubl_namespaces,
+        )
+        self.assertEqual(node[0].text, fiscal_position.foreign_vat, "Foreign Fiscal Position VAT")
+
+        # Check XML for company VAT fallback
+        self._generate_invoice_ubl_file(local_invoice)
+        xml_tree = etree.fromstring(local_invoice.ubl_cii_xml_file.content)
+        node = xml_tree.xpath(
+            "//cac:AccountingSupplierParty//cac:PartyTaxScheme/cbc:CompanyID",
+            namespaces=self.ubl_namespaces,
+        )
+        self.assertEqual(node[0].text, self.company.vat, "Company VAT fallback")
+
     def test_invoice_BR_E_08_line_extension_amount(self):
         """ [BR-E-08] In a VAT breakdown (BG-23) where the VAT category code (BT-118) is "Exempt from VAT"
             the VAT category taxable amount (BT-116) shall equal the sum of Invoice line net amounts (BT-131)
@@ -977,6 +1138,70 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
 
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_BR_E_08_line_extension_amount')
+
+    def test_export_sections_as_invoice_lines(self):
+        """
+        A collapsed section should be exported as invoice lines grouped by tax.
+        The order of the cac:InvoiceLine elements should match the order of the lines on the generated PDF.
+        """
+        tax_12 = self.percent_tax(12.0)
+        tax_21 = self.percent_tax(21.0)
+        tax_6 = self.percent_tax(6.0)
+        product_1 = self._create_product(lst_price=100, name="product_1")
+        product_2 = self._create_product(lst_price=50, name="product_2")
+        product_3 = self._create_product(lst_price=200, name="product_3")
+        product_4 = self._create_product(lst_price=500, name="product_4")
+
+        invoice = self._create_invoice(
+            partner_id=self.partner_be,
+            invoice_line_ids=[
+                # This section should be ignored, the product line should be exported instead.
+                self._prepare_invoice_line(name="Section 2", display_type='line_section', collapse_composition=False),
+                self._prepare_invoice_line(product_id=product_4, tax_ids=tax_21),
+                # This section should be exported twice : one for 12%, other for 21%.
+                self._prepare_invoice_line(name="Section 1", display_type='line_section', collapse_composition=True),
+                self._prepare_invoice_line(product_id=product_1, tax_ids=tax_12),
+                self._prepare_invoice_line(product_id=product_2, tax_ids=tax_12),
+                self._prepare_invoice_line(product_id=product_3, tax_ids=tax_21),
+            ],
+            post=True,
+        )
+
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'test_invoice_export_sections_as_invoice_lines_1')
+
+        invoice = self._create_invoice(
+            partner_id=self.partner_be,
+            invoice_line_ids=[
+                self._prepare_invoice_line(product_id=product_1, tax_ids=tax_21),
+                self._prepare_invoice_line(name="Section 1", display_type='line_section', collapse_composition=True),
+                self._prepare_invoice_line(name="Section 1 1", display_type='line_section', collapse_composition=False),
+                self._prepare_invoice_line(product_id=product_3, tax_ids=tax_21),  # will be swap with the one below
+                self._prepare_invoice_line(product_id=product_2, tax_ids=tax_12),  # will be swap with the one above
+                self._prepare_invoice_line(name="Section 2", display_type='line_section', collapse_prices=True, collapse_composition=False),
+                self._prepare_invoice_line(product_id=product_1, tax_ids=tax_21),
+                self._prepare_invoice_line(name="Section 2 1", display_type='line_section', collapse_composition=True),
+                self._prepare_invoice_line(product_id=product_1, tax_ids=tax_21),
+                self._prepare_invoice_line(name="Section 2 2", display_type='line_section', collapse_composition=True),
+                self._prepare_invoice_line(product_id=product_2, tax_ids=tax_6),
+            ],
+        )
+
+        # The order of the lines in the UI (sequence, id) is different than the one in _order (id).
+        # To ensure there is an explicit filtering somewhere, we inverse 2 lines here.
+        invoice_line_ids = []
+        for index, aml in enumerate(invoice.invoice_line_ids):
+            if index == 3:
+                index += 1
+            elif index == 4:
+                index -= 1
+            invoice_line_ids.append(Command.update(aml.id, {'sequence': index}))
+        invoice.invoice_line_ids = invoice_line_ids
+
+        invoice.action_post()
+
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'test_invoice_export_sections_as_invoice_lines_2')
 
     def test_invoice_customer_license_plate(self):
         """
@@ -1025,6 +1250,25 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_with_vehicle_license_plate')
 
+    def test_export_collapsed_sections_amounts(self):
+        """ Test that the amounts of collapsed sections are correctly exported. """
+        tax_21 = self.percent_tax(21.0)
+        for rounding_method, sections in (
+            ('round_globally', [[(10.03, tax_21)], [(10.03, tax_21)]]),
+            ('round_per_line', [[(10.03, tax_21), (10.03, tax_21)]]),
+        ):
+            self.env.company.tax_calculation_rounding_method = rounding_method
+            invoice_line_ids = []
+            for index, lines in enumerate(sections):
+                invoice_line_ids.append(self._prepare_invoice_line(name=f"Section {index}", display_type='line_section', collapse_composition=True))
+                invoice_line_ids += [self._prepare_invoice_line(product_id=self.product_a, price_unit=price_unit, tax_ids=tax) for price_unit, tax in lines]
+            invoice = self._create_invoice(partner_id=self.partner_be, invoice_line_ids=invoice_line_ids, post=True)
+
+            xml_tree = etree.fromstring(self.env['account.edi.xml.ubl_bis3']._export_invoice(invoice)[0])
+            self.assertEqual(float(xml_tree.findtext('./{*}TaxTotal/{*}TaxAmount')), invoice.amount_tax)
+            self.assertEqual(float(xml_tree.findtext('./{*}LegalMonetaryTotal/{*}TaxExclusiveAmount')), invoice.amount_untaxed)
+            self.assertEqual(float(xml_tree.findtext('./{*}LegalMonetaryTotal/{*}TaxInclusiveAmount')), invoice.amount_total)
+
     def test_invoice_tax_subtotal_exempt_amount(self):
         """ Test that the taxable amount for exempt taxes is correctly computed,
         regardless of the tax calculation rounding method.
@@ -1062,6 +1306,32 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_tax_out_of_scope')
 
+    def test_invoice_export_sections_with_price_included_taxes(self):
+        """
+        When a section is collapsed ('Hide composition' / collapse_composition=True)
+        and its lines use price-included taxes, the generated collapsed line should
+        not double-strip the tax amount.
+        """
+        tax_21_included = self.percent_tax(21.0, price_include_override='tax_included')
+        tax_21_excluded = self.percent_tax(21.0)
+
+        product_1 = self._create_product(lst_price=100.0, name="product_included_1")
+        product_2 = self._create_product(lst_price=50.0, name="product_included_2")
+        product_3 = self._create_product(lst_price=80.0, name="product_excluded_1")
+
+        invoice = self._create_invoice(
+            partner_id=self.partner_be,
+            invoice_line_ids=[
+                self._prepare_invoice_line(name="Collapsed Mixed Section", display_type='line_section', collapse_composition=True),
+                self._prepare_invoice_line(product_id=product_1, price_unit=100.0, tax_ids=[tax_21_included.id]),
+                self._prepare_invoice_line(product_id=product_2, price_unit=50.0, tax_ids=[tax_21_included.id]),
+                self._prepare_invoice_line(product_id=product_3, price_unit=80.0, tax_ids=[tax_21_excluded.id]),
+            ],
+            post=True,
+        )
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'test_invoice_export_sections_with_price_included_taxes')
+
 
 @tagged('post_install_l10n', 'post_install', '-at_install')
 class TestBeExport(TestUblExportBis3BE):
@@ -1069,10 +1339,6 @@ class TestBeExport(TestUblExportBis3BE):
     @TestUblExportBis3BE.setup_chart_template('be_comp')
     def setUpClass(cls):
         super().setUpClass()
-        cls.ubl_namespaces = {
-            'cbc': "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2",
-            'cac': "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2",
-        }
 
     def test_invoice_cocontractant_tax_exemption_reason(self):
 

@@ -5,7 +5,7 @@
     'version': '1.1',
     'summary': 'Manage your stock and logistics activities',
     'website': 'https://www.odoo.com/app/inventory',
-    'depends': ['product', 'barcodes_gs1_nomenclature', 'digest'],
+    'depends': ['product', 'barcodes_gs1_nomenclature', 'digest', 'web_hierarchy'],
     'category': 'Supply Chain/Inventory',
     'sequence': 25,
     'demo': [
@@ -24,6 +24,7 @@
         'data/mail_templates.xml',
         'data/default_barcode_patterns.xml',
         'data/stock_data.xml',
+        'data/stock_quant_data.xml',
         'data/stock_sequence_data.xml',
         'data/stock_traceability_report_data.xml',
 
@@ -39,7 +40,6 @@
         'report/report_stockinventory.xml',
         'report/report_stock_rule.xml',
         'report/package_templates.xml',
-        'report/packaging_barcode.xml',
         'report/picking_templates.xml',
         'report/product_templates.xml',
         'report/report_return_slip.xml',
@@ -77,7 +77,6 @@
         'views/stock_move_views.xml',
         'views/stock_picking_views.xml',
         'views/stock_picking_batch_views.xml',
-        'views/stock_picking_wave_views.xml',
         'views/stock_picking_type_views.xml',
         'views/product_views.xml',
         'views/stock_location_views.xml',
@@ -97,12 +96,16 @@
         'views/digest_digest_views.xml',
         'security/ir.access.csv',
     ],
+    'test_data': [
+        'tests/data/stock_warehouse.xml',
+    ],
     'application': True,
     'pre_init_hook': 'pre_init_hook',
     'post_init_hook': 'post_init_hook',
     'uninstall_hook': 'uninstall_hook',
     'assets': {
         'web.report_assets_common': [
+            'stock/static/src/scss/report_stock_reception_labels.css',
             'stock/static/src/scss/report_stock_rule.scss',
             'stock/static/src/scss/report_stockpicking_operations.scss',
         ],
@@ -110,13 +113,14 @@
             'stock/static/src/**/*.js',
             'stock/static/src/**/*.xml',
             'stock/static/src/**/*.scss',
+            'stock/static/src/**/*.css',
             ('remove', 'stock/static/src/stock_forecasted/forecasted_graph.*'),
         ],
         'web.assets_backend_lazy': [
             'stock/static/src/stock_forecasted/forecasted_graph.*',
         ],
         'web.assets_frontend': [
-            'stock/static/src/scss/stock_traceability_report.scss',
+            'stock/static/src/scss/stock_traceability_report.css',
         ],
         'web.assets_tests': [
             'stock/static/tests/tours/*.js',

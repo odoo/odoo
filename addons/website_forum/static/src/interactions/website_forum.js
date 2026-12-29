@@ -1,19 +1,19 @@
-import { scrollTo, closestScrollable } from "@html_builder/utils/scrolling";
-import { Interaction } from "@web/public/interaction";
-import { registry } from "@web/core/registry";
+import { closestScrollable, scrollTo } from "@html_builder/utils/scrolling";
+import { loadEditorBundle } from "@html_editor/public/load_editor_bundle";
 import { markup, usePlugin } from "@odoo/owl";
-import { BootstrapInstance } from "@web/core/utils/bootstrap_plugin";
-import { browser } from "@web/core/browser/browser";
+import { location } from "@web/core/browser/browser";
 import { cookie } from "@web/core/browser/cookie";
+import { isMobileOS } from "@web/core/browser/feature_detection";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
+import { registry } from "@web/core/registry";
+import { BootstrapInstance } from "@web/core/utils/bootstrap_plugin";
 import { htmlJoin } from "@web/core/utils/html";
+import { Interaction } from "@web/public/interaction";
 import { session } from "@web/session";
 import { FlagMarkAsOffensiveDialog } from "../components/flag_mark_as_offensive/flag_mark_as_offensive";
 import { WebsiteForumTagsWrapper } from "../components/website_forum_tags_wrapper";
-import { WebsiteForumWysiwyg } from "@website_forum/components/website_forum_wysiwyg/website_forum_wysiwyg";
-import { isMobileOS } from "@web/core/browser/feature_detection";
 
 export class WebsiteForum extends Interaction {
     static selector = ".website_forum";
@@ -74,7 +74,9 @@ export class WebsiteForum extends Interaction {
         // welcome message action button
         const forumRegisterUrlEl = this.el.querySelector(".forum_register_url");
         if (forumRegisterUrlEl) {
-            const forumLogin = `${browser.location.origin}/odoo?redirect=${encodeURIComponent(browser.location.href)}`;
+            const forumLogin = `${forumRegisterUrlEl.href}?redirect=${encodeURIComponent(
+                location.href
+            )}`;
             forumRegisterUrlEl.href = forumLogin;
         }
 
@@ -86,7 +88,9 @@ export class WebsiteForum extends Interaction {
         if (selectMenuWrapperEl) {
             const isReadOnly = Boolean(selectMenuWrapperEl.dataset.readonly);
             // Take default tags from the input value
-            const defaulValue = JSON.parse(selectMenuWrapperEl.dataset.initValue || "[]").map((x) => x.id);
+            const defaulValue = JSON.parse(selectMenuWrapperEl.dataset.initValue || "[]").map(
+                (x) => x.id
+            );
 
             this.mountComponent(selectMenuWrapperEl, WebsiteForumTagsWrapper, {
                 defaulValue: defaulValue,
@@ -94,22 +98,62 @@ export class WebsiteForum extends Interaction {
             });
         }
 
-        this.el.querySelectorAll("textarea.o_wysiwyg_loader").forEach((textareaEl) => {
+        const textareaEls = this.el.querySelectorAll("textarea.o_wysiwyg_loader");
+        if (textareaEls.length) {
+            this.waitFor(loadEditorBundle("website_profile.assets_html_editor")).then(() =>
+                this.mountWysiwygs(textareaEls)
+            );
+        }
+
+        this.el.querySelectorAll(".o_wforum_bio_popover").forEach((authorBox) => {
+            const bioTemplate = authorBox.querySelector(".o_wforum_bio_template");
+            this.bootstrap.getOrCreateInstance(window.Popover, authorBox, {
+                trigger: "hover",
+                offset: "10",
+                animation: false,
+                html: true,
+                content: () => bioTemplate.content.cloneNode(true),
+                customClass: "o_wforum_bio_popover_container shadow-sm",
+            });
+        });
+
+        this.el
+            .querySelectorAll(
+                ".o_wforum_question, .o_wforum_answer, .o_wforum_post_comment, .o_wforum_last_activity"
+            )
+            .forEach((post) => {
+                post.querySelector(".o_wforum_relative_datetime").textContent =
+                    luxon.DateTime.fromSQL(post.dataset.lastActivity, { zone: "utc" }).toRelative();
+            });
+    }
+
+    mountWysiwygs(textareaEls) {
+        const WebsiteForumWysiwyg = registry
+            .category("lazy_components")
+            .get("website_forum.WebsiteForumWysiwyg");
+        textareaEls.forEach((textareaEl) => {
             const editorKarma = parseInt(textareaEl.dataset.karma || 0); // default value for backward compatibility
             const hasFullEdit = parseInt(this.el.querySelector("#karma").value) >= editorKarma;
             const isReply = !!textareaEl.closest("#post_reply");
             const props = {
                 textareaEl,
                 fullEdit: hasFullEdit,
-                getRecordInfo: () => ({
-                    context: this.services.website_page.context,
-                    resModel: "forum.post",
+                getRecordInfo: () => {
                     // Id is retrieved from URL, which is either:
                     // - /forum/name-1/post/something-5
                     // - /forum/name-1/post/something-5/edit
+                    // - /forum/name-1/ask (returns null resId to avoid matching
+                    //   forum_id with resModel forum.post)
                     // TODO: Make this more robust.
-                    resId: +browser.location.pathname.split("-").slice(-1)[0].split("/")[0],
-                }),
+                    const pathname = location.pathname;
+                    const isPostPage = pathname.includes("/post/");
+                    const rawId = +pathname.split("-").slice(-1)[0].split("/")[0];
+                    return {
+                        context: this.services.website_page.context,
+                        resModel: "forum.post",
+                        resId: isPostPage && !isNaN(rawId) ? rawId : null,
+                    };
+                },
                 ...(!isReply && {
                     resizable: !isMobileOS(),
                     height: "350px",
@@ -122,22 +166,6 @@ export class WebsiteForum extends Interaction {
 
             this.mountComponent(wysiwygWrapper, WebsiteForumWysiwyg, props);
         });
-
-        this.el.querySelectorAll(".o_wforum_bio_popover").forEach((authorBox) => {
-            this.bootstrap.getOrCreateInstance(window.Popover, authorBox, {
-                trigger: "hover",
-                offset: "10",
-                animation: false,
-                html: true,
-                customClass: "o_wforum_bio_popover_container shadow-sm",
-            });
-        });
-
-        this.el.querySelectorAll(".o_wforum_question, .o_wforum_answer, .o_wforum_post_comment, .o_wforum_last_activity")
-            .forEach((post) => {
-                post.querySelector(".o_wforum_relative_datetime").textContent =
-                    luxon.DateTime.fromSQL(post.dataset.lastActivity, { zone: "utc" }).toRelative();
-            });
     }
 
     /**
@@ -185,8 +213,12 @@ export class WebsiteForum extends Interaction {
         // Because the textarea is hidden, we add the red or green border to its
         // container.
         if (textareaEl?.required) {
-            const textareaContainerEl = ev.currentTarget.querySelector(".o_wysiwyg_textarea_wrapper");
-            const hasContent = !!textareaContainerEl.innerText.trim() || !!textareaContainerEl.querySelector("img");
+            const textareaContainerEl = ev.currentTarget.querySelector(
+                ".o_wysiwyg_textarea_wrapper"
+            );
+            const hasContent =
+                !!textareaContainerEl.innerText.trim() ||
+                !!textareaContainerEl.querySelector("img");
             ["border", "border-danger", "rounded-top"].forEach((cls) => {
                 textareaContainerEl.classList.toggle(cls, !hasContent);
             });
@@ -196,18 +228,26 @@ export class WebsiteForum extends Interaction {
         if (validForm) {
             // Stores social share data to display modal on next page.
             if (ev.currentTarget.querySelector(".oe_social_share_call")) {
-                sessionStorage.setItem("social_share", JSON.stringify({
-                    targetType: ev.currentTarget.querySelector(".o_wforum_submit_post").dataset.socialTargetType,
-                }));
+                sessionStorage.setItem(
+                    "social_share",
+                    JSON.stringify({
+                        targetType:
+                            ev.currentTarget.querySelector(".o_wforum_submit_post").dataset
+                                .socialTargetType,
+                    })
+                );
             }
         } else {
             ev.preventDefault();
             const currentTarget = ev.currentTarget;
             this.waitForTimeout(() => {
-                currentTarget.querySelectorAll("button[type='submit'], a.a-submit").forEach((btnEl) => {
-                    btnEl.querySelector("i").remove();
-                    btnEl.disabled = false;
-                });
+                currentTarget
+                    .querySelectorAll("button[type='submit'], a.a-submit")
+                    .forEach((btnEl) => {
+                        btnEl.querySelector("span").remove();
+                        btnEl.disabled = false;
+                        btnEl.classList.remove("o_btn_loading", "disabled", "pe-none");
+                    });
             }, 0);
         }
     }
@@ -217,9 +257,13 @@ export class WebsiteForum extends Interaction {
      */
     onExpandAnswerClick(ev) {
         if (ev.target.matches(".o_wforum_expand_toggle")) {
-            ev.currentTarget.classList.toggle("o_expand");
+            const isExpanded = ev.currentTarget.classList.toggle("o_expand");
             ev.currentTarget.classList.toggle("min-vh-100");
             ev.currentTarget.classList.toggle("w-lg-50");
+            ev.target.setAttribute(
+                "aria-label",
+                isExpanded ? _t("Collapse the reply box") : _t("Expand the reply box")
+            );
         } else if (ev.target.matches(".o_wforum_discard_btn")) {
             ev.currentTarget.classList.remove("o_expand", "min-vh-100");
             ev.currentTarget.classList.add("w-lg-50");
@@ -273,15 +317,19 @@ export class WebsiteForum extends Interaction {
             return;
         }
         const currentTarget = ev.currentTarget;
-        const data = await this.waitFor(rpc(
-            currentTarget.dataset.href
-            || (currentTarget.getAttribute("href") !== "#" && currentTarget.getAttribute("href"))
-            || currentTarget.closest("form").getAttribute("action")
-        ));
+        const data = await this.waitFor(
+            rpc(
+                currentTarget.dataset.href ||
+                    (currentTarget.getAttribute("href") !== "#" &&
+                        currentTarget.getAttribute("href")) ||
+                    currentTarget.closest("form").getAttribute("action")
+            )
+        );
         if (data.error) {
-            const message = data.error === "post_already_flagged"
-                ? _t("This post is already flagged")
-                : data.error === "post_non_flaggable"
+            const message =
+                data.error === "post_already_flagged"
+                    ? _t("This post is already flagged")
+                    : data.error === "post_non_flaggable"
                     ? _t("This post can not be flagged")
                     : data.error;
             this.displayAccessDeniedNotification(message);
@@ -320,9 +368,10 @@ export class WebsiteForum extends Interaction {
         const currentTarget = ev.currentTarget;
         const data = await this.waitFor(rpc(currentTarget.dataset.href));
         if (data.error) {
-            const message = data.error === "own_post"
-                ? _t("Sorry, you cannot vote for your own posts")
-                : data.error;
+            const message =
+                data.error === "own_post"
+                    ? _t("Sorry, you cannot vote for your own posts")
+                    : data.error;
             this.displayAccessDeniedNotification(message);
         } else {
             const containerEl = currentTarget.closest(".vote");
@@ -335,7 +384,13 @@ export class WebsiteForum extends Interaction {
             voteDownEl.disabled = userVote === -1;
 
             [voteUpEl, voteDownEl, voteCountEl].forEach((el) => {
-                el.classList.remove("text-success", "text-danger", "text-muted", "opacity-75", "o_forum_vote_animate");
+                el.classList.remove(
+                    "text-success",
+                    "text-danger",
+                    "text-muted",
+                    "opacity-75",
+                    "o_forum_vote_animate"
+                );
             });
             void containerEl.offsetWidth; // Force a refresh
 
@@ -388,9 +443,9 @@ export class WebsiteForum extends Interaction {
             postBeingValidated.classList.remove("d-none");
             return;
         }
-        const nbLeftInQueue = Array.from(document.querySelectorAll(".post_to_validate"))
-            .filter(e => window.getComputedStyle(e).display !== "none")
-            .length;
+        const nbLeftInQueue = Array.from(document.querySelectorAll(".post_to_validate")).filter(
+            (e) => window.getComputedStyle(e).display !== "none"
+        ).length;
         const queueType = document.querySelector("#queue_type").dataset.queueType;
         const queueCountBadge = document.querySelector(`#count_posts_queue_${queueType}`);
         queueCountBadge.innerText = nbLeftInQueue;
@@ -412,9 +467,10 @@ export class WebsiteForum extends Interaction {
         const target = currentTarget.dataset.target;
         const data = await this.waitFor(rpc(currentTarget.dataset.href));
         if (data.error) {
-            const message = data.error === "own_post"
-                ? _t("Sorry, you cannot select your own posts as best answer")
-                : data.error;
+            const message =
+                data.error === "own_post"
+                    ? _t("Sorry, you cannot select your own posts as best answer")
+                    : data.error;
             this.displayAccessDeniedNotification(message);
             return;
         }
@@ -429,7 +485,15 @@ export class WebsiteForum extends Interaction {
             const styleForIncorrect = isCorrect ? answer.classList.remove : answer.classList.add;
             styleForCorrect.call(
                 answer.classList,
-                "o_wforum_answer_correct", "my-2", "mx-n3", "mx-lg-n2", "mx-xl-n3", "py-3", "px-3", "px-lg-2", "px-xl-3"
+                "o_wforum_answer_correct",
+                "my-2",
+                "mx-n3",
+                "mx-lg-n2",
+                "mx-xl-n3",
+                "py-3",
+                "px-3",
+                "px-lg-2",
+                "px-xl-3"
             );
             styleForIncorrect.call(toggler.classList, "opacity-50");
             const answerBorder = answer.querySelector("div .border-start");
@@ -467,17 +531,19 @@ export class WebsiteForum extends Interaction {
             body: _t("Are you sure you want to delete this comment?"),
             confirmLabel: _t("Delete"),
             confirm: () => {
-                rpc(currentTarget.closest("form").attributes.action.value).then(() => {
-                    currentTarget.closest(".o_wforum_post_comment").remove();
-                }).catch((error) => {
-                    this.services.notification.add(error.data.message, {
-                        title: _t("Karma Error"),
-                        sticky: false,
-                        type: "warning",
+                rpc(currentTarget.closest("form").attributes.action.value)
+                    .then(() => {
+                        currentTarget.closest(".o_wforum_post_comment").remove();
+                    })
+                    .catch((error) => {
+                        this.services.notification.add(error.data.message, {
+                            title: _t("Karma Error"),
+                            sticky: false,
+                            type: "warning",
+                        });
                     });
-                });
             },
-            cancel: () => { },
+            cancel: () => {},
         });
     }
 
@@ -485,9 +551,8 @@ export class WebsiteForum extends Interaction {
         cookie.set("forum_welcome_message", false, 24 * 60 * 60 * 365, "optional");
         const forumIntroEl = this.el.querySelector(".forum_intro");
         forumIntroEl.style.height = getComputedStyle(forumIntroEl).height;
-        forumIntroEl.classList.add("overflow-hidden");
-        forumIntroEl.style.transition = "height 1s";
-        forumIntroEl.classList.add("h-0");
+        void forumIntroEl.offsetHeight;
+        forumIntroEl.classList.add("o_wforum_intro_closing");
         return true;
     }
 
@@ -496,9 +561,11 @@ export class WebsiteForum extends Interaction {
      */
     async onFlagValidatorClick(ev) {
         const currentTarget = ev.currentTarget;
-        await this.waitFor(this.services.orm.call("forum.post", currentTarget.dataset.action, [
-            parseInt(currentTarget.dataset.postId),
-        ]));
+        await this.waitFor(
+            this.services.orm.call("forum.post", currentTarget.dataset.action, [
+                parseInt(currentTarget.dataset.postId),
+            ])
+        );
         currentTarget.closest(".o_wforum_flag_alert")?.classList.toggle("d-none");
         const flaggedButton = currentTarget.parentElement.firstElementChild,
             child = flaggedButton.firstElementChild,
@@ -533,10 +600,10 @@ export class WebsiteForum extends Interaction {
      */
     onCollapseShown(ev) {
         const scrollingElement = closestScrollable(ev.currentTarget.parentNode);
-        scrollTo(ev.currentTarget, { forcedOffset: scrollingElement.clientHeight - ev.currentTarget.clientHeight });
+        scrollTo(ev.currentTarget, {
+            forcedOffset: scrollingElement.clientHeight - ev.currentTarget.clientHeight,
+        });
     }
 }
 
-registry
-    .category("public.interactions")
-    .add("website_forum.website_forum", WebsiteForum);
+registry.category("public.interactions").add("website_forum.website_forum", WebsiteForum);

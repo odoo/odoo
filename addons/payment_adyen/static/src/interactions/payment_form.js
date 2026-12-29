@@ -93,6 +93,7 @@ patch(PaymentForm.prototype, {
                     onPaymentFailed: this._adyenOnPaymentResolved.bind(this),
                     onError: this._adyenOnError.bind(this),
                     onSubmit: this._adyenOnSubmit.bind(this),
+                    onEnterKeyPressed: this._adyenOnEnterKeyPressed.bind(this),
                 };
                 this.adyenCheckout = await this.waitFor(AdyenCheckout(configuration));
             } catch (error) {
@@ -185,6 +186,16 @@ patch(PaymentForm.prototype, {
     },
 
     /**
+     * Submit the payment form when the Enter key is pressed in a component.
+     *
+     * @private
+     * @return {void}
+     */
+    _adyenOnEnterKeyPressed() {
+        document.querySelector('button[name="o_payment_submit_button"]')?.click();
+    },
+
+    /**
      * Handle the submit event of the component and initiate the payment.
      *
      * @private
@@ -200,7 +211,10 @@ patch(PaymentForm.prototype, {
                 this.paymentContext['transactionRoute'],
                 this._prepareTransactionRouteParams(),
             ));
-            component.reference = processingValues.reference; // Store final reference.
+            if (processingValues.state === 'error') {
+                this._handlePaymentProcessingError(processingValues);
+                return;
+            }
             // Initiate the payment.
             const paymentResponse = await this.waitFor(rpc('/payment/adyen/payments', {
                 'provider_id': processingValues.provider_id,
@@ -242,7 +256,6 @@ patch(PaymentForm.prototype, {
         try {
             const paymentDetails = await this.waitFor(rpc('/payment/adyen/payments/details', {
                 'provider_id': this.paymentContext['providerId'],
-                'reference': component.reference,
                 'payment_details': state.data,
             }));
             if (!paymentDetails.resultCode) {

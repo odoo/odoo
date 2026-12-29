@@ -88,6 +88,19 @@ class PaymentTransaction(models.Model):
 
         return intent
 
+    def _stripe_get_currency_name(self):
+        """Return the currency name to use for the validation mandate.
+
+        :return: currency name (e.g. 'cad', 'usd').
+        :rtype: str
+        """
+        return (
+            self.provider_id
+            .with_context(validation_pm=self.payment_method_id)
+            ._get_validation_currency()
+            .name.lower()
+        )
+
     def _stripe_prepare_setup_intent_payload(self):
         """Prepare the payload for the creation of a SetupIntent object in Stripe format.
 
@@ -119,11 +132,7 @@ class PaymentTransaction(models.Model):
         ppm_code = self.payment_method_id.primary_payment_method_id.code
         payment_method_type = ppm_code or self.payment_method_code
         payment_intent_payload = {
-            "amount": payment_utils.to_minor_currency_units(
-                self.amount,
-                self.currency_id,
-                arbitrary_decimal_number=const.CURRENCY_DECIMALS.get(self.currency_id.name),
-            ),
+            "amount": self.provider_id._to_minor_currency_units(self.amount, self.currency_id),
             "currency": self.currency_id.name.lower(),
             "description": self.reference,
             "capture_method": "manual" if self.provider_id.capture_manually else "automatic",
@@ -133,8 +142,19 @@ class PaymentTransaction(models.Model):
             "expand[]": "payment_method",
             **stripe_utils.include_shipping_address(self),
         }
-        if payment_method_type == "sepa_direct_debit":
-            payment_intent_payload["statement_descriptor"] = self.reference[:22]
+
+        if self.payment_method_code == "acss_direct_debit" and self.operation not in (
+            "online_token",
+            "offline",
+        ):
+            OPTION_PATH_PREFIX = "payment_method_options[acss_debit][mandate_options]"
+            mandate_options = {
+                f"{OPTION_PATH_PREFIX}[payment_schedule]": "sporadic",
+                f"{OPTION_PATH_PREFIX}[transaction_type]": "business",
+                "payment_method_options[acss_debit][currency]": self._stripe_get_currency_name(),
+            }
+            payment_intent_payload.update(mandate_options)
+
         if self.operation in ["online_token", "offline"]:
             if not self.token_id.stripe_payment_method:  # Pre-SCA token, migrate it.
                 self.token_id._stripe_sca_migrate_customer()
@@ -189,10 +209,9 @@ class PaymentTransaction(models.Model):
         mandate_options = {
             f"{OPTION_PATH_PREFIX}[reference]": self.reference,
             f"{OPTION_PATH_PREFIX}[amount_type]": "maximum",
-            f"{OPTION_PATH_PREFIX}[amount]": payment_utils.to_minor_currency_units(
+            f"{OPTION_PATH_PREFIX}[amount]": self.provider_id._to_minor_currency_units(
                 mandate_values.get("amount", 15000),
                 self.currency_id,
-                arbitrary_decimal_number=const.CURRENCY_DECIMALS.get(self.currency_id.name),
             ),  # Use the specified amount, if any, or define the maximum amount of 15.000 INR.
             f"{OPTION_PATH_PREFIX}[start_date]": round(
                 (mandate_values.get("start_datetime") or fields.Datetime.now()).timestamp()
@@ -210,15 +229,7 @@ class PaymentTransaction(models.Model):
                 f"{OPTION_PATH_PREFIX}[interval_count]": mandate_values["recurrence_duration"],
             })
         if self.operation == "validation":
-            currency_name = (
-                self.provider_id
-                .with_context(
-                    validation_pm=self.payment_method_id  # Will be converted to a kwarg in master.
-                )
-                ._get_validation_currency()
-                .name.lower()
-            )
-            mandate_options[f"{OPTION_PATH_PREFIX}[currency]"] = currency_name
+            mandate_options[f"{OPTION_PATH_PREFIX}[currency]"] = self._stripe_get_currency_name()
 
         return mandate_options
 
@@ -233,13 +244,17 @@ class PaymentTransaction(models.Model):
             "refunds",
             data={
                 "payment_intent": self.source_transaction_id.provider_reference,
-                "amount": payment_utils.to_minor_currency_units(
+                "amount": self.provider_id._to_minor_currency_units(
                     -self.amount,  # Refund transactions' amount is negative, inverse it.
                     self.currency_id,
-                    arbitrary_decimal_number=const.CURRENCY_DECIMALS.get(self.currency_id.name),
                 ),
             },
         )
+
+        # Save the refund ID so webhooks can match the refund before processing runs.
+        self.with_context(
+            payment_safe_write=True  # The transaction was just created; no concurrent write is possible
+        ).write({"provider_reference": data["id"]})
 
         # Process the refund request response.
         payment_data = {}
@@ -345,11 +360,6 @@ class PaymentTransaction(models.Model):
             self._set_authorized()
         elif status in const.STATUS_MAPPING["done"]:
             self._set_done()
-
-            # Immediately post-process the transaction if it is a refund, as the post-processing
-            # will not be triggered by a customer browsing the transaction from the portal.
-            if self.operation == "refund":
-                self.env.ref("payment.cron_post_process_payment_tx")._trigger()
         elif status in const.STATUS_MAPPING["cancel"]:
             self._set_canceled()
         elif status in const.STATUS_MAPPING["error"]:
@@ -386,17 +396,12 @@ class PaymentTransaction(models.Model):
             payment_data = payment_data["refund"]
         else:  # 'online_direct', 'online_token', 'offline'
             payment_data = payment_data["payment_intent"]
-        amount = payment_utils.to_major_currency_units(
+        amount = self.provider_id._to_major_currency_units(
             payment_data.get("amount", 0),
             self.currency_id,
-            arbitrary_decimal_number=const.CURRENCY_DECIMALS.get(self.currency_id.name),
         )
         currency_code = payment_data.get("currency", "").upper()
-        return {
-            "amount": amount,
-            "currency_code": currency_code,
-            "precision_digits": const.CURRENCY_DECIMALS.get(self.currency_id.name),
-        }
+        return {"amount": amount, "currency_code": currency_code}
 
     def _extract_token_values(self, payment_data):
         """Override of `payment` to return token data based on Stripe data.

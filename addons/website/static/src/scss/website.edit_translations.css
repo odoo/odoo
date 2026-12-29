@@ -1,0 +1,13 @@
+/* On translation editor, inputs & textareas with translatable "placeholder" and
+   "value" will get HTML content as translation value for the attributes.
+   The goal here is to hide these values until the editor's code sets the right
+   ones on elements. The `o_text_content_invisible` class is mainly used on JS
+   to have the same behaviour for textareas, since it's not possible to target
+   them on CSS using the "value" attribute unlike inputs. */
+html[data-edit_translations="1"] {
+    input[value*="data-oe-translation-source-sha"],
+    .o_text_content_invisible,
+    [placeholder*="data-oe-translation-source-sha"]::placeholder {
+        color: transparent !important;
+    }
+}

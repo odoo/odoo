@@ -1,0 +1,32 @@
+:is(.o_time_off_calendar_dashboard_view, .o_time_off_management_calendar_view, .o_time_off_report_calendar_view) {
+    .o_calendar_widget {
+        .hr_mandatory_day {
+            .o_calendar_day_top_number {
+                font-weight: 600;
+            }
+        }
+
+        .o_calendar_fc_view_multiMonthYear .hr_mandatory_day:not([aria-disabled]):not([aria-current=date]) .o_calendar_day_top:not(:hover),
+        > div > .o_calendar_fc_view_dayGridMonth .hr_mandatory_day:not([aria-disabled]):not([aria-current=date]) {
+            .o_calendar_day_top_number {
+                color: var(--o-colorlist-color) !important;
+            }
+        }
+
+        .o_calendar_bg_event {
+            border-radius: var(--border-radius-pill);
+        }
+
+        :is(.o_calendar_fc_view_dayGridMonth, .o_calendar_fc_view_multiMonthYear) .o_calendar_day[aria-current=date].hr_mandatory_day {
+            --o-calendar-day-number-bg: var(--o-colorlist-color);
+        }
+    }
+}
+
+.modal:has(.o_time_off_calendar_form) {
+    .modal-body {
+        .o_form_renderer.o_form_nosheet {
+            padding-bottom: 0;
+        }
+    }
+}

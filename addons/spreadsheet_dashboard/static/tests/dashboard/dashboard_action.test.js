@@ -18,7 +18,7 @@ import {
     toggleSaveFavorite,
     toggleSearchBarMenu,
 } from "@web/../tests/web_test_helpers";
-import { browser } from "@web/core/browser/browser";
+import { location, browser } from "@web/core/browser/browser";
 import { routerBus, startRouter } from "@web/core/browser/router";
 import { RPCError } from "@web/core/network/rpc";
 import { range } from "@web/core/utils/numbers";
@@ -68,11 +68,11 @@ test("display the active spreadsheet", async () => {
 
 test("Fold/unfold the search panel", async function () {
     await createSpreadsheetDashboard();
-    await contains(".o_spreadsheet_dashboard_search_panel button").click();
+    await contains(".o_side_panel_toggle").click();
     expect(".o_spreadsheet_dashboard_search_panel").toHaveCount(0);
-    expect(".o_search_panel_sidebar").toHaveText("Container 1 / Dashboard CRM 1");
-    await contains(".o_search_panel_sidebar button").click();
-    expect(".o_search_panel_sidebar").toHaveCount(0);
+    expect(".o_resizable_panel_folded").toHaveText("Container 1 / Dashboard CRM 1");
+    await contains(".o_side_panel_toggle").click();
+    expect(".o_resizable_panel_folded").toHaveCount(0);
     expect(".o_spreadsheet_dashboard_search_panel").toHaveCount(1);
 });
 
@@ -94,23 +94,15 @@ test("Folding dashboard from 'FAVORITES' group shows correct active dashboard gr
     expect(".o_search_panel_category header b:first").toHaveText("FAVORITES");
     expect.verifySteps(["action_toggle_favorite"]);
 
-    await contains(".o_spreadsheet_dashboard_search_panel button").click();
+    await contains(".o_side_panel_toggle").click();
     expect(".o_spreadsheet_dashboard_search_panel").toHaveCount(0);
-    expect(".o_search_panel_sidebar").toHaveText("Container 1 / Dashboard CRM 1");
-});
-
-test("Fold button invisible in the search panel without any dashboard", async function () {
-    const serverData = getDashboardServerData();
-    serverData.models["spreadsheet.dashboard"].records = [];
-    serverData.models["spreadsheet.dashboard.group"].records = [];
-    await createSpreadsheetDashboard({ serverData });
-    expect(".o_spreadsheet_dashboard_search_panel button").toHaveCount(0);
+    expect(".o_resizable_panel_folded").toHaveText("Container 1 / Dashboard CRM 1");
 });
 
 test("load action with specific dashboard", async () => {
     await createSpreadsheetDashboard({ spreadsheetId: 3 });
     expect(".o_search_panel li.active").toHaveText("Dashboard Accounting 1");
-    expect(browser.location.search).toBe("?dashboard_id=3");
+    expect(location.search).toBe("?dashboard_id=3");
 });
 
 test("can switch spreadsheet and keep it after two reloads", async () => {
@@ -126,7 +118,7 @@ test("can switch spreadsheet and keep it after two reloads", async () => {
     expect(spreadsheets[0]).not.toHaveClass("active");
     expect(spreadsheets[1]).toHaveClass("active");
     expect(spreadsheets[2]).not.toHaveClass("active");
-    expect(browser.location.search).toBe("?dashboard_id=2");
+    expect(location.search).toBe("?dashboard_id=2");
 
     // Emulate a full reload by rebuilding the router state from the current URL.
     startRouter();
@@ -135,7 +127,7 @@ test("can switch spreadsheet and keep it after two reloads", async () => {
     await animationFrame();
 
     expect(".o_search_panel li.active").toHaveText("Dashboard CRM 2");
-    expect(browser.location.search).toBe("?dashboard_id=2");
+    expect(location.search).toBe("?dashboard_id=2");
 
     startRouter();
     routerBus.trigger("ROUTE_CHANGE");
@@ -143,7 +135,7 @@ test("can switch spreadsheet and keep it after two reloads", async () => {
     await animationFrame();
 
     expect(".o_search_panel li.active").toHaveText("Dashboard CRM 2");
-    expect(browser.location.search).toBe("?dashboard_id=2");
+    expect(location.search).toBe("?dashboard_id=2");
 });
 
 test("display no dashboard message", async () => {
@@ -157,9 +149,10 @@ test("display no dashboard message", async () => {
             }
         },
     });
-    expect(".o_search_panel li").toHaveCount(0, {
-        message: "It should not display any spreadsheet",
+    expect(".o_search_panel_container").toHaveCount(0, {
+        message: "It should not display the side panel",
     });
+    expect(".o_side_panel_toggle").toHaveCount(0);
     expect(".dashboard-loading-status").toHaveText("No available dashboard", {
         message: "It should display no dashboard message",
     });
@@ -231,7 +224,7 @@ test("Last selected spreadsheet is kept when go back from breadcrumb", async fun
     expect(".o_list_view").toHaveCount(1);
     await contains(".o_back_button").click();
     expect(".o_search_panel li:last-child").toHaveClass("active");
-    expect(browser.location.search).toBe("?dashboard_id=790");
+    expect(location.search).toBe("?dashboard_id=790");
 });
 
 test("Can clear filter date filter value that defaults to current period", async function () {
@@ -399,7 +392,7 @@ test("Global filter with same id is not shared between dashboards", async functi
 
     await contains(".o-autocomplete--input.o_input").click();
     expect(".o-filter-value .o_tag_badge_text").toHaveCount(0);
-    await contains(".dropdown-item:first").click();
+    await contains(".o-autocomplete--dropdown-item:first").click();
     expect(".o-filter-value .o_tag_badge_text").toHaveCount(1);
 
     await contains(".o-filter-values-footer .btn-primary").click();

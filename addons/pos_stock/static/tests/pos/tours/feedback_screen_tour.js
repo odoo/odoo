@@ -12,6 +12,7 @@ import * as Order from "@point_of_sale/../tests/generic_helpers/order_widget_uti
 import * as Numpad from "@point_of_sale/../tests/generic_helpers/numpad_util";
 import * as OfflineUtil from "@point_of_sale/../tests/generic_helpers/offline_util";
 import { inLeftSide } from "@point_of_sale/../tests/pos/tours/utils/common";
+import { refresh } from "@point_of_sale/../tests/generic_helpers/utils";
 
 registry.category("web_tour.tours").add("StockFeedbackScreenTour", {
     steps: () =>
@@ -19,6 +20,10 @@ registry.category("web_tour.tours").add("StockFeedbackScreenTour", {
             Chrome.startPoS(),
             Dialog.confirm("Open Register"),
             OfflineUtil.setOfflineMode(),
+            Dialog.cancel(), // Offline mode after opening register will trigger the offline popup since the device try to sync
+            // ensure that even after refreshing the page while being offline all data is correctly reloaded
+            refresh(),
+            Dialog.confirm("Continue with limited functionality"),
             ProductScreen.addOrderline("Letter Tray", "10", "5"),
             ProductScreen.clickPartnerButton(),
             ProductScreen.clickCustomer("APartner Full"),
@@ -35,7 +40,6 @@ registry.category("web_tour.tours").add("StockFeedbackScreenTour", {
                 is_shipping_date: true,
                 is_shipping_date_today: true, //receipt had expected delivery printed
             }),
-            Dialog.confirm("Continue with limited functionality"),
             FeedbackScreen.clickNextOrder(),
 
             // send email in receipt screen
@@ -55,7 +59,6 @@ registry.category("web_tour.tours").add("StockFeedbackScreenTour", {
                 total_amount: "72.00",
             }),
             FeedbackScreen.sendEmail("test@feedbackscreen.com", true),
-            OfflineUtil.setOfflineMode(),
             FeedbackScreen.clickNextOrder(),
 
             // order with tip
@@ -184,7 +187,6 @@ registry.category("web_tour.tours").add("StockFeedbackScreenTour", {
                 orderlines: [
                     {
                         name: "Desk Pad",
-                        price_unit: "19", // use baseprice with discount
                     },
                 ],
                 total_amount: "19.00",

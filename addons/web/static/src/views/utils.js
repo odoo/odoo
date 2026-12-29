@@ -8,7 +8,6 @@ import { combineModifiers } from "@web/model/relational_model/utils";
 export const TOUCH_SELECTION_THRESHOLD = 400;
 
 export const X2M_TYPES = ["one2many", "many2many"];
-const NUMERIC_TYPES = ["integer", "float", "monetary"];
 
 /**
  * @typedef ViewActiveActions {
@@ -134,6 +133,26 @@ export const computeReportMeasures = (
 };
 
 /**
+ * Returns the views to use when drilling down from a reporting view (e.g. a
+ * pivot cell): list and form, preceded by kanban on small screens if the
+ * action defines a kanban view.
+ *
+ * @param {[number|false, string][]} actionViews
+ * @param {boolean} isSmall
+ * @returns {[number|false, string][]}
+ */
+export function computeDrillDownViews(actionViews, isSmall) {
+    const viewTypes = ["list", "form"];
+    if (isSmall && actionViews.some(([, viewType]) => viewType === "kanban")) {
+        viewTypes.unshift("kanban");
+    }
+    return viewTypes.map((viewType) => {
+        const view = actionViews.find(([, type]) => type === viewType);
+        return [view ? view[0] : false, viewType];
+    });
+}
+
+/**
  * @param {Record} record
  * @param {String} fieldName
  * @param {Object} [fieldInfo]
@@ -197,14 +216,6 @@ export function getDecoration(rootNode) {
  */
 export function isX2Many(field) {
     return field && X2M_TYPES.includes(field.type);
-}
-
-/**
- * @param {Object} field
- * @returns {boolean} true iff the given field is a numeric field
- */
-export function isNumeric(field) {
-    return NUMERIC_TYPES.includes(field.type);
 }
 
 /**

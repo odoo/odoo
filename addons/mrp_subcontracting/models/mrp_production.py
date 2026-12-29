@@ -21,6 +21,15 @@ class MrpProduction(models.Model):
 
     incoming_picking = fields.Many2one(related='move_finished_ids.move_dest_ids.picking_id')
 
+    @api.ondelete(at_uninstall=True)
+    def _unlink_invalidate_moves(self):
+        def invalidate_picked():
+            # see test_flow_tracked_1 - need to invalidate after removing a
+            # production so that picked moves are counted correctly
+            self.env['stock.move.line'].invalidate_model()
+            self.env['stock.move'].invalidate_model()
+        return invalidate_picked
+
     @api.depends('move_raw_ids.move_line_ids')
     def _compute_move_line_raw_ids(self):
         for production in self:
@@ -31,18 +40,26 @@ class MrpProduction(models.Model):
             production.bom_product_ids = production.bom_id.bom_line_ids.product_id
 
     def _inverse_move_line_raw_ids(self):
+        line_ids_to_delete = set()
         for production in self:
             line_by_product = defaultdict(lambda: self.env['stock.move.line'])
             for line in production.move_line_raw_ids:
                 line_by_product[line.product_id] |= line
             for move in production.move_raw_ids:
-                move.move_line_ids = line_by_product.pop(move.product_id, self.env['stock.move.line'])
+                lines = line_by_product.pop(move.product_id, self.env['stock.move.line'])
+                lines_to_delete = move.move_line_ids - lines
+                line_ids_to_delete.update(lines_to_delete.ids)
+                move.move_line_ids = lines
             for product_id, lines in line_by_product.items():
                 qty = sum(line.uom_id._compute_quantity(line.quantity, product_id.uom_id) for line in lines)
                 move = production._get_move_raw_values(product_id, qty, product_id.uom_id)
                 move['additional'] = True
                 production.move_raw_ids = [(0, 0, move)]
-                production.move_raw_ids.filtered(lambda m: m.product_id == product_id)[:1].move_line_ids = lines
+                move = production.move_raw_ids.filtered(lambda m: m.product_id == product_id)[:1]
+                lines_to_delete = move.move_line_ids - lines
+                line_ids_to_delete.update(lines_to_delete.ids)
+                move.move_line_ids = lines
+        self.env['stock.move.line'].browse(line_ids_to_delete).unlink()
 
     def write(self, vals):
         if self.env.user._is_portal() and not self.env.su:
@@ -70,8 +87,17 @@ class MrpProduction(models.Model):
                     'product_qty': vals['product_qty'],
                 }]).change_prod_qty()
                 mo.sudo().action_assign()
+        old_raw_qty = {}
+        if 'move_line_raw_ids' in vals:
+            old_raw_qty = {move: move.quantity for move in self.move_raw_ids}
 
         res = super().write(vals)
+
+        if 'move_line_raw_ids' in vals:
+            self.move_raw_ids.filtered(
+                lambda m: m.state not in ('done', 'cancel')
+                and (m not in old_raw_qty or m.uom_id.compare(old_raw_qty[m], m.quantity))
+            ).picked = True
 
         if self.env.context.get('mrp_subcontracting') and ('product_qty' in vals or 'lot_producing_ids' in vals):
             for mo, old_lot in zip(self, old_lots):

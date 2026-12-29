@@ -5,11 +5,11 @@ from __future__ import annotations
 
 import functools
 import collections
+import itertools
 import logging
 import operator as pyoperator
 import re
 import typing
-import warnings
 from collections.abc import Set as AbstractSet
 from operator import attrgetter
 
@@ -23,7 +23,7 @@ from odoo.tools.misc import frozendict, SENTINEL, Sentinel, unique
 
 from .domains import Domain
 from .query import Query
-from .utils import COLLECTION_TYPES, SQL_OPERATORS, SUPERUSER_ID, expand_ids, parse_field_expr
+from .utils import COLLECTION_TYPES, SQL_OPERATORS, SUPERUSER_ID, Prefetch, RegistrySetupError, expand_ids, parse_field_expr, setup_warning
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Iterator, MutableMapping, Sequence
@@ -69,7 +69,7 @@ def determine(needle, records: BaseModel, *args):
 
     :param needle: callable or name of method to call on ``records``
     :param BaseModel records: recordset to call ``needle`` on or with
-    :params args: additional arguments to pass to the determinant
+    :param args: additional arguments to pass to the determinant
     :returns: the determined value if the determinant is a method name or callable
     :raise TypeError: if ``records`` is not a recordset, or ``needle`` is not
                       a callable or valid method name
@@ -87,7 +87,7 @@ def determine(needle, records: BaseModel, *args):
     raise TypeError("Determination requires a callable or method name")
 
 
-class Field[T]:
+class Field[T, C]:
     """The field descriptor contains the field definition, and manages accesses
     and assignments of the corresponding field on records. The following
     attributes may be provided when instantiating a field:
@@ -102,7 +102,15 @@ class Field[T]:
         This only has an impact on the UI. Any field assignation in code will work
         (if the field is a stored field or an inversable one).
 
+    :param bool ui_readonly: whether the field is readonly in the UI
+
+        Defaults to ``readonly``.
+
     :param bool required: whether the value of the field is required (default: ``False``)
+
+    :param bool ui_required: whether the value of the field is required in the UI
+
+        Defaults to ``required``.
 
     :param str index: whether the field is indexed in database, and the kind of index.
         Note: this has no effect on non-stored and virtual fields.
@@ -193,7 +201,7 @@ class Field[T]:
         * ``avg`` : the average (arithmetic mean) of all values
         * ``sum`` : sum of all values
 
-    :param str group_expand: function used to expand results when grouping on the
+    :param group_expand: function used to expand results when grouping on the
         current field for kanban/list/gantt views. For selection fields,
         ``group_expand=True`` automatically expands groups for all selection keys.
 
@@ -248,7 +256,9 @@ class Field[T]:
         ``X`` has a dependency like ``parent_id.X``); declaring a field recursive
         must be explicit to guarantee that recomputation is correct
 
-    :param str compute_sql: name of a method that produces SQL for the field
+    :param str compute_sql: name of a method ``(self, table: TableSQL) -> SQL``
+        returning the SQL expression of the computed field, which makes it
+        searchable, groupable and sortable; requires an explicit ``compute_sudo``
 
         .. seealso:: :ref:`Advanced Fields/Compute fields <reference/fields/compute>`
 
@@ -296,7 +306,7 @@ class Field[T]:
     compute: str | Callable[[BaseModel], None] | None = None   # compute(recs) computes field on recs
     compute_sudo: bool = False          # whether field should be recomputed as superuser
     precompute: bool = False            # whether field has to be computed before creation
-    compute_sql: str | Callable[[BaseModel, TableSQL], SQL] | None = None      # compute_sql(model, alias, query) that gets the SQL for the field
+    compute_sql: str | Callable[[BaseModel, TableSQL], SQL] | None = None      # compute_sql(model, table) that gets the SQL for the field
     inverse: str | Callable[[BaseModel], None] | None = None  # inverse(recs) inverses field on recs
     search: str | Callable[[BaseModel, str, typing.Any], DomainType] | None = None  # search(recs, operator, value) searches on self
     related: str | None = None          # sequence of field names, for related fields
@@ -308,7 +318,9 @@ class Field[T]:
     export_string_translation: bool = True  # whether the field label translations are exported
     help: str | None = None             # field tooltip
     readonly: bool = False              # whether the field is readonly
+    ui_readonly: bool | None = None     # whether the field is readonly in the UI
     required: bool = False              # whether the field is required (NOT NULL in database)
+    ui_required: bool | None = None     # whether the field is required in the UI
     groups: str | None = None           # csv list of group xml ids
     change_default = False              # whether the field may trigger a "user-onchange"
 
@@ -322,7 +334,7 @@ class Field[T]:
     exportable: bool = True
 
     # mapping from type name to field type
-    _by_type__: dict[str, Field] = {}
+    _by_type__: dict[str, type[Field]] = {}
 
     def __init__(self, string: str | Sentinel = SENTINEL, **kwargs):
         kwargs['string'] = string
@@ -467,15 +479,15 @@ class Field[T]:
             # by default, `state` fields should be reset on copy
             attrs['copy'] = attrs.get('copy', False)
         if attrs.get('_shareable'):
-            warnings.warn(f"_shareable attribute shouldn't be set to True on field {self}")
+            setup_warning(self, "_shareable attribute shouldn't be set to True")
         if attrs.get('compute_sql'):
             if not attrs.get('compute'):
-                warnings.warn(f"compute_sql attribute makes sense only if {self} is a computed field")
+                setup_warning(self, "compute_sql attribute makes sense only for a computed field")
             if 'compute_sudo' not in attrs:
-                warnings.warn(f"compute_sql requires an explicit compute_sudo parameter on {self}")
+                setup_warning(self, "compute_sql requires an explicit compute_sudo parameter")
         if attrs.get('related'):
             if attrs.pop('compute', None):
-                warnings.warn(f"Field {self} is both compute and related. Set one of them to None.")
+                setup_warning(self, "both compute and related are defined, set one of them to None")
             # by default, related fields are not stored, computed in superuser
             # mode, not copied and readonly
             attrs['store'] = store = attrs.get('store', False)
@@ -493,18 +505,18 @@ class Field[T]:
             attrs['readonly'] = attrs.get('readonly', not attrs.get('inverse'))
         if attrs.get('precompute'):
             if not attrs.get('compute') and not attrs.get('related'):
-                warnings.warn(f"precompute attribute doesn't make any sense on non computed field {self}", stacklevel=1)
+                setup_warning(self, "precompute attribute doesn't make any sense on non computed field")
                 attrs['precompute'] = False
             elif not attrs.get('store'):
-                warnings.warn(f"precompute attribute has no impact on non stored field {self}", stacklevel=1)
+                setup_warning(self, "precompute attribute has no impact on non stored field")
                 attrs['precompute'] = False
         if attrs.get('company_dependent'):
             if attrs.get('required'):
-                warnings.warn(f"company_dependent field {self} cannot be required", stacklevel=1)
+                setup_warning(self, "company_dependent field cannot be required")
             if attrs.get('translate'):
-                warnings.warn(f"company_dependent field {self} cannot be translated", stacklevel=1)
+                setup_warning(self, "company_dependent field cannot be translated")
             if self.type not in COMPANY_DEPENDENT_FIELDS:
-                warnings.warn(f"company_dependent field {self} is not one of the allowed types {COMPANY_DEPENDENT_FIELDS}", stacklevel=1)
+                setup_warning(self, f"company_dependent field is not one of the allowed types {COMPANY_DEPENDENT_FIELDS}")
             attrs['copy'] = attrs.get('copy', False)
             # speed up search and on delete
             attrs['index'] = attrs.get('index', 'btree_not_null')
@@ -560,41 +572,39 @@ class Field[T]:
             # validate field params
             for key in self._extra_keys__:
                 if not model._valid_field_parameter(self, key):
-                    _logger.warning(
-                        "Field %s: unknown parameter %r, if this is an actual"
+                    setup_warning(
+                        self,
+                        f"unknown parameter {key!r}, if this is an actual"
                         " parameter you may want to override the method"
                         " _valid_field_parameter on the relevant model in order to"
-                        " allow it",
-                        self, key
+                        " allow it"
                     )
-            if self.related:
-                self.setup_related(model)
-            else:
-                self.setup_nonrelated(model)
+
+            try:
+                self._setup(model)
+            except Exception as e:
+                e.add_note(f"Field setup failed: {self}")
+                raise
 
             if not isinstance(self.required, bool):
-                warnings.warn(f'Property {self}.required should be a boolean ({self.required}).', stacklevel=1)
+                setup_warning(self, f'property required should be a boolean ({self.required})')
+            if not (self.ui_required is None or isinstance(self.ui_required, bool)):
+                setup_warning(self, f'property ui_required should be a boolean or None ({self.ui_required})')
 
             if not isinstance(self.readonly, bool):
-                warnings.warn(f'Property {self}.readonly should be a boolean ({self.readonly}).', stacklevel=1)
+                setup_warning(self, f'property readonly should be a boolean ({self.readonly})')
+            if not (self.ui_readonly is None or isinstance(self.ui_readonly, bool)):
+                setup_warning(self, f'property ui_readonly should be a boolean or None ({self.ui_readonly})')
 
-            if self.store and self._depends_context and not all(
-                (self.translate and c == 'lang')
-                or (self.company_dependent and c == 'company')
-                for c in self._depends_context
-            ):
-                warnings.warn(f'Stored field {self} should not depend on context ({self._depends_context}).', stacklevel=1)
+            if self.groups and ' ' in self.groups:
+                setup_warning(self, 'groups must not contain spaces')
+
+            if self.index and not (self.store and self.column_type) and not self.manual:
+                setup_warning(self, "index is ignored on a field without a database column")
 
             self._setup_done = True
             # column_type might be changed during Field.setup
             reset_cached_properties(self)
-    #
-    # Setup of non-related fields
-    #
-
-    def setup_nonrelated(self, model: BaseModel) -> None:
-        """ Determine the dependencies and inverse field(s) of ``self``. """
-        pass
 
     def get_depends(self, model: BaseModel) -> tuple[Iterable[str], Iterable[str]]:
         """ Return the field's dependencies and cache dependencies. """
@@ -635,25 +645,47 @@ class Field[T]:
 
         return depends, depends_context
 
-    #
-    # Setup of related fields
-    #
+    def _setup(self, model: BaseModel) -> None:
+        """Implementation of the setup of the field."""
+        # check the field parameters before the setup of related fields
+        # modifies them
+        if (
+            self.copy and (self.compute or self.related) and not self.store
+            and self.readonly and not self.inverse and not self.inherited
+        ):
+            setup_warning(self, "copy attribute has no effect on a readonly non-stored field without inverse")
+        if self.default_export_compatible and not self.exportable:
+            setup_warning(self, "default_export_compatible attribute makes no sense on a non-exportable field")
+        if self.inverse and self.readonly and not self.related:
+            setup_warning(self, "inverse of a readonly field is only called from code, use ui_readonly instead")
+        if self.company_dependent and (self.compute or self.related):
+            setup_warning(self, "computed company-dependent field is not supported")
 
-    def setup_related(self, model: BaseModel) -> None:
-        """ Setup the attributes of a related field. """
-        assert isinstance(self.related, str), self.related
+        if not self.related:
+            if 'related_sudo' in self.__dict__:
+                setup_warning(self, "related_sudo attribute makes sense only for a related field")
+            if not self.compute:
+                if 'compute_sudo' in self.__dict__:
+                    setup_warning(self, "compute_sudo attribute makes sense only for a computed field")
+                if self.recursive:
+                    setup_warning(self, "recursive attribute makes sense only for a computed field")
+
+            return  # the rest of checks are only for related fields
+
+        if not isinstance(self.related, str):
+            raise RegistrySetupError(f"{self}: related field must be a string, got {self.related!r}")
 
         # determine the chain of fields, and make sure they are all set up
         field_seq = []
         model_name = self.model_name
         for name in self.related.split('.'):
             if not model_name:
-                raise ValueError(
+                raise RegistrySetupError(
                     f"Field {name} in related field {self} is not reachable."
                 )
             field = model.pool[model_name]._fields.get(name)
             if field is None:
-                raise KeyError(
+                raise RegistrySetupError(
                     f"Field {name} referenced in related field definition {self} does not exist."
                 )
             if not field._setup_done:
@@ -663,7 +695,7 @@ class Field[T]:
 
         # check type consistency
         if self.type != field.type:
-            raise TypeError("Type of related field %s is inconsistent with %s" % (self, field))
+            raise RegistrySetupError("Type of related field %s is inconsistent with %s" % (self, field))
 
         self.related_field = field
 
@@ -694,7 +726,7 @@ class Field[T]:
         # A readonly related field without an inverse method should not have a
         # default value, as it does not make sense.
         if self.default and self.readonly and not self.inverse:
-            _logger.warning("Redundant default on %s", self)
+            setup_warning(self, "redundant default")
 
         # copy attributes from field to self (string, help, etc.)
         for attr, prop in self.related_attrs:
@@ -808,17 +840,21 @@ class Field[T]:
                 # take the first record when traversing
                 target = target[name][:1]
             # update 'target' only if 'record' and 'target' are both real or
-            # both new (see `test_base_objects.py`, `test_basic`)
-            if target and bool(target.id) == bool(record.id):
+            # both new (see `test_base_objects.py`, `test_basic`); an empty
+            # target is considered of the same kind as 'record'
+            if not target or bool(target.id) == bool(record.id):
                 target[field.name] = record_value[record]
+                # unlike other computed fields, a related field should always
+                # reflect the value at the end of its path, even if it is stored
+                self.write(record, target[field.name])
 
     def _search_related(self, records: BaseModel, operator: str, value) -> DomainType:
         """ Determine the domain to search on field ``self``. """
 
         # Compute the new domain for ('x.y.z', op, value)
         # as ('x', 'any', [('y', 'any', [('z', op, value)])])
-        # If the followed relation is a nullable many2one, we accept null
-        # for that path as well.
+        # If the followed relation is a nullable many2one or an x2many, we
+        # accept null for that path as well, as _compute_related does.
 
         # determine whether the related field can be null
         falsy_value = self.falsy_value
@@ -846,7 +882,7 @@ class Field[T]:
         domain = Domain(field_seq[-1].name, operator, value)
         for field in reversed(field_seq[:-1]):
             domain = Domain(field.name, 'any!' if self.compute_sudo else 'any', domain)
-            if can_be_null and field.type == 'many2one' and not field.required:
+            if can_be_null and field.relational and not field.required:
                 domain |= Domain(field.name, '=', False)
         return domain
 
@@ -879,7 +915,7 @@ class Field[T]:
             join_field=SQL.identifier(join_field),
         ))
 
-    # properties used by setup_related() to copy values from related field
+    # properties used by _setup() to copy values from related field
     _related_string = property(attrgetter('string'))
     _related_help = property(attrgetter('help'))
     _related_groups = property(attrgetter('groups'))
@@ -935,7 +971,7 @@ class Field[T]:
 
             for index, fname in enumerate(dotnames.split('.')):
                 if not model_name:
-                    raise ValueError(
+                    raise RegistrySetupError(
                         f"Field {fname} in {self}'s dependencies is not reachable."
                     )
                 Model = registry[model_name]
@@ -947,28 +983,28 @@ class Field[T]:
                 try:
                     field = Model._fields[fname]
                 except KeyError:
-                    raise ValueError(
+                    raise RegistrySetupError(
                         f"Wrong @depends on '{self.compute}' (compute method of field {self}). "
                         f"Dependency field '{fname}' not found in model {model_name}."
                     ) from None
                 if field is self and index and not self.recursive:
                     self.recursive = True
-                    warnings.warn(f"Field {self} should be declared with recursive=True", stacklevel=1)
+                    setup_warning(self, "should be declared with recursive=True")
 
                 # precomputed fields can depend on non-precomputed ones, as long
                 # as they are reachable through at least one many2one field
                 if check_precompute and field.store and field.compute and not field.precompute:
-                    warnings.warn(f"Field {self} cannot be precomputed as it depends on non-precomputed field {field}", stacklevel=1)
+                    setup_warning(self, f"cannot be precomputed as it depends on non-precomputed field {field}")
                     self.precompute = False
 
                 if field_seq and not field_seq[-1]._description_searchable:
                     # the field before this one is not searchable, so there is
                     # no way to know which on records to recompute self
-                    warnings.warn(
-                        f"Field {field_seq[-1]!r} in dependency of {self} should be searchable. "
+                    setup_warning(
+                        self,
+                        f"Field {field_seq[-1]!r} in dependency should be searchable. "
                         f"This is necessary to determine which records to recompute when {field} is modified. "
                         f"You should either make the field searchable, or simplify the field dependency.",
-                        stacklevel=1,
                     )
 
                 field_seq.append(field)
@@ -1016,12 +1052,18 @@ class Field[T]:
     _description_manual = property(attrgetter('manual'))
     _description_related = property(attrgetter('related'))
     _description_company_dependent = property(attrgetter('company_dependent'))
-    _description_readonly = property(attrgetter('readonly'))
-    _description_required = property(attrgetter('required'))
     _description_groups = property(attrgetter('groups'))
     _description_change_default = property(attrgetter('change_default'))
     _description_default_export_compatible = property(attrgetter('default_export_compatible'))
     _description_exportable = property(attrgetter('exportable'))
+
+    @property
+    def _description_readonly(self):
+        return self.readonly if self.ui_readonly is None else self.ui_readonly
+
+    @property
+    def _description_required(self):
+        return self.required if self.ui_required is None else self.ui_required
 
     def _description_depends(self, env: Environment):
         return env.registry.field_depends[self]
@@ -1034,7 +1076,7 @@ class Field[T]:
         if self.column_type and (self.store or self.compute_sql):  # shortcut
             return True
         if self.inherited_field and self.inherited_field._description_sortable(env):
-            # avoid compuation for inherited field
+            # avoid computation for inherited field
             return True
 
         model = env[self.model_name]
@@ -1051,7 +1093,7 @@ class Field[T]:
         if self.column_type and (self.store or self.compute_sql):  # shortcut
             return True
         if self.inherited_field and self.inherited_field._description_groupable(env):
-            # avoid compuation for inherited field
+            # avoid computation for inherited field
             return True
         from .models import BaseModel  # noqa: PLC0415
         if self.type != 'many2many' and env.registry[self.model_name]._read_group_groupby is BaseModel._read_group_groupby:
@@ -1072,7 +1114,7 @@ class Field[T]:
         if not self.aggregator or (self.column_type and (self.store or self.compute_sql)):  # shortcut
             return self.aggregator
         if self.inherited_field and self.inherited_field._description_aggregator(env):
-            # avoid compuation for inherited field
+            # avoid computation for inherited field
             return self.inherited_field.aggregator
         from .models import BaseModel  # noqa: PLC0415
         if env.registry[self.model_name]._read_group_select is BaseModel._read_group_select:
@@ -1111,28 +1153,21 @@ class Field[T]:
 
     def is_editable(self) -> bool:
         """ Return whether the field can be editable in a view. """
-        return not self.readonly
+        return not self._description_readonly
 
     ############################################################################
     #
     # Conversion of values
     #
 
-    def convert_to_column(self, value, record, values=None, validate=True):
+    def convert_to_column(self, value: typing.Any, record: BaseModel, values: typing.Any = None, validate: bool = True) -> typing.Any:
         """ Convert ``value`` from the ``write`` format to the SQL parameter
         format for SQL conditions. This is used to compare a field's value when
         the field actually stores multiple values (translated or company-dependent).
         """
-        if value is None or value is False:
-            return None
-        if isinstance(value, str):
-            return value
-        elif isinstance(value, bytes):
-            return value.decode()
-        else:
-            return str(value)
+        return None if value is False else value
 
-    def convert_to_column_insert(self, value, record, values=None, validate=True):
+    def convert_to_column_insert(self, value: typing.Any, record: BaseModel, values: typing.Any = None, validate: bool = True) -> typing.Any:
         """ Convert ``value`` from the ``write`` format to the SQL parameter
         format for INSERT queries. This method handles the case of fields that
         store multiple values (translated or company-dependent).
@@ -1145,7 +1180,7 @@ class Field[T]:
             return None
         return PsycopgJson({record.env.company.id: value})
 
-    def get_column_update(self, record: BaseModel):
+    def get_column_update(self, record: BaseModel) -> typing.Any:
         """ Return the value of record in cache as an SQL parameter formatted
         for UPDATE queries.
         """
@@ -1172,52 +1207,46 @@ class Field[T]:
             value = field_cache[record_id]
         return self.convert_to_column_insert(value, record, validate=False)
 
-    def convert_to_cache(self, value, records, validate=True):
+    def convert_to_cache(self, value: typing.Any, records: BaseModel, validate: bool = True) -> C | None:
         """ Convert ``value`` to the cache format; ``value`` may come from an
         assignment, or have the format of methods :meth:`BaseModel.read` or
         :meth:`BaseModel.write`. If the value represents a recordset, it should
         be added for prefetching on ``record``.
 
-        :param value:
-        :param record:
         :param bool validate: when True, field-specific validation of ``value``
             will be performed
         """
-        return value
+        raise NotImplementedError()
 
-    def convert_to_record(self, value, record):
+    def convert_to_record(self, value: C | None, record: BaseModel) -> T:
         """ Convert ``value`` from the cache format to the record format.
         If the value represents a recordset, it should share the prefetching of
         ``record``.
         """
         return False if value is None else value
 
-    def convert_to_read(self, value, record, use_display_name=True):
+    def convert_to_read(self, value: T, record: BaseModel, use_display_name: bool = True) -> typing.Any:
         """ Convert ``value`` from the record format to the format returned by
         method :meth:`BaseModel.read`.
 
-        :param value:
-        :param record:
         :param bool use_display_name: when True, the value's display name will be
             computed using `display_name`, if relevant for the field
         """
-        return False if value is None else value
+        return value
 
-    def convert_to_write(self, value, record):
+    def convert_to_write(self, value: typing.Any, record: BaseModel):
         """ Convert ``value`` from any format to the format of method
         :meth:`BaseModel.write`.
         """
-        cache_value = self.convert_to_cache(value, record, validate=False)
-        record_value = self.convert_to_record(cache_value, record)
-        return self.convert_to_read(record_value, record)
+        raise NotImplementedError()
 
-    def convert_to_export(self, value, record):
+    def convert_to_export(self, value: T, record: BaseModel) -> typing.Any:
         """ Convert ``value`` from the record format to the export format. """
         if not value:
             return ''
         return value
 
-    def convert_to_display_name(self, value, record):
+    def convert_to_display_name(self, value: T, record: BaseModel) -> str | typing.Literal[False]:
         """ Convert ``value`` from the record format to a suitable display name. """
         return str(value) if value else False
 
@@ -1241,14 +1270,26 @@ class Field[T]:
 
         column = columns.get(self.name)
 
-        # create/update the column, initialize it and not null constraint.
-        # The index will be managed by registry.check_indexes().
-        self.update_db_column(model, column)
-
         # initialization of values and null handling
         has_notnull = column and column['is_nullable'] == 'NO'
+        initialize_column = (
+            (not column or (self.required and not has_notnull))
+            and (self.init_storage or self.default or self.compute)
+            and model.env.execute_query(SQL('SELECT 1 FROM %s LIMIT 1', SQL.identifier(model._table)))
+        )
 
-        if not column or (self.required and not has_notnull):
+        init_value = None
+        if initialize_column and not column and not self.init_storage and self.default:
+            value = self.default(model)
+            value = self.convert_to_write(value, model)
+            init_value = self.convert_to_column_insert(value, model)
+            initialize_column = init_value is None
+
+        # create/update the column, initialize it and not null constraint.
+        # The index will be managed by registry.check_indexes().
+        self.update_db_column(model, column, init_value)
+
+        if initialize_column:
             # either we have a new column or it becomes required
             self._init_column_data(model)
 
@@ -1278,15 +1319,28 @@ class Field[T]:
         elif not self.required and has_notnull:
             sql.drop_not_null(model.env.cr, model._table, self.name)
 
-    def update_db_column(self, model: BaseModel, column: dict[str, typing.Any]):
+    def update_db_column(
+        self,
+        model: BaseModel,
+        column: dict[str, typing.Any] | None,
+        init_value: typing.Any = None,
+    ) -> None:
         """ Create/update the column corresponding to ``self``.
 
             :param model: an instance of the field's model
             :param column: the column's configuration (dict) if it exists, or ``None``
+            :param init_value: the value used to initialize existing rows when adding the column
         """
         if not column:
             # the column does not exist, create it
-            sql.create_column(model.env.cr, model._table, self.name, self.stored_sql_column_type, self.string)
+            sql.create_column(
+                model.env.cr,
+                model._table,
+                self.name,
+                self.stored_sql_column_type,
+                init_value,
+                self.string,
+            )
             return
         if column['udt_name'] == self.column_type[0]:
             return
@@ -1299,13 +1353,6 @@ class Field[T]:
     def _init_column_data(self, model: BaseModel) -> None:
         """ Initialize null values in the column. """
         assert self.column_type and model._name == self.model_name
-        # skip the initialization when there is nothing to initialize: this
-        # method only fills in NULL values, and does nothing without
-        # init_storage, default or compute; skip empty tables as well
-        if not (self.init_storage or self.default or self.compute):
-            return
-        if not model.env.execute_query(SQL('SELECT 1 FROM %s LIMIT 1', SQL.identifier(model._table))):
-            return
         # Check if we have a custom init function
         if self.init_storage:
             _logger.debug("Table '%s': call %s for column %s", model._table, self.init_storage, self.name)
@@ -1478,7 +1525,7 @@ class Field[T]:
                 return SQL("(%s OR %s)", sql, sql_null) if sql else sql_null
 
             elif operator == 'not in' and null_in_condition and not sql:
-                # if we have a base query, null values are already exluded
+                # if we have a base query, null values are already excluded
                 return SQL("%s IS NOT NULL", sql_field) if can_be_null else SQL("TRUE")
 
             assert sql, f"Missing sql query for {operator} {value!r}"
@@ -1697,7 +1744,7 @@ class Field[T]:
     #
 
     @typing.final
-    def _get_cache(self, env: Environment) -> MutableMapping[IdType, typing.Any]:
+    def _get_cache(self, env: Environment) -> MutableMapping[IdType, C | None]:
         """ Return the field's cache, i.e., a mutable mapping from record id to
         a cache value.  The cache may be environment-specific.  This mapping is
         the way to retrieve a field's value for a given record.
@@ -1711,7 +1758,7 @@ class Field[T]:
             env._field_cache_memo[self] = field_cache = self._get_cache_impl(env)
         return field_cache
 
-    def _get_cache_impl(self, env: Environment) -> MutableMapping[IdType, typing.Any]:
+    def _get_cache_impl(self, env: Environment) -> MutableMapping[IdType, C | None]:
         """ Implementation of :meth:`_get_cache`.  This method may provide a
         view to the actual cache, depending on the needs of the field.
         """
@@ -1747,7 +1794,7 @@ class Field[T]:
         field_cache = self._get_cache(records.env)
         return (id_ for id_ in records._ids if id_ not in field_cache)
 
-    def _filter_not_equal(self, records: ModelType, cache_value: typing.Any) -> ModelType:
+    def _filter_not_equal(self, records: ModelType, cache_value: C | None) -> ModelType:
         """ Return the subset of ``records`` for which the value of ``self`` is
         either not in cache, or different from ``cache_value``.
         """
@@ -1768,7 +1815,7 @@ class Field[T]:
 
     def _insert_cache(self, records: BaseModel, values: Iterable) -> None:
         """ Update the cache of the given records with the corresponding values,
-        ignoring the records that don't have a value in cache already.  This
+        ignoring the records that already have a value in cache.  This
         enables to keep the pending updates of records, and flush them later.
         """
         field_cache = self._get_cache(records.env)
@@ -1780,7 +1827,7 @@ class Field[T]:
         # ```
         collections.deque(map(field_cache.setdefault, records._ids, values), maxlen=0)
 
-    def _update_cache(self, records: BaseModel, cache_value: typing.Any, dirty: bool = False) -> None:
+    def _update_cache(self, records: BaseModel, cache_value: C | None, dirty: bool = False) -> None:
         """ Update the value in the cache for the given records, and optionally
         make the field dirty for those records (for stored column fields only).
 
@@ -1916,14 +1963,25 @@ class Field[T]:
                 self._update_cache(record, value)
             else:
                 recs = record if self.recursive else self._to_prefetch(record)
-                try:
-                    self.compute_value(recs)
-                    fallback_single = False
-                except (AccessError, MissingError):
-                    fallback_single = True
-                if fallback_single:
-                    self.compute_value(record)
-                    recs = record
+
+                # at most three iterations
+                recs0 = recs
+                while True:
+                    try:
+                        self.compute_value(recs)
+                        break
+                    except (AccessError, MissingError):
+                        if len(recs) == 1:
+                            raise
+                        if recs is recs0:  # first iteration only
+                            recs = recs.exists()._filtered_access('read')
+                            (recs0 - recs).invalidate_recordset()
+                            if record not in recs:
+                                raise
+                            if len(recs0) == len(recs):
+                                recs = record
+                        else:  # second iteration only
+                            recs = record
 
                 missing_recs_ids = tuple(self._cache_missing_ids(recs))
                 if missing_recs_ids:
@@ -1980,43 +2038,10 @@ class Field[T]:
 
         return self.convert_to_record(value, record)
 
+    @typing.final
     def __set__(self, records: BaseModel, value) -> None:
         """ set the value of field ``self`` on ``records`` """
-        protected_ids = []
-        new_ids = []
-        other_ids = []
-        for record_id in records._ids:
-            if record_id in records.env._protected.get(self, ()):
-                protected_ids.append(record_id)
-            elif not record_id:
-                new_ids.append(record_id)
-            else:
-                other_ids.append(record_id)
-
-        if protected_ids:
-            # records being computed: no business logic, no recomputation
-            protected_records = records.__class__(records.env, tuple(protected_ids), records._prefetch_ids)
-            self.write(protected_records, value)
-
-        if new_ids:
-            # new records: no business logic
-            new_records = records.__class__(records.env, tuple(new_ids), records._prefetch_ids)
-            with records.env.protecting(records.pool.field_computed.get(self, [self]), new_records):
-                if self.relational:
-                    new_records.modified([self.name], before=True)
-                self.write(new_records, value)
-                new_records.modified([self.name])
-
-            if self.inherited:
-                # special case: also assign parent records if they are new
-                parents = new_records[self.related.split('.')[0]]
-                parents.filtered(lambda r: not r.id)[self.name] = value
-
-        if other_ids:
-            # base case: full business logic
-            records = records.__class__(records.env, tuple(other_ids), records._prefetch_ids)
-            write_value = self.convert_to_write(value, records)
-            records.write({self.name: write_value})
+        records.update({self.name: value})
 
     ############################################################################
     #
@@ -2061,8 +2086,8 @@ class Field[T]:
 
         for record in records:
             if record.id in to_compute_ids:
-                ids = tuple(expand_ids(record.id, to_compute_ids))
-                recs = record.browse(ids[:IN_MAX]).with_prefetch(ids)
+                ids = tuple(itertools.islice(expand_ids(record.id, to_compute_ids), IN_MAX))
+                recs = record.browse(ids).with_prefetch(Prefetch.union(ids, to_compute_ids))
                 try:
                     apply_except_missing(self.compute_value, recs)
                     continue
@@ -2104,7 +2129,7 @@ class Field[T]:
         return determine(self.search, records, operator, value)
 
     def determine_group_expand(self, records, values, domain):
-        """ Return a domain representing a condition on ``self``. """
+        """ Return the groups to add when grouping by ``self`` (see ``group_expand``). """
         return determine(self.group_expand, records, values, domain)
 
 

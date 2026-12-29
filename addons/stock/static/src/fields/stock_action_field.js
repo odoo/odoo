@@ -1,4 +1,4 @@
-import { Component, useProps, t } from "@odoo/owl";
+import { Component, useProps, t, usePlugin } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { evaluateExpr } from "@web/core/py_js/py";
@@ -9,7 +9,8 @@ import {
     monetaryFieldProps,
 } from "@web/views/fields/monetary/monetary_field";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
+import { ORM } from "@web/core/orm_plugin";
 
 const fieldRegistry = registry.category("fields");
 
@@ -20,6 +21,7 @@ class StockActionField extends Component {
         actionName: t.string(),
         actionContext: t.string().optional(),
         disabled: t.string().optional(),
+        muteEmpty: t.boolean().optional(),
     });
     static components = {
         FloatField,
@@ -29,13 +31,13 @@ class StockActionField extends Component {
 
     setup() {
         super.setup();
-        this.actionService = useService("action");
-        this.orm = useService("orm");
+        this.actionPlugin = usePlugin(ActionPlugin);
+        this.orm = usePlugin(ORM);
         this.fieldType = this.props.record.fields[this.props.name].type;
     }
     
     extractProps () {
-        const keysToRemove = ["actionName", "actionContext", "disabled"];
+        const keysToRemove = ["actionName", "actionContext", "disabled", "muteEmpty"];
         return Object.fromEntries(
          Object.entries(this.props).filter(([prop]) => !keysToRemove.includes(prop))
        );
@@ -55,7 +57,7 @@ class StockActionField extends Component {
 
         // const action = this.orm.call(this.props.record.resModel, actionName, this.props.record.resId);
         // Use the action service to perform the action
-        this.actionService.doAction(actionName, {
+        this.actionPlugin.doAction(actionName, {
             additionalContext: { ...this.props.record.context, ...actionContext },
         });
     }
@@ -84,6 +86,7 @@ const stockActionField = {
         const action_props = {
             actionName: options.action_name,
             disabled: options.disabled,
+            muteEmpty: options.mute_empty,
             actionContext: context,
         }
         let props = {...action_props}

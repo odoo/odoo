@@ -40,7 +40,7 @@ class TestSeller(TransactionCase):
 
     def test_20_sellers_company(self):
         company_a = self.env.company
-        company_b = self.env['res.company'].create({
+        company_b = self.add_company('base.test_company', {
             'name': 'Saucisson Inc.',
         })
         self.product_consu.write({'seller_ids': [
@@ -107,12 +107,12 @@ class TestSeller(TransactionCase):
         # Supplierinfo pricing
 
         # I check cost price of LCD Monitor.
-        price = product._select_seller(partner_id=self.res_partner_4, quantity=1.0).price
+        price = product._select_seller(partner_id=self.res_partner_4, quantity=1.0)['price']
         msg = "Wrong cost price: LCD Monitor. should be 790 instead of %s" % price
         self.assertEqual(float_compare(price, 790, precision_digits=2), 0, msg)
 
         # I check cost price of LCD Monitor if more than 3 Unit.
-        price = product._select_seller(partner_id=self.res_partner_4, quantity=3.0).price
+        price = product._select_seller(partner_id=self.res_partner_4, quantity=3.0)['price']
         msg = "Wrong cost price: LCD Monitor if more than 3 Unit.should be 785 instead of %s" % price
         self.assertEqual(float_compare(price, 785, precision_digits=2), 0, msg)
 
@@ -128,7 +128,7 @@ class TestSeller(TransactionCase):
             'product_tmpl_id': product.product_tmpl_id.id,
             'price': price,
         } for price in (0.025, 0.022, 0.020)])
-        price = product._select_seller(partner_id=partner, quantity=201).price
+        price = product._select_seller(partner_id=partner, quantity=201)['price']
         self.assertAlmostEqual(price, 0.02, places=3, msg="Lowest price should be returned")
 
     def test_40_seller_min_qty_precision(self):
@@ -182,5 +182,32 @@ class TestSeller(TransactionCase):
             }
         ])
 
-        price = self.product_consu._select_seller(partner_id=False, quantity=1).price
-        self.assertEqual(price, 10, "Should select cheapest vendor with partner_id false")
+        price = self.product_consu._select_seller(partner_id=False, quantity=1)['price']
+        self.assertEqual(price, 170, "Should select the first vendor pricelist when partner_id is false")
+
+    def test_60_sellers_purchase_ok(self):
+        """A supplierinfo record on a non-purchasable product must not affect
+        its display_name: the Purchase tab (and this data) is hidden from the
+        product form when purchase_ok is False, so it should not leak into
+        the description used on sale orders and invoices.
+        """
+        self.product_service.write({
+            'purchase_ok': False,
+            'seller_ids': [
+                Command.create({'partner_id': self.camptocamp.id, 'product_code': 'C2CCODE'}),
+            ],
+        })
+
+        context_display_name = self.product_service.with_context(partner_id=self.camptocamp.id).display_name
+        self.assertEqual(
+            context_display_name, self.product_service.display_name,
+            "Supplierinfo of a non-purchasable product should not affect its display_name",
+        )
+        self.assertNotIn('C2CCODE', context_display_name)
+
+        # Toggling purchase_ok must invalidate an already computed display_name
+        product_with_partner = self.product_service.with_context(partner_id=self.camptocamp.id)
+        self.product_service.purchase_ok = True
+        self.assertIn('C2CCODE', product_with_partner.display_name)
+        self.product_service.purchase_ok = False
+        self.assertNotIn('C2CCODE', product_with_partner.display_name)

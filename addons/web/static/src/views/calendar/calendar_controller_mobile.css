@@ -1,0 +1,25 @@
+@media screen and (max-width: 767.98px), print and (max-width: 187.98mm) {
+    .o_calendar_container {
+        .o_other_calendar_panel {
+            grid-area: 4 / 1 / 4 / 4;
+            padding: var(--OtherCalendarPanel-padding, 0 var(--o-bs-spacer-2));
+            min-height: 30px;
+
+            > .o_filter {
+                padding: var(--o-bs-spacer-2) 0;
+                overscroll-behavior-x: contain;
+
+                > span > span {
+                    font-size: x-small;
+                    &:nth-child(1) {
+                        font-size: xx-small;
+                    }
+                }
+            }
+        }
+    }
+
+    .o_bottom_sheet .o_calendar_sidepanel {
+        width: auto;
+    }
+}

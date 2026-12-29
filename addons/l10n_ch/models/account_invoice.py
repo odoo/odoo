@@ -14,25 +14,45 @@ class AccountMove(models.Model):
 
     l10n_ch_is_qr_valid = fields.Boolean(compute='_compute_l10n_ch_qr_is_valid', help="Determines whether an invoice can be printed as a QR or not")
 
-    @api.depends('partner_id', 'currency_id')
+    @api.depends('partner_id', 'currency_id', 'state', 'payment_reference', 'partner_bank_id', 'partner_bank_id.l10n_ch_qr_iban')
     def _compute_l10n_ch_qr_is_valid(self):
         for move in self:
             error_messages = move.partner_bank_id._get_error_messages_for_qr('ch_qr', move.partner_id, move.currency_id)
             move.l10n_ch_is_qr_valid = (
                 move.move_type == 'out_invoice' and
                 not error_messages and
+                # the QR-reference required by a QR-IBAN is only generated when posting
+                (
+                    not move.partner_bank_id.l10n_ch_qr_iban or
+                    (
+                        move.state == 'posted' and
+                        move.partner_bank_id._is_qr_reference(move.payment_reference)
+                    )
+                ) and
                 (
                     # QR codes must be printed on all Swiss transactions
                     move.company_id.account_fiscal_country_id.code == 'CH' or
                     (
                         # QR code is also printed if the fiscal country is not Switzerland but the receivale account is eligible
                         move.partner_bank_id.account_type == 'iban' and
-                        (iban := (move.partner_bank_id.account_number or '').replace(' ', '')).startswith('CH') and
+                        (iban := (move.partner_bank_id.sanitized_account_number or '')).startswith('CH') and
                         iban[4:9].isdigit() and
                         30000 <= int(iban[4:9]) <= 31999
                     )
                 )
             )
+
+    def _l10n_ch_get_qr_bill_errors(self):
+        """ Returns the error preventing the QR-bill of this invoice to be generated, if any. """
+        self.ensure_one()
+        return self.partner_bank_id._check_for_qr_code_errors(
+            qr_method='ch_qr',
+            amount=self.amount_residual,
+            currency=self.currency_id,
+            debtor_partner=self.partner_id,
+            free_communication=self.payment_reference or self.name,
+            structured_communication=self.payment_reference,
+        )
 
     def get_l10n_ch_qrr_number(self):
         """Generates the QRR reference.

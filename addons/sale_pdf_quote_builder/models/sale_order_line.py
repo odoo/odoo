@@ -11,7 +11,6 @@ class SaleOrderLine(models.Model):
     available_product_document_ids = fields.Many2many(
         string="Available Product Documents",
         comodel_name="product.document",
-        relation="available_sale_order_line_product_document_rel",
         compute="_compute_available_product_document_ids",
         compute_sudo=True,  # To access attached_on_sale
     )
@@ -20,7 +19,7 @@ class SaleOrderLine(models.Model):
         help="The product documents for this order line that will be merged in the PDF quote.",
         comodel_name="product.document",
         relation="sale_order_line_product_document_rel",
-        domain="[('id', 'in', available_product_document_ids)]",
+        ui_domain="[('id', 'in', available_product_document_ids)]",
         readonly=False,
     )
 

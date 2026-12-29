@@ -10,7 +10,7 @@ class TestPosQrCommon(AccountTestInvoicingHttpCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.company_data['company'].qr_code = True
+        cls.company_data['company'].display_qr_code = True
 
         cls.env['product.combo.item'].search([]).unlink()
         cls.env['product.product'].search([]).write({'available_in_pos': False})

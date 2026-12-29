@@ -83,18 +83,18 @@
             <form string="To-do"
                   class="o_todo_form_view"
                   js_class="todo_form">
-                <field name="html_field_history_metadata" invisible="1"/>
-                <field name="company_id" invisible="1"/>
-                <field name="project_id" invisible="1"/>
+                <field name="html_field_history_metadata" invisible="1"/> <!-- read by the todo_form js class to offer the description version history -->
+                <field name="company_id" invisible="1"/> <!-- used in the python-declared domain of partner_id, project_id, user_ids -->
+                <field name="project_id" invisible="1"/> <!-- used in the python-declared domain of depend_on_ids, dependent_ids, milestone_id -->
                 <header>
                     <field name="personal_stage_type_id"
                            domain="[('user_id','=',uid)]"
                            widget="statusbar"
                            options="{'clickable': '1', 'fold_field': 'fold'}"/>
-                    <field name="active" invisible="1"/>
+                    <field name="active" invisible="1"/> <!-- drives invisible of the web_ribbon widget, the block -->
                 </header>
                 <sheet class="o_todo_form_sheet_bg">
-                    <widget name="web_ribbon" class="todo_archived" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <div class="d-flex flex-wrap-reverse flex-lg-nowrap justify-content-between align-items-center gap-2 mb-3 mb-lg-0">
                         <h1 class="d-flex w-100">
                             <field name="name" options="{'line_breaks': False}" widget="text" class="o_task_name text-truncate w-md-75 w-100 pe-2" placeholder="Task Title..."/>
@@ -125,7 +125,7 @@
                                 decoration-danger="date_deadline &lt; current_date"/>
                         </group>
                     </group>
-                    <field name="description" type="html" class="oe_description" default_focus="1" options="{'resizable': false, 'collaborative': true}"
+                    <field name="description" type="html" class="oe_description" default_focus="1" options="{'resizable': false, 'collaborative': true, 'allowWhiteboard': true}"
                         placeholder="Type Here..."/>
                 </sheet>
                 <widget name="todo_chatter_panel"/>
@@ -172,7 +172,7 @@
                         <!-- company_id field is used in the domain filtering project_id in
                              hr_timesheet. Creating a bridge module just to add that field is
                              overkill so it is added here. -->
-                        <field name="company_id" invisible="1"/>
+                        <field name="company_id" invisible="1"/> <!-- used in the python-declared domain of partner_id, project_id, user_ids -->
                         <field name="project_id"
                                required="1"
                                default_focus="1"/>
@@ -281,7 +281,6 @@
             'search_default_open_tasks': 1,
             'list_view_ref': 'project_todo.project_task_view_todo_tree',
             'default_project_id': False,
-            'show_todo_mail_helper': True,
             'show_task_options': False,
         }</field>
         <field name="help" type="html">

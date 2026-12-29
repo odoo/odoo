@@ -9,13 +9,14 @@ from werkzeug.urls import url_encode
 
 from odoo import _, http
 from odoo.exceptions import AccessError
+from odoo.fields import Domain
 from odoo.http import Response, request
 from odoo.http.stream import STATIC_CACHE
 from odoo.tools import consteq
 from odoo.tools.misc import file_open
 
 from odoo.addons.mail.tools.discuss import add_guest_to_context
-from odoo.addons.html_editor.controllers.ms_icons import MS_ICONS
+from odoo.addons.web.icons import ICONS
 
 try:
     from werkzeug.utils import send_file
@@ -186,23 +187,32 @@ class MailController(http.Controller):
 
     @staticmethod
     def _get_icon_rendering_info(icon, font, fill=False):
-        info = {}
-        if font == 'oi' and icon.isdigit():
-            # custom odoo icon
-            info['path'] = 'web/static/lib/odoo_ui_icons/fonts/odoo_ui_icons.woff2'
-            info['icon'] = chr(int(icon))
-        elif font == 'fa':
+        if font == 'fa':
             # legacy fontawesome icon
-            info['path'] = 'web/static/src/libs/fontawesome/fonts/fontawesome-webfont.ttf'
-            info['icon'] = chr(int(icon)) if icon.isdigit() else icon  # legacy fallback
-        else:
-            # default to 'oi' (material icons)
-            info['path'] = 'web/static/src/libs/materialsymbols/material_symbols_backend.woff'
-            codepoint = MS_ICONS[icon]['codepoint']
-            if fill:
-                codepoint = 0x100000 + (codepoint & 0xFFFF)
-            info['icon'] = chr(codepoint)
-        return info
+            return {
+                'path': 'web/static/src/libs/fontawesome/fonts/fontawesome-webfont.ttf',
+                'icon': chr(int(icon)) if icon.isdigit() else icon,  # legacy fallback
+            }
+        if icon.isdigit():
+            # legacy custom odoo icon
+            return {
+                'path': 'web/static/lib/odoo_ui_icons/fonts/odoo_ui_icons_backend.woff',
+                'icon': chr(int(icon)),
+            }
+        if icon.startswith("oi_"):
+            # custom odoo icon
+            return {
+                'path': 'web/static/lib/odoo_ui_icons/fonts/odoo_ui_icons_backend.woff',
+                'icon': chr(ICONS[icon]['codepoint']),
+            }
+        # default to 'oi' (material icons)
+        codepoint = ICONS[icon]['codepoint']
+        if fill:
+            codepoint = 0x100000 + (codepoint & 0xFFFF)
+        return {
+            'path': 'web/static/src/libs/materialsymbols/material_symbols_backend.woff',
+            'icon': chr(codepoint),
+        }
 
     @http.route('/mail/view', type='http', auth='public')
     def mail_action_view(self, model=None, res_id=None, access_token=None, **kwargs):
@@ -223,13 +233,8 @@ class MailController(http.Controller):
         # This is needed because after a migration from an older version to saas-11.3, the link
         # received by mail with a message_id no longer work.
         # So this block of code is needed to guarantee the backward compatibility of those links.
-        if kwargs.get('message_id'):
-            try:
-                message = request.env['mail.message'].sudo().browse(int(kwargs['message_id'])).exists()
-            except:
-                message = request.env['mail.message']
-            if message:
-                model, res_id = message.model, message.res_id
+        if (message_id := kwargs.get('message_id', '')).isdecimal():
+            return request.redirect(f'/mail/message/{message_id}')
         # ==============================================================================================
 
         if res_id and isinstance(res_id, str):
@@ -263,12 +268,13 @@ class MailController(http.Controller):
     @http.route('/mail/message/<int:message_id>', type='http', auth='public')
     @add_guest_to_context
     def mail_thread_message_redirect(self, message_id, **kwargs):
-        message = request.env['mail.message'].search([('id', '=', message_id)])
+        # sudo: mail.message - public has no read access, check access below without leaking model / res_id
+        message_su = request.env['mail.message'].sudo().search(Domain('id', '=', message_id))
+        message = message_su._get_with_access()
         if not message:
             if request.env.user._is_public():
                 return request.redirect(f'/web/login?redirect=/mail/message/{message_id}')
             raise NotFound()
-
         return self._redirect_to_record(message.model, message.res_id, highlight_message_id=message_id)
 
     # web_editor routes need to be kept otherwise mail already sent won't be able to load icons anymore
@@ -390,10 +396,17 @@ class MailController(http.Controller):
         color_tuple = ImageColor.getrgb(color)
         alpha = color_tuple[3] if len(color_tuple) == 4 else 255
         bg = '#' + str.lower(bg)
-        # Make sure we have at least size=1
-        width = max(1, min(width, 512))
-        height = max(1, min(height, 512))
-        font_size = max(1, min(font_size, 512))
+        # Make sure size >= 1, keep requested aspect ratio and
+        # clamp maximum output dimension to 512
+        width = max(1, width)
+        height = max(1, height)
+        font_size = max(1, font_size)
+        max_size = max(width, height)
+        if max_size > 512:
+            scale = 512 / max_size
+            width = max(1, round(width * scale))
+            height = max(1, round(height * scale))
+            font_size = max(1, round(font_size * scale))
         # Determine the dimensions of the icon using a dummy draw
         draw = ImageDraw.Draw(Image.new('L', (1, 1)))
         fd = None

@@ -1,3 +1,4 @@
+from odoo import Command
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import tagged, Form
 
@@ -13,20 +14,17 @@ class TestClLatamDocumentType(AccountTestInvoicingCommon):
         super().setUpClass()
 
         country_cl = cls.env.ref('base.cl')
-        rut_id_type = cls.env.ref('l10n_cl.it_RUT')
 
         cls.cl_partner_a, cls.cl_partner_b = cls.env['res.partner'].create([
             {
                 'name': 'Chilean Partner A',
                 'country_id': country_cl.id,
-                'l10n_latam_identification_type_id': rut_id_type.id,
                 'vat': '76201224-3',
                 'l10n_cl_sii_taxpayer_type': '1',
             },
             {
                 'name': 'Chilean Partner B',
                 'country_id': country_cl.id,
-                'l10n_latam_identification_type_id': rut_id_type.id,
                 'vat': '76201224-3',
                 'l10n_cl_sii_taxpayer_type': '1',
             },
@@ -91,3 +89,40 @@ class TestClLatamDocumentType(AccountTestInvoicingCommon):
             'journal_id': self.env['account.journal'].search([('type', '=', 'general')], limit=1).id,
             'l10n_latam_document_number': 'ABC123',
         })
+
+    def test_demo_data_skips_moves_of_partners_without_taxpayer_type(self):
+        """ Test that the chilean demo data does not post moves whose partner is not set up
+            for Chile, as other modules may add such demo moves to the chilean company.
+        """
+        foreign_partner = self.env['res.partner'].create({
+            'name': 'Foreign Partner',
+            'country_id': self.env.ref('base.us').id,
+        })
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': foreign_partner.id,
+            'journal_id': self.company_data['default_journal_sale'].id,
+            'invoice_date': '2026-01-01',
+            'invoice_line_ids': [Command.create({'name': 'test line', 'price_unit': 100.0})],
+        })
+        self.assertTrue(invoice.l10n_latam_use_documents)
+
+        self.env['account.chart.template']._post_load_demo_data('cl')
+
+        self.assertEqual(invoice.state, 'draft')
+
+    def test_invoice_report_other_currency(self):
+        """The invoice PDF of a foreign currency invoice must render without l10n_cl_edi."""
+        usd = self.setup_other_currency('USD')
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.cl_partner_a.id,
+            'journal_id': self.company_data['default_journal_sale'].id,
+            'currency_id': usd.id,
+            'invoice_date': '2024-01-01',
+            'l10n_latam_document_type_id': self.env.ref('l10n_cl.dc_a_f_dte').id,
+            'invoice_line_ids': [Command.create({'name': 'line', 'quantity': 1, 'price_unit': 100})],
+        })
+        invoice.action_post()
+        self.assertEqual(invoice._l10n_cl_get_amounts()['second_currency']['name'], 'DOLAR USA')
+        self.env['ir.actions.report']._render_qweb_html('account.account_invoices', invoice.ids)

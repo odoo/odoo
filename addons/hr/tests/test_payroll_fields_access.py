@@ -83,15 +83,17 @@ class TestPayrollFieldsAccess(TransactionCase):
             'new_car_model_id',
             'ordered_car_id',
             'fuel_type',
-            'transport_mode_bike',
             'bike_id',
             'new_bike',
             'new_bike_model_id',
             'originated_offer_id',
             'is_non_resident',
             'structure_id',
-            'attendance_based',
+            'work_entry_source',
         ]
+        if self.env['ir.module.module']._get('hr_payroll').state != 'installed':
+            # payroll is not installed, payroll-specific fields are not there
+            whitelist_field_names.append('contract_template_id')
         missing_group_field_names = [
             f_name
             for f_name in payroll_field_names

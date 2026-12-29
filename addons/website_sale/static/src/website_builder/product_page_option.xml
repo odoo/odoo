@@ -126,7 +126,7 @@
                 </BuilderSelectItem>
 	            <BuilderSelectItem actionValue="'grid'">
                     <div class="d-flex align-items-center gap-2">
-                        <i class="oi" data-icon="apps"/>Grid
+                        <i class="oi" data-icon="apps" role="img" aria-hidden="true"/>Grid
                     </div>
                 </BuilderSelectItem>
 	        </BuilderSelect>
@@ -230,15 +230,15 @@
             <t t-set="bigLabel">Big</t>
 
             <t t-set="roundnessMap" t-value="[
-                {label: noneLabel, saveValue: 'none'},
-                {label: smallLabel, saveValue: 'small'},
-                {label: mediumLabel, saveValue: 'medium'},
-                {label: bigLabel, saveValue: 'big'},
+                {label: noneLabel, saveValue: 'none', radius: '0'},
+                {label: smallLabel, saveValue: 'small', radius: 'var(--border-radius-sm)'},
+                {label: mediumLabel, saveValue: 'medium', radius: 'var(--border-radius)'},
+                {label: bigLabel, saveValue: 'big', radius: 'var(--border-radius-lg)'},
             ]"/>
 
             <t t-foreach="roundnessMap" t-as="roundEntry" t-key="roundEntry.saveValue">
                 <BuilderSelectItem
-                    actionParam="{ previewClass: 'o_wsale_product_page_opt_image_radius_' + roundEntry.saveValue}"
+                    actionParam="{ previewClass: 'o_wsale_product_page_opt_image_radius_' + roundEntry.saveValue, radius: roundEntry.radius }"
                     actionValue="roundEntry.saveValue"
                 >
                     <t t-out="roundEntry.label"/>
@@ -358,7 +358,7 @@
             action="'websiteConfig'"
             actionParam="{ views: ['website_sale.product_buy_now'] }"
         >
-            <i class="oi oi-fw" data-icon="flash_on"/>
+            <i class="oi oi-fw" data-icon="flash_on" role="img" aria-hidden="true"/>
             Buy Now
         </BuilderButton>
         <BuilderButton title.translate="Select Quantity" className="'o_we_buy_now_btn'"
@@ -373,14 +373,14 @@
             action="'websiteConfig'"
             actionParam="{views:['website_sale.product_add_to_compare']}"
         >
-            <i class="oi oi-fw" data-icon="swap_horiz"/>
+            <i class="oi oi-fw" data-icon="swap_horiz" role="img" aria-hidden="true"/>
             Compare
         </BuilderButton>
         <BuilderButton title.translate="Wishlist"
             action="'websiteConfig'"
             actionParam="{views:['website_sale.product_add_to_wishlist']}"
         >
-            <i class="oi oi-fw oi-filled" data-icon="favorite"/>
+            <i class="oi oi-fw oi-filled" data-icon="favorite" role="img" aria-hidden="true"/>
             Wishlist
         </BuilderButton>
     </BuilderRow>

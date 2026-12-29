@@ -2,9 +2,15 @@ import { markRaw } from "@odoo/owl";
 import { x2ManyCommands } from "@web/core/orm_plugin";
 import { intersection } from "@web/core/utils/arrays";
 import { omit, pick } from "@web/core/utils/objects";
-import { completeActiveFields } from "@web/model/relational_model/utils";
+import { completeActiveFields, getFieldsSpec } from "@web/model/relational_model/utils";
 import { DataPoint } from "./datapoint";
-import { fromUnityToServerValues, getBasicEvalContext, getId, patchActiveFields } from "./utils";
+import {
+    fromUnityToServerValues,
+    getBasicEvalContext,
+    getId,
+    parseServerValue,
+    patchActiveFields,
+} from "./utils";
 import { ConnectionLostError } from "@web/core/network/rpc";
 
 /**
@@ -60,16 +66,12 @@ function copyRecordData(record, copyFields = []) {
                 });
                 break;
             }
-            case "many2one":
-            case "many2one_reference":
-            case "reference":
-                data[name] = value && Object.assign({}, value);
-                break;
             case "one2many":
                 // Not supported => that field is left empty
                 break;
             default:
-                data[name] = value;
+                // record.data is in client side format, it must be serialized for the server
+                data[name] = record._formatServerValue(record.fields[name].type, value);
         }
     }
     return data;
@@ -91,16 +93,19 @@ export class StaticList extends DataPoint {
         this._commands = [];
         this._initialCommands = [];
         this._savePoint = undefined;
-        this._unknownRecordCommands = {}; // tracks update commands on records we haven't fetched yet
+        // update commands we can't apply yet: all commands of records we haven't fetched yet, and
+        // changes of x2many fields we haven't fetched (invisible, or record not extended yet)
+        this._unknownRecordCommands = {};
         this._currentIds = [...this.resIds];
         this._initialCurrentIds = [...this.currentIds];
         this._needsReordering = false;
         this._tmpIncreaseLimit = 0;
         // In kanban and non editable list views, x2many records can be opened in a form view in
-        // dialog, which may contain other fields than the kanban or list view. The next set keeps
+        // dialog, which may contain other fields than the kanban or list view. The next map keeps
         // tracks of records we already opened in dialog and thus for which we already modified the
-        // config to add the form view's fields in activeFields.
-        this._extendedRecords = new Set();
+        // config to add the form view's fields in activeFields. It also stores the optional
+        // position at which each new record must be added to the list.
+        this._extendedRecords = new Map();
 
         this.count = this.resIds.length;
         this.handleField = Object.keys(this.activeFields).find(
@@ -228,7 +233,11 @@ export class StaticList extends DataPoint {
 
     delete(record) {
         return this.model.mutex.exec(async () => {
-            await this._applyCommands([[x2ManyCommands.DELETE, record.resId || record._virtualId]]);
+            const recordId = record.resId || record._virtualId;
+            if (!this._currentIds.includes(recordId)) {
+                return;
+            }
+            await this._applyCommands([[x2ManyCommands.DELETE, recordId]]);
             // All records of last page are deleted => reload the new last page
             if (this.count === this.offset) {
                 await this._load({ offset: Math.max(this.offset - this.limit, 0) });
@@ -272,6 +281,7 @@ export class StaticList extends DataPoint {
      * @param {Object} [params.context]
      * @param {boolean} [params.withoutParent]
      * @param {string} [params.mode]
+     * @param {"top"|"bottom"} [params.position]
      * @param {RelationalRecord} [record]
      * @returns {RelationalRecord}
      */
@@ -302,8 +312,11 @@ export class StaticList extends DataPoint {
                 // case 1: the record already exists
                 if (this._extendedRecords.has(record.id)) {
                     // case 1.1: the record has already been extended
-                    // -> simply store a savepoint
+                    // -> apply the commands we couldn't apply since the dialog was closed and its
+                    //    activeFields restored (e.g. on x2many fields only in the form view)
+                    // -> store a savepoint
                     this.model._updateConfig(record.config, config, { reload: false });
+                    this._applyUnknownCommands(record);
                     record._addSavePoint();
                     return record;
                 }
@@ -341,11 +354,7 @@ export class StaticList extends DataPoint {
                     }
                 }
                 record._applyValues(data);
-                const commands = this._unknownRecordCommands[record.resId];
-                delete this._unknownRecordCommands[record.resId];
-                if (commands) {
-                    this._applyCommands(commands);
-                }
+                this._applyUnknownCommands(record);
                 record._addSavePoint();
             } else {
                 // case 2: the record is a new record
@@ -354,13 +363,14 @@ export class StaticList extends DataPoint {
                     activeFields,
                     context: params.context,
                     withoutParent: params.withoutParent,
+                    position: params.position,
                     manuallyAdded: true,
                 });
                 record._activeFieldsToRestore = { ...this.config.activeFields };
                 record._noUpdateParent = true;
             }
             // mark the record as being extended, to go through case 1.1 next time
-            this._extendedRecords.add(record.id);
+            this._extendedRecords.set(record.id, params.position);
 
             return record;
         });
@@ -386,6 +396,11 @@ export class StaticList extends DataPoint {
                 }
                 if (canAbandon !== false && !validate) {
                     this._abandonRecords([editedRecord], { force: true });
+                    if (!this.editedRecord) {
+                        // the row was abandoned: the parent may still hold values from the
+                        // onchange done when it was added
+                        await this._onUpdate({ withoutOnchange: !isValid });
+                    }
                 }
                 // if we still have an editedRecord, it means it hasn't been abandonned
                 editedRecord = this.editedRecord;
@@ -429,8 +444,8 @@ export class StaticList extends DataPoint {
         });
     }
 
-    moveRecord(dataRecordId, _dataGroupId, refId, _targetGroupId) {
-        return this.resequence(dataRecordId, refId);
+    moveRecords(recordIds, refId, _targetGroupId) {
+        return this.resequence(recordIds, refId);
     }
 
     sortBy(fieldName) {
@@ -448,7 +463,11 @@ export class StaticList extends DataPoint {
         });
     }
 
-    async resequence(movedId, targetId) {
+    /**
+     * @param {string[]} movedIds x2many lists have no selection, so records are always
+     *  moved one at a time
+     */
+    async resequence([movedId], targetId) {
         return this.model.mutex.exec(() => this._resequence(movedId, targetId));
     }
 
@@ -471,7 +490,8 @@ export class StaticList extends DataPoint {
         return this.model.mutex.exec(async () => {
             if (!this._currentIds.includes(record.isNew ? record._virtualId : record.resId)) {
                 // new record created, not yet in the list
-                await this._addRecord(record);
+                const position = this._extendedRecords.get(record.id);
+                await this._addRecord(record, { position });
             } else if (!record.dirty) {
                 return;
             }
@@ -626,22 +646,20 @@ export class StaticList extends DataPoint {
                         addOwnCommand([UPDATE, command[1]]);
                     }
                     const record = this._cache[command[1]];
-                    if (!record) {
+                    if (!record || record._isBeingLoaded) {
                         // the record isn't in the cache, it means it is on a page we haven't loaded
                         // so we say the record is "unknown", and store all update commands we
                         // receive about it in a separated structure, s.t. we can easily apply them
-                        // later on after loading the record, if we ever load it.
+                        // later on after loading the record, if we ever load it. We do the same if
+                        // the record is in the cache, but we are currently loading it (see below,
+                        // where we load missing records for the current page).
                         if (!(command[1] in this._unknownRecordCommands)) {
                             this._unknownRecordCommands[command[1]] = [];
                         }
                         this._unknownRecordCommands[command[1]].push(command);
-                    } else if (command[1] in this._unknownRecordCommands) {
-                        // this case is more tricky: the record is in the cache, but it isn't loaded
-                        // yet, as we are currently loading it (see below, where we load missing
-                        // records for the current page)
-                        this._unknownRecordCommands[command[1]].push(command);
                     } else {
                         const changes = {};
+                        const unknownChanges = {};
                         for (const fieldName in command[2]) {
                             if (["one2many", "many2many"].includes(this.fields[fieldName].type)) {
                                 const invisible = record.activeFields[fieldName]?.invisible;
@@ -650,14 +668,24 @@ export class StaticList extends DataPoint {
                                     invisible === "1" ||
                                     !(fieldName in record.activeFields) // this record hasn't been extended
                                 ) {
-                                    if (!(command[1] in this._unknownRecordCommands)) {
-                                        this._unknownRecordCommands[command[1]] = [];
-                                    }
-                                    this._unknownRecordCommands[command[1]].push(command);
+                                    // we haven't fetched the records of this x2many, so keep this
+                                    // change aside, s.t. we can apply it when the record is
+                                    // extended, or send it when saving
+                                    unknownChanges[fieldName] = command[2][fieldName];
                                     continue;
                                 }
                             }
                             changes[fieldName] = command[2][fieldName];
+                        }
+                        if (Object.keys(unknownChanges).length) {
+                            if (!(command[1] in this._unknownRecordCommands)) {
+                                this._unknownRecordCommands[command[1]] = [];
+                            }
+                            this._unknownRecordCommands[command[1]].push([
+                                UPDATE,
+                                command[1],
+                                unknownChanges,
+                            ]);
                         }
                         record._applyChanges(
                             record._parseServerValues(changes, { currentValues: record.data })
@@ -685,11 +713,18 @@ export class StaticList extends DataPoint {
                             addOwnCommand([DELETE, command[1]]);
                         }
                     } else {
-                        const linkToIndex = ownCommands.findIndex((x) => x.command[0] === LINK);
-                        if (linkToIndex >= 0) {
-                            ownCommands.splice(linkToIndex, 1);
+                        if (ownCommands.some((x) => x.command[0] === LINK)) {
+                            commandsByIds[command[1]] = ownCommands.filter(
+                                (x) => x.command[0] === UNLINK
+                            );
                         } else {
-                            addOwnCommand([UNLINK, command[1]]);
+                            const hasCreateCommand = ownCommands.some(
+                                (x) => x.command[0] === CREATE
+                            );
+                            ownCommands.splice(0); // reset to the empty list
+                            if (!hasCreateCommand) {
+                                addOwnCommand([UNLINK, command[1]]);
+                            }
                         }
                     }
                     removedIds[command[1]] = true;
@@ -717,6 +752,13 @@ export class StaticList extends DataPoint {
                     nextCurrentIds.push(record.resId);
                     currentIdsSet.add(record.resId);
                     addOwnCommand([command[0], command[1]]);
+                    const hasUpdateCommand = getOwnCommands(command[1]).some(
+                        (x) => x.command[0] === UPDATE
+                    );
+                    if (Object.keys(record._changes).length && !hasUpdateCommand) {
+                        // the record was edited then removed, which dropped its UPDATE command
+                        addOwnCommand([UPDATE, command[1]]);
+                    }
                     break;
                 }
                 case CLEAR: {
@@ -782,6 +824,7 @@ export class StaticList extends DataPoint {
             const nextRecordIds = nextCurrentIds.slice(firstRecordIndex, lastRecordIndex);
             for (const id of this._getResIdsToLoad(nextRecordIds)) {
                 const record = this._createRecordDatapoint({ id }, { dontApplyCommands: true });
+                record._isBeingLoaded = true;
                 recordsToLoad.push(record);
             }
             for (const id of nextRecordIds) {
@@ -809,11 +852,8 @@ export class StaticList extends DataPoint {
             for (let i = 0; i < recordsToLoad.length; i++) {
                 const record = recordsToLoad[i];
                 record._applyValues(recordValues[i]);
-                const commands = this._unknownRecordCommands[record.resId];
-                if (commands) {
-                    delete this._unknownRecordCommands[record.resId];
-                    proms.push(this._applyCommands(commands));
-                }
+                delete record._isBeingLoaded;
+                proms.push(this._applyUnknownCommands(record));
             }
             await Promise.all(proms);
         }
@@ -834,6 +874,21 @@ export class StaticList extends DataPoint {
             { limit: this.limit + this._tmpIncreaseLimit - initialTmpIncreaseLimit },
             { reload: false }
         );
+    }
+
+    /**
+     * Applies the commands we couldn't apply on the given record because it wasn't loaded (or its
+     * fields weren't known) at that time.
+     *
+     * @param {Record} record
+     */
+    _applyUnknownCommands(record) {
+        const id = record.resId || record._virtualId;
+        const commands = this._unknownRecordCommands[id];
+        if (commands) {
+            delete this._unknownRecordCommands[id];
+            return this._applyCommands(commands);
+        }
     }
 
     _applyInitialCommands(commands) {
@@ -944,16 +999,16 @@ export class StaticList extends DataPoint {
             virtualId: params.virtualId,
             manuallyAdded: params.manuallyAdded,
         };
-        const record = new this.model.constructor.Record(this.model, config, data, options);
+        const record = this._buildRecord(config, data, options);
         this._cache[id] = record;
         if (!params.dontApplyCommands) {
-            const commands = this._unknownRecordCommands[id];
-            if (commands) {
-                delete this._unknownRecordCommands[id];
-                this._applyCommands(commands);
-            }
+            this._applyUnknownCommands(record);
         }
         return record;
+    }
+
+    _buildRecord(config, data, options) {
+        return new this.model.constructor.Record(this.model, config, data, options);
     }
 
     _clearCommands() {
@@ -987,27 +1042,65 @@ export class StaticList extends DataPoint {
         this._savePoint = undefined;
     }
 
-    /**
-     * @fixme: this method is naive and ineffective (it triggers a lot of onchange rpcs)
-     */
     async _duplicateRecords(records, options) {
         const targetIndex = options.targetIndex ?? this.records.indexOf(records.at(-1)) + 1;
         const copyFields = options.copyFields || [];
-        let sequence = this.records[targetIndex - 1].data[this.handleField] + 1;
-        const newRecords = await Promise.all(
-            records.map(async () =>
-                this._createNewRecordDatapoint({
-                    mode: "readonly",
-                })
-            )
+        let sequence;
+        if (this.handleField) {
+            sequence = this.records[targetIndex - 1].data[this.handleField] + 1;
+        }
+
+        let parentChanges;
+        if (this.config.relationField) {
+            parentChanges = this._parent._getChanges();
+            if (!this._parent.isNew) {
+                parentChanges.id = this._parent.resId;
+            }
+        }
+
+        const recordsList = records.map((record) => {
+            const changes = { ...copyRecordData(record, copyFields) };
+            if (this.handleField) {
+                changes[this.handleField] = sequence++;
+            }
+            if (parentChanges) {
+                changes[this.config.relationField] = { ...parentChanges };
+            }
+
+            // keep ids false since we're creating new records
+            return {
+                id: false,
+                virtual_id: false,
+                values: changes,
+                field_names: [],
+            };
+        });
+
+        const fieldsSpec = getFieldsSpec(this.activeFields, this.fields, this.evalContext, {
+            withInvisible: true,
+        });
+
+        const responses = await this.model.orm.call(
+            this.resModel,
+            "onchange_batch",
+            [recordsList, fieldsSpec],
+            {
+                context: { ...this.context, ...options.context },
+            }
         );
-        await Promise.all(
-            records.map((record, index) =>
-                newRecords[index]._update({
-                    ...copyRecordData(record, copyFields),
-                    [this.handleField]: sequence++,
-                })
-            )
+
+        const valuesList = responses.map(({ result: { value, warning } }) => {
+            if (warning) {
+                this.model._displayOnchangeWarning(warning);
+            }
+            return value;
+        });
+
+        const newRecords = valuesList.map((values) =>
+            this._createRecordDatapoint(values, {
+                mode: "readonly",
+                virtualId: getId("virtual"),
+            })
         );
 
         const localIncreaseLimit = this.records.length + records.length - this.limit;
@@ -1018,30 +1111,35 @@ export class StaticList extends DataPoint {
         }
 
         const commands = [];
-        // `this.records.slice(targetIndex)` is wrong
-        // we need to iterate on ALL the next records even the ones on the next pages..
-        for (const record of this.records.slice(targetIndex)) {
-            commands.push(
-                x2ManyCommands.update(record.resId || record._virtualId, {
-                    [this.handleField]: sequence++,
-                })
-            );
+        if (this.handleField) {
+            // `this.records.slice(targetIndex)` is wrong
+            // we need to iterate on ALL the next records even the ones on the next pages..
+            for (const record of this.records.slice(targetIndex)) {
+                commands.push(
+                    x2ManyCommands.update(record.resId || record._virtualId, {
+                        [this.handleField]: sequence++,
+                    })
+                );
+            }
+            await this._applyCommands(commands);
         }
-        await this._applyCommands(commands);
 
         await Promise.all(newRecords.map((record) => this._addRecord(record, { sort: false })));
 
-        await this._sort();
+        if (this.orderBy.length) {
+            await this._sort();
+        }
     }
 
     _getCommands({ withReadonly } = {}) {
         const { CREATE, UPDATE, LINK } = x2ManyCommands;
         const commands = [];
         for (const command of this._commands) {
-            if (command[0] === UPDATE && command[1] in this._unknownRecordCommands) {
+            const record = this._cache[command[1]];
+            const uCommands = this._unknownRecordCommands[command[1]] || [];
+            if (command[0] === UPDATE && !record) {
                 // the record has never been loaded, but we received update commands from the
                 // server for it, so we need to sanitize them (as they contained unity values)
-                const uCommands = this._unknownRecordCommands[command[1]];
                 for (const uCommand of uCommands) {
                     const values = fromUnityToServerValues(
                         uCommand[2],
@@ -1052,7 +1150,6 @@ export class StaticList extends DataPoint {
                     commands.push([uCommand[0], uCommand[1], values]);
                 }
             } else if (command[0] === CREATE || command[0] === UPDATE) {
-                const record = this._cache[command[1]];
                 if (command[0] === CREATE && record.resId) {
                     // we created a new record, but it has already been saved (e.g. because we clicked
                     // on a view button in the x2many dialog), so replace the CREATE command by a
@@ -1060,6 +1157,25 @@ export class StaticList extends DataPoint {
                     commands.push([LINK, record.resId]);
                 } else {
                     const values = record._getChanges(record._changes, { withReadonly });
+                    // add the changes we couldn't apply to the record (see _applyCommands)
+                    for (const uCommand of uCommands) {
+                        const uValues = fromUnityToServerValues(
+                            uCommand[2],
+                            this.fields,
+                            this.activeFields,
+                            { withReadonly, context: this.context }
+                        );
+                        for (const fieldName in uValues) {
+                            if (["one2many", "many2many"].includes(this.fields[fieldName].type)) {
+                                values[fieldName] = [
+                                    ...(values[fieldName] || []),
+                                    ...uValues[fieldName],
+                                ];
+                            } else {
+                                values[fieldName] = uValues[fieldName];
+                            }
+                        }
+                    }
                     if (command[0] === CREATE || Object.keys(values).length) {
                         commands.push([command[0], command[1], values]);
                     }
@@ -1178,18 +1294,22 @@ export class StaticList extends DataPoint {
     async _sort(currentIds = this.currentIds, orderBy = this.orderBy) {
         const fieldNames = orderBy.map((o) => o.name);
         const resIds = this._getResIdsToLoad(currentIds, fieldNames);
+        const sortValues = {};
         if (resIds.length) {
             const activeFields = pick(this.activeFields, ...fieldNames);
             const config = { ...this.config, resIds, activeFields };
             const records = await this.model._loadRecords(config);
             for (const record of records) {
-                this._createRecordDatapoint(record, { activeFields });
+                const data = {};
+                for (const fieldName of fieldNames) {
+                    data[fieldName] = parseServerValue(this.fields[fieldName], record[fieldName]);
+                }
+                sortValues[record.id] = { resId: record.id, data };
             }
         }
-        const allRecords = currentIds.map((id) => this._cache[id]);
-        const sortedRecords = allRecords.sort((r1, r2) =>
-            compareRecords(r1, r2, orderBy, this.fields)
-        );
+        const sortedRecords = currentIds
+            .map((id) => sortValues[id] || this._cache[id])
+            .sort((r1, r2) => compareRecords(r1, r2, orderBy, this.fields));
         await this._load({
             orderBy,
             nextCurrentIds: sortedRecords.map((r) => r.resId || r._virtualId),

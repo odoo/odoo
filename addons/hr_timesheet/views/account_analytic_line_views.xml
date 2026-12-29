@@ -5,20 +5,20 @@
             <field name="name">account.analytic.line.list.hr_timesheet</field>
             <field name="model">account.analytic.line</field>
             <field name="arch" type="xml">
-                <list editable="top" string="Timesheet Activities" sample="1" decoration-muted="readonly_timesheet == True">
-                    <field name="readonly_timesheet" column_invisible="True"/>
+                <list editable="top" string="Timesheet Activities" sample="1" decoration-muted="readonly_timesheet == True" multi_edit="1" js_class="timesheet_list_view">
+                    <field name="readonly_timesheet" column_invisible="True"/> <!-- drives readonly of date, employee_id and 4 more -->
                     <field name="date" readonly="readonly_timesheet"/>
-                    <field name="employee_id" column_invisible="True" readonly="readonly_timesheet"/>
+                    <field name="employee_id" column_invisible="True" readonly="readonly_timesheet"/> <!-- used by hr_timesheet.timesheet_view_tree_user -->
                     <field name="project_id" options="{'no_create_edit': True}" required="1" readonly="readonly_timesheet"
                         context="{'search_default_my_projects': True}"/>
-                    <field name="task_id" optional="show" options="{'no_create_edit': True, 'no_open': True}" widget="task_with_hours"
+                    <field name="task_id" optional="show" options="{'no_create_edit': True}" widget="task_with_hours"
                         context="{'default_project_id': project_id, 'search_default_my_tasks': True, 'search_default_open_tasks': True}"
                         readonly="readonly_timesheet"/>
                     <field name="name" optional="show" required="0" readonly="readonly_timesheet"/>
                     <field name="unit_amount" string="Time Spent" optional="show" widget="timesheet_uom" sum="Total" readonly="readonly_timesheet"
                         decoration-danger="unit_amount &gt; 24 or unit_amount &lt; 0" decoration-muted="unit_amount == 0"/>
-                    <field name="company_id" column_invisible="True"/>
-                    <field name="user_id" column_invisible="True"/>
+                    <field name="company_id" column_invisible="True"/> <!-- used in the python-declared domain of general_account_id, helpdesk_ticket_id, journal_id -->
+                    <field name="user_id" column_invisible="True"/> <!-- kept loaded for record data though not shown in this list -->
                 </list>
             </field>
         </record>
@@ -49,6 +49,9 @@
             <field name="mode">primary</field>
             <field name="priority">10</field>
             <field name="arch" type="xml">
+                <xpath expr="//list" position="attributes">
+                    <attribute name="js_class">timesheet_list_view</attribute>
+                </xpath>
                 <xpath expr="//field[@name='employee_id']" position="attributes">
                     <attribute name="column_invisible">0</attribute>
                     <attribute name="required">1</attribute>
@@ -165,23 +168,23 @@
                         </div>
                         <group>
                             <group>
-                                <field name="readonly_timesheet" invisible="1"/>
+                                <field name="readonly_timesheet" invisible="1"/> <!-- drives readonly of project_id, task_id and 3 more -->
                                 <field name="project_id" options="{'no_create_edit': True}"
                                     context="{'search_default_my_projects': True}"
                                     required="1"
                                     readonly="readonly_timesheet"/>
-                                <field name="task_id" widget="task_with_hours" options="{'no_create_edit': True}"
+                                <field name="task_id" widget="task_with_hours"
                                     context="{'default_project_id': project_id, 'search_default_my_tasks': True, 'search_default_open_tasks': True}"
                                     readonly="readonly_timesheet"/>
-                                <field name="company_id" groups="base.group_multi_company" invisible="1"/>
+                                <field name="company_id" groups="base.group_multi_company" invisible="1"/> <!-- used in the python-declared domain of general_account_id, helpdesk_ticket_id, journal_id -->
                             </group>
                             <group>
                                 <field name="date" readonly="readonly_timesheet"/>
-                                <field name="amount" invisible="1"/>
+                                <field name="amount" invisible="1"/> <!-- kept loaded for record data though not shown in this form -->
                                 <field name="unit_amount" string="Time Spent" widget="timesheet_uom" decoration-danger="unit_amount &gt; 24"
                                     readonly="readonly_timesheet" decoration-muted="unit_amount == 0"/>
-                                <field name="currency_id" invisible="1"/>
-                                <field name="company_id" invisible="1"/>
+                                <field name="currency_id" invisible="1"/> <!-- currency of the amount monetary field -->
+                                <field name="company_id" invisible="1"/> <!-- used in the python-declared domain of general_account_id, helpdesk_ticket_id, journal_id -->
                             </group>
                         </group>
                         <field name="name" placeholder="Describe your activity" widget="text" nolabel="1" required="0" readonly="readonly_timesheet"/>
@@ -201,7 +204,7 @@
                     <field name="employee_id" groups="hr_timesheet.group_hr_timesheet_approver" widget="many2one_avatar_employee"
                         required="1"
                         readonly="readonly_timesheet" context="{'active_test': True}"/>
-                    <field name="user_id" invisible="1" groups="hr_timesheet.group_hr_timesheet_approver"/>
+                    <field name="user_id" invisible="1" groups="hr_timesheet.group_hr_timesheet_approver"/> <!-- user filled by default_get, the employee_id compute depends on it -->
                 </xpath>
             </field>
         </record>
@@ -213,23 +216,18 @@
             <field name="arch" type="xml">
                 <xpath expr="//filter[@name='month']" position="before">
                     <filter name="mine" string="My Timesheets" domain="[('user_id', '=', uid)]"/>
+                    <filter name="my_projects_and_tasks" string="My Projects/Tasks" domain="['|', ('project_id.user_id', '=', uid), ('task_id.user_ids', 'in', uid)]" context="{'group_expand': False}"/>
                     <separator/>
                 </xpath>
-                <xpath expr="//group" position="before">
+                <xpath expr="//field[@name='name']" position="before">
                     <field name="employee_id"/>
                     <field name="project_id"/>
                     <field name="task_id"/>
-                    <field name="parent_task_id"/>
-                    <field name="department_id"/>
-                    <field name="manager_id"/>
                 </xpath>
-                <xpath expr="//group" position="inside">
-                    <filter string="Project" name="groupby_project" domain="[]" context="{'group_by': 'project_id'}"/>
-                    <filter string="Parent Task" name="groupby_parent_task" domain="[]" context="{'group_by': 'parent_task_id'}"/>
-                    <filter string="Task" name="groupby_task" domain="[]" context="{'group_by': 'task_id'}"/>
-                    <filter string="Department" name="groupby_department" domain="[]" context="{'group_by': 'department_id'}"/>
-                    <filter string="Manager" name="groupby_manager" domain="[]" context="{'group_by': 'manager_id'}"/>
+                <xpath expr="//filter[@name='group_date']" position="before">
                     <filter string="Employee" name="groupby_employee" domain="[]" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Project" name="groupby_project" domain="[]" context="{'group_by': 'project_id'}"/>
+                    <filter string="Task" name="groupby_task" domain="[]" context="{'group_by': 'task_id'}"/>
                 </xpath>
             </field>
         </record>
@@ -266,11 +264,7 @@
             <field name="mode">primary</field>
             <field name="arch" type="xml">
                 <field name="employee_id" position="replace"/>
-                <field name="department_id" position="replace"/>
-                <field name="manager_id" position="replace"/>
                 <filter name="mine" position="replace"/>
-                <filter name="groupby_department" position="replace"/>
-                <filter name="groupby_manager" position="replace"/>
                 <filter name="groupby_employee" position="replace"/>
             </field>
         </record>
@@ -300,7 +294,7 @@
                                     </span>
                                     <span class="text-truncate" t-att-title="record.name.value" invisible="name == '/'"><field name="name" class="fst-italic"/></span>
                                 </div>
-                                <div class="o_ts_kanban_card_amount d-flex ms-auto align-self-end" name="ts_footer">
+                                <div class="o_ts_kanban_card_amount d-flex gap-2 ms-auto align-self-end" name="ts_footer">
                                     <field name="employee_id" widget="many2one_avatar_employee" class="align-self-end"/>
                                     <strong class="align-self-end"><field name="unit_amount" widget="timesheet_uom" decoration-danger="unit_amount &gt; 24 or unit_amount &lt; 0" decoration-muted="unit_amount == 0" class="min-w-fit"/></strong>
                                 </div>
@@ -321,7 +315,7 @@
                         <field name="task_id"/>
                         <field name="name" string="Description" placeholder="Describe your activity... "/>
                         <field name="employee_id" widget="many2one_avatar_employee" required="1" readonly="readonly_timesheet" context="{'active_test': True}"/>
-                        <field name="user_id" invisible="1"/>
+                        <field name="user_id" invisible="1"/> <!-- user filled by default_get, the employee_id compute depends on it -->
                         <field name="date"/>
                         <field name="unit_amount" string="Time Spent" widget="timesheet_duration_uom" class="o_field_timesheet_duration_uom ms-1 "/>
                     </group>
@@ -344,11 +338,14 @@
                     create_name_field="calendar_display_name"
                     form_view_id="%(hr_timesheet.hr_timesheet_line_form)d"
                 >
-                    <field name="employee_id" avatar_field="avatar_128" widget="many2one_avatar_employee"/>
                     <field name="project_id"/>
                     <field name="task_id" invisible="not task_id"/>
                     <field name="name"/>
-                    <field name="employee_id" avatar_field="avatar_128" filters="1" write_model="account.analytic.line.calendar.employee" write_field="employee_id" filter_field="checked"/>
+                    <field name="employee_id" avatar_field="avatar_128" filters="1"
+                           widget="many2one_avatar_employee"
+                           options="{'relation': 'hr.employee.public'}"
+                           write_model="account.analytic.line.calendar.employee"
+                           write_field="employee_id" filter_field="checked"/>
                 </calendar>
             </field>
         </record>
@@ -382,7 +379,6 @@
                     <attribute name="js_class">timesheet_calendar_my_timesheets</attribute>
                 </calendar>
                 <field name="employee_id" position="replace"/>
-                <field name="employee_id" filters="1" position="replace"/>
             </field>
         </record>
 

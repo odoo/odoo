@@ -15,7 +15,7 @@ import { Dialog } from "@web/core/dialog/dialog";
 import { MainComponentsContainer } from "@web/core/main_components_container";
 import { useSubEnv } from "@web/owl2/utils";
 import { View } from "@web/views/view";
-import { getService } from "./app_test_helpers";
+import { assignTestEnv, getService } from "./app_test_helpers";
 import { mountWithCleanup } from "./component_test_helpers";
 import { contains } from "./dom_test_helpers";
 import { registerInlineViewArchs } from "./mock_server/mock_model";
@@ -152,10 +152,8 @@ export async function clickFieldDropdownItem(fieldName, itemContent, options) {
         await contains(`.o_kanban_record:contains('${itemContent}')`).click();
         return;
     }
-    const dropdowns = queryAll(
-        buildSelector(`[name='${fieldName}'] .dropdown .dropdown-menu`, options)
-    );
-    if (dropdowns.length === 0) {
+    const dropdowns = queryAll(".o-autocomplete--dropdown-menu");
+    if (!queryAll(`[name='${fieldName}'] .dropdown input[aria-expanded=true]`).length) {
         throw new Error(`No dropdown found for field ${fieldName}`);
     } else if (dropdowns.length > 1) {
         throw new Error(`Found ${dropdowns.length} dropdowns for field ${fieldName}`);
@@ -237,8 +235,8 @@ export async function mountView(params) {
     const actionManagerEl = document.createElement("div");
     actionManagerEl.classList.add("o_action_manager");
     getFixture().appendChild(actionManagerEl);
+    assignTestEnv({ config: params.config });
     return mountWithCleanup(View, {
-        componentEnv: { config: params.config },
         props: parseViewProps(params),
         target: actionManagerEl,
     });

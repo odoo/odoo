@@ -29,7 +29,7 @@ class UtilPerf(HttpCaseWithUserPortal, HttpCaseWithUserDemo):
         if 'channel_id' in cls.env['website']:
             cls.env['website'].search([]).channel_id = False
 
-    def _get_url_hot_query(self, url, query_list=False, nocache=False):
+    def _get_url_hot_query(self, url, query_list=False):
         """ This method returns the number of SQL Queries used inside a request.
         The returned query number will be the same as a "real" (outside of test
         mode) case: the method takes care of removing the extra queries related
@@ -51,8 +51,6 @@ class UtilPerf(HttpCaseWithUserPortal, HttpCaseWithUserDemo):
         :rtype: int|tuple(int, list)
         """
         url += ('?' not in url and '?' or '')
-        if nocache:
-            url += '&nocache'
 
         # ensure worker is in hot state
         self.url_open(url)
@@ -75,8 +73,8 @@ class UtilPerf(HttpCaseWithUserPortal, HttpCaseWithUserDemo):
             return sql_count
         return sql_count, sql_queries
 
-    def _check_url_hot_query(self, url, expected_query_count, select_tables_perf=None, insert_tables_perf=None, nocache=False):
-        query_count, sql_queries = self._get_url_hot_query(url, query_list=True, nocache=nocache)
+    def _check_url_hot_query(self, url, expected_query_count, select_tables_perf=None, insert_tables_perf=None):
+        query_count, sql_queries = self._get_url_hot_query(url, query_list=True)
 
         sql_from_tables = collections.defaultdict(int)
         sql_into_tables = collections.defaultdict(int)
@@ -130,7 +128,7 @@ class TestStandardPerformance(UtilPerf):
         self.env.ref('base.user_admin').sudo().website_published = False
         user_id = self.ref('base.user_admin')
         url = f'/web/image/res.users/{user_id}/image_256'
-        self.assertEqual(self._get_url_hot_query(url), 5)
+        self.assertEqual(self._get_url_hot_query(url), 4)
 
     @mute_logger('odoo.http')
     def test_11_perf_sql_img_controller(self):
@@ -150,19 +148,14 @@ class TestStandardPerformance(UtilPerf):
         website_id = self.ref('base.default_website')
         url = f'/web/image/website/{website_id}/favicon'
         select_tables_perf = {
-            'website': 1,
-            # 1. `_find_record()` performs an access right check through
-            #    `exists()` which perform a request on the website.
-            # 2. `_get_stream_from` ends up reading the requested record to
-            #    give a name to the file (downloaded_name)
+            # `_get_stream_from` reads its name, both from the cached data.
+            # `_record_to_stream()` reads the favicon attachment.
             'ir_attachment': 1,
-            # 1. `_record_to_stream()` does a `search()`..
-            # 2. ..followed by a `_read()`
         }
-        self._check_url_hot_query(url, 2, select_tables_perf)
+        self._check_url_hot_query(url, 1, select_tables_perf)
 
         self.authenticate('portal', 'portal')
-        self._check_url_hot_query(url, 2, select_tables_perf)
+        self._check_url_hot_query(url, 1, select_tables_perf)
 
 
 class TestWebsitePerformanceCommon(UtilPerf):
@@ -170,6 +163,15 @@ class TestWebsitePerformanceCommon(UtilPerf):
     def setUp(self):
         super().setUp()
         self.page, self.menu = self._create_page_with_menu('/sql_page')
+        # use a footer without social media
+        self.env['website.assets'].make_scss_customization(
+            '/website/static/src/scss/options/user_values.scss',
+            {"'footer-template'": 'call_to_action'},
+        )
+        for key in ['website.template_footer_call_to_action']:
+            self.env.ref(key).active = True
+        for key in ['website.footer_custom', 'website.footer_copyright_content_width_fluid', 'website.footer_copyright_content_width_small']:
+            self.env.ref(key).active = False
 
     def _create_page_with_menu(self, url):
         name = url[1:]
@@ -210,14 +212,25 @@ class TestWebsitePerformance(TestWebsitePerformanceCommon):
                 select_tables_perf = {
                     'ir_attachment': 1,
                     # `_get_serve_attachment` dispatcher fallback
+                    'website_page': 2,
+                    # 1. `_serve_page` search page matching URL..
+                    # 2. ..then reads it (`is_visible`)
+                    # menu and layout
+                    'website_menu': 1,
+                    'ir_ui_view': 1,
                 }
-                expected_query_count = 1
+                expected_query_count = 5
                 self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf)
                 self.assertEqual(self._get_url_hot_query(self.page.url), expected_query_count)
                 self.menu.unlink()  # page being or not in menu shouldn't add queries
                 self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf)
                 self.assertEqual(self._get_url_hot_query(self.page.url), expected_query_count)
 
+    def test_15_perf_sql_queries_page(self):
+        # standard tracked website.page
+        for readonly_enabled in (True, False):
+            self.set_registry_readonly_mode(readonly_enabled)
+            with self.subTest(readonly_enabled=readonly_enabled), closing(self.env.cr.savepoint()):
                 select_tables_perf = {
                     'ir_attachment': 1,
                     # `_get_serve_attachment` dispatcher fallback
@@ -229,46 +242,18 @@ class TestWebsitePerformance(TestWebsitePerformanceCommon):
                     'ir_ui_view': 1,
                 }
                 expected_query_count = 5
-                self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf, nocache=True)
-                self.assertEqual(self._get_url_hot_query(self.page.url, nocache=True), expected_query_count)
-
-    def test_15_perf_sql_queries_page(self):
-        # standard tracked website.page
-        for readonly_enabled, cache in ((True, True), (False, True), (True, False), (False, False)):
-            self.set_registry_readonly_mode(readonly_enabled)
-            with self.subTest(readonly_enabled=readonly_enabled), closing(self.env.cr.savepoint()):
-                select_tables_perf = {
-                    'ir_attachment': 1,
-                    # `_get_serve_attachment` dispatcher fallback
-                } if cache else {
-                    'ir_attachment': 1,
-                    # `_get_serve_attachment` dispatcher fallback
-                    'website_page': 2,
-                    # 1. `_serve_page` search page matching URL..
-                    # 2. ..then reads it (`is_visible`)
-                    # menu and layout
-                    'website_menu': 1,
-                    'ir_ui_view': 1,
-                }
-                expected_query_count = 1 if cache else 5
                 insert_tables_perf = {}
                 self.page.track = True
 
                 self.menu.unlink()  # page being or not in menu shouldn't add queries
-                self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf, insert_tables_perf, nocache=not cache)
-                self.assertEqual(self._get_url_hot_query(self.page.url, nocache=not cache), expected_query_count)
+                self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf, insert_tables_perf)
+                self.assertEqual(self._get_url_hot_query(self.page.url), expected_query_count)
 
     def test_20_perf_sql_queries_homepage(self):
         # homepage "/" has its own controller
         for readonly_enabled in (True, False):
             self.set_registry_readonly_mode(readonly_enabled)
             with self.subTest(readonly_enabled=readonly_enabled), closing(self.env.cr.savepoint()):
-                select_tables_perf = {}
-                expected_query_count = 0
-                insert_tables_perf = {}
-                self._check_url_hot_query('/', expected_query_count, select_tables_perf, insert_tables_perf)
-                self.assertEqual(self._get_url_hot_query('/'), expected_query_count)
-
                 select_tables_perf = {
                     'website_menu': 1,
                     # homepage controller is prefetching all menus for perf in one go
@@ -280,20 +265,12 @@ class TestWebsitePerformance(TestWebsitePerformanceCommon):
                 }
                 expected_query_count = 4
                 insert_tables_perf = {}
-                self._check_url_hot_query('/', expected_query_count, select_tables_perf, insert_tables_perf, nocache=True)
-                self.assertEqual(self._get_url_hot_query('/', nocache=True), expected_query_count)
+                self._check_url_hot_query('/', expected_query_count, select_tables_perf, insert_tables_perf)
+                self.assertEqual(self._get_url_hot_query('/'), expected_query_count)
 
     def test_30_perf_sql_queries_page_no_layout(self):
         # untrack website.page with no call to layout templates
         self.page.arch = '<div>I am a blank page</div>'
-
-        select_tables_perf = {
-            'ir_attachment': 1,
-            # `_get_serve_attachment` dispatcher fallback
-        }
-        expected_query_count = 1
-        self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf)
-        self.assertEqual(self._get_url_hot_query(self.page.url), expected_query_count)
 
         select_tables_perf = {
             'ir_attachment': 1,
@@ -305,8 +282,8 @@ class TestWebsitePerformance(TestWebsitePerformanceCommon):
             # Check if `view.track` to track visitor or not
         }
         expected_query_count = 3
-        self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf, nocache=True)
-        self.assertEqual(self._get_url_hot_query(self.page.url, nocache=True), expected_query_count)
+        self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf)
+        self.assertEqual(self._get_url_hot_query(self.page.url), expected_query_count)
 
     def test_40_perf_sql_queries_page_multi_level_menu(self):
         # menu structure should not impact SQL requests
@@ -321,14 +298,6 @@ class TestWebsitePerformance(TestWebsitePerformanceCommon):
         select_tables_perf = {
             'ir_attachment': 1,
             # `_get_serve_attachment` dispatcher fallback
-        }
-        expected_query_count = 1
-        self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf)
-        self.assertEqual(self._get_url_hot_query(self.page.url), expected_query_count)
-
-        select_tables_perf = {
-            'ir_attachment': 1,
-            # `_get_serve_attachment` dispatcher fallback
             'website_page': 2,
             # 1. `_serve_page` search page matching URL..
             # 2. ..then reads it (`is_visible`)
@@ -336,8 +305,8 @@ class TestWebsitePerformance(TestWebsitePerformanceCommon):
             'ir_ui_view': 1,
         }
         expected_query_count = 5
-        self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf, nocache=True)
-        self.assertEqual(self._get_url_hot_query(self.page.url, nocache=True), expected_query_count)
+        self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf)
+        self.assertEqual(self._get_url_hot_query(self.page.url), expected_query_count)
 
 
 @tagged('-at_install', 'post_install')
@@ -355,3 +324,25 @@ class TestWebsitePerformancePost(UtilPerf):
         }
         self._check_url_hot_query(assets_url, 2, select_tables_perf)
         self.assertEqual(self._get_url_hot_query(assets_url), 2)
+
+    def test_perf_find_record_theme_xmlid(self):
+        website = self.env.ref('base.default_website')
+        website.theme_id = self.env.ref('base.module_website')
+        attachment = self.env['ir.attachment'].create({
+            'name': 'test_theme_image.png',
+            'key': 'website.test_theme_image',
+            'website_id': website.id,
+            'public': True,
+            'raw': PNG_RAW,
+        })
+        IrBinary = self.env['ir.binary'].with_user(self.user_demo).with_context(website_id=website.id)
+        # warm up the caches
+        IrBinary._find_record('website.test_theme_image')
+
+        # the search on key and website_id must be done in SQL, instead of
+        # reading all the attachments and filtering them in Python
+        with self.assertQueries(['''
+            SELECT ... FROM "ir_attachment" WHERE ... "ir_attachment"."key" ... LIMIT ...
+        ''']):
+            record = IrBinary._find_record('website.test_theme_image')
+        self.assertEqual(record, attachment)

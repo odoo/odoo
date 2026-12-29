@@ -21,7 +21,7 @@ class ProductPricelist(models.Model):
 
     @api.model
     def _load_pos_data_fields(self, config):
-        return ['id', 'name', 'display_name', 'currency_id', 'item_ids']
+        return ['id', 'name', 'display_name', 'currency_id', 'item_ids', 'write_date']
 
     @api.model
     def _load_pos_data_read(self, records, config):
@@ -30,7 +30,7 @@ class ProductPricelist(models.Model):
         fields_to_read = [name for name in self._load_pos_data_fields(config) if name != 'item_ids']
         read_records = records._filtered_access("read").read(fields_to_read, load=False)
 
-        items = self.env['product.pricelist.item'].search([('pricelist_id', 'in', records.ids)])
+        items = self.env['product.pricelist.item'].search_fetch([('pricelist_id', 'in', records.ids)], ['pricelist_id'])
         item_ids_by_pricelist = defaultdict(list)
         for item in items:
             item_ids_by_pricelist[item.pricelist_id.id].append(item.id)
@@ -69,4 +69,4 @@ class ProductPricelistItem(models.Model):
     def _load_pos_data_fields(self, config):
         return ['product_tmpl_id', 'product_id', 'pricelist_id', 'price_surcharge', 'price_discount', 'price_round',
                 'price_min_margin', 'price_max_margin', 'company_id', 'currency_id', 'date_start', 'date_end', 'compute_price',
-                'fixed_price', 'percent_price', 'base_pricelist_id', 'base', 'categ_id', 'min_quantity', 'uom_id']
+                'fixed_price', 'base_pricelist_id', 'base', 'categ_id', 'min_quantity', 'uom_id']

@@ -1,11 +1,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import json
 import logging
+from urllib.parse import unquote_plus
 
 import lxml
 import requests
 import werkzeug.exceptions
-import werkzeug.urls
 import werkzeug.wrappers
 
 from odoo import _, http, tools
@@ -73,7 +73,7 @@ class WebsiteForum(WebsiteProfile):
             if not qs or qs.lower() in '/forum':
                 yield {'loc': '/forum'}
 
-    @http.route(['/forum'], type='http', auth="public", website=True, sitemap=sitemap_forum, readonly=True, list_as_website_content=_lt("Forum"))
+    @http.route(['/forum'], type='http', auth="public", website=True, sitemap=sitemap_forum, replica=True, list_as_website_content=_lt("Forum"))
     def forum(self, **kwargs):
         domain = self.env.website.website_domain()
         forums = request.env['forum.forum'].search(domain)
@@ -116,7 +116,7 @@ class WebsiteForum(WebsiteProfile):
                  '/forum/<model("forum.forum"):forum>/page/<int:page>',
                  '''/forum/<model("forum.forum"):forum>/tag/<model("forum.tag"):tag>/questions''',
                  '''/forum/<model("forum.forum"):forum>/tag/<model("forum.tag"):tag>/questions/page/<int:page>''',
-                 ], type='http', auth="public", website=True, sitemap=sitemap_forum_all, readonly=True)
+                 ], type='http', auth="public", website=True, sitemap=sitemap_forum_all, replica=True)
     def questions(
         self, forum=None, tag=None, page=1, filters='all', my=None, sorting=None, search='',
         create_uid=False, include_answers=False, **post,
@@ -131,7 +131,7 @@ class WebsiteForum(WebsiteProfile):
             # check that sorting is valid
             # retro-compatibility for V8 and google links
             try:
-                sorting = werkzeug.urls.url_unquote_plus(sorting)
+                sorting = unquote_plus(sorting)
                 Post._order_to_sql(Post._search([], bypass_access=True).table, sorting)
             except (UserError, ValueError):
                 sorting = False
@@ -191,19 +191,21 @@ class WebsiteForum(WebsiteProfile):
 
         if forum or tag:
             values['main_object'] = tag or forum
-        if forum:
+        if forum and question_ids:
+            values['structured_data'] = question_ids._render_jsonld()
+        elif forum:
             values['structured_data'] = forum._render_jsonld(is_detail_page=True)
 
         return request.render("website_forum.forum_index", values)
 
     @http.route(['''/forum/<model("forum.forum"):forum>/faq'''], type='http', auth="public",
-        website=True, sitemap=True, readonly=True)
+        website=True, sitemap=True, replica=True)
     def forum_faq(self, forum, **post):
         values = self._prepare_user_values(forum=forum, searches={}, header={'is_guidelines': True}, **post)
         return request.render("website_forum.faq", values)
 
     @http.route(['/forum/<model("forum.forum"):forum>/faq/karma'], type='http', auth="public",
-        website=True, sitemap=False, readonly=True)
+        website=True, sitemap=False, replica=True)
     def forum_faq_karma(self, forum, **post):
         values = self._prepare_user_values(forum=forum, header={'is_guidelines': True, 'is_karma': True}, **post)
         return request.render("website_forum.faq_karma", values)
@@ -212,7 +214,7 @@ class WebsiteForum(WebsiteProfile):
     # --------------------------------------------------
 
     @http.route('/forum/get_tags', type='http', auth="public", methods=['GET'],
-                website=True, sitemap=False, readonly=True)
+                website=True, sitemap=False, replica=True)
     def tag_read(self, forum_id, query='', limit=25, **post):
         data = request.env['forum.tag'].search_read(
             domain=[('forum_id', '=', int(forum_id)), ('name', '=ilike', (query or '') + "%")],
@@ -226,7 +228,7 @@ class WebsiteForum(WebsiteProfile):
 
     @http.route(['/forum/<model("forum.forum"):forum>/tag',
                  '/forum/<model("forum.forum"):forum>/tag/<string:tag_char>'],
-                 type='http', auth="public", website=True, sitemap=False, readonly=True)
+                 type='http', auth="public", website=True, sitemap=False, replica=True)
     def tags(self, forum, tag_char='', filters='all', search='', **post):
         """Render a list of tags matching filters and search parameters.
 
@@ -300,7 +302,7 @@ class WebsiteForum(WebsiteProfile):
             & Domain('can_view', '=', True)
         )
         slug = env['ir.http']._slug
-        for forum_post in ForumPost.search(dom):
+        for forum_post in ForumPost.search(dom).with_context(prefetch_fields=False):
             loc = f'/forum/{slug(forum_post.forum_id)}/{slug(forum_post)}'
             if not qs or qs.lower() in loc:
                 yield {'loc': loc, 'lastmod': forum_post.write_date.date()}

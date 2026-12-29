@@ -1,13 +1,12 @@
 import {
     click,
-    contains,
     openDiscuss,
     start,
     startServer,
     MENU_ACTIVE_IDS,
 } from "@mail/../tests/mail_test_helpers";
 import { withGuest } from "@mail/../tests/mock_server/mail_mock_server";
-import { advanceTime, describe, test, tick } from "@odoo/hoot";
+import { advanceTime, describe, expect, test, tick } from "@odoo/hoot";
 import { mockDate } from "@odoo/hoot-mock";
 import { Command, serverState } from "@web/../tests/web_test_helpers";
 
@@ -32,7 +31,7 @@ test("Unknown visitor", async () => {
     });
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.LIVECHAT);
-    await contains(".o-mail-MessagingMenuItem:has(:text('Visitor 11'))");
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('Visitor 11')):count(1)");
 });
 
 test("Do not show channel when visitor is typing", async () => {
@@ -58,7 +57,7 @@ test("Do not show channel when visitor is typing", async () => {
     });
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.LIVECHAT);
-    await contains(".o-mail-MessagingMenuEmpty:has(:text('No Livechat Session!'))");
+    await waitFor(".o-mail-MessagingMenuEmpty:has(:text('No Livechat Session!')):count(1)");
     // simulate livechat visitor typing
     const channel = pyEnv["discuss.channel"].search_read([["id", "=", channelId]])[0];
     await withGuest(guestId, () =>
@@ -69,7 +68,7 @@ test("Do not show channel when visitor is typing", async () => {
     );
     // weak test, no guaranteed that we waited long enough for the livechat to potentially appear
     await tick();
-    await contains(".o-mail-MessagingMenuEmpty:has(:text('No Livechat Session!'))");
+    await waitFor(".o-mail-MessagingMenuEmpty:has(:text('No Livechat Session!')):count(1)");
 });
 
 test("Smiley face avatar for livechat item linked to a guest", async () => {
@@ -85,12 +84,12 @@ test("Smiley face avatar for livechat item linked to a guest", async () => {
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.LIVECHAT);
     const guest = pyEnv["mail.guest"].search_read([["id", "=", guestId]])[0];
-    await contains(
+    await waitFor(
         `.o-mail-MessagingMenuItem img[data-src='${url(
             `/web/image/mail.guest/${guestId}/avatar_128?unique=${
                 deserializeDateTime(guest.write_date).ts
             }`
-        )}']`
+        )}']:count(1)`
     );
 });
 
@@ -107,12 +106,12 @@ test("Partner profile picture for livechat item linked to a partner", async () =
     await start();
     await openDiscuss(channelId);
     const partner = pyEnv["res.partner"].search_read([["id", "=", partnerId]])[0];
-    await contains(
+    await waitFor(
         `.o-mail-MessagingMenuItem img[data-src='${url(
             `/web/image/res.partner/${partnerId}/avatar_128?unique=${
                 deserializeDateTime(partner.write_date).ts
             }`
-        )}']`
+        )}']:count(1)`
     );
 });
 
@@ -136,15 +135,85 @@ test("Clicking on leave button leaves the channel", async () => {
     });
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.LIVECHAT);
-    await contains(".o-mail-MessagingMenuItem:has(:text('Visitor 11'))");
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('Visitor 11')):count(1)");
     await click("[title='Chat Actions']");
     await click(".o-dropdown-item:contains('Close Conversation')");
-    await contains(
-        ".modal-header:has(:text('Closing this will end the live chat with Visitor 11. Are you sure you want to proceed?'))"
+    await waitFor(
+        ".modal-header:has(:text('Closing this will end the live chat with Visitor 11. Are you sure you want to proceed?')):count(1)"
     );
-    await contains(".modal-body .o-mail-Message-body:has(:text('Last message from Visitor'))");
+    await waitFor(
+        ".modal-body .o-mail-Message-body:has(:text('Last message from Visitor')):count(1)"
+    );
     await click("button:contains(Close Conversation)");
-    await contains(".o-mail-MessagingMenuEmpty");
+    await waitFor(".o-mail-MessagingMenuEmpty:count(1)");
+});
+
+test("Change livechat status from the dropdown of the chat actions", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write([serverState.userId], {
+        group_ids: pyEnv["res.groups"]
+            .search_read([["id", "=", serverState.groupLivechatId]])
+            .map(({ id }) => id),
+    });
+    pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId, livechat_member_type: "agent" }),
+            Command.create({
+                guest_id: pyEnv["mail.guest"].create({ name: "Visitor 11" }),
+                livechat_member_type: "visitor",
+            }),
+        ],
+        channel_type: "livechat",
+        livechat_status: "need_help",
+    });
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.LIVECHAT);
+    const needHelpLabel =
+        ".o-mail-MessagingMenuItem:has(:text('Visitor 11')) .o-livechat-LivechatStatusLabel.o-help";
+    await waitFor(`${needHelpLabel}:count(1)`);
+    await click("[title='Chat Actions']");
+    await click("button[name='livechat-status']");
+    await waitFor(".o-livechat-LivechatStatusSelection .active:text('Looking for help'):count(1)");
+    await click(".o-livechat-LivechatStatusSelection button:text('In progress')");
+    await waitForNone(needHelpLabel);
+});
+
+test("Advanced settings are not available in live chats", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({
+        name: "General",
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId, channel_role: "owner" }),
+        ],
+        channel_type: "channel",
+    });
+    const livechatId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId, livechat_member_type: "agent" }),
+            Command.create({
+                guest_id: pyEnv["mail.guest"].create({ name: "Visitor 11" }),
+                livechat_member_type: "visitor",
+            }),
+        ],
+        channel_type: "livechat",
+    });
+    const [selfMember] = pyEnv["discuss.channel.member"].search_read([
+        ["channel_id", "=", livechatId],
+        ["partner_id", "=", serverState.partnerId],
+    ]);
+    expect(selfMember.channel_role).toBe("owner");
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
+    await click("[title='Channel Actions']");
+    await waitFor(".o-dropdown-item:text('Advanced Settings'):count(1)");
+    await click(".o-mail-DiscussApp-sidebar");
+    await waitForNone(".o-dropdown-item");
+    // agents are owners of their live chats, but advanced settings are limited to channels and
+    // groups
+    await openDiscuss(MENU_ACTIVE_IDS.LIVECHAT);
+    await click("[title='Chat Actions']");
+    await waitFor(".o-dropdown-item:text('Close Conversation'):count(1)");
+    expect(".o-dropdown-item:text('Advanced Settings')").toHaveCount(0);
 });
 
 test("Message unread counter", async () => {
@@ -179,10 +248,10 @@ test("Message unread counter", async () => {
             thread_model: "discuss.channel",
         })
     );
-    await contains(".o-mail-MessagingMenu-tab:has(:text('Live Chats')) .badge:text(1)");
+    await waitFor(".o-mail-MessagingMenu-tab:has(:text('Live Chats')) .badge:text(1):count(1)");
 });
 
-test("looking for help shows self chats first", async () => {
+test("help needed filter lists the chats of others above own chats", async () => {
     mockDate("2023-01-03 14:00:00");
     const pyEnv = await startServer();
     pyEnv["res.users"].write([serverState.userId], {
@@ -228,8 +297,10 @@ test("looking for help shows self chats first", async () => {
     await openDiscuss(nonSelfChannelId);
     await click("button:text('Help needed')");
     await waitFor(`
-        .o-mail-MessagingMenuItem:has(:text('Visitor #2'))
+        .o-mail-MessagingMenu-sectionTitle:text('Looking for help')
         + .o-mail-MessagingMenuItem:has(:text('Visitor #1'))
+        + .o-mail-MessagingMenu-sectionTitle:text('My chats')
+        + .o-mail-MessagingMenuItem:has(:text('Visitor #2'))
     `);
 });
 
@@ -256,6 +327,9 @@ test("show looking for help duration in the sidebar", async () => {
     await waitFor(
         ".o-mail-MessagingMenuItem:has(:text(Visitor #1)) .o-livechat-LookingForHelp-timer:text(< 1m)"
     );
+    await waitFor(
+        ".o-mail-MessagingMenuItem:has(:text(Visitor #1)) .o-livechat-LookingForHelp-timer[data-tooltip='Looking for help for: < 1m']"
+    );
     await advanceTime(60_000);
     await waitFor(
         ".o-mail-MessagingMenuItem:has(:text(Visitor #1)) .o-livechat-LookingForHelp-timer:text(1m)"
@@ -277,7 +351,7 @@ test("show looking for help duration in the sidebar", async () => {
         ".o-mail-MessagingMenuItem:has(:text(Visitor #1)) .o-livechat-LookingForHelp-timer:text(2d)"
     );
     await click("button[name='join-channel']");
-    await contains(".o-livechat-LivechatStatusSelection .active:text('In Progress')");
+    await waitFor(".o-livechat-LivechatStatusSelection .active:text('In Progress'):count(1)");
     await waitForNone(
         ".o-mail-MessagingMenuItem:has(:text(Visitor #1)) .o-livechat-LookingForHelp-timer"
     );
@@ -310,6 +384,40 @@ test("show looking for help duration when the agent is a member of the chat", as
     );
 });
 
+test("leaving a live chat looking for help does not re-open it", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write([serverState.userId], {
+        group_ids: pyEnv["res.groups"]
+            .search_read([["id", "=", serverState.groupLivechatId]])
+            .map(({ id }) => id),
+    });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId, livechat_member_type: "agent" }),
+            Command.create({
+                partner_id: pyEnv["res.partner"].create({ name: "Other Agent" }),
+                livechat_member_type: "agent",
+            }),
+            Command.create({
+                guest_id: pyEnv["mail.guest"].create({ name: "Visitor #1" }),
+                livechat_member_type: "visitor",
+            }),
+        ],
+        channel_type: "livechat",
+        livechat_status: "need_help",
+    });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-DiscussContent-threadName:value('Visitor #1'):count(1)");
+    await click(".o-mail-MessagingMenuItem:has(:text('Visitor #1')) [title='Chat Actions']");
+    await click(".o-dropdown-item:contains('Leave Conversation')");
+    await waitFor(".o-mail-DiscussContent:text(No conversation selected.):count(1)");
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('Visitor #1')):count(1)");
+    await click(".o-mail-MessagingMenu-tab[data-id=chat]");
+    await click(".o-mail-MessagingMenu-tab[data-id=livechat]");
+    await waitFor(".o-mail-DiscussContent:text(No conversation selected.):count(1)");
+});
+
 test("sidebar: leave non-livechat channel removes it from sidebar", async () => {
     const pyEnv = await startServer();
     pyEnv["discuss.channel"].create({
@@ -319,13 +427,15 @@ test("sidebar: leave non-livechat channel removes it from sidebar", async () => 
     await start();
     await openDiscuss();
     await click(".o-mail-NotificationItem:has(:text('General'))");
-    await click(".o-mail-NotificationItem:has(:text('General')) [data-icon='more_horiz']");
+    await click(
+        ".o-mail-NotificationItem:has(:text('General')) .o-mail-MessagingMenu-actions button"
+    );
     await click(".o-dropdown-item:contains('Leave Conversation')");
-    await contains(
-        ".modal-body:text('You are about to leave this group conversation and will no longer have access to it unless you are invited again. Are you sure you want to continue?')"
+    await waitFor(
+        ".modal-body:text('You are about to leave this group conversation and will no longer have access to it unless you are invited again. Are you sure you want to continue?'):count(1)"
     );
     await click("button:text('Leave Conversation')");
-    await contains(".o-mail-MessagingMenuItem:has(:text('General'))", { count: 0 });
+    await waitForNone(".o-mail-MessagingMenuItem:has(:text('General'))");
 });
 
 test("show visitor language and country flag in sidebar", async () => {
@@ -344,7 +454,7 @@ test("show visitor language and country flag in sidebar", async () => {
     });
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.LIVECHAT);
-    await contains(
-        ".o-mail-MessagingMenuItem:has(:text('Batman GU')) .o-mail-CountryFlag[title='Gotham']"
+    await waitFor(
+        ".o-mail-MessagingMenuItem:has(:text('Batman GU')) .o-mail-CountryFlag[title='Gotham']:count(1)"
     );
 });

@@ -252,7 +252,7 @@ class TestCase(_TestCase):
     def canonical_tag(self):
         return self.get_canonical_tag()
 
-    def _make_canonical_tag(self=None, tag='', module=None, test_class=None, test_method=None, params=None):
+    def _make_canonical_tag(self, tag='', module=None, test_class=None, test_method=None, params=None):
         if module:
             tag = f'{tag}/{module}'
         if test_class:
@@ -281,6 +281,9 @@ class TestCase(_TestCase):
 
     def get_canonical_tag(self, log=None):
         return self._make_canonical_tag(**self._get_canonical_tags_params(log))
+
+    def get_stats_entries(self, stat):
+        return {self.id(): stat}
 
     def get_log_metadata(self, _log):
         return {

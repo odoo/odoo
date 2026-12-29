@@ -29,7 +29,7 @@ class ProjectProject(models.Model):
     sale_line_id = fields.Many2one(
         'sale.order.line', 'Sales Order Item', copy=False,
         compute="_compute_sale_line_id", store=True, readonly=False, index='btree_not_null',
-        domain=lambda self: str(self._domain_sale_line_id()),
+        ui_domain=lambda self: str(self._domain_sale_line_id()),
         help="Sales order item that will be selected by default on the tasks and timesheets of this project,"
             " except if the employee set on the timesheets is explicitely linked to another sales order item on the project.\n"
             "It can be modified on each task and timesheet entry individually if necessary.")
@@ -44,12 +44,14 @@ class ProjectProject(models.Model):
     partner_id = fields.Many2one(compute="_compute_partner_id", store=True, readonly=False)
     display_sales_stat_buttons = fields.Boolean(compute='_compute_display_sales_stat_buttons', export_string_translation=False)
     sale_order_state = fields.Selection(related='sale_order_id.state', export_string_translation=False, tracking=False)
-    reinvoiced_sale_order_id = fields.Many2one('sale.order', string='Sales Order', groups='sales_team.group_sale_salesman', copy=False, domain="['|', ('partner_id', '=', partner_id), ('partner_id.commercial_partner_id.id', 'parent_of', partner_id)]", index='btree_not_null',
+    reinvoiced_sale_order_id = fields.Many2one('sale.order', string='Sales Order', groups='sales_team.group_sale_salesman', copy=False, ui_domain="['|', ('partner_id', '=', partner_id), ('partner_id.commercial_partner_id.id', 'parent_of', partner_id)]", index='btree_not_null',
         help="Products added to stock pickings, whose operation type is configured to generate analytic costs, will be re-invoiced in this sales order if they are set up for it.",
     )
     real_cost = fields.Monetary(compute='_compute_real_cost', export_string_translation=False)
     real_cost_ratio = fields.Float(compute='_compute_real_cost', export_string_translation=False)
     sale_warning_text = fields.Text('Project Warning', compute='_compute_sale_warning_text', help='Warning for the partner as set by the user.')
+    estimated_cost = fields.Monetary(compute='_compute_estimated_cost', export_string_translation=False)
+    estimated_cost_ratio = fields.Float(compute='_compute_estimated_cost', export_string_translation=False)
 
     @api.model
     def default_get(self, fields):
@@ -73,7 +75,8 @@ class ProjectProject(models.Model):
 
     @api.onchange('partner_id')
     def _onchange_partner_id(self):
-        self.allow_billable = bool(self.partner_id)
+        if not self.allow_billable and self.partner_id:
+            self.allow_billable = True
 
     @api.depends('allow_billable', 'partner_id.company_id')
     def _compute_partner_id(self):
@@ -93,9 +96,6 @@ class ProjectProject(models.Model):
 
     @api.depends('partner_id.name', 'partner_id.sale_warn_msg')
     def _compute_sale_warning_text(self):
-        if not self.env.user.has_group("sale.group_warning_sale"):
-            self.sale_warning_text = ""
-            return
         for project in self:
             warnings = OrderedSet()
             if partner_msg := project.partner_id.sale_warn_msg:
@@ -152,7 +152,15 @@ class ProjectProject(models.Model):
             # Use sudo to avoid AccessErrors when the SOLs belong to different companies.
             all_sale_orders = sale_order_lines.sudo().order_id or project.reinvoiced_sale_order_id
             project.sale_order_count = len(all_sale_orders)
-            project.sale_order_amount_total = sum(all_sale_orders.mapped('amount_total'))
+            project.sale_order_amount_total = sum(
+                order.currency_id._convert(
+                    order.amount_total,
+                    project.currency_id,
+                    project.company_id or self.env.company,
+                    order.date_order,
+                )
+                for order in all_sale_orders
+            )
 
     def _compute_invoice_count(self):
         data = self.env['account.move.line']._read_group(
@@ -184,6 +192,13 @@ class ProjectProject(models.Model):
             project.real_cost = abs(cost_per_account.get(project.account_id, 0))
             total = project.real_cost + revenue_per_account.get(project.account_id, 0)
             project.real_cost_ratio = 100 * (project.real_cost / total) if total else 0
+
+    def _compute_estimated_cost(self):
+        for project in self:
+            all_sale_orders_lines = project._fetch_sale_order_items({'project.task': [('is_closed', '=', False)]})
+            total_sold = sum(all_sale_orders_lines.mapped('price_subtotal'))
+            project.estimated_cost = sum(all_sale_orders_lines.mapped(lambda line: line.purchase_price * line.product_uom_qty))
+            project.estimated_cost_ratio = 100 * (project.estimated_cost / total_sold) if total_sold else 0.0
 
     def _fetch_linked_products(self, project_ids, limit=None):
         return self.env["product.template"].search([
@@ -434,8 +449,10 @@ class ProjectProject(models.Model):
                 ]),
         ]
         sale_order_line_query = SaleOrderLine._search(sale_order_line_domain, bypass_access=True)
+        sol_table = sale_order_line_query.table
+        so_table = sol_table._join('order_id')
         sale_order_line_sql = sale_order_line_query.select(
-            SQL("%s AS id", sale_order_line_query.table.project_id),
+            SQL("COALESCE(%s.project_id, %s.project_id) AS id", sol_table, so_table),
             SQL("%s AS sale_line_id", sale_order_line_query.table.id),
         )
 
@@ -537,20 +554,38 @@ class ProjectProject(models.Model):
     def action_real_margin(self):
         self.ensure_one()
         embedded_action_context = self.env.context.get('from_embedded_action', False)
+        view_ids_per_type = {}
+        if pivot_view := self.env.ref('sale_project.view_account_analytic_line_inherit_sale_project_pivot_single', raise_if_not_found=False):
+            view_ids_per_type['pivot'] = pivot_view.id
+        if list_view := self.env.ref('sale_project.account_analytic_line_view_list_margins_no_group', raise_if_not_found=False):
+            view_ids_per_type['list'] = list_view.id
+        if graph_view := self.env.ref('sale_project.account_analytic_line_view_graph_for_single_project', raise_if_not_found=False):
+            view_ids_per_type['graph'] = graph_view.id
         action = self.env['ir.actions.act_window']._for_xml_id('sale_project.action_analytic_reporting_inherit_sale_project')
-        pivot_view_id = self.env.ref('sale_project.view_account_analytic_line_inherit_sale_project_pivot_single', raise_if_not_found=False).id
-        action['views'] = [
-            (pivot_view_id if view_type == 'pivot' else view_id, view_type)
-            for view_id, view_type in action['views']
-        ]
+        if view_ids_per_type:
+            action['views'] = [
+                (view_ids_per_type.get(view_type, view_id), view_type)
+                for view_id, view_type in action['views']
+            ]
         action['display_name'] = self.env._("%(name)s's Margins", name=self.name)
         action['domain'] = [('account_id', 'in', self.account_id.ids)]
         action['context'] = {
             **ast.literal_eval(action.get('context', '{}')),
             'from_embedded_action': embedded_action_context,
-            **({
-                'search_default_month': 0,
-                'pivot_column_groupby': ['date:month'],
-            } if embedded_action_context else {}),
+        }
+        if embedded_action_context:
+            action['context']['search_default_month'] = 0
+        return action
+
+    def action_estimated_margin(self):
+        self.ensure_one()
+        embedded_action_context = self.env.context.get('from_embedded_action', False)
+        action = self.env['ir.actions.act_window']._for_xml_id('sale_project.action_project_forecast_margin')
+        all_sale_orders_lines = self._fetch_sale_order_items({'project.task': [('is_closed', '=', False)]})
+        action['display_name'] = self.env._("%(name)s's Forecast Margins", name=self.name)
+        action["domain"] = [("id", "in", all_sale_orders_lines.ids)]
+        action['context'] = {
+            'from_embedded_action': embedded_action_context,
+            'search_default_filter_order_date': not embedded_action_context,
         }
         return action

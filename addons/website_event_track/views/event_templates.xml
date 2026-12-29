@@ -8,7 +8,7 @@
             <div class="col-12">
                 <h3>Book your seats to the best talks</h3>
                 <p>Get prepared and
-                    <a class="o_translate_inline" t-att-href="'/event/%s/track' % (slug(event))">register to your favorites talks now.</a>
+                    <a t-att-href="'/event/%s/track' % (slug(event))">register to your favorites talks now.</a>
                 </p>
             </div>
         </div>
@@ -20,7 +20,7 @@
         <div t-if="event.website_track and event._has_published_track()" class="row mt-4">
             <div class="col-12">
                 <p class="mb-0">Get prepared and
-                    <a class="o_translate_inline" t-att-href="'/event/%s/track' % (slug(event))">register to your favorites talks now.</a>
+                    <a t-att-href="'/event/%s/track' % (slug(event))">register to your favorites talks now.</a>
                 </p>
             </div>
         </div>
@@ -67,13 +67,13 @@
                     <div class="col-12 card-body">
                         <div class="h2 mb-3">You're offline!</div>
                         <div class="alert alert-info text-center">
-                            <span class="oi-stack oi-4x">
-                                <i class="oi oi-stack-1x" data-icon="wifi"></i>
-                                <i class="oi oi-stack-2x text-muted" data-icon="block"></i>
+                            <span class="oi-stack oi-4x" role="img" aria-label="Offline">
+                                <i class="oi oi-stack-1x" data-icon="wifi" role="presentation" aria-hidden="true"></i>
+                                <i class="oi oi-stack-2x text-muted" data-icon="block" role="presentation" aria-hidden="true"></i>
                             </span>
                             <p>This page hasn't been saved for offline reading yet.<br/>Please check your network connection.</p>
                             <p>
-                                <a t-att-href="url_for('/event')" class="btn btn-primary o_translate_inline">Home page</a>
+                                <a t-att-href="url_for('/event')" class="btn btn-primary">Home page</a>
                                 <button onclick="history.back();" class="btn btn-secondary">Previous page</button>
                             </p>
                         </div>
@@ -87,6 +87,23 @@
                 location.reload();
             });
         </script>
+    </xpath>
+</template>
+
+<template id="website_event_track_favorite_submenu" name="Event Track: Favorite submenu" inherit_id="website_event.navbar">
+    <xpath expr="//div[@id='o_wevent_submenu_desktop']//t[@t-foreach][@t-as='submenu']" position="after">
+        <t t-set="track_count" t-value="len(event.track_ids.filtered(lambda t: t.is_reminder_on and t.is_published))"/>
+        <t t-set="option_track_wishlist" t-value="not event.is_done and is_view_active('website_event_track.agenda_topbar_wishlist')"/>
+        <li t-if="option_track_wishlist" id="event_wishlist_counter" t-att-class="'d-none' if not track_count else ''">
+            <a t-attf-href="/event/#{slug(event)}/track?search_wishlist=1"
+                class="d-inline-block text-decoration-none">
+                <i data-icon="star" class="oi oi-filled text-primary"/>
+                <span class="badge bg-secondary position-relative track_count"
+                    style="top: -10px;left: -10px;font-size: 0.7em;padding: 2px 3px;">
+                    <t t-out="track_count"/>
+                </span>
+            </a>
+        </li>
     </xpath>
 </template>
 

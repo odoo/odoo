@@ -13,14 +13,14 @@
 }
 
 .o-we-linkpopover {
-    .custom-fill-color, .custom-text-color, .custom-border, .input-group {
+    .input-group {
         label {
             width: 70px;
         }
     }
 
     .form-check-input {
-        --border-color: var(--#{$prefix}dark-border-subtle) !important;
+        --border-color: var(--dark-border-subtle) !important;
     }
 
     .form-control:focus, .form-select:focus, .form-check-input:focus {
@@ -99,25 +99,5 @@
         top: 16px;
         width: 10px;
         height: 1px;
-    }
-}
-
-.custom-border {
-    @include o-input-number-no-arrows();
-
-    input.form-control {
-        width: 35px;
-    }
-    .input-group-text {
-        padding: 0 0.35rem;
-    }
-    select.form-select {
-        width: 60px;
-    }
-}
-
-.o-we-linkpopover {
-    .o-autocomplete--dropdown-menu {
-        width: 100%;
     }
 }

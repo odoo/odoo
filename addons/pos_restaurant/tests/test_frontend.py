@@ -1,16 +1,19 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+from unittest.mock import patch
+from freezegun import freeze_time
 
 import odoo.tests
 from odoo.addons.point_of_sale.tests.common_setup_methods import setup_product_combo_items
 from odoo.addons.point_of_sale.tests.common import archive_products
+from odoo.addons.point_of_sale.tests.common import CommonPosTest
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
 from odoo import Command, fields
 import json
 from datetime import datetime, timedelta
 
 @odoo.tests.tagged('post_install', '-at_install')
-class TestFrontendCommon(TestPointOfSaleHttpCommon):
+class TestFrontendCommon(TestPointOfSaleHttpCommon, CommonPosTest):
 
     _test_user_groups = None  # FIXME list needed groups
 
@@ -32,6 +35,7 @@ class TestFrontendCommon(TestPointOfSaleHttpCommon):
         })
 
         main_company = cls.env.company
+        cls.env.user.company_ids = main_company
         test_sale_journal_2 = cls.env['account.journal'].create({
             'name': 'Sales Journal - Test2',
             'code': 'TSJ2',
@@ -271,7 +275,6 @@ class TestFrontend(TestFrontendCommon):
         self.assertEqual(order4.customer_count, 2)
         self.pos_config.write({
             'preparation_printer_ids': False,
-            'other_devices': False,
         })
         self.start_pos_tour('test_edit_payments_with_tip')
         edited_orders = self.env['pos.order'].search([], limit=2)
@@ -342,6 +345,10 @@ class TestFrontend(TestFrontendCommon):
         self.assertEqual(len(order), 1)
         # Verify whether the two courses have different timestamps
         self.assertNotEqual(order.course_ids[0].fired_date, order.course_ids[1].fired_date)
+        # A later sync of a fired course without a date keeps the original one
+        fired_date = order.course_ids[0].fired_date
+        order.course_ids[0].write({'fired': True, 'fired_date': False})
+        self.assertEqual(order.course_ids[0].fired_date, fired_date)
 
     def test_user_on_residual_order(self):
         self.pos_config.write({'preparation_printer_ids': False})
@@ -498,8 +505,6 @@ class TestFrontend(TestFrontendCommon):
             'preparation_printer_ids': [Command.set([preparation_printer.id])],
             'receipt_printer_ids': [Command.set([receipt_printer.id])],
             'iface_print_auto': True,
-            'other_devices': True,
-            'preparation_devices': True,
         })
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('test_fast_payment_validation_from_restaurant_product_screen_with_automatic_receipt_printing')
@@ -521,7 +526,6 @@ class TestFrontend(TestFrontendCommon):
             'fast_payment_method_ids': [(6, 0, self.bank_payment_method.ids)],
             'use_order_printer': True,
             'preparation_printer_ids': [Command.set(pos_printer.ids)],
-            'other_devices': True,
         })
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('test_fast_payment_validation_from_restaurant_product_screen_without_automatic_receipt_printing')
@@ -585,6 +589,24 @@ class TestFrontend(TestFrontendCommon):
         last_order = self.pos_config.current_session_id.order_ids[0]
         self.assertEqual(order.state, "cancel")
         self.assertEqual(len(last_order.lines), 0)
+
+    def test_release_table_clears_timer_badge(self):
+        self.pos_config.with_user(self.pos_user).open_ui()
+        table = self.env['restaurant.table'].search([
+            ('floor_id', '=', self.main_floor.id),
+            ('table_number', '=', 4),
+        ], limit=1)
+        # Backdate the order create date to show the timer badge.
+        with (freeze_time('2026-08-15'), patch.object(self.env.cr, 'now', lambda: fields.Datetime.to_datetime("2026-08-15 11:00:00"))):
+            self.create_backend_pos_order({
+                'pos_config': self.pos_config,
+                'order_data': {
+                    'config_id': self.pos_config.id,
+                    'table_id': table.id,
+                    'date_order': fields.Datetime.now(),
+                },
+            })
+        self.start_pos_tour('test_release_table_clears_timer_badge')
 
     def test_combo_synchronisation(self):
         """This test checks that when a combo line is set as dirty, the parent combo line is also set as dirty.
@@ -846,3 +868,7 @@ class TestFrontend(TestFrontendCommon):
         })
         self.pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('ServiceFeeRefundTour', login="pos_admin")
+
+    def test_table_merging_with_pos_user(self):
+        self.pos_config.with_user(self.pos_user).open_ui()
+        self.start_pos_tour('test_table_merging_with_pos_user')

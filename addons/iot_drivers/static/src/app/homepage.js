@@ -116,7 +116,7 @@ export class Homepage extends Component {
                         <div
                             class="btn btn-sm btn-secondary"
                             t-on-click="this.toggleAdvanced"
-                            t-esc="this.store.advanced() ? 'Show less' : 'Show more'"
+                            t-out="this.store.advanced() ? 'Show less' : 'Show more'"
                         />
                         <div class="d-flex align-items-center justify-content-center btn btn-sm btn-primary" t-on-click="this.restartOdooService">
                             <i class="oi oi-fw me-1" t-att-data-icon="'power_settings_new'" aria-hidden="true"></i> Restart
@@ -173,7 +173,7 @@ export class Homepage extends Component {
                 <FooterButtons />
                 <div class="d-flex justify-content-center gap-2 mt-2" t-if="!this.store.base().is_access_point_up">
                     <a href="https://www.odoo.com/fr_FR/help" target="_blank" class="link-primary">Help</a>
-                    <a href="https://www.odoo.com/documentation/latest/applications/general/iot.html" target="_blank" class="link-primary">Documentation</a>
+                    <a href="/web/documentation/applications/general/iot.html" target="_blank" class="link-primary">Documentation</a>
                 </div>
             </div>
         </div>

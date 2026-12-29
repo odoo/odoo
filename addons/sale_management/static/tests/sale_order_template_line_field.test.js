@@ -1,8 +1,8 @@
-import { defineMailModels } from '@mail/../tests/mail_test_helpers';
 import { expect, test } from '@odoo/hoot';
 import { queryAllTexts } from '@odoo/hoot-dom';
 import { saleManagementModels } from '@sale_management/../tests/sale_management_test_helpers';
 import {
+    clickCancel,
     clickSave,
     contains,
     defineModels,
@@ -91,7 +91,7 @@ class SaleOrderTemplate extends saleManagementModels.SaleOrderTemplate {
     ];
     _views = {
         form: `
-            <form>
+            <form js_class="sale_order_template_form">
                 <field
                     name="sale_order_template_line_ids"
                     widget="so_template_line_o2m"
@@ -104,8 +104,25 @@ class SaleOrderTemplate extends saleManagementModels.SaleOrderTemplate {
                             <create name="add_note_control" string="Add a note" context="{'default_display_type': 'line_note'}"/>
                         </control>
                         <field name="sequence" widget="handle"/>
-                        <field name="name"/>
-                        <field name="product_uom_qty"/>
+                        <column name="product_and_description">
+                            <field name="name" invisible="not display_type"/>
+                            <field name="label" invisible="display_type"/>
+                        </column>
+                        <column name="sotl_qty">
+                            <field name="product_uom_qty" invisible="display_type"/>
+                            <field
+                                name="section_qty"
+                                invisible="display_type not in ('line_section', 'line_subsection')"
+                                class="fw-normal text-muted"
+                            />
+                        </column>
+                        <column name="sotl_uom">
+                            <field name="product_uom_id" invisible="display_type"/>
+                            <field
+                                name="section_uom_id"
+                                invisible="display_type not in ('line_section', 'line_subsection')"
+                            />
+                        </column>
                         <field name="display_type" column_invisible="1"/>
                         <field name="is_optional" column_invisible="1"/>
                         <field name="collapse_prices" column_invisible="1"/>
@@ -117,8 +134,7 @@ class SaleOrderTemplate extends saleManagementModels.SaleOrderTemplate {
     };
 }
 
-defineModels({ SaleOrderTemplateLine, SaleOrderTemplate });
-defineMailModels();
+defineModels({ ...saleManagementModels, SaleOrderTemplateLine, SaleOrderTemplate });
 
 const EXPECTED_LINE_RECORDS = [
     "r1",
@@ -175,7 +191,9 @@ test("drag and drop regular template lines inside optional section resets some f
         resId: 1,
     });
 
-    expect(queryAllTexts('.o_data_row .o_list_text')).toEqual(EXPECTED_LINE_RECORDS);
+    expect(queryAllTexts(".o_data_row td[name=product_and_description]")).toEqual(
+        EXPECTED_LINE_RECORDS
+    );
 
     await contains('.o_data_row:contains(Sec4-r1):first .o_row_handle').dragAndDrop('.o_data_row:contains(Sec3-sub2):first');
     await contains('.o_data_row:contains(Sec3-sub2-r1):first .o_row_handle').dragAndDrop('.o_data_row:contains(Sec4-sub1):first');
@@ -220,7 +238,9 @@ test("Moving Optional Sections to include some template lines should set quantit
         resId: 1,
     });
 
-    expect(queryAllTexts('.o_data_row .o_list_text')).toEqual(EXPECTED_LINE_RECORDS);
+    expect(queryAllTexts(".o_data_row td[name=product_and_description]")).toEqual(
+        EXPECTED_LINE_RECORDS
+    );
 
     await contains('.o_data_row:contains(Sec4):first .o_row_handle').dragAndDrop('.o_data_row:contains(Sec3-r2):first');
     await clickSave();
@@ -270,7 +290,9 @@ test("Moving Optional Sections to exclude some template lines should set quantit
         resId: 1,
     });
 
-    expect(queryAllTexts('.o_data_row .o_list_text')).toEqual(EXPECTED_LINE_RECORDS);
+    expect(queryAllTexts(".o_data_row td[name=product_and_description]")).toEqual(
+        EXPECTED_LINE_RECORDS
+    );
 
     await contains('.o_data_row:contains(Sec3):first .o_row_handle').dragAndDrop('.o_data_row:contains(Sec4):first');
     await clickSave();
@@ -284,7 +306,9 @@ test("Can't mark section hidden if optional and vice versa", async () => {
         resId: 1,
     });
 
-    expect(queryAllTexts(".o_data_row .o_list_text")).toEqual(EXPECTED_LINE_RECORDS);
+    expect(queryAllTexts(".o_data_row td[name=product_and_description]")).toEqual(
+        EXPECTED_LINE_RECORDS
+    );
 
     await contains(".o_data_row:contains(Sec1) .o_list_section_options button").click();
     expect(".o-dropdown-item:contains(Set Optional)").toHaveClass("disabled", {
@@ -325,7 +349,9 @@ test("Setting section optional should reset some fields", async () => {
         resId: 1,
     });
 
-    expect(queryAllTexts(".o_data_row .o_list_text")).toEqual(EXPECTED_LINE_RECORDS);
+    expect(queryAllTexts(".o_data_row td[name=product_and_description]")).toEqual(
+        EXPECTED_LINE_RECORDS
+    );
 
     await contains(".o_data_row:contains(Sec3-sub2) .o_list_section_options button").click();
     await contains(".o-dropdown-item:contains(Hide Composition)").click();
@@ -377,7 +403,9 @@ test("Unsetting optional section should reset quantity", async () => {
         resId: 1,
     });
 
-    expect(queryAllTexts(".o_data_row .o_list_text")).toEqual(EXPECTED_LINE_RECORDS);
+    expect(queryAllTexts(".o_data_row td[name=product_and_description]")).toEqual(
+        EXPECTED_LINE_RECORDS
+    );
 
     expect(".o_data_row:contains(Sec3-r1)").toHaveClass("text-primary", {
         message: "Line under optional section should be text-primary",
@@ -416,7 +444,9 @@ test("Drag and drop optional subsection under hidden section resets its optional
         resId: 1,
     });
 
-    expect(queryAllTexts(".o_data_row .o_list_text")).toEqual(EXPECTED_LINE_RECORDS);
+    expect(queryAllTexts(".o_data_row td[name=product_and_description]")).toEqual(
+        EXPECTED_LINE_RECORDS
+    );
 
     await contains(".o_data_row:contains(Sec3-sub1):first .o_row_handle").dragAndDrop(
         ".o_data_row:contains(Sec3):first"
@@ -424,4 +454,189 @@ test("Drag and drop optional subsection under hidden section resets its optional
 
     await clickSave();
     expect.verifySteps(["web_save"]);
+});
+
+test.tags("desktop");
+test("Editing a subsection's quantity applies the ratio to its line and recomputes its price", async () => {
+    SaleOrderTemplateLine._records.find((record) => record.name === "Sec3-sub2").section_qty = 2;
+    SaleOrderTemplateLine._records.find(
+        (record) => record.name === "Sec3-sub2-r1"
+    ).product_uom_qty = 3;
+
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        const commands = args[1].sale_order_template_line_ids;
+
+        expect(commands.find((c) => c[1] === 10)[2]).toEqual(
+            { section_qty: 4 },
+            {
+                message: "The subsection's own quantity change should be saved",
+            }
+        );
+        expect(commands.find((c) => c[1] === 11)[2]).toEqual(
+            { product_uom_qty: 6 },
+            {
+                message: "Subsections lines quantity should be saved",
+            }
+        );
+    });
+
+    await mountView({
+        type: "form",
+        resModel: "sale.order.template",
+        resId: 1,
+    });
+
+    expect(queryAllTexts(".o_data_row td[name=product_and_description]")).toEqual(
+        EXPECTED_LINE_RECORDS
+    );
+
+    await contains(".o_data_row:contains(Sec3-sub2):first [name=product_and_description]").click();
+    await contains(".o_selected_row [name=section_qty] input", { visible: false }).edit("4");
+    await clickSave();
+
+    expect.verifySteps(["web_save"]);
+});
+
+test.tags("desktop");
+test("Editing a section's quantity applies the ratio to its template lines", async () => {
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        expect(args[1].sale_order_template_line_ids.sort((c1, c2) => c1[1] - c2[1])).toEqual([
+            [1, 12, { section_qty: 2 }],
+            [1, 13, { product_uom_qty: 2 }],
+            [1, 14, { section_qty: 2 }],
+            [1, 15, { product_uom_qty: 2 }],
+        ]);
+    });
+
+    await mountView({ type: "form", resModel: "sale.order.template", resId: 1 });
+
+    await contains(".o_data_row:contains(Sec4):first [name=product_and_description]").click();
+    await contains(".o_selected_row [name=section_qty] input", { visible: false }).edit("2", {
+        confirm: "blur",
+    });
+    await clickSave();
+
+    expect.verifySteps(["web_save"]);
+});
+
+test.tags("desktop");
+test("Changing a section's UoM applies the factor to its template lines", async () => {
+    await mountView({ type: "form", resModel: "sale.order.template", resId: 1 });
+
+    await contains(".o_data_row:contains(Sec4):first [name=product_and_description]").click();
+    await contains(".o_selected_row [name=section_uom_id] input", { visible: false }).click();
+    await contains(".o-autocomplete--dropdown-item:contains(Dozens)").click();
+
+    expect(".o_data_row:contains(Sec4-r1) td[name=sotl_qty]").toHaveText("12.00");
+    expect(".o_data_row:contains(Sec4-sub1):first td[name=sotl_qty]").toHaveText("12.00");
+    expect(".o_data_row:contains(Sec4-sub1-r1) td[name=sotl_qty]").toHaveText("12.00");
+});
+
+test.tags("desktop");
+test("Notes inside a section keep their values when the section's quantity changes", async () => {
+    SaleOrderTemplateLine._records.push({
+        id: 16,
+        name: "Sec3-note",
+        sequence: 7,
+        display_type: "line_note",
+        product_uom_qty: 0,
+    });
+
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        expect(args[1].sale_order_template_line_ids.map((c) => c[1])).not.toInclude(16, {
+            message: "Sec3-note shouldn't be impacted",
+        });
+    });
+
+    await mountView({ type: "form", resModel: "sale.order.template", resId: 1 });
+
+    await contains(".o_data_row:contains(Sec3):first [name=product_and_description]").click();
+    await contains(".o_selected_row [name=section_qty] input", { visible: false }).edit("2", {
+        confirm: "blur",
+    });
+    await clickSave();
+
+    expect.verifySteps(["web_save"]);
+});
+
+test.tags("desktop");
+test("Editing the quantity of a section without template lines only updates the section", async () => {
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        expect(args[1].sale_order_template_line_ids).toEqual([[1, 3, { section_qty: 2 }]]);
+    });
+
+    await mountView({ type: "form", resModel: "sale.order.template", resId: 1 });
+
+    await contains(".o_data_row:contains(Sec1):first [name=product_and_description]").click();
+    await contains(".o_selected_row [name=section_qty] input", { visible: false }).edit("2", {
+        confirm: "blur",
+    });
+    await clickSave();
+
+    expect.verifySteps(["web_save"]);
+});
+
+test.tags("desktop");
+test("Editing a section's quantity also applies the ratio to unsaved template lines", async () => {
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        const commands = args[1].sale_order_template_line_ids;
+
+        expect(commands.find((c) => c[1] === 15)[2]).toEqual({ product_uom_qty: 3 });
+        const newLine = commands.find((c) => c[0] === 0)[2];
+        expect(newLine.product_uom_qty).toBe(3);
+    });
+
+    await mountView({ type: "form", resModel: "sale.order.template", resId: 1 });
+
+    // New lines are appended to the last subsection (Sec4-sub1)
+    await contains("button:contains(Add a line)").click();
+    await contains(".o_selected_row [name=label] textarea").edit("New line", { confirm: false });
+    await contains(".o_data_row:contains(Sec4-sub1):first [name=product_and_description]").click();
+    await contains(".o_selected_row [name=section_qty] input", { visible: false }).edit("3", {
+        confirm: "blur",
+    });
+    await clickSave();
+
+    expect.verifySteps(["web_save"]);
+});
+
+test.tags("desktop");
+test("Changing a section's UoM to an incompatible one doesn't change its template lines", async () => {
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        expect(args[1].sale_order_template_line_ids).toEqual([[1, 10, { section_uom_id: 3 }]]);
+    });
+
+    await mountView({ type: "form", resModel: "sale.order.template", resId: 1 });
+
+    await contains(".o_data_row:contains(Sec3-sub2):first [name=product_and_description]").click();
+    await contains(".o_selected_row [name=section_uom_id] input", { visible: false }).click();
+    await contains(".o-autocomplete--dropdown-item:contains(kg)").click();
+    await clickSave();
+
+    expect.verifySteps(["web_save"]);
+});
+
+test.tags("desktop");
+test("Discarding a section's quantity change restores its template lines", async () => {
+    onRpc("web_save", () => expect.step("web_save"));
+
+    await mountView({ type: "form", resModel: "sale.order.template", resId: 1 });
+
+    await contains(".o_data_row:contains(Sec3-sub2):first [name=product_and_description]").click();
+    await contains(".o_selected_row [name=section_qty] input", { visible: false }).edit("4", {
+        confirm: "blur",
+    });
+    expect(".o_data_row:contains(Sec3-sub2-r1) td[name=sotl_qty]").toHaveText("4.00");
+
+    await clickCancel();
+
+    expect(".o_data_row:contains(Sec3-sub2-r1) td[name=sotl_qty]").toHaveText("1.00");
+    expect(".o_data_row:contains(Sec3-sub2):first td[name=sotl_qty]").toHaveText("1.00");
+    expect.verifySteps([]);
 });

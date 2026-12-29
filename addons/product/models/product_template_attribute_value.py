@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from itertools import islice
 from random import randint
 
 from odoo import api, fields, models, tools, _
@@ -53,7 +54,7 @@ class ProductTemplateAttributeValue(models.Model):
         relation='product_template_attribute_excluded_value_ids_rel',
         column1='product_template_attribute_value_id',
         column2='excluded_product_template_attribute_value_id',
-        domain="[('product_tmpl_id', '=', product_tmpl_id), ('attribute_line_id', '!=', attribute_line_id), ('ptav_active', '=', True)]",
+        ui_domain="[('product_tmpl_id', '=', product_tmpl_id), ('attribute_line_id', '!=', attribute_line_id), ('ptav_active', '=', True)]",
     )
 
     # related fields: product template and product attribute
@@ -94,7 +95,32 @@ class ProductTemplateAttributeValue(models.Model):
             # Force write on this relation from `product.product` to properly
             # trigger `_compute_combination_indices`.
             raise UserError(_("You cannot update related variants from the values. Please update related values from the variants."))
-        return super().create(vals_list)
+        # Reuse an archived value with the same (line, value) pair instead
+        # of inserting a new row that would hit the unique constraint
+        lines = self.env['product.template.attribute.line'].browse(
+            {vals['attribute_line_id'] for vals in vals_list if vals.get('attribute_line_id')},
+        )
+        archived_ptavs = {
+            (ptav.attribute_line_id.id, ptav.product_attribute_value_id.id): ptav
+            for ptav in lines.product_template_value_ids
+            if not ptav.ptav_active
+        }
+        if not archived_ptavs:
+            return super().create(vals_list)
+        activated = self.env['product.template.attribute.value']
+        to_create = []
+        for value in vals_list:
+            vals = dict(value, ptav_active=True)
+            archived = archived_ptavs.pop(
+                (vals.pop('attribute_line_id', 0), vals.pop('product_attribute_value_id', 0)),
+                None,
+            )
+            if archived:
+                archived.write(vals)
+                activated += archived
+            else:
+                to_create.append(value)
+        return activated + super().create(to_create)
 
     def write(self, vals):
         values = vals
@@ -135,8 +161,9 @@ class ProductTemplateAttributeValue(models.Model):
         (on a variant that can't be deleted, on a sales order line, ...).
         """
         # Directly remove the values from the variants for lines that had single
-        # value (counting also the values that are archived).
-        single_values = self.filtered(lambda ptav: len(ptav.attribute_line_id.product_template_value_ids) == 1)
+        # value (ignoring the archived values that are on no variant, even
+        # archived, as otherwise the last variant and its template get deleted).
+        single_values = self.filtered(lambda ptav: ptav._are_other_values_of_line_archived_and_unused())
         for ptav in single_values:
             ptav.ptav_product_variant_ids.write({
                 'product_template_attribute_value_ids': [Command.unlink(ptav.id)],
@@ -194,6 +221,17 @@ class ProductTemplateAttributeValue(models.Model):
         only_active = all(ptav.ptav_active for ptav in self)
         return self.filtered(lambda ptav: not ptav._is_from_single_value_line(only_active))
 
+    def _are_other_values_of_line_archived_and_unused(self):
+        """Return whether the other values of the line of `self` are all
+        archived and on no variant, including the archived variants.
+        """
+        self.ensure_one()
+        other_values = self.attribute_line_id.product_template_value_ids - self
+        return not (
+            other_values._only_active()
+            or other_values.with_context(active_test=False).ptav_product_variant_ids
+        )
+
     def _is_from_single_value_line(self, only_active=True):
         """Return whether `self` is from a single value line, counting also
         archived values if `only_active` is False.
@@ -201,7 +239,8 @@ class ProductTemplateAttributeValue(models.Model):
         self.ensure_one()
         all_values = self.attribute_line_id.product_template_value_ids
         if only_active:
-            all_values = all_values._only_active()
+            active_values = (v for v in all_values if v.ptav_active)
+            return len(list(islice(active_values, 2))) == 1
         return len(all_values) == 1
 
     @api.readonly

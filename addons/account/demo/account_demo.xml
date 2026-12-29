@@ -5,7 +5,7 @@
             <field name="group_ids" eval="[(3, ref('account.group_account_manager'))]"/>
         </record>
 
-        <record id="base.default_user_regular_group" model="res.groups">
+        <record id="base.default_user_group" model="res.groups">
             <field name="implied_ids" eval="[(4, ref('account.group_account_manager'))]"/>
         </record>
     </data>
@@ -35,14 +35,14 @@
         <function model="account.chart.template" name="try_loading">
             <value eval="[]"/>
             <value>generic_coa</value>
-            <value model="res.company" search="[('partner_id.country_id.code', '=', False)]"/>
+            <value model="res.company" search="[('partner_id.country_id.code', '=', False), ('chart_template', '=', False)]"/>
             <value name="install_demo" eval="True"/>
         </function>
 
         <function model="account.chart.template" name="try_loading">
             <value eval="[]"/>
             <value>generic_coa</value>
-            <value model="res.company" eval="obj().env.ref('base.main_company')"/>
+            <value model="res.company" search="[('id', '=', ref('base.main_company')), ('chart_template', '=', False)]"/>
             <value name="install_demo" eval="True"/>
         </function>
 

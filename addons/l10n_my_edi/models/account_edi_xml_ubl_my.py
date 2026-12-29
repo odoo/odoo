@@ -327,7 +327,7 @@ class AccountEdiXmlUBLMyInvoisMY(models.AbstractModel):
             'cac:Contact': {
                 'cbc:ID': {'_text': partner.id},
                 'cbc:Name': {'_text': partner.name},
-                'cbc:Telephone': {'_text': self._l10n_my_edi_get_formatted_phone_number(partner.phone)},
+                'cbc:Telephone': {'_text': self._l10n_my_edi_get_formatted_phone_number(partner)},
                 'cbc:ElectronicMail': {'_text': partner.email},
             } if role != 'delivery' else None,
         }
@@ -351,8 +351,8 @@ class AccountEdiXmlUBLMyInvoisMY(models.AbstractModel):
     def _add_myinvois_document_header_nodes(self, document_node, vals):
         def _get_original_document_id(original_document):
             if vals['document_type_code'] in {'02', '03', '04', '12', '13', '14'} and original_document:
-                if original_document.myinvois_file_id:
-                    decoded_vals = self._l10n_my_edi_decode_myinvois_attachment(original_document.myinvois_file_id)
+                if original_document.myinvois_file:
+                    decoded_vals = self._l10n_my_edi_decode_myinvois_attachment(original_document.myinvois_file)
                     return decoded_vals.get('original_document_id')
                 original_invoice = original_document.invoice_ids[:1]
                 if vals['document_type_code'] in {'12', '13', '14'} and original_invoice.ref:
@@ -539,11 +539,11 @@ class AccountEdiXmlUBLMyInvoisMY(models.AbstractModel):
         if record and record.name:
             line_name = record.name and record.name.replace('\n', ' ')
         else:
-            line_name = vals['base_line']['line_name']
-        if line_name:
-            line_node['cac:Item']['cbc:Description']['_text'] = line_name
-            if not line_node['cac:Item']['cbc:Name']['_text']:
-                line_node['cac:Item']['cbc:Name']['_text'] = line_name
+            line_name = vals['base_line'].get('line_name', '')
+        if line_name and not line_node['cac:Item']['cbc:Name']['_text']:
+            line_node['cac:Item']['cbc:Name']['_text'] = line_name
+        # The item description (DescriptionOfProductOrService) is mandatory in MyInvois.
+        line_node['cac:Item']['cbc:Description']['_text'] = line_name or line_node['cac:Item']['cbc:Name']['_text']
 
         # When the invoice is sent for the general public (refunding an order in a consolidated invoice/...) the item code
         # must be fixed to 004 (consolidated invoice) even if the product has something else set.
@@ -582,7 +582,7 @@ class AccountEdiXmlUBLMyInvoisMY(models.AbstractModel):
             phone_number = partner.phone
             # 'NA' is a valid value in some cases, e.g. consolidated invoices.
             if phone_number != 'NA':
-                phone = self._l10n_my_edi_get_formatted_phone_number(phone_number)
+                phone = self._l10n_my_edi_get_formatted_phone_number(partner)
                 if E_164_REGEX.match(phone) is None:
                     self._l10n_my_edi_make_validation_error(constraints, 'phone_number_format', partner_type, partner.display_name)
             elif not phone_number:
@@ -638,6 +638,11 @@ class AccountEdiXmlUBLMyInvoisMY(models.AbstractModel):
             self._l10n_my_edi_make_validation_error(constraints, 'missing_general_public', vals['customer'].id, vals['customer'].name)
         if is_general_public and any(code != '004' for code in line_classification_codes):
             self._l10n_my_edi_make_validation_error(constraints, 'general_public_requires_004', vals['customer'].id, vals['customer'].name)
+
+        # MyInvois limits the InternalID to 50 characters.
+        document_id = vals['document_node']['cbc:ID']['_text']
+        if document_id and len(document_id) > 50:
+            self._l10n_my_edi_make_validation_error(constraints, 'document_id_too_long', vals['myinvois_document'].id, vals['myinvois_document'].display_name)
 
         return constraints
 
@@ -710,12 +715,16 @@ class AccountEdiXmlUBLMyInvoisMY(models.AbstractModel):
                 "TIN 'EI00000000010' (General Public / Consolidated e-Invoice) with BRN/NRIC of 'NA' requires "
                 "classification code '004' on every invoice line."
             ),
+            'document_id_too_long': self.env._(
+                'The "Bill Reference" for %(invoice_name)s exceeds the maximum limit of 50 characters.',
+                invoice_name=record_name
+            ),
         }
 
         constraints[f'myinvois_{record_identifier}_{code}'] = message_mapping[code]
 
     @api.model
-    def _l10n_my_edi_decode_myinvois_attachment(self, attachment):
+    def _l10n_my_edi_decode_myinvois_attachment(self, myinvois_file):
         """ Extract data from MyInvois xml. """
         def get_node(node, xpath):
             nodes = node.xpath(xpath)
@@ -728,7 +737,7 @@ class AccountEdiXmlUBLMyInvoisMY(models.AbstractModel):
 
         vals = {}
         try:
-            root = etree.fromstring(attachment.raw.content)
+            root = etree.fromstring(myinvois_file.content)
             invoice_id_node = get_node(root, "//*[local-name()='Invoice']/*[local-name()='ID']")
         except etree.XMLSyntaxError:
             # Not an xml
@@ -818,9 +827,10 @@ class AccountEdiXmlUBLMyInvoisMY(models.AbstractModel):
         return prepaid_amount
 
     @api.model
-    def _l10n_my_edi_get_formatted_phone_number(self, number):
+    def _l10n_my_edi_get_formatted_phone_number(self, partner):
         # the phone number MUST follow the E.164 format.
-        # Don't try to reformat too much, we don't want to risk messing it up
+        # fall back to the phone for when it is 'NA'
+        number = partner.phone_sanitized or partner.phone
         if not number:
             return ''  # This wouldn't happen in the file as it's caught in the validation errors, but the vals are exported before these checks are done.
         return number.replace(' ', '').replace('(', '').replace(')', '').replace('-', '')

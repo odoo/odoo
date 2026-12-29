@@ -20,7 +20,7 @@ registry.category("web_tour.tours").add("blog_tags", {
             trigger: ":iframe h1.o_wblog_post_name",
         },
         ...clickOnEditAndWaitEditMode(),
-        ...clickOnSnippet("#o_wblog_post_top .o_wblog_post_page_cover"),
+        ...clickOnSnippet("#o_wblog_post_main"),
         {
             content: "Open tag dropdown",
             trigger: "[data-label='Tags'] button.o_select_menu_toggler",
@@ -37,7 +37,7 @@ registry.category("web_tour.tours").add("blog_tags", {
         },
         {
             content: "Verify tag appears in options",
-            trigger: "[data-label='Tags'] table input[data-name='testtag']",
+            trigger: "[data-label='Tags'] table .o_hb_list_readonly_item[data-name='testtag']",
         },
         ...clickOnSave(),
         {
@@ -45,16 +45,17 @@ registry.category("web_tour.tours").add("blog_tags", {
             trigger: ":iframe #o_wblog_post_content .badge:contains('testtag')",
         },
         ...clickOnEditAndWaitEditMode(),
-        ...clickOnSnippet("#o_wblog_post_top .o_wblog_post_page_cover"),
+        ...clickOnSnippet("#o_wblog_post_main"),
         {
             content: "Remove tag",
             trigger:
-                "[data-label='Tags'] table tr:has(input[data-name='testtag']) button[data-icon='remove']",
+                "[data-label='Tags'] table tr:has(.o_hb_list_readonly_item[data-name='testtag']) button[data-icon='remove']",
             run: "click",
         },
         {
             content: "Verify tag does not appear in options anymore",
-            trigger: "[data-label='Tags'] table:not(:has(input[data-name='testtag']))",
+            trigger:
+                "[data-label='Tags'] table:not(:has(.o_hb_list_readonly_item[data-name='testtag']))",
         },
         ...clickOnSave(),
         {
@@ -73,13 +74,13 @@ registry.category("web_tour.tours").add("blog_tags", {
             trigger: ":iframe html[data-view-xmlid='website_blog.blog_post_short']",
         },
         {
-            content: "Click on the adventure tag",
-            trigger: ":iframe a[href^='/blog/tag/adventure'].o_post_link_js_loaded",
+            content: "Click on 'Tour Tag 1'",
+            trigger: ":iframe a[href^='/blog/tag/tour-tag-1-'].o_post_link_js_loaded",
             run: "click",
         },
         {
             content: "Verify we are still on the backend",
-            trigger: ":iframe span:contains(adventure) i[data-icon='sell']",
+            trigger: ":iframe .o_filter_tag:contains('Tour Tag 1') i[data-icon='sell']",
         },
     ],
 });

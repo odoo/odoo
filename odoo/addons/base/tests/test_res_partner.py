@@ -24,7 +24,7 @@ SAMPLES = [
 
 
 @tagged('res_partner')
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestPartner(TransactionCaseWithUserDemo):
 
     @contextmanager
@@ -239,6 +239,18 @@ class TestPartner(TransactionCaseWithUserDemo):
         self.assertEqual(first_child.lang, 'de_DE')
         self.assertEqual(second_child.lang, 'fr_FR')
 
+    def test_create_ignores_default_user_ids(self):
+        """ default_user_ids is meant for other models (e.g. the 'All Tasks'
+        action), creating a partner with it must not re-link the user. """
+        user = self.user_demo
+        user_partner = user.partner_id
+        partner_id, _name = self.env['res.partner'].with_context(
+            default_user_ids=[Command.link(user.id)],
+        ).name_create('Imported Customer')
+        partner = self.env['res.partner'].browse(partner_id)
+        self.assertFalse(partner.user_ids)
+        self.assertEqual(user.partner_id, user_partner)
+
     def test_name_create(self):
         res_partner = self.env['res.partner']
         for text, expected_name, expected_mail in SAMPLES:
@@ -451,7 +463,7 @@ class TestPartner(TransactionCaseWithUserDemo):
 
 
 @tagged('res_partner', 'res_partner_address')
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestPartnerAddressCompany(TransactionCase):
 
     @classmethod
@@ -1169,6 +1181,27 @@ class TestPartnerAddressCompany(TransactionCase):
         self.env["res.country"].invalidate_model()
         self.assertEqual(before, partner._display_address().strip())
 
+    def test_display_address_country_format(self):
+        """ The default format puts the postcode before the locality, countries that do it
+        differently have a format of their own. """
+        Partner = self.env["res.partner"]
+        for country_xmlid, state_xmlid, zip_code, city, expected in [
+            ("base.cz", False, "102 00", "Praha", "Street 1\n102 00 Praha\nCzech Republic"),
+            ("base.it", "base.state_it_rn", "47921", "Rimini", "Street 1\n47921 Rimini RN\nItaly"),
+            ("base.us", "base.state_us_5", "94134", "San Francisco", "Street 1\nSan Francisco CA 94134\nUnited States"),
+            ("base.za", False, "7975", "Fish Hoek", "Street 1\nFish Hoek\n7975\nSouth Africa"),
+            (False, False, "1000", "Town", "Street 1\n1000 Town"),
+        ]:
+            with self.subTest(country=country_xmlid):
+                partner = Partner.new({
+                    "street": "Street 1",
+                    "zip": zip_code,
+                    "city": city,
+                    "state_id": state_xmlid and self.env.ref(state_xmlid).id,
+                    "country_id": country_xmlid and self.env.ref(country_xmlid).id,
+                })
+                self.assertEqual(partner._display_address(), expected)
+
     def test_display_name(self):
         """ Check display_name on partner, especially with different context
         Check display_name correctly return name with context. """
@@ -1186,6 +1219,30 @@ class TestPartnerAddressCompany(TransactionCase):
             test_partner_invoice.with_context(formatted_display_name=True).display_name,
             "GhostStep \t --Invoice--",
             "Formatted display name should show parent name and type when child contact has no name",
+        )
+
+    def test_display_name_formatted_parent_not_readable(self):
+        """ A contact the user can read must get its formatted display name
+        even when a record rule hides its parent. """
+        hidden_parent = self.env['res.partner'].create({'name': 'Hidden Company', 'is_company': True})
+        child = self.env['res.partner'].create({'parent_id': hidden_parent.id, 'type': 'delivery'})
+        partner_model_id = self.env['ir.model']._get_id('res.partner')
+        self.env['ir.access'].search([('model_id', '=', partner_model_id)]).unlink()
+        self.env['ir.access'].create({
+            'name': 'Hide the parent company',
+            'model_id': partner_model_id,
+            'group_id': self.env.ref('base.group_user').id,
+            'operation': 'r',
+            'domain': [('id', '!=', hidden_parent.id)],
+        })
+        child_as_user = child.with_user(self.test_user)
+        with self.assertRaises(AccessError):
+            hidden_parent.with_user(self.test_user).check_access('read')
+
+        self.assertEqual(child_as_user.display_name, "Hidden Company, Delivery")
+        self.assertEqual(
+            child_as_user.with_context(formatted_display_name=True).display_name,
+            "Hidden Company \t --Delivery--",
         )
 
     def test_accessibility_of_company_partner_from_branch(self):
@@ -1207,6 +1264,30 @@ class TestPartnerAddressCompany(TransactionCase):
         })
         record = self.env['res.partner'].with_user(user).search([('id', '=', partner.id)])
         self.assertEqual(record.id, partner.id)
+
+    def test_commercial_field_sync_move_contact(self):
+        company_a, company_b, company_c = self.env['res.partner'].create([
+            {'name': 'Company A', 'is_company': True, 'vat': 'BECOMPANYA'},
+            {'name': 'Company B', 'is_company': True},
+            {'name': 'Company C', 'is_company': True, 'vat': 'BECOMPANYC'},
+        ])
+        contact_b = self.env['res.partner'].create({'name': 'B Employee', 'parent_id': company_b.id})
+        contact_a, contact_c = self.env['res.partner'].create([
+            {'name': 'Contact A', 'parent_id': company_a.id},
+            {'name': 'Contact C', 'parent_id': company_c.id},
+        ])
+        self.assertEqual(contact_a.vat, 'BECOMPANYA')
+
+        contact_a.parent_id = company_b
+        self.assertEqual(company_a.vat, 'BECOMPANYA')
+        self.assertFalse(company_b.vat, 'Moving a contact should not push the VAT of its previous company')
+        self.assertFalse(contact_b.vat)
+        self.assertFalse(contact_a.vat)
+
+        contact_c.parent_id = company_a
+        self.assertEqual(company_a.vat, 'BECOMPANYA')
+        self.assertEqual(company_c.vat, 'BECOMPANYC')
+        self.assertEqual(contact_c.vat, 'BECOMPANYA')
 
 
 @tagged('res_partner', 'post_install', '-at_install')
@@ -1263,7 +1344,7 @@ class TestPartnerForm(TransactionCase):
         self.assertEqual(partner.child_ids.filtered(lambda p: p.name == "Second Child").lang, 'fr_FR')
 
     def test_onchange_parent_sync_user(self):
-        company_1 = self.env['res.company'].create({'name': 'company_1'})
+        company_1 = self.add_company('base.test_company', {'name': 'company_1'})
         test_user = self.env['res.users'].create({
             'name': 'This user',
             'login': 'thisu',
@@ -1282,7 +1363,7 @@ class TestPartnerForm(TransactionCase):
 
 
 @tagged('res_partner')
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestPartnerCategory(TransactionCase):
 
     def test_name_search(self):
@@ -1290,3 +1371,51 @@ class TestPartnerCategory(TransactionCase):
         result = self.env['res.partner.category'].name_search('buggy_test')
         self.assertEqual(len(result), 1)
         self.assertEqual(result, [(category.id, category.display_name)])
+
+
+@tagged('res_partner')
+class TestPartnerBankHolderNameSync(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # a user that may rename partners but only read their bank accounts e.g salespeople
+        cls.partner_writer_group = cls.env['res.groups'].create({
+            'name': 'Can Edit Partners ',
+        })
+        cls.env['ir.access'].create({
+            'name': 'res_partner edit all (test)',
+            'model_id': cls.env['ir.model']._get_id('res.partner'),
+            'group_id': cls.partner_writer_group.id,
+            'domain': "[(1, '=', 1)]",
+            'for_read': False,
+            'for_write': True,
+            'for_create': False,
+            'for_unlink': False,
+        })
+        # test user
+        cls.test_user = new_test_user(
+            cls.env,
+            email='emp@test.mycompany.com',
+            groups='base.group_user',
+            login='partner_writer',
+        )
+        cls.test_user.group_ids = [Command.link(cls.partner_writer_group.id)]
+        cls.partner = cls.env['res.partner'].create({'name': 'Alice'})
+        cls.bank = cls.env['res.partner.bank'].create({
+            'account_number': 'BE71096123456769',
+            'partner_id': cls.partner.id,
+        })
+
+    def test_holder_name_synced_without_bank_write_access(self):
+        self.assertEqual(self.bank.holder_name, 'Alice')
+        # the user indeed has no write access on the bank account
+        with self.assertRaises(AccessError):
+            self.bank.with_user(self.test_user).holder_name = 'Mallory'
+        # renaming the partner works and propagates to the holder name
+        self.partner.with_user(self.test_user).name = 'Alice Cooper'
+        self.assertEqual(self.bank.holder_name, 'Alice Cooper')
+
+    def test_holder_name_not_synced_when_it_differs(self):
+        self.bank.holder_name = 'Alice (personal)'
+        self.partner.with_user(self.test_user).name = 'Alice Cooper'
+        self.assertEqual(self.bank.holder_name, 'Alice (personal)')

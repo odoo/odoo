@@ -1,15 +1,10 @@
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { ClassAction } from "@html_builder/core/core_builder_action_plugin";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
+import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
-import { renderToElement } from "@web/core/utils/render";
 import { ImagePositionOverlay } from "@html_builder/plugins/image/image_position_overlay";
 import { onceAllImagesLoaded } from "@website/utils/images";
-
-/**
- * @typedef { Object } CardImageOptionShared
- * @property { CardImageOptionPlugin['adaptRatio'] } adaptRatio
- */
 
 const ratiosOnlySupportedForTopBottomImage = [
     "ratio ratio-4x3",
@@ -30,13 +25,20 @@ const imageRelatedStyles = [
     "--card-img-size-h",
     "--card-img-ratio-align", // kept for compatibility
 ];
+const cardImageSelector = ".o_card_img_wrapper > .o_card_img";
 
 export class CardImageOptionPlugin extends Plugin {
     static id = "cardImageOption";
     static dependencies = ["remove", "history", "builderOptions"];
-    static shared = ["adaptRatio", "getDelta"];
+    static shared = shared(["adaptRatio", "getDelta"]);
     /** @type {import("plugins").WebsiteResources} */
     resources = {
+        clone_disabled_reason_providers: (el) => {
+            if (el.matches(cardImageSelector)) {
+                return _t("You cannot duplicate this image.");
+            }
+        },
+        properties: { predicate: cardImageSelector, removable: false },
         builder_actions: {
             SetCoverImagePositionAction,
             RemoveCoverImageAction,
@@ -115,8 +117,11 @@ export class RemoveCoverImageAction extends BuilderAction {
 }
 export class AddCoverImageAction extends BuilderAction {
     static id = "addCoverImage";
+    static dependencies = ["websiteBridge"];
     apply({ editingElement }) {
-        const imageWrapper = renderToElement("website.s_card.imageWrapper");
+        const imageWrapper = this.dependencies.websiteBridge.renderToElement(
+            "website.s_card.imageWrapper"
+        );
         editingElement.prepend(imageWrapper);
         editingElement.classList.add("o_card_img_top");
     }

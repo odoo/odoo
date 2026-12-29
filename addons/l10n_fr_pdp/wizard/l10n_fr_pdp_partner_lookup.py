@@ -13,7 +13,7 @@ class L10nFrPdpPartnerLookup(models.TransientModel):
     selected_line_id = fields.Many2one(
         comodel_name='l10n_fr_pdp.annuaire.line',
         string="Selected Line",
-        domain="[('id', 'in', available_annuaire_line_ids)]",
+        ui_domain="[('id', 'in', available_annuaire_line_ids)]",
         compute='_compute_selected_line_id',
         readonly=False,
         store=True,
@@ -29,7 +29,11 @@ class L10nFrPdpPartnerLookup(models.TransientModel):
     def action_change_pdp_endpoint(self):
         self.ensure_one()
         # Change the peppol endpoint of the partner by the selected annuaire line
-        self.partner_id.routing_endpoint = self.selected_line_id.identifier
+        if self.partner_id.routing_identifier_override:
+            scheme = self.partner_id.routing_scheme
+            self.partner_id.routing_identifier_override = f"{scheme}:{self.selected_line_id.identifier}"
+        else:
+            self.partner_id.routing_endpoint = self.selected_line_id.identifier
 
 
 class L10nFrPdpAnnuaireLine(models.TransientModel):

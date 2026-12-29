@@ -26,7 +26,7 @@ DATE_LENGTH = len(date.today().strftime(DATE_FORMAT))
 DATETIME_LENGTH = len(datetime.now().strftime(DATETIME_FORMAT))
 
 
-class BaseDate[T](Field[T | typing.Literal[False]]):
+class BaseDate[T](Field[T | typing.Literal[False], T]):
     """ Common field properties for Date and Datetime. """
 
     start_of = staticmethod(date_utils.start_of)
@@ -53,7 +53,7 @@ class BaseDate[T](Field[T | typing.Literal[False]]):
             case 'year_number':
                 return lambda value: value.year
             case 'quarter_number':
-                return lambda value: value.month // 4 + 1
+                return lambda value: (value.month - 1) // 3 + 1
             case 'month_number':
                 return lambda value: value.month
             case 'iso_week_number':
@@ -63,7 +63,7 @@ class BaseDate[T](Field[T | typing.Literal[False]]):
             case 'day_of_month':
                 return lambda value: value.day
             case 'day_of_week':
-                return lambda value: value.timetuple().tm_wday
+                return lambda value: value.isoweekday() % 7
             case 'hour_number' if self.type == 'datetime':
                 return lambda value: value.hour
             case 'minute_number' if self.type == 'datetime':
@@ -115,13 +115,16 @@ class BaseDate[T](Field[T | typing.Literal[False]]):
             sql_expr = SQL("%s::date", sql_expr)
         return sql_expr
 
-    def convert_to_column(self, value, record, values=None, validate=True):
+    def convert_to_column(self, value, record, values=None, validate=True) -> T | str | None:
         # we can write date/datetime directly using psycopg
         # except for company_dependent fields where we expect a string value
         value = self.convert_to_cache(value, record, validate=validate)
         if value and self.company_dependent:
             value = self.to_string(value)
         return value
+
+    def convert_to_write(self, value, record) -> T | typing.Literal[False]:
+        return self.convert_to_cache(value, record, validate=False) or False
 
 
 class Date(BaseDate[date]):
@@ -194,15 +197,9 @@ class Date(BaseDate[date]):
         return value.strftime(DATE_FORMAT) if value else False
 
     def convert_to_cache(self, value, records, validate=True):
-        if not value:
-            return None
-        if isinstance(value, datetime):
-            # TODO: better fix data files (crm demo data)
-            value = value.date()
-            # raise TypeError("%s (field %s) must be string or date, not datetime." % (value, self))
         return self.to_date(value)
 
-    def convert_to_export(self, value, record):
+    def convert_to_export(self, value, record) -> date | typing.Literal['']:
         return self.to_date(value) or ''
 
     def convert_to_display_name(self, value, record):
@@ -266,8 +263,8 @@ class Datetime(BaseDate[datetime]):
                 return value
             return datetime.combine(value, time.min)
 
-        # TODO: fix data files
-        return datetime.strptime(value, DATETIME_FORMAT[:len(value)-2])
+        # support providing a partial value like "2020-04"
+        return datetime.strptime(value, DATETIME_FORMAT[:len(value) - 2])
 
     # kept for backwards compatibility, but consider `from_string` as deprecated, will probably
     # be removed after V12
@@ -305,7 +302,7 @@ class Datetime(BaseDate[datetime]):
     def convert_to_cache(self, value, records, validate=True):
         return self.to_datetime(value)
 
-    def convert_to_export(self, value, record):
+    def convert_to_export(self, value, record: BaseModel) -> datetime | typing.Literal['']:
         value = self.convert_to_display_name(value, record)
         return self.to_datetime(value) or ''
 

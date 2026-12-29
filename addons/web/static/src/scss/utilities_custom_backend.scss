@@ -1,12 +1,11 @@
-///
-/// Backend Custom Utility Classes
-/// ==============================================================================
+/* Backend Custom Utility Classes
+   ============================================================================== */
 
 $utilities: map-merge(
     $utilities,
     (
-        // Limit 'text-X' classes generation.
-        // See bootstrap_review_backend.scss
+        /* Limit 'text-X' classes generation.
+           See bootstrap_review_backend.scss */
         "color": (
             property: color,
             class: text,
@@ -20,8 +19,8 @@ $utilities: map-merge(
             ),
         ),
 
-        // Disable 'bg-X' classes generation.
-        // See bootstrap_review_backend.scss
+        /* Disable 'bg-X' classes generation.
+           See bootstrap_review_backend.scss */
         "background-color": null,
 
         "width": map-merge(
@@ -32,23 +31,16 @@ $utilities: map-merge(
 );
 
 @if $enable-gradients {
-    :root {
-        --o-gradient:    #{$o-gradient};
-        --o-gradient-sm: #{$o-gradient-sm};
-        --o-gradient-lg: #{$o-gradient-lg};
-    }
-
     $utilities: map-merge(
         $utilities,
         (
-            // Override Bootstrap's single 'bg-gradient' to also expose sm/lg variants
-            // backed by the --o-gradient* CSS custom properties.
+            /* Bootstrap gives only 'bg-gradient'. This map adds 'bg-gradient-lg'. Both read --o-gradient* custom
+               properties. */
             "gradient": (
                 property: background-image,
                 class: bg,
                 values: (
                     gradient: var(--o-gradient),
-                    gradient-sm: var(--o-gradient-sm),
                     gradient-lg: var(--o-gradient-lg),
                 ),
             ),
@@ -57,30 +49,22 @@ $utilities: map-merge(
 }
 
 @if $o-enable-backdrop-blur {
-    :root {
-        --o-backdrop-blur:    #{$o-backdrop-blur};
-        --o-backdrop-blur-sm: #{$o-backdrop-blur-sm};
-        --o-backdrop-blur-lg: #{$o-backdrop-blur-lg};
-    }
-
     $utilities: map-merge(
         $utilities,
         (
-            // Backdrop blur utility classes backed by --o-backdrop-blur* CSS custom properties.
+            /* The backdrop-blur utility class reads the --o-backdrop-blur custom property. */
             "backdrop-blur": (
                 property: backdrop-filter,
                 class: backdrop-blur,
                 values: (
                     null: var(--o-backdrop-blur),
-                    sm: var(--o-backdrop-blur-sm),
-                    lg: var(--o-backdrop-blur-lg),
                 ),
             ),
         )
     );
 }
 
-// Generate paddings print classes.
+/* Generate paddings print classes. */
 @each $-padding-type in ("padding", "padding-x", "padding-y", "padding-top", "padding-end", "padding-bottom", "padding-start") {
     $utilities: map-merge(
         $utilities,
@@ -89,4 +73,3 @@ $utilities: map-merge(
         )
     );
 }
-

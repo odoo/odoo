@@ -2,7 +2,7 @@
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 MERCHANT_NAME_MM = 'ကုမ္ပဏီ'
 MERCHANT_CITY_MM = 'ရန်ကုန်'
@@ -17,7 +17,7 @@ class TestL10nMMEmvQrCode(AccountTestInvoicingCommon):
     @AccountTestInvoicingCommon.setup_country('mm')
     def setUpClass(cls):
         super().setUpClass()
-        cls.company_data['company'].qr_code = True
+        cls.company_data['company'].display_qr_code = True
         cls.company_data['company'].partner_id.update({
             'country_id': cls.env.ref('base.mm').id,
             'city': 'Yangon',
@@ -50,15 +50,32 @@ class TestL10nMMEmvQrCode(AccountTestInvoicingCommon):
         })
 
     def _get_qr_vals(self, free_communication='INV/TEST/0001'):
-        self.emv_qr_invoice.qr_code_method = 'emv_qr'
         return self.emv_qr_invoice.partner_bank_id._get_qr_vals(
-            qr_method=self.emv_qr_invoice.qr_code_method,
+            qr_method='emv_qr',
             amount=self.emv_qr_invoice.amount_residual,
             currency=self.emv_qr_invoice.currency_id,
             debtor_partner=self.emv_qr_invoice.partner_id,
             free_communication=free_communication,
             structured_communication=self.emv_qr_invoice.payment_reference,
         )
+
+    def test_emv_qr_settings_company_holder(self):
+        """ The QR settings follow the company owning the bank account """
+        company = self.company_data['company']
+        # Bank account owned by the company.
+        company_bank = self.env['res.partner.bank'].create({
+            'account_number': '1111111111',
+            'partner_id': company.partner_id.id,
+        })
+
+        # QR codes enabled on the company: its bank account shows the QR settings.
+        company.display_qr_code = True
+        self.assertTrue(company_bank.company_qr_code)
+
+        # QR codes disabled on the company: its bank account hides the QR settings.
+        company.display_qr_code = False
+        company_bank.invalidate_recordset(['company_qr_code'])
+        self.assertFalse(company_bank.company_qr_code)
 
     def test_emv_qr_vals(self):
         qr_vals = self._get_qr_vals()
@@ -102,13 +119,11 @@ class TestL10nMMEmvQrCode(AccountTestInvoicingCommon):
         self.assertIn('62290525INV/2026/00001/A-VERY-LON', qr_vals)
 
     def test_emv_qr_code_generation_errors(self):
-        self.emv_qr_invoice.qr_code_method = 'emv_qr'
         self.emv_qr_invoice._generate_qr_code()
 
-        # Using an invoice currency other than MMK should fail
+        # Using an invoice currency other than MMK: no QR-code method is eligible, so none is generated
         self.emv_qr_invoice.currency_id = self.env.ref('base.USD')
-        with self.assertRaises(UserError, msg="Can't generate an MMQR code with a currency other than MMK."):
-            self.emv_qr_invoice._generate_qr_code()
+        self.assertIsNone(self.emv_qr_invoice._generate_qr_code())
 
         # Without the account holder city should fail, tag 60 is mandatory
         self.emv_qr_invoice.currency_id = self.env.ref('base.MMK')
@@ -128,7 +143,36 @@ class TestL10nMMEmvQrCode(AccountTestInvoicingCommon):
         with self.assertRaises(UserError, msg="The proxy type of an MMQR code must be a Merchant ID."):
             self.emv_qr_invoice._generate_qr_code()
 
+    def test_mm_trusted_lock(self):
+        for fname, value in (('proxy_value', '6543210987654321'), ('l10n_mm_terminal_id', '1')):
+            with self.assertRaisesRegex(UserError, "has been trusted"):
+                self.acc_emv_mm[fname] = value
+
+    def test_mm_trusted_lock_form(self):
+        """ The QR settings are only locked once the trust is saved, so a rejected value can still be corrected """
+        self.acc_emv_mm.allow_out_payment = False
+
+        # Trusting the account with an invalid Merchant ID is rejected on save.
+        bank_form = Form(self.acc_emv_mm)
+        bank_form.allow_out_payment = True
+        bank_form.proxy_value = '123456789012345'
+        with self.assertRaisesRegex(ValidationError, "16 digits long"):
+            bank_form.save()
+
+        # The trust is not saved yet: the Merchant ID can still be corrected.
+        bank_form.proxy_value = '6543210987654321'
+        bank_form.save()
+        self.assertRecordValues(self.acc_emv_mm, [{'allow_out_payment': True, 'proxy_value': '6543210987654321'}])
+
+        # Once the trust is saved, the QR settings are locked.
+        bank_form = Form(self.acc_emv_mm)
+        for fname in ('proxy_value', 'l10n_mm_terminal_id'):
+            with self.assertRaisesRegex(AssertionError, "can't write on readonly field"):
+                bank_form[fname] = '1'
+
     def test_mm_proxy_constraints(self):
+        self.acc_emv_mm.allow_out_payment = False
+
         with self.assertRaises(ValidationError, msg="The Merchant ID of an MMQR code must be 16 digits long."):
             self.acc_emv_mm.proxy_value = '123456789012345'
         self.acc_emv_mm.invalidate_recordset()

@@ -1,14 +1,11 @@
-# -*- coding: utf-8 -*-
-from odoo.exceptions import UserError
-from odoo.tests import tagged, users
-from odoo import fields, Command
-from dateutil.relativedelta import relativedelta
 from itertools import product
 from unittest.mock import patch
 
-from odoo import fields, Command
+from dateutil.relativedelta import relativedelta
+
+from odoo import Command, fields
 from odoo.exceptions import UserError
-from odoo.tests import tagged, Form
+from odoo.tests import Form, tagged, users
 from odoo.tests.common import Like
 
 from odoo.addons.account.tests.common import AccountTestInvoicingWithBanksCommon
@@ -18,7 +15,8 @@ from odoo.addons.payment.tests.common import PaymentCommon
 @tagged('post_install', '-at_install')
 class TestAccountPaymentRegister(AccountTestInvoicingWithBanksCommon, PaymentCommon):
 
-    _test_user_groups = None  # FIXME list needed groups
+    _test_user_groups = None  # FIXME list needed
+    _test_independent_company_xmlid = 'base.test_company_with_branch'
 
     @classmethod
     def setUpClass(cls):
@@ -153,7 +151,7 @@ class TestAccountPaymentRegister(AccountTestInvoicingWithBanksCommon, PaymentCom
         })
         (cls.in_refund_1 + cls.in_refund_2).action_post()
 
-        cls.branch = cls._create_company(name="Branch", parent_id=cls.env.company.id)
+        cls.branch = cls.env.ref('base.test_company_branch_a')
         cls.user_branch = cls.env['res.users'].create({
             'name': 'Branch User',
             'login': 'user_branch',
@@ -569,6 +567,33 @@ class TestAccountPaymentRegister(AccountTestInvoicingWithBanksCommon, PaymentCom
                 'currency_id': self.company_data['currency'].id,
                 'amount_currency': 1600.0,
                 'reconciled': False,
+            },
+        ])
+
+    def test_register_payment_different_type_single_batch_not_grouped_partner_bank(self):
+        """ Pay a bill (1000) and a bigger refund (1600) of the same vendor with separated payments.
+        The payment of the bill sends money to the bank account of the vendor, not to the one of the company.
+        """
+        self.bank_journal_1.bank_account_id = self.comp_bank_account1
+        self.in_invoice_1.with_context(skip_readonly_check=True).partner_bank_id = self.partner_bank_account1
+        self.in_refund_1.with_context(skip_readonly_check=True).partner_bank_id = self.comp_bank_account1
+
+        active_ids = (self.in_invoice_1 + self.in_refund_1).ids
+        payments = self.env['account.payment.register'].with_context(active_model='account.move', active_ids=active_ids).create({
+            'journal_id': self.bank_journal_1.id,
+            'group_payment': False,
+        })._create_payments()
+
+        self.assertRecordValues(payments, [
+            {
+                'memo': 'BILL/2017/01/0001',
+                'payment_type': 'outbound',
+                'partner_bank_id': self.partner_bank_account1.id,
+            },
+            {
+                'memo': 'RBILL/2017/01/0001',
+                'payment_type': 'inbound',
+                'partner_bank_id': self.comp_bank_account1.id,
             },
         ])
 
@@ -1987,12 +2012,12 @@ class TestAccountPaymentRegister(AccountTestInvoicingWithBanksCommon, PaymentCom
                         self.assertEqual(payments.company_id, expected_pmnt_comp)
                         invoices.line_ids.filtered(lambda l: l.display_type == 'payment_term').remove_move_reconcile()
 
-        # create a new branch and other company
-        self._create_company(name='New Branch', parent_id=self.env.company.id)
-        branches = self.env.company.child_ids
+        self.env.company.write({'child_ids': [Command.create({'name': 'Branch B'})]})
+        self.cr.precommit.run()
+        branches = self.branch + (self.env.company.child_ids - self.branch)
         self.user_branch.company_ids = branches
-        company_2 = self._create_company(name='New Company')
-
+        company_2 = self.add_company('base.test_company')
+        self.env.user.company_ids = self.env.company + branches + company_2
         # PART 1: Basic cases
         # create invoices on branches
         branch_invoices = self.env['account.move']
@@ -2349,3 +2374,115 @@ class TestAccountPaymentRegister(AccountTestInvoicingWithBanksCommon, PaymentCom
         self.assertEqual(len(payments), 1)
         self.assertEqual(payments.partner_id, self.commercial_partner)
         self.assertEqual(payments.commercial_partner_id, self.commercial_partner)
+
+    def test_payment_register_exchange_rate_precision(self):
+        """ Ensure exchange_rate on account.payment.register is not rounded to 6 decimal places,
+        avoiding precision loss when inverted in the widget (e.g., 1 / 3194.44).
+        """
+        foreign_currency = self.setup_other_currency('COP', rates=[('2019-01-01', 1 / 3194.44)])
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_a.id,
+            'currency_id': foreign_currency.id,
+            'invoice_date': '2019-01-01',
+            'date': '2019-01-01',
+            'invoice_line_ids': [
+                Command.create({
+                    'name': 'line',
+                    'price_unit': 100.0,
+                }),
+            ],
+        })
+        invoice.action_post()
+        wizard = self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=invoice.ids,
+        ).create({})
+
+        self.assertEqual(wizard.exchange_rate, invoice.invoice_currency_rate)
+        self.assertAlmostEqual(1 / wizard.exchange_rate, 3194.44, places=2)
+
+    def test_register_payments_multi_partner_same_currency(self):
+        """ Verify registering payment for multiple vendors with identical invoice
+        currencies retains the invoice currency on the wizard.
+        """
+        in_invoice_multi_1 = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'date': '2017-01-01',
+            'invoice_date': '2017-01-01',
+            'partner_id': self.partner_a.id,
+            'currency_id': self.other_currency.id,
+            'invoice_line_ids': [Command.create({'product_id': self.product_a.id, 'price_unit': 500.0, 'tax_ids': []})],
+        })
+        in_invoice_multi_2 = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'date': '2017-01-01',
+            'invoice_date': '2017-01-01',
+            'partner_id': self.partner_b.id,
+            'currency_id': self.other_currency.id,
+            'invoice_line_ids': [Command.create({'product_id': self.product_a.id, 'price_unit': 800.0, 'tax_ids': []})],
+        })
+        moves = in_invoice_multi_1 | in_invoice_multi_2
+        moves.action_post()
+
+        register_wizard = self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=moves.ids,
+        ).create({})
+
+        self.assertEqual(register_wizard.currency_id, self.other_currency)
+
+    def test_register_payments_multi_partner_different_currencies(self):
+        """ Verify registering payment for multiple vendors with differing invoice
+        currencies falls back to the company currency on the wizard.
+        """
+        in_invoice_multi_1 = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'date': '2017-01-01',
+            'invoice_date': '2017-01-01',
+            'partner_id': self.partner_a.id,
+            'currency_id': self.other_currency.id,
+            'invoice_line_ids': [Command.create({'product_id': self.product_a.id, 'price_unit': 500.0, 'tax_ids': []})],
+        })
+        in_invoice_multi_2 = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'date': '2017-01-01',
+            'invoice_date': '2017-01-01',
+            'partner_id': self.partner_b.id,
+            'currency_id': self.company_data['currency'].id,
+            'invoice_line_ids': [Command.create({'product_id': self.product_a.id, 'price_unit': 800.0, 'tax_ids': []})],
+        })
+        moves = in_invoice_multi_1 | in_invoice_multi_2
+        moves.action_post()
+
+        register_wizard = self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=moves.ids,
+        ).create({})
+
+        self.assertEqual(register_wizard.currency_id, self.company_data['currency'])
+
+    def test_register_payment_grouped_without_batch_payment_sequence(self):
+        self.out_invoice_1.company_id.batch_payment_sequence_id = False
+        active_ids = (self.out_invoice_1 + self.out_invoice_2).ids
+        payments = self.env['account.payment.register'].with_context(active_model='account.move', active_ids=active_ids).create({
+            'group_payment': True,
+            'currency_id': self.other_currency.id,
+            'payment_method_line_id': self.inbound_payment_method_line.id,
+        })._create_payments()
+
+        self.assertRecordValues(payments, [{'memo': Like(f'GROUP/{self.current_year}/...')}])
+        self.assertTrue(self.out_invoice_1.company_id.batch_payment_sequence_id)
+
+    def test_unlink_bill_with_leftover_register_payment_wizard(self):
+        bill = self._create_invoice(move_type='in_invoice')
+        wizard = self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=bill.ids,
+        ).create({})
+        self.assertTrue(wizard.line_ids)
+
+        bill.unlink()
+
+        self.assertFalse(bill.exists())
+        self.assertFalse(wizard.exists())

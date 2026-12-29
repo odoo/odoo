@@ -11,9 +11,10 @@
                     <button
                         name="action_open_account_move"
                         type="object"
+                        groups="account.group_account_invoice"
                         class="oe_stat_button"
                         icon="edit_square"
-                        invisible="not account_move_line_id">
+                        invisible="not account_move_state">
                         <div class="o_field_widget o_stat_info">
                             <span class="o_stat_text text-success"
                                 invisible="account_move_state != 'posted'"
@@ -26,9 +27,10 @@
                     <button
                         name="action_create_account_move"
                         type="object"
+                        groups="account.group_account_invoice"
                         class="oe_stat_button"
                         icon="edit_square"
-                        invisible="account_move_line_id or not id">
+                        invisible="account_move_state or not id">
                         <div class="o_field_widget o_stat_info">
                             <div class="o_field_widget o_stat_info ms-1">
                                 <span class="o_stat_value">New</span>
@@ -39,7 +41,7 @@
                 </div>
             </xpath>
             <xpath expr="//field[@name='amount']" position="attributes">
-                <attribute name="readonly">account_move_line_id</attribute>
+                <attribute name="readonly">account_move_state</attribute>
             </xpath>
         </field>
     </record>

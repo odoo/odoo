@@ -73,8 +73,8 @@ class EWayBillApi:
                 "error": [{
                     "code": "access_error",
                     "message": _(
-                        "Unable to connect to the E-WayBill service."
-                        "The web service may be temporary down. Please try again in a moment."
+                        "Unable to connect to the E-WayBill service. "
+                        "The web service may be temporarily down. Please try again in a moment."
                     )
                 }]
             })
@@ -127,8 +127,10 @@ class EWayBillApi:
                 })
                 raise
 
-            if '238' in e.error_codes:
-                # Invalid token eror then create new token and send generate request again.
+            if '238' in e.error_codes or any(
+                'the token is missing or has expired' in str(err.get('message', '')).lower() for err in e.error_json['error']
+            ):
+                # Invalid token error then create new token and send generate request again.
                 # This happens when authenticate called from another odoo instance with same credentials
                 # (like. Demo/Test)
                 with contextlib.suppress(EWayBillError):
@@ -173,6 +175,9 @@ class EWayBillApi:
 
     def _ewaybill_cancel(self, json_payload):
         return self._ewaybill_make_transaction("cancel", json_payload)
+
+    def _ewaybill_extend_validity(self, json_payload):
+        return self._ewaybill_make_transaction("extendvalidity", json_payload)
 
     def _ewaybill_get_by_consigner(self, document_type, document_number):
         if not self._ewaybill_check_authentication():

@@ -1,4 +1,4 @@
-import { Component, onWillStart, proxy } from "@odoo/owl";
+import { Component, onWillStart, proxy, t, useProps } from "@odoo/owl";
 import { KeepLast } from "@web/core/utils/concurrency";
 import { SelectMenu } from "@web/core/select_menu/select_menu";
 import { useService } from "@web/core/utils/hooks";
@@ -7,10 +7,10 @@ import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 export class WebsiteLinksTagsWrapper extends Component {
     static template = "website_links.WebsiteLinksTagsWrapper";
     static components = { SelectMenu, DropdownItem };
-    static props = {
-        placeholder: { optional: true, type: String },
-        model: { optional: true, type: String },
-    };
+    props = useProps({
+        placeholder: t.string().optional(),
+        model: t.string().optional(),
+    });
 
     setup() {
         this.orm = useService("orm");
@@ -38,20 +38,26 @@ export class WebsiteLinksTagsWrapper extends Component {
     }
 
     onSelect(value) {
+        this.lastCreation = null;
         this.state.value = value;
     }
 
     async onCreateOption(string, closeFn) {
-        const record = await this.orm.call("utm.mixin", "find_or_create_record", [
+        const creation = this.orm.call("utm.mixin", "find_or_create_record", [
             this.props.model,
             string,
         ]);
+        this.lastCreation = creation;
+        const record = await creation;
         const choice = {
             label: record.name,
             value: record.id,
         };
         this.state.choices.push(choice);
-        this.onSelect(choice.value);
+        // Ignore if another choice was made while the record was being created
+        if (this.lastCreation === creation) {
+            this.onSelect(choice.value);
+        }
     }
 
     loadChoice(searchString = "") {

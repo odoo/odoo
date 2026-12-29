@@ -263,7 +263,7 @@ class CrmTeam(models.Model):
           about data see :meth:`CrmTeam._allocate_leads` and
           :meth:`CrmTeam._assign_and_convert_leads`;
         """
-        if not (self.env.user.has_group('sales_team.group_sale_manager') or self.env.is_system()):
+        if not (self.env.user.has_group('sales_team.group_sale_manager') or self.env.su or self.env.user._is_system()):
             raise exceptions.UserError(_('Lead/Opportunities automatic assignment is limited to managers or administrators'))
 
         _logger.info(
@@ -801,7 +801,7 @@ class CrmTeam(models.Model):
                        regardless of the current user's own access.
         - "teams": A list of dictionaries containing the data of the teams to be displayed in the switcher.
                    Limited to own teams if the current user doesn't have "User: All Documents" access.
-                   Can be empty even when "available" is True, in this case only "All Sales Teams" will be visible.
+                   Can be empty even when "available" is True, in this case only "All Teams" will be visible.
         """
         teams = self.env["crm.team"].search([("use_opportunities", "=", True)], order="sequence, id")
         if len(teams) <= 1:

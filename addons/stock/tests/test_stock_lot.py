@@ -3,7 +3,7 @@
 
 from odoo import Command
 from odoo.addons.stock.tests.common import TestStockCommon
-from odoo.tests import tagged, Form
+from odoo.tests import Form, new_test_user
 from odoo.exceptions import ValidationError
 
 
@@ -97,6 +97,27 @@ class TestLotSerial(TestStockCommon):
         self.assertEqual(vals[1]['quantity'], 4)
         self.assertEqual(vals[2]['lot_name'], 'wxc')
         self.assertEqual(vals[2]['quantity'], 1, "default lot qty")
+
+    def test_generate_lots_quantity_split(self):
+        """ The quantity should be split into full lots, plus one lot for the remainder
+        if there is one, without float errors adding an empty lot. """
+        context = {
+            'default_tracking': 'lot',
+            'default_product_id': self.productA.id,
+            'default_location_dest_id': self.locationC.id,
+        }
+        for quantity, qty_per_lot, expected in [
+            (3.0, 0.3, [0.3] * 10),
+            (5.4, 1.8, [1.8] * 3),
+            (7.0, 2.0, [2.0, 2.0, 2.0, 1.0]),
+        ]:
+            with self.subTest(quantity=quantity, qty_per_lot=qty_per_lot):
+                vals = self.MoveObj.action_generate_lot_line_vals(
+                    {**context, 'default_quantity': quantity}, "generate", "LOT001", qty_per_lot, False,
+                )
+                self.assertEqual(len(vals), len(expected))
+                for val, qty in zip(vals, expected):
+                    self.assertAlmostEqual(val['quantity'], qty)
 
     def test_lot_no_company(self):
         """ check the lot created in a receipt should not have a company if the product is not
@@ -364,6 +385,34 @@ class TestLotSerial(TestStockCommon):
         lot_id = self.env['stock.lot'].search([('partner_ids.name', 'ilike', 'bob uniquename person to avoid conflicts')])
         self.assertEqual(len(lot_id), 1)
         self.assertEqual(lot_id, lot_a)
+
+    def test_partner_company_change_without_stock_rights(self):
+        """A contact manager without inventory rights can change the company of
+        a partner linked to lots, and the partner is unlinked from the lots of
+        another company."""
+        other_company = self.env['res.company'].sudo().create({'name': 'Other Company'})
+        partner = self.PartnerObj.sudo().create({'name': 'Lot Customer'})
+        lot_same_company, lot_no_company, lot_other_company = self.LotObj.sudo().create([{
+            'name': name,
+            'product_id': self.productA.id,
+            'company_id': company.id,
+            'partner_ids': [Command.link(partner.id)],
+        } for name, company in [
+            ('lot_same_company', self.company),
+            ('lot_no_company', self.env['res.company']),
+            ('lot_other_company', other_company),
+        ]])
+        contact_manager = new_test_user(
+            self.env,
+            login='contact_manager',
+            groups='base.group_user,base.group_partner_manager',
+            company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)],
+        )
+        partner.with_user(contact_manager).company_id = self.company
+        self.assertEqual(lot_same_company.partner_ids, partner)
+        self.assertEqual(lot_no_company.partner_ids, partner)
+        self.assertFalse(lot_other_company.sudo().partner_ids)
 
     def test_default_lot_sequence(self):
         """Test that the default lot sequence is used when the product is created with a null prefix"""

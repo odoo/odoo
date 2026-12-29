@@ -4,6 +4,7 @@ import { _t } from "@web/core/l10n/translation";
 import { isEmail } from "@web/core/utils/strings";
 import { highlightText, odoomark } from "@web/core/utils/html";
 import { useService } from "@web/core/utils/hooks";
+import { ORM } from "@web/core/orm_plugin";
 import { useSelectCreate } from "@web/views/fields/relational_utils";
 import { BadgeTag } from "@web/core/tags_list/badge_tag";
 
@@ -12,7 +13,7 @@ import { useTagNavigation } from "@web/core/record_selectors/tag_navigation_hook
 import { uniqueId } from "@web/core/utils/functions";
 import { RecipientTag, useRecipientChecker } from "./recipient_tag";
 
-import { Component, computed, signal, types, useProps } from "@odoo/owl";
+import { Component, computed, signal, types, usePlugin, useProps } from "@odoo/owl";
 
 export class RecipientsInput extends Component {
     static template = "mail.RecipientsInput";
@@ -21,7 +22,7 @@ export class RecipientsInput extends Component {
     recipientsInputRef = signal.ref();
 
     setup() {
-        this.orm = useService("orm");
+        this.orm = usePlugin(ORM);
         this.store = useService("mail.store");
         this.props = useProps({
             thread: types.instanceOf(this.store["mail.thread"]),
@@ -124,7 +125,7 @@ export class RecipientsInput extends Component {
                         });
                     }
 
-                    const [name, email] = term ? parseEmail(term) : ["", ""];
+                    const [name, email] = parseEmail(term);
                     const createOption = {
                         cssClass: "o_m2o_dropdown_option o_m2o_dropdown_option_create",
                         label: _t("Create %s", name),
@@ -173,27 +174,23 @@ export class RecipientsInput extends Component {
         ];
     }
 
-    get otherFollowersCount() {
-        return this.props.thread.selfFollower
-            ? this.props.thread.followersCount - 1
-            : this.props.thread.followersCount;
-    }
-
     get followersBadge() {
         const text =
-            this.otherFollowersCount === 1
+            this.props.thread.recipientsCount === 1
                 ? _t("1 Follower")
-                : _t("%(followersCount)s Followers", { followersCount: this.otherFollowersCount });
+                : _t("%(followersCount)s Followers", {
+                      followersCount: this.props.thread.recipientsCount,
+                  });
         return {
             color: 4,
             text,
-            tooltip: this.props.thread.followers
-                .map(
-                    (f) =>
-                        `${this.props.thread.getPersonaName(f.partner_id) || _t("Unnamed")} ${
-                            f.partner_id.email ? "<" + f.partner_id.email + ">" : ""
-                        }`
-                )
+            tooltip: this.props.thread.recipients
+                .map((f) => {
+                    const email = f.partner_id.displayEmail;
+                    return `${this.props.thread.getPersonaName(f.partner_id) || _t("Unnamed")} ${
+                        email ? "<" + email + ">" : ""
+                    }`;
+                })
                 .join("\n"),
         };
     }

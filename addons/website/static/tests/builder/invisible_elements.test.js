@@ -8,7 +8,8 @@ import { unformat } from "@html_editor/../tests/_helpers/format";
 import { describe, expect, test } from "@odoo/hoot";
 import { click, queryAllTexts, queryFirst, queryOne, waitFor } from "@odoo/hoot-dom";
 import { xml } from "@odoo/owl";
-import { contains, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { contains } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 import {
     addDropZoneSelector,
     defineWebsiteModels,
@@ -23,7 +24,7 @@ defineWebsiteModels();
 test("click on invisible elements in the invisible elements tab (check eye icon)", async () => {
     await setupWebsiteBuilder(`${invisibleEl}`);
     expect(queryOne(".o_we_invisible_el_panel .o_we_invisible_entry")).toHaveText(
-        "Invisible Element"
+        "Invisible Element\n(Click to show)"
     );
     expect(queryOne(".o_we_invisible_el_panel .o_we_invisible_entry i")).toHaveAttribute(
         "data-icon",
@@ -84,7 +85,7 @@ test("Add an element on the invisible elements tab", async () => {
     });
     await click(
         queryFirst(
-            ".o-snippets-menu #snippet_groups .o_snippet_thumbnail .o_snippet_thumbnail_area"
+            ".o_hb_snippets_menu #snippet_groups .o_snippet_thumbnail .o_snippet_thumbnail_area"
         )
     );
     await waitForSnippetDialog();
@@ -107,13 +108,13 @@ test("mobile and desktop invisible elements panel", async () => {
         <div class="o_snippet_desktop_invisible" data-name="Popup3"></div>
     `);
     expect(queryAllTexts(".o_we_invisible_el_panel .o_we_invisible_entry")).toEqual([
-        "Popup1",
-        "Popup3",
+        "Popup1\n(Click to hide)",
+        "Popup3\n(Click to show)",
     ]);
     await toggleMobilePreview();
     expect(queryAllTexts(".o_we_invisible_el_panel .o_we_invisible_entry")).toEqual([
-        "Popup1",
-        "Popup2",
+        "Popup1\n(Click to hide)",
+        "Popup2\n(Click to show)",
     ]);
 });
 
@@ -122,25 +123,85 @@ test("mobile and desktop option container", async () => {
         <section class="o_snippet_desktop_invisible"></section>
     `);
     await contains(".o_we_invisible_el_panel .o_we_invisible_entry").click();
-    expect(".options-container").toBeVisible();
+    expect(".o_hb_options_container").toBeVisible();
     await toggleMobilePreview();
-    expect(".options-container").toBeVisible();
+    expect(".o_hb_options_container").toBeVisible();
     await toggleMobilePreview();
-    expect(".options-container").not.toHaveCount();
+    expect(".o_hb_options_container").not.toHaveCount();
 });
 
-test("desktop option undo after override", async () => {
+test("desktop option undo/redo after override", async () => {
     const builder = await setupWebsiteBuilder(`
         <section>test</section>
     `);
     await contains(":iframe section").click();
+
+    // Toggle device visibility (apply no_desktop visibility):
+    // 1. clean: remove `o_snippet_override_invisible`
+    // 2. apply: add `o_snippet_desktop_invisible`
+    // Result: add `o_snippet_desktop_invisible`.
     await contains(
         "[data-action-id='toggleDeviceVisibility'][data-action-param='no_desktop']"
     ).click();
     expect(":iframe section").not.toHaveClass("o_snippet_override_invisible");
+    expect(":iframe section").toHaveClass("o_snippet_desktop_invisible");
+
+    // Toggle target visibility (toggle website visibility) -> add `o_snippet_override_invisible`.
     await contains(".o_we_invisible_entry [data-icon='visibility_off']").click();
     expect(":iframe section").toHaveClass("o_snippet_override_invisible");
+    expect(":iframe section").toHaveClass("o_snippet_desktop_invisible");
+
+    // Undo:
+    // 2. revert committed mutations: remove `o_snippet_desktop_invisible`
+    // 3. revert "apply toggle device visibility": remove `o_snippet_override_invisible`
+    // 4. revert "clean toggle device visibility": do nothing
+    // Result: remove `o_snippet_desktop_invisible` + remove `o_snippet_override_invisible`.
     builder.getEditor().shared.history.undo();
+    await builder.waitSidebarUpdated();
+    expect(":iframe section").not.toHaveClass("o_snippet_override_invisible");
+    expect(":iframe section").not.toHaveClass("o_snippet_desktop_invisible");
+
+    // Redo:
+    // 1. re-apply committed mutations: add `o_snippet_desktop_invisible`
+    // 2. re-apply "clean toggle device visibility": remove `o_snippet_override_invisible`
+    // 3. re-apply "apply toggle device visibility": do nothing
+    // Result: add `o_snippet_desktop_invisible`
+    builder.getEditor().shared.history.redo();
+    await builder.waitSidebarUpdated();
+    expect(":iframe section").not.toHaveClass("o_snippet_override_invisible");
+    expect(":iframe section").toHaveClass("o_snippet_desktop_invisible");
+
+    // Toggle target visibility (toggle website visibility) -> remove `o_snippet_override_invisible`.
+    await contains(".o_we_invisible_entry [data-icon='visibility']").click();
+    // Toggle target visibility (toggle website visibility) -> add `o_snippet_override_invisible`.
+    await contains(".o_we_invisible_entry [data-icon='visibility_off']").click();
+    expect(":iframe section").toHaveClass("o_snippet_override_invisible");
+    expect(":iframe section").toHaveClass("o_snippet_desktop_invisible");
+
+    // Toggle device visibility (apply no_desktop visibility)
+    // -> clean: remove `o_snippet_desktop_invisible` + remove `o_snippet_override_invisible`.
+    await contains(
+        "[data-action-id='toggleDeviceVisibility'][data-action-param='no_desktop']"
+    ).click();
+    expect(":iframe section").not.toHaveClass("o_snippet_override_invisible");
+    expect(":iframe section").not.toHaveClass("o_snippet_desktop_invisible");
+
+    // Undo:
+    // 1. revert committed mutations -> add `o_snippet_desktop_invisible`
+    // 2. revert "clean toggle device visibility": do nothing
+    // Result: add `o_snippet_desktop_invisible`.
+    builder.getEditor().shared.history.undo();
+    await builder.waitSidebarUpdated();
+    expect(":iframe section").not.toHaveClass("o_snippet_override_invisible");
+    expect(":iframe section").toHaveClass("o_snippet_desktop_invisible");
+
+    // Redo:
+    // 1. re-apply committed mutations -> remove `o_snippet_desktop_invisible`
+    // 2. re-apply "clean toggle device visibility": remove `o_snippet_override_invisible`
+    // Result: remove `o_snippet_desktop_invisible` + remove `o_snippet_override_invisible`.
+    builder.getEditor().shared.history.redo();
+    await builder.waitSidebarUpdated();
+    expect(":iframe section").not.toHaveClass("o_snippet_desktop_invisible");
     expect(":iframe section").not.toHaveClass("o_snippet_override_invisible");
 });
 
@@ -152,13 +213,13 @@ test("keep the option container of a visible snippet even if there are hidden sn
         <section class="o_snippet_mobile_invisible"></section>
     `);
     await contains(":iframe #my_el").click();
-    expect(".options-container").toBeVisible();
+    expect(".o_hb_options_container").toBeVisible();
     await toggleMobilePreview();
-    expect(".options-container").toBeVisible();
+    expect(".o_hb_options_container").toBeVisible();
 });
 
 test("invisible elements efficiency", async () => {
-    patchWithCleanup(InvisibleElementsPanel.prototype, {
+    patch(InvisibleElementsPanel.prototype, {
         updateInvisibleElementsPanel(invisibleEls) {
             if (invisibleEls.length) {
                 expect.step("update invisible panel");
@@ -234,7 +295,7 @@ describe("drop invisible elements", () => {
                 snippets: getSnippetInfos(snippetConditionalInvisible),
             });
             await contains(
-                ".o-snippets-menu #snippet_groups div[data-snippet-group=a] .o_snippet_thumbnail .o_snippet_thumbnail_area"
+                ".o_hb_snippets_menu #snippet_groups div[data-snippet-group=a] .o_snippet_thumbnail .o_snippet_thumbnail_area"
             ).click();
             await waitForSnippetDialog();
             expect(
@@ -247,7 +308,7 @@ describe("drop invisible elements", () => {
                 snippets: getSnippetInfos(snippetDesktopInvisible),
             });
             await contains(
-                ".o-snippets-menu #snippet_groups div[data-snippet-group=a] .o_snippet_thumbnail .o_snippet_thumbnail_area"
+                ".o_hb_snippets_menu #snippet_groups div[data-snippet-group=a] .o_snippet_thumbnail .o_snippet_thumbnail_area"
             ).click();
             await waitForSnippetDialog();
             expect(
@@ -260,7 +321,7 @@ describe("drop invisible elements", () => {
                 snippets: getSnippetInfos(snippetInnerDesktopInvisible),
             });
             await contains(
-                ".o-snippets-menu #snippet_groups div[data-snippet-group=a] .o_snippet_thumbnail .o_snippet_thumbnail_area"
+                ".o_hb_snippets_menu #snippet_groups div[data-snippet-group=a] .o_snippet_thumbnail .o_snippet_thumbnail_area"
             ).click();
             await waitForSnippetDialog();
             expect(
@@ -275,7 +336,7 @@ describe("drop invisible elements", () => {
                 snippets: getSnippetInfos(snippetMobileInvisible),
             });
             await contains(
-                ".o-snippets-menu #snippet_groups div[data-snippet-group=custom] .o_snippet_thumbnail .o_snippet_thumbnail_area"
+                ".o_hb_snippets_menu #snippet_groups div[data-snippet-group=custom] .o_snippet_thumbnail .o_snippet_thumbnail_area"
             ).click();
             await waitForSnippetDialog();
             await waitFor(".o_add_snippet_dialog :iframe .o_custom_snippet_edit");
@@ -289,7 +350,7 @@ describe("drop invisible elements", () => {
                 snippets: getSnippetInfos(snippetDesktopInvisible),
             });
             await contains(
-                ".o-snippets-menu #snippet_groups div[data-snippet-group=custom] .o_snippet_thumbnail .o_snippet_thumbnail_area"
+                ".o_hb_snippets_menu #snippet_groups div[data-snippet-group=custom] .o_snippet_thumbnail .o_snippet_thumbnail_area"
             ).click();
             await waitForSnippetDialog();
             await waitFor(".o_add_snippet_dialog :iframe .o_custom_snippet_edit");
@@ -303,7 +364,7 @@ describe("drop invisible elements", () => {
                 snippets: getSnippetInfos(snippetConditionalInvisible),
             });
             await contains(
-                ".o-snippets-menu #snippet_groups div[data-snippet-group=custom] .o_snippet_thumbnail .o_snippet_thumbnail_area"
+                ".o_hb_snippets_menu #snippet_groups div[data-snippet-group=custom] .o_snippet_thumbnail .o_snippet_thumbnail_area"
             ).click();
             await waitForSnippetDialog();
             await waitFor(".o_add_snippet_dialog :iframe .o_custom_snippet_edit");
@@ -317,7 +378,7 @@ describe("drop invisible elements", () => {
                 snippets: getSnippetInfos(snippetDesktopAndConditionalInvisible),
             });
             await contains(
-                ".o-snippets-menu #snippet_groups div[data-snippet-group=custom] .o_snippet_thumbnail .o_snippet_thumbnail_area"
+                ".o_hb_snippets_menu #snippet_groups div[data-snippet-group=custom] .o_snippet_thumbnail .o_snippet_thumbnail_area"
             ).click();
             await waitForSnippetDialog();
             await waitFor(".o_add_snippet_dialog :iframe .o_custom_snippet_edit");

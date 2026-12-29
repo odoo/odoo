@@ -1,11 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import datetime
-
 from markupsafe import Markup
 from werkzeug.exceptions import NotFound
 
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 from odoo.http import request
 from odoo.tools.misc import verify_limited_field_access_token
 
@@ -108,9 +107,12 @@ class ThreadController(StoreController):
 
     @mail_route("/mail/partner/from_email", methods=["POST"], type="jsonrpc", auth="user")
     def mail_thread_partner_from_email(self, thread_model, thread_id, emails):
+        thread = self._get_thread_with_access(thread_model, thread_id)
+        if not thread:
+            raise NotFound()
         partners = [
             {"id": partner.id, "name": partner.name, "email": partner.email}
-            for partner in request.env[thread_model].browse(thread_id)._partner_find_from_emails_single(
+            for partner in thread._partner_find_from_emails_single(
                 emails, no_create=not request.env.user.has_group("base.group_partner_manager")
             )
         ]
@@ -152,6 +154,59 @@ class ThreadController(StoreController):
             "parent_id": parent_record.id if parent_record else None,
             "parent_model": parent_record._name if parent_record else None,
         }
+
+    @mail_route(
+        "/mail/thread/followers",
+        methods=["POST"],
+        type="jsonrpc",
+        auth="user",
+        replica=True,
+    )
+    def mail_thread_followers(
+        self, thread_model, thread_id, exclude_ids=None, limit=20, search_term=None,
+    ):
+        """This method returns a page of followers sorted by name and then by id,
+        excluding the ones already known client-side (see `ListLoader`).
+        :param thread_model: Model on which we are currently working.
+        :param thread_id: ID of the document whose followers are fetched.
+        :param exclude_ids: IDs of the followers already fetched.
+        :param limit: Maximum number of followers to fetch.
+        :param search_term: Term used to filter followers by name or email.
+        :return: Follower data and IDs. If exclude_ids is empty or len(followers) < limit, returns:
+            followersCount: including the current user, to update the global thread count.
+        :rtype: dict
+        """
+        thread = self._get_thread_with_access(thread_model, thread_id)
+        if not thread:
+            raise NotFound()
+        thread_domain = (
+            Domain("res_id", "=", thread_id)
+            & Domain("res_model", "=", thread_model)
+        )
+        domain = thread_domain & Domain("partner_id", "!=", request.env.user.partner_id.id)
+        if search_term:
+            domain &= (
+                Domain("name", "ilike", search_term)
+                | Domain("email", "ilike", search_term)
+            )
+        if exclude_ids:
+            domain &= Domain("id", "not in", exclude_ids)
+        followers = request.env["mail.followers"].search_fetch(
+            domain, limit=limit, order="name ASC, id ASC",
+        )
+        store = Store().add(followers, "_store_follower_fields")
+        result = {"store_data": store, "follower_ids": followers.ids}
+        if not exclude_ids or len(followers) < limit:
+            store.add(
+                thread,
+                lambda res: res.attr(
+                    "followersCount",
+                    request.env["mail.followers"].search_count(thread_domain),
+                    version=False,
+                ),
+                as_thread=True,
+            )
+        return result
 
     def _prepare_message_data(self, post_data, *, thread, from_create=True, **kwargs):
         res = {
@@ -200,7 +255,7 @@ class ThreadController(StoreController):
                 partners |= (
                     request.env["res.users"]
                     .sudo()
-                    .search_fetch([("role_ids", "in", role_ids)], ["partner_id"])
+                    .search_fetch([("role_ids", "any", [("id", "in", role_ids)])], ["partner_id"])
                     .partner_id
                 )
             if partner_emails:
@@ -233,23 +288,16 @@ class ThreadController(StoreController):
         request.update_context(message_post_store=store)
         if context:
             request.update_context(**context)
-        canned_response_ids = tuple(cid for cid in kwargs.get('canned_response_ids', []) if isinstance(cid, int))
-        if canned_response_ids:
-            # Avoid serialization errors since last used update is not
-            # essential and should not block message post.
-            request.env.cr.execute("""
-                UPDATE mail_canned_response SET last_used=%(last_used)s
-                WHERE id IN (
-                    SELECT id from mail_canned_response WHERE id IN %(ids)s
-                    FOR NO KEY UPDATE SKIP LOCKED
-                )
-            """, {
-                'last_used': datetime.now(),
-                'ids': canned_response_ids,
-            })
+        request.env["mail.canned.response"]._update_last_used(kwargs.get("canned_response_ids", []))
         thread = self._get_thread_with_access_for_post(thread_model, thread_id, **kwargs)
         if not thread:
             raise NotFound()
+        user, guest = request.env["res.users"]._get_current_persona()
+        if thread_model == "discuss.channel":
+            if not user and not guest:
+                raise NotFound()
+            if thread.channel_type != "chat":
+                thread._find_or_create_member_for_self()
         if not self._get_thread_with_access(thread_model, thread_id, mode="write"):
             thread = thread.with_context(mail_post_autofollow_author_skip=True, mail_post_autofollow=False)
         # sudo: mail.thread - users can post on accessible threads

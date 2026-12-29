@@ -3,7 +3,7 @@
     <t t-name="pos_self_order.ComboPage">
         <ProductInterface class="'o_self_combo_page'" productTemplate="this.props.productTemplate" goBack.bind="this.goBack">
             <t t-set-slot="content">
-                <div class="container o_self_container" t-att-class="{'o_self_combo_page_body': this.props.productTemplate.showProductImageInSelf, 'confirmation_container': this.state.showResume}">
+                <div class="container o_self_container o_self_combo_page_body" t-att-class="{'confirmation_container': this.state.showResume}">
                     <!-- Stepper -->
                     <div t-if="!this.state.showResume" class="stepper_container w-100 mt-2 mt-md-3 mb-4 mb-kiosk-p-5"  id="k-combo-scroll-target" >
                         <Stepper steps="this.comboChoices" selectedStep="this.selectedChoice" onStepClicked="(c)=>this.onChoiceClicked(c)" />
@@ -11,22 +11,22 @@
                     <!-- Product selection -->
                     <div class="d-flex o_self_fade" t-if="!this.isAttributeSelection() and !this.state.showResume">
                         <div class="d-flex flex-column w-100">
-                            <div t-if="this.selectedChoice.qty_free &gt; 0 and this.selectedChoice.qty_free  &lt; this.selectedChoice.qty_max" class="d-flex align-items-center gap-1 mb-3 mb-lg-4">
+                            <div t-if="this.selectedChoice.included_qty &gt; 0 and this.selectedChoice.included_qty  &lt; this.selectedChoice.qty_max" class="d-flex align-items-center gap-1 mb-3 mb-lg-4">
                                 <h2 t-out="this.selectedChoice.name"/>
-                                <h4 class="text-muted"><t t-out="this.selectedChoice.qty_free"/> included &amp; <t t-out="this.selfOrder.formatMonetary(this.selectedChoice.base_price)"/> per extra unit</h4>
+                                <h4 class="text-muted"><t t-out="this.selectedChoice.included_qty"/> included &amp; <t t-out="this.selfOrder.formatMonetary(this.selectedChoice.base_price)"/> per extra unit</h4>
                             </div>
                             <div class="o_self_combo_products row  justify-content-center" t-att-class="{ 'small-item-nb': this.comboItems.length &lt; 3}">
                                 <div class="d-flex col-12 col-md-4 col-lg-3 col-kiosk-p-3" t-att-class="{'col-kiosk-p-4': this.comboItems.length &lt; 4}"
-                                    t-foreach="this.comboItems" t-as="comboItem" t-key="comboItem.id" t-if="comboItem.product_id">
+                                    t-foreach="this.comboItems" t-as="comboItem" t-key="comboItem.id">
                                     <t t-set="itemState" t-value="this.getItemState(comboItem)"/>
-                                    <t t-set="extraPrice" t-value="comboItem.extra_price + (this.selectedChoice.qty_free == 0 ? this.selectedChoice.base_price : 0)"/>
+                                    <t t-set="extraPrice" t-value="comboItem.extra_price + (this.selectedChoice.included_qty == 0 ? this.selectedChoice.base_price : 0)"/>
                                     <ProductCard
                                         product="comboItem.product_id"
                                         hidePrice="true" selectProduct="() => this.selectItem(comboItem)"
                                         class="this.getProductCardClasses(itemState)"
                                     >
                                         <span t-if="extraPrice" class="badge position-absolute top-0 end-0 m-1 px-2 py-1 rounded-3 text-bg-primary fw-medium">
-                                            + <t t-out="this.selfOrder.formatMonetary(extraPrice)"/>
+                                            <t t-out="extraPrice > 0 ? '+ ' : '- '"/><t t-out="this.selfOrder.formatMonetary(Math.abs(extraPrice))"/>
                                         </span>
                                         <t t-set="extraPriceSelected" t-value="this.getExtraPriceForItem(comboItem)"/>
                                         <div t-if="extraPriceSelected" class="badge px-2 py-1 rounded-3 text-bg-primary fw-medium">
@@ -39,11 +39,11 @@
                                                 Add
                                             </div>
                                             <div t-else="" class="btn-group">
-                                                <button type="button"
+                                                <button aria-label="Decrease quantity" type="button"
                                                     t-on-click="(evt) => this.changeItemQuantity(evt, comboItem, -1)"
                                                     class="btn btn-secondary btn py-2 px-3 px-lg-2"><i class="oi oi-fw" data-icon="remove"/></button>
                                                 <div class="o-so-tabular-nums d-flex justify-content-center align-items-center m-0 py-2 px-3 text-bg-secondary fs-4 fw-bold" t-out="itemQty"/>
-                                                <button type="button"
+                                                <button aria-label="Increase quantity" type="button"
                                                     t-on-click="(evt) => this.changeItemQuantity(evt, comboItem, 1)"
                                                     t-att-disabled="!addItemEnabled"
                                                     class="btn btn-secondary btn py-2 px-3 px-lg-2" ><i class="oi oi-fw" data-icon="add"/></button>
@@ -135,7 +135,7 @@
                         </div>
                         <button t-if="!this.state.showResume" class="btn btn-lg btn-primary text-truncate ps-auto" t-on-click="this.next" t-att-disabled="!this.isNextEnabled()">
                             <span>
-                                <t t-if="!this.selectedChoice.qty_free and !this.hasSelectedItems">No, thanks</t>
+                                <t t-if="!this.selectedChoice.included_qty and !this.hasSelectedItems">No, thanks</t>
                                 <t t-else="">Next</t>
                             </span>
                         </button>

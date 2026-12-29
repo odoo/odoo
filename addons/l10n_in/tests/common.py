@@ -34,20 +34,12 @@ class L10nInTestInvoicingCommon(AccountTestInvoicingCommon):
             'street2': "Sala Number 3",
             'city': "Amreli",
             'zip': "365220",
-            'l10n_in_is_gst_registered': True,
+            'l10n_in_gst_registration_type': 'regular',
             'l10n_in_tds_feature': True,
             'l10n_in_tcs_feature': True,
         })
-
-        cls.outside_in_company = cls.env['res.company'].create({
-            'name': 'Outside India Company',
-            'country_id': cls.country_us.id,
-        })
-
-        cls.user.write({
-            'company_ids': [cls.default_company.id, cls.outside_in_company.id],
-            'company_id': cls.default_company.id,
-        })
+        # Drop cached tax copies that still reflect the previous GST registration.
+        cls.env['account.tax'].invalidate_model(['active'])
 
         cls.user_internal = cls._create_new_internal_user()
 
@@ -114,6 +106,9 @@ class L10nInTestInvoicingCommon(AccountTestInvoicingCommon):
             + AccountChartTemplate.ref("cess_5_plus_1591_sale")
         )
         cls.exempt = AccountChartTemplate.ref('exempt_sale')
+        cls.exempt_purchase = AccountChartTemplate.ref('exempt_purchase')
+        cls.sgst_purchase_5_no_itc = AccountChartTemplate.ref('sgst_purchase_5_composition')
+        cls.sgst_purchase_5_rc = AccountChartTemplate.ref('sgst_purchase_5_rc')
 
         # === Products === #
         cls.product_a.write({

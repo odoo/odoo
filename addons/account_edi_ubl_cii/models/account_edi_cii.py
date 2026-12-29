@@ -1,9 +1,11 @@
 from odoo import models, Command
 from odoo.tools import formatLang, frozendict, html2plaintext
 from odoo.tools.misc import NON_BREAKING_SPACE
+from odoo.tools.partner_identifiers import is_identifier_void
 from datetime import datetime
 from odoo.addons.account_edi_ubl_cii.models.account_edi_common import (
     FloatFmt,
+    SUPPORTED_FILE_TYPES,
 )
 
 DEFAULT_CII_DATE_FORMAT = '%Y%m%d'
@@ -36,13 +38,23 @@ class AccountEdiCii(models.AbstractModel):
             vals['supplier'], vals['customer'] = vals['customer'], vals['supplier']
             vals['partner_shipping'] = vals['customer'].child_ids.filtered(lambda p: p.type == 'delivery')[:1] or vals['customer']
 
-        self._cii_add_values_delivery_date(vals, invoice.delivery_date or invoice.invoice_date)
-
         vals['base_lines'], vals['tax_lines'] = invoice._get_rounded_base_and_tax_lines()
+        self._invoice_collapse_base_lines_composition(vals)
 
         self._turn_price_unit_positive(vals)
         self._cii_extract_cash_rounding_lines(vals)
         self._cii_extract_early_pay_discount_lines(vals)
+
+        # [BR-IC-11] An intra-community supply needs a delivery date (BT-72) or an invoicing period (BG-14).
+        # When every line has a period, the invoicing period is exported and the delivery date is not needed.
+        # The due date is never used: it is a payment deadline, not a period end.
+        start_date, end_date = self._get_invoice_period_dates(vals['base_lines'])
+        if start_date or end_date:
+            self._cii_add_values_billing_dates(vals, start_date, end_date)
+            self._cii_add_values_delivery_date(vals, None)
+        else:
+            self._cii_add_values_billing_dates(vals, None, None)
+            self._cii_add_values_delivery_date(vals, invoice.delivery_date or invoice.invoice_date)
 
         AccountTax = self.env['account.tax']
         AccountTax._round_raw_total_excluded(vals['base_lines'], invoice.company_id)
@@ -188,10 +200,16 @@ class AccountEdiCii(models.AbstractModel):
     def _cii_get_included_note_node(self, vals):
         nodes = []
         if note := self._cii_get_included_note(vals):
+            # [BR-FR-MAP-18] EN16931 caps the Note (BT-22) to 1024 characters.
+            if isinstance(note, str):
+                note = note[:1024]
             nodes.append({
                 'ram:Content': {'_text': note},
             })
         for code, content in self._get_default_notes(vals).items():
+            # [BR-FR-MAP-18] EN16931 caps the Note (BT-22) to 1024 characters.
+            if isinstance(content, str):
+                content = content[:1024]
             nodes.append({
                 'ram:Content': {'_text': content},
                 'ram:SubjectCode': {'_text': code},
@@ -271,16 +289,21 @@ class AccountEdiCii(models.AbstractModel):
 
     def _cii_get_line_specified_trade_product_node(self, vals, base_line):
         product = base_line['product_id']
+        description = base_line['name']
+        name = product.name or description
+        # [BR-FR-MAP-17] EN16931 caps the Item name (BT-153) to 255 characters.
+        if isinstance(name, str):
+            name = name[:255]
         return {
             'ram:GlobalID': {
                 '_text': product.barcode,
                 'schemeID': "0160",
             } if product.barcode else None,
             'ram:SellerAssignedID': {'_text': product.default_code} if product.default_code else None,
-            'ram:Name': {'_text': base_line['name']},
+            'ram:Name': {'_text': name},
             'ram:Description': {
-                '_text': html2plaintext(product.description),
-            } if product.description else None,
+                '_text': description,
+            } if product else None,
         }
 
     def _cii_get_gross_price_product_trade_price_node(self, vals, base_line):
@@ -460,6 +483,11 @@ class AccountEdiCii(models.AbstractModel):
             },
         }
 
+    def _cii_is_vat_void(self, vat):
+        """Whether `vat` is one of Odoo's conventional values meaning "not subject to VAT"
+        (as opposed to a real, missing, or invalid VAT number)."""
+        return is_identifier_void(vat)
+
     def _cii_get_seller_trade_party_node(self, vals):
         invoice = vals['invoice']
         supplier = vals['supplier']
@@ -470,8 +498,13 @@ class AccountEdiCii(models.AbstractModel):
             scheme_id = "0002"
             legal_organization_val = siret[:9]
         supplier_vat = invoice.fiscal_position_id.foreign_vat or commercial_partner.vat
+        seller_tax_registrations = []
+        if not self._cii_is_vat_void(supplier_vat):
+            seller_tax_registrations.append({'scheme': 'VA', 'value': supplier_vat})
+        if (stnr := invoice.company_id._get_l10n_de_stnr()):
+            seller_tax_registrations.append({'scheme': 'FC', 'value': stnr})
         return self._cii_get_partner_trade_party_node(vals, {
-            'gln': False,
+            'gln': supplier.global_location_number or (supplier.routing_endpoint if supplier.routing_scheme == '0088' else None),
             'name': supplier.name,
             'partner_specified_legal_organization': legal_organization_val,
             'partner_specified_legal_organization_scheme': scheme_id,
@@ -489,15 +522,15 @@ class AccountEdiCii(models.AbstractModel):
             },
             'routing_scheme': supplier.routing_scheme,
             'routing_endpoint': supplier.routing_endpoint,
-            'partner_tax_registration': supplier_vat,
+            'partner_tax_registrations': seller_tax_registrations,
         })
 
     def _cii_get_partner_trade_party_node(self, vals, partner_values):
         return {
-            'ram:ID': {
+            'ram:GlobalID': [{
                 'schemeID': '0088',
                 '_text': partner_values['gln'],
-            } if partner_values['gln'] else None,
+            }] if partner_values['gln'] else [],
             'ram:Name': {'_text': partner_values['name']},
             'ram:SpecifiedLegalOrganization': {
                 'ram:ID': {
@@ -513,12 +546,14 @@ class AccountEdiCii(models.AbstractModel):
                     '_text': partner_values['routing_endpoint'],
                 },
             } if partner_values['routing_scheme'] and partner_values['routing_endpoint'] else None,
-            'ram:SpecifiedTaxRegistration': {
-                'ram:ID': {
-                    '_text': partner_values['partner_tax_registration'],
-                    'schemeID': 'VA',
-                },
-            } if partner_values['partner_tax_registration'] else None,
+            'ram:SpecifiedTaxRegistration': [
+                {
+                    'ram:ID': {
+                        '_text': tax_registration['value'],
+                        'schemeID': tax_registration['scheme'],
+                    },
+                } for tax_registration in partner_values['partner_tax_registrations']
+            ],
         }
 
     def _cii_get_defined_trade_contact_node(self, vals, contact_values):
@@ -533,8 +568,12 @@ class AccountEdiCii(models.AbstractModel):
         }
 
     def _cii_get_postal_trade_address_node(self, vals, address_values):
+        postcode = address_values['postcode']
+        # [BR-FR-MAP-17/BR-FR-MAP-19] EN16931 caps these address lines to 255 characters (postal code: 10).
+        if isinstance(postcode, str):
+            postcode = postcode[:10]
         return {
-            'ram:PostcodeCode': {'_text': address_values['postcode']},
+            'ram:PostcodeCode': {'_text': postcode},
             'ram:LineOne': {'_text': address_values['line_one']},
             'ram:LineTwo': {
                 '_text': address_values['line_two'],
@@ -551,13 +590,16 @@ class AccountEdiCii(models.AbstractModel):
         if siret := commercial_partner._get_additional_identifier('FR_SIRET'):
             scheme_id = "0002"
             legal_organization_val = siret[:9]
+        buyer_tax_registrations = []
+        if not self._cii_is_vat_void(customer.vat):
+            buyer_tax_registrations.append({'scheme': 'VA', 'value': customer.vat})
         return self._cii_get_partner_trade_party_node(vals, {
-            'gln': False,
-            'name': customer.name,
+            'gln': commercial_partner.global_location_number or (commercial_partner.routing_endpoint if commercial_partner.routing_scheme == '0088' else None),
+            'name': commercial_partner.name,
             'partner_specified_legal_organization': legal_organization_val,
             'partner_specified_legal_organization_scheme': scheme_id,
             'contact_values': {
-                'name': customer.name,
+                'name': customer.name or commercial_partner.name,
                 'phone': customer.phone,
                 'email': customer.email,
             },
@@ -568,9 +610,9 @@ class AccountEdiCii(models.AbstractModel):
                 'city': customer.city,
                 'country_code': customer.country_id.code,
             },
-            'routing_scheme': customer.routing_scheme,
-            'routing_endpoint': customer.routing_endpoint,
-            'partner_tax_registration': customer.vat,
+            'routing_scheme': commercial_partner.routing_scheme,
+            'routing_endpoint': commercial_partner.routing_endpoint,
+            'partner_tax_registrations': buyer_tax_registrations,
         })
 
     def _cii_get_applicable_header_trade_delivery_node(self, vals):
@@ -582,10 +624,9 @@ class AccountEdiCii(models.AbstractModel):
         }
 
     def _cii_get_ship_to_trade_party_node(self, vals):
-        invoice = vals['invoice']
         partner_shipping = vals['partner_shipping']
         return self._cii_get_partner_trade_party_node(vals, {
-            'gln': 'global_location_number' in invoice.partner_shipping_id._fields and invoice.partner_shipping_id.global_location_number,
+            'gln': partner_shipping.global_location_number or None,
             'name': partner_shipping.name,
             'partner_specified_legal_organization': False,
             'partner_specified_legal_organization_scheme': None,
@@ -603,17 +644,21 @@ class AccountEdiCii(models.AbstractModel):
             },
             'routing_scheme': False,
             'routing_endpoint': False,
-            'partner_tax_registration': False,
+            'partner_tax_registrations': [],
         })
 
     def _cii_get_applicable_header_trade_settlement_node(self, vals):
         invoice = vals['invoice']
+        has_sepa_mandate = (
+            self.module_installed('account_sepa_direct_debit')
+            and invoice.reconciled_payment_ids.mandate_id.filtered(lambda m: m.mandate_type == 'sepa')
+        )
         return {
             'ram:PaymentReference': {'_text': invoice.payment_reference},
             'ram:InvoiceCurrencyCode': {'_text': vals['currency_id'].name},
             'ram:SpecifiedTradeSettlementPaymentMeans': {
                 'ram:TypeCode': {'_text': PAYMENT_MEAN_CODES['SEPA direct debit']
-                    if self.env['account.payment']._fields.get('sdd_mandate_id') and invoice.reconciled_payment_ids.sdd_mandate_id
+                    if has_sepa_mandate
                     else PAYMENT_MEAN_CODES['Payment to bank account'],
                 },
                 'ram:PayeePartyCreditorFinancialAccount': self._cii_get_payee_party_creditor_financial_account_node(vals),
@@ -679,16 +724,8 @@ class AccountEdiCii(models.AbstractModel):
         }
 
     def _cii_get_billing_specified_period_node(self, vals):
-        invoice = vals['invoice']
-        billing_start_dates = [invoice.invoice_date] if invoice.invoice_date else []
-        billing_start_dates += [move_line.deferred_start_date for move_line in invoice.invoice_line_ids if move_line.deferred_start_date]
-        billing_end_dates = [invoice.invoice_date_due] if invoice.invoice_date_due else []
-        billing_end_dates += [move_line.deferred_end_date for move_line in invoice.invoice_line_ids if move_line.deferred_end_date]
-        start_date = end_date = None
-        if billing_start_dates:
-            start_date = min(billing_start_dates)
-        if billing_end_dates:
-            end_date = max(billing_end_dates)
+        start_date = vals['billing_start_date']
+        end_date = vals['billing_end_date']
         return {
             'ram:StartDateTime': self._cii_get_date_time_string_node(vals, start_date) if start_date else None,
             'ram:EndDateTime': self._cii_get_date_time_string_node(vals, end_date) if end_date else None,
@@ -764,21 +801,31 @@ class AccountEdiCii(models.AbstractModel):
             }
 
     def _cii_add_monetary_summation_grand_total_amount_node(self, vals):
+        # [BR-CO-15] BT-112 (Grand total) = BT-109 (Tax basis total) + BT-110 (Tax total).
         vals['monetary_summation_node']['ram:GrandTotalAmount'] = {
             '_text': FloatFmt(sum(vals['monetary_summation_node'].get(node, {}).get('_text', 0.0)
-            for node in ['ram:LineTotalAmount', 'ram:TaxTotalAmount', 'ram:RoundingAmount']), max_dp=2),
+            for node in ['ram:LineTotalAmount', 'ram:TaxTotalAmount']), max_dp=2),
         }
 
     def _cii_add_monetary_summation_total_prepaid_amount(self, vals):
-        prepaid_amount = vals['monetary_summation_node']['ram:GrandTotalAmount']['_text'] - vals['invoice'].amount_residual
-        vals['monetary_summation_node']['ram:TotalPrepaidAmount'] = {
+        # [BR-CO-16] is equivalent to: BT-113 (Prepaid) = BT-112 (Grand total) + BT-114 (Rounding) - BT-115 (Amount due).
+        node = vals['monetary_summation_node']
+        prepaid_amount = (
+            node['ram:GrandTotalAmount']['_text']
+            + node.get('ram:RoundingAmount', {}).get('_text', 0.0)
+            - vals['invoice'].amount_residual
+        )
+        node['ram:TotalPrepaidAmount'] = {
             '_text': FloatFmt(prepaid_amount, max_dp=2),
         }
 
     def _cii_add_monetary_summation_due_payable_amount_node(self, vals):
+        # [BR-CO-16] BT-115 (Amount due) = BT-112 (Grand total) - BT-113 (Prepaid) + BT-114 (Rounding).
+        node = vals['monetary_summation_node']
         vals['monetary_summation_node']['ram:DuePayableAmount'] = {
-            '_text': FloatFmt(vals['monetary_summation_node']['ram:GrandTotalAmount']['_text'] -
-                              vals['monetary_summation_node']['ram:TotalPrepaidAmount']['_text'], max_dp=2),
+            '_text': FloatFmt(node['ram:GrandTotalAmount']['_text']
+                              - node['ram:TotalPrepaidAmount']['_text']
+                              + node.get('ram:RoundingAmount', {}).get('_text', 0.0), max_dp=2),
         }
 
     def _cii_constraints(self, invoice, vals):
@@ -937,6 +984,11 @@ class AccountEdiCii(models.AbstractModel):
         if narration := ''.join(f'<p>{note}</p>' for note in notes):
             collected_values['to_write']['narration'] = narration
 
+    def _import_cii_invoice_add_payment_reference(self, collected_values):
+        tree = collected_values['tree']
+        if payment_reference := tree.findtext('.//{*}ApplicableHeaderTradeSettlement/{*}PaymentReference'):
+            collected_values['to_write']['payment_reference'] = payment_reference
+
     def _import_cii_invoice_add_customer_values(self, collected_values):
         customer_values = collected_values['customer_values'] = {}
         odoo_document_type = collected_values['odoo_document_type']
@@ -955,7 +1007,7 @@ class AccountEdiCii(models.AbstractModel):
             ('street2', ".//{*}LineTwo"),
             ('city', ".//{*}CityName"),
             ('country_code', ".//{*}CountryID"),
-            ('vat', "./{*}SpecifiedTaxRegistration/{*}ID")
+            ('vat', './{*}SpecifiedTaxRegistration/{*}ID[@schemeID="VA"]'),
         ):
             customer_values[key] = None
             if (node := party_node.find(xpath)) is not None:
@@ -966,6 +1018,15 @@ class AccountEdiCii(models.AbstractModel):
             customer_values['routing_endpoint'] = node.text
             if routing_scheme := node.attrib.get('schemeID'):
                 customer_values['routing_scheme'] = routing_scheme
+
+        # fallback to an unqualified tax registration only when no VA entry was found
+        if not customer_values['vat']:
+            nodes = [
+                node for node in party_node.findall('./{*}SpecifiedTaxRegistration/{*}ID')
+                if not node.attrib
+            ]
+            if len(nodes) > 0:
+                customer_values['vat'] = nodes[0].text
 
     def _import_cii_retrieve_customer(self, collected_values):
         self._import_retrieve_customer(collected_values)
@@ -1161,8 +1222,8 @@ class AccountEdiCii(models.AbstractModel):
     def _import_cii_invoice_line_add_name(self, collected_values):
         line_tree = collected_values['line_tree']
         name = collected_values['name'] = (
-            line_tree.findtext('.//{*}SpecifiedTradeProduct/{*}Name')
-            or line_tree.findtext('.//{*}SpecifiedTradeProduct/{*}Description')
+            line_tree.findtext('.//{*}SpecifiedTradeProduct/{*}Description')
+            or line_tree.findtext('.//{*}SpecifiedTradeProduct/{*}Name')
         )
         if name:
             collected_values['to_write']['name'] = name
@@ -1262,8 +1323,14 @@ class AccountEdiCii(models.AbstractModel):
             # quantity = 6.0
             # discount_amount = 300.0
             if not currency.is_zero(price_subtotal):
-                price_unit = round((price_subtotal + price_discount_amount) / price_quantity, 2)
-                discount_amount += price_discount_amount * quantity / price_quantity
+                price_unit = (price_subtotal + price_discount_amount) / price_quantity
+                line_price_discount_amount = price_discount_amount * quantity / price_quantity
+
+                line_total_discount_amount = (price_unit * quantity) - subtotal
+                rounding_tolerance = max(currency.rounding, 0.01) * abs(quantity) / price_quantity
+                if price_discount_amount and currency.compare_amounts(abs(line_total_discount_amount - line_price_discount_amount), rounding_tolerance) <= 0:
+                    line_price_discount_amount = line_total_discount_amount
+                discount_amount += line_price_discount_amount
         else:
             quantity = 0.0
             price_unit = 0.0
@@ -1282,6 +1349,9 @@ class AccountEdiCii(models.AbstractModel):
         gross_subtotal = price_unit * quantity
         discount = (discount_amount * 100 / gross_subtotal) if gross_subtotal else 0.0
 
+        # TODO remove this when France enforce stricter rules
+        quantity, discount, price_unit = self._import_fix_line_price_unit_quantity_discount(quantity, discount, price_unit, line_total_amount, currency)
+
         to_write = collected_values['to_write']
         to_write['quantity'] = quantity
         to_write['price_unit'] = price_unit
@@ -1296,8 +1366,10 @@ class AccountEdiCii(models.AbstractModel):
         end_date_str = line_tree.findtext('.//{*}BillingSpecifiedPeriod/{*}EndDateTime/{*}DateTimeString')
         if start_date_str and end_date_str:
             to_write = collected_values['to_write']
-            to_write['deferred_start_date'] = datetime.strptime(start_date_str.strip(), DEFAULT_CII_DATE_FORMAT)
-            to_write['deferred_end_date'] = datetime.strptime(end_date_str.strip(), DEFAULT_CII_DATE_FORMAT)
+            if "deferred_start_date" in self.env["account.move.line"]._fields:
+                # only checking the existence of the first of the enterprise fields
+                to_write['deferred_start_date'] = datetime.strptime(start_date_str.strip(), DEFAULT_CII_DATE_FORMAT)
+                to_write['deferred_end_date'] = datetime.strptime(end_date_str.strip(), DEFAULT_CII_DATE_FORMAT)
 
     def _import_cii_invoice_line_add_product_values(self, collected_values):
         line_tree = collected_values['line_tree']
@@ -1421,6 +1493,9 @@ class AccountEdiCii(models.AbstractModel):
     def _import_cii_invoice_retrieve_accounts(self, collected_values):
         self._import_invoice_retrieve_accounts(collected_values)
 
+    def _import_cii_invoice_retrieve_analytic_distribution(self, collected_values):
+        self._import_invoice_retrieve_analytic_distribution(collected_values)
+
     def _import_cii_invoice_retrieve_taxes(self, collected_values):
         self._import_invoice_retrieve_taxes(collected_values)
 
@@ -1478,6 +1553,8 @@ class AccountEdiCii(models.AbstractModel):
         self._import_invoice_post_processing(collected_values)
 
     def _cii_import_invoice(self, invoice, file_data, new=False):
+        if invoice.invoice_line_ids:
+            return invoice._reason_cannot_decode_has_invoice_lines()
 
         collected_values = self._import_cii_init_collected_values(invoice, file_data)
 
@@ -1486,13 +1563,14 @@ class AccountEdiCii(models.AbstractModel):
 
         self._import_cii_invoice_add_partner_bank_values(collected_values)
 
-        # invoice ref / invoice_origin / date / date_due / delivery_date / narration
+        # invoice ref / invoice_origin / date / date_due / delivery_date / narration / payment_reference
         self._import_cii_invoice_add_ref(collected_values)
         self._import_cii_invoice_add_invoice_origin(collected_values)
         self._import_cii_invoice_add_issue_date(collected_values)
         self._import_cii_invoice_add_date_due(collected_values)
         self._import_cii_invoice_add_invoice_delivery_date(collected_values)
         self._import_cii_invoice_add_narration(collected_values)
+        self._import_cii_invoice_add_payment_reference(collected_values)
 
         # customer
         self._import_cii_invoice_add_customer_values(collected_values)
@@ -1519,6 +1597,7 @@ class AccountEdiCii(models.AbstractModel):
         self._import_cii_invoice_retrieve_products(collected_values)
         self._import_cii_invoice_retrieve_product_uoms(collected_values)
         self._import_cii_invoice_retrieve_accounts(collected_values)
+        self._import_cii_invoice_retrieve_analytic_distribution(collected_values)
         self._import_cii_invoice_retrieve_taxes(collected_values)
         self._import_cii_invoice_add_base_lines(collected_values)
 
@@ -1528,3 +1607,59 @@ class AccountEdiCii(models.AbstractModel):
         self._import_cii_invoice_fix_untaxed_amount(collected_values)
         self._import_cii_invoice_post_processing(collected_values)
         return
+
+    def _import_attachments(self, invoice, tree):
+        """ EXTENDS 'account_edi_common': import the embedded documents in the CII xml if some are found.
+
+        Unlike UBL, which uses 'AdditionalDocumentReference'/'EmbeddedDocumentBinaryObject', CII embeds documents
+        using 'ram:AdditionalReferencedDocument'/'ram:AttachmentBinaryObject' nodes.
+        """
+        attachments = super()._import_attachments(invoice, tree)
+        if invoice.message_main_attachment_id.mimetype == 'application/pdf':
+            # Invoice look like it was already imported, don't import attachments again
+            return attachments
+        attachments_vals = []
+        additional_docs = tree.findall('.//{*}ApplicableHeaderTradeAgreement/{*}AdditionalReferencedDocument')
+        for document in additional_docs:
+            attachment_data = document.find('{*}AttachmentBinaryObject')
+            if attachment_data is None:
+                continue
+            mimetype = attachment_data.attrib.get('mimeCode')
+            # Strip internal newlines/spaces to prevent 'raw' field validation failure on create
+            if not (extension := SUPPORTED_FILE_TYPES.get(mimetype)) or not (text := ''.join((attachment_data.text or '').split())):
+                continue
+            # Normalize the name of the file : some e-fff emitters put the full path of the file
+            # (Windows or Linux style) and/or the name of the xml instead of the pdf.
+            # Get only the filename with the right extension.
+            attachment_name = attachment_data.attrib.get('filename') or document.findtext('{*}IssuerAssignedID')
+            name = (attachment_name or 'invoice').split('\\')[-1].split('/')[-1].split('.')[0] + extension
+            attachments_vals.append({
+                'name': name,
+                'res_id': invoice.id,
+                'res_model': 'account.move',
+                'raw': text + '=' * (len(text) % 4),  # Fix incorrect padding
+                'type': 'binary',
+                'mimetype': mimetype,
+            })
+        new_attachments = self.env['ir.attachment'].create(attachments_vals)
+
+        # Upon receiving an email (containing an xml) with a configured alias to create invoice, the xml is
+        # set as the main_attachment. To be rendered in the form view, the pdf should be the main_attachment.
+        pdf_attachments = new_attachments.filtered(lambda a: a.mimetype == 'application/pdf')
+        if (
+            pdf_attachments
+            and invoice.message_main_attachment_id
+            and invoice.message_main_attachment_id.name.endswith('.xml')
+            and 'pdf' not in invoice.message_main_attachment_id.mimetype
+        ):
+            invoice._message_set_main_attachment_id(pdf_attachments[0], force=True, filter_xml=False)
+
+        return attachments | new_attachments
+
+    def _import_invoice_ubl_cii(self, invoice, file_data, new=False):
+        """
+        :param account.move invoice:
+        """
+        if invoice.invoice_line_ids:
+            return invoice._reason_cannot_decode_has_invoice_lines()
+        return self._cii_import_invoice(invoice, file_data, new=new)

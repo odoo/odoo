@@ -6,30 +6,31 @@ import { KioskBarcodeScanner } from "@hr_attendance/components/kiosk_barcode/kio
 import { KioskManualSelection } from "@hr_attendance/components/manual_selection/manual_selection";
 import { NewEmployeeDialog } from "@hr_attendance/components/new_employee_dialog/new_employee_dialog";
 import { KioskPinCode } from "@hr_attendance/components/pin_code/pin_code";
-import { Component, proxy, whenReady } from "@odoo/owl";
+import { Component, proxy, t, usePlugin, useProps, whenReady } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
+import { deserializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { MainComponentsContainer } from "@web/core/main_components_container";
 import { rpc } from "@web/core/network/rpc";
 import { useBus, useService } from "@web/core/utils/hooks";
-import { url } from "@web/core/utils/urls";
 import { mountComponent } from "@web/env";
-import { session } from "@web/session";
-import { DocumentationLink } from "@web/views/widgets/documentation_link/documentation_link";
+import { BarcodePlugin } from "@barcodes/barcode_plugin";
 
 class kioskAttendanceApp extends Component {
     static template = "hr_attendance.public_kiosk_app";
-    static props = {
-        token: { type: String },
-        companyId: { type: Number },
-        companyName: { type: String },
-        departments: { type: Array },
-        kioskMode: { type: String },
-        barcodeSource: { type: String },
-        fromTrialMode: { type: Boolean },
-        deviceTrackingEnabled: { type: Boolean },
-        captureCheckInImage: { type: Boolean },
-    };
+
+    props = useProps({
+        token: t.string(),
+        companyId: t.number(),
+        companyName: t.string(),
+        departments: t.array(),
+        kioskMode: t.string(),
+        barcodeSource: t.string(),
+        fromTrialMode: t.boolean(),
+        deviceTrackingEnabled: t.boolean(),
+        captureCheckInImage: t.boolean(),
+        lang: t.string(),
+    });
     static components = {
         KioskBarcodeScanner,
         CardLayout,
@@ -38,17 +39,13 @@ class kioskAttendanceApp extends Component {
         KioskGreetings,
         KioskPinCode,
         MainComponentsContainer,
-        DocumentationLink,
     };
 
     setup() {
         this.dialogService = useService("dialog");
-        this.barcode = useService("barcode");
+        this.barcode = usePlugin(BarcodePlugin);
         this.notification = useService("notification");
         this.ui = useService("ui");
-        this.companyImageUrl = url("/web/binary/company_logo", {
-            company: this.props.companyId,
-        });
         this.state = proxy({
             active_display: "settings",
             displayDemoMessage:
@@ -74,6 +71,7 @@ class kioskAttendanceApp extends Component {
             this.manualKioskMode = true;
             this.state.active_display = "manual";
         }
+        luxon.Settings.defaultLocale = this.props.lang;
     }
 
     switchDisplay(screen) {
@@ -105,7 +103,7 @@ class kioskAttendanceApp extends Component {
     }
 
     async fetchEmployeeData(employeeId) {
-        const employee = await rpc("attendance_employee_data", {
+        const employee = await rpc("/hr_attendance/attendance_employee_data", {
             token: this.props.token,
             employee_id: employeeId,
         });
@@ -165,31 +163,24 @@ class kioskAttendanceApp extends Component {
         if (!this.props.deviceTrackingEnabled || !navigator.geolocation) {
             return rpc(route, { ...params });
         }
-
-        return new Promise((resolve) => {
-            navigator.geolocation.getCurrentPosition(
-                async ({ coords: { latitude, longitude } }) => {
-                    const result = await rpc(route, {
-                        ...params,
-                        latitude,
-                        longitude,
-                    });
-                    resolve(result);
-                },
-                async (err) => {
-                    const result = await rpc(route, {
-                        ...params,
-                    });
-                    resolve(result);
-                },
-                { enableHighAccuracy: true }
-            );
-        });
+        this.ui.block();
+        try {
+            const coords = await new Promise((resolve) => {
+                navigator.geolocation.getCurrentPosition(
+                    ({ coords: { latitude, longitude } }) => resolve({ latitude, longitude }),
+                    () => resolve({}),
+                    { enableHighAccuracy: true }
+                );
+            });
+            return await rpc(route, { ...params, ...coords });
+        } finally {
+            this.ui.unblock();
+        }
     }
 
     async onManualSelection(employeeId, enteredPin) {
         const checkInImage = await this.cameraCapture?.();
-        const result = await this.makeRpcWithGeolocation("manual_selection", {
+        const result = await this.makeRpcWithGeolocation("/hr_attendance/manual_selection", {
             token: this.props.token,
             employee_id: employeeId,
             pin_code: enteredPin,
@@ -220,7 +211,7 @@ class kioskAttendanceApp extends Component {
 
         let result;
         try {
-            result = await this.makeRpcWithGeolocation('attendance_barcode_scanned',{
+            result = await this.makeRpcWithGeolocation('/hr_attendance/attendance_barcode_scanned',{
                 barcode: barcode,
                 token: this.props.token,
                 check_in_image: checkInImage,
@@ -247,42 +238,63 @@ class kioskAttendanceApp extends Component {
         }
     }
 
-    async continueAsBreakTime() {
+    continueAsBreakTime() {
         const employee = this.employeeData;
         if (!employee?.id) {
             this.kioskReturn();
             return;
         }
 
-        const minutes = await this.requestBreakDuration(employee.employee_name);
-        if (minutes === null) {
-            this.kioskReturn();
-            return;
-        }
+        this.dialogService.add(
+            BreakDurationDialog,
+            {
+                employeeName: employee.employee_name,
+                maxMinutes: this.attendanceDurationInMinutes(employee.attendance),
+                onConfirm: (minutes) => this.saveBreakDuration(employee, minutes),
+            },
+            {
+                onClose: () => this.kioskReturn(),
+            }
+        );
+    }
 
+    attendanceDurationInMinutes(attendance) {
+        if (!attendance?.check_in || !attendance?.check_out) {
+            return undefined;
+        }
+        const checkIn = deserializeDateTime(attendance.check_in);
+        const checkOut = deserializeDateTime(attendance.check_out);
+        return Math.floor(checkOut.diff(checkIn).as("minutes"));
+    }
+
+    async saveBreakDuration(employee, minutes) {
         this.ui.block();
         try {
             const identificationParams =
                 this.lastIdentification?.employeeId === employee.id
                     ? this.lastIdentification.params
                     : { employee_id: employee.id };
-            const result = await rpc("update_break_duration", {
+            const result = await rpc("/hr_attendance/update_break_duration", {
                 token: this.props.token,
                 ...identificationParams,
                 attendance_id: employee.attendance.id,
                 break_duration: minutes / 60,
             });
 
-            if (result && result.attendance) {
-                this.employeeData = result;
-                this.displayServerNotification(result.notification);
-            } else {
-                this.displayNotification(_t("Could not save break duration. Please identify again."));
+            if (!result?.attendance) {
+                // No duration would go through: let the dialog close so that the
+                // employee can identify again.
+                this.displayNotification(
+                    _t("Could not save break duration. Please identify again.")
+                );
+                return true;
             }
-            this.kioskReturn();
+            this.employeeData = result;
+            this.displayServerNotification(result.notification);
+            return true;
         } catch (error) {
             this.displayNotification(error?.data?.message || error?.message);
-            this.kioskReturn();
+            return false;
         } finally {
             this.ui.unblock();
         }
@@ -292,22 +304,6 @@ class kioskAttendanceApp extends Component {
         this.state.displayDemoMessage = false;
         browser.localStorage.setItem("hr_attendance.ShowDemoMessage", "false");
         return;
-    }
-
-    requestBreakDuration(employeeName) {
-        return new Promise((resolve) => {
-            let selectedMinutes = null;
-            this.dialogService.add(
-                BreakDurationDialog,
-                {
-                    employeeName,
-                    onConfirm: (minutes) => (selectedMinutes = minutes),
-                },
-                {
-                    onClose: () => resolve(selectedMinutes),
-                }
-            );
-        });
     }
 
     setCameraCapture(capturePicture) {
@@ -321,7 +317,6 @@ class kioskAttendanceApp extends Component {
 
 export async function createPublicKioskAttendance(document, kiosk_backend_info) {
     await whenReady();
-    session.server_version_info = kiosk_backend_info.server_version_info;
     await mountComponent(kioskAttendanceApp, document.body, {
         name: "Kiosk Attendance",
         props: {
@@ -334,6 +329,7 @@ export async function createPublicKioskAttendance(document, kiosk_backend_info) 
             fromTrialMode: kiosk_backend_info.from_trial_mode,
             deviceTrackingEnabled: kiosk_backend_info.device_tracking_enabled,
             captureCheckInImage: kiosk_backend_info.capture_check_in_image,
+            lang: kiosk_backend_info.lang,
         },
     });
 }

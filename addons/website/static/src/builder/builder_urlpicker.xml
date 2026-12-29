@@ -25,11 +25,12 @@
                 value="this.state.value or ''"
                 input="this.urlRef"
                 dropdown="true"
-                inputClass="'o-hb-input-base o_builder_url_input'"
+                menuClass="'o_website_ui_autocomplete'"
+                inputClass="'o_hb_input_base o_builder_url_input'"
                 onChange.bind="this.onChange"
             />
-            <button class="btn" title="Preview this URL in a new tab" t-on-click="this.openPreviewUrl">
-                <i class="oi oi-fw" data-icon="open_in_new"/>
+            <button class="btn" title="Preview this URL in a new tab" t-if="this.props.previewButton" t-on-click="this.openPreviewUrl">
+                <i class="oi oi-fw" data-icon="open_in_new" role="img" aria-hidden="true"/>
             </button>
         </xpath>
     </t>

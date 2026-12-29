@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from . import account_analytic_account
 from . import account_analytic_line
 from . import account_analytic_line_calendar_employee
 from . import analytic_applicability
@@ -14,3 +15,5 @@ from . import project_task
 from . import project_update
 from . import project_collaborator
 from . import uom_uom
+from . import hr_employee_departure
+from . import update

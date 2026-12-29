@@ -47,7 +47,7 @@ test("can remove link from an inline image", async () => {
     await click("button[name='unlink']");
     await animationFrame();
     expect(cleanLinkArtifacts(getContent(el))).toBe(
-        `<p>ab<a href="http://test.test/">cd[</a><img src="${base64Img}"><a href="http://test.test/">]ef</a>g</p>`
+        `<p>ab<a href="http://test.test/">cd[</a><img src="${base64Img}">]<a href="http://test.test/">ef</a>g</p>`
     );
     await expectElementCount(".o-we-linkpopover", 0);
 });
@@ -155,7 +155,7 @@ test.todo("popover should not open for not editable image", async () => {
     await setupEditor(`<a href="#"><img src="${base64Img}" contenteditable="false"></a>`);
     await click("img");
     await animationFrame();
-    await expectElementCount(".o-we-linkpopover", 0);
+    await expectElementCount(".o-we-linkpopover", 0, { timeout: 200 });
 });
 test("label field should be hidden if <a> content is not text only", async () => {
     await setupEditor(`<p><a href="http://test.com/"><img src="${base64Img}">te[]xt</a></p>`);
@@ -176,4 +176,23 @@ test("when you open image link popover, url input should be focus by default", a
     await press("escape");
     await expectElementCount(".o-we-linkpopover", 0);
     expect(getContent(el)).toBe(`<p>[<img src="${base64Img}">]</p>`);
+});
+test("should hide title replace icon on popover for an image link", async () => {
+    const { el } = await setupEditor(`<p>[<img src="${base64Img}">]</p>`);
+    await click("img");
+    await waitFor(".o-we-toolbar");
+    await click('.o-we-toolbar button[name="link"]');
+    await expectElementCount(".o-we-linkpopover", 1);
+    await contains(".o-we-linkpopover input.o_we_href_input_link").edit("http://test.com/");
+    expect(cleanLinkArtifacts(getContent(el))).toBe(
+        `<p><a href="http://test.com/"><img src="${base64Img}">[]</a></p>`
+    );
+    expect(".o-we-linkpopover .o_we_replace_title_btn").toHaveCount(0);
+});
+test("should hide title replace icon on popover for a link with image", async () => {
+    await setupEditor(
+        `<p><a href="https://google.com">https://google.c[]om<img src="${base64Img}"></a></p>`
+    );
+    await expectElementCount(".o-we-linkpopover", 1);
+    expect(".o-we-linkpopover .o_we_replace_title_btn").toHaveCount(0);
 });

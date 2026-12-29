@@ -5,7 +5,6 @@ import {
     goBackToBlocks,
     clickToolbarButton,
 } from "@website/js/tours/tour_utils";
-import { browser } from "@web/core/browser/browser";
 import { registry } from "@web/core/registry";
 
 registerWebsitePreviewTour(
@@ -28,7 +27,7 @@ registerWebsitePreviewTour(
             trigger: "[data-container-title='Accordion Item'] .oe_snippet_anchor",
             async run(helpers) {
                 // Patch and ignore write on clipboard in tour as we don't have permissions
-                browser.navigator.clipboard.writeText = () => {
+                navigator.clipboard.writeText = () => {
                     console.info("Copy in clipboard ignored!");
                 };
                 await helpers.click();
@@ -45,12 +44,7 @@ registerWebsitePreviewTour(
             trigger: ":iframe .s_text_block .container p:first-child",
             run: "editor Paragraph",
         },
-        ...clickToolbarButton(
-            "Paragraph",
-            "#wrap .s_text_block p",
-            "Insert link (Ctrl + K)",
-            false
-        ),
+        ...clickToolbarButton("Paragraph", "#wrap .s_text_block p", "link", false),
         {
             content: "Type the link URL",
             trigger: ".o-we-linkpopover .o_we_href_input_link",

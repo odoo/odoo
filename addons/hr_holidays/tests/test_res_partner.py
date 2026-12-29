@@ -4,6 +4,7 @@ from freezegun import freeze_time
 
 from odoo import Command, fields
 from odoo.tests.common import new_test_user, tagged, TransactionCase, users
+from odoo.addons.bus.tests.common import pop_store_version
 from odoo.addons.mail.tools.discuss import Store
 
 
@@ -14,6 +15,7 @@ class TestPartner(TransactionCase):
     @freeze_time('2024-06-04')
     def setUpClass(cls):
         super().setUpClass()
+        cls.env.company.country_id = cls.env.ref('base.us')
         # use a single value for today throughout the tests to avoid weird scenarios around midnight
         cls.today = fields.Date.today()
         baseUser = cls.env['res.users'].create({
@@ -41,6 +43,7 @@ class TestPartner(TransactionCase):
             'count_as': 'absence',
             'request_unit': 'day',
             'unit_of_measure': 'day',
+            'country_id': cls.env.company.country_id.id,
         })
         cls.leaves = cls.env['hr.leave'].create([{
             'request_date_from': "2024-06-03",
@@ -61,17 +64,56 @@ class TestPartner(TransactionCase):
     def test_store_add_res_partner(self):
         self.leaves.write({'state': 'validate'})
         store_1 = Store().add(self.partner, "_store_partner_fields")
+        data_1 = store_1._build_result()
+        pop_store_version(data_1)
         self.assertEqual(
-            store_1._build_result()["hr.employee"][0]["leave_date_to"],
-            "2024-06-07",
-            "Return date is the return date of the main user of the partner",
+            data_1["hr.employee"],
+            [
+                {
+                    "active": True,
+                    "company_id": self.env.company.id,
+                    "id": self.employees[0].id,
+                    "leave_date_to": "2024-06-07",
+                    "user_id": self.users[0].id,
+                    "work_location_type": False,
+                },
+                {
+                    "active": True,
+                    "company_id": self.env.company.id,
+                    "id": self.employees[1].id,
+                    "leave_date_to": "2024-06-06",
+                    "user_id": self.users[1].id,
+                    "work_location_type": False,
+                },
+            ],
+            "Each user of the partner gets the return date of its own employee",
         )
         self.leaves[0].action_refuse()
+        self.env.invalidate_all()  # No depends on _compute_leave_status/_compute_leave_date_to
         store_2 = Store().add(self.partner, "_store_partner_fields")
+        data_2 = store_2._build_result()
+        pop_store_version(data_2)
         self.assertEqual(
-            store_2._build_result()["hr.employee"][0]["leave_date_to"],
-            False,
-            "Partner is not considered out of office if their main user is not on holiday",
+            data_2["hr.employee"],
+            [
+                {
+                    "active": True,
+                    "company_id": self.env.company.id,
+                    "id": self.employees[0].id,
+                    "leave_date_to": False,
+                    "user_id": self.users[0].id,
+                    "work_location_type": False,
+                },
+                {
+                    "active": True,
+                    "company_id": self.env.company.id,
+                    "id": self.employees[1].id,
+                    "leave_date_to": "2024-06-06",
+                    "user_id": self.users[1].id,
+                    "work_location_type": False,
+                },
+            ],
+            "A refused leave clears the return date of its own employee",
         )
 
     @freeze_time("2024-06-04")
@@ -80,9 +122,27 @@ class TestPartner(TransactionCase):
         self.leaves.write({"state": "validate"})
         partner = self.partner.with_user(self.user_no_hr_access)
         store = Store().add(partner, "_store_partner_fields")
+        data = store._build_result()
+        pop_store_version(data)
         self.assertEqual(
-            store._build_result()["hr.employee"][0]["leave_date_to"],
-            "2024-06-07",
-            "Return date is the return date of the main user of the partner, "
-            "even if the user has no access to the company",
+            data["hr.employee"],
+            [
+                {
+                    "active": True,
+                    "company_id": self.env.company.id,
+                    "id": self.employees[0].id,
+                    "leave_date_to": "2024-06-07",
+                    "user_id": self.users[0].id,
+                    "work_location_type": False,
+                },
+                {
+                    "active": True,
+                    "company_id": self.env.company.id,
+                    "id": self.employees[1].id,
+                    "leave_date_to": "2024-06-06",
+                    "user_id": self.users[1].id,
+                    "work_location_type": False,
+                },
+            ],
+            "Return dates are sent even to a user with no access to the company",
         )

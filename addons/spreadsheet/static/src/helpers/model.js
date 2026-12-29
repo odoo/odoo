@@ -5,7 +5,7 @@ import { isLoadingError } from "@spreadsheet/o_spreadsheet/errors";
 import { OdooSpreadsheetModel } from "@spreadsheet/model";
 import { OdooDataProvider } from "@spreadsheet/data_sources/odoo_data_provider";
 
-const { formatValue, isDefined, toCartesian, toXC } = helpers;
+const { formatValue, isDefined, toCartesian, addStylesToWorkbookData, toXC } = helpers;
 import {
     isMarkdownViewUrl,
     isMarkdownIrMenuIdUrl,
@@ -59,6 +59,7 @@ export async function waitForOdooSources(model) {
  * @returns {Promise<void>}
  */
 export async function waitForDataLoaded(model) {
+    await model.getters.loadUsedGeoJsonFeatures();
     await waitForOdooSources(model);
     const odooDataProvider = model.config.custom.odooDataProvider;
     if (!odooDataProvider) {
@@ -103,6 +104,7 @@ export async function freezeOdooData(model) {
             const position = { sheetId, col, row };
             const evaluatedCell = model.getters.getEvaluatedCell(position);
             if (containsOdooFunction(content)) {
+                freezeDynamicTable(model, position, data);
                 const pivotId = model.getters.getPivotIdFromPosition(position);
                 if (pivotId && model.getters.getPivotCoreDefinition(pivotId).type !== "ODOO") {
                     continue;
@@ -193,7 +195,7 @@ function exportGlobalFiltersToSheet(model, data) {
     model.getters.exportSheetWithActiveFilters(data);
     const locale = model.getters.getLocale();
     for (const filter of data.globalFilters) {
-        const content = model.getters.getFilterDisplayValue(filter.label);
+        const content = model.getters.getFilterDisplayValue(filter);
         filter["value"] = content
             .flat()
             .filter(isDefined)
@@ -258,7 +260,7 @@ function containsOdooFunction(content) {
  */
 function isLoaded(model) {
     for (const sheetId of model.getters.getSheetIds()) {
-        for (const cell of Object.values(model.getters.getEvaluatedCells(sheetId))) {
+        for (const cell of model.getters.getEvaluatedCells(sheetId)) {
             if (cell.type === "error" && isLoadingError(cell)) {
                 return false;
             }
@@ -315,3 +317,44 @@ const backgroundColorPlugin = {
         ctx.restore();
     },
 };
+
+function freezeDynamicTable(model, position, data) {
+    const sheetId = position.sheetId;
+    const coreTable = model.getters.getCoreTable(position);
+    const table = model.getters.getTable(position);
+    if (!table || (coreTable?.type !== "dynamic" && !table.isPivotTable)) {
+        return;
+    }
+    const tableZone = table.range.zone;
+    const xc = toXC(tableZone.left, tableZone.top);
+
+    const sheetData = data.sheets.find((sheet) => sheet.id === sheetId);
+    const tableIndex = sheetData?.tables?.findIndex((t) => t.range === xc);
+    if (!sheetData) {
+        return;
+    }
+    // Pivot tables won't have a table in the data
+    if (sheetData.tables && tableIndex !== -1) {
+        sheetData.tables.splice(tableIndex, 1);
+    }
+
+    const styles = [];
+    const borders = [];
+    const { left, right, top, bottom } = table.range.zone;
+    for (let row = top; row <= bottom; row++) {
+        for (let col = left; col <= right; col++) {
+            const position = { sheetId, col, row };
+
+            const style = {
+                ...model.getters.getCellTableStyle(position),
+                ...model.getters.getCell(position)?.style,
+            };
+            styles.push({ position, item: style });
+
+            const border = model.getters.getCellComputedBorder(position);
+            borders.push({ position, item: border });
+        }
+    }
+    addStylesToWorkbookData(data, "borders", borders);
+    addStylesToWorkbookData(data, "styles", styles);
+}

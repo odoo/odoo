@@ -149,6 +149,8 @@ class IrUiView(models.Model):
             if (stored_from := record_from._get_stored_translations(name_field_from)):
                 for lang, src2term in stored_from.extract_term_translations(self.env, field_from, self.env.lang or 'en_US').items():
                     term_updates.setdefault(lang, {}).update(src2term)
+                    if field_from.translate is not field_to.translate:
+                        term_updates[lang].update({field_to.translate.term_converter(term): value for term, value in src2term.items()})
 
         if not term_updates:
             return

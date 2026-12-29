@@ -24,7 +24,6 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
         cls.invoice = cls.init_invoice('in_invoice', products=cls.product_a + cls.product_b)
 
         cls.product_line_vals_1 = {
-            'name': 'product_a',
             'product_id': cls.product_a.id,
             'account_id': cls.product_a.property_account_expense_id.id,
             'partner_id': cls.partner_a.id,
@@ -43,7 +42,6 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
             'date_maturity': False,
         }
         cls.product_line_vals_2 = {
-            'name': 'product_b',
             'product_id': cls.product_b.id,
             'account_id': cls.product_b.property_account_expense_id.id,
             'partner_id': cls.partner_a.id,
@@ -182,7 +180,6 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
         self.assertInvoiceValues(self.invoice, [
             {
                 **self.product_line_vals_1,
-                'name': 'product_b',
                 'product_id': self.product_b.id,
                 'product_uom_id': self.product_b.uom_id.id,
                 'account_id': self.product_b.property_account_expense_id.id,
@@ -559,61 +556,6 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
         move_form = Form(self.invoice)
         move_form.partner_id = self.partner_b
         move_form.payment_reference = 'turlututu'
-        move_form.save()
-
-        self.assertInvoiceValues(self.invoice, [
-            {
-                **self.product_line_vals_1,
-                'partner_id': self.partner_b.id,
-            },
-            {
-                **self.product_line_vals_2,
-                'partner_id': self.partner_b.id,
-            },
-            {
-                **self.tax_line_vals_1,
-                'partner_id': self.partner_b.id,
-            },
-            {
-                **self.tax_line_vals_2,
-                'partner_id': self.partner_b.id,
-            },
-            {
-                **self.term_line_vals_1,
-                'name': 'turlututu installment #1',
-                'partner_id': self.partner_b.id,
-                'account_id': self.partner_b.property_account_payable_id.id,
-                'amount_currency': -338.4,
-                'credit': 338.4,
-            },
-            {
-                **self.term_line_vals_1,
-                'name': 'turlututu installment #2',
-                'partner_id': self.partner_b.id,
-                'account_id': self.partner_b.property_account_payable_id.id,
-                'amount_currency': -789.6,
-                'credit': 789.6,
-                'date_maturity': fields.Date.from_string('2019-02-28'),
-            },
-        ], {
-            **self.move_vals,
-            'partner_id': self.partner_b.id,
-            'payment_reference': 'turlututu',
-            'fiscal_position_id': self.fiscal_pos_a.id,
-            'invoice_payment_term_id': self.pay_terms_b.id,
-            'amount_untaxed': 960.0,
-            'amount_tax': 168.0,
-            'amount_total': 1128.0,
-        })
-
-        # Remove lines and recreate them to apply the fiscal position.
-        move_form = Form(self.invoice)
-        move_form.invoice_line_ids.remove(0)
-        move_form.invoice_line_ids.remove(0)
-        with move_form.invoice_line_ids.new() as line_form:
-            line_form.product_id = self.product_a
-        with move_form.invoice_line_ids.new() as line_form:
-            line_form.product_id = self.product_b
         move_form.save()
 
         self.assertInvoiceValues(self.invoice, [
@@ -1007,10 +949,18 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
             self.env.user.group_ids -= self.env.ref('purchase.group_purchase_user')
         copy_invoice = self.invoice.copy()
 
+        banks = self.env['res.partner.bank'].create([{
+            'account_number': f'ACCOUNT{i}',
+            'partner_id': copy_invoice.partner_id.id,
+            'allow_out_payment': True,
+        } for i in range(2)])
+
         move_form = Form(self.invoice)
         move_form.invoice_line_ids.remove(0)
         move_form.invoice_line_ids.remove(0)
+        move_form.partner_bank_id = banks[1]
         move_form.invoice_vendor_bill_id = copy_invoice
+        self.assertEqual(move_form.partner_bank_id, banks[1], "The currency didn't change, so the bank shouldn't be recomputed")
         move_form.save()
 
         self.assertInvoiceValues(self.invoice, [
@@ -1817,7 +1767,6 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
             'invoice_payment_term_id': self.pay_terms_a.id,
             'invoice_line_ids': [
                 (0, None, {
-                    'name': self.product_line_vals_1['name'],
                     'product_id': self.product_line_vals_1['product_id'],
                     'product_uom_id': self.product_line_vals_1['product_uom_id'],
                     'quantity': self.product_line_vals_1['quantity'],
@@ -1825,7 +1774,6 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
                     'tax_ids': self.product_line_vals_1['tax_ids'],
                 }),
                 (0, None, {
-                    'name': self.product_line_vals_2['name'],
                     'product_id': self.product_line_vals_2['product_id'],
                     'product_uom_id': self.product_line_vals_2['product_uom_id'],
                     'quantity': self.product_line_vals_2['quantity'],
@@ -2871,3 +2819,64 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
         self.assertRecordValues(move1_reversal.message_main_attachment_id, attachment_vals)
         move2_reversal = self._reverse_invoice(move2, is_modify=True)
         self.assertFalse(move2_reversal.message_main_attachment_id)
+
+    def test_in_invoice_show_journal_single_journal(self):
+        self.env['account.journal'].search([
+            ('company_id', '=', self.company_data['company'].id),
+            ('type', '=', 'purchase'),
+            ('id', '!=', self.company_data['default_journal_purchase'].id),
+        ]).action_archive()
+        move_form = Form(self.env['account.move'].with_context(default_move_type='in_invoice'))
+        self.assertFalse(move_form.show_journal)
+
+    def test_in_invoice_onchange_keep_imported_discount_precision(self):
+        """ Test that an imported bill can have discounts more precise than the decimal precision.
+            Editing should compute the taxes on the stored discounts
+        """
+        tax_21 = self.percent_tax(21.0)
+        with self.env['account.move']._disable_discount_precision():
+            bill = self.env['account.move'].create({
+                'move_type': 'in_invoice',
+                'partner_id': self.partner_a.id,
+                'invoice_date': '2019-01-01',
+                'invoice_line_ids': [Command.create({
+                    'name': 'line',
+                    'quantity': 100.0,
+                    'price_unit': 1000.0,
+                    'discount': 9.996,
+                    'tax_ids': [Command.set(tax_21.ids)],
+                })],
+            })
+
+        with Form(bill) as bill_form:
+            with bill_form.invoice_line_ids.edit(0) as line_form:
+                line_form.name = 'edited line'
+        bill.action_post()
+        self.assertRecordValues(bill, [{'amount_untaxed': 90004.0, 'amount_tax': 18900.84, 'amount_total': 108904.84}])
+
+    def test_in_invoice_manual_tax_amount_kept_after_reset_to_draft(self):
+        """ A manually edited tax amount must survive a post / reset to draft cycle. """
+        tax_21 = self.percent_tax(21.0)
+        bill = self._create_invoice_one_line(move_type='in_invoice', price_unit=1000.0, tax_ids=tax_21)
+        lines = bill.line_ids.sorted()
+        self.assertRecordValues(lines, [
+            {'display_type': 'product', 'amount_currency': 1000.0},
+            {'display_type': 'tax', 'amount_currency': 210.0},
+            {'display_type': 'payment_term', 'amount_currency': -1210.0},
+        ])
+
+        # Add an extra cent on the tax.
+        bill.line_ids = [
+            Command.update(lines[1].id, {'amount_currency': 210.05}),
+            Command.update(lines[2].id, {'amount_currency': -1210.05}),
+        ]
+        expected_values = [
+            {'display_type': 'product', 'amount_currency': 1000.0},
+            {'display_type': 'tax', 'amount_currency': 210.05},
+            {'display_type': 'payment_term', 'amount_currency': -1210.05},
+        ]
+        self.assertRecordValues(lines, expected_values)
+
+        bill.action_post()
+        bill.button_draft()
+        self.assertRecordValues(bill.line_ids.sorted(), expected_values)

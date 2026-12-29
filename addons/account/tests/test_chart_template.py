@@ -182,6 +182,9 @@ class TestChartTemplate(AccountTestInvoicingCommon):
 
     _test_user_groups = None  # FIXME list needed groups
 
+    # test_change_coa breaks with a reused company; root cause not found, needs a fresh one
+    _force_new_company = True
+
     @classmethod
     def _use_chart_template(cls, company, chart_template_ref=None):
         with patch.object(AccountChartTemplate, '_get_chart_template_data', side_effect=test_get_data, autospec=True):
@@ -330,7 +333,7 @@ class TestChartTemplate(AccountTestInvoicingCommon):
             {'name': 'Tax 4'},
         ])
 
-        fiscal_position = self.env['account.fiscal.position'].search([])
+        fiscal_position = self.env['account.fiscal.position'].search([('company_id', '=', self.company.id)])
 
         self.assertEqual(fiscal_position.map_tax(tax_1), tax_2)
         self.assertEqual(fiscal_position.map_tax(tax_2), tax_4)
@@ -365,7 +368,7 @@ class TestChartTemplate(AccountTestInvoicingCommon):
         with patch.object(AccountChartTemplate, '_get_chart_template_data', side_effect=local_get_data, autospec=True):
             self.env['account.chart.template'].try_loading('test', company=self.company, install_demo=False)
 
-        fiscal_position = self.env['account.fiscal.position'].search([])
+        fiscal_position = self.env['account.fiscal.position'].search([('company_id', '=', self.company.id)])
         self.assertEqual(
             fiscal_position.map_account(self.env['account.chart.template'].ref('test_account_3_template')),
             self.env['account.chart.template'].ref('test_account_4_template'),
@@ -565,6 +568,18 @@ class TestChartTemplate(AccountTestInvoicingCommon):
         # Check that tags have been updated
         self.assertEqual(updated_tax.invoice_repartition_line_ids.tag_ids.name, 'tax_tag_name_1 [DUP]')
 
+    def test_reload_keeps_user_translatable_values(self):
+        """ Reloading the chart template must not reset the en_US value of translatable fields
+        changed by the user, the same way the translations in other languages are kept.
+        """
+        tax_group = self.env['account.chart.template'].ref('tax_group_taxes')
+        tax_group.with_context(lang='en_US').name = 'My Taxes'
+
+        with patch.object(AccountChartTemplate, '_get_chart_template_data', side_effect=test_get_data, autospec=True):
+            self.env['account.chart.template'].try_loading('test', company=self.company, install_demo=False)
+
+        self.assertEqual(tax_group.with_context(lang='en_US').name, 'My Taxes')
+
     def test_update_taxes_recreation(self):
         """ When a tax is too different from an existing tax we want to recreate a new tax with new values. """
         def local_get_data(self, template_code, demo=False):
@@ -591,7 +606,7 @@ class TestChartTemplate(AccountTestInvoicingCommon):
             Tests updating after the removal of taxes and updating the fiscal position of a tax
 
         """
-        fiscal_position = self.env['account.fiscal.position'].search([])
+        fiscal_position = self.env['account.fiscal.position'].search([('company_id', '=', self.company.id)])
         self.env['account.tax'].search([('company_id', '=', self.company.id)]).unlink()
 
         with patch.object(AccountChartTemplate, '_get_chart_template_data', side_effect=test_get_data, autospec=True):
@@ -830,7 +845,7 @@ class TestChartTemplate(AccountTestInvoicingCommon):
     def test_branch(self):
         # Test the auto-installation of a chart template (including demo data) on a branch
         # Create a new main company, because install_demo doesn't do anything when reloading data
-        company = self.env['res.company'].create([{'name': 'Test Company'}])
+        company = self.env['res.company'].create([{'name': 'Test Company -'}])
         branch = self.env['res.company'].create([{
             'name': 'Test Branch',
             'parent_id': company.id,
@@ -1195,8 +1210,113 @@ class TestChartTemplate(AccountTestInvoicingCommon):
 
         self.assertFalse(account.code)
 
+    def _test_chart_template_tax_country(self, fiscal_country, tax_vals=None):
+        cz_country = self.env.ref('base.cz')
+        company = self.env['res.company'].create({
+            'name': 'Test Company CZ',
+            'country_id': cz_country.id,
+            'account_fiscal_country_id': fiscal_country.id,
+        })
+
+        def local_get_mapping(self, get_all=False):
+            return {'cz': {
+                'name': 'cz',
+                'country_id': cz_country.id,
+                'country_code': cz_country.code,
+                'module': 'account',
+                'parent': None,
+            }}
+
+        def local_get_data(self, template_code):
+            return {
+                'template_data': {
+                    'code_digits': 6,
+                    'property_account_receivable_id': 'test_account_receivable',
+                    'property_account_payable_id': 'test_account_payable',
+                    'property_account_expense_categ_id': 'test_account_expense_template',
+                    'property_account_income_categ_id': 'test_account_income_template',
+                },
+                'res.company': {
+                    company.id: {
+                        'bank_account_code_prefix': '1000',
+                        'cash_account_code_prefix': '2000',
+                        'transfer_account_code_prefix': '3000',
+                    },
+                },
+                'account.journal': self._get_account_journal(template_code),
+                'account.tax.group': {
+                    'tax_group_cz': {
+                        'name': 'Tax Group CZ',
+                        'country_id': 'base.cz',
+                    },
+                },
+                'account.tax': {
+                    'tax_cz': {
+                        'name': 'Tax CZ',
+                        'amount': 21.0,
+                        'amount_type': 'percent',
+                        'type_tax_use': 'sale',
+                        **(tax_vals or {}),
+                    },
+                },
+                'account.account': {
+                    'test_account_receivable': {
+                        'name': 'Receivable',
+                        'code': '411111',
+                        'account_type': 'asset_receivable',
+                    },
+                    'test_account_payable': {
+                        'name': 'Payable',
+                        'code': '441111',
+                        'account_type': 'liability_payable',
+                    },
+                    'test_account_expense_template': {
+                        'name': 'Expense',
+                        'code': '600000',
+                        'account_type': 'expense',
+                    },
+                    'test_account_income_template': {
+                        'name': 'Income',
+                        'code': '700000',
+                        'account_type': 'income',
+                    },
+                },
+            }
+
+        with (
+            patch.object(AccountChartTemplate, '_get_chart_template_mapping', side_effect=local_get_mapping, autospec=True),
+            patch.object(AccountChartTemplate, '_get_chart_template_data', side_effect=local_get_data, autospec=True)
+        ):
+            self.env['account.chart.template'].try_loading('cz', company=company, install_demo=False)
+
+        tax_group = self.env['account.tax.group'].search([('company_id', '=', company.id)])
+        tax = self.env['account.tax'].search([('company_id', '=', company.id)])
+
+        self.assertEqual(tax_group.country_id, cz_country)
+        self.assertEqual(tax.country_id, cz_country)
+
+    def test_chart_template_different_fiscal_country(self):
+        """
+            Tests that when loading a chart template for a country (e.g. 'cz'),
+            while the company's fiscal country is different (e.g. 'BE'),
+            the tax groups and taxes are created with the correct country_id.
+        """
+        self._test_chart_template_tax_country(
+            fiscal_country=self.env.ref('base.be'),
+            tax_vals={'tax_group_id': 'tax_group_cz'},
+        )
+
+    def test_tax_group_compute_on_account_tax(self):
+        """
+            Tests that when loading a chart template if the tax group is not added to the tax then `_compute_tax_group_id`
+            assigns the correct tax group to the tax. And accordingly, correct country_id is assigned to the tax.
+        """
+        self._test_chart_template_tax_country(
+            fiscal_country=self.env.ref('base.cz'),
+        )
+
     def test_install_module_partial_data(self):
-        company = self.env['res.company'].create({'name': 'Test Company'})
+        company = self.company
         with patch.object(AccountChartTemplate, '_get_chart_template_data', side_effect=test_get_data, autospec=True):
             self.env['account.chart.template'].try_loading('test', company=company, install_demo=False)
 

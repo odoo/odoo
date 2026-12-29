@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-import contextlib
 import datetime
 import logging
 import json
@@ -8,7 +7,7 @@ from ast import literal_eval
 
 import requests
 
-from odoo import api, fields, release, SUPERUSER_ID
+from odoo import api, fields, release
 from odoo.exceptions import UserError
 from odoo.models import AbstractModel
 from odoo.tools.translate import _
@@ -36,9 +35,13 @@ class Publisher_WarrantyContract(AbstractModel):
         if "share" in Users._fields:
             nbr_share_users = Users.search_count([("share", "=", True), ('active', '=', True)])
             nbr_active_share_users = Users.search_count([("share", "=", True), ("login_date", ">=", limit_date), ('active', '=', True)])
+        nbr_light_users = Users.search_count([("role", "=", "light_user"), ("active", "=", True)])
+        nbr_active_light_users = Users.search_count([
+            ("role", "=", "light_user"), ("login_date", ">=", limit_date), ("active", "=", True),
+        ])
         user = self.env.user
         domain = [('application', '=', True), ('state', 'in', ['installed', 'to upgrade', 'to remove'])]
-        apps = self.env['ir.module.module'].sudo().search_read(domain, ['name'])
+        apps = self.env['ir.module.module'].sudo().search_fetch(domain, ['name'])
 
         enterprise_code = IrParamSudo.get_str('database.enterprise_code')
 
@@ -49,12 +52,14 @@ class Publisher_WarrantyContract(AbstractModel):
             "nbr_active_users": nbr_active_users,
             "nbr_share_users": nbr_share_users,
             "nbr_active_share_users": nbr_active_share_users,
+            "nbr_light_users": nbr_light_users,
+            "nbr_active_light_users": nbr_active_light_users,
             "dbname": self.env.cr.dbname,
             "db_create_date": db_create_date,
             "version": release.version,
             "language": user.lang,
             "web_base_url": web_base_url,
-            "apps": [app['name'] for app in apps],
+            "apps": [app.name for app in apps],
             "enterprise_code": enterprise_code,
         }
         if user.partner_id.company_id:
@@ -76,6 +81,10 @@ class Publisher_WarrantyContract(AbstractModel):
         r.raise_for_status()
         return literal_eval(r.text)
 
+    @api.model
+    def _post_publisher_messages(self, messages):
+        """Post the messages received from the publisher warranty server."""
+
     def update_notification(self, cron_mode=True):
         """
         Send a message to Odoo's publisher warranty server to check the
@@ -92,12 +101,7 @@ class Publisher_WarrantyContract(AbstractModel):
                     return False
                 _logger.debug("Exception while sending a get logs messages", exc_info=1)
                 raise UserError(_("Error during communication with the publisher warranty server."))
-            # old behavior based on res.log; now on mail.message, that is not necessarily installed
-            user = self.env['res.users'].sudo().browse(SUPERUSER_ID)
-            if poster := self.sudo().env.ref('mail.channel_all_employees', raise_if_not_found=False):
-                for message in result["messages"]:
-                    with contextlib.suppress(Exception):
-                        poster.message_post(body=message, subtype_xmlid='mail.mt_comment', partner_ids=[user.partner_id.id])
+            self._post_publisher_messages(result["messages"])
             if result.get('enterprise_info'):
                 # Update expiration date
                 set_str = self.env['ir.config_parameter'].sudo().set_str

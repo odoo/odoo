@@ -1,12 +1,11 @@
 import { proxy } from "@odoo/owl";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { _t } from "@web/core/l10n/translation";
 import { rotate } from "@web/core/utils/arrays";
 import { Powerbox } from "./powerbox";
 import { withSequence } from "@html_editor/utils/resource";
 import { deepEqual, omit, pick } from "@web/core/utils/objects";
 import { baseContainerGlobalSelector } from "@html_editor/utils/base_container";
-import { closestElement } from "@html_editor/utils/dom_traversal";
 
 /** @typedef { import("@html_editor/core/selection_plugin").EditorSelection } EditorSelection */
 /** @typedef { import("@html_editor/core/user_command_plugin").UserCommand } UserCommand */
@@ -43,18 +42,8 @@ import { closestElement } from "@html_editor/utils/dom_traversal";
  * @property {string} shorthandLiteral Optional
  */
 
-/**
- * @typedef { Object } PowerboxShared
- * @property { PowerboxPlugin['closePowerbox'] } closePowerbox
- * @property { PowerboxPlugin['getAvailablePowerboxCommands'] } getAvailablePowerboxCommands
- * @property { PowerboxPlugin['openPowerbox'] } openPowerbox
- * @property { PowerboxPlugin['updatePowerbox'] } updatePowerbox
- */
-
 /** @typedef {PowerboxCategory[]} powerbox_categories */
 /**
- * @typedef {import("plugins").CSSSelector[]} powerbox_blacklist_selectors
- *
  * @see UserCommand
  * @typedef {PowerboxItem[]} powerbox_items
  *
@@ -94,12 +83,12 @@ import { closestElement } from "@html_editor/utils/dom_traversal";
 export class PowerboxPlugin extends Plugin {
     static id = "powerbox";
     static dependencies = ["overlay", "selection", "history", "userCommand"];
-    static shared = [
+    static shared = shared([
         "closePowerbox",
         "getAvailablePowerboxCommands",
         "openPowerbox",
         "updatePowerbox",
-    ];
+    ]);
     /** @type {import("plugins").EditorResources} */
     resources = {
         powerbox_categories: [
@@ -107,9 +96,9 @@ export class PowerboxPlugin extends Plugin {
             withSequence(60, { id: "widget", name: _t("Widget") }),
             withSequence(100, { id: "modules", name: _t("Modules") }),
         ],
-        hints: withSequence(30, {
-            selector: baseContainerGlobalSelector,
-            text: _t('Type "/" for commands'),
+        properties: withSequence(30, {
+            predicate: baseContainerGlobalSelector,
+            hint: _t('Type "/" for commands'),
         }),
     };
 
@@ -138,10 +127,6 @@ export class PowerboxPlugin extends Plugin {
      */
     getAvailablePowerboxCommands() {
         const selection = this.dependencies.selection.getEditableSelection();
-        const blacklistSelector = this.getResource("powerbox_blacklist_selectors").join(", ");
-        if (blacklistSelector && closestElement(selection.anchorNode).matches(blacklistSelector)) {
-            return [];
-        }
         return this.powerboxCommands.filter((cmd) => cmd.isAvailable(selection));
     }
 

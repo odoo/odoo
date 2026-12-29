@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import fields
+from odoo.addons.bus.tests.common import pop_store_version
 from odoo.addons.im_livechat.tests.common import TestGetOperatorCommon
 
 
@@ -22,7 +23,7 @@ class TestUserLivechatUsername(TestGetOperatorCommon):
         channel._add_members(users=john)
         self.assertEqual(
             channel.message_ids[-1].body,
-            f'<div class="o_mail_notification" data-oe-type="channel-joined">invited <a href="#" data-oe-model="res.partner" data-oe-id="{john.partner_id.id}" class="o_mail_redirect">@ELOPERADOR</a> to the conversation</div>',
+            f'<div class="o_mail_notification" data-oe-type="channel-joined">invited <a href="/mail/view?model=res.partner&amp;res_id={john.partner_id.id}" data-oe-model="res.partner" data-oe-id="{john.partner_id.id}" class="o_mail_redirect">@ELOPERADOR</a> to the conversation</div>',
         )
 
     def test_user_livechat_username_reactions(self):
@@ -42,6 +43,7 @@ class TestUserLivechatUsername(TestGetOperatorCommon):
             {"action": "add", "content": "👍", "message_id": message.id},
             cookies={"session_id": session.sid},
         )
+        pop_store_version(data)
         self.assertEqual(
             data["res.partner"][0],
             {

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="no_pms_available_warning" inherit_id="payment.no_pms_available_warning">
+        <xpath expr="//div[@name='o_payment_contact_admin']" position="replace">
+            <div name="o_payment_contact_admin">
+                <a href="/contactus">Contact</a> the website administrator.
+            </div>
+        </xpath>
+    </template>
+
+</odoo>

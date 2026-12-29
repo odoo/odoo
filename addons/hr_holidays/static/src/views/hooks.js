@@ -1,7 +1,6 @@
-import { usePlugin } from "@odoo/owl";
+import { useEnv } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useOwnedDialogs, useService } from "@web/core/utils/hooks";
-import { TimeOffPlugin } from "./time_off_plugin";
 import { AllocationFormViewDialog } from "./view_dialog/allocation_form_view_dialog";
 
 export function formatNumber(lang, number, maxDecimals = 2) {
@@ -14,7 +13,7 @@ export function useMandatoryDays(props) {
         const date = luxon.DateTime.fromJSDate(info.date).toISODate();
         const mandatoryDay = props.model.mandatoryDays[date];
         if (mandatoryDay) {
-            return [`hr_mandatory_day hr_mandatory_day_${mandatoryDay}`];
+            return [`hr_mandatory_day o_colorlist_color_${mandatoryDay}`];
         }
         return [];
     };
@@ -45,7 +44,7 @@ export function useLeaveCancelWizard() {
 
 export function useNewAllocationRequest() {
     const addDialog = useOwnedDialogs();
-    const timeOffPlugin = usePlugin(TimeOffPlugin);
+    const env = useEnv();
     return async ({ employeeId, holidayStatusId, forceLargeDialog }) => {
         let size = "md";
         const context = {
@@ -68,7 +67,7 @@ export function useNewAllocationRequest() {
             title: _t("New Allocation"),
             context: context,
             size: size,
-            onRecordSaved: () => timeOffPlugin.updateDashboard(),
+            onRecordSaved: () => env.bannerModel?.load(),
         });
     };
 }

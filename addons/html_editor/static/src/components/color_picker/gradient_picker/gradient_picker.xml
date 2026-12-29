@@ -6,9 +6,9 @@
                 Type
                 <t t-if="this.isMobileOS">
                     <Dropdown>
-                        <button class="btn btn-light d-flex justify-content-between w-100 ms-2 border border-dark rounded-0">
+                        <button type="button" class="btn btn-light d-flex justify-content-between w-100 ms-2 border border-dark rounded-0">
                             <span class="px-1" t-out="this.state.type"/>
-                            <i class="oi ms-2" data-icon="arrow_drop_down"/>
+                            <i class="oi ms-2" data-icon="arrow_drop_down" aria-hidden="true"/>
                         </button>
                         <t t-set-slot="content">
                             <DropdownItem onSelected="() => this.selectType('linear')">
@@ -24,10 +24,10 @@
                     </Dropdown>
                 </t>
                 <t t-else="">
-                    <span class="d-flex justify-content-between">
-                        <button t-attf-class="btn btn-sm btn-light {{ this.state.type === 'linear' ? 'active' : ''}}" t-on-click="() => this.selectType('linear')"> Linear </button>
-                        <button t-attf-class="btn btn-sm btn-light {{ this.state.type === 'radial' ? 'active' : ''}}" t-on-click="() => this.selectType('radial')"> Radial </button>
-                        <button t-attf-class="btn btn-sm btn-light {{ this.state.type === 'conic' ? 'active' : ''}}" t-on-click="() => this.selectType('conic')"> Conic </button>
+                    <span class="d-flex justify-content-between gap-1 min-w-0 ms-2">
+                        <button type="button" t-attf-class="btn btn-sm btn-light {{ this.state.type === 'linear' ? 'active' : ''}}" t-att-aria-pressed="this.state.type === 'linear' ? 'true' : 'false'" t-on-click="() => this.selectType('linear')" data-text-truncate-tooltip=""> Linear </button>
+                        <button type="button" t-attf-class="btn btn-sm btn-light {{ this.state.type === 'radial' ? 'active' : ''}}" t-att-aria-pressed="this.state.type === 'radial' ? 'true' : 'false'" t-on-click="() => this.selectType('radial')" data-text-truncate-tooltip=""> Radial </button>
+                        <button type="button" t-attf-class="btn btn-sm btn-light {{ this.state.type === 'conic' ? 'active' : ''}}" t-att-aria-pressed="this.state.type === 'conic' ? 'true' : 'false'" t-on-click="() => this.selectType('conic')" data-text-truncate-tooltip=""> Conic </button>
                     </span>
                 </t>
             </div>
@@ -38,17 +38,17 @@
                         <div style="margin-right: auto;">
                             Size
                         </div>
-                        <button t-on-click="() => this.onSizeChange('closest-side')" t-att-data-color="this.getRadialGradient('closest-side')" t-attf-class="btn btn-light p-0 {{ this.state.size === 'closest-side' ? `active` : ''}}" title="Extend to the closest side">
-                            <img src="/html_editor/static/src/img/gradient-closest-side.svg"/>
+                        <button type="button" t-on-click="() => this.onSizeChange('closest-side')" t-att-aria-pressed="this.state.size === 'closest-side' ? 'true' : 'false'" t-att-data-color="this.getRadialGradient('closest-side')" t-attf-class="btn btn-light p-0 {{ this.state.size === 'closest-side' ? `active` : ''}}" title="Extend to the closest side" aria-label="Extend to the closest side">
+                            <img src="/html_editor/static/src/img/gradient-closest-side.svg" alt=""/>
                         </button>
-                        <button t-on-click="() => this.onSizeChange('closest-corner')" t-att-data-color="this.getRadialGradient('closest-corner')" t-attf-class="btn btn-light p-0 {{ this.state.size === 'closest-corner' ? `active` : ''}}" title="Extend to the closest corner">
-                            <img src="/html_editor/static/src/img/gradient-closest-corner.svg"/>
+                        <button type="button" t-on-click="() => this.onSizeChange('closest-corner')" t-att-aria-pressed="this.state.size === 'closest-corner' ? 'true' : 'false'" t-att-data-color="this.getRadialGradient('closest-corner')" t-attf-class="btn btn-light p-0 {{ this.state.size === 'closest-corner' ? `active` : ''}}" title="Extend to the closest corner" aria-label="Extend to the closest corner">
+                            <img src="/html_editor/static/src/img/gradient-closest-corner.svg" alt=""/>
                         </button>
-                        <button t-on-click="() => this.onSizeChange('farthest-side')" t-att-data-color="this.getRadialGradient('farthest-side')" t-attf-class="btn btn-light p-0 {{ this.state.size === 'farthest-side' ? `active` : ''}}" title="Extend to the farthest side">
-                            <img src="/html_editor/static/src/img/gradient-farthest-side.svg"/>
+                        <button type="button" t-on-click="() => this.onSizeChange('farthest-side')" t-att-aria-pressed="this.state.size === 'farthest-side' ? 'true' : 'false'" t-att-data-color="this.getRadialGradient('farthest-side')" t-attf-class="btn btn-light p-0 {{ this.state.size === 'farthest-side' ? `active` : ''}}" title="Extend to the farthest side" aria-label="Extend to the farthest side">
+                            <img src="/html_editor/static/src/img/gradient-farthest-side.svg" alt=""/>
                         </button>
-                        <button t-on-click="() => this.onSizeChange('farthest-corner')" t-att-data-color="this.getRadialGradient('farthest-corner')" t-attf-class="btn btn-light p-0 {{ this.state.size === 'farthest-corner' ? `active`: ''}}" title="Extend to the farthest corner">
-                            <img src="/html_editor/static/src/img/gradient-farthest-corner.svg"/>
+                        <button type="button" t-on-click="() => this.onSizeChange('farthest-corner')" t-att-aria-pressed="this.state.size === 'farthest-corner' ? 'true' : 'false'" t-att-data-color="this.getRadialGradient('farthest-corner')" t-attf-class="btn btn-light p-0 {{ this.state.size === 'farthest-corner' ? `active`: ''}}" title="Extend to the farthest corner" aria-label="Extend to the farthest corner">
+                            <img src="/html_editor/static/src/img/gradient-farthest-corner.svg" alt=""/>
                         </button>
                     </div>
                 </div>
@@ -61,15 +61,16 @@
                             t-ref="this.knobRef"
                             t-attf-style="--angle: #{this.state.angle - 90}deg;"
                             t-on-mousedown="this.onKnobMouseDown">
-                            <div class="position-absolute gradient-angle-thumb"></div>
+                            <div class="o_forced_colors_preserve position-absolute gradient-angle-thumb"></div>
                         </div>
                         <div class="o_color_gradient_input d-flex align-items-center">
                             <IframeInput
+                                title.translate="Angle"
                                 value="this.state.angle"
                                 inputAttrs="{ name: 'angle_input', type: 'number', min: -360, max: 360 }"
                                 iframeClass="'o_angle_iframe'"
                                 inputStyle="'background-color: transparent; font-family: monospace; font-size: 12px;'"
-                                onChange.bind="this.onAngleChange"
+                                onInput.bind="this.onAngleChange"
                             />
                             <span>deg</span>
                         </div>
@@ -83,6 +84,7 @@
                         <div class="d-flex">
                             <span class="o_color_gradient_input">
                                 <IframeInput
+                                    title.translate="Position X"
                                     value="this.positions['x']"
                                     inputAttrs="{ name: 'position_x_input', type: 'number', min: -100, max: 200 }"
                                     iframeClass="'o_position_x_iframe'"
@@ -98,6 +100,7 @@
                         <div class="d-flex">
                             <span class="o_color_gradient_input">
                                 <IframeInput
+                                    title.translate="Position Y"
                                     value="this.positions['y']"
                                     inputAttrs="{ name: 'position_y_input', type: 'number', min: -100, max: 200 }"
                                     iframeClass="'o_position_y_iframe'"
@@ -106,7 +109,7 @@
                                 />
                                 <span>%</span>
                             </span>
-                            
+
                         </div>
                     </div>
                 </div>
@@ -119,32 +122,32 @@
                     Colors
                     <div class="d-flex align-items-center">
                         Repeating
-                        <CheckBox className="'d-flex align-items-center justify-content-center o_field_boolean o_boolean_toggle form-switch'" onChange="this.onToggleRepeatingBound" value="this.state.repeating"/> 
+                        <CheckBox className="'ms-1 d-flex align-items-center justify-content-center o_field_boolean o_boolean_toggle form-switch'" onChange="this.onToggleRepeatingBound" value="this.state.repeating"/>
                     </div>
                 </div>
                 <div class="gradient-checkers"></div>
-                <div class="gradient-preview" 
+                <div class="gradient-preview o_forced_colors_preserve"
                      t-attf-style="background-image: #{this.cssGradients.preview};"
                      t-on-click="this.onGradientPreviewClick" >
                 </div>
                 <style><t t-out="this.cssGradients.sliderThumbStyle" /></style>
-                <div class="gradient-colors">
+                <div class="gradient-colors o_forced_colors_preserve">
                     <div t-foreach="this.colors" t-as="color" t-key="color_index">
                         <input type="range" min="0" max="100" t-att-value="color.percentage"
                                t-att-class="{'active': this.state.currentColorIndex === color_index}"
                                t-attf-name="custom gradient percentage color #{color_index+1}"
-                               t-on-change="(ev) => this.onColorPercentageChange(color_index, ev)" 
+                               t-on-change="(ev) => this.onColorPercentageChange(color_index, ev)"
                                t-on-pointerdown="() => this.state.currentColorIndex = color_index"
                         />
                     </div>
-                    <div class="position-relative text-white fw-bolder color-percentage pe-none d-flex justify-content-center" 
-                         t-out="this.colors[this.state.currentColorIndex].percentage" 
+                    <div class="position-relative text-white fw-bolder color-percentage pe-none d-flex justify-content-center"
+                         t-out="this.colors[this.state.currentColorIndex].percentage"
                          t-attf-style="left: calc(#{this.colors[this.state.currentColorIndex].percentage}% - #{15 + 0.08*this.colors[this.state.currentColorIndex].percentage}px);"
                     />
                 </div>
                 <div class="gradient-color-bin position-relative">
                     <t t-if="this.colors.length > 2">
-                        <a t-on-click="() => this.removeColor(this.state.currentColorIndex)"
+                        <a aria-label="Remove color" t-on-click="() => this.removeColor(this.state.currentColorIndex)"
                            t-attf-style="left: #{this.colors[this.state.currentColorIndex].percentage}%"
                            type="button" class="btn btn-sm btn-light position-absolute">
                            <i class="oi oi-fw oi-filled" data-icon="delete" role="img"/>

@@ -2,7 +2,7 @@ import {
     confirmAddSnippet,
     getSnippetStructure,
     getSnippetView,
-    patchWithCleanupImg,
+    patchImg,
     waitForEndOfOperation,
 } from "@html_builder/../tests/helpers";
 import { Builder } from "@html_builder/builder";
@@ -19,7 +19,6 @@ import {
     models,
     mountWithCleanup,
     onRpc,
-    patchWithCleanup,
     waitUntilIdle,
 } from "@web/../tests/web_test_helpers";
 import { loadBundle } from "@web/core/assets";
@@ -32,13 +31,15 @@ import { WebsiteBridgePlugin } from "@website/builder/plugins/website_bridge_plu
 import { WebsiteBuilderClientAction } from "@website/client_actions/website_preview/website_builder_action";
 import { WebsiteSystrayItem } from "@website/client_actions/website_preview/website_systray_item";
 import { mockImageRequests } from "./image_test_helpers";
-import { getWebsiteSnippets } from "./snippets_getter.hoot";
+import { getWebsiteSnippets } from "../snippets_getter.hoot";
+import { getStructureSnippet, patchDOMParser } from "../snippet_helpers";
 import { revertPreview } from "@html_builder/core/utils";
 import { WebsiteBuilder } from "@website/builder/website_builder";
 import { session } from "@web/session";
 import { getTranslatedElements } from "./translated_elements_getter.hoot";
 import { BackgroundShapeOptionPlugin } from "@html_builder/plugins/background_option/background_shape_option_plugin";
 import { _t, translatedTerms, translationLoaded } from "@web/core/l10n/translation";
+import { patch } from "@web/core/utils/patch";
 
 class Website extends models.Model {
     _name = "website";
@@ -64,6 +65,10 @@ export function defineWebsiteModels({ includeMailModels = true } = {}) {
     defineModels([Website, IrUiView]);
     onRpc("/website/get_current_website_id", () => 1);
     onRpc("/website/theme_customize_data_get", () => []);
+    onRpc("website", "get_search_scopes", () => [
+        { search_type: "all", label: "Everything", url: "/website/search" },
+        { search_type: "pages", label: "Pages", url: "/pages" },
+    ]);
     onRpc("website", "web_search_read", () => ({
         length: 1,
         records: [
@@ -78,30 +83,67 @@ export function defineWebsiteModels({ includeMailModels = true } = {}) {
     }));
 }
 
-const domParserCache = new Map();
-function patchDOMParser() {
-    patchWithCleanup(DOMParser.prototype, {
-        parseFromString(html, type) {
-            if (type !== "text/html") {
-                return super.parseFromString(html, type);
+/**
+ * Restricts the edit and preview interactions to the given keys: the others
+ * are kept as abstract so that their mixins still apply to subclasses.
+ *
+ * @param {string[]} interactions
+ */
+function setupBuilderInteractionWhiteList(interactions) {
+    if (arguments.length > 1) {
+        throw new Error("Multiple white-listed interactions should be listed in an array.");
+    }
+    const unknownInteractions = interactions.filter(
+        (key) =>
+            !registry.category("public.interactions").contains(key) &&
+            !registry.category("public.interactions.edit").contains(key)
+    );
+    if (unknownInteractions.length) {
+        throw new Error(`White-listed Interaction does not exist: ${unknownInteractions}.`);
+    }
+    for (const category of ["public.interactions.edit", "public.interactions.preview"]) {
+        for (const [key, builder] of registry.category(category).getEntries()) {
+            if (!interactions.includes(key)) {
+                patch(builder, { isAbstract: true });
             }
-            if (domParserCache.has(html)) {
-                return domParserCache.get(html).cloneNode(true);
-            }
-            const res = super.parseFromString(html, type);
-            if (res.body?.firstChild?.id === "snippet_groups") {
-                // Only cache the document containing the snippets
-                domParserCache.set(html, res);
-                return res.cloneNode(true);
-            }
-            return res;
-        },
-    });
+        }
+    }
+}
+
+/**
+ * Plays the role of the public root of the iframe: the interactions run in the
+ * test window, so Hoot mocks and patches apply to them, but on the iframe
+ * content.
+ *
+ * @param {HTMLIFrameElement} iframe
+ * @param {string[]} interactions
+ */
+async function startIframeInteractions(iframe, interactions) {
+    const core = getService("public.interactions");
+    core.scope.onDestroy(() => core.stopInteractions());
+    core.el = iframe.contentDocument.querySelector("#wrapwrap");
+    core.activate(
+        registry
+            .category("public.interactions")
+            .getEntries()
+            .filter(([key]) => interactions.includes(key))
+            .map(([, Interaction]) => Interaction)
+    );
+    await core.isReady;
+    iframe.contentWindow.dispatchEvent(
+        new CustomEvent("PUBLIC-ROOT-READY", { detail: { rootInstance: { env: core.env } } })
+    );
 }
 
 /**
  * This helper will be moved to website. Prefer using setupHTMLBuilder
  * for builder-specific tests
+ *
+ * `interactions` lists the interactions (`public.interactions` and
+ * `public.interactions.edit` keys) to run on the iframe content. If empty, no
+ * interaction runs and the website_edit service is replaced by a stub.
+ * Otherwise, setup waits for public interactions to start and stops them when
+ * the test app is destroyed.
  */
 export async function setupWebsiteBuilder(
     websiteContent,
@@ -110,7 +152,7 @@ export async function setupWebsiteBuilder(
         openEditor = true,
         loadIframeBundles = false,
         loadAssetsFrontendJS = false,
-        loadIframeMinimalJS = false,
+        loadIframeBuilderTemplates = false,
         hasToCreateWebsite = true,
         styleContent,
         headerContent = "",
@@ -121,20 +163,29 @@ export async function setupWebsiteBuilder(
         withIframeRegistry,
         onIframeLoaded = () => {},
         delayReload = async () => {},
+        interactions = [],
     } = {}
 ) {
-    loadIframeMinimalJS ||= withIframeRegistry;
+    loadIframeBuilderTemplates ||= withIframeRegistry;
+    const enableInteractions = interactions.length > 0;
     // TODO: fix when the iframe is reloaded and become empty (e.g. discard button)
     if (hasToCreateWebsite) {
         const pyEnv = await startServer();
         pyEnv["website"].create({});
     }
     mockImageRequests();
-    registry.category("services").remove("website_edit");
+    if (enableInteractions) {
+        setupBuilderInteractionWhiteList(interactions);
+        // Only activate interactions once the iframe content is available.
+        mockService("public.interactions", { Interactions: [] });
+    } else {
+        registry.category("services").remove("website_edit");
+    }
     let editor;
     let editableContent;
     const comp = await mountWithCleanup(WebClient);
     let originalIframeLoaded;
+    let interactionsReady;
     let resolveIframeLoaded = async () => {};
     const bodyHTML = `${beforeWrapwrapContent}
         <div id="wrapwrap">${headerContent} <div id="wrap" class="oe_structure oe_empty" ${
@@ -160,7 +211,6 @@ export async function setupWebsiteBuilder(
             iframe.contentDocument.body.innerHTML = bodyHTML;
             if (loadIframeBundles && loadAssetsFrontendJS) {
                 await waitFor("body[is-ready=true]", {
-                    timeout: 1000,
                     root: iframe.contentDocument,
                 });
             } else {
@@ -182,21 +232,29 @@ export async function setupWebsiteBuilder(
     patchDOMParser();
 
     onRpc("/website/get_translated_elements", () => getTranslatedElements());
+    onRpc("/website/get_allowed_root_attrs", () => ["style", "class", "target", "href"]);
 
-    patchWithCleanup(WebsiteBuilderClientAction.prototype, {
+    patch(WebsiteBuilderClientAction.prototype, {
         setIframeLoaded() {
             super.setIframeLoaded();
-            this.publicRootReady.resolve();
             originalIframeLoaded = this.iframeLoaded;
-            this.iframeLoaded = iframeLoaded;
+            if (enableInteractions) {
+                interactionsReady = iframeLoaded.then(async (iframe) => {
+                    this.preparePublicRootReady();
+                    await startIframeInteractions(iframe, interactions);
+                    return iframe;
+                });
+                this.iframeLoaded = interactionsReady;
+            } else {
+                this.publicRootReady.resolve();
+                this.iframeLoaded = iframeLoaded;
+            }
         },
         // Override for Firefox. Chrome doesn't load the initial iframe and
         // never goes through this method. As Firefox does, it means it re-
         // assigns `this.publicRootReady` to a deferred that is never resolved
         // in tests, which prevents any Hoot builder test from working.
-        // Reimplement this method the day interactions within the iframe work
-        // with Hoot.
-        preparePublicRootReady() {},
+        ...(!enableInteractions && { preparePublicRootReady() {} }),
         async loadAssetsEditBundle() {
             const { contentDocument: targetDoc, contentWindow } = queryOne(
                 "iframe[data-src^='/website/force/1']"
@@ -208,7 +266,7 @@ export async function setupWebsiteBuilder(
             if (loadIframeBundles) {
                 await loadBundle("website.assets_inside_builder_iframe", { targetDoc, js: false });
             }
-            if (loadIframeMinimalJS) {
+            if (loadIframeBuilderTemplates) {
                 // Load the builder's *.edit.xml, needed for some options
                 await loadBundle("website.assets_inside_builder_iframe_tests", { targetDoc });
                 // Reuse the translation in the iframe to avoid loading them
@@ -230,7 +288,7 @@ export async function setupWebsiteBuilder(
             this.websiteContent().contentDocument.body.innerHTML = bodyHTML;
         },
     });
-    patchWithCleanup(WebsiteSystrayItem.prototype, {
+    patch(WebsiteSystrayItem.prototype, {
         get isRestrictedEditor() {
             return true;
         },
@@ -244,19 +302,21 @@ export async function setupWebsiteBuilder(
         type: "ir.actions.client",
     });
 
-    patchWithCleanup(EditInteractionPlugin.prototype, {
-        setup() {
-            super.setup();
-            // See loadAssetsEditBundle override in WebsiteBuilderClientAction
-            // patch.
-            this.websiteEditService = {
-                update: () => {},
-                refresh: () => {},
-                stop: () => {},
-                stopInteraction: () => {},
-            };
-        },
-    });
+    if (!enableInteractions) {
+        patch(EditInteractionPlugin.prototype, {
+            setup() {
+                super.setup();
+                // See loadAssetsEditBundle override in WebsiteBuilderClientAction
+                // patch.
+                this.websiteEditService = {
+                    update: () => {},
+                    refresh: () => {},
+                    stop: () => {},
+                    stopInteraction: () => {},
+                };
+            },
+        });
+    }
 
     let lastUpdatePromise;
     const waitSidebarUpdated = async () => {
@@ -267,10 +327,10 @@ export async function setupWebsiteBuilder(
         await animationFrame();
         await waitUntilIdle(comp);
     };
-    patchWithCleanup(Builder.prototype, {
+    patch(Builder.prototype, {
         setup() {
             super.setup();
-            patchWithCleanup(this.env.editorBus, {
+            patch(this.env.editorBus, {
                 trigger(eventName, detail) {
                     if (eventName === "DOM_UPDATED") {
                         lastUpdatePromise = detail.updatePromise;
@@ -282,7 +342,7 @@ export async function setupWebsiteBuilder(
         },
     });
 
-    patchWithCleanup(SetupEditorPlugin.prototype, {
+    patch(SetupEditorPlugin.prototype, {
         setup() {
             super.setup();
             editableContent = this.editable.querySelector(
@@ -291,12 +351,12 @@ export async function setupWebsiteBuilder(
         },
     });
 
-    patchWithCleanup(WebsiteBridgePlugin.prototype, {
+    patch(WebsiteBridgePlugin.prototype, {
         getSession() {
             return {};
         },
         getRegistry() {
-            return loadIframeMinimalJS || loadAssetsFrontendJS
+            return loadIframeBuilderTemplates || loadAssetsFrontendJS
                 ? super.getRegistry()
                 : new Registry();
         },
@@ -307,7 +367,7 @@ export async function setupWebsiteBuilder(
 
     // Remove as soon as the background shape are not always instantiated when
     // entering in edit mode.
-    patchWithCleanup(BackgroundShapeOptionPlugin.prototype, {
+    patch(BackgroundShapeOptionPlugin.prototype, {
         getShapeStylePosition(shapeId, flip) {
             if (!this.shapeStyles[this.convertShapeIdForStyleSearch(shapeId)]) {
                 return [50, 50];
@@ -323,12 +383,12 @@ export async function setupWebsiteBuilder(
     });
 
     if (snippets) {
-        patchWithCleanup(IrUiView.prototype, {
+        patch(IrUiView.prototype, {
             render_public_asset: () => getSnippetView(snippets),
         });
     }
 
-    patchWithCleanupImg();
+    patchImg();
 
     const iframe = queryOne("iframe[data-src^='/website/force/1']");
     if (isBrowserFirefox() && !(iframe?.contentDocument.readyState === "complete")) {
@@ -349,6 +409,10 @@ export async function setupWebsiteBuilder(
         });
     }
     await resolveIframeLoaded(iframe);
+    if (enableInteractions) {
+        await interactionsReady;
+    }
+    await loadBundle("website.website_builder_assets");
     await animationFrame();
     if (openEditor) {
         await openBuilderSidebar(editAssetsLoaded);
@@ -370,11 +434,10 @@ async function openBuilderSidebar(editAssetsLoaded) {
     // The next line allow us to await asynchronous fetches and cache them before it is used
     await Promise.all([
         getWebsiteSnippets(),
-        loadBundle("website.website_builder_assets"),
         loadBundle("html_editor.assets_image_cropper"),
     ]);
 
-    await click(".o-website-btn-custo-primary");
+    await click(".o_website_btn_custo_primary");
     await editAssetsLoaded;
     // animationFrame linked to state.isEditing rendering the
     // WebsiteBuilderClientAction.
@@ -389,7 +452,7 @@ async function openBuilderSidebar(editAssetsLoaded) {
 }
 
 export function addPlugin(...Plugin) {
-    patchWithCleanup(WebsiteBuilder.prototype, {
+    patch(WebsiteBuilder.prototype, {
         get builderProps() {
             const props = super.builderProps;
             return { ...props, Plugins: [...props.Plugins, ...Plugin] };
@@ -449,7 +512,7 @@ export async function setupWebsiteBuilderWithDummySnippet(content) {
 
 export async function insertCategorySnippet({ group, snippet } = {}) {
     await contains(
-        `.o-snippets-menu #snippet_groups .o_snippet${
+        `.o_hb_snippets_menu #snippet_groups .o_snippet${
             group ? `[data-snippet-group=${group}]` : ""
         } .o_snippet_thumbnail .o_snippet_thumbnail_area`
     ).click();
@@ -470,7 +533,6 @@ export async function waitForSnippetDialog() {
  * @param {string | string[]} snippetName
  */
 export async function setupWebsiteBuilderWithSnippet(snippetName, options = {}) {
-    patchDOMParser();
     mockService("website", {
         get currentWebsite() {
             return {
@@ -524,7 +586,7 @@ export async function setupSidebarBuilderForTranslation(options) {
     // on the "Edit" button of the systray. The goal of this hack is to avoid
     // the handling of an extra reload of the action to arrive in translate
     // mode.
-    patchWithCleanup(WebsiteBuilder.prototype, {
+    patch(WebsiteBuilder.prototype, {
         setup() {
             super.setup();
             this.env.services.website = websiteServiceInTranslateMode;
@@ -546,21 +608,6 @@ export async function setupSidebarBuilderForTranslation(options) {
     return { getEditor, getEditableContent, waitSidebarUpdated };
 }
 
-export async function getStructureSnippet(snippetName) {
-    const html = await getWebsiteSnippets();
-    const snippetsDocument = new DOMParser().parseFromString(html, "text/html");
-    const processors = registry.category("html_builder.snippetsPreprocessor").getAll();
-    for (const processor of Object.values(processors)) {
-        processor("website.snippets", snippetsDocument);
-    }
-    const snippetEl = snippetsDocument.querySelector(
-        `[data-snippet=${snippetName}]:not([data-snippet] [data-snippet])`
-    );
-    const el = snippetEl.cloneNode(true);
-    el.dataset.name = snippetEl.parentElement.getAttribute("name");
-    return el;
-}
-
 export async function insertStructureSnippet(editor, snippetName) {
     const snippetEl = await getStructureSnippet(snippetName);
     const parentEl = editor.editable.querySelector("#wrap") || editor.editable;
@@ -574,4 +621,12 @@ export async function toggleMobilePreview() {
     // Resize observers that react to that change and update the ui accordingly
     // will need one more animation frame to have their changes reflected
     await animationFrame();
+}
+
+export async function waitForThemeReveal() {
+    // Switching to another tab takes 400 ms.
+    await advanceTime(400);
+    await animationFrame();
+    // Unfolding a row takes 150 ms.
+    await advanceTime(150);
 }

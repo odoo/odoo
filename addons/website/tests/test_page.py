@@ -1,8 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from unittest.mock import patch
-from freezegun import freeze_time
-from datetime import date
+from unittest.mock import PropertyMock, patch
 
 from lxml import html
 
@@ -15,40 +13,44 @@ from odoo.tools import mute_logger
 from odoo.addons.base.tests.common import TransactionCaseWithUserDemo
 from odoo.addons.http_routing.tests.common import MockRequest
 from odoo.addons.website.controllers.main import Website
+from odoo.addons.website.tests.common import set_url_code
+
+import werkzeug
 
 
 @tagged('-at_install', 'post_install')
 class TestPage(common.TransactionCase):
-    def setUp(self):
-        super().setUp()
-        View = self.env['ir.ui.view']
-        Page = self.env['website.page']
-        Menu = self.env['website.menu']
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        View = cls.env['ir.ui.view']
+        Page = cls.env['website.page']
+        Menu = cls.env['website.menu']
 
-        self.base_view = View.create({
+        cls.base_view = View.create({
             'name': 'Base',
             'type': 'qweb',
             'arch': '<div>content</div>',
             'key': 'test.base_view',
         })
 
-        self.extension_view = View.create({
+        cls.extension_view = View.create({
             'name': 'Extension',
             'mode': 'extension',
-            'inherit_id': self.base_view.id,
+            'inherit_id': cls.base_view.id,
             'arch': '<div position="inside">, extended content</div>',
             'key': 'test.extension_view',
         })
 
-        self.page_1 = Page.create({
-            'view_id': self.base_view.id,
+        cls.page_1 = Page.create({
+            'view_id': cls.base_view.id,
             'url': '/page_1',
         })
 
-        self.page_1_menu = Menu.create({
+        cls.page_1_menu = Menu.create({
             'name': 'Page 1 menu',
-            'page_id': self.page_1.id,
-            'website_id': self.ref('base.default_website'),
+            'page_id': cls.page_1.id,
+            'website_id': cls.env.ref('base.default_website').id,
         })
 
     def test_copy_page(self):
@@ -251,14 +253,90 @@ class TestPage(common.TransactionCase):
         self.assertTrue(website_id not in pages.mapped('website_id').ids, "The website from which we deleted the generic page should not have a specific one.")
         self.assertTrue(website_id not in View.search([('name', 'in', ('Base', 'Extension'))]).mapped('website_id').ids, "Same for views")
 
+    def test_open_website_url_default_website(self):
+        default_website = self.env.ref('base.default_website')
+        default_website.domain = 'https://mysite.odoo.com'
+        self.page_1.write({'website_id': default_website.id})
+        action = self.page_1.with_context(host_id=default_website.id).open_website_url()
+        self.assertNotEqual(action.get('type'), 'ir.actions.act_url',
+            "Page on default website should not redirect to real domain")
+
+        other_website = self.env['website'].create({
+            'name': 'Other Website',
+            'domain': 'https://example.com',
+            'sequence': 20,
+        })
+        self.page_1.write({'website_id': other_website.id})
+        action = self.page_1.with_context(host_id=default_website.id).open_website_url()
+        self.assertEqual(action.get('type'), 'ir.actions.act_url',
+            "Page on non-default website with domain should redirect to real domain")
+
+    def test_copy_password_protected_view(self):
+        """ Tests that the duplication of a password-protected view also copies
+        the password. Tests that it works for designers, who cannot read the
+        password. """
+        designer = common.new_test_user(self.env, login='designer', groups='base.group_user,website.group_website_designer')
+        View = self.env['ir.ui.view'].with_user(designer)
+        protected_view = View.create({
+            'name': 'Protected',
+            'type': 'qweb',
+            'arch': '<div>protected</div>',
+            'key': 'test.protected_view',
+            'visibility': 'password',
+        })
+        protected_view.visibility_password_display = 'secret'
+        cloned_view = protected_view.copy()
+        self.assertTrue(protected_view.sudo().visibility_password)
+        self.assertEqual(cloned_view.sudo().visibility_password, protected_view.sudo().visibility_password)
+
+    def test_no_crypt_context_crash_if_password_is_falsy(self):
+        """ Tests that _handle_visibility does not crash if a password-protected
+        view has a falsy visibility_password. Old databases can contain such
+        views, because duplication of a password-protected page did not copy
+        the password. """
+        View = self.env['ir.ui.view']
+        empty_password_view = View.create({
+            'name': 'Broken clone',
+            'type': 'qweb',
+            'arch': '<div>clone</div>',
+            'key': 'test.broken_clone_view',
+            'visibility': 'password',
+        })
+        public_user = self.env.ref('base.public_user')
+        default_website = self.env.ref('base.default_website')
+        with MockRequest(self.env(user=public_user), website=default_website) as mock_request:
+            mock_request.params = {'visibility_password': 'secret'}
+            self.assertFalse(empty_password_view._handle_visibility(do_raise=False))
+            with self.assertRaises(werkzeug.exceptions.Forbidden):
+                empty_password_view._handle_visibility(do_raise=True)
+
+    def test_cookies_bar_on_multiple_websites(self):
+        websites = self.env.ref('base.default_website') + self.env['website'].create({'name': 'Website 2'})
+        domain = [('website_id', 'in', websites.ids), ('url', '=', '/cookie-policy')]
+        self.assertFalse(self.env['website.page'].search(domain))
+
+        websites.write({'cookies_bar': True})
+        pages = self.env['website.page'].search(domain)
+        self.assertEqual(len(pages), 2)
+        self.assertEqual(pages.website_id, websites)
+        for website in websites:
+            self.assertEqual(website.cookie_policy_id.website_id, website)
+
+        websites.write({'cookies_bar': False})
+        self.assertFalse(self.env['website.page'].search(domain))
+        self.assertFalse(websites.cookie_policy_id)
+
 
 @tagged('-at_install', 'post_install')
 class WithContext(HttpCase):
-    def setUp(self):
-        super().setUp()
-        Page = self.env['website.page']
-        View = self.env['ir.ui.view']
-        self.base_view = View.create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        set_url_code(cls.env.ref('base.lang_fr'))
+
+        Page = cls.env['website.page']
+        View = cls.env['ir.ui.view']
+        cls.base_view = View.create({
             'name': 'Base',
             'type': 'qweb',
             'arch': '''<t name="Homepage" t-name="test.base_view">
@@ -268,8 +346,8 @@ class WithContext(HttpCase):
                     </t>''',
             'key': 'test.base_view',
         })
-        self.page = Page.create({
-            'view_id': self.base_view.id,
+        cls.page = Page.create({
+            'view_id': cls.base_view.id,
             'url': '/page_1',
             'is_published': True,
         })
@@ -287,19 +365,66 @@ class WithContext(HttpCase):
         self.assertEqual(r.status_code, 200, "Admin should see the specific unpublished page")
         self.assertEqual('I am a specific page' in r.text, True, "Admin should see the specific unpublished page")
 
-    def test_unpublished_page_no_cache(self):
-        """Ensure that a previously-published page that is now unpublished will not be cached."""
+    def test_unpublished_page_deactivated_user(self):
+        designer = common.new_test_user(
+            self.env,
+            login='designer',
+            groups='base.group_user,website.group_website_designer',
+        )
+        self.page.is_published = False
+
+        self.authenticate(designer.login, designer.login)
+        r = self.url_open(self.page.url)
+        self.assertEqual(r.status_code, 200, "Website Designers should see unpublished pages")
+
+        designer.active = False
+        r = self.url_open(self.page.url)
+        self.assertEqual(r.status_code, 404, "Deactivated users should be logged out before serving fallback pages")
+
+    def test_hidden_page_cache_invalidation(self):
+        """Ensure that a cached page is not served anymore once it is hidden"""
         self.authenticate(None, None)
 
-        with freeze_time(date(2025, 12, 30)):
-            r = self.url_open(self.page.url)
+        r = self.url_open(self.page.url)
         self.assertEqual(r.status_code, 200, "Restricted users should see the published page")
 
         self.page.write({'is_published': False})
-
-        with freeze_time(date(2025, 12, 31)):
-            r = self.url_open(self.page.url)
+        r = self.url_open(self.page.url)
         self.assertEqual(r.status_code, 404, "Restricted users should see a 404 as the page is unpublished")
+
+        self.page.write({'is_published': True})
+        r = self.url_open(self.page.url)
+        self.assertEqual(r.status_code, 200, "Restricted users should see the republished page")
+
+    def test_page_host_indexability(self):
+        """Cached HTML must preserve the current host's robots directive."""
+        self.env.ref('base.default_website').domain = 'https://example.com'
+        self.authenticate(None, None)
+
+        for hosts in [('preview.example.com', 'example.com'), ('example.com', 'preview.example.com')]:
+            with self.subTest(hosts=hosts):
+                self.env.transaction.invalidate_ormcache()
+                # Check indexability on both hosts, regardless of request order.
+                for host in hosts:
+                    response = self.url_open(self.page.url, headers={'Host': host})
+                    self.assertEqual(response.status_code, 200)
+                    noindex = html.fromstring(response.content).xpath('//meta[@name="robots"]/@content')
+                    self.assertEqual(noindex, ['noindex'] if host == 'preview.example.com' else [], host)
+
+    def test_page_cache_geoip_country(self):
+        """Ensure that a page cached for a visitor from one country is not
+        served to a visitor from another country."""
+        self.authenticate(None, None)
+
+        with patch('odoo.http.geoip.GeoIP.country_code', new_callable=PropertyMock, return_value='BE'):
+            r = self.url_open(self.page.url)
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('"geoip_country_code": "BE"', r.text, "The page should be rendered for a visitor from Belgium")
+
+        with patch('odoo.http.geoip.GeoIP.country_code', new_callable=PropertyMock, return_value='FR'):
+            r = self.url_open(self.page.url)
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('"geoip_country_code": "FR"', r.text, "The page cached for Belgium should not be served to a visitor from France")
 
     @mute_logger('odoo.addons.rpc.controllers.xmlrpc')
     def test_search(self):
@@ -359,6 +484,7 @@ class WithContext(HttpCase):
         root_html = html.fromstring(r.content)
         canonical_url = root_html.xpath('//link[@rel="canonical"]')[0].attrib['href']
         self.assertIn(canonical_url, [f"{website.domain}/", f"{website.domain}/page_1"])
+        self.assertEqual(root_html.xpath('//head/meta[@property="og:url"]/@content'), [canonical_url])
 
     def test_opengraph_image_with_absolute_url(self):
         base_url = self.base_url()
@@ -560,7 +686,6 @@ class WithContext(HttpCase):
     def test_07_alternatives(self):
         website = self.env.ref('base.default_website')
         lang_fr = self.env['res.lang']._activate_lang('fr_FR')
-        lang_fr.write({'url_code': 'fr'})
         website.language_ids = self.env.ref('base.lang_en') + lang_fr
         website.default_lang_id = self.env.ref('base.lang_en')
 
@@ -810,6 +935,65 @@ class WithContext(HttpCase):
 
 
 @tagged('-at_install', 'post_install')
+class TestPageInMenu(common.TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.website = cls.env.ref('base.default_website')
+        cls.page = cls.env['website.page'].create({
+            'name': 'In Menu Page',
+            'type': 'qweb',
+            'arch': '<div>content</div>',
+            'key': 'test.in_menu_page',
+            'url': '/in-menu-page',
+            'website_id': cls.website.id,
+        })
+        # A menu tree other than the main menu
+        other_menu = cls.env['website.menu'].create({
+            'name': 'Other Menu',
+            'url': '#',
+            'website_id': cls.website.id,
+        })
+        cls.other_entry = cls.env['website.menu'].create({
+            'name': 'In Menu Page',
+            'url': cls.page.url,
+            'page_id': cls.page.id,
+            'parent_id': other_menu.id,
+            'website_id': cls.website.id,
+        })
+
+    def _page_properties(self):
+        return self.env['website.page.properties'].create({
+            'target_model_id': self.page.id,
+            'website_id': self.website.id,
+            'url': self.page.url,
+        })
+
+    def _main_menu_entries(self):
+        return self.env['website.menu'].search([
+            ('page_id', '=', self.page.id),
+            ('parent_id', '=', self.website.menu_id.id),
+        ])
+
+    def test_in_menu_ignores_other_menu_trees(self):
+        self.assertFalse(self.page.is_in_menu)
+        properties = self._page_properties()
+        self.assertFalse(properties.is_in_menu)
+
+        properties.is_in_menu = True
+        self.assertEqual(len(self._main_menu_entries()), 1, "Switching 'In Menu' on should add the page to the main menu")
+        self.page.invalidate_recordset(['menu_ids', 'is_in_menu'])
+        self.assertTrue(self.page.is_in_menu)
+
+        properties = self._page_properties()
+        self.assertTrue(properties.is_in_menu)
+        properties.is_in_menu = False
+        self.assertFalse(self._main_menu_entries(), "Switching 'In Menu' off should remove the page from the main menu")
+        self.assertTrue(self.other_entry.exists(), "'In Menu' should not remove the entries of other menu trees")
+
+
+@tagged('-at_install', 'post_install')
 class TestNewPage(common.TransactionCase):
     def test_new_page_used_key(self):
         website = self.env.ref('base.default_website')
@@ -877,4 +1061,29 @@ class TestUrlDependencies(TransactionCaseWithUserDemo):
         self.assertEqual(
             dependencies['Website'][0]['record_name'],
             website.display_name,
+        )
+
+    def test_search_url_dependencies_form_redirect(self):
+        website = self.env['website'].search([], limit=1)
+        target_page, form_page = self.env['website.page'].create([{
+            'name': 'Target Page',
+            'url': '/target-page',
+            'type': 'qweb',
+            'arch': '<div>Target</div>',
+            'website_id': website.id,
+        }, {
+            'name': 'Form Page',
+            'url': '/form-page',
+            'type': 'qweb',
+            'arch': '''
+                <form data-success-mode="redirect" data-success-page="/target-page">
+                    <button type="submit">Send</button>
+                </form>
+            ''',
+            'website_id': website.id,
+        }])
+        dependencies = website.search_url_dependencies('website.page', target_page.ids)
+        self.assertEqual(
+            [dep['record_name'] for dep in dependencies.get('Page', [])],
+            [form_page.name],
         )

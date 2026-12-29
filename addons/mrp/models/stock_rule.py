@@ -74,7 +74,8 @@ class StockRule(models.Model):
 
     def _filter_warehouse_routes(self, product, warehouses, route):
         if any(rule.action == 'manufacture' for rule in route.rule_ids):
-            if any(bom.type == 'normal' for bom in product.sudo().bom_ids):
+            boms = product.sudo().bom_ids.filtered(lambda bom: not bom.company_id or bom.company_id in warehouses.company_id)
+            if any(bom.type == 'normal' for bom in boms):
                 return super()._filter_warehouse_routes(product, warehouses, route)
             return False
         return super()._filter_warehouse_routes(product, warehouses, route)
@@ -94,16 +95,13 @@ class StockRule(models.Model):
                 mo = self.env['mrp.production'].sudo().search(domain, limit=1)
             is_batch_size = bom and bom.enable_batch_size
             if not mo or is_batch_size:
-                if not bom:
-                    # No BOM: skip MO creation, only replenishment rules should handle this
-                    continue
                 procurement_qty = procurement.product_qty
                 batch_size = bom.uom_id._compute_quantity(bom.batch_size, procurement.uom_id) if is_batch_size else procurement_qty
                 vals = rule._prepare_mo_vals(*procurement, bom)
                 while procurement.uom_id.compare(procurement_qty, 0) > 0:
                     new_productions_values_by_company[procurement.company_id.id]['values'].append({
                         **vals,
-                        'product_qty': procurement.uom_id._compute_quantity(batch_size, bom.uom_id),
+                        'product_qty': procurement.uom_id._compute_quantity(batch_size, bom.uom_id) if bom else procurement_qty,
                     })
                     new_productions_values_by_company[procurement.company_id.id]['procurements'].append(procurement)
                     procurement_qty -= batch_size
@@ -229,9 +227,7 @@ class StockRule(models.Model):
         manufacture_delay = bom.produce_delay
         delays['total_delay'] += manufacture_delay
         delays['manufacture_delay'] += manufacture_delay
-        if not bypass_delay_description:
-            delay_description.append((_('Production End Date'), manufacture_delay))
-            delay_description.append((_('Manufacturing Lead Time'), _('+ %d days', manufacture_delay)))
+        wh_delay_description = []
         if bom.type == 'normal':
             # pre-production rules
             warehouse = self.location_dest_id.warehouse_id
@@ -241,7 +237,12 @@ class StockRule(models.Model):
                     extra_delays, extra_delay_description = (wh_manufacture_rules - self).with_context(global_horizon_days=0)._get_lead_days(product, bypass_delay_description=bypass_delay_description, **values)
                     for key, value in extra_delays.items():
                         delays[key] += value
-                    delay_description += extra_delay_description
+                    wh_delay_description += extra_delay_description
+        if not bypass_delay_description:
+            if not self.env.context.get('bypass_global_horizon_days'):
+                delay_description.insert(int('horizon_time' in delays), (_('Production End Date'), delays['total_delay']))
+            delay_description.append((_('Manufacturing Lead Time'), _('+ %d days', manufacture_delay)))
+            delay_description += wh_delay_description
         days_to_order = values.get('days_to_order', bom.days_to_prepare_mo)
         delays['total_delay'] += days_to_order
         if not bypass_delay_description:
@@ -251,7 +252,7 @@ class StockRule(models.Model):
 
     def _push_prepare_move_copy_values(self, move_to_copy):
         new_move_vals = super()._push_prepare_move_copy_values(move_to_copy)
-        new_move_vals['production_group_id'] = move_to_copy.production_group_id.id
+        new_move_vals['production_group_id'] = move_to_copy.production_group_id.id if move_to_copy.production_id else False
         new_move_vals['production_id'] = False
         return new_move_vals
 

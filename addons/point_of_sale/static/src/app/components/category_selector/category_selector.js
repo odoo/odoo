@@ -1,22 +1,22 @@
-import { Component } from "@odoo/owl";
+import { Component, usePlugin } from "@odoo/owl";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
-import { useService } from "@web/core/utils/hooks";
 import { pick } from "@web/core/utils/objects";
+import { PosUiPlugin } from "@point_of_sale/app/plugins/pos_ui_plugin";
 
 export class CategorySelector extends Component {
     static template = "point_of_sale.CategorySelector";
 
     setup() {
-        this.ui = useService("ui");
+        this.ui = usePlugin(PosUiPlugin);
         this.pos = usePos();
     }
 
     getCategoriesList(list, allParents, depth) {
         const categoriesList = [...list];
         list.forEach((item) => {
-            if (item.id === allParents[depth]?.id && item.child_ids?.length) {
+            if (item.id === allParents[depth]?.id) {
                 categoriesList.push(
-                    ...this.getCategoriesList(item.child_ids, allParents, depth + 1)
+                    ...this.getCategoriesList(item.children, allParents, depth + 1)
                 );
             }
         });
@@ -24,13 +24,9 @@ export class CategorySelector extends Component {
     }
 
     getCategoriesAndSub() {
-        const rootCategories = [...this.pos.rootCategories].sort(
-            (a, b) => a.sequence - b.sequence || a.name.localeCompare(b.name)
-        );
         const selected = this.pos.selectedCategory ? [this.pos.selectedCategory] : [];
         const allParents = selected.concat(this.pos.selectedCategory?.allParents || []).reverse();
-        return this.getCategoriesList(rootCategories, allParents, 0)
-            .flat(Infinity)
+        return this.getCategoriesList(this.pos.rootCategories, allParents, 0)
             .filter((c) => c.hasProductsToShow)
             .map(this.getChildCategoriesInfo, this);
     }
@@ -55,12 +51,9 @@ export class CategorySelector extends Component {
     }
 
     getChildCategories(selectedCategory) {
-        return selectedCategory ? [...selectedCategory.child_ids] : this.pos.rootCategories;
+        return selectedCategory ? selectedCategory.children : this.pos.rootCategories;
     }
 
-    getAllSelected() {
-        return this.getAncestorsAndCurrent().filter(Boolean).length === 0;
-    }
     hasParent() {
         const selectedCategory = this.pos.selectedCategory;
         return !!(selectedCategory && selectedCategory.parent_id);
@@ -74,6 +67,6 @@ export class CategorySelector extends Component {
     }
 
     showCategoryImg(category) {
-        return this.pos.config.show_category_images && category.imgSrc && !this.ui.isSmall;
+        return this.pos.config.show_category_images && category.imgSrc && !this.ui.isSmall();
     }
 }

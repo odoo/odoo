@@ -34,7 +34,7 @@ class TestDeliveryCost(DeliveryCommon):
         cls.normal_delivery = cls._prepare_carrier(
             product=cls.product_delivery_normal,
             name="Normal Delivery Charges",
-            delivery_type="fixed",
+            delivery_type="in_house",
             fixed_price=10.0,
         )
         cls.partner_4 = cls.env["res.partner"].create({
@@ -315,6 +315,15 @@ class TestDeliveryCost(DeliveryCommon):
 
         self.assertRecordValues(line, [{"price_subtotal": 9.09, "price_total": 10.45}])
 
+    def test_delivery_price_adds_tax_when_order_tax_included(self):
+        self.env.company.sudo().account_price_include = "tax_excluded"
+        self.normal_delivery.product_id.taxes_id = self.env["account.tax"].sudo().create({
+            "name": "15% test", "amount": 15.0,
+        })
+        sale_order = self._create_so(document_tax_mode="tax_included")
+        rate = self.normal_delivery.rate_shipment(sale_order)
+        self.assertEqual(rate["price"], 11.5)
+
     def test_estimated_weight(self):
         """
         Test that negative qty SO lines are not included in the estimated weight calculation
@@ -374,25 +383,84 @@ class TestDeliveryCost(DeliveryCommon):
         self.assertEqual(len(error_lines), 1, "Only 1 line should have an invalid weight")
         self.assertTrue(error_lines.combo_item_id, "The erroneous line should be part of a combo")
 
-    def test_fixed_price_margins(self):
-        """Margins should be ignored for fixed price carriers."""
+    def test_in_house_price_rule_takes_precedence_over_price(self):
+        """A matching pricing rule should be used instead of the price of the delivery method."""
+        self.normal_delivery.price_rule_ids = [
+            Command.create({
+                "variable": "weight",
+                "operator": "<=",
+                "max_value": 5,
+                "list_base_price": 3,
+            })
+        ]
         sale_order = self.env["sale.order"].create({
             "partner_id": self.partner.id,
-            "name": "SO - fixed del",
-            "order_line": [(0, 0, {"product_id": self.product.id, "product_uom_qty": 1})],
+            "order_line": [Command.create({"product_id": self.product.id, "product_uom_qty": 1})],
         })
-        self.normal_delivery.fixed_margin = 100
-        self.normal_delivery.margin = 4.2
-        delivery_wizard = Form(
-            self.env["choose.delivery.carrier"].with_context(
-                default_order_id=sale_order.id, default_carrier_id=self.normal_delivery.id
-            )
-        )
-        choose_delivery_carrier = delivery_wizard.save()
-        choose_delivery_carrier.button_confirm()
 
-        line = sale_order.order_line.filtered("is_delivery")
-        self.assertEqual(line.price_unit, self.normal_delivery.fixed_price)
+        rate = self.normal_delivery.rate_shipment(sale_order)
+        self.assertTrue(rate["success"])
+        self.assertEqual(rate["price"], 3)
+
+    def test_in_house_price_used_when_no_price_rule_matches(self):
+        """The price of the delivery method should be used when no pricing rule matches."""
+        self.normal_delivery.price_rule_ids = [
+            Command.create({
+                "variable": "weight",
+                "operator": "<=",
+                "max_value": 5,
+                "list_base_price": 3,
+            })
+        ]
+        sale_order = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "order_line": [Command.create({"product_id": self.product.id, "product_uom_qty": 10})],
+        })
+
+        rate = self.normal_delivery.rate_shipment(sale_order)
+        self.assertTrue(rate["success"])
+        self.assertEqual(rate["price"], 10)
+
+    def test_in_house_method_available_when_no_price_rule_matches(self):
+        """The delivery method should stay available when no pricing rule matches."""
+        self.normal_delivery.price_rule_ids = [
+            Command.create({
+                "variable": "weight",
+                "operator": "<=",
+                "max_value": 5,
+                "list_base_price": 3,
+            })
+        ]
+        sale_order = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "order_line": [Command.create({"product_id": self.product.id, "product_uom_qty": 10})],
+        })
+
+        self.assertTrue(self.normal_delivery._is_available_for_order(sale_order))
+
+    def test_in_house_price_rules_free_over(self):
+        """Free shipping should apply on in-house carriers using pricing rules."""
+        sale_order = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "order_line": [Command.create({"product_id": self.product.id, "price_unit": 750.0})],
+        })
+        self.normal_delivery.write({
+            "free_over": True,
+            "amount": 100,
+            "price_rule_ids": [
+                Command.create({
+                    "variable": "price",
+                    "operator": ">=",
+                    "max_value": 0,
+                    "list_base_price": 20,
+                })
+            ],
+        })
+
+        rate = self.normal_delivery.rate_shipment(sale_order)
+        self.assertTrue(rate["success"])
+        self.assertEqual(rate["carrier_price"], 20)
+        self.assertEqual(rate["price"], 0)
 
     def test_price_with_weight_volume_variable(self):
         """Test that the price is correctly computed when the variable is weight*volume."""
@@ -414,7 +482,7 @@ class TestDeliveryCost(DeliveryCommon):
         })
         delivery = self.env["delivery.carrier"].create({
             "name": "Delivery Charges",
-            "delivery_type": "base_on_rule",
+            "delivery_type": "in_house",
             "product_id": self.product_delivery_normal.id,
             "price_rule_ids": [
                 Command.create({
@@ -472,7 +540,7 @@ class TestDeliveryCost(DeliveryCommon):
         # create delivery
         delivery = self.env["delivery.carrier"].create({
             "name": "Delivery Charges",
-            "delivery_type": "fixed",
+            "delivery_type": "in_house",
             "product_id": delivery_product.id,
             "company_id": branch.id,
         })
@@ -521,7 +589,7 @@ class TestDeliveryCost(DeliveryCommon):
         })
         delivery = self.env["delivery.carrier"].create({
             "name": "Delivery Charges",
-            "delivery_type": "base_on_rule",
+            "delivery_type": "in_house",
             "product_id": product_test.id,
             "price_rule_ids": [
                 Command.create({
@@ -562,11 +630,10 @@ class TestDeliveryCost(DeliveryCommon):
         # Create a company that uses a different currency
         currency_bells = self.env["res.currency"].sudo().create({"name": "Bell", "symbol": "C"})
 
-        nook_inc = self.env["res.company"].sudo().create({
+        nook_inc = self.add_company('base.test_company_template', {
             "name": "Nook inc.",
             "currency_id": currency_bells.id,
         })
-        self.env.user.company_ids += nook_inc
 
         with freeze_time("2000-01-01"):  # Make sure the rate is in the past
             self.env["res.currency.rate"].sudo().with_company(nook_inc).create({
@@ -594,7 +661,7 @@ class TestDeliveryCost(DeliveryCommon):
             .with_company(nook_inc)
             .create({
                 "name": "Rule Delivery",
-                "delivery_type": "base_on_rule",
+                "delivery_type": "in_house",
                 "product_id": product_delivery_rule.id,
                 "price_rule_ids": [
                     Command.create({
@@ -650,7 +717,7 @@ class TestDeliveryCost(DeliveryCommon):
         """
         delivery = self.env["delivery.carrier"].create({
             "name": "Delivery Charges",
-            "delivery_type": "base_on_rule",
+            "delivery_type": "in_house",
             "product_id": self.product_delivery_normal.id,
             "price_rule_ids": [
                 Command.create({

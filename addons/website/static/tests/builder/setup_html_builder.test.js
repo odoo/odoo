@@ -1,7 +1,8 @@
 import { defineWebsiteModels, setupWebsiteBuilder } from "./website_helpers";
 import { describe, expect, test, beforeEach } from "@odoo/hoot";
 import { animationFrame, waitFor, click } from "@odoo/hoot-dom";
-import { patchWithCleanup, contains } from "@web/../tests/web_test_helpers";
+import { contains } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 import { WebsiteBuilder } from "@website/builder/website_builder";
 import { modifyText, exampleContent } from "@html_builder/../tests/helpers";
 
@@ -17,7 +18,7 @@ describe("history back", () => {
 
     beforeEach(() => {
         // Patch to get the builder sidebar instance
-        patchWithCleanup(WebsiteBuilder.prototype, {
+        patch(WebsiteBuilder.prototype, {
             setup() {
                 super.setup(...arguments);
                 builder = this;
@@ -52,6 +53,22 @@ describe("history back", () => {
         );
         expect(":iframe #wrap").not.toHaveClass("o_dirty");
         expect(":iframe #wrap").not.toHaveClass("o_editable");
+    });
+    test("reload action keeps the history entry of the editor", async () => {
+        const { getEditor, waitSidebarUpdated } = await setupWebsiteBuilder(exampleContent);
+        const firstBuilder = builder;
+        patch(history, {
+            back() {
+                expect.step("history.back");
+                super.back();
+            },
+        });
+        expect(history.state.skipRouteChange).toBe(true);
+        await getEditor().config.reloadEditor();
+        await waitSidebarUpdated();
+        expect(builder).not.toBe(firstBuilder);
+        expect.verifySteps([]);
+        expect(history.state.skipRouteChange).toBe(true);
     });
 });
 

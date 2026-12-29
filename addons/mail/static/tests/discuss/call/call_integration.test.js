@@ -1,6 +1,6 @@
+import { describe } from "@odoo/hoot";
+import { waitFor } from "@odoo/hoot-dom";
 import {
-    click,
-    contains,
     start,
     startServer,
     openDiscuss,
@@ -8,9 +8,11 @@ import {
     onlineTest,
     defineMailModels,
 } from "@mail/../tests/mail_test_helpers";
-import { getService, onRpc } from "@web/../tests/web_test_helpers";
+import { contains, getService, onRpc } from "@web/../tests/web_test_helpers";
+import { DiscussP2PPlugin } from "@mail/discuss/call/common/discuss_p2p_plugin";
 import { PeerToPeer, UPDATE_EVENT } from "@mail/discuss/call/common/peer_to_peer";
 
+describe.current.tags("desktop");
 defineMailModels();
 
 function connectionReady(p2p) {
@@ -29,7 +31,7 @@ function connectionReady(p2p) {
 async function mockPeerToPeerCallEnvironment({ channelId, remoteSessionId }) {
     await start();
     const rtc = getService("discuss.rtc");
-    const localUserP2P = getService("discuss.p2p");
+    const localUserP2P = getService(DiscussP2PPlugin).p2p;
     const remoteUserP2P = new PeerToPeer({
         notificationRoute: "/mail/rtc/session/notify_call_members",
     });
@@ -73,9 +75,9 @@ onlineTest("Can join a call in p2p", async (assert) => {
     });
 
     await openDiscuss(channelId);
-    await click("[title='Join Call']");
-    await contains(".o-discuss-Call");
-    await contains(".o-discuss-CallParticipantCard[aria-label='Remote']");
+    await contains("[title='Join Call']:count(1)").click();
+    await waitFor(".o-discuss-Call:count(1)");
+    await waitFor(".o-discuss-CallParticipantCard[aria-label='Remote']:count(1)");
     await Promise.all([localUserConnected, remoteUserConnected]);
-    await contains("span[data-connection-state='connected']");
+    await waitFor("span[data-connection-state='connected']:count(1)");
 });

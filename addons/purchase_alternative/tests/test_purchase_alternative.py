@@ -103,40 +103,67 @@ class TestPurchaseAlternative(TestPurchaseAlternativeCommon):
     def test_08_purchases_multi_linkages(self):
         """Directly link POs to each other as 'Alternatives': check linking/unlinking
         POs that are already linked correctly work."""
+
+        def assert_groups(expected_groups):
+            self.env.invalidate_all()
+            pos = self.env['purchase.order'].concat(po for group in expected_groups for po in group)
+            po_groups = self.env['purchase.order.group'].search([('order_ids', 'in', pos.ids)])
+            expected_group_names = sorted(sorted(po.name for po in group) for group in expected_groups)
+            real_group_names = []
+            for purchase_group, pos_ in pos.grouped('purchase_group_id').items():
+                if purchase_group:
+                    real_group_names.append(sorted(po.name for po in pos_))
+                else:
+                    for po in pos_:
+                        real_group_names.append([po.name])
+            real_group_names.sort()
+            self.assertEqual(real_group_names, expected_group_names)
+            self.assertEqual(len(po_groups), len([group for group in expected_groups if len(group) > 1]))
+
         pos = []
-        for _ in range(5):
+        for i in range(1, 6):
             pos += self.env['purchase.order'].create({
+                'name': f'PO{i}',
                 'partner_id': self.res_partner_1.id,
             }).ids
         pos = self.env['purchase.order'].browse(pos)
         po_1, po_2, po_3, po_4, po_5 = pos
 
-        po_1.alternative_po_ids |= po_2
-        po_3.alternative_po_ids |= po_4
-        groups = self.env['purchase.order.group'].search([('order_ids', 'in', pos.ids)])
-        self.assertEqual(len(po_1.alternative_po_ids), 2, "PO1 and PO2 should only be linked to each other")
-        self.assertEqual(len(po_3.alternative_po_ids), 2, "PO3 and PO4 should only be linked to each other")
-        self.assertEqual(len(groups), 2, "There should only be 2 groups: (PO1,PO2) and (PO3,PO4)")
+        po_1.alternative_po_ids = [Command.link(po_2.id)]
+        po_3.alternative_po_ids = [Command.link(po_4.id)]
+        assert_groups([[po_1, po_2], [po_3, po_4], [po_5]])
 
         # link non-linked PO to already linked PO
-        po_5.alternative_po_ids |= po_4
-        groups = self.env['purchase.order.group'].search([('order_ids', 'in', pos.ids)])
-        self.assertEqual(len(po_3.alternative_po_ids), 3, "PO3 should now be linked to PO4 and PO5")
-        self.assertEqual(len(po_4.alternative_po_ids), 3, "PO4 should now be linked to PO3 and PO5")
-        self.assertEqual(len(po_5.alternative_po_ids), 3, "PO5 should now be linked to PO3 and PO4")
-        self.assertEqual(len(groups), 2, "There should only be 2 groups: (PO1,PO2) and (PO3,PO4,PO5)")
+        po_5.alternative_po_ids = [Command.link(po_4.id)]
+        assert_groups([[po_1, po_2], [po_3, po_4, po_5]])
 
         # link already linked PO to already linked PO
-        po_5.alternative_po_ids |= po_1
-        groups = self.env['purchase.order.group'].search([('order_ids', 'in', pos.ids)])
-        self.assertEqual(len(po_1.alternative_po_ids), 5, "All 5 POs should be linked to each other now")
-        self.assertEqual(len(groups), 1, "There should only be 1 group containing all 5 POs (other group should have auto-deleted")
+        po_5.alternative_po_ids = [Command.link(po_1.id)]
+        assert_groups([[po_1, po_2, po_3, po_4, po_5]])
 
-        # remove all links, make sure group auto-deletes
-        (pos - po_5).alternative_po_ids = [Command.clear()]
-        groups = self.env['purchase.order.group'].search([('order_ids', 'in', pos.ids)])
-        self.assertEqual(len(po_5.alternative_po_ids), 0, "Last PO should auto unlink from itself since group should have auto-deleted")
-        self.assertEqual(len(groups), 0, "The group should have auto-deleted")
+        po_1.alternative_po_ids = [Command.unlink(po_2.id)]
+        assert_groups([[po_1, po_3, po_4, po_5], [po_2]])
+
+        po_1.alternative_po_ids = [Command.unlink(po_4.id), Command.unlink(po_5.id), Command.link(po_2.id)]
+        assert_groups([[po_1, po_2, po_3], [po_4], [po_5]])
+
+        # not possible from UI, but the behavior is described below
+
+        # clear all links
+        pos.alternative_po_ids = [Command.clear()]
+        assert_groups([[po_1], [po_2], [po_3], [po_4], [po_5]])
+
+        # union update when po.alternative_po_ids was empty
+        po_1.alternative_po_ids |= po_2
+        assert_groups([[po_1, po_2], [po_3], [po_4], [po_5]])
+
+        # union update when po.alternative_po_ids was not empty
+        po_1.alternative_po_ids |= po_3 + po_4
+        assert_groups([[po_1, po_2, po_3, po_4], [po_5]])
+
+        # remove self from the group
+        po_1.alternative_po_ids = [Command.unlink(po_1.id)]
+        assert_groups([[po_1], [po_2, po_3, po_4], [po_5]])
 
     def test_09_alternative_po_line_price_unit(self):
         """Checks PO line's `price_unit` is keep even if a line from an
@@ -196,9 +223,9 @@ class TestPurchaseAlternative(TestPurchaseAlternativeCommon):
         self.assertEqual(po_2.order_line[0].uom_id, po_1.order_line[0].uom_id)
         self.assertEqual(po_2.order_line[0].price_unit, 120)
 
-    def test_11_alternative_po_from_po_with_requisition_id(self):
+    def test_11_alternative_po_from_po_with_requisition_ids(self):
         """Create a purchase order from a blanket order, then check that the alternative purchase order
-            can be created and that the requisition_id is not set on it.
+            can be created and that the requisition_ids is not set on it.
         """
         if 'purchase.requisition' not in self.env:
             self.skipTest('This test requires the following module: purchase_requisition')
@@ -217,10 +244,10 @@ class TestPurchaseAlternative(TestPurchaseAlternativeCommon):
         })
         requisition_blanket.action_confirm()
         # lazy reproduction of clicking on "New Quotation" act_window button
-        po_form = Form(self.env['purchase.order'].with_context({"default_requisition_id": requisition_blanket.id, "default_user_id": False}))
+        po_form = Form(self.env['purchase.order'].with_context({"default_requisition_ids": [requisition_blanket.id], "default_user_id": False}))
         po_1 = po_form.save()
         po_1.button_confirm()
-        self.assertTrue(po_1.requisition_id, "The requisition_id should be set in the purchase order")
+        self.assertTrue(po_1.requisition_ids, "The requisition_ids should be set in the purchase order")
 
         # Creates an alternative PO.
         action = po_1.action_create_alternative()
@@ -231,7 +258,7 @@ class TestPurchaseAlternative(TestPurchaseAlternativeCommon):
         alt_po_wizard.action_create_alternative()
 
         po_2 = po_1.alternative_po_ids - po_1
-        self.assertFalse(po_2.requisition_id, "The requisition_id should not be set in the alternative purchase order")
+        self.assertFalse(po_2.requisition_ids, "The requisition_ids should not be set in the alternative purchase order")
 
     def test_12_alternative_po_line_different_currency(self):
         """ Check alternative PO with different currency is compared correctly"""
@@ -338,7 +365,7 @@ class TestPurchaseAlternative(TestPurchaseAlternativeCommon):
             line.product_qty = 100
         po_orig = po_form.save()
         self.assertEqual(po_orig.order_line.price_unit, 5)
-        self.assertEqual(po_orig.order_line.name, '[code A] Product')
+        self.assertEqual(po_orig.order_line.label, '[code A] Product')
         # Creates an alternative PO
         action = po_orig.action_create_alternative()
         alt_po_wizard_form = Form(self.env['purchase.alternative.create'].with_context(**action['context']))
@@ -348,7 +375,7 @@ class TestPurchaseAlternative(TestPurchaseAlternativeCommon):
         alt_po_wizard.action_create_alternative()
         po_alt = po_orig.alternative_po_ids - po_orig
         self.assertEqual(po_alt.order_line.price_unit, 4)
-        self.assertEqual(po_alt.order_line.name, '[code B] Product')
+        self.assertEqual(po_alt.order_line.label, '[code B] Product')
 
     def test_alternative_purchase_orders_with_vendor_specific_details(self):
         """
@@ -420,7 +447,7 @@ class TestPurchaseAlternative(TestPurchaseAlternativeCommon):
             line.product_id = product
             line.product_qty = 100
         po_orig = po_form.save()
-        self.assertEqual(po_orig.order_line.name, 'Custom Name A')
+        self.assertEqual(po_orig.order_line.label, 'Custom Name A')
 
         # 1. Create an alternative PO with Supplier B (should use 'Custom Name B')
         action = po_orig.action_create_alternative()
@@ -430,7 +457,7 @@ class TestPurchaseAlternative(TestPurchaseAlternativeCommon):
         alt_po_wizard = alt_po_wizard_form.save()
         alt_po_wizard.action_create_alternative()
         po_alt_b = po_orig.alternative_po_ids - po_orig
-        self.assertEqual(po_alt_b.order_line.name, 'Custom Name B')
+        self.assertEqual(po_alt_b.order_line.label, 'Custom Name B')
 
         # 2. Create an alternative PO with Supplier C (should use '[Code C] Product')
         action = po_orig.action_create_alternative()
@@ -440,7 +467,7 @@ class TestPurchaseAlternative(TestPurchaseAlternativeCommon):
         alt_po_wizard = alt_po_wizard_form.save()
         alt_po_wizard.action_create_alternative()
         po_alt_c = po_orig.alternative_po_ids - po_orig - po_alt_b
-        self.assertEqual(po_alt_c.order_line.name, '[Code C] Product')
+        self.assertEqual(po_alt_c.order_line.label, '[Code C] Product')
 
         # Create a PO with a single quantity for Supplier A (should use 'Custom Name A')
         po_form = Form(self.env['purchase.order'])
@@ -449,7 +476,7 @@ class TestPurchaseAlternative(TestPurchaseAlternativeCommon):
             line.product_id = product
             line.product_qty = 1
         po_single_qty = po_form.save()
-        self.assertEqual(po_single_qty.order_line.name, 'Custom Name A')
+        self.assertEqual(po_single_qty.order_line.label, 'Custom Name A')
 
         # 3. Create an alternative PO with Supplier C (should NOT copy description, uses default product name)
         action = po_single_qty.action_create_alternative()
@@ -459,17 +486,7 @@ class TestPurchaseAlternative(TestPurchaseAlternativeCommon):
         alt_po_wizard = alt_po_wizard_form.save()
         alt_po_wizard.action_create_alternative()
         po_alt_c_single_qty = po_single_qty.alternative_po_ids - po_single_qty
-        self.assertEqual(po_alt_c_single_qty.order_line.name, 'Product')
-
-        # 4. Create an alternative PO with Supplier D (should copy description from Supplier A as no custom product_code/name exists)
-        action = po_single_qty.action_create_alternative()
-        alt_po_wizard_form = Form(self.env['purchase.alternative.create'].with_context(**action['context']))
-        alt_po_wizard_form.partner_ids = vendor_d
-        alt_po_wizard_form.copy_products = True
-        alt_po_wizard = alt_po_wizard_form.save()
-        alt_po_wizard.action_create_alternative()
-        po_alt_d_single_qty = po_single_qty.alternative_po_ids - po_single_qty - po_alt_c_single_qty
-        self.assertEqual(po_alt_d_single_qty.order_line.name, 'Custom Name A')
+        self.assertEqual(po_alt_c_single_qty.order_line.label, 'Product')
 
     def test_taxes_for_alternative_po(self):
         """

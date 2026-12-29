@@ -6,10 +6,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
-"PO-Revision-Date: 2026-06-21 17:21+0000\n"
+"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"PO-Revision-Date: 2026-08-31 17:59+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Ukrainian <https://translate.odoo.com/projects/odoo-master/"
+"Language-Team: Ukrainian <https://translate.odoo.com/projects/odoo-s19-4/"
 "stock_delivery/uk/>\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #. module: stock_delivery
 #: model:ir.module.module,description:base.module_stock_delivery
@@ -136,13 +136,36 @@ msgid ""
 msgstr ""
 
 #. module: stock_delivery
+#: model_terms:ir.ui.view,arch_db:stock_delivery.pay_on_delivery_form
+msgid "A payment totaling"
+msgstr ""
+
+#. module: stock_delivery
+#: model:ir.model.fields,help:stock_delivery.field_stock_picking_type__batch_max_weight
+msgid ""
+"A transfer will not be automatically added to batches that will exceed this "
+"weight if the transfer is added to it.\n"
+"Leave this value as '0' if no weight limit."
+msgstr ""
+
+#. module: stock_delivery
 #: model:ir.model.fields,help:stock_delivery.field_stock_picking__integration_level
 msgid "Action while validating Delivery Orders."
 msgstr ""
 
 #. module: stock_delivery
+#: model_terms:ir.ui.view,arch_db:stock_delivery.view_picking_type_form_delivery
+msgid "All"
+msgstr ""
+
+#. module: stock_delivery
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_picking__allowed_carrier_ids
 msgid "Allowed Carrier"
+msgstr ""
+
+#. module: stock_delivery
+#: model:ir.model.fields,field_description:stock_delivery.field_pay_on_delivery__amount_to_collect
+msgid "Amount To Collect"
 msgstr ""
 
 #. module: stock_delivery
@@ -161,6 +184,11 @@ msgid "Auto Print Export Documents"
 msgstr ""
 
 #. module: stock_delivery
+#: model:ir.model.fields,help:stock_delivery.field_stock_picking_type__batch_group_by_carrier
+msgid "Automatically group batches by carriers"
+msgstr ""
+
+#. module: stock_delivery
 #: model:ir.model.fields,help:stock_delivery.field_stock_picking_type__auto_print_carrier_labels
 msgid ""
 "Automatically print the carrier labels of the picking when they are created."
@@ -175,6 +203,12 @@ msgid ""
 msgstr ""
 
 #. module: stock_delivery
+#: model:ir.model,name:stock_delivery.model_stock_picking_batch
+msgid "Batch Transfer"
+msgstr ""
+
+#. module: stock_delivery
+#: model_terms:ir.ui.view,arch_db:stock_delivery.pay_on_delivery_form
 #: model_terms:ir.ui.view,arch_db:stock_delivery.view_picking_withcarrier_out_form
 msgid "Cancel"
 msgstr ""
@@ -190,6 +224,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_package__package_carrier_type
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_package_type__package_carrier_type
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_picking__carrier_id
+#: model:ir.model.fields,field_description:stock_delivery.field_stock_picking_type__batch_group_by_carrier
 #: model_terms:ir.ui.view,arch_db:stock_delivery.stock_move_line_view_search_delivery
 msgid "Carrier"
 msgstr ""
@@ -216,6 +251,12 @@ msgstr ""
 
 #. module: stock_delivery
 #. odoo-python
+#: code:addons/stock_delivery/models/stock_picking.py:0
+msgid "Collect Payment"
+msgstr ""
+
+#. module: stock_delivery
+#. odoo-python
 #: code:addons/stock_delivery/models/ir_actions_report.py:0
 msgid "Configure a printer to print this report: '%s'"
 msgstr ""
@@ -226,6 +267,11 @@ msgstr ""
 msgid ""
 "Configure the carrier to generate labels in PDF format, or use a ZPL/ePOS "
 "printer to print %s from the chatter."
+msgstr ""
+
+#. module: stock_delivery
+#: model_terms:ir.ui.view,arch_db:stock_delivery.pay_on_delivery_form
+msgid "Confirm Payment"
 msgstr ""
 
 #. module: stock_delivery
@@ -242,6 +288,21 @@ msgstr ""
 #. module: stock_delivery
 #: model:ir.model,website_form_label:stock_delivery.model_res_partner
 msgid "Create a Customer"
+msgstr ""
+
+#. module: stock_delivery
+#: model:ir.model.fields,field_description:stock_delivery.field_pay_on_delivery__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: stock_delivery
+#: model:ir.model.fields,field_description:stock_delivery.field_pay_on_delivery__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: stock_delivery
+#: model:ir.model.fields,field_description:stock_delivery.field_pay_on_delivery__currency_id
+msgid "Currency"
 msgstr ""
 
 #. module: stock_delivery
@@ -280,6 +341,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:stock_delivery.field_choose_delivery_carrier__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_delivery_carrier__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_ir_actions_report__display_name
+#: model:ir.model.fields,field_description:stock_delivery.field_pay_on_delivery__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_product_product__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_product_template__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_res_partner__display_name
@@ -290,6 +352,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_package__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_package_type__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:stock_delivery.field_stock_picking_batch__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_picking_type__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_put_in_pack__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_route__display_name
@@ -349,6 +412,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:stock_delivery.field_choose_delivery_carrier__id
 #: model:ir.model.fields,field_description:stock_delivery.field_delivery_carrier__id
 #: model:ir.model.fields,field_description:stock_delivery.field_ir_actions_report__id
+#: model:ir.model.fields,field_description:stock_delivery.field_pay_on_delivery__id
 #: model:ir.model.fields,field_description:stock_delivery.field_product_product__id
 #: model:ir.model.fields,field_description:stock_delivery.field_product_template__id
 #: model:ir.model.fields,field_description:stock_delivery.field_res_partner__id
@@ -359,6 +423,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_package__id
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_package_type__id
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_picking__id
+#: model:ir.model.fields,field_description:stock_delivery.field_stock_picking_batch__id
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_picking_type__id
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_put_in_pack__id
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_route__id
@@ -386,6 +451,16 @@ msgid "Is Return Picking"
 msgstr ""
 
 #. module: stock_delivery
+#: model:ir.model.fields,field_description:stock_delivery.field_pay_on_delivery__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: stock_delivery
+#: model:ir.model.fields,field_description:stock_delivery.field_pay_on_delivery__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: stock_delivery
 #: model:ir.ui.menu,name:stock_delivery.manage_printers_action
 msgid "Manage Printers"
 msgstr ""
@@ -397,6 +472,11 @@ msgid "Manual actions might be needed."
 msgstr ""
 
 #. module: stock_delivery
+#: model:ir.model.fields,field_description:stock_delivery.field_stock_picking_type__batch_max_weight
+msgid "Maximum weight"
+msgstr ""
+
+#. module: stock_delivery
 #: model:ir.model.fields.selection,name:stock_delivery.selection__stock_package_type__package_carrier_type__none
 msgid "No carrier integration"
 msgstr ""
@@ -404,6 +484,11 @@ msgstr ""
 #. module: stock_delivery
 #: model_terms:ir.ui.view,arch_db:stock_delivery.delivery_tracking_url_warning_form
 msgid "OK"
+msgstr ""
+
+#. module: stock_delivery
+#: model:ir.model.fields,field_description:stock_delivery.field_pay_on_delivery__order_ids
+msgid "Order"
 msgstr ""
 
 #. module: stock_delivery
@@ -421,6 +506,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock_delivery/wizard/stock_put_in_pack.py:0
 msgid "Package too heavy!"
+msgstr ""
+
+#. module: stock_delivery
+#: model:ir.model,name:stock_delivery.model_pay_on_delivery
+#: model_terms:ir.ui.view,arch_db:stock_delivery.pay_on_delivery_form
+msgid "Pay on Delivery"
 msgstr ""
 
 #. module: stock_delivery
@@ -653,6 +744,15 @@ msgstr ""
 
 #. module: stock_delivery
 #. odoo-python
+#: code:addons/stock_delivery/wizard/pay_on_delivery.py:0
+msgid ""
+"These transfers are for orders that are paid on delivery, and the amounts "
+"still due are in different currencies. Validate the transfers one currency "
+"at a time to collect them."
+msgstr ""
+
+#. module: stock_delivery
+#. odoo-python
 #: code:addons/stock_delivery/models/ir_actions_report.py:0
 msgid ""
 "This action is meant to print %s attachments from the chatter: none was "
@@ -721,6 +821,7 @@ msgstr ""
 #. module: stock_delivery
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_package__weight_uom_name
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_picking__weight_uom_name
+#: model:ir.model.fields,field_description:stock_delivery.field_stock_picking_type__weight_uom_name
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_put_in_pack__weight_uom_name
 msgid "Weight unit of measure label"
 msgstr ""
@@ -801,4 +902,11 @@ msgid ""
 "                    print them automatically on validation, you need to "
 "configure a printer on the\n"
 "                    report form.<br/>"
+msgstr ""
+
+#. module: stock_delivery
+#: model_terms:ir.ui.view,arch_db:stock_delivery.pay_on_delivery_form
+msgid ""
+"must be collected for\n"
+"                the delivery of the following orders:"
 msgstr ""

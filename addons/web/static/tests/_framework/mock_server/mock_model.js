@@ -20,7 +20,8 @@ import {
     safeSplit,
 } from "./mock_server_utils";
 
-const { DEFAULT_FIELD_VALUES, DEFAULT_RELATIONAL_FIELD_VALUES, S_FIELD, copyFields } = fields;
+const { DEFAULT_FIELD_VALUES, DEFAULT_RELATIONAL_FIELD_VALUES, S_FIELD_REQUIRED_KEYS, copyFields } =
+    fields;
 
 /**
  * @typedef {import("fields").INumerical["aggregator"]} Aggregator
@@ -126,6 +127,13 @@ function convertToOnChange(model, values, specification) {
         const field = model._fields[fname];
         if (isM2OField(field.type) && typeof val === "number") {
             values[fname] = getRelation(field).web_read(val, specification[fname].fields || {})[0];
+        } else if (isM2OField(field.type) && isObject(val)) {
+            // a many2one value can be given as the values of the co-record (e.g. the inverse field
+            // of a new x2many record): the server returns it as a web_read value if that co-record
+            // exists, and false otherwise, as a new record can't be represented client side
+            values[fname] = val.id
+                ? getRelation(field).web_read(val.id, specification[fname].fields || {})[0]
+                : false;
         } else if (isX2MField(field)) {
             const coModel = getRelation(field);
             for (const cmd of val) {
@@ -159,6 +167,20 @@ function createRawInstance(ModelClass) {
     const model = new ModelClass();
     modelInstanceLock--;
     return model;
+}
+
+/**
+ * @param {Model} model
+ * @param {string[]} errorMessages
+ */
+function ensureNoErrors(model, errorMessages) {
+    if (errorMessages.length) {
+        throw new MockServerError(
+            `Errors in model "${model._name}":\n${errorMessages
+                .map((msg) => `- ${msg}`)
+                .join("\n")}`
+        );
+    }
 }
 
 /**
@@ -244,6 +266,18 @@ function formatFieldValue(fieldType, groupByField, val) {
 }
 
 /**
+ * @param {"or" | "and"} type
+ * @param {Iterable<string>} values
+ */
+function formatList(type, values) {
+    const formatter = new Intl.ListFormat("en", {
+        style: "long",
+        type: type === "and" ? "conjunction" : "disjunction",
+    });
+    return formatter.format(values);
+}
+
+/**
  * @param {unknown} value
  */
 function isEmptyValue(value) {
@@ -301,22 +335,31 @@ function getModelDefinition(previous, constructor) {
     }
 
     // Fields declared on '_fields' object
+    /** @type {string[]} */
+    const errorMessages = [];
     for (const [fieldName, fieldDef] of Object.entries(model._fields)) {
         if (!fieldDef) {
             delete model._fields[fieldName];
             continue;
         }
-        validateFieldDefinition(fieldName, fieldDef);
+        if (S_FIELD_REQUIRED_KEYS in fieldDef && fieldDef.name) {
+            errorMessages.push(
+                `Cannot set the name of field "${fieldName}" from its definition: got "${fieldDef.name}"`
+            );
+        }
     }
 
     // Fields declared as JS class fields (do not override explicit fields)
     for (const [fieldName, fieldDef] of Object.entries(model)) {
-        if (!fieldDef?.[S_FIELD]) {
+        if (!fieldDef?.[S_FIELD_REQUIRED_KEYS]) {
+            // Not a field
             continue;
         }
-        model._fields[fieldName] ||= validateFieldDefinition(fieldName, fieldDef);
+        model._fields[fieldName] ||= fieldDef;
         delete model[fieldName];
     }
+
+    ensureNoErrors(model, errorMessages);
 
     return model;
 }
@@ -483,17 +526,17 @@ function getViewKey(viewType, viewId) {
 }
 
 /**
- * @param {string} data 
+ * @param {string} data
  * @returns {string}
  */
 function simpleHash(data) {
     let hash = 0;
     for (let i = 0; i < data.length; i++) {
-        hash = ((hash << 5) - hash) + data.charCodeAt(i);
+        hash = (hash << 5) - hash + data.charCodeAt(i);
         hash |= 0; // Convert to 32-bit integer
     }
     // unsigned hex
-    return (hash >>> 0).toString(16).padStart(8, '0');
+    return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
 /**
@@ -537,84 +580,6 @@ function isValidCommand(command) {
         return false;
     }
     return command.length <= 3;
-}
-
-/**
- * @param {ModelRecord} record
- * @param {FieldDefinition} fieldDef
- * @param {unknown} value
- */
-function isValidFieldValue(record, fieldDef) {
-    const value = record[fieldDef.name];
-    if (value === false) {
-        // False is the accepted default for all field types
-        return true;
-    }
-    switch (fieldDef.type) {
-        case "char":
-        case "html":
-        case "text": {
-            return typeof value === "string";
-        }
-        case "boolean": {
-            return typeof value === "boolean";
-        }
-        case "date": {
-            return R_DATE.test(value);
-        }
-        case "datetime": {
-            return R_DATE_TIME.test(value);
-        }
-        case "float":
-        case "monetary": {
-            return typeof value === "number";
-        }
-        case "integer": {
-            return Number.isInteger(value);
-        }
-        case "many2many":
-        case "one2many": {
-            return (
-                Array.isArray(value) &&
-                value.every((id) => {
-                    if (Array.isArray(id)) {
-                        return isValidCommand(id);
-                    } else {
-                        return isValidId(id, fieldDef, record);
-                    }
-                })
-            );
-        }
-        case "many2one":
-        case "many2one_reference": {
-            return isValidId(value, fieldDef, record);
-        }
-        case "binary":
-            return typeof value === "string" || (
-                typeof value === "object" && value.content !== undefined
-            );
-        case "properties": {
-            return isObject(value);
-        }
-        case "properties_definition": {
-            return value.every(
-                (def) => typeof def.name === "string" && typeof def.type === "string"
-            );
-        }
-        case "reference": {
-            const [modelName, id] = getReferenceValue(value);
-            return (
-                fieldDef.selection.some(([value]) => value === modelName) &&
-                isValidId(id, { ...fieldDef, relation: modelName }, record)
-            );
-        }
-        case "selection": {
-            return fieldDef.selection.some(([value]) => value === value);
-        }
-        default: {
-            return true;
-        }
-    }
 }
 
 /**
@@ -713,7 +678,11 @@ function orderByField(model, orderBy, records) {
         orderBy = model._order;
     }
     const orderBys = safeSplit(orderBy);
-    const [fieldNameSpec, direction = "ASC"] = safeSplit(orderBys.pop(), " ");
+    const [fieldNameSpec, direction = "ASC", ...nullsSpec] = safeSplit(orderBys.pop(), " ");
+    // As in PostgreSQL, null values come first in descending order by default.
+    const nullsFirst = nullsSpec.length
+        ? nullsSpec.join(" ") === "NULLS FIRST"
+        : direction === "DESC";
     const field = getOrderByField(model.env[model._name], fieldNameSpec);
 
     // Prepares a values map if needed to easily retrieve the ordering
@@ -759,8 +728,9 @@ function orderByField(model, orderBy, records) {
         let v1 = r1[fieldNameSpec];
         let v2 = r2[fieldNameSpec];
         switch (field.type) {
-            case "integer": {
-                // For id fields grouped as [id, label]
+            case "integer":
+            case "reference": {
+                // For id and reference fields grouped as [value, label]
                 if (Array.isArray(v1)) {
                     v1 = v1[0];
                 }
@@ -798,9 +768,9 @@ function orderByField(model, orderBy, records) {
         if (v1 === v2) {
             result = 0;
         } else if (v1 === false) {
-            result = 1;
+            return nullsFirst ? -1 : 1;
         } else if (v2 === false) {
-            result = -1;
+            return nullsFirst ? 1 : -1;
         } else {
             if (!["boolean", "number", "string"].includes(typeof v1) || typeof v1 !== typeof v2) {
                 throw new MockServerError(
@@ -975,6 +945,17 @@ function parseView(model, params) {
 }
 
 /**
+ * @param {any} value
+ */
+function safeStringify(value) {
+    try {
+        return JSON.stringify(value);
+    } catch {
+        return value;
+    }
+}
+
+/**
  * Equivalent to the server '_search_panel_domain_image' method.
  *
  * @param {Model} model
@@ -1035,7 +1016,7 @@ function searchPanelFieldImage(model, fieldName, kwargs) {
     const onlyCounters = kwargs.only_counters;
     const extraDomain = kwargs.extra_domain || [];
     const normalizedExtra = new Domain(extraDomain).toList();
-    const noExtra = JSON.stringify(normalizedExtra) === "[]";
+    const noExtra = safeStringify(normalizedExtra) === "[]";
     const modelDomain = kwargs.model_domain || [];
     const countDomain = new Domain([...modelDomain, ...extraDomain]).toList();
 
@@ -1259,17 +1240,109 @@ function updateComodelRelationalFields(model, record, originalRecord) {
 }
 
 /**
- * @param {string} fieldName
+ * @param {ModelRecord} record
  * @param {FieldDefinition} fieldDef
+ * @param {unknown} value
+ * @returns {null | string} null = valid - string = description of expected value
  */
-function validateFieldDefinition(fieldName, fieldDef) {
-    if (fieldDef[S_FIELD] && fieldDef.name) {
-        throw new MockServerError(
-            `Cannot set the name of field "${fieldName}" from its definition: got "${fieldDef.name}"`
-        );
+function validateFieldValue(record, fieldDef) {
+    const value = record[fieldDef.name];
+    if (value === false) {
+        // False is the accepted default for all field types
+        return null;
     }
-    delete fieldDef[S_FIELD];
-    return fieldDef;
+    let isValid = true;
+    switch (fieldDef.type) {
+        case "char":
+        case "html":
+        case "text": {
+            isValid = typeof value === "string";
+            break;
+        }
+        case "boolean": {
+            isValid = typeof value === "boolean";
+            break;
+        }
+        case "date": {
+            isValid = R_DATE.test(String(value));
+            break;
+        }
+        case "datetime": {
+            isValid = R_DATE_TIME.test(String(value));
+            break;
+        }
+        case "float":
+        case "monetary": {
+            isValid = typeof value === "number";
+            break;
+        }
+        case "integer": {
+            isValid = Number.isInteger(value);
+            break;
+        }
+        case "many2many":
+        case "one2many": {
+            if (!Array.isArray(value)) {
+                isValid = false;
+            } else if (
+                !value.every((id) => {
+                    if (Array.isArray(id)) {
+                        return isValidCommand(id);
+                    } else {
+                        return isValidId(id, fieldDef, record);
+                    }
+                })
+            ) {
+                return `an id referencing a "${fieldDef.relation}" record`;
+            }
+            break;
+        }
+        case "many2one":
+        case "many2one_reference": {
+            if (!isValidId(value, fieldDef, record)) {
+                return `an id referencing a "${fieldDef.relation}" record`;
+            }
+            break;
+        }
+        case "binary":
+            isValid =
+                typeof value === "string" ||
+                (typeof value === "object" && value.content !== undefined);
+            break;
+        case "properties": {
+            isValid = isObject(value);
+            break;
+        }
+        case "properties_definition": {
+            isValid = value.every(
+                (def) => typeof def.name === "string" && typeof def.type === "string"
+            );
+            break;
+        }
+        case "reference": {
+            const [modelName, id] = getReferenceValue(value);
+            if (!fieldDef.selection.some(([selValue]) => selValue === modelName)) {
+                return formatList(
+                    "or",
+                    fieldDef.selection.map(([selValue]) => safeStringify(selValue))
+                );
+            }
+            if (!isValidId(id, { ...fieldDef, relation: modelName }, record)) {
+                return `an id referencing a "${modelName}" record`;
+            }
+            break;
+        }
+        case "selection": {
+            if (!fieldDef.selection.some(([selValue]) => selValue === value)) {
+                return formatList(
+                    "or",
+                    fieldDef.selection.map(([selValue]) => safeStringify(selValue))
+                );
+            }
+            break;
+        }
+    }
+    return isValid ? null : `"${fieldDef.type}" value`;
 }
 
 /**
@@ -1278,7 +1351,7 @@ function validateFieldDefinition(fieldName, fieldDef) {
  * @param {number | false} viewId
  */
 function viewNotFoundError(modelName, viewType, viewId, consequence) {
-    let message = `Cannot find an arch for view "${viewType}" with ID ${JSON.stringify(
+    let message = `Cannot find an arch for view "${viewType}" with ID ${safeStringify(
         viewId
     )} in model "${modelName}"`;
     if (consequence) {
@@ -1407,6 +1480,7 @@ const INHERITED_PRIMITIVE_KEYS = [
     ["_inherit", null],
     ["_order", null],
     ["_parent_name", null],
+    ["_parent_store", null],
     ["_rec_name", null],
     ["_related", (set) => new Set(set)],
 ];
@@ -1550,6 +1624,13 @@ export class Model extends Array {
         this.definition._parent_name = value;
     }
 
+    static get _parent_store() {
+        return this.definition._parent_store;
+    }
+    static set _parent_store(value) {
+        this.definition._parent_store = value;
+    }
+
     static get _rec_name() {
         return this.definition._rec_name;
     }
@@ -1611,6 +1692,7 @@ export class Model extends Array {
      *  | "_onChanges"
      *  | "_order"
      *  | "_parent_name"
+     *  | "_parent_store"
      *  | "_rec_name"
      *  | "_records"
      *  | "_related"
@@ -1631,6 +1713,7 @@ export class Model extends Array {
     /** @type {string} */
     _order = "id";
     _parent_name = "parent_id";
+    _parent_store = false;
     /** @type {keyof Model | null} */
     _rec_name = null;
     /** @type {Partial<ModelRecord>[]} */
@@ -1679,6 +1762,7 @@ export class Model extends Array {
             this._onChanges = modelInstance._onChanges;
             this._order = modelInstance._order;
             this._parent_name = modelInstance._parent_name;
+            this._parent_store = modelInstance._parent_store;
             this._rec_name = modelInstance._rec_name;
             this._related = modelInstance._related;
             this._views = modelInstance._views;
@@ -1777,8 +1861,9 @@ export class Model extends Array {
             const record = { id: this._getNextId() };
             ids.push(record.id);
             this.push(record);
-            this._applyDefaults(values, kwargs.context);
-            this._write(values, record.id);
+            const valuesWithDefaults = { ...values };
+            this._applyDefaults(valuesWithDefaults, kwargs.context);
+            this._write(valuesWithDefaults, record.id);
         }
         this.browse(ids)._applyComputesAndValidate();
         return shouldReturnList ? ids : ids[0];
@@ -1923,7 +2008,7 @@ export class Model extends Array {
                 }
             }
             for (const group of recordGroupsValues) {
-                const valueKey = JSON.stringify(group);
+                const valueKey = safeStringify(group);
                 groups[valueKey] = groups[valueKey] || [];
                 groups[valueKey].push(record);
             }
@@ -1965,6 +2050,13 @@ export class Model extends Array {
                             this._getFormattedDisplayName(relatedRecord) || "";
                         group[groupbySpec] = [value, formattedDisplayName];
                     }
+                } else if (type === "reference" && value) {
+                    const [model, resId] = value.split(",");
+                    const relatedRecord = this.env[model]?.find(({ id }) => id === Number(resId));
+                    group[groupbySpec] = [
+                        value,
+                        relatedRecord ? this._getFormattedDisplayName(relatedRecord) : value,
+                    ];
                 }
                 if (isDateField(type)) {
                     if (value) {
@@ -2212,6 +2304,9 @@ export class Model extends Array {
                 }
             }
             Object.assign(onchangeValues, defaultValues);
+            // on the first call, the server returns the values of all fields of the spec, so the
+            // values it received are part of the result as well
+            Object.assign(onchangeValues, pick(values, ...fieldsFromView));
         }
 
         const finalValues = { ...serverValues, ...onchangeValues, ...values };
@@ -2236,6 +2331,20 @@ export class Model extends Array {
     }
 
     /**
+     * @param {Record<string, any>[]} valuesList
+     * @param {MaybeIterable<string>} fieldNames
+     * @param {Record<string, any>} fieldsSpec
+     */
+    onchange_batch(recordsList, fieldsSpec) {
+        const kwargs = getKwArgs(arguments, "records_list", "fields_spec");
+        ({ records_list: recordsList, fields_spec: fieldsSpec } = kwargs);
+
+        return recordsList.map((record) =>
+            this.onchange([], record.values, record.field_names, fieldsSpec)
+        );
+    }
+
+    /**
      * @param {MaybeIterable<number>} idOrIds
      * @param {Iterable<string>} [fields]
      * @param {string | false} [load]
@@ -2248,9 +2357,6 @@ export class Model extends Array {
         return this._read_format(idOrIds, fieldNames, load, kwargs);
     }
 
-    /**
-     * @param {KwArgs<{ domain: DomainListRepr, group_by: string, progress_bar: any }>} [kwargs={}]
-     */
     /**
      * @param {DomainListRepr} domain
      * @param {string} groupBy
@@ -2347,7 +2453,7 @@ export class Model extends Array {
         const supportedTypes = ["many2one", "selection", "many2many"];
         if (!supportedTypes.includes(field.type)) {
             throw new MockServerError(
-                `Only category types ${supportedTypes.join(" and ")} are supported, got "${
+                `Only category types ${formatList("and", supportedTypes)} are supported, got "${
                     field.type
                 }"`
             );
@@ -2556,7 +2662,7 @@ export class Model extends Array {
                     if (groupBy && groupDomain) {
                         localExtraDomain = new Domain([
                             ...localExtraDomain,
-                            ...(groupDomain[JSON.stringify(groupId)] || []),
+                            ...(groupDomain[safeStringify(groupId)] || []),
                         ]).toList();
                     }
                     const searchCountDomain = new Domain([
@@ -2567,7 +2673,7 @@ export class Model extends Array {
                         count = this.search_count(searchCountDomain);
                     }
                     if (!expand) {
-                        if (enableCounters && JSON.stringify(localExtraDomain) === "[]") {
+                        if (enableCounters && safeStringify(localExtraDomain) === "[]") {
                             inImage = count;
                         } else {
                             inImage = this.search(searchDomain, [], 1).length;
@@ -2992,6 +3098,49 @@ export class Model extends Array {
     }
 
     /**
+     * @param {MaybeIterable<number>} idOrIds
+     * @param {Partial<ModelRecord>} values
+     */
+    web_save_offline(idOrIds, values) {
+        const kwargs = getKwArgs(
+            arguments,
+            "ids",
+            "vals",
+            "onchange_fields",
+            "vals_w_readonly",
+            "onchange_spec",
+            "changed_fields",
+            "fields_to_save"
+        );
+        ({ ids: idOrIds, vals: values } = kwargs);
+        const ids = ensureArray(idOrIds);
+        if (kwargs.onchange_fields?.length) {
+            const { value } = this.onchange(
+                ids,
+                { ...kwargs.vals_w_readonly },
+                kwargs.onchange_fields,
+                kwargs.onchange_spec
+            );
+            for (const [fieldName, fieldValue] of Object.entries(value)) {
+                const isFilledX2many =
+                    ["one2many", "many2many"].includes(this._fields[fieldName].type) &&
+                    values[fieldName]?.length;
+                if (
+                    kwargs.fields_to_save?.includes(fieldName) &&
+                    !kwargs.changed_fields?.includes(fieldName) &&
+                    !isFilledX2many
+                ) {
+                    values[fieldName] =
+                        this._fields[fieldName].type === "many2one" && fieldValue
+                            ? fieldValue.id
+                            : fieldValue;
+                }
+            }
+        }
+        return this.web_save(ids, values, {}, undefined, makeKwArgs({ context: kwargs.context }));
+    }
+
+    /**
      * @param {number[]} ids - List of record IDs to update
      * @param {Partial<ModelRecord>[]} values - List of value dicts (same length/order as `ids`)
      * @param {Record<string, any>} specification - Fields to return after save
@@ -3054,7 +3203,7 @@ export class Model extends Array {
             records: this.read(
                 records.map((r) => r.id),
                 unique(["id", ...fieldNames]),
-                "web",
+                "web"
             ),
         };
         if (countLimit) {
@@ -3109,22 +3258,25 @@ export class Model extends Array {
         }
 
         // Validate record values
+        /** @type {string[]} */
+        const errorMessages = [];
         for (const record of this) {
             for (const fieldName of Object.keys(record)) {
-                const fieldDef = this._fields[fieldName];
-                if (!isValidFieldValue(record, fieldDef)) {
-                    throw new MockServerError(
+                const expected = validateFieldValue(record, this._fields[fieldName]);
+                if (expected) {
+                    errorMessages.push(
                         `Invalid value for field "${fieldName}" on ${getRecordQualifier(
                             record
-                        )} in model "${this._name}": expected "${fieldDef.type}" and got: ${
-                            record[fieldName]
-                        }`
+                        )}: expected ${expected} and got: ${safeStringify(record[fieldName])}`
                     );
                 }
             }
-
-            updateComodelRelationalFields(this, record, originalRecords[record.id]);
+            if (!errorMessages.length) {
+                updateComodelRelationalFields(this, record, originalRecords[record.id]);
+            }
         }
+
+        ensureNoErrors(this, errorMessages);
     }
 
     /**
@@ -3405,16 +3557,7 @@ export class Model extends Array {
             } else {
                 continue; // the field doesn't exist on the model, so skip it
             }
-            if (field.type === "many2one_reference") {
-                for (const record of this) {
-                    const coModel = getRelation(field, record);
-                    if (!coModel) {
-                        continue;
-                    }
-                    modelMap[coModel._name] ||= {};
-                    modelMap[coModel._name][record[fieldName]] = record[fieldName];
-                }
-            } else if (isM2OField(field.type)) {
+            if (field.type === "many2one") {
                 const coModel = getRelation(field);
                 if (coModel && !modelMap[coModel._name]) {
                     modelMap[coModel._name] = {};
@@ -3441,11 +3584,16 @@ export class Model extends Array {
                 if (["float", "integer", "monetary"].includes(field.type)) {
                     // read should return 0 for unset numeric fields
                     result[field.name] = record[field.name] || 0;
-                } else if (isM2OField(field)) {
+                } else if (field.type === "many2one_reference") {
+                    // the value of a many2one_reference is a plain id: there's no need to
+                    // resolve the co-record, only to check that the co-model is resolved
+                    const coModel = getRelation(field, record);
+                    result[field.name] = (coModel && record[field.name]) || false;
+                } else if (field.type === "many2one") {
                     const coModel = getRelation(field, record);
                     const relRecord = coModel && modelMap[coModel._name][record[field.name]];
                     if (relRecord) {
-                        if (field.type === "many2one_reference" || load !== "_classic_read") {
+                        if (load !== "_classic_read") {
                             result[field.name] = record[field.name];
                         } else {
                             result[field.name] = [record[field.name], relRecord.display_name];
@@ -3473,7 +3621,7 @@ export class Model extends Array {
                             result[field.name].filename = filename;
                         }
                     }
-                    if (load != 'web') {
+                    if (load !== "web") {
                         result[field.name].content = content;
                     }
                     if (content) {
@@ -3541,7 +3689,7 @@ export class Model extends Array {
                             const result = this.env[modelName].web_read(
                                 id,
                                 relatedFields,
-                                makeKwArgs({ context: {...context, ...spec[fieldName].context} })
+                                makeKwArgs({ context: { ...context, ...spec[fieldName].context } })
                             );
                             record[fieldName] = result[0];
                         }
@@ -3568,7 +3716,7 @@ export class Model extends Array {
                             const [result] = this.env[model].web_read(
                                 id,
                                 relatedFields,
-                                makeKwArgs({ context: {...context, ...spec[fieldName].context} })
+                                makeKwArgs({ context: { ...context, ...spec[fieldName].context } })
                             );
                             record[fieldName] = result;
                         }
@@ -3591,7 +3739,7 @@ export class Model extends Array {
                             let result = relModel.web_read(
                                 relResIds,
                                 relatedFields,
-                                makeKwArgs({ context: {...context, ...spec[fieldName].context} })
+                                makeKwArgs({ context: { ...context, ...spec[fieldName].context } })
                             );
                             if (limit) {
                                 result = result.map((r, i) => (i < limit ? r : { id: r.id }));
@@ -3604,13 +3752,13 @@ export class Model extends Array {
                 case "many2one": {
                     for (const record of records) {
                         if (record[fieldName] !== false) {
-                            if (!relatedFields) {
-                                record[fieldName] = record[fieldName];
-                            } else {
+                            if (relatedFields) {
                                 record[fieldName] = getRelation(field).web_read(
                                     [record[fieldName]],
                                     relatedFields,
-                                    makeKwArgs({ context: {...context, ...spec[fieldName].context} })
+                                    makeKwArgs({
+                                        context: { ...context, ...spec[fieldName].context },
+                                    })
                                 )[0];
                             }
                         }
@@ -3689,7 +3837,7 @@ export class Model extends Array {
                         ids = [...command[2]];
                     } else {
                         throw new MockServerError(
-                            `Command "${JSON.stringify(
+                            `Command "${safeStringify(
                                 value
                             )}" is not supported by the MockServer on field "${fieldName}" in model "${
                                 this._name
@@ -3707,7 +3855,7 @@ export class Model extends Array {
                             continue;
                         }
                         throw new MockServerError(
-                            `Invalid ID "${JSON.stringify(
+                            `Invalid ID "${safeStringify(
                                 value
                             )}" for a many2one on field "${fieldName}" in model "${this._name}"`
                         );

@@ -5,6 +5,7 @@ from threading import Lock
 from cups import IPPError, IPP_JOB_COMPLETED, IPP_JOB_PROCESSING, IPP_JOB_PENDING, IPP_JOB_CANCELED, CUPS_FORMAT_AUTO, Connection
 import logging
 import netifaces as ni
+from PIL import Image, ImageDraw, ImageFont
 import time
 
 from odoo.addons.iot_drivers.connection_manager import connection_manager
@@ -84,11 +85,9 @@ class PrinterDriver(PrinterDriverBase):
         raster_send = b'\x62'
         raster_close = b'\x1b\x2a\x72\x42'
 
-        raster_data = b''
+        row_header = raster_send + width.to_bytes(2, 'little')
         dots = im.tobytes()
-        while len(dots):
-            raster_data += raster_send + width.to_bytes(2, 'little') + dots[:width]
-            dots = dots[width:]
+        raster_data = b''.join(row_header + dots[i:i + width] for i in range(0, len(dots), width))
 
         return raster_init + raster_page_length + raster_data + raster_close
 
@@ -132,9 +131,18 @@ class PrinterDriver(PrinterDriverBase):
             body = b"Test print for " + data['printer_name'].encode() + b"\n"
         else:
             title, body = self._printer_status_content()
+        if self.receipt_protocol == 'star':
+            self.print_raw(self.format_star(self._get_star_status_image(title, body)))
+            return
         commands = self.RECEIPT_PRINTER_COMMANDS[self.receipt_protocol]
         title = commands['title'] % title
         self.print_raw(commands['center'] + title + b'\n' + body + commands['cut'])
+
+    @staticmethod
+    def _get_star_status_image(title, body):
+        im = Image.new('1', (512, 32 * ((title + body).count(b'\n') + 2)))
+        ImageDraw.Draw(im).multiline_text((0, 0), (title + b'\n' + body).decode(), font=ImageFont.load_default(24), fill=1)
+        return im
 
     def print_status_zpl(self):
         iot_status = self._get_iot_status()

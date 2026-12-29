@@ -13,9 +13,13 @@
         <field name="model">stock.location</field>
         <field name="arch" type="xml">
             <form string="Stock Location">
-                <field name="company_id" invisible="1"/>
+                <field name="company_id" invisible="1"/> <!-- used in button context and to condition Cyclic Counting/Logistics groups invisible -->
                 <sheet>
                     <div class="oe_button_box" name="button_box">
+                      <button string="Sublocations"
+                              class="oe_stat_button" icon="grid_view"
+                              name="action_open_sublocations" type="object"
+                              groups="stock.group_stock_multi_locations"/>
                         <button string="Putaway Rules"
                                 class="oe_stat_button"
                                 icon="shuffle" name="%(location_open_putaway)d" type="action"
@@ -36,7 +40,7 @@
 
                     <group>
                         <group string="Additional Information" name="additional_info">
-                            <field name="active" invisible="1"/>
+                            <field name="active" invisible="1"/> <!-- drives web_ribbon invisible and the next_inventory_date invisible -->
                             <field name="usage"/>
                             <field name="storage_category_id" invisible="usage != 'internal'" groups="stock.group_stock_multi_locations"/>
                             <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" placeholder="Visible to all"/>
@@ -75,8 +79,8 @@
         <field name="name">stock.location.search</field>
         <field name="model">stock.location</field>
         <field name="arch" type="xml">
-            <search string="Stock Locations">
-                <field name="complete_name" string="Stock Locations"/>
+            <search string="Inventory Locations">
+                <field name="complete_name" string="Inventory Locations"/>
                 <filter name="in_location" string="Internal" domain="[('usage', '=', 'internal')]" help="Internal Locations"/>
                 <filter name="customer" string="Customer" domain="[('usage', '=', 'customer')]" help="Customer Locations"/>
                 <filter name="inventory" string="Inventory Loss" domain="[('usage', '=', 'inventory')]" help="Inventory Loss Locations"/>
@@ -86,6 +90,7 @@
                 <separator/>
                 <filter name="empty_location" string="Empty Locations" domain="[('is_empty', '=', True)]"/>
                 <field name="location_id" string="Parent Location"/>
+                <filter name="sublocations" string="Sublocations" domain="[('location_id', 'any', [('id', 'child_of', context.get('active_id'))])]" invisible="1"/>
                 <field name="usage" string="Location Type"/>
                 <field name="warehouse_id" string="Warehouse"/>
                 <separator/>
@@ -94,6 +99,9 @@
                     <filter string="Warehouse" name="warehouse" domain="[]" context="{'group_by': 'warehouse_id'}"/>
                     <filter string="Location Type" name="usage" domain="[]" context="{'group_by': 'usage'}"/>
                 </group>
+                <searchpanel>
+                    <field name="location_id" string="Location Tree" icon="filter_alt" icon_class="oi-filled" limit="false"/>
+                </searchpanel>
             </search>
         </field>
     </record>
@@ -103,14 +111,19 @@
         <field name="model">stock.location</field>
         <field name="priority" eval="2"/>
         <field name="arch" type="xml">
-            <list string="Stock Location" decoration-info="usage=='view'" multi_edit="1">
-                <field name="company_id" column_invisible="True"/>
-                <field name="active" column_invisible="True"/>
+            <list string="Stock Location" js_class="stock_location_hierarchy_list" decoration-info="usage=='view'" multi_edit="1">
+                <!-- Following invisible fields are needed by `stock_location_hierarchy_list` JS class -->
+                <field name="id" column_invisible="True"/> <!-- needed to know if parent locations are visible -->
+                <field name="name" column_invisible="True"/> <!-- needed to replace the `complete_name` is use indent -->
+                <field name="parent_path" column_invisible="True"/> <!-- needed to compute the hierarchy indent depth -->
+
+                <field name="company_id" column_invisible="True"/> <!-- kept to feed the visible company_id column's groups toggle -->
+                <field name="active" column_invisible="True"/> <!-- used to allow displaying archived locations in this editable list -->
                 <field name="complete_name" string="Location"/>
                 <field name="usage"/>
                 <field name="is_empty" optional="hide" invisible="usage not in ['internal', 'transit']"/>
-                <field name="storage_category_id" readonly="usage != 'internal'" groups="stock.group_stock_multi_locations"/>
-                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="storage_category_id" readonly="usage != 'internal'" optional="show" groups="stock.group_stock_multi_locations"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
             </list>
         </field>
     </record>
@@ -126,6 +139,28 @@
         </field>
     </record>
 
+    <record id="stock_location_view_hierarchy" model="ir.ui.view">
+        <field name="name">stock.location.view.hierarchy</field>
+        <field name="model">stock.location</field>
+        <field name="arch" type="xml">
+            <hierarchy parent_field="location_id" label="Locations">
+                <templates>
+                    <t t-name="card">
+                        <div t-attf-class="d-flex justify-content-center o_hierarchy_node_color o_colorlist_color_{{ record.location_id.raw_value ? ((record.location_id.raw_value - 1) % 11) + 1 : 0 }}" style="height: 30px;" />
+                        <div class="d-flex flex-column p-2">
+                            <div class="mb-1">
+                                <p class="mb-0">
+                                    <field name="name" class="fw-bold"/>
+                                </p>
+                            </div>
+                            <field name="usage" class="m-0"/>
+                        </div>
+                    </t>
+                </templates>
+            </hierarchy>
+        </field>
+    </record>
+
     <record model="ir.actions.act_window" id="action_storage_category_locations">
         <field name="name">Locations</field>
         <field name="res_model">stock.location</field>
@@ -136,10 +171,13 @@
     <record id="action_location_form" model="ir.actions.act_window">
         <field name="name">Locations</field>
         <field name="res_model">stock.location</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,form,hierarchy</field>
         <field name="view_id" ref="view_location_tree2"/>
         <field name="search_view_id" ref="view_location_search"/>
-        <field name="context">{'search_default_in_location':1}</field>
+        <field name="context">{
+            'search_default_in_location':1,
+            'search_default_view': 1,
+        }</field>
         <field name="help" type="html">
           <p class="o_view_nocontent_smiling_face">
             Add a new location
@@ -159,6 +197,7 @@
           </p>
         </field>
     </record>
+
     <record id="action_prod_inv_location_form" model="ir.actions.act_window">
         <field name="name">Locations</field>
         <field name="res_model">stock.location</field>
@@ -179,7 +218,7 @@
                 <list string="Routes">
                     <field name="sequence" widget="handle" />
                     <field name="name"/>
-                    <field name="active" column_invisible="True"/>
+                    <field name="active" column_invisible="True"/> <!-- used to allow displaying archived routes via the Archived filter -->
                     <field name="company_id" groups="base.group_multi_company"/>
                 </list>
             </field>
@@ -191,7 +230,7 @@
             <field eval="7" name="priority" />
             <field name="arch" type="xml">
                 <form string="Route">
-                    <field name="company_id" invisible="1"/>
+                    <field name="company_id" invisible="1"/> <!-- used as default_company_id context for rule_ids and shown conditionally below -->
                     <sheet>
                         <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                         <div class="oe_title">
@@ -202,7 +241,7 @@
                         <group>
                             <field name="sequence" string="Sequence" groups="base.group_no_one"/>
                             <field name="supplied_wh_id" groups="base.group_no_one"/>
-                            <field name="active" invisible="1"/>
+                            <field name="active" invisible="1"/> <!-- drives web_ribbon invisible -->
                             <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" placeholder="Visible to all"/>
                         </group>
                     </group>
@@ -211,13 +250,12 @@
                         <group>
                             <field name="product_categ_selectable" string="Product Categories"/>
                             <field name="product_selectable" string="Products"/>
-                            <field name="package_type_selectable" string="Package Type"/>
+                            <field name="package_type_selectable" string="Package Type" groups="stock.group_tracking_lot"/>
                         </group>
                         <group>
                             <label for="warehouse_selectable" string="Warehouses"/>
                             <div class="o_row">
                                 <field name="warehouse_selectable" class="oe_inline" nolabel="1"/>
-                                <field name="warehouse_domain_ids" invisible="1"/>
                                 <field name="warehouse_ids" widget="many2many_tags" class="o_field_highlighted" placeholder="All Warehouses" nolabel="1" invisible="not warehouse_selectable"/>
                             </div>
                         </group>
@@ -266,5 +304,25 @@
         </record>
 
         <menuitem id="menu_routes_config" action="action_routes_form" name="Routes" parent="menu_warehouse_config" sequence="4" groups="stock.group_adv_location"/>
+
+        <record id="action_print_location_label_pdf" model="ir.actions.server">
+            <field name="name">Location Barcode (PDF)</field>
+            <field name="model_id" ref="stock.model_stock_location"/>
+            <field name="binding_model_id" ref="stock.model_stock_location"/>
+            <field name="binding_view_types">list,form</field>
+            <field name="binding_type">report</field>
+            <field name="state">code</field>
+            <field name="code">action = env['stock.location.label.layout']._process_location_labels(records, '4x7')</field>
+        </record>
+
+        <record id="action_print_location_label_zpl" model="ir.actions.server">
+            <field name="name">Location Barcode (ZPL)</field>
+            <field name="model_id" ref="stock.model_stock_location"/>
+            <field name="binding_model_id" ref="stock.model_stock_location"/>
+            <field name="binding_view_types">list,form</field>
+            <field name="binding_type">report</field>
+            <field name="state">code</field>
+            <field name="code">action = env['stock.location.label.layout']._process_location_labels(records, 'zpl')</field>
+        </record>
 
 </odoo>

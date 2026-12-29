@@ -8,7 +8,6 @@ import { Component, onWillStart } from "@odoo/owl";
 
 export class TeamSwitcher extends Component {
     static template = "crm.team_switcher";
-    static props = {};
     static components = { Dropdown, DropdownItem };
 
     /**
@@ -24,7 +23,7 @@ export class TeamSwitcher extends Component {
     }
 
     get allTeamsLabel() {
-        return _t("All Sales Teams");
+        return _t("All Teams");
     }
 
     get currentLabel() {

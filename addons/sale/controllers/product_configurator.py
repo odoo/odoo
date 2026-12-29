@@ -2,18 +2,19 @@
 
 from datetime import datetime
 
+from odoo import fields
 from odoo.http import Controller, request, route
 
 
 class SaleProductConfiguratorController(Controller):
     @route(
-        route="/sale/product_configurator/get_values", type="jsonrpc", auth="user", readonly=True
+        route="/sale/product_configurator/get_values", type="jsonrpc", auth="user", replica=True
     )
     def sale_product_configurator_get_values(
         self,
         product_template_id,
         quantity,
-        so_date,
+        so_date=None,
         currency_id=None,
         product_uom_id=None,
         company_id=None,
@@ -28,7 +29,8 @@ class SaleProductConfiguratorController(Controller):
         :param int product_template_id: The product for which to seek information, as a
             `product.template` id.
         :param int quantity: The quantity of the product.
-        :param str so_date: The date of the `sale.order`, to compute the price at the right rate.
+        :param str|None so_date: The date of the `sale.order`, to compute the price at the right
+            rate. Defaults to now.
         :param int|None currency_id: The currency of the transaction, as a `res.currency` id.
             Required if `show_price` is True.
         :param int|None product_uom_id: The unit of measure of the product, as a `uom.uom` id.
@@ -69,10 +71,10 @@ class SaleProductConfiguratorController(Controller):
                     lambda ptal: ptal.product_template_value_ids._only_active()[:1]
                 )
             if not combination:
-                combination = product_template._get_first_possible_combination()
+                combination = product_template._get_first_available_combination()
             currency = self.env["res.currency"].browse(currency_id)
-            pricelist = self.env["product.pricelist"].browse(pricelist_id)
-            so_date = datetime.fromisoformat(so_date)
+            pricelist = self._get_pricelist(pricelist_id)
+            so_date = datetime.fromisoformat(so_date) if so_date else fields.Datetime.now()
 
             res["products"] = [
                 dict(
@@ -94,7 +96,7 @@ class SaleProductConfiguratorController(Controller):
                     dict(
                         **self._get_product_information(
                             optional_product_template,
-                            optional_product_template._get_first_possible_combination(),
+                            optional_product_template._get_first_available_combination(),
                             currency,
                             pricelist,
                             so_date,
@@ -146,14 +148,14 @@ class SaleProductConfiguratorController(Controller):
         type="jsonrpc",
         auth="user",
         methods=["POST"],
-        readonly=True,
+        replica=True,
     )
     def sale_product_configurator_update_combination(
         self,
         product_template_id,
         ptav_ids,
-        so_date,
         quantity,
+        so_date=None,
         currency_id=None,
         product_uom_id=None,
         company_id=None,
@@ -167,8 +169,9 @@ class SaleProductConfiguratorController(Controller):
             `product.template` id.
         :param list(int) ptav_ids: The combination of the product, as a list of
             `product.template.attribute.value` ids.
-        :param str so_date: The date of the `sale.order`, to compute the price at the right rate.
         :param int quantity: The quantity of the product.
+        :param str|None so_date: The date of the `sale.order`, to compute the price at the right
+            rate. Defaults to now.
         :param int|None currency_id: The currency of the transaction, as a `res.currency` id.
             Required if `show_price` is True.
         :param int|None product_uom_id: The unit of measure of the product, as a `uom.uom` id.
@@ -185,9 +188,10 @@ class SaleProductConfiguratorController(Controller):
         if company_id:
             request.update_context(allowed_company_ids=[company_id])
         product_template = self._get_product_template(product_template_id)
-        pricelist = self.env["product.pricelist"].browse(pricelist_id)
+        pricelist = self._get_pricelist(pricelist_id)
         product_uom = self.env["uom.uom"].browse(product_uom_id)
         currency = self.env["res.currency"].browse(currency_id)
+        so_date = datetime.fromisoformat(so_date) if so_date else fields.Datetime.now()
         combination = self.env["product.template.attribute.value"].browse(ptav_ids)
         product = product_template._get_variant_for_combination(combination)
 
@@ -198,7 +202,7 @@ class SaleProductConfiguratorController(Controller):
             quantity=quantity or 0.0,
             uom=product_uom,
             currency=currency,
-            date=datetime.fromisoformat(so_date),
+            date=so_date,
             **kwargs,
         )
         # Shouldn't be sent client-side
@@ -212,12 +216,12 @@ class SaleProductConfiguratorController(Controller):
         route="/sale/product_configurator/get_optional_products",
         type="jsonrpc",
         auth="user",
-        readonly=True,
+        replica=True,
     )
     def sale_product_configurator_get_optional_products(
         self,
         product_template_id,
-        so_date,
+        so_date=None,
         currency_id=None,
         company_id=None,
         pricelist_id=None,
@@ -232,7 +236,8 @@ class SaleProductConfiguratorController(Controller):
             `product.template.attribute.value` ids.
         :param list(int) parent_ptav_ids: The combination of the parent product, as a list of
             `product.template.attribute.value` ids.
-        :param str so_date: The date of the `sale.order`, to compute the price at the right rate.
+        :param str|None so_date: The date of the `sale.order`, to compute the price at the right
+            rate. Defaults to now.
         :param int|None currency_id: The currency of the transaction, as a `res.currency` id.
             Required if `show_price` is True.
         :param int|None company_id: The company to use, as a `res.company` id.
@@ -249,15 +254,16 @@ class SaleProductConfiguratorController(Controller):
             request.update_context(allowed_company_ids=[company_id])
         product_template = self._get_product_template(product_template_id)
         currency = self.env["res.currency"].browse(currency_id)
-        pricelist = self.env["product.pricelist"].browse(pricelist_id)
+        pricelist = self._get_pricelist(pricelist_id)
+        so_date = datetime.fromisoformat(so_date) if so_date else fields.Datetime.now()
         return [
             dict(
                 **self._get_product_information(
                     optional_product_template,
-                    optional_product_template._get_first_possible_combination(),
+                    optional_product_template._get_first_available_combination(),
                     currency,
                     pricelist,
-                    datetime.fromisoformat(so_date),
+                    so_date,
                     **kwargs,
                 ),
                 parent_product_tmpl_id=product_template.id,
@@ -268,6 +274,9 @@ class SaleProductConfiguratorController(Controller):
 
     def _get_product_template(self, product_template_id):
         return self.env["product.template"].browse(product_template_id)
+
+    def _get_pricelist(self, pricelist_id):
+        return self.env["product.pricelist"].browse(pricelist_id)
 
     def _get_product_information(
         self,
@@ -344,6 +353,7 @@ class SaleProductConfiguratorController(Controller):
 
         values = dict(
             product_tmpl_id=product_template.id,
+            product_type=product_template.type,
             **self._get_basic_product_information(
                 product_or_template,
                 pricelist,
@@ -430,12 +440,11 @@ class SaleProductConfiguratorController(Controller):
             )
         else:
             price, pricelist_rule_id = 0.0, False
-        if kwargs.get("show_packaging", True) and product_or_template._has_multiple_uoms():
+        if kwargs.get("show_packaging", True) and self.env["res.groups"]._is_feature_enabled("uom.group_uom"):
             basic_information["available_uoms"] = product_or_template._get_available_uoms().read([
                 "id",
                 "display_name",
             ])
-        pricelist_rule = request.env["product.pricelist.item"].browse(pricelist_rule_id)
         return dict(
             **basic_information,
             price=price,
@@ -443,7 +452,6 @@ class SaleProductConfiguratorController(Controller):
             **self.env["product.template"]._get_additional_configurator_data(
                 product_or_template, pricelist=pricelist, **kwargs
             ),
-            show_extra_price=pricelist_rule.compute_price != "fixed",
         )
 
     def _get_ptav_price_extra(self, ptav, currency, date, product_or_template):  # noqa: ARG002

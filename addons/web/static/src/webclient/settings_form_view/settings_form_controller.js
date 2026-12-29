@@ -1,4 +1,4 @@
-import { onMounted, onPatched, proxy, signal } from "@odoo/owl";
+import { onMounted, onPatched, proxy, signal, useOnChange } from "@odoo/owl";
 import { useLayoutEffect, useSubEnv } from "@web/owl2/utils";
 import { _t } from "@web/core/l10n/translation";
 import { useAutofocus } from "@web/core/utils/hooks";
@@ -7,6 +7,7 @@ import { formView } from "@web/views/form/form_view";
 import { SettingsConfirmationDialog } from "./settings_confirmation_dialog";
 import { SettingsFormRenderer } from "./settings_form_renderer";
 import { normalize } from "@web/core/l10n/utils";
+import { rpcBus } from "@web/core/network/rpc";
 import { useDebounced } from "@web/core/utils/timing";
 import { useSearchBarToggler } from "@web/search/search_bar/search_bar_toggler";
 import { useViewButtonHandler } from "@web/views/view_button/view_button_hook";
@@ -23,15 +24,33 @@ export class SettingsFormController extends formView.Controller {
     setup() {
         super.setup();
         this.handleViewButton = useViewButtonHandler();
-        // only force the focus on touch devices on small screens
-        this.inputRef = useAutofocus({ ref: this.autofocusRef, mobile: this.ui.isSmall });
+        // saving settings reloads the page, so the search is kept in the sessionStorage
+        this.searchText =
+            this.props.globalState?.settingsSearch ||
+            sessionStorage.getItem("settings_search") ||
+            "";
+        sessionStorage.removeItem("settings_search");
+        // only force the focus on touch devices on small screens, unless a search is restored
+        this.inputRef = useAutofocus({
+            ref: this.autofocusRef,
+            mobile: this.ui.isSmall && !this.searchText,
+        });
+        useOnChange(
+            () => [this.inputRef()],
+            (input) => {
+                if (input) {
+                    input.value = this.searchText;
+                }
+            }
+        );
         this.state = proxy({ displayNoContent: false });
         this.searchState = proxy({
-            value: "",
+            value: normalize(this.searchText),
             clearSearch: () => {
                 if (this.inputRef()) {
                     this.inputRef().value = "";
                 }
+                this.searchText = "";
                 this.searchState.value = "";
             },
         });
@@ -65,11 +84,14 @@ export class SettingsFormController extends formView.Controller {
         onPatched(removeLocalStateGetter);
 
         this.searchBarToggler = useSearchBarToggler();
+        if (this.searchState.value && !this.searchBarToggler.state.showSearchBar) {
+            this.searchBarToggler.props.toggleSearchBar();
+        }
         this.initialApp = "module" in this.props.context ? this.props.context.module : "";
-        this.debounceSearch = useDebounced(
-            (value) => (this.searchState.value = normalize(value)),
-            500
-        );
+        this.debounceSearch = useDebounced((value) => {
+            this.searchText = value;
+            this.searchState.value = normalize(value);
+        }, 500);
     }
 
     get modelParams() {
@@ -112,6 +134,12 @@ export class SettingsFormController extends formView.Controller {
         }
     }
 
+    getGlobalState() {
+        return {
+            settingsSearch: this.searchText,
+        };
+    }
+
     //This is needed to avoid the auto save when unload
     beforeUnload() {}
 
@@ -119,6 +147,8 @@ export class SettingsFormController extends formView.Controller {
     beforeVisibilityChange() {}
 
     async save() {
+        sessionStorage.setItem("settings_search", this.searchText);
+        rpcBus.trigger("CLEAR-CACHES");
         await this.handleViewButton({
             clickParams: {
                 name: "execute",

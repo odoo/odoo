@@ -2,7 +2,7 @@
     <t t-name="account.SectionRow">
         <li
             class="list-group-item border-0 o_section px-0"
-            t-attf-class="{{this.isSubsection &amp;&amp; !this.env.isSmall ? 'o_treeEntry' : ''}}"
+            t-attf-class="{{this.isSubsection &amp;&amp; !this.uiService.isSmall ? 'o_treeEntry' : ''}}"
             t-att-data-id="this.props.id"
         >
 
@@ -42,15 +42,16 @@
                     >
                         <span
                             class="text-truncate me-1"
-                            t-att-style="'max-width: ' + (this.env.isSmall ? '200px' : '130px')"
+                            t-att-style="'max-width: ' + (this.uiService.isSmall ? '200px' : '130px')"
                             t-out="this.props.name"
                         />
                         <span
+                            t-if="this.env.showSectionAmounts"
                             class="ms-auto text-muted o_section_subtotal"
                             t-out="this.env.formatAmount(this.props.subtotal)"
                         />
                         <div
-                            t-if="this.isSelected"
+                            t-if="this.isSelected and this.env.canCreateSections()"
                             class="ms-auto align-items-center o_section_toggle"
                         >
                             <span class="me-2">Filter</span>
@@ -66,8 +67,8 @@
                         </div>
                     </span>
                 </div>
-                <Dropdown noClasses="true">
-                    <button
+                <Dropdown t-if="this.env.canCreateSections()" noClasses="true">
+                    <button aria-label="More options"
                         t-attf-class="o_section_dropdown_button btn border-0 bg-transparent rounded-start-0 px-2 {{this.props.id ? '' : 'opacity-0 pe-none'}}"
                         t-att-tabindex="this.props.id ? '0' : '-1'"
                     >

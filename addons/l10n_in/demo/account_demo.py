@@ -28,7 +28,7 @@ class AccountChartTemplate(models.AbstractModel):
             self.env.company.id: {
                 'account_use_credit_limit': True,
                 'account_credit_limit': 10000,
-                'l10n_in_is_gst_registered': True,
+                'l10n_in_gst_registration_type': 'regular',
                 'l10n_in_tcs_feature': True,
                 'l10n_in_tds_feature': True,
                 'l10n_in_edi_production_env': False,
@@ -676,6 +676,14 @@ class AccountChartTemplate(models.AbstractModel):
                 'amount': -32000.00,
             },
         }
+
+    @template(model='ir.attachment', demo=True)
+    def _get_demo_data_attachment(self, template_code):
+        return {} if template_code == 'in' else super()._get_demo_data_attachment(template_code)
+
+    @template(model='mail.message', demo=True)
+    def _get_demo_data_mail_message(self, template_code):
+        return {} if template_code == 'in' else super()._get_demo_data_mail_message(template_code)
 
     @template(model='mail.activity', demo=True)
     def _get_demo_data_mail_activity(self, template_code):

@@ -11,7 +11,7 @@ from odoo.addons.mail.tools.discuss import Store
 class HrEmployeePublic(models.Model):
     _name = 'hr.employee.public'
     _description = 'Public Employee'
-    _order = 'name'
+    _order = 'name, id'
     _auto = False
     _log_access = True  # Include magic fields
 
@@ -22,8 +22,8 @@ class HrEmployeePublic(models.Model):
     department_id = fields.Many2one('hr.department', readonly=True)
     member_of_department = fields.Boolean(compute='_compute_member_of_department', search='_search_part_of_department')
     job_id = fields.Many2one('hr.job', readonly=True)
-    job_title = fields.Char(readonly=True)
     company_id = fields.Many2one('res.company', readonly=True)
+    version_company_ids = fields.Many2many('res.company', compute='_compute_version_company_ids', search='_search_version_company_ids')
     address_id = fields.Many2one('res.partner', readonly=True)
     mobile_phone = fields.Char(readonly=True)
     work_phone = fields.Char(readonly=True)
@@ -90,6 +90,13 @@ class HrEmployeePublic(models.Model):
 
     newly_hired = fields.Boolean('Newly Hired', compute='_compute_newly_hired', search='_search_newly_hired')
 
+    resume_line_ids = fields.One2many('hr.resume.line', 'employee_id', string="Resume lines")  # noqa: OLS03023
+    employee_skill_ids = fields.One2many('hr.employee.skill', 'employee_id', string="Skills",  # noqa: OLS03023
+        domain=[('skill_type_id.active', '=', True), ('is_company_visible', '=', True)])
+    current_employee_skill_ids = fields.One2many('hr.employee.skill', related='employee_id.current_employee_skill_ids')
+    certification_ids = fields.One2many('hr.employee.skill', related='employee_id.certification_ids')
+    display_certification_page = fields.Boolean(related="employee_id.display_certification_page")
+
     monday_location_id = fields.Many2one('hr.work.location', string='Monday')
     tuesday_location_id = fields.Many2one('hr.work.location', string='Tuesday')
     wednesday_location_id = fields.Many2one('hr.work.location', string='Wednesday')
@@ -103,6 +110,14 @@ class HrEmployeePublic(models.Model):
         return self.env['hr.employee']._fields['hr_icon_display']._description_selection(self.env)
 
     def _compute_from_employee(self, field_names):
+        """Copy the values of ``field_names`` from the corresponding ``hr.employee`` records (read in sudo).
+
+        Helper for computed fields of the public employee that mirror a
+        non-stored employee field.
+
+        :param field_names: field name(s), identical on both models
+        :type field_names: str or list[str]
+        """
         if isinstance(field_names, str):
             field_names = [field_names]
         employees_sudo = self.sudo().env['hr.employee'].browse(self.ids)
@@ -165,7 +180,24 @@ class HrEmployeePublic(models.Model):
         self._compute_from_employee('member_of_department')
 
     def _get_manager_only_fields(self):
+        """Return the fields only visible on public employees managed by the current user.
+
+        Hook for modules (e.g. ``hr_appraisal``): such fields must be computed
+        by :meth:`_compute_manager_only_fields`, which reads them in sudo on the
+        employee when ``is_manager`` is set (``False`` otherwise).
+
+        :rtype: list[str]
+        """
         return []
+
+    def _compute_version_company_ids(self):
+        for employee in self:
+            employee.version_company_ids = employee.company_id
+
+    def _search_version_company_ids(self, operator, value):
+        if operator != 'in':
+            return NotImplemented
+        return [('company_id', 'in', value)]
 
     def _search_part_of_department(self, operator, value):
         if operator != 'in':
@@ -177,6 +209,12 @@ class HrEmployeePublic(models.Model):
         return [('department_id', 'child_of', user_employee.department_id.ids)]
 
     def _get_valid_employee_for_user(self):
+        """Return the employee of the current user, preferably in the current company.
+
+        Same as ``hr.version._get_valid_employee_for_user``.
+
+        :rtype: hr.employee
+        """
         user = self.env.user
         # retrieve the employee of the current active company for the user
         employee = user.employee_id
@@ -191,6 +229,11 @@ class HrEmployeePublic(models.Model):
 
     @api.depends_context('uid')
     def _compute_manager_only_fields(self):
+        """Compute the :meth:`_get_manager_only_fields` from the employee, for managers only.
+
+        ``is_manager`` is set on the current user's own employee and all
+        employees below it in the ``parent_id`` hierarchy.
+        """
         manager_fields = self._get_manager_only_fields()
         for employee in self:
             if employee.is_manager:
@@ -214,13 +257,25 @@ class HrEmployeePublic(models.Model):
         return [('id', operator, new_hires.ids)]
 
     def _compute_hours_per_week(self):
-        self._compute_from_employee('hours_per_week')
+        for employee in self:
+            employee.hours_per_week = employee.sudo().resource_calendar_id.hours_per_week
 
     def _compute_hours_per_day(self):
-        self._compute_from_employee('hours_per_day')
+        for employee in self:
+            employee.hours_per_day = employee.sudo().resource_calendar_id.hours_per_day
 
     @api.model
     def _get_fields(self):
+        """Yield the SQL column expressions of the ``hr_employee_public`` view.
+
+        Every stored field declared on this model becomes a column of the view,
+        taken from the current version (alias ``v``) if it is a stored
+        ``hr.version`` field, from the employee (alias ``e``) otherwise. To
+        expose a new stored field publicly, declare it on ``hr.employee.public``
+        with the same name; no SQL is needed.
+
+        :rtype: Iterator[SQL]
+        """
         yield SQL('e.id')
         yield SQL("e.id AS employee_id")
         yield SQL("e.name")
@@ -232,6 +287,13 @@ class HrEmployeePublic(models.Model):
                 yield SQL.identifier(alias, name)
 
     def init(self):
+        """(Re)create the SQL view: ``hr_employee`` joined with its current ``hr_version``.
+
+        ``hr.employee.public`` is a read-only view exposing the non-sensitive
+        employee data to all internal users (``hr.employee`` itself is
+        restricted to HR officers). Its ids are the employee ids. Archived
+        employees are included (filtered by the ``active`` column).
+        """
         tools.drop_view_if_exists(self.env.cr, self._table)
         self.env.cr.execute(SQL("""CREATE or REPLACE VIEW %s as (
             SELECT

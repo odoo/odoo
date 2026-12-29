@@ -1,0 +1,82 @@
+[data-text-truncate-tooltip] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    /* Prevent Chrome from revealing truncated text on click. */
+    user-select: none;
+}
+
+.o-tooltip {
+    --tooltip-max-width: var(--o-bs-tooltip-max-width);
+    --tooltip-padding-x: var(--o-bs-tooltip-padding-x);
+    --tooltip-padding-y: var(--o-bs-tooltip-padding-y);
+    --tooltip-color: var(--o-bs-tooltip-color);
+    --tooltip-bg: var(--o-bs-tooltip-bg);
+    /* In the backend, the radius reads the popover properties, which the root lacks: its root property is then
+       invalid and the fallback computes it on the tooltip */
+    --tooltip-border-radius: var(--o-bs-tooltip-border-radius, calc(var(--popover-border-radius) - var(--popover-border-width)));
+
+    font-family: var(--o-bs-font-family-base);
+    font-style: normal;
+    font-weight: var(--o-bs-font-weight-normal);
+    line-height: var(--o-bs-line-height-base);
+    text-align: start;
+    text-decoration: none;
+    text-shadow: none;
+    text-transform: none;
+    letter-spacing: normal;
+    word-break: normal;
+    word-spacing: normal;
+    line-break: auto;
+    font-size: var(--o-bs-tooltip-font-size);
+
+    /* Note: Not cross-browser but not such a big deal since it's */
+    /* needed for minor aesthetic adaptations only. */
+    &:has(.o-tooltip--technical) {
+        max-width: calc(var(--o-bs-tooltip-max-width) * 2);
+
+        .o-tooltip--help {
+            background-color: var(--info);
+            color: var(--o-bs-info-contrast);
+        }
+
+        .o-tooltip--string, .o-tooltip--help {
+            max-width: MIN(var(--o-bs-tooltip-max-width), 100%);
+        }
+    }
+
+    .o-tooltip--string, .o-tooltip--technical--title {
+        padding:  var(--o-bs-spacer-1) 0;
+        font-weight: var(--o-bs-font-weight-bold);
+    }
+
+    .o-tooltip--help, .o-tooltip--technical {
+        margin: var(--o-bs-spacer-1) var(--o-bs-spacer-2) var(--o-bs-spacer-2);
+    }
+
+    white-space: pre-line;
+
+    .o-tooltip--help {
+        padding: 0 var(--o-bs-spacer-2);
+    }
+
+    .o-tooltip--technical {
+        padding-left: 1.3em;
+        line-height: var(--o-line-height-sm);
+        font-family: var(--o-font-family-monospace);
+        font-size: var(--o-font-size-base-smaller);
+        list-style-type: disc;
+
+        .o-tooltip--technical--title {
+            margin-right: var(--o-bs-spacer-1);
+        }
+    }
+
+    + .popover-arrow {
+        --popover-bg: var(--o-bs-tooltip-bg);
+
+        @media print {
+            display: none;
+        }
+    }
+}

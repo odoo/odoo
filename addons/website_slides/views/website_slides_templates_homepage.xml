@@ -39,10 +39,10 @@
                     </div>
                     <div class="col-5 d-flex justify-content-between align-items-center">
                         <div t-if="channel.completed" class="badge rounded-pill text-bg-success pull-right">
-                            <i class="oi" data-icon="check"/> Completed
+                            <i class="oi" data-icon="check" role="img" aria-hidden="true"/> Completed
                         </div>
                         <t t-elif="not channel.completion">
-                            <small class="text-muted d-none d-md-inline"><i class="oi me-1" data-icon="check" role="img"/>You are enrolled</small>
+                            <small class="text-muted d-none d-md-inline"><i class="oi me-1" data-icon="check" role="img" aria-hidden="true"/>You are enrolled</small>
                             <div class="d-md-none">0 %</div>
                         </t>
                         <t t-else="">
@@ -60,10 +60,10 @@
                     </div>
                     <div t-if="not channel.completed" class="col-2 d-flex flex-row-reverse align-items-center">
                         <a t-if="not channel.completion" role="button" class="btn btn-sm btn-primary" t-attf-href="/slides/#{slug(channel)}">
-                            <span class="d-none d-md-inline me-2 me-md-0">Start now</span><i class="oi d-md-none" data-icon="east" aria-hidden="true"/>
+                            <span class="d-none d-md-inline me-2 me-md-0">Start now</span><i class="oi d-md-none" data-icon="east" role="img" aria-hidden="true"/>
                         </a>
                         <a t-else="" role="button" class="align-items-center" t-attf-href="/slides/#{slug(channel)}">
-                            <span class="me-2 d-none d-md-inline">Continue</span><i class="oi" data-icon="east" aria-hidden="true"/>
+                            <span class="me-2 d-none d-md-inline">Continue</span><i class="oi" data-icon="east" role="img" aria-hidden="true"/>
                         </a>
                     </div>
                     <div t-else="" class="col-2">&amp;nbsp;</div>
@@ -82,7 +82,7 @@
     <t t-set="has_side_column" t-value="not is_public_user"/>
     <t t-call="website.layout">
         <div id="wrap" class="wrap o_wslides_wrap">
-            <div class="oe_structure oe_empty"/>
+            <div class="oe_structure oe_empty" id="oe_structure_website_slides_courses_home_1"/>
             <div class="container">
                 <t t-call="website_slides.courses_search_bar"/>
                 <div class="row">
@@ -92,8 +92,8 @@
                             <div class="o_wprofile_email_validation_container">
                                 <t t-call="website_profile.email_validation_banner"
                                     redirect_url.f="/slides"
-                                    send_alert_classes.f="alert alert-danger alert-dismissable mt-4 mb-0"
-                                    done_alert_classes.f="alert alert-success alert-dismissable mt-4 mb-0"
+                                    send_alert_classes.f="alert alert-danger alert-dismissible mt-4 mb-0"
+                                    done_alert_classes.f="alert alert-success alert-dismissible mt-4 mb-0"
                                     additional_validation_email_message.translate="and join this Community"
                                     additional_validated_email_message.translate="You may now participate in our eLearning."/>
                             </div>
@@ -230,8 +230,9 @@
                 <!-- Mobile Filter button -->
                 <button class="o_not_editable btn btn-light position-relative d-lg-none"
                     data-bs-toggle="offcanvas"
-                    data-bs-target="#o_wslides_index_offcanvas">
-                    <i class="oi" data-icon="tune"/>
+                    data-bs-target="#o_wslides_index_offcanvas"
+                    aria-label="Set filters">
+                    <i class="oi" data-icon="tune" role="img" aria-hidden="true"/>
                     <span t-if="search_tags or search_my"
                         class="position-absolute top-0 start-100 translate-middle border border-light rounded-circle bg-danger p-1"
                     />
@@ -248,7 +249,7 @@
 <template id="courses_search_tags">
     <t t-if="search_my">
           <span class="align-items-baseline border d-inline-flex ps-2 rounded mb-2">
-          <i class="oi me-2 text-muted" data-icon="label"/>
+          <i class="oi me-2 text-muted" data-icon="label" role="img" aria-hidden="true"/>
           My Courses
           <span t-att-data-post="slide_query_url(tag=slugify_tags(search_tags.ids), search=search_term, prevent_redirect=True)"
              class="post_link cursor-pointer btn border-0 py-1">×</span>
@@ -256,7 +257,7 @@
     </t>
     <t t-if="search_term">
           <span class="align-items-baseline border d-inline-flex ps-2 rounded mb-2">
-          <i class="oi me-2 text-muted" data-icon="label"/>
+          <i class="oi me-2 text-muted" data-icon="label" role="img" aria-hidden="true"/>
           <t t-out="search_term"/>
           <span t-att-data-post="slide_query_url(tag=slugify_tags(search_tags.ids), my=search_my, slide_category=search_slide_category, prevent_redirect=True)"
                          class="post_link cursor-pointer btn border-0 py-1">×</span>
@@ -264,7 +265,7 @@
     </t>
     <t t-foreach="search_tags" t-as="tag">
         <span class="align-items-baseline border d-inline-flex ps-2 rounded mb-2">
-            <i class="oi me-2 text-muted" data-icon="label"/>
+            <i class="oi me-2 text-muted" data-icon="label" role="img" aria-hidden="true"/>
             <t t-out="tag.display_name"/>
             <span t-att-data-post="slide_query_url(tag=slugify_tags(search_tags.ids, tag.id), my=search_my, search=search_term, slide_category=search_slide_category, prevent_redirect=True)"
                          class="post_link cursor-pointer btn border-0 py-1">×</span>
@@ -314,10 +315,10 @@
     <div class="card w-100 h-100 text-decoration-none" t-att-data-publish="channel.website_published and 'on' or 'off'">
         <t t-if="not channel.website_published" t-call="website.unpublished_badge"/>
         <t t-set="channel_frontend_tags" t-value="channel.tag_ids.filtered(lambda tag: tag.color)"/>
-        <a t-attf-href="/slides/#{slug(channel)}" t-title="channel.name">
+        <a t-attf-href="/slides/#{slug(channel)}" t-title="channel.name" tabindex="-1" aria-hidden="true">
             <div t-field="channel.image_1920" t-options="{'widget': 'image', 'preview_image': 'image_512'}" class="o_wslides_background_image ratio ratio-16x9"/>
-            <t t-if="channel.partner_has_new_content" t-call="website_slides.course_card_information"/>
         </a>
+        <t t-if="channel.partner_has_new_content" t-call="website_slides.course_card_information"/>
         <div class="card-body">
             <a t-attf-href="/slides/#{slug(channel)}" t-title="channel.name" class="o_line_clamp card-title h6" t-field="channel.name"/>
             <div class="card-text d-flex flex-column flex-grow-1 mt-1">
@@ -344,13 +345,13 @@
                     </div>
                     <small><t t-out="channel.completion"/>%</small>
                 </div>
-                <button class="btn btn-sm btn-primary">Continue</button>
+                <a t-attf-href="/slides/#{slug(channel)}" class="btn btn-sm btn-primary">Continue</a>
             </t>
             <t t-elif="channel.is_member and not channel.completion">
                 <small t-if="channel.total_time" t-out="channel.total_time" t-options="{'widget': 'duration', 'unit': 'hour', 'round': 'minute', 'format': 'narrow'}"/>
-                <button class="btn btn-sm btn-primary">Start now</button>
+                <a t-attf-href="/slides/#{slug(channel)}" class="btn btn-sm btn-primary">Start now</a>
             </t>
-            <span t-elif="channel.is_member and channel.completed" class="badge text-bg-success"><i class="oi" data-icon="check" aria-hidden="true"/> Completed</span>
+            <span t-elif="channel.is_member and channel.completed" class="badge text-bg-success"><i class="oi" data-icon="check" role="img" aria-hidden="true"/> Completed</span>
             <t t-else="">
                 <small t-if="channel.total_time" t-out="channel.total_time" t-options="{'widget': 'duration', 'unit': 'hour', 'round': 'minute', 'format': 'narrow'}"/>
                 <small><t t-out="channel.total_slides"/> steps</small>
@@ -366,7 +367,7 @@
 <template id="course_card_information_badge" inherit_id="website_slides.course_card_information"
     active="True" name='New Content Badge'>
     <xpath expr="//t[@id='course_card_information_content']" position="inside">
-        <span class="position-absolute top-0 badge bg-secondary mt-2 ms-2">New Content</span>
+        <span class="position-absolute pe-none top-0 badge bg-secondary mt-2 ms-2">New Content</span>
     </xpath>
 </template>
 

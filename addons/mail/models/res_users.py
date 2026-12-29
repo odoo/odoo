@@ -34,7 +34,6 @@ class ResUsers(models.Model):
         string="User Roles",
         help="Users are notified whenever one of their roles is @-mentioned in a conversation.",
     )
-    can_edit_role = fields.Boolean(compute="_compute_can_edit_role")
     notification_type = fields.Selection([
         ('email', 'By Emails'),
         ('inbox', 'In Odoo')],
@@ -45,6 +44,7 @@ class ResUsers(models.Model):
              "- By email: Notifications are sent to your email address.\n"
              "- In Odoo: Notifications appear in your Odoo inbox.")
     presence_ids = fields.One2many("mail.presence", "user_id", groups="base.group_system")
+    status_message = fields.Char("Status Message", size=100, copy=False, user_writeable=True)
     # OOO management
     out_of_office_from = fields.Datetime(user_writeable=True)
     out_of_office_to = fields.Datetime(user_writeable=True)
@@ -111,7 +111,7 @@ class ResUsers(models.Model):
         # Special case: internal users with inbox notifications converted to portal must be converted to email users
         new_portal_users = self.filtered_domain([('share', '=', True), ('notification_type', '=', 'inbox')])
         new_portal_users.notification_type = 'email'
-        new_portal_users.with_context(no_group_change_log=NO_GROUP_CHANGE_LOG).write({"group_ids": [Command.unlink(inbox_group_id)]})
+        new_portal_users.with_context(no_group_change_log=NO_GROUP_CHANGE_LOG).group_ids = [Command.unlink(inbox_group_id)]  # noqa: OLS03019
 
     @api.depends('out_of_office_from', 'out_of_office_to')
     def _compute_is_out_of_office(self):
@@ -145,12 +145,10 @@ class ResUsers(models.Model):
     def _inverse_notification_type(self):
         inbox_group = self.env.ref('mail.group_mail_notification_type_inbox')
         inbox_users = self.filtered(lambda user: user.notification_type == 'inbox')
-        inbox_users.with_context(no_group_change_log=NO_GROUP_CHANGE_LOG).sudo().write({"group_ids": [Command.link(inbox_group.id)]})
-        (self - inbox_users).with_context(no_group_change_log=NO_GROUP_CHANGE_LOG).sudo().write({"group_ids": [Command.unlink(inbox_group.id)]})
 
-    @api.depends_context("uid")
-    def _compute_can_edit_role(self):
-        self.can_edit_role = self.env["res.role"].sudo(False).has_access("write")
+        # only write on users whose groups change, to avoid useless cache invalidations
+        inbox_users.with_context(no_group_change_log=NO_GROUP_CHANGE_LOG).sudo().filtered(lambda user: inbox_group not in user.group_ids).write({"group_ids": [Command.link(inbox_group.id)]})
+        (self - inbox_users).with_context(no_group_change_log=NO_GROUP_CHANGE_LOG).sudo().filtered(lambda user: inbox_group in user.group_ids).write({"group_ids": [Command.unlink(inbox_group.id)]})
 
     @api.depends("email")
     @api.depends_context("uid")
@@ -207,9 +205,10 @@ class ResUsers(models.Model):
         return users
 
     def write(self, vals):
-        log_portal_access = 'group_ids' in vals and not self.env.context.get('mail_create_nolog') and not self.env.context.get('mail_notrack')
+        log_portal_access = any(field in vals for field in ['active', 'group_ids']) \
+            and not self.env.context.get('mail_create_nolog') and not self.env.context.get('mail_notrack')
         user_portal_access_dict = {
-            user.id: user._is_portal()
+            user.id: user._is_portal() and user.active
             for user in self
         } if log_portal_access else {}
 
@@ -228,7 +227,7 @@ class ResUsers(models.Model):
         # log a portal status change (manual tracking)
         if log_portal_access:
             for user in self:
-                user_has_group = user._is_portal()
+                user_has_group = user._is_portal() and user.active
                 portal_access_changed = user_has_group != user_portal_access_dict[user.id]
                 if portal_access_changed:
                     body = user._get_portal_access_update_body(user_has_group)
@@ -266,6 +265,14 @@ class ResUsers(models.Model):
                 Store(bus_channel=user).add(user, ["notification_type"])
 
         return write_res
+
+    @api.ondelete(at_uninstall=False)
+    def _archive_activity_plans(self):
+        # without users, the plan would become visible to everyone
+        self.env['mail.activity.plan'].sudo().search([
+            ('user_ids', 'in', self.ids),
+            ('user_ids', 'not any', [('id', 'not in', self.ids)]),
+        ]).action_archive()
 
     def action_archive(self):
         activities_sudo = self.env['mail.activity'].sudo().search_fetch(
@@ -320,7 +327,8 @@ class ResUsers(models.Model):
 
         mail_create_values = []
         for user in self:
-            body_html = self.env['mail.render.mixin']._render_template(
+            user_lang = user.lang or self.env.lang or 'en_US'
+            body_html = self.env['mail.render.mixin'].with_context(lang=user_lang)._render_template(
                 'mail.account_security_alert',
                 model='res.users',
                 res_ids=user.ids,
@@ -444,6 +452,14 @@ class ResUsers(models.Model):
         self.ensure_one()
         return limited_field_access_token(self, "im_status", scope="mail.presence")
 
+    def _get_im_status_version(self):
+        """Version of `im_status`: the latest of the inputs that can change its value
+        (presence poll, manual status write). Both only move forward, so the version does too."""
+        self.ensure_one()
+        # sudo: mail.presence - can read own presence.
+        last_poll = self.sudo().presence_ids.last_poll
+        return max(last_poll, self.write_date) if last_poll else self.write_date
+
     def _store_init_global_fields(self, res: Store.FieldList):
         xmlid_to_res_id = self.env["ir.model.data"]._xmlid_to_res_id
         # sudo: res.partner - exposing OdooBot data is considered acceptable
@@ -476,24 +492,27 @@ class ResUsers(models.Model):
             "partner_id",
             lambda res: (
                 res.extend(["active", "name", "tz"]),
-                res.one("main_user_id", ["partner_id"]),
+                res.one("main_user_id", ["partner_id"], version=False),
                 res.from_method("_store_avatar_fields"),
             ),
         )
-        res.attr("is_admin", lambda u: u._is_admin())
-        res.extend(["notification_type", "share", "signature"])
+        res.attr("is_admin", lambda u: u._is_admin(), version=False)
+        res.extend(["notification_type", "share", "signature", "status_message"])
         res.from_method("_store_im_status_fields")
 
     def _store_main_user_fields(self, res: Store.FieldList):
         res.extend(["active", "partner_id", "share"])
+        res.attr("status_message", internal=True)
 
     def _store_im_status_fields(self, res: Store.FieldList):
-        res.attr("im_status")
-        res.attr("im_status_access_token", lambda p: p._get_im_status_access_token())
+        res.attr("im_status", version=lambda u: u._get_im_status_version())
+        res.attr(
+            "im_status_access_token", lambda p: p._get_im_status_access_token(), version=False,
+        )
         res.one("partner_id", "_store_im_status_fields")
 
     def _store_manual_im_status_fields(self, res: Store.FieldList):
-        res.attr("im_status")
+        res.attr("im_status", version=lambda u: u._get_im_status_version())
 
     def _store_user_fields(self, res: Store.FieldList):
         res.one("partner_id", "_store_partner_fields")
@@ -588,7 +607,9 @@ class ResUsers(models.Model):
     def _store_avatar_card_fields(self, res: Store.FieldList):
         res.attr("share")
         res.one("partner_id", "_store_avatar_card_fields")
-        res.attr("is_public", lambda u: u._is_public())
+        # Depends on the user groups: no write_date reflects it.
+        res.attr("is_public", lambda u: u._is_public(), version=False)
+        res.attr("status_message", internal=True)
         res.from_method("_store_im_status_fields", internal=True)
 
     # ------------------------------------------------------------

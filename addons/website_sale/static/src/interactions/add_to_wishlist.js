@@ -31,11 +31,10 @@ export class AddToWishlist extends Interaction {
                     ? wSaleUtils.getSelectedAttributeValues(productEl) : [],
             }));
         }
-        if (!productId || wishlistUtils.getWishlistProductIds().includes(productId)) return;
+        if (!productId) return;
 
-        await this.waitFor(rpc('/shop/wishlist/add', { product_id: productId }));
-        wishlistUtils.addWishlistProduct(productId);
-        wishlistUtils.updateWishlistNavBar();
+        const isAdded = await this.waitFor(wishlistUtils.addToWishlist(productId));
+        if (!isAdded) return;
         button.disabled = true;
         if (button.classList.contains('o_add_wishlist')) {
             const iconEl = button.querySelector('.oi');

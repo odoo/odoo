@@ -1,0 +1,12 @@
+.o_model_field_selector {
+    position: relative;
+
+    &.o_edit_mode {
+        cursor: pointer;
+    }
+
+    > .o_model_field_selector_value {
+        /* needed when there is no value in it and used standalone */
+        min-height: 20px;
+    }
+}

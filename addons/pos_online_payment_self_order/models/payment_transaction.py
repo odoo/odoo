@@ -16,17 +16,5 @@ class PaymentTransaction(models.Model):
             if tx and tx.pos_order_id and tx.state in ('authorized', 'done'):
                 if previous_states.get(tx.id) == 'draft':
                     tx.pos_order_id._send_self_order_receipt()
+                    tx.pos_order_id._send_order()
                 tx.pos_order_id._send_notification_online_payment_status('success')
-
-    def _process(self, payment_data):
-        super()._process(payment_data)
-        if self._is_self_order_payment_confirmed():
-            self.env.ref('payment.cron_post_process_payment_tx')._trigger()
-
-    def _is_self_order_payment_confirmed(self):
-        self.ensure_one()
-        return (
-            self.pos_order_id
-            and self.state in ('authorized', 'done')
-            and self.pos_order_id.source in ('mobile', 'kiosk')
-        )

@@ -2,7 +2,7 @@
 <templates id="template" xml:space="preserve">
 
     <t t-name="point_of_sale.PaymentScreenPaymentLines">
-        <div t-if="this.paymentLines.length" class="paymentlines flex-grow-1 d-flex flex-column overflow-y-auto gap-2" t-att-class="{'mb-3': !this.ui.isSmall}">
+        <div t-if="this.paymentLines.length" class="paymentlines flex-grow-1 d-flex flex-column overflow-y-auto gap-2" t-att-class="{'mb-3': !this.ui.isSmall()}">
             <t t-foreach="this.paymentLines" t-as="line" t-key="line.uuid">
                 <div class="paymentline d-flex align-items-center rounded-3" t-att-class="{ 'selected': line.isSelected() }">
                     <!-- Show QR Code -->
@@ -17,7 +17,8 @@
                         <span class="payment-name">
                             <t t-out="line.displayName" /> <t t-out="line.currency.name" t-if="line.payment_method_id.availableCurrencies.length > 1" />
                         </span>
-                        <div class="payment-amount px-3">
+                        <span t-if="line.is_forced" class="badge text-bg-warning fs-6 ms-auto">Forced</span>
+                        <div class="payment-amount px-3" t-att-class="{ 'ms-auto': !line.is_forced }">
                             <PriceFormatter price="this.getFormattedPrice(line)" />
                         </div>
                     </div>

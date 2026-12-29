@@ -9,7 +9,6 @@ from . import (
     digest,
     ir_http,
     ir_module_module,
-    payment_token,
     payment_transaction,
     product_attribute,
     product_attribute_category,
@@ -38,10 +37,11 @@ from . import (
     website,
     website_checkout_step,
     website_menu,
-    website_page,
     website_sale_extra_field,
     website_snippet_filter,
     website_track,
     website_visitor,
     withdrawal_request,
 )
+
+from . import res_groups

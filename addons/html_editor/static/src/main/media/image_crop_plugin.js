@@ -1,19 +1,13 @@
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
-import { Plugin } from "../../plugin";
+import { Plugin, shared } from "../../plugin";
 import { ImageCrop } from "./image_crop";
-import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
 import { withSequence } from "@html_editor/utils/resource";
-
-/**
- * @typedef { Object } ImageCropShared
- * @property { ImageCropPlugin['openCropImage'] } openCropImage
- */
 
 export class ImageCropPlugin extends Plugin {
     static id = "imageCrop";
     static dependencies = ["selection", "history", "imagePostProcess"];
-    static shared = ["openCropImage"];
+    static shared = shared(["openCropImage"]);
     /** @type {import("plugins").EditorResources} */
     resources = {
         user_commands: [
@@ -22,7 +16,6 @@ export class ImageCropPlugin extends Plugin {
                 run: this.openCropImage.bind(this),
                 description: _t("Crop image"),
                 icon: "crop",
-                isAvailable: isHtmlContentSupported,
             },
         ],
         toolbar_items: [
@@ -30,6 +23,7 @@ export class ImageCropPlugin extends Plugin {
                 id: "image_crop",
                 commandId: "cropImage",
                 groupId: "image_modifiers",
+                opensUi: true,
             }),
         ],
     };
@@ -63,8 +57,13 @@ export class ImageCropPlugin extends Plugin {
                 onClose: () => {
                     registry.category("main_components").remove("ImageCropping");
                     imageCropProps.onClose?.();
+                    this.dependencies.selection.focusEditable();
                 },
             },
         });
+    }
+    destroy() {
+        super.destroy();
+        registry.category("main_components").remove("ImageCropping");
     }
 }

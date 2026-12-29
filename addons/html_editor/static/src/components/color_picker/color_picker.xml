@@ -1,14 +1,14 @@
 <templates xml:space="preserve">
 <t t-name="html_editor.ColorPicker">
-    <div t-attf-class="o_font_color_selector user-select-none {{this.props.className}}"
+    <div t-attf-class="o_input_number_no_arrows o_font_color_selector user-select-none {{this.props.className}}"
         t-on-pointerdown.stop="() => {}" data-prevent-closing-overlay="true" t-ref="this.rootRef"
         t-on-mouseenter="this.onMouseEnter">
-        <div class="px-1 mb-1 pt-2 d-flex">
+        <div class="px-1 mb-1 pt-2 d-flex" t-ref="this.tabListRef">
             <t t-if="this.isMobileOS">
                 <Dropdown>
-                    <button class="btn btn-light d-flex justify-content-between w-100 border border-dark">
+                    <button type="button" class="btn btn-light d-flex justify-content-between w-100 border border-dark">
                         <span class="px-1" t-out="this.state.activeTab"/>
-                        <i class="oi ms-2" data-icon="arrow_drop_down"/>
+                        <i class="oi ms-2" data-icon="arrow_drop_down" aria-hidden="true"/>
                     </button>
                     <t t-set-slot="content">
                         <t t-foreach="this.tabs" t-as="item" t-key="item.id">
@@ -22,16 +22,18 @@
             </t>
             <t t-else="">
                 <t t-foreach="this.tabs" t-as="tab" t-key="tab.id">
-                    <button t-attf-class="btn btn-sm text-truncate btn-tab #{tab.id}-tab #{ this.isDarkTheme ? 'btn-secondary' : 'btn-light'} #{this.state.activeTab === tab.id ? 'active' : ''}"
-                        t-on-click="() => this.setTab(tab.id)">
+                    <button type="button" t-attf-class="btn btn-sm btn-tab me-1 #{tab.id}-tab #{ this.isDarkTheme ? 'btn-secondary' : 'btn-light'} #{this.state.activeTab === tab.id ? 'active' : ''}"
+                        role="tab"
+                        t-on-click="() => this.setTab(tab.id)" data-text-truncate-tooltip="">
                         <t t-out="tab.name" />
                     </button>
                 </t>
             </t>
             <div class="flex-grow-1" />
-            <button t-attf-class="btn btn-sm oi oi-filled #{ this.isDarkTheme ? 'btn-secondary' : 'btn-light'}"
+            <button type="button" t-attf-class="btn btn-sm oi oi-filled o_color_picker_reset #{ this.isDarkTheme ? 'btn-secondary' : 'btn-light'}"
                     data-icon="delete"
                     title="Reset"
+                    aria-label="Reset"
                     t-on-click="this.onColorApply"
                     t-on-mouseover="this.onColorHover"
                     t-on-mouseout="this.onColorHoverOut"
@@ -51,13 +53,12 @@
             onColorPreview: this.onColorPreview.bind(this),
             setOnCloseCallback: this.props.setOnCloseCallback.bind(this),
             setOperationCallbacks: this.setOperationCallbacks.bind(this),
-            editColorCombination: this.props.editColorCombination,
             close: this.props.close,
             selectedColorCombination: this.props.state.selectedColorCombination,
             defaultOpacity: this.props.defaultOpacity,
             noTransparency: this.props.noTransparency,
             defaultThemeColorVars: this.DEFAULT_THEME_COLOR_VARS,
-            defaultColorSet: this.defaultColorSet,
+            defaultColorSet: this.defaultColorSet(),
             cssVarColorPrefix: this.props.cssVarColorPrefix,
             defaultColors: this.DEFAULT_COLORS,
             getUsedCustomColors: this.props.getUsedCustomColors,

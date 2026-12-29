@@ -30,7 +30,7 @@
         <!-- DASHBOARD -->
         <record id="onboarding_onboarding_step_fiscal_year" model="onboarding.onboarding.step">
             <field name="title">Set Periods</field>
-            <field name="description">Define your fiscal years &amp; tax returns periodicity.</field>
+            <field name="description">Define your fiscal years &amp; tax returns period.</field>
             <field name="button_text">Configure</field>
             <field name="done_text">Step completed!</field>
             <field name="panel_step_open_action_name">action_open_step_fiscal_year</field>
@@ -70,10 +70,19 @@
             <field name="name">Account Dashboard Onboarding</field>
             <field name="step_ids" eval="[
                 Command.link(ref('account.onboarding_onboarding_step_company_data')),
-                Command.link(ref('account.onboarding_onboarding_step_fiscal_year')),
                 Command.link(ref('account.onboarding_onboarding_step_chart_of_accounts')),
             ]"/>
             <field name="route_name">account_dashboard</field>
         </record>
+
+        <record id="onboarding_onboarding_account_return_dashboard" model="onboarding.onboarding">
+            <field name="name">Account Return Dashboard Onboarding</field>
+            <field name="step_ids" eval="[
+                Command.link(ref('account.onboarding_onboarding_step_chart_of_accounts')),
+                Command.link(ref('account.onboarding_onboarding_step_fiscal_year')),
+            ]"/>
+            <field name="route_name">account_return_dashboard</field>
+        </record>
+
     </data>
 </odoo>

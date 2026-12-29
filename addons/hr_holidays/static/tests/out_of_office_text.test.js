@@ -7,12 +7,12 @@ import {
     openFormView,
     contains,
     openDiscuss,
-    insertText,
 } from "@mail/../tests/mail_test_helpers";
+import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
 
 import { defineHrHolidaysModels } from "@hr_holidays/../tests/hr_holidays_test_helpers";
 import { Command, serverState } from "@web/../tests/web_test_helpers";
-import { press } from "@odoo/hoot-dom";
+import { press, waitFor } from "@odoo/hoot-dom";
 import { mockDate } from "@odoo/hoot-mock";
 
 describe.current.tags("desktop");
@@ -62,8 +62,10 @@ test("Show 'back on' in mention list", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await insertText(".o-mail-Composer-input", "@");
-    await contains(".o-mail-NavigableList-item span", { text: "Back on Apr 11" });
+    await insertTextInComposer(".o-mail-Composer", "@");
+    await waitFor(
+        ".o-mail-NavigableList-item .o-mail-Composer-suggestionPartner-statusSubtitle:text('Back on Apr 11'):count(1)"
+    );
 });
 
 test("Show year when 'back on' is on different year than now", async () => {
@@ -120,7 +122,7 @@ test("CTRL+K command shows out of office indication", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Discuss[data-active]");
+    await waitFor(".o-mail-Discuss[data-active]:count(1)");
     await press(["ctrl", "k"]);
     await contains(".o-mail-DiscussCommand .text-warning", {
         text: "Back on Apr 11",

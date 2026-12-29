@@ -1,6 +1,6 @@
 import { usePlugin, Plugin, onWillDestroy, useScope, proxy, signal, EventBus } from "@odoo/owl";
 import { services } from "@web/core/services";
-import { barcodeService } from "@barcodes/barcode_service";
+import { BarcodePlugin } from "@barcodes/barcode_plugin";
 import { session } from "@web/session";
 import { parseFloat as oParseFloat } from "@web/views/fields/parsers";
 import { SoundEffectsPlugin } from "@mail/core/common/sound_effects_plugin";
@@ -57,7 +57,7 @@ export class PosNumberBufferPlugin extends Plugin {
     // capture()) before it reaches the buffer. A signal so components basing a render
     // (e.g. disabling an action button) on it re-render as soon as it changes.
     hasPendingInput = signal(false);
-    sound = usePlugin(SoundEffectsPlugin);
+    soundEffects = usePlugin(SoundEffectsPlugin);
     overlay = usePlugin(OverlayPlugin);
     bufferHolderStack = [];
 
@@ -162,11 +162,11 @@ export class PosNumberBufferPlugin extends Plugin {
         this.config = config;
         this.decimalPoint = config.decimalPoint || getDecimalPoint();
         this.maxTimeBetweenKeys = this.config.useWithBarcode
-            ? barcodeService.maxTimeBetweenKeysInMs
+            ? BarcodePlugin.maxTimeBetweenKeysInMs
             : 0;
     }
     _onKeyboardInput(event) {
-        const overlays = this.overlay.overlays.items();
+        const overlays = this.overlay.overlays();
         if (
             overlays.length &&
             !overlays.some((overlay) => overlay.props.subComponent?.name === "NumberPopup")
@@ -209,12 +209,15 @@ export class PosNumberBufferPlugin extends Plugin {
     }
     _onInput(keyAccessor) {
         return (manualCapture = false) => {
-            // Manual call to NumberBuffer.capture() should allow handling more than 2 items in the buffer.
-            // This is useful in tour test that make very fast screen numpad presses (clicks).
+            // More than 2 fast keys is treated as a barcode scan and dropped. capture() keeps them
+            // only for screen numpad clicks: a scanner types as a keyboard.
+            const fromScreenNumpad = this.eventsBuffer.every(
+                (event) => !(event instanceof KeyboardEvent)
+            );
             if (
-                manualCapture ||
+                (manualCapture && fromScreenNumpad) ||
                 session.test_mode ||
-                (!manualCapture && this.eventsBuffer.length <= 2)
+                this.eventsBuffer.length <= 2
             ) {
                 // Check first the buffer if its contents are all valid
                 // number input.
@@ -328,7 +331,7 @@ export class PosNumberBufferPlugin extends Plugin {
             if (isFirstInput) {
                 this.state.buffer = "" + input;
             } else if (this.state.buffer.length > 12) {
-                this.sound.play("bell");
+                this.soundEffects.play("bell");
             } else {
                 this.state.buffer += input;
             }

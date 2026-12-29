@@ -6,14 +6,6 @@ from odoo import api, fields, models, _
 from odoo.fields import Domain
 from odoo.tools.misc import unquote
 
-TIMESHEET_BILLABLE_TYPES = [
-    ('02_billable_fixed', 'Timesheets (Fixed Price)'),
-    ('04_billable_time', 'Timesheets (Time & Materials)'),
-    ('06_billable_milestones', 'Timesheets (Milestones)'),
-    ('08_billable_manual', 'Timesheets (Manual) '),
-    ('09_non_billable', 'Timesheets (Non-Billable)'),
-]
-
 
 class AccountAnalyticLine(models.Model):
     _inherit = 'account.analytic.line'
@@ -30,7 +22,6 @@ class AccountAnalyticLine(models.Model):
             ],
         ])
 
-    billable_type = fields.Selection(selection_add=TIMESHEET_BILLABLE_TYPES)
     commercial_partner_id = fields.Many2one('res.partner', compute="_compute_commercial_partner")
     so_line = fields.Many2one(
         falsy_value_label="Non-billable",
@@ -40,6 +31,15 @@ class AccountAnalyticLine(models.Model):
     product_id = fields.Many2one(compute='_compute_product_id', store=True, readonly=False)
     allow_billable = fields.Boolean(related="project_id.allow_billable")
     sale_order_state = fields.Selection(related='order_id.state')
+
+    def _get_billable_types(self):
+        return super()._get_billable_types() + [
+            (100, '02_billable_fixed', self.env._('Timesheets (Fixed Price)')),
+            (110, '04_billable_time', self.env._('Timesheets (Time & Materials)')),
+            (120, '06_billable_milestones', self.env._('Timesheets (Milestones)')),
+            (130, '08_billable_manual', self.env._('Timesheets (Manual)')),
+            (140, '09_non_billable', self.env._('Timesheets (Non-Billable)')),
+        ]
 
     @api.depends('project_id.partner_id.commercial_partner_id', 'task_id.partner_id.commercial_partner_id')
     def _compute_commercial_partner(self):
@@ -114,9 +114,6 @@ class AccountAnalyticLine(models.Model):
         self.ensure_one()
         return not self.reinvoice_move_id or (self.reinvoice_move_id.state == 'cancel' and self.reinvoice_move_id.payment_state != 'invoicing_legacy')
 
-    def _check_timesheet_can_be_billed(self):
-        return self.so_line in self.project_id.mapped('sale_line_employee_ids.sale_line_id') | self.task_id.sale_line_id | self.project_id.sale_line_id
-
     def _restricted_fields_when_invoiced(self):
         return super()._restricted_fields_when_invoiced() + ['employee_id', 'project_id', 'task_id']
 
@@ -156,15 +153,16 @@ class AccountAnalyticLine(models.Model):
         if self.task_id.allow_billable and self.task_id.sale_line_id:
             if self.task_id.pricing_type in ('task_rate', 'fixed_rate'):
                 return self.task_id.sale_line_id
-            else:  # then pricing_type = 'employee_rate'
-                map_entry = self.project_id.sale_line_employee_ids.filtered(
-                    lambda map_entry:
-                        map_entry.employee_id == (self.employee_id or self.env.user.employee_id)
-                        and map_entry.sale_line_id.order_partner_id.commercial_partner_id == self.task_id.partner_id.commercial_partner_id
-                )
-                if map_entry:
-                    return map_entry.sale_line_id
-                return self.task_id.sale_line_id
+            # then pricing_type = 'employee_rate'
+            employee = self.employee_id or self.env.user.employee_id
+            task_partner = self.task_id.partner_id.commercial_partner_id
+            for mapping in self.project_id.sale_line_employee_ids:
+                if (
+                    mapping.employee_id.id == employee.id
+                    and mapping.sale_line_id.order_partner_id.commercial_partner_id.id == task_partner.id
+                ):
+                    return mapping.sale_line_id
+            return self.task_id.sale_line_id
         return False
 
     def _timesheet_get_portal_domain(self):
@@ -202,12 +200,10 @@ class AccountAnalyticLine(models.Model):
                 ('reinvoice_move_id', '=', False),
         ]
 
-    def _get_timesheets_to_merge(self):
-        res = super()._get_timesheets_to_merge()
-        return res.filtered(lambda l: not l.reinvoice_move_id or l.reinvoice_move_id.state != 'posted')
-
     def _get_employee_mapping_entry(self):
         self.ensure_one()
+        if self.employee_id:
+            return self.project_id.sale_line_employee_ids.filtered(lambda m: m.employee_id == self.employee_id)
         employees = self.env['project.sale.line.employee.map'].search([
             ('project_id', '=', self.project_id.id),
             ('employee_id', 'in', self.env.user.employee_ids.ids),

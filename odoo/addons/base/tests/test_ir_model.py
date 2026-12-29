@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from psycopg2 import IntegrityError
@@ -10,7 +9,7 @@ from odoo.tools import mute_logger, sql
 from odoo import Command
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestXMLID(TransactionCase):
     def get_data(self, xml_id):
         """ Return the 'ir.model.data' record corresponding to ``xml_id``. """
@@ -217,7 +216,7 @@ class TestXMLID(TransactionCase):
         xmlid = 'base.test_xmlid_noupdates'
         with self.assertQueryCount(1):
             self.env['ir.model.data']._update_xmlids([
-                {'xml_id': xmlid, 'record': records[3], 'noupdate':True}, # record created as noupdate
+                {'xml_id': xmlid, 'record': records[3], 'noupdate': True},  # record created as noupdate
             ])
 
         assert_xmlid(xmlid, records[3], f'The xmlid {xmlid} should have been created for record {records[2]}')
@@ -379,8 +378,9 @@ class TestIrModelEdition(TransactionCase):
         fnames = [str(field) for field in self.registry.field_setup_dependents[res_partner_name]]
         self.assertEqual(len(fnames), len(set(fnames)), "registry.field_setup_dependents contains duplicates")
 
+
 @tagged('test_eval_context')
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestEvalContext(TransactionCase):
 
     def test_module_usage(self):
@@ -395,6 +395,7 @@ class TestEvalContext(TransactionCase):
                         "dateutil.relativedelta.relativedelta(hours=1)")
         })
         self.env['res.partner'].create({'name': 'foo'}).x_foo_bar_baz
+
 
 @tagged('-at_install', 'post_install')
 class TestIrModelFieldsTranslation(HttpCase):
@@ -422,7 +423,7 @@ class TestIrModelFieldsTranslation(HttpCase):
         self.start_tour("/odoo", 'ir_model_fields_translation_fr_tour2', login="admin")
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestIrModelInherit(TransactionCase):
     def test_inherit(self):
         imi = self.env["ir.model.inherit"].search([("model_id.model", "=", "ir.actions.server")])
@@ -437,6 +438,7 @@ class TestIrModelInherit(TransactionCase):
         self.assertEqual(len(imi), 1)
         self.assertEqual(imi.parent_id.model, "res.partner")
         self.assertEqual(imi.parent_field_id.name, "partner_id")
+
 
 class TestCommonCustomFields(TransactionCase):
     MODEL = 'res.partner'
@@ -727,7 +729,7 @@ class TestCustomFields(TestCommonCustomFields):
 
         # create a non-computed field, and assert how many queries it takes
         model_id = self.env['ir.model']._get_id('res.partner')
-        query_count = 52
+        query_count = 60
         with self.assertQueryCount(query_count):
             self.env.transaction.invalidate_ormcache()
             self.env['ir.model.fields'].create({
@@ -738,8 +740,8 @@ class TestCustomFields(TestCommonCustomFields):
                 'store': True,
             })
 
-        # same with a related field, it only takes 10 extra queries
-        with self.assertQueryCount(query_count + 10):
+        # same with a related field, it only takes 9 extra queries
+        with self.assertQueryCount(query_count + 9):
             self.env.transaction.invalidate_ormcache()
             self.env['ir.model.fields'].create({
                 'model_id': model_id,
@@ -825,6 +827,7 @@ class TestCustomFields(TestCommonCustomFields):
         self.assertEqual(rec3.x_sel, 'baz')
 
 
+@tagged('-at_install', 'post_install')
 class TestCustomFieldsPostInstall(TestCommonCustomFields):
     def test_related_field_non_stored_not_allowed(self):
         """ Test related field behavior with stored/non-stored combinations """
@@ -999,3 +1002,16 @@ class TestIrModelExplanation(TransactionCase):
             self.assertEqual(params['explanation'], expected)
         finally:
             del self.env.registry['mock.model']
+
+
+# at_install to check whether directly after installing base the reflection works
+@tagged('at_install', '-post_install')
+class TestFieldGroupsSync(TransactionCase):
+    def test_reflect_field_groups(self):
+        # Using a known static field with group restrictions (e.g., smtp_user = fields(...,groups='base.group_system'))
+        field = self.env['ir.mail_server']._fields['smtp_user']
+        expected_group = self.env.ref(field.groups)  # just the admin group
+        self.assertNotIn(',', expected_group, "only one group is expected")
+        ir_field = self.env['ir.model.fields']._get('ir.mail_server', 'smtp_user')
+        self.assertTrue(ir_field, "could not field corresponding field")
+        self.assertEqual(ir_field.groups, expected_group, "field.groups not found")

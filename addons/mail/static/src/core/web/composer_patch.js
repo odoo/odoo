@@ -1,13 +1,20 @@
+import { TranslatePlugin } from "@html_editor/main/translate/translate_plugin";
 import { SIGNATURE_CLASS } from "@html_editor/main/user_signature_plugin";
 import { childNodes } from "@html_editor/utils/dom_traversal";
 
 import { Composer } from "@mail/core/common/composer";
+import { MentionClickPlugin } from "@mail/core/web/mention_click_plugin";
+import { useMentionPreview } from "@mail/core/web/mention_preview_hook";
 import { createElementFromContent, getInnerHtml } from "@mail/utils/common/html";
 
 import { patch } from "@web/core/utils/patch";
 import { renderToElement } from "@web/core/utils/render";
 
 patch(Composer.prototype, {
+    setup() {
+        super.setup(...arguments);
+        this.previewMention = useMentionPreview();
+    },
     /**
      * Construct an editor friendly html representation of the body.
      *
@@ -31,5 +38,20 @@ patch(Composer.prototype, {
         const container = document.createElement("DIV");
         container.append(...childNodes(fragment));
         return getInnerHtml(container);
+    },
+    get wysiwygConfig() {
+        const config = super.wysiwygConfig;
+        const Plugins = [...config.Plugins, MentionClickPlugin];
+        if (this.advancedComposerActive()) {
+            Plugins.push(TranslatePlugin);
+        }
+        return {
+            ...config,
+            Plugins,
+            composerPluginDependencies: {
+                ...config.composerPluginDependencies,
+                previewMention: this.previewMention,
+            },
+        };
     },
 });

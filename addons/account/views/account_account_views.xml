@@ -38,7 +38,7 @@
                                     <div class="col-2">
                                         <label for="code" string="Code"/>
                                         <div>
-                                            <field name="placeholder_code" invisible="1"/>
+                                            <field name="placeholder_code" invisible="1"/> <!-- referenced by the code field via options placeholder_field='placeholder_code' -->
                                             <field name="code"
                                                    placeholder="e.g. 101000"
                                                    options="{'placeholder_field': 'placeholder_code'}"/>
@@ -61,10 +61,11 @@
                                     <group>
                                         <field name="account_type" widget="account_type_selection"/>
                                         <field name="tax_ids" widget="many2many_tax_tags" invisible="account_type == 'off_balance'" options="{'no_quick_create': True}"/>
-                                        <field name="tag_ids" widget="many2many_tags" domain="[('applicability', '=', 'accounts')]" context="{'default_applicability': 'accounts'}" options="{'no_create_edit': True}"/>
+                                        <field name="tag_ids" widget="many2many_tags" domain="[('applicability', '=', 'accounts')]" context="{'default_applicability': 'accounts'}" options="{'no_create_edit': True, 'color_field': 'color'}"/>
+                                        <field name="account_stock_variation_id" invisible="account_type != 'asset_current'" decoration-muted="not account_stock_variation_active"/>
+                                        <field name="account_stock_expense_id" invisible="account_type != 'asset_current'" placeholder="For Perpetual Continental Only" groups="base.group_no_one" decoration-muted="not account_stock_expense_active"/>
                                     </group>
                                     <group name="technical_settings">
-                                        <field name="internal_group" invisible="1" readonly="1"/>
                                         <field name="currency_id" options="{'no_create': True}" groups="base.group_multi_currency" string="Currency" placeholder="Any currency"/>
                                         <field name="active" widget="boolean_toggle"/>
                                         <field name="parent_id" placeholder="Root account"/>
@@ -96,18 +97,18 @@
             <field name="model">account.account</field>
             <field name="arch" type="xml">
                 <list create="1" delete="1" multi_edit="1" string="Chart of accounts" js_class="account_hierarchy_list" decoration-muted="not active">
-                    <field name="parent_path" column_invisible="1"/>
-                    <field name="placeholder_code" column_invisible="1"/>
+                    <field name="parent_path" column_invisible="1"/> <!-- read by account_account_list_view.js to compute the hierarchy indentation depth -->
+                    <field name="placeholder_code" column_invisible="1"/> <!-- referenced by the code column widget char_with_placeholder_field options -->
                     <field name="code" string="Code" widget="char_with_placeholder_field" options="{'placeholder_field': 'placeholder_code'}"/>
                     <field name="name"/>
                     <field name="account_type" widget="account_type_selection"/>
                     <field name="parent_id" optional="hide"/>
-                    <field name="internal_group" column_invisible="True"/>
+                    <field name="internal_group" column_invisible="True"/> <!-- computed group kept loaded for inherited list views/exports -->
                     <field name="reconcile" widget="boolean_toggle" invisible="account_type in ('asset_cash', 'liability_credit_card', 'off_balance')"/>
                     <field name="active" optional="hide" widget="boolean_toggle"/>
                     <field name="non_trade" widget="boolean_toggle" invisible="account_type not in ('liability_payable', 'asset_receivable')" optional="hide"/>
                     <field name="tax_ids" optional="hide" widget="many2many_tax_tags"/>
-                    <field name="tag_ids" domain="[('applicability', '=', 'accounts')]" optional="hide" widget="many2many_tags"/>
+                    <field name="tag_ids" domain="[('applicability', '=', 'accounts')]" optional="hide" widget="many2many_tags" options="{'color_field': 'color'}"/>
                     <field name="currency_id" options="{'no_create': True}" groups="base.group_multi_currency"/>
                     <field name="company_ids" widget="many2many_tags" readonly="True" groups="base.group_multi_company"/>
                 </list>
@@ -125,7 +126,7 @@
                     <field name="description" width="240px"/>
                     <field name="account_type" widget="account_type_selection"/>
                     <field name="tax_ids" optional="hide" widget="many2many_tax_tags"/>
-                    <field name="tag_ids" domain="[('applicability', '=', 'accounts')]" optional="hide" widget="many2many_tags"/>
+                    <field name="tag_ids" domain="[('applicability', '=', 'accounts')]" optional="hide" widget="many2many_tags" options="{'color_field': 'color'}"/>
                 </list>
             </field>
         </record>
@@ -172,6 +173,8 @@
                     <filter string="Frequent Expenses" name="type_expense" domain="[('account_type', '=', 'expense')]" invisible="True"/>
                     <filter string="Cost of revenue" name="type_expense_direct_cost" domain="[('account_type', '=', 'expense_direct_cost')]" invisible="True"/>
                     <separator/>
+                    <filter string="Non-Trade Accounts" name="nontradeacc" domain="[('non_trade', '=', True)]" invisible="True"/>
+                    <separator/>
                     <filter string="Account with Entries" name="used" domain="[('used', '=', True)]"/>
                     <filter string="Inactive Accounts" name="inactiveacc" domain="[('active', '=', False)]"/>
                     <separator/>
@@ -185,7 +188,7 @@
                     <group>
                         <filter string="Account Type" name="accounttype" domain="" context="{'group_by':'account_type'}"/>
                     </group>
-                    <searchpanel class="account_root w-auto">
+                    <searchpanel class="account_root scrollbar-width-thin" foldable="0">
                         <field name="root_id" icon="filter_alt" icon_class="oi-filled" limit="false"/>
                     </searchpanel>
                 </search>
@@ -204,7 +207,7 @@
                 Add a new account
               </p><p>
                 An account is part of a ledger allowing your company
-                to register all kinds of debit and credit transactions.
+                to register all types of debit and credit transactions.
                 Companies present their annual accounts in two main parts: the
                 balance sheet and the income statement (profit and loss
                 account). The annual accounts of a company are required by law

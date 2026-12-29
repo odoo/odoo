@@ -7,11 +7,11 @@ from odoo.fields import Command, Date
 from odoo.tests import Form, tagged
 from odoo.tools import mute_logger
 
-from odoo.addons.l10n_ph.tests.common import TestPhCommon
+from odoo.addons.l10n_ph_invoice.tests.common import TestPhInvoiceCommon
 
 
 @tagged("post_install_l10n", "post_install", "-at_install")
-class TestDiscountPrivilegeWizard(TestPhCommon):
+class TestDiscountPrivilegeWizard(TestPhInvoiceCommon):
 
     @classmethod
     def setUpClass(cls):
@@ -421,10 +421,10 @@ class TestDiscountPrivilegeWizard(TestPhCommon):
         self.assertEqual(line.l10n_ph_discount_privilege_id, self.privilege_without_tax)
         self.assertAlmostEqual(line.price_subtotal, 80.0)
         self.assertAlmostEqual(line.price_total, 89.6)
-        self._assert_discount_allocation(invoice, line, 22.4)
+        self._assert_discount_allocation(invoice, line, 20.0)
 
     def test_special_privilege_on_tax_included_line(self):
-        for discount_amount, expected_amount in ((0.2, 100.0), (0.05, 25.0)):
+        for discount_amount, expected_amount in ((0.2, 89.29), (0.05, 22.32)):
             with self.subTest(discount_amount=discount_amount):
                 privilege = self._create_privilege(
                     f"Special Discount Tax-Incl {discount_amount * 100:.0f}%",
@@ -528,8 +528,8 @@ class TestDiscountPrivilegeWizard(TestPhCommon):
 
     def test_special_privilege_on_tax_excluded_line(self):
         for discount_amount, price_unit, expected_amount in (
-            (0.2, 1000.0, 224.0),
-            (0.05, 500.0, 28.0),
+            (0.2, 1000.0, 200.0),
+            (0.05, 500.0, 25.0),
         ):
             with self.subTest(discount_amount=discount_amount):
                 privilege = self._create_privilege(
@@ -826,23 +826,23 @@ class TestDiscountPrivilegeWizard(TestPhCommon):
     def test_apply_full_discount_100_percent(self):
         full = self._create_privilege("Full 100%", 1.0, discount_type="special")
 
-        # Tax-excluded: discount base includes VAT (112) in preview.
+        # Tax-excluded: discount base excludes VAT (100) in preview.
         invoice = self._create_invoice_with_lines(
             ("Line A", self.product_a, 100.0),
         )
         wizard = self._create_wizard(invoice, privilege_id=full.id, apply_on="all")
         self.assertEqual(wizard.line_ids.discount, 100.0)
-        self.assertAlmostEqual(wizard.line_ids.discount_amount, 112.0, places=2)
+        self.assertAlmostEqual(wizard.line_ids.discount_amount, 100.0, places=2)
 
         wizard.action_confirm()
         line = invoice.invoice_line_ids
         self.assertEqual(line.discount, 100.0)
         self.assertAlmostEqual(line.price_subtotal, 0.0)
-        self.assertAlmostEqual(line.l10n_ph_special_discount_amount, 112.0)
-        self._assert_discount_allocation(invoice, line, 112.0)
+        self.assertAlmostEqual(line.l10n_ph_special_discount_amount, 100.0)
+        self._assert_discount_allocation(invoice, line, 100.0)
 
-        # Back-calculation at 100% keeps tax-included/tax-excluded bases.
-        for tax, expected_amount in ((self.tax_incl, 500.0), (self.base_tax, 560.0)):
+        # Back-calculation at 100% is reported on the tax-excluded base.
+        for tax, expected_amount in ((self.tax_incl, 446.43), (self.base_tax, 500.0)):
             with self.subTest(tax=tax.name):
                 invoice = self._create_invoice_with_lines(
                     ("Line A", self.product_a, 500.0, {"tax_ids": tax}),
@@ -889,18 +889,17 @@ class TestDiscountPrivilegeWizard(TestPhCommon):
         line = invoice.invoice_line_ids
         self.assertEqual(line.discount, 20.0)
         self.assertAlmostEqual(line.l10n_ph_regular_discount_amount, 0.0)
-        self.assertAlmostEqual(line.l10n_ph_special_discount_amount, 22.4)
+        self.assertAlmostEqual(line.l10n_ph_special_discount_amount, 20.0)
         self.assertAlmostEqual(line.price_subtotal, 80.0)
         self.assertAlmostEqual(line.price_total, 89.6)
-        self._assert_discount_allocation(invoice, line, 22.4)
+        self._assert_discount_allocation(invoice, line, 20.0)
 
     # ============================================================
     #  Multi-Company / Access / Security
     # ============================================================
 
     def test_discount_privilege_records_are_hidden_outside_ph_company(self):
-        other_company = self.env["res.company"].create(
-            {"name": "Non-PH Company", "country_id": self.env.ref("base.us").id},
+        other_company = self.add_company('base.test_company_template2', {"name": "Non-PH Company", "country_id": self.env.ref("base.us").id},
         )
         privilege = self._create_privilege("PH Only", 0.1)
         self.assertTrue(
@@ -973,8 +972,7 @@ class TestDiscountPrivilegeWizard(TestPhCommon):
             )
 
     def test_wizard_rejects_privilege_from_other_company(self):
-        company_b = self.env["res.company"].create(
-            {"name": "Company B", "country_id": self.env.ref("base.ph").id},
+        company_b = self.add_company('base.test_company_template2', {"name": "Company B", "country_id": self.env.ref("base.ph").id},
         )
         company_b.partner_id.l10n_ph_entity_type = "corporation"
         account_b = self.env["account.account"].create(
@@ -1222,7 +1220,7 @@ class TestDiscountPrivilegeWizard(TestPhCommon):
 
         self.assertEqual(line_c.l10n_ph_discount_privilege_id, sc5_privilege)
         self.assertEqual(line_c.discount, 5.0)
-        self.assertAlmostEqual(line_c.l10n_ph_special_discount_amount, 168.0, places=2)
+        self.assertAlmostEqual(line_c.l10n_ph_special_discount_amount, 150.0, places=2)
 
         self.assertFalse(line_d.l10n_ph_discount_privilege_id)
         self.assertEqual(line_d.discount, 0.0)
@@ -1273,37 +1271,6 @@ class TestDiscountPrivilegeWizard(TestPhCommon):
         if company_id:
             vals["company_id"] = company_id
         return cls.env["l10n_ph.discount.privilege"].sudo().create(vals)
-
-    def _create_wizard(self, invoice, **vals):
-        """Open the wizard on ``invoice`` like the button does, then apply ``vals``."""
-        action = invoice.action_open_discount_privilege_wizard()
-        wizard = self.env["l10n_ph.discount.privilege.wizard"].browse(action["res_id"])
-        if vals:
-            wizard.write(vals)
-        return wizard
-
-    def _apply_privilege(self, invoice, **vals):
-        """Open the wizard, apply ``vals`` and confirm; returns the wizard."""
-        wizard = self._create_wizard(invoice, **vals)
-        wizard.action_confirm()
-        return wizard
-
-    @classmethod
-    def _create_invoice_with_lines(cls, *lines, **kwargs):
-        """Create an invoice from ``(name, product, price_unit[, line_vals])`` specs."""
-        invoice_line_ids = []
-        for line in lines:
-            name, product, price_unit = line[:3]
-            line_values = line[3] if len(line) > 3 else {}
-            invoice_line_ids.append(
-                cls._prepare_invoice_line(
-                    name=name,
-                    product_id=product,
-                    price_unit=price_unit,
-                    **line_values,
-                ),
-            )
-        return cls._create_invoice(invoice_line_ids=invoice_line_ids, **kwargs)
 
     def _single_line_invoice(self):
         """Return the shared invoice with only the first line kept."""

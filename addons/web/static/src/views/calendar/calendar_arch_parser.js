@@ -2,6 +2,7 @@ import { evaluateExpr } from "@web/core/py_js/py";
 import { exprToBoolean } from "@web/core/utils/strings";
 import { visitXML } from "@web/core/utils/xml";
 import { Field } from "@web/views/fields/field";
+import { parseCard } from "@web/views/card/card_arch_parser";
 
 const FIELD_ATTRIBUTE_NAMES = ["date_start", "date_stop", "all_day", "create_name_field", "color"];
 const SCALES = ["day", "week", "month", "year"];
@@ -57,12 +58,17 @@ export class CalendarArchParser {
         const showUnusualDays = exprToBoolean(xmlDoc.getAttribute("show_unusual_days"));
 
         let popoverNode;
+        let schedulecardNode;
         const popoverFieldNodes = {};
         const filtersInfo = {};
         visitXML(xmlDoc, (node) => {
             switch (node.tagName) {
                 case "popover": {
                     popoverNode = node;
+                    return false;
+                }
+                case "schedulecard": {
+                    schedulecardNode = node;
                     return false;
                 }
                 case "field": {
@@ -98,8 +104,10 @@ export class CalendarArchParser {
                         };
                         const filterInfo = filtersInfo[fieldName];
                         filterInfo.avatarFieldName = node.getAttribute("avatar_field") || null;
-                        filterInfo.colorFieldName =
-                            (node.hasAttribute("filters") && node.getAttribute("color")) || null;
+                        if (node.hasAttribute("filters")) {
+                            filterInfo.colorFieldName = node.getAttribute("color") || null;
+                            filterInfo.resModel = fieldInfo.options.relation || field.relation;
+                        }
                         filterInfo.filterFieldName = node.getAttribute("filter_field") || null;
                         filterInfo.writeFieldName = node.getAttribute("write_field") || null;
                         filterInfo.writeResModel = node.getAttribute("write_model") || null;
@@ -147,6 +155,7 @@ export class CalendarArchParser {
             scales,
             showUnusualDays,
             showDatePicker,
+            schedulecardArchInfo: parseCard(schedulecardNode, models, modelName),
         };
     }
 }

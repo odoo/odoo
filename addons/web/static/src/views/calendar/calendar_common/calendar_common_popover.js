@@ -1,7 +1,7 @@
 import { _t } from "@web/core/l10n/translation";
 import { is24HourFormat } from "@web/core/l10n/time";
-import { parseXML } from "@web/core/utils/xml";
-import { getColor, getFormattedDateSpan } from "@web/views/calendar/utils";
+import { createElement, createTextNode } from "@web/core/utils/xml";
+import { getFormattedDateSpan, getPaletteColor } from "@web/views/calendar/utils";
 import { CARD_ATTRIBUTE } from "@web/views/card/card_arch_parser";
 import { CardPopover } from "@web/views/card/card_popover/card_popover";
 
@@ -30,7 +30,9 @@ export class CalendarCommonPopover extends Component {
             window,
             "pointerdown",
             (e) => {
-                if (!e.target.closest(`.fc-event[data-event-id="${this.props.record.id}"]`)) {
+                if (
+                    !e.target.closest(`.o_calendar_event[data-event-id="${this.props.record.id}"]`)
+                ) {
                     e.preventDefault();
                 }
             },
@@ -50,7 +52,9 @@ export class CalendarCommonPopover extends Component {
 
     get cardPopoverProps() {
         const { meta } = this.props.model;
-        const color = getColor(this.props.record.colorIndex);
+        // the popover of an event in a CSS color takes the first color of the palette
+        const color = getPaletteColor(this.props.record.colorIndex) || "var(--o-colors-0)";
+        const { badgeColorClass = "" } = this.props.record;
         return {
             close: this.props.close,
             fields: meta.fields,
@@ -58,7 +62,8 @@ export class CalendarCommonPopover extends Component {
             resId: this.resId,
             popoverNode: meta.popoverNode,
             readonly: this.readonly,
-            rootClass: `o_cw_popover o_calendar_color_${typeof color === "number" ? color : 0}`,
+            rootClass: `o_calendar_popover o_calendar_color ${badgeColorClass}`,
+            rootStyle: `--o-calendar-color: ${color};`,
             context: meta.context,
             reloadOnClose: () => this.props.model.load(),
             openRecord: this.props.openRecord,
@@ -133,50 +138,65 @@ export class CalendarCommonPopover extends Component {
 
     getDefaultPopoverBody() {
         const items = [];
+        const createDateItem = (icon, value, duration, filled = false) => {
+            const item = createElement("div", { class: "d-flex gap-2" }, [
+                createElement("i", {
+                    class: `oi oi-fw${
+                        filled ? " oi-filled" : ""
+                    } flex-shrink-0 align-self-start text-muted lh-base`,
+                    "data-icon": icon,
+                }),
+                createElement("span", { class: "fw-bold" }, [createTextNode(value)]),
+            ]);
+            if (duration) {
+                item.append(
+                    createTextNode(" "),
+                    createElement("small", { class: "fw-bold" }, [createTextNode(duration)])
+                );
+            }
+            return item;
+        };
         if (this.date) {
-            const duration = this.dateDuration
-                ? ` <small class="fw-bold">${this.dateDuration}</small>`
-                : "";
-            items.push(`
-                <div class="d-flex align-items-baseline gap-2">
-                    <i class="oi oi-fw oi-filled text-400" data-icon="calendar_today"/>
-                    <span class="fw-bold">${this.date}</span>${duration}
-                </div>
-            `);
+            items.push(createDateItem("calendar_today", this.date, this.dateDuration, true));
         }
         if (this.time) {
-            const duration = this.timeDuration
-                ? ` <small class="fw-bold">(${this.timeDuration})</small>`
-                : "";
-            items.push(`
-                <div class="d-flex align-items-baseline gap-2">
-                    <i class="oi oi-fw text-400" data-icon="schedule"/>
-                    <span class="fw-bold">${this.time}</span>${duration}
-                </div>
-            `);
+            const duration = this.timeDuration && `(${this.timeDuration})`;
+            items.push(createDateItem("schedule", this.time, duration));
         }
         // Retro-compatibility layer: generate a card template from the fields in the arch
         for (const fieldNode of Object.values(this.props.model.meta.popoverFieldNodes)) {
             if (["1", "True"].includes(fieldNode.invisible)) {
-                items.push(`<field name="${fieldNode.name}" invisible="1"/>`);
+                items.push(createElement("field", { name: fieldNode.name, invisible: "1" }));
                 continue;
             }
-            const widget = `widget="${fieldNode.widget || fieldNode.type}"`;
-            const options = `options='${JSON.stringify(fieldNode.options)}'`;
-            const readonly = fieldNode.readonly ? `readonly="${fieldNode.readonly}"` : "";
-            const field = `<field name="${fieldNode.name}" ${options} ${widget} ${readonly}/>`;
-            let label = "";
-            if (!fieldNode.options.noLabel && fieldNode.type !== "properties") {
-                label = fieldNode.options.icon
-                    ? `<i class="oi oi-fw text-400" title="${fieldNode.string}" data-icon="${fieldNode.options.icon}"/>`
-                    : `<span class="fw-bold">${fieldNode.string}</span>`;
+            const field = createElement("field", {
+                name: fieldNode.name,
+                options: JSON.stringify(fieldNode.options),
+                widget: fieldNode.widget || fieldNode.type,
+            });
+            if (fieldNode.readonly) {
+                field.setAttribute("readonly", fieldNode.readonly);
             }
-            const invisible = fieldNode.invisible ? `invisible="${fieldNode.invisible}"` : "";
-            items.push(
-                `<div class="d-flex align-items-baseline gap-2" ${invisible}>${label}${field}</div>`
-            );
+            const children = [field];
+            if (!fieldNode.options.noLabel && fieldNode.type !== "properties") {
+                const label = fieldNode.options.icon
+                    ? createElement("i", {
+                          class: "oi oi-fw flex-shrink-0 align-self-start text-muted lh-base",
+                          title: fieldNode.string,
+                          "data-icon": fieldNode.options.icon,
+                      })
+                    : createElement("span", { class: "fw-bold" }, [
+                          createTextNode(fieldNode.string),
+                      ]);
+                children.unshift(label);
+            }
+            const item = createElement("div", { class: "d-flex gap-2" }, children);
+            if (fieldNode.invisible) {
+                item.setAttribute("invisible", fieldNode.invisible);
+            }
+            items.push(item);
         }
-        return parseXML(`<t t-name="${CARD_ATTRIBUTE}" class="gap-3">${items.join("")}</t>`);
+        return createElement("t", { "t-name": CARD_ATTRIBUTE, class: "gap-3" }, items);
     }
 
     onEditEvent() {

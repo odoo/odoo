@@ -1,0 +1,47 @@
+.o_fleet_form_view .o_form_renderer {
+
+    .oe_stat_button.text-warning,
+    .oe_stat_button.text-danger {
+        .o_stat_text {
+            color: var(--o-main-text-color);
+        }
+    }
+}
+
+.o_fleet_narrow_field {
+    max-width: 14rem;
+
+    .o_fleet_odometer_value {
+        max-width: 6rem;
+    }
+
+    .o_fleet_odometer_unit {
+        max-width: 3rem;
+    }
+}
+
+/* Header picture: as tall as the title block next to it, whatever its number of rows */
+.o_form_view .o_field_widget.o_fleet_form_image {
+    flex: 0 0 90px;
+    align-self: stretch;
+    width: 90px;
+    margin-bottom: 0;
+
+    @media screen and (min-width: 768px), print and (min-width: 188mm) {
+        flex-basis: 130px;
+        width: 130px;
+    }
+
+    /* Out of the flow so the picture never dictates the height of the header */
+    > div {
+        position: absolute;
+        inset: 0;
+    }
+
+    img {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        object-fit: contain;
+    }
+}

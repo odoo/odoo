@@ -16,7 +16,11 @@ class TestPortalMessageReactionController(MailControllerReactionCommon):
         """Test access of message reaction for portal without partner."""
         record = self.env["mail.test.portal.no.partner"].create({"name": "Test"})
         token, bad_token, sign, bad_sign, partner = self._get_sign_token_params(record)
-        message = record.message_post(body="portal no partner")
+        message = record.message_post(
+            body="portal no partner",
+            message_type="comment",
+            subtype_xmlid="mail.mt_comment",
+        )
         self._execute_subtests(
             message,
             (
@@ -48,7 +52,11 @@ class TestPortalMessageReactionController(MailControllerReactionCommon):
         """Test access of message reaction for portal with partner."""
         rec_partner = self.env["res.partner"].create({"name": "Record Partner"})
         record = self.env["mail.test.portal"].create({"name": "Test", "partner_id": rec_partner.id})
-        message = record.message_post(body="portal with partner")
+        message = record.message_post(
+            body="portal with partner",
+            message_type="comment",
+            subtype_xmlid="mail.mt_comment",
+        )
         token, bad_token, sign, bad_sign, partner = self._get_sign_token_params(record)
         self._execute_subtests(
             message,
@@ -76,5 +84,16 @@ class TestPortalMessageReactionController(MailControllerReactionCommon):
                 (self.user_employee, True, bad_sign),
                 (self.user_employee, True, token),
                 (self.user_employee, True, sign),
+            ),
+        )
+        # internal notes are not shared, whatever the access parameters
+        note = record.message_post(body="internal note")
+        self._execute_subtests(
+            note,
+            (
+                (self.user_public, False, token | sign),
+                (self.guest, False, token | sign),
+                (self.user_portal, False, token | sign),
+                (self.user_employee, True, token | sign),
             ),
         )

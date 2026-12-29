@@ -64,19 +64,6 @@
         </field>
     </record>
 
-    <!--Hr Employee inherit search view-->
-    <record id="hr_employee_view_search" model="ir.ui.view">
-        <field name="name">hr.employee.search.view.inherit</field>
-        <field name="model">hr.employee</field>
-        <field name="inherit_id" ref="hr.view_employee_filter"/>
-        <field name="arch" type="xml">
-            <xpath expr="//filter[@name='permanent_contract']" position="before">
-                <filter name="at_work" string="Present" domain="[('is_absent', '=', False)]"/>
-                <separator/>
-            </xpath>
-        </field>
-    </record>
-
     <!-- hr_employee_public_view_kanban -->
     <record id="hr_kanban_view_public_employees_kanban" model="ir.ui.view">
         <field name="name">hr.employee.public.kanban.leaves.status</field>
@@ -121,14 +108,12 @@
                 <attribute name="widget">hr_presence_status_private</attribute>
             </xpath>
             <button name="action_open_versions" position="before">
-                <field name="show_leaves" invisible="1"/>
-                <field name="is_absent" invisible="1"/>
-                <field name="hr_icon_display" invisible="1"/>
+                <field name="show_leaves" invisible="1"/> <!-- drives invisible of the time off dashboard stat button -->
                 <button name="action_time_off_dashboard"
                         type="object"
                         class="oe_stat_button"
                         icon="calendar_today"
-                        invisible="not show_leaves or company_id not in allowed_company_ids or not id"
+                        invisible="not show_leaves or company_id not in allowed_company_ids or not id or not allocations_count"
                         groups="base.group_user"
                         help="Remaining leaves">
                     <div class="o_field_widget o_stat_info">
@@ -138,6 +123,19 @@
                         <span class="o_stat_text">
                             Time Off
                         </span>
+                    </div>
+                </button>
+                <button name="action_time_off_dashboard"
+                        type="object"
+                        class="oe_stat_button bg-danger-subtle border-0"
+                        icon="calendar_today"
+                        icon_class="text-danger-emphasis"
+                        invisible="not show_leaves or company_id not in allowed_company_ids or not id or allocations_count"
+                        groups="hr.group_hr_user"
+                        help="Remaining leaves">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value text-danger-emphasis">Not defined</span>
+                        <span class="o_stat_text text-danger-emphasis">Time Off</span>
                     </div>
                 </button>
             </button>
@@ -161,7 +159,7 @@
         <field name="inherit_id" ref="hr.hr_employee_public_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
-                <field name="show_leaves" invisible="1"/>
+                <field name="show_leaves" invisible="1"/> <!-- drives invisible of the time off stat buttons -->
                 <button name="action_open_time_off_calendar"
                         type="object"
                         class="oe_stat_button"
@@ -178,7 +176,6 @@
             </xpath>
 
             <xpath expr="//div[@name='button_box']" position="inside">
-                <field name="show_leaves" invisible="1"/>
                 <button name="%(hr_leave_action_new_request)d"
                         type="action"
                         class="oe_stat_button"

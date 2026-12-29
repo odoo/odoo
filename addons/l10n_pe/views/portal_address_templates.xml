@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
 
-    <template id="address_form_fields" inherit_id="portal_address_extended.address_extended_form_fields">
+    <template id="address_form_fields" inherit_id="portal.address_form_fields">
         <div id="div_city_id" position="after">
-            <t t-if="res_company.country_id.code == 'PE'">
-                <div
-                    id="div_district"
-                    class="col-lg-6 mb-3"
-                    t-att-style="((country and country.code != 'PE') or not city) and 'display:none;'"
-                >
-                    <label class="col-form-label" for="l10n_pe_district">District</label>
+            <div
+                id="div_district"
+                class="col-lg-6 mb-3"
+                t-att-style="(country.code != 'PE' or not city) and 'display:none;'"
+            >
+                <div class="form-floating">
                     <select
                         id="l10n_pe_district"
                         name="l10n_pe_district"
                         class="form-select"
                         data-init="1"
+                        data-country-code="PE"
                     >
                         <option value="">District...</option>
                         <option
@@ -25,8 +25,9 @@
                             t-out="district.name"
                         />
                     </select>
+                    <label class="col-form-label" for="l10n_pe_district">District</label>
                 </div>
-            </t>
+            </div>
         </div>
     </template>
 

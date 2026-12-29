@@ -9,9 +9,11 @@ import {
     listGroupToTable,
     normalizeColors,
     normalizeRem,
+    toInline,
 } from "@mail/views/web/fields/html_mail_field/convert_inline";
 import { beforeEach, describe, expect, getFixture, test } from "@odoo/hoot";
 import { enableTransitions } from "@odoo/hoot-mock";
+import { patchWithCleanup } from "@web/../tests/web_test_helpers";
 import {
     getGridHtml,
     getRegularGridHtml,
@@ -22,6 +24,9 @@ import {
 
 const TEST_WIDTH = 800;
 const TEST_HEIGHT = 600;
+
+const base64Img =
+    "data:image/png;base64, iVBORw0KGgoAAAANSUhEUgAAAAUA\n        AAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO\n            9TXL0Y4OHwAAAABJRU5ErkJggg==";
 
 let editable;
 function testConvertGrid({ before, after, title, stepFunction }) {
@@ -703,6 +708,8 @@ describe("Normalize styles", () => {
     });
 
     test("add number heights to parents of elements with percent heights", async () => {
+        // Attached, so the parents have a rendered height.
+        getFixture().append(editable);
         editable.innerHTML = `<table><tbody><tr style="height: 100%;"><td>yup</td></tr></tbody></table>`;
         formatTables(editable);
         expect(editable).toHaveInnerHTML(
@@ -714,7 +721,7 @@ describe("Normalize styles", () => {
         formatTables(editable);
         expect(editable).toHaveInnerHTML(
             `<table><tbody style="height: 200px;"><tr style="height: 100%;"><td>yup</td></tr></tbody></table>`,
-            { message: "should have added a 0 height to the parent of a 100% height element" }
+            { message: "should have kept the fixed height of the parent of a 100% height element" }
         );
 
         editable.innerHTML = `<table><tbody style="height: 50%;"><tr style="height: 100%;"><td>yup</td></tr></tbody></table>`;
@@ -724,6 +731,16 @@ describe("Normalize styles", () => {
             {
                 message:
                     "should have changed the height of the grandparent of a 100% height element",
+            }
+        );
+
+        editable.innerHTML = `<div style="height: 200px;"><div style="height: 50%;"><table style="height: 100%;"><tbody><tr><td>yup</td></tr></tbody></table></div></div>`;
+        formatTables(editable);
+        expect(editable).toHaveInnerHTML(
+            `<div style="height: 200px;"><div style="height: 50%;"><table style="height: 100%;"><tbody><tr><td>yup</td></tr></tbody></table></div></div>`,
+            {
+                message:
+                    "should have kept the fixed height of the grandparent of a 100% height element",
             }
         );
     });
@@ -755,6 +772,47 @@ describe("Convert snippets and mailing bodies to tables", () => {
     // Test addTables
     beforeEach(() => {
         editable = document.createElement("div");
+    });
+
+    test.tags("desktop");
+    test("keep the vertical alignment of a row when stacking its columns", async () => {
+        const wrappersAlignment = async (rowClasses, columnClasses = []) => {
+            editable = document.createElement("div");
+            editable.style.setProperty("width", TEST_WIDTH + "px");
+            getFixture().append(editable);
+            editable.innerHTML = `<div class="container o_mail_wrapper"><div class="row"><div class="col-3"><p>Issue<br><strong>#42</strong></p></div><div class="col-9"><p style="height: 100px">Logo</p></div></div></div>`;
+            editable.querySelector(".row").classList.add(...rowClasses);
+            editable.querySelector(".col-3").classList.add(...columnClasses);
+            await toInline(editable, getCSSRules(document));
+            return {
+                wrappers: [...editable.querySelectorAll("div.o_stacking_wrapper")].map(
+                    (wrapper) => wrapper.style.verticalAlign
+                ),
+                mso: [...editable.innerHTML.matchAll(/valign="(\w+)"/g)].map((match) => match[1]),
+            };
+        };
+        expect(await wrappersAlignment(["align-items-center"])).toEqual(
+            { wrappers: ["middle", "middle"], mso: ["middle", "middle"] },
+            { message: "should have kept the columns vertically centered" }
+        );
+        expect(await wrappersAlignment(["align-items-end"])).toEqual(
+            { wrappers: ["bottom", "bottom"], mso: ["bottom", "bottom"] },
+            { message: "should have kept the columns aligned to the bottom" }
+        );
+        expect(await wrappersAlignment(["align-items-center"], ["align-self-end"])).toEqual(
+            { wrappers: ["bottom", "middle"], mso: ["bottom", "middle"] },
+            { message: "should have aligned a column on its own alignment over the row's" }
+        );
+        expect(
+            await wrappersAlignment(["flex-column", "flex-md-row", "align-items-center"])
+        ).toEqual(
+            { wrappers: ["middle", "middle"], mso: ["middle", "middle"] },
+            { message: "should have kept the columns centered when the row is horizontal" }
+        );
+        expect(await wrappersAlignment(["flex-column", "align-items-center"])).toEqual(
+            { wrappers: ["top", "top"], mso: ["top", "top"] },
+            { message: "should not have read a horizontal alignment as a vertical one" }
+        );
     });
 
     test("convert snippets to tables", async () => {
@@ -1342,6 +1400,21 @@ describe("Convert classes to inline styles", () => {
             { message: "should have removed all specific flex styles" }
         );
         styleSheet.deleteRule(0);
+        styleSheet.insertRule(
+            `
+            .test-inline-flex {
+                display: inline-flex;
+            }
+        `,
+            0
+        );
+        editable.innerHTML = `<div class="test-inline-flex"></div>`;
+        classToStyle(editable, getCSSRules(editable.ownerDocument));
+        expect(editable).toHaveInnerHTML(
+            `<div class="test-inline-flex" style="box-sizing:border-box;display:inline-block;"></div>`,
+            { message: "should have replaced the inline-flex display with inline-block" }
+        );
+        styleSheet.deleteRule(0);
 
         // @todo to adapt when hoot has a better way to remove it
     });
@@ -1532,7 +1605,7 @@ describe("Should not convert blacklisted class to inline styles", () => {
         classToStyle(editable, getCSSRules(editable.ownerDocument));
 
         expect(editable).toHaveInnerHTML(
-            `<a contenteditable="false" href="#" class="o_mail_redirect" style="text-decoration: none; padding: 0rem 0.15rem; margin: 0rem 0.025rem; box-sizing: border-box; overflow-wrap: unset;">@Marc Demo</a> Testing!`,
+            `<a contenteditable="false" href="#" class="o_mail_redirect" style="text-decoration:none;box-sizing:border-box;overflow-wrap:unset;">@Marc Demo</a> Testing!`,
             {
                 message: "blacklisted class styles should remain unconverted",
             }
@@ -1548,8 +1621,61 @@ describe("Should not convert blacklisted class to inline styles", () => {
         editable.innerHTML = `<a contenteditable="false" href="#" class="o_mail_redirect test-style">@Marc Demo</a> Testing!`;
         classToStyle(editable, getCSSRules(editable.ownerDocument));
         expect(editable).toHaveInnerHTML(
-            `<a contenteditable="false" href="#" class="o_mail_redirect test-style" style="text-decoration: none; padding: 0rem 0.15rem; margin: 0rem 0.025rem; box-sizing: border-box; background-color: yellow; overflow-wrap: unset;"> @Marc Demo </a> Testing!`,
+            `<a contenteditable="false" href="#" class="o_mail_redirect test-style" style="text-decoration:none;box-sizing:border-box;background-color:yellow;overflow-wrap:unset;"> @Marc Demo </a> Testing!`,
             { message: "styles marked !important should override blacklisted class restrictions" }
+        );
+    });
+
+    test("should not convert blacklisted class of an element in the document", async () => {
+        getFixture().append(editable);
+        editable.innerHTML = `<a contenteditable="false" href="#" class="o_mail_redirect">@Marc Demo</a> Testing!`;
+
+        classToStyle(editable, getCSSRules(editable.ownerDocument));
+
+        const style = editable.querySelector("a").style;
+        const properties = [
+            "border-radius",
+            "display",
+            "font-weight",
+            "margin",
+            "outline-style",
+            "padding",
+            "text-decoration",
+        ];
+        expect(
+            Object.fromEntries(properties.map((name) => [name, style.getPropertyValue(name)]))
+        ).toEqual(
+            {
+                "border-radius": "",
+                display: "",
+                "font-weight": "",
+                margin: "",
+                "outline-style": "",
+                padding: "",
+                "text-decoration": "none",
+            },
+            { message: "only the styles of the blacklisted class should remain unconverted" }
+        );
+    });
+
+    test("should not convert grouped style of a blacklisted class over a class having less specificity", async () => {
+        styleSheet.insertRule(`
+            .test-radius {
+                border-radius: 2px;
+            }
+        `);
+        getFixture().append(editable);
+        editable.innerHTML = `<a contenteditable="false" href="#" class="o_mail_redirect test-radius">@Marc Demo</a> Testing!`;
+
+        classToStyle(editable, getCSSRules(editable.ownerDocument));
+
+        const style = editable.querySelector("a").style;
+        expect({
+            "border-radius": style.getPropertyValue("border-radius"),
+            "text-decoration": style.getPropertyValue("text-decoration"),
+        }).toEqual(
+            { "border-radius": "", "text-decoration": "none" },
+            { message: "a less specific class should not bring back the blacklisted radius" }
         );
     });
 
@@ -1562,11 +1688,37 @@ describe("Should not convert blacklisted class to inline styles", () => {
         editable.innerHTML = `<a contenteditable="false" href="#" class="o_mail_redirect test-color">@Marc Demo</a> Testing!`;
         classToStyle(editable, getCSSRules(editable.ownerDocument));
         expect(editable).toHaveInnerHTML(
-            `<a contenteditable="false" href="#" class="o_mail_redirect test-color" style="text-decoration: none; padding: 0rem 0.15rem; margin: 0rem 0.025rem; box-sizing: border-box; overflow-wrap: unset;"> @Marc Demo </a> Testing!`,
+            `<a contenteditable="false" href="#" class="o_mail_redirect test-color" style="text-decoration:none;box-sizing:border-box;overflow-wrap:unset;"> @Marc Demo </a> Testing!`,
             {
                 message:
                     "should ignore styles from lower specificity class in favor of blacklisted class",
             }
         );
+    });
+
+    test("should set display block on mx-auto and ms-auto images", async () => {
+        editable.innerHTML = `<img class="mx-auto" src="${base64Img}"/><img class="ms-auto" src="${base64Img}"/>`;
+        await toInline(editable, []);
+        expect(editable.querySelector("img.mx-auto").style.display).toBe("block");
+        expect(editable.querySelector("img.ms-auto").style.display).toBe("block");
+    });
+});
+
+describe("Convert svg and webp images to png", () => {
+    beforeEach(() => {
+        editable = document.createElement("div");
+        getFixture().append(editable);
+    });
+
+    test("keep the source of a cross-origin image (tainted canvas)", async () => {
+        patchWithCleanup(HTMLCanvasElement.prototype, {
+            toDataURL() {
+                throw new DOMException("Tainted canvases may not be exported.", "SecurityError");
+            },
+        });
+        const src = "/web/static/img/folder.svg";
+        editable.innerHTML = `<img src="${src}" width="10" height="10">`;
+        await toInline(editable, []);
+        expect(editable.querySelector("img").getAttribute("src")).toBe(src);
     });
 });

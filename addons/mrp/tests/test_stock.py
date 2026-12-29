@@ -26,14 +26,12 @@ class TestWarehouseMrp(common.TestMrpCommon):
             'uom_id': cls.uom_unit.id,
             'type': 'consu',
             'is_storable': True,
-            'tracking': 'none',
         })
         cls.laptop = cls.env['product.product'].create({
             'name': 'Acoustic Bloc Screens',
             'uom_id': cls.uom_unit.id,
             'type': 'consu',
             'is_storable': True,
-            'tracking': 'none',
         })
         cls.depot_location = cls.env['stock.location'].create({
             'name': 'Depot',
@@ -172,7 +170,6 @@ class TestWarehouseMrp(common.TestMrpCommon):
 
         self.warehouse_1.manufacture_steps = "pbm"
         self.warehouse_1.resupply_wh_ids = [Command.set([warehouse_2.id])]
-        self.product_6.route_ids = [Command.set([self.route_manufacture.id, self.route_mto.id])]
         self.product_4.route_ids = [Command.set([
             self.warehouse_1.resupply_route_ids.id,
             self.route_mto.id,
@@ -263,6 +260,80 @@ class TestWarehouseMrp(common.TestMrpCommon):
 #        scrap_move = production_3.move_raw_ids.filtered(lambda x: x.product_id == self.product_2 and x.location_dest_usage == 'inventory')
 #        self.assertTrue(scrap_move, "There are no any scrap move created for production order.")
 
+    def test_scrap_component_reserved_by_mo(self):
+        """ Scrapping a lot-tracked component from an MO must work even when
+        the MO's own move has already reserved the whole available stock for
+        that lot.
+        """
+        self.product_2.tracking = 'lot'
+
+        lot_product_2 = self.env['stock.lot'].create({
+            'name': '0000000000002',
+            'product_id': self.product_2.id,
+        })
+        self.env['stock.quant']._update_available_quantity(
+            self.product_2, self.warehouse_1.lot_stock_id, 6, lot_id=lot_product_2)
+
+        production = self.env['mrp.production'].create({
+            'product_id': self.product_6.id,
+            'bom_id': self.bom_3.id,
+            'product_qty': 12,
+            'uom_id': self.product_6.uom_id.id,
+        })
+        production.action_confirm()
+
+        raw_move = production.move_raw_ids.filtered(lambda m: m.product_id == self.product_2)
+        self.assertRecordValues(raw_move, [{'quantity': 6, 'state': 'assigned'}])
+
+        scrap_qty = 4
+        scrap_form = Form.from_action(self.env, production.action_scrap())
+        scrap_form.product_id = self.product_2
+        scrap_form.lot_ids.add(lot_product_2)
+        scrap_form.quantity = scrap_qty
+        scrap_move = scrap_form.save()
+        scrap_move.action_scrap()
+
+        self.assertEqual(scrap_move.state, 'done')
+        self.assertRecordValues(scrap_move.move_line_ids, [{'lot_id': lot_product_2.id, 'quantity': scrap_qty}])
+        self.assertRecordValues(raw_move, [{'quantity': 2, 'state': 'partially_available'}])
+
+    def test_mo_scrap_move_source_location(self):
+        """Scrapping a finished product or component from a MO preserve
+        the source location selected in the scrap wizard.
+        """
+        production = self.new_mo_laptop()
+        production.button_mark_done()
+        scrap_form = Form.from_action(self.env, production.action_scrap())
+        scrap_form.product_id = self.laptop
+        scrap_form.quantity = 1
+        scrap_form.location_id = self.depot_location
+        scrap_move = scrap_form.save()
+        scrap_move.action_scrap()
+        self.assertEqual(
+            scrap_move.location_id, self.depot_location,
+            "The scrap move preserve the source location selected in the scrap wizard.",
+        )
+
+    def test_allow_finished_products_while_mo_in_progress(self):
+        """ Test that finished products can be scrapped while the MO is in progress:
+        the scrap source location follows the selected product (MO destination
+        location for a finished product, MO source location for a component), and
+        the scrap is validated once the MO is marked as done.
+        """
+        production = self.new_mo_laptop()
+        production.location_dest_id = self.depot_location
+        scrap_form = Form.from_action(self.env, production.action_scrap())
+        scrap_form.product_id = self.graphics_card
+        self.assertEqual(scrap_form.location_id, production.location_src_id)
+        scrap_form.product_id = self.laptop
+        self.assertEqual(scrap_form.location_id, self.depot_location)
+        scrap_form.quantity = 1
+        scrap = scrap_form.save()
+        scrap.action_scrap()
+        self.assertEqual(scrap.state, 'assigned')
+        production.button_mark_done()
+        self.assertRecordValues(scrap, [{'state': 'done', 'location_id': self.depot_location.id}])
+
     def test_putaway_after_manufacturing_3(self):
         """ This test checks a tracked manufactured product will go to location
         defined in putaway strategy when the production is recorded with
@@ -296,17 +367,22 @@ class TestWarehouseMrp(common.TestMrpCommon):
         change_qty.change_prod_qty()
         self.assertEqual(len(mo_laptop.move_finished_ids.move_line_ids), 2)
         mo_laptop.action_generate_serial()
+        self.env['change.production.qty'].create({
+            'mo_id': mo_laptop.id,
+            'product_qty': 4,
+        }).change_prod_qty()
+        self.assertEqual(len(mo_laptop.move_finished_ids.move_line_ids), 3)
         mo_laptop.button_mark_done()
         self.assertEqual(mo_laptop.state, 'done')
         move_lines = mo_laptop.move_finished_ids.move_line_ids
         self.assertTrue(all(ml.lot_id == mo_laptop.lot_producing_ids for ml in move_lines))
-        self.assertEqual(sum(move_lines.mapped('quantity')), 3)
+        self.assertEqual(sum(move_lines.mapped('quantity')), 4)
 
     def test_backorder_unpacking(self):
         """ Test that movement of pack in backorder is correctly handled. """
         self.warehouse_1.manufacture_steps = 'pbm'
 
-        self.product_1.tracking = 'none'
+        self.product_1.is_storable = True
         self.env['stock.quant']._update_available_quantity(self.product_1, self.stock_location, 100)
 
         mo_form = Form(self.env['mrp.production'])
@@ -384,6 +460,19 @@ class TestWarehouseMrp(common.TestMrpCommon):
         orderpoint = self.env['stock.warehouse.orderpoint'].create({'product_id': self.laptop.id})
         self.assertEqual(routes[0].name, orderpoint.route_id_placeholder)
 
+    def test_manufacturing_putaway_after_manual_reservation(self):
+        """Test the putaway of the produced product after manually reserving
+        the components following an unreservation."""
+        self.laptop.tracking = 'lot'
+        mo = self.new_mo_laptop()
+        mo.do_unreserve()
+        mo.move_raw_ids.move_line_ids = [Command.create({
+            'product_id': self.graphics_card.id,
+            'quantity': 1,
+        })]
+        mo.button_mark_done()
+        self.assertEqual(mo.move_finished_ids.move_line_ids.location_dest_id, self.depot_location)
+
 
 class TestKitPicking(common.TestMrpCommon):
     _test_user_groups = (
@@ -404,7 +493,7 @@ class TestKitPicking(common.TestMrpCommon):
         def create_product(name):
             return cls.env['product.product'].create({
                 'name': name,
-                'tracking': 'none',
+                'is_storable': True,
             })
 
         # Create a kit 'kit_parent' :

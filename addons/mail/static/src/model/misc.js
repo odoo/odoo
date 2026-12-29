@@ -8,7 +8,7 @@ import { registry } from "@web/core/registry";
 export const modelRegistry = registry.category("discuss.model");
 
 export const COMPUTED_SYM = Symbol("computed");
-export const FIELD_DEFINITION_SYM = Symbol("field_definition");
+const FIELD_DEFINITION_SYM = Symbol("field_definition");
 /** @typedef {ATTR_SYM|MANY_SYM|ONE_SYM} FIELD_SYM */
 export const ATTR_SYM = Symbol("attr");
 export const MANY_SYM = Symbol("many");
@@ -16,7 +16,6 @@ export const ONE_SYM = Symbol("one");
 export const OR_SYM = Symbol("or");
 const AND_SYM = Symbol("and");
 export const IS_RECORD_SYM = Symbol("isRecord");
-export const IS_FIELD_SYM = Symbol("isField");
 export const STORE_SYM = Symbol("store");
 
 export function AND(...args) {
@@ -46,10 +45,18 @@ export function isCommand(data) {
  * - A command.
  * - An array of commands.
  * - An array of raw values: interpreted as a replace.
- * @returns {Array<[string, any[]]>} Normalized list of `[mode, value]` arrays.
+ * @returns {Array<[string, any[], string?]>} Normalized list of `[mode, value]`
+ * arrays, with the version appended when the command has one (see
+ * `ManyFieldVersion`).
  */
 export function normalizeManyCommands(command) {
-    const ensureArrayValue = (cmd) => [cmd[0], Array.isArray(cmd[1]) ? cmd[1] : [cmd[1]]];
+    const ensureArrayValue = (cmd) => {
+        const normalized = [cmd[0], Array.isArray(cmd[1]) ? cmd[1] : [cmd[1]]];
+        if (cmd[2] !== undefined) {
+            normalized.push(cmd[2]);
+        }
+        return normalized;
+    };
     if (!command || (Array.isArray(command) && command.length === 0)) {
         return [["REPLACE", []]];
     }
@@ -92,11 +99,11 @@ export function isRelation(Model, fieldName) {
     return isMany(Model, fieldName) || isOne(Model, fieldName);
 }
 export function isFieldDefinition(val) {
-    return val?.[FIELD_DEFINITION_SYM];
+    return typeof val === "object" && val?.[FIELD_DEFINITION_SYM];
 }
 
 export function isComputedDefinition(val) {
-    return val?.[COMPUTED_SYM];
+    return typeof val === "object" && val?.[COMPUTED_SYM];
 }
 
 export const fields = {
@@ -104,21 +111,9 @@ export const fields = {
      * @template {keyof import("models").Models} M
      * @param {M} targetModel
      * @param {Object} [param1={}]
-     * @param {(this: Record) => any} [param1.compute] if set, the value of this relational field is declarative and
-     *   is computed automatically. All reactive accesses recalls that function. The context of
-     *   the function is the record. Returned value is new value assigned to this field.
-     * @param {boolean} [param1.eager=false] when field is computed, determines whether the computation
-     *   of this field is eager or lazy. By default, fields are computed lazily, which means that
-     *   they are computed when dependencies change AND when this field is being used. In eager mode,
-     *   the field is immediately (re-)computed when dependencies changes, which matches the built-in
-     *   behaviour of OWL reactive.
+     * @param {(this: Record) => any} [param1.compute] the value of the field, assigned again by
+     *   an immediate onChange each time it changes. The context of the function is the record.
      * @param {string} [param1.inverse] if set, the name of field in targetModel that acts as the inverse.
-     * @param {(this: Record, r: import("models").Models[M]) => void} [param1.onAdd] function that is called when a record is added
-     *   in the relation.
-     * @param {(this: Record, r: import("models").Models[M]) => void} [param1.onDelete] function that is called when a record is removed
-     *   from the relation.
-     * @param {(this: Record) => void} [param1.onUpdate] function that is called when the field value is updated.
-     *   This is called at least once at record creation.
      * @returns {import("models").Models[M]}
      */
     One(targetModel, param1) {
@@ -128,21 +123,9 @@ export const fields = {
      * @template {keyof import("models").Models} M
      * @param {M} targetModel
      * @param {Object} [param1={}]
-     * @param {(this: Record) => any} [param1.compute] if set, the value of this relational field is declarative and
-     *   is computed automatically. All reactive accesses recalls that function. The context of
-     *   the function is the record. Returned value is new value assigned to this field.
-     * @param {boolean} [param1.eager=false] when field is computed, determines whether the computation
-     *   of this field is eager or lazy. By default, fields are computed lazily, which means that
-     *   they are computed when dependencies change AND when this field is being used. In eager mode,
-     *   the field is immediately (re-)computed when dependencies changes, which matches the built-in
-     *   behaviour of OWL reactive.
+     * @param {(this: Record) => any} [param1.compute] the value of the field, assigned again by
+     *   an immediate onChange each time it changes. The context of the function is the record.
      * @param {string} [param1.inverse] if set, the name of field in targetModel that acts as the inverse.
-     * @param {(this: Record, r: import("models").Models[M]) => void} [param1.onAdd] function that is called when a record is added
-     *   in the relation.
-     * @param {(this: Record, r: import("models").Models[M]) => void} [param1.onDelete] function that is called when a record is removed
-     *   from the relation.
-     * @param {(this: Record) => void} [param1.onUpdate] function that is called when the field value is updated.
-     *   This is called at least once at record creation.
      * @returns {import("models").Models[M][]}
      */
     Many(targetModel, param1) {
@@ -152,16 +135,8 @@ export const fields = {
      * @template T
      * @param {T} def
      * @param {Object} [param1={}]
-     * @param {(this: Record) => any} [param1.compute] if set, the value of this attr field is declarative and
-     *   is computed automatically. All reactive accesses recalls that function. The context of
-     *   the function is the record. Returned value is new value assigned to this field.
-     * @param {boolean} [param1.eager=false] when field is computed, determines whether the computation
-     *   of this field is eager or lazy. By default, fields are computed lazily, which means that
-     *   they are computed when dependencies change AND when this field is being used. In eager mode,
-     *   the field is immediately (re-)computed when dependencies changes, which matches the built-in
-     *   behaviour of OWL reactive.
-     * @param {(this: Record) => void} [param1.onUpdate] function that is called when the field value is updated.
-     *   This is called at least once at record creation.
+     * @param {(this: Record) => any} [param1.compute] the value of the field, assigned again by
+     *   an immediate onChange each time it changes. The context of the function is the record.
      * @param {boolean} [param1.asProxy=false] a read returns the value as a proxy, so that
      *   mutating its content is observed too. Only for an object, an array, a Map or a Set.
      * @param {'datetime'|'date'} [param1.type] if defined, automatically transform to a
@@ -176,16 +151,8 @@ export const fields = {
      *
      * @param {string} def
      * @param {Object} [param1={}]
-     * @param {(this: Record) => any} [param1.compute] if set, the value of this html field is declarative and
-     *   is computed automatically. All reactive accesses recalls that function. The context of
-     *   the function is the record. Returned value is new value assigned to this field.
-     * @param {boolean} [param1.eager=false] when field is computed, determines whether the computation
-     *   of this field is eager or lazy. By default, fields are computed lazily, which means that
-     *   they are computed when dependencies change AND when this field is being used. In eager mode,
-     *   the field is immediately (re-)computed when dependencies changes, which matches the built-in
-     *   behaviour of OWL reactive.
-     * @param {(this: Record) => void} [param1.onUpdate] function that is called when the field value is updated.
-     *   This is called at least once at record creation.
+     * @param {(this: Record) => any} [param1.compute] the value of the field, assigned again by
+     *   an immediate onChange each time it changes. The context of the function is the record.
      * @returns {string|markup }
      */
     Html(def, param1) {
@@ -200,17 +167,9 @@ export const fields = {
     },
     /**
      * @param {Object} [param0={}]
-     * @param {(this: Record) => any} [param0.compute] if set, the value of this date field is declarative and
-     *   is computed automatically. All reactive accesses recalls that function. The context of
-     *   the function is the record. Returned value is new value assigned to this field.
-     * @param {boolean} [param0.eager=false] when field is computed, determines whether the computation
-     *   of this field is eager or lazy. By default, fields are computed lazily, which means that
-     *   they are computed when dependencies change AND when this field is being used. In eager mode,
-     *   the field is immediately (re-)computed when dependencies changes, which matches the built-in
-     *   behaviour of OWL reactive.
-     * @param {(this: Record) => void} [param0.onUpdate] function that is called when the field value is updated.
-     *   This is called at least once at record creation.
-     * @returns {luxon.DateTime}
+     * @param {(this: Record) => any} [param0.compute] the value of the field, assigned again by
+     *   an immediate onChange each time it changes. The context of the function is the record.
+     * @returns {import("luxon").DateTime}
      */
     Date(param0) {
         return {
@@ -222,17 +181,9 @@ export const fields = {
     },
     /**
      * @param {Object} [param0={}]
-     * @param {(this: Record) => any} [param0.compute] if set, the value of this datetime field is declarative and
-     *   is computed automatically. All reactive accesses recalls that function. The context of
-     *   the function is the record. Returned value is new value assigned to this field.
-     * @param {boolean} [param0.eager=false] when field is computed, determines whether the computation
-     *   of this field is eager or lazy. By default, fields are computed lazily, which means that
-     *   they are computed when dependencies change AND when this field is being used. In eager mode,
-     *   the field is immediately (re-)computed when dependencies changes, which matches the built-in
-     *   behaviour of OWL reactive.
-     * @param {(this: Record) => void} [param0.onUpdate] function that is called when the field value is updated.
-     *   This is called at least once at record creation.
-     * @returns {luxon.DateTime}
+     * @param {(this: Record) => any} [param0.compute] the value of the field, assigned again by
+     *   an immediate onChange each time it changes. The context of the function is the record.
+     * @returns {import("luxon").DateTime}
      */
     Datetime(param0) {
         return {
@@ -248,7 +199,9 @@ export function makeRecordFieldLocalId(recordLocalId, fieldName) {
     return `${recordLocalId}:${fieldName}`;
 }
 
-export const technicalKeysOnRecords = new Set(["_", "_proxy", "_raw", "env", "Model"]);
+export const technicalKeysOnRecords = new Set(["_", "env", "Model"]);
+
+export const versionKeys = new Set(["__version__", "__field_versions__"]);
 
 /**
  * Wraps the given methods so they run untracked: reactive reads inside them

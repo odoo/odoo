@@ -16,14 +16,14 @@
                             <field name="reversal_date"/>
                         </group>
                     </group>
-                    <field name="mo_ids" invisible="1"/>
+                    <field name="mo_ids" invisible="1"/> <!-- manufacturing orders the entry is posted for, filled from the active_ids of the context -->
                     <field name="line_ids">
                         <list editable="bottom">
                             <field name="account_id"/>
                             <field name="label"/>
                             <field name="debit" sum="Total Debit"/>
                             <field name="credit" sum="Total Credit"/>
-                            <field name="currency_id" column_invisible="True"/>
+                            <field name="currency_id" column_invisible="True"/> <!-- currency of the debit/credit monetary columns -->
                         </list>
                     </field>
                     <footer>
@@ -39,6 +39,7 @@
             <field name="res_model">mrp.account.wip.accounting</field>
             <field name="view_mode">form</field>
             <field name="binding_model_id" ref="mrp.model_mrp_production"/>
+            <field name="binding_view_types">list,kanban,form</field>
             <field name="group_ids" eval="[(4, ref('account.group_account_user'))]"/>
             <field name="target">new</field>
         </record>

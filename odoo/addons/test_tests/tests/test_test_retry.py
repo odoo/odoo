@@ -1,6 +1,5 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from odoo.tests import BaseCase, TransactionCase, tagged, BaseCase
+from odoo.tests import BaseCase, TransactionCase, tagged
 from odoo.tests.suite import _logger as test_logger
 
 import logging
@@ -36,7 +35,7 @@ class TestRetryCommon(BaseCase):
 
 
 @tagged('test_retry', 'test_retry_success')
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestRetry(TestRetryCommon):
     """ Check some tests behaviour when ODOO_TEST_FAILURE_RETRIES is set"""
 
@@ -66,7 +65,7 @@ class TestRetryTracebackArg(TestRetryCommon):
 
 
 @tagged('-standard', 'test_retry', 'test_retry_failures')
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestRetryFailures(TestRetryCommon):
     def test_retry_failure_assert(self):
         self.assertFalse(1 == 1)
@@ -76,7 +75,7 @@ class TestRetryFailures(TestRetryCommon):
 
 
 @tagged('test_retry', 'test_retry_success')
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestRetryRollbackedCursor(TestRetryCommon, TransactionCase):
     def test_broken_cursor(self):
         if self.is_soft_fail():
@@ -84,7 +83,7 @@ class TestRetryRollbackedCursor(TestRetryCommon, TransactionCase):
 
 
 @tagged('test_retry', 'test_retry_success')
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestRetryCommitedCursor(TestRetryCommon, TransactionCase):
     def test_broken_cursor(self):
         if self.is_soft_fail():
@@ -92,7 +91,7 @@ class TestRetryCommitedCursor(TestRetryCommon, TransactionCase):
 
 
 @tagged('test_retry', 'test_retry_success')
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestRetryRollbackedCursorError(TestRetryCommon, TransactionCase):
     def test_broken_cursor(self):
         if self.is_soft_fail():
@@ -101,7 +100,7 @@ class TestRetryRollbackedCursorError(TestRetryCommon, TransactionCase):
 
 
 @tagged('test_retry', 'test_retry_success')
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestRetryCommitedCursorError(TestRetryCommon, TransactionCase):
     def test_broken_cursor(self):
         if self.is_soft_fail():
@@ -110,9 +109,19 @@ class TestRetryCommitedCursorError(TestRetryCommon, TransactionCase):
 
 
 @tagged('test_retry', 'test_retry_success')
-@tagged('at_install', '-post_install')  # LEGACY at_install
-class TestRetrySubtest(TestRetryCommon):
+@tagged('at_install', '-post_install')
+class TestRetryTracebackExcInfo(TestRetryCommon):
+    def test_retry_traceback_exc_info_success(self):
+        if self.is_soft_fail():
+            try:
+                raise Exception("Some exception")  # ruff: ignore[raise-vanilla-class, raise-within-try, raw-string-in-exception]
+            except Exception:
+                _logger.warning("Error during browser shutdown", exc_info=True)
 
+
+@tagged('test_retry', 'test_retry_success')
+@tagged('at_install', '-post_install')
+class TestRetrySubtest(TestRetryCommon):
     def test_retry_subtest_success_one(self):
         is_soft_fail = self.is_soft_fail()
         for i in range(3):
@@ -133,7 +142,7 @@ class TestRetrySubtestAll(TestRetryCommon):
 
 
 @tagged('-standard', 'test_retry', 'test_retry_failures')
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestRetrySubtestFailures(TestRetryCommon):
 
     def test_retry_subtest_failure_one(self):
@@ -151,7 +160,7 @@ class TestRetrySubtestFailures(TestRetryCommon):
 
 
 @tagged('-standard', 'test_retry', 'test_retry_disable')
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestRetry1Disable(TestRetryCommon):
 
     def test_retry_0_retry_success(self):
@@ -169,7 +178,7 @@ class TestRetry1Disable(TestRetryCommon):
 
 
 @tagged('-standard', 'test_retry', 'test_retry_disable')
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestRetry2Disable(TestRetryCommon):
 
     def test_retry_second_class_fails(self):

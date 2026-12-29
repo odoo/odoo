@@ -1,6 +1,7 @@
-import { SearchState } from "@mail/utils/common/hooks";
+import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
+import { SearchStatePlugin } from "@mail/utils/common/search_state_plugin";
 
-import { Component, signal, t, useEffect, useProps } from "@odoo/owl";
+import { Component, signal, t, useEffect } from "@odoo/owl";
 
 import { autofocusParamsType, useAutofocus } from "@web/core/utils/hooks";
 
@@ -8,13 +9,13 @@ let nextId = 0;
 
 /**
  * Standard search input UI for Discuss: icon prefix that swaps to a spinner
- * while {@link useSearch} is loading, with an optional trailing slot for
+ * while {@link SearchStatePlugin} is loading, with an optional trailing slot for
  * action buttons (e.g. Invite, Create).
  *
- * The `search` state must be owned by the parent — call `useSearch(...)` in
- * the parent's setup and pass the result here. SearchInput intentionally does
- * not own the hook so parents can read `searchTerm`/`results`/`loading` from
- * their own JS (filters, getters, callbacks) without a forwarding indirection.
+ * In the parent's setup, provide the search plugin with `providePlugins`,
+ * retrieve its instance with `usePlugin`, and pass it as the `search` prop.
+ * This lets the parent read `searchTerm`/`results`/`loading` in its filters,
+ * getters, and callbacks.
  *
  */
 export class SearchInput extends Component {
@@ -22,26 +23,24 @@ export class SearchInput extends Component {
 
     setup() {
         super.setup();
-        this.props = useProps({
+        this.props = usePropsPlus({
             accesskey: t.string().optional(),
             /** @type {boolean | Parameters<typeof useAutofocus>[0]} */
             autofocus: t.or([t.boolean(), autofocusParamsType]).optional(false),
             classNames: t.string().optional(""),
+            inputClassNames: t.string().optional(""),
+            /** Input element, either owned by the parent (`inputRef` prop) or local. */
+            inputRef: propStatic(t.signal(t.instanceOf(HTMLElement)).optional(() => signal.ref())),
             loadingDelay: t.number().optional(200),
             onClear: t.function([t.instanceOf(MouseEvent)]).optional(),
             onKeydown: t.function([t.instanceOf(KeyboardEvent)]).optional(),
             placeholder: t.string().optional(),
-            search: t.instanceOf(SearchState),
+            search: t.instanceOf(SearchStatePlugin),
         });
-        /** Input element, either owned by the parent (`inputRef` prop) or local. */
-        this.inputRef = useProps.static(
-            "inputRef",
-            t.signal(t.instanceOf(HTMLElement)).optional(() => signal.ref())
-        );
         this.uniqueId = `mail.SearchInput.${nextId++}`;
         this.spinner = signal(false);
         useEffect(() => {
-            if (!this.props.search.loading) {
+            if (!this.props.search.loading()) {
                 this.spinner.set(false);
                 return;
             }
@@ -50,7 +49,7 @@ export class SearchInput extends Component {
         });
         if (this.props.autofocus) {
             const opts = typeof this.props.autofocus === "object" ? this.props.autofocus : {};
-            useAutofocus({ ...opts, ref: this.inputRef });
+            useAutofocus({ ...opts, ref: this.props.inputRef });
         }
     }
 }

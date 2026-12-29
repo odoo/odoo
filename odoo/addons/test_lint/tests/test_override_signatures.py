@@ -169,7 +169,7 @@ class TestLintOverrideSignatures(RegistryLintCase):
                     continue
 
                 # Find the original function definition
-                reverse_mro = reversed(model_cls.mro()[1:-1])
+                reverse_mro = reversed(model_cls.__mro__[1:-1])
                 for parent_class in reverse_mro:
                     method = getattr(parent_class, method_name, None)
                     if callable(method):
@@ -181,6 +181,12 @@ class TestLintOverrideSignatures(RegistryLintCase):
                 original_signature = inspect.signature(method)
                 original_decorators = get_decorators(method)
                 is_private = method_name.startswith('_')
+
+                # https://docs.python.org/3/library/typing.html#typing.override
+                with self.subTest(module=parent_module, model=model_name, method=method_name):
+                    if getattr(method, '__override__', 'super' in method.__code__.co_names):
+                        msg = f"override with no parent method in {model_name} for {method_name}"
+                        raise TypeError(msg)
 
                 # Assert that all child classes correctly override the method
                 for child_class in reverse_mro:

@@ -57,10 +57,9 @@ class ProductTemplate(models.Model):
         relation="product_optional_rel",
         column1="src_id",
         column2="dest_id",
-        string="Optional Products",
-        help="Optional Products are suggested "
-        "whenever the customer hits *Add to Cart* (cross-sell strategy, "
-        "e.g. for computers: warranty, software, etc.).",
+        string="Options",
+        help="Options are suggested whenever the customer hits *Add to Cart* "
+        "(cross-sell strategy, e.g. for computers: warranty, software, etc.).",
         check_company=True,
     )
     sale_delay = fields.Integer(
@@ -196,8 +195,9 @@ class ProductTemplate(models.Model):
             res["warning"] = {
                 "title": self.env._("Warning"),
                 "message": self.env._(
-                    "You cannot change the product's type because it is already used in sales"
-                    " orders."
+                    "You should not change the product type because this product is already"
+                    " used in sales orders. Changing it may affect how the related order lines"
+                    " are delivered."
                 ),
             }
         return res
@@ -216,6 +216,16 @@ class ProductTemplate(models.Model):
 
     def _get_backend_root_menu_ids(self):
         return super()._get_backend_root_menu_ids() + [self.env.ref("sale.sale_menu_root").id]
+
+    def _get_product_accounts(self):
+        accounts = super()._get_product_accounts()
+        accounts["invoices_to_issue"] = self._get_category_account(
+            "property_account_invoices_to_issue_id", "account_invoices_to_issue_id"
+        )
+        accounts["invoiced_not_delivered"] = self._get_category_account(
+            "property_account_invoiced_not_delivered_id", "account_invoiced_not_delivered_id"
+        )
+        return accounts
 
     @api.model
     def get_import_templates(self):
@@ -243,21 +253,19 @@ class ProductTemplate(models.Model):
             self
             .env["ir.model.fields"]
             .sudo()
-            .search_read(
+            .search_fetch(
                 [("model", "=", "product.template"), ("name", "in", incompatible_types)],
                 ["name", "field_description"],
             )
         )
-        field_descriptions = {v["name"]: v["field_description"] for v in fields}
-        field_list = incompatible_types + ["name"]
-        values = self.read(field_list)
-        for val in values:
-            incompatible_fields = [f for f in incompatible_types if val[f]]
+        field_descriptions = {v.name: v.field_description for v in fields}
+        for record in self:
+            incompatible_fields = [f for f in incompatible_types if record[f]]
             if len(incompatible_fields) > 1:
                 raise ValidationError(
                     self.env._(
                         "The product (%(product)s) has incompatible values: %(value_list)s",
-                        product=val["name"],
+                        product=record.name,
                         value_list=[field_descriptions[v] for v in incompatible_fields],
                     )
                 )
@@ -376,3 +384,50 @@ class ProductTemplate(models.Model):
         :return: A dict containing additional data about the specified product.
         """
         return {}
+
+    @api.model
+    def _get_combo_choice_prices(
+        self, product_or_template, combo_product_price, currency, company, date
+    ):
+        """Compute the combo choice prices.
+
+        Invariant: the sum of the combo choice prices must be equal to the combo product's price.
+        Heuristic: prorate the combo product's price among its combo choices by using each combo
+        choice's `base_price` (i.e. the lowest list price among the products in the combo choice).
+
+        :param product.product|product.template product_or_template: The combo product for which to
+            get the combo choice prices.
+        :param float combo_product_price: The price of the combo product.
+        :param res.currency currency: The currency to use to compute prices.
+        :param res.company company: The company to use to compute prices.
+        :param datetime date: The date to use to compute prices.
+        :rtype: dict
+        :return: A dict containing the prices of the combo choices, keyed by combo choice.
+        """
+        combos = product_or_template.sudo().combo_ids
+        # Compute the combos' base prices.
+        combo_base_prices = {
+            combo: combo.currency_id._convert(
+                from_amount=combo.base_price, to_currency=currency, company=company, date=date
+            )
+            for combo in combos
+        }
+        total_combo_base_price = sum(combo_base_prices.values())
+        # Compute the prorated combo choice prices.
+        # When all combos have a zero base price, prorating by base price would assign the whole
+        # combo product's price to a single combo choice. Distribute the price evenly instead.
+        if total_combo_base_price:
+            combo_prices = {
+                combo: currency.round(base_price * combo_product_price / total_combo_base_price)
+                for (combo, base_price) in combo_base_prices.items()
+            }
+        else:
+            even_share = currency.round(combo_product_price / len(combo_base_prices))
+            combo_prices = dict.fromkeys(combo_base_prices, even_share)
+        # Compute the delta between the combo product's price and the sum of its combo prices.
+        # Ideally, this should be 0, but division in python isn't perfect, so we may need to adjust
+        # the combo prices to make the delta 0.
+        combo_price_delta = combo_product_price - sum(combo_prices.values())
+        if combo_price_delta:
+            combo_prices[combos[-1]] += combo_price_delta
+        return combo_prices

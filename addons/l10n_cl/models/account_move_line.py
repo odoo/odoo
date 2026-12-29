@@ -115,17 +115,28 @@ class AccountMoveLine(models.Model):
             discount_amount_second = price_unit_second * self.quantity - price_subtotal_second
             values['second_currency'] = {
                 'price': second_currency.round(price_unit_second),
-                'currency_name': self.move_id._format_length(second_currency.name, 3),
+                'currency_name': second_currency.name[:3],
                 'conversion_rate': round(inverse_rate, 4),
                 'amount_discount': second_currency.round(discount_amount_second),
                 'total_amount': second_currency.round(price_subtotal_second),
                 'round_currency': second_currency.decimal_places,
             }
 
-        values['line_description'] = '%s (%s: %s @ %s)' % (
-            self.name,
-            values['second_currency']['currency_name'],
-            float_repr(values['second_currency']['price'], values['second_currency']['round_currency']),
-            self.move_id._float_repr_float_round(values['second_currency']['conversion_rate'], values['second_currency']['round_currency']),
-        ) if values.get('second_currency') and not self.l10n_latam_document_type_id._is_doc_type_export() else self.name
+        values['line_description'] = (
+            '%s (%s: %s @ %s)'
+            % (
+                self.label,
+                values['second_currency']['currency_name'],
+                float_repr(
+                    values['second_currency']['price'], values['second_currency']['round_currency']
+                ),
+                self.move_id._float_repr_float_round(
+                    values['second_currency']['conversion_rate'],
+                    values['second_currency']['round_currency'],
+                ),
+            )
+            if values.get('second_currency')
+            and not self.l10n_latam_document_type_id._is_doc_type_export()
+            else self.label
+        )
         return values

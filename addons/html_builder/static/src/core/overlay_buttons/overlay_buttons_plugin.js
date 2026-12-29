@@ -1,5 +1,5 @@
 import { proxy } from "@odoo/owl";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { throttleForAnimation } from "@web/core/utils/timing";
 import { getScrollingElement, getScrollingTarget } from "@web/core/utils/scrolling";
 import { OverlayButtons } from "./overlay_buttons";
@@ -7,28 +7,27 @@ import { withSequence } from "@html_editor/utils/resource";
 
 /** @typedef {import("@html_builder/core/builder_options_plugin").BuilderButtonDescriptor} BuilderButtonDescriptor */
 /**
- * @typedef { Object } OverlayButtonsShared
- * @property { OverlayButtonsPlugin['hideOverlayButtons'] } hideOverlayButtons
- * @property { OverlayButtonsPlugin['showOverlayButtons'] } showOverlayButtons
- * @property { OverlayButtonsPlugin['hideOverlayButtonsUi'] } hideOverlayButtonsUi
- * @property { OverlayButtonsPlugin['showOverlayButtonsUi'] } showOverlayButtonsUi
- */
-/**
  * @typedef {{
  *      getButtons: (target: HTMLElement) => BuilderButtonDescriptor;
  * }[]} get_overlay_buttons
- * @typedef {((target: HTMLElement) => bool | undefined)[]} should_show_overlay_buttons_of_ancestor_predicates
  */
 
 export class OverlayButtonsPlugin extends Plugin {
     static id = "overlayButtons";
-    static dependencies = ["builderOptions", "overlay", "history", "operation", "toolbar"];
-    static shared = [
+    static dependencies = [
+        "builderOptions",
+        "overlay",
+        "history",
+        "operation",
+        "toolbar",
+        "properties",
+    ];
+    static shared = shared([
         "hideOverlayButtons",
         "showOverlayButtons",
         "hideOverlayButtonsUi",
         "showOverlayButtonsUi",
-    ];
+    ]);
     /** @type {import("plugins").BuilderResources} */
     resources = {
         on_selectionchange_handlers: this.shouldShowToolbar.bind(this),
@@ -112,7 +111,7 @@ export class OverlayButtonsPlugin extends Plugin {
                     this.showOverlayButtons();
                 }, 250);
             }),
-            { capture: true }
+            { capture: true, passive: true }
         );
 
         this._cleanups.push(() => {
@@ -178,12 +177,7 @@ export class OverlayButtonsPlugin extends Plugin {
         const optionWithOverlayButtons = optionsContainer.findLast(
             (option) =>
                 option.hasOverlayOptions &&
-                !(
-                    this.checkPredicates(
-                        "should_show_overlay_buttons_of_ancestor_predicates",
-                        option.element
-                    ) ?? false
-                )
+                this.dependencies.properties.get(option.element, "overlayButtons", true)
         );
         if (optionWithOverlayButtons) {
             this.target = optionWithOverlayButtons.element;

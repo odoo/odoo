@@ -2,11 +2,11 @@ import base64
 import contextvars
 import functools
 import hashlib
+import json
 import logging
 import os
 import queue
 import random
-import selectors
 import socket
 import struct
 import threading
@@ -16,6 +16,7 @@ from collections.abc import Buffer
 from contextlib import suppress
 from enum import IntEnum
 from itertools import count
+from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 from weakref import WeakSet
 
@@ -41,7 +42,6 @@ from odoo.tools import config
 
 from .bus_dispatcher import dispatch
 from .session_helpers import new_env
-from .tools import orjson
 from .tools.misc import acquire_cursor
 from .websocket_protocol import (
     CloseCode,
@@ -82,44 +82,50 @@ class UpgradeRequired(HTTPException):
         return headers
 
 
-# Idea taken from the python cookbook:
-# https://github.com/dabeaz/python-cookbook/blob/6e46b7/src/12/polling_multiple_thread_queues/pqueue.py
-class PollablePriorityQueue(queue.PriorityQueue):
-    """A custom PriorityQueue than can be polled"""
+# Before gevent 25.4.1, `queue.PriorityQueue` is not patched. Its `put`/`get` call
+# `Condition.notify` which checks the lock to ensure lock is held. In gevent, this leads
+# to 2 yields per frame dispatched. Ensure we always use the gevent priority queue to
+# avoid this issue.
+if odoo.evented and not TYPE_CHECKING:
+    from gevent.event import Event as Signal
+    from gevent.queue import PriorityQueue
 
-    def __init__(self, maxsize=0):
+    from .websocket_waiter import EventedWaiter as Waiter
+else:
+    from queue import PriorityQueue
+
+    from .websocket_waiter import PipeSignal as Signal
+    from .websocket_waiter import ThreadedWaiter as Waiter
+
+
+class PollablePriorityQueue(PriorityQueue):  # noqa: OLS01003
+    """A priority queue whose ``signal`` is set while it is not empty, for a waiter
+    to wait on. The queue owns the signal: it sets, clears and closes it."""
+
+    def __init__(self, maxsize):
         super().__init__(maxsize)
-        self._putsocket, self._getsocket = socket.socketpair()
-        self._putsocket.setblocking(False)
-        self._getsocket.setblocking(False)
-        self._closed = False
+        self.signal = Signal()
 
-    def fileno(self):
-        return self._getsocket.fileno()
+    def _put(self, item):
+        # Under `self.mutex` in threaded mode. Never yields in evented mode.
+        was_empty = len(self.queue) == 0
+        super()._put(item)
+        if was_empty:
+            self.signal.set()
 
-    def _put(self, item, *args, **kwargs):
-        # Protected by self.mutex in threaded mode. Non-yielding in gevent mode.
-        is_empty = self._qsize() == 0
-        super()._put(item, *args, **kwargs)
-        if is_empty and not self._closed:
-            # First item added in the queue: poke the socket to wakeup selectors.
-            self._putsocket.send(b".")
-
-    def _get(self, *args, **kwargs):
-        # Protected by self.mutex in threaded mode. Non-yielding in gevent mode.
-        result = super()._get(*args, **kwargs)
-        if self._qsize() == 0 and not self._closed:
-            # Last item removed from the queue: drain the socket.
-            self._getsocket.recv(1)
-        return result
+    def _get(self):
+        # Under `self.mutex` in threaded mode. Never yields in evented mode.
+        item = super()._get()
+        if len(self.queue) == 0:
+            self.signal.clear()
+        return item
 
     def close(self):
-        # Under `self.mutex` so that a concurrent `put` cannot be between reading the
-        # wakeup fd and writing to it while it gets closed.
-        with self.mutex:
-            self._closed = True
-            self._putsocket.close()
-            self._getsocket.close()
+        # A gevent `Event` has nothing to close. Under `self.mutex` in threaded mode, so
+        # that a concurrent `put` cannot set the signal while it is being closed.
+        if not odoo.evented:
+            with self.mutex:
+                self.signal.close()
 
 
 # ------------------------------------------------------
@@ -140,6 +146,8 @@ class ControlCommand(IntEnum):
 DATA_OP = {Opcode.TEXT, Opcode.BINARY}
 CTRL_OP = {Opcode.CLOSE, Opcode.PING, Opcode.PONG}
 HEARTBEAT_OP = {Opcode.PING, Opcode.PONG}
+# Application-level ping/pong payload (browsers don't expose websocket ping/pong).
+PING_PONG_MESSAGE = b'\x00'
 
 VALID_CLOSE_CODES = {
     code for code in CloseCode if code is not CloseCode.ABNORMAL_CLOSURE
@@ -182,6 +190,11 @@ class CloseFrame(Frame):
 _websocket_instances = WeakSet()
 
 
+# Bound websocket termination to prevent thundering herd on mass disconnect.
+_maxconn = (config["db_maxconn_gevent"] if odoo.evented else 0) or config["db_maxconn"]
+_close_semaphore = threading.BoundedSemaphore(max(_maxconn // 8, 1))
+
+
 class Websocket:
     __event_callbacks = defaultdict(set)
     # Maximum size for a message in bytes, whether it is sent as one
@@ -211,14 +224,8 @@ class Websocket:
         # Command queue used to manage the websocket instance externally, such as sending
         # messages or terminating the connection.
         self.__cmd_queue = PollablePriorityQueue(maxsize=self.CMD_MAX_SIZE)
-        # Websocket start up
-        self.__selector = (
-            selectors.PollSelector()
-            if odoo.evented and hasattr(selectors, 'PollSelector')
-            else selectors.DefaultSelector()
-        )
-        self.__selector.register(self.__socket, selectors.EVENT_READ)
-        self.__selector.register(self.__cmd_queue, selectors.EVENT_READ)
+        # Used to wait both on the priority queue and on the socket.
+        self.__waiter = Waiter(sock, self.__cmd_queue.signal, TimeoutManager.TIMEOUT)
         self.state = ConnectionState.OPEN
         _websocket_instances.add(self)
         self._trigger_lifecycle_event(LifecycleEvent.OPEN)
@@ -230,10 +237,7 @@ class Websocket:
     def get_messages(self):
         while self.state is not ConnectionState.CLOSED:
             try:
-                readables = {
-                    selector_key[0].fileobj
-                    for selector_key in self.__selector.select(TimeoutManager.TIMEOUT)
-                }
+                socket_ready, queue_ready = self.__waiter.wait()
                 if (
                     self._timeout_manager.has_keep_alive_timed_out()
                     and self.state is ConnectionState.OPEN
@@ -243,15 +247,19 @@ class Websocket:
                 if self._timeout_manager.has_frame_response_timed_out():
                     self._terminate()
                     continue
-                if not readables and self._timeout_manager.should_send_ping_frame():
+                if (
+                    not socket_ready
+                    and not queue_ready
+                    and self._timeout_manager.should_send_ping_frame()
+                ):
                     self._send_ping_frame()
                     continue
-                if self.__cmd_queue in readables:
+                if queue_ready:
                     cmd, _, data = self.__cmd_queue.get_nowait()
                     self._process_control_command(cmd, data)
                     if self.state is ConnectionState.CLOSED:
                         continue
-                if self.__socket in readables:
+                if socket_ready:
                     message = self._process_next_message()
                     if message is not None:
                         yield message
@@ -449,9 +457,9 @@ class Websocket:
             frame.payload = frame.payload.encode('utf-8')
         elif frame.opcode is Opcode.TEXT and not isinstance(frame.payload, Buffer):
             # Only encode what's not been encoded by the caller already, this way, the
-            # dispatcher can encode the payload once, to avoid repeating the work accross
+            # dispatcher can encode the payload once, to avoid repeating the work across
             # all subscribed websockets.
-            frame.payload = orjson.dumps(frame.payload)
+            frame.payload = json.dumps(frame.payload, separators=(",", ":")).encode()
         else:
             frame.payload = bytes(frame.payload)
 
@@ -471,7 +479,9 @@ class Websocket:
         else:
             output.extend(struct.pack('!BBQ', first_byte, 127, payload_length))
         output.extend(frame.payload)
-        self.__socket.sendall(output)
+        sent = self.__socket.send(output)
+        if sent < len(output):
+            self.__socket.sendall(memoryview(output)[sent:])
         self._timeout_manager.acknowledge_frame_sent(frame)
         if not isinstance(frame, CloseFrame):
             return
@@ -482,10 +492,6 @@ class Websocket:
             or self._close_received
         ):
             self._terminate()
-            return
-        # After sending a control frame indicating the connection
-        # should be closed, a peer does not send any further data.
-        self.__selector.unregister(self.__cmd_queue)
 
     def _send_close_frame(self, code, reason=None):
         """ Send a close frame. """
@@ -526,14 +532,13 @@ class Websocket:
             self.__socket.settimeout(1)
             while self.__socket.recv(4096):
                 pass
-        with suppress(KeyError):
-            self.__selector.unregister(self.__socket)
-        self.__selector.close()
+        # Before closing the socket: the waiter watches its file descriptor.
+        self.__waiter.close()
         self.__socket.close()
         self.__cmd_queue.close()
         dispatch.unsubscribe(self)
         self._trigger_lifecycle_event(LifecycleEvent.CLOSE)
-        with acquire_cursor(self._db) as cr:
+        with _close_semaphore, acquire_cursor(self._db) as cr:
             env = new_env(cr, self._session)
             env["ir.websocket"]._on_websocket_closed(self._cookies)
 
@@ -594,7 +599,7 @@ class Websocket:
         This method is a simple rate limiter designed not to allow
         more than one request by `RL_DELAY` seconds. `RL_BURST` specify
         how many requests can be made in excess of the given rate at the
-        begining. When requests are received too fast, raises the
+        beginning. When requests are received too fast, raises the
         `RateLimitExceededException`.
         """
         now = time.time()
@@ -643,6 +648,10 @@ class Websocket:
         :param ControlCommand command: The command to be executed. This key is required.
         :param dict | None data: An optional dictionary of parameters.
         """
+        if self._close_sent:
+            # After a close frame, no data frame may be sent (RFC 6455, 5.5.1). Drop
+            # the command.
+            return
         match command:
             case ControlCommand.SEND:
                 self._send_frame(data)
@@ -734,10 +743,10 @@ class WebsocketRequest:
 
     def serve_websocket_message(self, message):
         try:
-            jsonrequest = orjson.loads(message)
+            jsonrequest = json.loads(message)
             event_name = jsonrequest['event_name']  # mandatory
         except KeyError as exc:
-            e = "Key {exc.args[0]!r} is missing from request"
+            e = f"Key {exc.args[0]!r} is missing from request"
             raise InvalidWebsocketRequest(e) from exc
         except ValueError as exc:
             e = f"Invalid JSON data, {exc.args[0]}"
@@ -808,10 +817,11 @@ class WebsocketConnectionHandler:
         'connection', 'host', 'sec-websocket-key',
         'sec-websocket-version', 'upgrade', 'origin',
     }
-    # Latest version of the websocket worker. This version should be incremented
-    # every time `websocket_worker.js` is modified to force the browser to fetch
-    # the new worker bundle.
-    _VERSION = "saas-19.5-1"
+    # Version of the websocket worker as "major.minor". On each change of the worker:
+    # - bump minor when its API doesn't change (tab <-> worker <-> server): the tabs
+    #   switch to the new worker silently.
+    # - bump major otherwise: the tabs must reload.
+    _VERSION = "saas-20.2-1.0"
 
     @classmethod
     def websocket_allowed(cls, request):
@@ -825,7 +835,7 @@ class WebsocketConnectionHandler:
     @classmethod
     def open_connection(cls, request, version):
         """
-        Open a websocket connection if the handshake is successfull.
+        Open a websocket connection if the handshake is successful.
         :return: Response indicating the server performed a connection
         upgrade.
         :raise: UpgradeRequired if there is no intersection between the
@@ -852,9 +862,10 @@ class WebsocketConnectionHandler:
                     version,
                 ),
             )
-            # Force save the session. Session must be persisted to handle
-            # WebSocket authentication.
-            request.session.is_dirty = True
+            # Save the session, as the WebSocket authentication reads it back
+            # from disk. Marking it dirty would resend the session_id cookie.
+            if request.session.can_save:
+                session_store().save(request.session)
             return response
         except KeyError as exc:
             e = f"Couldn't bind the websocket. Is the connection opened on the evented port ({config['gevent_port']})?"
@@ -948,20 +959,21 @@ class WebsocketConnectionHandler:
         """
         Process incoming messages and dispatch them to the application.
         """
+        # Check user_agent as IoT devices do not send a version.
         if httprequest.user_agent and version != cls._VERSION:
-            # Close the connection from an outdated worker. We can't use a
-            # custom close code because the connection is considered successful,
-            # preventing exponential reconnect backoff. This would cause old
-            # workers to reconnect frequently, putting pressure on the server.
-            # Clean closes don't trigger reconnections, assuming they are
-            # intentional. The reason indicates to the origin worker not to
-            # reconnect, preventing old workers from lingering after updates.
-            # Non browsers are ignored since IOT devices do not provide the
-            # worker version.
-            websocket.close(CloseCode.CLEAN, "OUTDATED_VERSION")
+            # Clean close: this worker doesn't try to reconnect. A custom code
+            # would count as a successful connection, without reconnect backoff.
+            major, _, minor = cls._VERSION.rpartition(".")
+            client_major, _, client_minor = (version or "").rpartition(".")
+            if client_major != major:
+                websocket.close(CloseCode.CLEAN, "OUTDATED_VERSION")
+            # Only a lower minor: with two servers on different versions, the
+            # tabs would switch back and forth otherwise.
+            elif int(client_minor) < int(minor):
+                websocket.close(CloseCode.CLEAN, f"WORKER_UPGRADE:{cls._VERSION}")
         for message in websocket.get_messages():
-            if message == b'\x00':
-                # Ignore internal sentinel message used to detect dead/idle connections.
+            if message == PING_PONG_MESSAGE:
+                websocket.send(PING_PONG_MESSAGE)
                 continue
             req = WebsocketRequest(db, httprequest, websocket)
             req_reset = wsrequest_var.set(req)
@@ -985,27 +997,20 @@ def _kick_all(code=CloseCode.GOING_AWAY):
     _stopping.set()  # refuse new connections
     try:
         _logger.info("Disconnecting %s websockets", len(_websocket_instances))
-        count = 0
-        wait_threshold = max(odoo.sql_db._Pool._maxconn // 8, 8) if odoo.sql_db._Pool else 32
         for websocket in _websocket_instances:
             if websocket.state is ConnectionState.OPEN:
                 websocket.close(code)
-                count += 1
-                if count % wait_threshold == 0:
-                    time.sleep(0.5)
-                    _logger.debug("signaling websockets to shutdown %s/%s ...", count, len(_websocket_instances))
-        _logger.debug("signaling websockets to shutdown %s/%s done", count, len(_websocket_instances))
 
         # Every websocket has been signaled to shut down, but the
         # closing handshake might not be complete yet, wait up to
         # 5 seconds for all handshakes to be done.
-        for _ in range(50):
-            time.sleep(.1)
+        for _ in range(500):
             if all(
                 websocket.state is ConnectionState.CLOSED
                 for websocket in _websocket_instances
             ):
                 break
+            time.sleep(.01)
         else:
             _logger.info("There remain %s closing websockets", sum(
                 1

@@ -11,7 +11,7 @@ const livechatChannelPatch = {
     async join({ notify = true } = {}) {
         this.are_you_inside = true;
         if (notify) {
-            this.store.env.services.notification.add(_t("You joined %s.", this.name), {
+            this.store.notification.add(_t("You joined %s.", this.name), {
                 type: "info",
             });
         }
@@ -22,10 +22,13 @@ const livechatChannelPatch = {
     get joinTitle() {
         return _t("Join %s", this.name);
     },
+    joinLeaveTitle() {
+        return this.are_you_inside ? this.leaveTitle : this.joinTitle;
+    },
     async leave({ notify = true } = {}) {
         this.are_you_inside = false;
         if (notify) {
-            this.store.env.services.notification.add(_t("You left %s.", this.name), {
+            this.store.notification.add(_t("You left %s.", this.name), {
                 type: "info",
             });
         }

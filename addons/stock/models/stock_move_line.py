@@ -2,13 +2,15 @@
 
 from collections import Counter, defaultdict
 from ast import literal_eval
+from operator import itemgetter
 
 from odoo import _, api, fields, models
 from odoo.addons.web.controllers.utils import clean_action
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools import OrderedSet, groupby
+from odoo.tools import OrderedSet, format_date, groupby
 from odoo.tools.float_utils import float_compare, float_is_zero, float_round
+from odoo.tools.misc import clean_context
 
 
 class StockMoveLine(models.Model):
@@ -27,10 +29,10 @@ class StockMoveLine(models.Model):
         'stock.move', 'Stock Operation',
         check_company=True, index=True)
     company_id = fields.Many2one('res.company', string='Company', readonly=True, required=True, index=True)
-    product_id = fields.Many2one('product.product', 'Product', ondelete="cascade", check_company=True, domain="[('type', '!=', 'service')]", index=True)
+    product_id = fields.Many2one('product.product', 'Product', ondelete="cascade", check_company=True, ui_domain="[('type', '!=', 'service')]", index=True)
     allowed_uom_ids = fields.Many2many('uom.uom', compute='_compute_allowed_uom_ids')
     uom_id = fields.Many2one(
-        'uom.uom', 'Unit', required=True, domain="[('id', 'in', allowed_uom_ids)]",
+        'uom.uom', 'Unit', required=True, ui_domain="[('id', 'in', allowed_uom_ids)]",
         compute="_compute_uom_id", store=True, readonly=False, precompute=True,
     )
     product_category_id = fields.Many2one(related="product_id.categ_id", string="Product Category")
@@ -44,15 +46,15 @@ class StockMoveLine(models.Model):
     package_id = fields.Many2one(
         'stock.package', 'Source Package', ondelete='restrict',
         check_company=True,
-        domain="[('location_id', '=', location_id)]")
+        ui_domain="[('location_id', '=', location_id)]")
     lot_id = fields.Many2one(
         'stock.lot', 'Lot/Serial Number',
-        domain="[('product_id', '=', product_id)]", check_company=True, index=True)
+        ui_domain="[('product_id', '=', product_id)]", check_company=True, index=True)
     lot_name = fields.Char('Lot/Serial Number Name')
     result_package_id = fields.Many2one(
         'stock.package', 'Destination Package',
         ondelete='restrict', required=False, check_company=True, index='btree_not_null',
-        domain="['|', '|', ('location_id', '=', location_dest_id), ('id', '=', package_id), '&', ('location_id', '=', False), '|', ('move_line_ids', '=', False), ('move_line_ids.location_dest_id', '=', location_dest_id)]",
+        ui_domain="['|', '|', ('location_id', '=', location_dest_id), ('id', '=', package_id), '&', ('location_id', '=', False), '|', ('move_line_ids', '=', False), ('move_line_ids.location_dest_id', '=', location_dest_id)]",
         help="If set, the operations are packed into this package")
     result_package_dest_name = fields.Char('Destination Package Name', related='result_package_id.dest_complete_name')
     package_history_id = fields.Many2one('stock.package.history', string="Package History", index='btree_not_null')
@@ -64,10 +66,10 @@ class StockMoveLine(models.Model):
         check_company=True, index='btree_not_null',
         help="When validating the transfer, the products will be taken from this owner.")
     location_id = fields.Many2one(
-        'stock.location', 'From', domain="[('usage', '!=', 'view')]", check_company=True, required=True,
+        'stock.location', 'From', ui_domain="[('usage', '!=', 'view')]", check_company=True, required=True,
         compute="_compute_location_id", store=True, readonly=False, precompute=True, index=True,
     )
-    location_dest_id = fields.Many2one('stock.location', 'To', domain="[('usage', '!=', 'view')]", check_company=True, required=True, compute="_compute_location_dest_id", store=True, index=True, readonly=False, precompute=True)
+    location_dest_id = fields.Many2one('stock.location', 'To', ui_domain="[('usage', '!=', 'view')]", check_company=True, required=True, compute="_compute_location_dest_id", store=True, index=True, readonly=False, precompute=True)
     location_usage = fields.Selection(string="Source Location Type", related='location_id.usage')
     location_dest_usage = fields.Selection(string="Destination Location Type", related='location_dest_id.usage')
     lots_visible = fields.Boolean(compute='_compute_lots_visible')
@@ -258,8 +260,8 @@ class StockMoveLine(models.Model):
         if not self.id and self.env.user.has_group('stock.group_stock_multi_locations') and self.product_id and self.quantity_product_uom \
                 and self.location_dest_id == default_dest_location:
             quantity = self.quantity_product_uom
-            self.location_dest_id = default_dest_location.with_context(exclude_sml_ids=self.ids)._get_putaway_strategy(
-                self.product_id, quantity=quantity, package=self.result_package_id)
+            self.location_dest_id = default_dest_location._get_putaway_strategy(
+                self.product_id, quantity=quantity, package=self.result_package_id, excluded_sml_ids=self.ids)
 
     def _apply_putaway_strategy(self):
         if self.env.context.get('avoid_putaway_rules'):
@@ -270,14 +272,20 @@ class StockMoveLine(models.Model):
             locations = smls.move_id.location_dest_id.child_internal_location_ids
             excluded_smls = set(smls.ids)
             if package.package_type_id:
-                best_loc = smls.move_id.location_dest_id.with_context(exclude_sml_ids=excluded_smls, products=smls.product_id, locations=locations)._get_putaway_strategy(self.env['product.product'], package=package)
+                best_loc = smls.move_id.location_dest_id._get_putaway_strategy(
+                    self.env['product.product'], package=package,
+                    package_products=smls.product_id, locations=locations, excluded_sml_ids=excluded_smls,
+                )
                 smls.location_dest_id = best_loc
             elif package:
                 used_locations = set()
                 for sml in smls:
                     if len(used_locations) > 1:
                         break
-                    putaway_loc_id = sml.move_id.location_dest_id.with_context(exclude_sml_ids=excluded_smls, locations=locations)._get_putaway_strategy(sml.product_id, quantity=sml.quantity)
+                    putaway_loc_id = sml.move_id.location_dest_id._get_putaway_strategy(
+                        sml.product_id, quantity=sml.quantity,
+                        locations=locations, excluded_sml_ids=excluded_smls,
+                    )
                     if putaway_loc_id != sml.location_dest_id:
                         sml.location_dest_id = putaway_loc_id
                     excluded_smls.discard(sml.id)
@@ -287,8 +295,9 @@ class StockMoveLine(models.Model):
                         grouped_smls.location_dest_id = move.location_dest_id
             else:
                 for sml in smls:
-                    putaway_loc_id = sml.move_id.location_dest_id.with_context(exclude_sml_ids=excluded_smls)._get_putaway_strategy(
+                    putaway_loc_id = sml.move_id.location_dest_id._get_putaway_strategy(
                         sml.product_id, quantity=sml.quantity, packaging=sml.move_id.packaging_uom_id,
+                        excluded_sml_ids=excluded_smls,
                     )
                     if putaway_loc_id != sml.location_dest_id:
                         sml.location_dest_id = putaway_loc_id
@@ -357,6 +366,9 @@ class StockMoveLine(models.Model):
                 vals.update(self._copy_quant_info(vals))
 
         mls = super().create(vals_list)
+        # A new line can break the entirety of a package it shares with lines already in the transfer.
+        if mls_not_entire_pack := (mls | mls.picking_id.move_line_ids)._get_lines_not_entire_pack():
+            mls_not_entire_pack.is_entire_pack = False
 
         created_moves = set()
 
@@ -562,8 +574,12 @@ class StockMoveLine(models.Model):
             if not float_is_zero(ml.quantity_product_uom, precision_digits=precision) and ml.move_id and not ml.move_id._should_bypass_reservation(ml.location_id):
                 self.env['stock.quant']._update_reserved_quantity(ml.product_id, ml.location_id, -ml.quantity_product_uom, lot_id=ml.lot_id, package_id=ml.package_id, owner_id=ml.owner_id, strict=True)
         moves = self.mapped('move_id')
+        pickings = self.picking_id
         packages = self.env['stock.package'].browse(self.result_package_id._get_all_package_dest_ids())
         res = super().unlink()
+        # Removing a line can break the entirety of a package it shares with the remaining lines.
+        if mls_not_entire_pack := pickings.move_line_ids._get_lines_not_entire_pack():
+            mls_not_entire_pack.is_entire_pack = False
         if moves:
             # Add with_prefetch() to set the _prefecht_ids = _ids
             # because _prefecht_ids generator look lazily on the cache of move_id
@@ -577,6 +593,10 @@ class StockMoveLine(models.Model):
     def _exclude_requiring_lot(self):
         self.ensure_one()
         return self.move_id.picking_type_id or self.is_inventory or self.lot_id or self.move_id.is_scrap
+
+    def _get_lot_partner(self):
+        self.ensure_one()
+        return self.move_id.picking_id.partner_id
 
     def _action_done(self):
         """ This method is called during a move's `action_done`. It'll actually move a quant from
@@ -669,9 +689,18 @@ class StockMoveLine(models.Model):
 
         # Now, we can actually move the quant.
         ml_ids_to_ignore = OrderedSet()
+
+        # The loop below gathers in strict mode, matching the lot, package and
+        # owner of each move line exactly: only those quants can ever be read
+        # from the cache, so restrict it to them.
+        packages = mls_todo.package_id | mls_todo.result_package_id
         quants_cache = self.env['stock.quant']._get_quants_by_products_locations(
             mls_todo.product_id, mls_todo.location_id | mls_todo.location_dest_id,
-            extra_domain=['|', ('lot_id', 'in', mls_todo.lot_id.ids), ('lot_id', '=', False)])
+            extra_domain=[
+                '|', ('lot_id', 'in', mls_todo.lot_id.ids), ('lot_id', '=', False),
+                '|', ('package_id', 'in', packages.ids), ('package_id', '=', False),
+                '|', ('owner_id', 'in', mls_todo.owner_id.ids), ('owner_id', '=', False),
+            ])
 
         # Prepare package history records before any actual move
         if not self.env.context.get('ignore_dest_packages'):
@@ -680,7 +709,14 @@ class StockMoveLine(models.Model):
                 self.env['stock.package.history'].create(package_history_vals)
 
         moves_to_check_pack = set()
+        affected_package_ids = set()
+
         for ml in mls_todo.with_context(quants_cache=quants_cache):
+            if ml.package_id:
+                package_path = ml.package_id.parent_path.split('/')[:-1]
+                if ml.package_id == ml.result_package_id:
+                    package_path = package_path[:-1]
+                affected_package_ids.update(map(int, package_path))
             # if this move line is force assigned, unreserve elsewhere if needed
             ml._synchronize_quant(-ml.quantity_product_uom, ml.location_id, action="reserved")
             available_qty, in_date = ml._synchronize_quant(-ml.quantity_product_uom, ml.location_id)
@@ -694,8 +730,15 @@ class StockMoveLine(models.Model):
                     moves_to_check_pack.update(moves_to_check)
             ml_ids_to_ignore.add(ml.id)
 
+            if ml.lot_id and ml.move_id.picking_id.picking_type_id.code == 'outgoing':
+                if partner := ml._get_lot_partner():
+                    ml.lot_id.partner_ids |= partner
+
         if not self.env.context.get('ignore_dest_packages'):
             mls_todo.result_package_id._apply_dest_to_package()
+
+        # Packages whose content was moved out are not supposed to keep their former shipping weight.
+        self.env['stock.package'].browse(affected_package_ids)._reset_shipping_weight_if_empty()
 
         # Reset the reserved quantity as we just moved it to the destination location.
         other_pickings = self.env['stock.move'].browse(moves_to_check_pack).picking_id
@@ -704,8 +747,14 @@ class StockMoveLine(models.Model):
             affected_pickings._check_entire_pack()
 
     def action_send_recall_email(self):
-        partners = self.picking_partner_id
-        if partners:
+        move_lines = self.filtered('picking_partner_id')
+        if move_lines:
+            template = self.env.ref('stock.mail_template_data_stock_picking_recall', raise_if_not_found=False)
+            recalled_lots_dict = {}
+            recalled_products_dict = {}
+            for picking, ml in move_lines.grouped('picking_id').items():
+                recalled_lots_dict[picking.id] = ', '.join(ml.mapped('lot_id.name'))
+                recalled_products_dict[picking.id] = ', '.join(ml.mapped('product_id.display_name'))
             return {
                 'name': _('Send Email'),
                 'type': 'ir.actions.act_window',
@@ -713,10 +762,14 @@ class StockMoveLine(models.Model):
                 'view_mode': 'form',
                 'target': 'new',
                 'context': {
-                    'default_composition_mode': 'mass_mail' if len(partners) > 1 else 'comment',
-                    'default_partner_ids': partners.ids,
+                    'default_composition_mode': 'mass_mail',
+                    'default_partner_ids': move_lines.picking_partner_id.ids,
                     'default_model': 'stock.picking',
-                    'default_res_ids': self.picking_id.ids,
+                    'default_res_ids': move_lines.picking_id.ids,
+                    'default_template_id': template.id if template else False,
+                    'default_use_template': bool(template),
+                    'recalled_lots_dict': recalled_lots_dict,
+                    'recalled_products_dict': recalled_products_dict,
                 }
             }
 
@@ -741,6 +794,17 @@ class StockMoveLine(models.Model):
             self.env['stock.quant']._update_available_quantity(self.product_id, location, -taken_from_untracked_qty, lot_id=False, package_id=package, owner_id=owner, in_date=in_date)
             self.env['stock.quant']._update_available_quantity(self.product_id, location, taken_from_untracked_qty, lot_id=lot, package_id=package, owner_id=owner, in_date=in_date)
         return available_qty, in_date
+
+    def _action_reset_to_progress(self):
+        for ml in self:
+            if not ml.product_id.is_storable or ml.uom_id.is_zero(ml.quantity_product_uom):
+                continue
+            in_date = ml._synchronize_quant(-ml.quantity_product_uom, ml.location_dest_id, lot=ml.lot_id, package=ml.result_package_id)[1]
+            ml._synchronize_quant(ml.quantity_product_uom, ml.location_id, lot=ml.lot_id, in_date=in_date, package=ml.package_id)
+            ml._synchronize_quant(ml.quantity_product_uom, ml.location_id, action="reserved", lot=ml.lot_id, package=ml.package_id)
+
+    def _filter_existing_move_lines_for_dest(self):
+        return self.exists()
 
     def _get_similar_move_lines(self):
         self.ensure_one()
@@ -799,6 +863,14 @@ class StockMoveLine(models.Model):
             subtype_xmlid='mail.mt_note',
         )
 
+    def _get_outdated_candidate_sort_key(self, candidate):
+        """ Prioritise the current picking first, followed by pickings with the latest scheduled date"""
+        return (
+            candidate.picking_id != self.move_id.picking_id,
+            -(candidate.picking_id.scheduled_date or candidate.move_id.date).timestamp()
+            if candidate.picking_id or candidate.move_id else 0,
+            -candidate.id)
+
     def _free_reservation(self, product_id, location_id, quantity, lot_id=None, package_id=None, owner_id=None, ml_ids_to_ignore=None):
         """ When editing a done move line or validating one with some forced quantities, it is
         possible to impact quants that were not reserved. It is therefore necessary to edit or
@@ -816,27 +888,10 @@ class StockMoveLine(models.Model):
 
         # We now have to find the move lines that reserved our now unavailable quantity. We
         # take care to exclude ourselves and the move lines were work had already been done.
-        outdated_move_lines_domain = [
-            ('state', 'not in', ['done', 'cancel']),
-            ('product_id', '=', product_id.id),
-            ('lot_id', '=', lot_id.id if lot_id else False),
-            ('location_id', '=', location_id.id),
-            ('owner_id', '=', owner_id.id if owner_id else False),
-            ('package_id', '=', package_id.id if package_id else False),
-            ('quantity_product_uom', '>', 0.0),
-            ('picked', '=', False),
-            ('id', 'not in', tuple(ml_ids_to_ignore)),
-        ]
+        outdated_move_lines_domain = self._get_outdated_move_lines_domain(
+            product_id, location_id, lot_id, package_id, owner_id, ml_ids_to_ignore)
 
-        # We take the current picking first, then the pickings with the latest scheduled date
-        def current_picking_first(cand):
-            return (
-                cand.picking_id != self.move_id.picking_id,
-                -(cand.picking_id.scheduled_date or cand.move_id.date).timestamp()
-                if cand.picking_id or cand.move_id else 0,
-                -cand.id)
-
-        outdated_candidates = self.env['stock.move.line'].search(outdated_move_lines_domain).sorted(current_picking_first)
+        outdated_candidates = self.env['stock.move.line'].search(outdated_move_lines_domain).sorted(self._get_outdated_candidate_sort_key)
 
         # As the move's state is not computed over the move lines, we'll have to manually
         # recompute the moves which we adapted their lines.
@@ -863,6 +918,19 @@ class StockMoveLine(models.Model):
         move_line_to_unlink.unlink()
         move_to_reassign[::-1]._action_assign()
         return move_to_reassign
+
+    def _get_outdated_move_lines_domain(self, product_id, location_id, lot_id, package_id, owner_id, ml_ids_to_ignore):
+        return [
+            ('state', 'not in', ['done', 'cancel']),
+            ('product_id', '=', product_id.id),
+            ('lot_id', '=', lot_id.id if lot_id else False),
+            ('location_id', '=', location_id.id),
+            ('owner_id', '=', owner_id.id if owner_id else False),
+            ('package_id', '=', package_id.id if package_id else False),
+            ('quantity_product_uom', '>', 0.0),
+            ('picked', '=', False),
+            ('id', 'not in', tuple(ml_ids_to_ignore)),
+        ]
 
     def _get_aggregated_properties(self, move_line=False, move=False):
         move = move or move_line.move_id
@@ -901,13 +969,20 @@ class StockMoveLine(models.Model):
         returns: dictionary {product_id+name+description+uom: {product, name, description, quantity, uom_id}, ...}
         """
         aggregated_move_lines = {}
-
-        # Loops to get backorders, backorders' backorders, and so and so...
         backorders = self.env['stock.picking']
-        pickings = self.picking_id
+        orig_move = self.move_id
+        while orig_move.move_orig_ids:
+            if orig_move.origin_returned_move_id:
+                break
+            orig_move = orig_move.move_orig_ids
+        pickings = orig_move.picking_id
         while pickings.backorder_ids:
             backorders |= pickings.backorder_ids
             pickings = pickings.backorder_ids
+        while pickings.backorder_id and not pickings.backorder_id.batch_id:
+            backorders |= pickings.backorder_id
+            pickings = pickings.backorder_id
+        backorders |= orig_move.picking_id
 
         for move_line in self:
             if kwargs.get('except_package') and move_line.result_package_id:
@@ -920,19 +995,13 @@ class StockMoveLine(models.Model):
                 qty_ordered = None
                 packaging_qty_ordered = None
                 if not kwargs.get('strict'):
-                    qty_ordered = move_line.move_id.product_uom_qty
-                    if backorders:
-                        # Filters on the aggregation key (product, description and uom) to add the
-                        # quantities delayed to backorders to retrieve the original ordered qty.
+                    if not backorders:
+                        qty_ordered = move_line.move_id.product_uom_qty
+                    else:
                         following_move_lines = backorders.move_line_ids.filtered(
                             lambda ml: line_key.startswith(self._get_aggregated_properties(move=ml.move_id)['line_key'])
                         )
-                        qty_ordered += sum(following_move_lines.move_id.mapped('product_uom_qty'))
-                    # Remove the done quantities of the other move lines of the stock move
-                    previous_move_lines = move_line.move_id.move_line_ids.filtered(
-                        lambda ml: line_key.startswith(self._get_aggregated_properties(move=ml.move_id)['line_key']) and ml.id != move_line.id
-                    )
-                    qty_ordered -= sum(m.uom_id._compute_quantity(m.quantity, uom) for m in previous_move_lines)
+                        qty_ordered = sum(following_move_lines.move_id.mapped('product_uom_qty'))
                     packaging_qty_ordered = uom._compute_quantity(qty_ordered, move_line.move_id.packaging_uom_id)
                 aggregated_move_lines[line_key] = {
                     **aggregated_properties,
@@ -943,10 +1012,8 @@ class StockMoveLine(models.Model):
                     'product': move_line.product_id,
                 }
             else:
-                aggregated_move_lines[line_key]['qty_ordered'] += quantity
-                aggregated_move_lines[line_key]['packaging_qty_ordered'] += packaging_quantity
-                aggregated_move_lines[line_key]['quantity'] += quantity
-                aggregated_move_lines[line_key]['packaging_quantity'] += packaging_quantity
+                aggregated_move_lines[line_key]['quantity'] = uom.round(aggregated_move_lines[line_key]['quantity'] + quantity)
+                aggregated_move_lines[line_key]['packaging_quantity'] = move_line.move_id.packaging_uom_id.round(aggregated_move_lines[line_key]['packaging_quantity'] + packaging_quantity)
 
         # Does the same for empty move line to retrieve the ordered qty. for partially done moves
         # (as they are splitted when the transfer is done and empty moves don't have move lines).
@@ -963,10 +1030,15 @@ class StockMoveLine(models.Model):
                 else:
                     to_bypass = True
             aggregated_properties = self._get_aggregated_properties(move=empty_move)
-            line_key = aggregated_properties['line_key']
+            line_key, uom = aggregated_properties['line_key'], aggregated_properties['uom_id']
 
             if not any(aggregated_key.startswith(line_key) for aggregated_key in aggregated_move_lines) and not to_bypass:
                 qty_ordered = empty_move.product_uom_qty
+                if not kwargs.get('except_package'):
+                    relevant_backorder_moves = backorders.move_ids.filtered(
+                        lambda m: m != empty_move and self._get_aggregated_properties(move=m)['line_key'] == line_key
+                    )
+                    qty_ordered += sum(relevant_backorder_moves.mapped('product_uom_qty'))
                 aggregated_move_lines[line_key] = {
                     **aggregated_properties,
                     'quantity': False,
@@ -976,11 +1048,11 @@ class StockMoveLine(models.Model):
                     'product': empty_move.product_id,
                 }
             elif line_key in aggregated_move_lines:
-                aggregated_move_lines[line_key]['qty_ordered'] += empty_move.product_uom_qty
+                aggregated_move_lines[line_key]['qty_ordered'] = uom.round(aggregated_move_lines[line_key]['qty_ordered'] + empty_move.product_uom_qty)
             else:
                 keys = list(filter(lambda key: key.startswith(line_key), aggregated_move_lines))
                 if keys:
-                    aggregated_move_lines[keys[0]]['qty_ordered'] += empty_move.product_uom_qty
+                    aggregated_move_lines[keys[0]]['qty_ordered'] = uom.round(aggregated_move_lines[keys[0]]['qty_ordered'] + empty_move.product_uom_qty)
 
         return aggregated_move_lines
 
@@ -992,19 +1064,7 @@ class StockMoveLine(models.Model):
         history_vals = []
         packages = self.env['stock.package'].browse(self.result_package_id._get_all_package_dest_ids())
         for package in packages:
-            history_vals.append({
-                'location_id': package.location_id.id,
-                'location_dest_id': package.location_dest_id.id,
-                'move_line_ids': [Command.set(package.move_line_ids.filtered(lambda ml: ml.result_package_id == package).ids)],
-                'picking_ids': [Command.set(package.picking_ids.ids)],
-                'package_id': package.id,
-                'package_name': package.complete_name,
-                'parent_orig_id': package.parent_package_id.id,
-                'parent_orig_name': package.parent_package_id.complete_name,
-                'parent_dest_id': package.package_dest_id.id,
-                'parent_dest_name': package.package_dest_id.dest_complete_name,
-                'outermost_dest_id': package.outermost_package_id.id,
-            })
+            history_vals.append(package._get_package_vals())
 
         return history_vals
 
@@ -1124,23 +1184,24 @@ class StockMoveLine(models.Model):
         self.write({'result_package_id': package.id})
         return package
 
-    def _post_put_in_pack_hook(self, package):
-        if package and self.picking_type_id.auto_print_package_label:
-            if self.picking_type_id.package_label_to_print == 'pdf':
-                action = self.env.ref("stock.action_report_package_barcode_small").report_action(package.id, config=False)
-            elif self.picking_type_id.package_label_to_print == 'zpl':
-                action = self.env.ref("stock.label_package_template").report_action(package.id, config=False)
-            if action:
-                action.update({'close_on_report_download': True})
-                clean_action(action, self.env)
-                return action
-        return package
+    def _post_put_in_pack_hook(self, packages):
+        if packages and self.picking_type_id.auto_print_package_label:
+            print_format = self.picking_type_id.package_label_to_print
+            if print_format in ('pdf', 'zpl'):
+                action = self.env['stock.package.label.layout']._process_package_labels(packages, print_format)
+                if action:
+                    clean_action(action, self.env)
+                    return action
+        return packages
 
     def action_put_in_pack(self, *, package_id=False, package_type_id=False, package_name=False, package_capacity=None):
+        if self.env.context.get('sml_specific_default'):
+            self = self.with_context(clean_context(self.env.context))  # noqa: PLW0642
         move_lines = self
         if package_capacity and package_capacity != self.quantity:
             # Split the move line if `package_capacity` is not equal to its quantity.
-            return move_lines._split_in_chunk(package_capacity, package_type_id, package_id=package_id)
+            splitted_lines = move_lines._split_in_chunk(package_capacity, package_type_id, package_id=package_id)
+            return splitted_lines._post_put_in_pack_hook(splitted_lines.result_package_id)
 
         if self.env.context.get('all_move_line_ids'):
             move_lines = self.env['stock.move.line'].browse(self.env.context['all_move_line_ids'])
@@ -1247,12 +1308,44 @@ class StockMoveLine(models.Model):
         moves = self.picking_id.move_ids.filtered(lambda x: x.product_id == self.product_id)
         return sorted(moves, key=lambda m: m.quantity < m.product_qty, reverse=True)
 
+    @api.model
+    def _prepare_merge_distinct_fields(self):
+        return [
+            'location_dest_id', 'location_id', 'lot_id', 'lot_name', 'move_id', 'owner_id',
+            'package_id', 'picked', 'product_id', 'result_package_id', 'uom_id'
+        ]
+
+    def _merge_lines(self):
+        """ This method will try to sum move lines into a single one.
+        :return: Recordset of move lines passed to this method. If some of them were merged
+        into another existing one, return this one and not the (now unlinked) original.
+        """
+        distinct_fields = self._prepare_merge_distinct_fields()
+        lines_to_unlink = self.env['stock.move.line']  # Move lines to remove after merge.
+        merge_getter = itemgetter(*distinct_fields)
+
+        candidate_lines = self.filtered(lambda m: m.state not in ('done', 'cancel', 'draft'))
+        for __, g in groupby(candidate_lines, key=merge_getter):
+            lines = self.env['stock.move.line'].concat(g)
+            # Merge grouped move lines together.
+            if len(lines) > 1:
+                # Sum all quantity on first move line and delete the others.
+                sum_qty = sum(line.quantity for line in lines)
+                lines[0].quantity = sum_qty
+                lines_to_unlink |= lines[1:]
+
+        if lines_to_unlink:
+            lines_to_unlink.sudo().unlink()
+
+        set_ids = set(self.ids) - set(lines_to_unlink)
+        return self.env['stock.move.line'].browse(set_ids)
+
     def _should_display_put_in_pack_wizard(self, package_id, package_type_id, package_name, from_package_wizard):
         define_package_type = self._should_set_package()
         return define_package_type and not from_package_wizard and (not package_id and not package_type_id and not package_name)
 
     def _should_set_package(self):
-        package_type = self.picking_id.picking_type_id
+        package_type = self.picking_type_id
         return len(package_type) == 1 and package_type.set_package_type
 
     def _split(self, quantity_to_split, package_id):
@@ -1315,16 +1408,7 @@ class StockMoveLine(models.Model):
         if 'active_wave_id' in self.env.context:
             wave = self.env['stock.picking.batch'].browse(self.env.context.get('active_wave_id'))
             return self._add_to_wave(wave)
-        view = self.env.ref('stock.stock_add_to_wave_form')
-        return {
-            'name': _('Add to Wave'),
-            'type': 'ir.actions.act_window',
-            'view_mode': 'form',
-            'res_model': 'stock.add.to.wave',
-            'views': [(view.id, 'form')],
-            'view_id': view.id,
-            'target': 'new',
-        }
+        return self.env['ir.actions.act_window']._for_xml_id('stock.stock_add_to_wave_action_stock_picking')
 
     def _add_to_wave(self, wave=False, description=False):
         """ Detach lines (and corresponding stock move) from a picking to another.
@@ -1340,9 +1424,9 @@ class StockMoveLine(models.Model):
                 'user_id': self.env.context.get('active_owner_id'),
                 'description': description,
             })
-            notification_title = _('The following wave transfer has been created')
+            notification_title = _('The following batch transfer has been created')
         else:
-            notification_title = _('The following wave transfer has been updated')
+            notification_title = _('The following batch transfer has been updated')
         line_by_picking = defaultdict(lambda: self.env['stock.move.line'])
         for line in self:
             line_by_picking[line.picking_id] |= line
@@ -1406,7 +1490,7 @@ class StockMoveLine(models.Model):
                 'message': '%s',
                 'links': [{
                     'label': wave.name,
-                    'url': f'/odoo/wave-transfers/{wave.id}',
+                    'url': f'/odoo/batch-transfers/{wave.id}',
                 }],
                 'sticky': False,
                 'next': {'type': 'ir.actions.act_window_close'},
@@ -1469,7 +1553,7 @@ class StockMoveLine(models.Model):
         """Extend extra conditions here"""
         return True
 
-    def _is_new_potential_line_extra(self, potential_line):
+    def _is_new_potential_line_extra(self, potential_line, picking_type):
         """Extend extra conditions here"""
         return True
 
@@ -1494,9 +1578,15 @@ class StockMoveLine(models.Model):
                 else:
                     domains.append(Domain('state', '=', 'draft'))
                 if picking_type.batch_group_by_partner:
-                    domains.append(Domain('picking_ids.partner_id', 'in', lines.move_id.partner_id.ids))
+                    partner_ids = lines.move_partner_id.ids
+                    if any(not line.move_partner_id for line in lines):
+                        partner_ids += [False]
+                    domains.append(Domain('picking_ids.partner_id', 'in', partner_ids))
                 if picking_type.batch_group_by_destination:
-                    domains.append(Domain('picking_ids.partner_id.country_id', 'in', lines.move_id.partner_id.country_id.ids))
+                    country_ids = lines.move_partner_id.country_id.ids
+                    if any(not line.move_partner_id.country_id for line in lines):
+                        country_ids += [False]
+                    domains.append(Domain('picking_ids.partner_country_id', 'in', country_ids))
                 if picking_type.batch_group_by_src_loc:
                     domains.append(Domain('picking_ids.location_id', 'in', lines.location_id.ids))
                 if picking_type.batch_group_by_dest_loc:
@@ -1539,6 +1629,7 @@ class StockMoveLine(models.Model):
                         or (picking_type.wave_group_by_product and line.product_id != wave.move_line_ids.product_id) \
                         or (picking_type.wave_group_by_category and line.product_id.categ_id != wave.move_line_ids.product_id.categ_id) \
                         or (picking_type.wave_group_by_location and waves_nearest_parent_locations[wave] != nearest_parent_locations[line].id) \
+                        or (picking_type.wave_group_by_date and not picking_type._validate_line_date_for_wave(line, wave)) \
                         or not line._is_potential_existing_wave_extra(wave):
                             continue
 
@@ -1586,18 +1677,6 @@ class StockMoveLine(models.Model):
                 ('batch_id', '=', False),
                 ('batch_id.is_wave', '=', False),
             ])]
-            if picking_type.batch_group_by_partner:
-                domains.append(Domain('move_id.partner_id', 'in', lines.move_id.partner_id.ids))
-            if picking_type.batch_group_by_destination:
-                domains.append(Domain('move_id.partner_id.country_id', 'in', lines.move_id.partner_id.country_id.ids))
-            if picking_type.batch_group_by_src_loc:
-                domains.append(Domain('location_id', 'in', lines.location_id.ids))
-            if picking_type.batch_group_by_dest_loc:
-                domains.append(Domain('location_dest_id', 'in', lines.location_dest_id.ids))
-            if picking_type.wave_group_by_product:
-                domains.append(Domain('product_id', 'in', lines.product_id.ids))
-            if picking_type.wave_group_by_category:
-                domains.append(Domain('product_id.categ_id', 'in', lines.product_id.categ_id.ids))
             if picking_type.wave_group_by_location:
                 domains.append(Domain('location_id', 'child_of', picking_type.wave_location_ids.ids))
             domains = lines._get_potential_new_waves_extra_domain(domains, picking_type)
@@ -1628,7 +1707,8 @@ class StockMoveLine(models.Model):
                     or (picking_type.wave_group_by_product and line.product_id != potential_line.product_id) \
                     or (picking_type.wave_group_by_category and line.product_id.categ_id != potential_line.product_id.categ_id) \
                     or (picking_type.wave_group_by_location and lines_nearest_parent_locations[potential_line] != nearest_parent_locations[line].id)  \
-                    or not line._is_new_potential_line_extra(potential_line):
+                    or (picking_type.wave_group_by_date and not picking_type._validate_line_date_for_wave(line, potential_line)) \
+                    or not line._is_new_potential_line_extra(potential_line, picking_type):
                         continue
 
                     line_to_lines[line].add(potential_line.id)
@@ -1699,6 +1779,11 @@ class StockMoveLine(models.Model):
             description_items.append(self.product_id.categ_id.complete_name)
         if self.picking_type_id.wave_group_by_location:
             description_items.append(nearest_parent_location.complete_name)
+        if self.picking_type_id.wave_group_by_date:
+            if self.picking_type_id.wave_date_granularity == 'day':
+                description_items.append(format_date(self.env, self.date))
+            elif self.picking_type_id.wave_date_granularity == 'week':
+                description_items.append(_('Week %d', self.date.date().isocalendar().week))
 
         description = ', '.join(description_items)
         return description

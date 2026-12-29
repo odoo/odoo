@@ -4,7 +4,7 @@ import { PaymentPage } from "@pos_self_order/app/pages/payment_page/payment_page
 import { setupSelfPosEnv, getFilledSelfOrder } from "../utils";
 import { definePosSelfModels } from "../data/generate_model_definitions";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
-import { advanceTime } from "@odoo/hoot-mock";
+import { advanceTime, animationFrame } from "@odoo/hoot-mock";
 
 definePosSelfModels();
 
@@ -210,4 +210,37 @@ describe("startPayment", () => {
 
         expect(paymentCashMachine.payment_interface.hasBeenCancelled).toBe(true);
     });
+
+    test("sends the signed partner of the order to the backend", async () => {
+        const { store, paymentNoProvider } = await setupPaymentPage();
+        const signedPartnerId = "7-0123456789abcdef";
+        const connectedData = store.models.connectNewData({
+            "res.partner": [{ id: signedPartnerId, name: "Demo User" }],
+        });
+        store.currentOrder.partner_id = connectedData["res.partner"][0];
+
+        let sentOrder;
+        onRpc("/kiosk/payment/1/kiosk", async (request) => {
+            const { params } = await request.json();
+            sentOrder = params.order;
+            return true;
+        });
+        await clickPaymentMethod(paymentNoProvider);
+
+        expect(store.paymentError).toBe(false);
+        expect(sentOrder.partner_id).toBe(signedPartnerId);
+    });
+});
+
+test("shows Back on method selection and Back with Retry in the footer after a failure", async () => {
+    const { paymentExternalQrWithError } = await setupPaymentPage();
+
+    expect(".o_self_footer button:text(Back)").toHaveCount(1);
+    expect(".o_self_footer button:text(Retry)").toHaveCount(0);
+
+    await clickPaymentMethod(paymentExternalQrWithError);
+    await animationFrame();
+
+    expect(".o_self_footer button:text(Back)").toHaveCount(1);
+    expect(".o_self_footer button:text(Retry)").toHaveCount(1);
 });

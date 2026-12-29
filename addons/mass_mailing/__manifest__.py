@@ -75,7 +75,7 @@
             ('remove', 'web/static/fonts/fonts.scss'),
             'mass_mailing/static/src/builder/**/*',
             'mass_mailing/static/src/snippets/**/*.xml',
-            ('remove', 'mass_mailing/static/src/builder/**/*.inside.scss'),
+            ('remove', 'mass_mailing/static/src/builder/**/*.inside.css'),
         ],
         # Minimal assets for mass_mailing isolated iframes from web.
         'mass_mailing.assets_iframe_helpers': [
@@ -91,11 +91,22 @@
             'web/static/src/scss/animation.scss',
             'web/static/src/scss/mimetypes.scss',
             'web/static/src/scss/ui.scss',
+            'web/static/src/core/utils/text_overflow.css',
         ],
         # Minimal assets for theme selector iframe
         'mass_mailing.assets_iframe_theme_selector': [
             ('include', 'mass_mailing.assets_iframe_helpers'),
+            'html_editor/static/src/scss/css_variables.scss',
+            'html_builder/static/src/scss/css_variables.css',
             'mass_mailing/static/src/themes/iframe_assets/**/*',
+        ],
+        # Assets for theme selector template preview shadowdom
+        'mass_mailing.assets_theme_selector_template_shadowdom': [
+            'mass_mailing/static/src/fields/template_preview_field/theme_selector_template_preview/**/*.shadowdom.css'
+        ],
+        # Assets for mailing template kanban card shadowdom
+        'mass_mailing.assets_mailing_template_kanban_card_shadowdom': [
+            'mass_mailing/static/src/fields/template_preview_field/mailing_template_kanban_card/**/*.shadowdom.css'
         ],
         # Common style for mass_mailing mail iframes.
         'mass_mailing.assets_iframe_style_base': [
@@ -104,14 +115,12 @@
             'html_editor/static/src/scss/html_editor.frontend.scss',
             'html_editor/static/src/scss/base_style.scss',
 
-            ('after', 'web/static/lib/bootstrap/scss/_maps.scss', 'mass_mailing/static/src/scss/mass_mailing.ui.scss'),
-
             'html_builder/static/src/scss/background.scss',
 
             ('include', 'mass_mailing.assets_mail_themes'),
-            'mass_mailing/static/src/scss/mass_mailing_mail.scss',
             'mass_mailing/static/src/iframe_assets/**/*',
             'mass_mailing/static/src/snippets/**/*.scss',
+            'mass_mailing/static/src/snippets/**/*.css',
         ],
         # Complete style assets required to view the mail content.
         # convert_inline ONLY uses this and inline styles.
@@ -133,14 +142,19 @@
             ('include', 'html_editor.assets_editor'),
             ('include', 'html_builder.assets_inside_builder_iframe'),
             ('include', 'mass_mailing.assets_iframe_style_base'),
-            'mass_mailing/static/src/builder/**/*.inside.scss'
+            'html_editor/static/src/scss/css_variables.scss',
+            'html_builder/static/src/scss/css_variables.css',
+            'mass_mailing/static/src/builder/**/*.inside.css',
+        ],
+        'mass_mailing.assets_mail_clients': [
+            'mass_mailing/static/src/mail_clients_css/mass_mailing_mail.css',
         ],
         'mass_mailing.iframe_add_dialog': [
             ('include', 'html_builder.iframe_add_dialog'),
             'mass_mailing/static/src/builder/snippet_viewer/*.scss',
         ],
         'mass_mailing.mailing_assets': [
-            'mass_mailing/static/src/scss/mailing_portal.scss',
+            'mass_mailing/static/src/scss/mailing_portal.css',
             'mass_mailing/static/src/interactions/subscribe.js',
             'mass_mailing/static/src/xml/mailing_portal_subscription_blocklist.xml',
             'mass_mailing/static/src/xml/mailing_portal_subscription_feedback.xml',
@@ -154,23 +168,27 @@
             'mass_mailing/static/src/views/format_utils.js',
             'mass_mailing/static/src/views/fields/**/*',
             'mass_mailing/static/src/views/mailing_filter*/**/*.js',
+            'mass_mailing/static/src/views/mailing_template_kanban_view/**/*',
+            'mass_mailing/static/src/convert_inline/**/*',
             'mass_mailing/static/src/editor/**/*',
             'mass_mailing/static/src/fields/**/*',
             'mass_mailing/static/src/themes/*',
+            'mass_mailing/static/src/utils/**/*',
             'mass_mailing/static/src/themes/theme_selector/**/*',
             'mass_mailing/static/src/iframe/**/*',
-            'mass_mailing/static/src/scss/mass_mailing.scss',
-            'mass_mailing/static/src/scss/mass_mailing_mobile.scss',
-            'mass_mailing/static/src/scss/mass_mailing_mobile_preview.scss',
+            'mass_mailing/static/src/scss/mass_mailing.css',
+            'mass_mailing/static/src/scss/mass_mailing_mobile.css',
             'mass_mailing/static/src/js/tours/**/*',
             # Don't include dark mode files in light mode
-            ('remove', 'mass_mailing/static/src/**/*.dark.scss'),
+            ('remove', 'mass_mailing/static/src/**/*.dark.css'),
+            # Don't include shadowdom specific style
+            ('remove', 'mass_mailing/static/src/**/*.shadowdom.css'),
         ],
         'web.assets_backend_lazy': [
             'mass_mailing/static/src/views/mass_mailing_subscription_graph_renderer.js',
         ],
         'web.assets_web_dark': [
-            'mass_mailing/static/src/**/*.dark.scss',
+            'mass_mailing/static/src/**/*.dark.css',
         ],
         'mass_mailing.assets_mail_themes': [
             'mass_mailing/static/src/scss/themes/**/*',

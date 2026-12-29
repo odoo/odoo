@@ -8,10 +8,10 @@ from odoo.http import request, route
 from odoo.tools import consteq
 from odoo.tools.image import image_data_uri
 
-from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.controllers.portal import PaymentPortal
 from odoo.addons.sale.controllers.portal import CustomerPortal
 from odoo.addons.website_sale.controllers.main import WebsiteSale
+from odoo.addons.website_sale.models.website import CART_SESSION_CACHE_KEY
 
 
 class Cart(PaymentPortal):
@@ -30,6 +30,7 @@ class Cart(PaymentPortal):
             return request.redirect("/web/login")
 
         order_sudo = request.cart
+        cart_revived = False
 
         values = {}
         if id and access_token:
@@ -38,40 +39,38 @@ class Cart(PaymentPortal):
                 abandoned_order.access_token, access_token
             ):  # wrong token (or SO has been deleted)
                 raise NotFound
-            if abandoned_order.state not in (
-                "draft",
-                "sent",
-            ) or abandoned_order.get_portal_last_transaction().state in {
-                "pending",
-                "authorized",
-                "done",
-            }:  # abandoned cart already finished, or has an ongoing/confirmed transaction
+            if (
+                abandoned_order.state != "draft"
+                or abandoned_order.get_portal_last_transaction().state
+                in {"pending", "authorized", "done"}
+            ):  # abandoned cart already finished, or has an ongoing/confirmed transaction
                 values.update({"abandoned_proceed": True})
-            elif not request.session.get("sale_order_id"):
-                request.session["sale_order_id"] = abandoned_order.id
-                request.cart = abandoned_order
-                order_sudo = abandoned_order
-            elif abandoned_order.id != request.session.get("sale_order_id"):
-                abandoned_order.order_line.write({"order_id": request.session["sale_order_id"]})
+            elif not request.session.get(CART_SESSION_CACHE_KEY):
+                request.session[CART_SESSION_CACHE_KEY] = abandoned_order.id
+                abandoned_order._cleanup_cart(force_update_checks=True)
+                return request.redirect("/shop/cart")
+            elif abandoned_order.id != request.session.get(CART_SESSION_CACHE_KEY):
+                abandoned_order.order_line.write({
+                    "order_id": request.session[CART_SESSION_CACHE_KEY]
+                })
                 abandoned_order.action_cancel()
+                cart_revived = True
 
         values.update({
             "website_sale_order": order_sudo,
             "date": fields.Date.context_today(self),
-            "suggested_products": [],
         })
         if order_sudo:
-            order_sudo.order_line.filtered(
-                lambda sol: sol.product_id and not sol.product_id.active
-            ).unlink()
-            values["suggested_products"] = order_sudo._cart_accessories()
+            order_sudo._cleanup_cart(force_update_checks=cart_revived)
             values.update(self._get_express_shop_payment_values(order_sudo))
             if self.env.website.google_analytics_key:
                 values["cart_tracking_info"] = order_sudo._get_order_tracking_info()
+        # Rendered in the page for the first load of the `cart` service, see `/shop/cart/data`.
+        # Its alerts are only cleared once the page rendered them, see `website_sale.cart`.
+        values["cart_data"] = order_sudo._get_cart_data(clear_alerts=False)
 
         values.update(self.env.website._get_checkout_step_values("/shop/cart", order_sudo))
         values.update(self._cart_values(**post))
-        values.update(self._prepare_order_history())
         return request.render("website_sale.cart", values)
 
     def _cart_values(self, **_post):
@@ -97,6 +96,9 @@ class Cart(PaymentPortal):
         product_custom_attribute_values=None,
         no_variant_attribute_value_ids=None,
         linked_products=None,
+        skip_order_alert=False,
+        render_shorter_cart_summary=False,
+        with_cart_data=False,
         **kwargs,
     ):
         """Add a product to the shopping cart.
@@ -114,11 +116,18 @@ class Cart(PaymentPortal):
             of `product.template.attribute.value` ids.
         :param list linked_products: A list of objects representing additional products linked to
             the product added to the cart. Can be combo item or optional products.
+        :param bool skip_order_alert: Whether to not store the warning on the order when it can't
+            be attached to a line, e.g. when the customer is not redirected to the cart page.
+        :param bool render_shorter_cart_summary: Whether to render the shorter cart summary, e.g.
+            when adding a product to an empty cart from the cart page.
+        :param bool with_cart_data: Whether to return the updated cart data, as returned by
+            `/shop/cart/data`, e.g. when adding from the cart page.
         :param dict kwargs: Optional data. This parameter is not used here.
         :return: The values
         :rtype: dict
         """
         order_sudo = request.cart or self.env.website._create_cart()
+        order_sudo._check_not_partially_paid()  # Prevent modifying the cart if it's partially paid
         # Do not allow float values in ecommerce by default
         quantity = (quantity and int(quantity)) or 1
 
@@ -132,15 +141,50 @@ class Cart(PaymentPortal):
                 )
             )
         if not product or not product._is_add_to_cart_allowed():
-            raise UserError(
-                self.env._("The given product does not exist therefore it cannot be added to cart.")
+            raise UserError(self._get_product_user_error(product))
+
+        if kwargs.pop("combo_item_id", None):
+            raise UserError(self.env._("You cannot add a combo item separately from its combo."))
+
+        if kwargs.pop("linked_line_id", None):
+            raise UserError(self.env._("Linked lines must be added to the cart with their parent."))
+
+        def check_selected_combo_items(combo_product, linked_products):
+            combo_item_products = [
+                linked_product
+                for linked_product in linked_products or []
+                if (
+                    linked_product.get("combo_item_id")
+                    and linked_product.get("parent_product_template_id")
+                    == combo_product.sudo().product_tmpl_id.id
+                )
+            ]
+            combos_sudo = combo_product.sudo().product_tmpl_id.combo_ids
+            selected_combos_sudo = (
+                request
+                .env["product.combo.item"]
+                .sudo()
+                .browse([combo_item["combo_item_id"] for combo_item in combo_item_products])
+                .combo_id
             )
+            if len(combo_item_products) != len(combos_sudo) or set(selected_combos_sudo.ids) != set(
+                combos_sudo.ids
+            ):
+                raise UserError(
+                    self.env._(
+                        "The number of selected combo items must match the number of available"
+                        " combo choices."
+                    )
+                )
+
+        if product.sudo().type == "combo":
+            check_selected_combo_items(product, linked_products)
 
         added_qty_per_line = {}
         values = order_sudo.with_context(skip_cart_verification=True)._cart_add(
             product_id=product_id,
             quantity=quantity,
-            uom_id=uom_id,
+            uom_id=uom_id if product.type != "combo" else None,
             product_custom_attribute_values=product_custom_attribute_values,
             no_variant_attribute_value_ids=no_variant_attribute_value_ids,
             **kwargs,
@@ -156,9 +200,15 @@ class Cart(PaymentPortal):
 
         if linked_products and values["line_id"]:
             for product_data in linked_products:
+                # Do not allow float values in ecommerce by default
+                product_data["quantity"] = (
+                    product_data["quantity"] and int(product_data["quantity"])
+                ) or 1
                 product_sudo = (
                     self.env["product.product"].sudo().browse(product_data["product_id"]).exists()
                 )
+                if product_sudo.type == "combo":
+                    check_selected_combo_items(product_sudo, linked_products)
                 if product_data["quantity"] and (
                     not product_sudo
                     or (
@@ -168,16 +218,14 @@ class Cart(PaymentPortal):
                         and not product_data.get("combo_item_id")
                     )
                 ):
-                    raise UserError(
-                        self.env._(
-                            "The given product does not exist therefore it cannot be added to cart."
-                        )
-                    )
+                    raise UserError(self._get_product_user_error(product_sudo))
 
                 product_values = order_sudo.with_context(skip_cart_verification=True)._cart_add(
                     product_id=product_data["product_id"],
                     quantity=product_data["quantity"],
-                    uom_id=product_data.get("uom_id"),
+                    uom_id=product_data.get("uom_id")
+                    if (product_sudo.type != "combo" and not product_data.get("combo_item_id"))
+                    else None,
                     product_custom_attribute_values=product_data["product_custom_attribute_values"],
                     no_variant_attribute_value_ids=[
                         int(value_id) for value_id in product_data["no_variant_attribute_value_ids"]
@@ -220,14 +268,31 @@ class Cart(PaymentPortal):
             warning = changed_reason
             values["quantity"] = updated_line.product_uom_qty
 
+        optional_combo_lines = order_sudo.env["sale.order.line"]
+        for linked_product_data in linked_products or []:
+            if not linked_product_data.get("combo_item_id"):
+                optional_line = order_sudo.env["sale.order.line"].browse(
+                    line_ids.get(linked_product_data["product_template_id"])
+                )
+                if optional_line.product_type == "combo":
+                    optional_combo_lines |= optional_line
+                    if order_sudo._check_combo_quantities(optional_line):
+                        added_qty_per_line.update({
+                            line.id: optional_line.product_uom_qty
+                            for line in (optional_line + optional_line.linked_line_ids)
+                        })
+                        warning = optional_line.shop_warning
+
         # Recompute delivery prices & other cart stuff (loyalty rewards)
         order_sudo._verify_cart_after_update()
 
         # The validity of a combo product line can only be checked after creating all of its combo
         # item lines.
-        main_product_line = self.env["sale.order.line"].browse(values["line_id"])
+        main_product_line = self.env["sale.order.line"].sudo().browse(values["line_id"])
         if main_product_line.product_type == "combo":
             main_product_line._check_validity()
+        for optional_combo_line in optional_combo_lines:
+            optional_combo_line._check_validity()
 
         positive_added_qty_per_line = {
             line_id: qty for line_id, qty in added_qty_per_line.items() if qty > 0
@@ -240,44 +305,39 @@ class Cart(PaymentPortal):
             notifications.append({"type": "item_added", "data": notification})
 
         if warning:
-            # Store the warning on the order line so the cart page can show its source to the user.
-            (updated_line or order_sudo)._add_warning_alert(warning)
+            if updated_line:
+                # Store the warning on the order line so the cart page can show its source to the
+                # user.
+                updated_line._add_warning_alert(warning)
+            elif not skip_order_alert:
+                # No line to attach the warning to: keep it on the order so that it is shown on the
+                # cart page for flows redirecting there.
+                order_sudo._add_warning_alert(warning)
             notifications.append({"type": "warning", "data": {"warning_message": warning}})
 
+        cart_summary_data = {}
+        if render_shorter_cart_summary and order_sudo.cart_quantity:
+            IrUiView = self.env["ir.ui.view"]
+            cart_summary_data["website_sale.shorter_cart_summary"] = IrUiView._render_template(
+                "website_sale.shorter_cart_summary",
+                {
+                    "website_sale_order": order_sudo,
+                    "show_shorter_cart_summary": True,
+                    **self._get_express_shop_payment_values(order_sudo),
+                    **self.env.website._get_checkout_step_values("/shop/cart", order_sudo),
+                },
+            )
+
         return {
-            "cart_quantity": order_sudo.cart_quantity,
+            **self._get_updated_cart_page_values(order_sudo, with_cart_data=with_cart_data),
             "notifications": notifications,
             "quantity": values.pop("quantity", 0),
             "tracking_info": tracking_info,
-            "currency": order_sudo.currency_id.name,
+            **cart_summary_data,
         }
 
-    @route(
-        route="/shop/cart/quick_add", type="jsonrpc", auth="user", methods=["POST"], website=True
-    )
-    def quick_add(self, product_template_id, product_id, quantity=1.0, **kwargs):
-        values = self.add_to_cart(product_template_id, product_id, quantity=quantity, **kwargs)
-
-        order_sudo = request.cart
-        values.update(self._get_updated_cart_page_values(order_sudo))
-        # If the cart was empty, no cart summary was rendered on the page. However, we just
-        # added a product, so render it now.
-        values["website_sale.shorter_cart_summary"] = self.env.website._render_template(
-            "website_sale.shorter_cart_summary",
-            {
-                "website_sale_order": order_sudo,
-                "show_shorter_cart_summary": True,
-                **self._get_express_shop_payment_values(order_sudo),
-                **self.env.website._get_checkout_step_values("/shop/cart", order_sudo),
-            },
-        )
-        # Products already in the cart should not appear in quick reorder suggestions.
-        # We just added one, so refresh the quick reorder view.
-        values["website_sale.quick_reorder_history"] = self.env.website._render_template(
-            "website_sale.quick_reorder_history",
-            {"website_sale_order": order_sudo, **self._prepare_order_history()},
-        )
-        return values
+    def _get_product_user_error(self, product):  # noqa: ARG002
+        return self.env._("The given product does not exist therefore it cannot be added to cart.")
 
     def _get_express_shop_payment_values(self, order, **_kwargs):
         payment_form_values = CustomerPortal._get_payment_values(
@@ -286,7 +346,7 @@ class Cart(PaymentPortal):
         payment_form_values.update({
             "payment_access_token": payment_form_values.pop("access_token"),  # Rename the key.
             # Do not include delivery related lines
-            "minor_amount": payment_utils.to_minor_currency_units(
+            "minor_amount": self.env["payment.provider"]._to_minor_currency_units(
                 order._get_amount_total_excluding_delivery(), order.currency_id
             ),
             "merchant_name": self.env.website.name,
@@ -299,9 +359,6 @@ class Cart(PaymentPortal):
         provider_sudo = payment_form_values["providers_sudo"][:1]
         if provider_sudo:
             payment_form_values["express_checkout_provider_sudo"] = provider_sudo
-            payment_form_values["payment_method_unknown_id"] = provider_sudo._get_pm_from_code(
-                "unknown"
-            ).id
         if self.env.website.is_public_user():
             payment_form_values["partner_id"] = -1
         return payment_form_values
@@ -324,8 +381,13 @@ class Cart(PaymentPortal):
         :param int|None product_id: product_id of the edited line, only used when line_id
             is falsy
         :params dict kwargs: additional parameters given to _cart_update_line_quantity calls.
+        :return: The update values, with the updated cart data under `cart_data`, as returned by
+            `/shop/cart/data`.
+        :rtype: dict
         """
-        order_sudo = request.cart
+        if order_sudo := request.cart:
+            # Prevent modifying the cart if it's partially paid
+            order_sudo._check_not_partially_paid()
         quantity = int(quantity)  # Do not allow float values in ecommerce by default
 
         # This method must be only called from the cart page BUT in some advanced logic
@@ -336,137 +398,68 @@ class Cart(PaymentPortal):
                 :1
             ].id
 
+        # Combo item lines are updated together with their combo
+        if line_id:
+            target_line = order_sudo.order_line.filtered(lambda sol: sol.id == line_id)
+            if target_line.combo_item_id:
+                return {
+                    "warning": self.env._(
+                        "This product is part of a combo and can't be updated individually."
+                    )
+                }
+
         values = order_sudo._cart_update_line_quantity(line_id, quantity, **kwargs)
-        values.update(self._get_updated_cart_page_values(order_sudo))
-        # Products already in the cart should not appear in quick reorder suggestions.
-        # Since we might have cleared the line (quantity == 0), we need to refresh the view.
-        values["website_sale.quick_reorder_history"] = self.env.website._render_template(
-            "website_sale.quick_reorder_history",
-            {"website_sale_order": order_sudo, **self._prepare_order_history()},
-        )
+        values.update(self._get_updated_cart_page_values(order_sudo, with_cart_data=True))
         return values
 
-    def _get_updated_cart_page_values(self, order_sudo):
-        """Construct the values needed to update the UI after a cart update.
+    def _get_updated_cart_page_values(self, order_sudo, with_cart_data=False):
+        """Return the values needed to update the UI after the cart is modified, e.g. when a
+        product is added or a line is updated.
 
-        :param sale.order order_sudo: The current cart order.
+        :param sale.order order_sudo: The current cart.
+        :param bool with_cart_data: Whether to also return the updated cart data, so that the cart
+            components don't fetch it with another request.
+        :return: The cart's blocking alerts state, quantity, currency name, its `amount` and
+                 `minor_amount` sent with the `cart_amount_changed` event, and if requested the
+                 data of `/shop/cart/data` under `cart_data`.
         :rtype: dict
         """
-        IrUiView = self.env["ir.ui.view"]
-
-        return {
+        values = {
             "cart_has_blocking_alerts": order_sudo._has_blocking_alerts(),
             "cart_quantity": order_sudo.cart_quantity,
             "currency": order_sudo.currency_id.name,
-            "amount": order_sudo.amount_total,
-            "minor_amount": payment_utils.to_minor_currency_units(
-                order_sudo.amount_total, order_sudo.currency_id
-            ),
-            "website_sale.cart_lines": IrUiView._render_template(
-                "website_sale.cart_lines",
-                {
-                    "website_sale_order": order_sudo,
-                    "date": fields.Date.today(),
-                    "suggested_products": order_sudo._cart_accessories(),
-                },
-            ),
-            "website_sale.total": IrUiView._render_template(
-                "website_sale.total", {"website_sale_order": order_sudo, **self._total_values()}
-            ),
-        }
-
-    def _total_values(self):
-        """Pass additional values when rendering the 'website_sale.total' template."""
-        return {}
-
-    def _prepare_order_history(self):
-        """Prepare the order history of the current user.
-
-        The valid order lines of the last 10 confirmed orders are considered and grouped by date. An
-        order line is not valid if:
-
-        - Its product is already in the cart.
-        - It's a combo parent line.
-        - It has an unsellable product.
-        - Its sale is prevented (zero-priced or in a restricted category).
-        - It has an already seen product (duplicate or identical combo).
-
-        The dates are represented by labels like "Today", "Yesterday", or "X days ago".
-
-        :return: The order history, in the format
-                 {'order_history': [{'label': str, 'lines': SaleOrderLine}, ...]}.
-        :rtype: dict
-        """
-
-        def is_same_combo(line1_, line2_):
-            """Check if two combo lines have the same linked product combination."""
-            return line1_.linked_line_ids.product_id.ids == line2_.linked_line_ids.product_id.ids
-
-        # Get the last 10 confirmed orders from the current website user.
-        previous_orders_lines_sudo = (
-            self
-            .env["sale.order"]
-            .sudo()
-            .search(
-                [
-                    ("partner_id", "=", self.env.user.partner_id.id),
-                    ("state", "=", "sale"),
-                    ("website_id", "=", self.env.website.id),
-                ],
-                order="date_order desc",
-                limit=10,
-            )
-            .order_line
-        )
-
-        # Prepare the order history.
-        SaleOrderLineSudo = self.env["sale.order.line"].sudo()
-        cart_lines_sudo = request.cart.order_line if request.cart else SaleOrderLineSudo
-        seen_lines_sudo = SaleOrderLineSudo
-        lines_per_order_date = {}
-        for line_sudo in previous_orders_lines_sudo:
-            # Ignore lines that are combo parents, unsellable, or prevented from sale.
-            product_id = line_sudo.product_id.id
-            if (
-                line_sudo.linked_line_id.product_type == "combo"
-                or not line_sudo._is_sellable()
-                or (
-                    self.env.website.prevent_sale
-                    and self.env.website._prevent_product_sale(
-                        line_sudo.product_id,
-                        line_sudo.product_id._get_combination_info_variant()["price"] == 0,
-                    )
+            "amount": order_sudo.amount_to_pay,
+            "minor_amount": (
+                order_sudo.amount_to_pay
+                and self.env["payment.provider"]._to_minor_currency_units(
+                    order_sudo.amount_to_pay, order_sudo.currency_id
                 )
-            ):
-                continue
-
-            # Ignore lines that are already in the cart or have already been seen.
-            is_combo = line_sudo.product_type == "combo"
-            if any(
-                line.product_id.id == product_id
-                and (not is_combo or is_same_combo(line_sudo, line))
-                for line in cart_lines_sudo + seen_lines_sudo
-            ):
-                continue
-            seen_lines_sudo |= line_sudo
-
-            # Group lines by date.
-            days_ago = (fields.Date.context_today(self) - line_sudo.order_id.date_order.date()).days
-            if days_ago == 0:
-                line_group_label = self.env._("Today")
-            elif days_ago == 1:
-                line_group_label = self.env._("Yesterday")
-            else:
-                line_group_label = self.env._("%s days ago", days_ago)
-            lines_per_order_date.setdefault(line_group_label, SaleOrderLineSudo)
-            lines_per_order_date[line_group_label] |= line_sudo
-
-        # Flatten the line groups to get the final order history.
-        return {
-            "order_history": [
-                {"label": label, "lines": lines} for label, lines in lines_per_order_date.items()
-            ]
+            ),
         }
+        if with_cart_data:
+            values["cart_data"] = order_sudo._get_cart_data()
+        return values
+
+    @route(route="/shop/cart/data", type="jsonrpc", auth="public", website=True)
+    def cart_data(self, from_confirmation_page=False) -> dict:
+        """Return the shared cart data used by the OWL cart components."""
+        if from_confirmation_page:
+            order_sudo = (
+                request.env["sale.order"].sudo().browse(request.session.get("sale_last_order_id"))
+            )
+        else:
+            order_sudo = request.cart
+        return order_sudo._get_cart_data()
+
+    @route(route="/shop/cart/accessories", type="jsonrpc", auth="public", website=True)
+    def cart_accessories(self) -> list[dict]:
+        """Return the accessories suggested for the cart, loaded once the cart is shown."""
+        return request.cart._get_cart_accessories_data()
+
+    @route(route="/shop/cart/order_history", type="jsonrpc", auth="public", website=True)
+    def cart_order_history(self) -> dict:
+        """Return the order history of the customer, loaded when the quick reorder is opened."""
+        return request.cart._get_order_history_data()
 
     def _get_cart_notification_information(self, order, added_qty_per_line):
         """Get the information about the sales order lines to show in the notification.
@@ -492,7 +485,7 @@ class Cart(PaymentPortal):
         if not lines:
             return {}
 
-        show_tax = order.website_id.show_line_subtotals_tax_selection == "tax_included"
+        show_tax = order.website_id.tax_display == "tax_included"
         return {
             "currency_id": order.currency_id.id,
             "lines": [

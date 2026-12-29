@@ -1,6 +1,6 @@
 import { expect, getFixture, test } from "@odoo/hoot";
 import { OfflinePlugin } from "@web/core/offline/offline_plugin";
-import { click, hover, press, queryAllTexts, queryOne } from "@odoo/hoot-dom";
+import { click, press, queryAllTexts, queryOne } from "@odoo/hoot-dom";
 import { animationFrame, runAllTimers } from "@odoo/hoot-mock";
 
 import {
@@ -153,7 +153,7 @@ test("Many2ManyTagsField with and without color on desktop", async () => {
     // Add a tag to second field
     expect("[name=timmy] .o_tag").toHaveCount(0);
     await clickFieldDropdown("timmy");
-    expect("[name='timmy'] .o-autocomplete.dropdown li").toHaveCount(3, {
+    expect(".o-autocomplete--dropdown-menu li").toHaveCount(3, {
         message: "autocomplete dropdown should have 3 entries (2 values + 'Search more...')",
     });
     await clickFieldDropdownItem("timmy", "gold");
@@ -168,8 +168,8 @@ test("Many2ManyTagsField with and without color on desktop", async () => {
 
 test.tags("desktop");
 test("[Offline] Many2ManyTagsField", async () => {
-    const setOffline = mockOffline();
-    onRpc("web_save", () => expect.step(`web_save`));
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
+    onRpc("web_save_offline", () => expect.step(`web_save_offline`));
 
     Partner._fields.partner_ids = fields.Many2many({
         string: "Partner",
@@ -194,7 +194,7 @@ test("[Offline] Many2ManyTagsField", async () => {
     await contains(".o_field_many2many_selection input").click();
     await runAllTimers();
 
-    expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual([
+    expect(queryAllTexts(`.o-autocomplete--dropdown-menu li`)).toEqual([
         "first record",
         "second record",
         "aaa",
@@ -215,7 +215,7 @@ test("[Offline] Many2ManyTagsField", async () => {
 
     await setOffline(true);
     await contains(".o_field_many2many_selection input").click();
-    expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual([
+    expect(queryAllTexts(`.o-autocomplete--dropdown-menu li`)).toEqual([
         "first record",
         "second record",
         "aaa",
@@ -224,10 +224,13 @@ test("[Offline] Many2ManyTagsField", async () => {
     // search Offline
     await contains(".o_field_widget input").edit("record", { confirm: false });
     await runAllTimers();
-    expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual(["first record", "second record"]);
+    expect(queryAllTexts(`.o-autocomplete--dropdown-menu li`)).toEqual([
+        "first record",
+        "second record",
+    ]);
 
     // select the first one
-    await contains(`.dropdown .dropdown-item:contains(first record)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(first record)`).click();
     expect(".o_field_many2many_tags .badge").toHaveCount(1);
     expect(queryAllTexts(".o_field_many2many_tags .badge")).toEqual(["first record"]);
 
@@ -247,12 +250,18 @@ test("[Offline] Many2ManyTagsField", async () => {
     await setOffline(false);
 
     expect(getService(OfflinePlugin).isOffline()).toBe(false);
-    await expect.waitForSteps(["web_save"]); // We sync when the connection returns
+    await expect.waitForSteps([
+        "offline: /web/dataset/call_kw/partner/web_name_search",
+        "offline: /web/dataset/call_kw/partner/web_name_search",
+        "offline: /web/dataset/call_kw/partner/web_read",
+        "offline: /web/dataset/call_kw/partner/web_save",
+        "web_save_offline", // We sync when the connection returns
+    ]);
 });
 
 test.tags("desktop");
 test("[Offline] Many2ManyTagsField autopopulated", async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
 
     Partner._fields.partner_ids = fields.Many2many({
         string: "Partner",
@@ -283,7 +292,8 @@ test("[Offline] Many2ManyTagsField autopopulated", async () => {
     await setOffline(true);
 
     await contains(".o_field_many2many_selection input").click();
-    expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual(["first record", "aaa"]);
+    expect(queryAllTexts(`.o-autocomplete--dropdown-menu li`)).toEqual(["first record", "aaa"]);
+    expect.verifySteps(["offline: /web/dataset/call_kw/partner/web_name_search"]);
 });
 
 test.tags("mobile");
@@ -647,7 +657,7 @@ test("Many2ManyTagsField in a new record on desktop", async () => {
     expect(".o_form_view .o_form_editable").toHaveCount(1);
 
     await clickFieldDropdown("timmy");
-    expect("[name='timmy'] .o-autocomplete.dropdown li").toHaveCount(3);
+    expect(".o-autocomplete--dropdown-menu li").toHaveCount(3);
     await clickFieldDropdownItem("timmy", "gold");
 
     expect(".o_field_many2many_tags .badge").toHaveCount(1);
@@ -708,45 +718,16 @@ test("Many2ManyTagsField: update color", async () => {
 
     // Update the color in readonly => write automatically
     await contains(badgeNode).click();
-    await contains('.o_colorlist button[data-color="1"]').click();
+    await contains(".o_colorlist button.o_colorlist_color_1").click();
     expect(badgeNode).toHaveAttribute("data-color", "1");
 
-    // Update the color in edit => write on save with rest of the record
+    // Update the color in edit => write automatically too
     await contains(badgeNode).click();
-    await contains('.o_colorlist button[data-color="6"]').click();
+    await contains(".o_colorlist button.o_colorlist_color_6").click();
     await animationFrame();
     expect(badgeNode).toHaveAttribute("data-color", "6");
 
-    // TODO POST WOWL GES: commented code below is to make the m2mtags more.
-    // consistent. No color change if edit => discard.
-    // await clickSave();
-
-    expect.verifySteps([
-        { color: 1 },
-        { color: 6 },
-        // { timmy: [[1, 12, { color: 6 }]] },
-    ]);
-
-    /*
-    badgeNode = queryOne(".o_tag.badge"); // need to refresh the reference
-
-    // Update the color in edit without save => we don't go through RPC
-    // so it's not saved and it is lost on discard.
-    await clickEdit();
-    await contains(badgeNode).click();
-    await contains('.o_colorlist button[data-color="8"]').click();
-    await animationFrame();
-    expect(badgeNode).toHaveAttribute("data-color",
-        "8"
-    );
-
-    await clickDiscard();
-
-    expect(badgeNode).toHaveAttribute("data-color",
-        "6"
-    );
-
-    */
+    expect.verifySteps([{ color: 1 }, { color: 6 }]);
 });
 
 test("Many2ManyTagsField without on_tag_click option", async () => {
@@ -973,7 +954,7 @@ test("Many2ManyTagsField: toggle colorpicker multiple times", async () => {
     expect(".o_field_many2many_tags .badge").toHaveAttribute("data-color", "0");
     expect(".o_colorlist").toHaveCount(1);
 
-    await contains('.o_colorlist button[data-color="2"]').click();
+    await contains(".o_colorlist button.o_colorlist_color_2").click();
 
     expect(".o_field_many2many_tags .badge").toHaveAttribute("data-color", "2");
     expect(".o_colorlist").toHaveCount(0);
@@ -1042,10 +1023,8 @@ test("input and remove text without selecting any tag or option on desktop", asy
     await contains(".o_field_many2many_tags input").edit("go", { confirm: false });
     await runAllTimers();
 
-    // ensure no selection
-    await hover(".o-autocomplete--dropdown-item:eq(0)");
-    await hover(".o_form_renderer");
-    await press("Tab");
+    // leave without selecting
+    await contains(".o_form_renderer").click();
 
     // ensure we're not adding any value
     expect(".modal").toHaveCount(0);
@@ -1055,9 +1034,7 @@ test("input and remove text without selecting any tag or option on desktop", asy
     await contains(".o_field_many2many_tags input").clear({ confirm: false });
     await runAllTimers();
 
-    await hover(".o-autocomplete--dropdown-item:eq(0)");
-    await hover(".o_form_renderer");
-    await press("Tab");
+    await contains(".o_form_renderer").click();
 
     expect(".modal").toHaveCount(0);
     expect(".o_field_many2many_tags .badge").toHaveCount(0);
@@ -1368,7 +1345,7 @@ test("Many2ManyTagsField: conditional create/delete attrs on desktop", async () 
     });
     await runAllTimers();
 
-    expect(queryAllTexts(`.o-autocomplete.dropdown li.o_m2o_dropdown_option`)).toEqual([
+    expect(queryAllTexts(`.o-autocomplete--dropdown-menu li.o_m2o_dropdown_option`)).toEqual([
         'Create "Something that does not exist"',
         "Create and edit...",
     ]);
@@ -1384,9 +1361,9 @@ test("Many2ManyTagsField: conditional create/delete attrs on desktop", async () 
     await runAllTimers();
 
     // only Search more option should be available
-    expect(".o-autocomplete.dropdown li.o_m2o_dropdown_option").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu li.o_m2o_dropdown_option").toHaveCount(1);
     expect(
-        ".o-autocomplete.dropdown li.o_m2o_dropdown_option a:contains(Search more...)"
+        ".o-autocomplete--dropdown-menu li.o_m2o_dropdown_option a:contains(Search more...)"
     ).toHaveCount(1);
 
     await clickFieldDropdownItem("partner_ids", "Search more...");
@@ -1400,10 +1377,10 @@ test("Many2ManyTagsField: conditional create/delete attrs on desktop", async () 
     await runAllTimers();
 
     // only Search more option should be available
-    expect(".o-autocomplete.dropdown li.o_m2o_dropdown_option").toHaveCount(1);
-    expect(".o-autocomplete.dropdown li.o_m2o_dropdown_option a:contains(Search more)").toHaveCount(
-        1
-    );
+    expect(".o-autocomplete--dropdown-menu li.o_m2o_dropdown_option").toHaveCount(1);
+    expect(
+        ".o-autocomplete--dropdown-menu li.o_m2o_dropdown_option a:contains(Search more)"
+    ).toHaveCount(1);
 });
 
 test.tags("desktop");
@@ -1551,9 +1528,7 @@ test("Many2ManyTagsField supports 'create' props to be a Boolean on desktop", as
     });
 
     await contains(".o_field_many2many_tags input").click();
-    expect(".o_field_many2many_tags .o-autocomplete--dropdown-menu").toHaveText(
-        "gold\nsilver\nSearch more..."
-    );
+    expect(".o-autocomplete--dropdown-menu").toHaveText("gold\nsilver\nSearch more...");
 });
 
 test.tags("mobile");
@@ -1636,8 +1611,8 @@ test("Many2ManyTagsField with option 'no_quick_create' set to true on desktop", 
         confirm: false,
     });
     await runAllTimers();
-    expect(".o-autocomplete.dropdown li.o_m2o_dropdown_option").toHaveCount(1);
-    expect(".o-autocomplete.dropdown li.o_m2o_dropdown_option").toHaveClass(
+    expect(".o-autocomplete--dropdown-menu li.o_m2o_dropdown_option").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu li.o_m2o_dropdown_option").toHaveClass(
         "o_m2o_dropdown_option_create_edit"
     );
     await clickFieldDropdownItem("timmy", "Create and edit...");
@@ -1691,7 +1666,7 @@ test("Many2ManyTagsField with option 'no_create' set to true on desktop", async 
         confirm: false,
     });
     await runAllTimers();
-    expect(".o-autocomplete.dropdown li.o_m2o_no_result").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu li.o_m2o_no_result").toHaveCount(1);
 });
 
 test.tags("desktop");
@@ -1706,8 +1681,8 @@ test("Many2ManyTagsField with attribute 'can_create' set to false on desktop", a
         confirm: false,
     });
     await runAllTimers();
-    expect(".o-autocomplete.dropdown li.o_m2o_dropdown_option").toHaveCount(0);
-    expect(".o-autocomplete.dropdown li.o_m2o_no_result").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu li.o_m2o_dropdown_option").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu li.o_m2o_no_result").toHaveCount(1);
 });
 
 test.tags("desktop");
@@ -2136,7 +2111,7 @@ test("search typeahead", async () => {
     await contains(".o_field_widget[name=timmy] input").click();
     await runAllTimers();
     expect.verifySteps([]);
-    expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual([
+    expect(queryAllTexts(`.o-autocomplete--dropdown-menu li`)).toEqual([
         "Start typing 3 characters",
         "Search more...",
     ]);
@@ -2144,7 +2119,7 @@ test("search typeahead", async () => {
     await contains(".o_field_widget[name=timmy] input").edit("g", { confirm: false });
     await runAllTimers();
     expect.verifySteps([]);
-    expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual([
+    expect(queryAllTexts(`.o-autocomplete--dropdown-menu li`)).toEqual([
         "Start typing 3 characters",
         'Create "g"',
         "Create and edit...",
@@ -2154,7 +2129,7 @@ test("search typeahead", async () => {
     await contains(".o_field_widget[name=timmy] input").edit("go", { confirm: false });
     await runAllTimers();
     expect.verifySteps([]);
-    expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual([
+    expect(queryAllTexts(`.o-autocomplete--dropdown-menu li`)).toEqual([
         "Start typing 3 characters",
         'Create "go"',
         "Create and edit...",
@@ -2164,7 +2139,7 @@ test("search typeahead", async () => {
     await contains(".o_field_widget[name=timmy] input").edit("gol", { confirm: false });
     await runAllTimers();
     expect.verifySteps(["web_name_search"]);
-    expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual([
+    expect(queryAllTexts(`.o-autocomplete--dropdown-menu li`)).toEqual([
         "gold",
         'Create "gol"',
         "Create and edit...",
@@ -2316,7 +2291,7 @@ test("many2many_tags widget enforces limit in desktop form view", async () => {
     expect("article.o_kanban_record:contains('gold')").toHaveCount(1); // New screen with list of tags
 
     // When coming back we should see all tags
-    await click(".modal-header button[data-icon='west']");
+    await click(".modal-header button[data-icon='arrow_back']");
     expect(".o_field_many2many_tags .o_tag").toHaveCount(4);
 });
 
@@ -2344,4 +2319,58 @@ test("many2many_tags limit and edit color on click", async () => {
     await contains("[name=timmy] .o_tag").click();
     expect(".o_colorlist").toHaveCount(1);
     expect(".o_field_many2many_tags .o_tag").toHaveCount(3); // Clicking on a tag should also expand all tags
+});
+
+test("Opening many2many_tags in x2many safely retains pending changes", async () => {
+    Partner._views = {
+        form: `<form><field name="name"/></form>`,
+    };
+
+    onRpc("get_formview_id", () => false);
+    onRpc("web_read", ({ model }) => {
+        expect.step(`web_read ${model}`);
+    });
+    onRpc("web_save", ({ model }) => {
+        expect.step(`web_save ${model}`);
+    });
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="turtles">
+                    <list editable="bottom">
+                        <field name="partner_ids" widget="many2many_tags" options="{'on_tag_click': 'open_form'}"/>
+                        <field name="name"/>
+                    </list>
+                </field>
+            </form>`,
+    });
+
+    expect.verifySteps(["web_read partner"]);
+    expect(queryAllTexts(".o_data_row:eq(0) .o_field_widget[name=partner_ids] .o_tag")).toEqual([
+        "second record",
+        "aaa",
+    ]);
+
+    await contains(".o_data_row:eq(0) .o_data_cell[name=name]").click();
+    await contains(".o_data_row:eq(0) .o_field_widget[name=name] input").edit("dirty turtle");
+
+    await contains(".o_data_row:eq(0) .o_data_cell[name=partner_ids]").click();
+    await contains(".o_tag").click();
+    expect(".o_dialog").toHaveCount(1);
+    expect.verifySteps(["web_read partner"]);
+
+    await contains(".o_dialog .o_field_widget[name=name] input").edit("new tag name");
+    await contains(".o_dialog footer .o_form_button_save").click();
+    expect(".o_dialog").toHaveCount(0);
+    expect.verifySteps(["web_save partner", "web_read turtle"]);
+
+    expect(".o_data_row:eq(0) .o_field_widget[name=name] input").toHaveValue("dirty turtle");
+    expect(queryAllTexts(".o_data_row:eq(0) .o_field_widget[name=partner_ids] .o_tag")).toEqual([
+        "new tag name",
+        "aaa",
+    ]);
 });

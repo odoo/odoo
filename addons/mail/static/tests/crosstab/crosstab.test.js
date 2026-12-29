@@ -1,7 +1,9 @@
+import { BusPlugin } from "@bus/services/bus_plugin";
 import {
     click,
-    contains,
+    contains as mailContains,
     defineMailModels,
+    hover,
     insertText,
     openDiscuss,
     start,
@@ -9,11 +11,13 @@ import {
     triggerHotkey,
     MENU_ACTIVE_IDS,
 } from "@mail/../tests/mail_test_helpers";
+import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
 import { describe, expect, setInputFiles, test } from "@odoo/hoot";
-import { press } from "@odoo/hoot-dom";
+import { press, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { mockDate } from "@odoo/hoot-mock";
 
-import { Command, getService, mockService, serverState } from "@web/../tests/web_test_helpers";
+import { Command, getService, serverState } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -25,12 +29,12 @@ test("Messages are received cross-tab", async () => {
     const env2 = await start({ asTab: true, waitUntilSubscribe: false });
     await openDiscuss(channelId, { target: env1 });
     await openDiscuss(channelId, { target: env2 });
-    await contains(`${env1.selector} .o-mail-Thread:contains('Welcome to #General!')`); // wait for loaded and focus in input
-    await contains(`${env2.selector} .o-mail-Thread:contains('Welcome to #General!')`); // wait for loaded and focus in input
-    await insertText(`${env1.selector} .o-mail-Composer-input`, "Hello World!");
+    await waitFor(`${env1.selector} .o-mail-Thread:contains('Welcome to #General!'):count(1)`); // wait for loaded and focus in input
+    await waitFor(`${env2.selector} .o-mail-Thread:contains('Welcome to #General!'):count(1)`); // wait for loaded and focus in input
+    await insertTextInComposer(`${env1.selector} .o-mail-Composer`, "Hello World!");
     await press("Enter");
-    await contains(`${env1.selector} .o-mail-Message-content:text('Hello World!')`);
-    await contains(`${env2.selector} .o-mail-Message-content:text('Hello World!')`);
+    await waitFor(`${env1.selector} .o-mail-Message-content:text('Hello World!'):count(1)`);
+    await waitFor(`${env2.selector} .o-mail-Message-content:text('Hello World!'):count(1)`);
 });
 
 test.tags("focus required");
@@ -48,8 +52,8 @@ test("Thread rename", async () => {
         replace: true,
     });
     triggerHotkey("Enter");
-    await contains(`${env2.selector} .o-mail-DiscussContent-threadName[title='Sales']`);
-    await contains(`${env2.selector} .o-mail-NotificationItem:has(:text('Sales'))`);
+    await waitFor(`${env2.selector} .o-mail-DiscussContent-threadName[title='Sales']:count(1)`);
+    await waitFor(`${env2.selector} .o-mail-NotificationItem:has(:text('Sales')):count(1)`);
 });
 
 test.tags("focus required");
@@ -71,8 +75,8 @@ test("Thread description update", async () => {
         }
     );
     triggerHotkey("Enter");
-    await contains(
-        `${env2.selector} .o-mail-DiscussContent-threadDescription[title='The very best channel']`
+    await waitFor(
+        `${env2.selector} .o-mail-DiscussContent-threadDescription[title='The very best channel']:count(1)`
     );
 });
 
@@ -91,18 +95,19 @@ test.skip("Channel subscription is renewed when channel is added from invite", a
         `${later.year}-${later.month}-${later.day} ${later.hour}:${later.minute}:${later.second}`
     );
     await start();
-    mockService("bus_service", {
+    patch(BusPlugin.prototype, {
         forceUpdateChannels() {
             expect.step("update-channels");
+            return super.forceUpdateChannels(...arguments);
         },
     });
     await openDiscuss();
-    await contains(".o-mail-MessagingMenuItem");
+    await waitFor(".o-mail-MessagingMenuItem:count(1)");
     getService("mail.store").fetchStoreData("/discuss/channel/add_members", {
         channel_id: channelId,
         user_ids: [serverState.userId],
     });
-    await contains(".o-mail-MessagingMenuItem", { count: 2 });
+    await waitFor(".o-mail-MessagingMenuItem:count(2)");
     await expect.waitForSteps(["update-channels"]); // FIXME: sometimes 1 or 2 update-channels
 });
 
@@ -120,21 +125,22 @@ test("Adding attachments", async () => {
     await openDiscuss(channelId, { target: env1 });
     await openDiscuss(channelId, { target: env2 });
     const file = new File(["file content"], "test.txt", { type: "text/plain" });
-    await contains(`${env1.selector} .o-mail-Message:contains('Hello world!')`);
-    await contains(`${env2.selector} .o-mail-Message:contains('Hello world!')`);
+    await waitFor(`${env1.selector} .o-mail-Message:contains('Hello world!'):count(1)`);
+    await waitFor(`${env2.selector} .o-mail-Message:contains('Hello world!'):count(1)`);
+    await hover(`${env1.selector} .o-mail-Message`);
     await click(`${env1.selector} .o-mail-Message button[title='Expand']`);
     await click(`${env1.selector} .o-dropdown-item:text('Edit')`);
     await click(`${env1.selector} .o-mail-Message .o-mail-Composer button[title='More Actions']`);
     await click(`${env1.selector} .o_popover button[name='upload-files']`);
     await click(`${env1.selector} .o-mail-Message .o-mail-Composer .o_input_file`);
     await setInputFiles([file]);
-    await contains(
-        `${env1.selector} .o-mail-AttachmentContainer:not(.o-isUploading):contains(test.txt)`
+    await waitFor(
+        `${env1.selector} .o-mail-AttachmentContainer:not(.o-isUploading):contains(test.txt):count(1)`
     );
     await click(`${env1.selector} .o-mail-Message .o-mail-Composer button[data-type='save']`);
 
-    await contains(
-        `${env2.selector} .o-mail-AttachmentContainer:not(.o-isUploading):contains(test.txt)`
+    await waitFor(
+        `${env2.selector} .o-mail-AttachmentContainer:not(.o-isUploading):contains(test.txt):count(1)`
     );
 });
 
@@ -156,10 +162,10 @@ test("Remove attachment from message", async () => {
     const env2 = await start({ asTab: true, waitUntilSubscribe: false });
     await openDiscuss(channelId, { target: env1 });
     await openDiscuss(channelId, { target: env2 });
-    await contains(`${env1.selector} .o-mail-AttachmentCard:has(:text('test.txt'))`);
+    await waitFor(`${env1.selector} .o-mail-AttachmentCard:has(:text('test.txt')):count(1)`);
     await click(`${env2.selector} .o-mail-Attachment-unlink`);
     await click(`${env2.selector} .modal-footer .btn:text('Delete Attachment')`);
-    await contains(`${env1.selector} .o-mail-AttachmentCard:has(:text('test.txt'))`, { count: 0 });
+    await waitForNone(`${env1.selector} .o-mail-AttachmentCard:has(:text('test.txt'))`);
 });
 
 test("Message (hard) delete notification", async () => {
@@ -181,17 +187,19 @@ test("Message (hard) delete notification", async () => {
     });
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
-    await click(".o-mail-MessagingMenuItem [title='Message Actions']");
+    await click(".o-mail-MessageInCard [title='Message Actions']");
     await click(".o-dropdown-item:contains('Bookmark')");
-    await contains("button:has(:text('Notifications'))", { contains: [".badge:text('1')"] });
-    await contains("button:has(:text('Bookmarks'))", { contains: [".badge:text('1')"] });
+    await mailContains("button:has(:text('Notifications'))", { contains: [".badge:text('1')"] });
+    await mailContains("button:has(:text('Bookmarks'))", { contains: [".badge:text('1')"] });
     const [partner] = pyEnv["res.partner"].read(serverState.partnerId);
     pyEnv["bus.bus"]._sendone(partner, "mail.message/delete", {
         message_ids: [messageId],
     });
-    await contains(".o-mail-Message", { count: 0 });
-    await contains("button:has(:text('Notifications'))", { contains: [".badge", { count: 0 }] });
-    await contains("button:has(:text('Bookmarks'))", { count: 0 });
+    await waitForNone(".o-mail-Message");
+    await mailContains("button:has(:text('Notifications'))", {
+        contains: [".badge", { count: 0 }],
+    });
+    await waitForNone("button:has(:text('Bookmarks'))");
 });
 
 test("Mark conversation as read when sole unread message has been deleted", async () => {
@@ -217,7 +225,7 @@ test("Mark conversation as read when sole unread message has been deleted", asyn
     await start();
     // Do not open the conversation so that seen_message_id stays unset.
     await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
-    await contains(".o-mail-NotificationItem-badge");
+    await waitFor(".o-mail-NotificationItem-badge:count(1)");
     pyEnv["mail.message"].unlink(messageId);
-    await contains(".o-mail-NotificationItem-badge", { count: 0 });
+    await waitForNone(".o-mail-NotificationItem-badge");
 });

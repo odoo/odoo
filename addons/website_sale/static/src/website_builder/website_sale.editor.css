@@ -1,0 +1,30 @@
+.o_hb_options_container:has(.o_wsale_products_list_page_options),
+.o_hb_options_container:has(.o_wsale_product_page_options) {
+    > .o_hb_bg_options_container {
+        margin-top: -4px; /* Cancel margin */
+        padding-top: 8px; /* Avoid margin collapse, like bootstrap's pt-2 */
+    }
+    .o_wsale_panel_section_title {
+        color: white;
+    }
+}
+
+.o_wsale_categories_style_label::after {
+    height: calc(var(--o-hb-row-min-height) + var(--o-hb-row-spacing));
+}
+
+/* "Collapse Category Recursive" directly follows "Style". Its connector should
+   only be extended when the "Style" row is visible. The adjacent sibling
+   selector is used to avoid using :has(). */
+.o_hb_row:not(.d-none) + .o_hb_row > .o_wsale_categories_collapse_label::after {
+    --o-hb-row-sublevel-top: calc(-1 * (var(--o-hb-row-min-height) + var(--o-hb-row-spacing)));
+}
+
+.o_wsale_color_preview {
+    width: 1em;
+    height: 1em;
+    border: 1px solid white;
+    display: inline-block;
+    vertical-align: middle;
+    border-radius: 50%;
+}

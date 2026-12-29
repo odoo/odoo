@@ -6,6 +6,8 @@ from datetime import timedelta
 from odoo import api, fields, models, _, Command
 from odoo.fields import Domain
 from odoo.tools import OrderedSet
+from odoo.tools.misc import clean_context
+from odoo.tools.sql import SQL
 from odoo.exceptions import UserError, ValidationError
 
 VALUATION_DICT = {
@@ -52,9 +54,14 @@ class StockMove(models.Model):
         currency_field='company_currency_id',
         string='Remaining Value', compute='_compute_remaining_value')
 
+    origin_company_id = fields.Many2one('res.company', string='Origin Company', compute='_compute_origin_company_id', search='_search_origin_company_id', compute_sudo=True,
+                                        help='Only set if the move is generated from a document belonging to another company')
+    order_partner_id = fields.Many2one('res.partner', compute='_compute_order_partner_id', compute_sql='_compute_sql_order_partner_id', compute_sudo=True,
+                                      help="If the move originates from a document from another company, contains that company's partner, otherwise the move's partner.")
     analytic_account_line_ids = fields.Many2many('account.analytic.line', copy=False)
     account_move_id = fields.Many2one('account.move', 'stock_move_id', copy=False, index="btree_not_null")
-    invoice_line_ids = fields.One2many('account.move.line', 'stock_move_id', 'Invoice Line', index='btree_not_null')
+    invoice_line_ids = fields.One2many('account.move.line', 'stock_move_id', 'Invoice Line')
+    product_value_ids = fields.One2many('product.value', 'move_id', 'Product Value')
 
     def search_remaining_qty(self, operator, value):
         if operator != '=' or not isinstance(value, bool) or value is not True:
@@ -101,10 +108,28 @@ class StockMove(models.Model):
                 continue
             move.is_dropship = move._is_dropshipped() or move._is_dropshipped_returned()
 
-    @api.depends('is_in', 'is_out', 'is_dropship')
+    @api.depends('state', 'move_line_ids')
     def _compute_is_valued(self):
         for move in self:
-            move.is_valued = move.is_in or move.is_out or move.is_dropship
+            move.is_valued = move.is_in or move.is_out
+
+    def _compute_origin_company_id(self):
+        self.origin_company_id = False
+
+    def _search_origin_company_id(self, operator, value):
+        domains = self._get_origin_company_domains(operator, value)
+        if not domains:
+            return Domain.FALSE
+
+        return [('id', 'in', self._search(Domain.OR(domains)))]
+
+    @api.depends('partner_id')
+    def _compute_order_partner_id(self):
+        for move in self:
+            move.order_partner_id = move.partner_id
+
+    def _compute_sql_order_partner_id(self, table):
+        return SQL("%s", table.partner_id)
 
     def _compute_value_manual(self):
         for move in self:
@@ -147,21 +172,26 @@ class StockMove(models.Model):
             else:
                 move.remaining_value = move.remaining_qty * move.standard_price
 
+    @api.depends_context('for_product_value')
+    def _compute_display_name(self):
+        if not self.env.context.get('for_product_value'):
+            return super()._compute_display_name()
+        for move in self:
+            move.display_name = move.reference
+
     def write(self, vals):
         """ Editing the done date of a valued move (to the past or the future) shifts the
         on-hand context of every move in between, so the valuation has to be replayed
         from the earliest impacted date.
         """
         recompute_date = None
-        if vals.get('date'):
+        if vals.get('date') and not self.env.context.get('skip_valuation_replay'):
             new_date = fields.Datetime.to_datetime(vals['date'])
             impacted_moves = self.filtered(lambda m: (m.is_in or m.is_out) and m.date != new_date)
             recompute_date = min([*impacted_moves.mapped('date'), new_date]) if impacted_moves else False
         res = super().write(vals)
         if recompute_date:
             impacted_moves._set_value(recompute_date=recompute_date)
-        if vals.get('value'):
-            self.cogs_aml_ids._set_cogs()
         return res
 
     def _read_group_select(self, table, aggregate_spec):
@@ -193,7 +223,7 @@ class StockMove(models.Model):
 
     def _inverse_value_manual(self):
         for move in self:
-            if move.value_manual == move.value:
+            if move.value_manual == move.value or move.product_id.tracking is None:
                 continue
             self.env['product.value'].create({
                 'move_id': move.id,
@@ -219,39 +249,47 @@ class StockMove(models.Model):
         moves = super()._action_done(cancel_backorder=cancel_backorder)
         moves_out = moves.filtered(lambda m: m.is_out)
         moves_in = moves.filtered(lambda m: m.is_in or m.is_dropship)
-        moves_out._set_value()
-        moves_in._set_value()
-        moves.cogs_aml_ids._set_cogs()
+        moves_out.with_context(no_create_missing=True)._set_value()
+        moves_in.with_context(no_create_missing=True)._set_value()
         moves._create_account_move()
         (moves_in | moves_out).sudo()._create_analytic_move()
         return moves
 
     def _create_account_move(self):
-        """ Create account move for specific location or analytic."""
-        aml_vals_list = []
-        move_to_link = set()
+        """ Create account move for specific location or analytic.
+
+        One account move is created per company and accounting partner, as moves
+        validated together may belong to pickings of different partners or companies.
+        """
+        moves_by_company_partner = defaultdict(lambda: self.env['stock.move'])
         for move in self:
             if move._should_create_account_move():
+                moves_by_company_partner[move.company_id, move._get_partner_id_for_valuation_lines()] |= move
+
+        account_moves = self.env['account.move']
+        for (company, partner_id), moves in moves_by_company_partner.items():
+            aml_vals_list = []
+            for move in moves:
                 aml_vals_list += move._get_account_move_line_vals()
-                move_to_link.add(move.id)
-        if not aml_vals_list:
-            return self.env['account.move']
+            if not aml_vals_list:
+                continue
 
-        move_refs = list(set(self.mapped('reference')))
-        joined_refs = ", ".join(move_refs)
-        if len(joined_refs) > 43:
-            joined_refs = joined_refs[:40] + "..."
+            move_refs = list(set(moves.mapped('reference')))
+            joined_refs = ", ".join(move_refs)
+            if len(joined_refs) > 43:
+                joined_refs = joined_refs[:40] + "..."
 
-        account_move = self.env['account.move'].sudo().create({
-            'ref': joined_refs,
-            'partner_id': self._get_partner_id_for_valuation_lines(),
-            'journal_id': self.company_id.account_stock_journal_id.id,
-            'line_ids': [Command.create(aml_vals) for aml_vals in aml_vals_list],
-            'date': self.env.context.get('force_period_date') or fields.Date.context_today(self),
-        })
-        self.env['stock.move'].browse(move_to_link).account_move_id = account_move.id
-        account_move._post()
-        return account_move
+            account_move = self.env['account.move'].sudo().create({
+                'ref': joined_refs,
+                'partner_id': partner_id,
+                'journal_id': company.account_stock_journal_id.id,
+                'line_ids': [Command.create(aml_vals) for aml_vals in aml_vals_list],
+                'date': self.env.context.get('force_period_date') or fields.Date.context_today(self),
+            })
+            moves.account_move_id = account_move.id
+            account_move._post()
+            account_moves |= account_move
+        return account_moves
 
     def _get_partner_id_for_valuation_lines(self):
         return (self.picking_id.partner_id and self.env['res.partner']._find_accounting_partner(self.picking_id.partner_id).id) or False
@@ -263,28 +301,104 @@ class StockMove(models.Model):
                 move.analytic_account_line_ids += self.env['account.analytic.line'].sudo().create(analytic_line_vals)
 
     def _get_account_move_line_vals(self):
-        if self.location_id.valuation_account_id:
+        src_valuation_account = self.location_id._get_valuation_account(self.company_id)
+        if src_valuation_account:
             debit_acc = self.product_id._get_product_accounts()['stock_valuation']
-            credit_acc = self.location_id.valuation_account_id
+            credit_acc = src_valuation_account
         else:
-            debit_acc = self.location_dest_id.valuation_account_id
+            debit_acc = self.location_dest_id._get_valuation_account(self.company_id)
             credit_acc = self.product_id._get_product_accounts()['stock_valuation']
         value = self.value if self.is_in else -self.value
-        return [{
-            'account_id': credit_acc.id,
+
+        account_move = self.sudo().account_move_id
+        locked = bool(account_move) and bool(account_move.company_id._get_lock_date_violations(
+            account_move.date, sale=False, purchase=False))
+
+        common_vals = {
             'name': self.reference + ' - ' + self.product_id.name,
-            'debit': 0,
-            'credit': value,
             'product_id': self.product_id.id,
-        }, {
-            'account_id': debit_acc.id,
-            'name': self.reference + ' - ' + self.product_id.name,
-            'debit': value,
-            'credit': 0,
-            'product_id': self.product_id.id,
-        }]
+            'stock_move_id': self.id,
+            'move_id': account_move.id,
+        }
+        invoice_lines = self.sudo().invoice_line_ids
+        existing_balance = sum(invoice_lines.filtered(lambda l: l.account_id == credit_acc).mapped('balance'))
+        correction_line_vals = []
+        for account, balance in ((credit_acc, -value - existing_balance), (debit_acc, value + existing_balance)):
+            if self.company_currency_id.is_zero(balance):
+                continue
+            existing_lines = invoice_lines.filtered(lambda l: l.account_id == account)
+            if len(existing_lines) > 1 and credit_acc == debit_acc:
+                # Edge case that would result in updating the same line, resulting with multiple lines with the same balance.
+                existing_lines = existing_lines.filtered(lambda l: l.balance < 0 if balance < 0 else l.balance > 0)
+
+            if not locked and existing_lines:
+                existing_line = existing_lines[-1]
+                existing_line.with_context(check_move_validity=False).write({
+                    **common_vals,
+                    'account_id': account.id,
+                    'balance': existing_line.balance + balance,
+                })
+            else:
+                correction_line_vals.append({**common_vals, 'account_id': account.id, 'balance': balance})
+        return correction_line_vals
+
+    def _update_accounting_entries(self):
+        done_moves = self.filtered(lambda m: m.state == 'done')
+        if not done_moves:
+            # Prevents a lot of checks for no reason.
+            return
+
+        for company, moves in done_moves.grouped('company_id').items():
+            moves = moves.with_company(company)
+            correction_line_vals = []
+            move_ids_to_create = set()
+            for move in moves:
+                if move._should_create_account_move():
+                    if move.account_move_id:
+                        correction_line_vals += move._get_account_move_line_vals()
+                    elif not self.env.context.get('no_create_missing'):
+                        # If previous value was 0, then no line would be existing yet.
+                        move_ids_to_create.add(move.id)
+            if move_ids_to_create:
+                moves_to_create = moves.browse(move_ids_to_create)
+                moves_to_create._create_account_move()
+            moves_with_cogs = moves.filtered('cogs_aml_ids')
+            moves_without_cogs = moves - moves_with_cogs
+            correction_line_vals += moves_with_cogs.cogs_aml_ids._set_cogs()
+            if moves_without_cogs:
+                # If previous value was zero, then no cogs would existing yet.
+                moves_by_invoices = moves_without_cogs._get_moves_by_invoice()
+                locked_cogs_vals, unlocked_cogs_vals = [], []
+                for invoice in moves_by_invoices:
+                    invoice = invoice.with_company(invoice.company_id)
+                    locked = bool(invoice.company_id._get_lock_date_violations(invoice.date, sale=False, purchase=False))
+                    cogs_vals_list = locked_cogs_vals if locked else unlocked_cogs_vals
+                    cogs_vals_list += invoice._get_cogs_lines_vals()
+                # Lines from invoices outside of lock period can be created directly in them. Otherwise, create a correction entry
+                moves.env['account.move.line'].create(unlocked_cogs_vals)
+                correction_line_vals += locked_cogs_vals
+
+            if not correction_line_vals:
+                continue
+
+            refs = list(set(moves.mapped('reference')))
+            if len(refs) > 10:
+                refs = refs[:10] + [self.env._("Others")]
+            justification = self.env._("Valuation correction following a cost change on: %s", refs)
+            correction_move = self.env['account.move'].sudo().with_context(clean_context(self.env.context)).with_company(company).create({
+                'journal_id': company.account_stock_journal_id.id,
+                'date': fields.Date.context_today(self),
+                'ref': justification,
+                'line_ids': [
+                    Command.create(line_vals) for line_vals in correction_line_vals
+                ],
+            })
+            correction_move._post()
 
     def _get_analytic_distribution(self):
+        return {}
+
+    def _get_moves_by_invoice(self):
         return {}
 
     def _get_price_unit(self, product=None, include_consigned=False, include_consumable=False):
@@ -302,8 +416,11 @@ class StockMove(models.Model):
             if not product:
                 raise ValidationError(self.env._('Product should be passed as an argument in order to get the unit price for moves in a kit.'))
             return product.standard_price
-        total_value = sum(m._get_value() if include_consumable else m.value for m in self)
+        total_value = sum(self.mapped('value'))
         if include_consumable:
+            # only consumables lack a stored value; storable moves keep the cost they were valued at
+            # sudo: valuing a consumable reads its landed costs, restricted to inventory administrators
+            total_value = sum(abs(m.value) if m.product_id.is_storable else m.sudo()._get_value() for m in self)
             total_qty = sum(m.uom_id._compute_quantity(m.quantity, m.product_id.uom_id) for m in self)
         elif include_consigned:
             total_qty = sum(m.uom_id._compute_quantity(m.quantity, m.product_id.uom_id) * (-1 if m.is_out else 1) for m in self)
@@ -321,8 +438,46 @@ class StockMove(models.Model):
             from ``recompute_date`` (the earliest impacted date among the moves) through
         :param skip_check: internal flag set while replaying, to only refresh in-move
             values without re-triggering the replay detection below (which would loop).
+        :return: the outgoing moves whose value changed during a valuation replay.
         """
-        moves_already_sold = self.filtered(lambda m: m.is_in and m.remaining_qty != m._get_valued_qty())
+        changed_moves = self.env['stock.move']
+        moves_already_sold_ids = set()
+        avco_in_move_ids = set()
+        for move in self:
+            if not move.is_in or skip_check:
+                continue
+            if move.remaining_qty != move._get_valued_qty():
+                moves_already_sold_ids.add(move.id)
+            elif move.product_id.cost_method == 'average':
+                avco_in_move_ids.add(move.id)
+
+        avco_in_moves = self.browse(avco_in_move_ids)
+        if avco_in_moves:
+            # A single query for every avco in-move at once: in average costing any later
+            # out-move is affected by an earlier in-move's value, regardless of whether it
+            # was the one "consuming" it per the (FIFO-order) remaining_qty bookkeeping.
+            out_moves = self.env['stock.move'].search_fetch(Domain([
+                ('product_id', 'in', avco_in_moves.product_id.ids),
+                ('company_id', 'in', avco_in_moves.company_id.ids),
+                ('is_out', '=', True),
+                ('date', '>', min(avco_in_moves.mapped('date'))),
+            ]), ['product_id', 'date', 'move_line_ids'])
+            out_moves.move_line_ids.fetch(['lot_id'])
+            out_dates_by_product = defaultdict(list)
+            out_dates_by_lot = defaultdict(list)
+            for out_move in out_moves:
+                out_dates_by_product[out_move.product_id.id].append(out_move.date)
+                for lot in out_move.move_line_ids.lot_id:
+                    out_dates_by_lot[lot.id].append(out_move.date)
+            for move in avco_in_moves:
+                if move.product_id.lot_valuated:
+                    out_dates = [d for lot in move.move_line_ids.lot_id for d in out_dates_by_lot[lot.id]]
+                else:
+                    out_dates = out_dates_by_product[move.product_id.id]
+                if any(d > move.date for d in out_dates):
+                    moves_already_sold_ids.add(move.id)
+
+        moves_already_sold = self.browse(moves_already_sold_ids)
         if not recompute_date and not skip_check and moves_already_sold:
             recompute_date = min(self.mapped('date'))
             for move in moves_already_sold:
@@ -334,17 +489,17 @@ class StockMove(models.Model):
                 if oversold_moves:
                     recompute_date = min(recompute_date, *oversold_moves.mapped('date'))
             self._set_value(recompute_date=recompute_date)
-            return
+            return changed_moves
 
-        if recompute_date and any(m.remaining_qty != m._get_valued_qty() or m.is_out for m in self):
+        if recompute_date and (moves_already_sold or any(m.is_out for m in self)):
             self.filtered(lambda m: m.is_in)._set_value(skip_check=True)
-            self.product_id._correct_inventory_valuation(recompute_date)
-            return
+            return self.product_id._correct_inventory_valuation(recompute_date)
 
         self = self.sorted(key=lambda m: (m.date, m.id))  # noqa: PLW0642
         products_to_recompute = set()
         lots_to_recompute = set()
         fifo_qty_already_processed = defaultdict(float)
+        edited_move_ids = OrderedSet()
         for move in self:
             move = move.with_company(move.company_id)
             if not move.is_out or move.product_id.cost_method != 'fifo':
@@ -357,7 +512,8 @@ class StockMove(models.Model):
 
         for move in self:
             move = move.with_company(move.company_id)
-            if move.is_dropship or move.is_in:
+            old_value = move.value
+            if move.is_in:
                 products_to_recompute.add(move.product_id.id)
                 if move.product_id.lot_valuated:
                     if any(not ml.lot_id for ml in move.move_line_ids):
@@ -365,8 +521,9 @@ class StockMove(models.Model):
                             "A lot/serial number is required for product '%s' as it has lot valuation enabled.",
                             move.product_id.display_name))
                     lots_to_recompute.update(move.move_line_ids.lot_id.ids)
-            if move.is_in or move.is_dropship:
                 move.value = move.sudo()._get_value()
+                if old_value != move.value:
+                    edited_move_ids.add(move.id)
                 continue
             # Outgoing moves
             if not move.is_out:
@@ -400,10 +557,14 @@ class StockMove(models.Model):
                         price = move_line.lot_id.standard_price if move_line.lot_id else move.product_id.standard_price
                         value += price * move_line.quantity_product_uom
                     move.value = - value
+            if old_value != move.value:
+                edited_move_ids.add(move.id)
 
         # Recompute the standard price
         self.env['product.product'].browse(products_to_recompute)._update_standard_price()
         self.env['stock.lot'].browse(lots_to_recompute)._update_standard_price()
+        self.env['stock.move'].browse(edited_move_ids)._update_accounting_entries()
+        return changed_moves
 
     def _get_value(self, forced_std_price=False, ignore_manual_update=False):
         return self._get_value_data(forced_std_price, ignore_manual_update)['value']
@@ -475,7 +636,15 @@ class StockMove(models.Model):
             if return_data.get('description'):
                 descriptions.append(return_data['description'])
 
-        # 4. standard_price
+        # 4. from previous move in another company
+        if remaining_qty:
+            previous_moves_data = self._get_value_from_previous_company(remaining_qty)
+            value += previous_moves_data['value']
+            remaining_qty -= previous_moves_data['quantity']
+            if previous_moves_data.get('description'):
+                descriptions.append(previous_moves_data['description'])
+
+        # 5. standard_price
         if remaining_qty:
             std_price_data = self._get_value_from_std_price(remaining_qty, forced_std_price)
             value += std_price_data['value']
@@ -498,9 +667,9 @@ class StockMove(models.Model):
         stays consistent with `value` (also negative for out moves) and value/qty
         ratios stay positive without needing abs(). """
         self.ensure_one()
-        if self._is_in():
+        if (self.state == 'done' and self.is_in) or (self.state != 'done' and self._is_in()):
             return sum(self._get_in_move_lines(lot).mapped('quantity_product_uom'))
-        if self._is_out():
+        if (self.state == 'done' and self.is_out) or (self.state != 'done' and self._is_out()):
             qty = sum(self._get_out_move_lines(lot).mapped('quantity_product_uom'))
             return -qty if signed else qty
         if self.is_dropship:
@@ -563,6 +732,18 @@ class StockMove(models.Model):
             ),
         }
 
+    def _get_value_from_previous_company(self, quantity):
+        if not self.move_orig_ids or self.move_orig_ids.company_id == self.company_id or len(self.move_orig_ids) > 1:
+            return dict(VALUATION_DICT)
+        origin_moves = self.move_orig_ids
+        origin_quantity = sum(origin_moves.mapped(lambda m: m.uom_id._compute_quantity(m.quantity, m.product_id.uom_id)))
+        # Since move value is signed and previous move is from another operation, we must invert it.
+        return {
+            'value': -1 * sum(origin_moves.mapped('value')) * quantity / origin_quantity if origin_quantity else 0,
+            'quantity': quantity,
+            'description': self.env._('Value from previous move %(references)s', references=list(set(origin_moves.mapped('reference')))),
+        }
+
     def _get_value_from_extra(self, quantity):
         return dict(VALUATION_DICT)
 
@@ -585,7 +766,7 @@ class StockMove(models.Model):
                 continue
             if move_line._should_exclude_for_valuation():
                 continue
-            if not move_line.location_id._should_be_valued() and move_line.location_dest_id._should_be_valued():
+            if not move_line.with_company(move_line.company_id).location_id._should_be_valued() and move_line.with_company(move_line.company_id).location_dest_id._should_be_valued():
                 res.add(move_line.id)
         return self.env['stock.move.line'].browse(res)
 
@@ -615,7 +796,7 @@ class StockMove(models.Model):
                 continue
             if move_line._should_exclude_for_valuation():
                 continue
-            if move_line.location_id._should_be_valued() and not move_line.location_dest_id._should_be_valued():
+            if move_line.with_company(move_line.company_id).location_id._should_be_valued() and not move_line.with_company(move_line.company_id).location_dest_id._should_be_valued():
                 res |= move_line
         return res
 
@@ -708,7 +889,7 @@ class StockMove(models.Model):
         """
         self.ensure_one()
         return self.product_id.is_storable and self.is_valued\
-        and (self.location_dest_id.valuation_account_id or self.location_id.valuation_account_id)\
+        and (self.location_dest_id._get_valuation_account(self.company_id) or self.location_id._get_valuation_account(self.company_id))\
         and not self.uom_id.is_zero(self.quantity)\
         and self.product_id.valuation == 'real_time'
 
@@ -727,3 +908,63 @@ class StockMove(models.Model):
         if valued_type == 'out':
             return self.location_dest_id and self.location_dest_id.usage == 'supplier'
         return bool(self.picking_id.return_picking_id)
+
+    def _clear_journal_entries(self):
+        account_moves = self.account_move_id
+        account_moves.sudo().button_draft()
+        account_moves.sudo().unlink()
+
+    def _reset_valuation(self, date):
+        self.value = 0
+        self.product_id._correct_inventory_valuation(date)
+        self.product_id._update_standard_price()
+
+    def _action_reset_to_progress(self):
+        date = min(self.mapped('date'))
+        self._clear_journal_entries()
+        super()._action_reset_to_progress()
+        self._reset_valuation(date)
+
+    def _action_reset_to_draft(self):
+        date = min(self.mapped('date'))
+        self._clear_journal_entries()
+        super()._action_reset_to_draft()
+        self._reset_valuation(date)
+
+    def _get_origin_company_domains(self, operator, value):
+        """ Overriden in `sale_stock` & `purchase_stock`
+        """
+        return []
+
+    def _get_price_unit_delivery(self, product=None):
+        """ Computes the unit price for a set of moves, using a weighted average between
+        dropshipped and non dropshipped moves.
+        """
+        dropship_moves, regular_moves = self.partitioned(lambda m: m._is_dropshipped() or m._is_dropshipped_returned())
+        # interco transit to interco transit is both a dropship and a dropship return
+        delivered_dropship_moves = dropship_moves.filtered(lambda m: not m._is_dropshipped_returned() or (m._is_dropshipped() and not m._is_return()))
+        dropship_quantity = sum(m._get_valued_qty() for m in delivered_dropship_moves)
+        dropship_value = dropship_quantity * delivered_dropship_moves._get_price_unit_dropshipped()
+        # only the returns deducted from the delivered quantity
+        returned_dropship_moves = (dropship_moves - delivered_dropship_moves).filtered(lambda m: m.to_refund)
+        returned_dropship_quantity = sum(m._get_valued_qty() for m in returned_dropship_moves)
+        dropship_value -= returned_dropship_quantity * returned_dropship_moves._get_price_unit_dropshipped()
+        dropship_quantity -= returned_dropship_quantity
+        # only the returns deducted from the delivered quantity
+        returned_moves = regular_moves.filtered(lambda m: m.is_in and m.origin_returned_move_id and m.to_refund)
+        regular_moves = regular_moves.filtered(lambda m: m.is_out)
+        regular_quantity = sum(m._get_valued_qty() for m in regular_moves)
+        regular_value = regular_quantity * regular_moves._get_price_unit(product=product)
+        returned_quantity = sum(m._get_valued_qty() for m in returned_moves)
+        regular_value -= returned_quantity * returned_moves._get_price_unit(product=product)
+        regular_quantity -= returned_quantity
+        total_quantity = dropship_quantity + regular_quantity
+        if not total_quantity:
+            return self._get_price_unit()
+        return (dropship_value + regular_value) / total_quantity
+
+    def _get_price_unit_dropshipped(self):
+        """ Returns the unit price to value the dropshipped moves."""
+        total_value = sum(m._get_value() for m in self)
+        total_qty = sum(m._get_valued_qty() for m in self)
+        return total_value / total_qty if total_qty else 0

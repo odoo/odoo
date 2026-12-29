@@ -69,6 +69,7 @@
                     <attribute name="string">Tasks Analysis</attribute>
                 </search>
                 <filter name="groupby_priority" position="before">
+                    <filter string="Task" name="groupby_task" context="{'group_by': 'task_id'}"/>
                     <filter string="Creation Date" name="create_date" context="{'group_by': 'create_date'}"/>
                 </filter>
             </field>

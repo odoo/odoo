@@ -1,4 +1,4 @@
-import { Plugin } from "../plugin";
+import { Plugin, shared } from "../plugin";
 
 /**
  * @typedef { import("./selection_plugin").EditorSelection } EditorSelection
@@ -11,12 +11,9 @@ import { Plugin } from "../plugin";
  * @property { String } [title]
  * @property { String } [description]
  * @property { string } [icon]
+ * @property { string } [hotkey] Shown in its toolbar button's tooltip, e.g. "control+k".
+ * Defaults to the hotkey of the command's shortcut.
  * @property { (selection: EditorSelection) => boolean  } [isAvailable]
- */
-
-/**
- * @typedef { Object } UserCommandShared
- * @property { UserCommandPlugin['getCommand'] } getCommand
  */
 
 /**
@@ -25,7 +22,7 @@ import { Plugin } from "../plugin";
 
 export class UserCommandPlugin extends Plugin {
     static id = "userCommand";
-    static shared = ["getCommand"];
+    static shared = shared(["getCommand"]);
 
     setup() {
         this.commands = {};

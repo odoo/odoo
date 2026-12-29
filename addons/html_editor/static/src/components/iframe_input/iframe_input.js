@@ -3,23 +3,24 @@ import { cookie } from "@web/core/browser/cookie";
 
 export class IframeInput extends Component {
     static template = "html_editor.IframeInput";
-    static props = {
+    props = useProps({
         // data / value
-        value: { type: [String, Number] },
-        inputAttrs: { type: Object, optional: true },
+        value: t.or([t.string(), t.number()]),
+        title: t.string(),
+        inputAttrs: t.object().optional(),
 
         // styling
-        iframeClass: { type: String, optional: true },
-        inputStyle: { type: String, optional: true },
+        iframeClass: t.string().optional(),
+        inputStyle: t.string().optional(),
 
         // events (handlers)
-        onBlur: { type: Function, optional: true },
-        onChange: { type: Function, optional: true },
-        onClick: { type: Function, optional: true },
-        onFocus: { type: Function, optional: true },
-        onInput: { type: Function, optional: true },
-        onKeydown: { type: Function, optional: true },
-    };
+        onBlur: t.function().optional(),
+        onChange: t.function().optional(),
+        onClick: t.function().optional(),
+        onFocus: t.function().optional(),
+        onInput: t.function().optional(),
+        onKeydown: t.function().optional(),
+    });
 
     // Refs (DOM access): the iframe is bound with `t-ref`, while the input,
     // created programmatically inside the iframe, is set imperatively.
@@ -67,7 +68,7 @@ export class IframeInput extends Component {
                         outline: none;
                         text-align: center;
                         border: none;
-                        background-color: ${isDarkMode ? "#262A36" : "#FFF"};
+                        background-color: ${isDarkMode ? "#25262b" : "#FFF"};
                         color: ${inputColor || (isDarkMode ? "#FFF" : "#000")};
                         ${this.props.inputStyle || ""}
                     }
@@ -76,6 +77,7 @@ export class IframeInput extends Component {
 
                 this.input = iframeDoc.createElement("input");
                 this.input.autocomplete = "off";
+                this.input.setAttribute("aria-label", this.props.title);
                 for (const [key, val] of Object.entries(this.props.inputAttrs || {})) {
                     this.input.setAttribute(key, val);
                 }

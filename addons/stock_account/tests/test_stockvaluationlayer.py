@@ -462,9 +462,9 @@ class TestStockValuationAVCO(TestStockValuationCommon):
         self._make_in_move(self.product, 1, unit_cost=20)
         self._make_dropship_move(self.product, 1, unit_cost=10)
 
-        self.assertEqual(self.product.total_value, 26.67)
+        self.assertEqual(self.product.total_value, 30)
         self.assertEqual(self.product.qty_available, 2)
-        self.assertAlmostEqual(self.product.standard_price, 13.33, places=2)
+        self.assertEqual(self.product.standard_price, 15)
 
     def test_rounding_1(self):
         self._make_in_move(self.product, 1, unit_cost=1.00)
@@ -773,7 +773,7 @@ class TestStockValuationFIFO(TestStockValuationCommon):
         self.assertEqual(self.product.qty_available, 2)
         self.assertAlmostEqual(self.product.standard_price, 15)
 
-    def test_return_delivery_2(self):
+    def test_fifo_return_delivery_2(self):
         self._make_in_move(self.product, 1, unit_cost=10)
         self.product.standard_price = 0
         self._make_in_move(self.product, 1, unit_cost=0)
@@ -785,7 +785,8 @@ class TestStockValuationFIFO(TestStockValuationCommon):
         self.assertEqual(returned.value, 0)
 
     def test_return_delivery_3(self):
-        self.product.standard_price = 1
+        with freeze_time(fields.Datetime.now() - timedelta(seconds=1)):
+            self.product.standard_price = 1
         move1 = self._make_out_move(self.product, 10, create_picking=True, force_assign=True)
         self._make_in_move(self.product, 10, unit_cost=2)
         self._make_return(move1, 10)

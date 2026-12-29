@@ -1,5 +1,5 @@
 import { Component, onMounted, onWillStart, proxy, useListener, usePlugin } from "@odoo/owl";
-import { browser } from "@web/core/browser/browser";
+import { location, browser } from "@web/core/browser/browser";
 import { router, routerBus } from "@web/core/browser/router";
 import { useOwnDebugContext } from "@web/core/debug/debug_context";
 import { DebugMenu } from "@web/core/debug/debug_menu";
@@ -10,6 +10,7 @@ import { rpcBus } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { ActionContainer } from "@web/webclient/actions/action_container";
+import { ServerActionFromUrlError } from "@web/webclient/actions/action_plugin";
 import { NavBar } from "@web/webclient/navbar/navbar";
 
 export class WebClient extends Component {
@@ -102,8 +103,17 @@ export class WebClient extends Component {
             const menu = this.menuService.getAll().find((m) => menuId === m.id);
             const actionId = menu && menu.actionID;
             if (actionId) {
-                await this.actionService.doAction(actionId, { clearBreadcrumbs: true });
-                stateLoaded = true;
+                try {
+                    await this.actionService.doAction(actionId, {
+                        clearBreadcrumbs: true,
+                        loadState: true,
+                    });
+                    stateLoaded = true;
+                } catch (error) {
+                    if (!(error instanceof ServerActionFromUrlError)) {
+                        throw error;
+                    }
+                }
             }
         }
 
@@ -125,9 +135,9 @@ export class WebClient extends Component {
 
         // Scroll to anchor after the state is loaded
         if (stateLoaded) {
-            if (browser.location.hash !== "") {
+            if (location.hash !== "") {
                 try {
-                    const el = document.querySelector(browser.location.hash);
+                    const el = document.querySelector(location.hash);
                     if (el !== null) {
                         el.scrollIntoView(true);
                     }

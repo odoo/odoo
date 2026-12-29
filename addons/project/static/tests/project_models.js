@@ -1,3 +1,4 @@
+import { AccountAnalyticAccount } from "@analytic/../tests/mock_server/mock_models/account_analytic_account";
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
 import { defineModels, fields, models } from "@web/../tests/web_test_helpers";
 
@@ -15,6 +16,7 @@ export class ProjectProject extends models.Model {
     allow_task_dependencies = fields.Boolean({ string: "Task Dependencies", default: false });
     allow_milestones = fields.Boolean({ string: "Milestones", default: false });
     allow_recurring_tasks = fields.Boolean({ string: "Recurring Tasks", default: false });
+    account_id = fields.Many2one({ relation: "account.analytic.account" });
 
     _records = [
         {
@@ -102,15 +104,20 @@ export class ProjectTask extends models.Model {
             ["01_in_progress", "In Progress"],
             ["02_changes_requested", "Changes Requested"],
             ["03_approved", "Approved"],
-            ["1_canceled", "Cancelled"],
-            ["1_done", "Done"],
             ["04_waiting_normal", "Waiting Normal"],
+            // Hard-coded values read by the templates
+            ["1_done", "Done"],
+            ["1_canceled", "Cancelled"],
         ],
     });
     user_ids = fields.Many2many({
         string: "Assignees",
         relation: "res.users",
         falsy_value_label: "👤 Unassigned",
+    });
+    project_sharing_portal_user_ids = fields.Many2many({
+        string: "Assignable Portal Users",
+        relation: "res.users",
     });
     priority = fields.Selection({
         selection: [
@@ -185,6 +192,7 @@ export function defineProjectModels() {
 }
 
 export const projectModels = {
+    AccountAnalyticAccount,
     ProjectProject,
     ProjectProjectStage,
     ProjectTask,

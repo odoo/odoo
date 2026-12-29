@@ -175,7 +175,7 @@ class SurveyQuestion(models.Model):
         'survey.question.answer', string="Triggering Answers", copy=False, store=True,
         readonly=False, help="Picking any of these answers will trigger this question.\n"
                              "Leave the field empty if the question should always be displayed.",
-        domain="""[
+        ui_domain="""[
             ('question_id.survey_id', '=', survey_id),
             '&', ('question_id.question_type', 'in', ['simple_choice', 'multiple_choice']),
                  '|',
@@ -498,7 +498,7 @@ class SurveyQuestion(models.Model):
 
         # Answer validation (if properly defined)
         # Length of the answer must be in a range
-        if self.validation_required:
+        if self.validation_required and self.validation_length_max:
             if not (self.validation_length_min <= len(answer) <= self.validation_length_max):
                 return {self.id: self.validation_error_msg or _('The answer you entered is not valid.')}
         return {}
@@ -557,12 +557,19 @@ class SurveyQuestion(models.Model):
         if valid_answers_count > 1 and self.question_type == 'simple_choice':
             return {self.id: _('For this question, you can only select one answer.')}
 
+        if not self._are_valid_answers(answers, self.suggested_answer_ids):
+            return {self.id: _('The answer you entered is not valid.')}
+
         return {}
 
     def _validate_matrix(self, answers):
         # Validate that each line has been answered
         if self.constr_mandatory and len(self.matrix_row_ids) != len(answers):
             return {self.id: self.constr_error_msg or _('This question requires an answer.')}
+        if not self._are_valid_answers(answers, self.matrix_row_ids) or any(
+                not self._are_valid_answers(row_answers, self.suggested_answer_ids)
+                for row_answers in answers.values()):
+            return {self.id: _('The answer you entered is not valid.')}
         return {}
 
     def _validate_scale(self, answer):
@@ -571,6 +578,14 @@ class SurveyQuestion(models.Model):
                 and not answer:
             return {self.id: self.constr_error_msg or _('This question requires an answer.')}
         return {}
+
+    def _are_valid_answers(self, answer_ids, question_answers):
+        try:
+            answer_ids = [int(answer_id) for answer_id in answer_ids]
+            unique_ids = set(answer_ids)
+            return len(unique_ids) == len(answer_ids) and unique_ids <= set(question_answers.ids)
+        except (TypeError, ValueError):
+            return False
 
     def _index(self):
         """We would normally just use the 'sequence' field of questions BUT, if the pages and questions are
@@ -600,11 +615,10 @@ class SurveyQuestion(models.Model):
             write_vals['is_time_limited'] = is_time_limited
         if time_limit is not None:
             write_vals['time_limit'] = time_limit
-        non_time_customized_questions = self.filtered(lambda s: not s.is_time_customized)
-        non_time_customized_questions.write(write_vals)
+        non_time_customized_questions, customized_questions = self.partitioned(lambda s: not s.is_time_customized)
+        non_time_customized_questions.update(write_vals)
 
         # Reset `is_time_customized` as necessary
-        customized_questions = self - non_time_customized_questions
         back_to_default_questions = customized_questions.filtered(
             lambda q: q.is_time_limited == q.survey_id.session_speed_rating
             and (q.is_time_limited is False or q.time_limit == q.survey_id.session_speed_rating_time_limit))
@@ -636,8 +650,7 @@ class SurveyQuestion(models.Model):
             else:
                 answer_lines = all_lines
                 comment_line_ids = self.env['survey.user_input.line']
-            skipped_lines = answer_lines.filtered(lambda line: line.skipped)
-            done_lines = answer_lines - skipped_lines
+            _skipped_lines, done_lines = answer_lines.partitioned(lambda line: line.skipped)
             question_data.update(
                 answer_line_ids=answer_lines,
                 answer_line_done_ids=done_lines,

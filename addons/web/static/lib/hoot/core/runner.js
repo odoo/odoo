@@ -1,10 +1,16 @@
 /** @odoo-module */
 
-import { on, setFrameRate } from "@odoo/hoot-dom";
+import { on } from "@odoo/hoot-dom";
 import { proxy, signal, t, untrack } from "@odoo/owl";
-import { cleanupDOM, defineRootNode } from "@web/../lib/hoot-dom/helpers/dom";
-import { cleanupEvents, enableEventLogs } from "@web/../lib/hoot-dom/helpers/events";
-import { cleanupTime, setupTime } from "@web/../lib/hoot-dom/helpers/time";
+import { _cleanupDOM, _defineRootNode } from "@web/../lib/hoot-dom/helpers/dom";
+import { _cleanupEvents, _enableEventLogs } from "@web/../lib/hoot-dom/helpers/events";
+import {
+    _cleanupTime,
+    _discardTimers,
+    _setDefaultWaitTimeout,
+    _setFrameRate,
+    _setupTime,
+} from "@web/../lib/hoot-dom/helpers/time";
 import { exposeHelpers, isInstanceOf, isIterable } from "@web/../lib/hoot-dom/hoot_dom_utils";
 import {
     CASE_EVENT_TYPES,
@@ -40,14 +46,14 @@ import {
     mockTouch,
     setupWindow,
 } from "../mock/window";
-import { FILTER_KEYS, getConfigValues, makeConfigManager } from "./config";
+import { EXCLUDE_PREFIX, FILTER_KEYS, getConfigValues, makeConfigManager } from "./config";
 import { makeExpect } from "./expect";
 import { FixtureManager } from "./fixture";
 import { logger } from "./logger";
 import { Suite, suiteError } from "./suite";
 import { Tag, getTagSimilarities, getTags } from "./tag";
 import { Test, testError } from "./test";
-import { EXCLUDE_PREFIX, createUrlFromId } from "./url";
+import { createUrlFromId, getJobFilterName } from "./url";
 
 // Import all helpers for debug mode
 import * as _hootDom from "@odoo/hoot-dom";
@@ -111,6 +117,7 @@ const {
     clearTimeout,
     console: { error: $error },
     EventTarget,
+    indexedDB,
     Map,
     Math: { abs: $abs, floor: $floor },
     Number: { parseFloat: $parseFloat },
@@ -148,6 +155,51 @@ const T_PRESET = t.object({
 //-----------------------------------------------------------------------------
 // Internal
 //-----------------------------------------------------------------------------
+
+/**
+ * Jobs are kept until the end of the run: finished ones share a single aborted
+ * controller instead of keeping their own.
+ *
+ * @param {Job} job
+ */
+function abortJob(job) {
+    job._controller?.abort();
+    job._controller = abortedController;
+}
+
+/**
+ * Claims the next index of the jobs shared by the given shard, and returns it
+ * along with the shared job IDs if `jobIds` are given. The first runner to
+ * claim an index stores its own job IDs as the shared ones. IndexedDB serializes
+ * concurrent read-write transactions on a same store, even across processes.
+ *
+ * @param {IDBDatabase} db
+ * @param {string} shard
+ * @param {string[] | null} jobIds
+ * @returns {Promise<[number, string[] | null]>}
+ */
+function claimShardIndex(db, shard, jobIds) {
+    /** @type {PromiseWithResolvers<[number, string[] | null]>} */
+    const { promise, reject, resolve } = Promise.withResolvers();
+    const transaction = db.transaction("shards", "readwrite");
+    const store = transaction.objectStore("shards");
+    const indexRequest = store.get(shard);
+    indexRequest.onsuccess = () => store.put((indexRequest.result || 0) + 1, shard);
+    let jobIdsRequest = null;
+    if (jobIds) {
+        const jobIdsKey = `${shard}:jobs`;
+        jobIdsRequest = store.get(jobIdsKey);
+        jobIdsRequest.onsuccess = () => {
+            if (!jobIdsRequest.result) {
+                store.put(jobIds, jobIdsKey);
+            }
+        };
+    }
+    transaction.oncomplete = () =>
+        resolve([indexRequest.result || 0, jobIdsRequest && (jobIdsRequest.result || jobIds)]);
+    transaction.onabort = () => reject(transaction.error);
+    return promise;
+}
 
 /**
  * @param {Job[]} jobs
@@ -208,17 +260,38 @@ function formatAssertions(assertions) {
 }
 
 /**
- * @template T
- * @param {T[]} array
+ * Opens the database holding the state of shards, shared with all same-origin
+ * pages.
+ *
+ * @returns {Promise<IDBDatabase>}
  */
-function shuffle(array) {
-    const copy = [...array];
-    let randIndex;
-    for (let i = 0; i < copy.length; i++) {
-        randIndex = $floor(internalRandom() * copy.length);
-        [copy[i], copy[randIndex]] = [copy[randIndex], copy[i]];
+function openShardDatabase() {
+    /** @type {PromiseWithResolvers<IDBDatabase>} */
+    const { promise, reject, resolve } = Promise.withResolvers();
+    const openRequest = indexedDB.open("hoot_shards");
+    openRequest.onerror = () => reject(openRequest.error);
+    openRequest.onupgradeneeded = () => openRequest.result.createObjectStore("shards");
+    openRequest.onsuccess = () => resolve(openRequest.result);
+    return promise;
+}
+
+/**
+ * Sorts the given suites by descending amount of the given tests they contain.
+ *
+ * @param {Suite[]} suites
+ * @param {Test[]} tests
+ */
+function sortByTestCount(suites, tests) {
+    /** @type {Map<Suite, number>} */
+    const testCounts = new Map(suites.map((suite) => [suite, 0]));
+    for (const test of tests) {
+        for (const job of test.path) {
+            if (testCounts.has(job)) {
+                testCounts.set(job, testCounts.get(job) + 1);
+            }
+        }
     }
-    return copy;
+    suites.sort((a, b) => testCounts.get(b) - testCounts.get(a));
 }
 
 /**
@@ -246,6 +319,51 @@ function handleConsoleIssues(test, shouldSuppress) {
 }
 
 /**
+ * First step to be applied on a job. Typically: resets the abort controller if
+ * it has already been aborted (= the job is run again), and call the "before"
+ * callback of each job tag.
+ *
+ * The controller is otherwise kept as-is, as it may have been acquired while
+ * defining the job (e.g. listeners added by modules loaded in a suite).
+ *
+ * @param {Job} job
+ */
+function jobFirstBeforeStep(job) {
+    if (job._controller?.signal.aborted) {
+        job._controller = null;
+    }
+    for (const tag of job.tags) {
+        tag.before?.(job);
+    }
+}
+
+/**
+ * Last step to be applied on a job. Typically: call the "after" callback of
+ * each job tag.
+ *
+ * @param {Job} job
+ */
+function jobLastAfterStep(job) {
+    for (const tag of job.tags) {
+        tag.after?.(job);
+    }
+}
+
+/**
+ * @template T
+ * @param {T[]} array
+ */
+function shuffle(array) {
+    const copy = [...array];
+    let randIndex;
+    for (let i = 0; i < copy.length; i++) {
+        randIndex = $floor(internalRandom() * copy.length);
+        [copy[i], copy[randIndex]] = [copy[randIndex], copy[i]];
+    }
+    return copy;
+}
+
+/**
  * @param {Event} ev
  */
 function warnUserEvent(ev) {
@@ -267,6 +385,14 @@ const WARNINGS = {
         "The following tag names are very similar to each other and may be confusing for other developers:",
 };
 const RESIZE_OBSERVER_MESSAGE = "ResizeObserver loop completed with undelivered notifications";
+/**
+ * Share of a test's timeout given by default to DOM waits ('waitUntil' and
+ * derived helpers), so that a failing wait is reported before the test itself
+ * times out.
+ */
+const WAIT_TIMEOUT_RATIO = 2 / 3;
+const abortedController = new AbortController();
+abortedController.abort();
 const handledErrors = new WeakSet();
 /** @type {string | null} */
 let lastPresetWarn = null;
@@ -328,6 +454,12 @@ export class Runner {
     reporting = new TestReporting();
     /** @type {Suite[]} */
     rootSuites = signal.Array([], { type: t.instanceOf(Suite) });
+    /**
+     * Pool of jobs shared with other runners: only used in headless mode, as
+     * the jobs claimed by other runners are not run, and hence not shown in the
+     * UI of this one.
+     */
+    shard = "";
     /** @type {Map<string, Suite>} */
     suites = new Map();
     /** @type {Suite[]} */
@@ -436,7 +568,9 @@ export class Runner {
         // Headless cannot be configured while running since it retains much less
         // information/state that cannot be retrieved after construction.
         this.headless = this.config.headless();
-        if (!this.headless) {
+        if (this.headless) {
+            this.shard = this.config.shard();
+        } else {
             this.globalErrors = proxy(this.globalErrors);
             this.globalWarnings = proxy(this.globalWarnings);
             this.reporting = proxy(this.reporting);
@@ -546,13 +680,14 @@ export class Runner {
                 suite.reporting = proxy(suite.reporting);
             }
         }
-        this.suiteStack.push(suite);
 
         this._applyTagModifiers(suite);
         if (suite.config.skip && this.headless) {
             // Do not register skipped jobs in headless
             return this._erase(suite, true);
         }
+
+        this.suiteStack.push(suite);
 
         let error, result;
         if (!this._prepared || suite.currentJobs.length) {
@@ -641,15 +776,15 @@ export class Runner {
     /**
      * Registers a callback that will be executed at the end of the current test
      * entity:
-     *
      * - inside of a test: executed at the end of the *current* test, after all
      *  assertions have been completed;
-     *
      * - inside of a suite: executed at the end of the *current* suite, after all
      *  tests have been run. Note that neither "after" nor "before" callbacks will
      *  be called if the suite is empty (= no tests to run);
-     *
      * - outside of a suite: executed at the end of *every* suite
+     *
+     * Warning: given callbacks are called in *reversed* order (= last callback
+     * first).
      *
      * @param {...Callback<Job>} callbacks
      */
@@ -679,10 +814,11 @@ export class Runner {
     /**
      * Registers a callback that will be executed at the end of each test in the
      * current test entity:
-     *
      * - inside of a suite: executed for all tests in the *current* suite;
-     *
      * - outside of a suite: executed for every single test accross *all* suites.
+     *
+     * Warning: given callbacks are called in *reversed* order (= last callback
+     * first).
      *
      * @param {...Callback<Test>} callbacks
      */
@@ -800,6 +936,41 @@ export class Runner {
     }
 
     /**
+     * Yields the given jobs to run. If a "shard" is used, they are shared with
+     * all other runners having the same "shard": each job is only yielded by the
+     * first runner claiming it, in the order of the first runner to claim one.
+     *
+     * @template {Job} T
+     * @param {T[]} jobs
+     * @returns {AsyncGenerator<T, void>}
+     */
+    async *claimJobs(jobs) {
+        if (!this.shard) {
+            yield* jobs;
+            return;
+        }
+        const jobsById = new Map(jobs.map((job) => [job.id, job]));
+        const db = await openShardDatabase();
+        try {
+            let [index, sharedJobIds] = await claimShardIndex(db, this.shard, [...jobsById.keys()]);
+            if (
+                sharedJobIds.length !== jobsById.size ||
+                !sharedJobIds.every((id) => jobsById.has(id))
+            ) {
+                throw new HootError(`runners of shard "${this.shard}" have different jobs`, {
+                    level: "critical",
+                });
+            }
+            while (index < sharedJobIds.length) {
+                yield jobsById.get(sharedJobIds[index]);
+                [index] = await claimShardIndex(db, this.shard, null);
+            }
+        } finally {
+            db.close();
+        }
+    }
+
+    /**
      * @template {(previous: any, ...args: any[]) => any} T
      * @param {T} instanceGetter
      * @param {() => any} [afterCallback]
@@ -862,6 +1033,13 @@ export class Runner {
     }
 
     /**
+     * Registers the jobs defined in the given callback without running them, and
+     * returns the ones that would be run.
+     *
+     * If a "shard" is used, the suites are returned biggest first: they are
+     * meant to be claimed in that order by the runners sharing them, and leaving
+     * the small ones for the end evens out their finishing times.
+     *
      * @param {() => Promise<void>} callback
      */
     async dryRun(callback) {
@@ -881,6 +1059,9 @@ export class Runner {
         await callback();
 
         const result = this._prepareRunner();
+        if (this.shard) {
+            sortByTestCount(result.suites, result.tests);
+        }
 
         this.dry = false;
 
@@ -1017,7 +1198,7 @@ export class Runner {
         }
 
         // Setup fixture
-        defineRootNode(this.fixture.getFixture);
+        _defineRootNode(this.fixture.getFixture);
 
         if (!this.debug) {
             // Warn user events
@@ -1045,7 +1226,7 @@ export class Runner {
                         // before suite code
                         this.suiteStack.push(suite);
 
-                        suite.before();
+                        jobFirstBeforeStep(suite);
                         await this._callbacks.call("before-suite", suite, this._handleError);
                         await suite.callbacks.call("before-suite", suite, this._handleError);
                     }
@@ -1054,10 +1235,11 @@ export class Runner {
                         this.suiteStack.pop();
 
                         await this._execAfterCallback(async () => {
+                            abortJob(suite);
                             await suite.callbacks.call("after-suite", suite, this._handleError);
                             await this._callbacks.call("after-suite", suite, this._handleError);
+                            jobLastAfterStep(suite);
                         });
-                        suite.after();
 
                         logger.logSuite(suite);
 
@@ -1100,10 +1282,12 @@ export class Runner {
             // (and not in debug).
             const restoreConsole = handleConsoleIssues(test, !this.debug);
 
+            const timeout = $floor(test.config.timeout || this.config.timeout());
+            _setDefaultWaitTimeout(timeout && !this.debug ? timeout * WAIT_TIMEOUT_RATIO : 0);
+
             // Before test
             this.currentTest.set(test);
             this.expectHooks.before(test);
-            test.before();
             for (const callbackRegistry of [...callbackChain].reverse()) {
                 await callbackRegistry.call("before-test", test, this._handleError);
             }
@@ -1114,11 +1298,8 @@ export class Runner {
             // ! keep the smallest stack trace possible:
             // !    Runner.start() > Test.run() > Error
             const testPromise = Promise.resolve(test.run());
-            const timeout = $floor(test.config.timeout || this.config.timeout());
             const timeoutPromise = new Promise((resolve, reject) => {
-                // Set abort signal
                 this._resolveCurrent = resolve;
-
                 if (timeout && !this.debug) {
                     // Set timeout
                     timeoutId = setTimeout(() => {
@@ -1137,6 +1318,9 @@ export class Runner {
             await Promise.race([testPromise, timeoutPromise])
                 .catch(this._handleError)
                 .finally(() => {
+                    // Prevent pending waits from resuming the test once it has
+                    // ended, e.g. after timing out
+                    _discardTimers();
                     this._resolveCurrent = null;
 
                     if (timeoutId) {
@@ -1151,7 +1335,6 @@ export class Runner {
                     await callbackRegistry.call("after-test", test, this._handleError);
                 }
             });
-            test.after();
 
             restoreConsole();
 
@@ -1557,7 +1740,8 @@ export class Runner {
             if (jobIndex >= 0) {
                 job.parent.jobs.splice(jobIndex, 1);
             }
-            if (!job.parent.jobs.length) {
+            // Suites in the stack may still register other jobs
+            if (!job.parent.jobs.length && !this.suiteStack.includes(job.parent)) {
                 this._erase(job.parent);
             }
         }
@@ -1849,8 +2033,25 @@ export class Runner {
             logger.logGlobal(`no tests to run`);
         }
 
-        // Reduce non-included suites & tests info to a miminum
         const includedSuites = new Set(this.filteredSuites());
+        const includedTests = new Set(this.filteredTests());
+
+        // Report jobs explicitly included by the URL but excluded from the run
+        const excludedNames = $entries(this.includeSpecs.id)
+            .filter(([, value]) => value === INCLUDE_LEVEL.url)
+            .map(([id]) => this.suites.get(id) || this.tests.get(id))
+            .filter((job) => !includedSuites.has(job) && !includedTests.has(job))
+            .map((job) => stringify(job.fullName));
+        if (excludedNames.length) {
+            // Not a warning in headless: the server includes whole addons, some of
+            // which do not have tests for the current preset
+            const log = this.headless ? logger.logGlobal : logger.warn;
+            log(
+                `Included but not run because of other filters or tags: ${excludedNames.join(", ")}`
+            );
+        }
+
+        // Reduce non-included suites & tests info to a minimum
         for (const suite of this.suites.values()) {
             if (!includedSuites.has(suite)) {
                 if (this.headless) {
@@ -1860,7 +2061,6 @@ export class Runner {
                 }
             }
         }
-        const includedTests = new Set(this.filteredTests());
         for (const test of this.tests.values()) {
             if (!includedTests.has(test)) {
                 if (this.headless) {
@@ -1877,6 +2077,22 @@ export class Runner {
             this.filteredTests().length = 0;
         }
 
+        // Register default hooks
+        this.beforeEach(jobFirstBeforeStep, this.fixture.setup, setupWindow, _setupTime);
+        this.afterEach(
+            jobLastAfterStep,
+            this.fixture.cleanup,
+            cleanupAnimations,
+            cleanupWindow,
+            cleanupNetwork,
+            cleanupNavigator,
+            _cleanupEvents,
+            _cleanupDOM,
+            cleanupDate,
+            _cleanupTime,
+            abortJob
+        );
+
         return {
             suites: [...includedSuites],
             tests: [...includedTests],
@@ -1891,18 +2107,19 @@ export class Runner {
             return;
         }
         const error = ensureError(ev);
-        if (ev.type === "unhandledrejection" && error.name === "AbortError") {
-            return ev.preventDefault();
+        if (isInstanceOf(ev, Event)) {
+            // Ignore abort errors
+            if (ev.type === "unhandledrejection" && error.name === "AbortError") {
+                return ev.preventDefault();
+            }
+        } else {
+            ev = new ErrorEvent("error", { error });
         }
         if (handledErrors.has(error)) {
             // Already handled
             return ev.preventDefault();
         }
         handledErrors.add(error);
-
-        if (!isInstanceOf(ev, Event)) {
-            ev = new ErrorEvent("error", { error });
-        }
 
         mockPreventDefault(ev);
 
@@ -2044,22 +2261,8 @@ export class Runner {
             }
         }
 
-        // Register default hooks
-        this.beforeEach(this.fixture.setup, setupWindow, setupTime);
-        this.afterEach(
-            this.fixture.cleanup,
-            cleanupAnimations,
-            cleanupWindow,
-            cleanupNetwork,
-            cleanupNavigator,
-            cleanupEvents,
-            cleanupDOM,
-            cleanupDate,
-            cleanupTime
-        );
-
-        enableEventLogs(logger.canLog("debug"));
-        setFrameRate(this.config.fps());
+        _enableEventLogs(logger.canLog("debug"));
+        _setFrameRate(this.config.fps());
 
         await this._callbacks.call("before-all", this, logger.error);
     }
@@ -2070,6 +2273,8 @@ export class Runner {
     _simplifyIncludeSpecs(idSpecs) {
         let hasChanged = false;
         let remaining = $keys(idSpecs);
+        /** @type {string[]} */
+        const unknownNames = [];
         while (remaining.length) {
             const id = remaining.shift();
             const value = idSpecs[id];
@@ -2080,14 +2285,16 @@ export class Runner {
             if (!item) {
                 const couldRemove = this._include(idSpecs, [id], 0);
                 if (value > 0) {
-                    // Only log warning for not-found *included* jobs
-                    if (couldRemove) {
-                        logger.warn(
-                            `Test runner did not find job with ID "${id}": it has been removed from the URL`
-                        );
+                    // Only report not-found *included* jobs
+                    const name = stringify(getJobFilterName(id));
+                    if (this.headless) {
+                        unknownNames.push(name);
                     } else {
+                        const consequence = couldRemove
+                            ? "removed from the URL"
+                            : "ignored from the current run";
                         logger.warn(
-                            `Test runner did not find job with ID "${id}": it has been ignored from the current run`
+                            `Test runner did not find job ${name}: it has been ${consequence}`
                         );
                     }
                 }
@@ -2104,6 +2311,13 @@ export class Runner {
                 this._include(idSpecs, siblingIds, 0, true);
                 hasChanged = true;
             }
+        }
+        if (unknownNames.length) {
+            // Ignoring them could result in running all tests, if there are no
+            // other filters
+            throw new HootError(`no suite or test found for: ${unknownNames.join(", ")}`, {
+                level: "critical",
+            });
         }
         return hasChanged;
     }

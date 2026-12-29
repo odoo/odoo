@@ -10,6 +10,7 @@ import * as Numpad from "@point_of_sale/../tests/generic_helpers/numpad_util";
 import * as OfflineUtil from "@point_of_sale/../tests/generic_helpers/offline_util";
 import { registry } from "@web/core/registry";
 import { inLeftSide } from "@point_of_sale/../tests/pos/tours/utils/common";
+import { refresh } from "@point_of_sale/../tests/generic_helpers/utils";
 
 registry.category("web_tour.tours").add("FeedbackScreenTour", {
     steps: () =>
@@ -17,6 +18,10 @@ registry.category("web_tour.tours").add("FeedbackScreenTour", {
             Chrome.startPoS(),
             Dialog.confirm("Open Register"),
             OfflineUtil.setOfflineMode(),
+            Dialog.cancel(), // Offline mode after opening register will trigger the offline popup since the device try to sync
+            // ensure that even after refreshing the page while being offline all data is correctly reloaded
+            refresh(),
+            Dialog.confirm("Continue with limited functionality"),
             ProductScreen.addOrderline("Letter Tray", "10", "5"),
             ProductScreen.clickPartnerButton(),
             ProductScreen.clickCustomer("APartner Full"),
@@ -29,7 +34,6 @@ registry.category("web_tour.tours").add("FeedbackScreenTour", {
                 total_amount: "55.00", // letter tray has 10% tax (search SRC)
                 cashier_name: "A", // A simple PoS man! (Take the first word)
             }),
-            Dialog.confirm("Continue with limited functionality"),
             FeedbackScreen.clickNextOrder(),
 
             // send email in receipt screen
@@ -49,7 +53,6 @@ registry.category("web_tour.tours").add("FeedbackScreenTour", {
                 total_amount: "72.00",
             }),
             FeedbackScreen.sendEmail("test@feedbackscreen.com", true),
-            OfflineUtil.setOfflineMode(),
             FeedbackScreen.clickNextOrder(),
 
             // order with tip
@@ -151,7 +154,6 @@ registry.category("web_tour.tours").add("FeedbackScreenTour", {
                 orderlines: [
                     {
                         name: "Desk Pad",
-                        price_unit: "19", // use baseprice with discount
                         no_discount_price: 20,
                     },
                 ],
@@ -179,7 +181,7 @@ registry.category("web_tour.tours").add("OrderPaidInCash", {
             // Close the session
             Chrome.clickMenuOption("Close Register"),
             ProductScreen.closeWithCashAmount("25"),
-            ProductScreen.cashDifferenceIs("0.00"),
+            ProductScreen.hasNoCashDifference(),
             {
                 trigger: ".modal .modal-footer .btn:contains(close register)",
                 run: "click",

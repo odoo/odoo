@@ -3,7 +3,6 @@
 from odoo.exceptions import UserError, ValidationError
 from odoo.http import request, route
 
-from odoo.addons.payment import utils as payment_utils
 from odoo.addons.website_sale.controllers.main import WebsiteSale
 
 
@@ -67,25 +66,11 @@ class Delivery(WebsiteSale):
         :return: The order summary values.
         :rtype: dict
         """
-        Monetary = self.env["ir.qweb.field.monetary"]
-        currency = order.currency_id
-        rendered_tax_lines = self.env.website._render_template(
-            "website_sale.order_tax_lines", {"website_sale_order": order}
-        )
         result = {
+            **self._get_express_checkout_amounts(order),
             "success": True,
             "is_free_delivery": not bool(order.amount_delivery),
             "compute_price_after_delivery": order.carrier_id.invoice_policy == "real",
-            "amount_delivery": Monetary.value_to_html(
-                order.amount_delivery, {"display_currency": currency}
-            ),
-            "amount_untaxed": Monetary.value_to_html(
-                order.amount_untaxed, {"display_currency": currency}
-            ),
-            "amount_tax_lines": rendered_tax_lines,
-            "amount_total": Monetary.value_to_html(
-                order.amount_total, {"display_currency": currency}
-            ),
         }
         if self.env.website.google_analytics_key and order.carrier_id:
             result["shipping_tracking_info"] = {
@@ -195,8 +180,7 @@ class Delivery(WebsiteSale):
                 {
                     "id": dm.id,
                     "name": dm.name,
-                    "description": dm.website_description,
-                    "minorAmount": payment_utils.to_minor_currency_units(
+                    "minorAmount": self.env["payment.provider"]._to_minor_currency_units(
                         price, order_sudo.currency_id
                     ),
                 }
@@ -227,7 +211,7 @@ class Delivery(WebsiteSale):
         # Return the list of delivery methods available for the sales order.
         return {
             "delivery_methods": sorted_delivery_methods,
-            "adjusted_minor_amount": payment_utils.to_minor_currency_units(
+            "adjusted_minor_amount": self.env["payment.provider"]._to_minor_currency_units(
                 amount_without_delivery, order_sudo.currency_id
             ),
         }
@@ -286,7 +270,7 @@ class Delivery(WebsiteSale):
                 )
                 if (
                     not is_express_checkout_flow
-                    and request.env.website.show_line_subtotals_tax_selection == "tax_excluded"
+                    and request.env.website.tax_display == "tax_excluded"
                 ):
                     rate["price"] = taxes["total_excluded"]
                 else:

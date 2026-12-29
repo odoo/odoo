@@ -7,12 +7,13 @@ import {
 import { setupEditor } from "@html_editor/../tests/_helpers/editor";
 import { setSelection } from "@html_editor/../tests/_helpers/selection";
 import { expectElementCount } from "@html_editor/../tests/_helpers/ui_expectations";
-import { patchWithCleanup, mockService, onRpc, contains } from "@web/../tests/web_test_helpers";
+import { mockService, onRpc, contains, getService } from "@web/../tests/web_test_helpers";
 import { MenuDataPlugin } from "@website/builder/plugins/menu_data_plugin";
 import { MenuDialog } from "@website/components/dialog/edit_menu";
+import { AddPageDialog } from "@website/components/dialog/add_page_dialog";
 import { SavePlugin } from "@html_builder/core/save_plugin";
 import { insertText } from "@html_editor/../tests/_helpers/user_actions";
-import { browser } from "@web/core/browser/browser";
+import { patch } from "@web/core/utils/patch";
 
 defineWebsiteModels();
 
@@ -103,7 +104,7 @@ describe("NavbarLinkPopover", () => {
     });
 
     test("link redirection should be prefixed for links in the nav bar", async () => {
-        patchWithCleanup(browser, {
+        patch(window, {
             open(url) {
                 expect.step("website page url prefixed");
                 expect(url.pathname.startsWith("/@")).toBe(true);
@@ -149,16 +150,13 @@ describe("MenuDialog", () => {
                 config: { includePlugins: [MenuDataPlugin, SavePlugin] },
             }
         );
-        patchWithCleanup(MenuDialog.prototype, {
+        patch(MenuDialog.prototype, {
             setup() {
                 super.setup();
                 this.website.pageDocument = el.ownerDocument;
             },
         });
-        onRpc("/website/get_suggested_links", () => ({
-            matching_pages: [],
-            others: [],
-        }));
+        onRpc("/website/get_suggested_links", () => ({ links: [] }));
         expect(".o-we-linkpopover:has(button.js_edit_menu)").toHaveCount(0);
         // open navbar link popover
         setSelection({ anchorNode: el.querySelector(".nav-link > span"), anchorOffset: 0 });
@@ -240,10 +238,7 @@ describe("EditMenuDialog", () => {
             return sampleMenuData;
         });
 
-        onRpc("/website/get_suggested_links", () => ({
-            matching_pages: [],
-            others: [],
-        }));
+        onRpc("/website/get_suggested_links", () => ({ links: [] }));
 
         expect(".o-we-linkpopover:has(button.js_edit_menu)").toHaveCount(0);
         // open navbar link popover
@@ -282,10 +277,7 @@ describe("EditMenuDialog", () => {
             return sampleMenuData;
         });
 
-        onRpc("/website/get_suggested_links", () => ({
-            matching_pages: [],
-            others: [],
-        }));
+        onRpc("/website/get_suggested_links", () => ({ links: [] }));
 
         await waitFor(".o-we-linkpopover");
         await click(".js_edit_menu");
@@ -320,10 +312,7 @@ describe("EditMenuDialog", () => {
             return sampleMenuData;
         });
 
-        onRpc("/website/get_suggested_links", () => ({
-            matching_pages: [],
-            others: [],
-        }));
+        onRpc("/website/get_suggested_links", () => ({ links: [] }));
 
         const editor = getEditor();
 
@@ -343,6 +332,17 @@ describe("EditMenuDialog", () => {
         await click(queryOne(".modal-footer > button.btn-primary"));
         await waitForNone(".modal");
         expect.verifySteps(["editor_has_saved"]);
+    });
+
+    test("a new menu item shows the url prefix of the menu", async () => {
+        await setupWebsiteBuilder("", { headerContent: `<header>header</header>` });
+        await contains(":iframe header").click();
+        onRpc("website.menu", "get_tree", () => ({ ...sampleMenuData, url_prefix: "/prefix/" }));
+        await contains("button:contains('Edit Menu')").click();
+        await contains("a:contains(Add Menu Item)").click();
+        await contains("input.form-control:not(#url_input)").edit("My Page");
+        expect(".input-group-text:has(+ #url_input)").toHaveText("/prefix/");
+        expect("#url_input").toHaveValue("my-page");
     });
 
     describe("should suggest to create the page if it does not exists", () => {
@@ -417,7 +417,7 @@ describe("EditMenuDialog", () => {
             onRpc("website.menu", "get_tree", () => ({ ...sampleMenuData, children: [] }));
             await contains("button:contains('Edit Menu')").click();
 
-            patchWithCleanup(MenuDialog.prototype, {
+            patch(MenuDialog.prototype, {
                 setup() {
                     super.setup();
                     this.website.pageDocument = builder.getEditableContent().ownerDocument;
@@ -451,6 +451,61 @@ describe("EditMenuDialog", () => {
             await expect.waitForSteps(["check existing"]);
             await animationFrame();
             expect("button:contains('Create Page')").toHaveCount(1);
+        });
+
+        test("creating a page for a new menu saves the menus first and opens a single dialog", async () => {
+            const builder = await setupWebsiteBuilder("", {
+                headerContent: `<header>header</header>`,
+            });
+            await contains(":iframe header").click();
+
+            const savedMenuUrl = "/event/some-event-1/page/top-menu-url";
+            let menuData = { ...sampleMenuData, children: [] };
+            onRpc("website.menu", "get_tree", () => menuData);
+            onRpc("website.menu", "save", () => {
+                expect.step("save");
+                menuData = {
+                    ...sampleMenuData,
+                    children: [
+                        {
+                            ...sampleMenuData.children[0],
+                            fields: { ...sampleMenuData.children[0].fields, url: savedMenuUrl },
+                        },
+                    ],
+                };
+                return true;
+            });
+            onRpc("/website/check_existing_link", () => false);
+            patch(getService("dialog"), {
+                add(Component, props) {
+                    if (Component === AddPageDialog) {
+                        expect.step(`add page ${props.forcedURL}`);
+                        return;
+                    }
+                    return super.add(...arguments);
+                },
+            });
+            await contains("button:contains('Edit Menu')").click();
+
+            patch(MenuDialog.prototype, {
+                setup() {
+                    super.setup();
+                    this.website.pageDocument = builder.getEditableContent().ownerDocument;
+                },
+                getUrl() {
+                    return this.state.url;
+                },
+            });
+
+            await contains("a:contains('Add Menu Item')").click();
+            await contains("label:contains('Title') + * input").fill("New menu name");
+            await contains("label:contains('Url') + * input").fill(topMenuUrl);
+            await contains("button:contains('Continue')").click();
+            await contains("button:contains('Create Page')").dblclick();
+
+            await expect.waitForSteps(["save", `add page ${savedMenuUrl}`]);
+            await animationFrame();
+            expect.verifySteps([]);
         });
     });
 });

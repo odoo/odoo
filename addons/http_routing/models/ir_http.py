@@ -3,7 +3,6 @@
 import logging
 import re
 import traceback
-import typing
 import urllib.parse
 
 import werkzeug.exceptions
@@ -13,7 +12,6 @@ from werkzeug.exceptions import HTTPException, NotFound
 
 from odoo import api, exceptions, models, tools
 from odoo.exceptions import AccessError, MissingError
-from odoo.fields import Domain
 from odoo.http import Response, request
 from odoo.http.router import root
 
@@ -25,8 +23,10 @@ from odoo.addons.base.models.res_lang import LangData
 _logger = logging.getLogger(__name__)
 
 # NOTE: the second pattern is used for the ModelConverter, do not use nor flags nor groups
-_UNSLUG_RE = re.compile(r'(?:(\w{1,2}|\w[\w-]+?\w)-)?(-?\d+)(?=$|\/|#|\?)')
-_UNSLUG_ROUTE_PATTERN = r'(?:(?:\w{1,2}|\w[\w-]+?\w)-)?(?:-?\d+)(?=$|\/|#|\?)'
+# A slug starts at the beginning of the string or of a path component,
+# otherwise searching a long component is quadratic.
+_UNSLUG_RE = re.compile(r'(?:^|(?<=\/))(?:([^/#?-]{1,2}|[^/#?-][^/#?]+?[^/#?-])-)?(-?\d+)(?=$|\/|#|\?)')
+_UNSLUG_ROUTE_PATTERN = r'(?:^|(?<=\/))(?:(?:[^/#?-]{1,2}|[^/#?-][^/#?]+?[^/#?-])-)?(?:-?\d+)(?=$|\/|#|\?)'
 
 
 class ModelConverter(ir_http.ModelConverter):
@@ -114,7 +114,7 @@ class IrHttp(models.AbstractModel):
         2. The model converter parts will be translated
 
         If it is not possible to rebuild a path, use the current one instead.
-        :func:`url_quote_plus` is applied on the returned path.
+        :func:`urllib.parse.quote_plus` is applied on the returned path.
 
         It will also force the canonical domain is requested.
 
@@ -151,7 +151,7 @@ class IrHttp(models.AbstractModel):
             path = router.build(rule.endpoint, args)
         except (NotFound, AccessError, MissingError):
             # The build method returns a quoted URL so convert in this case for consistency.
-            path = werkzeug.urls.url_quote_plus(url, safe='/')
+            path = urllib.parse.quote_plus(url, safe='/')
         if force_default_lang or lang != request.env['ir.http']._get_default_lang():
             path = f'/{lang.url_code}{path if path != "/" else ""}'
 
@@ -273,32 +273,18 @@ class IrHttp(models.AbstractModel):
             session_info['bundle_params']['lang'] = lang
         session_info.update({
             'translationURL': '/website/translations',
+            'translation_hash': self._get_cached_frontend_translations_hash(session_info['bundle_params']['lang']),
         })
         return session_info
 
     @api.model
-    def get_translation_frontend_modules(self) -> list[str]:
-        Modules = request.env['ir.module.module'].sudo()
-        extra_modules_name = self._get_translation_frontend_modules_name()
-        extra_modules_domain = Domain(self._get_translation_frontend_modules_domain())
-        if not extra_modules_domain.is_true():
-            new = Modules.search(extra_modules_domain & Domain('state', '=', 'installed')).mapped('name')
-            extra_modules_name += new
-        return extra_modules_name
-
-    @classmethod
-    def _get_translation_frontend_modules_domain(cls) -> list[tuple[str, str, typing.Any]]:
-        """ Return a domain to list the domain adding web-translations and
-            dynamic resources that may be used frontend views
-        """
-        return []
-
-    @classmethod
-    def _get_translation_frontend_modules_name(cls) -> list[str]:
-        """ Return a list of module name where web-translations and
-            dynamic resources may be used in frontend views
-        """
-        return ['web']
+    def _get_cached_frontend_translations_hash(self, lang: str) -> str:
+        """ Return the hash of the translations served by /website/translations
+        for ``lang`` if it is cached, an empty string otherwise. """
+        return self._get_cached_web_translations_hash(
+            self._get_translation_frontend_modules_name(),
+            self._get_web_translations_lang(lang),
+        )
 
     @api.model
     def get_nearest_lang(self, lang_code: str) -> str:
@@ -505,12 +491,13 @@ class IrHttp(models.AbstractModel):
             if request.httprequest.method in ('GET', 'HEAD'):
                 _, path = rule.build(args)
                 assert path is not None
-                generated_path = werkzeug.urls.url_unquote_plus(path)
-                current_path = werkzeug.urls.url_unquote_plus(request.httprequest.path)
+                generated_path = urllib.parse.unquote_plus(path)
+                current_path = urllib.parse.unquote_plus(request.httprequest.path)
                 if generated_path != current_path:
                     if request.lang != request.env['ir.http']._get_default_lang():
                         path = f'/{request.lang.url_code}{path}'
                     redirect = request.redirect_query(path, request.httprequest.args, code=301)
+                    redirect.headers['Cache-Control'] = 'no-store'
                     werkzeug.exceptions.abort(redirect)
 
     @classmethod

@@ -2,33 +2,33 @@ import { registerThreadAction } from "@mail/core/common/thread_actions";
 import { _t } from "@web/core/l10n/translation";
 
 registerThreadAction("hr-view-profile", {
-    condition: ({ channel, owner }) =>
+    condition: ({ ancestors, channel }) =>
         channel?.channel_type === "chat" &&
-        owner.props.chatWindow?.isOpen &&
-        channel.correspondent?.partner_id?.employeeId &&
-        !owner.isDiscussSidebarChannelActions,
+        ancestors.inChatWindow &&
+        channel.correspondent?.partner_id?.employeeId,
     icon: "badge",
     iconClass: "oi-filled",
     name: _t("View Profile"),
     onSelected: async ({ channel, store }) => {
-        const action = await store.env.services.orm.call(
-            "hr.employee",
-            "get_record_default_action",
-            [channel.correspondent.partner_id?.employeeId]
-        );
+        const action = await store.orm.call("hr.employee", "get_record_default_action", [
+            channel.correspondent.partner_id?.employeeId,
+        ]);
         store.env.services.action.doAction(action);
     },
-    async setup({ channel }) {
-        let employeeId;
-        if (channel?.correspondent?.partner_id && !channel.correspondent.partner_id.employeeId) {
-            const employees = await this.store.env.services.orm.silent.searchRead(
+    async setup({ ancestors, channel }) {
+        if (!ancestors.inChatWindow) {
+            return;
+        }
+        const partner = channel?.correspondent?.partner_id;
+        if (partner && !partner.employeeId) {
+            const employees = await this.store.orm.silent.searchRead(
                 "hr.employee",
-                [["user_partner_id", "=", channel.correspondent.partner_id.id]],
+                [["user_partner_id", "=", partner.id]],
                 ["id"]
             );
-            employeeId = employees[0]?.id;
+            const employeeId = employees[0]?.id;
             if (employeeId) {
-                channel.correspondent.partner_id.employeeId = employeeId;
+                partner.employeeId = employeeId;
             }
         }
     },

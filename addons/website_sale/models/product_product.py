@@ -3,37 +3,59 @@
 from collections import OrderedDict
 from urllib.parse import urlencode, urlparse
 
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
+from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 from odoo.http import request
+from odoo.tools.urls import urljoin as url_join
 
 
 class ProductProduct(models.Model):
     _name = "product.product"
-    _inherit = ["product.product", "website.structured_data.mixin", "website.trackable.mixin"]
+    _inherit = [
+        "product.product",
+        "website.located.mixin",
+        "website.structured_data.mixin",
+        "website.trackable.mixin",
+    ]
     _website_track_field = "product_id"
     _mail_post_access = "read"
 
     variant_ribbon_id = fields.Many2one(string="Variant Ribbon", comodel_name="product.ribbon")
     website_id = fields.Many2one(related="product_tmpl_id.website_id", readonly=False)
 
-    product_variant_image_ids = fields.One2many(
-        string="Extra Variant Images",
-        comodel_name="product.image",
-        inverse_name="product_variant_id",
+    product_template_image_ids = fields.One2many(
+        related="product_tmpl_id.product_template_image_ids", readonly=False
     )
-
-    website_url = fields.Char(
-        string="Website URL",
-        help="The full URL to access the document through the website.",
-        compute="_compute_product_website_url",
+    variant_image_ids = fields.Many2many(
+        string="Variant Extra Images",
+        comodel_name="product.image",
+        relation="product_product_image_rel",
+        compute="_compute_variant_image_ids",
+        store=True,
     )
 
     # === COMPUTE METHODS ===#
 
-    @api.depends_context("lang")
+    @api.depends("product_template_image_ids")
+    def _compute_variant_image_ids(self):
+        for product in self:
+            variant_ptavs = product.product_template_attribute_value_ids
+            product.variant_image_ids = product.product_template_image_ids.filtered(
+                lambda image: (
+                    image.has_attribute_value
+                    and all(
+                        variant_ptavs.filtered(lambda v: v.attribute_line_id == attribute_line)
+                        & image.attribute_value_ids.filtered(
+                            lambda v: v.attribute_line_id == attribute_line
+                        )
+                        for attribute_line in image.attribute_value_ids.attribute_line_id
+                    )
+                )
+            )
+
     @api.depends("product_tmpl_id.website_url", "product_template_attribute_value_ids")
-    def _compute_product_website_url(self):
+    def _compute_website_url(self):
         slug = self.env["ir.http"]._slug
         for product in self:
             url = urlparse(product.product_tmpl_id.website_url)
@@ -43,6 +65,57 @@ class ProductProduct(models.Model):
                 query_params = {slug(pav.attribute_id): slug(pav) for pav in pavs}
                 url = url._replace(query=urlencode(query_params))
             product.website_url = url.geturl()
+
+    # === CRUD METHODS === #
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        products = super().create(vals_list)
+
+        for product, vals in zip(products, vals_list):
+            if vals.get("image_1920"):
+                product._set_extra_image_from_main_image(vals.get("image_1920"))
+        return products
+
+    def write(self, vals):
+        if "active" in vals and not vals["active"]:
+            # unlink draft lines containing the archived product
+            self.env["sale.order.line"].sudo().search([
+                ("state", "=", "draft"),
+                ("product_id", "in", self.ids),
+                ("order_id", "any", [("website_id", "!=", False)]),
+            ]).unlink()
+
+        res = super().write(vals)
+
+        if vals.get("image_variant_1920") and not self.env.context.get("from_extra_image"):
+            for product in self:
+                product._set_extra_image_from_main_image(
+                    vals.get("image_variant_1920"), skip_update=True
+                )
+
+        if "image_variant_1920" in vals and not vals["image_variant_1920"]:
+            images_to_unlink = self.env["product.image"]
+            for product in self:
+                images_to_unlink |= product.variant_image_ids.sorted("sequence")[:1]
+
+            if images_to_unlink:
+                images_to_unlink.unlink()
+
+        return res
+
+    def _delete_extra(self):
+        yield from super()._delete_extra()
+
+        if "website_sale" in self.env.registry.uninstalling_modules:
+            return
+        # delete variant images
+        for product in self:
+            yield product.variant_image_ids.filtered(
+                lambda image: (
+                    image.attribute_value_ids == product.product_template_attribute_value_ids
+                )
+            )
 
     # === BUSINESS METHODS ===#
 
@@ -61,19 +134,21 @@ class ProductProduct(models.Model):
         return self.product_tmpl_id.action_unschedule()
 
     def _get_images(self):
-        """Return a list of records implementing `image.mixin` to
-        display on the carousel on the website for this variant.
+        """Return the images to display in the website product carousel.
 
-        This returns a list and not a recordset because the records might be
-        from different models (template, variant and image).
+        The images are returned in their configured display order.
 
-        It contains in this order: the main image of the variant (which will fall back on the main
-        image of the template, if unset), the Variant Extra Images, and the Template Extra Images.
+        If the variant has its own main image, the applicable extra images
+        are displayed in their configured order. Otherwise, the first
+        applicable extra image is displayed first. If there are no extra
+        images, the variant itself is returned.
         """
         self.ensure_one()
-        variant_images = list(self.product_variant_image_ids)
-        template_images = list(self.product_tmpl_id.product_template_image_ids)
-        return [self] + variant_images + template_images
+        extra_images = self._get_all_extra_images_to_display()
+        if not self.image_variant_1920:
+            first_image = self.product_template_image_ids.sorted("sequence")[:1]
+            extra_images = first_image + (extra_images - first_image)
+        return extra_images or self
 
     def _get_combination_info_variant(self, **kwargs):
         """Return the variant info based on its combination.
@@ -84,9 +159,9 @@ class ProductProduct(models.Model):
             combination=self.product_template_attribute_value_ids, product_id=self.id, **kwargs
         )
 
-    def _website_show_quick_add(self):
+    def _website_show_quick_add(self, price=None):
         self.ensure_one()
-        return self.product_tmpl_id._website_show_quick_add(self)
+        return self.product_tmpl_id._website_show_quick_add(self, price=price)
 
     def _is_add_to_cart_allowed(self) -> bool:
         """Determine whether the current user is permitted to buy the product."""
@@ -99,10 +174,7 @@ class ProductProduct(models.Model):
             website.has_ecommerce_access()
             and self._is_purchasable()
             and self._is_published()
-            and (
-                not website.prevent_sale
-                or not website._prevent_product_sale(self, not self._get_contextual_price())
-            )
+            and not website._prevent_product_sale(self)
         )
 
     def _is_published(self) -> bool:
@@ -134,22 +206,28 @@ class ProductProduct(models.Model):
         # Use sudo to access cross-company taxes.
         price = self._apply_taxes_to_price(product_price, website.currency_id, website=website)
 
-        offer = {"@type": "Offer", "price": price, "priceCurrency": website.currency_id.name}
-        if self.is_product_variant and self.is_storable:
-            offer["availability"] = (
-                "https://schema.org/OutOfStock"
-                if self._is_sold_out()
-                else "https://schema.org/InStock"
-            )
+        is_zero_price = website.currency_id.is_zero(price)
+        hide_price = website._prevent_product_sale(self, is_zero_price) and is_zero_price
+        offer = None
+        if not hide_price:
+            offer = {"@type": "Offer", "price": price, "priceCurrency": website.currency_id.name}
+            if self.is_product_variant and self.is_storable:
+                offer["availability"] = (
+                    "https://schema.org/OutOfStock"
+                    if self._is_sold_out()
+                    else "https://schema.org/InStock"
+                )
 
+        product_url = url_join(base_url, self.env["ir.http"]._url_for(self.website_url))
         vals = {
             "@type": "Product",
-            "@id": f"{base_url}{self.website_url}/#product-{self.id}",
+            "@id": f"{product_url}/#product-{self.id}",
             "name": self.with_context(display_default_code=False).display_name,
-            "url": f"{base_url}{self.website_url}",
-            "offers": offer,
+            "url": product_url,
             "image": f"{base_url}{self._get_image_1920_url()}",
         }
+        if offer:
+            vals["offers"] = offer
         if description := (self.website_meta_description or self.description_sale):
             vals["description"] = description
         if self.default_code:
@@ -187,19 +265,79 @@ class ProductProduct(models.Model):
         self.ensure_one()
         return [
             self.env["website"].image_url(extra_image, "image_1920")
-            for extra_image in self.product_variant_image_ids + self.product_template_image_ids
-            if extra_image.image_128  # only images, no video urls
+            for extra_image in self._get_all_extra_images_to_display()
+            if not extra_image.video_url  # only images, no video urls
         ]
 
-    def write(self, vals):
-        if "active" in vals and not vals["active"]:
-            # unlink draft lines containing the archived product
-            self.env["sale.order.line"].sudo().search([
-                ("state", "=", "draft"),
-                ("product_id", "in", self.ids),
-                ("order_id", "any", [("website_id", "!=", False)]),
-            ]).unlink()
-        return super().write(vals)
+    def _get_all_extra_images_to_display(self):
+        """Return the extra images to display for this variant on the website.
+
+        The returned images are ordered with variant-specific images first,
+        followed by template-level images that are not associated with any
+        attribute values.
+
+        Note: self.ensure_one()
+
+        :rtype: product.image
+        :return: Recordset of extra images to display.
+        """
+        self.ensure_one()
+        return self.variant_image_ids.sorted("sequence") + self.product_template_image_ids.sorted(
+            "sequence"
+        ).filtered(lambda image: not image.has_attribute_value)
+
+    def _set_extra_image_from_main_image(self, image, skip_update=False):
+        """Create or update the extra image corresponding to the product's main image.
+
+        If `skip_update` is enabled and the product already has an extra image, that
+        image is updated. Otherwise, a new extra image is created.
+
+        Note: self.ensure_one()
+
+        :param image: Binary image data for the extra image.
+        :param bool skip_update: Whether to skip synchronizing the product's main
+            image while creating or updating the extra image.
+        """
+        self.ensure_one()
+
+        if self.variant_image_ids and skip_update:
+            self.variant_image_ids.sorted("sequence")[0].with_context(
+                skip_update_main_image=True
+            ).image_1920 = image
+            return
+
+        ProductImage = self.env["product.image"].sudo()
+        if skip_update:
+            ProductImage = ProductImage.with_context(skip_update_main_image=True)
+
+        ProductImage.create({
+            "name": self.display_name,
+            "image_1920": image,
+            "product_tmpl_id": self.product_tmpl_id.id,
+            "attribute_value_ids": [Command.set(self.product_template_attribute_value_ids.ids)],
+            # Insert the new image before the first variant image if it exists, otherwise after the
+            # first template image (to avoid overriding it).
+            "sequence": min(self.variant_image_ids.mapped("sequence")) - 1
+            if self.variant_image_ids
+            else min(self.product_template_image_ids.mapped("sequence"), default=0) + 1,
+        })
+
+    def _set_main_image_from_extra_images(self):
+        """Set the products's main image from its extra images."""
+        for product in self:
+            if product.variant_image_ids:
+                first_product_image = product.variant_image_ids.sorted("sequence")[0]
+                if first_product_image.video_url:
+                    raise ValidationError(
+                        product.env._("You can't use a video as the product's main image.")
+                    )
+                if product.image_variant_1920.content == first_product_image.image_1920.content:
+                    continue
+                product.with_context(
+                    from_extra_image=True
+                ).image_variant_1920 = first_product_image.image_1920
+            else:
+                product.image_variant_1920 = False
 
     def _is_in_wishlist(self):
         if not self:
@@ -297,6 +435,8 @@ class ProductProduct(models.Model):
 
     def _is_donation(self):
         """Return whether this product is the donation product used by the donation snippet."""
+        if not self:
+            return False
         self.ensure_one()
         # Unpublished, sudo to allow public users to read it
         return self.sudo().product_tmpl_id._is_donation()
@@ -379,26 +519,37 @@ class ProductProduct(models.Model):
         grouped_notifications = self.env["product.stock.notification"]._read_group(
             [], groupby=["product_id", "website_id"], aggregates=["id:recordset"]
         )
-        notifications_to_send = [
+        notifications_to_send = self.env["product.stock.notification"].concat([
             notification
             for product, website, notification in grouped_notifications
             if not product
             .with_company(website.company_id)
             .with_context(website_id=website.id)
             ._is_sold_out()
-        ]
+        ])
         self.env["ir.cron"]._commit_progress(remaining=len(notifications_to_send))
         for notification in notifications_to_send:
             website = notification.website_id
             partner = notification.partner_id
             product = notification.product_id
+            product_taxes = product.sudo().taxes_id._filter_taxes_by_company(self.env.company)
+            product_price = product._apply_taxes_to_price(
+                product.lst_price,
+                product.currency_id,
+                product_taxes=product_taxes,
+                taxes=product_taxes,
+                website=website,
+            )
             sender_email = (
                 website.company_id.partner_id.email_formatted
                 or website.salesperson_id.email_formatted
                 or website.company_id.email_formatted
             )
             email_template.with_user(website.salesperson_id).sudo().with_context(
-                customer_name=partner.name, lang=partner.lang, website_id=website.id
+                customer_name=partner.name,
+                lang=partner.lang,
+                website_id=website.id,
+                product_price=product_price,
             ).send_mail(
                 product.id,
                 force_send=True,
@@ -431,7 +582,10 @@ class ProductProduct(models.Model):
         if (
             message_operation == "create"
             and not self.env.user._is_internal()
-            and not self.env["website"].is_view_active("website_sale.product_comment")
+            and (
+                self.env.user._is_public()
+                or not self.env["website"].is_view_active("website_sale.product_comment")
+            )
         ):
             return [(Domain.TRUE, "write")]
         return super()._mail_get_operation_for_mail_message_operation(message_operation)

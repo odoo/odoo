@@ -6,6 +6,16 @@ class PosOrderReceipt(models.AbstractModel):
     _inherit = 'pos.order.receipt'
     _description = 'Point of Sale Order Receipt Generator'
 
+    def _order_receipt_generate_combo_line_strings(self, combo_parent):
+        if self.company_id.country_id.code != 'IN':
+            return super()._order_receipt_generate_combo_line_strings(combo_parent)
+        return [
+            f"{child.qty:g} {child.full_product_name}"
+            + (self.env._(" (HSN Code: %s)", child.l10n_in_hsn_code) if child.l10n_in_hsn_code else "")
+            + (self.env._("(Note: %s)", child.customer_note) if child.customer_note else "")
+            for child in combo_parent.combo_line_ids
+        ]
+
     def order_receipt_generate_data(self, basic_receipt=False):
         data = super().order_receipt_generate_data(basic_receipt)
 

@@ -17,9 +17,10 @@ import {
     waitStoreFetch,
 } from "@mail/../tests/mail_test_helpers";
 import { describe, expect, test } from "@odoo/hoot";
-import { Command, patchWithCleanup, serverState, withUser } from "@web/../tests/web_test_helpers";
+import { Command, serverState, withUser } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 
-import { queryFirst } from "@odoo/hoot-dom";
+import { queryFirst, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { rpc } from "@web/core/network/rpc";
 
 describe.current.tags("desktop");
@@ -53,7 +54,7 @@ test("new message from operator displays unread counter", async () => {
         "discuss.channel",
         "/discuss/channel/messages",
     ]);
-    patchWithCleanup(document, {
+    patch(document, {
         set title(value) {
             const match = value.match(/^\((\d+)\) .*/);
             if (match) {
@@ -70,6 +71,9 @@ test("new message from operator displays unread counter", async () => {
         "discuss.channel",
         "/discuss/channel/messages",
     ]);
+    // Composer is autofocused: blur it so that the new message is not immediately read.
+    await waitFor(".o-mail-Composer-html:focus:count(1)");
+    queryFirst(".o-mail-Composer-html").blur();
     // send after init_messaging because bus subscription is done after init_messaging
     await withUser(userId, () =>
         rpc("/mail/message/post", {
@@ -105,7 +109,7 @@ test("focus on unread livechat marks it as read", async () => {
             pyEnv["discuss.channel.member"].search([["guest_id", "=", pyEnv.cookie.get("dgid")]]),
         ],
     ]);
-    queryFirst(".o-mail-Composer-input").blur();
+    queryFirst(".o-mail-Composer-html").blur();
     // send after init_messaging because bus subscription is done after init_messaging
     await withUser(userId, () =>
         rpc("/mail/message/post", {
@@ -116,8 +120,8 @@ test("focus on unread livechat marks it as read", async () => {
     );
     await contains(".o-mail-ChatWindow-counter", { text: "1" });
     await contains(".o-mail-Message", { text: "Are you there?" });
-    await focus(".o-mail-Composer-input");
-    await contains(".o-mail-ChatWindow-counter", { count: 0 });
+    await focus(".o-mail-Composer-html");
+    await waitForNone(".o-mail-ChatWindow-counter");
 });
 test("new message from operator is automatically translated", async () => {
     const pyEnv = await startServer();
@@ -147,9 +151,9 @@ test("new message from operator is automatically translated", async () => {
         "discuss.channel",
         "/discuss/channel/messages",
     ]);
-    onRpcBefore("/mail/message/translate", () => {
+    onRpcBefore("/mail/message/translate", ({ message_ids: [messageId] }) => {
         expect.step("translate_request");
-        return { body: "How are you?", lang_name: "English", error: null };
+        return { [messageId]: { body: "How are you?", lang_name: "English", error: null } };
     });
     await start({
         authenticateAs: { ...pyEnv["mail.guest"].read(guestId)[0], _name: "mail.guest" },
@@ -172,5 +176,5 @@ test("new message from operator is automatically translated", async () => {
         })
     );
     await expect.waitForSteps(["translate_request"]);
-    await contains(".o-mail-Message-content:contains('How are you?')");
+    await waitFor(".o-mail-Message-content:contains('How are you?'):count(1)");
 });

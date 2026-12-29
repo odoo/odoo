@@ -1,6 +1,7 @@
-import { Component, proxy, signal, status, t, usePlugin, useProps } from "@odoo/owl";
-import { hasTouch } from "@web/core/browser/feature_detection";
+import { Component, computed, proxy, signal, t, usePlugin, useProps } from "@odoo/owl";
 import { Domain } from "@web/core/domain";
+import { CheckboxItem } from "@web/core/dropdown/checkbox_item";
+import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { serializeDate, serializeDateTime } from "@web/core/l10n/dates";
@@ -10,8 +11,8 @@ import { OfflinePlugin } from "@web/core/offline/offline_plugin";
 import { registry } from "@web/core/registry";
 import { KeepLast } from "@web/core/utils/concurrency";
 import { useAutofocus, useBus, useService } from "@web/core/utils/hooks";
+import { useDebounced } from "@web/core/utils/timing";
 import { fuzzyTest } from "@web/core/utils/search";
-import { render } from "@web/owl2/utils";
 import { SearchBarDropdown } from "@web/search/search_bar_dropdown";
 import { SearchBarMenu } from "@web/search/search_bar_menu/search_bar_menu";
 
@@ -48,6 +49,8 @@ export class SearchBar extends Component {
     static components = {
         SearchBarMenu,
         SearchBarDropdown,
+        CheckboxItem,
+        Dropdown,
         DropdownItem,
     };
     props = useProps({
@@ -64,7 +67,10 @@ export class SearchBar extends Component {
     facetContainerRef = signal.ref();
     // The input element is either owned by the parent (`inputRef` prop, e.g. so it can
     // focus it itself once mounted) or local, like `Dropdown.menuRef`.
-    inputRef = useProps.static("inputRef", t.signal(t.ref()).optional(() => signal.ref()));
+    inputRef = useProps.static(
+        "inputRef",
+        t.signal(t.ref()).optional(() => signal.ref())
+    );
 
     setup() {
         this.dialogService = useService("dialog");
@@ -72,6 +78,11 @@ export class SearchBar extends Component {
         this.fields = this.env.searchModel.searchViewFields;
         this.searchItemsFields = this.env.searchModel.getSearchItems((f) => f.type === "field");
         this.ui = useService("ui");
+        this.debouncedSearch = useDebounced(
+            this.env.searchModel.search.bind(this.env.searchModel),
+            500,
+            { immediate: true }
+        );
 
         this.visibilityState = proxy(this.props.toggler?.state || { showSearchBar: true });
 
@@ -85,6 +96,7 @@ export class SearchBar extends Component {
         // derived state
         this.items = proxy([]);
         this.subItems = {};
+        this.dateFacetWidths = new WeakMap();
 
         this.menuRef = signal.ref();
         this.setupFacetNavigation();
@@ -98,8 +110,18 @@ export class SearchBar extends Component {
         this.keepLast = new KeepLast();
 
         if (!(this.env.config.disableSearchBarAutofocus || !this.props.autofocus)) {
-            // only force the focus on touch devices on small screens
-            useAutofocus({ ref: this.inputRef, mobile: this.ui.isSmall });
+            // only force the focus on touch devices on small screens, and there only
+            // once the user opened the search bar with the toggler: focusing it when
+            // it is displayed by default would open the virtual keyboard
+            const waitForToggle = this.props.toggler && this.ui.isSmall;
+            useAutofocus({
+                ref: waitForToggle
+                    ? computed(() =>
+                          this.visibilityState.manuallyToggled ? this.inputRef() : null
+                      )
+                    : this.inputRef,
+                mobile: this.ui.isSmall,
+            });
         }
 
         this.popoverWillCloseOnClickAway = (target) => {
@@ -110,8 +132,6 @@ export class SearchBar extends Component {
         useBus(this.env.searchModel, "focus-search", () => {
             this.inputRef().focus();
         });
-
-        useBus(this.env.searchModel, "update", () => render(this));
     }
 
     /**
@@ -120,6 +140,24 @@ export class SearchBar extends Component {
      */
     getSearchItem(id) {
         return this.env.searchModel.searchItems[id];
+    }
+
+    /**
+     * @param {number} groupId
+     * @returns {Object} the query element of the relative filter active in the group
+     */
+    getRelativeQueryElem(groupId) {
+        const { query } = this.env.searchModel;
+        return query.find((q) => this.getSearchItem(q.searchItemId).groupId === groupId);
+    }
+
+    /**
+     * @param {Object} facet
+     * @returns {string | undefined}
+     */
+    getDateFacetStyle(facet) {
+        const width = this.dateFacetWidths.get(this.getRelativeQueryElem(facet.groupId));
+        return width && `width: ${width}px`;
     }
 
     /**
@@ -334,7 +372,7 @@ export class SearchBar extends Component {
             const limitToFetch = this.state.subItemsLimits[searchItem.id] + 1;
             options = await this.orm.call(relation, "name_search", [], {
                 domain: domain,
-                context: { ...this.env.searchModel.globalContext, ...field.context },
+                context: { ...this.env.searchModel.globalContext(), ...field.context },
                 limit: limitToFetch,
                 name: query.trim(),
             });
@@ -386,20 +424,6 @@ export class SearchBar extends Component {
     }
 
     /**
-     * @param {number} [index]
-     */
-    focusFacet(index) {
-        const facets = this.root().getElementsByClassName("o_searchview_facet");
-        if (facets.length) {
-            if (index === undefined) {
-                facets[facets.length - 1].focus();
-            } else {
-                facets[index].focus();
-            }
-        }
-    }
-
-    /**
      * @param {Object} facet
      */
     removeFacet(facet) {
@@ -420,7 +444,9 @@ export class SearchBar extends Component {
      */
     selectItem(item) {
         if (item.isAddCustomFilterButton) {
-            return this.env.searchModel.spawnCustomFilterDialog();
+            return this.env.searchModel.spawnCustomFilterDialog({
+                onConfirm: () => this.inputDropdownState.close(),
+            });
         }
 
         const searchItem = this.getSearchItem(item.searchItemId);
@@ -496,7 +522,14 @@ export class SearchBar extends Component {
             hotkeys: {
                 enter: {
                     isAvailable: () => !this.inputDropdownState.isOpen,
-                    callback: () => this.env.searchModel.search() /** @todo keep this thing ?*/,
+                    callback: (navigator) => {
+                        const el = navigator.activeItem?.el;
+                        if (isFacet(el) && el.ariaHasPopup) {
+                            el.click();
+                        } else {
+                            this.debouncedSearch();
+                        }
+                    },
                 },
                 arrowdown: {
                     callback: () => this.env.searchModel.trigger("focus-view"),
@@ -614,6 +647,24 @@ export class SearchBar extends Component {
         };
     }
 
+    /**
+     * Name of a facet's label, which shows the facet type as an icon.
+     */
+    getFacetLabel(facet) {
+        if (facet.title) {
+            return facet.title;
+        }
+        switch (facet.type) {
+            case "filter":
+            case "relative":
+                return _t("Filter");
+            case "groupBy":
+                return _t("Group By");
+            case "favorite":
+                return _t("Favorite");
+        }
+    }
+
     //---------------------------------------------------------------------
     // Handlers
     //---------------------------------------------------------------------
@@ -632,12 +683,22 @@ export class SearchBar extends Component {
         });
     }
 
-    onPrevDateFacetClick(facet) {
-        this.env.searchModel.shiftRelativeFilter(facet.groupId, -1);
-    }
-
-    onNextDateFacetClick(facet) {
-        this.env.searchModel.shiftRelativeFilter(facet.groupId, 1);
+    /**
+     * @param {PointerEvent} ev
+     * @param {Object} facet
+     * @param {number} direction
+     */
+    onDateFacetNavClick(ev, facet, direction) {
+        // The facet's width depends on the period, so the search bar would resize and move
+        // the arrows away from the mouse: the facet keeps its initial width while shifting
+        // its period, and crops its value if needed. The query element is shifted in place
+        // and replaced on any other change, which resets its width.
+        const queryElem = this.getRelativeQueryElem(facet.groupId);
+        if (!this.dateFacetWidths.has(queryElem)) {
+            const facetEl = ev.target.closest(".o_searchview_facet");
+            this.dateFacetWidths.set(queryElem, facetEl.getBoundingClientRect().width);
+        }
+        this.env.searchModel.shiftRelativeFilter(facet.groupId, direction);
     }
 
     /**
@@ -648,12 +709,10 @@ export class SearchBar extends Component {
     }
 
     onSearchClick() {
-        if (!hasTouch()) {
-            if (!this.inputRef().value.length) {
-                this.searchBarDropdownState.open();
-            } else {
-                this.inputDropdownState.open();
-            }
+        if (!this.inputRef().value.length) {
+            this.searchBarDropdownState.open();
+        } else {
+            this.inputDropdownState.open();
         }
     }
 
@@ -663,9 +722,7 @@ export class SearchBar extends Component {
     onSearchInput(ev) {
         clearTimeout(this.searchDropdownCloseTimeout);
 
-        if (!hasTouch()) {
-            this.searchBarDropdownState.close();
-        }
+        this.searchBarDropdownState.close();
         const query = ev.target.value;
         if (query.trim()) {
             if (!ev.isComposing) {
@@ -694,7 +751,7 @@ export class SearchBar extends Component {
 
     onClickSearchIcon() {
         if (!this.state.query.length) {
-            this.env.searchModel.search();
+            this.debouncedSearch();
         } else {
             const item = this.items.find((item) => item.id === this.lastActiveItemId);
             if (item) {
@@ -703,12 +760,8 @@ export class SearchBar extends Component {
         }
     }
 
-    onToggleSearchBar() {
-        this.state.showSearchBar = !this.state.showSearchBar;
-    }
-
     onInputDropdownChanged(isOpen) {
-        if (!isOpen && status(this) === "mounted") {
+        if (!isOpen && this.inputRef()) {
             this.resetState({ focus: false });
         } else if (this.navigator) {
             this.navigator.items[0]?.setActive();

@@ -8,6 +8,7 @@ import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as NumberPopup from "@point_of_sale/../tests/generic_helpers/number_popup_util";
 import { negateStep } from "@point_of_sale/../tests/generic_helpers/utils";
 import { registry } from "@web/core/registry";
+import { addDiscount } from "./test_taxes_global_discount";
 
 registry.category("web_tour.tours").add("test_pos_global_discount_sell_and_refund", {
     steps: () =>
@@ -31,7 +32,19 @@ registry.category("web_tour.tours").add("test_pos_global_discount_sell_and_refun
             },
             TicketScreen.loadSelectedOrder(),
             ProductScreen.clickControlButton("Discount"),
+            NumberPopup.isShown("10 %"),
             NumberPopup.enterValue("5"),
+            NumberPopup.isShown("5 %"),
+            Dialog.confirm(),
+            ProductScreen.selectedOrderlineHas("discount", 1, "-0.15"),
+            ProductScreen.totalAmountIs("2.85"),
+            // discount line should be removed directly
+            ProductScreen.clickNumpad("⌫"),
+            ProductScreen.totalAmountIs("3.00"),
+            ProductScreen.clickControlButton("Discount"),
+            NumberPopup.isShown("10 %"),
+            NumberPopup.enterValue("5"),
+            NumberPopup.isShown("5 %"),
             Dialog.confirm(),
             ProductScreen.selectedOrderlineHas("discount", 1, "-0.15"),
             ProductScreen.totalAmountIs("2.85"),
@@ -72,8 +85,57 @@ registry.category("web_tour.tours").add("test_pos_global_discount_sell_and_refun
             PaymentScreen.clickBack(),
             ProductScreen.clickLine("discount"),
             ProductScreen.clickNumpad("1"),
-            Dialog.is({ title: "price update not allowed" }),
+            Dialog.is({ title: "Quantity update not allowed" }),
             Dialog.confirm(),
+            ProductScreen.clickNumpad("⌫"),
+            Dialog.is({ title: "Oh snap !" }),
+            Dialog.confirm(),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("Bank"),
+            PaymentScreen.clickValidate(),
+            FeedbackScreen.isShown(),
+        ].flat(),
+});
+
+registry.category("web_tour.tours").add("test_pos_global_discount_line_display", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            ProductScreen.addOrderline("Desk Pad", "1", "3"),
+            ...addDiscount("1", "fixed"),
+            {
+                content: "Check that the discount line doesn't display a price per unit",
+                trigger:
+                    '.order-container .orderline:has(.product-name:contains("discount")):not(:has(.price-per-unit))',
+            },
+            FeedbackScreen.checkTicketData({
+                orderlines: [
+                    { name: "Desk Pad" },
+                    {
+                        name: "discount",
+                        cssRules: [{ css: "[name='standard-unit-price']", negation: true }],
+                    },
+                ],
+            }),
+            ...addDiscount("25", "percent"),
+            {
+                content: "Check that the discount line still doesn't display a price per unit",
+                trigger:
+                    '.order-container .orderline:has(.product-name:contains("discount")):not(:has(.price-per-unit))',
+            },
+            Order.hasLine({
+                productName: "discount (-25%)",
+            }),
+            FeedbackScreen.checkTicketData({
+                orderlines: [
+                    { name: "Desk Pad" },
+                    {
+                        name: "discount (-25%)",
+                        cssRules: [{ css: "[name='standard-unit-price']", negation: true }],
+                    },
+                ],
+            }),
             ProductScreen.clickPayButton(),
             PaymentScreen.clickPaymentMethod("Bank"),
             PaymentScreen.clickValidate(),

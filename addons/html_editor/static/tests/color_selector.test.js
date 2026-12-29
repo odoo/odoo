@@ -24,6 +24,8 @@ import { expectElementCount } from "./_helpers/ui_expectations";
 import { execCommand } from "./_helpers/userCommands";
 import { unformat } from "./_helpers/format";
 import { getIframeInput } from "./_helpers/iframe_input";
+import { undo } from "./_helpers/user_actions";
+import { DEFAULT_GRADIENT_COLORS } from "@html_editor/components/color_picker/tabs/gradient/color_picker_gradient_tab";
 
 test("can set foreground color", async () => {
     const { el } = await setupEditor("<p>[test]</p>");
@@ -148,7 +150,7 @@ test("can render and apply gradient color", async () => {
         "button[data-color='linear-gradient(135deg, rgb(255, 204, 51) 0%, rgb(226, 51, 255) 100%)']"
     );
     await animationFrame();
-    expect("i[data-icon='text_fields']").toHaveStyle({
+    expect("i[data-icon='A']").toHaveStyle({
         borderImage:
             "linear-gradient(135deg, rgb(255, 204, 51) 0%, rgb(226, 51, 255) 100%) 1 / 1 / 0 stretch",
     });
@@ -214,6 +216,291 @@ test("custom background colors used in the editor are shown in the colorpicker",
     expect("button[data-color='#6632CD66']").toHaveStyle({
         backgroundColor: "rgba(102, 50, 205, 0.4)",
     });
+});
+
+test("used custom colors should not repeat the previewed color", async () => {
+    await setupEditor(
+        `<p>
+            <font style="color: rgb(255, 0, 0);">test</font>
+            <font style="color: rgb(0, 0, 255);">test</font>
+            <font style="color: rgb(0, 255, 0);">[test]</font>
+        </p>`
+    );
+    await expandToolbar();
+    await click(".o-we-toolbar .o-select-color-foreground");
+    await animationFrame();
+    await click(".btn:contains('Custom')");
+    await animationFrame();
+
+    expect(
+        queryAll(".o_colorpicker_section:first .o_color_button").map((el) => el.dataset.color)
+    ).toEqual(["#FF0000", "#0000FF", "#00FF00"]);
+
+    const hexInputEl = await getIframeInput(
+        ".o_font_color_selector .o_color_picker_inputs iframe.o_hex_iframe",
+        "input[name='hex_input']"
+    );
+
+    await contains(hexInputEl).edit("#00FF00");
+    expect(
+        queryAll(".o_colorpicker_section:first .o_color_button").map((el) => el.dataset.color)
+    ).toEqual(["#FF0000", "#0000FF", "#00FF00"]);
+
+    await contains(hexInputEl).edit("#FF0000");
+    expect(
+        queryAll(".o_colorpicker_section:first .o_color_button").map((el) => el.dataset.color)
+    ).toEqual(["#0000FF", "#00FF00", "#FF0000"]);
+});
+
+test("used custom colors in custom colorpicker should not exceed two rows", async () => {
+    let content = "<p>";
+    for (let i = 1; i <= 18; i++) {
+        content += `<font style="background-color: rgb(${i * 10}, 0, 0);">color ${i}</font>`;
+    }
+    content += "</p>";
+    const { el } = await setupEditor(content);
+
+    // Select first color element
+    setSelection({
+        anchorNode: el.firstElementChild,
+        anchorOffset: 0,
+        focusNode: el.firstElementChild,
+        focusOffset: 1,
+    });
+    await expandToolbar();
+    expect(".o_font_color_selector").toHaveCount(0);
+    await click(".o-we-toolbar .o-select-color-background");
+    await animationFrame();
+    await click(".btn:contains('Custom')");
+    let usedCustomColors = queryAll(".o_colorpicker_section:first .o_color_button");
+    expect(usedCustomColors).toHaveCount(15);
+    expect(usedCustomColors[14]).toHaveStyle({
+        backgroundColor: "rgb(10, 0, 0)", // First element color
+    });
+    expect(usedCustomColors[14]).toHaveClass("selected");
+
+    const hexInputEl = await getIframeInput(
+        ".o_font_color_selector .o_color_picker_inputs iframe.o_hex_iframe",
+        "input[name='hex_input']"
+    );
+    await contains(hexInputEl).edit("#FFFF00");
+    usedCustomColors = queryAll(".o_colorpicker_section:first .o_color_button");
+    // The picked color fills the free slot.
+    expect(usedCustomColors).toHaveCount(16);
+    expect(usedCustomColors[15]).toHaveStyle({ backgroundColor: "rgb(255, 255, 0)" });
+    expect(usedCustomColors[15]).toHaveClass("selected");
+});
+
+test("text gradients used in the editor are shown in gradient picker", async () => {
+    await setupEditor(
+        `<p>
+            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(91, 189, 245) 0%, rgb(108, 53, 130) 100%);">test</font>
+            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%);">[test]</font>
+            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%);">test</font>
+            <font style="background-image: linear-gradient(135deg, rgb(255, 222, 69) 0%, rgb(69, 33, 0) 100%);">test</font>
+        </p>`
+    );
+    await expectElementCount(".o-we-toolbar", 1);
+    await click(".o-we-toolbar .o-select-color-foreground");
+    await expectElementCount(".btn.active:contains('Gradient')", 1);
+
+    const usedGradientButtons = queryAll(
+        ".o_colorpicker_gradient_section:first button[data-color]"
+    );
+    expect(usedGradientButtons).toHaveCount(3);
+
+    const gradients = usedGradientButtons.map((button) => button.style.backgroundImage);
+    expect(gradients).toMatchObject([
+        "linear-gradient(135deg, rgb(91, 189, 245) 0%, rgb(108, 53, 130) 100%)",
+        "linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%)",
+        "linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%)",
+    ]);
+    expect(usedGradientButtons[2]).toHaveClass("selected");
+});
+
+test.tags("desktop");
+test("preview and apply used gradient in gradient picker", async () => {
+    const { editor } = await setupEditor(
+        `<p>
+            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(91, 189, 245) 0%, rgb(108, 53, 130) 100%);">test</font>
+            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%);">[test]</font>
+            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%);">test</font>
+        </p>`
+    );
+    await expectElementCount(".o-we-toolbar", 1);
+    await click(".o-we-toolbar .o-select-color-foreground");
+    await expectElementCount(".btn.active:contains('Gradient')", 1);
+
+    const usedGradientButtons = queryAll(
+        ".o_colorpicker_gradient_section:first button[data-color]"
+    );
+    const targetFont = queryAll("font")[1];
+    // Hover
+    await hover(usedGradientButtons[1]);
+    expect(targetFont).toHaveOuterHTML(
+        '<font style="background-image: linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%);" class="text-gradient">test</font>'
+    );
+
+    // Apply
+    await click(usedGradientButtons[1]);
+    await expectElementCount(".o_font_color_selector", 0);
+    expect(targetFont).toHaveOuterHTML(
+        '<font style="background-image: linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%);" class="text-gradient">test</font>'
+    );
+
+    undo(editor);
+    expect(targetFont).toHaveOuterHTML(
+        '<font style="background-image: linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%);" class="text-gradient">test</font>'
+    );
+});
+
+test("used gradients should not repeat the previewed gradient", async () => {
+    const first = "linear-gradient(135deg, rgb(91, 189, 245) 0%, rgb(130, 53, 53) 100%)";
+    const second = "linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(130, 53, 53) 100%)";
+    const third = "linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%)";
+    await setupEditor(
+        `<p>
+            <font class="text-gradient" style="background-image: ${first};">test</font>
+            <font class="text-gradient" style="background-image: ${second};">test</font>
+            <font class="text-gradient" style="background-image: ${third};">[test]</font>
+        </p>`
+    );
+    await expectElementCount(".o-we-toolbar", 1);
+    await click(".o-we-toolbar .o-select-color-foreground");
+    await expectElementCount(".btn.active:contains('Gradient')", 1);
+    await contains(".o_custom_gradient_button").click();
+    await expectElementCount(".o_colorpicker_widget", 1);
+
+    const getUsedGradients = () =>
+        queryAll(".o_colorpicker_gradient_section:first button[data-color]").map(
+            (button) => button.style.backgroundImage
+        );
+    expect(getUsedGradients()).toEqual([first, second, third]);
+
+    const hexInputEl = await getIframeInput(
+        ".o_font_color_selector .o_color_picker_inputs iframe.o_hex_iframe",
+        "input[name='hex_input']"
+    );
+    // Picking the same gradient as the selected one
+    await contains(hexInputEl).edit("#8DDF7C");
+    expect(getUsedGradients()).toEqual([first, second, third]);
+
+    // Picking one of the used gradients
+    await contains(hexInputEl).edit("#5BBDF5");
+    expect(getUsedGradients()).toEqual([second, third, first]);
+});
+
+test("used custom gradients in gradient picker should not exceed two rows", async () => {
+    await setupEditor(
+        `<p>
+            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(91, 189, 245) 0%, rgb(108, 53, 130) 100%);">test</font>
+            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%);">[test]</font>
+            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%);">test</font>
+            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(223, 170, 124) 0%, rgb(108, 53, 130) 100%);">test</font>
+            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(124, 150, 223) 0%, rgb(108, 53, 130) 100%);">test</font>
+        </p>`
+    );
+    await expandToolbar();
+    await click(".o-we-toolbar .o-select-color-foreground");
+    expect(".o_font_color_selector").toHaveCount(0);
+    await expectElementCount(".btn.active:contains('Gradient')", 1);
+    let usedCustomColors = queryAll(".o_colorpicker_gradient_section:first .o_color_button");
+    expect(usedCustomColors).toHaveCount(3);
+    expect(usedCustomColors[2]).toHaveClass("selected");
+    expect(usedCustomColors[2]).toHaveStyle({
+        backgroundImage: "linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%)",
+    });
+
+    await contains(".o_custom_gradient_button").click();
+    await expectElementCount(".o_colorpicker_widget", 1);
+
+    const hexInputEl = await getIframeInput(
+        ".o_font_color_selector .o_color_picker_inputs iframe.o_hex_iframe",
+        "input[name='hex_input']"
+    );
+    await contains(hexInputEl).edit("#FFFF00");
+    usedCustomColors = queryAll(".o_colorpicker_gradient_section:first .o_color_button");
+    expect(usedCustomColors).toHaveCount(4);
+    expect(usedCustomColors[3]).toHaveStyle({
+        backgroundImage: "linear-gradient(135deg, rgb(255, 255, 0) 0%, rgb(130, 53, 53) 100%)",
+    });
+});
+
+test("background gradients used in the editor are shown in gradient picker", async () => {
+    await setupEditor(
+        `<p>
+            <font style="background-image: linear-gradient(135deg, rgb(91, 189, 245) 0%, rgb(108, 53, 130) 100%);">test</font>
+            <font style="background-image: linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%);">[test]</font>
+            <font style="background-image: linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%);">test</font>
+            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(255, 222, 69) 0%, rgb(69, 33, 0) 100%);">test</font>
+        </p>`
+    );
+    await expandToolbar();
+    expect(".o_font_color_selector").toHaveCount(0);
+    await click(".o-we-toolbar .o-select-color-background");
+    await expectElementCount(".btn.active:contains('Gradient')", 1);
+
+    const usedGradientButtons = queryAll(
+        ".o_colorpicker_gradient_section:first button[data-color]"
+    );
+    expect(usedGradientButtons).toHaveCount(3);
+
+    const gradients = usedGradientButtons.map((button) => button.style.backgroundImage);
+    expect(gradients).toMatchObject([
+        "linear-gradient(135deg, rgb(91, 189, 245) 0%, rgb(108, 53, 130) 100%)",
+        "linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%)",
+        "linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%)",
+    ]);
+    expect(usedGradientButtons[2]).toHaveClass("selected");
+});
+
+test("should not repeat used gradients in gradient picker", async () => {
+    await setupEditor(
+        `<p>
+            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%);">test</font>
+            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%);">test</font>
+            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%);">test</font>
+            [test]
+        </p>`
+    );
+    await expectElementCount(".o-we-toolbar", 1);
+    await click(".o-we-toolbar .o-select-color-foreground");
+    await contains(".btn:contains('Gradient')").click();
+
+    const usedGradientButtons = queryAll(
+        ".o_colorpicker_gradient_section:first button[data-color]"
+    );
+    expect(usedGradientButtons).toHaveCount(2);
+
+    const gradients = usedGradientButtons.map((button) => button.style.backgroundImage);
+    expect(gradients).toMatchObject([
+        "linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%)",
+        "linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%)",
+    ]);
+});
+
+test("should not show default gradient colors as used gradients in gradient picker", async () => {
+    await setupEditor(
+        `<p>
+            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%);">[test]</font>
+            <font class="text-gradient" style="background-image: ${DEFAULT_GRADIENT_COLORS[0]};">test</font>
+        </p>`
+    );
+    await expectElementCount(".o-we-toolbar", 1);
+    await click(".o-we-toolbar .o-select-color-foreground");
+    await expectElementCount(".btn.active:contains('Gradient')", 1);
+    await contains(".o_custom_gradient_button").click();
+    await expectElementCount(".o_colorpicker_widget", 1);
+
+    const usedGradientButtons = queryAll(
+        ".o_colorpicker_gradient_section:first button[data-color]"
+    );
+    expect(usedGradientButtons).toHaveCount(1);
+
+    const gradients = usedGradientButtons.map((button) => button.style.backgroundImage);
+    expect(gradients).toMatchObject([
+        "linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%)",
+    ]);
 });
 
 test("applied custom color should be shown in colorpicker after switching tab", async () => {
@@ -535,17 +822,17 @@ test("selected text color is shown in the toolbar and update when hovering", asy
     await expandToolbar();
     expect(".o_font_color_selector").toHaveCount(0);
     await animationFrame();
-    expect("i[data-icon='text_fields']").toHaveStyle({ borderBottomColor: "rgb(255, 0, 0)" });
+    expect("i[data-icon='A']").toHaveStyle({ borderBottomColor: "rgb(255, 0, 0)" });
     await click(".o-we-toolbar .o-select-color-foreground");
     await animationFrame();
     // Hover a color
     await hover("button[data-color='#FF00FF']");
     await animationFrame();
-    expect("i[data-icon='text_fields']").toHaveStyle({ borderBottomColor: "rgb(255, 0, 255)" });
+    expect("i[data-icon='A']").toHaveStyle({ borderBottomColor: "rgb(255, 0, 255)" });
     // Hover out
     await hover(".o-we-toolbar .o-select-color-foreground");
     await animationFrame();
-    expect("i[data-icon='text_fields']").toHaveStyle({ borderBottomColor: "rgb(255, 0, 0)" });
+    expect("i[data-icon='A']").toHaveStyle({ borderBottomColor: "rgb(255, 0, 0)" });
 });
 
 test("selected text color is shown in the toolbar and update when clicking", async () => {
@@ -558,12 +845,12 @@ test("selected text color is shown in the toolbar and update when clicking", asy
     await expandToolbar();
     expect(".o_font_color_selector").toHaveCount(0);
     await animationFrame();
-    expect("i[data-icon='text_fields']").toHaveStyle({ borderBottomColor: "rgb(255, 0, 0)" });
+    expect("i[data-icon='A']").toHaveStyle({ borderBottomColor: "rgb(255, 0, 0)" });
     await click(".o-we-toolbar .o-select-color-foreground");
     await animationFrame();
     await click("button[data-color='#FF00FF']");
     await animationFrame();
-    expect("i[data-icon='text_fields']").toHaveStyle({ borderBottomColor: "rgb(255, 0, 255)" });
+    expect("i[data-icon='A']").toHaveStyle({ borderBottomColor: "rgb(255, 0, 255)" });
 });
 
 test("selected text color using color function is shown in the toolbar", async () => {
@@ -575,7 +862,7 @@ test("selected text color using color function is shown in the toolbar", async (
 
     await expandToolbar();
     await animationFrame();
-    expect("i[data-icon='text_fields']").toHaveStyle({
+    expect("i[data-icon='A']").toHaveStyle({
         borderBottomColor: "rgba(102, 50, 205, 0.4)",
     });
 });
@@ -592,14 +879,14 @@ test("selected text color is not shown in the toolbar after removeFormat", async
 
     await expandToolbar();
     expect(".o_font_color_selector").toHaveCount(0);
-    expect("i[data-icon='text_fields']").toHaveStyle({ borderBottomColor: "rgb(255, 0, 0)" });
+    expect("i[data-icon='A']").toHaveStyle({ borderBottomColor: "rgb(255, 0, 0)" });
     await click(".btn [data-icon='ink_eraser']");
     await animationFrame();
     expect(getContent(el)).toBe(`<p>
             <font style="color: rgb(255, 0, 0);">t</font>[es]<font style="color: rgb(255, 0, 0);">t</font>
         </p>`);
     await animationFrame();
-    expect("i[data-icon='text_fields']").toHaveStyle({ borderBottomColor: defaultTextColor });
+    expect("i[data-icon='A']").toHaveStyle({ borderBottomColor: defaultTextColor });
 });
 
 test("selected color is shown and updates when selection change", async () => {
@@ -609,7 +896,7 @@ test("selected color is shown and updates when selection change", async () => {
     await expandToolbar();
     expect(".o_font_color_selector").toHaveCount(0);
     await animationFrame();
-    expect("i[data-icon='text_fields']").toHaveStyle({ borderBottomColor: "rgb(150, 255, 0)" });
+    expect("i[data-icon='A']").toHaveStyle({ borderBottomColor: "rgb(150, 255, 0)" });
     setSelection({
         anchorNode: el.firstChild,
         anchorOffset: 0,
@@ -617,9 +904,9 @@ test("selected color is shown and updates when selection change", async () => {
         focusOffset: 1,
     });
     await waitUntil(
-        () => queryOne("i[data-icon='text_fields']").style.borderBottomColor === "rgb(255, 156, 0)"
+        () => queryOne("i[data-icon='A']").style.borderBottomColor === "rgb(255, 156, 0)"
     );
-    expect("i[data-icon='text_fields']").toHaveStyle({ borderBottomColor: "rgb(255, 156, 0)" });
+    expect("i[data-icon='A']").toHaveStyle({ borderBottomColor: "rgb(255, 156, 0)" });
 });
 
 test("selected background color using color function is shown in the toolbar", async () => {
@@ -883,10 +1170,6 @@ test("solid tab color navigation using keys", async () => {
     await click(".o-we-toolbar .o-select-color-foreground");
     await animationFrame();
     await press("Tab");
-    expect('.o_font_color_selector button:contains("Custom")').toBeFocused();
-    await press("Tab");
-    expect('.o_font_color_selector button:contains("Gradient")').toBeFocused();
-    await press("Tab");
     expect(".o_font_color_selector button[data-icon='delete'].oi-filled").toBeFocused();
     await press("Tab");
     expect('.o_font_color_selector button[data-color="o-color-1"]').toBeFocused();
@@ -913,13 +1196,12 @@ test("custom tab color navigation using keys", async () => {
     await animationFrame();
     await click(".o-we-toolbar .o-select-color-foreground");
     await animationFrame();
-    await press("Tab");
+    await press("ArrowRight");
     expect('.o_font_color_selector button:contains("Custom")').toBeFocused();
     await press("Enter");
     await animationFrame();
     expect(".btn:contains('Custom')").toHaveClass("active");
-    await press("Tab");
-    await press("Tab");
+    await press("Tab"); // Delete button
     await press("Tab");
     expect(`.o_font_color_selector button[data-color="#FF0000"]`).toBeFocused();
     await press("ArrowDown");
@@ -941,16 +1223,15 @@ describe("keyboard navigation", () => {
         await expandToolbar();
         await click(".o-we-toolbar .o-select-color-foreground");
         await animationFrame();
-        await press("Tab");
+        await press("ArrowRight");
         expect('.o_font_color_selector button:contains("Custom")').toBeFocused();
         await press("Enter");
         await animationFrame();
-        await press("Tab", { shiftKey: true });
-        await press("Tab", { shiftKey: true });
-        await press("Tab", { shiftKey: true });
-        await press("Tab", { shiftKey: true });
-        await press("Tab", { shiftKey: true });
-        await press("Tab", { shiftKey: true });
+        await press("Tab", { shiftKey: true }); // Native browser eyedropper
+        await press("Tab", { shiftKey: true }); // Hex input
+        await press("Tab", { shiftKey: true }); // Opacity
+        await press("Tab", { shiftKey: true }); // Hue
+        await press("Tab", { shiftKey: true }); // Saturation & brightness box
         expect(".o_font_color_selector .o_picker_pointer").toBeFocused();
         const hexInputEl = await getIframeInput(
             ".o_font_color_selector .o_color_picker_inputs iframe.o_hex_iframe",
@@ -980,15 +1261,14 @@ describe("keyboard navigation", () => {
         await expandToolbar();
         await click(".o-we-toolbar .o-select-color-foreground");
         await animationFrame();
-        await press("Tab");
+        await press("ArrowRight");
         expect('.o_font_color_selector button:contains("Custom")').toBeFocused();
         await press("Enter");
         await animationFrame();
-        await press("Tab", { shiftKey: true });
-        await press("Tab", { shiftKey: true });
-        await press("Tab", { shiftKey: true });
-        await press("Tab", { shiftKey: true });
-        await press("Tab", { shiftKey: true });
+        await press("Tab", { shiftKey: true }); // Native browser eyedropper
+        await press("Tab", { shiftKey: true }); // Hex input
+        await press("Tab", { shiftKey: true }); // Opacity
+        await press("Tab", { shiftKey: true }); // Hue
         expect(".o_font_color_selector .o_slider_pointer").toBeFocused();
         const hexInputEl = await getIframeInput(
             ".o_font_color_selector .o_color_picker_inputs iframe.o_hex_iframe",
@@ -1033,14 +1313,13 @@ describe("keyboard navigation", () => {
         await expandToolbar();
         await click(".o-we-toolbar .o-select-color-foreground");
         await animationFrame();
-        await press("Tab");
+        await press("ArrowRight");
         expect('.o_font_color_selector button:contains("Custom")').toBeFocused();
         await press("Enter");
         await animationFrame();
-        await press("Tab", { shiftKey: true });
-        await press("Tab", { shiftKey: true });
-        await press("Tab", { shiftKey: true });
-        await press("Tab", { shiftKey: true });
+        await press("Tab", { shiftKey: true }); // Native browser eyedropper
+        await press("Tab", { shiftKey: true }); // Hex input
+        await press("Tab", { shiftKey: true }); // Opacity
         expect(".o_font_color_selector .o_opacity_pointer").toBeFocused();
         const hexInputEl = await getIframeInput(
             ".o_font_color_selector .o_color_picker_inputs iframe.o_hex_iframe",
@@ -1252,7 +1531,7 @@ describe("color preview", () => {
         // Hover a color
         await hover("button[data-color='#CE0000']");
         expect(getContent(el)).toBe(`
-            <p data-selection-placeholder=""><br></p><table class="table table-bordered o_table o_selected_table">
+            <p data-selection-placeholder=""><br></p><div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr>
                         <td class="o_selected_td o_selected_td_bg_color_preview" style="background-color: rgba(206, 0, 0, 0.6); ${defaultTextColor}">
@@ -1265,13 +1544,13 @@ describe("color preview", () => {
                         </td>
                     </tr>
                 </tbody>
-            </table><p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
+            </table></div><p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
         `);
         // Hover out
         await hover(".o-we-toolbar .o-select-color-foreground");
         await animationFrame();
         expect(getContent(el)).toBe(`
-            <p data-selection-placeholder=""><br></p><table class="table table-bordered o_table o_selected_table">
+            <p data-selection-placeholder=""><br></p><div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr>
                         <td class="o_selected_td">
@@ -1284,7 +1563,7 @@ describe("color preview", () => {
                         </td>
                     </tr>
                 </tbody>
-            </table><p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
+            </table></div><p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
         `);
         await expectElementCount(".o-we-toolbar", 1);
     });
@@ -1320,7 +1599,7 @@ describe("color preview", () => {
         // Hover a color
         await hover("button[data-color='black']");
         expect(getContent(el)).toBe(`
-            <p data-selection-placeholder=""><br></p><table class="table table-bordered o_table o_selected_table">
+            <p data-selection-placeholder=""><br></p><div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr>
                         <td class="o_selected_td o_selected_td_bg_color_preview bg-black" style="${defaultTextColor}">
@@ -1333,13 +1612,13 @@ describe("color preview", () => {
                         </td>
                     </tr>
                 </tbody>
-            </table><p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
+            </table></div><p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
         `);
         // Hover out
         await hover(".o-we-toolbar .o-select-color-foreground");
         await animationFrame();
         expect(getContent(el)).toBe(`
-            <p data-selection-placeholder=""><br></p><table class="table table-bordered o_table o_selected_table">
+            <p data-selection-placeholder=""><br></p><div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr>
                         <td class="o_selected_td">
@@ -1352,7 +1631,7 @@ describe("color preview", () => {
                         </td>
                     </tr>
                 </tbody>
-            </table><p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
+            </table></div><p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
         `);
         await expectElementCount(".o-we-toolbar", 1);
     });
@@ -1366,12 +1645,8 @@ describe("color preview", () => {
 
         await expandToolbar();
         await animationFrame();
-        expect("i[data-icon='text_fields']").toHaveStyle({ borderBottomColor: "rgb(255, 0, 0)" });
+        expect("i[data-icon='A']").toHaveStyle({ borderBottomColor: "rgb(255, 0, 0)" });
         await click(".o-select-color-foreground");
-        await animationFrame();
-        await press("Tab"); // Tab to Custom
-        await animationFrame();
-        await press("Tab"); // Tab to Gradient
         await animationFrame();
         await press("Tab"); // Tab to Trash
         await animationFrame();

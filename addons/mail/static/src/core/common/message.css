@@ -1,0 +1,278 @@
+.o-mail-Message-pollContent {
+    max-width: 500px;
+}
+
+.o-mail-Message {
+    transition: background-color .2s ease-out, opacity .25s ease-out, box-shadow .5s ease-out, transform .2s ease-out;
+
+    &.o-actionMenuMobileOpen {
+        background-color: color-mix(in srgb, var(--o-action) 7.5%, transparent);
+        outline: 1px solid color-mix(in srgb, var(--o-action) 12.5%, transparent);
+        outline-offset: -1px;
+    }
+
+    .o-mail-Thread & {
+        margin-top: var(--o-bs-spacer-1);
+    }
+
+    &:has(.o-mail-template-body) {
+        .o-mail-Message-body {
+            overflow-x: auto;
+        }
+
+        .o-mail-Message-richBody {
+            min-width: 450px;
+        }
+    }
+}
+
+.o-mail-Message.o-isMobileOS {
+    overflow-x: clip;
+}
+
+.o-mail-Message-swipeIcon {
+    inset-inline-end: calc(100% + var(--o-mail-Message-sidebarWidth) + .5rem);
+    width: 2rem;
+    height: 2rem;
+    margin-top: -1rem;
+    background-color: color-mix(in srgb, var(--o-action) 15%, transparent);
+    color: var(--o-action);
+    opacity: var(--o-mail-swipeProgress, 0);
+    transform: scale(calc(.5 + var(--o-mail-swipeProgress, 0) / 2));
+
+    transition: background-color .12s, color .12s;
+
+    &.o-inChatWindow {
+        inset-inline-end: calc(100% + var(--o-mail-Message-sidebarSmallWidth) + .5rem);
+    }
+
+    &.o-alignedRight {
+        inset-inline-end: calc(100% + 2.5rem);
+    }
+}
+
+.o-mail-swipeArmed .o-mail-Message-swipeIcon {
+    background-color: var(--o-action);
+    color: white;
+
+    @media (prefers-reduced-motion: no-preference) {
+        animation: o-mail-Message-swipeIcon-pop .22s ease-out;
+    }
+}
+
+@keyframes o-mail-Message-swipeIcon-pop {
+    40% {
+        scale: 1.25;
+    }
+}
+
+.o-mail-Message-core.o-mail-swipeReleasing {
+    @media (prefers-reduced-motion: no-preference) {
+        transition: transform .25s cubic-bezier(.2, .8, .2, 1);
+
+        &.o-mail-swipeFired {
+            transition: transform .35s cubic-bezier(.3, 1.3, .5, 1);
+        }
+
+        .o-mail-Message-swipeIcon {
+            transition: opacity .25s cubic-bezier(.2, .8, .2, 1), transform .25s cubic-bezier(.2, .8, .2, 1),
+                background-color .25s, color .25s;
+        }
+    }
+}
+
+.o-mail-Message-date {
+    color: var(--o-bs-text-muted);
+}
+
+.o-mail-Message-sidebar {
+    flex-basis: var(--o-mail-Message-sidebarWidth);
+    max-width: var(--o-mail-Message-sidebarWidth);
+
+    &.o-inChatWindow {
+        flex-basis: var(--o-mail-Message-sidebarSmallWidth);
+        max-width: var(--o-mail-Message-sidebarSmallWidth);
+    }
+}
+.o-mail-priority-star {
+    color: var(--o-main-favorite-color);
+}
+.o-mail-Message-avatarContainer {
+    width: var(--o-mail-Avatar-size);
+    height: var(--o-mail-Avatar-size);
+
+    &.o-inChatWindow {
+        width: var(--o-mail-Avatar-sizeSmall);
+        height: var(--o-mail-Avatar-sizeSmall);
+    }
+}
+
+.o-mail-Message-body {
+
+    &:not(.o-note) {
+        padding-left: calc((var(--o-bs-spacer-2) + var(--o-bs-spacer-3)) / 2);
+        padding-right: calc((var(--o-bs-spacer-2) + var(--o-bs-spacer-3)) / 2);
+
+        .o-mail-Message.o-editing & {
+            padding-left: var(--o-bs-spacer-1);
+            padding-right: var(--o-bs-spacer-1);
+        }
+    }
+
+    & > :is(p, ul, ol):last-child, .o-mail-Message-richBody > :is(p, ul, ol):last-child,
+    .o-mail-Message-richBody > :is(ul, ol):has(+ .o-mail-Message-edited:last-child) {
+        margin-bottom: 0 !important;
+    }
+
+    /* overflow: auto can break rendering of next element of a frequent broken Outlook 365
+       warning table. If detected, we prevent the issue by removing flotation. */
+    table[align="left"][width="100%"] {
+        float: none;
+    }
+}
+
+.o_track {
+    padding-left: 0px;
+
+    b::before {
+        color: var(--o-bs-body-color);
+        content: "\2192";
+        margin: 0 5px;
+    }
+    i {
+      &::before {
+        margin-left: 5px;
+        content: "(";
+      }
+
+      &::after {
+        content: ")";
+      }
+    }
+
+    b {
+        color: var(--info);
+        font-weight: bold;
+    }
+    i {
+        color: var(--o-bs-text-muted);
+    }
+
+    /* Stable fix: new tracking bodies miss the last `<br>` element
+       to be able to not add the arrow */
+    & > div:last-child:not(:has(br:last-child)) {
+        b::before,
+        i::before,
+        i::after {
+            content: none !important;
+        }
+    }
+}
+
+.o-mail-Message-bubble {
+    background-color: var(--o-bubble-bg) !important;
+    border-color: var(--o-bubble-border-color) !important;
+
+    &.o-muted {
+        background-color: var(--o-view-background-color) !important;
+    }
+}
+
+.o-mail-Message-bubbleTail {
+    width: 6px;
+    height: 12px;
+    z-index: 1;
+    top: 0;
+
+    .o-mail-Message-bubbleTailBg {
+        color: var(--o-bubble-bg);
+    }
+    .o-mail-Message-bubbleTailBorder {
+        color: var(--o-bubble-border-color);
+    }
+}
+
+.o-mail-ChatWindow .o-mail-Message.o-selfAuthored {
+    flex-direction: row-reverse;
+
+    .o-mail-Message-core, .o-mail-Message-textContent {
+        flex-direction: row-reverse;
+    }
+    .o-mail-Message-header {
+        justify-content: flex-end;
+    }
+    .o-mail-Message-author {
+        display: none;
+    }
+}
+
+.o-mail-Message-actions {
+    --o-mail-ActionList-Button-opacity: .35;
+    --o-mail-ActionList-Button-opacity--hover: 1;
+    --o-mail-ActionList-Button-color--hover: var(--mail-Message-actionIconHoveredColor, black);
+
+    .btn-danger, .btn-success {
+        --o-mail-ActionList-Button-opacity: .5;
+    }
+
+    i {
+        font-size: 1rem;
+    }
+
+    .o-mail-Message.o-isMobileOS & i[data-icon="more_vert"] {
+        opacity: 15%;
+    }
+
+    .o-mail-Message:not(.o-isMobileOS) & .o_btn_circle:before {
+        /* Wider than the button: don't steal the pointer from the neighbouring actions.
+           Phones space the actions apart, so keep the bigger tap target there. */
+        pointer-events: none;
+    }
+}
+
+.o-mail-Message-moreAction {
+    /* moreAction is circle dropdown. Margin makes it improperly aligned and makes btn-bg overlap with other actions.
+       Solution: tweak slightly position, disable btn-bg, rely on true size's bg color. */
+    transform: translate(2px, -1px);
+    &.active {
+        --btn-bg: transparent;
+        --btn-border-color: transparent;
+        --btn-hover-bg: transparent;
+        --btn-hover-border-color: transparent;
+        background-color: var(--gray-300) !important;
+        outline: 2px solid var(--gray-300) !important;
+    }
+}
+
+.o-mail-Message-moreMenu {
+    z-index: var(--o-mail-NavigableList-zIndex);
+}
+
+.o-mail-Message-pendingProgress {
+    animation: o-mail-message-pendingProgress-animation 0s ease-in 0.5s forwards;
+    visibility: hidden;
+}
+
+@keyframes o-mail-message-pendingProgress-animation {
+    to {
+        visibility: visible;
+    }
+}
+
+.o-mail-Message-searchHighlight {
+    background: color-mix(in srgb, var(--warning) 75%, transparent);
+}
+
+.o-mail-Message-translated {
+    color: var(--o-enterprise-action-color);
+}
+
+.o-mail-Thread-content {
+    > * {
+        transition: opacity .3s ease-in-out, filter .3s ease-in-out;
+    }
+
+    &.o-hasMessageHighlighted > :not(.o-highlighted) {
+        opacity: .4;
+    }
+}

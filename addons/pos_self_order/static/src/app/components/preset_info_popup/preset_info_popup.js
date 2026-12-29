@@ -1,12 +1,25 @@
-import { Component, EventBus, onWillStart, proxy, useProps, signal, t } from "@odoo/owl";
+import { Component, EventBus, proxy, useProps, signal, t } from "@odoo/owl";
 import { rpc } from "@web/core/network/rpc";
 import { Dialog } from "@web/core/dialog/dialog";
+import { deserializeDateTime } from "@web/core/l10n/dates";
+import { SelectMenu } from "@web/core/select_menu/select_menu";
 import { useAutofocus, useService } from "@web/core/utils/hooks";
 import { isValidPhone } from "@point_of_sale/utils";
 import { AddressAutoComplete } from "@google_address_autocomplete/address_autocomplete/google_address_autocomplete";
 import { makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
 import { PillsSelectionPopup } from "@pos_self_order/app/components/pills_selection_popup/pills_selection_popup";
 import { _t } from "@web/core/l10n/translation";
+
+class NoPrefillSelectMenu extends SelectMenu {
+    updateInputValue(value = null) {
+        for (const ref of Object.values(this.inputRefs)) {
+            const el = ref();
+            if (el) {
+                el.value = value || this.pendingValue || "";
+            }
+        }
+    }
+}
 
 class SelfOrderAddressAutoComplete extends AddressAutoComplete {
     setup() {
@@ -88,7 +101,11 @@ class SelfOrderAddressAutoComplete extends AddressAutoComplete {
 const { DateTime } = luxon;
 export class PresetInfoPopup extends Component {
     static template = "pos_self_order.PresetInfoPopup";
-    static components = { Dialog, AddressAutoComplete: SelfOrderAddressAutoComplete };
+    static components = {
+        Dialog,
+        AddressAutoComplete: SelfOrderAddressAutoComplete,
+        SelectMenu: NoPrefillSelectMenu,
+    };
     props = useProps({
         close: t.function(),
         getPayload: t.function(),
@@ -102,16 +119,13 @@ export class PresetInfoPopup extends Component {
         this.dialog = useService("dialog");
 
         const partner = this.selfOrder.currentOrder.partner_id;
-        const companyStateId = this.selfOrder.config.company_id.country_id.state_ids[0]?.id;
+        const companyStateId = this.selfOrder.config.company_id.state_id?.id;
         const companyCountryId = this.selfOrder.config.company_id.country_id.id;
 
         this.state = proxy({
             name: partner?.name || "",
             email: partner?.email || "",
-            phoneCode:
-                partner?.country_id?.phone_code ||
-                this.selfOrder.config.company_id.country_id.phone_code ||
-                "",
+            phoneCountryId: partner?.country_id?.id || companyCountryId || null,
             phoneLocal: "",
             phoneError: "",
             street: partner?.street || "",
@@ -123,10 +137,6 @@ export class PresetInfoPopup extends Component {
             isSubmitting: false,
         });
         this.addressRecord = this.makeAddressRecord();
-
-        onWillStart(async () => {
-            await this.selfOrder.syncPresetSlotAvaibility(this.preset);
-        });
     }
 
     async setInformations() {
@@ -137,9 +147,7 @@ export class PresetInfoPopup extends Component {
         this.state.validationError = null;
         try {
             if (this.preset.needsPartner || this.state.phoneLocal) {
-                const result = await rpc(`/pos-self-order/validate-partner`, {
-                    access_token: this.selfOrder.access_token,
-                    preset_id: this.preset?.id,
+                const partnerValues = {
                     name: this.state.name,
                     email: this.state.email,
                     phone: this.getFullPhone(),
@@ -148,10 +156,16 @@ export class PresetInfoPopup extends Component {
                     country_id: this.state.countryId,
                     state_id: this.state.stateId,
                     zip: this.state.zip,
+                };
+                const result = await rpc(`/pos-self-order/validate-partner`, {
+                    access_token: this.selfOrder.access_token,
+                    preset_id: this.preset?.id,
+                    ...partnerValues,
                 });
                 if (this.handleValidationErrors(result)) {
                     return;
                 }
+                result["res.partner"][0] = { ...result["res.partner"][0], ...partnerValues };
                 const connectedData = this.selfOrder.models.connectNewData(result);
                 this.selfOrder.data.synchronizeServerDataInIndexedDB(result);
                 this.setPartnerAndOrderName(connectedData["res.partner"][0]);
@@ -208,6 +222,7 @@ export class PresetInfoPopup extends Component {
             resetFieldValidity: (name) => invalidFields.delete(name),
             setInvalidField: (name) => invalidFields.add(name),
             isFieldInvalid: (name) => invalidFields.has(name),
+            isFieldTranslatable: () => false,
             update: async (values) => {
                 for (const [key, value] of Object.entries(values)) {
                     if (key === "countryId") {
@@ -255,7 +270,7 @@ export class PresetInfoPopup extends Component {
                 selectionType: "time",
             });
             if (result) {
-                this.selfOrder.currentOrder.preset_time = DateTime.fromSQL(result);
+                this.selfOrder.currentOrder.preset_time = deserializeDateTime(result);
                 this.state.selectedSlot = result;
             }
         }
@@ -300,9 +315,23 @@ export class PresetInfoPopup extends Component {
     }
 
     get selectedCountry() {
-        return this.selfOrder.models["res.country"]
-            .getAll()
-            .find((c) => c.phone_code === this.state.phoneCode);
+        return this.selfOrder.models["res.country"].get(this.state.phoneCountryId);
+    }
+
+    get phoneCode() {
+        return this.selectedCountry?.phone_code || "";
+    }
+
+    get phoneCountryChoices() {
+        return this.countries.map((country) => ({
+            value: country.id,
+            label: `+${country.phone_code} ${country.name}`,
+            country,
+        }));
+    }
+
+    setPhoneCountry(countryId) {
+        this.state.phoneCountryId = countryId;
     }
 
     flagEmoji(code) {
@@ -312,9 +341,11 @@ export class PresetInfoPopup extends Component {
     }
 
     getFullPhone() {
-        return this.state.phoneLocal.trim()
-            ? `+${this.state.phoneCode}${this.state.phoneLocal.trim()}`
-            : "";
+        const trimmedPhoneLocal = this.state.phoneLocal.trim();
+        if (trimmedPhoneLocal.startsWith(`+${this.phoneCode}`)) {
+            return trimmedPhoneLocal;
+        }
+        return trimmedPhoneLocal && this.phoneCode ? `+${this.phoneCode}${trimmedPhoneLocal}` : "";
     }
 
     get validSelection() {
@@ -338,5 +369,34 @@ export class PresetInfoPopup extends Component {
 
     checkPhoneFormat() {
         return !this.state.phoneLocal || isValidPhone(this.getFullPhone());
+    }
+
+    onPhoneInput(event) {
+        const phone = event.target.value;
+        this.state.phoneLocal = phone;
+
+        if (!phone.trim().startsWith("+")) {
+            return;
+        }
+
+        let possibleCountryCode = phone
+            .trim()
+            .slice(1)
+            .split(/[\s()-]/, 1)[0]
+            .replace(/\D/g, "")
+            .slice(0, 4);
+
+        while (possibleCountryCode) {
+            const country = this.countries.find(
+                (country) => String(country.phone_code) === possibleCountryCode
+            );
+
+            if (country) {
+                this.state.phoneCountryId = country.id;
+                return;
+            }
+
+            possibleCountryCode = possibleCountryCode.slice(0, -1);
+        }
     }
 }

@@ -9,11 +9,11 @@ import re
 from werkzeug.exceptions import BadRequest
 
 from odoo import http, SUPERUSER_ID
-from odoo.addons.base.models.ir_qweb_fields import nl2br, nl2br_enclose
+from odoo.addons.base.models.ir_qweb_fields import nl2br
 from odoo.http import request
 from odoo.tools import BinaryBytes, plaintext2html
 from odoo.exceptions import AccessDenied, ValidationError, UserError
-from odoo.tools.misc import hmac, consteq
+from odoo.tools.misc import consteq
 from odoo.tools.translate import _, LazyTranslate
 
 _lt = LazyTranslate(__name__)
@@ -21,7 +21,7 @@ _lt = LazyTranslate(__name__)
 
 class WebsiteForm(http.Controller):
 
-    @http.route('/website/form', type='http', auth="public", methods=['POST'], multilang=False, readonly=True)
+    @http.route('/website/form', type='http', auth="public", methods=['POST'], multilang=False, replica=True)
     def website_form_empty(self, **kwargs):
         # This is a workaround to don't add language prefix to <form action="/website/form/" ...>
         return ""
@@ -55,8 +55,12 @@ class WebsiteForm(http.Controller):
         model_record = request.env['ir.model'].sudo().search([('model', '=', model_name), ('website_form_access', '=', True)])
         if not model_record:
             return json.dumps({
-                'error': _("The form's specified model does not exist")
+                'error': _("This form cannot be submitted. Please contact the website administrator."),
             })
+
+        expected_signature = self.env['website']._get_website_form_signature(model_record.model, kwargs)
+        if expected_signature is not None and not consteq(kwargs.get('website_form_signature', ''), expected_signature):
+            raise AccessDenied(self.env._('invalid website_form_signature'))
 
         try:
             data = self.extract_data(model_record, kwargs)
@@ -73,15 +77,6 @@ class WebsiteForm(http.Controller):
                 # for the email queue to process
 
                 if model_name == 'mail.mail':
-                    form_has_email_cc = {'email_cc', 'email_bcc'} & kwargs.keys() or \
-                        'email_cc' in kwargs["website_form_signature"]
-                    # remove the email_cc information from the signature
-                    kwargs["website_form_signature"] = kwargs["website_form_signature"].split(':')[0]
-                    if kwargs.get("email_to") or form_has_email_cc:
-                        value = kwargs.get('email_to', '') + (':email_cc' if form_has_email_cc else '')
-                        hash_value = hmac(model_record.env, 'website_form_signature', value)
-                        if not consteq(kwargs["website_form_signature"], hash_value):
-                            raise AccessDenied(self.env._('invalid website_form_signature'))
                     request.env[model_name].sudo().browse(id_record).send()
 
         # Some fields have additional SQL constraints that we can't check generically
@@ -264,25 +259,34 @@ class WebsiteForm(http.Controller):
         ).create(values)
 
         if custom or meta:
-            _custom_label = "%s\n___________\n\n" % _("Other Information:")  # Title for custom fields
-            if model_name == 'mail.mail':
-                _custom_label = "%s\n___________\n\n" % _("This message has been posted on your website!")
             default_field = model_sudo.website_form_default_field_id
-            default_field_data = values.get(default_field.name, '')
-            custom_content = (default_field_data + "\n\n" if default_field_data else '') \
-                + (_custom_label + custom + "\n\n" if custom else '') \
-                + (self._meta_label + "\n________\n\n" + meta if meta else '')
-
             # If there is a default field configured for this model, use it.
             # If there isn't, put the custom data in a message instead
             if default_field.name:
+                custom_label = "%s\n___________\n\n" % _("Other Information:")
+                if model_name == 'mail.mail':
+                    custom_label = "%s\n___________\n\n" % _("This message has been posted on your website!")
+                default_field_data = values.get(default_field.name, '')
+                custom_content = (default_field_data + "\n\n" if default_field_data else '') \
+                    + (custom_label + custom + "\n\n" if custom else '') \
+                    + (self._meta_label + "\n________\n\n" + meta if meta else '')
+
                 if default_field.ttype == 'html' or model_name == 'mail.mail':
                     custom_content = nl2br(custom_content)
                 record.update({default_field.name: custom_content})
             elif hasattr(record, '_message_log'):
+                render_values = {
+                    'custom_label': _("Other Information:"),
+                    'custom': custom,
+                    'meta_label': self._meta_label,
+                    'meta': meta,
+                }
+                custom_content = request.env['ir.qweb']._render(
+                    'website.website_form_custom_log',
+                    render_values
+                )
                 record._message_log(
-                    body=nl2br_enclose(custom_content, 'p'),
-                    message_type='comment',
+                    body=custom_content,
                 )
 
         return record.id

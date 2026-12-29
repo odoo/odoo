@@ -66,8 +66,7 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
         domain = self._get_domain(date_start, date_stop, config_ids, session_ids, **kwargs)
 
         all_orders = self.env['pos.order'].search(domain)
-        orders = all_orders.filtered(lambda o: o.state != 'cancel')
-        cancel_orders = all_orders - orders
+        orders, cancel_orders = all_orders.partitioned(lambda o: o.state != 'cancel')
         PosSession = self.env['pos.session']
 
         if config_ids:
@@ -133,7 +132,7 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
             method_name = PosPaymentMethod._field_to_sql('method', 'name')
             self.env.cr.execute(SQL("""
                 SELECT method.id as id, payment.session_id as session, %(method_name)s as name, method.type = 'cash' as cash,
-                     sum(amount) total, method.journal_id journal_id
+                     sum(amount)::float total, method.journal_id journal_id
                 FROM pos_payment AS payment,
                      pos_payment_method AS method
                 WHERE payment.payment_method_id = method.id
@@ -173,7 +172,7 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
 
         cash_moves_by_session = {
             session.id: lines
-            for session, lines in StatementLine._read_group(
+            for session, lines in StatementLine.sudo()._read_group(
                 [('pos_session_id', 'in', sessions.ids)],
                 ['pos_session_id'],
                 ['id:recordset'],
@@ -182,7 +181,17 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
 
         for session in sessions:
             cash_counted = session.closing_balance or 0
-            related_moves = cash_moves_by_session.get(session.id, [])
+            related_moves = cash_moves_by_session.get(session.id, StatementLine).sorted('id')
+            last_move = related_moves[-1:]
+            closing_correction = last_move if session.state == 'closed' and last_move.move_id.line_ids.account_id & (
+                last_move.journal_id.profit_account_id | last_move.journal_id.loss_account_id
+            ) else StatementLine
+            expected_cash = session.opening_balance + sum((related_moves - closing_correction).mapped('amount'))
+            if session.state != 'closed':
+                expected_cash += sum(session._get_order_for_session_closing().filtered(
+                    lambda o: not o.is_singly_invoiced and not o.is_globally_invoiced,
+                ).payment_ids.filtered(lambda pay: pay.payment_method_id.type == 'cash').mapped('amount'))
+            expected_cash = session.currency_id.round(expected_cash)
             is_cash_method = False
             for p in payments:
                 if p['session'] != session.id:
@@ -190,7 +199,7 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
 
                 if p['cash']:
                     is_cash_method = True
-                    p['final_count'] = p['total'] + session.opening_balance
+                    p['final_count'] = expected_cash
                     p['money_counted'] = cash_counted
                     p['money_difference'] = p['money_counted'] - p['final_count']
 
@@ -212,10 +221,14 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
                     p['count'] = True
                     continue
 
-                move = session.correction_move_ids
+                # A session has one correction move per bank payment method with a closing difference
+                pm = PosPaymentMethod.browse(p['id'])
+                pm_names = {pm.with_context(lang=lang).name for lang, _name in self.env['res.lang'].get_installed()}
+                move = session.correction_move_ids.filtered(
+                    lambda m: m.journal_id == pm.journal_id and pm_names.intersection(m.line_ids.mapped('name'))
+                )[:1]
 
                 if move:
-                    pm = PosPaymentMethod.browse(p['id'])
                     loss = any(l.account_id == pm.journal_id.loss_account_id for l in move.line_ids)
                     profit = any(l.account_id == pm.journal_id.profit_account_id for l in move.line_ids)
 
@@ -245,7 +258,7 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
             if not is_cash_method:
                 cash_name = _('Cash %(session_name)s', session_name=session.name)
                 previous_session = PosSession.search([('id', '<', session.id), ('state', '=', 'closed'), ('config_id', '=', session.config_id.id)], limit=1)
-                final_count = previous_session.closing_balance
+                final_count = expected_cash
                 cash_difference = session.closing_balance - final_count
                 cash_moves = self.env['account.bank.statement.line'].search([('pos_session_id', '=', session.id)], order='date asc')
                 cash_in_out_list = []
@@ -447,12 +460,14 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
         }
 
     def _get_product_total_amount(self, line):
-        return line.currency_id.round(line.price_unit * line.qty * (100 - line.discount) / 100.0)
+        # Lines of refund orders store their subtotals with the sign inverted: use the same sign
+        refund_sign = -1 if line.order_id.is_refund else 1
+        return line.currency_id.round(line.price_unit * line.qty * (100 - line.discount) / 100.0) * refund_sign
 
     def _get_products_and_taxes_dict(self, line, products, taxes, currency):
         key2 = (line.product_id, line.price_unit, line.discount)
         key1 = line.product_id.product_tmpl_id.pos_categ_ids[0].name if len(line.product_id.product_tmpl_id.pos_categ_ids) else _('Not Categorized')
-        precision = self.env['decimal.precision'].precision_get('Product Unit of Measure')
+        precision = self.env['decimal.precision'].precision_get('Product Unit')
         products.setdefault(key1, {})
         products[key1].setdefault(key2, [0.0, 0.0, 0.0, ''])
         products[key1][key2][0] = round(products[key1][key2][0] + abs(line.qty), precision)
@@ -485,15 +500,19 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
     def _get_total_and_qty_per_category(self, categories):
         all_qty = 0
         all_total = 0
-        qty_precision = self.env['decimal.precision'].precision_get('Product Unit of Measure')
+        qty_precision = self.env['decimal.precision'].precision_get('Product Unit')
         price_precision = self.env['decimal.precision'].precision_get('Product Price')
         for category_dict in categories:
             qty_cat = 0
             total_cat = 0
+            total_paid_cat = 0
             for product in category_dict['products']:
                 qty_cat += product['quantity']
                 total_cat += product['base_amount']
+                total_paid_cat += product['total_paid']
+            # `total` is always tax excluded, `total_paid` follows the price tax setting
             category_dict['total'] = round(total_cat, price_precision)
+            category_dict['total_paid'] = round(total_paid_cat, price_precision)
             category_dict['qty'] = round(qty_cat, qty_precision)
         # IMPROVEMENT: It would be better if the `products` are grouped by pos.order.line.id.
         unique_products = list({tuple(sorted(product.items())): product for category in categories for product in category['products']}.values())

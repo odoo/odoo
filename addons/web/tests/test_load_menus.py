@@ -2,7 +2,7 @@ from odoo import api, Command
 from odoo.tests.common import tagged, HttpCase
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class LoadMenusTests(HttpCase):
 
     maxDiff = None
@@ -70,7 +70,7 @@ class LoadMenusTests(HttpCase):
                 'actionModel': False,
                 'actionPath': False,
                 'appID': False,
-                'backgroundImage': None,
+                'homeMenuCustomization': None,
                 'children': [self.menu.id],
                 'id': 'root',
                 'name': 'root',

@@ -2,15 +2,16 @@
 <templates xml:space="preserve">
 
     <t t-name="mail.DiscussCommand">
-        <div class="o-mail-DiscussCommand o_command_default d-flex align-items-center ps-3 pe-4" t-att-class="{ 'o-uiSmall': this.ui.isSmall }">
-            <DiscussAvatar t-if="this.props.channel or this.props.persona" record="this.props.channel or this.props.persona" size="this.ui.isSmall ? 32 : 26" className="'me-2'"/>
-            <span class="o-mail-DiscussCommand-nameContainer pe-1 text-ellipsis d-flex align-items-center fw-bold" t-att-class="{ 'o-action': this.props.action }">
+        <div class="o-mail-DiscussCommand o_command_default d-flex align-items-center ps-3 pe-4" t-att-class="{ 'o-uiSmall': this.ui.isSmall() }">
+            <DiscussAvatar t-if="this.props.channel or this.props.persona" record="this.props.channel or this.props.persona" size="this.ui.isSmall() ? 32 : 26" className="'me-2'"/>
+            <span class="o-mail-DiscussCommand-nameContainer pe-1 text-ellipsis d-flex align-items-center fw-bold" t-att-class="{ 'o-action': this.props.action, 'flex-shrink-0 mw-100': this.hasNameSideText() }">
                 <t t-if="this.props.channel?.parent_channel_id">
                     <span class="text-truncate flex-shrink-0 opacity-75 mw-75 small" t-out="this.props.channel?.parent_channel_id.displayName"/>
                     <i class="oi o-xsmaller mx-1" data-icon="chevron_forward"/>
                 </t>
                 <t t-call-slot="name" />
             </span>
+            <span t-if="this.props.persona?.statusSubtitle?.()" class="text-truncate smaller ms-2 pe-1"><t t-call="mail.statusSubtitle" partner="this.props.persona"/></span>
             <span t-if="this.email" class="text-truncate text-muted smaller opacity-75" t-att-title="this.email">
                 <span class="pe-1">-</span>
                 <t t-out="this.formattedEmail"/>
@@ -28,7 +29,7 @@
         <Dialog size="'sm'" title.translate="New Channel" contentClass="'o-mail-CreateChannelDialog'" bodyClass="'py-0'">
             <div class="d-flex flex-column" t-on-keydown="this.onKeydown">
                 <span class="ms-1 text-uppercase text-muted o-xsmaller opacity-75"><i class="oi" data-icon="tag"/> Channel name</span>
-                <input type="text" class="form-control" t-att-class="{ 'is-invalid': this.state.isInvalid }" placeholder="Channel name" t-model.proxy="this.state.name" tabindex="1"/>
+                <input type="text" class="form-control" t-att-class="{ 'is-invalid': this.state.isInvalid }" placeholder="Channel name" t-model.proxy="this.state.name"/>
                 <div class="invalid-feedback">Channel must have a name.</div>
                 <div class="form-check mt-2">
                     <input type="checkbox" id="readonly" class="form-check-input" name="readonly" t-model.proxy="this.state.is_readonly" />

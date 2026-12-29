@@ -35,6 +35,9 @@ class StockWarehouseOrderpoint(models.Model):
         'Active', default=True,
         help="If the active field is set to False, it will allow you to hide the orderpoint without removing it.")
     snoozed_until = fields.Date('Snoozed', help="Hidden until next scheduler.")
+    snooze_reason = fields.Char('Snooze Reason', help="Reason for snoozing this orderpoint.")
+    snooze_info = fields.Char('Snooze Info', compute="_compute_snooze_info", help="Reason for snoozing this orderpoint.")
+    is_snoozed = fields.Boolean(compute="_compute_is_snoozed", help="Whether this orderpoint is snoozed or not.")
     warehouse_id = fields.Many2one(
         'stock.warehouse', 'Warehouse',
         compute="_compute_warehouse_id", store=True, readonly=False, precompute=True,
@@ -46,7 +49,7 @@ class StockWarehouseOrderpoint(models.Model):
     product_tmpl_id = fields.Many2one('product.template', related='product_id.product_tmpl_id')
     product_id = fields.Many2one(
         'product.product', 'Product',
-        domain=("[('product_tmpl_id', '=', context.get('active_id', False))] if context.get('active_model') == 'product.template' else"
+        ui_domain=("[('product_tmpl_id', '=', context.get('active_id', False))] if context.get('active_model') == 'product.template' else"
             " [('id', '=', context.get('default_product_id', False))] if context.get('default_product_id') else"
             " [('is_storable', '=', True)]"),
         ondelete='cascade', required=True, check_company=True, index=True)
@@ -88,19 +91,19 @@ class StockWarehouseOrderpoint(models.Model):
     allowed_replenishment_uom_ids = fields.Many2many('uom.uom', compute='_compute_allowed_replenishment_uom_ids')
     replenishment_uom_id = fields.Many2one(
         'uom.uom', 'Multiple',
-        domain="[('id', 'in', allowed_replenishment_uom_ids)]", help="The procurement quantity will be rounded up to a multiple of this unit/packaging. If it is not set, it is not rounded.")
+        ui_domain="[('id', 'in', allowed_replenishment_uom_ids)]", help="The procurement quantity will be rounded up to a multiple of this unit/packaging. If it is not set, it is not rounded.")
     replenishment_uom_id_placeholder = fields.Char(compute='_compute_replenishment_uom_id_placeholder')
     company_id = fields.Many2one(
         'res.company', 'Company', required=True, index=True,
         default=lambda self: self.env.company)
     allowed_location_ids = fields.One2many(comodel_name='stock.location', compute='_compute_allowed_location_ids')
 
-    rule_ids = fields.Many2many('stock.rule', string='Rules used', compute='_compute_rules')
+    rule_ids = fields.Many2many('stock.rule', string='Rules used', compute='_compute_rules', compute_sudo=True)
     lead_horizon_date = fields.Date(compute='_compute_lead_days')
     lead_days = fields.Float(compute='_compute_lead_days')
     route_id = fields.Many2one(
         'stock.route', string='Route',
-        domain="['|', ('product_selectable', '=', True), ('rule_ids.action', 'in', ['buy', 'manufacture'])]",
+        ui_domain="['|', ('product_selectable', '=', True), ('rule_ids.action', 'in', ['buy', 'manufacture'])]",
         inverse='_inverse_route_id')
     route_id_placeholder = fields.Char(compute='_compute_route_id_placeholder')
     effective_route_id = fields.Many2one(
@@ -146,8 +149,8 @@ class StockWarehouseOrderpoint(models.Model):
         for orderpoint in self:
             orderpoint.show_supply_warning = not orderpoint.rule_ids
 
-    @api.depends('location_id', 'product_min_qty', 'route_id', 'product_id.route_ids', 'product_id.stock_move_ids.date',
-                 'product_id.stock_move_ids.state', 'product_id.seller_ids', 'product_id.seller_ids.delay', 'company_id.horizon_days')
+    @api.depends('location_id', 'product_min_qty', 'route_id', 'product_id.route_ids', 'product_id.seller_ids',
+    'product_id.seller_ids.delay', 'company_id.horizon_days')
     def _compute_deadline_date(self):
         """ This function first checks if the qty_on_hand is less than the product_min_qty. If it is the case,
         the deadline_date is set to the current day. Afterwards if there are still orderpoints to compute,
@@ -161,54 +164,59 @@ class StockWarehouseOrderpoint(models.Model):
         if not orderpoints_to_compute:
             return
 
-        # We have to filter by company here in case of multi-company and because horizon_days is a company setting
+        horizon_date_by_company = {}
         for company in orderpoints_to_compute.company_id:
-            company_orderpoints = orderpoints_to_compute.filtered(lambda c: c.company_id == company)
-            horizon_date = fields.Date.today() + relativedelta(days=company_orderpoints.get_horizon_days())
-            _, domain_move_in, domain_move_out, __, __ = company_orderpoints.product_id._get_domain_locations()
-            domain_move_in = Domain.AND([
-                [('product_id', 'in', company_orderpoints.product_id.ids)],
-                [('state', 'in', ('waiting', 'confirmed', 'assigned', 'partially_available'))],
-                domain_move_in,
-                [('date', '<=', horizon_date)],
-            ])
-            domain_move_out = Domain.AND([
-                [('product_id', 'in', company_orderpoints.product_id.ids)],
-                [('state', 'in', ('waiting', 'confirmed', 'assigned', 'partially_available'))],
-                domain_move_out,
-                [('date', '<=', horizon_date)],
-            ])
+            horizon_date_by_company[company] = fields.Date.today() + relativedelta(days=company.get_horizon_days())
+        max_horizon_date = max(horizon_date_by_company.values())
 
-            Move = self.env['stock.move'].with_context(active_test=False)
-            incoming_moves_by_product_date = Move._read_group(domain_move_in, ['product_id', 'location_dest_id', 'date:day'], ['product_qty:sum'])
-            outgoing_moves_by_product_date = Move._read_group(domain_move_out, ['product_id', 'location_id', 'date:day'], ['product_qty:sum'])
+        _, domain_move_in, domain_move_out, __, __ = orderpoints_to_compute.product_id._get_domain_locations()
+        domain_move_in = Domain.AND([
+            [('product_id', 'in', orderpoints_to_compute.product_id.ids)],
+            [('state', 'in', ('waiting', 'confirmed', 'assigned', 'partially_available'))],
+            domain_move_in,
+            [('date', '<=', max_horizon_date)],
+        ])
+        domain_move_out = Domain.AND([
+            [('product_id', 'in', orderpoints_to_compute.product_id.ids)],
+            [('state', 'in', ('waiting', 'confirmed', 'assigned', 'partially_available'))],
+            domain_move_out,
+            [('date', '<=', max_horizon_date)],
+        ])
 
-            moves_by_product_dict = {}
-            for product, location, in_date, in_qty in incoming_moves_by_product_date:
-                if not moves_by_product_dict.get((product.id, location.id)):
-                    moves_by_product_dict[product.id, location.id] = defaultdict(float)
-                moves_by_product_dict[product.id, location.id][in_date.date()] += in_qty
-            for product, location, out_date, out_qty in outgoing_moves_by_product_date:
-                if not moves_by_product_dict.get((product.id, location.id)):
-                    moves_by_product_dict[product.id, location.id] = defaultdict(float)
-                moves_by_product_dict[product.id, location.id][out_date.date()] -= out_qty
+        Move = self.env['stock.move'].with_context(active_test=False)
+        incoming_moves_by_product_date = Move._read_group(domain_move_in, ['product_id', 'location_dest_id', 'date:day'], ['product_qty:sum'])
+        outgoing_moves_by_product_date = Move._read_group(domain_move_out, ['product_id', 'location_id', 'date:day'], ['product_qty:sum'])
 
-            for orderpoint in company_orderpoints:
-                qty_on_hand_at_date = orderpoint.qty_on_hand
-                tentative_deadline = horizon_date
-                for move_date, move_qty in sorted(moves_by_product_dict.get((orderpoint.product_id.id, orderpoint.location_id.id), {}).items()):
-                    qty_on_hand_at_date += move_qty
-                    if qty_on_hand_at_date < orderpoint.product_min_qty:
-                        tentative_deadline = move_date - relativedelta(days=orderpoint.lead_days)
-                        break
-                orderpoint.deadline_date = tentative_deadline if tentative_deadline < horizon_date else False
+        moves_by_product_dict = {}
+        for product, location, in_date, in_qty in incoming_moves_by_product_date:
+            if not moves_by_product_dict.get((product.id, location.id)):
+                moves_by_product_dict[product.id, location.id] = defaultdict(float)
+            moves_by_product_dict[product.id, location.id][in_date.date()] += in_qty
+        for product, location, out_date, out_qty in outgoing_moves_by_product_date:
+            if not moves_by_product_dict.get((product.id, location.id)):
+                moves_by_product_dict[product.id, location.id] = defaultdict(float)
+            moves_by_product_dict[product.id, location.id][out_date.date()] -= out_qty
+
+        for orderpoint in orderpoints_to_compute:
+            qty_on_hand_at_date = orderpoint.qty_on_hand
+            horizon_date = horizon_date_by_company[orderpoint.company_id]
+            tentative_deadline = horizon_date
+            for move_date, move_qty in sorted(moves_by_product_dict.get((orderpoint.product_id.id, orderpoint.location_id.id), {}).items()):
+                if move_date > horizon_date:
+                    break
+                qty_on_hand_at_date += move_qty
+                if qty_on_hand_at_date < orderpoint.product_min_qty:
+                    tentative_deadline = move_date - relativedelta(days=orderpoint.lead_days)
+                    break
+            orderpoint.deadline_date = tentative_deadline if tentative_deadline < horizon_date else False
 
     @api.depends('rule_ids', 'product_id.seller_ids', 'product_id.seller_ids.delay', 'company_id.horizon_days')
     def _compute_lead_days(self):
         orderpoints_to_compute = self.filtered(lambda orderpoint: orderpoint.product_id and orderpoint.location_id)
         for orderpoint in orderpoints_to_compute:
             values = orderpoint._get_lead_days_values()
-            lead_days, _ = orderpoint.rule_ids._get_lead_days(orderpoint.product_id, bypass_delay_description=True, **values)
+            # sudo() required for inter-company resupply, as half the rules are in the other company
+            lead_days, _ = orderpoint.sudo().rule_ids._get_lead_days(orderpoint.product_id, bypass_delay_description=True, **values)
             orderpoint.lead_horizon_date = fields.Date.today() + relativedelta(days=lead_days['total_delay'] + lead_days['horizon_time'])
             orderpoint.lead_days = lead_days['total_delay']
         (self - orderpoints_to_compute).lead_horizon_date = False
@@ -232,11 +240,11 @@ class StockWarehouseOrderpoint(models.Model):
 
             all_product_routes = orderpoint.product_id.route_ids | orderpoint.product_id.categ_id.total_route_ids | total_routes
             cache_key = (orderpoint.location_id, orderpoint.route_id, all_product_routes)
-            rule_ids = rules_cache.get(cache_key) or orderpoint.product_id._get_rules_from_location(
-                orderpoint.location_id, route_ids=orderpoint.route_id
-            )
-            orderpoint.rule_ids = rule_ids
-            rules_cache[cache_key] = rule_ids
+            if cache_key not in rules_cache:
+                rules_cache[cache_key] = orderpoint.product_id._get_rules_from_location(
+                    orderpoint.location_id, route_ids=orderpoint.route_id
+                )
+            orderpoint.rule_ids = rules_cache[cache_key]
         (self - orderpoints_to_compute).rule_ids = False
 
     @api.depends('product_min_qty')
@@ -337,7 +345,7 @@ class StockWarehouseOrderpoint(models.Model):
             for orderpoint in self:
                 if orderpoint.company_id.id != vals['company_id']:
                     raise UserError(_("Changing the company of this record is forbidden at this point, you should rather archive it and create a new one."))
-        if 'snoozed_until' in vals:
+        if vals.get('snoozed_until'):
             if any(orderpoint.trigger == 'auto' for orderpoint in self):
                 raise UserError(_("You can only snooze manual orderpoints. You should rather archive 'auto-trigger' orderpoints if you do not want them to be triggered."))
         return super().write(vals)
@@ -470,6 +478,21 @@ class StockWarehouseOrderpoint(models.Model):
         for orderpoint in self:
             orderpoint.qty_to_order_to_max = max(0, orderpoint._get_multiple_rounded_qty(orderpoint.product_max_qty - orderpoint.qty_forecast))
 
+    @api.depends('snoozed_until')
+    def _compute_is_snoozed(self):
+        for orderpoint in self:
+            orderpoint.is_snoozed = orderpoint.snoozed_until and orderpoint.snoozed_until > fields.Date.context_today(orderpoint)
+
+    @api.depends('snoozed_until', 'snooze_reason', 'is_snoozed')
+    def _compute_snooze_info(self):
+        for orderpoint in self:
+            if orderpoint.is_snoozed:
+                orderpoint.snooze_info = format_date(self.env, orderpoint.snoozed_until, date_format='MMM d')
+                if orderpoint.snooze_reason:
+                    orderpoint.snooze_info = f"{orderpoint.snooze_info} - {orderpoint.snooze_reason}"
+            else:
+                orderpoint.snooze_info = False
+
     def _get_default_rule(self):
         self.ensure_one()
         return self.env['stock.rule']._get_rule(self.product_id, self.location_id, {
@@ -506,7 +529,7 @@ class StockWarehouseOrderpoint(models.Model):
         # there is already something to resupply base on lead times.
         if self.uom_id.compare(self.qty_forecast, self.product_min_qty) < 0:
             product_context = self._get_product_context()
-            qty_forecast_with_visibility = self.product_id.with_context(product_context).read(['virtual_available'])[0]['virtual_available'] + qty_in_progress
+            qty_forecast_with_visibility = self.product_id.with_context(product_context).virtual_available + qty_in_progress
             qty_to_order = max(self.product_min_qty, self.product_max_qty) - qty_forecast_with_visibility
             qty_to_order = self._get_multiple_rounded_qty(qty_to_order)
         return qty_to_order
@@ -515,6 +538,7 @@ class StockWarehouseOrderpoint(models.Model):
         self.ensure_one()
         return {
             'days_to_order': self.days_to_order,
+            'orderpoint_id': self,
         }
 
     def _get_product_context(self):
@@ -535,20 +559,12 @@ class StockWarehouseOrderpoint(models.Model):
 
         return replenish report ir.actions.act_window
         """
-        def is_parent_path_in(resupply_loc, path_dict, record_loc):
-            return record_loc and resupply_loc.parent_path in path_dict.get(record_loc, '')
-
         action = self.env["ir.actions.actions"]._for_xml_id("stock.action_orderpoint_replenish")
         action['context'] = self.env.context
-        # Search also with archived ones to avoid to trigger product_location_check SQL constraints later
-        # It means that when there will be a archived orderpoint on a location + product, the replenishment
-        # report won't take in account this location + product and it won't create any manual orderpoint
-        # In master: the active field should be remove
-        orderpoints = self.env['stock.warehouse.orderpoint'].with_context(active_test=False).search([])
         # Remove previous automatically created orderpoint that has been refilled.
-        orderpoints_removed = orderpoints._unlink_processed_orderpoints()
-        orderpoints = orderpoints - orderpoints_removed
+        self.env['stock.warehouse.orderpoint']._unlink_processed_orderpoints()
         if self.env.context.get('force_orderpoint_recompute', False):
+            orderpoints = self.env['stock.warehouse.orderpoint'].with_context(active_test=False).search([])
             orderpoints._compute_qty_to_order_computed()
             orderpoints._compute_deadline_date()
         to_refill = defaultdict(float)
@@ -572,25 +588,42 @@ class StockWarehouseOrderpoint(models.Model):
             domain_product, domain_state, Domain.OR([domain_move_out_loc, domain_move_internal]),
         ))
 
-        moves_in = defaultdict(list)
-        for item in Move._read_group(domain_move_in, ['product_id', 'location_dest_id', 'forecasted_location_id'], ['product_qty:sum']):
-            moves_in[item[0]].append((item[1], item[2], item[3]))
+        # Map location -> all locations it resupplies,
+        # i.e. its ancestors (itself included) among `all_replenish_location_ids`.
+        replenish_loc_ids = set(all_replenish_location_ids.ids)
+        resupplied_loc_ids = defaultdict(set)
+        for loc in self.env['stock.location'].with_context(active_test=False).search([('id', 'child_of', replenish_loc_ids)]):
+            resupplied_loc_ids[loc.id] = {int(id_) for id_ in loc.parent_path.split('/')[:-1]} & replenish_loc_ids
 
-        moves_out = defaultdict(list)
-        for item in Move._read_group(domain_move_out, ['product_id', 'location_id'], ['product_qty:sum']):
-            moves_out[item[0]].append((item[1], item[2]))
+        # Nested mapping of location, product -> forecasted qty
+        qty_per_loc_product = defaultdict(lambda: defaultdict(float))
+        for product, location, quantity in Quant._read_group(domain_quant, ['product_id', 'location_id'], ['quantity:sum']):
+            for loc_id in resupplied_loc_ids[location.id]:
+                qty_per_loc_product[loc_id][product.id] += quantity
+        for product, location_dest, location_final, product_qty in Move._read_group(domain_move_in, ['product_id', 'location_dest_id', 'forecasted_location_id'], ['product_qty:sum']):
+            for loc_id in resupplied_loc_ids[location_dest.id] | resupplied_loc_ids[location_final.id]:
+                qty_per_loc_product[loc_id][product.id] += product_qty
+        for product, location, product_qty in Move._read_group(domain_move_out, ['product_id', 'location_id'], ['product_qty:sum']):
+            for loc_id in resupplied_loc_ids[location.id]:
+                qty_per_loc_product[loc_id][product.id] -= product_qty
 
-        quants = defaultdict(list)
-        for item in Quant._read_group(domain_quant, ['product_id', 'location_id'], ['quantity:sum']):
-            quants[item[0]].append((item[1], item[2]))
+        # Search also with archived ones to avoid to trigger product_location_check SQL constraints later
+        # It means that when there will be a archived orderpoint on a location + product, the replenishment
+        # report won't take in account this location + product and it won't create any manual orderpoint
+        # In master: the active field should be remove
+        existing_pairs = {
+            (product.id, location.id)
+            for product, location in self.env['stock.warehouse.orderpoint'].with_context(active_test=False)._read_group(
+                [('product_id', 'in', all_product_ids.ids), ('location_id', 'in', all_replenish_location_ids.ids)],
+                ['product_id', 'location_id'])
+        }
 
-        path = {loc: loc.parent_path for loc in self.env['stock.location'].with_context(active_test=False).search([('id', 'child_of', all_replenish_location_ids.ids)])}
         for loc in all_replenish_location_ids:
-            for product in all_product_ids:
-                qty_available = sum(q[1] for q in quants.get(product, [(0, 0)]) if is_parent_path_in(loc, path, q[0]))
-                incoming_qty = sum(m[2] for m in moves_in.get(product, [(0, 0, 0)]) if is_parent_path_in(loc, path, m[0]) or is_parent_path_in(loc, path, m[1]))
-                outgoing_qty = sum(m[1] for m in moves_out.get(product, [(0, 0)]) if is_parent_path_in(loc, path, m[0]))
-                if product.uom_id.compare(qty_available + incoming_qty - outgoing_qty, 0) < 0:
+            qty_per_product = qty_per_loc_product[loc.id]
+            for product in all_product_ids.browse(qty_per_product).with_prefetch(all_product_ids.ids):
+                if (product.id, loc.id) in existing_pairs:
+                    continue
+                if product.uom_id.compare(qty_per_product[product.id], 0) < 0:
                     # group product by lead_days and location in order to read virtual_available
                     # in batch
                     rules = product._get_rules_from_location(loc)
@@ -621,41 +654,11 @@ class StockWarehouseOrderpoint(models.Model):
         location_ids = list(location_ids)
         qty_by_product_loc = self.env['product.product'].browse(product_ids)._get_quantity_in_progress(location_ids=location_ids)[0]
         rounding = self.env['decimal.precision'].precision_get('Product Unit')
-        # Group orderpoint by product-location
-        orderpoint_by_product_location = self.env['stock.warehouse.orderpoint']._read_group(
-            [('id', 'in', orderpoints.ids), ('product_id', 'in', product_ids)],
-            ['product_id', 'location_id'],
-            ['id:recordset'])
-        orderpoint_by_product_location = {
-            (product.id, location.id): orderpoint.qty_to_order
-            for product, location, orderpoint in orderpoint_by_product_location
-        }
-        for (product, location), product_qty in to_refill.items():
-            qty_in_progress = qty_by_product_loc.get((product, location)) or 0.0
-            qty_in_progress += orderpoint_by_product_location.get((product, location), 0.0)
-            # Add qty to order for other orderpoint under this location.
-            if not qty_in_progress:
-                continue
-            to_refill[(product, location)] = product_qty + qty_in_progress
-        to_refill = {k: v for k, v in to_refill.items() if float_compare(
-            v, 0.0, precision_digits=rounding) < 0.0}
-
-        # With archived ones to avoid `product_location_check` SQL constraints
-        orderpoint_by_product_location = self.env['stock.warehouse.orderpoint'].with_context(active_test=False)._read_group(
-            [('id', 'in', orderpoints.ids), ('product_id', 'in', product_ids)],
-            ['product_id', 'location_id'],
-            ['id:recordset'])
-        orderpoint_by_product_location = {
-            (product.id, location.id): orderpoint
-            for product, location, orderpoint in orderpoint_by_product_location
-        }
 
         orderpoint_values_list = []
         for (product, location_id), product_qty in to_refill.items():
-            orderpoint = orderpoint_by_product_location.get((product, location_id))
-            if orderpoint:
-                orderpoint.qty_forecast += product_qty
-            else:
+            qty_in_progress = qty_by_product_loc.get((product, location_id)) or 0.0
+            if float_compare(product_qty + qty_in_progress, 0.0, precision_digits=rounding) < 0:
                 orderpoint_values = self.env['stock.warehouse.orderpoint']._get_orderpoint_values(product, location_id)
                 location = self.env['stock.location'].browse(location_id)
                 orderpoint_values.update({
@@ -670,6 +673,12 @@ class StockWarehouseOrderpoint(models.Model):
 
     def action_remove_manual_qty_to_order(self):
         self.qty_to_order_manual = 0
+
+    def action_unsnooze(self):
+        self.write({
+            'snoozed_until': False,
+            'snooze_reason': False,
+        })
 
     @api.model
     def _get_orderpoint_values(self, product, location):
@@ -719,7 +728,7 @@ class StockWarehouseOrderpoint(models.Model):
         ])
         if self.ids:
             domain &= Domain('id', 'in', self.ids)
-        manual_orderpoints = self.env['stock.warehouse.orderpoint'].with_context(active_test=False).search(domain)
+        manual_orderpoints = self.env['stock.warehouse.orderpoint'].with_context(active_test=False).search(domain, order='id')
         orderpoints_to_remove = manual_orderpoints.filtered(lambda o: o.qty_to_order <= 0.0)
         # Remove previous automatically created orderpoint that has been refilled.
         orderpoints_to_remove.unlink()
@@ -772,7 +781,7 @@ class StockWarehouseOrderpoint(models.Model):
                             origin = orderpoint.name
                         if orderpoint.uom_id.compare(orderpoint.qty_to_order, 0.0) == 1:
                             date = orderpoint._get_orderpoint_procurement_date()
-                            global_horizon_days = orderpoint.get_horizon_days()
+                            global_horizon_days = orderpoint.company_id.get_horizon_days()
                             if global_horizon_days:
                                 date -= relativedelta(days=int(global_horizon_days))
                             values = orderpoint._prepare_procurement_values(date=date)
@@ -843,19 +852,12 @@ class StockWarehouseOrderpoint(models.Model):
     def _get_multiple_rounded_qty(self, qty_to_order):
         replenishment_multiple = self.replenishment_uom_id or self._get_replenishment_multiple_alternative(qty_to_order)
         if replenishment_multiple:
+            qty_to_order = self.product_id.uom_id.round(qty_to_order)
             # Replace the UP by DOWN if we don't want to order more quantity than product_max_qty
             qty_to_order = self.product_id.uom_id._compute_quantity(qty_to_order, replenishment_multiple)
             qty_to_order = fields.Float.round(qty_to_order, precision_digits=0, rounding_method="UP")
             qty_to_order = replenishment_multiple._compute_quantity(qty_to_order, self.product_id.uom_id)
         return qty_to_order
-
-    def get_horizon_days(self):
-        """ Return the value for Horizon. This can be (in order of priority):
-        - the value set in context in the replenishment view
-        - the value set on the company of the all the records in self. There should be at most 1 company_id on self.
-        - the value set on the company of the user if all else fail.
-        """
-        return self.env.context.get('global_horizon_days', (self.company_id or self.env.company).horizon_days)
 
     def _get_period_of_time(self, period=None):
         self.ensure_one()

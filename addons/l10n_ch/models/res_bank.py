@@ -91,6 +91,11 @@ class ResPartnerBank(models.Model):
             vals['l10n_ch_qr_iban'] = format_account_number(self.env, vals['l10n_ch_qr_iban'])
         return super().write(vals)
 
+    @api.model
+    def _get_lock_trust_fields(self):
+        # EXTENDS account
+        return super()._get_lock_trust_fields() | {'l10n_ch_qr_iban'}
+
     def _l10n_ch_filter_text(self, value):
         value = ' '.join((value or '').split())
         if value.isprintable() and value.isascii() or {*value} < UNICODE_ALLOWED:
@@ -245,6 +250,8 @@ class ResPartnerBank(models.Model):
             error_messages = [_("The Swiss QR code could not be generated for the following reason(s):")]
             if self.account_type != 'iban':
                 error_messages.append(_("The account type isn't QR-IBAN or IBAN."))
+            elif sanitize_account_number(self.account_number)[:2] not in {'CH', 'LI'}:
+                error_messages.append(self.env._("The IBAN isn't a Swiss or Liechtenstein IBAN."))
             debtor_check = self._l10n_ch_qr_debtor_check(debtor_partner)
             if debtor_partner and debtor_check:
                 error_messages.append(debtor_check)
@@ -260,15 +267,22 @@ class ResPartnerBank(models.Model):
         def _partner_fields_set(partner):
             return partner.zip and \
                    partner.city and \
-                   partner.country_id.code and \
-                   (partner.street or partner.street2)
+                   partner.country_id.code
 
         if qr_method == 'ch_qr':
             if not _partner_fields_set(self.partner_id):
-                return _("The partner set on the bank account meant to receive the payment (%s) must have a complete postal address (street, zip, city and country).", self.account_number)
+                return _(
+                    "The partner set on the bank account meant to receive "
+                    "the payment (%s) must have the necessary postal address "
+                    "information (zip, city and country).",
+                    self.account_number,
+                )
 
             if debtor_partner and not _partner_fields_set(debtor_partner):
-                return _("The partner must have a complete postal address (street, zip, city and country).")
+                return _(
+                    "The partner must have the necessary postal address "
+                    "information (zip, city and country).",
+                )
 
             if self.l10n_ch_qr_iban and not self._is_qr_reference(structured_communication):
                 return _("When using a QR-IBAN as the destination account of a QR-code, the payment reference must be a QR-reference.")

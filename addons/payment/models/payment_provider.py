@@ -6,11 +6,12 @@ import requests
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import float_round
+from odoo.tools.translate import mark_as_copy
 
 from odoo.addons.payment import utils as payment_utils
-from odoo.addons.payment.const import REPORT_REASONS_MAPPING, SENSITIVE_KEYS
+from odoo.addons.payment.const import CURRENCY_MINOR_UNITS, REPORT_REASONS_MAPPING, SENSITIVE_KEYS
 from odoo.addons.payment.logging import get_payment_logger
-from odoo.tools.translate import mark_as_copy
 
 # Pass the possibly empty set of sensitive keys to the logger in case a provider module extends it.
 _logger = get_payment_logger(__name__, sensitive_keys=SENSITIVE_KEYS)
@@ -19,7 +20,7 @@ _logger = get_payment_logger(__name__, sensitive_keys=SENSITIVE_KEYS)
 class PaymentProvider(models.Model):
     _name = "payment.provider"
     _description = "Payment Provider"
-    _order = "module_state, is_published desc, sequence, name"
+    _order = "module_state desc, is_published desc, sequence, name"
     _check_company_auto = True
     _check_company_domain = models.check_company_domain_parent_of
 
@@ -65,7 +66,7 @@ class PaymentProvider(models.Model):
         comodel_name="payment.method",
         compute="_compute_primary_payment_method_ids",
         context={"active_test": False},
-    )  # PMs with code "unknown" are excluded from this set
+    )
     payment_transaction_ids = fields.One2many(
         string="Payment Transactions",
         comodel_name="payment.transaction",
@@ -256,11 +257,7 @@ class PaymentProvider(models.Model):
             .env["payment.method"]
             .with_context(active_test=False)
             ._read_group(
-                domain=[
-                    ("provider_id", "in", self.ids),
-                    ("primary_payment_method_id", "=", False),
-                    ("code", "!=", "unknown"),
-                ],
+                domain=[("provider_id", "in", self.ids), ("primary_payment_method_id", "=", False)],
                 groupby=["provider_id"],
                 aggregates=["id:recordset"],
             )
@@ -429,8 +426,8 @@ class PaymentProvider(models.Model):
 
     @api.constrains("capture_manually")
     def _check_manual_capture_supported_by_payment_methods(self):
-        if self.capture_manually:
-            incompatible_pms = self.payment_method_ids.filtered(
+        for provider in self.filtered("capture_manually"):
+            incompatible_pms = provider.payment_method_ids.filtered(
                 lambda method: (
                     method.active
                     and not method.primary_payment_method_id
@@ -540,22 +537,80 @@ class PaymentProvider(models.Model):
     def copy(self, default=None):
         """Override of `base` to copy the payment methods linked to the providers."""
         new_providers = super().copy(default=default)
-        for src_provider, new_provider in zip(self, new_providers):
-            src_primary_pms = src_provider.payment_method_ids.filtered("is_primary")
-            new_primary_pms = src_primary_pms.copy({"provider_id": new_provider.id})
-            for src_primary_pm, new_primary_pm in zip(src_primary_pms, new_primary_pms):
-                src_primary_pm.brand_ids.copy({
-                    "provider_id": new_provider.id,
+        self._copy_payment_methods(dict(zip(self, new_providers)))
+        return new_providers
+
+    def _copy_for_companies(self, companies):
+        """Copy the providers and their payment methods to `companies` in batches.
+
+        :param res.company companies: The companies to copy the providers to
+        :return: The new providers
+        :rtype: payment.provider
+        """
+        # Build the create values of one copy of each provider per company
+        create_vals_list = []
+        for company in companies:
+            create_vals_list.extend(self.copy_data({"company_id": company.id}))
+        if not create_vals_list:
+            return self.browse()
+
+        # Create the new providers, then copy the payment methods onto them
+        new_providers = self.create(create_vals_list)
+        self._copy_payment_methods({
+            provider: new_providers[index :: len(self)] for index, provider in enumerate(self)
+        })  # `new_providers` repeats the provider list once per company in the same order as `self`
+        return new_providers
+
+    def _copy_payment_methods(self, new_providers_by_source_provider):
+        """Copy the payment methods of the providers to their copies.
+
+        The primary payment methods of all the providers are created in one batch, then their brands
+        in another.
+
+        :param dict new_providers_by_source_provider: The copies of each provider, as a mapping of
+                                                      `payment.provider` records
+        :return: The new primary and brand payment methods
+        :rtype: payment.method
+        """
+        PaymentMethod = self.env["payment.method"]
+
+        # Build the create values of the new primary payment methods, keeping their sources in the
+        # same order to pair them with the created records
+        source_primary_pms = []
+        primary_payment_method_vals_list = []
+        for source_provider in self:
+            new_providers = new_providers_by_source_provider[source_provider]
+            for source_primary_pm in source_provider.payment_method_ids.filtered("is_primary"):
+                for new_provider in new_providers:
+                    create_vals = source_primary_pm.copy_data({"provider_id": new_provider.id})[0]
+                    source_primary_pms.append(source_primary_pm)
+                    primary_payment_method_vals_list.append(create_vals)
+
+        if not primary_payment_method_vals_list:
+            return PaymentMethod
+
+        new_primary_pms = PaymentMethod.create(primary_payment_method_vals_list)
+
+        # Build the create values of the brands of each new primary payment method
+        brand_vals_list = []
+        for source_primary_pm, new_primary_pm in zip(source_primary_pms, new_primary_pms):
+            for source_brand in source_primary_pm.brand_ids:
+                create_vals = source_brand.copy_data()[0]
+                create_vals.update({
+                    "provider_id": new_primary_pm.provider_id.id,
                     "primary_payment_method_id": new_primary_pm.id,
                 })
-        return new_providers
+                brand_vals_list.append(create_vals)
+        new_brands = PaymentMethod.create(brand_vals_list) if brand_vals_list else PaymentMethod
+
+        return new_primary_pms + new_brands
 
     def copy_data(self, default=None):
         default = dict(default or {})
         vals_list = super().copy_data(default=default)
         if "name" not in default and "company_id" not in default:
             for provider, vals in zip(self, vals_list):
-                vals["name"] = mark_as_copy('name')(provider)
+                vals["name"] = mark_as_copy("name")(provider)
         return vals_list
 
     @api.ondelete(at_uninstall=False)
@@ -954,6 +1009,79 @@ class PaymentProvider(models.Model):
         self.ensure_one()
         return self.redirect_form_view_id
 
+    def _is_apple_pay_enabled(self):
+        """Return whether the provider accepts Apple Pay payments.
+
+        For a provider to accept Apple Pay payments, it must override this method and return
+        whether Apple Pay is enabled on it.
+
+        Note: `self.ensure_one()`
+
+        :return: Whether Apple Pay is enabled.
+        :rtype: bool
+        """
+        self.ensure_one()
+        return False
+
+    def _get_apple_pay_domain_association_file_path(self):
+        """Return the path of the Apple Pay domain association file of the provider.
+
+        For a provider to serve its domain association file, it must override this method and
+        return the path of the file.
+
+        Note: `self.ensure_one()`
+
+        :return: The path of the domain association file, if any.
+        :rtype: str
+        """
+        self.ensure_one()
+        return ""
+
+    def _get_currency_decimals(self, currency):
+        """Return the number of decimals the provider uses for amounts in the given currency.
+
+        The number of decimals follows ISO 4217, falling back to the currency's `decimal_places`.
+        Providers that deviate from it must override this method.
+
+        :param res.currency currency: The given currency
+        :return: The number of decimals
+        :rtype: int
+        """
+        currency.ensure_one()
+        return CURRENCY_MINOR_UNITS.get(currency.name, currency.decimal_places)
+
+    def _to_major_currency_units(self, minor_amount, currency):
+        """Return the amount converted to the major units of its currency.
+
+        The conversion is done by dividing the amount by 10^k where k is the number of decimals
+        returned by `_get_currency_decimals`.
+
+        :param float minor_amount: The amount in minor units, to convert in major units
+        :param res.currency currency: The currency of the amount
+        :return: The amount in major units of its currency
+        :rtype: int
+        """
+        currency.ensure_one()
+        decimals = self._get_currency_decimals(currency)
+        return float_round(minor_amount, precision_digits=0) / (10**decimals)
+
+    def _to_minor_currency_units(self, major_amount, currency):
+        """Return the amount converted to the minor units of its currency.
+
+        The conversion is done by multiplying the amount by 10^k where k is the number of decimals
+        returned by `_get_currency_decimals`.
+
+        :param float major_amount: The amount in major units, to convert in minor units
+        :param res.currency currency: The currency of the amount
+        :return: The amount in minor units of its currency
+        :rtype: int
+        """
+        currency.ensure_one()
+        decimals = self._get_currency_decimals(currency)
+        return int(
+            float_round(major_amount * (10**decimals), precision_digits=0, rounding_method="DOWN")
+        )
+
     # === REQUEST HELPERS === #
 
     def _send_api_request(
@@ -1057,7 +1185,7 @@ class PaymentProvider(models.Model):
         :return: The basic HTTP Auth, if any.
         :rtype: tuple
         """
-        return tuple()
+        return tuple()  # noqa: C408
 
     def _log_request(self, method, url, payload, *, reference=None):
         """Log the request.
@@ -1227,7 +1355,7 @@ class PaymentProvider(models.Model):
         :return: None
         """
         post_processing_cron = self.env.ref(
-            "payment.cron_post_process_payment_tx", raise_if_not_found=False
+            "payment.post_processing_cron", raise_if_not_found=False
         )
         if post_processing_cron:
             any_installed_provider = bool(

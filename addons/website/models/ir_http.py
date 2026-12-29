@@ -17,7 +17,7 @@ from odoo.http import request
 from odoo.tools.json import scriptsafe as json_scriptsafe
 from odoo.tools.safe_eval import safe_eval
 from odoo.addons.http_routing.models import ir_http
-from odoo.addons.portal.controllers.portal import _build_url_w_params
+from odoo.tools.urls import query_update
 
 logger = logging.getLogger(__name__)
 
@@ -277,6 +277,16 @@ class IrHttp(models.AbstractModel):
             return self.env['res.lang']._get_data(id=website.default_lang_id.id)
         return super()._get_default_lang()
 
+    def _portal_localize_url(self, url, lang):
+        # portal links (/mail/view, /calendar/meeting/view, ...) are served by
+        # non-website routes, where only host_id is set: restrict the languages
+        # accordingly
+        if not self.env.website and (host_id := self.env.context.get("host_id")):
+            return super(
+                IrHttp, self.with_context(website_id=host_id)
+            )._portal_localize_url(url, lang)
+        return super()._portal_localize_url(url, lang)
+
     @classmethod
     def _get_translation_frontend_modules_name(cls):
         mods = super()._get_translation_frontend_modules_name()
@@ -352,7 +362,7 @@ class IrHttp(models.AbstractModel):
                 # rewrite the url to add or fix the slug
                 redirect_to = request.env['ir.http']._url_localized(redirect_to, request.lang.code)
             return request.redirect(
-                _build_url_w_params(redirect_to, request.params),
+                query_update(redirect_to, request.params),
                 code=redirect.redirect_type,
                 local=False,  # safe because only designers can specify redirects
             )
@@ -360,6 +370,7 @@ class IrHttp(models.AbstractModel):
     @classmethod
     def _get_exception_code_values(cls, exception):
         code, values = super()._get_exception_code_values(exception)
+        values['is_error_page'] = True
         if isinstance(exception, werkzeug.exceptions.NotFound) and request.env.user.has_group('website.group_website_designer'):
             code = 'page_404'
             values['path'] = request.httprequest.path[1:]

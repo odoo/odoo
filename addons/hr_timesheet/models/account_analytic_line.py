@@ -62,17 +62,16 @@ class AccountAnalyticLine(models.Model):
         # The task_id is set to False when there is no project_id on the line,
         # but at installation, no line is associated with a project
         init_storage=lambda model: None,
-        domain="[('allow_timesheets', '=', True), ('project_id', '=?', project_id), ('has_template_ancestor', '=', False)]")
+        ui_domain="[('allow_timesheets', '=', True), ('project_id', '=?', project_id), ('has_template_ancestor', '=', False)]")
     parent_task_id = fields.Many2one('project.task', related='task_id.parent_id', store=True, index='btree_not_null', init_storage=lambda model: None)
     project_id = fields.Many2one(
-        'project.project', 'Project', domain=_domain_project_id, index=True,
+        'project.project', 'Project', ui_domain=_domain_project_id, index=True,
         compute='_compute_project_id', inverse='_inverse_project_id', store=True, readonly=False, init_storage=lambda model: None)
     user_id = fields.Many2one(compute='_compute_user_id', store=True, readonly=False)
-    employee_id = fields.Many2one('hr.employee', "Employee", domain=_domain_employee_id, context={'active_test': False},
+    employee_id = fields.Many2one('hr.employee', "Employee", ui_domain=_domain_employee_id, context={'active_test': False},
         index=True, help="Define an 'hourly cost' on the employee to track the cost of their time.")
-    job_title = fields.Char(related='employee_id.job_title', export_string_translation=False)
     department_id = fields.Many2one('hr.department', "Department", compute='_compute_department_id', store=True, compute_sudo=True, init_storage=lambda model: None)
-    manager_id = fields.Many2one('hr.employee', "Manager", related='employee_id.parent_id', store=True, init_storage=lambda model: None)
+    manager_id = fields.Many2one('hr.employee', "Manager", compute='_compute_manager_id', store=True, init_storage=lambda model: None)
     encoding_uom_id = fields.Many2one('uom.uom', compute='_compute_encoding_uom_id', export_string_translation=False)
     partner_id = fields.Many2one(compute='_compute_partner_id', store=True, readonly=False)
     readonly_timesheet = fields.Boolean(compute="_compute_readonly_timesheet", compute_sudo=True, export_string_translation=False)
@@ -85,21 +84,19 @@ class AccountAnalyticLine(models.Model):
     def _search_message_partner_ids(self, operator, value):
         followed_ids_by_model = dict(self.env['mail.followers']._read_group([
             ('partner_id', operator, value),
-            ('res_model', 'in', ('project.project', 'project.task')),
+            ('res_model', '=', 'project.task'),
         ], ['res_model'], ['res_id:array_agg']))
         if not followed_ids_by_model:
             return Domain.FALSE
-        domain = Domain.FALSE
-        if project_ids := followed_ids_by_model.get('project.project'):
-            domain |= Domain('project_id', 'in', project_ids)
-        if task_ids := followed_ids_by_model.get('project.task'):
-            domain |= Domain('task_id', 'in', task_ids)
-        return domain
+        task_ids = followed_ids_by_model.get('project.task')
+        if task_ids:
+            return Domain('task_id', 'in', task_ids)
+        return Domain.FALSE
 
-    @api.depends('project_id.message_partner_ids', 'task_id.message_partner_ids')
+    @api.depends('task_id.message_partner_ids')
     def _compute_message_partner_ids(self):
         for line in self:
-            line.message_partner_ids = line.task_id.message_partner_ids | line.project_id.message_partner_ids
+            line.message_partner_ids = line.task_id.message_partner_ids
 
     @api.depends('project_id', 'task_id')
     def _compute_display_name(self):
@@ -171,6 +168,11 @@ class AccountAnalyticLine(models.Model):
         for line in self:
             line.department_id = line.employee_id.department_id
 
+    @api.depends('employee_id.current_version_id.parent_id')
+    def _compute_manager_id(self):
+        for line in self:
+            line.manager_id = line.employee_id.current_version_id.parent_id
+
     def _compute_calendar_display_name(self):
         companies = self.company_id
         encoding_in_days_per_company = dict(zip(companies, [company.timesheet_encode_uom_id == self.env.ref('uom.product_uom_day') for company in companies]))
@@ -210,7 +212,11 @@ class AccountAnalyticLine(models.Model):
         # If it's a basic user then check if the timesheet is his own.
         if (
             not (self.env.user.has_group('hr_timesheet.group_hr_timesheet_approver') or self.env.su)
-            and any(analytic_line.user_id != self.env.user for analytic_line in self)
+            and any(
+                analytic_line.user_id != self.env.user
+                for analytic_line in self
+                if analytic_line.project_id or values.get('project_id') or values.get('task_id')
+            )
         ):
             raise AccessError(_("You cannot access timesheets that are not yours."))
 
@@ -414,7 +420,9 @@ class AccountAnalyticLine(models.Model):
     def _timesheet_get_portal_domain(self):
         if self.env.user.has_group('hr_timesheet.group_hr_timesheet_user'):
             # Then, he is internal user, and we take the domain for this current user
-            return self._access_domain('read')
+            return self._access_domain('read') & Domain('project_id', '!=', False)
+        elif self.env.user._is_public():
+            return Domain.FALSE
         return (
             (
                 Domain('message_partner_ids', 'child_of', [self.env.user.partner_id.commercial_partner_id.id])
@@ -499,17 +507,6 @@ class AccountAnalyticLine(models.Model):
         uom_hour = self.env.ref('uom.product_uom_hour')
         uom_day = self.env.ref('uom.product_uom_day')
         return round(uom_hour._compute_quantity(time, uom_day, raise_if_failure=False), 2)
-
-    @api.model
-    def _format_portal_hours(self, hours):
-        sign = "-" if hours < 0 else ""
-        display_hours, minutes = divmod(round(abs(hours) * 60), 60)
-        kwargs = {"sign": sign, "hours": display_hours, "minutes": minutes}
-        if display_hours and minutes:
-            return self.env._("%(sign)s%(hours)sh %(minutes)sm", **kwargs)
-        if display_hours:
-            return self.env._("%(sign)s%(hours)sh", **kwargs)
-        return self.env._("%(sign)s%(minutes)sm", **kwargs)
 
     def _get_timesheet_time_day(self):
         return self._convert_hours_to_days(self.unit_amount)

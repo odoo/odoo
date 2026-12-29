@@ -17,6 +17,13 @@ patch(PosStore.prototype, {
                 .map((order) => order.partner_id?.id)
         );
     },
+    async openExistingOrder(_order) {
+        const isOpened = await super.openExistingOrder(...arguments);
+        if (isOpened && this.models["loyalty.program"]?.length) {
+            this.updateRewards();
+        }
+        return isOpened;
+    },
     async afterProcessServerData() {
         // Remove reward lines that have no reward anymore (could happen if the program got archived)
         this.models["pos.order.line"]
@@ -60,11 +67,11 @@ patch(PosStore.prototype, {
         if (program === false) {
             return;
         }
-        const orderTotal = this.getOrder()?.priceIncl ?? 0;
-        if (program && orderTotal < 0) {
-            vals.price_unit = -orderTotal;
-        }
         if (program) {
+            const orderTotal = this.getOrder()?.priceIncl ?? 0;
+            if (orderTotal < 0) {
+                vals.price_unit = -orderTotal;
+            }
             // When selling a gift card or an eWallet product, we should not put taxes on it.
             // When buying a gift card and spending it on products, the taxes are applied
             // on the products, not on the gift card. A gift card line should thus never have taxes.
@@ -210,7 +217,7 @@ patch(PosStore.prototype, {
     },
     /**
      * Ensure the loyalty card for a scanned/typed code is loaded into memory.
-     * If it's not in memory, load from the backend (loyalty.card.get_card_status)
+     * If it's not in memory, load from the backend (loyalty.card.get_card_data)
      * and connect into the local models
      * @param {string} code
      * @returns {Promise<string>} "" when the card is in memory, otherwise the rejection reason
@@ -224,24 +231,29 @@ patch(PosStore.prototype, {
             if (isDiscountCode) {
                 return "";
             }
-            result = await this.data.call("loyalty.card", "get_card_status", [
-                code,
-                this.config.id,
-            ]);
-            if (!result["loyalty.card"].length) {
+            result = await this.data.callRelated(
+                "loyalty.card",
+                "get_card_data",
+                [code, this.config.id],
+                {},
+                false,
+                true
+            );
+            card = result?.["loyalty.card"]?.[0];
+            if (!card) {
                 return _t("That coupon is invalid (%s).", code);
             }
-            const payload = { "loyalty.card": result["loyalty.card"] };
-            this.data.synchronizeServerDataInIndexedDB(payload);
-            this.models.loadConnectedData(payload);
-            card = this.models["loyalty.card"].get(result["loyalty.card"][0].id);
         }
 
-        if (card?.isExpired()) {
+        if (card.isExpired()) {
             return _t("That card has expired (%s).", code);
         }
 
-        if (result && card?.program_id?.program_type === "gift_card" && !result.has_source_order) {
+        if (
+            result &&
+            card.program_id?.program_type === "gift_card" &&
+            !card.uiState.hasSourceOrder
+        ) {
             const confirmed = await ask(this.dialog, {
                 title: _t("Unpaid gift card"),
                 body: _t(

@@ -29,12 +29,14 @@ class MrpProduction(models.Model):
         res = super().write(vals)
         for production in self:
             if 'project_id' in vals and production.state != 'draft':
-                production.move_raw_ids._create_analytic_move()
+                (production.move_raw_ids | production.move_finished_ids).sudo()._create_analytic_move()
                 production.workorder_ids._create_or_update_analytic_entry()
         return res
 
     def _validate_analytic_distribution(self):
         for production in self:
+            if not production.project_id:
+                continue
             # Pass the produced product so applicabilities filtered by product_categ_id
             plans = self.env['account.analytic.plan'].sudo().with_company(production.company_id).get_relevant_plans(
                 business_domain='manufacturing_order',

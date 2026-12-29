@@ -2,10 +2,10 @@
 
 import { _t } from "@web/core/l10n/translation";
 
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { EvaluationError, helpers, registries } from "@odoo/o-spreadsheet";
 
-const { arg, isMatrix, toJsDate, toString, createComputeFunction } = spreadsheet.helpers;
-const { functionRegistry } = spreadsheet.registries;
+const { arg, isMatrix, toJsDate, toString, createComputeFunction } = helpers;
+const { functionRegistry } = registries;
 
 //--------------------------------------------------------------------------
 // Spreadsheet functions
@@ -19,7 +19,13 @@ const ODOO_FILTER_VALUE = {
     category: "Odoo",
     computeArray: function (filterName) {
         const unEscapedFilterName = toString(filterName).replaceAll('\\"', '"');
-        return this.getters.getFilterDisplayValue(unEscapedFilterName);
+        const filter = this.getters.getGlobalFilterByName(unEscapedFilterName);
+        if (!filter) {
+            return new EvaluationError(
+                _t(`Filter "%(filter_name)s" not found`, { filter_name: filterName })
+            );
+        }
+        return this.getters.getFilterDisplayValue(filter);
     },
 };
 
@@ -35,7 +41,6 @@ const ODOO_FILTER_LABEL = {
             this,
             filterName
         );
-        functionRegistry;
         if (filter?.type === "relation") {
             const csvIds = toString(value[0][0]);
             if (!csvIds) {
@@ -65,16 +70,20 @@ const ODOO_FILTER_LABEL = {
             createComputeFunction(functionRegistry.get("MONTH.END"), 1)(this, endValue),
             this.locale
         );
-        if (start.getDate() !== 1 || end.getDate() !== endOfMonth.getDate()) {
+        if (
+            start.getDate() !== 1 ||
+            end.getDate() !== endOfMonth.getDate() ||
+            start.getFullYear() !== end.getFullYear()
+        ) {
             return value;
         } else if (start.getMonth() === end.getMonth()) {
             return {
                 value: String(start.getMonth() + 1).padStart(2, "0") + "/" + start.getFullYear(),
             };
-        } else if (end.getMonth() - start.getMonth() === 2) {
+        } else if (start.getMonth() % 3 === 0 && end.getMonth() - start.getMonth() === 2) {
             const quarter = Math.floor(start.getMonth() / 3) + 1;
             return { value: "Q" + quarter + "/" + start.getFullYear() };
-        } else if (start.getFullYear() === end.getFullYear()) {
+        } else if (start.getMonth() === 0 && end.getMonth() === 11) {
             return { value: toString(start.getFullYear()) };
         }
         return value;

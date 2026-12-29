@@ -16,33 +16,11 @@ export class MailThread extends models.ServerModel {
     _name = "mail.thread";
     _inherit = ["base"];
 
-    /**
-     * @param {number[]} ids
-     * @param {number} [after]
-     * @param {number} [limit=100]
-     * @param {boolean} [filter_recipients]
-     */
-    message_get_followers(ids, after, limit, filter_recipients) {
-        const kwargs = getKwArgs(arguments, "ids", "after", "limit", "filter_recipients");
-        ids = kwargs.ids;
-        after = kwargs.after || 0;
-        limit = kwargs.limit || 100;
-        filter_recipients = kwargs.filter_recipients || false;
-
-        return new Store()
-            .add(this.browse(ids), "_store_message_followers_fields", {
-                as_thread: true,
-                fields_params: { after, limit, filter_recipients },
-            })
-            .as_dict();
-    }
-
-    _store_message_followers_fields(
-        res,
-        { after = 0, limit = 100, filter_recipients = false, reset = false } = {}
-    ) {
+    _store_message_followers_fields(res, { limit = 100, filter_recipients = false } = {}) {
         /** @type {import("mock_models").MailFollowers} */
         const MailFollowers = this.env["mail.followers"];
+        /** @type {import("mock_models").MailMessageSubtype} */
+        const MailMessageSubtype = this.env["mail.message.subtype"];
 
         const followersByThread = (thread) => {
             const domain = [
@@ -51,10 +29,11 @@ export class MailThread extends models.ServerModel {
                 ["partner_id", "!=", this.env.user.partner_id],
             ];
             if (filter_recipients) {
-                // subtype and partner active checks not done here for simplicity
-            }
-            if (after) {
-                domain.push(["id", ">", after]);
+                domain.push([
+                    "subtype_ids",
+                    "in",
+                    MailMessageSubtype.search([["subtype_xmlid", "=", "mail.mt_comment"]]),
+                ]);
             }
             const followers = MailFollowers._filter(domain).sort(
                 (f1, f2) => f1.id - f2.id // sorted from lowest ID to highest ID (i.e. from oldest to youngest)
@@ -64,7 +43,7 @@ export class MailThread extends models.ServerModel {
         };
         res.many(filter_recipients ? "recipients" : "followers", "_store_follower_fields", {
             value: followersByThread,
-            mode: reset ? "REPLACE" : "ADD",
+            mode: "REPLACE",
         });
     }
 
@@ -338,12 +317,18 @@ export class MailThread extends models.ServerModel {
 
         const pinned_at = pinned && serializeDateTime(DateTime.now());
         MailMessage.write([message_id], { pinned_at });
-        const [thread] = this.read(id);
         BusBus._sendone(
-            thread,
+            MailMessage._bus_notification_target(message_id),
             "mail.record/insert",
-            new Store().add(MailMessage.browse(message_id), { pinned_at }).as_dict()
+            new Store()
+                .add(MailMessage.browse(message_id), { pinned_at })
+                .add(this.browse(id), "_store_pinned_messages_fields", {
+                    as_thread: true,
+                    fields_params: { request_list: ["pinned_message_count"] },
+                })
+                .as_dict()
         );
+        return true;
     }
 
     /**
@@ -511,96 +496,31 @@ export class MailThread extends models.ServerModel {
         BusBus._sendmany(notifications);
     }
 
-    /**
-     * @param {string[]} fields_iter
-     * @param {Object} initial_values_dict
-     */
-    _message_track(fields_iter, initial_values_dict) {
-        const kwargs = getKwArgs(arguments, "fields_iter", "initial_values_dict");
-        fields_iter = kwargs.fields_iter;
-        initial_values_dict = kwargs.initial_values_dict;
-
-        /** @type {import("mock_models").Base} */
-        const Base = this.env["base"];
-        /** @type {import("mock_models").MailThread} */
-        const MailThread = this.env["mail.thread"];
-
-        const trackFieldNamesToField = this.env[this._name].fields_get(fields_iter);
-        const tracking = {};
-        const model = this.env[this._name];
-        for (const record of model) {
-            tracking[record.id] = Base._mail_track.call(
-                this,
-                trackFieldNamesToField,
-                initial_values_dict[record.id],
-                record
-            );
-        }
-        for (const record of model) {
-            const { changedFieldNames } = tracking[record.id] || {};
-            if (!changedFieldNames || !changedFieldNames.length) {
-                continue;
-            }
-            const changedFieldsInitialValues = {};
-            const initialFieldValues = initial_values_dict[record.id];
-            for (const fname in changedFieldNames) {
-                changedFieldsInitialValues[fname] = initialFieldValues[fname];
-            }
-            const subtype = MailThread._track_log_get_default_subtype.call(
-                this,
-                changedFieldsInitialValues
-            );
-            MailThread.message_post.call(this, [record.id], subtype.id);
-        }
-        return tracking;
+    _store_model_name_fields(res) {
+        res.attr("modelName", () => this.env[this._name]._description ?? this._name);
+        res.attr("display_name");
     }
 
-    /** @param {Object} initial_values */
-    _track_finalize(initial_values) {
-        const kwargs = getKwArgs(arguments, "initial_values");
-        initial_values = kwargs.initial_values;
+    _store_pinned_messages_fields(res, { request_list = [] } = {}) {
+        /** @type {import("mock_models").MailMessage} */
+        const MailMessage = this.env["mail.message"];
 
-        /** @type {import("mock_models").MailThread} */
-        const MailThread = this.env["mail.thread"];
-
-        MailThread._message_track.call(
-            this,
-            MailThread._track_get_fields.call(this),
-            initial_values
-        );
-    }
-
-    _track_get_fields() {
-        return Object.entries(this.env[this._name]._fields).reduce((prev, next) => {
-            if (next[1].tracking) {
-                prev.push(next[0]);
-            }
-            return prev;
-        }, []);
-    }
-
-    _track_prepare() {
-        /** @type {import("mock_models").MailThread} */
-        const MailThread = this.env["mail.thread"];
-
-        const trackedFieldNames = MailThread._track_get_fields.call(this);
-        if (!trackedFieldNames.length) {
-            return;
+        const pinned_domain = (t) => [
+            ["model", "=", this._name],
+            ["res_id", "=", t.id],
+            ["pinned_at", "!=", false],
+        ];
+        if (request_list.includes("pinnedMessages")) {
+            const pinnedIds = (t) => MailMessage.search(pinned_domain(t));
+            res.many("pinnedMessages", "_store_message_fields", {
+                only_data: true,
+                value: (t) => MailMessage.browse(pinnedIds(t)),
+            });
+            res.attr("pinnedMessageIds", pinnedIds);
         }
-        const initialTrackedFieldValuesByRecordId = {};
-        for (const record of this.env[this._name]) {
-            const values = {};
-            initialTrackedFieldValuesByRecordId[record.id] = values;
-            for (const fname of trackedFieldNames) {
-                values[fname] = record[fname];
-            }
+        if (request_list.includes("pinned_message_count")) {
+            res.attr("pinned_message_count", (t) => MailMessage._filter(pinned_domain(t)).length);
         }
-        return initialTrackedFieldValuesByRecordId;
-    }
-
-    /** @param {Object} track_init_values */
-    _track_log_get_default_subtype(track_init_values) {
-        return false;
     }
 
     _store_thread_fields(res, { request_list = [] } = {}) {
@@ -610,8 +530,8 @@ export class MailThread extends models.ServerModel {
         const MailActivity = this.env["mail.activity"];
         /** @type {import("mock_models").MailFollowers} */
         const MailFollowers = this.env["mail.followers"];
-        /** @type {import("mock_models").MailMessage} */
-        const MailMessage = this.env["mail.message"];
+        /** @type {import("mock_models").MailMessageSubtype} */
+        const MailMessageSubtype = this.env["mail.message.subtype"];
         /** @type {import("mock_models").MailScheduledMessage} */
         const MailScheduledMessage = this.env["mail.scheduled.message"];
         /** @type {import("mock_models").MailThread} */
@@ -629,17 +549,24 @@ export class MailThread extends models.ServerModel {
             });
         }
         if (request_list.includes("attachments")) {
-            res.many("attachments", "_store_attachment_fields", {
-                value: (t) =>
-                    IrAttachment.browse(
-                        IrAttachment._filter([
-                            ["res_id", "=", t.id],
-                            ["res_model", "=", this._name],
-                        ])
-                            .sort((a1, a2) => a1.id - a2.id)
-                            .map((attachment) => attachment.id)
-                    ),
-            });
+            res.many(
+                "attachments",
+                (r) => {
+                    r.from_method("_store_attachment_fields");
+                    r.from_method("_store_thread_message_fields");
+                },
+                {
+                    value: (t) =>
+                        IrAttachment.browse(
+                            IrAttachment._filter([
+                                ["res_id", "=", t.id],
+                                ["res_model", "=", this._name],
+                            ])
+                                .sort((a1, a2) => a1.id - a2.id)
+                                .map((attachment) => attachment.id)
+                        ),
+                }
+            );
             res.attr("areAttachmentsLoaded", true);
             res.attr("isLoadingAttachments", false);
             // Specific implementation of mail.thread.main.attachment
@@ -658,9 +585,6 @@ export class MailThread extends models.ServerModel {
                 MailThread._message_compute_subject.call(this, [t.id]).get(t.id)
             );
         }
-        if (request_list.includes("display_name")) {
-            res.attr("display_name");
-        }
         if (request_list.includes("followers")) {
             res.attr("followersCount", (t) =>
                 MailFollowers.search_count([
@@ -678,39 +602,24 @@ export class MailThread extends models.ServerModel {
                         ])
                     ),
             });
-            this.env["mail.thread"]._store_message_followers_fields.call(this, res, {
-                reset: true,
-            });
+            this.env["mail.thread"]._store_message_followers_fields.call(this, res);
             res.attr("recipientsCount", (t) =>
                 MailFollowers.search_count([
                     ["res_id", "=", t.id],
                     ["res_model", "=", this._name],
                     ["partner_id", "!=", this.env.user.partner_id],
-                    // subtype and partner active checks not done here for simplicity
+                    [
+                        "subtype_ids",
+                        "in",
+                        MailMessageSubtype.search([["subtype_xmlid", "=", "mail.mt_comment"]]),
+                    ],
                 ])
             );
             this.env["mail.thread"]._store_message_followers_fields.call(this, res, {
                 filter_recipients: true,
-                reset: true,
             });
         }
-        const pinned_domain = (t) => [
-            ["model", "=", this._name],
-            ["res_id", "=", t.id],
-            ["pinned_at", "!=", false],
-        ];
-        if (res.is_for_internal_users() && request_list.includes("has_pinned_messages")) {
-            res.attr(
-                "has_pinned_messages",
-                (t) => MailMessage._filter(pinned_domain(t)).length > 0
-            );
-        }
-        if (res.is_for_internal_users() && request_list.includes("pinned_messages")) {
-            res.many("pinned_messages", "_store_message_fields", {
-                only_data: true,
-                value: (t) => MailMessage.browse(MailMessage.search(pinned_domain(t))),
-            });
-        }
+        MailThread._store_pinned_messages_fields.call(this, res, { request_list });
         if (request_list.includes("scheduledMessages")) {
             res.many("scheduledMessages", "_store_scheduled_message_fields", {
                 value: (t) =>

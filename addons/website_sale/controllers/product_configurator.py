@@ -12,14 +12,14 @@ class WebsiteSaleProductConfiguratorController(SaleProductConfiguratorController
         type="jsonrpc",
         auth="public",
         website=True,
-        readonly=True,
+        replica=True,
     )
     def website_sale_product_configurator_get_values(self, *args, **kwargs):
         product_template_id = kwargs.get("product_template_id")
         product_template = self._get_product_template(product_template_id)
         if product_template._is_donation():
             return {}
-        self._populate_currency_and_pricelist(kwargs)
+        self._populate_currency(kwargs)
         return super().sale_product_configurator_get_values(*args, **kwargs)
 
     def should_show_product_configurator(
@@ -64,6 +64,11 @@ class WebsiteSaleProductConfiguratorController(SaleProductConfiguratorController
                 return self.env["product.template"].sudo().browse(product_template_id)
         return super()._get_product_template(product_template_id)
 
+    def _get_pricelist(self, pricelist_id):
+        if request.is_frontend:
+            return request.pricelist.with_context(self.env.context)
+        return super()._get_pricelist(pricelist_id)
+
     @route(
         route="/website_sale/product_configurator/create_product",
         type="jsonrpc",
@@ -80,10 +85,10 @@ class WebsiteSaleProductConfiguratorController(SaleProductConfiguratorController
         auth="public",
         methods=["POST"],
         website=True,
-        readonly=True,
+        replica=True,
     )
     def website_sale_product_configurator_update_combination(self, *args, **kwargs):
-        self._populate_currency_and_pricelist(kwargs)
+        self._populate_currency(kwargs)
         return super().sale_product_configurator_update_combination(*args, **kwargs)
 
     @route(
@@ -91,10 +96,10 @@ class WebsiteSaleProductConfiguratorController(SaleProductConfiguratorController
         type="jsonrpc",
         auth="public",
         website=True,
-        readonly=True,
+        replica=True,
     )
     def website_sale_product_configurator_get_optional_products(self, *args, **kwargs):
-        self._populate_currency_and_pricelist(kwargs)
+        self._populate_currency(kwargs)
         return super().sale_product_configurator_get_optional_products(*args, **kwargs)
 
     def _get_basic_product_information(
@@ -128,6 +133,11 @@ class WebsiteSaleProductConfiguratorController(SaleProductConfiguratorController
                 'strikethrough_price': float,  # if there's a strikethrough_price to display.
             }
         """
+        if request.is_frontend and product_or_template.is_product_variant:
+            # Pricelist rules apply per cart line
+            kwargs["quantity"] = kwargs.get("quantity", 1.0) + request.cart._get_mergeable_line_qty(
+                product_or_template, uom or product_or_template._get_main_uom(), combination
+            )
         basic_product_information = super()._get_basic_product_information(
             product_or_template.with_context(display_default_code=not request.is_frontend),
             pricelist,
@@ -160,8 +170,8 @@ class WebsiteSaleProductConfiguratorController(SaleProductConfiguratorController
             )
             if strikethrough_price:
                 basic_product_information["strikethrough_price"] = strikethrough_price
-            if request.env["res.groups"]._is_feature_enabled("product.group_show_uom_price"):
-                product_uom_price = (uom or product_or_template.uom_id)._compute_price(
+            if self.env.website.show_product_reference_price:
+                product_uom_price = (uom or product_or_template._get_main_uom())._compute_price(
                     basic_product_information["price"], product_or_template.uom_id
                 )
                 basic_product_information.update({
@@ -202,13 +212,13 @@ class WebsiteSaleProductConfiguratorController(SaleProductConfiguratorController
         :return: The strikethrough price of the product, if there is one.
         """
         uom = product_or_template.env.context.get("uom")
-        pricelist_rule = self.env["product.pricelist.item"].browse(pricelist_rule_id)
+        pricelist_rule_sudo = self.env["product.pricelist.item"].sudo().browse(pricelist_rule_id)
 
         # First, try to use the base price as the strikethrough price.
         # Apply taxes before comparing it to the actual price.
-        if pricelist_rule._show_discount_on_shop():
+        if pricelist_rule_sudo._show_discount_on_shop():
             pricelist_base_price = product_or_template._apply_taxes_to_price(
-                pricelist_rule._compute_price_before_discount(
+                pricelist_rule_sudo._compute_price_before_discount(
                     product=product_or_template,
                     quantity=1.0,
                     uom=uom or product_or_template._get_main_uom(),

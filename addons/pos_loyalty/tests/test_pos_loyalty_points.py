@@ -4,6 +4,7 @@ from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
+from odoo.addons.point_of_sale.tests.common_setup_methods import setup_product_combo_items
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
 
 
@@ -84,7 +85,6 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
         card = self.env['loyalty.card'].create({
             'program_id': program.id,
             'partner_id': self.partner.id,
-            'points': 0,
         })
 
         order_no_code = self._create_order([self._line(self.whiteboard_pen_product, 1, 100)])
@@ -99,8 +99,29 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
         )
         card.invalidate_recordset()
         history = card.history_ids.filtered(lambda h: h.order_id == order_with_code.id)
-        self.assertEqual(history.issued, 10.0, "The with_code rule should earn its points once the code is applied")
+        self.assertEqual(sum(history.mapped('issued')), 10.0, "The with_code rule should earn its points once the code is applied")
         self.assertEqual(card.points, 10.0)
+
+    def test_pricelist_restricted_program_earns_only_with_its_pricelist(self):
+        """
+        A program restricted to some pricelists generates points only for the orders
+        using one of them.
+        """
+        program_pricelist = self.main_pos_config.pricelist_id
+        other_pricelist = self.env['product.pricelist'].create({'name': 'Other Pricelist'})
+        program = self._create_loyalty_program(pricelist_ids=[Command.set(program_pricelist.ids)])
+        card = self.env['loyalty.card'].create({
+            'program_id': program.id,
+            'partner_id': self.partner.id,
+        })
+
+        self._create_order([self._line(self.whiteboard_pen_product, 1, 100)], pricelist_id=other_pricelist.id)
+        card.invalidate_recordset()
+        self.assertEqual(card.points, 0.0, "No points should be issued with a pricelist the program doesn't allow")
+
+        self._create_order([self._line(self.whiteboard_pen_product, 1, 100)], pricelist_id=program_pricelist.id)
+        card.invalidate_recordset()
+        self.assertEqual(card.points, 100.0)
 
     def test_points_cost_recomputed_not_trusted(self):
         """
@@ -111,8 +132,8 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
         card = self.env['loyalty.card'].create({
             'program_id': program.id,
             'partner_id': self.partner.id,
-            'points': 50,
         })
+        card._adjust_points({card: 50}, "Initial balance")
         reward = program.reward_ids[:1]
         reward_line = self._line(
             reward.discount_line_product_id, 1, -10,
@@ -123,7 +144,7 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
 
         card.invalidate_recordset()
         history = card.history_ids.filtered(lambda h: h.order_id == order.id)
-        self.assertEqual(history.used, 5.0, "The cost must be recomputed from the reward, not the client-sent points_cost")
+        self.assertEqual(sum(history.mapped('used')), 5.0, "The cost must be recomputed from the reward, not the client-sent points_cost")
         self.assertEqual(order.lines.filtered('is_reward_line').points_cost, 5.0)
         # 50 preloaded + 100 earned on the $100 line - 5 spent
         self.assertEqual(card.points, 145.0)
@@ -139,8 +160,8 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
         card = self.env['loyalty.card'].create({
             'program_id': program.id,
             'partner_id': self.partner.id,
-            'points': 50,
         })
+        card._adjust_points({card: 50}, "Initial balance")
         reward = program.reward_ids[:1]
         reward_line = self._line(
             self.whiteboard_pen_product, 5, 0,
@@ -151,8 +172,57 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
         card.invalidate_recordset()
         history = card.history_ids.filtered(lambda h: h.order_id == order.id)
         # ceil(5 / 2) * 3 = 9 points
-        self.assertEqual(history.used, 9.0)
+        self.assertEqual(sum(history.mapped('used')), 9.0)
         self.assertEqual(card.points, 41.0)
+
+    def test_combo_minimum_amount_counts_combo_lines(self):
+        """
+        A combo line carries no price, its child lines do: a rule targeting the combo
+        must check its minimum amount against them.
+        """
+        setup_product_combo_items(self)
+        program = self._create_loyalty_program(
+            rule_vals={
+                'product_ids': [Command.set(self.office_combo.ids)],
+                'reward_point_mode': 'order',
+                'reward_point_amount': 1,
+                'minimum_amount': 50,
+                'minimum_qty': 0,
+            },
+            reward_vals={
+                'reward_type': 'product',
+                'reward_product_id': self.whiteboard_pen_product.id,
+                'reward_product_qty': 1,
+                'required_points': 1,
+            },
+            program_type='promotion',
+            applies_on='current',
+        )
+        reward_line = self._line(
+            self.whiteboard_pen_product, 1, 0,
+            is_reward_line=True, reward_id=program.reward_ids.id, points_cost=1,
+        )
+        order = self.env['pos.order'].create({
+            'config_id': self.main_pos_config.id,
+            'session_id': self.session.id,
+            'lines': [Command.create(line) for line in [
+                self._line(self.office_combo, 1, 0),
+                self._line(self.combo_product_1, 1, 30),
+                self._line(self.combo_product_2, 1, 40),
+                reward_line,
+            ]],
+            'amount_paid': 0,
+            'amount_return': 0,
+            'amount_tax': 0,
+            'amount_total': 0,
+        })
+        combo_line = order.lines.filtered(lambda l: l.product_id == self.office_combo)
+        (order.lines - combo_line).filtered(lambda l: not l.is_reward_line).combo_parent_id = combo_line
+        order._process_loyalty()
+
+        card = order.lines.filtered('is_reward_line').card_id
+        self.assertEqual(sum(card.history_ids.mapped('issued')), 1.0, "The combo lines reach the rule's minimum amount")
+        self.assertEqual(sum(card.history_ids.mapped('used')), 1.0)
 
     def test_insufficient_balance_raises(self):
         """Claiming a reward the card cannot cover must fail the order processing."""
@@ -160,8 +230,8 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
         card = self.env['loyalty.card'].create({
             'program_id': program.id,
             'partner_id': self.partner.id,
-            'points': 3,
         })
+        card._adjust_points({card: 3}, "Initial balance")
         reward = program.reward_ids[:1]
         reward_line = self._line(
             reward.discount_line_product_id, 1, -10,
@@ -193,7 +263,7 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
 
         card.invalidate_recordset()
         history = card.history_ids.filtered(lambda h: h.order_id == refund_order.id)
-        self.assertEqual(history.issued, -50.0, "Refunding half the order should reverse half the points")
+        self.assertEqual(sum(history.mapped('used')), 50.0, "Refunding half the order should reverse half the points")
         self.assertEqual(card.points, 50.0)
 
     def test_gift_card_refund_reverses_balance(self):
@@ -210,7 +280,6 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
         card = self.env['loyalty.card'].create({
             'program_id': gift_card_program.id,
             'code': 'GC-REFUND-1',
-            'points': 0,
         })
 
         origin_order = self._create_order([
@@ -229,7 +298,7 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
 
         card.invalidate_recordset()
         history = card.history_ids.filtered(lambda h: h.order_id == refund_order.id)
-        self.assertEqual(history.issued, -50.0, "Refunding the gift card sale should debit the card")
+        self.assertEqual(sum(history.mapped('used')), 50.0, "Refunding the gift card sale should debit the card")
         self.assertEqual(card.points, 0.0)
 
     def _earn_and_spend_program(self, points_per_unit):
@@ -258,8 +327,8 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
         card = self.env['loyalty.card'].create({
             'program_id': program.id,
             'partner_id': self.partner.id,
-            'points': 200,
         })
+        card._adjust_points({card: 200}, "Initial balance")
         reward = program.reward_ids[:1]
         reward_line = self._line(
             reward.discount_line_product_id, 1, -10,
@@ -269,8 +338,8 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
 
         card.invalidate_recordset()
         origin_history = card.history_ids.filtered(lambda h: h.order_id == origin_order.id)
-        self.assertEqual(origin_history.issued, 70.0)
-        self.assertEqual(origin_history.used, 150.0)
+        self.assertEqual(sum(origin_history.mapped('issued')), 70.0)
+        self.assertEqual(sum(origin_history.mapped('used')), 150.0)
         # 200 preloaded + 70 earned - 150 spent
         self.assertEqual(card.points, 120.0)
 
@@ -285,8 +354,8 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
 
         card.invalidate_recordset()
         refund_history = card.history_ids.filtered(lambda h: h.order_id == refund_order.id)
-        self.assertEqual(refund_history.issued, -70.0, "The earned points must be removed")
-        self.assertEqual(refund_history.used, -150.0, "The spent points must be returned")
+        self.assertEqual(sum(refund_history.mapped('used')), 70.0, "The earned points must be removed")
+        self.assertEqual(sum(refund_history.mapped('issued')), 150.0, "The spent points must be returned")
         self.assertEqual(card.points, 200.0, "A full refund restores the pre-order balance")
 
     def test_refund_prorates_earned_and_spent(self):
@@ -296,8 +365,8 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
         card = self.env['loyalty.card'].create({
             'program_id': program.id,
             'partner_id': self.partner.id,
-            'points': 200,
         })
+        card._adjust_points({card: 200}, "Initial balance")
         reward = program.reward_ids[:1]
         reward_line = self._line(
             reward.discount_line_product_id, 1, -10,
@@ -321,6 +390,6 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
         card.invalidate_recordset()
         refund_history = card.history_ids.filtered(lambda h: h.order_id == refund_order.id)
         # Half the order refunded: reverse half of both earned (70) and spent (150).
-        self.assertEqual(refund_history.issued, -35.0)
-        self.assertEqual(refund_history.used, -75.0)
+        self.assertEqual(sum(refund_history.mapped('used')), 35.0)
+        self.assertEqual(sum(refund_history.mapped('issued')), 75.0)
         self.assertEqual(card.points, 160.0)

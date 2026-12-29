@@ -28,9 +28,7 @@ class TestCheckCollisionStress(TransactionCase):
             'calendar_type': 'variable',
         })
 
-    def setUp(self):
-        super().setUp()
-        self.calendar.attendance_ids.unlink()
+        cls.calendar.attendance_ids.unlink()
 
     @warmup
     def test_stress_9_colliding_recurrences_duration_based(self):

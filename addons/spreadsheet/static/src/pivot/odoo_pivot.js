@@ -75,13 +75,7 @@ export class OdooPivot {
         this.odooDataProvider = services.odooDataProvider;
 
         /** @protected @type {Object} */
-        this.context = omit(
-            definition.context,
-            ...Object.keys(user.context),
-            "pivot_measures",
-            "pivot_row_groupby",
-            "pivot_column_groupby"
-        );
+        this.context = this._purgeContext(definition.context);
 
         /** @protected */
         this.domainWithGlobalFilters = this.coreDefinition.domain;
@@ -91,7 +85,7 @@ export class OdooPivot {
      * @param {OdooPivotCoreDefinition} nextDefinition
      */
     onDefinitionChange(nextDefinition) {
-        this.context = omit(nextDefinition.context, ...Object.keys(user.context));
+        this.context = this._purgeContext(nextDefinition.context);
         const actualDefinition = this.coreDefinition;
         this.coreDefinition = nextDefinition;
         // Build the runtime definition synchronously, from the fields already
@@ -134,6 +128,24 @@ export class OdooPivot {
             }
         }
         this.load({ reload: true });
+    }
+
+    /**
+     * Remove the user context keys and the PivotView related keys, which would
+     * otherwise override the measures and groupbys of the definition.
+     *
+     * @protected
+     * @param {Object} context
+     * @returns {Object}
+     */
+    _purgeContext(context) {
+        return omit(
+            context,
+            ...Object.keys(user.context),
+            "pivot_measures",
+            "pivot_row_groupby",
+            "pivot_column_groupby"
+        );
     }
 
     /**
@@ -481,6 +493,10 @@ export class OdooPivot {
         return this.loader.lastUpdate;
     }
 
+    get loadingTime() {
+        return this.loader.loadingTime;
+    }
+
     isModelValid() {
         return this.loader.isModelValid();
     }
@@ -683,9 +699,17 @@ pivotRegistry.add("ODOO", {
     externalData: true,
     onIterationEndEvaluation: () => {},
     dateGranularities: [...granularities],
-    datetimeGranularities: [...granularities, "hour_number", "minute_number", "second_number"],
+    datetimeGranularities: [
+        ...granularities,
+        "hour",
+        "hour_number",
+        "minute",
+        "minute_number",
+        "second_number",
+    ],
     isMeasureCandidate: (field) =>
-        ((MEASURES_TYPES.includes(field.type) && field.aggregator) || field.type === "many2one") &&
+        ((MEASURES_TYPES.includes(field.type) && field.aggregator) ||
+            ["many2one", "reference", "date", "datetime"].includes(field.type)) &&
         field.name !== "id" &&
         !field.name.includes(".") && // relational field path are not supported as measures (e.g. 'company_id.partner_id')
         (field.store || field.aggregator),
@@ -693,7 +717,10 @@ pivotRegistry.add("ODOO", {
         field.groupable &&
         !field.isCustomField &&
         ["many2one", "char", "one2many", "many2many", "selection"].includes(field.type),
-    isGroupable: (field) => field.groupable && pivotNormalizationValueRegistry.contains(field.type),
+    // Property definitions have no groupable attribute, they can all be grouped on
+    isGroupable: (field) =>
+        (field.groupable || field.is_property) &&
+        pivotNormalizationValueRegistry.contains(field.type),
     isPivotUnused: (getters, pivotId) =>
         !getters.isDataSourceLinkedToChart("pivot", pivotId) &&
         !getters.isPivotUsedInHyperlinks(pivotId),

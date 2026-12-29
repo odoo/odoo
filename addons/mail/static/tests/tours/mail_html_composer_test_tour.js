@@ -1,5 +1,8 @@
 import { registry } from "@web/core/registry";
 
+// Skip the toolbar of the chatter composer, as it can stay open behind the dialog.
+const fullComposerToolbar = ".o-overlay-item:has(.modal) ~ .o-overlay-item .o-we-toolbar";
+
 /**
  * This tour depends on data created by python test in charge of launching it.
  * It is not intended to work when launched from interface. It is needed to test
@@ -11,10 +14,6 @@ registry.category("web_tour.tours").add("mail/static/tests/tours/mail_html_compo
         {
             content: "Wait for the chatter to be fully loaded",
             trigger: ".o-mail-Chatter",
-            async run() {
-                const composerService = odoo.__WOWL_DEBUG__.root.env.services["mail.composer"];
-                composerService.setHtmlComposer();
-            },
         },
         {
             trigger: ".o-mail-Message:count(1)",
@@ -23,6 +22,15 @@ registry.category("web_tour.tours").add("mail/static/tests/tours/mail_html_compo
             content: "Click on Send Message",
             trigger: "button:contains(Send message)",
             run: "click",
+        },
+        {
+            content: "Switch to the advanced composer",
+            trigger: ".o-mail-Composer button[name='advanced-composer']",
+            run: "click",
+        },
+        {
+            content: "Wait for the advanced composer",
+            trigger: ".o-mail-Composer button[name='advanced-composer'].active",
         },
         {
             content: "Write something in composer",
@@ -39,7 +47,7 @@ registry.category("web_tour.tours").add("mail/static/tests/tours/mail_html_compo
         },
         {
             content: "Bold the text",
-            trigger: ".o-we-toolbar button[title='Bold (Ctrl + B)']",
+            trigger: ".o-we-toolbar button[name='bold']",
             run: "click",
         },
         {
@@ -66,16 +74,16 @@ registry.category("web_tour.tours").add("mail/static/tests/tours/mail_html_compo
             run: "dblclick",
         },
         {
-            trigger: ".o-we-toolbar",
+            trigger: fullComposerToolbar,
         },
         {
             content: "Remove the Bold",
-            trigger: ".o-we-toolbar button[title='Bold (Ctrl + B)']",
+            trigger: `${fullComposerToolbar} button[name='bold']`,
             run: "click",
         },
         {
             content: "Italicize the text",
-            trigger: ".o-we-toolbar button[title='Italic (Ctrl + I)']",
+            trigger: `${fullComposerToolbar} button[name='italic']`,
             run: "click",
         },
         {

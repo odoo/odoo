@@ -23,6 +23,7 @@
                         <field name="payment_method_authcode" invisible="not payment_method_authcode"/>
                         <field name="payment_ref_no" invisible="not payment_ref_no"/>
                         <field name="transaction_id" invisible="not transaction_id"/>
+                        <field name="is_forced" string="Is Forced" invisible="not is_forced"/>
                     </group>
                 </sheet>
             </form>
@@ -34,7 +35,7 @@
         <field name="model">pos.payment</field>
         <field name="arch" type="xml">
             <list string="Payments" create="0" delete="0">
-                <field name="currency_id" column_invisible="True" />
+                <field name="currency_id" column_invisible="True" /> <!-- currency of the monetary columns of this list -->
                 <field name="payment_date"/>
                 <field name="payment_method_id" />
                 <field name="pos_order_id" />

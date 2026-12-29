@@ -64,7 +64,9 @@ test("set card alignment", async () => {
 });
 
 test("remove/add cover image", async () => {
-    await setupWebsiteBuilderWithSnippet("s_card");
+    const { waitSidebarUpdated } = await setupWebsiteBuilderWithSnippet("s_card", {
+        loadIframeBuilderTemplates: true,
+    });
     await contains(":iframe .s_card").click();
     await waitFor("[data-action-id='removeCoverImage']");
     // Button to remove cover image is available
@@ -73,6 +75,7 @@ test("remove/add cover image", async () => {
     expect("[data-action-id='addCoverImage']").toHaveCount(0);
     // Remove cover image
     await click("[data-action-id='removeCoverImage']");
+    await waitSidebarUpdated();
     expect(":iframe .s_card .o_card_img_wrapper").toHaveCount(0);
     expect(":iframe .s_card").not.toHaveClass("o_card_img_top");
     await waitFor("[data-action-id='addCoverImage']");
@@ -82,6 +85,7 @@ test("remove/add cover image", async () => {
     expect("[data-action-id='addCoverImage']").toHaveCount(1);
     // Add cover image back again
     await click("[data-action-id='addCoverImage']");
+    await waitSidebarUpdated();
     expect(":iframe .s_card .o_card_img_wrapper").toHaveCount(1);
 });
 
@@ -99,13 +103,14 @@ const nestedCardsWithOneCover = `
 `;
 
 test("cover image options only appear on the right card when two of them are nested", async () => {
-    await setupWebsiteBuilder(nestedCardsWithOneCover);
+    await setupWebsiteBuilder(nestedCardsWithOneCover, { loadIframeBuilderTemplates: true });
     await contains(":iframe .outer_card").click();
     // No cover image options are displayed for the outer card
     expect("[data-action-id='setCoverImagePosition']").toHaveCount(0);
     expect("[data-action-id='removeCoverImage']").toHaveCount(0);
 
     await contains(":iframe .inner_card").click();
+    await waitFor("[data-action-id='removeCoverImage']");
     // Cover image options are displayed for the inner card
     expect("[data-action-id='setCoverImagePosition']").toHaveCount(4);
     expect("[data-action-id='removeCoverImage']").toHaveCount(1);
@@ -292,6 +297,25 @@ test("cover image set to wide aspect ratio can be vertically aligned", async () 
             message: "Image should only be dragged vertically and the right amount",
         }
     );
+});
+
+test("cover image position overlay blocks the builder sidebar", async () => {
+    const { waitSidebarUpdated } = await setupWebsiteBuilderWithSnippet("s_card", {
+        loadIframeBundles: true,
+    });
+    queryOne(":iframe .s_card figure img").src = dummyBase64Img;
+    await contains(":iframe .s_card").click();
+    await waitSidebarUpdated();
+    await contains("[data-label='Position'] [data-action-id='coverImagePositionOverlay']").click();
+    await waitFor(".o-overlay-container .o_we_image_position_overlay");
+
+    const overlayRect = queryOne(
+        ".o-overlay-container .o_we_image_position_overlay"
+    ).getBoundingClientRect();
+    expect(overlayRect.left).toBe(0);
+    expect(overlayRect.top).toBe(0);
+    expect(overlayRect.width).toBe(window.innerWidth);
+    expect(overlayRect.height).toBe(window.innerHeight);
 });
 
 const nestedCardsWithTwoCovers = `

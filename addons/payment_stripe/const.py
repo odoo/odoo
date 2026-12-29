@@ -2,7 +2,10 @@
 
 from odoo.addons.payment.const import SENSITIVE_KEYS as PAYMENT_SENSITIVE_KEYS
 
-SENSITIVE_KEYS = {"client_secret"}
+SENSITIVE_KEYS = {
+    "client_secret",
+    "secret",
+}
 PAYMENT_SENSITIVE_KEYS.update(SENSITIVE_KEYS)  # Add Stripe-specific keys to the global set.
 
 API_VERSION = "2019-05-16"  # The API version of Stripe implemented in this module
@@ -15,6 +18,7 @@ DEFAULT_PAYMENT_METHOD_CODES = {"card"}
 
 # Mapping of payment method codes to Stripe codes.
 PAYMENT_METHODS_MAPPING = {
+    "acss_direct_debit": "acss_debit",
     "ach_direct_debit": "us_bank_account",
     "bacs_direct_debit": "bacs_debit",
     "becs_direct_debit": "au_becs_debit",

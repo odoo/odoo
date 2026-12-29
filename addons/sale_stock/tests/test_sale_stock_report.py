@@ -224,36 +224,37 @@ class TestSaleStockInvoices(TestSaleCommon):
 
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super(TestSaleStockInvoices, self).setUp()
-        self.env.ref('base.group_user').write({'implied_ids': [(4, self.env.ref('stock.group_production_lot').id)]})
-        self.product_by_lot = self.env['product.product'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env.ref('base.group_user').write({'implied_ids': [(4, cls.env.ref('stock.group_production_lot').id)]})
+        cls.product_by_lot = cls.env['product.product'].create({
             'name': 'Product By Lot',
             'is_storable': True,
             'tracking': 'lot',
         })
-        self.product_by_usn = self.env['product.product'].create({
+        cls.product_by_usn = cls.env['product.product'].create({
             'name': 'Product By USN',
             'is_storable': True,
             'tracking': 'serial',
         })
-        self.warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
-        self.stock_location = self.warehouse.lot_stock_id
-        lot = self.env['stock.lot'].create({
+        cls.warehouse = cls.env['stock.warehouse'].search([('company_id', '=', cls.env.company.id)], limit=1)
+        cls.stock_location = cls.warehouse.lot_stock_id
+        lot = cls.env['stock.lot'].create({
             'name': 'LOT0001',
-            'product_id': self.product_by_lot.id,
+            'product_id': cls.product_by_lot.id,
         })
-        self.usn01 = self.env['stock.lot'].create({
+        cls.usn01 = cls.env['stock.lot'].create({
             'name': 'USN0001',
-            'product_id': self.product_by_usn.id,
+            'product_id': cls.product_by_usn.id,
         })
-        self.usn02 = self.env['stock.lot'].create({
+        cls.usn02 = cls.env['stock.lot'].create({
             'name': 'USN0002',
-            'product_id': self.product_by_usn.id,
+            'product_id': cls.product_by_usn.id,
         })
-        self.env['stock.quant']._update_available_quantity(self.product_by_lot, self.stock_location, 10, lot_id=lot)
-        self.env['stock.quant']._update_available_quantity(self.product_by_usn, self.stock_location, 1, lot_id=self.usn01)
-        self.env['stock.quant']._update_available_quantity(self.product_by_usn, self.stock_location, 1, lot_id=self.usn02)
+        cls.env['stock.quant']._update_available_quantity(cls.product_by_lot, cls.stock_location, 10, lot_id=lot)
+        cls.env['stock.quant']._update_available_quantity(cls.product_by_usn, cls.stock_location, 1, lot_id=cls.usn01)
+        cls.env['stock.quant']._update_available_quantity(cls.product_by_usn, cls.stock_location, 1, lot_id=cls.usn02)
 
     def test_invoice_less_than_delivered(self):
         """
@@ -261,6 +262,9 @@ class TestSaleStockInvoices(TestSaleCommon):
         A user invoice a tracked product with a smaller quantity than delivered.
         On the invoice, the quantity of the used lot should be the invoiced one.
         """
+        # Customer language with a decimal comma: the lot quantity must still print (2,5)
+        self.env['res.lang']._activate_lang('fr_FR')
+        self.partner_a.lang = 'fr_FR'
         display_lots = self.env.ref('stock_account.group_lot_on_invoice')
         display_uom = self.env.ref('uom.group_uom')
         self.env.user.write({'group_ids': [(4, display_lots.id), (4, display_uom.id)]})
@@ -280,13 +284,13 @@ class TestSaleStockInvoices(TestSaleCommon):
         invoice = so._create_invoices()
         with Form(invoice) as form:
             with form.invoice_line_ids.edit(0) as line:
-                line.quantity = 2
+                line.quantity = 2.5
         invoice.action_post()
 
         html = self.env['ir.actions.report']._render_qweb_html(
             'account.report_invoice_with_payments', invoice.ids)[0]
         text = html2plaintext(html)
-        self.assertRegex(text, r'Product By Lot\n2.00\s+Units\nLOT0001', "There should be a line that specifies 2 x LOT0001")
+        self.assertRegex(text, r'Product By Lot\n2,5\s+Units\nLOT0001', "There should be a line that specifies 2,5 x LOT0001")
 
     def test_invoice_before_delivery(self):
         """
@@ -319,7 +323,7 @@ class TestSaleStockInvoices(TestSaleCommon):
         html = self.env['ir.actions.report']._render_qweb_html(
             'account.report_invoice_with_payments', invoice.ids)[0]
         text = html2plaintext(html)
-        self.assertRegex(text, r'Product By Lot\n4.00\s+Units\nLOT0001', "There should be a line that specifies 4 x LOT0001")
+        self.assertRegex(text, r'Product By Lot\n4\s+Units\nLOT0001', "There should be a line that specifies 4 x LOT0001")
 
     def test_picking_description(self):
         """
@@ -391,20 +395,20 @@ class TestSaleStockInvoices(TestSaleCommon):
         IrActionsReport = self.env['ir.actions.report']
         html = IrActionsReport._render_qweb_html('account.report_invoice_with_payments', invoice01.ids)[0]
         text = html2plaintext(html)
-        self.assertRegex(text, r'Product By USN\n1.00\s+Units\nUSN0001', "There should be a line that specifies 1 x USN0001")
+        self.assertRegex(text, r'Product By USN\n1\s+Units\nUSN0001', "There should be a line that specifies 1 x USN0001")
         self.assertNotIn('USN0002', text)
 
         invoice02 = so._create_invoices()
         invoice02.action_post()
         html = IrActionsReport._render_qweb_html('account.report_invoice_with_payments', invoice02.ids)[0]
         text = html2plaintext(html)
-        self.assertRegex(text, r'Product By USN\n1.00\s+Units\nUSN0002', "There should be a line that specifies 1 x USN0002")
+        self.assertRegex(text, r'Product By USN\n1\s+Units\nUSN0002', "There should be a line that specifies 1 x USN0002")
         self.assertNotIn('USN0001', text)
 
         # Posting the second invoice shouldn't change the result of the first one
         html = IrActionsReport._render_qweb_html('account.report_invoice_with_payments', invoice01.ids)[0]
         text = html2plaintext(html)
-        self.assertRegex(text, r'Product By USN\n1.00\s+Units\nUSN0001', "There should still be a line that specifies 1 x USN0001")
+        self.assertRegex(text, r'Product By USN\n1\s+Units\nUSN0001', "There should still be a line that specifies 1 x USN0001")
         self.assertNotIn('USN0002', text)
 
         # Resetting and posting again the first invoice shouldn't change the results
@@ -412,11 +416,11 @@ class TestSaleStockInvoices(TestSaleCommon):
         invoice01.action_post()
         html = IrActionsReport._render_qweb_html('account.report_invoice_with_payments', invoice01.ids)[0]
         text = html2plaintext(html)
-        self.assertRegex(text, r'Product By USN\n1.00\s+Units\nUSN0001', "There should still be a line that specifies 1 x USN0001")
+        self.assertRegex(text, r'Product By USN\n1\s+Units\nUSN0001', "There should still be a line that specifies 1 x USN0001")
         self.assertNotIn('USN0002', text)
         html = IrActionsReport._render_qweb_html('account.report_invoice_with_payments', invoice02.ids)[0]
         text = html2plaintext(html)
-        self.assertRegex(text, r'Product By USN\n1.00\s+Units\nUSN0002', "There should be a line that specifies 1 x USN0002")
+        self.assertRegex(text, r'Product By USN\n1\s+Units\nUSN0002', "There should be a line that specifies 1 x USN0002")
         self.assertNotIn('USN0001', text)
 
     def test_refund_renamed_credit_note_keeps_previous_invoice_lots(self):
@@ -509,6 +513,40 @@ class TestSaleStockInvoices(TestSaleCommon):
         self.assertEqual([rec['lot_id'] for rec in invoice02._get_invoiced_lot_values()], [lot02.id])
         self.assertEqual([rec['lot_id'] for rec in invoice03._get_invoiced_lot_values()], [lot01.id])
 
+    def test_backorder_and_invoicing_legacy_invoice(self):
+        """
+        Sell 2 products tracked by serial number. Deliver and invoice the first one(SN1).
+        The invoice then becomes 'invoicing_legacy' (Invoicing Switch Threshold).
+        Deliver and invoice the second product (SN2).
+        The second invoice should only contain its own serial number (SN2).
+        """
+        if self.env['ir.module.module']._get('account_accountant').state != 'installed':
+            self.skipTest("This test requires the installation of the account_accountant module")
+
+        self.product_by_usn.invoice_policy = 'delivery'
+        so = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [
+                Command.create({'product_id': self.product_by_usn.id, 'product_uom_qty': 2}),
+            ],
+        })
+        so.action_confirm()
+
+        picking = so.picking_ids
+        picking.move_ids.quantity = 1
+        picking.with_context(skip_backorder=True).button_validate()
+        invoice01 = so._create_invoices()
+        invoice01.action_post()
+        self.env['res.config.settings'].create({
+            'invoicing_switch_threshold': invoice01.invoice_date + timedelta(days=1),
+        }).execute()
+
+        backorder = picking.backorder_ids
+        backorder.button_validate()
+        invoice02 = so._create_invoices()
+        invoice02.action_post()
+        self.assertEqual([lot['lot_id'] for lot in invoice02._get_invoiced_lot_values()], backorder.move_line_ids.lot_id.ids)
+
     def test_invoice_with_several_returns(self):
         """
         Mix of returns and partial invoice
@@ -587,7 +625,7 @@ class TestSaleStockInvoices(TestSaleCommon):
         html = self.env['ir.actions.report']._render_qweb_html(
             'account.report_invoice_with_payments', invoice01.ids)[0]
         text = html2plaintext(html)
-        self.assertRegex(text, r'Product By Lot\n2.00\s+Units\nLOT0002', "There should be a line that specifies 2 x LOT0002")
+        self.assertRegex(text, r'Product By Lot\n2\s+Units\nLOT0002', "There should be a line that specifies 2 x LOT0002")
         self.assertNotIn('LOT0001', text)
 
         # Deliver 5 x LOT0002 + 2 x LOT0003
@@ -611,8 +649,8 @@ class TestSaleStockInvoices(TestSaleCommon):
         html = self.env['ir.actions.report']._render_qweb_html(
             'account.report_invoice_with_payments', invoice02.ids)[0]
         text = html2plaintext(html)
-        self.assertRegex(text, r'Product By Lot\n6.00\s+Units\nLOT0002', "There should be a line that specifies 6 x LOT0002")
-        self.assertRegex(text, r'Product By Lot\n2.00\s+Units\nLOT0003', "There should be a line that specifies 2 x LOT0003")
+        self.assertRegex(text, r'Product By Lot\n6\s+Units\nLOT0002', "There should be a line that specifies 6 x LOT0002")
+        self.assertRegex(text, r'Product By Lot\n2\s+Units\nLOT0003', "There should be a line that specifies 2 x LOT0003")
         self.assertNotIn('LOT0001', text)
 
     def test_refund_cancel_invoices(self):
@@ -645,8 +683,8 @@ class TestSaleStockInvoices(TestSaleCommon):
 
         html = self.env['ir.actions.report']._render_qweb_html('account.report_invoice_with_payments', invoice01.ids)[0]
         text = html2plaintext(html)
-        self.assertRegex(text, r'Product By USN\n1.00\s+Units\nUSN0001', "There should be a line that specifies 1 x USN0001")
-        self.assertRegex(text, r'Product By USN\n1.00\s+Units\nUSN0002', "There should be a line that specifies 1 x USN0002")
+        self.assertRegex(text, r'Product By USN\n1\s+Units\nUSN0001', "There should be a line that specifies 1 x USN0001")
+        self.assertRegex(text, r'Product By USN\n1\s+Units\nUSN0002', "There should be a line that specifies 1 x USN0002")
 
         # Refund the invoice
         refund_wizard = self.env['account.move.reversal'].with_context(active_model="account.move", active_ids=invoice01.ids).create({
@@ -675,8 +713,8 @@ class TestSaleStockInvoices(TestSaleCommon):
         # reversed invoice
         html = self.env['ir.actions.report']._render_qweb_html('account.report_invoice_with_payments', refund_invoice.ids)[0]
         text = html2plaintext(html)
-        self.assertRegex(text, r'Product By USN\n1.00\s+Units\nUSN0001', "There should be a line that specifies 1 x USN0001")
-        self.assertRegex(text, r'Product By USN\n1.00\s+Units\nUSN0002', "There should be a line that specifies 1 x USN0002")
+        self.assertRegex(text, r'Product By USN\n1\s+Units\nUSN0001', "There should be a line that specifies 1 x USN0001")
+        self.assertRegex(text, r'Product By USN\n1\s+Units\nUSN0002', "There should be a line that specifies 1 x USN0002")
 
     def test_refund_modify_invoices(self):
         """
@@ -707,7 +745,7 @@ class TestSaleStockInvoices(TestSaleCommon):
 
         html = self.env['ir.actions.report']._render_qweb_html('account.report_invoice_with_payments', invoice01.ids)[0]
         text = html2plaintext(html)
-        self.assertRegex(text, r'Product By USN\n1.00\s+Units\nUSN0001', "There should be a line that specifies 1 x USN0001")
+        self.assertRegex(text, r'Product By USN\n1\s+Units\nUSN0001', "There should be a line that specifies 1 x USN0001")
 
         # Refund the invoice with full refund and new draft invoice
         refund_wizard = self.env['account.move.reversal'].with_context(active_model="account.move", active_ids=invoice01.ids).create({
@@ -720,7 +758,7 @@ class TestSaleStockInvoices(TestSaleCommon):
         # new draft invoice
         html = self.env['ir.actions.report']._render_qweb_html('account.report_invoice_with_payments', invoice02.ids)[0]
         text = html2plaintext(html)
-        self.assertRegex(text, r'Product By USN\n1.00\s+Units\nUSN0001', "There should be a line that specifies 1 x USN0001")
+        self.assertRegex(text, r'Product By USN\n1\s+Units\nUSN0001', "There should be a line that specifies 1 x USN0001")
 
     def test_picking_description_no_attribute_product(self):
         """

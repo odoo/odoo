@@ -96,7 +96,7 @@ registry.category("web_tour.tours").add('website_sale.google_analytics_view_item
         {
             content: 'select another variant',
             trigger:
-                "ul.js_add_cart_variants ul.d-flex li:has(label.active) + li:has(label) input:not(:visible)",
+                "ul.js_add_cart_variants ul.d-flex li:has(label.active) + li:has(label) input",
             run: "click",
         },
         {
@@ -172,7 +172,7 @@ registry.category("web_tour.tours").add("website_sale.google_analytics_remove_fr
     steps: () => [
         {
             content: "decrease cart line quantity",
-            trigger: 'button[name="minus_button"]',
+            trigger: 'button[name="remove_quantity"]',
             run: "click",
         },
         {

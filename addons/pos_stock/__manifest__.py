@@ -14,6 +14,7 @@
         'views/pos_session_view.xml',
         'views/res_config_settings_views.xml',
         'views/stock_reference_views.xml',
+        'views/stock_warehouse_views.xml',
         'receipt/pos_order_receipt.xml',
         'security/ir.access.csv',
     ],
@@ -31,7 +32,7 @@
         ],
         'web.assets_unit_tests_setup': [
             # we don't need css as we aren't testing the UI with hoot
-            ('remove', 'pos_stock/static/src/app/components/popups/select_lot_popup/select_lot_popup.scss'),
+            ('remove', 'pos_stock/static/src/app/components/popups/select_lot_popup/select_lot_popup.css'),
             'pos_stock/static/src/customer_display/**/*',
         ],
         'web.assets_unit_tests': [

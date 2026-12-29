@@ -12,6 +12,7 @@ class HrLeaveGenerateMultiWizard(models.TransientModel):
     _name = 'hr.leave.generate.multi.wizard'
     _inherit = ['hr.mixin']
     _description = 'Generate time off for multiple employees'
+    _check_company_auto = True
 
     def _get_employee_domain(self):
         domain = (
@@ -25,37 +26,43 @@ class HrLeaveGenerateMultiWizard(models.TransientModel):
 
     name = fields.Char("Description")
     work_entry_type_id = fields.Many2one(
-        "hr.work.entry.type", string="Time Type", required=True, domain="[('id', 'in', valid_work_entry_type_ids)]")
+        "hr.work.entry.type", string="Time Type", required=True, ui_domain="[('id', 'in', valid_work_entry_type_ids)]")
     allowed_work_entry_type_ids = fields.Many2many(
         'hr.work.entry.type', compute='_compute_allowed_work_entry_type_ids')
-    employee_ids = fields.Many2many('hr.employee', string='Employees', domain=lambda self: self._get_employee_domain())
-    company_id = fields.Many2one('res.company', default=lambda self: self.env.company, required=True)
+    employee_ids = fields.Many2many(
+        'hr.employee', string='Employees', domain=lambda self: self._get_employee_domain(), check_company=True)
+    company_id = fields.Many2one(
+        'res.company', default=lambda self: self.env.company, required=True,
+        domain=lambda self: [('id', 'in', self.env.companies.ids)])
     date_from = fields.Date('Start Date', required=True, default=fields.Date.context_today)
     date_to = fields.Date('End Date', required=True, default=fields.Date.context_today)
     hour_from = fields.Float(string='Hour from')
     hour_to = fields.Float(string='Hour to')
     work_entry_type_request_unit = fields.Selection(related='work_entry_type_id.request_unit')
-    date_from_period = fields.Selection([
-        ('am', 'Morning'), ('pm', 'Afternoon')],
-        string="Date Period Start", default='am')
-    date_to_period = fields.Selection([
-        ('am', 'Morning'), ('pm', 'Afternoon')],
-        string="Date Period End", default='pm')
+    request_duration = fields.Selection([
+        ('full', 'Full Day'), ('am', 'Morning'), ('pm', 'Afternoon')],
+        string="Day Period", default='full')
     valid_work_entry_type_ids = fields.Many2many("hr.work.entry.type", compute="_compute_valid_work_entry_type_ids")
 
     @api.depends('company_id')
     def _compute_allowed_work_entry_type_ids(self):
+        # as on the time off, only the time off administrators can use the time types not selectable in time off
+        selectable_domain = (
+            Domain.TRUE
+            if self.env.user.has_group('hr_holidays.group_hr_holidays_manager')
+            else Domain('time_off_selectable', '=', True)
+        )
         for wizard in self:
             country = wizard.company_id.country_id or self.env.company.country_id
-            if not country or not self.env['hr.work.entry.type'].search_count([('country_id', '=', country.id)], limit=1):
-                domain = [('country_id', '=', False)]
-            else:
-                domain = [('country_id', '=', country.id)]
-            wizard.allowed_work_entry_type_ids = self.env['hr.work.entry.type'].search(domain)
+            wizard.allowed_work_entry_type_ids = self.env['hr.work.entry.type'].search(
+                selectable_domain & Domain('country_id', '=', country.id))
 
     def _prepare_employees_holiday_values(self, employees, date_from_tz, date_to_tz):
         self.ensure_one()
-        work_days_data = employees.sudo()._get_work_days_data_batch(date_from_tz, date_to_tz)
+        work_days_data = employees.sudo()._get_work_days_data_batch(
+            date_from_tz, date_to_tz,
+            domain=[('count_as', '=', 'absence'), ('holiday_id', '=', False)],
+        )
         validated = self.env.user.has_group('hr_holidays.group_hr_holidays_user') or self.work_entry_type_id.leave_validation_type == 'no_validation'
         values = []
         for employee in employees:
@@ -71,11 +78,17 @@ class HrLeaveGenerateMultiWizard(models.TransientModel):
                 if self.work_entry_type_request_unit == 'hour':
                     employee_values['request_hour_from'] = self.hour_from
                     employee_values['request_hour_to'] = self.hour_to
-                if self.work_entry_type_request_unit == 'half_day':
-                    employee_values['request_date_from_period'] = self.date_from_period
-                    employee_values['request_date_to_period'] = self.date_to_period
+                if self.work_entry_type_request_unit == 'half_day' and self.date_from == self.date_to:
+                    employee_values['request_duration'] = self.request_duration
                 values.append(employee_values)
         return values
+
+    @api.onchange('company_id')
+    def _onchange_company_id(self):
+        # the time off of a group request are all in its company, with a time type of its country
+        self.employee_ids = self.employee_ids.filtered(lambda employee: employee.company_id == self.company_id)
+        if self.work_entry_type_id not in self.allowed_work_entry_type_ids:
+            self.work_entry_type_id = False
 
     def action_generate_time_off(self):
         self.ensure_one()
@@ -97,7 +110,9 @@ class HrLeaveGenerateMultiWizard(models.TransientModel):
             ('date_from', '<=', date_to_tz),
             ('date_to', '>', date_from_tz),
             ('state', 'not in', ['cancel', 'refuse']),
-            ('employee_id', 'in', employees.ids)])
+            ('employee_id', 'in', employees.ids),
+            ('work_entry_type_id.allow_request_on_top', '=', False),
+        ]) if not self.work_entry_type_id.allow_request_on_top else self.env['hr.leave']
 
         if conflicting_leaves:
             # YTI: More complex use cases could be managed later
@@ -105,7 +120,8 @@ class HrLeaveGenerateMultiWizard(models.TransientModel):
             if invalid_time_off:
                 raise UserError(self.env._('Some employees already have time off requests in hours that overlap with the selected period, Odoo cannot automatically adjust or split hourly leaves during batch generation. Conflicting time off:\n%s', '\n'.join(f"- {l.display_name}" for l in invalid_time_off)))
             one_day_leaves = conflicting_leaves.filtered(lambda leave: leave.request_date_from == leave.request_date_to)
-            one_day_leaves.action_refuse()
+            one_day_leaves.check_access('write')
+            one_day_leaves.sudo().action_refuse()
             (conflicting_leaves - one_day_leaves)._split_leaves(self.date_from, self.date_to + timedelta(days=1))
 
         vals_list = self._prepare_employees_holiday_values(employees, date_from_tz, date_to_tz)
@@ -124,28 +140,39 @@ class HrLeaveGenerateMultiWizard(models.TransientModel):
         leaves._validate_leave_request()
 
         return {
-            'type': 'ir.actions.act_window',
-            'name': self.env._('Generated Time Off'),
-            "views": [[self.env.ref('hr_holidays.hr_leave_view_tree').id, "list"], [self.env.ref('hr_holidays.hr_leave_view_form_manager').id, "form"]],
-            'view_mode': 'list',
-            'res_model': 'hr.leave',
-            'domain': [('id', 'in', leaves.ids)],
-            'context': {
-                'active_id': False,
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'type': 'success',
+                'sticky': False,
+                'title': self.env._('Time Off Generated'),
+                'message': self.env._(
+                    '%(success_count)s time off request(s) created successfully.',
+                    success_count=len(leaves),
+                ),
+                'next': {
+                    'type': 'ir.actions.act_window',
+                    'name': self.env._('Generated Time Off'),
+                    'views': [
+                        [self.env.ref('hr_holidays.hr_leave_view_tree').id, "list"],
+                        [self.env.ref('hr_holidays.hr_leave_view_form_manager').id, "form"],
+                    ],
+                    'view_mode': 'list',
+                    'res_model': 'hr.leave',
+                    'domain': [('id', 'in', leaves.ids)],
+                    'context': {'active_id': False},
+                },
             },
         }
 
-    @api.depends("employee_ids", "date_from")
+    @api.depends("employee_ids", "date_from", "date_to")
     def _compute_valid_work_entry_type_ids(self):
-        res = self.env["hr.work.entry.type"]
-        work_entry_types = (
-            self.env["hr.work.entry.type"].search([('time_off_selectable', '=', True)]).grouped("requires_allocation")
-        )
-        work_entry_types_alloc = work_entry_types.get(True, res)
-        work_entry_types_no_alloc = work_entry_types.get(False, res)
-        res |= work_entry_types_no_alloc
+        """The time types without allocation, and the ones with a valid allocation for all the selected employees.
+        Without employee, the time off is generated for all of them: only the time types without allocation.
+        The time types selectable in time off are the allowed ones, ``time_off_selectable`` is not checked here."""
+        alloc_types, no_alloc_types = self.env["hr.work.entry.type"].search([]).partitioned('requires_allocation')
         allocations = self.env['hr.leave.allocation'].search([
-            ('work_entry_type_id', 'in', work_entry_types_alloc.ids),
+            ('work_entry_type_id', 'in', alloc_types.ids),
             ('employee_id', 'in', self.employee_ids.ids),
             ('date_from', '<=', self.date_from),
             '|',
@@ -155,8 +182,8 @@ class HrLeaveGenerateMultiWizard(models.TransientModel):
         valid_allocations = allocations.filtered(
             lambda a: a.work_entry_type_id.allows_negative or a.virtual_remaining_leaves > 0,
         )
-        allocation_data = valid_allocations.grouped('work_entry_type_id')
-        for entry_type, entry_allocations in allocation_data.items():
-            if entry_allocations.employee_id == self.employee_ids._origin:
-                res |= entry_type
-        self.valid_work_entry_type_ids = res
+        self.valid_work_entry_type_ids = no_alloc_types + self.env["hr.work.entry.type"].concat((
+            entry_type
+            for entry_type, entry_allocations in valid_allocations.grouped('work_entry_type_id').items()
+            if entry_allocations.employee_id == self.employee_ids._origin
+        ))

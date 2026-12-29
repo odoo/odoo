@@ -144,6 +144,32 @@ class TestAccessRightsCreate(TestHrHolidaysAccessRightsCommon):
         }
         self.request_leave(self.user_hruser_id, date.today() + relativedelta(days=5), 1, values)
 
+    @mute_logger('odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
+    def test_create_first_approved_double_validation(self):
+        """ Creating a first approved leave of a double validation type checks the rights """
+        lt_both = self.env['hr.work.entry.type'].create({
+            'name': 'Double Validation',
+            'code': 'Double Validation',
+            'leave_validation_type': 'both',
+            'requires_allocation': False,
+            'request_unit': 'day',
+            'unit_of_measure': 'day',
+        })
+        leave_day = date.today() + relativedelta(days=5)
+        values = {
+            'name': 'Hol10',
+            'employee_id': self.employee_emp_id,
+            'work_entry_type_id': lt_both.id,
+            'request_date_from': leave_day,
+            'request_date_to': leave_day,
+            'state': 'validate1',
+        }
+        Leave = self.env['hr.leave'].with_context(leave_skip_state_check=True)
+        with self.assertRaises(AccessError):
+            Leave.with_user(self.user_employee_id).create(values)
+        leave = Leave.with_user(self.user_hruser_id).create(values)
+        self.assertTrue(leave)
+
     # hr_holidays.group_hr_holidays_manager
 
     @mute_logger('odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
@@ -206,6 +232,13 @@ class TestAccessRightsRead(TestHrHolidaysAccessRightsCommon):
         res = self.employee_leave.read(['name', 'number_of_days', 'state'])
         self.assertEqual(res[0]['name'], 'Test')
 
+    def test_leave_name_hides_type_from_colleagues(self):
+        """ The time off name shows its type to the employee, an officer and the approver, not to a colleague without Time Off rights. """
+        self.assertIn('Unlimited', self.employee_leave.with_user(self.user_employee).display_name)
+        self.assertIn('Unlimited', self.employee_leave.with_user(self.user_hruser).display_name)
+        self.assertIn('Unlimited', self.employee_leave.with_user(self.user_responsible).display_name)
+        self.assertNotIn('Unlimited', self.employee_leave.with_user(self.external_user_employee).sudo().display_name)
+
 
 @tests.tagged('access_rights', 'access_rights_write')
 class TestAccessRightsWrite(TestHrHolidaysAccessRightsCommon):
@@ -260,6 +293,24 @@ class TestAccessRightsWrite(TestHrHolidaysAccessRightsCommon):
             message_type='comment'
         )
 
+    def test_leave_approval_flags_depend_on_user(self):
+        """ The approval flags of a leave are computed for the current user """
+        def check_flags(leave, field_names):
+            for field_name in field_names:
+                values = []
+                for user_id in (self.user_hrmanager_id, self.user_employee_id):
+                    leave.invalidate_recordset([field_name])
+                    values.append(leave.with_user(user_id)[field_name])
+                self.assertEqual(values, [True, False], field_name)
+                leave.invalidate_recordset([field_name])
+                self.assertEqual(
+                    [leave.with_user(user_id)[field_name] for user_id in (self.user_hrmanager_id, self.user_employee_id)],
+                    values, field_name)
+
+        check_flags(self.employee_leave, ['can_validate', 'can_refuse'])
+        self.employee_leave.with_user(self.user_hrmanager_id).action_approve()
+        check_flags(self.employee_leave, ['can_back_to_approve'])
+
     # ----------------------------------------
     # Validation: one validation, HR
     # ----------------------------------------
@@ -274,6 +325,10 @@ class TestAccessRightsWrite(TestHrHolidaysAccessRightsCommon):
 
         with self.assertRaises(UserError):
             self.employee_leave.with_user(self.user_employee_id).write({'state': 'validate'})
+
+        with self.assertRaises(UserError):
+            self.employee_leave.with_user(self.user_employee_id).with_context(leave_fast_create=True).write({'state': 'validate'})
+        self.assertEqual(self.employee_leave.state, 'confirm')
 
     # hr_holidays.group_hr_holidays_user
 
@@ -462,6 +517,45 @@ class TestAccessRightsUnlink(TestHrHolidaysAccessRightsCommon):
         leave = self.request_leave(self.user_employee_id, date.today() + relativedelta(days=-4), 1, values)
         with self.assertRaises(UserError):
             leave.with_user(self.user_employee.id).unlink()
+
+    def test_leave_unlink_error_names_offending_state(self):
+        """ The error raised when a simple user deletes leaves names the state of the faulty one
+
+        The record rules only let simple users delete leaves to approve: the check is reached as
+        superuser, e.g. by a flow deleting leaves on behalf of the user.
+        """
+        values = {
+            'name': 'Random Time Off',
+            'employee_id': self.employee_emp.id,
+            'work_entry_type_id': self.work_entry_type.id,
+            'state': 'confirm',
+        }
+        confirmed_leave = self.request_leave(self.user_employee_id, date.today() + relativedelta(days=6), 1, values)
+        validated_leave = self.request_leave(self.user_employee_id, date.today() + relativedelta(days=8), 1, values)
+        validated_leave.with_user(self.user_hrmanager_id).write({'state': 'validate'})
+        with self.assertRaisesRegex(UserError, 'Approved'):
+            (confirmed_leave | validated_leave).with_user(self.user_employee.id).sudo().unlink()
+
+    def test_leave_report_calendar_popover_actions(self):
+        """ The overview popover only offers Delete and Expand on the leaves the user can delete and read """
+        values = {
+            'name': 'Random Time Off',
+            'employee_id': self.employee_emp.id,
+            'work_entry_type_id': self.work_entry_type.id,
+        }
+        leave_to_approve = self.request_leave(self.user_employee_id, date.today() + relativedelta(days=6), 1, values)
+        leave_approved = self.request_leave(self.user_employee_id, date.today() + relativedelta(days=8), 1, values)
+        leave_approved.with_user(self.user_hrmanager_id).write({'state': 'validate'})
+        other_leave = self.request_leave(self.user_hruser_id, date.today() + relativedelta(days=6), 1, dict(
+            values, employee_id=self.employee_hruser.id))
+        leaves = leave_to_approve | leave_approved | other_leave
+
+        def popover_actions(user):
+            reports = self.env['hr.leave.report.calendar'].with_user(user).browse(leaves.ids)
+            return [(report.can_delete, report.can_expand) for report in reports]
+
+        self.assertEqual(popover_actions(self.user_employee), [(True, True), (False, True), (False, False)])
+        self.assertEqual(popover_actions(self.user_hrmanager), [(True, True), (True, True), (True, True)])
 
     def test_leave_unlink_validate_by_user(self):
         """ A simple user cannot delete its leave in validate state"""

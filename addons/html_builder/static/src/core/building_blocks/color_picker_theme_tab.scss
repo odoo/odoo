@@ -4,6 +4,7 @@
         color: var(--hb-cp-o-cc#{$ccIndex}-btn-#{$type});
         border-color: var(--hb-cp-o-cc#{$ccIndex}-btn-#{$type});
     }
+
     .btn-#{$type}:hover {
         background-color: var(--hb-cp-o-cc#{$ccIndex}-btn-#{$type});
         color: var(--hb-cp-o-cc#{$ccIndex}-btn-#{$type}-text);
@@ -11,10 +12,24 @@
 }
 
 .o_cc_preview_wrapper {
+    /* Keep labels readable across translations. As a baseline, English and
+       French labels must remain fully visible, including for selected presets. */
+    .o_hb_color_combination_button > div > {
+        h1, p  {
+            min-width: 15%;
+        }
+        span {
+            max-width: 26%;
+
+            > span {
+                font-size: 12px !important;
+            }
+        }
+    }
+
     @for $index from 1 through 5 {
         .o_cc#{$index} {
             --PreviewAlphaBg-background-size: 32px;
-            @extend %o-preview-alpha-background;
             background-color: var(--hb-cp-o-cc#{$index}-bg);
             background-image: var(--hb-cp-o-cc#{$index}-bg-gradient), url('/web/static/img/transparent.png');
             color: var(--hb-cp-o-cc#{$index}-text);
@@ -33,6 +48,7 @@
             }
         }
     }
+
     &.o_we_has_btn_outline_primary {
         .o_cc_preview_wrapper {
             @for $index from 1 through 5 {
@@ -42,6 +58,7 @@
             }
         }
     }
+
     &.o_we_has_btn_outline_secondary {
         .o_cc_preview_wrapper {
             @for $index from 1 through 5 {
@@ -50,5 +67,10 @@
                 }
             }
         }
+    }
+
+    .o_cc_preview, .o_hb_color_combination_button {
+        border-radius: 3px;
+        box-shadow: inset 0 0 0 var(--o-we-border-width) color-mix(in srgb, var(--o-we-fg-light) 30%, transparent);
     }
 }

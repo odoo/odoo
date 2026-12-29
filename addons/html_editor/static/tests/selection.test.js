@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@odoo/hoot";
+import { describe, expect, getFixture, test } from "@odoo/hoot";
 import { isInViewPort, press, queryFirst, queryOne } from "@odoo/hoot-dom";
 import { animationFrame, tick } from "@odoo/hoot-mock";
 import { Component, signal, xml } from "@odoo/owl";
@@ -10,10 +10,11 @@ import {
     patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
 import { useAutofocus } from "@web/core/utils/hooks";
+import { patch } from "@web/core/utils/patch";
 import { Plugin } from "../src/plugin";
 import { setupEditor } from "./_helpers/editor";
 import { getContent, setSelection } from "./_helpers/selection";
-import { insertText, tripleClick } from "./_helpers/user_actions";
+import { insertText, splitBlock, tripleClick } from "./_helpers/user_actions";
 import { unformat } from "./_helpers/format";
 import { withSequence } from "@html_editor/utils/resource";
 import { SelectionPlugin } from "@html_editor/core/selection_plugin";
@@ -178,32 +179,36 @@ test("setEditableSelection should not crash if getSelection returns null", async
     expect(selection.endOffset).toBe(2);
 });
 
-test("getSelectionData should use the range of the document selection to set offsets (specifically for safari)", async () => {
-    const { editor } = await setupEditor("[]");
+test("getSelectionData should use the range of the document selection to set nodes and offsets (specifically for safari)", async () => {
+    const { editor, el } = await setupEditor("<p>[abc</p><p>]def</p>");
+    const [abc, def] = [el.firstChild.firstChild, el.lastChild.firstChild];
     let selection = editor.shared.selection.getEditableSelection();
     expect(selection.startOffset).toBe(0);
     expect(selection.endOffset).toBe(0);
 
-    // Simulate the broken behavior of Safari where getSelection returns a selection
-    // with offsets outside of the actual node length, and the range is correct.
-    patchWithCleanup(document, {
-        getSelection: () => ({
-            ...selection,
-            anchorOffset: 1,
-            focusOffset: 1,
-            rangeCount: 1,
-            getRangeAt: () => ({
-                commonAncestorContainer: selection.anchorNode,
-                startContainer: selection.anchorNode,
-                endContainer: selection.focusNode,
-                startOffset: 0,
-                endOffset: 0,
-            }),
-        }),
+    // Simulate the broken behavior of Safari where the selection has wrong offsets
+    // and, since Safari 27, a stale focusNode, while its range is correct.
+    patchWithCleanup(Selection.prototype, {
+        get focusNode() {
+            return el;
+        },
+        get anchorOffset() {
+            return 1;
+        },
+        get focusOffset() {
+            return 1;
+        },
     });
 
     selection = editor.shared.selection.getEditableSelection();
     expect(selection.anchorOffset).toBe(0);
+    expect(selection.anchorNode).toBe(abc); // startContainer
+    expect(selection.focusNode).toBe(def); // endContainer
+
+    setSelection({ anchorNode: def, anchorOffset: 0, focusNode: abc, focusOffset: 0 });
+    selection = editor.shared.selection.getEditableSelection();
+    expect(selection.anchorNode).toBe(def); // endContainer
+    expect(selection.focusNode).toBe(abc); // startContainer
 });
 
 test("active selection shouldn't change when document selection is inconsistent with its range", async () => {
@@ -329,7 +334,6 @@ test("should focus the nearest editable ancestor when selection is inside a non-
 test("restore a selection when you are not in the editable shouldn't move the focus", async () => {
     class TestInput extends Component {
         static template = xml`<input t-ref="this.inputRef" t-att-value="'eee'" class="test"/>`;
-        static props = ["*"];
 
         inputRef = signal.ref();
 
@@ -1437,6 +1441,44 @@ describe("Focus changes", () => {
         await press(["Escape"]);
         await animationFrame();
         expect(getContent(el)).toBe("<p>ab[]cd</p>");
+    });
+});
+
+describe("Shadow DOM", () => {
+    const { getSelection: getShadowRootSelection } = ShadowRoot.prototype;
+
+    async function setupEditorInShadowRoot(content) {
+        const host = document.createElement("div");
+        getFixture().append(host);
+        const target = document.createElement("div");
+        host.attachShadow({ mode: "open" }).append(target);
+        return setupEditor(content, { target });
+    }
+
+    async function testSplitAtCaret() {
+        const { editor, el } = await setupEditorInShadowRoot("<p>abc</p>");
+        expect(el.getRootNode()).toBeInstanceOf(ShadowRoot);
+        const text = el.querySelector("p").firstChild;
+        el.focus();
+        // Like the user moving the caret: the document selection is then
+        // retargeted to the shadow host.
+        getShadowRootSelection.call(el.getRootNode()).setBaseAndExtent(text, 1, text, 1);
+        expect(document.getSelection().anchorNode).not.toBe(text);
+        await animationFrame();
+        const selection = editor.shared.selection.getEditableSelection();
+        expect([selection.anchorNode, selection.anchorOffset]).toEqual([text, 1]);
+        splitBlock(editor);
+        expect(el.innerHTML).toBe("<p>a</p><p>bc</p>");
+        const splitText = el.querySelector("p:last-child").firstChild;
+        const { anchorNode, anchorOffset } = editor.shared.selection.getEditableSelection();
+        expect([anchorNode, anchorOffset]).toEqual([splitText, 0]);
+    }
+
+    test("should use the selection of the shadow root", testSplitAtCaret);
+
+    test("should use the composed selection without the selection of the shadow root", async () => {
+        patch(ShadowRoot.prototype, { getSelection: undefined });
+        await testSplitAtCaret();
     });
 });
 

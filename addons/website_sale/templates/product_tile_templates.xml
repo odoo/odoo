@@ -57,7 +57,7 @@
                     <t t-set="template_price_vals" t-value="get_product_prices(product)"/>
                     <div class="product_price" aria-label="Price information">
                         <t t-set="hide_price" t-value="(
-                            not template_price_vals['price_reduce']
+                            website.currency_id.is_zero(template_price_vals['price_reduce'])
                             and website.prevent_sale
                             and website._prevent_product_sale(product, True)
                         )"/>
@@ -107,29 +107,29 @@
 </template>
 
 <template id="website_sale.product_image_and_ribbon" name="Products Images and Ribbons">
+    <!-- Parameters:
+        - show_variant_images: Whether to show the variant images instead of the template's primary
+          and secondary images.
+    -->
     <div class="oe_product_image position-relative flex-grow-0 overflow-hidden">
         <!-- Fetch Images Data -->
         <t
-            t-if="product_variant and product_variant.image_128"
-            t-set="all_images_list"
+            t-if="show_variant_images and product_variant and product_variant.image_128"
+            t-set="all_images"
             t-value="product_variant._get_images()"
         />
         <t
             t-else=""
-            t-set="all_images_list"
-            t-value="product._get_images()"
+            t-set="all_images"
+            t-value="product._get_shop_images()"
         />
-        <!--
-            Image holders are records of different types (`product.template`, `product.product`
-            or `product.image`) and are returned as a list.
-            -->
         <t
             t-set="primary_image_holder"
-            t-value="(all_images_list[:1]+[product])[0]"
+            t-value="all_images[:1]"
         />
         <t
             t-set="secondary_image_holder"
-            t-value="(all_images_list[1:2]+[False])[0]"
+            t-value="all_images[1:2]"
         />
 
         <a
@@ -137,6 +137,8 @@
             t-attf-class="oe_product_image_link position-relative {{secondary_image_holder and 'oe_product_image_link_has_secondary'}}"
             contenteditable="false"
             t-att-title="product_image_title"
+            tabindex="-1"
+            aria-hidden="true"
         >
             <!-- Primary image -->
             <span
@@ -152,14 +154,13 @@
                 t-options="{'widget': 'image', 'preview_image': 'image_1024', 'class': 'oe_product_image_img_secondary h-100 w-100'}"
                 class="oe_product_image_img_wrapper oe_product_image_img_wrapper_secondary h-100 justify-content-center align-items-center"
             />
-
-            <!-- Ribbon -->
-            <t t-if="show_ribbons">
-                <t t-set="bg_color" t-value="ribbon.bg_color"/>
-                <t t-set="text_color" t-value="ribbon.text_color"/>
-                <t t-call="website_sale.product_ribbon"/>
-            </t>
         </a>
+        <!-- Ribbon -->
+        <t t-if="show_ribbons">
+            <t t-set="bg_color" t-value="ribbon.bg_color"/>
+            <t t-set="text_color" t-value="ribbon.text_color"/>
+            <t t-call="website_sale.product_ribbon"/>
+        </t>
         <div t-if="is_sample" class="o_ribbon_right small text-bg-primary">Sample</div>
     </div>
 </template>
@@ -213,11 +214,11 @@
                 t-call="website_sale.product_tile_element_visibility"
                 visible_element_class.f="o_wsale_products_opt_has_rating"
             >
-                <div class="o_wsale_product_rating_wrapper">
+                <div class="o_wsale_product_rating_wrapper small">
                     <t
                         t-call="portal_rating.rating_widget_stars_static"
                         rating_avg="product.sudo().rating_avg"
-                        rating_count="product.rating_count"
+                        rating_count="'(%s)' % product.rating_count"
                     >
                         <!-- sudo: product.product - visitor can access product average rating -->
                     </t>
@@ -233,7 +234,9 @@
     <t name="buttons_container">
         <div class="o_wsale_product_action_row">
             <t
-                t-if="(product_variant or product)._website_show_quick_add()"
+                t-if="product._website_show_quick_add(
+                    price=template_price_vals and template_price_vals['price_reduce']
+                )"
                 t-call="website_sale.product_tile_element_visibility"
                 visible_element_class.f="o_wsale_products_opt_has_cta"
             >
@@ -247,18 +250,22 @@
                     t-att-data-product-type="product.type"
                     t-att-data-show-quantity="is_view_active('website_sale.product_quantity')"
                 >
-                    <i class="oi oi-fw o_not-animable" data-icon="shopping_cart" role="presentation"/>
+                    <i class="oi oi-fw o_not-animable" data-icon="shopping_cart" role="img" aria-hidden="true"/>
                     <span class="o_label small ms-1">Add to Cart</span>
                 </button>
             </t>
-            <t t-elif="website._prevent_product_sale(product, not template_price_vals['price_reduce'])">
+            <t
+                t-elif="website._prevent_product_sale(
+                    product, website.currency_id.is_zero(template_price_vals['price_reduce'])
+                )"
+            >
                 <a
                     title="Contact us"
                     aria-label="Contact us"
                     t-att-href="website._get_contact_us_url(product.with_context(display_default_code=False).display_name)"
                     class="o_wsale_product_btn_primary btn btn-outline-primary"
                 >
-                    <i class="oi oi-fw oi-filled o_not-animable" data-icon="mail" role="presentation"/>
+                    <i class="oi oi-fw oi-filled o_not-animable" data-icon="mail" role="img" aria-hidden="true"/>
                     <span class="o_label small ms-1">Contact Us</span>
                 </a>
             </t>
@@ -308,7 +315,7 @@
                     comparison button
                 -->
                 <div class="o_add_compare_placeholder pe-none opacity-0 btn">
-                    <span class="oi oi-fw" data-icon="swap_horiz"/>
+                    <span class="oi oi-fw" data-icon="swap_horiz" role="img" aria-hidden="true"/>
                 </div>
             </t>
         </xpath>

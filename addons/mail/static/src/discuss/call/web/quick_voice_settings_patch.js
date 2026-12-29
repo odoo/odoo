@@ -1,15 +1,16 @@
-import { useService } from "@web/core/utils/hooks";
+import { usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { QuickVoiceSettings } from "@mail/discuss/call/common/quick_voice_settings";
 import { patch } from "@web/core/utils/patch";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 patch(QuickVoiceSettings.prototype, {
     setup() {
         super.setup();
-        this.actionService = useService("action");
+        this.action = usePlugin(ActionPlugin);
     },
     onClickVoiceSettings() {
-        this.actionService.doAction({
+        this.action.doAction({
             context: {
                 dialog_size: "medium",
                 footer: false,

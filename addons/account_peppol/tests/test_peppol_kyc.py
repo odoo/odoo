@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
 from odoo.exceptions import UserError
-from odoo.tests.common import HttpCase, freeze_time, tagged
+from odoo.tests.common import HttpCase, freeze_time, new_test_user, tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.account_peppol.tests.common import mock_can_connect, mock_connect, mock_lookup_not_found
@@ -11,9 +11,10 @@ from odoo.addons.account_peppol.tools.peppol_iap_connector import PeppolIAPConne
 @freeze_time('2026-01-01')
 @tagged('-at_install', 'post_install')
 class TestPeppolKYC(HttpCase):
-    def setUp(self):
-        super().setUp()
-        self.env['ir.config_parameter'].sudo().set_str('account_peppol.edi.mode', 'test')
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env['ir.config_parameter'].sudo().set_str('account_peppol.edi.mode', 'test')
 
     def _mock_can_connect_method(self, with_auth=False):
         auth_vals = {'available_auths': {'itsme': {'authorization_url': 'test_authorization_url'}}} if with_auth else {}
@@ -52,7 +53,8 @@ class TestPeppolKYC(HttpCase):
 
     def test_connect_with_itsme_successful_auth(self):
         company = self.env.company
-        self.authenticate('admin', 'admin')
+        new_test_user(self.env, login='peppol_invoicing', groups='account.group_account_invoice')
+        self.authenticate('peppol_invoicing', 'peppol_invoicing')
         eas, endpoint = '0208', '0239843188'
         with (
             mock_lookup_not_found(f'{eas}:{endpoint}'),
@@ -89,7 +91,7 @@ class TestPeppolKYC(HttpCase):
             })
         self.assertTrue(response.history[0].is_redirect)
         self.assertEqual(response.status_code, 200)
-        # the tab is redirect back home and the "peppol_auth_service" shows the result notification
+        # the tab is redirect back home and the PeppolAuthPlugin shows the result notification
         self.assertIn('/odoo', response.url)
         connect_mock.assert_called_once()
         self.assertEqual(company.account_peppol_proxy_state, 'smp_registration')

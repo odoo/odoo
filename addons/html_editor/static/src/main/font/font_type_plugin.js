@@ -1,21 +1,20 @@
 import { proxy } from "@odoo/owl";
 import { Plugin } from "@html_editor/plugin";
 import { isBlock, closestBlock } from "@html_editor/utils/blocks";
-import { unwrapContents } from "@html_editor/utils/dom";
+import { fillEmpty } from "@html_editor/utils/dom";
 import {
     isParagraphRelatedElement,
-    isRedundantElement,
     isEmptyBlock,
     isVisibleTextNode,
     isStylable,
     isContentEditableAncestor,
+    headingTags,
 } from "@html_editor/utils/dom_info";
 import {
     ancestors,
     childNodes,
     closestElement,
     descendants,
-    selectElements,
 } from "@html_editor/utils/dom_traversal";
 import { _t } from "@web/core/l10n/translation";
 import { FontTypeSelector } from "./font_type_selector";
@@ -24,7 +23,6 @@ import {
     SUPPORTED_BASE_CONTAINER_NAMES,
 } from "@html_editor/utils/base_container";
 import { READ, withSequence } from "@html_editor/utils/resource";
-import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
 import { weakMemoize } from "@html_editor/utils/functions";
 
 /** @typedef {import("plugins").LazyTranslatedString} LazyTranslatedString */
@@ -33,7 +31,6 @@ import { weakMemoize } from "@html_editor/utils/functions";
  * @typedef {{ name: LazyTranslatedString; tagName: string; extraClass?: string; }[]} font_type_items
  */
 
-export const headingTags = ["H1", "H2", "H3", "H4", "H5", "H6"];
 const handledElemSelector = [...headingTags, "BLOCKQUOTE"].join(", ");
 
 export class FontTypePlugin extends Plugin {
@@ -47,6 +44,7 @@ export class FontTypePlugin extends Plugin {
         "format",
         "lineBreak",
         "delete",
+        "history",
     ];
     /** @type {import("plugins").EditorResources} */
     resources = {
@@ -106,6 +104,7 @@ export class FontTypePlugin extends Plugin {
         toolbar_groups: [
             withSequence(10, {
                 id: "font",
+                description: _t("Font"),
             }),
         ],
         toolbar_items: [
@@ -118,13 +117,13 @@ export class FontTypePlugin extends Plugin {
                 props: {
                     getItems: () => this.availableFontTypeItems,
                     getDisplay: () => this.fontType,
-                    onSelected: (item) => {
+                    previewableOperation: this.dependencies.history.makePreviewableOperation((item) => {
                         this.dependencies.dom.setBlock({
                             tagName: item.tagName,
                             extraClass: item.extraClass,
                         });
                         this.updateFontTypeSelectorParams();
-                    },
+                    }),
                 },
                 isAvailable: this.blockFormatIsAvailable.bind(this),
                 isDisabled: (sel, nodes) => nodes.some((node) => !isStylable(node)),
@@ -204,14 +203,19 @@ export class FontTypePlugin extends Plugin {
                 commandId: "setTagQuote",
             },
         ],
-        hints: [
-            { selector: "H1", text: _t("Heading 1") },
-            { selector: "H2", text: _t("Heading 2") },
-            { selector: "H3", text: _t("Heading 3") },
-            { selector: "H4", text: _t("Heading 4") },
-            { selector: "H5", text: _t("Heading 5") },
-            { selector: "H6", text: _t("Heading 6") },
-            { selector: "BLOCKQUOTE", text: _t("Quote") },
+        properties: [
+            { predicate: "H1", hint: _t("Heading 1") },
+            { predicate: "H2", hint: _t("Heading 2") },
+            { predicate: "H3", hint: _t("Heading 3") },
+            { predicate: "H4", hint: _t("Heading 4") },
+            { predicate: "H5", hint: _t("Heading 5") },
+            { predicate: "H6", hint: _t("Heading 6") },
+            { predicate: "BLOCKQUOTE", hint: _t("Quote"), selectionPlaceholders: true },
+            {
+                predicate: (node) => closestElement(node, "pre"),
+                powerbox: false,
+                shorthands: false,
+            },
         ],
 
         /** Handlers */
@@ -221,7 +225,8 @@ export class FontTypePlugin extends Plugin {
         ),
         on_history_commit_undone_handlers: this.updateFontTypeSelectorParams.bind(this),
         on_history_commit_redone_handlers: this.updateFontTypeSelectorParams.bind(this),
-        normalize_processors: this.normalize.bind(this),
+        on_all_formats_removed_handlers: this.updateFontTypeSelectorParams.bind(this),
+        redundant_format_selectors: "strong, b, span[style*='font-weight: bolder']",
 
         /** Overrides */
         split_element_block_overrides: [
@@ -232,18 +237,6 @@ export class FontTypePlugin extends Plugin {
         delete_backward_word_overrides: this.handleDeleteBackward.bind(this),
         set_block_overrides: this.handleSetBlock.bind(this),
 
-        /** Predicates */
-        are_shorthands_available_predicates: (node) => {
-            if (closestElement(node, "pre")) {
-                return false;
-            }
-        },
-        is_powerbox_available_predicates: (node) => {
-            if (closestElement(node, "pre")) {
-                return false;
-            }
-        },
-
         /** Processors */
         clipboard_content_processors: this.processContentForClipboard.bind(this),
     };
@@ -251,25 +244,15 @@ export class FontTypePlugin extends Plugin {
     setup() {
         this.fontType = proxy({ displayName: "" });
         this.blockFormatIsAvailableMemoized = weakMemoize(
-            (selection) => isHtmlContentSupported(selection) && this.dependencies.dom.canSetBlock()
+            (selection) =>
+                this.dependencies.dom.supportsHtmlContent(selection) &&
+                this.dependencies.dom.canSetBlock()
         );
         this.availableFontTypeItems = this.getResource("font_type_items").filter(
             ({ tagName }) =>
                 !SUPPORTED_BASE_CONTAINER_NAMES.includes(tagName.toUpperCase()) ||
                 this.config.baseContainers.includes(tagName.toUpperCase())
         );
-    }
-
-    normalize(root) {
-        for (const el of selectElements(
-            root,
-            "strong, b, span[style*='font-weight: bolder'], small"
-        )) {
-            if (isRedundantElement(el)) {
-                unwrapContents(el);
-            }
-        }
-        return root;
     }
 
     get fontTypeName() {
@@ -340,7 +323,7 @@ export class FontTypePlugin extends Plugin {
         if (previousElementSibling?.tagName === "BR" && nextElementSibling?.tagName === "BR") {
             nextElementSibling.remove();
             previousElementSibling.remove();
-            this.dependencies.split.splitElementBlock({
+            const splitResult = this.dependencies.split.splitElementBlock({
                 targetNode,
                 targetOffset,
                 blockToSplit,
@@ -348,11 +331,14 @@ export class FontTypePlugin extends Plugin {
             this.dependencies.dom.setBlock({
                 tagName: this.dependencies.baseContainer.getDefaultNodeName(),
             });
-            return true;
+            return splitResult;
         }
 
-        this.dependencies.lineBreak.insertLineBreakElement({ targetNode, targetOffset });
-        return true;
+        const lineBreaks = this.dependencies.lineBreak.insertLineBreakElement({
+            targetNode,
+            targetOffset,
+        });
+        return { lineBreaks };
     }
 
     // @todo @phoenix: Move this to a specific Heading plugin?
@@ -367,26 +353,29 @@ export class FontTypePlugin extends Plugin {
             headingTags.includes(element.tagName)
         );
         if (closestHeading) {
-            const [, newElement] = this.dependencies.split.splitElementBlock(params);
+            const splitResult = this.dependencies.split.splitElementBlock(params);
             // @todo @phoenix: if this condition can be anticipated before the split,
             // handle the splitBlock only in such case.
             if (
-                newElement &&
-                headingTags.includes(newElement.tagName) &&
-                !descendants(newElement).some(isVisibleTextNode)
+                splitResult.after &&
+                headingTags.includes(splitResult.after.tagName) &&
+                !descendants(splitResult.after).some(isVisibleTextNode)
             ) {
                 const baseContainer = this.dependencies.baseContainer.createBaseContainer({
-                    children: [...newElement.childNodes],
+                    children: descendants(splitResult.after).filter((node) =>
+                        this.dependencies.delete.isUnremovable(node)
+                    ),
                 });
-                const dir = newElement.getAttribute("dir");
+                const dir = splitResult.after.getAttribute("dir");
                 if (dir) {
                     baseContainer.setAttribute("dir", dir);
                 }
-                newElement.replaceWith(baseContainer);
-                baseContainer.replaceChildren(this.document.createElement("br"));
+                splitResult.after.replaceWith(baseContainer);
+                fillEmpty(baseContainer);
                 this.dependencies.selection.setCursorStart(baseContainer);
+                return { ...splitResult, after: baseContainer };
             }
-            return true;
+            return splitResult;
         }
     }
 

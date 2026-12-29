@@ -14,17 +14,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-06-21 02:39+0000\n"
+"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"PO-Revision-Date: 2026-08-31 13:55+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-master/"
+"Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-s19-4/"
 "point_of_sale/uz/>\n"
 "Language: uz\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -112,13 +112,6 @@ msgstr "%(product_name)s: Buyurtma miqdori: %(old_qty)s"
 #, fuzzy
 msgid "%(refunded_order)s REFUND"
 msgstr "%(refunded_order)s PULNI QAYTARISH"
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_note.py:0
-#: code:addons/point_of_sale/models/pos_printer.py:0
-msgid "%s (copy)"
-msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -283,12 +276,6 @@ msgstr ""
 #: code:addons/point_of_sale/static/src/app/components/popups/product_info_popup/snooze_dialog/snooze_dialog.js:0
 msgid "2 Hours"
 msgstr ""
-
-#. module: point_of_sale
-#: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
-#, fuzzy
-msgid "2-03-2000 9:00 AM"
-msgstr "2-03-2000 9:00"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -568,9 +555,8 @@ msgstr ""
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
-#, fuzzy
-msgid "<strong>Config names</strong>"
-msgstr "<strong>Konfiguratsiya nomlari</strong>"
+msgid "<strong>Config names: </strong>"
+msgstr ""
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
@@ -789,6 +775,11 @@ msgid "Access Denied"
 msgstr "Ruxsat berilmadi"
 
 #. module: point_of_sale
+#: model:ir.model,name:point_of_sale.model_res_groups
+msgid "Access Groups"
+msgstr ""
+
+#. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__access_token
 #, fuzzy
 msgid "Access Token"
@@ -798,14 +789,14 @@ msgstr "Kirish tokeni"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid ""
-"Access printer configuration panel by puttin this URL in your search bar:"
+"Access printer configuration panel by putting this URL in your search bar:"
 msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid ""
-"Access the below URL but replace [printer_ip] with your current Pritner IP "
+"Access the below URL but replace [printer_ip] with your current Printer IP "
 "address"
 msgstr ""
 
@@ -849,13 +840,6 @@ msgstr ""
 #, fuzzy
 msgid "Accounting"
 msgstr "Buxgalteriya hisobi"
-
-#. module: point_of_sale
-#: model:ir.model.fields,help:point_of_sale.field_pos_config__journal_id
-#: model:ir.model.fields,help:point_of_sale.field_pos_order__sale_journal
-#: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_journal_id
-msgid "Accounting journal used to post POS session receipts and invoices."
-msgstr ""
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -1715,7 +1699,6 @@ msgstr "Orqaga"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
 #: code:addons/point_of_sale/static/src/app/screens/login_screen/login_screen.js:0
 #, fuzzy
 msgid "Backend"
@@ -1845,7 +1828,7 @@ msgstr "Shtrix-kod qoidasi"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
+#: code:addons/point_of_sale/static/src/app/components/navbar/burger_menu/burger_menu_dialog.xml:0
 msgid "Barcode Scanner"
 msgstr ""
 
@@ -2201,7 +2184,6 @@ msgstr "Naqd pul kirimi / chiqimi"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 #, fuzzy
 msgid "Cash In/Out"
@@ -2628,6 +2610,7 @@ msgstr "Mijoz"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/navbar/burger_menu/burger_menu_dialog.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/chose_combo_popup/chose_combo_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/product_configurator_popup/product_configurator_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/product_info_popup/product_info_popup.xml:0
@@ -2643,7 +2626,6 @@ msgstr "Yopish"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 #, fuzzy
 msgid "Close Register"
@@ -2676,6 +2658,7 @@ msgid "Closed Register"
 msgstr "Yopiq ro‘yxat"
 
 #. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_config_tree
 #, fuzzy
 msgid "Closing"
@@ -2712,6 +2695,12 @@ msgstr ""
 #, fuzzy
 msgid "Closing Entry by product"
 msgstr "Mahsulot bo‘yicha yakuniy yozuv"
+
+#. module: point_of_sale
+#: model:ir.model.fields,field_description:point_of_sale.field_pos_config__closing_journal_id
+#: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_closing_journal_id
+msgid "Closing Journal"
+msgstr ""
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__session_closing_mode
@@ -2975,12 +2964,6 @@ msgid "Confirmation Wizard"
 msgstr "Tasdiqlash yordamchisi"
 
 #. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/connect_web_serial_scale/connect_web_serial_scale.xml:0
-msgid "Connect USB Scale"
-msgstr ""
-
-#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Connect a compatible scale directly via USB to this device"
 msgstr ""
@@ -3020,12 +3003,6 @@ msgstr ""
 #, fuzzy
 msgid "Connected Devices"
 msgstr "Ulangan qurilmalar"
-
-#. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/connect_web_serial_scale/connect_web_serial_scale.js:0
-msgid "Connecting a scale directly requires you to access Odoo via HTTPS."
-msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3251,12 +3228,6 @@ msgid "Create Partner"
 msgstr ""
 
 #. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
-msgid "Create Product"
-msgstr ""
-
-#. module: point_of_sale
 #: model:ir.model,website_form_label:point_of_sale.model_res_partner
 #, fuzzy
 msgid "Create a Customer"
@@ -3445,8 +3416,6 @@ msgid "Customer Account"
 msgstr "Mijoz hisobi"
 
 #. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 #, fuzzy
 msgid "Customer Display"
@@ -3824,12 +3793,6 @@ msgstr "To‘lanmagan buyurtmalarni o‘chirish"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
 #, fuzzy
-msgid "Demo 3-03-2000 5:00 PM"
-msgstr "Namoyish 3-03-2000 17:00"
-
-#. module: point_of_sale
-#: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
-#, fuzzy
 msgid "Demo Name"
 msgstr "Namoyish nomi"
 
@@ -4052,6 +4015,7 @@ msgstr "Chegirmalar"
 #: model:ir.model.fields,field_description:point_of_sale.field_res_country__display_name
 #: model:ir.model.fields,field_description:point_of_sale.field_res_country_state__display_name
 #: model:ir.model.fields,field_description:point_of_sale.field_res_currency__display_name
+#: model:ir.model.fields,field_description:point_of_sale.field_res_groups__display_name
 #: model:ir.model.fields,field_description:point_of_sale.field_res_lang__display_name
 #: model:ir.model.fields,field_description:point_of_sale.field_res_partner__display_name
 #: model:ir.model.fields,field_description:point_of_sale.field_res_users__display_name
@@ -4997,6 +4961,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:point_of_sale.field_res_country__id
 #: model:ir.model.fields,field_description:point_of_sale.field_res_country_state__id
 #: model:ir.model.fields,field_description:point_of_sale.field_res_currency__id
+#: model:ir.model.fields,field_description:point_of_sale.field_res_groups__id
 #: model:ir.model.fields,field_description:point_of_sale.field_res_lang__id
 #: model:ir.model.fields,field_description:point_of_sale.field_res_partner__id
 #: model:ir.model.fields,field_description:point_of_sale.field_res_users__id
@@ -5068,7 +5033,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid ""
-"If this endpoint does not returan a 404 error and displays a blank page, "
+"If this endpoint does not return a 404 error and displays a blank page, "
 "everything is ready."
 msgstr ""
 
@@ -5185,12 +5150,6 @@ msgstr ""
 #, fuzzy
 msgid "Information about your product."
 msgstr "Mahsulotingiz haqidagi ma'lumot."
-
-#. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
-msgid "Install App"
-msgstr ""
 
 #. module: point_of_sale
 #: model_terms:ir.actions.act_window,help:point_of_sale.action_pos_payment_method_form
@@ -5483,6 +5442,26 @@ msgid "Journal Item"
 msgstr ""
 
 #. module: point_of_sale
+#: model:ir.model.fields,help:point_of_sale.field_pos_config__journal_id
+#: model:ir.model.fields,help:point_of_sale.field_pos_order__sale_journal
+#: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_journal_id
+msgid "Journal used for customer invoices and refunds credit notes. "
+msgstr ""
+
+#. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
+msgid ""
+"Journal used for the customer invoices, and for the session closing entries "
+"when no Closing Journal is set."
+msgstr ""
+
+#. module: point_of_sale
+#: model:ir.model.fields,help:point_of_sale.field_pos_config__closing_journal_id
+#: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_closing_journal_id
+msgid "Journal used specifically for PoS session closing and reverse entries"
+msgstr ""
+
+#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_payment_method_kanban
 msgid "Journal:"
 msgstr ""
@@ -5520,7 +5499,7 @@ msgstr "LED chiroq"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
+#: code:addons/point_of_sale/static/src/app/components/navbar/burger_menu/burger_menu_dialog.xml:0
 msgid "LNA"
 msgstr ""
 
@@ -5809,7 +5788,7 @@ msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
+#: code:addons/point_of_sale/static/src/app/components/navbar/burger_menu/burger_menu_dialog.xml:0
 msgid "Local Network Access"
 msgstr ""
 
@@ -6451,12 +6430,6 @@ msgid "No data yet!"
 msgstr "Hozircha ma'lumotlar yo‘q!"
 
 #. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/connect_web_serial_scale/connect_web_serial_scale.js:0
-msgid "No device was selected."
-msgstr ""
-
-#. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 #, fuzzy
@@ -7025,6 +6998,12 @@ msgid "Open Customer Display"
 msgstr "Mijoz displeyini ochish"
 
 #. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
+msgid "Open Menu"
+msgstr ""
+
+#. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_payment_method__open_session_ids
 #, fuzzy
 msgid "Open PoS sessions that are using this payment method."
@@ -7107,6 +7086,11 @@ msgid "Opening Date"
 msgstr "Ochilish sanasi"
 
 #. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
+msgid "Opening Date:"
+msgstr ""
+
+#. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__opening_notes
 #, fuzzy
 msgid "Opening Notes"
@@ -7147,6 +7131,13 @@ msgstr "Qo‘shimcha mahsulotlar"
 #, fuzzy
 msgid "Optional Products:"
 msgstr "Qo‘shimcha mahsulotlar:"
+
+#. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
+msgid ""
+"Optional journal for the session closing entries, to keep their sequence and "
+"their options apart from the customer invoices."
+msgstr ""
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_product_product__pos_optional_product_ids
@@ -7348,6 +7339,11 @@ msgstr "Buyurtmalar"
 #, fuzzy
 msgid "Orders Analysis"
 msgstr "Buyurtmalar tahlili"
+
+#. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
+msgid "Orders journal"
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -7873,6 +7869,11 @@ msgid "Percentage"
 msgstr ""
 
 #. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
+msgid "Period:"
+msgstr ""
+
+#. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/send_receipt_popup/send_receipt_popup.js:0
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/order_details_dialog/order_details_dialog.js:0
@@ -8128,6 +8129,12 @@ msgstr "Savdo nuqtasi tahlili"
 #, fuzzy
 msgid "Point of Sale Category"
 msgstr "Savdo nuqtasi toifasi"
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/account_journal.py:0
+msgid "Point of Sale Closing"
+msgstr ""
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_config_search
@@ -8653,12 +8660,6 @@ msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
-msgid "Print Report"
-msgstr ""
-
-#. module: point_of_sale
-#. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/navbar/sale_details_button/sale_details_button.xml:0
 #, fuzzy
 msgid "Print a report with all the sales of the current PoS Session"
@@ -8791,12 +8792,11 @@ msgstr ""
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
-msgid "Printer's local IP address is printerd"
+msgid "Printer's local IP address is printed"
 msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/select_default_printer_popup/select_default_printer_popup.xml:0
 #: model:ir.actions.act_window,name:point_of_sale.action_pos_printer_form
 #: model:ir.ui.menu,name:point_of_sale.menu_pos_printers
@@ -9388,7 +9388,6 @@ msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/confirmation_dialog/confirmation_dialog.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/error_dialog/error_dialog.js:0
 #: code:addons/point_of_sale/static/src/app/components/popups/error_dialog/error_dialog.xml:0
@@ -9730,12 +9729,6 @@ msgstr "Namunali yopish qaydnomasi"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
 #, fuzzy
-msgid "Sample Config Name"
-msgstr "Namunali sozlamalar nomi"
-
-#. module: point_of_sale
-#: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
-#, fuzzy
 msgid "Sample Opening Note"
 msgstr "Namunali ochilish qaydnomasi"
 
@@ -9756,25 +9749,19 @@ msgstr "Ushbu sahifani saqlang va funksiyani sozlash uchun bu yerga qayting."
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/connect_web_serial_scale/connect_web_serial_scale.js:0
-msgid "Scale connected successfully! It will be used automatically in the POS."
-msgstr ""
-
-#. module: point_of_sale
-#. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/scale_screen/scale_screen.js:0
 msgid "Scale error"
 msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/utils/scale/web_serial_scale.js:0
+#: code:addons/point_of_sale/static/src/app/utils/scale/web_serial_scale_interface.js:0
 msgid "Scale is over capacity"
 msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/utils/scale/web_serial_scale.js:0
+#: code:addons/point_of_sale/static/src/app/utils/scale/web_serial_scale_interface.js:0
 msgid "Scale is under zero"
 msgstr ""
 
@@ -9801,6 +9788,7 @@ msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 #: code:addons/point_of_sale/static/src/customer_display/customer_display.xml:0
 msgid "Scan the QR for payment"
 msgstr ""
@@ -9862,6 +9850,12 @@ msgstr "Mahsulotlarni qidirish..."
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "Secure printing"
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
+msgid "Secure printing enabled"
 msgstr ""
 
 #. module: point_of_sale
@@ -10118,6 +10112,11 @@ msgstr "Sessiya statistikasi"
 #, fuzzy
 msgid "Session open over 7 days"
 msgstr "Sessiya 7 kundan ortiq ochiq"
+
+#. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
+msgid "Session:"
+msgstr ""
 
 #. module: point_of_sale
 #: model:ir.actions.act_window,name:point_of_sale.action_pos_session
@@ -10539,6 +10538,7 @@ msgstr "Zaxira, mahsulot konfiguratori, to‘ldirish, chegirmalar"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/navbar/burger_menu/burger_menu_dialog.xml:0
 #: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
 #, fuzzy
 msgid "Stop"
@@ -11345,12 +11345,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_config.py:0
 msgid "The rounding strategy of the point of sale %(pos)s must be: '%(value)s'"
-msgstr ""
-
-#. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/utils/scale/web_serial_scale.js:0
-msgid "The scale has been disconnected."
 msgstr ""
 
 #. module: point_of_sale
@@ -12593,18 +12587,6 @@ msgstr ""
 "ma'lumotlari orasida mahsulot marjasi va tannarxini ko‘rishi mumkin."
 
 #. module: point_of_sale
-#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
-#, fuzzy
-msgid ""
-"Whenever you close a session, one entry is generated in the following "
-"accounting journal for all the orders not invoiced. Invoices are recorded in "
-"accounting separately."
-msgstr ""
-"Har safar seansni yopganingizda, hisobvaraq-faktura qilinmagan barcha "
-"buyurtmalar uchun quyidagi buxgalteriya jurnalida bitta yozuv hosil bo‘ladi. "
-"Hisobvaraq-fakturalar buxgalteriya hisobida alohida qayd etiladi."
-
-#. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/select_default_printer_popup/select_default_printer_popup.xml:0
 msgid "Which one would you like to use as default for this device?"
@@ -13046,20 +13028,6 @@ msgid ""
 msgstr "Manzilingiz yo‘q yoki to‘liq emas. <br/> Iltimos, davom etishdan oldin"
 
 #. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/connect_web_serial_scale/connect_web_serial_scale.js:0
-msgid ""
-"Your browser does not support connecting a scale directly. Only Chrome-based "
-"desktop browsers are supported."
-msgstr ""
-
-#. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/connect_web_serial_scale/connect_web_serial_scale.js:0
-msgid "Your scale is not compatible with Odoo."
-msgstr ""
-
-#. module: point_of_sale
 #: model:mail.template,subject:point_of_sale.email_template_pos_receipt
 #, fuzzy
 msgid "Your {{ object.config_id.name }} receipt"
@@ -13466,460 +13434,17 @@ msgstr ""
 
 #, fuzzy
 #~ msgid ""
-#~ "<i class=\"fa fa-info-circle me-1\" title=\"This setting is common to all "
-#~ "PoS.\" pos-data-toggle=\"tooltip\"/>"
+#~ "Whenever you close a session, one entry is generated in the following "
+#~ "accounting journal for all the orders not invoiced. Invoices are recorded "
+#~ "in accounting separately."
 #~ msgstr ""
-#~ "<i class=\"fa fa-info-circle me-1\" title=\"Bu sozlama barcha PoS uchun "
-#~ "umumiy.\" pos-data-toggle=\"tooltip\"/>"
-
-#, fuzzy
-#~ msgid "<i class=\"fa fa-pencil\"/> Edit"
-#~ msgstr "<i class=\"fa fa-pencil\"/> Tahrirlash"
-
-#, fuzzy
-#~ msgid ""
-#~ "<span class=\"o_form_label\">Barcodes</span>\n"
-#~ "                                    <i class=\"fa fa-info-circle me-1\" "
-#~ "title=\"This setting is common to all PoS.\" pos-data-toggle=\"tooltip\"/>"
-#~ msgstr ""
-#~ "<span class=\"o_form_label\">Shtrix-kodlar</span> <i class=\"fa fa-info-"
-#~ "circle me-1\" title=\"Bu sozlama barcha PoS uchun umumiy.\" pos-data-"
-#~ "toggle=\"tooltip\"/>"
-
-#, fuzzy
-#~ msgid "Auto-generated session for orphan orders, ignored in constraints"
-#~ msgstr ""
-#~ "Cheklovlarda e'tiborga olinmaydigan egasiz buyurtmalar uchun avtomatik "
-#~ "yaratilgan seans"
-
-#, fuzzy
-#~ msgid "Font awesome icon e.g. fa-tasks"
-#~ msgstr "Font awesome ikonkasi, masalan fa-tasks"
-
-#, fuzzy
-#~ msgid "Full"
-#~ msgstr "To‘liq"
-
-#, fuzzy
-#~ msgid "Full Synchronization:"
-#~ msgstr "To‘liq sinxronizatsiya:"
-
-#, fuzzy
-#~ msgid "Limited"
-#~ msgstr "Cheklangan"
-
-#, fuzzy
-#~ msgid "Limited Synchronization:"
-#~ msgstr "Cheklangan sinxronlash:"
-
-#, fuzzy
-#~ msgid "Module"
-#~ msgstr "Modul"
-
-#, fuzzy
-#~ msgid "Number of Rescue Session"
-#~ msgstr "Tiklash seanslari soni"
-
-#, fuzzy
-#~ msgid "PoS Customer Display opened in a new window"
-#~ msgstr "PoS mijoz ekrani yangi oynada ochildi"
-
-#, fuzzy
-#~ msgid "Recovery Session"
-#~ msgstr "Tiklash seansi"
-
-#, fuzzy
-#~ msgid "Rescue Sessions"
-#~ msgstr "Qutqaruv seanslari"
-
-#, fuzzy
-#~ msgid "Store edited orders in the backend"
-#~ msgstr "Tahrirlangan buyurtmalarni tizimda saqlash"
-
-#, fuzzy
-#~ msgid "Track orders edits"
-#~ msgstr "Buyurtmalar tahrirlarini kuzatish"
-
-#, fuzzy
-#~ msgid "You can update it by selecting one of the following options:"
-#~ msgstr ""
-#~ "Uni quyidagi variantlardan birini tanlash orqali yangilashingiz mumkin:"
-
-#, fuzzy
-#~ msgid "outstanding rescue session"
-#~ msgstr "tugallanmagan favqulodda seans"
-
-#, fuzzy
-#~ msgid "%(payment_method)s POS payment of %(partner)s in %(session)s"
-#~ msgstr "%(session)s da %(partner)s ning %(payment_method)s POS to‘lovi"
-
-#, fuzzy
-#~ msgid "%(title)s %(product_name)s with %(taxes)s"
-#~ msgstr "%(title)s %(product_name)s %(taxes)s bilan"
-
-#, fuzzy
-#~ msgid "%s untaxed"
-#~ msgstr "%s soliqsiz"
-
-#, fuzzy
-#~ msgid "<span class=\"o_stat_text\">Cash Register</span>"
-#~ msgstr "<span class=\"o_stat_text\">Naqd pul kassasi</span>"
-
-#, fuzzy
-#~ msgid "<span class=\"o_stat_text\">Journal Items</span>"
-#~ msgstr "<span class=\"o_stat_text\">Jurnal yozuvlari</span>"
-
-#, fuzzy
-#~ msgid "Account payments representing aggregated and bank split payments."
-#~ msgstr ""
-#~ "Jamlangan va bank bo‘linmalari to‘lovlarini aks ettiruvchi hisob-kitoblar."
-
-#, fuzzy
-#~ msgid "Accounting journal used to create invoices."
-#~ msgstr ""
-#~ "Hisob-fakturalarni yaratish uchun ishlatiladigan buxgalteriya jurnali."
-
-#, fuzzy
-#~ msgid ""
-#~ "Accounting journal used to post POS session journal entries and POS "
-#~ "invoice payments."
-#~ msgstr ""
-#~ "POS sessiyasi jurnali yozuvlari va POS hisob-faktura to‘lovlarini qayd "
-#~ "etish uchun ishlatiladigan buxgalteriya jurnali."
-
-#, fuzzy
-#~ msgid "Amount to balance"
-#~ msgstr "Muvozanatlashtirish uchun summa"
-
-#, fuzzy
-#~ msgid ""
-#~ "An error has occurred when trying to close the session.\n"
-#~ "You will be redirected to the back-end to manually close the session."
-#~ msgstr ""
-#~ "Seansni yopishda xatolik yuz berdi. Seansni qo‘lda yopish uchun boshqaruv "
-#~ "paneliga yo‘naltirilasiz."
-
-#, fuzzy
-#~ msgid "Bank Payments"
-#~ msgstr "Bank to‘lovlari"
-
-#, fuzzy
-#~ msgid "Before Closing Difference"
-#~ msgstr "Yopishdan oldingi farq"
-
-#, fuzzy
-#~ msgid "Cash Journal"
-#~ msgstr "Kassa jurnali"
-
-#, fuzzy
-#~ msgid "Cash difference observed during the counting (Loss) - closing"
-#~ msgstr "Hisoblash paytida kuzatilgan pul farqi (Zarar) - yopilish"
-
-#, fuzzy
-#~ msgid "Cash difference observed during the counting (Profit) - closing"
-#~ msgstr "Hisoblash paytida kuzatilgan pul farqi (Foyda) - yopilish"
-
-#, fuzzy
-#~ msgid "Cash register"
-#~ msgstr "Kassa apparati"
-
-#, fuzzy
-#~ msgid "Close Session"
-#~ msgstr "Seansni yopish"
-
-#, fuzzy
-#~ msgid "Close Session Wizard"
-#~ msgstr "Seansni yopish yordamchisi"
-
-#, fuzzy
-#~ msgid "Closing difference in %(payment_method)s (%(session)s)"
-#~ msgstr "%(payment_method)s da yakuniy farq (%(session)s)"
-
-#, fuzzy
-#~ msgid "Closing session error"
-#~ msgstr "Sessiyani yopish xatosi"
-
-#, fuzzy
-#~ msgid "Combine %(payment_method)s POS payments from %(session)s"
-#~ msgstr "%(session)s dan %(payment_method)s POS to‘lovlarini birlashtirish"
-
-#, fuzzy
-#~ msgid "Default Account Receivable (PoS)"
-#~ msgstr "Standart debitorlik qarzi (PoS)"
-
-#, fuzzy
-#~ msgid "Default POS Receivable Account"
-#~ msgstr "Standart POS debitorlik hisobi"
-
-#, fuzzy
-#~ msgid "Destination account"
-#~ msgstr "Manzil hisobi"
-
-#, fuzzy
-#~ msgid "Destination account is readonly"
-#~ msgstr "Manzil hisobi faqat o‘qish uchun"
-
-#, fuzzy
-#~ msgid "Difference at closing PoS session"
-#~ msgstr "PoS seansini yopishda farq"
-
-#, fuzzy
-#~ msgid ""
-#~ "Difference between the theoretical closing balance and the real closing "
-#~ "balance."
-#~ msgstr "Nazariy yakuniy balans va haqiqiy yakuniy balans o‘rtasidagi farq"
-
-#, fuzzy
-#~ msgid "Ending Balance"
-#~ msgstr "Yakuniy qoldiq"
-
-#, fuzzy
-#~ msgid "Force Close Session"
-#~ msgstr "Sessiyani majburiy yopish"
-
-#, fuzzy
-#~ msgid ""
-#~ "Forces to set a customer when using this payment method and splits the "
-#~ "journal entries for each customer. It could slow down the closing process."
-#~ msgstr ""
-#~ "Bu to‘lov usulidan foydalanganda mijozni belgilashni talab qiladi va har "
-#~ "bir mijoz uchun jurnal yozuvlarini ajratadi. Bu yopish jarayonini "
-#~ "sekinlashtirishi mumkin."
-
-#, fuzzy
-#~ msgid "From invoice payments"
-#~ msgstr "Hisob-faktura to‘lovlaridan"
-
-#, fuzzy
-#~ msgid "Has Cash Control"
-#~ msgstr "Naqd pul nazoratiga ega"
-
-#, fuzzy
-#~ msgid "Identify Customer"
-#~ msgstr "Mijozni aniqlash"
-
-#, fuzzy
-#~ msgid "Information message"
-#~ msgstr "Axborot xabari"
-
-#, fuzzy
-#~ msgid "Intermediary account used for unidentified customers."
-#~ msgstr "Aniqlanmagan mijozlar uchun ishlatiladigan vositachi hisob."
-
-#, fuzzy
-#~ msgid "Invoice Journal"
-#~ msgstr "Hisob-faktura jurnali"
-
-#, fuzzy
-#~ msgid ""
-#~ "Invoice payment for %(order)s (%(account_move)s) using %(payment_method)s"
-#~ msgstr ""
-#~ "%(order)s (%(account_move)s) uchun %(payment_method)s orqali hisob-"
-#~ "faktura to‘lovi"
-
-#, fuzzy
-#~ msgid "Is Invoiced"
-#~ msgstr "Hisob-faktura qilinganmi"
-
-#, fuzzy
-#~ msgid "Journal Items"
-#~ msgstr "Jurnal moddalari"
-
-#, fuzzy
-#~ msgid "Last Session Closing Cash"
-#~ msgstr "Oxirgi seans yopilishidagi naqd pul"
-
-#, fuzzy
-#~ msgid ""
-#~ "Need loss account for the following journals to post the lost amount: %s\n"
-#~ msgstr ""
-#~ "Yo‘qotilgan summani qayd etish uchun quyidagi jurnallar uchun zarar "
-#~ "hisobi kerak: %s"
-
-#, fuzzy
-#~ msgid ""
-#~ "Need profit account for the following journals to post the gained amount: "
-#~ "%s"
-#~ msgstr ""
-#~ "Olingan summani qayd etish uchun quyidagi jurnallar uchun foyda hisobi "
-#~ "kerak: %s"
-
-#, fuzzy
-#~ msgid "Not available"
-#~ msgstr "Mavjud emas"
-
-#, fuzzy
-#~ msgid "Opening balance summed to all cash transactions."
-#~ msgstr "Barcha naqd pul operatsiyalariga qo‘shilgan boshlang‘ich balans."
-
-#, fuzzy
-#~ msgid ""
-#~ "Please go on the %s journal and define a Loss Account. This account will "
-#~ "be used to record cash difference."
-#~ msgstr ""
-#~ "Iltimos, %s jurnalida Zarar hisobini belgilang. Bu hisob naqd pul farqini "
-#~ "qayd etish uchun ishlatiladi."
-
-#, fuzzy
-#~ msgid ""
-#~ "Please go on the %s journal and define a Profit Account. This account "
-#~ "will be used to record cash difference."
-#~ msgstr ""
-#~ "Iltimos, %s jurnalida Foyda hisobini belgilang. Bu hisob naqd pul farqini "
-#~ "qayd etish uchun ishlatiladi."
-
-#, fuzzy
-#~ msgid "Price discount from %(original_price)s to %(discounted_price)s"
-#~ msgstr "%(original_price)s dan %(discounted_price)s gacha narx chegirmasi"
-
-#, fuzzy
-#~ msgid "Refresh customer display"
-#~ msgstr "Mijoz ekranini yangilash"
-
-#, fuzzy
-#~ msgid "Related Session: %(link)s"
-#~ msgstr "Tegishli seans: %(link)s"
-
-#, fuzzy
-#~ msgid ""
-#~ "Reversal of POS closing entry %(entry)s for order %(order)s from session %"
-#~ "(session)s"
-#~ msgstr ""
-#~ "%(session)s seansidagi %(order)s buyurtma uchun %(entry)s POS yopilish "
-#~ "yozuvini bekor qilish"
-
-#, fuzzy
-#~ msgid "Session Journal Entry"
-#~ msgstr "Sessiya jurnali yozuvi"
-
-#, fuzzy
-#~ msgid "Starting Balance"
-#~ msgstr "Boshlang‘ich qoldiq"
-
-#, fuzzy
-#~ msgid ""
-#~ "The invoice journal must be in the same currency as the Sales Journal or "
-#~ "the company currency if that is not set."
-#~ msgstr ""
-#~ "Hisob-faktura jurnali Savdo jurnali yoki kompaniya valyutasi bilan bir "
-#~ "xil valyutada bo‘lishi kerak, agar u belgilanmagan bo‘lsa."
-
-#, fuzzy
-#~ msgid ""
-#~ "The session has been already closed by another User. All sales completed "
-#~ "in the meantime have been saved in a Rescue Session, which can be "
-#~ "reviewed anytime and posted to Accounting from Point of Sale's dashboard."
-#~ msgstr ""
-#~ "Sessiya allaqachon boshqa foydalanuvchi tomonidan yopilgan. Shu vaqt "
-#~ "oralig‘ida amalga oshirilgan barcha sotuvlar Qutqaruv sessiyasiga "
-#~ "saqlangan bo‘lib, ularni istalgan vaqtda ko‘rib chiqish va Sotuv nuqtasi "
-#~ "boshqaruv panelidan Buxgalteriyaga o‘tkazish mumkin."
-
-#, fuzzy
-#~ msgid "Theoretical Closing Balance"
-#~ msgstr "Nazariy yakuniy balans"
-
-#, fuzzy
-#~ msgid ""
-#~ "There is a difference between the amounts to post and the amounts of the "
-#~ "orders, it is probably caused by taxes or accounting configurations "
-#~ "changes."
-#~ msgstr ""
-#~ "Joylashtirilishi kerak bo‘lgan summalar va buyurtmalar summalari "
-#~ "o‘rtasida farq mavjud. Bu, ehtimol, soliqlar yoki buxgalteriya "
-#~ "sozlamalari o‘zgarishi tufayli yuzaga kelgan."
-
-#, fuzzy
-#~ msgid "There is no cash register in this session."
-#~ msgstr "Bu sessiyada kassa apparati yo‘q."
-
-#, fuzzy
-#~ msgid ""
-#~ "To enable invoice creation, please add a journal for it in the settings."
-#~ msgstr ""
-#~ "Hisob-faktura yaratish imkoniyatini yoqish uchun sozlamalarda uning "
-#~ "jurnalini qo‘shing."
-
-#, fuzzy
-#~ msgid "Transaction"
-#~ msgstr "Tranzaksiya"
-
-#, fuzzy
-#~ msgid ""
-#~ "Unable to close and validate the session.\n"
-#~ "Please set corresponding tax account in each repartition line of the "
-#~ "following taxes: \n"
-#~ "%s"
-#~ msgstr ""
-#~ "Seansni yopish va tasdiqlash imkonsiz. Quyidagi soliqlarning har bir "
-#~ "qayta taqsimlash qatorida tegishli soliq hisobini o‘rnating: %s"
-
-#, fuzzy
-#~ msgid ""
-#~ "You cannot close the POS when invoices are not posted.\n"
-#~ "Invoices: %s"
-#~ msgstr ""
-#~ "Hisob-fakturalar joylashtirilmaganda POSni yopa olmaysiz. Hisob-"
-#~ "fakturalar: %s"
-
-#, fuzzy
-#~ msgid ""
-#~ "You have enabled the \"Identify Customer\" option for %(payment_method)s "
-#~ "payment method,but the order %(order)s does not contain a customer."
-#~ msgstr ""
-#~ "Siz %(payment_method)s to‘lov usuli uchun \"Mijozni aniqlash\" "
-#~ "parametrini yoqdingiz, lekin %(order)s buyurtmasida mijoz mavjud emas."
-
-#, fuzzy
-#~ msgid "Link copied to clipboard"
-#~ msgstr "Havola vaqtinchalik xotiraga nusxalandi"
-
-#, fuzzy
-#~ msgid ""
-#~ "Check the internet connection then try to sync again by clicking on the "
-#~ "red wifi button (upper right of the screen)."
-#~ msgstr ""
-#~ "Internet aloqasini tekshiring, so‘ngra ekranning yuqori o‘ng burchagidagi "
-#~ "qizil Wi-Fi tugmasini bosib, qayta sinxronlashga urining."
-
-#, fuzzy
-#~ msgid ""
-#~ "Hold up! Archiving products while POS sessions are active is like pulling "
-#~ "a plate mid-meal.\n"
-#~ "Make sure to close all sessions first to avoid any issues."
-#~ msgstr ""
-#~ "Ehtiyot bo‘ling! Savdo nuqtasi sessiyalari faol bo‘lgan paytda "
-#~ "mahsulotlarni arxivlash ovqatlanish paytida tarelkani tortib olishga "
-#~ "o‘xshaydi. Muammolar yuzaga kelmasligi uchun avval barcha sessiyalarni "
-#~ "yakunlang."
-
-#, fuzzy
-#~ msgid "Please print the invoice from the backend"
-#~ msgstr "Iltimos, hisob-fakturani boshqaruv panelidan chop eting"
+#~ "Har safar seansni yopganingizda, hisobvaraq-faktura qilinmagan barcha "
+#~ "buyurtmalar uchun quyidagi buxgalteriya jurnalida bitta yozuv hosil "
+#~ "bo‘ladi. Hisobvaraq-fakturalar buxgalteriya hisobida alohida qayd etiladi."
 
 #, fuzzy
 #~ msgid "Thank you."
 #~ msgstr "Rahmat."
-
-#, fuzzy
-#~ msgid "The order could not be sent to the server due to an unknown error"
-#~ msgstr "Noma'lum xato tufayli buyurtmani serverga yuborib bo‘lmadi."
-
-#, fuzzy
-#~ msgid ""
-#~ "The order has been synchronized earlier. Please make the invoice from the "
-#~ "backend for the order: "
-#~ msgstr ""
-#~ "Buyurtma oldinroq sinxronlangan. Iltimos, ushbu buyurtma uchun boshqaruv "
-#~ "panelidan hisob-faktura yarating:"
-
-#, fuzzy
-#~ msgid "The server encountered an error while receiving your order."
-#~ msgstr "Server buyurtmangizni qabul qilishda xatolikka duch keldi."
-
-#, fuzzy
-#~ msgid "Unable to sync order"
-#~ msgstr "Buyurtmani sinxronlashtirish imkonsiz"
 
 #, fuzzy
 #~ msgid "Welcome."

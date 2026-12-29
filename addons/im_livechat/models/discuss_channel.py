@@ -1,6 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import ast
 import json
+from datetime import timedelta
 from zoneinfo import ZoneInfo
 
 from markupsafe import Markup
@@ -9,13 +11,12 @@ from odoo import _, api, fields, models, tools
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.tools import email_split, format_list, html2plaintext, is_html_empty
+from odoo.tools.image import hex_to_rgb
 from odoo.tools.mimetypes import get_extension
 from odoo.tools.sql import SQL
 from odoo.tools.translate import LazyTranslate
 
-from odoo.addons.base.models.avatar_mixin import generate_text_avatar_svg
 from odoo.addons.base.models.ir_qweb_fields import nl2br
-from odoo.addons.mail.models.discuss.discuss_channel import avatar_initials
 from odoo.addons.mail.tools.discuss import Store
 
 _lt = LazyTranslate(__name__)
@@ -28,6 +29,19 @@ def is_livechat_channel(channel):
     :rtype: bool
     """
     return channel.channel_type == "livechat"
+
+
+def _contrast_with_white(color):
+    """WCAG contrast ratio of a "#rrggbb" color with white.
+
+    See https://www.w3.org/TR/WCAG22/#dfn-relative-luminance
+    and https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio.
+    """
+    channels = (c / 255 for c in hex_to_rgb(color))
+    red, green, blue = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
+    luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    white_luminance = 1
+    return (white_luminance + 0.05) / (luminance + 0.05)
 
 
 class DiscussChannel(models.Model):
@@ -231,6 +245,9 @@ class DiscussChannel(models.Model):
     _livechat_failure_idx = models.Index(
         "(livechat_failure) WHERE livechat_failure IN ('no_answer', 'no_agent')",
     )
+    _livechat_status_need_help_idx = models.Index(
+        "(livechat_status) WHERE livechat_status = 'need_help'",
+    )
     _livechat_is_escalated_idx = models.Index(
         "(livechat_is_escalated) WHERE livechat_is_escalated IS TRUE",
     )
@@ -256,7 +273,11 @@ class DiscussChannel(models.Model):
         need_help_after = self.filtered(lambda c: c.livechat_status == "need_help")
         group_livechat_user = self.env.ref("im_livechat.im_livechat_group_user")
         store = Store(bus_channel=group_livechat_user, bus_subchannel="LOOKING_FOR_HELP")
-        store.add(need_help_after - need_help_before, "_store_channel_fields")
+        new_need_help = need_help_after - need_help_before
+        store.add(new_need_help, "_store_channel_fields")
+        # the last message gives the chat its time and preview in the messaging menu
+        store.add(new_need_help._get_last_messages(), "_store_message_fields")
+        store.add(new_need_help, lambda res: res.attr("last_message_fetched", True, version=False))
         store.add(need_help_before - need_help_after, ["livechat_status"])
         if "livechat_expertise_ids" in vals:
             store.add(need_help_after, lambda res: res.many("livechat_expertise_ids", ["name", "color"]))
@@ -492,6 +513,7 @@ class DiscussChannel(models.Model):
         res[None].attr("livechat_end_dt", predicate=is_livechat_channel)
         res[None].one("chatbot_current_step_id", [], predicate=is_livechat_channel)
         res["internal_users"].attr("description", predicate=is_livechat_channel)
+        res["internal_users"].one("livechat_lang_id", ["name", "code"], predicate=is_livechat_channel)
         res["internal_users"].attr("livechat_note", predicate=is_livechat_channel)
         res["internal_users"].attr("livechat_status", predicate=is_livechat_channel)
         res["internal_users"].attr("livechat_looking_for_help_since_dt", predicate=is_livechat_channel)
@@ -550,7 +572,7 @@ class DiscussChannel(models.Model):
                 "steps": [current_step],
                 "currentStep": current_step,
             }
-        res.attr("chatbot", chatbot_data, predicate=is_livechat_channel)
+        res.attr("chatbot", chatbot_data, predicate=is_livechat_channel, version=False)
         res.one(
             "chatbot_current_step_id",
             lambda res: (
@@ -559,21 +581,25 @@ class DiscussChannel(models.Model):
             ),
             value=lambda c: c.chatbot_current_step_id.sudo().with_context(lang=lang),
             predicate=is_livechat_channel,
+            version=lambda c: c.write_date,
         )
 
     @api.autovacuum
     def _gc_empty_livechat_sessions(self):
         hours = 1  # never remove empty session created within the last hour
-        self.env.cr.execute("""
+        self.env.cr.execute(SQL("""
             SELECT id as id
             FROM discuss_channel C
             WHERE NOT EXISTS (
                 SELECT 1
                 FROM mail_message M
-                WHERE M.res_id = C.id AND m.model = 'discuss.channel'
+                WHERE %s
             ) AND C.channel_type = 'livechat' AND livechat_channel_id IS NOT NULL AND
                 COALESCE(write_date, create_date, (now() at time zone 'UTC'))::timestamp
-                < ((now() at time zone 'UTC') - interval %s)""", ("%s hours" % hours,))
+                < ((now() at time zone 'UTC') - interval %s)""",
+            self._get_message_sql(SQL("M"), SQL("C.id")),
+            "%s hours" % hours,
+        ))
         empty_channel_ids = [item['id'] for item in self.env.cr.dictfetchall()]
         self.browse(empty_channel_ids).unlink()
 
@@ -583,7 +609,7 @@ class DiscussChannel(models.Model):
         stale_sessions = self.search([
             ("channel_type", "=", "livechat"),
             ("livechat_end_dt", "=", False),
-            ("last_interest_dt", "<=", "-1d"),
+            ("last_interest_dt", "<=", fields.Datetime.now() - timedelta(days=1)),
             ("livechat_agent_partner_ids", "=", False),
         ])
         stale_sessions.livechat_end_dt = fields.Datetime.now()
@@ -639,6 +665,13 @@ class DiscussChannel(models.Model):
         )
         return ZoneInfo(tz_name)
 
+    def _get_livechat_transcript_color(self):
+        """Color of the names in the transcript: the primary color of the live chat, or the
+        default text color when it is under 4.5:1 on white (the WCAG ratio for text)."""
+        # sudo: visitors can access the colors of the live chat channel.
+        color = self.livechat_channel_id.sudo()._get_livechat_colors()["primary_color"]
+        return color if _contrast_with_white(color) >= 4.5 else "#212529"
+
     def _email_livechat_transcript(self, email):
         company = self.env.user.company_id
         tz = self._get_livechat_customer_timezone()
@@ -689,14 +722,14 @@ class DiscussChannel(models.Model):
                 attachment.generate_access_token()[0],
                 attachment.name,
             )
-        file_extension = get_extension(attachment.display_name)
+        file_extension = get_extension(attachment.display_name or '')
         attachment_data = {
             "id": attachment.id,
             "access_token": attachment.generate_access_token()[0],
             "checksum": attachment.checksum,
             "extension": file_extension.lstrip("."),
             "mimetype": attachment.mimetype,
-            "filename": attachment.display_name,
+            "filename": attachment.display_name or _('File'),
             "url": attachment.url,
         }
         return Markup(
@@ -704,44 +737,114 @@ class DiscussChannel(models.Model):
         ) % json.dumps({"fileData": attachment_data})
 
     def _get_channel_history(self):
+        return self._channel_history_to_html(self._get_channel_history_messages())
+
+    def _get_channel_history_messages(self, min_date=None):
         """
-        Converting message body back to plaintext for correct data formatting in HTML field.
+        Return the messages making up the channel history.
+
+        :param datetime min_date: if set, only messages posted from that date are included
         """
         self.ensure_one()
-        parts = []
-        previous_message_author = None
-        message_domain = Domain("message_type", "!=", "notification")
+        message_domain = (
+            Domain("model", "=", "discuss.channel")
+            & Domain("res_id", "=", self.id)
+            & Domain("message_type", "not in", ["notification", "user_notification"])
+        )
         # sudo - chatbot.message: visitors can access messages on chats they have access to
         if first_chatbot_message := self.sudo().chatbot_message_ids.sorted("id")[:1]:
             message_domain &= Domain("id", ">=", first_chatbot_message.mail_message_id.id)
-        # sudo - mail.message: getting empty/notification messages to exclude them is allowed.
-        filtered_messages = (
-            self.message_ids.sudo() - self.message_ids.sudo()._filter_empty()
-        ).filtered_domain(message_domain)
-        for message in filtered_messages.sorted("id"):
-            # sudo - res.partner: accessing livechat username or name is allowed to visitor
+        if min_date:
+            message_domain &= Domain("date", ">=", min_date)
+        # sudo - mail.message: users with access to the chat can read its history.
+        messages = self.env["mail.message"].sudo().search(message_domain, order="id")
+        return messages - messages._filter_empty()
+
+    def _channel_history_to_html(self, messages):
+        """ Converting message body back to plaintext for correct data formatting in HTML field. """
+        self.ensure_one()
+        previous_message_author = None
+        parts = []
+        for message in messages:
             message_author = message.author_id.sudo() or message.author_guest_id
-            if previous_message_author != message_author:
-                if parts:
-                    parts.append(Markup("<br/>"))
-                parts.append(
-                    Markup("<strong>%s:</strong><br/>")
-                    % (
-                        (message_author.user_livechat_username if message_author._name == "res.partner" else None)
-                        or message_author.name
-                    ),
-                )
-            if not tools.is_html_empty(message.body):
-                parts.append(Markup("%s<br/>") % html2plaintext(message.body))
+            if previous_message_author != message_author and parts:
+                parts.append(Markup(""))
+
+            parts.extend(self._get_channel_history_format_message(message, message.body, message_author, previous_message_author))
+            if not tools.is_html_empty(message.body) or message.attachment_ids:
                 previous_message_author = message_author
-            for attachment in message.attachment_ids:
-                previous_message_author = message_author
-                # sudo - ir.attachment: public user can read attachment metadata
-                parts.append(Markup("%s<br/>") % self._attachment_to_html(attachment.sudo()))
-        return Markup("").join(parts)
+
+        return Markup("<br/>").join(parts)
+
+    def _get_channel_history_format_message(self, message, message_body, message_author, previous_message_author):
+        # sudo - res.partner: accessing livechat username or name is allowed to visitor
+        parts = []
+        if previous_message_author != message_author:
+            parts.append(
+                Markup("<strong>%s:</strong>")
+                % self._get_channel_history_format_author(message_author),
+            )
+        if not tools.is_html_empty(message_body):
+            parts.append(html2plaintext(message_body))
+
+        for attachment in message.attachment_ids:
+            # sudo - ir.attachment: public user can read attachment metadata
+            parts.append(self._attachment_to_html(attachment.sudo()))
+        return parts
+
+    def _get_channel_history_format_author(self, message_author):
+        self.ensure_one()
+        return (
+            username
+            if message_author._name == "res.partner" and (username := message_author.user_livechat_username)
+            else message_author.name
+        )
 
     def _store_livechat_extra_fields(self, res: Store.FieldList):
-        pass
+        answered_domain = Domain("user_script_answer_id", "!=", False) | Domain("user_raw_answer", "!=", False)
+        # sudo - chatbot.message: can access chatbot answers of accessible channels.
+        chatbot_messages = self.env["chatbot.message"].sudo().search_fetch(
+            Domain("discuss_channel_id", "in", self.ids) & answered_domain,
+            ["discuss_channel_id", "script_step_id", "user_script_answer_id", "user_raw_answer"],
+        )
+        messages_by_channel = chatbot_messages.grouped("discuss_channel_id")
+        res.many(
+            "chatbot_message_ids",
+            "_store_chatbot_message_fields",
+            value=lambda channel: messages_by_channel.get(channel, self.env["chatbot.message"]),
+        )
+
+    def _get_same_visitor_domain(self):
+        self.ensure_one()
+        return Domain(
+            "livechat_channel_member_history_ids",
+            "any",
+            Domain("livechat_member_type", "=", "visitor")
+            & (
+                Domain("partner_id", "in", self.livechat_customer_history_ids.partner_id.ids)
+                | Domain("guest_id", "in", self.livechat_customer_history_ids.guest_id.ids)
+            ),
+        )
+
+    def _get_recent_channels_domain(self):
+        self.ensure_one()
+        return (
+            Domain("id", "!=", self.id)
+            & Domain("channel_type", "=", "livechat")
+            & Domain("last_interest_dt", ">=", "now -7d")
+            & self._get_same_visitor_domain()
+        )
+
+    def action_recent_channels(self):
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id("im_livechat.discuss_channel_action")
+        action["context"] = {
+            **ast.literal_eval(action["context"].strip()),
+            "search_default_filter_session_date": None,
+        }
+        action["domain"] = self._get_recent_channels_domain()
+        action["name"] = self.env._("Recent conversations")
+        return action
 
     def _apply_livechat_feedback(self, rate, reason=None):
         """Post customer feedback and apply its rating to the live chat session.
@@ -810,6 +913,10 @@ class DiscussChannel(models.Model):
 
         return values
 
+    def _get_customer_country(self):
+        self.ensure_one()
+        return self.country_id
+
     def _chatbot_post_message(self, chatbot_script, body):
         """ Small helper to post a message as the chatbot operator
 
@@ -858,22 +965,6 @@ class DiscussChannel(models.Model):
                 # sudo: discuss.channel - writing livechat_status when a new operator joins is acceptable
                 channel.sudo().livechat_status = "in_progress"
         return all_new_members
-
-    def _generate_avatar(self):
-        """Defer to the correspondent's own avatar when that partner has a real
-        uploaded photo, otherwise show the channel name initial (like the base
-        implementation for the other conversation kinds).
-        """
-        if self.channel_type == "livechat":
-            self_is_visitor = self.self_member_id.livechat_member_type == "visitor"
-            # sudo: discuss.channel - the correspondent's avatar is shown to both sides
-            correspondent = self.sudo().channel_member_ids.filtered(
-                lambda member: (member.livechat_member_type == "visitor") != self_is_visitor
-            ).partner_id[:1]
-            if correspondent.image_128:
-                return False
-            return generate_text_avatar_svg(avatar_initials(self.display_name)[:1], str(self.id))
-        return super()._generate_avatar()
 
     def _get_member_join_notification(self, member):
         if self.channel_type == "livechat":
@@ -925,13 +1016,22 @@ class DiscussChannel(models.Model):
                     },
                 )
 
-            self.env["chatbot.message"].sudo().create(
-                {
-                    "mail_message_id": message.id,
-                    "discuss_channel_id": self.id,
-                    "script_step_id": self.chatbot_current_step_id.id,
-                },
-            )
+            chatbot_message_vals = {
+                "mail_message_id": message.id,
+                "discuss_channel_id": self.id,
+                "script_step_id": self.chatbot_current_step_id.id,
+            }
+            # Free inputs need no validation: save each customer message as an answer
+            if (
+                self.chatbot_current_step_id.step_type in ("free_input_single", "free_input_multi")
+                and message.message_type == "comment"
+                and (
+                    message.author_id in self.livechat_customer_partner_ids
+                    or message.author_guest_id in self.livechat_customer_guest_ids
+                )
+            ):
+                chatbot_message_vals["user_raw_answer"] = message.body
+            self.env["chatbot.message"].sudo().create(chatbot_message_vals)
 
         author_history = self.env["im_livechat.channel.member.history"]
         # sudo - discuss.channel: accessing history to update its state is acceptable
@@ -982,18 +1082,8 @@ class DiscussChannel(models.Model):
     def _types_allowing_unfollow(self):
         return super()._types_allowing_unfollow() + ["livechat"]
 
-    def _action_unfollow(self, partner=None, guest=None, post_leave_message=True):
-        super()._action_unfollow(partner, guest, post_leave_message)
-        # sudo - discuss.channel: user just left but we need to close the live
-        # chat if the last operator left.
-        channel_sudo = self.sudo()
-        if (
-            channel_sudo.channel_type == "livechat"
-            and not channel_sudo.livechat_end_dt
-            and channel_sudo.member_count == 1
-        ):
-            # sudo: discuss.channel - last operator left the conversation, state must be updated.
-            channel_sudo.livechat_end_dt = fields.Datetime.now()
+    def _role_allowed_channel_types(self):
+        return super()._role_allowed_channel_types() + ["livechat"]
 
     def livechat_join_channel_needing_help(self):
         """Join a live chat for which help was requested.
@@ -1045,20 +1135,30 @@ class DiscussChannel(models.Model):
             # sudo - discuss.channel: let the chat bot proceed to the forward step (change channel operator, add human operator
             # as member, remove bot from channel, rename channel and finally broadcast the channel to the new operator).
             channel_sudo = self.sudo()
-            bot_partner_id = channel_sudo.channel_member_ids.filtered(lambda m: m.livechat_member_type == "bot").partner_id
+            bot_member = channel_sudo.channel_member_ids.filtered(lambda m: m.livechat_member_type == "bot")
+            # read before adding the operator: overrides of _add_members may remove the bot
+            bot_partner = bot_member.partner_id
 
             # next, add the human_operator to the channel and post a "Operator invited to the channel" notification
             create_member_params = {'livechat_member_type': 'agent'}
             if chatbot_script_step.operator_expertise_ids:
                 create_member_params['agent_expertise_ids'] = chatbot_script_step.operator_expertise_ids.ids
                 channel_sudo.livechat_expertise_ids |= chatbot_script_step.operator_expertise_ids
-            channel_sudo._add_members(
+            agent_member = channel_sudo._add_members(
                 create_member_params=create_member_params,
-                inviting_partner=bot_partner_id,
+                inviting_partner=bot_partner,
+                post_joined_message=False,
                 users=human_operator,
                 skip_chatbot_current_step_reset=True,
             )
-            channel_sudo._action_unfollow(partner=bot_partner_id, post_leave_message=False)
+            channel_sudo.message_post(
+                author_id=bot_partner.id,
+                body=Markup('<div class="o_mail_notification" data-oe-type="channel-joined">%s</div>')
+                % channel_sudo._get_member_join_notification(agent_member),
+                message_type="notification",
+                subtype_xmlid="mail.mt_important_notification",
+            )
+            bot_member.exists().unlink()
 
             # finally, rename the channel to include the operator's name
             channel_sudo._update_forwarded_channel_data(
@@ -1143,3 +1243,8 @@ class DiscussChannel(models.Model):
                 "isLast": True,
             },
         )
+
+    @api.model
+    def _process_extra_channel_params(self, **kwargs):
+        # non_persisted_channel_params, persisted_channel_params
+        return {}, {}

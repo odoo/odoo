@@ -61,6 +61,18 @@ export class AbstractThirdPartyVideo {
         return "";
     }
 
+    /**
+     * Returns the url of an endpoint answering with the video metadata as
+     * JSON, including its `title` (e.g. an oEmbed endpoint).
+     * @see {@link getTitle}
+     *
+     * @param {string} videoId
+     * @return {string} url
+     */
+    static getTitleApiUrl(videoId) {
+        return "";
+    }
+
     // ------------------------------------------------------
     // Methods common to all video providers are implemented here.
     // ------------------------------------------------------
@@ -90,10 +102,11 @@ export class AbstractThirdPartyVideo {
      */
     static getVideoUrlData(urlMatch, forcedOptions = {}) {
         const baseUrl = new URL(urlMatch[0]);
-        const videoId = urlMatch.groups.id;
+        // A playlist url has no video id: its id is an option of the platform.
+        const videoId = urlMatch.groups.id || "";
         const options = {
             ...getUrlOptions(baseUrl, this.optionsConfig || {}),
-            ...(this?.getCustomUrlOptions?.(baseUrl) || {}),
+            ...this?.getCustomUrlOptions?.(baseUrl, urlMatch),
             ...forcedOptions,
         };
         // always mute video when autoplay is enabled
@@ -106,9 +119,45 @@ export class AbstractThirdPartyVideo {
             platform: this.id,
             videoId,
             embedUrl: this.getEmbedUrl(videoId, options),
-            // thumbnailUrl can be a promise in some cases (see vimeo)
-            thumbnailUrl: this.getThumbnailUrl?.(videoId) || "",
+            // Lazy, as getting the thumbnail can require a request (see vimeo)
+            thumbnailUrlGetter: this.getThumbnailUrl
+                ? () => this.getThumbnailUrl(videoId, options)
+                : null,
             options,
         };
+    }
+
+    /**
+     * Returns the title of the video, fetched from {@link getTitleApiUrl}.
+     *
+     * @param {string} videoId
+     * @return {Promise<string>} title
+     */
+    static async getTitle(videoId) {
+        const url = this.getTitleApiUrl(videoId);
+        if (!url) {
+            return "";
+        }
+        const response = await fetch(url);
+        if (!response.ok) {
+            return "";
+        }
+        const data = await response.json();
+        return data.title || "";
+    }
+
+    /**
+     * @param {Object} videoData @see getVideoUrlData
+     * @param {Document} [document]
+     * @returns {HTMLIFrameElement}
+     */
+    static createPlayerElement(videoData, document = window.document) {
+        const iframeEl = document.createElement("iframe");
+        iframeEl.setAttribute("loading", "lazy");
+        iframeEl.setAttribute("frameborder", "0");
+        iframeEl.setAttribute("contenteditable", "false");
+        iframeEl.setAttribute("allowfullscreen", "allowfullscreen");
+        iframeEl.src = videoData.embedUrl;
+        return iframeEl;
     }
 }

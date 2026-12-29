@@ -33,11 +33,6 @@ class AccountEdiXmlUBL20(models.AbstractModel):
     def _export_invoice_filename(self, invoice):
         return f"{invoice.name.replace('/', '_')}_ubl_20.xml"
 
-    def _get_document_type_code_node(self, invoice, invoice_data):
-        """Returns the `DocumentTypeCode` node tag"""
-        # To be overriden by custom format if required
-        pass
-
     def _export_invoice(self, invoice):
         """ Generates an UBL 2.0 xml for a given invoice. """
         # 1. Validate the structure of the taxes
@@ -468,11 +463,21 @@ class AccountEdiXmlUBL20(models.AbstractModel):
     def _add_invoice_line_item_nodes(self, line_node, vals):
         self._add_document_line_item_nodes(line_node, vals)
 
+        item = line_node['cac:Item']
         line_name = vals['base_line']['_line_name']
         if line_name:
-            line_node['cac:Item']['cbc:Description']['_text'] = line_name
-            if not line_node['cac:Item']['cbc:Name']['_text']:
-                line_node['cac:Item']['cbc:Name']['_text'] = line_name
+            item['cbc:Description']['_text'] = line_name
+            if not item['cbc:Name']['_text']:
+                item['cbc:Name']['_text'] = line_name
+
+        if (
+            self._invoice_line_item_node_require_description(vals)
+            and not item['cbc:Description']['_text']
+        ):
+            item['cbc:Description']['_text'] = item['cbc:Name']['_text']
+
+    def _invoice_line_item_node_require_description(self, vals):
+        return False
 
     def _add_invoice_line_tax_category_nodes(self, line_node, vals):
         self._add_document_line_tax_category_nodes(line_node, vals)
@@ -699,7 +704,7 @@ class AccountEdiXmlUBL20(models.AbstractModel):
                 }
             }
         return {
-            'cbc:ID': {'_text': partner_bank.account_number.replace(' ', '')},
+            'cbc:ID': {'_text': partner_bank.sanitized_account_number},
             'cac:FinancialInstitutionBranch': financial_institution_branch
         }
 
@@ -1141,21 +1146,36 @@ class AccountEdiXmlUBL20(models.AbstractModel):
             'state_code': self._find_value(f'.//cac:{role}Party//cac:PostalAddress/cbc:CountrySubentityCode', tree),
         }
 
+    def _import_invoice_ubl_cii(self, invoice, file_data, new=False):
+        # EXTENDS account.edi.common
+        res = super()._import_invoice_ubl_cii(invoice, file_data, new=new)
+        # The invoice_origin has been guessed from the line descriptions, flag it to clean it if no PO is matched.
+        file_data['invoice_origin_from_description'] = bool(
+            not res and invoice.invoice_origin and not file_data['xml_tree'].findtext('./{*}OrderReference/{*}ID'),
+        )
+        return res
+
     def _import_fill_invoice(self, invoice, tree, qty_factor):
         logs = []
         invoice_values = {}
         if qty_factor == -1:
             logs.append(_("The invoice has been converted into a credit note and the quantities have been reverted."))
         role = "AccountingCustomer" if invoice.journal_id.type == 'sale' else "AccountingSupplier"
-        partner, partner_logs = self._import_partner(invoice.company_id, **self._import_retrieve_partner_vals(tree, role))
+        # ==== partner_bank_id ====
+        bank_detail_nodes = tree.findall('.//{*}PaymentMeans/{*}PayeeFinancialAccount/{*}ID')
+        bank_details = [bank_detail_node.text for bank_detail_node in bank_detail_nodes if bank_detail_node.text]
+
+        partner_vals = self._import_retrieve_partner_vals(tree, role)
+        if bank_details and invoice.move_type in ('out_refund', 'in_invoice'):
+            # payee is the partner being imported
+            partner_vals['bank_details'] = bank_details
+        partner, partner_logs = self._import_partner(invoice.company_id, **partner_vals)
         # Need to set partner before to compute bank and lines properly
         invoice.partner_id = partner.id
         invoice_values['currency_id'], currency_logs = self._import_currency(tree, './/{*}DocumentCurrencyCode')
         invoice_values['invoice_date'] = tree.findtext('./{*}IssueDate')
         invoice_values['invoice_date_due'] = self._find_value(('./cbc:DueDate', './/cbc:PaymentDueDate'), tree)
-        # ==== partner_bank_id ====
-        bank_detail_nodes = tree.findall('.//{*}PaymentMeans')
-        bank_details = [bank_detail_node.findtext('{*}PayeeFinancialAccount/{*}ID') for bank_detail_node in bank_detail_nodes if bank_detail_node.findtext('{*}PayeeFinancialAccount/{*}ID')]
+
         if bank_details:
             self._import_partner_bank(invoice, bank_details)
 
@@ -1300,21 +1320,3 @@ class AccountEdiXmlUBL20(models.AbstractModel):
                         difference = currency.round(tax_total - tax_lines_total)
                         if not currency.is_zero(difference):
                             tax_lines[0].amount_currency += sign * difference
-    # -------------------------------------------------------------------------
-    # IMPORT : helpers
-    # -------------------------------------------------------------------------
-
-    def _get_import_document_amount_sign(self, tree):
-        """
-        In UBL, an invoice has tag 'Invoice' and a credit note has tag 'CreditNote'. However, a credit note can be
-        expressed as an invoice with negative amounts. For this case, we need a factor to take the opposite
-        of each quantity in the invoice.
-        """
-        if tree.tag == '{urn:oasis:names:specification:ubl:schema:xsd:Invoice-2}Invoice':
-            amount_node = tree.find('.//{*}LegalMonetaryTotal/{*}TaxInclusiveAmount')
-            if amount_node is not None and float(amount_node.text) < 0:
-                return 'refund', -1
-            return 'invoice', 1
-        if tree.tag == '{urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2}CreditNote':
-            return 'refund', 1
-        return None, None

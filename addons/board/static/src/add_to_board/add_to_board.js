@@ -1,9 +1,10 @@
-import { _t } from "@web/core/l10n/translation";
+import { Component, proxy, signal } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
-import { rpc } from "@web/core/network/rpc";
+import { _t } from "@web/core/l10n/translation";
+import { rpc, rpcBus } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { useAutofocus, useService } from "@web/core/utils/hooks";
-import { Component, proxy, signal } from "@odoo/owl";
+import { useEnv } from "@web/owl2/utils";
 
 const cogMenuRegistry = registry.category("cogMenu");
 
@@ -23,7 +24,6 @@ const cogMenuRegistry = registry.category("cogMenu");
 export class AddToBoard extends Component {
     static template = "board.AddToBoard";
     static components = { Dropdown };
-    static props = {};
 
     autofocusRef = signal.ref();
 
@@ -39,11 +39,11 @@ export class AddToBoard extends Component {
     //---------------------------------------------------------------------
 
     async addToBoard() {
-        const { domain, globalContext } = this.env.searchModel;
+        const { domain } = this.env.searchModel;
         const { context, groupBys, orderBy } = this.env.searchModel.getPreFavoriteValues();
         const contextToSave = {
             ...Object.fromEntries(
-                Object.entries(globalContext).filter(
+                Object.entries(this.env.searchModel.globalContext()).filter(
                     (entry) => !entry[0].startsWith("search_default_")
                 )
             ),
@@ -62,13 +62,10 @@ export class AddToBoard extends Component {
         });
 
         if (result) {
-            this.notification.add(
-                _t("Please refresh your browser for the changes to take effect."),
-                {
-                    title: _t("“%s” added to dashboard", this.state.name),
-                    type: "warning",
-                }
-            );
+            rpcBus.trigger("CLEAR-CACHES", "get_views");
+            this.notification.add(_t("“%s” added to dashboard", this.state.name), {
+                type: "success",
+            });
             this.state.name = this.env.config.getDisplayName();
         } else {
             this.notification.add(_t("Could not add filter to dashboard"), {
@@ -95,8 +92,9 @@ export class AddToBoard extends Component {
 export const addToBoardItem = {
     Component: AddToBoard,
     groupNumber: 10,
-    isDisplayed: ({ config }) => {
-        const { actionType, actionId, viewType } = config;
+    isDisplayed() {
+        const env = useEnv();
+        const { actionType, actionId, viewType } = env.config;
         return actionType === "ir.actions.act_window" && actionId && viewType !== "form";
     },
 };

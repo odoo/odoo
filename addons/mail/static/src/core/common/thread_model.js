@@ -1,5 +1,7 @@
 import { AND, fields, Record } from "@mail/model/export";
 import { generateEmojisOnHtml } from "@mail/utils/common/format";
+import { LIST_LOADER_EPOCH, LIST_LOADER_STATUS, ListLoader } from "@mail/utils/common/list_loader";
+import { LoadAroundPlugin } from "@mail/utils/common/list_loader_around_plugin";
 import { compareDatetime } from "@mail/utils/common/misc";
 
 import { rpc } from "@web/core/network/rpc";
@@ -9,7 +11,7 @@ import { user } from "@web/core/user";
 /**
  * @typedef SuggestedRecipient
  * @property {string} email
- * @property {import("models").Persona|false} persona
+ * @property {number|false} partner_id
  * @property {string} lang
  * @property {string} reason
  */
@@ -19,11 +21,12 @@ import { user } from "@web/core/user";
  * @property {number} [after]
  * @property {number} [around]
  * @property {number} [before]
+ * @property {number[]} [exclude_ids]
  * @property {number} [limit]
  */
 
 /**
- * @typedef {Object} MessageRouteParams Specific overrides for the RPC route metadata usually provided by the caller component.
+ * @typedef {Object} MessageRouteParams Specific overrides for the RPC route metadata.
  */
 
 export class Thread extends Record {
@@ -32,10 +35,75 @@ export class Thread extends Record {
 
     setup() {
         super.setup(...arguments);
+        this.onEnter(
+            () => [this.composer],
+            (composer) => () => composer.delete()
+        );
+        this.onEnter(
+            () => this.activities,
+            (activity) => () => activity.remove()
+        );
+        this.onEnter(
+            () => this.followers,
+            (follower) => {
+                follower.thread = this;
+                return () => follower.delete();
+            }
+        );
+        this.onEnter(
+            () => [this.selfFollower],
+            (follower) => {
+                follower.thread = this;
+                return () => follower.delete();
+            }
+        );
         this.onChange(
-            () => [this.composerDisabled],
-            () => this.composerDisabledonUpdate(),
-            { immediate: true, initialRun: false }
+            () => [this.close_chat_window],
+            function onChangeCloseChatWindow(close_chat_window) {
+                if (close_chat_window) {
+                    this.close_chat_window = undefined;
+                    this.closeChatWindow();
+                }
+            },
+            { immediate: true }
+        );
+        this.onChange(
+            () => [this.isFocusedCounter],
+            function onChangeIsFocusedCounter(isFocusedCounter) {
+                if (isFocusedCounter < 0) {
+                    this.isFocusedCounter = 0;
+                }
+            },
+            { immediate: true }
+        );
+        this.onChange(
+            () => [this.isLoaded],
+            function onChangeIsLoaded(isLoaded) {
+                if (isLoaded) {
+                    this._resolveIsLoaded();
+                } else {
+                    const { promise, resolve } = Promise.withResolvers();
+                    this.isLoadedPromise = promise;
+                    // chain the current resolve before overwriting it
+                    this.isLoadedPromise.then(this._resolveIsLoaded);
+                    this._resolveIsLoaded = resolve;
+                }
+            },
+            { immediate: true }
+        );
+        this.onChange(
+            () => [this.pinned_message_count],
+            function onChangePinnedMessageCount(pinnedMessageCount) {
+                if (this.pinnedMessagesState !== "loaded" || pinnedMessageCount === undefined) {
+                    return;
+                }
+                if (pinnedMessageCount === this.pinnedMessages.length) {
+                    this.pinned_message_count = undefined;
+                } else {
+                    this.pinnedMessagesState = undefined;
+                }
+            },
+            { initialRun: false }
         );
     }
 
@@ -60,11 +128,7 @@ export class Thread extends Record {
             data.id > 0 &&
             (!thread || fieldNames.some((fieldName) => thread[fieldName] === undefined))
         ) {
-            await this.store.fetchStoreData("mail.thread", {
-                thread_model: data.model,
-                thread_id: data.id,
-                request_list: fieldNames,
-            });
+            await this.fetchMissingData(data, fieldNames);
             thread = this.get(data);
             if (!thread?.exists()) {
                 return;
@@ -72,23 +136,32 @@ export class Thread extends Record {
         }
         return thread;
     }
+    /**
+     * Loads the thread data missing from the store. Override to load it from another route.
+     *
+     * @param {{ model: string, id: number }} data
+     * @param {string[]} fieldNames thread fields the caller needs
+     */
+    static async fetchMissingData(data, fieldNames) {
+        // the "mail.thread" store handler only serves internal users
+        if (this.store.self_user?.share !== false) {
+            return;
+        }
+        await this.store.fetchStoreData("mail.thread", {
+            thread_model: data.model,
+            thread_id: data.id,
+            request_list: fieldNames,
+        });
+    }
 
     autofocus = 0;
-    activities = fields.Many("mail.activity", { onDelete: (r) => r?.remove() });
-    sortedActivities = fields.Many("mail.activity", {
-        compute() {
-            return [...this.activities].sort(
-                (a, b) => compareDatetime(a.date_deadline, b.date_deadline) || a.id - b.id
-            );
-        },
-    });
+    activities = fields.Many("mail.activity");
+    sortedActivities = this.computedShallowEqual(() =>
+        [...this.activities].sort(
+            (a, b) => compareDatetime(a.date_deadline, b.date_deadline) || a.id - b.id
+        )
+    );
     create_uid = fields.One("res.users");
-    /**
-     * Server-side value used in chatter to determine if the thread has pinned messages without
-     * having to load them all. Dynamic value should count "pinnedMessages" instead.
-     * @type {boolean}
-     **/
-    has_pinned_messages;
     /** @type {number} */
     id;
     /** @type {string} */
@@ -101,87 +174,44 @@ export class Thread extends Record {
     areAttachmentsLoaded = false;
     group_public_id = fields.One("res.groups");
     attachments = fields.Many("ir.attachment");
-    sortedAttachments = fields.Many("ir.attachment", {
-        compute() {
-            return [...this.attachments].sort((a1, a2) => a2.id - a1.id);
-        },
-    });
+    sortedAttachments = this.computedShallowEqual(() =>
+        [...this.attachments].sort((a1, a2) => a2.id - a1.id)
+    );
     can_react = true;
-    close_chat_window = fields.Attr(undefined, {
-        /** @this {import("models").Thread} */
-        onUpdate() {
-            if (this.close_chat_window) {
-                this.close_chat_window = undefined;
-                this.closeChatWindow();
-            }
-        },
-    });
+    /** @type {boolean|undefined} */
+    close_chat_window;
     composer = fields.One("Composer", {
         compute: () => ({}),
         inverse: "thread",
-        onDelete: (r) => r?.delete(),
     });
     counter = 0;
-    counter_bus_id = 0;
     /** @type {string} */
     defaultSubject;
     /** @type {string} */
     description;
     /** @type {string} */
     display_name;
-    followers = fields.Many("mail.followers", {
-        /** @this {import("models").Thread} */
-        onAdd(r) {
-            r.thread = this;
-        },
-        onDelete: (r) => r?.delete(),
-    });
-    selfFollower = fields.One("mail.followers", {
-        /** @this {import("models").Thread} */
-        onAdd(r) {
-            r.thread = this;
-        },
-        onDelete: (r) => r?.delete(),
-    });
+    followers = fields.Many("mail.followers");
+    selfFollower = fields.One("mail.followers");
     /** @type {integer|undefined} */
     followersCount;
-    loadOlder = false;
-    loadNewer = false;
+    messagesLoader = new ListLoader({
+        fetch: ({ routeParams, ...fetchParams }) =>
+            this.fetchMessages({ fetchParams, routeParams }),
+        getKnownIds: () => this.persistentMessages.map(({ id }) => id),
+        Plugins: [LoadAroundPlugin],
+    });
+    /** Whether messages older than `messages` can be loaded. */
+    loadOlder = this.computed(() => this.messagesLoader.state.older === LIST_LOADER_STATUS.IDLE);
+    /** Whether messages newer than `messages` can be loaded. */
+    loadNewer = this.computed(() => this.messagesLoader.state.newer === LIST_LOADER_STATUS.IDLE);
     get isFocused() {
         return this.isFocusedCounter !== 0;
     }
-    isFocusedByThread = fields.Attr(false, {
-        onUpdate() {
-            if (this.isFocusedByThread) {
-                this.isFocusedCounter++;
-            } else {
-                this.isFocusedCounter--;
-            }
-        },
-    });
-    isFocusedCounter = fields.Attr(0, {
-        onUpdate() {
-            if (this.isFocusedCounter < 0) {
-                this.isFocusedCounter = 0;
-            }
-        },
-    });
+    isFocusedCounter = 0;
     isLoadingAttachments = false;
     isLoadedPromise = new Promise((resolve) => (this._resolveIsLoaded = resolve));
-    isLoaded = fields.Attr(false, {
-        /** @this {import("models").Thread} */
-        onUpdate() {
-            if (this.isLoaded) {
-                this._resolveIsLoaded();
-            } else {
-                const { promise, resolve } = Promise.withResolvers();
-                this.isLoadedPromise = promise;
-                // chain the current resolve before overwriting it
-                this.isLoadedPromise.then(this._resolveIsLoaded);
-                this._resolveIsLoaded = resolve;
-            }
-        },
-    });
+    isLoaded = false;
     /** @type {Boolean|undefined} */
     has_mail_thread;
     message_main_attachment_id = fields.One("ir.attachment");
@@ -219,15 +249,15 @@ export class Thread extends Record {
     /** @type {Array<[string,string]>} */
     priority_definition;
     needactionMessages = fields.Many("mail.message", { inverse: "threadAsNeedaction" });
-    sortedNeedactionMessages = fields.Many("mail.message", {
-        compute() {
-            return [...this.needactionMessages].sort((m1, m2) => m1.id - m2.id);
-        },
-    });
+    sortedNeedactionMessages = this.computedShallowEqual(() =>
+        [...this.needactionMessages].sort((m1, m2) => m1.id - m2.id)
+    );
     // FIXME: should be in the portal/frontend bundle but live chat can be loaded
     // before portal resulting in the field not being properly initialized.
     portal_partner = fields.One("res.partner");
     status = "new";
+    /** @type {Promise<void>|undefined} settled once the last fetch of messages is over */
+    fetchMessagesPromise;
     /**
      * Stored scoll position of thread from top in ASC order.
      *
@@ -246,7 +276,7 @@ export class Thread extends Record {
     /* The suggested recipients are the recipients that are suggested by the
      * current model and includes the recipients of the last message. (e.g: for
      * a crm lead, the model will suggest the customer associated to the lead). */
-    suggestedRecipients = fields.Attr([]);
+    suggestedRecipients = [];
     /** @type {Boolean|undefined} */
     showSubjectInSmallComposer;
     /**
@@ -259,7 +289,7 @@ export class Thread extends Record {
     primary_email_field;
     hasLoadingFailed = false;
     /** @type {Error} */
-    hasLoadingFailedError;
+    loadingFailedError;
     /** @type {boolean|undefined} */
     hasReadAccess;
     /** @type {boolean|undefined} */
@@ -280,23 +310,71 @@ export class Thread extends Record {
     pid;
     composerDisabled = this.computed(() => this.computeComposerDisabled());
     pinnedMessages = fields.Many("mail.message", { inverse: "threadAsPinned" });
-    sortedPinnedMessages = fields.Many("mail.message", {
-        compute() {
-            return [...this.pinnedMessages].sort((m1, m2) => {
-                if (m1.pinned_at === m2.pinned_at) {
-                    return m2.id - m1.id;
-                }
-                return m1.pinned_at < m2.pinned_at ? 1 : -1;
-            });
-        },
-    });
+    /** @type {number[]|undefined} */
+    pinnedMessageIds;
+    /**
+     * Server-side value, only kept until the list is loaded. Dynamic value should use
+     * "pinnedMessagesCount" instead.
+     * @type {number|undefined}
+     */
+    pinned_message_count;
+    /** @type {number|undefined} */
+    previousPinnedMessageCount;
+    pinnedMessagesCount = this.computed(() =>
+        this.pinnedMessagesState === "loaded"
+            ? this.pinnedMessages.length
+            : this.pinned_message_count ?? this.previousPinnedMessageCount
+    );
+    /** @type {"loaded"|"loading"|"error"|undefined} */
+    pinnedMessagesState;
+    sortedPinnedMessages = this.computedShallowEqual(() =>
+        [...this.pinnedMessages].sort((m1, m2) => {
+            if (m1.pinned_at === m2.pinned_at) {
+                return m2.id - m1.id;
+            }
+            return m1.pinned_at < m2.pinned_at ? 1 : -1;
+        })
+    );
 
     async fetchPinnedMessages() {
-        await this.store.fetchStoreData("mail.thread", {
-            thread_model: this.model,
-            thread_id: this.id,
-            request_list: ["pinned_messages"],
-        });
+        if (this.store.self_user?.share !== false) {
+            // The "mail.thread" store handler only serves internal users.
+            this.pinnedMessagesState = "loaded";
+            return;
+        }
+        if (this.pinnedMessagesState === "loading") {
+            return;
+        }
+        this.previousPinnedMessageCount = this.pinnedMessagesCount;
+        this.pinnedMessagesState = "loading";
+        const previouslyPinnedAt = new Map(this.pinnedMessages.map((m) => [m, m.pinned_at]));
+        this.pinnedMessageIds = undefined;
+        // Reset to detect a count received while the list loads, even when it is the same.
+        this.pinned_message_count = undefined;
+        try {
+            await this.store.fetchStoreData("mail.thread", {
+                thread_model: this.model,
+                thread_id: this.id,
+                request_list: ["pinnedMessages"],
+            });
+        } catch (e) {
+            this.pinned_message_count ??= this.previousPinnedMessageCount;
+            this.pinnedMessagesState = "error";
+            throw e;
+        }
+        if (this.pinnedMessageIds) {
+            // Messages (un)pinned while the list loads keep their newer pinned_at.
+            const pinnedIds = new Set(this.pinnedMessageIds);
+            for (const [message, pinnedAt] of previouslyPinnedAt) {
+                if (!pinnedIds.has(message.id) && message.pinned_at === pinnedAt) {
+                    message.pinned_at = undefined;
+                }
+            }
+        }
+        if (this.pinned_message_count === this.pinnedMessages.length) {
+            this.pinned_message_count = undefined;
+        }
+        this.pinnedMessagesState = this.pinned_message_count === undefined ? "loaded" : undefined;
     }
 
     get accessRestrictedToGroupText() {
@@ -315,14 +393,7 @@ export class Thread extends Record {
         return `${this.model}_${this.id}`;
     }
 
-    get followersFullyLoaded() {
-        return (
-            this.followersCount ===
-            (this.selfFollower ? this.followers.length + 1 : this.followers.length)
-        );
-    }
-
-    attachmentsInWebClientView = this.computed(() => {
+    attachmentsInWebClientView = this.computedShallowEqual(() => {
         const attachments = this.attachments.filter(
             (attachment) => (attachment.isPdf || attachment.isImage) && !attachment.uploading
         );
@@ -383,36 +454,36 @@ export class Thread extends Record {
     });
 
     get newestPersistentMessage() {
-        return this.messages.findLast((msg) => Number.isInteger(msg.id));
+        return this.messages.findLast((msg) => msg.persistent);
     }
 
-    newestPersistentAllMessages = fields.Many("mail.message", {
-        compute() {
-            const allPersistentMessages = this.allMessages.filter((message) =>
-                Number.isInteger(message.id)
-            );
-            allPersistentMessages.sort((m1, m2) => m2.id - m1.id);
-            return allPersistentMessages;
-        },
+    newestPersistentAllMessages = this.computedShallowEqual(() => {
+        const allPersistentMessages = this.allMessages.filter((message) => message.persistent);
+        allPersistentMessages.sort((m1, m2) => m2.id - m1.id);
+        return allPersistentMessages;
     });
 
     newestPersistentOfAllMessage = this.computed(() => this.newestPersistentAllMessages[0]);
 
+    get newestPersistentCommentOfAllMessages() {
+        return this.newestPersistentAllMessages.find((e) => e.message_type === "comment");
+    }
+
     get oldestPersistentMessage() {
-        return this.messages.find((msg) => Number.isInteger(msg.id));
+        return this.messages.find((msg) => msg.persistent);
     }
 
     computeComposerDisabled() {}
-
-    composerDisabledonUpdate() {}
 
     get isEmpty() {
         return this.messages.length === 0;
     }
 
-    nonEmptyMessages = this.computed(() => this.messages.filter((message) => !message.isEmpty));
-    persistentMessages = this.computed(() =>
-        this.messages.filter((message) => !message.is_transient && !message.isPending)
+    nonEmptyMessages = this.computedShallowEqual(() =>
+        this.messages.filter((message) => !message.isEmpty)
+    );
+    persistentMessages = this.computedShallowEqual(() =>
+        this.messages.filter((message) => message.persistent)
     );
 
     get prefix() {
@@ -439,18 +510,21 @@ export class Thread extends Record {
             this.isLoaded = true;
             return [];
         }
+        const { promise, resolve } = Promise.withResolvers();
+        this.fetchMessagesPromise = promise;
         try {
             const { messages } = await this.fetchMessagesData({ fetchParams, routeParams });
-            this.hasLoadingFailedError = undefined;
+            this.loadingFailedError = undefined;
             this.hasLoadingFailed = false;
             return messages.reverse();
         } catch (e) {
             this.hasLoadingFailed = true;
-            this.hasLoadingFailedError = e;
+            this.loadingFailedError = e;
             throw e;
         } finally {
             this.isLoaded = true;
             this.status = "ready";
+            resolve();
         }
     }
 
@@ -461,7 +535,7 @@ export class Thread extends Record {
      * @returns {Promise<{messages: number[]}>}
      */
     async fetchMessagesData({
-        fetchParams: { after, around, before, limit } = {},
+        fetchParams: { after, around, before, exclude_ids, limit } = {},
         routeParams = {},
     } = {}) {
         // ordered messages received: newest to oldest
@@ -475,6 +549,7 @@ export class Thread extends Record {
                     after,
                     around,
                     before,
+                    exclude_ids,
                 },
             },
             { readonly: false, requestData: true }
@@ -483,59 +558,41 @@ export class Thread extends Record {
 
     /**
      * @param {Object} [options]
-     * @param {"older"|"newer"} [options.epoch="older"]
-     * @param {MessageRouteParams} [options.routeParams]
+     * @param {import("@mail/utils/common/list_loader").ListLoaderEpoch} [options.epoch="older"]
      */
-    async fetchMoreMessages({ epoch = "older", routeParams = {} } = {}) {
+    async fetchMoreMessages({ epoch = LIST_LOADER_EPOCH.OLDER } = {}) {
         if (
             this.status === "loading" ||
-            (epoch === "older" && !this.loadOlder) ||
-            (epoch === "newer" && !this.loadNewer)
+            (epoch === LIST_LOADER_EPOCH.OLDER && !this.loadOlder) ||
+            (epoch === LIST_LOADER_EPOCH.NEWER && !this.loadNewer)
         ) {
             return;
         }
-        const before = epoch === "older" ? this.oldestPersistentMessage?.id : undefined;
-        const after = epoch === "newer" ? this.newestPersistentMessage?.id : undefined;
-        let fetched = [];
+        let messages;
         try {
-            fetched = await this.fetchMessages({
-                fetchParams: { after, before, limit: this.moreFetchLimit },
-                routeParams,
-            });
+            messages = await this.messagesLoader.load(epoch, { limit: this.moreFetchLimit });
         } catch {
             return;
         }
-        if (
-            (after !== undefined && !this.messages.some((message) => message.id === after)) ||
-            (before !== undefined && !this.messages.some((message) => message.id === before))
-        ) {
-            // there might have been a jump to message during RPC fetch.
-            // Abort feeding messages as to not put holes in message list.
+        if (!messages) {
+            // There might have been a jump to message during RPC fetch: the fetched messages
+            // are not contiguous to the current ones.
             return;
         }
-        const alreadyKnownMessages = new Set(this.messages.map(({ id }) => id));
-        const messagesToAdd = fetched.filter((message) => !alreadyKnownMessages.has(message.id));
-        if (epoch === "older") {
-            this.messages.unshift(...messagesToAdd);
-        } else {
-            this.messages.push(...messagesToAdd);
-        }
-        if (fetched.length < this.moreFetchLimit) {
-            if (epoch === "older") {
-                this.loadOlder = false;
-            } else if (epoch === "newer") {
-                this.loadNewer = false;
-                const missingMessages = this.pendingNewMessages.filter(
-                    ({ id }) => !alreadyKnownMessages.has(id)
-                );
-                if (missingMessages.length > 0) {
-                    this.messages.push(...missingMessages);
-                    this.messages.sort((m1, m2) => m1.id - m2.id);
-                }
-            }
+        this._insertFetchedMessages(messages);
+        if (epoch === LIST_LOADER_EPOCH.NEWER && !this.loadNewer) {
+            this._insertFetchedMessages(this.pendingNewMessages);
         }
         this._enrichMessagesWithTransient();
         this.pendingNewMessages = [];
+    }
+
+    selvesBySequence = this.computedShallowEqual(() =>
+        this.computeSelvesBySequence().sort((a, b) => a.sequence - b.sequence)
+    );
+
+    computeSelvesBySequence() {
+        return [...this.store.selvesBySequence];
     }
 
     /**
@@ -545,10 +602,13 @@ export class Thread extends Record {
      * @returns {import("models").ResPartner | import("models").MailGuest}
      */
     get effectiveSelf() {
-        return this.store.self_user?.partner_id || this.store.self_guest;
+        return this.selvesBySequence[0]?.self;
     }
 
     /**
+     * Load the messages that are newer than the loaded ones, or the newest messages if the
+     * thread is not loaded yet.
+     *
      * @param {Object} [options]
      * @param {MessageRouteParams} [options.routeParams]
      */
@@ -559,53 +619,45 @@ export class Thread extends Record {
         ) {
             return;
         }
-        const after = this.getFetchNewMessagesAfter();
-        if (after === undefined && this.isLoaded) {
+        const isIncremental = this.canFetchNewMessagesIncrementally;
+        if (!isIncremental && this.isLoaded) {
             this.messages.splice(0, this.messages.length);
         }
-        let fetched = [];
+        const options = { limit: this.initialFetchLimit, params: { routeParams } };
+        let messages;
         try {
-            fetched = await this.fetchMessages({ fetchParams: { after }, routeParams });
+            // Loaded from the newest fetched message, excluding the ones added since: messages
+            // missed in between (e.g. posted by others before an own post) are loaded too.
+            messages = isIncremental
+                ? await this.messagesLoader.load(LIST_LOADER_EPOCH.NEWER, {
+                      force: true,
+                      ...options,
+                  })
+                : await this.messagesLoader.shared.around.loadAround(undefined, options);
         } catch {
             return;
         }
-        // feed messages
-        // could have received a new message as notification during fetch
-        // filter out already fetched (e.g. received as notification in the meantime)
-        let startIndex;
-        if (after === undefined) {
-            startIndex = 0;
-        } else {
-            const afterIndex = this.messages.findIndex((message) => message.id === after);
-            if (afterIndex === -1) {
-                // there might have been a jump to message during RPC fetch.
-                // Abort feeding messages as to not put holes in message list.
-                return;
-            } else {
-                startIndex = afterIndex + 1;
-            }
+        if (messages) {
+            this._insertFetchedMessages(messages);
         }
-        const alreadyKnownMessages = new Set(this.messages.map((m) => m.id));
-        const filtered = fetched.filter(
-            (message) =>
-                !alreadyKnownMessages.has(message.id) &&
-                (this.persistentMessages.length === 0 ||
-                    message.id < this.oldestPersistentMessage.id ||
-                    message.id > this.newestPersistentMessage.id)
-        );
-        this.messages.splice(startIndex, 0, ...filtered);
-        Object.assign(this, {
-            loadOlder:
-                after === undefined && fetched.length === this.initialFetchLimit
-                    ? true
-                    : after === undefined && fetched.length !== this.initialFetchLimit
-                    ? false
-                    : this.loadOlder,
-        });
     }
 
-    getFetchNewMessagesAfter() {
-        return this.isLoaded ? this.newestPersistentMessage?.id : undefined;
+    /**
+     * Fetches the messages to show when the thread is opened.
+     *
+     * @param {Object} [options]
+     * @param {MessageRouteParams} [options.routeParams]
+     */
+    async fetchInitialMessages({ routeParams = {} } = {}) {
+        return this.fetchNewMessages({ routeParams });
+    }
+
+    /**
+     * Whether `fetchNewMessages` loads the messages newer than the loaded ones, rather than
+     * reloading the newest messages from scratch.
+     */
+    get canFetchNewMessagesIncrementally() {
+        return this.isLoaded && Boolean(this.newestPersistentMessage);
     }
 
     get initialFetchLimit() {
@@ -638,6 +690,11 @@ export class Thread extends Record {
         return "/mail/thread/messages";
     }
 
+    /** @param {number} [messageId] */
+    isLoadedAround(messageId) {
+        return this.messages.some(({ id }) => id === messageId);
+    }
+
     /**
      * Get ready to jump to a message in a thread. This method will fetch the
      * messages around the message to jump to if required, and update the thread
@@ -648,44 +705,89 @@ export class Thread extends Record {
      * @param {MessageRouteParams} [options.routeParams]
      */
     async loadAround({ messageId, routeParams = {} } = {}) {
-        if (
-            this.status === "loading" ||
-            (this.isLoaded && this.messages.some(({ id }) => id === messageId))
-        ) {
+        if (this.status === "loading") {
+            // Jumps wait for the running load, e.g. the fetch of new messages after a post.
+            await this.fetchMessagesPromise;
+        }
+        if (this.status === "loading" || (this.isLoaded && this.isLoadedAround(messageId))) {
             return;
         }
         this.isLoaded = false;
         this.scrollTop = undefined;
-        const limit = !messageId && messageId !== 0 ? this.moreFetchLimit : this.moreFetchLimit * 2;
+        const anchor = !messageId && messageId !== 0 ? undefined : messageId;
+        const limit = anchor === undefined ? this.moreFetchLimit : this.moreFetchLimit * 2;
+        const knownMessages = [...this.messages];
+        let messages;
         try {
             this.phantomMessages = this.messages;
-            this.messages = await this.fetchMessages({
-                fetchParams: { around: messageId, limit },
-                routeParams,
+            messages = await this.messagesLoader.shared.around.loadAround(anchor, {
+                limit,
+                params: { routeParams },
             });
-            this.phantomMessages = [];
         } catch {
             this.isLoaded = true;
             return;
         }
         this.isLoaded = true;
-        this.loadNewer = messageId !== undefined ? true : false;
-        this.loadOlder = true;
-        if (this.messages.length < limit) {
-            const olderMessagesCount = this.messages.filter(({ id }) => id < messageId).length;
-            const newerMessagesCount = this.messages.filter(({ id }) => id > messageId).length;
-            if (olderMessagesCount < limit / 2 - 1) {
-                this.loadOlder = false;
-            }
-            if (newerMessagesCount < limit / 2) {
-                this.loadNewer = false;
-            }
+        if (!messages) {
+            return;
         }
+        const receivedMessages = this.messages.filter((message) => message.notIn(knownMessages));
+        this.messages = messages;
+        this.phantomMessages = [];
         this._enrichMessagesWithTransient();
+        if (!this.loadNewer) {
+            const missingMessages = receivedMessages.filter((message) =>
+                message.notIn(this.messages)
+            );
+            this.messages.push(...missingMessages);
+        }
+    }
+
+    /**
+     * Keep only the two newest pages of a channel at the bottom: one may not fill a tall view.
+     * Older pending messages are kept, as they are not on the server. Transient ones are dropped.
+     */
+    unloadOlderMessages() {
+        const count = this.messages.length - 2 * this.initialFetchLimit;
+        if (
+            !this.channel ||
+            count <= 0 ||
+            this.status === "loading" ||
+            this.scrollTop !== "bottom" ||
+            this.loadNewer ||
+            !this.isLoaded
+        ) {
+            return;
+        }
+        const oldestId = this.messages.slice(count).find((message) => message.persistent)?.id;
+        if (oldestId === undefined) {
+            return;
+        }
+        const olderMessages = this.messages.slice(0, count);
+        this.messages.splice(0, count, ...olderMessages.filter((m) => m.isPending));
+        this.transientMessages.delete(...olderMessages.filter((m) => m.is_transient));
+        this.messagesLoader.shared.around.unloadOlder(oldestId);
+    }
+
+    /**
+     * Insert the given messages at their place in `messages`, ordered by id.
+     *
+     * @param {import("models").Message[]} messages
+     */
+    _insertFetchedMessages(messages) {
+        const knownIds = new Set(this.messages.map(({ id }) => id));
+        const messagesToAdd = messages.filter(({ id }) => !knownIds.has(id));
+        const newestId = this.messages.at(-1)?.id ?? -Infinity;
+        this.messages.push(...messagesToAdd);
+        // Messages are not necessarily given in order, e.g. pending messages from the bus.
+        if (messagesToAdd.some(({ id }, i) => id < (i ? messagesToAdd[i - 1].id : newestId))) {
+            this.messages.sort((m1, m2) => m1.id - m2.id);
+        }
     }
 
     async markAllMessagesAsRead() {
-        await this.store.env.services.orm.silent.call("mail.message", "mark_all_as_read", [
+        await this.store.orm.silent.call("mail.message", "mark_all_as_read", [
             [
                 ["model", "=", this.model],
                 ["res_id", "=", this.id],
@@ -712,7 +814,7 @@ export class Thread extends Record {
 
     messagePin(message) {
         this.setMessagePin(message, true).then(() => {
-            const closeFn = this.store.env.services.notification.add(_t("Message pinned"), {
+            const closeFn = this.store.notification.add(_t("Message pinned"), {
                 buttons: [
                     {
                         name: _t("Undo"),
@@ -729,7 +831,7 @@ export class Thread extends Record {
 
     messageUnpin(message) {
         this.setMessagePin(message, false).then(() => {
-            const closeFn = this.store.env.services.notification.add(_t("Message unpinned"), {
+            const closeFn = this.store.notification.add(_t("Message unpinned"), {
                 buttons: [
                     {
                         name: _t("Undo"),
@@ -779,13 +881,18 @@ export class Thread extends Record {
         this.channel?.chatWindow?.close();
     }
 
+    /**
+     * @param {import("models").Message} message
+     * @param {import("models").Message} tmpMsg
+     */
     addOrReplaceMessage(message, tmpMsg) {
         // The message from other personas (not self) should not replace the tmpMsg
-        if (tmpMsg && tmpMsg.in(this.messages) && this.effectiveSelf.eq(message.author)) {
+        if (tmpMsg && tmpMsg.in(this.messages) && message.isSelfAuthored) {
             this.messages.splice(this.messages.indexOf(tmpMsg), 1, message);
             return;
         }
         this.messages.add(message);
+        this.unloadOlderMessages();
     }
 
     /**
@@ -803,7 +910,7 @@ export class Thread extends Record {
         if (parentId) {
             params.post_data.parent_id = parentId;
         }
-        if (this.model !== "discuss.channel") {
+        if (!this.channel) {
             params.thread_id = this.id;
             params.thread_model = this.model;
         } else {
@@ -811,8 +918,6 @@ export class Thread extends Record {
                 id: tmpId,
                 message_type: params.post_data.message_type,
                 attachment_ids: attachments,
-                res_id: this.id,
-                model: "discuss.channel",
             };
             if (this.store.self_user) {
                 tmpData.author_id = this.store.self_user.partner_id;
@@ -829,6 +934,7 @@ export class Thread extends Record {
                 thread: this,
             });
             this.messages.push(tmpMsg);
+            this.unloadOlderMessages();
             this.onNewSelfMessage(tmpMsg);
         }
         const data = await this.store.doMessagePost(params, tmpMsg);
@@ -852,13 +958,13 @@ export class Thread extends Record {
     /** @param {number} index */
     async setMainAttachmentFromIndex(index) {
         this.message_main_attachment_id = this.attachmentsInWebClientView[index];
-        await this.store.env.services.orm.call("ir.attachment", "register_as_main_attachment", [
+        await this.store.orm.call("ir.attachment", "register_as_main_attachment", [
             this.message_main_attachment_id.id,
         ]);
     }
 
     async setMessagePin(message, pinned) {
-        await this.store.env.services.orm.call(this.model, "set_message_pin", [this.id], {
+        await this.store.orm.call(this.model, "set_message_pin", [this.id], {
             message_id: message.id,
             pinned,
         });
@@ -871,6 +977,9 @@ export class Thread extends Record {
     get shouldTranslateNewMessages() {
         return this.autoTranslateEnabled;
     }
+
+    /** Code of the language to translate the messages into, the one of the user when undefined. */
+    translationTargetLang() {}
 
     /**
      * Following a load more or load around, listing of messages contains persistent messages.

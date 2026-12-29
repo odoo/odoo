@@ -20,7 +20,7 @@
                         <i class="oi" data-icon="east"/>
                         Connect your Outlook account
                     </button>
-                    <button type="object"
+                    <button aria-label="Edit Settings" type="object"
                         name="open_microsoft_outlook_uri" class="btn-link px-0 ms-2"
                         invisible="smtp_authentication != 'outlook' or not microsoft_outlook_refresh_token">
                         <i class="oi oi-filled" data-icon="settings" title="Edit Settings"/>
@@ -28,8 +28,19 @@
                 </div>
             </field>
             <field name="smtp_authentication_info" position="after">
-                <widget invisible="smtp_authentication != 'outlook'" name="documentation_link" path="/applications/general/email_communication/email_servers.html?highlight=outgoing email server#use-a-default-from-email-address" label="Read More"/>
+                <a
+                    invisible="smtp_authentication != 'outlook'"
+                    href="/web/documentation/applications/general/email_communication/email_servers.html?highlight=outgoing email server#use-a-default-from-email-address"
+                    class="o_doc_link"
+                    target="_blank"
+                    aria-label="Read More"
+                >
+                    <span>Read More</span>
+                </a>
             </field>
+            <xpath expr="//field[@name='smtp_user']" position="attributes">
+                <attribute name="required" separator="or" add="smtp_authentication == 'outlook'"/>
+            </xpath>
         </field>
     </record>
 </odoo>

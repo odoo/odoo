@@ -32,23 +32,21 @@
                 <form string="Expense Products" js_class="hr_expense_product_form">
                     <sheet>
                         <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
-                        <field name='product_variant_count' invisible='1'/>
-                        <field name="id" invisible="1"/>
+                        <field name="id" invisible="1"/> <!-- used in the python-declared domain of additional_product_tag_ids, extra_uom_ids -->
                         <field name="image_1920" widget="image" class="oe_avatar" options="{'zoom': True, 'image_preview': 'image_128'}"/>
-                        <field name="type" invisible="1"/>
+                        <field name="type" invisible="1"/> <!-- product type forced to service for expense products, kept loaded for record data -->
                         <div class="oe_title px-3">
                             <label for="name" string="Product Name"/>
                             <h1><field name="name" placeholder="e.g. Lunch"/></h1>
                         </div>
                         <group name="product_details">
                             <group>
-                                <field name="active" invisible="1"/>
-                                <field name="type" invisible="1"/>
-                                <field name="currency_id" invisible="1"/>
+                                <field name="active" invisible="1"/> <!-- drives invisible of the web_ribbon widget -->
+                                <field name="currency_id" invisible="1"/> <!-- currency_field option of the standard_price monetary widget -->
                                 <label for="standard_price"/>
-                                <div class="o_row" groups="base.group_user">
+                                <div class="d-flex gap-3" groups="base.group_user">
                                     <field name="standard_price"
-                                        class="w-50"
+                                        class="oe_inline"
                                         widget="monetary"
                                         options="{'currency_field': 'currency_id'}"
                                         help="When the cost of an expense product is different than 0, then the user
@@ -56,30 +54,15 @@
                                             only the quantity. Use a cost different than 0 for expense products funded by
                                             the company at fixed cost like allowances for mileage, per diem, accommodation
                                             or meal."/>
-                                    <span class="d-flex w-50 ms-2" invisible="standard_price == 0">
+                                    <span class="d-flex" invisible="standard_price == 0">
                                         per <field name="uom_id" widget="many2one_uom" class="ms-2" options="{'no_create': True}"/>
                                     </span>
+                                    <span class="text-muted" invisible="standard_price">Per expense</span>
                                 </div>
                                 <field name="default_code" string="Reference" class="w-50"/>
                                 <field name="categ_id" string="Category" class="w-50"/>
                                 <field name="company_id" class="w-50" groups="base.group_multi_company"/>
                                 <field name="description" string="Guideline" placeholder="e.g. Restaurants: only week days, for lunch"/>
-                            </group>
-                            <group>
-                                <field name="property_account_expense_id" class="w-50" groups="account.group_account_readonly"/>
-                                <field name="supplier_taxes_id" class="w-50" widget="many2many_tax_tags"
-                                       context="{'default_type_tax_use':'purchase', 'default_price_include': 1}"
-                                       options="{'no_quick_create': True}" placeholder="no taxes"/>
-                            </group>
-                            <group string="Limits" name="expense_limits">
-                                <field name="expense_job_position_limit_ids" nolabel="1" colspan="2">
-                                    <list editable="bottom" class="o_expense_job_position_limits">
-                                        <field name="sequence" widget="handle"/>
-                                        <field name="currency_id" column_invisible="1"/>
-                                        <field name="job_ids" widget="many2many_tags"/>
-                                        <field name="limit_amount" widget="monetary"/>
-                                    </list>
-                                </field>
                             </group>
                         </group>
                     </sheet>
@@ -140,12 +123,11 @@
             <field name="arch" type="xml">
                 <list class="o_expense_categories" default_order="is_favorite desc, default_code, name, id">
                     <field name="name" readonly="1"/>
-                    <field name="currency_id" column_invisible="True"/>
+                    <field name="currency_id" column_invisible="True"/> <!-- Widget of amount fields-->
                     <field name="default_code" optional="show" string="Reference" readonly="1"/>
                     <field name="description" string="Note" optional="show" readonly="1"/>
                     <field name="lst_price" widget='monetary' options="{'currency_field': 'currency_id', 'field_digits': True}" optional="show" string="Sales Price"/>
                     <field name="standard_price" widget='monetary' options="{'currency_field': 'currency_id', 'field_digits': True}" optional="show"/>
-                    <field name="supplier_taxes_id" widget="many2many_tax_tags" optional="show"/>
                 </list>
             </field>
         </record>

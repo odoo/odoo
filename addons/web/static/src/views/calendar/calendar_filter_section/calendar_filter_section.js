@@ -4,7 +4,7 @@ import { AutoComplete } from "@web/core/autocomplete/autocomplete";
 import { Transition } from "@web/core/transition";
 import { useOwnedDialogs, useService } from "@web/core/utils/hooks";
 import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog";
-import { getColor } from "../utils";
+import { getColor, getPaletteColor } from "../utils";
 import { Component, proxy, t, useProps } from "@odoo/owl";
 
 let nextId = 1;
@@ -21,6 +21,7 @@ export class CalendarFilterSection extends Component {
     props = useProps({
         model: t.object(),
         section: t.object(),
+        placeholder: t.string().optional(),
     });
 
     setup() {
@@ -36,7 +37,7 @@ export class CalendarFilterSection extends Component {
         return {
             autoSelect: true,
             resetOnSelect: true,
-            placeholder: _t("+ Add %s", this.section.label),
+            placeholder: this.props.placeholder ?? _t("+ Add %s", this.section.label),
             sources: [
                 {
                     placeholder: _t("Loading..."),
@@ -63,7 +64,15 @@ export class CalendarFilterSection extends Component {
     }
 
     getFilterColor(filter) {
-        return filter.colorIndex !== null ? "o_cw_filter_color_" + getColor(filter.colorIndex) : "";
+        const color = filter.colorIndex !== null && getColor(filter.colorIndex);
+        const { badgeColorClass = "" } = filter;
+        return typeof color === "number" ? `o_calendar_filter_color ${badgeColorClass}` : "";
+    }
+
+    getFilterStyle(filter) {
+        return this.getFilterColor(filter)
+            ? `--o-calendar-filter-color: ${getPaletteColor(filter.colorIndex)};`
+            : "";
     }
 
     getSortedFilters() {
@@ -88,9 +97,9 @@ export class CalendarFilterSection extends Component {
     }
 
     async loadSource(request) {
-        const resModel = this.props.model.fields[this.section.fieldName].relation;
+        const resModel = this.section.resModel;
         const activeIds = this.section.filters.map((f) => f.value);
-        const domain = [["id", "not in", activeIds]];
+        const domain = this.getFilterDomain(activeIds);
         const records = await this.orm.call(resModel, "name_search", [], {
             name: request,
             operator: "ilike",
@@ -104,7 +113,7 @@ export class CalendarFilterSection extends Component {
                 id: result[0],
             },
             label: result[1],
-            onSelect: () => this.props.model.createFilter(this.section.fieldName, result[0]),
+            onSelect: () => this.onFilterSelected(result),
         }));
 
         if (records.length > 7) {
@@ -123,6 +132,14 @@ export class CalendarFilterSection extends Component {
         }
 
         return options;
+    }
+
+    onFilterSelected(filterRecord) {
+        this.props.model.createFilter(this.section.fieldName, filterRecord[0]);
+    }
+
+    getFilterDomain(activeIds) {
+        return [["id", "not in", activeIds]];
     }
 
     toggleSection() {

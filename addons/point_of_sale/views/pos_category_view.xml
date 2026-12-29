@@ -78,7 +78,7 @@
                             </div>
                         </main>
                         <aside class="col-2">
-                            <field name="image_128" widget="image" alt="Category" options="{'img_class': 'o_image_64_contain mw-100'}"/>
+                            <field name="image_128" widget="image" alt="Category" options="{'img_class': 'o_image_64_contain mw-100'}" class="rounded"/>
                         </aside>
                     </t>
                 </templates>
@@ -91,6 +91,9 @@
         <field name="model">pos.category</field>
         <field name="arch" type="xml">
             <search string="Point of Sale Product Categories">
+                <field name="name"/>
+                <field name="parent_id"/>
+                <field name="pos_config_ids"/>
                 <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
             </search>
         </field>

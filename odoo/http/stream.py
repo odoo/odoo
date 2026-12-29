@@ -143,7 +143,7 @@ class Stream:
         self,
         as_attachment: bool | None = None,
         immutable: bool | None = None,
-        content_security_policy: str | None = "default-src 'none'",
+        content_security_policy: str | None = "default-src 'none'; form-action 'none'",
         **send_file_kwargs,
     ) -> Response:
         """

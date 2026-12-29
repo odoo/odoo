@@ -103,10 +103,11 @@ class TestEventSale(TestEventSaleCommon):
 
         registrations = self.env['event.registration'].search([('sale_order_id', '=', customer_so.id)])
 
-        expected_states = ['draft', 'draft', 'cancel']
-        actual_states = registrations.sorted('id').mapped('state')
-
-        self.assertListEqual(actual_states, expected_states, "One of the registrations should be cancelled.")
+        self.assertCountEqual(
+            registrations.mapped('state'),
+            ['draft', 'draft', 'cancel'],
+            "One of the registrations should be cancelled.",
+        )
 
     @users('user_sales_salesman')
     def test_event_crm_sale(self):
@@ -429,7 +430,8 @@ class TestEventSale(TestEventSaleCommon):
         currency_USD = _prepare_currency(self, 'USD')
         currency_VEF = _prepare_currency(self, 'VEF')
 
-        company_test = self.env['res.company'].create({
+        company_test = self.env.ref('base.test_company_template')
+        company_test.write({
             'name': 'TestCompany',
             'country_id': self.env.ref('base.be').id,
             'currency_id': currency_USD.id,

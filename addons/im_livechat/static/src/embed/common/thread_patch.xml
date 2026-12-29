@@ -5,6 +5,7 @@
             <div t-if="this.props.thread?.channel?.livechatWelcomeMessage" class="bg-100 py-3" data-name="LivechatWelcomeMessage">
                 <Message message="this.props.thread.channel.livechatWelcomeMessage" thread="this.props.thread"/>
             </div>
+            <LivechatTranslationNotice t-if="this.props.thread?.hasVisitorTranslation()" thread="this.props.thread"/>
         </xpath>
         <xpath expr="(//div[hasclass('o-mail-Thread')])" position="inside">
             <Message t-if="this.channel?.chatbot?.typingMessage" message="this.channel.chatbot.typingMessage" hasActions="false" isTypingMessage="true"  thread="this.props.thread"/>

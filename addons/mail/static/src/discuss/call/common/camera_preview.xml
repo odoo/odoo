@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="discuss.CameraPreview">
+        <div class="ratio ratio-16x9 bg-dark">
+            <video class="object-fit-cover"
+                t-att-class="{ 'oi-flip-horizontal': this.isSelfViewMirrored() }"
+                autoplay=""
+                t-ref="this.videoRef"
+            />
+        </div>
+    </t>
+</templates>

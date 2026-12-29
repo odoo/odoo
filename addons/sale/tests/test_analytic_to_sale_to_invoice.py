@@ -10,17 +10,6 @@ class TestAnalyticToSaleToInvoice(SaleCommon):
         'sales_team.group_sale_salesman',
         'sales_team.group_sale_manager',
         'analytic.group_analytic_accounting',
-        # FIXME: group_system is required because the business code reads ir.config_parameter
-        # without sudo (sale/models/account_analytic_line.py _sync_so_accounts_and_partners
-        # get_int). To be adapted by the team.
-        'base.group_system',
-        # FIXME: cross-module regression (group ignored when its module is absent):
-        # 'hr_timesheet.group_hr_timesheet_approver' is required because writing
-        # product_id/so_line/amount on an analytic line that is another user's timesheet triggers
-        # hr_timesheet account.analytic.line._check_can_write ("not yours") without sudo.
-        # Revealed by test_changing_product_on_analytic_line_recreates_upsale_lines & co.
-        # To be adapted by the hr_timesheet team.
-        'hr_timesheet.group_hr_timesheet_approver',
     )
 
     _test_user_name = 'Test Sales & Analytic Manager'
@@ -483,3 +472,13 @@ class TestAnalyticToSaleToInvoice(SaleCommon):
             15,
             "Unit Price should be recomputed when AAL amount is changed.",
         )
+
+    def test_salesman_can_update_analytic_line_of_other_user(self):
+        """A salesman with invoicing rights can update the quantity of an analytic line
+        encoded by another user."""
+        # sudo: the test user is not allowed to change the groups of other users
+        self.sale_user.sudo().group_ids += self.env.ref('sales_team.group_sale_salesman_all_leads') + self.env.ref('account.group_account_invoice')
+
+        self.at_sale_price_aal.with_user(self.sale_user).unit_amount = 2
+
+        self.assertEqual(self.at_sale_price_aal.so_line.qty_delivered, 2)

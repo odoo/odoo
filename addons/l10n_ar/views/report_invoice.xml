@@ -3,7 +3,7 @@
 
     <!-- this header can be used on any Argentinean report, to be useful some variables should be passed -->
     <template id="custom_header">
-        <div class="mb-3">
+        <div class="mb-3" data-report-margin-top="42" data-report-header-spacing="42">
             <div class="row mb-2">
                 <div name="left-upper-side" class="col-5" t-if="not pre_printed_report">
                     <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="max-height: 65px;" alt="Logo"/>
@@ -13,7 +13,10 @@
                         <h1 style="line-height: 35px;">
                             <strong><span t-out="not pre_printed_report and document_letter or '&#160;'"/></strong>
                         </h1>
-                        <span style="font-size: x-small;" t-out="not pre_printed_report and document_legend or '&#160;'"/>
+                        <span
+                            class="small"
+                            t-out="not pre_printed_report and document_legend or '&#160;'"
+                        />
                     </span>
                 </div>
                 <div name="right-upper-side" class="col-5 text-end" style="padding-left: 0px;" t-if="not pre_printed_report">
@@ -25,7 +28,7 @@
 
                 </div>
             </div>
-            <div class="row">
+            <div class="row small">
                 <div class="col-6" style="padding-right: 0px;">
                     <t t-if="not pre_printed_report">
                         <!-- (1) Nombre de Fantasia -->
@@ -103,8 +106,11 @@
         <!-- remove default partner address -->
         <t t-set="address" position="replace"/>
 
-        <!-- remove default document title -->
-        <xpath expr="//t[@t-set='layout_document_title']" position="replace"/>
+        <!-- remove default document title. Header element necessary for wkhtmltopdf to split-->
+        <!-- PDFs generated in batch. Unnecessary once papermuncher is fully integrated.-->
+        <xpath expr="//t[@t-set='layout_document_title']" position="replace">
+            <h3 style="line-height: 0px; margin: 0; padding: 0; color: transparent;" t-out="o.name"/>
+        </xpath>
 
         <!-- NCM column for fiscal bond -->
         <th name="th_description" position="after">
@@ -196,8 +202,10 @@
                     <strong>VAT Cond: </strong><span t-field="o.partner_id.l10n_ar_afip_responsibility_type_id"/>
 
                     <!-- (17) CUIT -->
-                    <t t-if="o.partner_id.vat and o.partner_id.l10n_latam_identification_type_id and o.partner_id.l10n_latam_identification_type_id.l10n_ar_afip_code != '99'">
-                        <br/><strong><t t-out="o.partner_id.l10n_latam_identification_type_id.name or o.company_id.account_fiscal_country_id.vat_label" id="inv_tax_id_label"/>:</strong> <span t-out="o.partner_id.l10n_ar_formatted_vat if o.partner_id.l10n_ar_vat else o.partner_id.vat"/>
+                    <t t-if="o.partner_id.l10n_ar_afip_code and o.partner_id.l10n_ar_afip_code != '99'">
+                        <t t-set="ar_doc_vals" t-value="o.partner_id._get_preferred_legal_entity_identifier_vals()"/>
+                        <t t-set="ar_doc_label" t-value="ar_doc_vals.get('label') or o.company_id.account_fiscal_country_id.vat_label"/>
+                        <br/><strong><t t-out="ar_doc_label" id="inv_tax_id_label"/>:</strong> <span t-out="o.partner_id.l10n_ar_formatted_vat or ar_doc_vals.get('value', '')"/>
                     </t>
 
                 </div>

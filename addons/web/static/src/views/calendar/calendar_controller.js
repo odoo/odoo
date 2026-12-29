@@ -4,6 +4,7 @@ import {
 } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { useBus, useOwnedDialogs, useService } from "@web/core/utils/hooks";
+import { usePopover } from "@web/core/popover/popover_hook";
 import { Layout } from "@web/search/layout";
 import { useModelWithSampleData } from "@web/model/model";
 import { FormViewDialog } from "@web/views/view_dialogs/form_view_dialog";
@@ -20,8 +21,11 @@ import { standardViewProps } from "@web/views/standard_view_props";
 import { MultiSelectionButtons } from "@web/views/view_components/multi_selection_buttons";
 import { getLocalYearAndWeek } from "@web/core/l10n/dates";
 
-import { Component, proxy, t, useProps } from "@odoo/owl";
-import { hasTouch } from "@web/core/browser/feature_detection";
+import { Component, proxy, t, useProps, useScope } from "@odoo/owl";
+import { hasTouch, isMobileOS } from "@web/core/browser/feature_detection";
+import { addFieldDependencies, extractFieldsFromArchInfo } from "@web/model/relational_model/utils";
+import { omit } from "@web/core/utils/objects";
+import { Domain } from "@web/core/domain";
 
 const { DateTime } = luxon;
 
@@ -66,29 +70,35 @@ export class CalendarController extends Component {
     });
 
     setup() {
+        this.scope = useScope();
         this.action = useService("action");
         this.orm = useService("orm");
         this.displayDialog = useUniqueDialog();
         this.uiService = useService("ui");
 
-        this.model = useModelWithSampleData(this.props.Model, this.modelParams);
+        this.model = useModelWithSampleData(this.props.Model, this.modelParams, {
+            getBannerDomain: (model, params) => {
+                const range = model.computeRange(model.computeNextMeta(params));
+                return Domain.and([params.domain, model.computeRangeDomain({ range })]).toList();
+            },
+        });
 
         useSetupAction({
             getLocalState: () => this.model.exportedState,
         });
         this.keyExpandSidebar = `calendar_sidepanel_expanded,${this.env.config.viewId},${this.env.config.actionId}`;
-        const localSidePanelExpanded = browser.localStorage.getItem(this.keyExpandSidebar);
         this.state = proxy({
             isWeekendVisible:
                 browser.localStorage.getItem("calendar.isWeekendVisible") != null
                     ? JSON.parse(browser.localStorage.getItem("calendar.isWeekendVisible"))
                     : true,
-            sidePanelExpanded:
-                !this.uiService.isSmall &&
-                Boolean(localSidePanelExpanded != null ? JSON.parse(localSidePanelExpanded) : true),
         });
 
         this.searchBarToggler = useSearchBarToggler();
+        this.filtersBottomSheet = usePopover(this.constructor.components.CalendarSidePanel, {
+            useBottomSheet: true,
+            class: "px-0",
+        });
 
         this._baseRendererProps = {
             createRecord: this.createRecord.bind(this),
@@ -101,14 +111,25 @@ export class CalendarController extends Component {
     }
 
     get modelParams() {
+        // extract fields from schedulecard and force display_name: it is used as title
+        // when dragging the records and when opening them in a dialog
+        const { schedulecardArchInfo } = this.props.archInfo;
+        const { activeFields, fields } = extractFieldsFromArchInfo(
+            schedulecardArchInfo,
+            this.props.fields
+        );
+        addFieldDependencies(activeFields, fields, [{ name: "display_name", type: "char" }]);
+        const schedulecard = { archInfo: schedulecardArchInfo, activeFields, fields };
+
         return {
-            ...this.props.archInfo,
+            ...omit(this.props.archInfo, "schedulecardArchInfo"),
             canScheduleEvents: this.canScheduleEvents,
             resModel: this.props.resModel,
             domain: this.props.domain,
             fields: this.props.fields,
             date: this.props.state?.date,
             loadSurroundings: hasTouch(),
+            schedulecard,
         };
     }
 
@@ -162,9 +183,13 @@ export class CalendarController extends Component {
     get weekHeader() {
         const { start, end } = this.model.visibleRange;
         if (start.year != end.year) {
-            return `${start.toFormat("MMMM")} ${start.year} - ${end.toFormat("MMMM")} ${end.year}`;
+            return `${start.toFormat(isMobileOS() ? "MMM" : "MMMM")} ${start.year} - ${end.toFormat(
+                isMobileOS() ? "MMM" : "MMMM"
+            )} ${end.year}`;
         } else if (start.month != end.month) {
-            return `${start.toFormat("MMMM")} - ${end.toFormat("MMMM")} ${start.year}`;
+            return isMobileOS()
+                ? `${start.toFormat("MMM")}-${end.toFormat("MMM")} ${start.year}`
+                : `${start.toFormat("MMMM")} - ${end.toFormat("MMMM")} ${start.year}`;
         }
         return `${start.toFormat("MMMM")} ${start.year}`;
     }
@@ -185,60 +210,41 @@ export class CalendarController extends Component {
         };
     }
 
-    get mobileFilterPanelProps() {
-        return {
-            model: this.model,
-            sidePanelShown: this.state.sidePanelExpanded,
-            toggleSidePanel: () => {
-                this.state.sidePanelExpanded = !this.state.sidePanelExpanded;
-            },
-        };
+    openFiltersBottomSheet(ev) {
+        this.filtersBottomSheet.open(ev.currentTarget, {
+            ...this.sidePanelProps,
+            inBottomSheet: true,
+        });
     }
 
     get sidePanelProps() {
         return {
             model: this.model,
             editRecord: this.editRecord.bind(this),
-            sidePanelExpanded: this.state.sidePanelExpanded,
-            toggleSidePanel: this.toggleSidePanel.bind(this),
+            initialFolded: browser.localStorage.getItem(this.keyExpandSidebar) === "false",
+            onToggle: this.onToggleSidePanel.bind(this),
+            inBottomSheet: false,
         };
     }
 
-    toggleSidePanel() {
-        this.state.sidePanelExpanded = !this.state.sidePanelExpanded;
-        browser.localStorage.setItem(this.keyExpandSidebar, this.state.sidePanelExpanded);
-    }
-
-    get showCalendar() {
-        return !this.uiService.isSmall || !this.state.sidePanelExpanded;
+    onToggleSidePanel(folded) {
+        browser.localStorage.setItem(this.keyExpandSidebar, !folded);
     }
 
     get hasSidePanel() {
         return this.model.showDatePicker || this.model.filterSections.length > 0;
     }
 
-    get sidePanelExpanded() {
-        return this.state.sidePanelExpanded;
+    showFiltersButton() {
+        return this.model.filterSections.some(
+            (section) => section.filters.length || section.canAddFilter
+        );
     }
 
-    get filters() {
-        const res = [];
-        for (const f of this.model.filterSections) {
-            const filter = { label: f.label, active: false };
-            if (f.filters.some((f) => f.active)) {
-                filter.active = true;
-            }
-            res.push(filter);
-        }
-        return res;
-    }
-
-    get toScheduleString() {
-        const { eventsToSchedule } = this.model.data;
-        if (eventsToSchedule.length) {
-            return _t("%s to schedule", eventsToSchedule.length);
-        }
-        return _t("Nothing to schedule");
+    hasActiveFilter() {
+        return this.model.filterSections.some((section) =>
+            section.filters.some((filter) => filter.active)
+        );
     }
 
     get className() {
@@ -313,6 +319,7 @@ export class CalendarController extends Component {
             viewId: this.model.quickCreateFormViewId,
             title: _t("New Event"),
             context,
+            onRecordSaved: () => this.model.load(),
         };
     }
 
@@ -359,9 +366,16 @@ export class CalendarController extends Component {
                             ? _t("Open: %s", record.title)
                             : this.editRecordDefaultDisplayText,
                         viewId: this.model.formViewId,
-                        onRecordSaved: () => this.model.load(),
                     },
-                    { onClose: () => resolve() }
+                    {
+                        onClose: async () => {
+                            await Promise.resolve();
+                            if (!this.scope.isDestroyed()) {
+                                await this.model.load();
+                            }
+                            resolve();
+                        },
+                    }
                 );
             });
         } else {
@@ -424,7 +438,7 @@ export class CalendarController extends Component {
     getSelectedRecordIds(selectedCells) {
         const ids = [];
         for (const element of selectedCells) {
-            for (const event of [...element.querySelectorAll(".fc-event")]) {
+            for (const event of [...element.querySelectorAll(".o_calendar_event")]) {
                 ids.push(parseInt(event.dataset.eventId, 10));
             }
         }

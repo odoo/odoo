@@ -8,6 +8,10 @@ declare module "models" {
         isSubjectThreadName: Readonly<boolean>;
         notifyAlreadySent: () => void;
         send: () => Promise<void>;
-        textContent: string|unknown;
+        textContent: string;
+    }
+    export interface Thread {
+        fetchThreadData: (requestList: string[]) => Promise<void>;
+        fullComposerCloseRequestList: Readonly<string[]>;
     }
 }

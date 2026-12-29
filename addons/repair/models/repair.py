@@ -5,7 +5,7 @@ from random import randint
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools import float_compare
+from odoo.tools import OrderedSet, float_compare
 from odoo.tools.misc import format_date, unique
 
 MAP_REPAIR_TO_PICKING_LOCATIONS = {
@@ -42,14 +42,12 @@ class RepairOrder(models.Model):
     state = fields.Selection([
         ('draft', 'New'),
         ('confirmed', 'Confirmed'),
-        ('under_repair', 'Under Repair'),
-        ('done', 'Repaired'),
+        ('done', 'Done'),
         ('cancel', 'Cancelled')], string='Status',
         copy=False, default='draft', readonly=True, tracking=True, index=True,
         help="* The \'New\' status is used when a user is encoding a new and unconfirmed repair order.\n"
              "* The \'Confirmed\' status is used when a user confirms the repair order.\n"
-             "* The \'Under Repair\' status is used when the repair is ongoing.\n"
-             "* The \'Repaired\' status is set when repairing is completed.\n"
+             "* The \'Done\' status is set when repairing is completed.\n"
              "* The \'Cancelled\' status is used when user cancel repair order.")
     priority = fields.Selection([('0', 'Normal'), ('1', 'Urgent')], default='0', string="Priority")
     partner_id = fields.Many2one(
@@ -83,19 +81,19 @@ class RepairOrder(models.Model):
         copy=False, readonly=True, check_company=True)
     product_id = fields.Many2one(
         'product.product', string='Product to Repair',
-        domain="[('type', '=', 'consu'), '|', ('company_id', '=', company_id), ('company_id', '=', False), '|', ('id', 'in', picking_product_ids), ('id', '=?', picking_product_id)]",
+        ui_domain="[('type', '=', 'consu'), '|', ('company_id', '=', company_id), ('company_id', '=', False), '|', ('id', 'in', picking_product_ids), ('id', '=?', picking_product_id)]",
         check_company=True, index='btree_not_null')
     product_qty = fields.Float(
         'Product Quantity', compute='_compute_product_qty', readonly=False, store=True,
         default=1.0, digits='Product Unit')
     allowed_uom_ids = fields.Many2many('uom.uom', compute='_compute_allowed_uom_ids')
     uom_id = fields.Many2one(
-        'uom.uom', 'Unit', domain="[('id', 'in', allowed_uom_ids)]",
+        'uom.uom', 'Unit', ui_domain="[('id', 'in', allowed_uom_ids)]",
         compute='_compute_uom_id', store=True, precompute=True, readonly=False)
     lot_id = fields.Many2one(
         'stock.lot', 'Lot/Serial',
         compute="_compute_lot_id", store=True, index='btree_not_null',
-        domain="[('id', 'in', allowed_lot_ids)]", check_company=True,
+        ui_domain="[('id', 'in', allowed_lot_ids)]", check_company=True,
         help="Products repaired are all belonging to this lot")
     tracking = fields.Selection(string='Product Tracking', related="product_id.tracking", readonly=False)
 
@@ -104,7 +102,7 @@ class RepairOrder(models.Model):
         'stock.picking.type', 'Operation Type', copy=True, readonly=False,
         compute='_compute_picking_type_id', store=True,
         default=_default_picking_type_id,
-        domain="[('code', '=', 'repair_operation'), ('company_id', '=', company_id)]",
+        ui_domain="[('code', '=', 'repair_operation'), ('company_id', '=', company_id)]",
         required=True, precompute=True, check_company=True, index=True)
     reference_ids = fields.Many2many(
         'stock.reference', 'stock_reference_repair_rel',
@@ -183,7 +181,7 @@ class RepairOrder(models.Model):
     # Return Binding
     picking_id = fields.Many2one(
         'stock.picking', 'Transfer', check_company=True, index='btree_not_null',
-        domain="[('product_id', '=?', product_id)]",
+        ui_domain="[('product_id', '=?', product_id)]",
         copy=False, help="Transfer from which the product to be repaired is picked")
     picking_product_ids = fields.One2many('product.product', compute='_compute_picking_product_ids')
     picking_product_id = fields.Many2one(related="picking_id.product_id")
@@ -204,6 +202,11 @@ class RepairOrder(models.Model):
         help='Technical field to check when we can reserve quantities')
     picking_type_visible = fields.Boolean(compute='_compute_picking_type_visible')
     can_create_sale_or_invoice = fields.Boolean(compute='_compute_can_create_sale_or_invoice')
+    validate_button_style = fields.Selection([
+        ('primary', 'Primary'),
+        ('secondary', 'Secondary'),
+        ('invisible', 'Invisible'),
+    ], compute='_compute_validate_button_style')
 
     def _compute_picking_type_visible(self):
         repair_type_by_company = dict(self.env['stock.picking.type']._read_group([
@@ -319,7 +322,7 @@ class RepairOrder(models.Model):
 
     @api.depends('state', 'schedule_date', 'move_ids', 'move_ids.forecast_availability', 'move_ids.forecast_expected_date')
     def _compute_parts_availability(self):
-        repairs = self.filtered(lambda ro: ro.state in ('confirmed', 'under_repair'))
+        repairs = self.filtered(lambda ro: ro.state == 'confirmed')
         repairs.parts_availability_state = 'available'
         repairs.parts_availability = _('Available')
 
@@ -368,17 +371,27 @@ class RepairOrder(models.Model):
     def _compute_unreserve_visible(self):
         for repair in self:
             repair.unreserve_visible = (
-                repair.state not in ('draft', 'done', 'cancel') and
+                repair.state == 'confirmed' and
                 any(repair.move_ids.move_line_ids.mapped('quantity_product_uom'))
             )
             repair.reserve_visible = (
-                repair.state in ('confirmed', 'under_repair') and
+                repair.state == 'confirmed' and
                 any(not move.picked and move.product_uom_qty and move.state in ['confirmed', 'partially_available'] for move in repair.move_ids)
             )
 
     @api.depends('sale_order_id.invoice_ids')
     def _compute_invoice_ids(self):
         self.invoice_ids |= self.sale_order_id.invoice_ids
+
+    @api.depends('state')
+    def _compute_validate_button_style(self):
+        for repair in self:
+            if repair.state in ('cancel', 'done', 'draft'):
+                repair.validate_button_style = 'invisible'
+            elif repair.state == 'confirmed':
+                repair.validate_button_style = 'primary'
+            else:
+                repair.validate_button_style = 'secondary'
 
     def _search_date_category(self, operator, value):
         if operator != 'in':
@@ -430,7 +443,7 @@ class RepairOrder(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
-        moves_to_reassign = self.env['stock.move']
+        repair_ids_to_reassign = OrderedSet()
         if vals.get('picking_type_id'):
             picking_type = self.env['stock.picking.type'].browse(vals.get('picking_type_id'))
             for repair in self:
@@ -438,7 +451,7 @@ class RepairOrder(models.Model):
                     continue
                 if picking_type != repair.picking_type_id:
                     repair.name = picking_type.sequence_id.next_by_id()
-                    moves_to_reassign |= repair.move_ids
+                    repair_ids_to_reassign.add(repair.id)
         res = super().write(vals)
         if 'product_id' in vals and self.tracking == 'serial':
             self.write({'product_qty': 1.0})
@@ -452,6 +465,7 @@ class RepairOrder(models.Model):
             if 'under_warranty' in vals:
                 repair._update_sale_order_line_price()
                 repair._update_invoice_line_price()
+        moves_to_reassign = self.browse(repair_ids_to_reassign).move_ids
         if moves_to_reassign:
             moves_to_reassign._do_unreserve()
             moves_to_reassign = moves_to_reassign._filtered_for_assign()
@@ -529,7 +543,7 @@ class RepairOrder(models.Model):
     def action_repair_done(self):
         """ Creates stock move for final product of repair order.
         Writes move_id and move_ids state to 'done'.
-        Writes repair order state to 'Repaired'.
+        Writes repair order state to 'Done'.
         @return: True
         """
 
@@ -609,8 +623,8 @@ class RepairOrder(models.Model):
         """ Checks before action_repair_done.
         @return: True
         """
-        if self.filtered(lambda repair: repair.state != 'under_repair'):
-            raise UserError(_("Repair must be under repair in order to end reparation."))
+        if self.filtered(lambda repair: repair.state != 'confirmed'):
+            raise UserError(_("Repair must be confirmed in order to end reparation."))
         if moves := self.move_ids.filtered(lambda move: move.quantity != move.product_uom_qty):
             ctx = self.env.context.copy()
             lines = []
@@ -627,13 +641,6 @@ class RepairOrder(models.Model):
             action['context'] = ctx
             return action
         return self.action_repair_done()
-
-    def action_repair_start(self):
-        """ Writes repair order state to 'Under Repair'
-        """
-        if self.filtered(lambda repair: repair.state != 'confirmed'):
-            self._action_repair_confirm()
-        return self.write({'state': 'under_repair'})
 
     def action_unreserve(self):
         return self.move_ids.filtered(lambda m: m.state in ('assigned', 'partially_available'))._do_unreserve()
@@ -757,6 +764,16 @@ class RepairOrder(models.Model):
         self.repair_service_line_ids._create_repair_sale_order_line()
         return sale_orders
 
+    def _add_reference(self, references):
+        """ link the given references to the list of references. """
+        self.ensure_one()
+        self.reference_ids = [Command.link(reference.id) for reference in references]
+
+    def _remove_reference(self, references):
+        """ remove the given references from the list of references. """
+        self.ensure_one()
+        self.reference_ids = [Command.unlink(reference.id) for reference in references]
+
     # -------------------------------------------------------------------------
     # CATALOG
     # -------------------------------------------------------------------------
@@ -790,6 +807,9 @@ class RepairOrder(models.Model):
             'location_dest_id': self.location_dest_id.id,
             'repair_line_type': 'add',
         }
+
+    def _show_prices(self) -> bool:
+        return False
 
     # ------------------------------------------------------------
     # MAIL.THREAD

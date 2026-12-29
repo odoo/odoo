@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from freezegun import freeze_time
 
+from odoo.exceptions import UserError
 from odoo.tests import common, new_test_user
 
 
@@ -55,6 +56,7 @@ class TestHrEmployeeHomeworking(common.TransactionCase):
         "2025-07-09 ==> Wednesday"
         self.assertEqual(self.employee_1.work_location_name, "Home")
         self.assertEqual(self.employee_1.work_location_type, "home")
+        self.assertEqual(self.employee_1.hr_icon_display, 'presence_home')
 
         self.env['hr.employee.location'].create({
             'work_location_id': self.work_office_1.id,
@@ -64,6 +66,11 @@ class TestHrEmployeeHomeworking(common.TransactionCase):
         self.employee_1._compute_exceptional_location_id()
         self.assertEqual(self.employee_1.work_location_name, "Office 1")
         self.assertEqual(self.employee_1.work_location_type, "office")
+        self.assertEqual(self.employee_1.hr_icon_display, 'presence_office')
+
+        self.work_office_1.location_type = 'other'
+        self.assertEqual(self.employee_1.work_location_type, 'other')
+        self.assertEqual(self.employee_1.hr_icon_display, 'presence_other')
 
     @freeze_time("2025-07-09")
     def test_change_current_work_location(self):
@@ -79,3 +86,28 @@ class TestHrEmployeeHomeworking(common.TransactionCase):
         test_user = new_test_user(self.env, login='test_user', groups='base.group_user', name='testuser')
         test_user.action_create_employee()
         test_user.with_user(test_user).monday_location_id = self.work_office_1
+
+    @freeze_time('2025-07-09')
+    def test_presence_icon_follows_work_location_type(self):
+        for location_type in ('home', 'office', 'other'):
+            with self.subTest(location_type=location_type):
+                self.work_home.location_type = location_type
+                self.assertEqual(self.employee_1.work_location_type, location_type)
+                self.assertEqual(self.employee_1.hr_icon_display, f'presence_{location_type}')
+
+        self.employee_1.wednesday_location_id = False
+        self.assertFalse(self.employee_1.work_location_type)
+        self.assertEqual(self.employee_1.hr_icon_display, f'presence_{self.employee_1.hr_presence_state}')
+
+    def test_cannot_delete_location_used_by_employee(self):
+        """A work location used by an employee on some days only can't be deleted."""
+        with self.assertRaises(UserError):
+            self.work_office_1.unlink()
+        self.assertEqual(self.employee_1.tuesday_location_id, self.work_office_1)
+
+        unused_location = self.env['hr.work.location'].create({
+            'name': "Unused Office",
+            'address_id': self.env.ref('base.main_partner').id,
+        })
+        unused_location.unlink()
+        self.assertFalse(unused_location.exists())

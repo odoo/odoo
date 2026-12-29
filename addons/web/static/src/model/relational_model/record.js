@@ -3,7 +3,7 @@ import { serializeDate, serializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { ConnectionLostError, RPCError } from "@web/core/network/rpc";
 import { evaluateBooleanExpr } from "@web/core/py_js/py";
-import { pick } from "@web/core/utils/objects";
+import { omit, pick } from "@web/core/utils/objects";
 import { DataPoint } from "./datapoint";
 import { FetchRecordError } from "./errors";
 import { Operation } from "./operation";
@@ -41,6 +41,7 @@ export class Record extends DataPoint {
 
     /**
      * @type {typeof DataPoint.prototype.setup<{
+     *  group?: import("./group").Group;
      *  manuallyAdded?: boolean;
      *  onUpdate?: () => unknown;
      *  parentRecord?: Record;
@@ -48,6 +49,8 @@ export class Record extends DataPoint {
      * }>}
      */
     setup(_config, data, options = {}) {
+        /** set only when the record comes from a grouped list */
+        this.group = options.group;
         this._manuallyAdded = options.manuallyAdded === true;
         this._onUpdate = options.onUpdate || (() => {});
         this._parentRecord = options.parentRecord;
@@ -107,8 +110,11 @@ export class Record extends DataPoint {
         }
         if (!keepChanges) {
             this._changes = markRaw({});
+            this.dirty = false;
+            this._savePoint = undefined;
+            this._userChangedFields = markRaw(new Set());
+            this._pendingOnchangeFields = markRaw(new Set());
         }
-        this.dirty = false;
         this.data = { ...this._values, ...this._changes };
         this._setEvalContext();
         this._initialTextValues = { ...this._textValues };
@@ -117,7 +123,6 @@ export class Record extends DataPoint {
         if (!this.isNew && this.isInEdition && !this._parentRecord) {
             this._checkValidity();
         }
-        this._savePoint = undefined;
     }
 
     // -------------------------------------------------------------------------
@@ -210,22 +215,26 @@ export class Record extends DataPoint {
             if (!unlinked) {
                 return false;
             }
-            const resIds = this.resIds.slice();
-            const index = resIds.indexOf(this.resId);
-            resIds.splice(index, 1);
-            const resId = resIds[Math.min(index, resIds.length - 1)] || false;
-            if (resId) {
-                await this.model.load({ resId, resIds });
-            } else {
-                this.model._updateConfig(this.config, { resId: false }, { reload: false });
-                this.dirty = false;
-                this._changes = markRaw({});
-                this._values = markRaw(this._parseServerValues(this._getDefaultValues()));
-                this._textValues = markRaw({});
-                this.data = { ...this._values };
-                this._setEvalContext();
-            }
+            await this._loadNextOrReset();
         });
+    }
+
+    async _loadNextOrReset() {
+        const resIds = this.resIds.slice();
+        const index = resIds.indexOf(this.resId);
+        resIds.splice(index, 1);
+        const resId = resIds[Math.min(index, resIds.length - 1)] || false;
+        if (resId) {
+            await this.model.load({ resId, resIds });
+        } else {
+            this.model._updateConfig(this.config, { resId: false }, { reload: false });
+            this.dirty = false;
+            this._changes = markRaw({});
+            this._values = markRaw(this._parseServerValues(this._getDefaultValues()));
+            this._textValues = markRaw({});
+            this.data = { ...this._values };
+            this._setEvalContext();
+        }
     }
 
     async discard() {
@@ -272,11 +281,42 @@ export class Record extends DataPoint {
         return this._invalidFields.has(fieldName);
     }
 
+    /**
+     * @param {string} fieldName
+     */
+    isFieldTranslatable(fieldName) {
+        return this.model.allowTranslate && !!this.fields[fieldName].translate;
+    }
+
     load() {
         if (arguments.length > 0) {
             throw new Error("Record.load() does not accept arguments");
         }
         return this.model.mutex.exec(() => this._load());
+    }
+
+    /**
+     * Only reload if the record exists, and keep potential pending changes.
+     *
+     * @returns {Promise}
+     */
+    async safeLoad() {
+        if (this.resId) {
+            if (arguments.length > 0) {
+                throw new Error("Record.safeLoad() does not accept arguments");
+            }
+            return this.model.mutex.exec(() => this._load({}, { keepChanges: true }));
+        }
+    }
+
+    /**
+     * Only save if the record is a main record, do not save if it is a one2many
+     * record.
+     *
+     * @returns {Promise<boolean>}
+     */
+    async safeSave() {
+        return !!this._parentRecord || (await this.save());
     }
 
     /**
@@ -375,7 +415,7 @@ export class Record extends DataPoint {
             scheduledORM = Object.values(this.model.offlinePlugin._ormToSync()).find(
                 (s) =>
                     s.value.extras?.actionId === this.model.env.config.actionId &&
-                    s.value.method === "web_save" && // Only web_save changes are applied
+                    s.value.method === "web_save_offline" &&
                     s.value.extras.viewType === "form" && // Only changes made on a view form are applied
                     s.value.args[0]?.[0] === this.resId
             );
@@ -386,8 +426,15 @@ export class Record extends DataPoint {
                 this._parseOfflineValues(scheduledORM.value.extras.changes)
             );
             this._offlineTimeStamp = scheduledORM.value.extras.timeStamp;
-            return this.update(this._offlineChanges);
+            const changedFields = scheduledORM.value.kwargs.changed_fields;
+            return this.update(this._offlineChanges).then(() => {
+                this._userChangedFields = markRaw(new Set(changedFields));
+            });
         }
+    }
+
+    runPendingOnchanges() {
+        return this.model.mutex.exec(() => this._runPendingOnchanges());
     }
 
     // -------------------------------------------------------------------------
@@ -399,6 +446,7 @@ export class Record extends DataPoint {
             dirty: this.dirty,
             textValues: { ...this._textValues },
             changes: { ...this._changes },
+            userChanges: new Set(this._userChangedFields),
         });
         for (const fieldName in this._changes) {
             if (["one2many", "many2many"].includes(this.fields[fieldName].type)) {
@@ -411,6 +459,7 @@ export class Record extends DataPoint {
         // We need to generate the undo function before applying the changes
         const initialTextValues = { ...this._textValues };
         const initialChanges = { ...this._changes };
+        const initialUserChanges = new Set(this._userChangedFields);
         const initialData = { ...toRaw(this.data) };
         const invalidFields = [...toRaw(this._invalidFields)];
         const undoChanges = () => {
@@ -419,6 +468,7 @@ export class Record extends DataPoint {
             }
             Object.assign(this.data, initialData);
             this._changes = markRaw(initialChanges);
+            this._userChangedFields = markRaw(initialUserChanges);
             Object.assign(this._textValues, initialTextValues);
             this._setEvalContext();
         };
@@ -430,6 +480,7 @@ export class Record extends DataPoint {
                 change = change.compute(this.data[fieldName]);
             }
             this._changes[fieldName] = change;
+            this._userChangedFields.add(fieldName);
             this.data[fieldName] = change;
             if (this.fields[fieldName].type === "html") {
                 this._textValues[fieldName] = change === false ? false : change.toString();
@@ -442,6 +493,7 @@ export class Record extends DataPoint {
         const parsedChanges = this._parseServerValues(serverChanges, { currentValues: this.data });
         for (const fieldName in parsedChanges) {
             this._changes[fieldName] = parsedChanges[fieldName];
+            this._userChangedFields.delete(fieldName);
             this.data[fieldName] = parsedChanges[fieldName];
         }
         Object.assign(this._textValues, this._getTextValues(serverChanges));
@@ -457,12 +509,7 @@ export class Record extends DataPoint {
 
     _applyDefaultValues() {
         const fieldNames = this.fieldNames.filter((fieldName) => !(fieldName in this.data));
-        const defaultValues = this._getDefaultValues(fieldNames);
-        if (this.isNew) {
-            this._applyChanges({}, defaultValues);
-        } else {
-            this._applyValues(defaultValues);
-        }
+        this._applyValues(this._getDefaultValues(fieldNames));
     }
 
     _applyValues(values) {
@@ -717,13 +764,16 @@ export class Record extends DataPoint {
                 this._changes[fieldName]._discard();
             }
         }
+        this._pendingOnchangeFields = markRaw(new Set());
         if (this._savePoint) {
             this.dirty = this._savePoint.dirty;
             this._changes = markRaw({ ...this._savePoint.changes });
+            this._userChangedFields = markRaw(new Set(this._savePoint.userChanges));
             this._textValues = markRaw({ ...this._savePoint.textValues });
         } else {
             this.dirty = false;
             this._changes = markRaw({});
+            this._userChangedFields = markRaw(new Set());
             this._textValues = markRaw({ ...this._initialTextValues });
         }
         this.data = { ...this._values, ...this._changes };
@@ -789,6 +839,7 @@ export class Record extends DataPoint {
         for (const [fieldName, value] of Object.entries(values)) {
             const field = this.fields[fieldName];
             switch (field.type) {
+                case "one2many":
                 case "many2many": {
                     if (value) {
                         result[fieldName] = {};
@@ -806,6 +857,15 @@ export class Record extends DataPoint {
                 }
                 case "many2one": {
                     result[fieldName] = value;
+                    break;
+                }
+                case "reference": {
+                    result[fieldName] = value
+                        ? {
+                              id: { id: value.resId, model: value.resModel },
+                              display_name: value.displayName,
+                          }
+                        : false;
                     break;
                 }
                 default:
@@ -915,7 +975,7 @@ export class Record extends DataPoint {
         return required ? evaluateBooleanExpr(required, this.evalContextWithVirtualIds) : false;
     }
 
-    async _load(nextConfig = {}) {
+    async _load(nextConfig = {}, options = {}) {
         if ("resId" in nextConfig && this.resId) {
             throw new Error("Cannot change resId of a record");
         }
@@ -924,7 +984,7 @@ export class Record extends DataPoint {
                 if (this.resId) {
                     this.model._updateSimilarRecords(this, values);
                 }
-                this._setData(values);
+                this._setData(values, { keepChanges: options.keepChanges });
             },
         });
     }
@@ -1058,11 +1118,12 @@ export class Record extends DataPoint {
         for (const [fieldName, value] of Object.entries(changes)) {
             const field = this.fields[fieldName];
             switch (field.type) {
+                case "one2many":
                 case "many2many":
                     result[fieldName] = value ? value.commands : false;
                     break;
                 default:
-                    result[fieldName] = parseServerValue(field.type, value);
+                    result[fieldName] = parseServerValue(field, value);
             }
         }
         return result;
@@ -1206,7 +1267,7 @@ export class Record extends DataPoint {
         this._activeFieldsToRestore = undefined;
     }
 
-    async _save({ reload = true, onError, nextId } = {}) {
+    async _save({ reload = true, onError, nextId, canSaveOffline = true } = {}) {
         if (this.model._closeUrgentSaveNotification) {
             this.model._closeUrgentSaveNotification();
         }
@@ -1216,6 +1277,13 @@ export class Record extends DataPoint {
                 throw new Error("Cannot set nextId on a new record");
             }
             reload = true;
+        }
+        if (
+            this._pendingOnchangeFields.size &&
+            !this.model._urgentSave &&
+            !this.model.offlinePlugin.isOffline()
+        ) {
+            await this._runPendingOnchanges();
         }
         // before saving, abandon new invalid, untouched records in x2manys
         for (const fieldName in this.activeFields) {
@@ -1322,7 +1390,7 @@ export class Record extends DataPoint {
                 kwargs
             );
         } catch (e) {
-            if (e instanceof ConnectionLostError) {
+            if (e instanceof ConnectionLostError && canSaveOffline) {
                 return this._offlineSave();
             }
             if (onError && e instanceof RPCError) {
@@ -1337,7 +1405,16 @@ export class Record extends DataPoint {
             throw e;
         }
         if (reload && !records.length) {
-            throw new FetchRecordError([nextId || this.resId]);
+            await this.model.hooks.onRecordSaved(this, changes);
+            if (nextId) {
+                throw new FetchRecordError([nextId]);
+            }
+            if (this.config.isRoot) {
+                await this._loadNextOrReset();
+            } else {
+                await this.model.load();
+            }
+            return false;
         }
         if (creation) {
             const resId = records[0].id;
@@ -1357,15 +1434,15 @@ export class Record extends DataPoint {
             }
             this._setData(records[0], { orderBys });
         } else {
-            this._commitSave(records);
+            this._commitSave(records[0]);
         }
         return true;
     }
 
-    _commitSave(records) {
+    _commitSave(record) {
         this._values = markRaw({ ...this._values, ...this._changes });
-        if ("id" in this.activeFields && records) {
-            this._values.id = records[0].id;
+        if ("id" in this.activeFields && record) {
+            this._values.id = record.id;
         }
         for (const fieldName in this.activeFields) {
             const field = this.fields[fieldName];
@@ -1374,6 +1451,8 @@ export class Record extends DataPoint {
             }
         }
         this._changes = markRaw({});
+        this._userChangedFields = markRaw(new Set());
+        this._pendingOnchangeFields = markRaw(new Set());
         this.data = { ...this._values };
         this.dirty = false;
     }
@@ -1382,13 +1461,31 @@ export class Record extends DataPoint {
         this._offlineChanges = markRaw({ ...(this._offlineChanges || {}), ...this._changes });
         const offlineChanges = this._getChanges(this._offlineChanges);
         delete offlineChanges.id; // id never changes, and should not be written
+        const userChangedFields = this._userChangedFields;
+        const pendingOnchanges = this._pendingOnchangeFields;
 
         this._offlineTimeStamp = this._offlineTimeStamp || Date.now();
         this._offlineId = this.model.offlinePlugin.scheduleORM(
             this.resModel,
-            "web_save",
+            "web_save_offline",
             [this.resId ? [this.resId] : [], offlineChanges],
-            { context: this.context, specification: {} }, //Here for the kwargs we don't need the specification or the next_id
+            {
+                context: this.context,
+                onchange_fields: [...pendingOnchanges],
+                vals_w_readonly: pendingOnchanges.size
+                    ? this._getChanges(this._offlineChanges, { withReadonly: true })
+                    : {},
+                onchange_spec: pendingOnchanges.size
+                    ? getFieldsSpec(this.activeFields, this.fields, this.evalContext, {
+                          withInvisible: true,
+                      })
+                    : {},
+                changed_fields: [...userChangedFields],
+                fields_to_save: Object.keys(this.activeFields).filter(
+                    (fieldName) =>
+                        !this._isReadonly(fieldName) || this.activeFields[fieldName].forceSave
+                ),
+            },
             {
                 id: this._offlineId,
                 extras: {
@@ -1404,6 +1501,8 @@ export class Record extends DataPoint {
         );
 
         this._commitSave();
+        this._userChangedFields = userChangedFields;
+        this._pendingOnchangeFields = pendingOnchanges;
         return true;
     }
     /**
@@ -1504,6 +1603,21 @@ export class Record extends DataPoint {
         }
     }
 
+    async _runPendingOnchanges() {
+        const fieldNames = [...this._pendingOnchangeFields].filter(
+            (fieldName) => fieldName in this._changes
+        );
+        if (!fieldNames.length) {
+            return;
+        }
+        const values = await this._getOnchangeValues(pick(this._changes, ...fieldNames));
+        if (values) {
+            this._applyChanges({}, omit(values, ...this._userChangedFields));
+            await this._onUpdate({});
+            await this.model.hooks.onRecordChanged(this, this._getChanges());
+        }
+    }
+
     async _getOnchangeValues(changes) {
         for (const fieldName in changes) {
             if (changes[fieldName] instanceof Operation) {
@@ -1531,12 +1645,18 @@ export class Record extends DataPoint {
                 localChanges[this.config.relationField].id = this._parentRecord.resId;
             }
         }
+        onChangeFields.forEach((fieldName) => {
+            this._pendingOnchangeFields.delete(fieldName);
+        });
         return this.model._onchange(this.config, {
             changes: localChanges,
             fieldNames: onChangeFields,
             evalContext: toRaw(this.evalContext),
             onError: (e) => {
                 if (e instanceof ConnectionLostError) {
+                    onChangeFields.forEach((fieldName) =>
+                        this._pendingOnchangeFields.add(fieldName)
+                    );
                     return false;
                 }
                 // We apply changes and revert them after to force a render of the Field components

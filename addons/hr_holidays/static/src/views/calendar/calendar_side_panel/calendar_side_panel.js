@@ -1,8 +1,8 @@
 import { CalendarSidePanel } from "@web/views/calendar/calendar_side_panel/calendar_side_panel";
 import { serializeDate, serializeDateTime } from "@web/core/l10n/dates";
 import { Cache } from "@web/core/utils/cache";
-import { useService } from "@web/core/utils/hooks";
-import { asyncComputed, computed, onWillStart } from "@odoo/owl";
+import { useAsyncComputed, useService } from "@web/core/utils/hooks";
+import { computed } from "@odoo/owl";
 
 export class TimeOffCalendarSidePanel extends CalendarSidePanel {
     static components = {
@@ -35,18 +35,15 @@ export class TimeOffCalendarSidePanel extends CalendarSidePanel {
 
         this.currentDateTime = luxon.DateTime.now();
 
-        this.specialDays = asyncComputed(() => this.getSpecialDays());
-        this.holidays = asyncComputed(() => this.getHolidayData(), { initial: [] });
+        this.specialDays = useAsyncComputed(() => this.getSpecialDays());
         this.bankHolidays = computed(() =>
-            this._mapIsoToDatetimes(this.specialDays().bankHolidays || [])
+            this._filterUpcomingOrCurrentMonth(
+                this._mapIsoToDatetimes(this.specialDays().bankHolidays || [])
+            )
         );
         this.mandatoryDays = computed(() =>
             this._mapIsoToDatetimes(this.specialDays().mandatoryDays || [])
         );
-
-        onWillStart(async () => {
-            await Promise.all([this.specialDays.currentPromise(), this.holidays.currentPromise()]);
-        });
     }
 
     _mapIsoToDatetimes(days) {
@@ -55,6 +52,15 @@ export class TimeOffCalendarSidePanel extends CalendarSidePanel {
             day.end = luxon.DateTime.fromISO(day.end);
             return day;
         });
+    }
+
+    // Anchored on the real current date (not the period shown by the calendar), so
+    // browsing to a past period intentionally empties these sections. Shared with
+    // l10n_in_hr_holidays, which patches this class to filter its own holiday list
+    // the same way.
+    _filterUpcomingOrCurrentMonth(days) {
+        const startOfMonth = this.currentDateTime.startOf("month");
+        return days.filter((day) => day.end >= startOfMonth);
     }
 
     fetchSpecialDays(start, end) {
@@ -69,32 +75,6 @@ export class TimeOffCalendarSidePanel extends CalendarSidePanel {
                 context: context,
             }
         );
-    }
-
-    async getHolidayData() {
-        if (!this.uiService.isSmall) {
-            return [];
-        }
-        const promises = [];
-        for (const section of this.props.model.filterSections) {
-            if (section.fieldName !== "work_entry_type_id") {
-                continue;
-            }
-            promises.push(
-                this.orm.call("hr.work.entry.type", "get_allocation_data_request", [], {
-                    context: { from_dashboard: true },
-                })
-            );
-        }
-        const filterData = {};
-        const [data] = await Promise.all(promises);
-        if (!Array.isArray(data)) {
-            return [];
-        }
-        data.forEach((leave) => {
-            filterData[leave[3]] = leave;
-        });
-        return Object.values(filterData);
     }
 
     async getSpecialDays() {

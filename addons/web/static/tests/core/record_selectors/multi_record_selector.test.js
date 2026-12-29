@@ -1,6 +1,6 @@
 import { test, expect } from "@odoo/hoot";
 import { MultiRecordSelector } from "@web/core/record_selectors/multi_record_selector";
-import { Component, proxy, useProps, xml } from "@odoo/owl";
+import { Component, proxy, xml } from "@odoo/owl";
 import {
     contains,
     defineModels,
@@ -36,7 +36,6 @@ async function mountMultiRecordSelector(props) {
     class Parent extends Component {
         static components = { MultiRecordSelector };
         static template = xml`<MultiRecordSelector t-props="this.recordProps" />`;
-        props = useProps();
         setup() {
             this.state = proxy({ resIds: props.resIds });
         }
@@ -295,7 +294,7 @@ test("Can pass domain to search more", async () => {
     await click(".o-autocomplete input");
     await animationFrame();
 
-    await click(".o_multi_record_selector .o_m2o_dropdown_option");
+    await click(".o_m2o_dropdown_option");
     await animationFrame();
 
     expect(".o_data_row").toHaveCount(8, { message: "should contain 8 records" });
@@ -330,7 +329,7 @@ test("Quick search dialog uses 1000 records limit when clicking search more", as
         message: "The name_search should have been called with a limit of 8",
     });
 
-    await click(".o_multi_record_selector .o_m2o_dropdown_option");
+    await click(".o_m2o_dropdown_option");
     await animationFrame();
     expect.verifySteps(["name_search"]);
     expect(searchLimit).toBe(1000, {

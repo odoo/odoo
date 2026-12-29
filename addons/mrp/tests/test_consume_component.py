@@ -49,7 +49,6 @@ class TestConsumeComponentCommon(common.TransactionCase):
         cls.produced_none = cls.env['product.product'].create({
             'name': 'Produced None',
             'is_storable': True,
-            'tracking': 'none',
             'route_ids': [(4, cls.manufacture_route.id, 0)],
         })
 
@@ -66,7 +65,6 @@ class TestConsumeComponentCommon(common.TransactionCase):
         cls.raw_none = cls.env['product.product'].create({
             'name': 'Raw None',
             'is_storable': True,
-            'tracking': 'none',
         })
 
         cls.raws = [cls.raw_none, cls.raw_lot, cls.raw_serial]
@@ -441,6 +439,7 @@ class TestConsumeComponent(TestConsumeComponentCommon):
         self.assertRecordValues(mo.move_raw_ids, [
             {'should_consume_qty': 1.0, 'quantity': 1.0, 'picked': False},
         ])
+        mo.action_start()
         move = self.env['stock.move'].create({
             'product_id': compo2.id,
             'raw_material_production_id': mo.id,
@@ -490,6 +489,7 @@ class TestConsumeComponent(TestConsumeComponentCommon):
             'bom_id': False,
         })
         mo.action_confirm()
+        mo.action_start()
         sn = self.env['stock.lot'].create({'product_id': self.raw_serial.id, 'name': 'SN0013'})
         self.env['stock.quant']._update_available_quantity(self.raw_serial, mo.warehouse_id.lot_stock_id, 1, lot_id=sn)
         mo.action_generate_serial()
@@ -506,4 +506,122 @@ class TestConsumeComponent(TestConsumeComponentCommon):
         mo.button_mark_done()
         self.assertRecordValues(mo.move_raw_ids, [
             {'quantity': 1.0, 'lot_ids': sn.ids, 'state': 'done'},
+        ])
+
+    def test_2_steps_manufacturing_reservation_with_tracked_components(self):
+        """Ensure lot-tracked componnent is correctly picked in production
+        even if production quantity is manually set before validating
+        """
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
+        warehouse.manufacture_steps = 'pbm'
+        self.bom_none.write({
+            'product_id': self.produced_none,
+        })
+        components = self.bom_none.bom_line_ids.mapped('product_id')
+        lot, serial = self.env['stock.lot'].create([
+            {
+                'name': 'LOT01',
+                'product_id': components[1].id,
+                'company_id': self.env.company.id,
+            },
+            {
+                'name': 'SN01',
+                'product_id': components[2].id,
+                'company_id': self.env.company.id,
+            },
+        ])
+        self.env['stock.quant']._update_available_quantity(components[0], warehouse.lot_stock_id, 3)
+        self.env['stock.quant']._update_available_quantity(components[1], warehouse.lot_stock_id, 2, lot_id=lot)
+        self.env['stock.quant']._update_available_quantity(components[2], warehouse.lot_stock_id, 1, lot_id=serial)
+        mo = self.env['mrp.production'].create({
+            'product_id': self.bom_none.product_id.id,
+            'product_qty': 1,
+            'bom_id': self.bom_none.id,
+        })
+        mo.action_confirm()
+        self.assertRecordValues(mo.picking_ids.move_ids, [
+            {'quantity': 3.0, 'product_qty': 3.0, 'picked': False, 'lot_ids': []},
+            {'quantity': 2.0, 'product_qty': 2.0, 'picked': False, 'lot_ids': [lot.id]},
+            {'quantity': 1.0, 'product_qty': 1.0, 'picked': False, 'lot_ids': [serial.id]},
+        ])
+        self.assertRecordValues(mo.move_raw_ids, [
+            {'forecast_availability': 3.0, 'quantity': 0.0, 'picked': False, 'lot_ids': []},
+            {'forecast_availability': 2.0, 'quantity': 0.0, 'picked': False, 'lot_ids': []},
+            {'forecast_availability': 1.0, 'quantity': 0.0, 'picked': False, 'lot_ids': []},
+        ])
+        with Form(mo) as mo_form:
+            mo_form.qty_producing = 1.0
+        self.assertRecordValues(mo.move_raw_ids, [
+            {'forecast_availability': 3.0, 'quantity': 3.0, 'picked': False, 'lot_ids': []},
+            {'forecast_availability': 2.0, 'quantity': 0.0, 'picked': False, 'lot_ids': []},
+            {'forecast_availability': 1.0, 'quantity': 0.0, 'picked': False, 'lot_ids': []},
+        ])
+        mo.picking_ids.button_validate()
+        self.assertRecordValues(mo.move_raw_ids, [
+            {'quantity': 3.0, 'picked': False, 'lot_ids': []},
+            {'quantity': 2.0, 'picked': False, 'lot_ids': lot.ids},
+            {'quantity': 1.0, 'picked': False, 'lot_ids': serial.ids},
+        ])
+        mo.button_mark_done()
+        self.assertEqual(mo.state, 'done')
+        self.assertRecordValues(mo.move_raw_ids, [
+            {'quantity': 3.0, 'picked': True, 'lot_ids': []},
+            {'quantity': 2.0, 'picked': True, 'lot_ids': lot.ids},
+            {'quantity': 1.0, 'picked': True, 'lot_ids': serial.ids},
+        ])
+
+    def test_2_steps_manufacturing_partial_production_with_tracked_components(self):
+        """Ensure lots/serials tracked components are correctly consumed on MOs
+        when the order is only partially produced
+        """
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
+        warehouse.manufacture_steps = 'pbm_sam'
+        self.bom_none.write({
+            'product_id': self.produced_none,
+        })
+        components = self.bom_none.bom_line_ids.mapped('product_id')
+        lot, sn1, sn2 = self.env['stock.lot'].create([
+            {
+                'name': 'LOT01',
+                'product_id': components[1].id,
+                'company_id': self.env.company.id,
+            },
+            {
+                'name': 'SN01',
+                'product_id': components[2].id,
+                'company_id': self.env.company.id,
+            },
+            {
+                'name': 'SN02',
+                'product_id': components[2].id,
+                'company_id': self.env.company.id,
+            },
+        ])
+        self.env['stock.quant']._update_available_quantity(components[0], warehouse.lot_stock_id, 6)
+        self.env['stock.quant']._update_available_quantity(components[1], warehouse.lot_stock_id, 4, lot_id=lot)
+        self.env['stock.quant']._update_available_quantity(components[2], warehouse.lot_stock_id, 1, lot_id=sn1)
+        self.env['stock.quant']._update_available_quantity(components[2], warehouse.lot_stock_id, 1, lot_id=sn2)
+        mo = self.env['mrp.production'].create({
+            'product_id': self.bom_none.product_id.id,
+            'product_qty': 2.0,
+            'bom_id': self.bom_none.id,
+        })
+        mo.action_confirm()
+        with Form(mo) as mo_form:
+            mo_form.qty_producing = 1.0
+        mo.picking_ids.button_validate()
+        action = mo.button_mark_done()
+        self.assertEqual(action.get('res_model'), 'mrp.production.backorder')
+        Form(self.env['mrp.production.backorder'].with_context(**action['context'])).save().action_backorder()
+        self.assertEqual(mo.state, 'done')
+        self.assertRecordValues(mo.move_raw_ids, [
+            {'quantity': 3.0, 'picked': True},
+            {'quantity': 2.0, 'picked': True},
+            {'quantity': 1.0, 'picked': True},
+        ])
+        mo_backorder = mo.production_group_id.production_ids[-1]
+        self.assertRecordValues(mo_backorder.move_raw_ids, [
+            {'quantity': 3.0, 'picked': False},
+            {'quantity': 2.0, 'picked': False},
+            {'quantity': 1.0, 'picked': False},
         ])

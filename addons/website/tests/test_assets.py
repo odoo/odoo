@@ -4,6 +4,8 @@ from urllib.parse import urlsplit
 
 import odoo.tests
 
+from odoo.tests.common import Opener
+
 
 @odoo.tests.common.tagged('post_install', '-at_install')
 class TestWebsiteAssets(odoo.tests.HttpCase):
@@ -100,6 +102,16 @@ class TestWebsiteAssets(odoo.tests.HttpCase):
         new_public_assets_links = re.findall(r'(/web/assets/\d+/\w{7}/web.assets_frontend\..+)"/>', page)
         self.assertEqual(new_admin_assets_links, new_public_assets_links, "caches should have been invalidated for public user too")
 
+    def test_assets_do_not_set_session_cookie(self):
+        """A visitor without cookie must get the website bundle without a session
+        cookie, otherwise a CDN in front of Odoo cannot cache it."""
+        html = self.url_open('/').text
+        url = re.search(r'/web/assets/\d+/[^/"]+/web\.assets_frontend\.min\.css', html).group(0)
+        self.opener = Opener(self)  # a new client, without the cookie set by the homepage
+        response = self.url_open(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('session_id', response.cookies)
+
     def test_invalid_unlink(self):
         self.env['ir.attachment'].search([('url', '=like', '/web/assets/%')]).unlink()
 
@@ -160,6 +172,9 @@ class TestWebsiteAssets(odoo.tests.HttpCase):
         self.assertEqual(b'wOF2', font.content[:4])
         new_version = urlsplit(font.url).path.split("/assets/")[1].split("/")[0]
         self.assertNotEqual(old_version, new_version)
+        with odoo.tools.mute_logger('odoo.addons.base.models.assetsbundle'):
+            font = self.url_open('/web/assets/1/web.fontawsome.min.woff2')  # Non-existing asset (typo)
+            self.assertEqual(font.status_code, 404)
 
     def test_binary_asset_website(self):
         # Make website 1's CSS distinct from base one

@@ -6,6 +6,8 @@ import json
 import logging
 
 import requests
+from urllib.parse import urlsplit
+
 from werkzeug import urls
 
 from odoo import api, fields, models, _
@@ -146,8 +148,8 @@ class MicrosoftService(models.AbstractModel):
         if headers is None:
             headers = {}
 
-        assert urls.url_parse(preuri + uri).host in [
-            urls.url_parse(url).host for url in (DEFAULT_MICROSOFT_TOKEN_ENDPOINT, DEFAULT_MICROSOFT_GRAPH_ENDPOINT)
+        assert urlsplit(preuri + uri).hostname in [
+            urlsplit(url).hostname for url in (DEFAULT_MICROSOFT_TOKEN_ENDPOINT, DEFAULT_MICROSOFT_GRAPH_ENDPOINT)
         ]
 
         _logger.debug("Uri: %s - Type : %s - Headers: %s - Params : %s !" % (uri, method, headers, params))

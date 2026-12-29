@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "@odoo/hoot";
+import { beforeEach, describe, expect, hover, test } from "@odoo/hoot";
 import { getContent, setSelection } from "./_helpers/selection";
 import { animationFrame, click, press, queryOne, waitFor } from "@odoo/hoot-dom";
 import { ensureDistinctHistoryCommit, insertText, insertSpace } from "./_helpers/user_actions";
@@ -248,7 +248,7 @@ test("changing languages in a code block changes its highlighting", async () => 
             highlightedPre({ value: "some code", language: "plaintext" }) +
             '<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>',
         stepFunction: async () => {
-            await changeLanguage(queryOne("textarea"), "Plain Text", "Javascript");
+            await changeLanguage(queryOne("textarea"), "Plain Text", "JavaScript");
         },
         contentAfterEdit:
             '<p data-selection-placeholder=""><br></p>' +
@@ -574,7 +574,7 @@ test("can switch between code blocks without issues", async () => {
         editor
     );
     // Action 5: change the language of first textarea.
-    await changeLanguage(textarea1, "Plain Text", "Javascript");
+    await changeLanguage(textarea1, "Plain Text", "JavaScript");
     await compareHighlightedContent(
         getContent(editor.editable),
         unformat(
@@ -846,7 +846,7 @@ test("multiple ctrl+z in a highlighted code block undo changes in the block and 
     // Change the language -> code gets highlighted.
     actions.push("language: change the language to javascript and highlight the code");
     const textarea = queryOne("textarea");
-    await changeLanguage(textarea, "Plain Text", "Javascript"); // <wrapper><highlight><pre>some code</pre></highlight></wrapper><p>hello!</p>
+    await changeLanguage(textarea, "Plain Text", "JavaScript"); // <wrapper><highlight><pre>some code</pre></highlight></wrapper><p>hello!</p>
     await compareHighlightedContent(
         getContent(editor.editable),
         unformat(`
@@ -1247,7 +1247,7 @@ test("should keep textarea focused when changing code block language", async () 
     await click(textarea);
     expect(editor.document.activeElement).toBe(textarea);
     const from = "Plain Text";
-    const to = "Javascript";
+    const to = "JavaScript";
     // Wait until the language selector button is available in the toolbar
     await waitFor(`.o_code_toolbar button[name='language'][title='${from}']`);
     const dropdownButton = document.querySelector(
@@ -1419,7 +1419,7 @@ test("should convert selected text to heading", async () => {
         editor
     );
     await expectElementCount(".o-we-toolbar", 1);
-    await contains(".o-we-toolbar [name='font'] .dropdown-toggle").click();
+    await contains(".o-we-toolbar [data-group-id='font'] .dropdown-toggle").click();
     await contains(".o_font_type_selector_menu .dropdown-item:contains('Header 2')").click();
     await animationFrame();
     expect(getContent(editor.editable)).toBe(`<h2>[a</h2><h2>b</h2><h2>c]</h2>`);
@@ -1436,7 +1436,7 @@ test("should convert selected text to syntax highlighting", async () => {
         editor
     );
     await expectElementCount(".o-we-toolbar", 1);
-    await contains(".o-we-toolbar [name='font'] .dropdown-toggle").click();
+    await contains(".o-we-toolbar [data-group-id='font'] .dropdown-toggle").click();
     await contains(".o_font_type_selector_menu .dropdown-item:contains('Code')").click();
     await animationFrame();
     await compareHighlightedContent(
@@ -1463,7 +1463,7 @@ test("should convert selected text to quote", async () => {
         editor
     );
     await expectElementCount(".o-we-toolbar", 1);
-    await contains(".o-we-toolbar [name='font'] .dropdown-toggle").click();
+    await contains(".o-we-toolbar [data-group-id='font'] .dropdown-toggle").click();
     await contains(".o_font_type_selector_menu .dropdown-item:contains('Quote')").click();
     await animationFrame();
 
@@ -1489,7 +1489,7 @@ test("should convert complex selected text to quote", async () => {
         editor
     );
     await expectElementCount(".o-we-toolbar", 1);
-    await contains(".o-we-toolbar [name='font'] .dropdown-toggle").click();
+    await contains(".o-we-toolbar [data-group-id='font'] .dropdown-toggle").click();
     await contains(".o_font_type_selector_menu .dropdown-item:contains('Quote')").click();
     await animationFrame();
     expect(getContent(editor.editable)).toBe(
@@ -1587,5 +1587,40 @@ describe("Arrow navigation (up/down) across syntax-highlighted code blocks", () 
                 `<pre data-embedded="readonlySyntaxHighlighting" data-language-id="plaintext">a<br>bc<br>d</pre>` +
                 "<p>[]after</p>",
         });
+    });
+});
+
+describe("Syntax highlighting preview", () => {
+    test.tags("desktop");
+    test("should preview syntax highlighting on hover and revert when the mouse leaves", async () => {
+        const { editor, el } = await setupEditor("<p>a[bc]d</p>", {
+            config: {
+                ...configWithEmbeddings,
+                // Reduce the syntax highlighting limit for tests.
+                // Real limit (e.g. 1 million characters) is too large to use
+                // in unit test, so use smaller value to reliably test behavior.
+                syntaxHighlightingTextLimit: 50,
+            },
+        });
+        await waitFor(".btn[name='font_type']");
+        expect(".btn[name='font_type']").toHaveText("Paragraph");
+        await contains(".btn[name='font_type']").click();
+        await waitFor(".o_font_type_selector_menu");
+        await hover(".o_font_type_selector_menu .o-dropdown-item[name='pre']");
+        await animationFrame();
+        await compareHighlightedContent(
+            getContent(editor.editable),
+            unformat(
+                `<p data-selection-placeholder=""><br></p>
+                ${highlightedPre({ value: "abcd", textareaRange: 0 })}
+                <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
+            ),
+            "Initial code block is highlighted",
+            editor
+        );
+        expect(".o-we-toolbar").toHaveCount(1);
+        await hover(el);
+        await animationFrame();
+        expect(getContent(el)).toBe(`<p>a[bc]d</p>`);
     });
 });

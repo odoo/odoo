@@ -1,16 +1,11 @@
 import { nodeToTree } from "@html_editor/core/dom_reference_map_plugin";
-import { mountComponent } from "@html_editor/others/embedded_component_utils";
-import { Plugin } from "@html_editor/plugin";
+import { useRootComponents } from "@html_editor/others/embedded_component_utils";
+import { Plugin, shared } from "@html_editor/plugin";
 import { withSequence } from "@html_editor/utils/resource";
 import { selectElements } from "@html_editor/utils/dom_traversal";
 import { memoize } from "@web/core/utils/functions";
 import { renderToElement } from "@web/core/utils/render";
 import { NATIVE_MUTATION_TYPES } from "@html_editor/core/dom_observer_plugin";
-
-/**
- * @typedef { Object } EmbeddedComponentShared
- * @property { EmbeddedComponentPlugin['renderBlueprintToElement'] } renderBlueprintToElement
- */
 
 /**
  * @typedef { import("@html_editor/core/dom_observer_plugin").SerializedMutation<"attributes"> } SerializedAttributesMutation
@@ -34,7 +29,7 @@ export class EmbeddedComponentPlugin extends Plugin {
         "protectedNode",
         "selection",
     ];
-    static shared = ["renderBlueprintToElement"];
+    static shared = shared(["renderBlueprintToElement"]);
     /** @type {import("plugins").EditorResources} */
     resources = {
         /** Handlers */
@@ -54,8 +49,10 @@ export class EmbeddedComponentPlugin extends Plugin {
         normalize_processors: withSequence(0, this.normalize.bind(this)),
         before_sanitize_processors: this.preProcessSanitizedElem.bind(this),
         after_sanitize_processors: this.postProcessSanitizedElem.bind(this),
+        paste_odoo_editor_html_processors: this.removeUnsupportedComponents.bind(this),
         serializable_descendants_processors: this.processDescendantsToSerialize.bind(this),
         attributes_mutation_value_processors: this.processAttributesMutationValue.bind(this),
+        clipboard_content_processors: this.processClipboardContent.bind(this),
 
         /** Predicates */
         is_mutation_savable_predicates: this.isMutationSavable.bind(this),
@@ -63,6 +60,8 @@ export class EmbeddedComponentPlugin extends Plugin {
         /** Selectors */
         move_node_whitelist_selectors: "[data-embedded]",
     };
+
+    rootComponents = useRootComponents();
 
     setup() {
         this.components = new Set();
@@ -83,6 +82,15 @@ export class EmbeddedComponentPlugin extends Plugin {
         });
         // First mount is done during on_will_reset_history_handlers which happens
         // when on_editor_started_handlers are called.
+    }
+
+    processClipboardContent(content) {
+        content.querySelectorAll("[data-embedded]").forEach((host) => {
+            const plugins = host.getAttribute("data-require-plugins")?.split(",") || [];
+            plugins.push(EmbeddedComponentPlugin.id);
+            host.setAttribute("data-require-plugins", plugins.join(","));
+        });
+        return content;
     }
 
     /**
@@ -222,11 +230,8 @@ export class EmbeddedComponentPlugin extends Plugin {
         // an inserted blueprint, run it synchronously right after the mounted
         // callbacks, in the same call stack as the DOM insertion.
         const onComponentInserted = this.extractOnComponentInserted(host);
-        const { root } = mountComponent(this.app, Component, host, props, env, {
+        const { root } = this.rootComponents.mount(Component, host, props, env, {
             onBeforeComplete: () => {
-                if (this.isDestroyed) {
-                    return false;
-                }
                 if (!getEditableDescendants) {
                     return;
                 }
@@ -375,6 +380,15 @@ export class EmbeddedComponentPlugin extends Plugin {
                 host.dataset.embeddedState = encodeURIComponent(host.dataset.embeddedState);
             }
         }
+        return elem;
+    }
+
+    removeUnsupportedComponents(elem) {
+        elem.querySelectorAll("[data-embedded]").forEach((host) => {
+            if (!this.getEmbedding(host)) {
+                host.remove();
+            }
+        });
         return elem;
     }
 

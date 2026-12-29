@@ -55,11 +55,7 @@ patch(PosOrder.prototype, {
             }
             if (this.getTable()) {
                 const table = this.getTable();
-                const child_tables = this.models["restaurant.table"].filter((t) => {
-                    if (t.floor_id && t.floor_id.id === table.floor_id?.id) {
-                        return table.isParent(t);
-                    }
-                });
+                const child_tables = table.getChildTables();
                 let name = "T " + table.table_number.toString();
                 for (const child_table of child_tables) {
                     name += ` & ${child_table.table_number}`;
@@ -94,10 +90,10 @@ patch(PosOrder.prototype, {
         return super.setPartner(...arguments);
     },
     removeOrderline(line, deep = true) {
-        const courseId = line.course_id;
+        const course = line.course_id;
         const result = super.removeOrderline(...arguments);
-        if (courseId && !this.lines.some((l) => l.course_id === courseId)) {
-            courseId.delete();
+        if (course?.isEmpty()) {
+            course.delete();
         }
         return result;
     },
@@ -128,6 +124,9 @@ patch(PosOrder.prototype, {
             })
             .map((course, newIndex) => {
                 course.index = newIndex + 1;
+                if (!this.config.use_course_allocation && !course.course_id) {
+                    course.name = _t("Course ") + course.index;
+                }
                 return course;
             });
         removedCourses.forEach((course) => course.delete());
@@ -154,6 +153,11 @@ patch(PosOrder.prototype, {
             // Neither has sequence sort by index
             return a.index - b.index;
         });
+    },
+    get firedCourses() {
+        return this.course_ids
+            .filter((course) => course.fired_date)
+            .sort((a, b) => a.fired_date - b.fired_date);
     },
     get isTippedAfterPayment() {
         if (

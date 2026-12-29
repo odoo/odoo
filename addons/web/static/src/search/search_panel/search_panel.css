@@ -1,0 +1,187 @@
+/* ------- View with SearchPanel ------- */
+
+.o_component_with_search_panel {
+    @media screen and (min-width: 768px), print and (min-width: 188mm) {
+        display: flex;
+
+        .o_renderer {
+            overflow: auto;
+            width: 100%;
+        }
+    }
+}
+
+/* ------- SearchPanel -------
+   SearchPanel + SearchPanel in bottomsheet */
+.o_search_panel_section {
+    .o_search_panel_filter_value_checkbox:checked {
+        background-image: var(--o-check-mark-black-image);
+    }
+
+    .list-group-item {
+        border-radius: var(--SearchPanelHeader-border-radius, var(--border-radius));
+    }
+
+    .o_search_panel_counter {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .o_bottom_sheet & {
+        .list-group {
+            --list-group-bg: transparent;
+        }
+
+        .o_search_panel_category_value, .o_search_panel_filter_value {
+            margin-bottom: var(--o-bs-spacer-1);
+        }
+
+        .o_search_panel_category_value {
+            padding-block: 0;
+        }
+    }
+}
+
+/* The following styling is not applied inside the bottom sheet */
+.o_search_panel {
+    --treeEntry-padding-h: var(--o-bs-spacer-3);
+    --treeEntry-padding-v: var(--o-bs-spacer-2);
+    --SearchPanelHeader-margin-y: calc(var(--o-bs-spacer-1) * .5);
+
+    &:not(:has(.o_toggle_fold_with_children)) {
+        --SearchPanelHeader-toggle-fold-width: 0;
+    }
+
+    font-size: var(--SearchPanel-fontSize, var(--o-search-panel-font-size));
+
+    .list-group-item {
+        --list-group-bg: transparent;
+        --list-group-color: var(--gray-800);
+        --list-group-item-padding-y: var(--SearchPanelHeader-padding-y, calc(var(--o-bs-spacer-2) - var(--SearchPanelHeader-margin-y)));
+        --list-group-item-padding-x: 0;
+
+        /* The active background is a layer, so it can grow into place. */
+        &.list-group-item-action {
+            position: relative;
+            /* Keeps the layer above the parents' backgrounds. */
+            isolation: isolate;
+
+            &::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                z-index: -1;
+                border-radius: inherit;
+                background: var(--list-group-active-bg);
+                opacity: 0;
+                transform: scaleX(.32);
+                @media (prefers-reduced-motion: no-preference) {
+                    transition: opacity .2s linear, transform .2s linear;
+                }
+            }
+
+            &.active {
+                /* Painted by the layer. */
+                background-color: transparent;
+
+                &::before {
+                    opacity: 1;
+                    transform: scaleX(1);
+                }
+            }
+        }
+
+        &:where(:not(.list-group-item-action, .o_search_panel_filter_value)) {
+            /* This acts as a margin, we use padding to avoid space between
+               pseudo elements used to display the tree. */
+            --list-group-item-padding-y: var(--SearchPanelHeader-margin-y);
+
+            + .list-group-item {
+                padding-top: 0;
+            }
+        }
+    }
+
+    .o_search_panel_filter_value {
+        --list-group-item-padding-y: calc(var(--SearchPanelHeader-margin-y) + var(--o-bs-border-width));
+
+        margin-bottom: var(--SearchPanelHeader-margin-y);
+    }
+
+    .o_search_panel_label_title,
+    .o_search_panel_counter,
+    .o_toggle_fold {
+        line-height: normal;
+    }
+
+    .o_toggle_fold {
+        width: var(--SearchPanelHeader-toggle-fold-width, var(--o-bs-spacer-3));
+    }
+}
+
+.o_search_panel_container {
+    /* The space of the scrollbar is always kept, so nothing moves when it shows. With the end */
+    /* padding, it is as wide as the start padding, whatever space the browser keeps. */
+    .o_search_panel {
+        scrollbar-gutter: stable;
+        padding-inline-end: max(0px, var(--o-bs-spacer-3) - var(--o-resizable-panel-scrollbar-width));
+    }
+}
+
+.o_mobile_search_content {
+    --SearchPanel-fontSize: 1.1em;
+}
+
+@media screen and (max-width: 767.98px), print and (max-width: 187.98mm) {
+    .o_component_with_search_panel {
+        flex-direction: column;
+        align-items: initial;
+    }
+}
+
+.o_search_panel {
+    --o-search-panel-font-size: 1em;
+    /* The line of a hovered entry grows upwards instead of selecting the preceding entries, the list clips it */
+    &:hover .list-group {
+        overflow-x: visible;
+        overflow-y: clip;
+    }
+
+    .o_treeEntry:hover {
+        &::before {
+            top: auto;
+            bottom: calc(100% - var(--treeEntry-branch-top));
+            height: 100vmax;
+        }
+
+        &::before, &::after {
+            background-color: var(--o-bs-body-color);
+        }
+    }
+
+    .o_search_panel_category_value:hover > .o_search_panel_category_value_header {
+        --list-group-color: var(--o-bs-black);
+
+        .o_search_panel_label_btn {
+            color: inherit;
+        }
+    }
+}
+
+.o_search_panel_category_value_header, .o_search_panel_filter_value {
+    &:focus-visible {
+        box-shadow: var(--SearchPanelHeader-focus, var(--o-bs-focus-ring-box-shadow));
+        outline: none;
+    }
+}
+
+.o_search_panel_category_value {
+    .o_toggle_fold {
+        color: var(--o-bs-text-muted);
+    }
+
+    .o_search_panel_category_value_header.active:hover {
+        .o_toggle_fold {
+            color: var(--SearchPanelHeader-hover-fold-color, var(--o-bs-black));
+        }
+    }
+}

@@ -1,5 +1,6 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
-from odoo.addons.point_of_sale.tests.common import TestPoSCommon
 from odoo.addons.point_of_sale.tests.test_generic_localization import TestGenericLocalization
 from odoo.tests import tagged
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
@@ -75,7 +76,7 @@ class TestUi(TestPointOfSaleHttpCommon):
 
 
 @tagged('post_install_l10n', 'post_install', '-at_install')
-class TestSaPosInvoice(TestPoSCommon, TestPointOfSaleHttpCommon):
+class TestSaPosInvoice(TestPointOfSaleHttpCommon):
 
     _test_user_groups = None  # FIXME list needed groups
 

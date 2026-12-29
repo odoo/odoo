@@ -1,5 +1,5 @@
 import { getBgImageURLFromEl } from "@html_builder/utils/utils_css";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 import { ImagePositionOverlay } from "@html_builder/plugins/image/image_position_overlay";
 import { BuilderAction } from "@html_builder/core/builder_action";
@@ -18,7 +18,7 @@ const getBgSizeValue = function ({ editingElement, params: { mainParam: styleNam
 export class BackgroundPositionOptionPlugin extends Plugin {
     static id = "backgroundPositionOption";
     static dependencies = ["overlay", "overlayButtons"];
-    static shared = ["getDelta"];
+    static shared = shared(["getDelta"]);
     /** @type {import("plugins").BuilderResources} */
     resources = {
         builder_actions: {
@@ -41,7 +41,9 @@ export class BackgroundPositionOptionPlugin extends Plugin {
                 ? iframeEl.getBoundingClientRect()
                 : editingElement.getBoundingClientRect();
 
-        if (editingElStyle.backgroundSize === "cover") {
+        // Only consider the image layer (1st) when multiple layers exist
+        const bgSize = editingElStyle.backgroundSize.split(",")[0].trim();
+        if (bgSize === "cover") {
             const renderRatio = Math.max(
                 bgRect.width / naturalWidth,
                 bgRect.height / naturalHeight
@@ -53,7 +55,7 @@ export class BackgroundPositionOptionPlugin extends Plugin {
             };
         }
 
-        let [width, height] = editingElStyle.backgroundSize.split(" ");
+        let [width, height] = bgSize.split(" ");
         if (width === "auto" && (height === "auto" || !height)) {
             return {
                 x: bgRect.width - naturalWidth,

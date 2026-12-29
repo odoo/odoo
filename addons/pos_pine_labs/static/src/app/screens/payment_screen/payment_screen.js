@@ -10,7 +10,7 @@ patch(PaymentScreen.prototype, {
                 (paymentLine) =>
                     paymentLine.payment_method_id.payment_provider === "pine_labs" &&
                     !paymentLine.isDone() &&
-                    paymentLine.setPaymentStatus() !== "pending"
+                    paymentLine.getPaymentStatus() !== "pending"
             );
             if (waitingPaymentLine) {
                 waitingPaymentLine.setPaymentStatus("waitingCard");

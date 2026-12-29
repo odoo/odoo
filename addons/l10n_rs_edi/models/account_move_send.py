@@ -1,4 +1,5 @@
-from odoo import _, api, models, SUPERUSER_ID
+from odoo import _, api, models
+from odoo.tools import BinaryBytes
 
 
 class AccountMoveSend(models.AbstractModel):
@@ -16,11 +17,6 @@ class AccountMoveSend(models.AbstractModel):
         return res
 
     @api.model
-    def _get_invoice_extra_attachments(self, invoice):
-        # EXTENDS 'account'
-        return super()._get_invoice_extra_attachments(invoice) + invoice.l10n_rs_edi_attachment_id
-
-    @api.model
     def _call_web_service_after_invoice_pdf_render(self, invoices_data):
         # EXTENDS 'account'
         super()._call_web_service_after_invoice_pdf_render(invoices_data)
@@ -28,7 +24,7 @@ class AccountMoveSend(models.AbstractModel):
             # Not all invoices may need EDI.
             if 'rs_edi' not in invoice_data['extra_edis']:
                 continue
-            if not invoice.company_id.l10n_rs_edi_api_key:
+            if not invoice.company_id.sudo().l10n_rs_edi_api_key:
                 invoice_data["error"] = {
                     "error_title": _("eFaktura API Key is missing."),
                     "errors": [_("Please configure the eFaktura API Key in the company settings.")],
@@ -42,9 +38,7 @@ class AccountMoveSend(models.AbstractModel):
                     "errors": [error],
                 }
                 continue
-            attachment_values = invoice._l10n_rs_edi_get_attachment_values(xml)
-            self.env['ir.attachment'].with_user(SUPERUSER_ID).create(attachment_values)
-            invoice.invalidate_recordset(fnames=['l10n_rs_edi_attachment_id', 'l10n_rs_edi_attachment_file'])
+            invoice.l10n_rs_edi_attachment_file = BinaryBytes(xml, filename=invoice._l10n_rs_edi_get_xml_attachment_name())
 
             if self._can_commit():
                 self.env.cr.commit()

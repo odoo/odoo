@@ -62,7 +62,7 @@ class TestAuditTrail(AccountTestInvoicingCommon, MailCase):
         self.env.company.restrictive_audit_trail = True
         self.move.action_post()
         self.move.button_draft()
-        with self.assertRaisesRegex(UserError, "remove parts of a restricted audit trail"):
+        with self.assertRaisesRegex(UserError, "To keep the restrictive audit trail, you can not delete journal entries"):
             self.move.unlink()
 
     def test_cant_unlink_message(self):
@@ -82,6 +82,7 @@ class TestAuditTrail(AccountTestInvoicingCommon, MailCase):
             audit_trail.res_id = 0
 
     def test_cant_update_tracking_value(self):
+        self.env = self.env(context={**self.env.context, 'lang': 'en_US'})
         self.env.company.restrictive_audit_trail = True
         self.move.action_post()
         self.env.cr.precommit.run()
@@ -105,6 +106,7 @@ class TestAuditTrail(AccountTestInvoicingCommon, MailCase):
             audit_trail.unlink()
 
     def test_content(self):
+        self.env = self.env(context={**self.env.context, 'lang': 'en_US'})
         with self.mock_mail_gateway(), self.mock_mail_app():
             move = self.create_move()
             self.flush_tracking()
@@ -170,7 +172,7 @@ class TestAuditTrail(AccountTestInvoicingCommon, MailCase):
         for msg, check_values in zip(self._new_msgs, [
             # update 1
             {
-                'body': f'<p>Journal Item <a href="#" data-oe-model="account.move.line" data-oe-id="{move.line_ids[0].id}">#{move.line_ids[0].id}</a> updated</p>',
+                'body': f'<p>Journal Item <a href="/mail/view?model=account.move.line&amp;res_id={move.line_ids[0].id}" data-oe-model="account.move.line" data-oe-id="{move.line_ids[0].id}">#{move.line_ids[0].id}</a> updated</p>',
                 'model': 'account.move',
                 'res_id': move.id,
                 'subtype_id': self.env.ref('mail.mt_note'),
@@ -178,7 +180,7 @@ class TestAuditTrail(AccountTestInvoicingCommon, MailCase):
             },
             # update 2
             {
-                'body': f'<p>Journal Item <a href="#" data-oe-model="account.move.line" data-oe-id="{move.line_ids[1].id}">#{move.line_ids[1].id}</a> updated</p>',
+                'body': f'<p>Journal Item <a href="/mail/view?model=account.move.line&amp;res_id={move.line_ids[1].id}" data-oe-model="account.move.line" data-oe-id="{move.line_ids[1].id}">#{move.line_ids[1].id}</a> updated</p>',
                 'model': 'account.move',
                 'res_id': move.id,
                 'subtype_id': self.env.ref('mail.mt_note'),
@@ -186,7 +188,7 @@ class TestAuditTrail(AccountTestInvoicingCommon, MailCase):
             },
             # new line
             {
-                'body': f'<p>Journal Item <a href="#" data-oe-model="account.move.line" data-oe-id="{move.line_ids[2].id}">#{move.line_ids[2].id}</a> created</p>',
+                'body': f'<p>Journal Item <a href="/mail/view?model=account.move.line&amp;res_id={move.line_ids[2].id}" data-oe-model="account.move.line" data-oe-id="{move.line_ids[2].id}">#{move.line_ids[2].id}</a> created</p>',
                 'model': 'account.move',
                 'res_id': move.id,
                 'subtype_id': self.env.ref('mail.mt_note'),
@@ -211,23 +213,23 @@ class TestAuditTrail(AccountTestInvoicingCommon, MailCase):
         for msg, check_values in zip(self._new_msgs, [
             # update 1
             {
-                'body': f'<p>Journal Item <a href="#" data-oe-model="account.move.line" data-oe-id="{move.line_ids[0].id}">#{move.line_ids[0].id}</a> updated</p>',
+                'body': f'<p>Journal Item <a href="/mail/view?model=account.move.line&amp;res_id={move.line_ids[0].id}" data-oe-model="account.move.line" data-oe-id="{move.line_ids[0].id}">#{move.line_ids[0].id}</a> updated</p>',
                 'tracking_values': [('tax_ids', 'many2many', '', '15%', {'html_string': 'Taxes'})],
             },
             # new line
             {
-                'body': f'<p>Journal Item <a href="#" data-oe-model="account.move.line" data-oe-id="{move.line_ids[3].id}">#{move.line_ids[3].id}</a> created</p>',
+                'body': f'<p>Journal Item <a href="/mail/view?model=account.move.line&amp;res_id={move.line_ids[3].id}" data-oe-model="account.move.line" data-oe-id="{move.line_ids[3].id}">#{move.line_ids[3].id}</a> created</p>',
                 'tracking_values': [
-                    ('name', 'text', False, '15%', {'html_string': 'Label'}),
+                    ('name', 'text', False, '15%', {'html_string': 'Description'}),
                     ('balance', 'monetary', 0, 45, {'currency': self.env.ref('base.USD'), 'html_string': 'Balance'}),
                     ('account_id', 'many2one', False, self.company_data['default_account_tax_purchase'], {'html_string': 'Account'}),
                 ],
             },
             # new line
             {
-                'body': f'<p>Journal Item <a href="#" data-oe-model="account.move.line" data-oe-id="{move.line_ids[4].id}">#{move.line_ids[4].id}</a> created</p>',
+                'body': f'<p>Journal Item <a href="/mail/view?model=account.move.line&amp;res_id={move.line_ids[4].id}" data-oe-model="account.move.line" data-oe-id="{move.line_ids[4].id}">#{move.line_ids[4].id}</a> created</p>',
                 'tracking_values': [
-                    ('name', 'text', False, "Automatic Balancing Line", {'html_string': 'Label'}),
+                    ('name', 'text', False, "Automatic Balancing Line", {'html_string': 'Description'}),
                     ('balance', 'monetary', 0, -45, {'currency': self.env.ref('base.USD'), 'html_string': 'Balance'}),
                     ('account_id', 'many2one', False, suspense_account, {'html_string': 'Account'}),
                 ],
@@ -242,37 +244,37 @@ class TestAuditTrail(AccountTestInvoicingCommon, MailCase):
 
         exp_results = [
             {
-                'body': f'<p>Journal Item <a href="#" data-oe-model="account.move.line" data-oe-id="{move.line_ids[0].id}">#{move.line_ids[0].id}</a> deleted</p>',
+                'body': f'<p>Journal Item <a href="/mail/view?model=account.move.line&amp;res_id={move.line_ids[0].id}" data-oe-model="account.move.line" data-oe-id="{move.line_ids[0].id}">#{move.line_ids[0].id}</a> deleted</p>',
                 'tracking_values': [
                     ('account_id', 'many2one', self.company_data['default_account_revenue'], False, {'html_string': 'Account'}),
                     ('balance', 'monetary', 300, 0, {'currency': self.env.ref('base.USD'), 'html_string': 'Balance'}),
                     ('tax_ids', 'many2many', '15%', '', {'html_string': 'Taxes'}),
                 ],
             }, {
-                'body': f'<p>Journal Item <a href="#" data-oe-model="account.move.line" data-oe-id="{move.line_ids[1].id}">#{move.line_ids[1].id}</a> deleted</p>',
+                'body': f'<p>Journal Item <a href="/mail/view?model=account.move.line&amp;res_id={move.line_ids[1].id}" data-oe-model="account.move.line" data-oe-id="{move.line_ids[1].id}">#{move.line_ids[1].id}</a> deleted</p>',
                 'tracking_values': [
                     ('account_id', 'many2one', self.company_data['default_account_revenue'], False, {'html_string': 'Account'}),
                     ('balance', 'monetary', -200, 0, {'currency': self.env.ref('base.USD'), 'html_string': 'Balance'}),
                 ],
             }, {
-                'body': f'<p>Journal Item <a href="#" data-oe-model="account.move.line" data-oe-id="{move.line_ids[2].id}">#{move.line_ids[2].id}</a> deleted</p>',
+                'body': f'<p>Journal Item <a href="/mail/view?model=account.move.line&amp;res_id={move.line_ids[2].id}" data-oe-model="account.move.line" data-oe-id="{move.line_ids[2].id}">#{move.line_ids[2].id}</a> deleted</p>',
                 'tracking_values': [
                     ('account_id', 'many2one', self.company_data['default_account_revenue'], False, {'html_string': 'Account'}),
                     ('balance', 'monetary', -100, 0, {'currency': self.env.ref('base.USD'), 'html_string': 'Balance'}),
                 ],
             }, {
-                'body': f'<p>Journal Item <a href="#" data-oe-model="account.move.line" data-oe-id="{move.line_ids[3].id}">#{move.line_ids[3].id}</a> deleted</p>',
+                'body': f'<p>Journal Item <a href="/mail/view?model=account.move.line&amp;res_id={move.line_ids[3].id}" data-oe-model="account.move.line" data-oe-id="{move.line_ids[3].id}">#{move.line_ids[3].id}</a> deleted</p>',
                 'tracking_values': [
                     ('account_id', 'many2one', self.company_data['default_account_tax_purchase'], False, {'html_string': 'Account'}),
                     ('balance', 'monetary', 45, 0, {'currency': self.env.ref('base.USD'), 'html_string': 'Balance'}),
-                    ('name', 'text', '15%', False, {'html_string': 'Label'}),
+                    ('name', 'text', '15%', False, {'html_string': 'Description'}),
                 ],
             }, {
-                'body': f'<p>Journal Item <a href="#" data-oe-model="account.move.line" data-oe-id="{move.line_ids[4].id}">#{move.line_ids[4].id}</a> deleted</p>',
+                'body': f'<p>Journal Item <a href="/mail/view?model=account.move.line&amp;res_id={move.line_ids[4].id}" data-oe-model="account.move.line" data-oe-id="{move.line_ids[4].id}">#{move.line_ids[4].id}</a> deleted</p>',
                 'tracking_values': [
                     ('account_id', 'many2one', suspense_account, False, {'html_string': 'Account'}),
                     ('balance', 'monetary', -45, -0, {'currency': self.env.ref('base.USD'), 'html_string': 'Balance'}),
-                    ('name', 'text', "Automatic Balancing Line", False, {'html_string': 'Label'}),
+                    ('name', 'text', "Automatic Balancing Line", False, {'html_string': 'Description'}),
                 ],
             },
         ]
@@ -317,6 +319,24 @@ class TestAuditTrail(AccountTestInvoicingCommon, MailCase):
             'customer_rank': 1,
         })
         partner.unlink()
+
+    def test_unlink_email_inaccessible_move(self):
+        """ Deleting a standalone email cascades to its message: checking audit
+        trail should not depend on access to the move (e.g. other company). """
+        move = self.init_invoice('out_invoice', amounts=[100], company=self.setup_other_company()['company'], post=True)
+        mail = self.env['mail.mail'].sudo().create({
+            'body_html': '<p>Standalone</p>',
+            'model': move._name,
+            'res_id': move.id,
+        })
+        message = mail.mail_message_id
+        admin = self.env.ref('base.user_admin')
+        mail = mail.with_user(admin).with_context(allowed_company_ids=admin.company_id.ids)
+        self.assertFalse(move.with_env(mail.env).has_access('read'))
+
+        self.env.invalidate_all()  # deletion requests start with a cold cache
+        mail.unlink()
+        self.assertFalse(message.exists())
 
     def test_unauthorized_account_audit_trail(self):
         account = (

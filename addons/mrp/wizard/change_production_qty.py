@@ -25,6 +25,18 @@ class ChangeProductionQty(models.TransientModel):
             res['product_qty'] = self.env['mrp.production'].browse(res['mo_id']).product_qty
         return res
 
+    @api.onchange('product_qty')
+    def _onchange_quantity_warning(self):
+        if whole_qty := self.mo_id.product_id._get_whole_serial_quantity(self.product_qty, self.mo_id.uom_id):
+            self.product_qty = whole_qty
+            return {
+                'warning': {
+                    'title': self.env._("Fractional quantity"),
+                    'message': self.env._("Products tracked by serial numbers cannot be produced in fractional amounts."
+                                          " The quantity has been rounded up."),
+                }
+            }
+
     @api.model
     def _update_finished_moves(self, production, new_qty, old_qty):
         """ Update finished product and its byproducts. This method only update
@@ -59,7 +71,8 @@ class ChangeProductionQty(models.TransientModel):
         for wizard in self:
             production = wizard.mo_id
             old_production_qty = production.product_qty
-            new_production_qty = wizard.product_qty
+            new_production_qty = production.product_id._get_whole_serial_quantity(
+                wizard.product_qty, production.uom_id) or wizard.product_qty
 
             factor = new_production_qty / old_production_qty
             update_info = production._update_raw_moves(factor)
@@ -87,7 +100,7 @@ class ChangeProductionQty(models.TransientModel):
                 else:
                     quantity = quantity if (quantity > 0 and not float_is_zero(quantity, precision_digits=precision)) else 0
                 wo._update_qty_producing(quantity if wo.production_id.state != 'to_close' else wo.qty_production)
-                wo.duration_expected = wo._get_duration_expected(ratio=new_production_qty / old_production_qty)
+                wo.duration_expected = wo._get_duration_expected(ratio=1 if wo.operation_id else new_production_qty / old_production_qty)
                 if wo.qty_produced < wo.qty_production and wo.state == 'done':
                     wo.state = 'progress'
                 if wo.qty_produced == wo.qty_production and wo.state == 'progress':
@@ -98,7 +111,11 @@ class ChangeProductionQty(models.TransientModel):
                 or (production.state == 'progress' and not any(wo.state in ['done', 'progress'] for wo in production.workorder_ids))):
                 production._unplan_workorders()
                 production._plan_workorders()
-        # run scheduler for moves forecasted to not have enough in stock
-        self.mo_id.filtered(lambda mo: mo.state in ['confirmed', 'progress']).move_raw_ids._trigger_scheduler()
+        # run scheduler for moves forecasted to not have enough in stock, except for the
+        # productions being confirmed: it is run once the current procurements are processed
+        ignored_mo_ids = set(self.env.context.get('ignore_mo_ids', []))
+        self.mo_id.filtered(
+            lambda mo: mo.state in ['confirmed', 'progress'] and mo.id not in ignored_mo_ids
+        ).move_raw_ids._trigger_scheduler()
 
         return {}

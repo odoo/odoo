@@ -5,6 +5,7 @@
         <field name="arch" type="xml">
             <form string="Generate time off allocations for multiple employees">
                     <group>
+                        <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
                         <field name="employee_ids" widget="many2many_avatar_employee" placeholder="All Employees"/>
                         <div class="o_td_label" name="validity_label">
                             <label for="date_from" string="Validity Period"
@@ -13,13 +14,13 @@
                         </div>
                         <div class="o_row" name="validity">
                             <field name="date_from" nolabel="1"/>
-                            <i class="oi mx-2" data-icon="east" aria-label="Arrow icon" title="Arrow" invisible="accrual_plan_id"/>
+                            <i class="oi mx-2" data-icon="east" aria-label="to" title="To" invisible="accrual_plan_id"/>
                             <label class="mx-2" for="date_to" string="Run until" invisible="not accrual_plan_id"/>
                             <field name="date_to" nolabel="1" placeholder="No Limit"/>
                             <div id="no_limit_label" class="oe_read_only" invisible="date_to">No limit</div>
                         </div>
                         <field name="accrual_plan_id" placeholder="Regular allocation"/>
-                        <field name="work_entry_type_id"
+                        <field name="work_entry_type_id" widget="many2one_work_entry_type"
                             domain="[
                                 ('id','in', allowed_work_entry_type_ids),
                             ]"/>

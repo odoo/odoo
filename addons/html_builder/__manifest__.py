@@ -8,15 +8,14 @@
 
     'author': 'Odoo S.A.',
 
-    # so stupid that we need to use the stupid defineMailModel helper, so we need
-    # to depend on mail
-    'depends': ['base', 'html_editor', 'mail'],
+    'depends': ['html_editor'],
 
     'assets': {
         'web._assets_primary_variables': [
             'html_builder/static/src/**/*.variables.scss',
         ],
         'web.assets_backend': [
+            'html_builder/static/src/scss/css_variables.css',
             'html_builder/static/src/utils/keyboard_navigation.js',
         ],
         # this bundle is lazy loaded when the editor is ready
@@ -26,34 +25,36 @@
             'html_editor/static/src/scss/bootstrap_overridden.scss',
             'web/static/src/scss/pre_variables.scss',
             'web/static/lib/bootstrap/scss/_variables.scss',
-            'web/static/lib/bootstrap/scss/_variables-dark.scss',
             'web/static/lib/bootstrap/scss/_maps.scss',
             'web/static/fonts/fonts.scss',
             'html_builder/static/src/**/*',
+            ('remove', 'html_builder/static/src/scss/css_variables.css'),
             ('remove', 'html_builder/static/src/**/*.edit.*'),
-            ('remove', 'html_builder/static/src/**/*.dark.scss'),
+            ('remove', 'html_builder/static/src/**/*.dark.css'),
         ],
         'web.assets_frontend': [
             'html_builder/static/src/scss/background.scss'
         ],
         'web.assets_web_dark': [
-            'html_builder/static/src/**/*.dark.scss',
+            'html_builder/static/src/**/*.dark.css',
         ],
         'html_builder.assets_inside_builder_iframe': [
             ('include', 'web._assets_helpers'),
 
             'web/static/src/scss/bootstrap_overridden.scss',
             'html_builder/static/src/**/*.edit.*',
-            'html_editor/static/src/main/translate/translate_plugin.scss',
-            'html_editor/static/src/main/link/link.scss',
+            'html_editor/static/src/main/translate/translate_plugin.css',
+            'html_editor/static/src/main/link/link.css',
+            'html_editor/static/src/main/font/color_plugin.css',
         ],
         'html_builder.iframe_add_dialog': [
             ('include', 'web._assets_helpers'),
             ('include', 'web._assets_frontend_helpers'),
             'web/static/src/scss/pre_variables.scss',
             'web/static/lib/bootstrap/scss/_variables.scss',
-            'web/static/lib/bootstrap/scss/_variables-dark.scss',
             'web/static/lib/bootstrap/scss/_maps.scss',
+            'html_editor/static/src/scss/css_variables.scss',
+            'html_builder/static/src/scss/css_variables.css',
             'html_builder/static/src/snippets/snippet_viewer.scss',
         ],
         'web.assets_unit_tests': [

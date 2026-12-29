@@ -15,6 +15,10 @@ registry.category("web_tour.tours").add("time_off_overview_my_department_tour", 
             run: "click",
         },
         {
+            content: "Wait for the overview to be displayed",
+            trigger: ".o_breadcrumb .active:contains('All Time Off')",
+        },
+        {
             content: "Click on the search bar",
             trigger: ".o_searchview_input",
             run: "click",

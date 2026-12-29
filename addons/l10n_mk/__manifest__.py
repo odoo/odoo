@@ -10,6 +10,7 @@
     'depends': [
         'account',
     ],
+    'auto_install': ['account'],
     'data': [
         'data/tax_report.xml',
     ],

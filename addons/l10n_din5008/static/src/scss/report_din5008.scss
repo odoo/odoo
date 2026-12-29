@@ -1,7 +1,7 @@
 .din_page {
     font-size: 9pt;
 
-    .container-fluid & { // center the invoice in portal preview
+    .container-fluid & { /* center the invoice in portal preview */
        margin-left: auto;
        margin-right: auto;
     }
@@ -17,6 +17,7 @@
                 position: relative;
                 top: -10mm;
                 margin-bottom: -10mm;
+                padding: 10mm 0;
             }
             img {
                 padding-top: 10mm;
@@ -61,7 +62,7 @@
             margin-top: 8.46mm;
             color: $o-default-report-primary-color;
         }
-        > .pt-5 {  // hide hardcoded address from base.template.layout
+        > .pt-5 {  /* hide hardcoded address from base.template.layout */
             display: none;
         }
         .page {
@@ -106,6 +107,7 @@
                     padding-right: 3mm;
                     li {
                         font-size: 0.7em;
+                        line-height: 1.3em;
                         p {
                             line-height: 1.3em;
                         }

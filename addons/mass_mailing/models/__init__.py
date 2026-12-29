@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from . import ir_attachment
 from . import ir_http
 from . import ir_mail_server
 from . import ir_model
@@ -24,3 +25,5 @@ from . import res_users
 from . import utm_campaign
 from . import utm_medium
 from . import utm_source
+
+from . import res_groups

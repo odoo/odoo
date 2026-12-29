@@ -15,6 +15,7 @@
                     <field name="parent_id" string="Manager" domain="[('company_id', 'in', allowed_company_ids)]"/>
                     <field name="contract_date_start"/>
                     <field name="job_id"/>
+                    <field name="employee_skill_ids"/>
                     <field name="category_ids" groups="hr.group_hr_user"/>
                     <separator/>
                     <filter string="Unread Messages" name="message_needaction" domain="[('message_needaction', '=', True)]" groups="mail.group_mail_notification_type_inbox"/>
@@ -69,9 +70,9 @@
                         <filter name="group_department" string="Department" domain="[]" context="{'group_by': 'department_id'}"/>
                         <filter name="group_job" string="Job Position" domain="[]" context="{'group_by': 'job_id'}"/>
                         <filter name="group_category_ids" string="Tags" domain="[]" context="{'group_by': 'category_ids'}"/>
-                        <filter name="group_employee_type" string="Employee Type" domain="[]" context="{'group_by': 'employee_type_id'}"/>
+                        <filter name="group_employee_type" string="Employee Type" domain="[]" context="{'group_by': 'employee_type_id'}" groups="hr.group_hr_manager"/>
                         <separator name="main_groupby_separator"/>
-                        <filter name="_search_today_location" string="Work location" domain="[]" context="{'group_by':'today_location_name'}"/>
+                        <filter name="_search_today_location" string="Today's Work Location" domain="[]" context="{'group_by':'today_location_name'}"/>
                         <filter name="group_birthday" domain="[]" context="{'group_by': 'birthday_month'}" invisible="1"/>
                         <filter name="group_start" string="Contract Start" domain="[]" context="{'group_by': 'contract_date_start'}"/>
                         <filter name="group_departure_date" string="Departure Date" domain="[]" context="{'group_by': 'departure_date'}" groups="hr.group_hr_manager"/>
@@ -89,7 +90,7 @@
             <field name="path">org-chart</field>
             <field name="view_mode">hierarchy,kanban,list,form,activity,graph,pivot</field>
             <field name="mobile_view_mode">hierarchy</field>
-            <field name="domain">[]</field>
+            <field name="domain">['|', ('id', '=', context.get('hierarchy_parent_id')), ('parent_id', 'child_of', context.get('hierarchy_parent_id'))] if context.get('hierarchy_parent_id') else []</field>
             <field name="context">{'chat_icon': True}</field>
             <field name="view_id" eval="False"/>
             <field name="search_view_id" ref="hr.view_employee_filter"/>
@@ -109,12 +110,10 @@
                 <form string="Employee" js_class="hr_employee_form" duplicate="false">
                     <header groups="hr.group_hr_user">
                         <button string="Invite" name="action_send_invitation" type="object"
-                                class="btn btn-primary" invisible="user_id" groups="base.group_erp_manager"/>
-                        <button name="%(plan_wizard_action)d" string="Launch Plan" type="action" class="o_button_plan_wizard_action"
-                            groups="hr.group_hr_user" invisible="not active or not id" context="{'sort_by_responsible': True}"/>
-                        <field name="user_state" widget="employee_user_status"/>
-                        <field name="version_id" widget="versions_timeline" context="{'version_revision': version_revision}" invisible="not id" options="{'clickable': True}" readonly="False"/>
-                        <field name="version_revision" invisible="1"/>
+                                class="btn btn-primary align-self-center" invisible="user_id" groups="base.group_erp_manager"/>
+                        <field name="user_state" class="align-self-center d-none d-md-block" widget="employee_user_status"/>
+                        <field name="version_id" class="align-self-center" widget="versions_timeline" context="{'version_revision': version_revision}" invisible="not id" options="{'clickable': True}" readonly="False"/>
+                        <field name="version_revision" invisible="1"/> <!-- passed as version_revision in the context of version_id -->
                     </header>
                     <sheet>
                         <div name="button_box" class="oe_button_box">
@@ -132,68 +131,121 @@
                                 </div>
                             </button>
                         </div>
-                        <div class="d-flex flex-column flex-md-row align-items-center gap-3" name="employee_photo_and_info">
-                            <div class="o_employee_avatar">
+                        <div class="d-flex flex-row flex-wrap flex-md-nowrap align-items-center justify-content-center justify-content-md-start gap-3 column-gap-2 column-gap-md-3" name="employee_photo_and_info">
+                            <field name="user_state" widget="employee_user_status" class="d-md-none order-first ms-0 mt-n2"/>
+                            <div class="o_employee_avatar d-none d-md-block">
                                 <field name="hr_icon_display" invisible="not show_hr_icon_display or not id" widget="hr_presence_status"/>
-                                <field name="image_1920" widget="image" options="{'size': [128,158], 'zoom': true, 'preview_image':'avatar_128', 'img_class': 'border rounded h-100 object-fit-contain'}"/>
-                                <field name="show_hr_icon_display" invisible="1" />
+                                <field name="image_1920" widget="image" options="{'size': [128,158], 'zoom': true, 'preview_image':'image_1024', 'img_class': 'border rounded vw-100 vh-100 object-fit-cover'}"/>
+                                <field name="show_hr_icon_display" invisible="1" /> <!-- drives invisible of hr_icon_display -->
                             </div>
-                            <group class="d-flex flex-column gap-md-0 w-100">
-                                <label for="name" class="d-md-none"/>
-                                <h1 class="o_employee_form_header_info d-flex flex-row align-items-center gap-2">
-                                    <field name="name" placeholder="Employee's Name (e.g. John Doe, ...)" required="True"/>
-                                    <widget name="hr_employee_chat" options="{'show_label': True}" invisible="not user_id"/>
+                            <div class="d-flex gap-3 w-100 d-block d-md-none mt-n2">
+                                <div class="o_employee_avatar position-relative flex-shrink-0"
+                                     style="width: 48px; height: 48px;">
+                                    <field name="hr_icon_display" invisible="not show_hr_icon_display or not id" widget="hr_presence_status"/>
+                                    <field name="image_1920" widget="mobile_image" options="{'size': [48, 48], 'zoom': false, 'preview_image':'avatar_128', 'img_class': 'border rounded w-100 h-100 object-fit-cover'}"/>
+                                </div>
+                                <div class="flex-grow-1 mb-n2">
+                                    <group>
+                                        <field name="name" placeholder="Employee's Name (e.g. John Doe, ...)" required="True"/>
+                                    </group>
+                                </div>
+                            </div>
+                            <div class="w-100">
+                                <h1 class="o_employee_form_header_info d-none d-md-flex flex-row align-items-center gap-2">
+                                    <field name="name" class="flex-grow-1" placeholder="Employee's Name (e.g. John Doe, ...)" required="True"/>
                                 </h1>
-                                <label for="work_email" class="d-md-none"/>
-                                <div class="d-flex align-items-baseline w-md-50 gap-2">
-                                    <i class="oi oi-filled d-none d-md-inline-flex" data-icon="mail" title="Work Email"/>
-                                    <field name="work_email" widget="email" placeholder="e.g. johndoe@example.com" string="Work Email"/>
-                                </div>
-                                <label for="work_phone" class="d-md-none"/>
-                                <div class="d-flex align-items-baseline w-md-50 gap-2">
-                                    <i class="oi oi-filled d-none d-md-inline-flex" data-icon="phone" title="Work Phone"/>
-                                    <field name="work_phone_sanitized" invisible="1"/>
-                                    <field name="work_phone_formatted" invisible="1"/>
-                                    <field name="work_phone" widget="phone" placeholder="Work Phone" string="Work Phone"/>
-                                </div>
-                                <label for="mobile_phone" class="d-md-none"/>
-                                <div class="d-flex align-items-baseline w-md-50 gap-2">
-                                    <i class="oi d-none d-md-inline-flex" data-icon="smartphone" title="Work Mobile"/>
-                                    <field name="mobile_phone_sanitized" invisible="1"/>
-                                    <field name="mobile_phone_formatted" invisible="1"/>
-                                    <field name="mobile_phone" widget="phone" placeholder="Work Mobile" string="Work Mobile"/>
-                                </div>
-                                <label for="category_ids" class="d-md-none"/>
-                                <div class="d-flex align-items-baseline w-md-50 gap-2">
-                                    <i class="oi d-none d-md-inline-flex" data-icon="sell" title="Tags"/>
-                                    <field name="category_ids" widget="many2many_tags"
-                                        options="{'color_field': 'color', 'no_create_edit': True}"
-                                        placeholder="e.g. Founder, Motorized, Building B, ..." groups="hr.group_hr_user"/>
-                                </div>
-                            </group>
+                                <group class="d-flex flex-column gap-md-0 w-100 m-0 p-0">
+                                    <label for="work_email" class="d-md-none"/>
+                                    <div class="d-flex align-items-baseline w-md-50 gap-2">
+                                        <i class="oi oi-filled d-none d-md-inline-flex" data-icon="mail" title="Work Email"/>
+                                        <field name="work_email" widget="email" placeholder="e.g. johndoe@example.com" string="Work Email"/>
+                                    </div>
+                                    <label for="work_phone" class="d-md-none"/>
+                                    <div class="d-flex align-items-baseline w-md-50 gap-2">
+                                        <i class="oi oi-filled d-none d-md-inline-flex" data-icon="phone" title="Work Phone"/>
+                                        <field name="work_phone_sanitized" invisible="1"/> <!-- read by the phone widget of work_phone for the tel: link -->
+                                        <field name="work_phone_formatted" invisible="1"/> <!-- read by the phone widget of work_phone for the displayed format -->
+                                        <field name="work_phone" widget="phone" placeholder="Work Phone" string="Work Phone"/>
+                                    </div>
+                                    <label for="mobile_phone" class="d-md-none"/>
+                                    <div class="d-flex align-items-baseline w-md-50 gap-2">
+                                        <i class="oi d-none d-md-inline-flex" data-icon="smartphone" title="Work Mobile"/>
+                                        <field name="mobile_phone_sanitized" invisible="1"/> <!-- read by the phone widget of mobile_phone for the tel: link -->
+                                        <field name="mobile_phone_formatted" invisible="1"/> <!-- read by the phone widget of mobile_phone for the displayed format -->
+                                        <field name="mobile_phone" widget="phone" placeholder="Work Mobile" string="Work Mobile"/>
+                                    </div>
+                                    <label for="category_ids" class="d-md-none"/>
+                                    <div class="d-flex align-items-baseline w-md-50 gap-2">
+                                        <i class="oi d-none d-md-inline-flex" data-icon="sell" title="Tags"/>
+                                        <field name="category_ids" widget="many2many_tags"
+                                            options="{'color_field': 'color', 'no_create_edit': True}"
+                                            placeholder="e.g. Founder, Motorized, Building B, ..." groups="hr.group_hr_user"/>
+                                    </div>
+                                </group>
+                            </div>
                         </div>
+                        <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                         <field name="employee_properties" columns="2"/>
                         <notebook>
+                            <page name="payroll_information" string="Payroll" groups="hr.group_hr_manager">
+                                <field name="currency_id" invisible="1"/> <!-- currency of the wage monetary field below -->
+                                <group name="payroll_group">
+                                    <div colspan="2" class="mt-4 mb-3 o_horizontal_separator text-uppercase fw-bolder small d-flex" groups="hr.group_hr_user">
+                                        <span>Contract Overview</span>
+                                        <field name="contract_template_id"
+                                            widget="contract_template_button"
+                                            class="ms-auto text-end w-auto p-0 mb-0 border-0 lh-1"
+                                            nolabel="1"/>
+                                    </div>
+                                    <group name="contract" groups="hr.group_hr_user">
+                                        <field name="employee_type_id" string="Employee Type" placeholder="Select employee type"
+                                                domain="[('country_id', 'in', [company_country_id, False]), '|', ('company_id', 'in', [company_id, False]), ('company_id', '=', parent_company_id)]"/>
+                                        <label for="contract_date_start" string="Contract"/>
+                                        <div class="o_row" name="contract_dates">
+                                            <field name="contract_date_start" string="Start Date" placeholder="Not Employed" class="o_hr_narrow_field me-3"/>
+                                            <span invisible="not contract_date_start">to</span>
+                                            <field name="contract_date_end" string="End Date" placeholder="Indefinite" widget="date_dynamic_min" options="{'min_date_field': 'contract_date_start'}"
+                                                class="o_hr_narrow_field ms-3" invisible="not contract_date_start"/>
+                                            <widget name="button_new_contract"/>
+                                        </div>
+                                        <field name="fixed_term" string="Fixed Term" invisible="1"/> <!-- set by the contract end dialog of the hr_employee_form js class, must be in the view to be saved -->
+                                        <label for="wage"/>
+                                        <div class="o_row" name="wage">
+                                            <field name="wage" class="oe_inline o_hr_narrow_field" nolabel="1"/>
+                                        </div>
+                                    </group>
+                                    <group name="schedule">
+                                        <field name="resource_calendar_id" placeholder="Fully Flexible" help="The default working hours are set in configuration." context="{'employee_id': id}"/>
+                                    </group>
+                                </group>
+                            </page>
                             <page name="work_information" string="Work">
                                 <div class="row" id="o_hr_work_information_container">
                                     <div id="o_work_information" class="o_hr_column col-lg-7 d-flex flex-column">
                                         <group name="work" string="work">
-                                            <field name="company_id" groups="base.group_multi_company" domain="[('id', 'in', allowed_company_ids)]"/>
+                                            <field name="company_id" groups="base.group_multi_company" domain="[('id', 'in', allowed_company_ids)]" widget="hr_employee_company" options="{'no_create': True}"/>
                                             <field name="department_id"/>
                                             <field name="job_id" string="Job Position" context="{'default_no_of_recruitment': 0, 'default_is_favorite': False}" placeholder="e.g. Sales Manager"/>
-                                            <field name="job_title"/>
                                             <field name="parent_id" widget="many2one_avatar_employee"/>
                                         </group>
                                         <group name="work_location" string="Location">
                                             <field name="address_id"
                                                 context="{'show_address': 1}"
-                                                options='{"highlight_first_line": True}'/>
+                                                options='{"highlight_first_line": True}' invisible="1"/> <!-- passed as default_address_id in the context of work_location_id -->
                                             <field name="work_location_id"
+                                                string="Work Address"
                                                 context="{'default_address_id': address_id}"
                                                 placeholder="e.g. Building 2, Remote, etc."/>
+                                                <field name="monday_location_id" placeholder="Unspecified" force_save="1"/>
+                                                <field name="tuesday_location_id" placeholder="Unspecified" force_save="1"/>
+                                                <field name="wednesday_location_id" placeholder="Unspecified" force_save="1"/>
+                                                <field name="thursday_location_id" placeholder="Unspecified" force_save="1"/>
+                                                <field name="friday_location_id" placeholder="Unspecified" force_save="1"/>
+                                                <field name="saturday_location_id" placeholder="Unspecified" force_save="1"/>
+                                                <field name="sunday_location_id" placeholder="Unspecified" force_save="1"/>
                                         </group>
                                         <group string="Note" name="note" groups="hr.group_hr_user">
-                                            <field name="additional_note" placeholder="Provide additional information about this version..." colspan="2" nolabel="1"/>
+                                            <field name="additional_note" placeholder="Provide additional information about this employee..." colspan="2" nolabel="1"/>
                                         </group>
                                     </div>
                                     <div id="o_employee_org_chart" class="o_hr_column col-lg-5">
@@ -202,8 +254,9 @@
                                             <a name="%(hr.action_hr_employee_org_chart)d"
                                                 type="action"
                                                 role="button"
+                                                context="{'hierarchy_parent_id': id if subordinate_ids else parent_id}"
                                                 class="float-end me-2 cursor-pointer"
-                                                context="{'hierarchy_res_id': id}">
+                                            >
                                                 <i class="oi oi-filled oi-rotate-90 ms-1 mt-1" data-icon="share" role="img" aria-label="Full Chart"/>
                                                 Full Chart
                                             </a>
@@ -217,28 +270,93 @@
                             </page>
                             <page name="resume" string="Resume">
                                 <div class="row" id="o_hr_skills_resume_container">
-                                    <div id="o_employee_left" class="o_hr_skills_editable o_hr_skills_group o_hr_column o_group_resume col-lg-7 d-flex flex-column"></div>
-                                    <div id="o_work_information_right" class="o_hr_skills_editable o_hr_skills_group o_hr_column o_group_skills col-lg-5"></div>
+                                    <div id="o_employee_left" class="o_hr_skills_editable o_hr_skills_group o_hr_column o_group_resume col-lg-7 d-flex flex-column">
+                                        <field name="employee_id" invisible="1"/> <!-- For skills_one2many and resume_one2many -->
+                                        <separator string="Resume" class="mb-4"/>
+                                        <!-- This field uses a custom list view rendered by the 'resume_one2many' widget.
+                                            Adding fields in the list arch below makes them accessible to the widget
+                                        -->
+                                        <widget name="internal_resume_lines"/>
+                                        <field mode="list" nolabel="1" name="resume_line_ids" widget="resume_one2many" context="{'default_employee_id': employee_id}">
+                                            <list>
+                                                <field name="line_type_id"/>
+                                                <field name="name"/>
+                                                <field name="description"/>
+                                                <field name="date_start"/>
+                                                <field name="date_end"/>
+                                                <field name="is_course"/>
+                                                <field name="duration"/>
+                                                <field name="external_url"/>
+                                            </list>
+                                        </field>
+                                    </div>
+                                    <div id="o_work_information_right" class="o_hr_skills_editable o_hr_skills_group o_hr_column o_group_skills col-lg-5">
+                                        <field mode="list" nolabel="1" name="current_employee_skill_ids" widget="skills_one2many"
+                                            context="{'no_timeline': not employee_skill_ids}">
+                                            <list
+                                                class="o_employee_skills"
+                                                decoration-muted="valid_to and valid_to &lt; context_today().strftime('%Y-%m-%d')"
+                                                decoration-danger="valid_to and valid_to &lt;= (context_today() + relativedelta(days=7)).strftime('%Y-%m-%d') and valid_to &gt; context_today().strftime('%Y-%m-%d')"
+                                                decoration-warning="valid_to and valid_to &lt;= (context_today() + relativedelta(months=3)).strftime('%Y-%m-%d') and valid_to &gt; (context_today() + relativedelta(days=7)).strftime('%Y-%m-%d')">
+                                                <field name="skill_id"/>
+                                                <field name="skill_level_id"/>
+                                                <field name="level_progress" widget="progressbar"/>
+                                                <field name="skill_type_id" optional="hidden"/>
+                                                <field name="valid_to" column_invisible="1"/> <!-- drives decoration-muted/danger/warning of this skills list -->
+                                            </list>
+                                        </field>
+                                    </div>
                                 </div>
                             </page>
+                            <page name="certification" string="Certifications" invisible="not display_certification_page">
+                                <field name="certification_ids" mode="list" widget="one2many" nolabel="1" context="{'form_view_ref': 'hr.employee_skill_view_inherit_certificate_form', 'dialog_size': 'large', 'default_employee_id': id, 'certificate_skill': True}">
+                                    <list
+                                        decoration-muted="valid_to and valid_to &lt; context_today().strftime('%Y-%m-%d')">
+                                        <field name="skill_id" width="300" string="Certification"/>
+                                        <field name="valid_from" string="From" widget="formatted_date" options="{
+                                            'month_format': 'short',
+                                        }"/>
+                                        <field name="valid_to" string="To" widget="formatted_date" options="{
+                                            'month_format': 'short',
+                                            'color': {
+                                                'danger': 'valid_to and valid_to &lt;= (context_today() + relativedelta(days=7)).strftime(\'%Y-%m-%d\') and valid_to &gt; context_today().strftime(\'%Y-%m-%d\')',
+                                                'warning': 'valid_to and valid_to &lt;= (context_today() + relativedelta(months=3)).strftime(\'%Y-%m-%d\') and valid_to &gt; (context_today() + relativedelta(days=7)).strftime(\'%Y-%m-%d\')'
+                                            }
+                                        }"/>
+                                        <field name="certificate_file" widget="binary"/>
+                                    </list>
+                                </field>
+                            </page>
                             <page name="personal_information" string="Personal" groups="hr.group_hr_user">
-                                <group>
-                                    <group string="Private Contact">
-                                        <field name="private_email" placeholder="e.g. myprivateemail@example.com" string="Email"/>
-                                        <field name="private_phone_sanitized" invisible="1"/>
-                                        <field name="private_phone_formatted" invisible="1"/>
-                                        <field name="private_phone" widget="phone" string="Phone"/>
-                                        <field name="has_multiple_bank_accounts" invisible="1"/>
-                                        <field name="is_trusted_bank_account" invisible="1"/>
+                                <group string="Personal Information">
+                                    <group name="hr_birth_group">
+                                        <field name="legal_name" invisible="split_legal_name"/>
+                                        <label for="birthday"/>
+                                        <div class="d-flex align-items-center gap-2" name="birth_and_age">
+                                            <field name="birthday" nolabel="1" class="oe_inline o_hr_narrow_field"/>
+                                            <span class="text-muted ms-3" invisible="not birthday">(<label for="age" class="d-inline"/> <field name="age" nolabel="1" class="oe_inline o_hr_narrow_field"/>)</span>
+                                        </div>
+                                        <field name="birthday_public_display" invisible="not birthday" widget="boolean_toggle"/>
+                                        <label for="place_of_birth"/>
+                                        <div class="o_row" name="birth_location">
+                                            <field name="place_of_birth" class="oe_inline o_hr_narrow_field" nolabel="1" placeholder="City"/>
+                                            <div class="mx-3 flex-grow-0">─</div>
+                                            <field name="country_of_birth" class="oe_inline o_hr_narrow_field" nolabel="1" placeholder="Country"/>
+                                        </div>
+                                    </group>
+                                    <group name="hr_personal_group">
+                                        <field name="sex"/>
+                                        <field name="has_multiple_bank_accounts" invisible="1"/> <!-- drives invisible of the two bank account blocks below -->
                                         <field name="bank_account_ids" invisible="1"
-                                            widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}"/>
+                                            widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}"/> <!-- target of the label above and drives invisible of the bank account block -->
                                         <label for="bank_account_ids"/>
                                         <div class="d-flex align-items-start justify-content-between" invisible="not has_multiple_bank_accounts">
                                                 <field name="bank_account_ids"
                                                         widget="many2many_tags_salary_bank"
+                                                        class="flex-grow-1 min-w-0"
                                                         context="{'default_partner_id': work_contact_id}"
                                                         options="{'color_field': 'color', 'no_quick_create': True, 'on_tag_click': 'open_form'}"/>
-                                            <div class="pt-0 ms-2">
+                                            <div class="pt-0 ms-2 flex-shrink-0">
                                                 <button name="action_open_allocation_wizard"
                                                         type="object"
                                                         string="Salary Allocation"
@@ -250,41 +368,36 @@
                                         <div class="o-row d-flex justify-content-between gap-2 align-items-start" invisible="has_multiple_bank_accounts">
                                             <field name="bank_account_ids"
                                                 widget="many2many_tags_salary_bank"
+                                                class="flex-grow-1 min-w-0"
                                                 context="{'default_partner_id': work_contact_id}"
                                                 options="{'color_field': 'color', 'no_quick_create': True, 'on_tag_click': 'open_form'}"/>
-                                            <div class="d-flex align-items-start" invisible="not bank_account_ids">
-                                                <span class="d-flex w-50">
-                                                    <span invisible="is_trusted_bank_account" class="text-muted">Untrusted</span>
-                                                    <span invisible="not is_trusted_bank_account" class="text-success">Trusted</span>
-                                                </span>
-                                                <button
-                                                    title="Trust Bank Account"
-                                                    class="pt-0" 
-                                                    icon="toggle_off" icon_class="oi-lg"  
-                                                    type="object" 
-                                                    name="action_toggle_primary_bank_account_trust" 
-                                                    invisible="is_trusted_bank_account"/>
-                                                <button 
-                                                    title="Untrust Bank Account"
-                                                    class="button-on pt-0" 
-                                                    icon="toggle_on" icon_class="oi-lg"   
-                                                    type="object" 
-                                                    name="action_toggle_primary_bank_account_trust" 
-                                                    invisible="not is_trusted_bank_account"/>
+                                            <div class="d-flex align-items-start flex-shrink-0 gap-2" invisible="not bank_account_ids">
+                                                <span invisible="is_trusted_bank_account" class="text-muted">Untrusted</span>
+                                                <span invisible="not is_trusted_bank_account" class="text-success">Trusted</span>
+                                                <field name="is_trusted_bank_account" widget="boolean_toggle" nolabel="1" readonly="not can_trust_bank_account"/>
                                             </div>
                                         </div>
                                     </group>
-                                    <group string="Personal Information" name="hr_birth_group">
-                                        <field name="legal_name" invisible="split_legal_name"/>
-                                        <field name="birthday"/>
-                                        <field name="birthday_public_display" invisible="not birthday" widget="boolean_toggle"/>
-                                        <label for="place_of_birth"/>
-                                        <div class="o_row" name="birth_location">
-                                            <field name="place_of_birth" class="oe_inline o_hr_narrow_field" nolabel="1" placeholder="City"/>
-                                            <div class="mx-3 flex-grow-0">─</div>
-                                            <field name="country_of_birth" class="oe_inline o_hr_narrow_field" nolabel="1" placeholder="Country"/>
+                                </group>
+                                
+                                <group name="hr_personal_sections">
+                                    <group string="Address" name="hr_location_group">
+                                        <label for="private_street" string="Private Address"/>
+                                        <div class="o_address_format o_hr_address">
+                                            <field name="private_street" placeholder="Street..." class="o_address_street"/>
+                                            <field name="private_street2" placeholder="Street 2..." class="o_address_street"/>
+                                            <field name="private_city" placeholder="City" class="o_address_city"/>
+                                            <field name="private_state_id" class="o_address_state" placeholder="State"
+                                                options='{"no_open": True, "no_create": True}' context="{'default_country_id': private_country_id}"
+                                                domain="[('id', 'in', allowed_country_state_ids)]"/>
+                                            <field name="private_zip" placeholder="ZIP" class="o_address_zip"/>
+                                            <field name="private_country_id" placeholder="Country" class="o_address_country" options='{"no_open": True, "no_create": True}'/>
                                         </div>
-                                        <field name="sex"/>
+                                        <label for="distance_home_work"/>
+                                        <div class="o_row" name="div_km_home_work">
+                                            <field name="distance_home_work" class="o_hr_narrow_field-4"/>
+                                            <span><field name="distance_home_work_unit" class="o_hr_narrow_field-4"/></span>
+                                        </div>
                                     </group>
                                     <group name="citizenship" string="Citizenship">
                                         <field name="country_id" options='{"no_open": True, "no_create": True}'/>
@@ -296,7 +409,7 @@
                                             <field name="passport_expiration_date" invisible="not passport_id"/>
                                         </div>
                                     </group>
-                                    <group string="Visa &amp; Work Permit">
+                                    <group string="Visa &amp; Work Permit" name="hr_visa_group" invisible="not show_visa_work_permit">
                                         <label for="visa_no"/>
                                         <div class="o_wrap_label d-flex flex-row gap-3 align-items-baseline">
                                             <field name="visa_no" />
@@ -309,32 +422,25 @@
                                             <label for="work_permit_expiration_date" class="flex-shrink-0" invisible="not permit_no" string="Expires on"/>
                                             <field name="work_permit_expiration_date" invisible="not permit_no"/>
                                         </div>
-                                        <field name="work_permit_name" invisible="1"/>
+                                        <field name="work_permit_name" invisible="1"/> <!-- filename of the has_work_permit binary widget -->
                                         <field name="has_work_permit" widget="binary" filename="work_permit_name" string="Document"/>
                                     </group>
-                                    <group string="Emergency Contact">
-                                        <field name="emergency_contact" string="Contact Name"/>
-                                        <field name="emergency_phone_sanitized" invisible="1"/>
-                                        <field name="emergency_phone_formatted" invisible="1"/>
-                                        <field name="emergency_phone" widget="phone" class="o_force_ltr" string="Phone"/>
+                                    <group string="Contact" name="hr_contact_group">
+                                        <field name="private_email" placeholder="e.g. myprivateemail@example.com" string="Email"/>
+                                        <field name="private_phone_sanitized" invisible="1"/> <!-- read by the phone widget of private_phone for the tel: link -->
+                                        <field name="private_phone_formatted" invisible="1"/> <!-- read by the phone widget of private_phone for the displayed format -->
+                                        <field name="private_phone" widget="phone" string="Phone"/>
+                                        <field name="emergency_phone_sanitized" invisible="1"/> <!-- read by the phone widget of emergency_phone for the tel: link -->
+                                        <field name="emergency_phone_formatted" invisible="1"/> <!-- read by the phone widget of emergency_phone for the displayed format -->
+                                        <label for="emergency_contact"/>
+                                        <div class="d-flex flex-column gap-1" name="emergency_contact">
+                                            <field name="emergency_contact" nolabel="1" placeholder="Name"/>
+                                            <field name="emergency_phone" widget="phone" class="o_force_ltr" nolabel="1" placeholder="Phone Number"/>
+                                        </div>
                                     </group>
-                                    <group string="Location" name="hr_location_group">
-                                        <label for="private_street" string="Private Address"/>
-                                        <div class="o_address_format o_hr_address">
-                                            <field name="private_street" placeholder="Street..." class="o_address_street"/>
-                                            <field name="private_street2" placeholder="Street 2..." class="o_address_street"/>
-                                            <field name="private_city" placeholder="City" class="o_address_city"/>
-                                            <field name="private_state_id" class="o_address_state" placeholder="State" 
-                                                options='{"no_open": True, "no_create": True}' context="{'default_country_id': private_country_id}"
-                                                domain="[('id', 'in', allowed_country_state_ids)]"/>
-                                            <field name="private_zip" placeholder="ZIP" class="o_address_zip"/>
-                                            <field name="private_country_id" placeholder="Country" class="o_address_country" options='{"no_open": True, "no_create": True}'/>
-                                        </div>
-                                        <label for="distance_home_work"/>
-                                        <div class="o_row" name="div_km_home_work">
-                                            <field name="distance_home_work"/>
-                                            <span><field name="distance_home_work_unit"/></span>
-                                        </div>
+                                    <group string="Education" name="hr_education_group">
+                                        <field name="certificate"/>
+                                        <field name="study_field" placeholder="e.g. Engineering, Commerce, Business Administration, ..."/>
                                     </group>
                                     <group string="Family" name="hr_family_group">
                                         <field name="marital"/>
@@ -342,67 +448,11 @@
                                         <field name="spouse_birthdate" invisible="marital not in ['married', 'cohabitant']"/>
                                         <field name="children"/>
                                     </group>
-                                    <group string="Education" name="hr_education_group">
-                                        <field name="certificate"/>
-                                        <field name="study_field" placeholder="e.g. Engineering, Commerce, Business Administration, ..."/>
-                                    </group>
                                     <group string="Documents" name="hr_document_group">
-                                        <field name="id_card_name" invisible="1"/>
-                                        <field name="driving_license_name" invisible="1"/>
+                                        <field name="id_card_name" invisible="1"/> <!-- filename of the id_card binary widget -->
+                                        <field name="driving_license_name" invisible="1"/> <!-- filename of the driving_license binary widget -->
                                         <field name="id_card" filename="id_card_name"/>
                                         <field name="driving_license" filename="driving_license_name"/>
-                                    </group>
-                                </group>
-                            </page>
-                            <page name="payroll_information" string="Payroll" groups="hr.group_hr_manager">
-                                <field name="currency_id" invisible="1"/>
-                                <group name="payroll_group">
-                                    <group name="contract" groups="hr.group_hr_user">
-                                        <div colspan="2" class="col-lg-6 w-100 mt-4 mb-3 o_horizontal_separator text-uppercase fw-bolder small d-flex">
-                                            <span>Contract Overview</span>
-                                            <field name="contract_template_id"
-                                                widget="contract_template_button"
-                                                class="ms-auto text-end w-auto p-0 mb-0 border-0 lh-1"
-                                                nolabel="1"/>
-                                            </div>
-                                        <field name="employee_type_id" string="Employee Type" placeholder="Select employee type"
-                                                domain="[('country_id', 'in', [company_country_id, False]), '|', ('company_id', 'in', [company_id, False]), ('company_id', '=', parent_company_id)]"/>
-                                        <label for="contract_date_start" string="Contract"/>
-                                        <div class="o_row" name="contract_dates">
-                                            <field name="contract_date_start" string="Start Date" placeholder="Not Employed" class="o_hr_narrow_field me-3"/>
-                                            <span invisible="not contract_date_start">to</span>
-                                            <field name="contract_date_end" string="End Date" placeholder="Indefinite" widget="date_dynamic_min" options="{'min_date_field': 'contract_date_start'}"
-                                                class="o_hr_narrow_field ms-3" invisible="not contract_date_start"/>
-                                            <widget name="button_new_contract"/>
-                                        </div>
-                                        <field name="fixed_term" string="Fixed Term" invisible="1"/>
-                                        <label for="wage"/>
-                                        <div class="o_row" name="wage">
-                                            <field name="wage" class="oe_inline o_hr_narrow_field" nolabel="1"/>
-                                        </div>
-                                        <field name="structure_type_id" string="Pay Category" placeholder="Employee will be excluded from Pay Runs"
-                                                domain="['|', ('country_id', '=', False), ('country_id', '=', company_country_id)]"/>
-                                    </group>
-                                    <group name="schedule" string="Schedule">
-                                        <field name="resource_calendar_id" help="The default working hours are set in configuration." placeholder="Flexible" context="{'employee_id': id}"/>
-                                        <label for="hours_per_week" string="Hours Per Week" invisible="resource_calendar_id"/>
-                                        <div class="o_row" name="flexible_hours_per_week" invisible="resource_calendar_id">
-                                            <div invisible="not hours_per_week">
-                                                <field name="hours_per_week" class="o_hr_narrow_field" widget="float_time"/> / week
-                                            </div>
-                                            <div invisible="hours_per_week">
-                                                <field name="hours_per_week" class="o_hr_narrow_field" widget="optional_float_field" placeholder="Not limited"/>
-                                            </div>
-                                        </div>
-                                        <label for="hours_per_day" string="Average Hours" invisible="resource_calendar_id or not hours_per_week"/>
-                                        <div class="o_row" name="flexible_hours_per_day" invisible="resource_calendar_id or not hours_per_week">
-                                            <div invisible="not hours_per_day">
-                                                <field name="hours_per_day" class="o_hr_narrow_field" widget="float_time"/> / day
-                                            </div>
-                                            <div invisible="hours_per_day">
-                                                <field name="hours_per_day" class="o_hr_narrow_field" widget="optional_float_field" placeholder="Variable Hours"/>
-                                            </div>
-                                        </div>
                                     </group>
                                 </group>
                             </page>
@@ -421,7 +471,7 @@
                                 <group name="header_group">
                                     <group readonly="1">
                                         <field name="departure_reason_id" readonly="1"
-                                               options="{'no_edit': True, 'no_create': True, 'no_open': True}"/>
+                                               options="{'no_create': True, 'no_open': True}"/>
                                         <label for="dismissal_date"/>
                                         <div class="o_row">
                                             <field name="dismissal_date" readonly="1"/>
@@ -445,7 +495,7 @@
                                         <label for="user_id"/>
                                         <div class="o_row align-items-center">
                                             <field name="user_id" string="User" placeholder="No user linked"
-                                                domain="[('company_ids', 'in', company_id)]"
+                                                domain="[('company_ids', 'in', company_id), ('share', '=', False)]"
                                                 context="{
                                                     'default_create_employee_id': id,
                                                     'default_name': name,
@@ -453,12 +503,11 @@
                                                     'default_mobile': mobile_phone,
                                                     'default_login': work_email,
                                                     'default_partner_id': work_contact_id,
-                                                    'search_default_filter_no_share': 1,
                                                 }"
                                                 widget="many2one_avatar_user"
                                                 groups="base.group_erp_manager"/>
                                             <field name="user_id" string="User" placeholder="No user linked"
-                                                domain="[('company_ids', 'in', company_id)]"
+                                                domain="[('company_ids', 'in', company_id), ('share', '=', False)]"
                                                 context="{
                                                     'default_create_employee_id': id,
                                                     'default_name': name,
@@ -466,13 +515,13 @@
                                                     'default_mobile': mobile_phone,
                                                     'default_login': work_email,
                                                     'default_partner_id': work_contact_id,
-                                                    'search_default_filter_no_share': 1,
                                                 }"
                                                 widget="many2one_avatar_user"
                                                 groups="!base.group_erp_manager"
                                                 options="{'no_open': True}"/>
                                         </div>
                                         <field name="tz" required="id" placeholder="User Timezone"/>
+                                        <field name="approval_backup_ids" widget="many2many_avatar_user" invisible="not is_approver"/>
                                     </group>
                                     <group name="managers" string="Approvers">
                                         <field name="hr_responsible_id" widget="many2one_avatar_user"/>
@@ -481,7 +530,7 @@
                                         <label for="hourly_cost"/>
                                         <div name="hourly_cost">
                                             <field name="hourly_cost" class="oe_inline"/>
-                                            <field name="currency_id" invisible="1"/>
+                                            <field name="currency_id" invisible="1"/> <!-- currency of the hourly_cost field of this hidden settings group -->
                                         </div>
                                     </group>
                                     <group string="Attendance/Point of Sale" name="identification_group">
@@ -545,27 +594,26 @@
                     </header>
                     <field name="avatar_128" widget="image" options="{'size': [24, 24], 'img_class': 'rounded-3'}" width="30" nolabel="1"/>
                     <field name="name" string="Name" readonly="1"/>
-                    <field name="work_phone_sanitized" column_invisible="1"/>
-                    <field name="work_phone_formatted" column_invisible="1"/>
+                    <field name="work_phone_sanitized" column_invisible="1"/> <!-- read by the phone widget of work_phone for the tel: link -->
+                    <field name="work_phone_formatted" column_invisible="1"/> <!-- read by the phone widget of work_phone for the displayed format -->
                     <field name="work_phone" widget="phone" class="o_force_ltr" readonly="1" optional="show"/>
                     <field name="work_email" optional="hide"/>
-                    <field name="work_location_name" readonly="0" string="Work Location" optional="hide"/>
+                    <field name="work_location_name" readonly="0" string="Today's Work Location" optional="hide"/>
                     <field name="contract_date_start" optional="hide"/>
                     <field name="contract_date_end" optional="hide"/>
-                    <field name="currency_id" column_invisible="1"/>
+                    <field name="currency_id" column_invisible="1"/> <!-- currency of the wage monetary widget -->
                     <field name="wage" widget="monetary" optional="hide"/>
                     <field name="employee_type_id" optional="hide"/>
                     <field name="activity_ids" widget="list_activity" optional="hide"/>
                     <field name="company_id" groups="base.group_multi_company" readonly="1" optional="hide"/>
                     <field name="department_id" optional="show"/>
-                    <field name="job_title" string="Job" context="{'default_no_of_recruitment': 0, 'default_is_favorite': False}" optional="show"/>
+                    <field name="job_id" string="Job" context="{'default_no_of_recruitment': 0, 'default_is_favorite': False}" optional="show"/>
                     <field name="parent_id" widget="many2one_avatar_employee" optional="show"/>
-                    <field name="address_id" column_invisible="True"/>
-                    <field name="company_id" column_invisible="True"/>
+                    <field name="company_id" column_invisible="True"/> <!-- duplicate hidden column kept to load the required company_id for users without base.group_multi_company -->
                     <field name="birthday" optional="hide"/>
                     <field name="hr_responsible_id" optional="hide"/>
-                    <field name="work_location_id" column_invisible="True"/>
-                    <field name="active" column_invisible="True"/>
+                    <field name="work_location_id" column_invisible="True"/> <!-- xpath anchor of hr_attendance, hr_expense, hr_holidays and timesheet_grid which add their columns after it -->
+                    <field name="active" column_invisible="True"/> <!-- enables the Archive/Unarchive action in this list -->
                     <field name="category_ids" widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}" optional="hide"/>
                     <field name="country_id" optional="hide"/>
                 </list>
@@ -580,7 +628,7 @@
                     <field name="name" string="Name" readonly="1"/>
                     <field name="company_id" optional="hide"/>
                     <field name="department_id" optional="hide"/>
-                    <field name="job_title" context="{'default_no_of_recruitment': 0, 'default_is_favorite': False}" optional="hide"/>
+                    <field name="job_id" context="{'default_no_of_recruitment': 0, 'default_is_favorite': False}" optional="hide"/>
                     <field name="parent_id" widget="many2one_avatar_employee" optional="hide"/>
                     <field name="contract_date_start" optional="hide"/>
                     <field name="resource_calendar_id" optional="show"/>
@@ -595,16 +643,15 @@
                 <list string="Employees" expand="context.get('expand', False)" multi_edit="1" sample="1" js_class="hr_employee_list">
                     <field name="avatar_128" widget="image" options="{'size': [24, 24], 'img_class': 'rounded-3'}" width="30" nolabel="1"/>
                     <field name="name" readonly="1"/>
-                    <field name="work_phone_sanitized" column_invisible="1"/>
-                    <field name="work_phone_formatted" column_invisible="1"/>
+                    <field name="work_phone_sanitized" column_invisible="1"/> <!-- read by the phone widget of work_phone for the tel: link -->
+                    <field name="work_phone_formatted" column_invisible="1"/> <!-- read by the phone widget of work_phone for the displayed format -->
                     <field name="work_phone" widget="phone" class="o_force_ltr" readonly="1" optional="hide"/>
                     <field name="work_email" optional="hide"/>
                     <field name="contract_date_start" optional="hide"/>
                     <field name="contract_date_end" optional="hide"/>
-                    <field name="currency_id" column_invisible="1"/>
+                    <field name="currency_id" column_invisible="1"/> <!-- currency of the wage monetary widget -->
                     <field name="wage" widget="monetary" optional="hide"/>
                     <field name="employee_type_id" optional="hide"/>
-                    <field name="structure_type_id" optional="hide"/>
                     <field name="activity_ids" widget="list_activity" optional="show"/>
                     <field name="activity_user_id" optional="hide" string="Activity by" widget="many2one_avatar_user"/>
                     <field name="activity_date_deadline" widget="relative_date" optional="show"/>
@@ -612,16 +659,102 @@
                     <field name="department_id" optional="show"/>
                     <field name="job_id" context="{'default_no_of_recruitment': 0, 'default_is_favorite': False}" optional="show"/>
                     <field name="parent_id" widget="many2one_avatar_employee" optional="hide"/>
-                    <field name="address_id" column_invisible="True"/>
-                    <field name="company_id" column_invisible="True"/>
+                    <field name="company_id" column_invisible="True"/> <!-- duplicate hidden column kept to load the required company_id for users without base.group_multi_company -->
                     <field name="birthday" optional="hide"/>
                     <field name="work_location_id" optional="hide"/>
                     <field name="coach_id" widget="many2one_avatar_employee" optional="hide"/>
                     <field name="user_id" string="Related User" widget="many2one_avatar_user" optional="hide"/>
-                    <field name="active" column_invisible="True"/>
+                    <field name="active" column_invisible="True"/> <!-- enables the Archive/Unarchive action in this list -->
                     <field name="category_ids" widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}" optional="hide"/>
                     <field name="country_id" optional="hide"/>
                 </list>
+            </field>
+        </record>
+
+        <record id="hr_employee_action_new" model="ir.actions.act_window">
+            <field name="name">Employees</field>
+            <field name="res_model">hr.employee</field>
+            <field name="view_mode">form</field>
+            <field name="target">current</field>
+        </record>
+
+        <record id="hr_employee_view_help" model="ir.ui.view">
+            <field name="name">hr.employee.help</field>
+            <field name="model">hr.employee</field>
+            <field name="arch" type="xml">
+                <help data_method="get_help_data">
+                    <t invisible="data.get('is_onboarding')">
+                        <t t-out="action_help"/>
+                    </t>
+                    <t invisible="not data.get('is_onboarding')">
+                        <!-- small screens: no onboarding helper (it doesn't really suit them) -->
+                        <div class="d-md-none">
+                            <t t-out="action_help"/>
+                        </div>
+                        <div class="d-none d-md-flex h-100 w-100 flex-column align-items-center">
+                            <p class="text-center fs-1 mt-auto mb-0">
+                                Ready to start your experience?
+                            </p>
+                            <div class="d-flex flex-column align-self-center justify-content-center mb-auto mt-4">
+                                <div class="d-flex justify-content-center gap-4">
+                                    <button name="load_demo_data" type="object" class="btn-primary text-nowrap px-3">Load sample data</button>
+                                    <button name="%(hr.hr_employee_action_new)d" type="action" class="btn-secondary text-nowrap px-3">Create an employee</button>
+                                </div>
+                                <div class="my-3 py-1">
+                                    <hr style="width: 520px;"/>
+                                </div>
+                                <div class="container mt-2">
+                                    <div class="row justify-content-center text-center">
+                                        <div class="col-auto align-items-center mb-4 ms-3 me-4 ps-0">
+                                            <p class="fs-2 mb-3">
+                                                Hiring
+                                            </p>
+                                            <div class="d-flex flex-column gap-2 flex-nowrap">
+                                                <div class="vstack"><div class="col align-self-center mb-1"><img src="/hr_recruitment/static/description/icon.png" width="60" alt="Hiring"/></div><small>Hiring</small></div>
+                                                <div class="vstack"><div class="col align-self-center mb-1"><img src="/sign/static/description/icon.png" width="60" alt="Sign"/></div><small>Sign</small></div>
+                                                <div class="vstack"><div class="col align-self-center mb-1"><img src="/hr_referral/static/description/icon.png" width="60" alt="Referral"/></div><small>Referral</small></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-auto justify-content-center mb-4 mx-2">
+                                            <p class="fs-2 mb-3">
+                                                Experience
+                                            </p>
+                                            <div class="d-flex flex-row flex-nowrap">
+                                                <div class="d-flex flex-column gap-2 flex-nowrap me-4">
+                                                    <div class="vstack"><div class="col align-self-center mb-1"><img src="/ai/static/description/icon.png" width="60" alt="AI"/></div><small>AI</small></div>
+                                                    <div class="vstack"><div class="col align-self-center mb-1"><img src="/planning/static/description/icon.png" width="60" alt="Planning"/></div><small>Planning</small></div>
+                                                    <div class="vstack"><div class="col align-self-center mb-1"><img src="/fleet/static/description/icon.png" width="60" alt="Fleet"/></div><small>Fleet</small></div>
+                                                </div>
+                                                <div class="d-flex flex-column gap-2 flex-nowrap">
+                                                    <div class="vstack"><div class="col align-self-center mb-1"><img src="/hr_payroll/static/description/icon.png" width="60" alt="Payroll"/></div><small>Payroll</small></div>
+                                                    <div class="vstack"><div class="col align-self-center mb-1"><img src="/hr_holidays/static/description/icon.png" width="60" alt="Leaves"/></div><small>Leaves</small></div>
+                                                    <div class="vstack"><div class="col align-self-center mb-1"><img src="/lunch/static/description/icon.png" width="60" alt="Lunch"/></div><small>Lunch</small></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-auto justify-content-center mb-4 ms-2 me-0 pe-0">
+                                            <p class="fs-2 mb-3">
+                                                Development
+                                            </p>
+                                            <div class="d-flex flex-row flex-nowrap">
+                                                <div class="d-flex flex-column gap-2 flex-nowrap me-3">
+                                                    <div class="vstack"><div class="col align-self-center mb-1"><img src="/hr_appraisal/static/description/icon.png" width="60" alt="Performance"/></div><small>Performance</small></div>
+                                                    <div class="vstack"><div class="col align-self-center mb-1"><img src="/website_slides/static/description/icon.png" width="60" alt="eLearning"/></div><small>eLearning</small></div>
+                                                    <div class="vstack"><div class="col align-self-center mb-1"><img src="/documents/static/description/icon.png" width="60" alt="Documents"/></div><small>Documents</small></div>
+                                                </div>
+                                                <div class="d-flex flex-column gap-2 flex-nowrap">
+                                                    <div class="vstack"><div class="col align-self-center mb-1"><img src="/hr/static/src/img/skills_icon.png" width="60" alt="Talent"/></div><small>Talent</small></div>
+                                                    <div class="vstack"><div class="col align-self-center mb-1"><img src="/event/static/description/icon.png" width="60" alt="Trainings"/></div><small>Trainings</small></div>
+                                                    <div class="vstack"><div class="col align-self-center mb-1"><img src="/board/static/description/icon.png" width="60" alt="Dashboard"/></div><small>Dashboard</small></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </help>
             </field>
         </record>
 
@@ -630,12 +763,12 @@
             <field name="model">hr.employee</field>
             <field name="priority">10</field>
             <field name="arch" type="xml">
-                <kanban class="o_hr_employee_kanban" sample="1" duplicate="false" js_class="hr_employee_kanban">
+                <kanban class="o_hr_employee_kanban" sample="1" duplicate="false" js_class="hr_employee_kanban" help_id="%(hr.hr_employee_view_help)d">
                     <header>
                         <button name="%(plan_wizard_action)d" string="Launch Plan" type="action" groups="hr.group_hr_user"/>
                     </header>
                     <field name="show_hr_icon_display"/>
-                    <field name="image_128" />
+                    <field name="image_256" />
                     <field name="company_id"/>
                     <field name="work_phone_sanitized"/>
                     <field name="work_phone_formatted"/>
@@ -643,10 +776,10 @@
                         <t t-name="card" class="flex-row">
                             <aside class="o_card_aside_full">
                                 <t t-if="record.image_1024.raw_value">
-                                    <field name="image_1024" widget="background_image" options="{'zoom': true, 'zoom_delay': 1000, 'preview_image':'image_128'}" class="d-block position-relative"/>
+                                    <field name="image_1024" widget="background_image" options="{'zoom': true, 'zoom_delay': 1000, 'preview_image':'image_256'}" class="d-block position-relative"/>
                                 </t>
-                                <t t-elif="record.image_128.raw_value">
-                                    <field name="avatar_128" widget="background_image" options="{'zoom': true, 'zoom_delay': 1000}" class="d-block position-relative"/>
+                                <t t-elif="record.image_256.raw_value">
+                                    <field name="avatar_256" widget="background_image" options="{'zoom': true, 'zoom_delay': 1000}" class="d-block position-relative"/>
                                 </t>
                                 <div t-else="" class="d-flex align-items-center justify-content-center bg-100 bg-gradient">
                                     <svg class="w-75 h-75 opacity-50" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
@@ -664,24 +797,31 @@
                                     </div>
                                     <field class="fw-bold fs-5" name="name" placeholder="Employee's Name"/>
                                 </div>
-                                <div t-if="record.job_title.raw_value" class="text-truncate">
+                                <div t-if="record.job_id.raw_value" class="text-truncate">
                                     <i class="oi oi-fw oi-filled me-2 text-primary" data-icon="work" title="Job Position"/>
-                                    <field name="job_title"/>
+                                    <field name="job_id"/>
                                 </div>
-                                <div t-if="record.work_email.raw_value" class="text-truncate">
+                                <div t-if="record.work_email.raw_value" class="o_hr_kanban_quick_actions d-flex align-items-baseline">
                                     <i class="oi oi-fw oi-filled me-2 text-primary" data-icon="mail" title="Email"/>
-                                    <field name="work_email" />
+                                    <field name="work_email" class="flex-grow-1 text-truncate"/>
+                                    <a
+                                        t-att-href="'mailto:' + record.work_email.value"
+                                        class="o_hr_kanban_quick_action btn btn-light btn-sm d-inline-flex align-items-center py-0 ms-1"
+                                        role="button"
+                                        title="Email"
+                                        aria-label="Email"
+                                    >
+                                        <i class="oi oi-filled" data-icon="mail"/>
+                                    </a>
                                 </div>
                                 <div t-if="record.work_phone.raw_value" class="d-flex align-items-baseline">
                                     <i class="oi oi-fw oi-filled me-2 text-primary" data-icon="phone" title="Phone"/>
-                                    <field name="work_phone" widget="phone"/>
+                                    <field name="work_phone" widget="hr_kanban_phone" class="flex-grow-1 min-w-0"/>
                                 </div>
-                                <div t-if="record.first_contract_date.raw_value" groups="hr.group_hr_user" t-att-class="{'text-danger': record.contract_date_end.raw_value &lt; luxon.DateTime.now().toISO()}">
-                                    <i class="oi oi-fw oi-filled me-2 text-primary" data-icon="contract" title="Contract"/>
-                                    <field name="first_contract_date"/>
-                                    <span t-if="record.contract_date_end.raw_value"> - </span>
-                                    <field t-if="record.contract_date_end.raw_value" name="contract_date_end"/>
-                                </div>
+                                <field name="version_ids" widget="contract_period" groups="hr.group_hr_user"/>
+                                <!-- first_contract_date and contract_date_end will be dropped in master -->
+                                <field name="first_contract_date" invisible="1" groups="hr.group_hr_user"/>
+                                <field name="contract_date_end" invisible="1" groups="hr.group_hr_user"/>
                                 <div invisible="not birthday or not birthday_public_display" groups="hr.group_hr_user">
                                     <i class="oi oi-fw me-2 text-primary" data-icon="cake" title="Birthday"/>
                                     <field name="birthday"/>
@@ -689,7 +829,7 @@
                                 <field name="employee_properties" widget="properties"/>
                                 <field class="hr_tags" name="category_ids" widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}" optional="hide"/>
                                 <footer class="py-0">
-                                    <div class="d-flex ms-auto">
+                                    <div class="d-flex ms-auto align-items-center">
                                         <field name="user_id" widget="many2one_avatar_user" readonly="1" class="m-1 ms-2 d-flex align-items-center justify-content-center"/>
                                         <field name="activity_ids" widget="kanban_activity" class="m-1 ms-2 d-flex align-items-center justify-content-center"/>
                                     </div>
@@ -705,25 +845,21 @@
             <field name="name">hr.employee.view.hierarchy</field>
             <field name="model">hr.employee</field>
             <field name="arch" type="xml">
-                <hierarchy child_field="child_ids" js_class="hr_employee_hierarchy" avatar_field="image_128" label="people" draggable="1">
-                    <field name="name" />
-                    <field name="job_title" />
-                    <field name="department_color" />
-                    <field name="hr_icon_display" />
-                    <field name="department_id" />
+                <hierarchy parent_field="parent_id" label="Subordinates">
                     <templates>
-                        <t t-name="hierarchy-box">
-                            <div t-attf-class="o_hierarchy_node_header d-flex justify-content-center m-2 mb-0 rounded-3 pb-4 o_hierarchy_node_color_{{ record.department_color.raw_value }}"
-                                t-att-title="record.department_id.value"
-                            >
-                                <field name="image_1024" preview_image="image_128" options="{'zoom': true, 'zoom_delay': 1000}" widget="background_image" />
+                        <field name="department_color" />
+                        <t t-name="card" class="p-0">
+                            <div t-attf-class="d-flex justify-content-center o_hierarchy_node_color o_colorlist_color_{{ record.department_color.raw_value }}" style="height: 30px;">
+                                <div class="mt-1 rounded-circle overflow-hidden position-relative z-1" style="width:48px; height:48px;">
+                                    <field name="image_1024" preview_image="image_128" options="{'zoom': true, 'zoom_delay': 1000}" widget="background_image" />
+                                </div>
                             </div>
-                            <div class="d-flex flex-column gap-1 p-2 text-center">
-                                <div class="position-relative d-flex">
+                            <div class="d-flex flex-column text-center mt-3 p-2">
+                                <div class="d-flex">
                                     <field class="fw-bold w-100" name="name" />
                                     <field name="hr_icon_display" class="flex-shrink-0" widget="hr_presence_status" />
                                 </div>
-                                <field name="job_title" class="text-muted"/>
+                                <field name="job_id" class="text-muted"/>
                             </div>
                         </t>
                     </templates>
@@ -780,7 +916,7 @@
             <field name="path">employees</field>
             <field name="res_model">hr.employee</field>
             <field name="view_mode">kanban,list,form,activity,graph,pivot</field>
-            <field name="domain">[('company_id', 'in', allowed_company_ids)]</field>
+            <field name="domain">['|', ('company_id', 'in', allowed_company_ids), ('version_company_ids', 'in', allowed_company_ids)]</field>
             <field name="context">{'chat_icon': True}</field>
             <field name="view_id" eval="False"/>
             <field name="search_view_id" ref="view_employee_filter"/>
@@ -848,7 +984,7 @@
             <field name="path">all_activities</field>
             <field name="res_model">hr.employee</field>
             <field name="domain">[
-                ('company_id', 'in', allowed_company_ids),
+                '|', ('company_id', 'in', allowed_company_ids), ('version_company_ids', 'in', allowed_company_ids),
                 ('activity_ids', '!=', False),
             ]</field>
             <field name="context">{'chat_icon': True, 'searchpanel_default_company_id': allowed_company_ids[0]}</field>

@@ -1,28 +1,23 @@
 import { Chatter } from "@mail/chatter/web_portal_project/chatter";
-import { providePlugins, t, usePlugin, useProps } from "@odoo/owl";
-import { ProjectSharingPlugin } from "@project/project_sharing/chatter/project_sharing_plugin";
-import { useService } from "@web/core/utils/hooks";
+import { mergeProps } from "@mail/utils/common/hooks";
+import { t, usePlugin, useProps } from "@odoo/owl";
+import { ORM } from "@web/core/orm_plugin";
 import { patch } from "@web/core/utils/patch";
 
 patch(Chatter.prototype, {
     setup() {
         super.setup(...arguments);
-        this.projectSharingProps = useProps({
-            displayFollowButton: t.boolean(),
-            isFollower: t.boolean(),
-            projectSharingId: t.number().optional(),
-        });
+        mergeProps(
+            this.props,
+            useProps({
+                displayFollowButton: t.boolean(),
+                isFollower: t.boolean(),
+            })
+        );
         Object.assign(this.state, {
-            isFollower: this.projectSharingProps.isFollower,
+            isFollower: this.props.isFollower,
         });
-        this.orm = useService("orm");
-        providePlugins([ProjectSharingPlugin]);
-        this.projectSharingPlugin = usePlugin(ProjectSharingPlugin);
-        this.projectSharingPlugin.projectSharingId.set(this.projectSharingProps.projectSharingId);
-    },
-
-    get extraMessageFetchRouteParams() {
-        return super.extraMessageFetchRouteParams;
+        this.orm = usePlugin(ORM);
     },
 
     async toggleIsFollower() {

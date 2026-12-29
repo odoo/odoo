@@ -13,7 +13,7 @@ _logger = logging.getLogger(__name__)
 
 class PdpRegistration(models.TransientModel):
     _name = 'pdp.registration'
-    _description = "PDP Registration"
+    _description = "Approved Platform Registration"
 
     company_id = fields.Many2one(
         comodel_name='res.company',
@@ -191,7 +191,7 @@ class PdpRegistration(models.TransientModel):
             next_action = self.env['account.move'].browse(move_ids).action_send_and_print()
             next_action['views'] = [(False, 'form')]
         else:
-            next_action = {'type': 'ir.actions.act_window_close'}
+            next_action = {'type': 'ir.actions.client', 'tag': 'reload'}
 
         return {
             'type': 'ir.actions.client',
@@ -338,6 +338,15 @@ class PdpRegistration(models.TransientModel):
 
     def button_cancel_authentication(self):
         self.ensure_one()
+        base_url = self.company_id._pdp_get_iap_url()
+        response = iap_tools.iap_jsonrpc(f'{base_url}/api/id_authentication/1/cancel_authentication', params={
+            'db_uuid': self.env['ir.config_parameter'].sudo().get_str('database.uuid'),
+            'object_uuid': self.pdp_authentication_uuid,
+        })
+        if response.get('kyc_status') == 'success' and response.get('active'):
+            raise UserError(self.env._("This authentication was already successful. Please use the refresh button to update its status."))
+        if error := response.get('error'):
+            _logger.warning("Received error while cancelling process %s : %s", self.pdp_authentication_uuid, error)
         self.pdp_kyc_status = 'fail'
         return {
             'type': 'ir.actions.client',
@@ -346,7 +355,7 @@ class PdpRegistration(models.TransientModel):
                 'message': self.env._("Authentication cancelled"),
                 'type': 'danger',
                 'next': {'type': 'ir.actions.act_window_close'},
-            }
+            },
         }
 
     def button_register_pdp_participant(self):
@@ -359,7 +368,7 @@ class PdpRegistration(models.TransientModel):
             raise UserError(self.env._("Cannot register a user with a '%s' application", pdp_state_translated))
 
         if self.company_id.account_edi_proxy_client_ids.filtered(lambda u: u.proxy_type == 'peppol'):
-            raise UserError(self.env._("There is a connection to Peppol (non-PA) already"))
+            raise UserError(self.env._("There is already another e-invoicing connection."))
 
         if not self.env["res.company"]._check_pdp_identifier(self.pdp_identifier):
             raise UserError(self.env._("The Identifier is not valid. The expected format is: SIREN, SIREN_SIRET, SIREN_SIRET_CodeRoutage or SIREN_SuffixeAdressage"))

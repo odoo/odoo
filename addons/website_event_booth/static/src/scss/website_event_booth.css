@@ -1,0 +1,66 @@
+label.o_wbooth_category_unavailable {
+    opacity: 0.5;
+    overflow: hidden;
+}
+
+#o_wbooth_contact_details_form {
+
+    .col-form-label {
+        width: 200px;
+    }
+
+}
+
+.o_wbooth_registration_form label {
+
+    position: relative;
+
+    & > input {
+        visibility: hidden;
+        position: absolute;
+    }
+
+    &:not(.o_wbooth_category_unavailable) > input + div {
+        cursor: pointer;
+    }
+
+    &:not(.o_wbooth_category_unavailable):hover > input + div {
+        opacity: .8;
+    }
+
+    & > input:checked + div,
+    &:hover > input:checked + div {
+        --o-border-color: var(--primary);
+
+        box-shadow: 0 0 0 calc(var(--o-bs-border-width) * 2) var(--primary);
+    }
+
+    & img {
+        min-height: 250px;
+    }
+
+}
+
+.o_wbooth_booths .form-check{
+    position: relative;
+    padding-left: 0;
+
+    & > input {
+        visibility: hidden;
+        position: absolute;
+    }
+
+    & > input + label {
+        padding: var(--o-bs-spacer-2) var(--o-bs-spacer-3);
+        border: var(--o-bs-card-border-width) solid var(--o-border-color);
+        border-radius: var(--o-bs-btn-border-radius);
+        background: var(--o-bs-card-bg);
+    }
+
+    & > input:checked + label,
+    &:hover > input:checked + label {
+        --o-border-color: var(--primary);
+
+        box-shadow: 0 0 0 var(--o-bs-border-width) var(--primary);
+    }
+}

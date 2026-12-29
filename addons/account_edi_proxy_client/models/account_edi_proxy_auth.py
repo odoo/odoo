@@ -4,9 +4,9 @@ import hmac
 import json
 import time
 from typing import Literal
+from urllib.parse import parse_qsl, urlsplit
 
 import requests
-import werkzeug.urls
 
 
 class OdooEdiProxyAuth(requests.auth.AuthBase):
@@ -25,7 +25,7 @@ class OdooEdiProxyAuth(requests.auth.AuthBase):
 
     def __get_payload(self, request, msg_timestamp):
         # craft the message (timestamp|url path|id_client|query params|body content)
-        parsed_url = werkzeug.urls.url_parse(request.path_url)
+        parsed_url = urlsplit(request.path_url)
 
         body = request.body
         if isinstance(body, bytes):
@@ -36,7 +36,7 @@ class OdooEdiProxyAuth(requests.auth.AuthBase):
             msg_timestamp,  # timestamp
             parsed_url.path,  # url path
             self.id_client,
-            json.dumps(werkzeug.urls.url_decode(parsed_url.query), sort_keys=True),  # url query params sorted by key
+            json.dumps(dict(reversed(parse_qsl(parsed_url.query, keep_blank_values=True))), sort_keys=True),  # url query params sorted by key
             json.dumps(body, sort_keys=True))  # http request body
 
     def __sign_request_with_token(self, message):

@@ -1,13 +1,8 @@
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { selectElements } from "@html_editor/utils/dom_traversal";
 import { isEmptyBlock } from "@html_editor/utils/dom_info";
 import { withSequence } from "@html_editor/utils/resource";
 import { _t } from "@web/core/l10n/translation";
-
-/**
- * @typedef { Object } SetupEditorShared
- * @property { SetupEditorPlugin['getSavableAreas'] } getSavableAreas
- */
 
 /**
  * @typedef {(() => void | true)[]} after_setup_editor_overrides
@@ -18,17 +13,13 @@ import { _t } from "@web/core/l10n/translation";
 
 export class SetupEditorPlugin extends Plugin {
     static id = "setup_editor_plugin";
-    static shared = ["getSavableAreas"];
+    static shared = shared(["getSavableAreas"]);
     /** @type {import("plugins").BuilderResources} */
     resources = {
         clean_for_save_processors: this.cleanForSave.bind(this),
         closest_savable_providers: withSequence(10, (el) => el.closest(".o_savable")),
         savable_selectors: "[data-oe-model]",
-        is_node_removable_predicates: (node) => {
-            if (node.classList?.contains("o_savable")) {
-                return false;
-            }
-        },
+        properties: { predicate: ".o_savable", removable: false },
         on_removed_handlers: this.cleanupEmptyStructures.bind(this),
     };
 
@@ -50,6 +41,7 @@ export class SetupEditorPlugin extends Plugin {
         for (const savableEl of savableEls) {
             savableEl.classList.add("o_savable");
         }
+        this.handleDraggableLink(savableEls);
         if (this.delegateTo("after_setup_editor_overrides")) {
             return;
         }
@@ -69,6 +61,18 @@ export class SetupEditorPlugin extends Plugin {
         }
     }
 
+    handleDraggableLink(editableEls) {
+        // On Firefox, the caret cannot be placed inside the editable content
+        // of a non-editable link, as the browser waits for a possible drag of
+        // the link instead.
+        for (const editableEl of editableEls) {
+            const linkEl = editableEl.parentElement.closest("a[href]");
+            if (linkEl && !linkEl.hasAttribute("draggable")) {
+                linkEl.setAttribute("draggable", "false");
+            }
+        }
+    }
+
     cleanForSave(root) {
         for (const dropInnerEmpty of selectElements(root, ".o_drop_inner_empty")) {
             if (dropInnerEmpty.children.length === 1) {
@@ -81,6 +85,9 @@ export class SetupEditorPlugin extends Plugin {
         for (const savableEl of selectElements(root, ".o_savable")) {
             savableEl.classList.remove("o_savable");
         }
+        root.querySelectorAll("a[href][draggable='false']:has(.o_savable)").forEach((el) => {
+            el.removeAttribute("draggable");
+        });
         return root;
     }
 

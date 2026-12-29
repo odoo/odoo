@@ -2,17 +2,19 @@ import { RPCError } from "@web/core/network/rpc";
 import { user } from "@web/core/user";
 import { Race } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
-import { useEnv } from "@web/owl2/utils";
+import { useEnv, useSubEnv } from "@web/owl2/utils";
 import { useSetupAction } from "@web/search/action_hook";
 import { SEARCH_KEYS } from "@web/search/with_search/with_search";
+import { BannerModel } from "@web/model/banner_model";
 import { buildSampleORM } from "./sample_server";
 
 import {
     EventBus,
     onWillStart,
     onWillUnmount,
-    onWillUpdateProps,
+    proxy,
     signal,
+    useOnChange,
     useProps,
     useScope,
 } from "@odoo/owl";
@@ -24,11 +26,13 @@ import {
  *
  * @typedef {{
  *  beforeFirstLoad?: () => any;
+ *  getBannerDomain?: (model: Model, searchParams: SearchParams) => any[];
  * }} UseModelOptions
  *
  * @typedef {{
  *  lazy?: boolean;
  *  onLoad?: (searchParams: SearchParams) => any;
+ *  getBannerDomain?: (model: Model, searchParams: SearchParams) => any[];
  * }} UseModelWithSampleDataOptions
  */
 
@@ -112,6 +116,38 @@ function getSearchParams(props) {
 }
 
 /**
+ * Sets `env.bannerModel` when the view has a banner and a control panel, and
+ * loads the banner in parallel with each load of the model.
+ *
+ * @param {Model} model
+ * @param {Record<string, unknown>} props
+ * @param {UseModelOptions["getBannerDomain"]} [getBannerDomain]
+ */
+function useBannerModel(model, props, getBannerDomain) {
+    const env = useEnv();
+    const archInfo = env.config?.bannerArchInfo;
+    if (!archInfo || !props.display?.controlPanel) {
+        return;
+    }
+    const bannerModel = new BannerModel(env, archInfo);
+    useSubEnv({ bannerModel });
+    const load = model.load;
+    model.load = async function (params = {}) {
+        if (model.orm.isSample) {
+            return load.call(this, params);
+        }
+        const searchParams = { ...getSearchParams(props), ...params };
+        const domain = getBannerDomain ? getBannerDomain(model, searchParams) : searchParams.domain;
+        if (model.isReady()) {
+            bannerModel.load({ domain });
+            return load.call(this, params);
+        }
+        const [result] = await Promise.all([load.call(this, params), bannerModel.load({ domain })]);
+        return result;
+    };
+}
+
+/**
  * @template {typeof Model} T
  * @param {T} ModelClass
  * @param {SearchParams} params
@@ -135,13 +171,26 @@ export function useModel(ModelClass, params, options = {}) {
     const onUpdate = () => scope.render(true);
     model.bus.addEventListener("update", onUpdate);
     onWillUnmount(() => model.bus.removeEventListener("update", onUpdate));
+    useSubEnv({ model: proxy(model) });
+    useBannerModel(model, compProps, options.getBannerDomain);
 
     onWillStart(async () => {
         await options.beforeFirstLoad?.();
         await model.load(getSearchParams(compProps));
         model.whenReady.resolve();
     });
-    onWillUpdateProps((nextProps) => model.load(getSearchParams(nextProps)));
+    useOnChange(
+        () => SEARCH_KEYS.map((key) => compProps[key]),
+        async () => {
+            await model.load(getSearchParams(compProps));
+            // the render is no longer blocked by the load: it already happened
+            // with the previous data, so ask for another one.
+            if (scope.status === 1 /* mounted */) {
+                scope.render(true);
+            }
+        },
+        { initialRun: false }
+    );
     return model;
 }
 
@@ -173,6 +222,12 @@ export function useModelWithSampleData(ModelClass, params, options = {}) {
     const onUpdate = () => scope.render(true);
     model.bus.addEventListener("update", onUpdate);
     onWillUnmount(() => model.bus.removeEventListener("update", onUpdate));
+    useSubEnv({ model: proxy(model) });
+    useBannerModel(model, compProps, options.getBannerDomain);
+
+    const lazy =
+        options.lazy ??
+        (!env.config.isReloadingController && !env.inDialog && !!compProps.display?.controlPanel);
 
     const globalState = compProps.globalState || {};
     const localState = compProps.state || {};
@@ -213,7 +268,7 @@ export function useModelWithSampleData(ModelClass, params, options = {}) {
             model.useSampleModel = useSampleModel;
         }
         model.whenReady.resolve(); // resolve after the first successful load
-        if (scope.status === 1 /* mounted */ && !options.blockingWillUpdateProps) {
+        if (scope.status === 1 /* mounted */) {
             model.notify();
         }
     }
@@ -221,11 +276,11 @@ export function useModelWithSampleData(ModelClass, params, options = {}) {
     const load = (props) => race.add(_load(props));
     onWillStart(() => {
         const prom = load(compProps);
-        if (options.lazy) {
+        if (lazy) {
             // in-house error handling as we're out of willStart
             prom.catch((e) => {
                 if (e instanceof RPCError) {
-                    env.config.historyBack();
+                    env.config.onLoadError();
                 }
                 throw e;
             });
@@ -233,14 +288,14 @@ export function useModelWithSampleData(ModelClass, params, options = {}) {
             return prom;
         }
     });
-    onWillUpdateProps((nextProps) => {
-        useSampleModel = false;
-        const loadProm = load(nextProps);
-        if (options.blockingWillUpdateProps) {
-            // FIXME owl3: added for studio
-            return loadProm;
-        }
-    });
+    useOnChange(
+        () => SEARCH_KEYS.map((key) => compProps[key]),
+        () => {
+            useSampleModel = false;
+            load(compProps);
+        },
+        { initialRun: false }
+    );
 
     useSetupAction({
         getGlobalState() {

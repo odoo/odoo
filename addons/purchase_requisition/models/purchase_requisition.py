@@ -1,8 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from dateutil.relativedelta import relativedelta
+
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
-from collections import defaultdict
+from odoo.tools import formatLang
 
 
 class PurchaseRequisition(models.Model):
@@ -28,7 +30,10 @@ class PurchaseRequisition(models.Model):
         default=lambda self: self.env.user, check_company=True)
     description = fields.Html()
     company_id = fields.Many2one('res.company', string='Company', required=True, default=lambda self: self.env.company)
-    purchase_ids = fields.One2many('purchase.order', 'requisition_id', string='Purchase Orders')
+    purchase_ids = fields.Many2many(
+        'purchase.order',
+        relation='purchase_order_requisition_rel',
+    )
     line_ids = fields.One2many('purchase.requisition.line', 'requisition_id', string='Products to Purchase', copy=True)
     product_id = fields.Many2one('product.product', related='line_ids.product_id', string='Product')
     state = fields.Selection(
@@ -101,6 +106,14 @@ class PurchaseRequisition(models.Model):
                 r.requisition_type != vals.get('requisition_type', r.requisition_type) or
                 r.company_id.id != vals.get('company_id', r.company_id.id))
         res = super().write(vals)
+        if 'date_start' in vals or 'date_end' in vals:
+            for requisition in self:
+                supplier_infos = requisition.line_ids.supplier_info_ids.filtered(
+                    lambda s: s.date_start != requisition.date_start or s.date_end != requisition.date_end)
+                supplier_infos.sudo().write({
+                    'date_start': requisition.date_start,
+                    'date_end': requisition.date_end,
+                })
         for requisition in requisitions_to_rename:
             if requisition.state != 'draft':
                 raise UserError(_("You cannot change the Agreement Type or Company of a not draft purchase agreement."))
@@ -109,11 +122,6 @@ class PurchaseRequisition(models.Model):
             code = requisition.requisition_type == 'blanket_order' and 'purchase.requisition.blanket.order' or 'purchase.requisition.purchase.template'
             requisition.name = self.env['ir.sequence'].with_company(requisition.company_id).next_by_code(code)
         return res
-
-    def unlink(self):
-        # Draft requisitions could have some requisition lines.
-        self.line_ids.unlink()
-        return super().unlink()
 
     def action_cancel(self):
         # try to set all associated quotations to cancel state
@@ -129,8 +137,6 @@ class PurchaseRequisition(models.Model):
     def action_confirm(self):
         self.ensure_one()
         product_lines = self.line_ids.filtered(lambda line: not line.display_type)
-        if not product_lines:
-            raise UserError(_("You cannot confirm agreement '%(agreement)s' because it does not contain any product lines.", agreement=self.name))
         if self.requisition_type == 'blanket_order':
             for requisition_line in product_lines:
                 if requisition_line.price_unit <= 0.0:
@@ -188,6 +194,10 @@ class PurchaseRequisitionLine(models.Model):
     price_subtotal = fields.Monetary(compute='_compute_price_subtotal', string='Amount', store=True)
     qty_ordered = fields.Float(compute='_compute_ordered_qty', string='Ordered')
     requisition_id = fields.Many2one('purchase.requisition', required=True, string='Purchase Agreement', ondelete='cascade', index=True)
+    purchase_line_ids = fields.One2many(
+        'purchase.order.line',
+        'requisition_line_id',
+    )
     currency_id = fields.Many2one('res.currency', related='requisition_id.currency_id')
     company_id = fields.Many2one('res.company', related='requisition_id.company_id', string='Company', store=True, readonly=True)
     supplier_info_ids = fields.One2many('product.supplierinfo', 'purchase_requisition_line_id')
@@ -196,6 +206,68 @@ class PurchaseRequisitionLine(models.Model):
         string="Parent Section Line",
         compute='_compute_parent_id',
     )
+    received_qty = fields.Float(compute='_compute_received_qty', string="Received")
+    remaining_qty = fields.Float(compute='_compute_remaining_qty', string="Remaining")
+    lead_time = fields.Integer(
+        compute='_compute_lead_time',
+        inverse='_inverse_lead_time',
+        store=True,
+        readonly=False,
+    )
+
+    @api.depends('supplier_info_ids.delay')
+    def _compute_lead_time(self):
+        for line in self:
+            if line.supplier_info_ids:
+                line.lead_time = line.supplier_info_ids[:1].delay
+
+    def _inverse_lead_time(self):
+        for line in self:
+            line.supplier_info_ids.filtered(lambda s: s.delay != line.lead_time).write({
+                'delay': line.lead_time,
+            })
+
+    @api.depends('requisition_id.name', 'remaining_qty', 'uom_id.name')
+    @api.depends_context('show_remaining_qty')
+    def _compute_display_name(self):
+        """ With `show_remaining_qty` in the context (e.g. on vendor pricelists), the
+        line is named after its agreement and the quantity left to order on it. """
+        if not self.env.context.get('show_remaining_qty'):
+            return super()._compute_display_name()
+        for line in self:
+            line.display_name = _(
+                "%(agreement)s - %(quantity)s %(unit)s left",
+                agreement=line.requisition_id.name,
+                quantity=formatLang(self.env, line.remaining_qty, dp='Product Unit'),
+                unit=line.uom_id.name,
+            )
+
+    def get_record_default_action(self, access_uid=None):
+        # an agreement line is opened through its agreement
+        return self.requisition_id.get_record_default_action(access_uid=access_uid)
+
+    @api.depends('product_qty', 'qty_ordered')
+    def _compute_remaining_qty(self):
+        for line in self:
+            line.remaining_qty = line.product_qty - line.qty_ordered
+
+    @api.depends('purchase_line_ids.state', 'purchase_line_ids.qty_received', 'purchase_line_ids.uom_id')
+    def _compute_received_qty(self):
+        for line in self:
+            if line.display_type:
+                line.received_qty = 0.0
+                continue
+
+            total_received = 0.0
+            for po_line in line.purchase_line_ids.filtered(lambda l: l.state in ('purchase', 'done')):
+                if po_line.uom_id != line.uom_id:
+                    total_received += po_line.uom_id._compute_quantity(
+                        po_line.qty_received, line.uom_id
+                    )
+                else:
+                    total_received += po_line.qty_received
+
+            line.received_qty = total_received
 
     @api.constrains('display_type', 'product_id')
     def _check_line_type(self):
@@ -231,25 +303,19 @@ class PurchaseRequisitionLine(models.Model):
                 elif line in purchase_requisition_lines:
                     line.parent_id = last_subsection or last_section
 
-    @api.depends('requisition_id.purchase_ids.state')
+    @api.depends('purchase_line_ids.state', 'purchase_line_ids.product_qty', 'purchase_line_ids.uom_id')
     def _compute_ordered_qty(self):
-        line_found = defaultdict(set)
         for line in self:
             if line.display_type:
-                line.qty_ordered = 0
+                line.qty_ordered = 0.0
                 continue
             total = 0.0
-            for po in line.requisition_id.purchase_ids.filtered(lambda purchase_order: purchase_order.state == 'purchase'):
-                for po_line in po.order_line.filtered(lambda order_line: order_line.product_id == line.product_id):
-                    if po_line.uom_id != line.uom_id:
-                        total += po_line.uom_id._compute_quantity(po_line.product_qty, line.uom_id)
-                    else:
-                        total += po_line.product_qty
-            if line.product_id not in line_found[line.requisition_id]:
-                line.qty_ordered = total
-                line_found[line.requisition_id].add(line.product_id)
-            else:
-                line.qty_ordered = 0
+            for po_line in line.purchase_line_ids.filtered(lambda l: l.state == 'purchase'):
+                if po_line.uom_id != line.uom_id:
+                    total += po_line.uom_id._compute_quantity(po_line.product_qty, line.uom_id)
+                else:
+                    total += po_line.product_qty
+            line.qty_ordered = total
 
     @api.depends('product_id')
     def _compute_uom_id(self):
@@ -261,10 +327,13 @@ class PurchaseRequisitionLine(models.Model):
         for line in self:
             if line.requisition_id.state != 'draft' or line.requisition_id.requisition_type != 'purchase_template' or not line.requisition_id.vendor_id or not line.product_id:
                 continue
-            seller = line.product_id._select_seller(
+            seller_info = line.product_id._select_seller(
                 partner_id=line.requisition_id.vendor_id, quantity=line.product_qty,
                 date=line.requisition_id.date_start, uom_id=line.uom_id)
-            line.price_unit = seller.price if seller else line.product_id.standard_price
+            if seller_info:
+                line.price_unit = seller_info['uom_id']._compute_price(seller_info['price'], line.uom_id)
+            else:
+                line.price_unit = line.product_id.standard_price
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -292,6 +361,14 @@ class PurchaseRequisitionLine(models.Model):
         if vals.get('display_type'):
             vals = dict(vals, **self._get_display_line_vals())
         res = super().write(vals)
+        if 'product_id' in vals or 'uom_id' in vals:
+            # Keep the SupplierInfo in line with the product and the unit its price is expressed in
+            for line in self.filtered('supplier_info_ids'):
+                line.supplier_info_ids.sudo().write({
+                    'product_id': line.product_id.id,
+                    'product_tmpl_id': line.product_id.product_tmpl_id.id,
+                    'uom_id': line.uom_id.id,
+                })
         if 'price_unit' not in vals:
             return res
         if vals['price_unit'] <= 0.0 and any(
@@ -311,10 +388,10 @@ class PurchaseRequisitionLine(models.Model):
             'price_unit': 0.0,
         }
 
-    def unlink(self):
+    def _delete_extra(self):
+        yield from super()._delete_extra()
         to_unlink = self.filtered(lambda r: r.requisition_id.state not in ['draft', 'cancel', 'done'])
-        to_unlink.supplier_info_ids.unlink()
-        return super().unlink()
+        yield to_unlink.supplier_info_ids
 
     def _create_supplier_info(self):
         self.ensure_one()
@@ -329,6 +406,11 @@ class PurchaseRequisitionLine(models.Model):
                 'price': self.price_unit,
                 'currency_id': self.requisition_id.currency_id.id,
                 'purchase_requisition_line_id': self.id,
+                'date_start': self.requisition_id.date_start,
+                'date_end': self.requisition_id.date_end,
+                'delay': self.lead_time,
+                # a blanket order pricelist is used in priority over any other pricelist, regardless of price
+                'sequence': 0,
             })
 
     def _get_section_totals(self, totals_field):
@@ -360,12 +442,14 @@ class PurchaseRequisitionLine(models.Model):
                 'display_type': self.display_type,
                 'name': self.name,
                 'sequence': self.sequence,
+                'requisition_line_id': self._origin.id or self.id,
             }
         if self.product_description_variants:
             name += '\n' + self.product_description_variants
         date_planned = fields.Datetime.now()
         if self.requisition_id.date_start:
             date_planned = max(date_planned, fields.Datetime.to_datetime(self.requisition_id.date_start))
+        date_planned += relativedelta(days=self.lead_time)
         return {
             'name': name,
             'product_id': self.product_id.id,
@@ -376,4 +460,5 @@ class PurchaseRequisitionLine(models.Model):
             'date_planned': date_planned,
             'analytic_distribution': self.analytic_distribution,
             'sequence': self.sequence,
+            'requisition_line_id': self._origin.id or self.id,
         }

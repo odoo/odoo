@@ -17,7 +17,7 @@ export class CrmSearchModel extends SearchModel {
         this.state = proxy({
             switcherAvailable: false, // Whether or not there's enough teams in DB to display the switcher.
             switcherTeams: [], // Teams to display in the switcher.
-            switcherTeamId: null, // Selected team id ("undefined" = "All Sales Teams")
+            switcherTeamId: null, // Selected team id ("undefined" = "All Teams")
         });
     }
 
@@ -81,7 +81,11 @@ export class CrmSearchModel extends SearchModel {
      * Also ensure that only stages related to the selected team are displayed (see _read_group_stage_ids).
      */
     _getContext() {
-        const context = super._getContext();
+        const context = {
+            ...super._getContext(),
+            // for view rendering
+            team_switcher_enabled: this.isTeamSwitcherEnabled,
+        };
         if (!this.state.switcherTeamId) {
             return context;
         }
@@ -143,17 +147,21 @@ export class CrmSearchModel extends SearchModel {
 
     /**
      * Init the switcher selected team by retrieving it from
-     * the local storage or fallback on "All Sales Teams".
+     * the local storage or fallback on "All Teams".
      */
     _initSwitcherSelection(loaded=false) {
         let teamId = JSON.parse(browser.localStorage.getItem("crm.switcher_team_id"));
         const isValid = this.state.switcherTeams.find((t) => t.id === teamId);
         if (!isValid) {
-            // Fallback on "All Sales Teams"
+            // Fallback on "All Teams"
             teamId = undefined;
         }
         if (teamId === this.state.switcherTeamId) {
-            // Already current one, nothing to do
+            // Already the current one: nothing to update.
+            // If already loaded, notify as switcherAvailable or switcherTeams have changed.
+            if (loaded) {
+                this._notify();
+            }
             return;
         }
         // Update the selected team
@@ -169,7 +177,7 @@ export class CrmSearchModel extends SearchModel {
      * to prevent stale data.
      */
     _updateActionContext(teamId) {
-        for (const context of [this._actionContext, this.globalContext]) {
+        for (const context of [this._actionContext, this.globalContext()]) {
             if (!context) {
                 continue;
             }

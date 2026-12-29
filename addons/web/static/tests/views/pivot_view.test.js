@@ -532,6 +532,13 @@ test("clicking on a cell triggers a doAction", async () => {
 
     mockService("action", {
         doAction(action) {
+            const expectedViews = [
+                [false, "list"],
+                [2, "form"],
+            ];
+            if (isSmall()) {
+                expectedViews.unshift([5, "kanban"]);
+            }
             expect(action).toEqual({
                 context: {
                     lang: "en",
@@ -546,11 +553,7 @@ test("clicking on a cell triggers a doAction", async () => {
                 search_view_id: [67, "search"],
                 target: "current",
                 type: "ir.actions.act_window",
-                view_mode: "list",
-                views: [
-                    [false, "list"],
-                    [2, "form"],
-                ],
+                views: expectedViews,
             });
             return Promise.resolve(true);
         },
@@ -811,6 +814,41 @@ test("more folding/unfolding", async () => {
     // open dropdown to zoom into second row
     await contains("tbody th.o_pivot_header_cell_closed:eq(1)").click();
     expect("tbody tr").toHaveCount(7);
+});
+
+test.tags("desktop");
+test("sticky offsets are kept in sync with the buttons and row headers", async () => {
+    await mountView({
+        type: "pivot",
+        resModel: "partner",
+        arch: `
+			<pivot>
+				<field name="product_id" type="row"/>
+				<field name="foo" type="measure"/>
+			</pivot>`,
+    });
+
+    const table = queryOne(".o_pivot table");
+    const rowHeadersWidth = () => table.style.getPropertyValue("--PivotView-row-headers-width");
+    const cornerWidth = () => `${queryFirst("thead th").getBoundingClientRect().width}px`;
+    expect(table.style.getPropertyValue("--PivotView-buttons-height")).toBe(
+        `${queryOne(".o_pivot_buttons_wrapper").getBoundingClientRect().height}px`
+    );
+    expect(rowHeadersWidth()).toBe(cornerWidth());
+    const initialWidth = rowHeadersWidth();
+
+    await contains("tbody .o_pivot_header_cell_closed:contains(xphone)").click();
+    await contains(".o-dropdown--menu .o-dropdown-item:contains(Customer)").click();
+    expect("tbody tr").toHaveCount(4);
+    expect(rowHeadersWidth()).toBe(cornerWidth());
+    expect(rowHeadersWidth()).not.toBe(initialWidth);
+
+    // layout changes without re-rendering (e.g. zoom, fonts loading)
+    const expandedWidth = rowHeadersWidth();
+    queryOne(".o_pivot").style.fontSize = "2em";
+    await animationFrame();
+    expect(rowHeadersWidth()).toBe(cornerWidth());
+    expect(rowHeadersWidth()).not.toBe(expandedWidth);
 });
 
 test("fold and unfold header group", async () => {
@@ -3617,7 +3655,7 @@ test("group by properties in pivot view", async () => {
     expect(".o_value").toHaveCount(1);
     expect(".o_value").toHaveText("4");
 
-    await contains(".border-top-0 span").click();
+    await contains("thead .o_pivot_header_cell_closed span").click();
     expect.verifySteps([]);
 
     expect(".o_accordion_toggle").toHaveText("Properties");
@@ -3832,6 +3870,13 @@ test("middle clicking on a cell triggers a doAction", async () => {
 
     mockService("action", {
         doAction(action, options) {
+            const expectedViews = [
+                [false, "list"],
+                [2, "form"],
+            ];
+            if (isSmall()) {
+                expectedViews.unshift([5, "kanban"]);
+            }
             expect(action).toEqual({
                 context: {
                     lang: "en",
@@ -3846,11 +3891,7 @@ test("middle clicking on a cell triggers a doAction", async () => {
                 search_view_id: [67, "search"],
                 target: "current",
                 type: "ir.actions.act_window",
-                view_mode: "list",
-                views: [
-                    [false, "list"],
-                    [2, "form"],
-                ],
+                views: expectedViews,
             });
             expect(options).toEqual({
                 newWindow: true,
@@ -3975,6 +4016,54 @@ test("pivot view with monetary with multiple currencies", async () => {
     expect(".o_pivot table tbody tr:last").toHaveText("EUR \n400.00 €");
 });
 
+test("pivot view with a monetary measure aggregated in the company currency", async () => {
+    Partner._fields.amount = fields.Monetary({
+        currency_field: "currency_id",
+        aggregator: "sum_currency",
+    });
+    Partner._fields.currency_id = fields.Many2one({ relation: "res.currency", default: 2 });
+    Partner._records[0].amount = 500;
+    Partner._records[1].amount = 300;
+    Partner._records[2].amount = 200;
+    Partner._records[3].amount = 400;
+    await mountView({
+        type: "pivot",
+        resModel: "partner",
+        arch: `
+			<pivot>
+				<field name="amount" type="measure"/>
+			</pivot>`,
+        groupBy: ["currency_id"],
+    });
+    expect(".o_pivot table tbody tr:first").toHaveText("Total \n$ 1,400.00");
+    expect(".o_pivot table tbody tr:last").toHaveText("EUR \n$ 1,400.00");
+});
+
+test("pivot view with a monetary measure that is not a sum", async () => {
+    Partner._fields.amount = fields.Monetary({
+        currency_field: "currency_id",
+        aggregator: "max",
+    });
+    Partner._fields.currency_id = fields.Many2one({ relation: "res.currency", default: 1 });
+    Partner._records[0].amount = 500;
+    Partner._records[1].amount = 300;
+    Partner._records[2].amount = 200;
+    Partner._records[3].amount = 400;
+    Partner._records[3].currency_id = 2;
+    await mountView({
+        type: "pivot",
+        resModel: "partner",
+        arch: `
+			<pivot>
+				<field name="amount" type="measure"/>
+			</pivot>`,
+        groupBy: ["currency_id"],
+    });
+    expect(".o_pivot table tbody tr:first").toHaveText("Total \n500.00");
+    expect(".o_pivot table tbody tr:eq(1)").toHaveText("USD \n$ 500.00");
+    expect(".o_pivot table tbody tr:last").toHaveText("EUR \n400.00 €");
+});
+
 test.tags("desktop");
 test("scroll position is restored when coming back to pivot view", async () => {
     Partner._views = {
@@ -4025,6 +4114,43 @@ test("scroll position is restored when coming back to pivot view", async () => {
     expect(".o_content").toHaveProperty("scrollTop", 200);
 });
 
+test.tags("desktop");
+test("restored scroll position is not reapplied when the pivot is updated", async () => {
+    Partner._views = {
+        pivot: `
+            <pivot>
+                <field name="foo" type="row"/>
+            </pivot>`,
+        list: `<list><field name="foo"/></list>`,
+        search: `<search />`,
+    };
+
+    for (let i = 1; i < 20; i++) {
+        Partner._records.push({ id: 100 + i, foo: 100 + i });
+    }
+
+    await resize({ width: 800, height: 300 });
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction({
+        res_model: "partner",
+        type: "ir.actions.act_window",
+        views: [
+            [false, "pivot"],
+            [false, "list"],
+        ],
+    });
+    queryOne(".o_content").scrollTop = 200;
+    await getService("action").switchView("list");
+    await getService("action").switchView("pivot");
+    await animationFrame();
+    expect(".o_content").toHaveProperty("scrollTop", 200);
+
+    // the user scrolls back to the top, then sorts the rows by clicking on the measure
+    queryOne(".o_content").scrollTop = 0;
+    await contains("th.o_pivot_measure_row").click();
+    expect(".o_content").toHaveProperty("scrollTop", 0);
+});
+
 test.tags("mobile");
 test("scroll position is restored when coming back to pivot view (mobile)", async () => {
     Partner._views = {
@@ -4072,4 +4198,59 @@ test("scroll position is restored when coming back to pivot view (mobile)", asyn
     await animationFrame();
     expect(".o_content .o_pivot").toHaveCount(1);
     expect(".o_pivot_view").toHaveProperty("scrollTop", 200);
+});
+
+test("Measure from arch is not lost after update", async () => {
+    let readGroupCount = 0;
+    onRpc("formatted_read_grouping_sets", ({ kwargs }) => {
+        readGroupCount++;
+    });
+    await mountView({
+        type: "pivot",
+        resModel: "partner",
+        searchViewArch: `
+                <search>
+                    <filter name="some_filter" string="Some Filter" domain="[('foo', '>', 10)]"/>
+                </search>`,
+        arch: `
+			<pivot>
+				<field name="product_id" type="measure"/>
+			</pivot>`,
+        groupBy: ["product_id"],
+    });
+
+    expect(readGroupCount).toBe(1);
+    expect("td.o_pivot_cell_value:contains(2)").toHaveCount(1);
+
+    await contains(".o_pivot_buttons button.dropdown-toggle").click();
+    expect(".dropdown-menu .dropdown-item:contains(Product)").toHaveCount(1);
+
+    await contains(".dropdown-item:contains(Product)").click();
+    await contains(".dropdown-item:contains(Count)").click();
+    expect("td.o_pivot_cell_value:contains(4)").toHaveCount(1);
+    expect(readGroupCount).toBe(2);
+
+    await toggleSearchBarMenu();
+    await toggleMenuItem("Some Filter");
+    expect(readGroupCount).toBe(3);
+
+    await contains(".o_pivot_buttons button.dropdown-toggle").click();
+    expect(".dropdown-menu .dropdown-item:contains(Product)").toHaveCount(1);
+});
+
+test("measure cells support decoration-danger and decoration-success", async () => {
+    await mountView({
+        type: "pivot",
+        resModel: "partner",
+        arch: `
+            <pivot>
+                <field name="customer" type="row"/>
+                <field name="foo" type="measure" decoration-danger="foo &lt; 15" decoration-success="foo &gt; 15"/>
+            </pivot>`,
+    });
+
+    expect("tbody tr td.o_pivot_cell_value.text-success").toHaveCount(2);
+    expect("tbody tr td.o_pivot_cell_value.text-danger").toHaveCount(1);
+    expect('tbody tr:contains("First") td.o_pivot_cell_value').toHaveClass("text-danger");
+    expect('tbody tr:contains("Second") td.o_pivot_cell_value').toHaveClass("text-success");
 });

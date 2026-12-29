@@ -1,5 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import date, datetime, time, UTC
+from zoneinfo import ZoneInfo
+
 from odoo import _, api, fields, models, modules
 
 
@@ -22,7 +25,7 @@ class ResCompany(models.Model):
         'stock.location', 'Default Stock Location', compute='_compute_default_stock_location_id', check_company=True)
     stock_move_email_validation = fields.Boolean("Email Confirmation picking", default=False)
     stock_mail_confirmation_template_id = fields.Many2one('mail.template', string="Email Template confirmation picking",
-        domain="[('model', '=', 'stock.picking')]",
+        ui_domain="[('model', '=', 'stock.picking')]",
         default=_default_confirmation_mail_template,
         help="Email sent to the customer once the order is done.")
     annual_inventory_month = fields.Selection([
@@ -213,8 +216,12 @@ class ResCompany(models.Model):
         self.ensure_one()
         if not self.env.user.has_group('base.group_multi_company'):
             return
+        # Need to update all other company's partner + their warehouses partner for this company.
         other_companies = self.env['res.company'].search([('id', '!=', self.id)])
-        other_companies.partner_id.with_company(self).write({
+        other_warehouses_partners = self.env['stock.warehouse'].search([('company_id', '!=', self.id)]).partner_id
+        other_partners = other_companies.partner_id | other_warehouses_partners
+
+        other_partners.with_company(self).write({
             'property_stock_customer': inter_company_location.id,
             'property_stock_supplier': inter_company_location.id,
         })
@@ -228,3 +235,26 @@ class ResCompany(models.Model):
     def _get_text_validation(self, confirmation_type):
         self.ensure_one()
         return bool(self.stock_text_confirmation and self.stock_confirmation_type == confirmation_type)
+
+    def _to_datetime_upper_bound(self, to_date):
+        """ Convert a ``to_date`` value into the naive UTC upper bound used to
+        filter ``stock.move.date``. A date is taken as the end of that day in the
+        timezone of the company; a datetime is an exact moment, kept as-is. """
+        original_value = to_date
+        to_date = fields.Datetime.to_datetime(to_date)
+        if to_date and (
+            (isinstance(original_value, date) and not isinstance(original_value, datetime))
+            or (isinstance(original_value, str) and len(original_value) == 10)
+        ):
+            tz = ZoneInfo(self._get_company_tz())
+            local_end_of_day = datetime.combine(to_date.date(), time.max.replace(fold=1), tzinfo=tz)
+            to_date = local_end_of_day.astimezone(UTC).replace(tzinfo=None)
+        return to_date
+
+    def get_horizon_days(self):
+        """ Return the value for Horizon. This can be (in order of priority):
+        - the value set in context in the replenishment view
+        - the value set on the company of the all the records in self. There should be at most 1 company_id on self.
+        - the value set on the company of the user if all else fail.
+        """
+        return self.env.context.get('global_horizon_days', (self or self.env.company).horizon_days)

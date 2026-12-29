@@ -1,4 +1,4 @@
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { registries } from "@odoo/o-spreadsheet";
 import { _t } from "@web/core/l10n/translation";
 
 import {
@@ -8,7 +8,7 @@ import {
     SET_FILTER_MATCHING_CONDITION,
 } from "@spreadsheet/pivot/pivot_actions";
 
-const { clickableCellRegistry } = spreadsheet.registries;
+const { clickableCellRegistry } = registries;
 
 clickableCellRegistry.add("pivot", {
     condition: SEE_RECORDS_PIVOT_VISIBLE,

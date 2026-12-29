@@ -23,45 +23,43 @@ class TestSwissQR(AccountTestInvoicingCommon):
     def setUpClass(cls):
         super().setUpClass()
 
-    def setUp(self):
-        super(TestSwissQR, self).setUp()
         # Activate SwissQR in Swiss invoices
-        self.env['ir.config_parameter'].create(
+        cls.env['ir.config_parameter'].create(
             {'key': 'l10n_ch.print_qrcode', 'value': '1'}
         )
-        self.customer = self.env['res.partner'].create(
+        cls.customer = cls.env['res.partner'].create(
             {
                 "name": "Partner",
                 "street": "Route de Berne 41",
                 "street2": "",
                 "zip": "1000",
                 "city": "Lausanne",
-                "country_id": self.env.ref("base.ch").id,
+                "country_id": cls.env.ref("base.ch").id,
             }
         )
-        self.env.user.company_id.partner_id.write(
+        cls.env.user.company_id.partner_id.write(
             {
                 "street": "Route de Berne 88",
                 "street2": "",
                 "zip": "2000",
                 "city": "Neuchâtel",
-                "country_id": self.env.ref('base.ch').id,
+                "country_id": cls.env.ref('base.ch').id,
             }
         )
-        self.product = self.env['product.product'].create({
+        cls.product = cls.env['product.product'].create({
             'name': 'Customizable Desk',
         })
-        account = self.env['account.account'].search([('account_type', '=', 'asset_current')], limit=1)
+        account = cls.env['account.account'].search([('account_type', '=', 'asset_current')], limit=1)
         with freeze_time(time.strftime('%Y') + '-12-22'):
-            self.invoice1 = self._create_invoice_one_line(
-                name=self.product.name,
-                product_id=self.product,
+            cls.invoice1 = cls._create_invoice_one_line(
+                name=cls.product.name,
+                product_id=cls.product,
                 price_unit=42.0,
                 account_id=account,
-                partner_id=self.customer,
-                currency_id=self.env.ref('base.CHF').id,
+                partner_id=cls.customer,
+                currency_id=cls.env.ref('base.CHF').id,
             )
-        sale_journal = self.env['account.journal'].search([("type", "=", "sale")])
+        sale_journal = cls.env['account.journal'].search([("type", "=", "sale")])
         sale_journal.invoice_reference_model = "ch"
 
     def create_account(self, number):

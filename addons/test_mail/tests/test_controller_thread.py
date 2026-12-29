@@ -3,7 +3,7 @@ import base64
 import json
 
 from odoo.addons.mail.tests.common_controllers import MailControllerThreadCommon
-from odoo.tests import tagged
+from odoo.tests import JsonRpcException, tagged
 from odoo.tools import mute_logger
 
 
@@ -140,6 +140,24 @@ class TestMessageController(MailControllerThreadCommon):
             "'mail/message/post' does not create another user if there's already a user with matching email",
         )
 
+    @mute_logger("odoo.http")
+    def test_thread_partner_from_email_no_access(self):
+        self._authenticate_pseudo_user(self.user_employee)
+        self.make_jsonrpc_request("/mail/partner/from_email", {
+            "thread_model": self.test_public_record._name,
+            "thread_id": self.test_public_record.id,
+            "emails": ["readable@test.example.com"],
+        })
+        self.assertTrue(self.env["res.partner"].search([("email", "=", "readable@test.example.com")]))
+        admin_record = self.env["mail.test.access"].create({"name": "Admin only", "access": "admin"})
+        with self.assertRaisesRegex(JsonRpcException, "werkzeug.exceptions.NotFound"):
+            self.make_jsonrpc_request("/mail/partner/from_email", {
+                "thread_model": admin_record._name,
+                "thread_id": admin_record.id,
+                "emails": ["hidden@test.example.com"],
+            })
+        self.assertFalse(self.env["res.partner"].search([("email", "=", "hidden@test.example.com")]))
+
     def test_thread_post_archived_record(self):
         self.authenticate(self.user_employee.login, self.user_employee.login)
         archived_partner = self.env["res.partner"].create({"name": "partner", "active": False})
@@ -166,6 +184,17 @@ class TestMessageController(MailControllerThreadCommon):
             files={"ufile": b""},
         )
         self.assertEqual(response.status_code, 200)
+
+    def test_thread_messages_non_thread_model(self):
+        """ Chatter messages are fetched on mail.thread documents only, other models
+        (e.g. channels, using their own routes) are ignored instead of crashing. """
+        nothread = self.env["mail.test.nothread"].create({"name": "NoThread"})
+        self.authenticate(None, None)
+        data = self.make_jsonrpc_request(
+            "/mail/store",
+            {"fetch_params": [["/mail/thread/messages", {"thread_model": nothread._name, "thread_id": nothread.id}]]},
+        )
+        self.assertFalse(data.get("mail.message"))
 
     def test_thread_post_no_access(self):
         """Test the case where the user tries to upload on a record he can't access."""
@@ -217,3 +246,145 @@ class TestMessageController(MailControllerThreadCommon):
         self.assertEqual(len(mail), 1)
         header = literal_eval(mail.headers)
         self.assertEqual(header.get('X-Msg-Cc-Add'), ','.join(partner_cc.mapped('email_formatted')))
+
+    def test_read_subscription_data_internal_subtypes(self):
+        self.authenticate(self.user_employee.login, self.user_employee.login)
+        subtype_internal = self.env.ref("mail.mt_note")
+        subtype_public = self.env.ref("mail.mt_comment")
+        for partner, internal_expected in (
+            (self.env["res.partner"].create({"name": "Customer"}), False),
+            (self.partner_portal, False),
+            (self.partner_employee, True),
+        ):
+            with self.subTest(partner=partner, internal_expected=internal_expected):
+                follower = self.env["mail.followers"].create({
+                    "partner_id": partner.id,
+                    "res_model": self.test_public_record._name,
+                    "res_id": self.test_public_record.id,
+                })
+                result = self.make_jsonrpc_request("/mail/read_subscription_data", {"follower_id": follower.id})
+                self.assertIn(subtype_public.id, result["subtype_ids"])
+                self.assertEqual(subtype_internal.id in result["subtype_ids"], internal_expected)
+
+
+@tagged("mail_controller")
+class TestFollowersController(MailControllerThreadCommon):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.test_public_record = (
+            cls.env["mail.test.access.public"]
+            .with_context(mail_create_nosubscribe=True)
+            .create({"name": "Test Followers"})
+        )
+        cls.partners = cls.env["res.partner"].create(
+            [
+                {"name": "Zebra", "email": "zebra@example.com"},
+                {"name": "Alpha", "email": "first@example.com"},
+                {"name": "Alpha", "email": "second@example.com"},
+                {"name": "Bravo", "email": "unique@example.com"},
+            ],
+        )
+        # Reverse the Alpha partners so the tie-break must use follower IDs.
+        cls.followers = cls.env["mail.followers"].create(
+            [
+                {
+                    "res_model": cls.test_public_record._name,
+                    "res_id": cls.test_public_record.id,
+                    "partner_id": partner.id,
+                }
+                for partner in (
+                    cls.partners[0],
+                    cls.partners[2],
+                    cls.partners[1],
+                    cls.partners[3],
+                    cls.partner_employee,
+                )
+            ],
+        )
+        cls.expected_follower_ids = [
+            cls.followers[1].id,
+            cls.followers[2].id,
+            cls.followers[3].id,
+            cls.followers[0].id,
+        ]
+
+    def _fetch_followers(self, thread=None, **kwargs):
+        thread = self.test_public_record if thread is None else thread
+        return self.make_jsonrpc_request(
+            "/mail/thread/followers",
+            {
+                "thread_model": thread._name,
+                "thread_id": thread.id,
+                **kwargs,
+            },
+        )
+
+    @mute_logger("odoo.http")
+    def test_thread_followers_access(self):
+        inaccessible_record = self.env["mail.test.access"].create(
+            {"name": "Inaccessible Record", "access": "admin"},
+        )
+        self.authenticate(self.user_employee.login, self.user_employee.login)
+        with self.assertRaises(JsonRpcException) as error_catcher:
+            self._fetch_followers(inaccessible_record)
+        self.assertEqual(error_catcher.exception.args[0], "werkzeug.exceptions.NotFound")
+        missing_thread = self.test_public_record
+        missing_thread.unlink()
+        with self.assertRaises(JsonRpcException) as error_catcher:
+            self._fetch_followers(missing_thread)
+        self.assertEqual(error_catcher.exception.args[0], "werkzeug.exceptions.NotFound")
+
+    def test_thread_followers_name_id_order(self):
+        self.authenticate(self.user_employee.login, self.user_employee.login)
+        self.assertEqual(
+            self._fetch_followers()["follower_ids"],
+            self.expected_follower_ids,
+        )
+
+    def test_thread_followers_exclude_ids(self):
+        self.authenticate(self.user_employee.login, self.user_employee.login)
+        for loaded_count, expected_ids, has_count in (
+            (0, self.expected_follower_ids[:2], True),
+            (2, self.expected_follower_ids[2:], False),
+            (3, self.expected_follower_ids[3:], True),
+            (4, [], True),
+        ):
+            with self.subTest(loaded_count=loaded_count):
+                result = self._fetch_followers(
+                    exclude_ids=self.expected_follower_ids[:loaded_count], limit=2,
+                )
+                self.assertEqual(result["follower_ids"], expected_ids)
+                thread_data = result["store_data"].get("mail.thread", [{}])[0]
+                if has_count:
+                    self.assertEqual(thread_data["followersCount"], 5)
+                else:
+                    self.assertNotIn("followersCount", thread_data)
+
+    def test_thread_followers_exclude_ids_removed_follower(self):
+        """A loaded follower removed meanwhile does not make the next page skip one."""
+        self.authenticate(self.user_employee.login, self.user_employee.login)
+        first_page_ids = self._fetch_followers(limit=2)["follower_ids"]
+        self.env["mail.followers"].browse(first_page_ids[0]).unlink()
+        result = self._fetch_followers(exclude_ids=first_page_ids, limit=2)
+        self.assertEqual(result["follower_ids"], self.expected_follower_ids[2:])
+
+    def test_thread_followers_excludes_current_user(self):
+        self.authenticate(self.user_employee.login, self.user_employee.login)
+        result = self._fetch_followers()
+        self.assertNotIn(self.followers[4].id, result["follower_ids"])
+        result = self._fetch_followers(search_term=self.partner_employee.email)
+        self.assertEqual(result["follower_ids"], [])
+
+    def test_thread_followers_search_name_email(self):
+        self.authenticate(self.user_employee.login, self.user_employee.login)
+        for term, expected_ids in (
+            ("aLP", self.expected_follower_ids[:2]),
+            ("UNIQUE@", [self.followers[3].id]),
+            ("no-match", []),
+            ("", self.expected_follower_ids),
+        ):
+            with self.subTest(search_term=term):
+                result = self._fetch_followers(search_term=term)
+                self.assertEqual(result["follower_ids"], expected_ids)

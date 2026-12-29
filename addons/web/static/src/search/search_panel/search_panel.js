@@ -1,9 +1,17 @@
-import { Component, onWillStart, onWillUpdateProps, proxy, signal, useEffect } from "@odoo/owl";
+import {
+    Component,
+    computed,
+    onWillStart,
+    onWillUpdateProps,
+    proxy,
+    signal,
+    useEffect,
+} from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
 import { Dropdown } from "@web/core/dropdown/dropdown";
+import { ResizablePanel } from "@web/core/resizable_panel/resizable_panel";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { exprToBoolean } from "@web/core/utils/strings";
-import { render } from "@web/owl2/utils";
 import { useSetupAction } from "@web/search/action_hook";
 
 //-------------------------------------------------------------------------
@@ -40,6 +48,7 @@ export class SearchPanel extends Component {
     static template = "web.SearchPanel";
     static components = {
         Dropdown,
+        ResizablePanel,
     };
     static subTemplates = {
         section: "web.SearchPanel.Section",
@@ -48,18 +57,45 @@ export class SearchPanel extends Component {
     };
 
     root = signal.ref();
+    minWidth = 220;
+    hasContent = signal(false);
+
+    sections = computed(() => this.env.searchModel.getSections((s) => !s.empty));
+
+    /**
+     * The active value of each category, and the checked state of the values
+     * of each filter, by section id.
+     */
+    active = computed(() => {
+        const active = {};
+        for (const section of this.sections()) {
+            if (section.type === "category") {
+                active[section.id] = section.activeValueId;
+            } else {
+                active[section.id] = {};
+                for (const group of section.groups?.values() || []) {
+                    for (const value of group.values.values()) {
+                        active[section.id][value.id] = value.checked;
+                    }
+                }
+                for (const value of section.values?.values() || []) {
+                    active[section.id][value.id] = value.checked;
+                }
+            }
+        }
+        return active;
+    });
 
     setup() {
-        this.keyExpandSidebar = `search_panel_expanded,${this.env.config.viewId},${this.env.config.actionId}`;
+        this.keyExpandSidebar = `search_panel_expanded,${this.env.searchModel.resModel},${this.env.config.actionId}`;
         this.state = proxy({
-            active: {},
             expanded: {},
             sidebarExpanded: true,
         });
         this.hasImportedState = false;
         this.scrollTop = 0;
         this.dropdownStates = {};
-        this.width = "10px";
+        this.width = undefined;
 
         this.uiService = useService("ui");
 
@@ -71,14 +107,12 @@ export class SearchPanel extends Component {
 
         useBus(this.env.searchModel, "update", async () => {
             await this.env.searchModel.sectionsPromise;
-            this.updateActiveValues();
-            render(this);
+            this.updateHasContent();
         });
 
         useEffect(() => {
             const el = this.root();
             if (el && this.hasImportedState) {
-                el.style["min-width"] = this.width;
                 el.scroll({ top: this.scrollTop });
             }
         });
@@ -93,26 +127,22 @@ export class SearchPanel extends Component {
             await this.env.searchModel.sectionsPromise;
             this.expandDefaultValue();
             this.expandValues();
-            this.updateActiveValues();
+            this.updateHasContent();
         });
 
         onWillUpdateProps(async () => {
             await this.env.searchModel.sectionsPromise;
-            this.updateActiveValues();
+            this.updateHasContent();
         });
-    }
-
-    //---------------------------------------------------------------------
-    // Getters
-    //---------------------------------------------------------------------
-
-    get sections() {
-        return this.env.searchModel.getSections((s) => !s.empty);
     }
 
     //---------------------------------------------------------------------
     // Public
     //---------------------------------------------------------------------
+
+    computeHasContent() {
+        return this.sections().length > 0;
+    }
 
     exportState() {
         const exported = {
@@ -263,13 +293,13 @@ export class SearchPanel extends Component {
      */
     hasSelection(sectionId = 0) {
         if (sectionId) {
-            const sectionState = this.state.active[sectionId];
+            const sectionState = this.active()[sectionId];
             if (sectionState instanceof Object) {
                 return Object.values(sectionState).some((val) => val);
             }
             return Boolean(sectionState);
         }
-        return Object.keys(this.state.active).some((key) => this.hasSelection(key));
+        return Object.keys(this.active()).some((key) => this.hasSelection(key));
     }
 
     /**
@@ -278,7 +308,7 @@ export class SearchPanel extends Component {
      * @param {Number} sectionId
      */
     clearSelection(sectionId = 0) {
-        const sectionIds = sectionId ? [sectionId] : Object.keys(this.state.active).map(Number);
+        const sectionIds = sectionId ? [sectionId] : Object.keys(this.active()).map(Number);
         this.env.searchModel.clearSections(sectionIds);
     }
 
@@ -311,8 +341,8 @@ export class SearchPanel extends Component {
         }
     }
 
-    toggleSidebar() {
-        this.state.sidebarExpanded = !this.state.sidebarExpanded;
+    onToggleSidebar(folded) {
+        this.state.sidebarExpanded = !folded;
         browser.localStorage.setItem(this.keyExpandSidebar, this.state.sidebarExpanded);
     }
 
@@ -321,114 +351,30 @@ export class SearchPanel extends Component {
      * @param {{ values: Map<Object> }} group
      */
     toggleFilterGroup(filterId, { values }) {
-        const valueIds = [];
-        const checked = [...values.values()].every(
-            (value) => this.state.active[filterId][value.id]
-        );
-        values.forEach(({ id }) => {
-            valueIds.push(id);
-            this.state.active[filterId][id] = !checked;
-        });
+        const valueIds = [...values.values()].map(({ id }) => id);
+        const checked = valueIds.every((valueId) => this.active()[filterId][valueId]);
         this.env.searchModel.toggleFilterValues(filterId, valueIds, !checked);
     }
 
     /**
      * @param {number} filterId
-     * @param {Object} [group]
      * @param {number} valueId
-     * @param {MouseEvent} ev
      */
-    toggleFilterValue(filterId, valueId, { currentTarget }) {
-        this.state.active[filterId][valueId] = currentTarget.checked;
+    toggleFilterValue(filterId, valueId) {
         this.env.searchModel.toggleFilterValues(filterId, [valueId]);
     }
 
     onFilterValueKeydown(ev, filterId, valueId) {
         if (ev.key === "Enter" || ev.key === " ") {
             ev.preventDefault();
-            this.state.active[filterId][valueId] = !this.state.active[filterId][valueId];
-            this.env.searchModel.toggleFilterValues(filterId, [valueId]);
+            this.toggleFilterValue(filterId, valueId);
         }
     }
 
-    updateActiveValues() {
-        if (this.sections.length === 0) {
-            this.state.sidebarExpanded = false;
+    updateHasContent() {
+        // Once shown, the panel stays: hiding it would shift the view while it reloads.
+        if (!this.hasContent()) {
+            this.hasContent.set(this.computeHasContent());
         }
-        for (const section of this.sections) {
-            if (section.type === "category") {
-                this.state.active[section.id] = section.activeValueId;
-            } else {
-                this.state.active[section.id] = {};
-                if (section.groups) {
-                    for (const group of section.groups.values()) {
-                        for (const value of group.values.values()) {
-                            this.state.active[section.id][value.id] = value.checked;
-                        }
-                    }
-                }
-                if (section && section.values) {
-                    for (const value of section.values.values()) {
-                        this.state.active[section.id][value.id] = value.checked;
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * Handles the resize feature on the sidebar
-     *
-     * @private
-     * @param {PointerEvent} ev
-     */
-    _onStartResize(ev) {
-        // Only triggered by left mouse button
-        if (ev.button !== 0) {
-            return;
-        }
-
-        const initialX = ev.pageX;
-        const initialWidth = this.root().offsetWidth;
-        const resizeStoppingEvents = ["keydown", "pointerdown", "pointerup"];
-
-        // Pointermove event : resize header
-        const resizePanel = (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            const maxWidth = Math.max(0.5 * window.innerWidth, initialWidth);
-            const delta = ev.pageX - initialX;
-            const newWidth = Math.min(maxWidth, Math.max(10, initialWidth + delta));
-            this.width = `${newWidth}px`;
-            this.root().style["min-width"] = this.width;
-        };
-        document.addEventListener("pointermove", resizePanel, true);
-
-        // Pointer or keyboard events : stop resize
-        const stopResize = (ev) => {
-            // Ignores the initial 'left mouse button down' event in order
-            // to not instantly remove the listener
-            if (ev.type === "pointerdown" && ev.button === 0) {
-                return;
-            }
-            ev.preventDefault();
-            ev.stopPropagation();
-
-            document.removeEventListener("pointermove", resizePanel, true);
-            resizeStoppingEvents.forEach((stoppingEvent) => {
-                document.removeEventListener(stoppingEvent, stopResize, true);
-            });
-            // we remove the focus to make sure that the there is no focus inside
-            // the panel. If that is the case, there is some css to darken the whole
-            // thead, and it looks quite weird with the small css hover effect.
-            document.activeElement.blur();
-        };
-        // We have to listen to several events to properly stop the resizing function. Those are:
-        // - pointerdown (e.g. pressing right click)
-        // - pointerup : logical flow of the resizing feature (drag & drop)
-        // - keydown : (e.g. pressing 'Alt' + 'Tab' or 'Windows' key)
-        resizeStoppingEvents.forEach((stoppingEvent) => {
-            document.addEventListener(stoppingEvent, stopResize, true);
-        });
     }
 }

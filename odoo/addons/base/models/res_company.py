@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import logging
+from collections import Counter
 
 from psycopg2.extras import Json
 from zeep.cache import Base as ZeepCache
@@ -65,7 +66,9 @@ class ResCompany(models.CachedModel):
     _inherit = ['format.address.mixin', 'format.vat.label.mixin']
     _parent_store = True
     _clear_asset_cache_on_fields = {'font', 'primary_color', 'secondary_color', 'external_report_layout_id'}
-    _cached_data_fields = ('name', 'active', 'sequence', 'currency_id', 'parent_id', 'partner_id')
+    _cached_data_fields = (
+        'name', 'active', 'sequence', 'currency_id', 'parent_id', 'parent_path', 'partner_id',
+    )
 
     def copy(self, default=None):
         raise UserError(self.env._('Duplicating a company is not allowed. Please create a new company instead.'))
@@ -114,7 +117,7 @@ class ResCompany(models.CachedModel):
     city = fields.Char(compute='_compute_address', inverse='_inverse_city')
     state_id = fields.Many2one(
         'res.country.state', compute='_compute_address', inverse='_inverse_state',
-        string="Fed. State", domain="[('country_id', '=?', country_id)]"
+        string="Fed. State", ui_domain="[('country_id', '=?', country_id)]"
     )
     bank_ids = fields.One2many(related='partner_id.bank_ids', readonly=False)
     country_id = fields.Many2one('res.country', compute='_compute_address', inverse='_inverse_country', string="Country")
@@ -143,11 +146,6 @@ class ResCompany(models.CachedModel):
     secondary_color = fields.Char()
     color = fields.Integer(compute='_compute_color', inverse='_inverse_color')
     uninstalled_l10n_module_ids = fields.Many2many('ir.module.module', compute='_compute_uninstalled_l10n_module_ids')
-
-    _name_uniq = models.Constraint(
-        'unique (name)',
-        "The company name must be unique!",
-    )
 
     def init(self):
         for company in self.search([('paperformat_id', '=', False)]):
@@ -227,7 +225,7 @@ class ResCompany(models.CachedModel):
     def _compute_logo_web(self):
         for company in self:
             img = company.partner_id.image_1920
-            company.logo_web = img and BinaryBytes(image_process(img.content, size=(180, 0)), filename='logo.png')
+            company.logo_web = img and BinaryBytes(image_process(img.content, size=(180, 0)))
 
     @api.depends('partner_id.image_1920')
     def _compute_uses_default_logo(self):
@@ -320,6 +318,17 @@ class ResCompany(models.CachedModel):
                 f.set('readonly', "parent_id != False")
         return arch, view
 
+    @api.depends('name', 'state_id', 'country_id')
+    def _compute_display_name(self):
+        # Companies of different states or countries may share a name: their state, or their country
+        # when they have none, then tells them apart. The names of all companies are already cached,
+        # archived ones included.
+        name_counts = Counter(self._cached_data()['name'])
+        duplicated_names = {name for name, count in name_counts.items() if count > 1}
+        for company in self:
+            location = company.name in duplicated_names and (company.state_id.name or company.country_id.name)
+            company.display_name = f"{company.name} ({location})" if location else company.name
+
     @api.model
     def _search_display_name(self, operator, value):
         context = dict(self.env.context)
@@ -335,6 +344,19 @@ class ResCompany(models.CachedModel):
             newself = newself.sudo()
         newself = newself.with_context(context)
         domain = super(ResCompany, newself)._search_display_name(operator, value)
+        if operator in ('=', 'in'):
+            # Companies sharing a name are displayed with their state or country, e.g. "Lush GmbH (Germany)"
+            # or "Lush Pvt Ltd (Karnataka)": that display name is matched back, e.g. when it comes
+            # from an export
+            for display_name in ([value] if operator == '=' else value):
+                name, sep, location = str(display_name).rpartition(' (')
+                if not (sep and location.endswith(')')):
+                    continue
+                location_domain = (
+                    Domain('partner_id.state_id.name', '=', location[:-1])
+                    | Domain('partner_id.country_id.name', '=', location[:-1])
+                )
+                domain |= Domain('name', '=', name) & location_domain
         return domain & constraint
 
     @api.depends('company_details')
@@ -354,7 +376,10 @@ class ResCompany(models.CachedModel):
             if vals.get('name') and not vals.get('partner_id')
         ]
         if no_partner_vals_list:
-            partners = self.env['res.partner'].with_context(default_parent_id=False).create([
+            partners = self.env['res.partner'].with_context(
+                default_parent_id=False,
+                default_company_id=False,
+            ).create([
                 {
                     'name': vals['name'],
                     'image_1920': vals.get('logo'),
@@ -362,6 +387,7 @@ class ResCompany(models.CachedModel):
                     'phone': vals.get('phone'),
                     'website': vals.get('website'),
                     'vat': vals.get('vat'),
+                    'state_id': vals.get('state_id'),
                     'country_id': vals.get('country_id'),
                 }
                 for vals in no_partner_vals_list
@@ -404,12 +430,13 @@ class ResCompany(models.CachedModel):
             if not currency.active:
                 currency.write({'active': True})
 
-        res = super().write(vals)
-
+        # computed before the write: afterwards, every company has the new country
         companies_needs_l10n = (
             vals.get('country_id')
             and self.filtered(lambda company: not company.country_id)
         ) or self.browse()
+
+        res = super().write(vals)
 
         if any(self._ids) and not self._clear_asset_cache_on_fields.isdisjoint(vals):
             # this is used in the content of an asset (see asset_styles_company_report)
@@ -443,6 +470,16 @@ class ResCompany(models.CachedModel):
         if company_address_fields_upd:
             self.invalidate_model(company_address_fields)
         return res
+
+    @api.constrains('name', 'state_id', 'country_id')
+    def _check_name_unique_per_location(self):
+        duplicates = self.with_context(active_test=False).sudo()._read_group(
+            domain=[('name', 'in', self.mapped('name'))],
+            groupby=['name', 'partner_id.country_id', 'partner_id.state_id'],
+            having=[('__count', '>', 1)],
+        )
+        if duplicates:
+            raise ValidationError(self.env._("The company name must be unique per country and state!"))
 
     @api.constrains('active')
     def _check_active(self):

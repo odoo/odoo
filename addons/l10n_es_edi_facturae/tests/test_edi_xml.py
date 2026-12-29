@@ -11,7 +11,7 @@ from odoo import Command, fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.exceptions import UserError
 from odoo.tests import tagged
-from odoo.tools import file_open
+from odoo.tools import BinaryBytes, file_open
 
 _logger = logging.getLogger(__name__)
 
@@ -70,8 +70,8 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
             'zip': '28701',
             'state_id': cls.env.ref('base.state_es_m').id,
         })
-        partner_b_ac = cls.partner_b.copy()
-        partner_b_ac.write({
+        cls.partner_b_ac = cls.partner_b.copy()
+        cls.partner_b_ac.write({
             'type': 'facturae_ac',
             'parent_id': cls.partner_b.id,
             'name': 'Intervención Municipal',
@@ -96,7 +96,7 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
 
         cls.certificate_module = "odoo.addons.certificate.models.certificate"
         cls.move_module = "odoo.addons.l10n_es_edi_facturae.models.account_move"
-        with freeze_time(cls.frozen_today), patch(f"{cls.certificate_module}.fields.Datetime.now", lambda x=None: cls.frozen_today):
+        with freeze_time(cls.frozen_today):
             cls.certificate = cls.env["certificate.certificate"].create({
                 'name': 'Test ES certificate',
                 'content': cls.file_read('l10n_es_edi_facturae/tests/data/certificate_test.pfx'),
@@ -153,8 +153,7 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
         random.seed(42)
         date = date or self.frozen_today
         # We need to patch dates and uuid to ensure the signature's consistency
-        with freeze_time(date), \
-                patch(f"{self.certificate_module}.fields.Datetime.now", lambda x=None: date), \
+        with self.mock_datetime_and_now(date), \
                 self._mock_sha1():
             invoice = self._create_invoice_es(
                 partner_id=self.partner_a.id,
@@ -184,7 +183,6 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
 
         random.seed(42)
         with freeze_time(self.frozen_today), \
-                patch(f"{self.certificate_module}.fields.Datetime.now", lambda x=None: self.frozen_today), \
                 patch(f'{self.certificate_module}.CertificateCertificate._compute_is_valid', _compute_is_valid), \
                 self._mock_sha1():
             invoice = self._create_invoice_es(partner_id=self.partner_a.id, move_type='out_invoice', invoice_line_ids=[{'price_unit': 100.0, 'tax_ids': [self.tax.id]}])
@@ -242,7 +240,6 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
         random.seed(42)
         # We need to patch dates and uuid to ensure the signature's consistency
         with freeze_time(self.frozen_today), \
-                patch(f"{self.certificate_module}.fields.Datetime.now", lambda x=None: self.frozen_today), \
                 self._mock_sha1():
             invoice = self._create_invoice_es(
                 partner_id=self.partner_a.id,
@@ -356,7 +353,6 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
         random.seed(42)
         # We need to patch dates and uuid to ensure the signature's consistency
         with freeze_time(self.frozen_today), \
-                patch(f"{self.certificate_module}.fields.Datetime.now", lambda x=None: self.frozen_today), \
                 self._mock_sha1():
             invoice = self._create_invoice_es(
                 partner_id=self.partner_a.id,
@@ -388,7 +384,6 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
     def test_discount_100_percent(self):
         """ Create an invoice with a 100% discount """
         with freeze_time(self.frozen_today), \
-                patch(f"{self.certificate_module}.fields.Datetime.now", lambda x=None: self.frozen_today), \
                 self._mock_sha1():
             invoice = self._create_invoice_es(
                 partner_id=self.partner_a.id,
@@ -506,6 +501,50 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
         self.assertXmlTreeEqual(lxml.etree.fromstring(generated_file), expected_xml)
 
     @freeze_time('2023-01-01')
+    def test_generate_with_child_administrative_centers(self):
+        """Check the buyer's FACe centres for an invoice addressed to a child.
+
+        When the child has no FACe centre, the XML includes one node per role
+        for the parent's centre. When the child has a FACe centre, the XML
+        includes only that centre and its role.
+        """
+        child = self.env['res.partner'].create({
+            'name': 'Department A',
+            'parent_id': self.partner_b.id,
+            'type': 'invoice',
+        })
+        invoice = self._create_invoice_es(
+            partner_id=child.id,
+            move_type='out_invoice',
+            invoice_line_ids=[{'price_unit': 100.0, 'tax_ids': [self.tax.id]}],
+        )
+        invoice.action_post()
+        centers_path = './/BuyerParty/AdministrativeCentres/AdministrativeCentre'
+
+        # Fall back to the parent's FACe centre.
+        generated_file, errors = invoice._l10n_es_edi_facturae_render_facturae()
+        self.assertFalse(errors)
+        xml = lxml.etree.fromstring(generated_file)
+        self.assertEqual(len(xml.xpath(centers_path)), 3)
+        self.assertEqual(xml.xpath(f'{centers_path}/CentreCode/text()'), ['L01281343'] * 3)
+        self.assertCountEqual(xml.xpath(f'{centers_path}/RoleTypeCode/text()'), ['01', '02', '03'])
+
+        # Use the child's FACe centre after moving the shared fixture.
+        self.partner_b_ac.write({
+            'parent_id': child.id,
+            'l10n_es_edi_facturae_ac_center_code': 'GE0002273',
+            'l10n_es_edi_facturae_ac_role_type_ids': [Command.set(
+                self.env.ref('l10n_es_edi_facturae.ac_role_type_01').ids,
+            )],
+        })
+        generated_file, errors = invoice._l10n_es_edi_facturae_render_facturae()
+        self.assertFalse(errors)
+        xml = lxml.etree.fromstring(generated_file)
+        self.assertEqual(len(xml.xpath(centers_path)), 1)
+        self.assertEqual(xml.xpath(f'{centers_path}/CentreCode/text()'), ['GE0002273'])
+        self.assertEqual(xml.xpath(f'{centers_path}/RoleTypeCode/text()'), ['01'])
+
+    @freeze_time('2023-01-01')
     def test_generate_with_invoice_period(self):
         invoice = self._create_invoice_es(
             partner_id=self.partner_a.id,
@@ -570,7 +609,6 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
     def test_download_facturae_xml_functionality(self):
         """ Test Factura-e XML download functionality for invoices. """
         with freeze_time(self.frozen_today), \
-                patch(f"{self.certificate_module}.fields.Datetime.now", lambda x=None: self.frozen_today), \
                 self._mock_sha1():
             invoice = self._create_invoice_es(
                 partner_id=self.partner_a.id,
@@ -587,15 +625,7 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
             self.assertFalse(errors)
             self.assertTrue(xml_content)
 
-            # Create attachment for testing
-            attachment = self.env['ir.attachment'].create({
-                'name': invoice._l10n_es_edi_facturae_get_filename(),
-                'raw': xml_content,
-                'res_model': 'account.move',
-                'res_id': invoice.id,
-            })
-
-            invoice.l10n_es_edi_facturae_xml_id = attachment
+            invoice.l10n_es_edi_facturae_xml_file = BinaryBytes(xml_content, filename=invoice._l10n_es_edi_facturae_get_filename())
 
             # Test get_extra_print_items includes Factura-e download option
             print_items = invoice.get_extra_print_items()
@@ -616,7 +646,6 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
     def test_download_facturae_xml_legal_documents(self):
         """ Test _get_invoice_legal_documents method for facturae filetype. """
         with freeze_time(self.frozen_today), \
-                patch(f"{self.certificate_module}.fields.Datetime.now", lambda x=None: self.frozen_today), \
                 self._mock_sha1():
             invoice = self._create_invoice_es(
                 partner_id=self.partner_a.id,
@@ -629,32 +658,24 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
             xml_content, errors = invoice._l10n_es_edi_facturae_render_facturae()
             self.assertFalse(errors)
 
-            # Create attachment for testing
-            attachment = self.env['ir.attachment'].create({
-                'name': invoice._l10n_es_edi_facturae_get_filename(),
-                'raw': xml_content,
-                'res_model': 'account.move',
-                'res_id': invoice.id,
-            })
-            invoice.l10n_es_edi_facturae_xml_id = attachment
+            invoice.l10n_es_edi_facturae_xml_file = BinaryBytes(xml_content, filename=invoice._l10n_es_edi_facturae_get_filename())
 
             legal_documents = invoice._get_invoice_legal_documents('facturae')
             self.assertEqual(len(legal_documents), 1)
             self.assertEqual(legal_documents[0], {
-                'filename': attachment.name,
+                'filename': invoice.l10n_es_edi_facturae_xml_file.filename,
                 'filetype': 'xml',
-                'content': attachment.raw,
+                'content': invoice.l10n_es_edi_facturae_xml_file,
             })
 
             # Test with no XML file
-            invoice.l10n_es_edi_facturae_xml_id = False
+            invoice.l10n_es_edi_facturae_xml_file = False
             self.assertFalse(invoice._get_invoice_legal_documents('facturae'),
                              "Should return [] when no XML file exists")
 
     def test_download_facturae_xml_batch_scenario(self):
         """ Test Factura-e XML download with multiple invoices. """
         with freeze_time(self.frozen_today), \
-                patch(f"{self.certificate_module}.fields.Datetime.now", lambda x=None: self.frozen_today), \
                 self._mock_sha1():
 
             # Create multiple invoices with different scenarios
@@ -668,13 +689,7 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
             )
             invoice1.action_post()
             xml_content1, _ = invoice1._l10n_es_edi_facturae_render_facturae()
-            attachment1 = self.env['ir.attachment'].create({
-                'name': invoice1._l10n_es_edi_facturae_get_filename(),
-                'raw': xml_content1,
-                'res_model': 'account.move',
-                'res_id': invoice1.id,
-            })
-            invoice1.l10n_es_edi_facturae_xml_id = attachment1
+            invoice1.l10n_es_edi_facturae_xml_file = BinaryBytes(xml_content1, filename=invoice1._l10n_es_edi_facturae_get_filename())
             invoices |= invoice1
 
             # Invoice 2: With Factura-e XML
@@ -685,13 +700,7 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
             )
             invoice2.action_post()
             xml_content2, _ = invoice2._l10n_es_edi_facturae_render_facturae()
-            attachment2 = self.env['ir.attachment'].create({
-                'name': invoice2._l10n_es_edi_facturae_get_filename(),
-                'raw': xml_content2,
-                'res_model': 'account.move',
-                'res_id': invoice2.id,
-            })
-            invoice2.l10n_es_edi_facturae_xml_id = attachment2
+            invoice2.l10n_es_edi_facturae_xml_file = BinaryBytes(xml_content2, filename=invoice2._l10n_es_edi_facturae_get_filename())
             invoices |= invoice2
 
             # Invoice 3: Without Factura-e XML (should be excluded)
@@ -770,7 +779,6 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
             )
 
         with freeze_time(self.frozen_today), \
-                patch(f"{self.certificate_module}.fields.Datetime.now", lambda x=None: self.frozen_today), \
                 self._mock_sha1():
             invoice = self._create_invoice_es(
                 partner_id=self.partner_a.id,
@@ -808,7 +816,6 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
 
     def test_refund_invoice_manual_original_from_scratch_can_be_sent(self):
         with freeze_time(self.frozen_today), \
-                patch(f"{self.certificate_module}.fields.Datetime.now", lambda x=None: self.frozen_today), \
                 self._mock_sha1():
             refund = self._create_invoice_es(
                 partner_id=self.partner_a.id,
@@ -834,4 +841,4 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
             wizard = self.create_send_and_print(refund)
             result = wizard.action_send_and_print()
             self.assertEqual(result['type'], 'ir.actions.act_window_close')
-            self.assertTrue(refund.l10n_es_edi_facturae_xml_id)
+            self.assertTrue(refund.l10n_es_edi_facturae_xml_file)

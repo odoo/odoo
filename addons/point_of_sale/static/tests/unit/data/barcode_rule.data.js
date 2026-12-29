@@ -48,16 +48,7 @@ export class BarcodeRule extends models.ServerModel {
             pattern: "041",
             alias: "",
         },
-        {
-            id: 5,
-            name: "Coupon & Gift Card Barcodes",
-            barcode_nomenclature_id: 1,
-            sequence: 50,
-            type: "coupon",
-            encoding: "any",
-            pattern: "043|044",
-            alias: "",
-        },
+        // Record 5 in pos_loyalty
         {
             id: 6,
             name: "Price Barcodes",
@@ -66,6 +57,16 @@ export class BarcodeRule extends models.ServerModel {
             type: "price",
             encoding: "ean13",
             pattern: "23.....{NNNDD}",
+            alias: "",
+        },
+        {
+            id: 7,
+            name: "Order QR Codes",
+            barcode_nomenclature_id: 1,
+            sequence: 10,
+            type: "order",
+            encoding: "any",
+            pattern: String.raw`https?://[^/?#]+/(pos/ticket)?\?order_uuid=[\w-]+&oscan_order=true$`,
             alias: "",
         },
     ];

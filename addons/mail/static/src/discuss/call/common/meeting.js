@@ -1,20 +1,27 @@
-import { useSubEnv } from "@web/owl2/utils";
-import { Composer } from "@mail/core/common/composer";
 import { Thread } from "@mail/core/common/thread";
 import { Call } from "@mail/discuss/call/common/call";
 import { CallActionList } from "@mail/discuss/call/common/call_action_list";
-import { useMessageScrolling } from "@mail/utils/common/hooks";
+import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
 
-import { Component, onMounted, onWillUnmount, types, useProps } from "@odoo/owl";
+import {
+    Component,
+    onMounted,
+    onWillUnmount,
+    providePlugins,
+    types,
+    usePlugin,
+    useProps,
+} from "@odoo/owl";
 
 import { Dropdown } from "@web/core/dropdown/dropdown";
-import { user } from "@web/core/user";
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { MeetingReadyBanner } from "./meeting_ready_banner";
-import { MeetingSideActions } from "./meeting_side_actions";
+import { meetingMoreActionGroups, MeetingSideActions } from "./meeting_side_actions";
 import { useThreadActions } from "@mail/core/common/thread_actions";
-import { useMessageSearch } from "@mail/core/common/message_search_hook";
+import { useAncestors } from "@mail/core/common/ancestor_plugin";
+import { assignGetter } from "@mail/utils/common/misc";
 
 const { DateTime } = luxon;
 const PIP_EXTRA_ACTION_IDS = ["copy-invite-link", "meeting-chat"];
@@ -26,7 +33,6 @@ export class Meeting extends Component {
     static components = {
         Call,
         CallActionList,
-        Composer,
         Dropdown,
         MeetingReadyBanner,
         MeetingSideActions,
@@ -39,25 +45,20 @@ export class Meeting extends Component {
             isPip: types.boolean().optional(),
         });
         this.store = useService("mail.store");
-        this.ui = useService("ui");
+        this.ui = usePlugin(UIPlugin);
         this.rtc = useService("discuss.rtc");
-        useSubEnv({
+        useAncestors({
+            inDiscussCallTheme: true,
             inDiscussCallView: true,
-            inMeetingView: {
-                openChat: () =>
-                    this.threadActions.actions
-                        .find((action) => action.id === "meeting-chat")
-                        ?.actionPanelOpen(),
-            },
+            inMeetingView: assignGetter(
+                {
+                    openChat: () => this.threadActions.get("meeting-chat")?.openPanel(),
+                },
+                { hasPreviousActionPanel: () => this.threadActions.panelStack.length > 0 }
+            ),
         });
         this.threadActions = useThreadActions({ thread: () => this.channel.thread });
-        this.messageHighlight = useMessageScrolling({ thread: () => this.channel.thread });
-        this.messageSearch = useMessageSearch(this.channel.thread);
-        useSubEnv({
-            hasPreviousActionPanel: () => this.threadActions.actionStack.length > 0,
-            messageHighlight: this.messageHighlight,
-            messageSearch: this.messageSearch,
-        });
+        providePlugins([MessageHighlightPlugin], { thread: () => this.channel.thread });
         onMounted(() => (this.store.meetingViewOpened = true));
         onWillUnmount(() => (this.store.meetingViewOpened = false));
         useHotkey("escape", () => this.onEscape());
@@ -68,27 +69,47 @@ export class Meeting extends Component {
     }
 
     get dateSimple() {
-        return this.store.startOfMinute.toLocaleString(DateTime.TIME_SIMPLE, {
-            locale: user.lang,
-        });
+        return this.store.startOfMinute.toLocaleString(DateTime.TIME_SIMPLE);
     }
 
     get datetimeMedium() {
-        return this.store.startOfMinute.toLocaleString(DateTime.DATETIME_MED, {
-            locale: user.lang,
-        });
+        return this.store.startOfMinute.toLocaleString(DateTime.DATETIME_MED);
+    }
+
+    /** @returns {boolean} */
+    get showInviteBanner() {
+        return Boolean(
+            this.channel &&
+                !this.props.isPip &&
+                this.channel.channel_type !== "chat" &&
+                !this.rtc.isMeetingReadyBannerDismissed &&
+                this.channel.rtc_session_ids.length <= 1
+        );
+    }
+
+    /** Handed to the call bar's "More" when this bar has no room for a cluster of its own. */
+    get sideActionGroups() {
+        // PiP has its own, much shorter list ({@link pipExtraActions}).
+        if (this.hasSideActions || this.props.isPip) {
+            return [];
+        }
+        return meetingMoreActionGroups(this.threadActions);
+    }
+
+    get hasSideActions() {
+        return !this.props.isPip && !this.ui.isSmall();
     }
 
     get pipExtraActions() {
-        if (!this.rtc.isPipMode) {
+        if (!this.props.isPip) {
             return [];
         }
         return this.threadActions.actions.filter((a) => PIP_EXTRA_ACTION_IDS.includes(a.id));
     }
 
     onEscape() {
-        if (this.threadActions.activeAction) {
-            this.threadActions.activeAction.actionPanelClose();
+        if (this.threadActions.panelAction) {
+            this.threadActions.panelAction.closePanel();
             return true;
         }
         if (this.rtc.isFullscreen && !this.rtc.isBrowserFullscreen) {

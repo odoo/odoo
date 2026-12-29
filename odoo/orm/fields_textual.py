@@ -18,17 +18,16 @@ from odoo.tools.sql import pattern_to_translated_trigram_pattern, value_to_trans
 from odoo.tools.translate import StoredTranslations, ParsedTranslation, html_translate, mark_as_copy
 
 from .fields import Field, _logger
-from .utils import COLLECTION_TYPES, SQL_OPERATORS, expand_ids
+from .utils import COLLECTION_TYPES, SQL_OPERATORS, RegistrySetupError, expand_ids, setup_warning
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable, Collection
     from .query import TableSQL
 
 
-class BaseString(Field[str | typing.Literal[False]]):
+class BaseString(Field[str | typing.Literal[False], dict[str, str] | str | StoredTranslations]):
     """ Abstract class for string fields. """
     translate: bool | Callable[[Callable[[str], str | None], str], str] = False  # whether the field is translated
-    size = None                         # maximum size of values (deprecated)
     is_text = True
     falsy_value = ''
 
@@ -48,16 +47,22 @@ class BaseString(Field[str | typing.Literal[False]]):
     def _description_translate(self, env):
         return bool(self.translate)
 
-    def setup_related(self, model):
-        super().setup_related(model)
-        if self.store and self.translate:
-            _logger.warning("Translated stored related field (%s) will not be computed correctly in all languages", self)
+    def _setup(self, model):
+        # check before the setup of related fields sets their compute and
+        # copies translate from their target
+        if self.translate and self.compute and not self.store and not self.inverse:
+            # stored computed fields keep their translations, and an inverse may
+            # write translations on another field: translate is useful in both cases
+            setup_warning(self, "translate attribute has no effect on a non-stored computed field without inverse, use @api.depends_context('lang')")
+        super()._setup(model)
+        if self.related and self.store and self.translate:
+            setup_warning(self, "translated stored related field will not be computed correctly in all languages")
 
     def get_depends(self, model):
         if self.translate and self.store:
             dep, dep_ctx = super().get_depends(model)
             if dep_ctx:
-                _logger.warning("Translated stored fields (%s) cannot depend on context", self)
+                setup_warning(self, "translated stored fields cannot depend on context")
             return dep, ()
         return super().get_depends(model)
 
@@ -68,12 +73,12 @@ class BaseString(Field[str | typing.Literal[False]]):
         else:
             sql.convert_column(model.env.cr, model._table, self.name, self.stored_sql_column_type)
 
-    def convert_to_column(self, value, record, values=None, validate=True):
+    def convert_to_column(self, value, record, values=None, validate=True) -> dict[str, str] | str | StoredTranslations | None:
         # domain condition `(name, '=', {'en_US': 'English, 'fr_FR': 'French'})` is not supported
         assert not (self.translate and isinstance(value, dict))
         return self.convert_to_cache(value, record, validate)
 
-    def convert_to_column_insert(self, value, record, values=None, validate=True):
+    def convert_to_column_insert(self, value, record, values=None, validate=True) -> PsycopgJson | None:
         if value is False or value is None or not self.translate:
             return super().convert_to_column_insert(value, record, values, validate)
         cache_value = self.convert_to_cache(value, record, validate)
@@ -89,7 +94,7 @@ class BaseString(Field[str | typing.Literal[False]]):
         StoredTranslations(cache_value).validate(record.env, self)
         return PsycopgJson(cache_value)
 
-    def get_column_update(self, record):
+    def get_column_update(self, record) -> PsycopgJson | None:
         if not self.translate:
             return super().get_column_update(record)
 
@@ -136,7 +141,6 @@ class BaseString(Field[str | typing.Literal[False]]):
             return converted
 
         value = value.decode() if isinstance(value, bytes) else str(value)
-        value = value[:self.size]
         if validate:
             return self._validated_cache_value(value, records.env)
         return value
@@ -306,8 +310,11 @@ class BaseString(Field[str | typing.Literal[False]]):
             return super()._inverse_related(records)
         # store record values, otherwise they may be lost by cache invalidation!
         field_cache = records.env.transaction.field_data[self]
+        # Prefer the raw cache value, which may hold several languages. Only
+        # read the field on a cache miss: reading a protected field whose cache
+        # value lacks the current language would replace it with None.
         record_value = {
-            record: field_cache.get(record.id, record[self.name])
+            record: field_cache[record.id] if record.id in field_cache else record[self.name]
             for record in records
         }
         path = self.related.split('.')[:-1]
@@ -316,8 +323,9 @@ class BaseString(Field[str | typing.Literal[False]]):
             target = record
             for name in path:
                 target = target[name][:1]
-            if target and bool(target.id) == bool(record.id):
+            if not target or bool(target.id) == bool(record.id):
                 target[field.name] = record_value[record]
+                self.write(record, target[field.name])
 
     def write(self, records, value):
         if not self.translate or value is False or value is None:
@@ -521,11 +529,12 @@ class Char(BaseString):
     """
     type = 'char'
     trim: bool = True                   # whether value is trimmed (only by web client and base_import)
+    size: int | None = None             # maximum size of values
 
     def _setup_attrs__(self, model_class, name):
         super()._setup_attrs__(model_class, name)
-        assert self.size is None or isinstance(self.size, int), \
-            "Char field %s with non-integer size %r" % (self, self.size)
+        if self.size is not None and not isinstance(self.size, int):
+            raise RegistrySetupError(f"{self}: non-integer size {self.size!r}")
 
     def _get_attrs(self, model_class, name):
         attrs = super()._get_attrs(model_class, name)
@@ -540,7 +549,7 @@ class Char(BaseString):
         assert size is None or type(size) is int, "size must be an integer"
         return ('varchar', f'varchar({size})' if size and size > 0 else 'varchar')
 
-    def update_db_column(self, model, column):
+    def update_db_column(self, model, column, init_value=None):
         if (
             column and self.column_type[0] == 'varchar' and
             column['udt_name'] == 'varchar' and column['character_maximum_length'] and
@@ -548,7 +557,7 @@ class Char(BaseString):
         ):
             # the column's varchar size does not match self.size; convert it
             sql.convert_column(model.env.cr, model._table, self.name, self.stored_sql_column_type)
-        super().update_db_column(model, column)
+        super().update_db_column(model, column, init_value)
 
     _related_size = property(attrgetter('size'))
     _related_trim = property(attrgetter('trim'))
@@ -573,8 +582,8 @@ class Char(BaseString):
 
 
 class Text(BaseString):
-    """ Very similar to :class:`Char` but used for longer contents, does not
-    have a size and usually displayed as a multiline text box.
+    """ Very similar to :class:`Char` but used for longer contents, usually
+    displayed as a multiline text box.
 
     :param translate: enable the translation of the field's values; use
         ``translate=True`` to translate field values as a whole; ``translate``
@@ -632,7 +641,7 @@ class Html(BaseString):
                 'sanitize_tags': False,
                 'sanitize_attributes': False,
                 'sanitize_conditional_comments': False,
-                'sanitize_output_method': 'xml',
+                'sanitize_output_method': 'html',
             }.items() if key not in attrs})
         # Translated sanitized html fields must use html_translate or a callable.
         # `elif` intended, because HTML fields with translate=True and sanitize=False
@@ -641,6 +650,19 @@ class Html(BaseString):
         elif attrs.get('translate') is True and attrs.get('sanitize', True):
             attrs['translate'] = html_translate
         return attrs
+
+    def _setup(self, model):
+        # check before the setup of related fields copies the sanitize options
+        if not self.sanitize and not self.manual:
+            # sanitize_tags is still used by the web client
+            if ignored := [key for key in (
+                'sanitize_attributes', 'sanitize_style', 'sanitize_form', 'sanitize_conditional_comments',
+                'sanitize_output_method', 'strip_style', 'strip_classes',
+            ) if key in self.__dict__]:
+                setup_warning(self, f"{', '.join(ignored)} ignored on a field with sanitize=False")
+            if self.sanitize_overridable:
+                setup_warning(self, "sanitize_overridable makes no sense on a field with sanitize=False")
+        super()._setup(model)
 
     _related_sanitize = property(attrgetter('sanitize'))
     _related_sanitize_tags = property(attrgetter('sanitize_tags'))
@@ -734,7 +756,7 @@ class Html(BaseString):
             return value
         return html_sanitize(value, **self.sanitize_vals)
 
-    def convert_to_record(self, value, record):
+    def convert_to_record(self, value: dict | str | StoredTranslations | None, record) -> Markup | typing.Literal[False]:
         value = super().convert_to_record(value, record)
         return False if value is False else Markup(value)
 

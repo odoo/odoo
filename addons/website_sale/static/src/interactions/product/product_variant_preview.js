@@ -2,17 +2,21 @@ import { Interaction } from '@web/public/interaction';
 import { registry } from '@web/core/registry';
 
 export class ProductVariantPreview extends Interaction {
-    static selector = "#o_wsale_products_grid, .s_dynamic_snippet_products .carousel-inner";
+    static selector =
+        "#o_wsale_products_grid, .s_dynamic_snippet_products .dynamic_snippet_template";
 
     dynamicContent = {
+        _root: {
+            "t-on-slide.bs.carousel": this.updateVariantPreview,
+        },
         _window: {
-            "t-on-resize": this.debounced(this.updateVariantPreview, 250),
+            "t-on-resize.passive": this.debounced(this.updateVariantPreview, 250),
         },
     };
 
     setup() {
         // Class `gap-1` on parent adds 4px margin for each ptav.
-        this.margin = 4;
+        this.margin = 8;
         this.updateVariantPreview();
     }
 
@@ -156,7 +160,7 @@ export class ProductVariantPreview extends Interaction {
                     currentValues.offsetWidthPTAVS.set(ptav, ptav.offsetWidth);
                 }
                 currentValues.hiddenCountSpanWidth = (
-                    currentValues.hiddenCountSpan.offsetWidth + this.margin * 2
+                    currentValues.hiddenCountSpan.offsetWidth + this.margin
                 );
             }
 

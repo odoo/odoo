@@ -14,7 +14,7 @@
                         </div>
                     </div>
                 </div>
-                <button t-if="this.rtc.selfSession.is_screen_sharing_on" class="btn btn-sm btn-secondary rounded flex-shrink-0" aria-label="Stop presenting" t-on-click="() => this.rtc.toggleVideo('screen', false)">Stop presenting</button>
+                <button t-if="this.rtc.selfSession.is_screen_sharing_on" class="btn btn-sm btn-secondary rounded flex-shrink-0" aria-label="Stop presenting" t-on-click="() => this.rtc.toggleVideo('screen', { force: false })">Stop presenting</button>
             </div>
         </div>
     </t>

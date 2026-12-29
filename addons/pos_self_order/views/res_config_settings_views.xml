@@ -21,7 +21,7 @@
                         </div>
                         <div class="content-group row mt-4" invisible="not pos_self_ordering_mode in ['kiosk', 'mobile']">
                             <label for="pos_self_ordering_service_mode" class="col-lg-4" string="Service at" />
-                            <field name="pos_self_ordering_service_mode" readonly="not pos_module_pos_restaurant and pos_self_ordering_mode != 'kiosk'" />
+                            <field name="pos_self_ordering_service_mode" readonly="not pos_module_pos_restaurant and pos_self_ordering_mode != 'kiosk'" widget="self_order_service_mode_selection"/>
                         </div>
                         <div class="content-group row" groups="base.group_no_one" invisible="pos_self_ordering_mode == 'nothing'">
                             <label for="pos_self_ordering_default_user_id" class="col-lg-4" string="Default User"/>
@@ -29,7 +29,7 @@
                         </div>
                         <div id="self-payment-after" class="content-group row" invisible="not pos_self_ordering_mode in ['kiosk', 'mobile']">
                             <label string="Pay after" for="pos_self_ordering_pay_after" class="col-lg-4"/>
-                            <field name="pos_self_ordering_pay_after" readonly="pos_self_ordering_mode == 'kiosk' or (pos_self_ordering_service_mode == 'counter' and pos_self_ordering_mode == 'mobile')" widget="upgrade_selection"/>
+                            <field name="pos_self_ordering_pay_after" readonly="pos_self_ordering_mode == 'kiosk' or (pos_self_ordering_service_mode in ('counter', 'dynamic_qr') and pos_self_ordering_mode == 'mobile')" widget="upgrade_selection"/>
                         </div>
                     </setting>
                     <setting string="Splash screens" help="Personalize your splash screen by adding one or multiple media items to create a slideshow" invisible="pos_self_ordering_mode == 'nothing'">
@@ -84,6 +84,9 @@
 
             <xpath expr="//label[@for='pos_available_pricelist_ids']" position="attributes">
                 <attribute name="invisible">use_kiosk_mode</attribute>
+            </xpath>
+            <xpath expr="//setting[@id='use_course_allocation']" position="attributes">
+                <attribute name="invisible">not pos_module_pos_restaurant and not use_kiosk_mode</attribute>
             </xpath>
 
             <setting id="margin_and_cost" position="attributes">

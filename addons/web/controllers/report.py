@@ -2,9 +2,9 @@
 
 import json
 import logging
+from urllib.parse import parse_qsl, urlsplit
 
 import werkzeug.exceptions
-from werkzeug.urls import url_parse
 
 from odoo.http import Controller, request, route
 from odoo.http.dispatcher import serialize_exception
@@ -23,7 +23,7 @@ class ReportController(Controller):
     @route([
         '/report/<converter>/<reportname>',
         '/report/<converter>/<reportname>/<docids>',
-    ], type='http', auth='user', website=True, readonly=True)
+    ], type='http', auth='user', website=True, replica=True)
     def report_routes(self, reportname, docids=None, converter=None, **data):
         report = request.env['ir.actions.report']
         context = dict(request.env.context)
@@ -55,7 +55,7 @@ class ReportController(Controller):
     @route([
         '/report/barcode',
         '/report/barcode/<barcode_type>/<path:value>',
-    ], type='http', auth='public', readonly=True)
+    ], type='http', auth='public', replica=True)
     def report_barcode(self, barcode_type, value, **kwargs):
         """Contoller able to render barcode images thanks to reportlab.
         Samples::
@@ -96,9 +96,9 @@ class ReportController(Controller):
 
         return request.make_response(barcode, headers)
 
-    @route(['/report/download'], type='http', auth="user")
+    @route(['/report/download'], type='http', auth="user", replica=True)
     # pylint: disable=unused-argument
-    def report_download(self, data, context=None, token=None, readonly=True):
+    def report_download(self, data, context=None, token=None):
         """This function is used by 'action_manager_report.js' in order to trigger the download of
         a pdf/controller report.
 
@@ -130,7 +130,7 @@ class ReportController(Controller):
                     response = self.report_routes(reportname, docids=docids, converter=converter, context=context)
                 else:
                     # Particular report:
-                    data = url_parse(url).decode_query(cls=dict)  # decoding the args represented in JSON
+                    data = dict(reversed(parse_qsl(urlsplit(url).query, keep_blank_values=True)))  # decoding the args represented in JSON
                     if 'context' in data:
                         context, data_context = json.loads(context or '{}'), json.loads(data.pop('context'))
                         context = json.dumps({**context, **data_context})
@@ -158,7 +158,7 @@ class ReportController(Controller):
             res = request.make_response(html_escape(json.dumps(error)))
             raise werkzeug.exceptions.InternalServerError(response=res) from e
 
-    @route(['/report/get_pdf_engine_state'], type='jsonrpc', auth='user', readonly=True)
+    @route(['/report/get_pdf_engine_state'], type='jsonrpc', auth='user', replica=True)
     def get_pdf_engine_state(self, engine_name=None):
         actions_report = self.env['ir.actions.report']
         if not engine_name:

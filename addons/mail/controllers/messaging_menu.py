@@ -31,15 +31,16 @@ class MessagingMenuController(WebclientController):
             return Domain("needaction", "=", True)
         return Domain.FALSE
 
-    def _get_menu_tab_full_domain(self, tab_id, filter_id):
-        """`tab_id`'s domain, ANDed with `filter_id`'s domain if any is given.
+    def _get_menu_tab_full_domain(self, tab_id, filter_ids=()):
+        """`tab_id`'s domain, ANDed with the domain of each id in `filter_ids`.
 
-        :raise BadRequest: if `tab_id`/`filter_id` don't resolve to a known tab/filter.
+        :raise BadRequest: if `tab_id` or any of `filter_ids` don't resolve to a known
+            tab/filter.
         """
         domain = self._get_menu_tab_domain(tab_id)
         if domain is Domain.FALSE:
             raise BadRequest(self.env._("Unknown messaging menu tab %(tab_id)s", tab_id=tab_id))
-        if filter_id:
+        for filter_id in filter_ids or ():
             filter_domain = self._get_menu_tab_filter_domain(tab_id, filter_id)
             if filter_domain is Domain.FALSE:
                 err = self.env._(
@@ -61,15 +62,22 @@ class MessagingMenuController(WebclientController):
         if not filter_id_by_tab_id:
             return
         domain_by_tab_id = self.get_menu_counter_domain_by_tab_id(filter_id_by_tab_id)
-        messages = self.env["mail.message"].search_fetch(Domain.OR(domain_by_tab_id.values()))
-        self._add_menu_tab_counters_to_store(store, messages, domain_by_tab_id)
+        # One search per tab: ORing the tab domains prevents the use of their indexes.
+        # public has no bookmark nor notification (and no access on messages)
+        is_public = self.env.user._is_public()
+        for tab_id, domain in domain_by_tab_id.items():
+            store.add_model_values(
+                "MessagingMenuTab",
+                {"init_counter_ids": [] if is_public else self.env["mail.message"].search(domain).ids},
+                id_data={"id": tab_id},
+            )
 
     def get_menu_counter_domain_by_tab_id(self, filter_id_by_tab_id):
         """Resolve the map of tab id to its full domain (taking `tab_id` and `filter_id`
         into account).
         """
         return {
-            tab_id: self._get_menu_tab_full_domain(tab_id, filter_id)
+            tab_id: self._get_menu_tab_full_domain(tab_id, [filter_id] if filter_id else ())
             for tab_id, filter_id in filter_id_by_tab_id.items()
         }
 
@@ -89,11 +97,11 @@ class MessagingMenuController(WebclientController):
         store: Store,
         tab_id,
         limit,
-        filter_id=None,
+        filter_ids=None,
         exclude_ids=None,
         search_term=None,
     ):
-        domain = self._get_menu_load_more_domain(tab_id, filter_id, exclude_ids)
+        domain = self._get_menu_load_more_domain(tab_id, filter_ids, exclude_ids)
         messages = self._resolve_messages(
             store,
             domain=domain,
@@ -101,13 +109,10 @@ class MessagingMenuController(WebclientController):
         )
         if messages:
             request.update_context(add_inbox_fields=True)
-        store.resolve_data_request(
-            lambda res: res.attr("is_fully_loaded", len(messages) < limit),
-        )
 
-    def _get_menu_load_more_domain(self, tab_id, filter_id, exclude_ids):
-        """`tab_id`'s (and `filter_id`'s) domain, excluding `exclude_ids`."""
-        domain = self._get_menu_tab_full_domain(tab_id, filter_id)
+    def _get_menu_load_more_domain(self, tab_id, filter_ids, exclude_ids):
+        """`tab_id`'s (and `filter_ids`'s) domain, excluding `exclude_ids`."""
+        domain = self._get_menu_tab_full_domain(tab_id, filter_ids)
         if exclude_ids:
             domain &= Domain("id", "not in", exclude_ids)
         return domain

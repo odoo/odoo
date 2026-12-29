@@ -28,10 +28,6 @@
 
         .o_existing_attachment_cell.o_we_image {
             transition: opacity 0.5s ease 0.5s;
-
-            .o_we_media_dialog_img_wrapper {
-                @extend %o-preview-alpha-background;
-            }
         }
 
         .o_existing_attachment_remove {
@@ -43,8 +39,9 @@
         }
     }
 
-    .o_we_attachment_selected {
-        @include o-we-active-wrapper($top: 5px, $left: 5px);
+    .o_we_attachment_selected:not(.oi)::before {
+        top: 5px;
+        inset-inline-start: 5px;
     }
 
     .o_we_load_more {
@@ -68,8 +65,6 @@
     }
 
     .o_video_preview {
-        @include o-we-preview-box();
-
         .media_iframe_video {
             width: 100%;
         }

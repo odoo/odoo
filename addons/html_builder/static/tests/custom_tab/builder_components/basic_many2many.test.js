@@ -50,7 +50,7 @@ test("basic many2many: find tag, select tag, unselect tag", async () => {
     await setupHTMLBuilder(`<div class="test-options-target">b</div>`);
 
     await contains(":iframe .test-options-target").click();
-    expect(".options-container").toBeDisplayed();
+    expect(".o_hb_options_container").toBeDisplayed();
     expect("table tr").toHaveCount(0);
     expect(selection).toEqual([]);
 
@@ -78,7 +78,7 @@ test("basic many2many: find tag, select tag, unselect tag", async () => {
     await contains("button[data-icon='remove']").click();
     expect(selection).toEqual([{ id: 2, name: "Second", display_name: "Second" }]);
     expect("table tr").toHaveCount(1);
-    expect("table input").toHaveValue("Second");
+    expect("table .o_hb_list_readonly_item").toHaveText("Second");
     expect.verifySteps(["name_search", "name_search"]);
 });
 
@@ -109,7 +109,7 @@ test("basic many2many: toggle dropdown without changing search term or selection
     await setupHTMLBuilder(`<div class="test-options-target">b</div>`);
 
     await contains(":iframe .test-options-target").click();
-    expect(".options-container").toBeDisplayed();
+    expect(".o_hb_options_container").toBeDisplayed();
     expect("table tr").toHaveCount(0);
     expect(selection).toEqual([]);
 
@@ -173,7 +173,7 @@ test("basic many2many: search with uncreated records", async () => {
     await setupHTMLBuilder(`<div class="test-options-target">b</div>`);
 
     await contains(":iframe .test-options-target").click();
-    expect(".options-container").toBeDisplayed();
+    expect(".o_hb_options_container").toBeDisplayed();
     // Number of items in selection
     expect("table tr").toHaveCount(3);
 

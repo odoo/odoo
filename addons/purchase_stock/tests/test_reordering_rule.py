@@ -1,10 +1,9 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import datetime as dt, time
+from datetime import datetime as dt
 from datetime import timedelta as td
 from json import loads
-from unittest import skip
 
 from odoo import SUPERUSER_ID, Command
 from odoo.fields import Date
@@ -28,15 +27,17 @@ class TestReorderingRule(TransactionCase):
         cls.buy_route = cls.env.ref('purchase_stock.route_warehouse0_buy')
         cls.buy_route.product_selectable = True
         # create product and set the vendor
-        product_form = Form(cls.env['product.product'])
-        product_form.name = 'Product A'
-        product_form.tracking = 'none'
-        product_form.description = 'Internal Notes'
-        with product_form.seller_ids.new() as seller:
-            seller.partner_id = cls.partner
-            seller.uom_id = product_form.uom_id
-        product_form.route_ids.add(cls.buy_route)
-        cls.product_01 = product_form.save()
+        cls.product_01 = cls.env['product.product'].create({
+            'name': 'Product A',
+            'is_storable': True,
+            'description': 'Internal Notes',
+            'seller_ids': [
+                Command.create({'partner_id': cls.partner.id})
+            ],
+            'route_ids': [
+                Command.link(cls.buy_route.id),
+            ],
+        })
 
     def test_reordering_rule_1(self):
         """
@@ -111,7 +112,7 @@ class TestReorderingRule(TransactionCase):
         # On the po generated, the source document should be the name of the reordering rule
         self.assertEqual(order_point.name, purchase_order.origin, 'Source document on purchase order should be the name of the reordering rule.')
         self.assertEqual(purchase_order.order_line.product_qty, 10)
-        self.assertEqual(purchase_order.order_line.name, 'Product A')
+        self.assertEqual(purchase_order.order_line.label, 'Product A')
         self.assertEqual(purchase_order.user_id, buyer_id)
 
         # Increase the quantity on the RFQ before confirming it
@@ -357,6 +358,52 @@ class TestReorderingRule(TransactionCase):
         self.assertEqual(pol.product_qty, 2.0)
         self.assertEqual(rr.qty_to_order, 0.0)
 
+    def test_reordering_rule_replenishment_uom_float_residue(self):
+        """
+        A product P in m with RR 0-0 and mm as replenishment multiple.
+        Confirm a delivery with 10000 mm x P -> RFQ created for 10 m, kept in draft.
+        Confirm a second delivery with 300 mm x P: the RFQ must be increased by
+        0.3 m, the float residue of the forecast must not be rounded up to an extra mm.
+        """
+        uom_m = self.env.ref('uom.product_uom_meter')
+        uom_mm = self.env.ref('uom.product_uom_millimeter')
+        product = self.env['product.product'].create({
+            'name': 'Rail',
+            'is_storable': True,
+            'uom_id': uom_m.id,
+            'seller_ids': [
+                Command.create({'partner_id': self.partner.id}),
+                Command.create({'partner_id': self.partner.id, 'uom_id': uom_mm.id, 'sequence': 2}),
+            ],
+            'route_ids': [Command.set(self.buy_route.ids)],
+        })
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
+        stock_location = warehouse.lot_stock_id
+        customer_location = self.env.ref('stock.stock_location_customers')
+        self.env['stock.warehouse.orderpoint'].create({
+            'location_id': stock_location.id,
+            'product_id': product.id,
+            'product_min_qty': 0,
+            'product_max_qty': 0,
+            'replenishment_uom_id': uom_mm.id,
+        })
+
+        for qty_mm, ordered_qty in ((10000, 10.0), (300, 10.3)):
+            self.env['stock.picking'].create({
+                'picking_type_id': warehouse.out_type_id.id,
+                'location_id': stock_location.id,
+                'location_dest_id': customer_location.id,
+                'move_ids': [Command.create({
+                    'product_id': product.id,
+                    'product_uom_qty': qty_mm,
+                    'uom_id': uom_mm.id,
+                    'location_id': stock_location.id,
+                    'location_dest_id': customer_location.id,
+                })],
+            }).action_confirm()
+            pol = self.env['purchase.order.line'].search([('product_id', '=', product.id)])
+            self.assertRecordValues(pol, [{'product_qty': ordered_qty, 'uom_id': uom_m.id, 'state': 'draft'}])
+
     def test_replenish_report_1(self):
         """Tests the auto generation of manual orderpoints.
 
@@ -368,24 +415,26 @@ class TestReorderingRule(TransactionCase):
         })
         route_buy = self.env.ref('purchase_stock.route_warehouse0_buy')
         route_mto = self.env.ref('stock.route_warehouse0_mto')
-
-        product_form = Form(self.env['product.product'])
-        product_form.name = 'Simple Product'
-        product_form.tracking = 'none'
-        with product_form.seller_ids.new() as s:
-            s.partner_id = partner
-            s.uom_id = product_form.uom_id
-        product = product_form.save()
-
-        product_form = Form(self.env['product.product'])
-        product_form.name = 'Product BUY + MTO'
-        product_form.tracking = 'none'
-        product_form.route_ids.add(route_buy)
-        product_form.route_ids.add(route_mto)
-        with product_form.seller_ids.new() as s:
-            s.partner_id = partner
-            s.uom_id = product_form.uom_id
-        product_buy_mto = product_form.save()
+        product, product_buy_mto = self.env['product.product'].create([
+            {
+                'name': 'Simple Product',
+                'is_storable': True,
+                'seller_ids': [
+                    Command.create({'partner_id': partner.id})
+                ],
+            },
+            {
+                'name': 'Product BUY + MTO',
+                'is_storable': True,
+                'route_ids': [
+                    Command.link(route_buy.id),
+                    Command.link(route_mto.id),
+                ],
+                'seller_ids': [
+                    Command.create({'partner_id': partner.id}),
+                ],
+            }
+        ])
 
         # Create Delivery Order of 20 product and 10 buy + MTO
         picking_form = Form(self.env['stock.picking'])
@@ -469,23 +518,28 @@ class TestReorderingRule(TransactionCase):
         route_buy = self.env.ref('purchase_stock.route_warehouse0_buy')
         route_mto = self.env.ref('stock.route_warehouse0_mto')
 
-        product_form = Form(self.env['product.product'])
-        product_form.name = 'Simple Product'
-        product_form.tracking = 'none'
-        with product_form.seller_ids.new() as s:
-            s.partner_id = partner
-            s.uom_id = product_form.uom_id
-        product = product_form.save()
-
-        product_form = Form(self.env['product.product'])
-        product_form.name = 'Product BUY + MTO'
-        product_form.tracking = 'none'
-        product_form.route_ids.add(route_buy)
-        product_form.route_ids.add(route_mto)
-        with product_form.seller_ids.new() as s:
-            s.partner_id = partner
-            s.uom_id = product_form.uom_id
-        product_buy_mto = product_form.save()
+        product, product_buy_mto = self.env["product.product"].create(
+            [
+                {
+                    "name": "Simple Product",
+                    "is_storable": True,
+                    "seller_ids": [
+                        Command.create({"partner_id": partner.id})
+                    ],
+                },
+                {
+                    "name": "Product BUY + MTO",
+                    "is_storable": True,
+                    "route_ids": [
+                        Command.link(route_buy.id),
+                        Command.link(route_mto.id),
+                    ],
+                    "seller_ids": [
+                        Command.create({"partner_id": partner.id}),
+                    ],
+                },
+            ]
+        )
 
         # Create Delivery Order of 20 product and 10 buy + MTO
         picking_form = Form(self.env['stock.picking'])
@@ -717,7 +771,7 @@ class TestReorderingRule(TransactionCase):
         po_line = self.env["purchase.order.line"].search(
             [("product_id", "=", product.id)])
         self.assertTrue(po_line)
-        self.assertEqual("[A] product TEST", po_line.name)
+        self.assertEqual("[A] product TEST", po_line.label)
 
     def test_multi_lingual_orderpoints(self):
         """
@@ -788,11 +842,15 @@ class TestReorderingRule(TransactionCase):
         orderpoint.with_user(french_user).action_replenish() # impersonnate a french user.
 
         po_line = self.env['purchase.order.line'].search([('partner_id', '=', default_vendor.id), ('product_id', '=', product.id)], limit=1)
-        self.assertRecordValues(po_line, [{"name": "[A] produit en français", "product_qty": 5.0}])
+        self.assertRecordValues(
+            po_line, [{"label": "[A] produit en français", "product_qty": 5.0}]
+        )
         self.assertRecordValues(po_line.move_dest_ids, [{"product_uom_qty": 5.0}])
         orderpoint.qty_to_order_manual = 4.0
         orderpoint.with_user(french_user).action_replenish()
-        self.assertRecordValues(po_line, [{"name": "[A] produit en français", "product_qty": 9.0}])
+        self.assertRecordValues(
+            po_line, [{"label": "[A] produit en français", "product_qty": 9.0}]
+        )
         self.assertEqual(len(po_line.order_id.order_line), 1)
         self.assertRecordValues(po_line.move_dest_ids, [{"product_uom_qty": 5.0}, {"product_uom_qty": 4.0}])
         orderpoint.product_min_qty = 10.0
@@ -801,7 +859,9 @@ class TestReorderingRule(TransactionCase):
         # we invalidate the cache to force a recompute of the qty_to_order_computed in batch
         (orderpoint | dummy).invalidate_recordset()
         self.env['stock.rule'].run_scheduler()
-        self.assertRecordValues(po_line, [{"name": "[A] produit en français", "product_qty": 20.0}])
+        self.assertRecordValues(
+            po_line, [{"label": "[A] produit en français", "product_qty": 20.0}]
+        )
         self.assertEqual(len(po_line.order_id.order_line), 1)
 
     def test_multi_locations_and_reordering_rule(self):
@@ -910,7 +970,6 @@ class TestReorderingRule(TransactionCase):
             {'qty_forecast': 0, 'qty_to_order': 0},
         ])
 
-    @skip('Temporary to fast merge new valuation')
     def test_decrease_qty_multi_step_receipt(self):
         """ Two-steps receipt. An orderpoint generates a move from Input to Stock
         with 5 x Product01 and a purchase order to fulfill the need of that SM.
@@ -963,7 +1022,6 @@ class TestReorderingRule(TransactionCase):
             {'location_id': supplier_location_id, 'location_dest_id': input_location_id, 'product_qty': 4},
         ])
 
-    @skip('Temporary to fast merge new valuation')
     def test_decrease_qty_multi_step_receipt02(self):
         """
         Two-steps receipt. An orderpoint generates a move from Input to Stock
@@ -1265,6 +1323,10 @@ class TestReorderingRule(TransactionCase):
             'name': 'Storable Product',
             'is_storable': True,
         })
+        self.env['product.supplierinfo'].create({
+            'partner_id': res_partner.id,
+            'product_tmpl_id': product.product_tmpl_id.id,
+        })
         orderpoint = self.env['stock.warehouse.orderpoint'].create({
             'product_id': product.id,
             'product_min_qty': 0,
@@ -1431,8 +1493,7 @@ class TestReorderingRule(TransactionCase):
         buy_product = self.product_01
         mto_route = self.env.ref('stock.route_warehouse0_mto')
         mto_route.active = True
-        mto_route.product_selectable = True
-        buy_product.route_ids |= mto_route
+        buy_product.route_ids = [Command.link(mto_route.id)]
         reference = self.env['stock.reference'].create({'name': 'test_backorder_mto_buy'})
         self.env["stock.rule"].run(
             [self.env['stock.rule'].Procurement(
@@ -1508,3 +1569,39 @@ class TestReorderingRule(TransactionCase):
             'product_qty': 6.0,
             'price_unit': 100.0,
         }])
+
+    def test_replenish_from_last_po_line(self):
+        """ A product without any vendor pricelist can still be replenished if it
+            was already purchased: the last confirmed po line acts as the pricelist.
+        """
+        partner = self.env['res.partner'].create({'name': 'History Vendor'})
+        product = self.env['product.product'].create({
+            'name': 'History Product',
+            'is_storable': True,
+        })
+        self.env['purchase.order'].create({
+            'partner_id': partner.id,
+            'order_line': [Command.create({
+                'product_id': product.id,
+                'product_qty': 4,
+                'price_unit': 42,
+            })],
+        }).button_confirm()
+
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
+        orderpoint = self.env['stock.warehouse.orderpoint'].create({
+            'product_id': product.id,
+            'warehouse_id': warehouse.id,
+            'location_id': warehouse.lot_stock_id.id,
+            'product_min_qty': 1.0,
+            'product_max_qty': 5.0,
+        })
+        orderpoint.action_replenish()
+
+        line = self.env['purchase.order.line'].search([
+            ('product_id', '=', product.id),
+            ('state', '=', 'draft'),
+        ], limit=1)
+        self.assertTrue(line, "An RFQ should have been created from the purchase history")
+        self.assertEqual(line.order_id.partner_id, partner)
+        self.assertEqual(line.price_unit, 42)

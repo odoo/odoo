@@ -33,8 +33,8 @@ export function useInputField(params) {
     let isDirty = false;
 
     /**
-     * The last value that has been commited to the model.
-     * Not changed in case of invalid field value.
+     * The last value that has been commited to the model, or flagged as invalid (so that it
+     * isn't flagged again, e.g. by beforeLeave after a discard).
      */
     let lastSetValue = null;
 
@@ -47,6 +47,12 @@ export function useInputField(params) {
     let pendingUpdate = false;
 
     /**
+     * The last value read from the model, used to detect that the value changed in the model
+     * (e.g. another record has been loaded) while the field was flagged as invalid.
+     */
+    let lastModelValue = null;
+
+    /**
      * When a user types, we need to set the field as dirty.
      */
     function onInput(ev) {
@@ -57,6 +63,7 @@ export function useInputField(params) {
         props.record.model.bus.trigger("FIELD_IS_DIRTY", isDirty);
         if (!props.record.isValid) {
             props.record.resetFieldValidity(fieldName);
+            lastSetValue = null;
         }
     }
 
@@ -73,6 +80,7 @@ export function useInputField(params) {
                 try {
                     val = params.parse(val);
                 } catch {
+                    lastSetValue = getEl().value;
                     props.record.setInvalidField(fieldName);
                     isInvalid = true;
                 }
@@ -84,10 +92,10 @@ export function useInputField(params) {
                     pendingUpdate = true;
                     await props.record.update({ [fieldName]: val }, { save: shouldSave() });
                     pendingUpdate = false;
-                    props.record.model.bus.trigger("FIELD_IS_DIRTY", isDirty);
                 } else {
                     getEl().value = params.getValue();
                 }
+                props.record.model.bus.trigger("FIELD_IS_DIRTY", isDirty);
             }
         }
     }
@@ -116,12 +124,14 @@ export function useInputField(params) {
 
     /**
      * Sometimes, a patch can happen with possible a new value for the field
-     * If the user was typing a new value (isDirty) or the field is still invalid,
-     * we need to do nothing.
+     * If the user was typing a new value (isDirty) or the field is still invalid
+     * (and its value didn't change in the model), we need to do nothing.
      * If it is not such a case, we update the field with the new value.
      */
     const syncInputWithRecord = () => {
         const value = params.getValue();
+        const modelValueChanged = value !== lastModelValue;
+        lastModelValue = value;
         const el = getEl();
         if (!el) {
             return;
@@ -129,7 +139,10 @@ export function useInputField(params) {
         if (el.value === value) {
             isDirty = false;
         }
-        if (!isDirty && !props.record.isFieldInvalid(fieldName)) {
+        // A required field without value is flagged as invalid as soon as the record is loaded,
+        // so we can't only rely on the validity to keep the (invalid) value typed by the user.
+        const isInvalid = props.record.isFieldInvalid(fieldName);
+        if (!isDirty && (!isInvalid || modelValueChanged)) {
             el.value = value;
             lastSetValue = el.value;
         }
@@ -163,6 +176,7 @@ export function useInputField(params) {
                     if (urgent) {
                         return;
                     } else {
+                        lastSetValue = el.value;
                         props.record.setInvalidField(fieldName);
                     }
                 }
@@ -175,10 +189,10 @@ export function useInputField(params) {
             if ((val || false) !== (props.record.data[fieldName] || false)) {
                 lastSetValue = el.value;
                 await props.record.update({ [fieldName]: val }, { save: shouldSave() });
-                props.record.model.bus.trigger("FIELD_IS_DIRTY", false);
             } else {
                 el.value = params.getValue();
             }
+            props.record.model.bus.trigger("FIELD_IS_DIRTY", isDirty);
         }
     }
 

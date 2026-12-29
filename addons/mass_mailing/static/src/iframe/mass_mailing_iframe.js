@@ -9,10 +9,10 @@ import {
     onWillUnmount,
     useProps,
     signal,
-    status,
     proxy,
     t,
     useEffect,
+    useScope,
 } from "@odoo/owl";
 import { LazyComponent } from "@web/core/lazy_component";
 import { isBrowserSafari } from "@web/core/browser/feature_detection";
@@ -54,6 +54,8 @@ export class MassMailingIframe extends Component {
     sidebarRef = signal.ref();
     iframeRef = useProps.static("iframeRef", t.signal(t.ref()));
     iframeWrapperRef = useProps.static("iframeWrapperRef", t.signal(t.ref()));
+
+    scope = useScope();
 
     setup() {
         this.ui = useService("ui");
@@ -168,7 +170,7 @@ export class MassMailingIframe extends Component {
             }
         };
         this.throttledResize = useThrottleForAnimation(() => {
-            if (status(this) === "destroyed") {
+            if (this.scope.isDestroyed()) {
                 return;
             }
             iframeResize();
@@ -177,7 +179,7 @@ export class MassMailingIframe extends Component {
         useLayoutEffect(
             () => {
                 this.iframeLoaded.promise.then(() => {
-                    if (status(this) === "destroyed") {
+                    if (this.scope.isDestroyed()) {
                         return;
                     }
                     this.iframeRef().contentDocument.body.classList[
@@ -192,7 +194,7 @@ export class MassMailingIframe extends Component {
         useLayoutEffect(
             () => {
                 this.iframeLoaded.promise.then(() => {
-                    if (status(this) === "destroyed") {
+                    if (this.scope.isDestroyed()) {
                         return;
                     }
                     this.iframeRef().contentDocument.body.classList[
@@ -221,14 +223,14 @@ export class MassMailingIframe extends Component {
     async setupIframe() {
         let loadingError;
         try {
-            this.bundleControls = await loadIframe(this.iframeRef(), (iframe) => {
-                iframe.contentDocument?.head.appendChild(this.renderHeadContent());
+            await loadIframe(this.iframeRef(), (iframe) => {
+                iframe.contentDocument.head.appendChild(this.renderHeadContent());
                 return this.loadIframeAssets();
             });
         } catch (error) {
             loadingError = error;
         }
-        if (status(this) === "destroyed") {
+        if (this.scope.isDestroyed()) {
             return;
         } else if (loadingError) {
             throw loadingError;
@@ -286,7 +288,7 @@ export class MassMailingIframe extends Component {
 
     async setupBasicEditor() {
         await this.iframeLoaded.promise;
-        if (status(this) === "destroyed") {
+        if (this.scope.isDestroyed()) {
             return;
         }
         this.editor.config.localOverlayContainers = {
@@ -330,13 +332,15 @@ export class MassMailingIframe extends Component {
             snippetsName: "mass_mailing.email_designer_snippets",
             config: {
                 ...this.props.config,
-                onEditorReady: () =>
-                    onEditorReady().then(() => {
+                onEditorReady: () => {
+                    const updateEditorReady = () => {
                         if (this.editor?.editable) {
                             this.state.editorReady = true;
                             this.state.emptyBody = !isVisible(this.editor.editable);
                         }
-                    }),
+                    };
+                    return onEditorReady().then(updateEditorReady, updateEditorReady);
+                },
             },
             isMobile: this.state.isMobile,
             toggleMobile: () => {

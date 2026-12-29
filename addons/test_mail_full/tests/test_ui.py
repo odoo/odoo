@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from markupsafe import Markup
 from urllib.parse import urlencode
 
 from odoo import tests
@@ -10,15 +11,16 @@ from odoo.addons.test_mail_full.tests.test_portal import TestPortal
 @tests.common.tagged("post_install", "-at_install")
 class TestUIPortal(TestPortal):
 
-    def setUp(self):
-        super().setUp()
-        self.env["mail.message"].create(
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env["mail.message"].create(
             {
-                "author_id": self.user_employee.partner_id.id,
+                "author_id": cls.user_employee.partner_id.id,
                 "body": "Test Message",
-                "model": self.record_portal._name,
-                "res_id": self.record_portal.id,
-                "subtype_id": self.ref("mail.mt_comment"),
+                "model": cls.record_portal._name,
+                "res_id": cls.record_portal.id,
+                "subtype_id": cls.env.ref("mail.mt_comment").id,
             }
         )
 
@@ -165,3 +167,24 @@ class TestUIPortal(TestPortal):
             "portal_message_highlight_tour",
             login=self.user_portal.login,
         )
+
+    def test_message_link(self):
+        record = self.env["mail.test.portal.no.partner"].create({"name": "Linked Record"})
+        target_message = record.message_post(
+            body="Target message",
+            message_type="comment",
+            subtype_xmlid="mail.mt_comment",
+        )
+        user_portal = self._create_portal_user()
+        channel = self.env["discuss.channel"]._create_channel(group_id=None, name="Public channel")
+        channel._add_members(users=user_portal)
+        link = f"{record.get_base_url()}/mail/message/{target_message.id}"
+        channel.message_post(
+            body=Markup(
+                '<a class="o_message_redirect" data-oe-model="mail.message" data-oe-id="%(id)s" href="%(link)s">%(link)s</a>'
+            )
+            % {"id": target_message.id, "link": link},
+            message_type="comment",
+            subtype_xmlid="mail.mt_comment",
+        )
+        self.start_tour(channel.invitation_url, "portal_message_link_tour", login=user_portal.login)

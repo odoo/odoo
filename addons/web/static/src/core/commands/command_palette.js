@@ -41,6 +41,7 @@ const FUZZY_NAMESPACES = ["default"];
  * @typedef {{
  *  namespace?: string;
  *  provide: ()=>CommandItem[];
+ *  providePreview?: ()=>CommandItem[];
  * }} Provider
  */
 
@@ -48,8 +49,8 @@ const FUZZY_NAMESPACES = ["default"];
  * @typedef {{
  *  categories: string[];
  *  debounceDelay: number;
- *  emptyMessage: string;
- *  placeholder: string;
+ *  emptyMessage: TranslatedString;
+ *  placeholder: TranslatedString;
  * }} NamespaceConfig
  */
 
@@ -116,6 +117,7 @@ export class CommandPalette extends Component {
             this.props.bus.addEventListener(`SET-CONFIG`, setConfig);
             onWillDestroy(() => this.props.bus.removeEventListener(`SET-CONFIG`, setConfig));
         }
+        onWillDestroy(() => this.lastDebounceSearch?.cancel());
 
         this.keyId = 1;
         this.race = new Race();
@@ -124,7 +126,7 @@ export class CommandPalette extends Component {
         this.DefaultCommandItem = DefaultCommandItem;
         this.uiService = useService("ui");
         this.activeElement = this.uiService.activeElement;
-        useAutofocus({ ref: this.inputRef });
+        useAutofocus({ ref: this.inputRef, mobile: true });
 
         useHotkey("Enter", () => this.executeSelectedCommand(), { bypassEditableProtection: true });
         useHotkey("Control+Enter", () => this.executeSelectedCommand(true), {
@@ -152,6 +154,7 @@ export class CommandPalette extends Component {
         this.state = proxy({});
 
         onWillStart(() => this.setCommandPaletteConfig(this.props.config));
+        onWillDestroy(() => this.lastDebounceSearch?.cancel());
     }
 
     get commandsByCategory() {
@@ -192,21 +195,49 @@ export class CommandPalette extends Component {
         const { namespace, searchValue } = this.processSearchValue(config.searchValue || "");
         this.switchNamespace(namespace);
         this.state.searchValue = searchValue;
+        if (await this.previewCommands(searchValue)) {
+            // Opened on the preview: Enter waits for the search, as while typing.
+            this.searchValuePromise = this.race.add(this.search(searchValue));
+            return;
+        }
         await this.race.add(this.search(searchValue));
+    }
+
+    /**
+     * Shows the commands that the providers of the namespace give without waiting
+     * (`providePreview`), until the search replaces them.
+     * @param {string} searchValue
+     */
+    async previewCommands(searchValue) {
+        const namespace = this.state.namespace;
+        if (this.providersByNamespace[namespace].some((provider) => provider.providePreview)) {
+            this.state.isLoading = true;
+            await this.setCommands(namespace, {
+                searchValue,
+                activeElement: this.activeElement,
+                sessionId: this._sessionId,
+                preview: true,
+            });
+            return true;
+        }
+        return false;
     }
 
     /**
      * Modifies the commands to be displayed according to the namespace and the options.
      * Selects the first command in the new list.
      * @param {string} namespace
-     * @param {object} options
+     * @param {object} options `preview`: whether to take the `providePreview` commands
      */
     async setCommands(namespace, options = {}) {
+        const { preview = false, ...providerOptions } = options;
         this.categoryKeys = ["default"];
         this.categoryNames = {};
         const proms = this.providersByNamespace[namespace].map((provider) => {
-            const { provide } = provider;
-            const result = this.scope.run(() => provide(this.env, options));
+            const { provide, providePreview = () => [] } = provider;
+            const result = this.scope.run(() =>
+                (preview ? providePreview : provide)(providerOptions)
+            );
             return result;
         });
         let commands = (await this.keepLast.add(Promise.all(proms))).flat();
@@ -239,6 +270,7 @@ export class CommandPalette extends Component {
             }))
         );
         this.selectCommand(this.state.commands.length ? 0 : -1);
+        this.isPreviewShown = preview;
         this.mouseSelectionActive = false;
         this.state.emptyMessage = (
             namespaceConfig.emptyMessage || DEFAULT_EMPTY_MESSAGE
@@ -296,7 +328,10 @@ export class CommandPalette extends Component {
     }
 
     async executeSelectedCommand(ctrlKey) {
-        await this.searchValuePromise;
+        // The preview matches the search value: run what is highlighted.
+        if (!this.isPreviewShown || !this.state.selectedCommand) {
+            await this.searchValuePromise;
+        }
         const selectedCommand = this.state.selectedCommand;
         if (selectedCommand) {
             if (!ctrlKey) {
@@ -337,6 +372,7 @@ export class CommandPalette extends Component {
             this.switchNamespace(namespace);
         }
         this.state.searchValue = searchValue;
+        this.previewCommands(searchValue);
         this.searchValuePromise = this.lastDebounceSearch(searchValue).catch(() => {
             this.searchValuePromise = null;
         });

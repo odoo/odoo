@@ -34,13 +34,14 @@ const MIN_IMAGE_SIZE = 20;
 
 export class ImageTransformation extends Component {
     static template = "html_editor.ImageTransformation";
+
     props = useProps({
-        document: t.customValidator(t.any(), (p) => p.nodeType === Node.DOCUMENT_NODE),
-        editable: t.customValidator(t.any(), (p) => p.nodeType === Node.ELEMENT_NODE),
-        image: t.customValidator(t.any(), (p) => p.tagName === "IMG"),
         destroy: t.function(),
-        onChange: t.function().optional(),
+        document: t.customValidator(t.object(), (p) => p.nodeType === Node.DOCUMENT_NODE),
+        editable: t.customValidator(t.object(), (p) => p.nodeType === Node.ELEMENT_NODE),
+        image: t.customValidator(t.object(), (p) => p.tagName === "IMG"),
         onApply: t.function().optional(),
+        onChange: t.function().optional(),
         onComponentMounted: t.function().optional(() => () => {}),
     });
 
@@ -58,8 +59,8 @@ export class ImageTransformation extends Component {
             this.props.onComponentMounted();
         });
         const iframeWindow = this.document.defaultView;
-        useCrossDocumentListener(iframeWindow, "mousemove", this.mouseMove.bind(this));
-        useCrossDocumentListener(iframeWindow, "mouseup", this.mouseUp.bind(this));
+        useCrossDocumentListener(iframeWindow, "pointermove", this.pointerMove.bind(this));
+        useCrossDocumentListener(iframeWindow, "pointerup", this.pointerUp.bind(this));
         // When a character key is pressed and the image gets deleted,
         // close the image transform via selectionchange.
         useListener(this.document, "selectionchange", () => this.destroy());
@@ -86,7 +87,7 @@ export class ImageTransformation extends Component {
         this.props.destroy();
     }
 
-    mouseMove(ev) {
+    pointerMove(ev) {
         if (!this.transfo.active?.type) {
             return;
         }
@@ -206,13 +207,13 @@ export class ImageTransformation extends Component {
         this.image.style.width = Math.min(100, widthPercent).toFixed(2) + "%";
     }
 
-    mouseUp() {
+    pointerUp() {
         if (!this.transfo.active) {
             return;
         }
         this.isCurrentlyTransforming = false;
         // Width should be converted to percentage only
-        // when image dimension is changed. See `mouseMove`.
+        // when image dimension is changed. See `pointerMove`.
         if (this.transfo.active.type.length === 2) {
             this.convertPixelWidthToPercentage();
         }
@@ -221,7 +222,7 @@ export class ImageTransformation extends Component {
         this.props.onChange?.();
     }
 
-    mouseDown(ev) {
+    pointerDown(ev) {
         if (this.transfo.active) {
             return;
         }

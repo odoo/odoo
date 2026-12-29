@@ -1,3 +1,4 @@
+import { _t } from "@web/core/l10n/translation";
 import { delay } from "@web/core/utils/concurrency";
 import { WebSerialDevice } from "./web_serial_device";
 
@@ -46,6 +47,9 @@ export class WebSerialScale extends WebSerialDevice {
     async readWeight() {
         await this.write("W");
         const response = await this.readUntil("\r");
+        if (!response) {
+            throw new Error(_t("The scale did not respond"));
+        }
 
         const weightMatch = response.match(WEIGHT_REGEX);
         if (weightMatch) {
@@ -81,3 +85,5 @@ export class WebSerialScale extends WebSerialDevice {
         }
     }
 }
+
+export const WEB_SERIAL_SCALES = [WebSerialScale];

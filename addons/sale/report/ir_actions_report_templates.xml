@@ -5,7 +5,7 @@
     <t t-set="address">
         <div t-field="doc.partner_id" class="mb-0"
             t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": True}' />
-        <p t-if="doc.partner_id.vat" class="mb-0">
+        <p t-if="doc.partner_id.vat" class="mb-0 fw-bold">
             <t t-if="doc.company_id.account_fiscal_country_id.vat_label" t-out="doc.company_id.account_fiscal_country_id.vat_label"/>
             <t t-else="">Tax ID</t>: <span t-field="doc.partner_id.vat"/>
         </p>
@@ -47,6 +47,7 @@
         </t>
     </t>
     <t t-call="web.external_layout"
+        company="doc.company_id.sudo()"
         address="address"
         layout_document_title="layout_document_title"
         information_block="information_block"
@@ -97,6 +98,7 @@
             <!-- Is there a discount on at least one line? -->
             <t t-set="lines_to_report" t-value="doc._get_order_lines_to_report()"/>
             <t t-set="display_discount" t-value="any(l.discount > 0 for l in lines_to_report)"/>
+            <t t-set="display_uom" t-value="doc.env['res.groups']._is_feature_enabled('uom.group_uom')"/>
             <!-- Hide taxes AND show taxed amounts on lines -->
             <t t-set="hide_taxes_details" t-value="False"/>
             <t t-set="display_taxes" t-value="not hide_taxes_details and any(l._has_taxes() for l in lines_to_report)"/>
@@ -114,7 +116,7 @@
                             name="th_line_no"
                             class="text-start"
                             style="width: 1%; white-space: nowrap;"
-                        />
+                        >#</th>
                         <th name="th_description" class="text-start">
                             <t t-set="colspan_count" t-value="colspan_count + 1"/>
                             Description
@@ -144,7 +146,7 @@
 
                     <t t-set="current_section" t-value="None"/>
                     <t t-set="current_subsection" t-value="None"/>
-                    <t t-set="price_field" t-value="'price_total' if (hide_taxes_details or doc.company_price_include == 'tax_included') else 'price_subtotal'"/>
+                    <t t-set="price_field" t-value="'price_total' if (hide_taxes_details or doc.document_tax_mode == 'tax_included') else 'price_subtotal'"/>
                     <t t-set="default_section_uom" t-value="doc.env.ref('uom.product_uom_unit')"/>
 
                     <t t-foreach="lines_to_report" t-as="line">
@@ -204,7 +206,7 @@
                                 </t>
                                 <t
                                     t-set="show_section_qty_uom"
-                                    t-value="line.section_qty != 1 or line.section_uom_id != default_section_uom"
+                                    t-value="line.section_qty != 1 or (line.section_uom_id and line.section_uom_id != default_section_uom)"
                                 />
 
                                 <td
@@ -221,14 +223,14 @@
                                     class="border-end-0"
                                     t-att-style="padding_style"
                                 >
-                                    <span t-field="line.name">A section title</span>
+                                    <span t-field="line.label">A section title</span>
                                     <span
                                         t-if="show_section_qty_uom"
                                         class="text-muted fw-normal ms-1"
                                     >(<span
                                             t-field="line.section_qty"
                                             t-options="{'widget': 'float', 'min_precision': 0}"
-                                        /> <span t-field="line.section_uom_id"/>)</span>
+                                        /><span t-if="display_uom" t-field="line.section_uom_id" class="ms-1"/>)</span>
                                 </td>
                                 <td t-if="show_section_total" name="td_section_price" class="text-end o_price_total">
                                     <span
@@ -254,7 +256,9 @@
                                     colspan="99"
                                     t-att-style="padding_style"
                                 >
-                                    <span t-field="line.name">A note, whose content usually applies to the section or product above.</span>
+                                    <span t-field="line.label">
+                                        A note, whose content usually applies to the section or product above.
+                                    </span>
                                 </td>
                             </tr>
                             <tr t-elif="is_combo" name="tr_combo" class="o_line_combo fw-bold">
@@ -270,11 +274,11 @@
                                     name="td_combo_name"
                                     t-att-style="padding_style"
                                 >
-                                    <span t-field="line.name">Combo Product</span>
+                                    <span t-field="line.label">Combo Product</span>
                                 </td>
                                 <td name="td_combo_quantity" class="text-end">
                                     <span t-field="line.product_uom_qty"/>
-                                    <span t-field="line.product_uom_id"/>
+                                    <span t-if="display_uom" t-field="line.product_uom_id"/>
                                 </td>
                                 <td
                                     name="td_combo_price"
@@ -314,20 +318,13 @@
                                             class="o_sale_report_product_image flex-shrink-0 me-2 rounded object-fit-cover align-top"
                                         />
                                         <div class="o_product_name_cell flex-grow-1 text-break align-top w-100">
-                                            <span class="d-inline-block w-100 lh-sm" t-field="line.name">Bacon Burger</span>
+                                            <span class="d-inline-block w-100 lh-sm" t-field="line.label">Bacon Burger</span>
                                         </div>
                                     </div>
                                 </td>
                                 <td name="td_product_quantity" class="o_td_quantity text-end">
                                     <span t-field="line.product_uom_qty" class="text-nowrap">3</span>
-                                    <span t-field="line.product_uom_id">units</span>
-                                    <span
-                                        t-if="line.product_id and line.product_uom_id != line.product_id.uom_id"
-                                        class="text-muted small"
-                                    >
-                                        <t t-set="quantity_in_product_uom" t-value="line.product_uom_id._compute_quantity(line.product_uom_qty, line.product_id.uom_id)"/>
-                                        <br/><span t-out="quantity_in_product_uom" t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}"/> <span t-field="line.product_id.uom_id"/>
-                                    </span>
+                                    <span t-if="display_uom" t-field="line.product_uom_id">units</span>
                                 </td>
                                 <td name="td_product_priceunit" class="text-end text-nowrap">
                                     <span
@@ -383,19 +380,19 @@
                                     <t t-set="line_counter" t-value="line_counter + 1"/>
                                 </td>
                                 <td name="td_section_group_name" t-att-style="padding_style">
-                                    <span t-field="line.name">
+                                    <span t-field="line.label">
                                         Section Summary
                                     </span>
                                 </td>
                                 <td name="td_section_group_quantity" class="text-end text-nowrap">
                                     <span t-field="line.section_qty"/>
-                                    <span t-field="line.section_uom_id"/>
+                                    <span t-if="display_uom" t-field="line.section_uom_id"/>
                                 </td>
                                 <td name="td_section_group_priceunit" class="text-end text-nowrap">
                                     <span
                                         t-if="show_section_total"
                                         name="price_subtotal_section_grouped"
-                                        t-out="section_line['price_subtotal']"
+                                        t-out="section_line['price_subtotal']/(line.section_qty or 1.0)"
                                         t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"
                                     >
                                         25.00
@@ -458,9 +455,9 @@
             </div>
             <div>
                 <span t-field="doc.note" t-attf-style="#{'text-align:justify;text-justify:inter-word;' if doc.company_id.terms_type != 'html' else ''}" name="order_note"/>
-                <p t-if="not is_html_empty(doc.payment_term_id.note)">
+                <div t-if="not is_html_empty(doc.payment_term_id.note)">
                     <span t-field="doc.payment_term_id.note">The payment should also be transmitted with love</span>
-                </p>
+                </div>
                 <div class="oe_structure"/>
                 <p t-if="doc.fiscal_position_id and not is_html_empty(doc.fiscal_position_id.sudo().note)"
                     id="fiscal_position_remark">

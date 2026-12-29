@@ -125,6 +125,7 @@
                                 t-else=""
                                 name="o_payment_status"
                                 class="d-flex flex-column"
+                                t-att-data-transaction-reference="tx.reference"
                                 t-att-data-landing-route="tx.landing_route"
                                 t-att-data-notification-channel="notification_channel"
                             >
@@ -133,14 +134,7 @@
                                     <h1 class="h3-fs">
                                         Please wait...
                                     </h1>
-                                    <p>
-                                        <t t-if="tx.payment_method_id._is_postpaid()">
-                                            Your order is being processed.
-                                        </t>
-                                        <t t-else="">
-                                            Your payment is being processed.
-                                        </t>
-                                    </p>
+                                    <p>Your payment is being processed.</p>
                                 </div>
                                 <div class="o_payment_summary d-flex gap-3">
                                     <t t-call="payment.summary_item"
@@ -174,7 +168,6 @@
         <t t-set="page_title">Payment Confirmation</t>
         <t t-set="additional_title"><t t-out="page_title"/></t>
         <t t-call="portal.frontend_layout" page_title="page_title" additional_title="additional_title">
-            <t t-set="show_pm" t-value="tx.payment_method_code != 'unknown'"/>
             <div class="wrap">
                 <div class="container">
                     <!-- Portal breadcrumb -->
@@ -187,9 +180,7 @@
                                 <t t-call="payment.state_header"/>
                             </div>
                         </div>
-                        <div t-att-class="'text-bg-light row row-cols-1 mx-0 mb-3 py-2 rounded'
-                                          + (' row-cols-md-4' if show_pm else ' row-cols-md-3')"
-                        >
+                        <div class="text-bg-light row row-cols-1 row-cols-md-4 mx-0 mb-3 py-2 rounded">
                             <t t-call="payment.summary_item"
                                 name.f="amount"
                                 label.translate="Amount"
@@ -200,13 +191,11 @@
                                 label.translate="Reference"
                                 value="tx.reference"
                                 include_separator="True"/>
-                            <t t-if="tx.payment_method_code != 'unknown'">
-                               <t t-call="payment.summary_item"
-                                   name.f="method"
-                                   label.translate="Payment Method"
-                                   value="tx.payment_method_id.name"
-                                   include_separator="True"/>
-                            </t>
+                            <t t-call="payment.summary_item"
+                                name.f="method"
+                                label.translate="Payment Method"
+                                value="tx.payment_method_id.name"
+                                include_separator="True"/>
                             <t t-call="payment.summary_item"
                                 name.f="provider"
                                 label.translate="Processed by"
@@ -244,7 +233,7 @@
                                aria-label="Home"/>
                         </a>
                     </li>
-                    <li class="breadcrumb-item"><t t-out="page_title"/></li>
+                    <li class="breadcrumb-item active"><t t-out="page_title"/></li>
                 </ol>
             </div>
         </div>
@@ -313,6 +302,27 @@
                 <t t-out="status_message"/>
             </div>
         </div>
+    </template>
+
+    <template id="payment.authorization_error">
+        <!-- Variables description:
+            - error_message: The reason of the error
+            - provider_form_route: The route to the payment provider's form view
+        -->
+        <t t-call="portal.frontend_layout">
+            <div class="wrap">
+                <div class="container">
+                    <h1>An error occurred</h1>
+                    <p>
+                        An error occurred while linking your account with Odoo.
+                    </p>
+                    <p><t t-out="error_message"/></p>
+                    <a t-att-href="provider_form_route" class="btn btn-primary mt-2">
+                        Back to the provider
+                    </a>
+                </div>
+            </div>
+        </t>
     </template>
 
 </odoo>

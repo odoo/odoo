@@ -7,6 +7,7 @@ from unittest.mock import patch, PropertyMock
 
 from odoo import Command, fields
 from odoo.fields import Domain
+from odoo.addons.bus.tests.common import pop_store_version
 from odoo.addons.mail.tests.common import MailCommon
 from odoo.addons.mail.tools.discuss import Store
 from odoo.tests.common import users, tagged, HttpCase, warmup
@@ -15,45 +16,38 @@ from odoo.tests.common import users, tagged, HttpCase, warmup
 @tagged("is_query_count")
 class TestDiscussFullPerformance(HttpCase, MailCommon):
     # Queries for _query_count_init_store (in order):
-    #   1: search res_partner (odooot ref exists)
-    #   1: search res_groups (internalUserGroupId ref exists)
-    #   5: settings:
+    #   2: hasCannedResponses
+    #       - fetch res_groups_users_rel
+    #       - search_count mail_canned_response
+    #   16: store add odoobot and settings:
+    #       - fetch res_partner (_read_format)
+    #       - search res_users (_compute_im_status)
+    #         [enterprise] search ai_agent (_compute_im_status ai override)
+    #       - fetch res_users (_read_format)
+    #       - search employee (_store_im_status_fields)
+    #       - fetch res_users (_compute_im_status)
+    #       - search presence (_compute_im_status)
+    #       - fetch presence (_compute_im_status)
     #       - search res_users_settings (_find_or_create_for_user)
+    #       - fetch hr_employee (_compute_work_location_type)
+    #       - search hr_employee_location (_store_im_status_fields hr_homeworking override)
+    #       - search hr_leave (_compute_leave_status)
+    #       - read group resource_calendar_leaves (_compute_leave_status)
     #       - fetch res_users_settings (_store_settings_fields)
     #       - search res_lang_res_users_settings_rel (livechat_lang_ids)
     #       - search im_livechat_expertise_res_users_settings_rel (livechat_expertise_ids)
     #       - search res_users_settings_volumes (volume_settings_ids)
-    #   2: hasCannedResponses
-    #       - fetch res_groups_users_rel
-    #       - search_count mail_canned_response
-    #   [enterprise] search_fetch mail_activity_type (voip_config)
-    #   [enterprise] search_count voip_call (_get_number_of_missed_calls)
-    #   10: store add odoobot:
-    #       - fetch res_partner (_read_format)
-    #         [enterprise] search ai_agent (_compute_im_status ai override)
-    #       - search res_users (_compute_im_status)
-    #       - fetch res_users (_compute_im_status)
-    #       - search presence (_compute_im_status)
-    #       - fetch presence (_compute_im_status)
-    #       - search employee (_store_im_status_fields)
-    #       - fetch res_users (_read_format)
-    #       - search hr_employee_location (_store_im_status_fields hr_homeworking override)
-    #       - fetch hr_employee (_compute_work_location_type)
-    #       - search hr_leave (_compute_leave_status)
-    _query_count_init_store = 19
+    _query_count_init_store = 18
     # Queries for _query_count_init_messaging (in order):
     #   2: _search_is_member (for current user, first occurence _search_is_member for chathub given channel ids)
     #       - fetch res_users
     #       - fetch discuss_channel_member
     #   1. search discuss_channel (chathub given channel ids)
-    #   1: search bus_bus (_bus_last_id)
-    #   29: _process_request_for_all (discuss):
+    #   29: init_messaging:
     #       - search_fetch discuss_channel (channels_domain)
-    #       2: check permissions
-    #       - fetch discuss_channel (chathub given channel ids, missing search_fetch)
+    #       - fetch discuss_channel (_search_is_member)
+    #       - search_fetch discuss_channel (odoobot chat)
     #       26: store add channel:
-    #           - search discuss_channel (has_meeting_today, resolved upfront for the whole
-    #             recordset; [calendar] joins the meetings of today into that domain)
     #           - read group member (prefetch _compute_self_member_id from _compute_is_member)
     #           - read group member (_compute_invited_member_ids)
     #           - fetch discuss_channel_member (invited member, _compute_invited_member_ids)
@@ -61,8 +55,8 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #           - fetch discuss_channel_rtc_session
     #           - search member (channel_member_ids)
     #           - fetch discuss_channel_member (manual prefetch)
-    #           10: member:
-    #               10: partner:
+    #           11: member:
+    #               11: partner:
     #                   - search_fetch res_partner (partner)
     #                   - search res_users (partner.user_ids, _store_im_status_fields)
     #                     [enterprise] search ai_agent (_compute_im_status ai override)
@@ -70,95 +64,363 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #                   - search mail_presence (_compute_im_status)
     #                   - fetch mail_presence (_compute_im_status)
     #                   - search hr_employee (_store_im_status_fields override)
-    #                   - search hr_employee_location (_store_im_status_fields override)
     #                   - fetch hr_employee (_compute_work_location_type)
+    #                   - search hr_employee_location (_store_im_status_fields override)
     #                   - search hr_leave (_compute_leave_status)
+    #                   - read group resource_calendar_leaves (_compute_leave_status)
     #                   - fetch res_users (_read_format)
     #           - search bus_bus (_bus_last_id)
+    #           - search_fetch ir_attachment (_compute_avatar_cache_key -> _compute_avatar_128)
+    #           - [calendar] search calendar_event (calendar_event_ids, _compute_meeting_dt)
     #           - count discuss_channel_member (member_count)
     #           - _compute_message_needaction
-    #           - search_fetch ir_attachment (_compute_avatar_cache_key -> _compute_avatar_128)
-    #           - fetch res_partner (image_128, _compute_avatar_128 reads the chat correspondent)
     #           - search discuss_channel_res_groups_rel (group_ids)
+    #           - _compute_message_unread
     #           - fetch res_groups (group_public_id)
-    #           - select the current db snapshot
-    _query_count_init_messaging = 34
-    # Queries for _query_count_discuss_channels (in order):
-    #   3: _search_is_member (for current user, first occurence channels_as_member)
-    #       - fetch res_users
-    #       - search discuss_channel_member
-    #       - search_fetch discuss_channel
-    #   1: search_count discuss_channel_member (store_has_hidden_channels)
+    _query_count_init_messaging = 32
+    # Queries for _query_count_messaging_menu_channels (in order):
+    #   5: chat tab:
+    #       - fetch res_users (current persona, first occurrence)
+    #       - search_fetch discuss_channel_member (pinned channel ids)
+    #       - search discuss_channel JOIN member (is_member, first occurrence)
+    #       2: load more (the priority domain first, then the rest):
+    #           - search_fetch discuss_channel
+    #   4: channel tab:
+    #       - search_fetch discuss_channel_member (pinned channel ids)
+    #       - read group mail_message (needaction channel ids)
+    #       2: load more:
+    #           - search_fetch discuss_channel
+    #   3: meeting tab:
+    #       - search_fetch discuss_channel_member (pinned channel ids)
+    #       2: load more:
+    #           - search_fetch discuss_channel
+    #   3: livechat tab:
+    #       - search_fetch discuss_channel_member (pinned channel ids)
+    #         [enterprise] search discuss_channel (social waiting live chats)
+    #       2: load more:
+    #           - search_fetch discuss_channel
+    #   1: read group member (prefetch _compute_self_member_id)
+    #   1: search discuss_channel (last message of each channel, add_channels_last_message)
+    #   1: search mail_message (_compute_message_needaction)
+    #   1: search discuss_channel (add_channels_last_needaction)
     #   35: channel _to_store_defaults:
-    #       - search discuss_channel (has_meeting_today, resolved upfront for the whole
-    #         recordset; [calendar] joins the meetings of today into that domain)
-    #       - read group member (prefetch _compute_self_member_id from _compute_is_member)
     #       - read group member (_compute_invited_member_ids)
     #       - search discuss_channel_rtc_session
     #       - fetch discuss_channel_rtc_session
-    #       - search_fetch member (channel_member_ids)
+    #       - search member (channel_member_ids)
     #       - search channel JOIN member (channel_name_member_ids)
     #       - fetch discuss_channel_member (manual prefetch)
-    #       16: member:
+    #       19: member:
     #           - search im_livechat_channel_member_history (livechat member type)
     #           - fetch im_livechat_channel_member_history (livechat member type)
-    #           12: partner:
+    #           13: partner:
     #               - fetch res_partner (partner)
+    #               - search res_users (partner.user_ids, _store_im_status_fields)
     #                 [enterprise] search ai_agent (_compute_im_status ai override)
-    #               - fetch res_users (_compute_im_status)
     #               - fetch res_users (_compute_im_status)
     #               - search mail_presence (_compute_im_status)
     #               - fetch mail_presence (_compute_im_status)
     #               - search hr_employee (_store_im_status_fields override)
-    #               - search hr_employee_location (_store_im_status_fields override)
     #               - fetch hr_employee (_compute_work_location_type)
+    #               - search hr_employee_location (_store_im_status_fields override)
     #               - search hr_leave (_compute_leave_status)
+    #               - read group resource_calendar_leaves (_compute_leave_status)
     #               - search_fetch res_users_settings (livechat username)
     #               - fetch res_users_settings (livechat username)
     #               - fetch res_users (_read_format)
-    #               - fetch res_country (livechat override)
-    #               - fetch res_partner (partner_share field)
-    #           2: guest:
-    #               - fetch mail_presence (_compute_im_status)
+    #           4: guest:
     #               - fetch mail_guest
+    #               - search mail_presence (_compute_im_status)
+    #               - fetch res_country (guest country)
+    #               - fetch res_country (livechat override)
     #       - search bus_bus (_bus_last_id)
-    #       - count discuss_channel_member (member_count)
-    #       - _compute_message_needaction
     #       - fetch ir_attachment (_compute_avatar_128)
-    #       - fetch res_partner (image_128, _compute_avatar_128 reads the chat correspondent)
+    #       - [calendar] search calendar_event (calendar_event_ids, resolved upfront for the
+    #         whole recordset)
+    #       - count discuss_channel_member (member_count)
     #       - search discuss_channel_res_groups_rel (group_ids)
     #         [enterprise] fetch discuss_channel (sudo fields, ai_agent_id)
+    #         [enterprise] search ai_session
     #       - fetch im_livechat_channel_member_history (requested_by_operator)
     #       - fetch livechat_expertise_ids
-    #       - fetch res_groups (group_ids)
+    #         [enterprise] search im_livechat_channel_im_user (livechat_channel_has_agents)
     #       - _compute_message_unread
+    #       - fetch res_groups (group_ids)
     #       - fetch im_livechat_channel
-    #   1: _get_last_messages
-    #   23: store add message:
+    #   24: store add message:
+    #       - search mail_message_reaction
     #       - fetch mail_message
-    #       - search mail_message (_compute_linked_message_ids)
-    #       - fetch mail_message (_compute_linked_message_ids)
     #       - search mail_message_schedule
-    #       - search mail_message_res_partner_bookmarked_rel
+    #       - search discuss_channel (linkedSubChannel)
     #       - search message_attachment_rel
     #       - search mail_message_res_partner_rel
-    #       - search mail_message_reaction
+    #       - fetch mail_message_reaction
     #       - search_fetch mail_poll (_compute_has_poll start_message_id)
     #       - search_fetch mail_poll (_compute_has_poll end_message_id)
     #       - search mail_message_link_preview
     #       - search mail_notification
+    #       - search mail_message_res_partner_bookmarked_rel
     #       - search rating_rating
     #       - fetch mail_notification
+    #       - search mail_message (_filter_accessible_from_query)
     #       - search discuss_call_history
-    #       - fetch mail_message_reaction
     #       - fetch mail_message_subtype
-    #       - read_group (_compute_rating_stats)
     #       - fetch partner (author)
     #       - search user (author)
     #       - fetch user (author)
     #       - fetch discuss_call_history
-    #       - select the current db snapshot
-    _query_count_discuss_channels = 64
+    #       - search_fetch mail_call_artifact (_compute_recording_media)
+    #       - search mail_message_schedule (last message of the needaction message)
+    #       - search discuss_channel (linkedSubChannel of the needaction message)
+    _query_count_messaging_menu_channels = 78
+    # Queries for _query_count_init_messaging_with_chat_hub (in order):
+    #   2: _search_is_member (for current user, first occurrence)
+    #       - fetch res_users
+    #       - search discuss_channel JOIN member
+    #   3: init_messaging:
+    #       - search_fetch discuss_channel (channels_domain)
+    #       - fetch discuss_channel (_search_is_member)
+    #       - search_fetch discuss_channel (odoobot chat)
+    #   1: search discuss_channel (chat hub channel ids)
+    #   1: read group member (prefetch _compute_self_member_id)
+    #   1: search discuss_channel (last message of every channel of the request, _get_last_messages)
+    #   25: store add channel, once for the channels of both fetches:
+    #       - read group member (_compute_invited_member_ids)
+    #       - fetch discuss_channel_member (invited member, _compute_invited_member_ids)
+    #       - search discuss_channel_rtc_session
+    #       - fetch discuss_channel_rtc_session
+    #       - search member (channel_member_ids)
+    #       - fetch discuss_channel_member (manual prefetch)
+    #       11: member:
+    #           11: partner:
+    #               - fetch res_partner (partner)
+    #               - search res_users (partner.user_ids, _store_im_status_fields)
+    #                 [enterprise] search ai_agent (_compute_im_status ai override)
+    #               - fetch res_users (_compute_im_status)
+    #               - search mail_presence (_compute_im_status)
+    #               - fetch mail_presence (_compute_im_status)
+    #               - search hr_employee (_store_im_status_fields override)
+    #               - fetch hr_employee (_compute_work_location_type)
+    #               - search hr_employee_location (_store_im_status_fields override)
+    #               - search hr_leave (_compute_leave_status)
+    #               - read group resource_calendar_leaves (_compute_leave_status)
+    #               - fetch res_users (_read_format)
+    #       - search bus_bus (_bus_last_id)
+    #       - search_fetch ir_attachment (_compute_avatar_cache_key -> _compute_avatar_128)
+    #       - [calendar] search calendar_event (calendar_event_ids, _compute_meeting_dt)
+    #       - search discuss_channel_res_groups_rel (group_ids)
+    #       - count discuss_channel_member (member_count)
+    #       - _compute_message_needaction
+    #       - fetch res_groups (group_public_id)
+    #       - _compute_message_unread
+    #   22: store add message:
+    #       - search mail_message_reaction
+    #       - fetch mail_message
+    #       - search mail_message_schedule
+    #       - search discuss_channel (linkedSubChannel)
+    #       - search message_attachment_rel
+    #       - search mail_message_res_partner_rel
+    #       - fetch mail_message_reaction
+    #       - search_fetch mail_poll (_compute_has_poll start_message_id)
+    #       - search_fetch mail_poll (_compute_has_poll end_message_id)
+    #       - search mail_message_link_preview
+    #       - search mail_notification
+    #       - search mail_message_res_partner_bookmarked_rel
+    #       - search rating_rating
+    #       - fetch mail_notification
+    #       - search mail_message (_filter_accessible_from_query)
+    #       - search discuss_call_history (call_history_ids)
+    #       - fetch mail_message_subtype
+    #       - fetch res_partner (OdooBot, author of the call message)
+    #       - search res_users (OdooBot partner.user_ids)
+    #       - fetch res_users (OdooBot)
+    #       - fetch discuss_call_history
+    #       - search mail_call_artifact
+    _query_count_init_messaging_with_chat_hub = 55
+    # Queries for _query_count_page_load (in order):
+    #   2: _search_is_member (for current user, first occurrence)
+    #       - fetch res_users
+    #       - search discuss_channel JOIN member
+    #   3: init_messaging:
+    #       - search_fetch discuss_channel (channels_domain)
+    #       - fetch discuss_channel (_search_is_member)
+    #       - search_fetch discuss_channel (odoobot chat)
+    #   1: failures:
+    #       - search mail_notification
+    #   7: systray_get_activities:
+    #       - search bus_bus (_bus_last_id)
+    #       - search_fetch mail_activity (_search access check)
+    #       - search mail_activity (_get_activity_groups)
+    #       - fetch res_company_users_rel (company_ids, _divide_activities_in_groups)
+    #       - fetch res_partner (_systray_get_calendar_event_domain)
+    #       - search_read calendar_event (calendar _get_activity_groups override)
+    #       - fetch res_role_res_users_rel (_get_activities_to_assign_count)
+    #   3: initialize_counters, mail.message tabs:
+    #       - search mail_message (_filter_accessible_from_query)
+    #       - search mail_message_res_partner_bookmarked_rel (bookmark tab)
+    #       - search mail_message (_filter_accessible_from_query, notification tab)
+    #   8: initialize_counters, discuss.channel tabs:
+    #       - search_fetch discuss_channel_member (unread channel ids)
+    #       - read group mail_message (needaction channel ids)
+    #       - search_fetch discuss_channel (important channels)
+    #       - search_fetch discuss_channel_member (pinned channel ids, channel tab)
+    #       - read group mail_message (needaction channel ids, channel tab)
+    #       - search_fetch discuss_channel_member (pinned channel ids, chat tab)
+    #       - search_fetch discuss_channel_member (pinned channel ids, livechat tab)
+    #         [enterprise] search discuss_channel (social waiting live chats)
+    #       - search_fetch discuss_channel_member (pinned channel ids, meeting tab)
+    #   1: search discuss_channel (chat hub channel ids)
+    #   1: read group member (prefetch _compute_self_member_id, chat hub channels)
+    #   1: search discuss_channel (last message of every channel of the request, _get_last_messages)
+    #   24: store add channel, once for the channels of both fetches:
+    #       - read group member (_compute_invited_member_ids)
+    #       - search discuss_channel_rtc_session
+    #       - fetch discuss_channel_rtc_session
+    #       - search member (channel_member_ids)
+    #       - fetch discuss_channel_member (manual prefetch)
+    #       11: member:
+    #           11: partner:
+    #               - search res_users (partner.user_ids, _store_im_status_fields)
+    #                 [enterprise] search ai_agent (_compute_im_status ai override)
+    #               - fetch res_users (_compute_im_status)
+    #               - search mail_presence (_compute_im_status)
+    #               - fetch mail_presence (_compute_im_status)
+    #               - search hr_employee (_store_im_status_fields override)
+    #               - fetch hr_employee (_compute_work_location_type)
+    #               - search hr_employee_location (_store_im_status_fields override)
+    #               - search hr_leave (_compute_leave_status)
+    #               - read group resource_calendar_leaves (_compute_leave_status)
+    #               - fetch res_partner (partner)
+    #               - fetch res_users (_read_format)
+    #       - search bus_bus (_bus_last_id)
+    #       - search_fetch ir_attachment (_compute_avatar_cache_key -> _compute_avatar_128)
+    #       - [calendar] search calendar_event (calendar_event_ids, _compute_meeting_dt)
+    #       - search discuss_channel_res_groups_rel (group_ids)
+    #       - count discuss_channel_member (member_count)
+    #       - _compute_message_needaction
+    #       - fetch res_groups (group_public_id)
+    #       - _compute_message_unread
+    #   22: store add message:
+    #       - search mail_message_reaction
+    #       - fetch mail_message
+    #       - search mail_message_schedule
+    #       - search discuss_channel (linkedSubChannel)
+    #       - search message_attachment_rel
+    #       - search mail_message_res_partner_rel
+    #       - fetch mail_message_reaction
+    #       - search_fetch mail_poll (_compute_has_poll start_message_id)
+    #       - search_fetch mail_poll (_compute_has_poll end_message_id)
+    #       - search mail_message_link_preview
+    #       - search mail_notification
+    #       - search mail_message_res_partner_bookmarked_rel
+    #       - search rating_rating
+    #       - fetch mail_notification
+    #       - search mail_message (_filter_accessible_from_query)
+    #       - search discuss_call_history (call_history_ids)
+    #       - fetch mail_message_subtype
+    #       - fetch res_partner (OdooBot, author of the call message)
+    #       - search res_users (OdooBot partner.user_ids)
+    #       - fetch res_users (OdooBot)
+    #       - fetch discuss_call_history
+    #       - search mail_call_artifact
+    _query_count_page_load = 73
+    # Queries for _query_count_open_channel (in order):
+    #   1: fetch res_users (current user)
+    #   1: search discuss_channel JOIN member (_search_is_member, first occurrence)
+    #   2: /discuss/channel/members:
+    #       - search discuss_channel
+    #       - search_fetch discuss_channel_member (unknown members)
+    #   7: /discuss/channel/messages:
+    #       - search discuss_channel
+    #       - search mail_message (around, older messages)
+    #       - search mail_message (around, newer messages)
+    #       - search mail_notification (set_message_done)
+    #       - update mail_notification (set_message_done)
+    #       - count mail_notification (_get_needaction_count)
+    #       - search discuss_channel (last message, _get_last_messages)
+    #   3: store add channel and members:
+    #       - count discuss_channel_member (member_count)
+    #       - fetch discuss_channel
+    #       - fetch discuss_channel_member (channel_role)
+    #   10: member partners:
+    #       - fetch res_partner (partner)
+    #       - search res_users (partner.user_ids, _store_im_status_fields)
+    #         [enterprise] search ai_agent (_compute_im_status ai override)
+    #       - fetch res_users (_compute_im_status)
+    #       - search mail_presence (_compute_im_status)
+    #       - fetch res_users (_read_format)
+    #       - search hr_employee (_store_im_status_fields override)
+    #       - fetch hr_employee (_compute_work_location_type)
+    #       - search hr_employee_location (_store_im_status_fields override)
+    #       - search hr_leave (_compute_leave_status)
+    #       - read group resource_calendar_leaves (_compute_leave_status)
+    #   17: store add message:
+    #       - search mail_message_reaction
+    #       - fetch mail_message
+    #       - search mail_message_schedule
+    #       - search discuss_channel (linkedSubChannel)
+    #       - search message_attachment_rel
+    #       - search mail_message_res_partner_rel
+    #       - fetch mail_message_reaction
+    #       - search_fetch mail_poll (_compute_has_poll start_message_id)
+    #       - search_fetch mail_poll (_compute_has_poll end_message_id)
+    #       - search mail_message_link_preview
+    #       - search mail_notification
+    #       - search mail_message_res_partner_bookmarked_rel
+    #       - fetch res_partner (author)
+    #       - fetch mail_notification
+    #       - search rating_rating
+    #       - fetch res_partner (reactions)
+    #       - fetch mail_message_subtype
+    #   1: insert bus_bus (mail.message/mark_as_read)
+    _query_count_open_channel = 42
+    # Queries for _query_count_open_chatter (in order):
+    #   5: /mail/thread/messages:
+    #       - search res_partner (_get_thread_with_access)
+    #       - fetch res_partner
+    #       - fetch res_users (current user)
+    #       - search mail_message (_resolve_messages)
+    #       - search mail_notification (set_message_done)
+    #   9: mail.thread:
+    #       - search res_partner (_get_thread_with_access)
+    #       - read group mail_followers (followersCount)
+    #       - search_fetch mail_followers (selfFollower)
+    #       - read group mail_followers (recipientsCount)
+    #       - read group mail_message (pinned_message_count)
+    #       - search_fetch mail_scheduled_message (scheduledMessages)
+    #         [enterprise] search whatsapp_template (canSendWhatsapp)
+    #       - search_fetch mail_activity (activities)
+    #       - search ir_attachment (attachments)
+    #       - search_fetch mail_followers (followers)
+    #   1: search_fetch mail_followers (recipients)
+    #   10: suggestedRecipients:
+    #       - search_fetch mail_message (message_ids)
+    #       - search mail_message (_filter_accessible_from_query)
+    #       - search mail_message (_filter_accessible_from_query, ordered)
+    #       - fetch mail_message
+    #       - search mail_followers (message_follower_ids)
+    #       - fetch res_partner (author of the last message)
+    #       - search mail_alias_domain
+    #       - fetch mail_alias_domain
+    #       - search mail_alias
+    #       - search res_users (partner.user_ids)
+    #   15: store add message:
+    #       - search mail_message_reaction
+    #       - search mail_message_schedule
+    #       - search message_attachment_rel
+    #       - search mail_message_res_partner_rel
+    #       - search mail_message_res_partner_cc_rel
+    #       - search_fetch mail_poll (_compute_has_poll start_message_id)
+    #       - search_fetch mail_poll (_compute_has_poll end_message_id)
+    #       - search mail_message_link_preview
+    #       - search mail_notification
+    #       - search mail_message_res_partner_bookmarked_rel
+    #       - search rating_rating
+    #       - fetch res_partner (author)
+    #       - search res_users (author)
+    #       - fetch res_users (author)
+    #       - fetch mail_message_subtype
+    _query_count_open_chatter = 40
 
     def setUp(self):
         super().setUp()
@@ -339,6 +601,11 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
         self.authenticate(self.users[2].login, self.password)
         self._add_reactions(self.message_0, ["😊", "😁"])
         self._add_reactions(self.message_1, ["😊", "😁", "👍"])
+        self.message_2 = self.users[2].partner_id.message_post(
+            body="test",
+            message_type="comment",
+            author_id=self.users[3].partner_id.id,
+        )
         # add archive / muted on channels
         self.channel_channel_group_3.active = False
         self.channel_channel_group_4.with_user(
@@ -357,7 +624,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 },
             )
 
-    def _run_test(self, /, *, fn, count, results):
+    def _run_test(self, /, *, fn, count, results, preserve_order=True):
         self.authenticate(self.users[0].login, self.password)
         self.env["res.lang"]._get_data(code="en_US")  # cache language for validation
         with self.assertQueryCount(emp=count):
@@ -366,8 +633,21 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                     res = fn()
             else:
                 res = fn()
-        res.pop("__store_version__", False)
+        pop_store_version(res)
+        if not preserve_order:
+            res = self._sort_store_records(res)
+            results = self._sort_store_records(results)
         self.assertEqual(res, results)
+
+    @staticmethod
+    def _sort_store_records(data):
+        """Sort the records of each model of a store payload by id."""
+        return {
+            model: sorted(records, key=lambda record: record["id"])
+            if isinstance(records, list)
+            else records
+            for model, records in data.items()
+        }
 
     @freeze_time("2025-04-22 21:18:33")
     @users('emp')
@@ -393,23 +673,203 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
         self._run_test(
             fn=lambda: self.make_jsonrpc_request(
                 "/mail/store",
-                {"fetch_params": [["discuss.channel", [self.channel_chat_1.id]], "init_messaging"]},
+                {
+                    "fetch_params": [
+                        ["discuss.channel", {"ids": self.channel_chat_1.ids}],
+                        "init_messaging",
+                    ],
+                },
             ),
             count=self._query_count_init_messaging,
             results=self._get_init_messaging_result(),
         )
 
+    def _load_messaging_menu_tabs(self):
+        """Simulate the messaging menu loading the first page of each of its channel tabs."""
+        return self.make_jsonrpc_request(
+            "/mail/store",
+            {
+                "fetch_params": [
+                    [
+                        "/mail/messaging_menu/discuss.channel/load_more",
+                        {"tab_id": tab_id, "limit": 20},
+                    ]
+                    for tab_id in ("chat", "channel", "meeting", "livechat")
+                ],
+            },
+        )
+
     @freeze_time("2025-04-22 21:18:33")
     @users("emp")
     @warmup
-    def test_30_discuss_channels(self):
-        """Test performance of `/mail/store` with `channels_as_member`."""
+    def test_30_messaging_menu_channels(self):
+        """Test performance of the channel tabs of the messaging menu.
+
+        The order of the store records is ignored: the load more route orders channels by
+        `last_interest_dt`, which depends on the wall clock during `setUp`.
+        """
+        self._run_test(
+            fn=self._load_messaging_menu_tabs,
+            count=self._query_count_messaging_menu_channels,
+            results=self._get_messaging_menu_channels_result(),
+            preserve_order=False,
+        )
+
+    @freeze_time("2025-04-22 21:18:33")
+    @users("emp")
+    @warmup
+    def test_40_init_messaging_with_chat_hub(self):
+        """Test performance of `init_messaging` batched with the chat hub fetching its channels
+        with their last message, as on a page reload with chat windows open: the channel fields of
+        both fetches are formatted in a single batch."""
+        chat_hub_channels = (
+            self.channel_general
+            + self.channel_chat_2
+            + self.channel_chat_3
+            + self.channel_channel_public_1
+        )
         self._run_test(
             fn=lambda: self.make_jsonrpc_request(
-                "/mail/store", {"fetch_params": ["channels_as_member"]},
+                "/mail/store",
+                {
+                    "fetch_params": [
+                        "init_messaging",
+                        [
+                            "discuss.channel",
+                            {"ids": chat_hub_channels.ids, "with_last_message": True},
+                        ],
+                    ],
+                },
             ),
-            count=self._query_count_discuss_channels,
-            results=self._get_discuss_channels_result(),
+            count=self._query_count_init_messaging_with_chat_hub,
+            results=self._get_init_messaging_with_chat_hub_result(),
+            preserve_order=False,
+        )
+
+    @freeze_time("2025-04-22 21:18:33")
+    @users("emp")
+    @warmup
+    def test_50_page_load(self):
+        """Test performance of the fetches of a page load of an internal user with chat windows
+        open, all batched in a single request by the web client."""
+        chat_hub_channels = (
+            self.channel_general
+            + self.channel_chat_2
+            + self.channel_chat_3
+            + self.channel_channel_public_1
+        )
+        self._run_test(
+            fn=lambda: self.make_jsonrpc_request(
+                "/mail/store",
+                {
+                    "fetch_params": [
+                        "init_messaging",
+                        "failures",
+                        "systray_get_activities",
+                        [
+                            "/mail/messaging_menu/initialize_counters",
+                            {
+                                "filter_id_by_tab_id_by_record_type": {
+                                    "discuss.channel": {
+                                        "channel": None,
+                                        "chat": None,
+                                        "livechat": None,
+                                        "meeting": "meeting_today",
+                                    },
+                                    "mail.message": {
+                                        "bookmark": None,
+                                        "notification": "notification_unread",
+                                    },
+                                },
+                            },
+                        ],
+                        [
+                            "discuss.channel",
+                            {"ids": chat_hub_channels.ids, "with_last_message": True},
+                        ],
+                    ],
+                },
+            ),
+            count=self._query_count_page_load,
+            results=self._get_page_load_result(),
+            preserve_order=False,
+        )
+
+    @freeze_time("2025-04-22 21:18:33")
+    @users("emp")
+    @warmup
+    def test_60_open_channel(self):
+        """Test performance of opening a channel: its members and its messages around the last
+        seen one, in a single request."""
+        channel = self.channel_channel_public_1
+        member_0 = channel.with_user(self.users[0]).self_member_id
+        fetch_params = [
+            [
+                "/discuss/channel/members",
+                {"channel_id": channel.id, "known_member_ids": member_0.ids},
+            ],
+            [
+                "/discuss/channel/messages",
+                {
+                    "channel_id": channel.id,
+                    "fetch_params": {"around": member_0.new_message_separator, "limit": 60},
+                },
+                1,
+            ],
+        ]
+        self._run_test(
+            fn=lambda: self.make_jsonrpc_request("/mail/store", {"fetch_params": fetch_params}),
+            count=self._query_count_open_channel,
+            results=self._get_open_channel_result(),
+            preserve_order=False,
+        )
+
+    @freeze_time("2025-04-22 21:18:33")
+    @users("emp")
+    @warmup
+    def test_70_open_chatter(self):
+        """Test performance of opening the chatter of a record: its messages and its thread data,
+        in a single request."""
+        partner = self.users[2].partner_id
+        self._run_test(
+            fn=lambda: self.make_jsonrpc_request(
+                "/mail/store",
+                {
+                    "fetch_params": [
+                        [
+                            "/mail/thread/messages",
+                            {
+                                "fetch_params": {"limit": 30},
+                                "thread_id": partner.id,
+                                "thread_model": "res.partner",
+                            },
+                            1,
+                        ],
+                        [
+                            "mail.thread",
+                            {
+                                "request_list": [
+                                    "activities",
+                                    "attachments",
+                                    "contact_fields",
+                                    "defaultSubject",
+                                    "followers",
+                                    "pinned_message_count",
+                                    "scheduledMessages",
+                                    "showSubjectInSmallComposer",
+                                    "suggestedRecipients",
+                                    "suggestedSubject",
+                                ],
+                                "thread_id": partner.id,
+                                "thread_model": "res.partner",
+                            },
+                        ],
+                    ],
+                },
+            ),
+            count=self._query_count_open_chatter,
+            results=self._get_open_chatter_result(),
+            preserve_order=False,
         )
 
     def _get_init_store_data_result(self):
@@ -428,7 +888,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                     "active": False,
                     "agent_ids": [],
                     "avatar_128_access_token": self.partner_root._get_avatar_128_access_token(),
-                    "email": "odoobot@example.com",
+                    "email_normalized": "odoobot@example.com",
                     "id": self.partner_root.id,
                     "is_company": False,
                     "main_user_id": self.user_root.id,
@@ -457,6 +917,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                     "partner_id": self.partner_root.id,
                     "share": False,
                     "active": False,
+                    "status_message": False,
                 },
                 {
                     "all_employee_ids": [self.employees[0].id],
@@ -471,6 +932,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                     "res_users_settings_id": user_0.res_users_settings_id.id,
                     "share": False,
                     "signature": ["markup", str(user_0.signature)],
+                    "status_message": False,
                 },
             ),
             "res.users.settings": [
@@ -520,7 +982,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             "discuss.channel.rtc.session": [
                 self._expected_result_for_rtc_session(self.channel_channel_group_1, self.users[2]),
             ],
-            "res.groups": [{'full_name': 'Role / Light User', 'id': self.env.ref("base.group_user").id}],
+            "res.groups": [{'full_name': 'Role / User', 'id': self.env.ref("base.group_user").id}],
             "res.partner": self._filter_partners_fields(
                 self._expected_result_for_persona(self.users[0]),
                 self._expected_result_for_persona(self.users[14]),
@@ -538,8 +1000,336 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             ],
         }
 
-    def _get_discuss_channels_result(self):
-        """Returns the result of a call to `/mail/store` with `channels_as_member`.
+    def _get_init_messaging_with_chat_hub_result(self):
+        """Returns the result of `init_messaging` batched with the chat hub fetching its channels
+        with their last message."""
+        partner_1 = self.users[1].partner_id
+        return {
+            "discuss.call.history": [
+                {
+                    "duration_hour": self.channel_channel_group_1.call_history_ids.duration_hour,
+                    "end_dt": False,
+                    "has_recording": False,
+                    "id": self.channel_channel_group_1.call_history_ids.id,
+                },
+            ],
+            "discuss.channel": self._filter_channels_fields(
+                self._expected_result_for_channel(
+                    self.channel_channel_group_1, last_message_fetched=True
+                ),
+                self._expected_result_for_channel(self.channel_general, last_message_fetched=True),
+                self._expected_result_for_channel(
+                    self.channel_channel_public_1, last_message_fetched=True
+                ),
+                self._expected_result_for_channel(self.channel_chat_2, last_message_fetched=True),
+                self._expected_result_for_channel(self.channel_chat_3, last_message_fetched=True),
+            ),
+            "discuss.channel.member": [
+                self._res_for_member(self.channel_channel_group_1, self.users[0].partner_id),
+                self._res_for_member(self.channel_channel_group_1, self.users[2].partner_id),
+                self._res_for_member(self.channel_general, self.users[0].partner_id),
+                self._res_for_member(self.channel_channel_public_1, self.users[0].partner_id),
+                self._res_for_member(self.channel_chat_2, self.users[0].partner_id),
+                self._res_for_member(self.channel_chat_2, self.users[15].partner_id),
+                self._res_for_member(self.channel_chat_3, self.users[0].partner_id),
+                self._res_for_member(self.channel_chat_3, self.users[2].partner_id),
+            ],
+            "discuss.channel.rtc.session": [
+                self._expected_result_for_rtc_session(self.channel_channel_group_1, self.users[2]),
+            ],
+            "mail.message": self._filter_messages_fields(
+                self._expected_result_for_message(self.channel_general),
+                self._expected_result_for_message(self.channel_channel_public_1),
+                self._expected_result_for_message(self.channel_channel_group_1),
+            ),
+            "mail.notification": [
+                self._expected_result_for_notification(self.channel_channel_public_1),
+            ],
+            "mail.message.subtype": [
+                {"description": False, "id": self.env.ref("mail.mt_note").id},
+                {"description": False, "id": self.env.ref("mail.mt_important_notification").id},
+            ],
+            "mail.thread": self._filter_threads_fields(
+                self._expected_result_for_thread(self.channel_general),
+                self._expected_result_for_thread(self.channel_channel_public_1),
+                self._expected_result_for_thread(self.channel_channel_group_1),
+            ),
+            "res.groups": [{"full_name": "Role / User", "id": self.env.ref("base.group_user").id}],
+            "res.partner": self._filter_partners_fields(
+                self._expected_result_for_persona(self.users[0], also_notification=True),
+                {
+                    "avatar_128_access_token": partner_1._get_avatar_128_access_token(),
+                    "id": partner_1.id,
+                    "name": "test1",
+                    "write_date": fields.Datetime.to_string(partner_1.write_date),
+                },
+                self._expected_result_for_persona(self.users[2]),
+                self._expected_result_for_persona(self.users[15]),
+                self._expected_result_for_persona(self.user_root),
+            ),
+            "res.users": self._filter_users_fields(
+                self._res_for_user(self.users[0]),
+                self._res_for_user(self.users[2]),
+                self._res_for_user(self.users[15]),
+                self._res_for_user(self.user_root),
+            ),
+            "hr.employee": [
+                self._res_for_employee(self.users[0].employee_ids[0]),
+                self._res_for_employee(self.users[2].employee_ids[0]),
+                self._res_for_employee(self.users[15].employee_ids[0]),
+            ],
+        }
+
+    def _get_page_load_result(self):
+        """Returns the result of the fetches of a page load with chat windows open."""
+        # sudo: bus.bus: reading non-sensitive last id
+        bus_last_id = self.env["bus.bus"].sudo()._bus_last_id()
+        return {
+            **self._get_init_messaging_with_chat_hub_result(),
+            "MessagingMenuTab": [
+                {"id": "bookmark", "init_counter_ids": self.message_0.ids},
+                {
+                    "id": "channel",
+                    "init_counter_ids": (
+                        self.channel_general
+                        + self.channel_channel_public_1
+                        + self.channel_channel_group_1
+                    ).ids,
+                },
+                {"id": "chat", "init_counter_ids": []},
+                {
+                    "id": "livechat",
+                    "init_counter_ids": (self.channel_livechat_1 + self.channel_livechat_2).ids,
+                },
+                {"id": "meeting", "init_counter_ids": []},
+                {"id": "notification", "init_counter_ids": []},
+            ],
+            "Store": {
+                "activities_to_assign_count": 0,
+                "activityCounter": 0,
+                "activity_counter_bus_id": bus_last_id,
+                "activity_groups": [],
+            },
+        }
+
+    def _get_open_channel_result(self):
+        """Returns the result of opening a channel: its members and its messages."""
+        channel = self.channel_channel_public_1
+        first_message = channel.message_ids.sorted("id")[:1]
+        user_0 = self.users[0]
+        partner_0 = user_0.partner_id
+        partner_1 = self.users[1].partner_id
+        other_users = self.users[2] + self.users[3] + self.users[4] + self.users[8]
+        return {
+            "DataResponse": [
+                {
+                    "_resolve": True,
+                    "id": 1,
+                    "messages": [self.message_0.id, first_message.id],
+                },
+            ],
+            "discuss.channel": [
+                {"id": channel.id, "last_message_fetched": True, "member_count": 5},
+            ],
+            "discuss.channel.member": [
+                self._res_for_member(channel, user.partner_id) for user in other_users
+            ],
+            "hr.employee": [self._res_for_employee(user.employee_ids) for user in other_users],
+            "mail.message": self._filter_messages_fields(
+                {
+                    **self._expected_result_for_message(channel),
+                    "needaction": False,
+                    "needaction_done": True,
+                },
+                {
+                    "attachment_ids": [],
+                    "author_guest_id": False,
+                    "author_id": partner_0.id,
+                    "body": [
+                        "markup",
+                        '<div class="o_mail_notification">created this channel.</div>',
+                    ],
+                    "create_date": fields.Datetime.to_string(first_message.create_date),
+                    "date": fields.Datetime.to_string(first_message.date),
+                    "default_subject": "public channel 1",
+                    "email_from": '"Ernest Employee" <e.e@example.com>',
+                    "id": first_message.id,
+                    "incoming_email_cc": False,
+                    "incoming_email_to": False,
+                    "is_bookmarked": False,
+                    "linkedSubChannel": False,
+                    "message_link_preview_ids": [],
+                    "message_type": "notification",
+                    "model": "discuss.channel",
+                    "needaction": False,
+                    "needaction_done": False,
+                    "notification_ids": [],
+                    "parent_id": False,
+                    "partner_ids": [],
+                    "pinned_at": False,
+                    "rating_id": False,
+                    "reactions": [],
+                    "record_name": "public channel 1",
+                    "reply_to": '"Ernest Employee" <catchall.test@test.mycompany.com>',
+                    "res_id": channel.id,
+                    "scheduledDatetime": False,
+                    "subject": False,
+                    "subtype_id": self.env.ref("mail.mt_comment").id,
+                    "thread": {"id": channel.id, "model": "discuss.channel"},
+                    "write_date": fields.Datetime.to_string(first_message.write_date),
+                },
+            ),
+            "mail.message.subtype": [
+                {"description": False, "id": self.env.ref("mail.mt_note").id},
+                {"description": False, "id": self.env.ref("mail.mt_comment").id},
+            ],
+            "mail.notification": [self._expected_result_for_notification(channel)],
+            "mail.thread": self._filter_threads_fields(
+                self._expected_result_for_thread(channel),
+            ),
+            "res.partner": self._filter_partners_fields(
+                *(self._expected_result_for_persona(user) for user in other_users),
+                {
+                    "avatar_128_access_token": partner_0._get_avatar_128_access_token(),
+                    "email_normalized": "e.e@example.com",
+                    "id": partner_0.id,
+                    "is_company": False,
+                    "main_user_id": user_0.id,
+                    "name": "Ernest Employee",
+                    "write_date": fields.Datetime.to_string(partner_0.write_date),
+                },
+                {
+                    "avatar_128_access_token": partner_1._get_avatar_128_access_token(),
+                    "id": partner_1.id,
+                    "name": "test1",
+                    "write_date": fields.Datetime.to_string(partner_1.write_date),
+                },
+            ),
+            "res.users": self._filter_users_fields(
+                *(self._res_for_user(user) for user in other_users),
+                {"id": user_0.id, "partner_id": partner_0.id, "share": False},
+            ),
+        }
+
+    def _get_open_chatter_result(self):
+        """Returns the result of opening the chatter of a record: its messages and its thread."""
+        partner = self.users[2].partner_id
+        partner_3 = self.users[3].partner_id
+        creation_message = partner.message_ids - self.message_2
+        common_message_data = {
+            "attachment_ids": [],
+            "author_guest_id": False,
+            "body": ["markup", "<p>test</p>"],
+            "create_date": fields.Datetime.to_string(self.message_2.create_date),
+            "default_subject": "test2",
+            "incoming_email_cc": False,
+            "incoming_email_to": False,
+            "is_bookmarked": False,
+            "message_link_preview_ids": [],
+            "message_type": "comment",
+            "model": "res.partner",
+            "needaction": False,
+            "needaction_done": False,
+            "notification_ids": [],
+            "partner_cc_ids": [],
+            "partner_ids": [],
+            "pinned_at": False,
+            "rating_id": False,
+            "reactions": [],
+            "record_name": "test2",
+            "res_id": partner.id,
+            "scheduledDatetime": False,
+            "subject": False,
+            "subtype_id": self.env.ref("mail.mt_note").id,
+            "thread": {"id": partner.id, "model": "res.partner"},
+            "write_date": fields.Datetime.to_string(self.message_2.write_date),
+        }
+        return {
+            "DataResponse": [
+                {
+                    "_resolve": True,
+                    "id": 1,
+                    "messages": [self.message_2.id, creation_message.id],
+                },
+            ],
+            "mail.message": self._filter_messages_fields(
+                {
+                    **common_message_data,
+                    "author_id": partner_3.id,
+                    "date": fields.Datetime.to_string(self.message_2.date),
+                    "email_from": False,
+                    "id": self.message_2.id,
+                    "reply_to": '"test3" <catchall.test@test.mycompany.com>',
+                },
+                {
+                    **common_message_data,
+                    "author_id": self.partner_root.id,
+                    "body": ["markup", "<p>Contact created</p>"],
+                    "create_date": fields.Datetime.to_string(creation_message.create_date),
+                    "date": fields.Datetime.to_string(creation_message.date),
+                    "email_from": '"OdooBot" <odoobot@example.com>',
+                    "id": creation_message.id,
+                    "message_type": "notification",
+                    "reply_to": '"OdooBot" <catchall.test@test.mycompany.com>',
+                    "write_date": fields.Datetime.to_string(creation_message.write_date),
+                },
+            ),
+            "mail.message.subtype": [
+                {"description": False, "id": self.env.ref("mail.mt_note").id},
+            ],
+            "mail.thread": [
+                {
+                    "activities": [],
+                    "areAttachmentsLoaded": True,
+                    "attachments": [],
+                    "canPostOnReadonly": True,
+                    "defaultSubject": "test2",
+                    "display_name": "test2",
+                    "followers": [],
+                    "followersCount": 0,
+                    "hasReadAccess": True,
+                    "hasWriteAccess": False,
+                    "has_mail_thread": True,
+                    "id": partner.id,
+                    "isLoadingAttachments": False,
+                    "model": "res.partner",
+                    "partner_fields": [],
+                    "pinned_message_count": 0,
+                    "primary_email_field": "email",
+                    "recipients": [],
+                    "recipientsCount": 0,
+                    "scheduledMessages": [],
+                    "selfFollower": False,
+                    "suggestedRecipients": [
+                        {
+                            "create_values": {},
+                            "email": "test2@example.com",
+                            "name": "test2",
+                            "partner_id": partner.id,
+                            "recipient_type": "to",
+                        },
+                    ],
+                },
+            ],
+            "res.partner": self._filter_partners_fields(
+                {
+                    "avatar_128_access_token": partner_3._get_avatar_128_access_token(),
+                    "id": partner_3.id,
+                    "is_company": False,
+                    "main_user_id": self.users[3].id,
+                    "name": "test3",
+                    "write_date": fields.Datetime.to_string(partner_3.write_date),
+                },
+                self._expected_result_for_persona(self.user_root),
+            ),
+            "res.users": self._filter_users_fields(
+                {"id": self.users[3].id, "partner_id": partner_3.id, "share": False},
+                self._res_for_user(self.user_root),
+            ),
+        }
+
+    def _get_messaging_menu_channels_result(self):
+        """Returns the result of loading the channel tabs of the messaging menu.
         The point of having a separate getter is to allow it to be overriden.
         """
         return {
@@ -547,23 +1337,24 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 {
                     "duration_hour": self.channel_channel_group_1.call_history_ids.duration_hour,
                     "end_dt": False,
+                    "has_recording": False,
                     "id": self.channel_channel_group_1.call_history_ids.id,
                 },
             ],
             "discuss.channel": self._filter_channels_fields(
-                self._expected_result_for_channel(self.channel_general),
-                self._expected_result_for_channel(self.channel_channel_public_1),
-                self._expected_result_for_channel(self.channel_channel_public_2),
-                self._expected_result_for_channel(self.channel_channel_group_1),
-                self._expected_result_for_channel(self.channel_channel_group_2),
-                self._expected_result_for_channel(self.channel_channel_group_4),
-                self._expected_result_for_channel(self.channel_chat_1),
-                self._expected_result_for_channel(self.channel_chat_2),
-                self._expected_result_for_channel(self.channel_chat_3),
-                self._expected_result_for_channel(self.channel_chat_4),
-                self._expected_result_for_channel(self.channel_group_1),
-                self._expected_result_for_channel(self.channel_livechat_1),
-                self._expected_result_for_channel(self.channel_livechat_2),
+                self._expected_result_for_channel(self.channel_general, last_message_fetched=True),
+                self._expected_result_for_channel(self.channel_channel_public_1, last_message_fetched=True),
+                self._expected_result_for_channel(self.channel_channel_public_2, last_message_fetched=True),
+                self._expected_result_for_channel(self.channel_channel_group_1, last_message_fetched=True),
+                self._expected_result_for_channel(self.channel_channel_group_2, last_message_fetched=True),
+                self._expected_result_for_channel(self.channel_channel_group_4, last_message_fetched=True),
+                self._expected_result_for_channel(self.channel_chat_1, last_message_fetched=True),
+                self._expected_result_for_channel(self.channel_chat_2, last_message_fetched=True),
+                self._expected_result_for_channel(self.channel_chat_3, last_message_fetched=True),
+                self._expected_result_for_channel(self.channel_chat_4, last_message_fetched=True),
+                self._expected_result_for_channel(self.channel_group_1, last_message_fetched=True),
+                self._expected_result_for_channel(self.channel_livechat_1, last_message_fetched=True),
+                self._expected_result_for_channel(self.channel_livechat_2, last_message_fetched=True),
             ),
             "discuss.channel.member": [
                 self._res_for_member(self.channel_general, self.users[0].partner_id),
@@ -633,7 +1424,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 {"code": "IN", "id": self.env.ref("base.in").id, "name": "India"},
                 {"code": "BE", "id": self.env.ref("base.be").id, "name": "Belgium"},
             ],
-            "res.groups": [{"full_name": "Role / Light User", "id": self.env.ref("base.group_user").id}],
+            "res.groups": [{"full_name": "Role / User", "id": self.env.ref("base.group_user").id}],
             "res.partner": self._filter_partners_fields(
                 self._expected_result_for_persona(
                     self.users[0],
@@ -658,7 +1449,6 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 self._res_for_user(self.users[1], also_livechat=True),
                 self._res_for_user(self.user_root),
             ),
-            "Store": {"has_hidden_channels": False},
             "hr.employee": [
                 self._res_for_employee(self.users[0].employee_ids[0]),
                 self._res_for_employee(self.users[2].employee_ids[0]),
@@ -670,7 +1460,9 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             ],
         }
 
-    def _expected_result_for_channel(self, channel):
+    def _expected_result_for_channel(self, channel, last_message_fetched=False):
+        # only sent by the routes fetching the last message of the channels they add to the store
+        last_message_fetched_res = {"last_message_fetched": True} if last_message_fetched else {}
         # sudo: bus.bus: reading non-sensitive last id
         bus_last_id = self.env["bus.bus"].sudo()._bus_last_id()
         member_0 = channel.with_user(self.users[0]).self_member_id
@@ -679,6 +1471,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
         last_interest_dt = fields.Datetime.to_string(channel.last_interest_dt)
         if channel == self.channel_general:
             return {
+                **last_message_fetched_res,
                 "avatar_128_access_token": channel._get_avatar_128_access_token(),
                 "avatar_cache_key": channel.avatar_cache_key,
                 "channel_type": "channel",
@@ -703,6 +1496,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_channel_public_1:
             return {
+                **last_message_fetched_res,
                 "avatar_128_access_token": channel._get_avatar_128_access_token(),
                 "avatar_cache_key": channel.avatar_cache_key,
                 "channel_type": "channel",
@@ -727,6 +1521,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_channel_public_2:
             return {
+                **last_message_fetched_res,
                 "avatar_128_access_token": channel._get_avatar_128_access_token(),
                 "avatar_cache_key": channel.avatar_cache_key,
                 "channel_type": "channel",
@@ -751,6 +1546,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_channel_group_1:
             return {
+                **last_message_fetched_res,
                 "avatar_128_access_token": channel._get_avatar_128_access_token(),
                 "avatar_cache_key": channel.avatar_cache_key,
                 "channel_type": "channel",
@@ -778,6 +1574,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_channel_group_2:
             return {
+                **last_message_fetched_res,
                 "avatar_128_access_token": channel._get_avatar_128_access_token(),
                 "avatar_cache_key": channel.avatar_cache_key,
                 "channel_type": "channel",
@@ -802,6 +1599,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_channel_group_4:
             return {
+                **last_message_fetched_res,
                 "avatar_128_access_token": channel._get_avatar_128_access_token(),
                 "avatar_cache_key": channel.avatar_cache_key,
                 "channel_type": "channel",
@@ -826,6 +1624,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_group_1:
             return {
+                **last_message_fetched_res,
                 "avatar_128_access_token": channel._get_avatar_128_access_token(),
                 "avatar_cache_key": channel.avatar_cache_key,
                 "channel_name_member_ids": [member_0.id, member_12.id],
@@ -848,6 +1647,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_chat_1:
             return {
+                **last_message_fetched_res,
                 "avatar_128_access_token": channel._get_avatar_128_access_token(),
                 "avatar_cache_key": channel.avatar_cache_key,
                 "channel_type": "chat",
@@ -859,6 +1659,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "is_editable": True,
                 "last_interest_dt": last_interest_dt,
                 "member_count": 2,
+                "member_indices": channel.member_indices,
                 "message_needaction_counter_bus_id": bus_last_id,
                 "message_needaction_counter": 0,
                 "name": "Ernest Employee, test14",
@@ -866,6 +1667,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_chat_2:
             return {
+                **last_message_fetched_res,
                 "avatar_128_access_token": channel._get_avatar_128_access_token(),
                 "avatar_cache_key": channel.avatar_cache_key,
                 "channel_type": "chat",
@@ -877,6 +1679,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "is_editable": True,
                 "last_interest_dt": last_interest_dt,
                 "member_count": 2,
+                "member_indices": channel.member_indices,
                 "message_needaction_counter_bus_id": bus_last_id,
                 "message_needaction_counter": 0,
                 "name": "Ernest Employee, test15",
@@ -884,6 +1687,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_chat_3:
             return {
+                **last_message_fetched_res,
                 "avatar_128_access_token": channel._get_avatar_128_access_token(),
                 "avatar_cache_key": channel.avatar_cache_key,
                 "channel_type": "chat",
@@ -895,6 +1699,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "is_editable": True,
                 "last_interest_dt": last_interest_dt,
                 "member_count": 2,
+                "member_indices": channel.member_indices,
                 "message_needaction_counter_bus_id": bus_last_id,
                 "message_needaction_counter": 0,
                 "name": "Ernest Employee, test2",
@@ -902,6 +1707,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_chat_4:
             return {
+                **last_message_fetched_res,
                 "avatar_128_access_token": channel._get_avatar_128_access_token(),
                 "avatar_cache_key": channel.avatar_cache_key,
                 "channel_type": "chat",
@@ -913,6 +1719,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "is_editable": True,
                 "last_interest_dt": last_interest_dt,
                 "member_count": 2,
+                "member_indices": channel.member_indices,
                 "message_needaction_counter_bus_id": bus_last_id,
                 "message_needaction_counter": 0,
                 "name": "Ernest Employee, test3",
@@ -920,6 +1727,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_livechat_1:
             return {
+                **last_message_fetched_res,
                 "ai_agent_id": False,
                 "ai_session_ids": [],
                 "avatar_128_access_token": channel._get_avatar_128_access_token(),
@@ -938,6 +1746,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "last_interest_dt": last_interest_dt,
                 "livechat_end_dt": False,
                 "livechat_lang_id": self.channel_livechat_1.livechat_lang_id.id,
+                "livechat_channel_has_agents": True,
                 "livechat_channel_id": self.im_livechat_channel.id,
                 "livechat_channel_member_history_ids": self.channel_livechat_1.livechat_channel_member_history_ids.ids,
                 "livechat_note": False,
@@ -955,6 +1764,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_livechat_2:
             return {
+                **last_message_fetched_res,
                 "ai_agent_id": False,
                 "ai_session_ids": [],
                 "avatar_128_access_token": channel._get_avatar_128_access_token(),
@@ -973,6 +1783,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "last_interest_dt": last_interest_dt,
                 "livechat_end_dt": False,
                 "livechat_lang_id": self.channel_livechat_2.livechat_lang_id.id,
+                "livechat_channel_has_agents": True,
                 "livechat_channel_id": self.im_livechat_channel.id,
                 "livechat_channel_member_history_ids": self.channel_livechat_2.livechat_channel_member_history_ids.ids,
                 "livechat_note": False,
@@ -1319,7 +2130,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_livechat_1 and partner == self.users[0].partner_id:
             return {
-                "channel_role": False,
+                "channel_role": "owner",
                 "create_date": member_0_create_date,
                 "custom_notifications": False,
                 "id": member_0.id,
@@ -1352,7 +2163,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_livechat_2 and partner == self.users[0].partner_id:
             return {
-                "channel_role": False,
+                "channel_role": "owner",
                 "create_date": member_0_create_date,
                 "custom_notifications": False,
                 "id": member_0.id,
@@ -1382,6 +2193,19 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "guest_id": guest.id,
                 "seen_message_id": last_message.id,
                 "channel_id": channel.id,
+            }
+        public_1_users = self.users[2] + self.users[3] + self.users[4] + self.users[8]
+        if channel == self.channel_channel_public_1 and partner in public_1_users.partner_id:
+            member = channel.channel_member_ids.filtered(lambda m: m.partner_id == partner)
+            return {
+                "channel_id": channel.id,
+                "channel_role": False,
+                "create_date": fields.Datetime.to_string(member.create_date),
+                "id": member.id,
+                "invitation_sent_dt": False,
+                "last_seen_dt": False,
+                "partner_id": partner.id,
+                "seen_message_id": False,
             }
         return {}
 
@@ -1452,6 +2276,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "id": last_message.id,
                 "incoming_email_cc": False,
                 "incoming_email_to": False,
+                "linkedSubChannel": False,
                 "message_link_preview_ids": [],
                 "message_type": "comment",
                 "model": "discuss.channel",
@@ -1486,6 +2311,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "id": last_message.id,
                 "incoming_email_cc": False,
                 "incoming_email_to": False,
+                "linkedSubChannel": False,
                 "message_link_preview_ids": [],
                 "message_type": "comment",
                 "model": "discuss.channel",
@@ -1523,6 +2349,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "id": last_message.id,
                 "incoming_email_cc": False,
                 "incoming_email_to": False,
+                "linkedSubChannel": False,
                 "message_link_preview_ids": [],
                 "message_type": "notification",
                 "model": "discuss.channel",
@@ -1561,6 +2388,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "id": last_message.id,
                 "incoming_email_cc": False,
                 "incoming_email_to": False,
+                "linkedSubChannel": False,
                 "message_link_preview_ids": [],
                 "message_type": "notification",
                 "model": "discuss.channel",
@@ -1598,6 +2426,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "id": last_message.id,
                 "incoming_email_cc": False,
                 "incoming_email_to": False,
+                "linkedSubChannel": False,
                 "message_link_preview_ids": [],
                 "message_type": "notification",
                 "model": "discuss.channel",
@@ -1633,6 +2462,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "incoming_email_cc": False,
                 "incoming_email_to": False,
                 "is_bookmarked": False,
+                "linkedSubChannel": False,
                 "message_link_preview_ids": [],
                 "message_type": "comment",
                 "model": "discuss.channel",
@@ -1814,7 +2644,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "active": True,
                 "agent_ids": [],
                 "avatar_128_access_token": user.partner_id._get_avatar_128_access_token(),
-                "email": "e.e@example.com",
+                "email_normalized": "e.e@example.com",
                 "id": user.partner_id.id,
                 "is_company": False,
                 "main_user_id": user.id,
@@ -1853,7 +2683,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
             if also_livechat:
                 res["user_livechat_username"] = False
-                res["email"] = user.email
+                res["email_normalized"] = user.email_normalized
             return res
         if user == self.users[2]:
             if only_inviting:
@@ -1870,7 +2700,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "active": True,
                 "agent_ids": [],
                 "avatar_128_access_token": user.partner_id._get_avatar_128_access_token(),
-                "email": "test2@example.com",
+                "email_normalized": "test2@example.com",
                 "id": user.partner_id.id,
                 "is_company": False,
                 "main_user_id": user.id,
@@ -1881,21 +2711,22 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "user_ids": user.ids,
                 "write_date": fields.Datetime.to_string(user.partner_id.write_date),
             }
-        if user == self.users[3]:
+        if user in (self.users[3], self.users[4], self.users[8]):
             return {
                 "active": True,
                 "agent_ids": [],
                 "avatar_128_access_token": user.partner_id._get_avatar_128_access_token(),
                 "email": False,
+                "email_normalized": False,
                 "id": user.partner_id.id,
                 "is_company": False,
                 "main_user_id": user.id,
                 "mention_token": user.partner_id._get_mention_token(),
-                "name": "test3",
+                "name": user.name,
                 "partner_share": False,
                 "tz": False,
                 "user_ids": user.ids,
-                "write_date": fields.Datetime.to_string(self.users[3].partner_id.write_date),
+                "write_date": fields.Datetime.to_string(user.partner_id.write_date),
             }
         if user == self.users[12]:
             return {
@@ -1903,6 +2734,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "agent_ids": [],
                 "avatar_128_access_token": user.partner_id._get_avatar_128_access_token(),
                 "email": False,
+                "email_normalized": False,
                 "id": user.partner_id.id,
                 "is_company": False,
                 "main_user_id": user.id,
@@ -1919,6 +2751,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "agent_ids": [],
                 "avatar_128_access_token": user.partner_id._get_avatar_128_access_token(),
                 "email": False,
+                "email_normalized": False,
                 "id": user.partner_id.id,
                 "is_company": False,
                 "main_user_id": user.id,
@@ -1935,6 +2768,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "agent_ids": [],
                 "avatar_128_access_token": user.partner_id._get_avatar_128_access_token(),
                 "email": False,
+                "email_normalized": False,
                 "id": user.partner_id.id,
                 "is_company": False,
                 "main_user_id": user.id,
@@ -1983,7 +2817,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
 
     def _expected_result_for_thread(self, channel):
         common_data = {
-            "has_mail_thread": True,
+            "has_mail_thread": False,
             "id": channel.id,
             "model": "discuss.channel",
             "rating_avg": 0.0,
@@ -2019,6 +2853,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "should_display_in_call_im_status": False,
                 "partner_id": partner.id,
                 "share": False,
+                "status_message": False,
             }
         if user == self.users[1]:
             res = {
@@ -2052,8 +2887,9 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "should_display_in_call_im_status": False,
                 "partner_id": partner.id,
                 "share": False,
+                "status_message": False,
             }
-        if user == self.users[3]:
+        if user in (self.users[3], self.users[4], self.users[8]):
             return {
                 "active": True,
                 "all_employee_ids": user.employee_ids.ids,
@@ -2063,6 +2899,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "should_display_in_call_im_status": False,
                 "partner_id": partner.id,
                 "share": False,
+                "status_message": False,
             }
         if user == self.users[12]:
             return {
@@ -2074,6 +2911,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "should_display_in_call_im_status": False,
                 "partner_id": partner.id,
                 "share": False,
+                "status_message": False,
             }
         if user == self.users[14]:
             return {
@@ -2085,6 +2923,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "should_display_in_call_im_status": False,
                 "partner_id": partner.id,
                 "share": False,
+                "status_message": False,
             }
         if user == self.users[15]:
             return {
@@ -2096,6 +2935,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "should_display_in_call_im_status": False,
                 "partner_id": partner.id,
                 "share": False,
+                "status_message": False,
             }
         if user == self.user_root:
             return {

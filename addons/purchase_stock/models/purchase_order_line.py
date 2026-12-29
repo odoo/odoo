@@ -1,9 +1,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import datetime, time
 from dateutil.relativedelta import relativedelta
 
 from odoo import SUPERUSER_ID, api, Command, fields, models, _
-from odoo.tools.float_utils import float_compare, float_is_zero, float_round
+from odoo.fields import Domain
+from odoo.tools import SQL
 from odoo.exceptions import UserError
 
 
@@ -14,12 +16,12 @@ class PurchaseOrderLine(models.Model):
         modified_fields = ['qty_received_manual', 'qty_received_method']
         self.flush_recordset(fnames=['qty_received', *modified_fields])
         self.invalidate_recordset(fnames=modified_fields, flush=False)
-        query = f'''
-            UPDATE {self._table}
+        query = SQL('''
+            UPDATE %s
             SET qty_received_manual = qty_received, qty_received_method = 'manual'
-            WHERE id IN %(ids)s
-        '''
-        self.env.cr.execute(query, {'ids': self._ids or (None,)})
+            WHERE id IN %s
+        ''', SQL.identifier(self._table), self._ids or (None,))
+        self.env.execute_query(query)
         self.modified(modified_fields)
 
     qty_received_method = fields.Selection(selection_add=[('stock_moves', 'Stock Moves')],
@@ -87,14 +89,28 @@ class PurchaseOrderLine(models.Model):
     @api.depends('product_uom_qty', 'date_planned')
     def _compute_forecasted_issue(self):
         for line in self:
-            warehouse = line.order_id.picking_type_id.warehouse_id
+            warehouse = line.order_id.sudo().picking_type_id.warehouse_id  # sudo() in case of multi-company
             line.forecasted_issue = False
             if line.product_id:
-                virtual_available = line.product_id.with_context(warehouse_id=warehouse.id, to_date=line.date_planned).virtual_available
+                virtual_available = line.product_id.sudo().with_context(warehouse_id=warehouse.id, to_date=line.date_planned).virtual_available
                 if line.state == 'draft':
                     virtual_available += line.product_uom_qty
                 if virtual_available < 0:
                     line.forecasted_issue = True
+
+    @api.onchange('product_qty', 'uom_id')
+    def _onchange_product_qty_warning(self):
+        # The `uom_id` field is empty for unsaved records if UoMs are disabled.
+        uom = self.uom_id or self.product_id.uom_id
+        if whole_qty := self.product_id._get_whole_serial_quantity(self.product_qty, uom):
+            self.product_qty = whole_qty
+            return {
+                'warning': {
+                    'title': self.env._("Fractional quantity"),
+                    'message': self.env._("Products tracked by serial numbers cannot be purchased in fractional amounts."
+                                          " The quantity has been rounded up."),
+                }
+            }
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -118,7 +134,7 @@ class PurchaseOrderLine(models.Model):
         previous_product_uom_qty = {line.id: line.product_uom_qty for line in lines}
         previous_product_qty = {line.id: line.product_qty for line in lines}
         result = super().write(values)
-        if 'price_unit' in values:
+        if 'price_unit' in values or 'discount' in values:
             for line in lines:
                 # Avoid updating kit components' stock.move
                 moves = line.move_ids.filtered(lambda s: s.state not in ('cancel', 'done') and s.product_id == line.product_id)
@@ -126,7 +142,7 @@ class PurchaseOrderLine(models.Model):
         if 'product_qty' in values:
             lines = lines.filtered(lambda l: l.uom_id.compare(previous_product_qty[l.id], l.product_qty) != 0)
             lines.with_context(previous_product_qty=previous_product_uom_qty)._create_or_update_picking()
-        valuation_trigger = ['price_unit', 'product_qty', 'uom_id']
+        valuation_trigger = ['price_unit', 'discount', 'tax_ids', 'product_qty', 'uom_id']
         if any(field in valuation_trigger for field in values):
             self.move_ids.filtered(lambda m: m.is_valued)._set_value()
         return result
@@ -140,6 +156,8 @@ class PurchaseOrderLine(models.Model):
             'move_to_match_ids': self.move_ids.filtered(lambda m: m.product_id == self.product_id).ids,
             'purchase_line_to_match_id': self.id,
         }
+        if supplier := self.selected_seller_id:
+            action['context']['forecast_supplier_id'] = supplier.id
         warehouse = self.order_id.picking_type_id.warehouse_id
         if warehouse:
             action['context']['warehouse_id'] = warehouse.id
@@ -221,7 +239,7 @@ class PurchaseOrderLine(models.Model):
                     move.product_uom_qty *= -1
                     move.location_id = picking.location_id
                     move.location_dest_id = move.forecasted_location_id = picking.location_dest_id
-                move._action_confirm()._action_assign()
+                move.with_context(move_picking_partner_id=line.partner_id)._action_confirm()._action_assign()
 
     def _get_move_dests_initial_demand(self, move_dests):
         return self.product_id.uom_id._compute_quantity(
@@ -267,7 +285,6 @@ class PurchaseOrderLine(models.Model):
             at_date = fields.Date.today()
         order = self.order_id
         price_unit = self.price_unit_discounted
-        price_unit_prec = self.env['decimal.precision'].precision_get('Product Price')
         if self.tax_ids:
             qty = self.product_qty or 1
             price_unit = self.tax_ids.compute_all(
@@ -285,7 +302,7 @@ class PurchaseOrderLine(models.Model):
         if order.currency_id != order.company_id.currency_id:
             price_unit = order.currency_id._convert(
                 price_unit, order.company_id.currency_id, self.company_id, at_date, round=False)
-        return float_round(price_unit, precision_digits=price_unit_prec)
+        return price_unit
 
     def _get_qty_procurement(self):
         self.ensure_one()
@@ -302,26 +319,37 @@ class PurchaseOrderLine(models.Model):
     def _check_orderpoint_picking_type(self):
         warehouse_loc = self.order_id.picking_type_id.warehouse_id.view_location_id
         dest_loc = self.move_dest_ids.location_id or self.orderpoint_id.location_id
-        if warehouse_loc and dest_loc and dest_loc.warehouse_id and not warehouse_loc.parent_path in dest_loc[0].parent_path:
+        if warehouse_loc and dest_loc and dest_loc.warehouse_id and not dest_loc[0]._child_of(warehouse_loc):
             raise UserError(_('The warehouse of operation type (%(operation_type)s) is inconsistent with location (%(location)s) of reordering rule (%(reordering_rule)s) for product %(product)s. Change the operation type or cancel the request for quotation.',
                               product=self.product_id.display_name, operation_type=self.order_id.picking_type_id.display_name, location=self.orderpoint_id.location_id.display_name, reordering_rule=self.orderpoint_id.display_name))
 
     def _prepare_stock_move_vals(self, picking, price_unit, product_uom_qty, product_uom):
         self.ensure_one()
-        self._check_orderpoint_picking_type()
+        purchase_line = self
+        if self.company_id != self.order_id.sudo().picking_type_id.company_id:
+            # Multi-company purchase order, need to sudo in some places.
+            purchase_line = purchase_line.sudo()
+        purchase_line._check_orderpoint_picking_type()
         if not self.order_id.reference_ids:
             self.order_id.reference_ids = self.order_id.reference_ids.create(self.order_id._prepare_reference_vals())
         if not self.order_id.partner_id.property_stock_supplier.id:
             raise UserError(_("You must set a Vendor Location for partner %(partner_name)s", partner_name=self.partner_id.name))
         location_dest = picking.location_dest_id if picking else self.env['stock.location'].browse(self.order_id._get_destination_location())
-        location_final = self.forecasted_location_id or self.order_id._get_final_location_record()
+        location_final = self.forecasted_location_id or purchase_line.order_id._get_final_location_record()
         if location_final and location_final._child_of(location_dest):
             location_dest = location_final
         date_planned = self.date_planned or self.order_id.date_planned
+        origin = f"{self.order_id.name} - {self.order_id.partner_ref}" if self.order_id.partner_ref else self.order_id.name
+        if self.order_id.company_id != self.order_id.sudo().picking_type_id.company_id:
+            origin += f" ({self.order_id.company_id.name})"
+        date_deadline = date_planned
+        picking_type = picking.picking_type_id if picking else self.order_id.picking_type_id
+        if picking_type.code == 'incoming' and self.date_promised:
+            date_deadline = self.date_promised
         return {
             'product_id': self.product_id.id,
             'date': date_planned,
-            'date_deadline': date_planned,
+            'date_deadline': date_deadline,
             'location_id': picking.location_id.id if picking else self.order_id.partner_id.property_stock_supplier.id,
             'location_dest_id': location_dest.id,
             'forecasted_location_id': location_final.id,
@@ -335,11 +363,12 @@ class PurchaseOrderLine(models.Model):
             'picking_type_id': self.order_id.picking_type_id.id,
             'priority': self.order_id.priority,
             'reference_ids': [Command.set(self.order_id.reference_ids.ids)],
-            'origin': f"{self.order_id.name} - {self.order_id.partner_ref}" if self.order_id.partner_ref else self.order_id.name,
+            'origin': origin,
             'propagate_cancel': self.propagate_cancel,
             'warehouse_id': self.order_id.picking_type_id.warehouse_id.id,
             'product_uom_qty': product_uom_qty,
             'uom_id': product_uom.id,
+            'never_product_template_attribute_value_ids': self.product_no_variant_attribute_value_ids,
             'sequence': self.sequence,
         }
 
@@ -364,10 +393,10 @@ class PurchaseOrderLine(models.Model):
         line_description = ''
         if values.get('product_description_variants'):
             line_description = values['product_description_variants']
-        supplier = values.get('supplier')
-        if not values.get('force_uom') and supplier and supplier.uom_id != product_uom:
-            product_qty = product_uom._compute_quantity(product_qty, supplier.uom_id)
-            product_uom = supplier.uom_id
+        seller_info = values.get('supplier')
+        if not values.get('force_uom') and seller_info and seller_info['uom_id'] != product_uom:
+            product_qty = product_uom._compute_quantity(product_qty, seller_info['uom_id'])
+            product_uom = seller_info['uom_id']
         partner = values.get('procurement_partner')
         res = self.with_context(procurement_values=values)._prepare_purchase_order_line(product_id, product_qty, product_uom, company_id, partner, po)
         # We need to keep the vendor name set in _prepare_purchase_order_line. To avoid redundancy
@@ -396,6 +425,13 @@ class PurchaseOrderLine(models.Model):
         values = []
         for line in self.filtered(lambda l: not l.display_type):
             for val in line._prepare_stock_moves(picking):
+                if line.order_id.picking_type_id.company_id != line.order_id.company_id:
+                    if line.order_id.partner_id.company_id and line.order_id.partner_id.company_id != line.order_id.picking_type_id.company_id:
+                        raise UserError(self.env._(
+                            "There is a mismatch between the company the Vendor is restricted to and the company receiving the purchased products. "
+                            "Please ensure the company is the same or that the Contact has no company restriction set."
+                            ))
+                    val['company_id'] = line.order_id.picking_type_id.company_id.id
                 values.append(val)
 
         return self.env['stock.move'].create(values)
@@ -432,7 +468,7 @@ class PurchaseOrderLine(models.Model):
             name = product_lang.display_name
             if product_lang.description_purchase:
                 name += '\n' + product_lang.description_purchase
-            lines = lines.filtered(lambda l: (l.name == name + '\n' + description_picking) or (values.get('product_description_variants') in (product_lang.name, product_id.with_user(SUPERUSER_ID).name) and l.name == name))
+            lines = lines.filtered(lambda l: (l.label == name + '\n' + description_picking) or (values.get('product_description_variants') in (product_lang.name, product_id.with_user(SUPERUSER_ID).name) and l.name == name))
         return lines and lines.sorted(lambda l: l.orderpoint_id)[0] or self.env['purchase.order.line']
 
     def _get_outgoing_incoming_moves(self):
@@ -463,3 +499,19 @@ class PurchaseOrderLine(models.Model):
     def _merge_po_line(self, rfq_line):
         super()._merge_po_line(rfq_line)
         self.move_dest_ids += rfq_line.move_dest_ids
+
+    def _get_accrual_domain(self, date=False):
+        """ Override of `purchase` to also match lines whose receipt (stock moves) settled
+        after `date`: nothing left to accrue today, but there was a receipt-side mismatch
+        back then.
+        """
+        domain = super()._get_accrual_domain(date)
+        if date:
+            # `self._get_accrual_domain()` (no date) gives the same eligibility restrictions
+            # `domain` was built with, without the OR'd candidate-matching; ANDing the stock
+            # move check onto it, then OR'ing that onto `domain`, extends the OR'd candidates
+            # with a receipt-side one without duplicating the eligibility restrictions here.
+            domain |= self._get_accrual_domain() & Domain([
+                ('move_ids.date', '>', datetime.combine(date, time.max)),
+            ])
+        return domain

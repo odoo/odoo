@@ -2,7 +2,7 @@
 <templates id="template" xml:space="preserve">
     <t t-name="pos_self_order.ProductCard">
         <t t-set="product" t-value="this.props.product" />
-        <t t-set="snoozed" t-value="this.isProductSnoozed" />
+        <t t-set="snoozed" t-value="this.isSnoozed()" />
         <t t-set="productTmpl" t-value="this.productTmpl" />
         <article
             class="o_self_product_card position-relative d-flex flex-row-reverse flex-lg-column align-items-start cursor-pointer"
@@ -19,7 +19,7 @@
                 <div class="self_order_product_name d-inline-block">
                     <span t-out="this.formatProductName(product)" class="align-middle fs-4 fw-bold text-break"/>
                     <div t-if="product.public_description or product.product_tag_ids.length > 0"
-                            class="product_info_icon d-inline-flex justify-content-center align-items-center border border-dark rounded-circle text-center"
+                            class="product_info_icon d-inline-flex justify-content-center align-items-center align-middle text-center"
                             t-on-click.stop="()=>this.displayProductInfo()">
                         <i class="oi" data-icon="info"/>
                     </div>

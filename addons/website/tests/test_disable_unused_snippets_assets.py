@@ -28,22 +28,20 @@ class TestDisableSnippetsAssets(TransactionCase):
     def test_homepage_outdated_and_mega_menu_up_to_date(self):
         self.Website._disable_unused_snippets_assets()
         # Old snippet with scss
-        s_website_form_000_scss = self._get_snippet_asset('s_website_form', '000', 'scss')
+        s_website_form_000_css = self._get_snippet_asset('s_website_form', '000', 'css')
         s_website_form_001_scss = self._get_snippet_asset('s_website_form', '001', 'scss')
-        self.assertEqual(s_website_form_000_scss.active, True)
+        self.assertEqual(s_website_form_000_css.active, True)
         self.assertEqual(s_website_form_001_scss.active, True)
 
-        # Old snippet with scss and scss variables
-        s_masonry_block_000_scss = self._get_snippet_asset('s_masonry_block', '000', 'scss')
-        s_masonry_block_000_variables_scss = self._get_snippet_asset('s_masonry_block', '000_variables', 'scss')
+        # Old snippet with css and scss
+        s_masonry_block_000_css = self._get_snippet_asset('s_masonry_block', '000', 'css')
         s_masonry_block_001_scss = self._get_snippet_asset('s_masonry_block', '001', 'scss')
-        self.assertEqual(s_masonry_block_000_scss.active, True)
-        self.assertEqual(s_masonry_block_000_variables_scss.active, True)
+        self.assertEqual(s_masonry_block_000_css.active, True)
         self.assertEqual(s_masonry_block_001_scss.active, True)
 
         # New snippet
-        s_image_gallery_000 = self._get_snippet_asset('s_image_gallery', '000', 'scss')
-        s_image_gallery_002 = self._get_snippet_asset('s_image_gallery', '002', 'scss')
+        s_image_gallery_000 = self._get_snippet_asset('s_image_gallery', '000', 'css')
+        s_image_gallery_002 = self._get_snippet_asset('s_image_gallery', '002', 'css')
         self.assertEqual(s_image_gallery_000.active, False)
         self.assertEqual(s_image_gallery_002.active, True)
 
@@ -77,20 +75,18 @@ class TestDisableSnippetsAssets(TransactionCase):
         self.Website._disable_unused_snippets_assets()
         self.assertIs(transaction.ormcaches__['assets'], cache, 'No update on ir_assets expected, no invalidation should be triggered')
 
-        s_website_form_000_scss = self._get_snippet_asset('s_website_form', '000', 'scss')
+        s_website_form_000_css = self._get_snippet_asset('s_website_form', '000', 'css')
         s_website_form_001_scss = self._get_snippet_asset('s_website_form', '001', 'scss')
-        self.assertEqual(s_website_form_000_scss.active, False)
+        self.assertEqual(s_website_form_000_css.active, False)
         self.assertEqual(s_website_form_001_scss.active, True)
 
-        s_masonry_block_000_scss = self._get_snippet_asset('s_masonry_block', '000', 'scss')
-        s_masonry_block_000_variables_scss = self._get_snippet_asset('s_masonry_block', '000_variables', 'scss')
+        s_masonry_block_000_css = self._get_snippet_asset('s_masonry_block', '000', 'css')
         s_masonry_block_001_scss = self._get_snippet_asset('s_masonry_block', '001', 'scss')
-        self.assertEqual(s_masonry_block_000_scss.active, False)
-        self.assertEqual(s_masonry_block_000_variables_scss.active, False)
+        self.assertEqual(s_masonry_block_000_css.active, False)
         self.assertEqual(s_masonry_block_001_scss.active, True)
 
-        s_image_gallery_000 = self._get_snippet_asset('s_image_gallery', '000', 'scss')
-        s_image_gallery_002 = self._get_snippet_asset('s_image_gallery', '002', 'scss')
+        s_image_gallery_000 = self._get_snippet_asset('s_image_gallery', '000', 'css')
+        s_image_gallery_002 = self._get_snippet_asset('s_image_gallery', '002', 'css')
         self.assertEqual(s_image_gallery_000.active, True)
         self.assertEqual(s_image_gallery_002.active, True)
 

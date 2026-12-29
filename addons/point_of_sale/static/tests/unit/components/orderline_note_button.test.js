@@ -1,9 +1,12 @@
-import { expect, test } from "@odoo/hoot";
+import { expect, mockTouch, test } from "@odoo/hoot";
 import { setupPosEnv, dialogActions } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
-import { click } from "@odoo/hoot-dom";
-import { InternalNoteButton } from "@point_of_sale/app/screens/product_screen/control_buttons/orderline_note_button/orderline_note_button";
+import { click, waitFor } from "@odoo/hoot-dom";
+import {
+    InternalNoteButton,
+    NoteButton,
+} from "@point_of_sale/app/screens/product_screen/control_buttons/orderline_note_button/orderline_note_button";
 import { OrderSummary } from "@point_of_sale/app/screens/product_screen/order_summary/order_summary";
 
 definePosModels();
@@ -33,7 +36,9 @@ test("orderline_note_button.js", async () => {
     expect(order.lines[0].qty).toBe(4);
     expect(order.lines[1].qty).toBe(8);
     expect(order.lines[2].qty).toBe(4);
-    const comp = await mountWithCleanup(InternalNoteButton, { props: { label: "" } });
+    const comp = await mountWithCleanup(InternalNoteButton, {
+        props: { label: "", icon: "edit" },
+    });
     await comp.setChanges(line, '[{"1":"Test","colorIndex":0}]');
     order.updateLastOrderChange();
     orderSummary._setValue(9);
@@ -51,4 +56,43 @@ test("orderline_note_button.js", async () => {
     // Check notes (only on parent lines)
     expect(order.lines[0].note).toBe('[{"1":"Test","colorIndex":0}]');
     expect(order.lines[3].note).toBe('[{"2":"Test","colorIndex":0}]');
+});
+
+test("customer note on a partially sent line", async () => {
+    const store = await setupPosEnv();
+    const order = store.addNewOrder();
+    const line = await store.addLineToCurrentOrder({
+        product_tmpl_id: store.models["product.template"].get(5),
+        qty: 1,
+    });
+    order.updateLastOrderChange();
+    line.setQuantity(2);
+
+    // The quantity not sent yet is split in a new line with the customer note
+    const comp = await mountWithCleanup(NoteButton, { props: { label: "" } });
+    await comp.setChanges(line, "No ice");
+    expect(order.lines.map((l) => [l.qty, l.getCustomerNote(), l.getNote()])).toEqual([
+        [1, "", ""],
+        [1, "No ice", ""],
+    ]);
+});
+
+async function openNotePopup() {
+    const store = await setupPosEnv();
+    store.addNewOrder();
+    const noteButton = await mountWithCleanup(InternalNoteButton, { props: { label: "Note" } });
+    noteButton.onClick();
+    await waitFor(".modal textarea");
+}
+
+test("note popup focuses its input on non-touch devices", async () => {
+    mockTouch(false);
+    await openNotePopup();
+    expect(".modal textarea").toBeFocused();
+});
+
+test("note popup does not focus its input on touch devices", async () => {
+    mockTouch(true);
+    await openNotePopup();
+    expect(".modal textarea").not.toBeFocused();
 });

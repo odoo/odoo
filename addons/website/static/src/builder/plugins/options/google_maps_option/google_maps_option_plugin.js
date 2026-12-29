@@ -1,6 +1,6 @@
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { GoogleMapsApiKeyDialog } from "./google_maps_api_key_dialog";
 
 /**
@@ -23,23 +23,10 @@ import { GoogleMapsApiKeyDialog } from "./google_maps_api_key_dialog";
  * @typedef {{ isValid: boolean, message?: string }} ApiKeyValidation
  */
 
-/**
- * @typedef { Object } GoogleMapsOptionShared
- * @property { GoogleMapsOptionPlugin['configureGMapsAPI'] } configureGMapsAPI
- * @property { GoogleMapsOptionPlugin['initializeGoogleMaps'] } initializeGoogleMaps
- * @property { GoogleMapsOptionPlugin['failedToInitializeGoogleMaps'] } failedToInitializeGoogleMaps
- * @property { GoogleMapsOptionPlugin['shouldRefetchApiKey'] } shouldRefetchApiKey
- * @property { GoogleMapsOptionPlugin['shouldNotRefetchApiKey'] } shouldNotRefetchApiKey
- * @property { GoogleMapsOptionPlugin['commitPlace'] } commitPlace
- * @property { GoogleMapsOptionPlugin['getPlace'] } getPlace
- * @property { GoogleMapsOptionPlugin['getMapsAPI'] } getMapsAPI
- * @property { GoogleMapsOptionPlugin['notifyGMapsError'] } notifyGMapsError
- */
-
 export class GoogleMapsOptionPlugin extends Plugin {
     static id = "googleMapsOption";
     static dependencies = ["history", "edit_interaction"];
-    static shared = [
+    static shared = shared([
         "configureGMapsAPI",
         "initializeGoogleMaps",
         "failedToInitializeGoogleMaps",
@@ -49,17 +36,11 @@ export class GoogleMapsOptionPlugin extends Plugin {
         "getPlace",
         "getMapsAPI",
         "notifyGMapsError",
-    ];
+    ]);
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         so_content_addition_selectors: [".s_google_map"],
         on_snippet_dropped_handlers: this.onSnippetDropped.bind(this),
-        // TODO remove when the snippet will have a "Height" option.
-        should_keep_overlay_options_predicates: (el) => {
-            if (el.matches(".s_google_map")) {
-                return true;
-            }
-        },
     };
 
     setup() {
@@ -83,8 +64,17 @@ export class GoogleMapsOptionPlugin extends Plugin {
             mapSnippetEl.classList.remove("o_not_editable");
             mapSnippetEl.dataset.vxml = "001";
             if (!mapSnippetEl.style.getPropertyValue("--GoogleMap-height")) {
-                mapSnippetEl.classList.remove("pt256", "pb256");
-                mapSnippetEl.style.setProperty("--GoogleMap-height", "512px");
+                // Old map snippets used padding classes for the height. This
+                // condition converts them into the CSS variable.
+                const paddingClasses = [...mapSnippetEl.classList].filter((cls) =>
+                    /^p(b|t)\d+$/.test(cls)
+                );
+                let mapHeight = 0;
+                for (const cls of paddingClasses) {
+                    mapHeight += parseInt(/\d+$/.exec(cls)[0]);
+                    mapSnippetEl.classList.remove(cls);
+                }
+                mapSnippetEl.style.setProperty("--GoogleMap-height", `${mapHeight}px`);
             }
         });
     }

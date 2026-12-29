@@ -1,0 +1,6 @@
+/* Moving an element re-inserts it, which restarts its CSS animation: do not
+   replay animations that ended. Animations inside dropdowns must still replay
+   each time the dropdown opens. */
+.o_animate.o_animated:not(.o_animating, .o_animate_in_dropdown) {
+    animation-name: none !important;
+}

@@ -21,13 +21,6 @@ export default class DeviceIdentifierSequence {
         return data.unsynced_number_stack || [];
     }
 
-    get nextNumber() {
-        const data = this.data;
-        return data.unsynced_number_stack.length
-            ? data.unsynced_number_stack.sort((a, b) => a - b)[0]
-            : data.next_number;
-    }
-
     async initialize() {
         const localStorageKey = DeviceIdentifierSequence.uniqueDeviceIdentifierKey;
         const deviceIdentifier = localStorage.getItem(localStorageKey);
@@ -110,7 +103,54 @@ export default class DeviceIdentifierSequence {
         });
     }
 
+    /**
+     * Drop from the reuse stack the numbers used by the given orders of this
+     * device. A number can be on the stack while an order still holds it:
+     * the order was removed right before the page unloaded (its IndexedDB
+     * deletion is lost and it comes back on reload), or another tab of the
+     * same browser removed its own copy of the order.
+     */
+    removeUsedNumbers(orders) {
+        const data = this.data;
+        if (!data?.unsynced_number_stack?.length) {
+            return;
+        }
+        // pos_reference is `${year2Digits}${device}-${config}-${number}`
+        const prefix = `${data.device_identifier}-${odoo.pos_config_id}-`;
+        const used = new Set(
+            orders
+                .filter((o) => o.pos_reference?.slice(2).startsWith(prefix))
+                .map((o) => this.extractNumberFromReference(o.pos_reference))
+        );
+        this.save({
+            device_identifier: data.device_identifier,
+            next_number: data.next_number,
+            unsynced_number_stack: data.unsynced_number_stack.filter((n) => !used.has(n)),
+        });
+    }
+
     extractNumberFromReference(reference) {
         return parseInt(reference.split("-")[2]);
+    }
+}
+
+/**
+ * Clears local storage while preserving the device receipt counters, one per PoS
+ * config, so the customer display can reconnect to the POS after reload and the
+ * receipt numbers do not restart at 1.
+ */
+export const ignoredLocalStorageKeysForCleanup = [
+    "pos_default_payment_method_id_",
+    "unique_device_identifier",
+    "pos_default_printer_id_",
+];
+
+export function clearLocalStorage() {
+    for (const key of Object.keys(localStorage)) {
+        if (ignoredLocalStorageKeysForCleanup.some((ignoredKey) => key.includes(ignoredKey))) {
+            continue;
+        }
+
+        localStorage.removeItem(key);
     }
 }

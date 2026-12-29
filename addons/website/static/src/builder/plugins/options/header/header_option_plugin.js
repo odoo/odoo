@@ -1,4 +1,4 @@
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { HeaderTemplateChoice } from "./header_template_option";
@@ -7,10 +7,6 @@ import { WebsiteConfigAction } from "../../customize_website_plugin";
 
 /** @typedef {import("@odoo/owl").Component} Component */
 
-/**
- * @typedef { Object } HeaderOptionShared
- * @property { HeaderOptionPlugin['getHeaderTemplates'] } getHeaderTemplates
- */
 /**
  * @typedef {(() => {
  *     key: string,
@@ -22,13 +18,12 @@ import { WebsiteConfigAction } from "../../customize_website_plugin";
 export class HeaderOptionPlugin extends Plugin {
     static id = "headerOption";
     static dependencies = ["customizeWebsite", "menuDataPlugin"];
-    static shared = ["getHeaderTemplates"];
+    static shared = shared(["getHeaderTemplates"]);
 
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         builder_actions: {
             HeaderTemplateConfigAction,
-            CustomizeHeaderBgBlurAction,
         },
         builder_header_middle_buttons: [
             {
@@ -112,19 +107,6 @@ export class HeaderOptionPlugin extends Plugin {
 
     getHeaderTemplates() {
         return this.headerTemplates;
-    }
-}
-
-export class CustomizeHeaderBgBlurAction extends WebsiteConfigAction {
-    static id = "customizeHeaderBgBlur";
-
-    getValue() {
-        return this.dependencies.customizeWebsite.getWebsiteVariableValue("header-bg-blur");
-    }
-
-    apply(context) {
-        context.params = { ...context.params, vars: { "header-bg-blur": context.value } };
-        return super.apply(context);
     }
 }
 

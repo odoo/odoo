@@ -1,18 +1,20 @@
-import { addLink, inlineElement, parseAndTransform } from "@mail/utils/common/format";
-import { useSequential } from "@mail/utils/common/hooks";
+import { addLink, inlineElement, parseAndTransform, parseEmail } from "@mail/utils/common/format";
+import { mergeProps, useSequential } from "@mail/utils/common/hooks";
 import { createElementFromContent, getInnerHtml } from "@mail/utils/common/html";
 import {
-    contains,
+    contains as mailContains,
     defineMailModels,
-    insertText,
     openDiscuss,
     start,
     startServer,
-} from "./mail_test_helpers";
+} from "@mail/../tests/mail_test_helpers";
+import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
 
 import { describe, expect, test } from "@odoo/hoot";
-import { press } from "@odoo/hoot-dom";
-import { markup } from "@odoo/owl";
+import { press, waitFor } from "@odoo/hoot-dom";
+import { Component, markup, signal, t, useProps, xml } from "@odoo/owl";
+
+import { mountWithCleanup } from "@web/../tests/web_test_helpers";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -131,7 +133,7 @@ test("addLink: linkify inside text node (1 occurrence)", async () => {
     fragment.appendChild(div);
     div.innerHTML = linkified;
     expect(div).toHaveText("some text https://somelink.com");
-    await contains("a", { target: div });
+    await mailContains("a", { target: div });
     expect(div.querySelector(":scope a")).toHaveText("https://somelink.com");
 });
 
@@ -160,9 +162,9 @@ test("url", async () => {
     await openDiscuss(channelId);
     // see: https://www.ietf.org/rfc/rfc1738.txt
     const messageBody = "https://odoo.com?test=~^|`{}[]#";
-    await insertText(".o-mail-Composer-input", messageBody);
+    await insertTextInComposer(".o-mail-Composer", messageBody);
     await press("Enter");
-    await contains(`.o-mail-Message a:contains(${messageBody})`);
+    await waitFor(`.o-mail-Message a:contains(${messageBody}):count(1)`);
 });
 
 test("url with comma at the end", async () => {
@@ -171,10 +173,10 @@ test("url with comma at the end", async () => {
     await start();
     await openDiscuss(channelId);
     const messageBody = "Go to https://odoo.com, it's great!";
-    await insertText(".o-mail-Composer-input", messageBody);
+    await insertTextInComposer(".o-mail-Composer", messageBody);
     await press("Enter");
-    await contains(".o-mail-Message a:contains(https://odoo.com)");
-    await contains(`.o-mail-Message-content:contains(${messageBody}`);
+    await waitFor(".o-mail-Message a:contains(https://odoo.com):count(1)");
+    await waitFor(`.o-mail-Message-content:contains("${messageBody}"):count(1)`);
 });
 
 test("url with dot at the end", async () => {
@@ -183,10 +185,10 @@ test("url with dot at the end", async () => {
     await start();
     await openDiscuss(channelId);
     const messageBody = "Go to https://odoo.com. It's great!";
-    await insertText(".o-mail-Composer-input", messageBody);
+    await insertTextInComposer(".o-mail-Composer", messageBody);
     await press("Enter");
-    await contains(".o-mail-Message a:contains(https://odoo.com)");
-    await contains(`.o-mail-Message-content:contains(${messageBody})`);
+    await waitFor(".o-mail-Message a:contains(https://odoo.com):count(1)");
+    await waitFor(`.o-mail-Message-content:contains("${messageBody}"):count(1)`);
 });
 
 test("url with semicolon at the end", async () => {
@@ -195,10 +197,10 @@ test("url with semicolon at the end", async () => {
     await start();
     await openDiscuss(channelId);
     const messageBody = "Go to https://odoo.com; it's great!";
-    await insertText(".o-mail-Composer-input", messageBody);
+    await insertTextInComposer(".o-mail-Composer", messageBody);
     await press("Enter");
-    await contains(".o-mail-Message a:contains(https://odoo.com)");
-    await contains(`.o-mail-Message-content:contains(${messageBody})`);
+    await waitFor(".o-mail-Message a:contains(https://odoo.com):count(1)");
+    await waitFor(`.o-mail-Message-content:contains("${messageBody}"):count(1)`);
 });
 
 test("url with ellipsis at the end", async () => {
@@ -207,10 +209,10 @@ test("url with ellipsis at the end", async () => {
     await start();
     await openDiscuss(channelId);
     const messageBody = "Go to https://odoo.com... it's great!";
-    await insertText(".o-mail-Composer-input", messageBody);
+    await insertTextInComposer(".o-mail-Composer", messageBody);
     await press("Enter");
-    await contains(".o-mail-Message a:contains(https://odoo.com)");
-    await contains(`.o-mail-Message-content:contains(${messageBody})`);
+    await waitFor(".o-mail-Message a:contains(https://odoo.com):count(1)");
+    await waitFor(`.o-mail-Message-content:contains("${messageBody}"):count(1)`);
 });
 
 test("url with number in subdomain", async () => {
@@ -219,11 +221,36 @@ test("url with number in subdomain", async () => {
     await start();
     await openDiscuss(channelId);
     const messageBody = "https://www.45017478-master-all.runbot134.odoo.com/odoo";
-    await insertText(".o-mail-Composer-input", messageBody);
+    await insertTextInComposer(".o-mail-Composer", messageBody);
     await press("Enter");
-    await contains(
-        ".o-mail-Message a:contains(https://www.45017478-master-all.runbot134.odoo.com/odoo)"
+    await waitFor(
+        ".o-mail-Message a:contains(https://www.45017478-master-all.runbot134.odoo.com/odoo):count(1)"
     );
+});
+
+test("parseEmail", () => {
+    const testCases = {
+        "": ["", ""],
+        "   ": ["", ""],
+        '"Shrek" <shrek@example.com>': ["Shrek", "shrek@example.com"],
+        '"Gwonam \\"Squadallah\\" <CEO>" <gwonam@example.com>': [
+            'Gwonam "Squadallah" <CEO>',
+            "gwonam@example.com",
+        ],
+        "pinky<pinky@example.com>": ["pinky", "pinky@example.com"],
+        "morshu\t<morshu@example.com>": ["morshu", "morshu@example.com"],
+        '"titouan <EpicVIP>"<titouan@example.com>': ["titouan <EpicVIP>", "titouan@example.com"],
+        " <roblox@example.com>": ["roblox@example.com", "roblox@example.com"],
+        "minecraft>roblox <hey@example.com>": ["minecraft>roblox", "hey@example.com"],
+        "Barry <barry@example.com>, Adam <adam@example.com>": ["Barry", "barry@example.com"],
+        " dofus@example.com ": ["dofus@example.com", "dofus@example.com"],
+        "<voiture@example.com>": ["voiture@example.com", "voiture@example.com"],
+        "Marc Demo": ["Marc Demo", ""],
+        "  Mitchell Admin  ": ["Mitchell Admin", ""],
+    };
+    for (const [input, expected] of Object.entries(testCases)) {
+        expect(parseEmail(input)).toEqual(expected);
+    }
 });
 
 test("isSequential doesn't execute intermediate call.", async () => {
@@ -242,6 +269,37 @@ test("isSequential doesn't execute intermediate call.", async () => {
     expect.verifySteps(["1", "5"]);
 });
 
+test("useSequential aborts the signal of the ongoing call once a newer call is made", async () => {
+    const sequential = useSequential();
+    const signals = [];
+    const call = () =>
+        sequential(async (signal) => {
+            signals.push(signal);
+            await new Promise((r) => setTimeout(r, 1));
+        });
+    await Promise.all([call(), call()]);
+    expect(signals.map((signal) => signal.aborted)).toEqual([true, false]);
+});
+
+test("mergeProps keeps a merged plain prop up to date", async () => {
+    class Child extends Component {
+        static template = xml`<span class="o-value" t-out="this.props.value"/>`;
+        setup() {
+            this.props = useProps({ label: t.string().optional() });
+            mergeProps(this.props, useProps({ value: t.number() }));
+        }
+    }
+    class Parent extends Component {
+        static components = { Child };
+        static template = xml`<Child value="this.value()"/>`;
+        value = signal(1);
+    }
+    const parent = await mountWithCleanup(Parent);
+    await waitFor(".o-value:text(1):count(1)");
+    parent.value.set(2);
+    await waitFor(".o-value:text(2):count(1)");
+});
+
 function inlineHtml(content) {
     return getInnerHtml(inlineElement(createElementFromContent(content)));
 }
@@ -254,6 +312,12 @@ test("inlineElement inserts spaces between adjacent block elements", () => {
     expect(inlineHtml(markup`<div>Before</div><p>After</p>`).toString()).toBe("Before\u00a0After");
 });
 
+test("inlineElement inserts spaces between list items", () => {
+    expect(inlineHtml(markup`<p>Fruits</p><ul><li>Apple</li><li>Banana</li></ul>`).toString()).toBe(
+        "Fruits\u00a0Apple\u00a0Banana"
+    );
+});
+
 test("inlineElement copies rel and target attributes from links", () => {
     expect(
         inlineHtml(
@@ -262,4 +326,29 @@ test("inlineElement copies rel and target attributes from links", () => {
     ).toBe(
         '<a href="https://odoo.com" target="_blank" rel="noreferrer noopener">https://odoo.com</a>'
     );
+});
+
+test("inlineElement keeps the text formats of the composer", () => {
+    expect(
+        inlineHtml(
+            markup`<p><strong style="color: red;">bold</strong> <em>italic</em> <u>underline</u> <s>strike</s> <code class="o_inline_code" id="c">code</code></p>`
+        ).toString()
+    ).toBe(
+        '<strong>bold</strong> <em>italic</em> <u>underline</u> <s>strike</s> <code class="o_inline_code">code</code>'
+    );
+    expect(
+        inlineHtml(
+            markup`<strong>a <em>b</em> <a href="https://odoo.com">Odoo</a> <a href="#" class="o_mail_redirect">@Bob</a></strong>`
+        ).toString()
+    ).toBe(
+        '<strong>a <em>b</em> <a href="https://odoo.com">https://odoo.com</a> <a href="#" class="o_mail_redirect">@Bob</a></strong>'
+    );
+});
+
+test("inlineHtml keeps only the text of JS-handled links", () => {
+    expect(
+        inlineHtml(
+            markup`<a href="#" data-oe-type="highlight" data-oe-id="1">Pinned.</a> <a href="#" data-oe-type="pin-menu">See all.</a> <a href="/mail/view?model=res.partner&amp;res_id=3" data-oe-model="res.partner" data-oe-id="3">Mitchell</a>`
+        ).toString()
+    ).toBe("Pinned. See all. Mitchell");
 });

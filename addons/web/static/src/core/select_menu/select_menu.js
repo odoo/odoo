@@ -29,6 +29,7 @@ export const selectMenuProps = {
                 enabled: t.boolean().optional(),
                 value: t.any(),
                 label: t.string(),
+                attrs: t.object().optional({}),
             })
         )
         .optional([]),
@@ -40,6 +41,7 @@ export const selectMenuProps = {
                     t.object({
                         value: t.any(),
                         label: t.string(),
+                        attrs: t.object().optional({}),
                     })
                 ),
                 section: t.string().optional(),
@@ -75,6 +77,8 @@ export const selectMenuProps = {
     onClosed: t.function().optional(() => () => {}),
     slots: t.object().optional(),
     disabled: t.boolean().optional(false),
+    fillSearchWithSelection: t.boolean().optional(true),
+    focusFirstItem: t.boolean().optional(true),
 };
 
 export class SelectMenu extends Component {
@@ -167,7 +171,7 @@ export class SelectMenu extends Component {
         };
 
         this.navigationOptions = {
-            shouldFocusFirstItem: !hasTouch(),
+            shouldFocusFirstItem: this.props.focusFirstItem && !hasTouch(),
             virtualFocus: this.props.searchable,
             hotkeys: {
                 enter: {
@@ -208,7 +212,11 @@ export class SelectMenu extends Component {
         for (const ref of Object.values(this.inputRefs)) {
             const el = ref();
             if (el) {
-                el.value = value || this.pendingValue || this.selectedChoice()?.label || "";
+                el.value =
+                    value ||
+                    this.pendingValue ||
+                    (this.props.fillSearchWithSelection && this.selectedChoice()?.label) ||
+                    "";
             }
         }
     }
@@ -247,7 +255,8 @@ export class SelectMenu extends Component {
                 "my-0": this.displayInputInToggler,
                 o_select_menu_menu: true,
                 o_select_menu_multi_select: this.props.multiSelect,
-                "p-0": true,
+                "p-0": !this.isBottomSheet,
+                "py-3": this.isBottomSheet,
                 "overflow-hidden": true,
                 "d-flex": true,
                 "flex-column": true,
@@ -378,8 +387,12 @@ export class SelectMenu extends Component {
             }
         } else if (!this.selectedChoice() || this.selectedChoice().value !== value) {
             this.props.onSelect(value);
-            if (this.state.choices && this.state.choices.length) {
-                this.updateInputValue(this.state.choices.find((c) => c.value === value).label);
+            const choice = [
+                ...this.props.choices,
+                ...this.props.groups.flatMap((g) => g.choices || []),
+            ].find((c) => c.value === value);
+            if (choice) {
+                this.updateInputValue(choice.label);
             }
         }
         this.clearInputValue();

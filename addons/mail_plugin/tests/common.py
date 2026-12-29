@@ -30,10 +30,11 @@ def mock_auth_method_outlook(login):
 
 
 class TestMailPluginControllerCommon(HttpCase):
-    def setUp(self):
-        super(TestMailPluginControllerCommon, self).setUp()
-        self.user_test = mail_new_test_user(
-            self.env,
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.user_test = mail_new_test_user(
+            cls.env,
             login="employee",
             groups="base.group_user,base.group_partner_manager",
         )

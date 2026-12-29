@@ -1,4 +1,4 @@
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { fillShrunkPhrasingParent } from "@html_editor/utils/dom";
 import { closestElement, descendants, selectElements } from "@html_editor/utils/dom_traversal";
 import { parseHTML } from "@html_editor/utils/html";
@@ -7,18 +7,12 @@ import { htmlEscape } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { closestBlock } from "@html_editor/utils/blocks";
 import { isEmptyBlock, isParagraphRelatedElement } from "../utils/dom_info";
-import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
-
-/**
- * @typedef { Object } BannerShared
- * @property { BannerPlugin['insertBanner'] } insertBanner
- */
 
 export class BannerPlugin extends Plugin {
     static id = "banner";
     // sanitize plugin is required to handle `contenteditable` attribute.
     static dependencies = ["baseContainer", "history", "dom", "emoji", "selection", "sanitize"];
-    static shared = ["insertBanner"];
+    static shared = shared(["insertBanner"]);
     /** @type {import("plugins").EditorResources} */
     resources = {
         user_commands: [
@@ -106,7 +100,7 @@ export class BannerPlugin extends Plugin {
         ],
         is_banner_command_available_predicates: (selection, bannerType) => {
             if (
-                !isHtmlContentSupported(selection) ||
+                !this.dependencies.dom.supportsHtmlContent(selection) ||
                 closestElement(selection.anchorNode, `.o_editor_banner.alert-${bannerType}`)
             ) {
                 return false;
@@ -135,16 +129,14 @@ export class BannerPlugin extends Plugin {
                 categoryId: "banner",
             },
         ],
-        should_show_power_buttons_predicates: ({ anchorNode }) => {
-            if (closestElement(anchorNode, ".o_editor_banner")) {
-                return false;
-            }
-        },
+        properties: [
+            { predicate: (node) => closestElement(node, ".o_editor_banner"), powerButtons: false },
+            { predicate: ".o_editor_banner *", movable: false },
+        ],
         normalize_processors: withSequence(
             5, // before tabs are aligned
             this.handle_monospace_tab_to_spaces.bind(this)
         ),
-        move_node_blacklist_selectors: ".o_editor_banner *",
         move_node_whitelist_selectors: ".o_editor_banner",
 
         /** Overrides */

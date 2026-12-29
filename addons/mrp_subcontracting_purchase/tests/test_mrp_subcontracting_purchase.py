@@ -8,7 +8,7 @@ from freezegun import freeze_time
 
 from odoo import Command
 from odoo.fields import Date
-from odoo.tests import Form, tagged
+from odoo.tests import Form, tagged, new_test_user
 
 from odoo.addons.mrp_subcontracting_account.tests.test_subcontracting_account import TestAccountSubcontractingFlows
 
@@ -93,6 +93,12 @@ class MrpSubcontractingPurchaseTest(TestAccountSubcontractingFlows):
                 'product_qty': 1,
             })],
         })
+        self.stock_price_diff_acc_id = self.env['account.account'].sudo().create({
+            'name': 'default_account_stock_price_diff',
+            'code': 'STOCKDIFF',
+            'account_type': 'asset_current',
+            })
+        self.category_standard_auto.property_price_difference_account_id = self.stock_price_diff_acc_id
 
     def test_bom_overview_availability(self):
         # Create routes for components and the main product
@@ -145,6 +151,7 @@ class MrpSubcontractingPurchaseTest(TestAccountSubcontractingFlows):
         Test the source PO smart button both when the Resupply subcontractor rule is MTO and MTSO
         """
         resupply_sub_on_order_route = self.env['stock.route'].search([('name', '=', 'Resupply Subcontractor on Order')])
+        resupply_sub_on_order_route.product_selectable = True
         (self.comp1 + self.comp2).write({'route_ids': [Command.link(resupply_sub_on_order_route.id)]})
 
         # Create 2 subcontracted PO's, one to be resupplied in MTO the other in MTSO
@@ -170,6 +177,114 @@ class MrpSubcontractingPurchaseTest(TestAccountSubcontractingFlows):
             action2 = picking.action_view_subcontracting_source_purchase()
             po_action2 = self.env[action2['res_model']].browse(action2['res_id'])
             self.assertEqual(po_action2, po)
+
+    def test_mixed_mto_subcontracting_source_button(self):
+        """
+        Test the PO/Picking link when a regular and a subcontracted
+        PO are generated to fulfill the component demand of a common MO
+        """
+        mto_route = self.env.ref('stock.route_warehouse0_mto')
+        mto_route.active = True
+        resupply_route = self.env.ref('mrp_subcontracting.route_resupply_subcontractor_mto')
+        resupply_route.product_selectable = True
+
+        final_product, regular_product, subcontracted_product, component = self.env['product.product'].create([{
+            'name': 'Final Product',
+            'is_storable': True,
+        }, {
+            'name': 'Regular Product',
+            'is_storable': True,
+            'route_ids': mto_route.ids,
+        }, {
+            'name': 'Subcontracted Product',
+            'is_storable': True,
+            'route_ids': mto_route.ids,
+        }, {
+            'name': 'Component',
+            'is_storable': True,
+            'route_ids': resupply_route.ids,
+        }])
+
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)])
+        self.env['stock.quant']._update_available_quantity(component, warehouse.lot_stock_id, 10)
+
+        self.env['product.supplierinfo'].create([{
+            'partner_id': self.vendor.id,
+            'product_tmpl_id': regular_product.product_tmpl_id.id,
+        }, {
+            'partner_id': self.subcontractor_partner1.id,
+            'product_tmpl_id': subcontracted_product.product_tmpl_id.id,
+        }])
+
+        self.env['mrp.bom'].create([{
+            'product_tmpl_id': final_product.product_tmpl_id.id,
+            'type': 'normal',
+            'bom_line_ids': [
+                Command.create({'product_id': regular_product.id, 'product_qty': 1.0}),
+                Command.create({'product_id': subcontracted_product.id, 'product_qty': 1.0}),
+            ],
+        }, {
+            'product_tmpl_id': subcontracted_product.product_tmpl_id.id,
+            'type': 'subcontract',
+            'subcontractor_ids': [Command.link(self.subcontractor_partner1.id)],
+            'bom_line_ids': [
+                Command.create({'product_id': component.id, 'product_qty': 1.0})
+            ],
+        }])
+
+        mo = self.env['mrp.production'].create({
+            'product_id': final_product.id,
+            'product_qty': 1.0,
+        })
+        mo.action_confirm()
+
+        purchase_orders = mo.move_raw_ids.created_purchase_line_ids.order_id
+        self.assertEqual(len(purchase_orders), 2)
+        purchase_orders.button_confirm()
+
+        regular_po = purchase_orders.filtered(lambda po: po.partner_id == self.vendor)
+        subcontracted_po = purchase_orders.filtered(lambda po: po.partner_id == self.subcontractor_partner1)
+
+        regular_receipt = regular_po.picking_ids
+        subcontract_receipt = subcontracted_po.picking_ids
+        action = subcontracted_po.action_view_subcontracting_resupply()
+        resupply_picking = self.env[action['res_model']].browse(action['res_id'])
+
+        # The regular and subcontracted product receipts should have 0 source POs
+        # The resupply product picking (component) should should have 1
+        self.assertRecordValues(regular_receipt | subcontract_receipt | resupply_picking, [
+            {'subcontracting_source_purchase_count': 0},
+            {'subcontracting_source_purchase_count': 0},
+            {'subcontracting_source_purchase_count': 1},
+        ])
+
+        action = resupply_picking.action_view_subcontracting_source_purchase()
+        self.assertEqual(self.env[action['res_model']].browse(action['res_id']), subcontracted_po)
+
+    def test_subcontracted_component_resupply_smart_link(self):
+        """ Two-level subcontracting, both subcontractors on the shared subcontracting location:
+        finished (subcontractor_partner1)
+            comp2 (vendor)
+                comp2comp
+        Receiving the finished product before any resupply should not remove the resupply of the
+        comp2 PO, and receiving comp2 should still produce it.
+        """
+        self.warehouse.route_ids = [Command.link(self.env.ref('mrp_subcontracting.route_resupply_subcontractor_mto').id)]
+        self.comp2_bom.write({'type': 'subcontract', 'subcontractor_ids': [Command.link(self.vendor.id)]})
+        po_comp2, po_finished = self.env['purchase.order'].create([{
+            'partner_id': partner.id,
+            'order_line': [Command.create({'product_id': product.id, 'product_qty': 1})],
+        } for partner, product in [(self.vendor, self.comp2), (self.subcontractor_partner1, self.finished)]])
+        (po_comp2 | po_finished).button_confirm()
+        comp2_mo = self.env['mrp.production'].search([('bom_id', '=', self.comp2_bom.id)])
+
+        po_finished.picking_ids.button_validate()
+        self.assertEqual(po_finished.picking_ids.state, 'done')
+        self.assertEqual(po_comp2.subcontracting_resupply_picking_count, 1)
+
+        po_comp2.picking_ids.button_validate()
+        self.assertEqual(po_comp2.picking_ids.state, 'done')
+        self.assertEqual(comp2_mo.state, 'done')
 
     def test_decrease_qty(self):
         """ Tests when a PO for a subcontracted product has its qty decreased after confirmation
@@ -217,6 +332,44 @@ class MrpSubcontractingPurchaseTest(TestAccountSubcontractingFlows):
         receipt.button_validate()
         self.assertEqual(receipt.state, 'done')
         self.assertEqual(sub_mos.state, 'done')
+
+    def test_multilevel_subcontracting_manufacturing_chain(self):
+        """ Check that the resupply pickings of different subcontractors sharing the same reference don't merge.
+        Finished (Subcontracting - subcontractor_partner1)
+            --> Comp 1
+            --> Comp 2 (MTO, Subcontracting - vendor)
+                    -> Comp2comp
+        """
+        self.warehouse.route_ids = [Command.link(self.env.ref('mrp_subcontracting.route_resupply_subcontractor_mto').id)]
+        self.comp2_bom.write({
+            'type': 'subcontract',
+            'subcontractor_ids': [Command.set(self.vendor.ids)],
+        })
+        mto_route = self.env.ref('stock.route_warehouse0_mto')
+        mto_route.active = True
+        self.comp2.write({
+            'route_ids': [Command.link(mto_route.id)],
+            'seller_ids': [Command.create({'partner_id': self.vendor.id})],
+        })
+        po = self.env['purchase.order'].create({
+            'partner_id': self.subcontractor_partner1.id,
+            'order_line': [Command.create({'product_id': self.finished.id, 'product_qty': 1.0})],
+        })
+
+        po.button_confirm()
+        resupply_finished = po._get_subcontracting_resupplies()
+        self.assertRecordValues(resupply_finished, [{'partner_id': self.subcontractor_partner1.commercial_partner_id.id}])
+        self.assertEqual(resupply_finished.move_ids.product_id, self.comp1 | self.comp2)
+
+        comp2_po = self.env['purchase.order'].search([('partner_id', '=', self.vendor.id)])
+        self.assertEqual(comp2_po.order_line.product_id, self.comp2)
+
+        comp2_po.button_confirm()
+        resupply_comp2 = comp2_po._get_subcontracting_resupplies()
+        self.assertRecordValues(resupply_finished, [{'partner_id': self.subcontractor_partner1.commercial_partner_id.id}])
+        self.assertEqual(resupply_finished.move_ids.product_id, self.comp1 | self.comp2)
+        self.assertRecordValues(resupply_comp2, [{'partner_id': self.vendor.id}])
+        self.assertEqual(resupply_comp2.move_ids.product_id, self.comp2comp)
 
     def test_purchase_and_return01(self):
         """
@@ -290,6 +443,33 @@ class MrpSubcontractingPurchaseTest(TestAccountSubcontractingFlows):
 
         self.assertEqual(self.finished2.qty_available, 7.0)
         self.assertEqual(po.order_line.qty_received, 10.0)
+
+    def test_purchase_receipt_uses_partner_subcontracting_location(self):
+        """
+        When the subcontractor partner has its own subcontracting location,
+        the receipt move for a subcontracted product bought through a PO should
+        take that location as its source.
+        """
+        partner_subcontract_location = self.env['stock.location'].create({
+            'name': 'Specific partner location',
+            'location_id': self.company.subcontracting_location_id.id,
+            'usage': 'internal',
+            'company_id': self.company.id,
+        })
+        self.subcontractor_partner1.property_stock_subcontractor = partner_subcontract_location.id
+
+        po = self.env['purchase.order'].create({
+            'partner_id': self.subcontractor_partner1.id,
+            'order_line': [Command.create({
+                'name': self.finished2.name,
+                'product_id': self.finished2.id,
+                'product_uom_qty': 10,
+                'uom_id': self.finished2.uom_id.id,
+                'price_unit': 1,
+            })],
+        })
+        po.button_confirm()
+        self.assertEqual(po.picking_ids.move_ids.location_id, partner_subcontract_location)
 
     def test_subcontracting_purchase_bill(self):
         (self.comp1 | self.comp2 | self.finished).categ_id = self.category_fifo_auto
@@ -386,12 +566,7 @@ class MrpSubcontractingPurchaseTest(TestAccountSubcontractingFlows):
         """
         (self.comp1 | self.comp2 | self.finished).categ_id = self.category_standard_auto
 
-        stock_price_diff_acc_id = self.env['account.account'].sudo().create({
-            'name': 'default_account_stock_price_diff',
-            'code': 'STOCKDIFF',
-            'account_type': 'asset_current',
-        })
-        self.finished.categ_id.property_price_difference_account_id = stock_price_diff_acc_id
+        self.finished.categ_id.property_price_difference_account_id = self.stock_price_diff_acc_id
 
         self.comp1.standard_price = 10.0
         self.comp2.standard_price = 20.0
@@ -426,7 +601,7 @@ class MrpSubcontractingPurchaseTest(TestAccountSubcontractingFlows):
         invoice.action_post()
 
         # price diff line should be 50 - 100 + 10 + 20
-        price_diff_line = invoice.line_ids.filtered(lambda m: m.account_id == stock_price_diff_acc_id)
+        price_diff_line = invoice.line_ids.filtered(lambda m: m.account_id == self.stock_price_diff_acc_id)
         self.assertEqual(price_diff_line.credit, 20)
 
     def test_subcontracting_multi_currency_price_diff(self):
@@ -442,12 +617,7 @@ class MrpSubcontractingPurchaseTest(TestAccountSubcontractingFlows):
         product_category_all.property_valuation = 'real_time'
         self._setup_category_stock_journals()
 
-        stock_price_diff_acc_id = self.env['account.account'].create({
-            'name': 'default_account_stock_price_diff',
-            'code': 'STOCKDIFF',
-            'account_type': 'asset_current',
-        })
-        product_category_all.property_price_difference_account_id = stock_price_diff_acc_id
+        product_category_all.property_price_difference_account_id = self.stock_price_diff_acc_id
 
         self.comp1.standard_price = 10.0
         self.comp2.standard_price = 20.0
@@ -491,7 +661,43 @@ class MrpSubcontractingPurchaseTest(TestAccountSubcontractingFlows):
         invoice.action_post()
 
         # price diff line should be 100 - 60 - 10 - 20
-        price_diff_line = invoice.line_ids.filtered(lambda m: m.account_id == stock_price_diff_acc_id)
+        price_diff_line = invoice.line_ids.filtered(lambda m: m.account_id == self.stock_price_diff_acc_id)
+        self.assertEqual(price_diff_line.credit, 10)
+
+    def test_subcontracting_price_diff_billing_user(self):
+        """ Ensure a user with billing rights only can post the bill of a subcontracted
+            product using the standard cost method
+        """
+        self.finished.categ_id.property_price_difference_account_id = self.stock_price_diff_acc_id
+        self.comp1.standard_price = 10.0
+        self.comp2.standard_price = 20.0
+        self.finished.standard_price = 100
+        self.finished.categ_id = self.category_standard_auto
+
+        po_form = Form(self.env['purchase.order'])
+        po_form.partner_id = self.subcontractor_partner1
+        with po_form.order_line.new() as po_line:
+            po_line.product_id = self.finished
+            po_line.product_qty = 1
+            po_line.price_unit = 60
+        po = po_form.save()
+        po.button_confirm()
+
+        action = po.action_view_picking()
+        final_picking = self.env[action['res_model']].browse(action['res_id'])
+        final_picking.move_ids.quantity = 1
+        final_picking.move_ids.picked = True
+        final_picking.button_validate()
+
+        action = po.action_create_invoice()
+        invoice = self.env['account.move'].browse(action['res_id'])
+        invoice.invoice_date = Date.today()
+
+        billing_user = new_test_user(self.env, login='billing_user', groups='base.group_user,account.group_account_invoice')
+        invoice.with_user(billing_user).action_post()
+
+        # price diff line should be 100 - 60 - 10 - 20
+        price_diff_line = invoice.line_ids.filtered(lambda m: m.account_id == self.stock_price_diff_acc_id)
         self.assertEqual(price_diff_line.credit, 10)
 
     def test_subcontract_product_price_change(self):
@@ -675,15 +881,10 @@ class MrpSubcontractingPurchaseTest(TestAccountSubcontractingFlows):
 
     def test_resupply_order_buy_mto(self):
         """ Test a subcontract component can has resupply on order + buy + mto route"""
-        mto_route = self.env.ref('stock.route_warehouse0_mto')
-        mto_route.active = True
-        resupply_sub_on_order_route = self.env['stock.route'].search([('name', '=', 'Resupply Subcontractor on Order')])
+        self.route_mto.active = True
         self.comp2.bom_ids.unlink()
-        (mto_route + resupply_sub_on_order_route).product_selectable = True
         (self.comp1 | self.comp2).write({
-             'route_ids': [
-                Command.link(resupply_sub_on_order_route.id),
-                Command.link(mto_route.id)],
+             'route_ids': [Command.link(self.route_mto.id)],
              'seller_ids': [Command.create({
                  'partner_id': self.vendor.id,
              })],
@@ -782,17 +983,15 @@ class MrpSubcontractingPurchaseTest(TestAccountSubcontractingFlows):
         subcontract_mo_move.move_dest_ids = po.picking_ids.move_ids
         self.assertEqual(len(subcontract_mo_move.move_dest_ids), 2)
 
-        self.assertEqual(subcontract_mo_move._get_value_from_account_move(1).get('value'), 20.0)
+        quantity = subcontract_mo_move._get_valued_qty()
+        self.assertEqual(subcontract_mo_move._get_value_from_account_move(quantity).get('value'), 20.0)
 
     def test_update_qty_purchased_with_subcontracted_product(self):
         """
         Test That we can update the quantity of a purchase order line with a subcontracted product
         """
-        mto_route = self.env.ref('stock.route_warehouse0_mto')
-        mto_route.active = True
-        mto_route.product_selectable = True
         self.comp2.bom_ids.unlink()
-        self.finished.route_ids = mto_route.ids
+        self._use_route_mto(self.finished)
         self.env['product.supplierinfo'].create({
             'product_id': self.finished.id,
             'partner_id': self.vendor.id,
@@ -822,6 +1021,39 @@ class MrpSubcontractingPurchaseTest(TestAccountSubcontractingFlows):
         self.assertEqual(picking.backorder_ids.state, 'cancel')
         po.order_line.product_qty = 2.0
         self.assertEqual(po.order_line.product_qty, 2.0)
+
+    def test_increase_qty_purchased_on_po_with_subcontracted_product(self):
+        """
+        Test that when we increase the qty purchased on a purchase order,
+        it should create a new picking and a new subcontracting mo.
+        Also test that when we modify the quantity of the new MO, it only impacts
+        its related moves.
+        """
+        po = self.env['purchase.order'].create({
+            'partner_id': self.subcontractor_partner1.id,
+            'order_line': [Command.create({
+                'product_id': self.finished.id,
+                'product_qty': 2,
+            })],
+        })
+        po.button_confirm()
+
+        self.assertEqual(len(po.picking_ids), 1)
+        mo = po.picking_ids.move_ids.move_orig_ids.production_id
+        po.picking_ids.button_validate()
+        po.order_line.product_qty = 5
+        self.assertEqual(len(po.picking_ids), 2)
+        self.assertEqual(po.picking_ids[0].move_ids.move_orig_ids.production_id, mo)
+        self.assertEqual(len(po.picking_ids[1].move_ids.move_orig_ids), 1)
+        self.assertNotEqual(po.picking_ids[1].move_ids.move_orig_ids.production_id, mo)
+        # change the quantity of the new mo and check it doesn't affect the first mo and picking
+        new_mo = po.picking_ids[1].move_ids[0].move_orig_ids.production_id
+        self.env['change.production.qty'].create({'mo_id': new_mo.id, 'product_qty': 5}).change_prod_qty()
+        new_mo.qty_producing = 5
+        new_mo.button_mark_done()
+        self.assertEqual(po.picking_ids[0].move_ids[0].move_orig_ids.production_id.product_qty, 2)
+        self.assertEqual(po.picking_ids[0].move_ids.move_line_ids.quantity, 2)
+        self.assertEqual(po.picking_ids[1].move_ids[0].move_orig_ids.move_line_ids[0].quantity, 5)
 
     def test_mrp_report_bom_structure_subcontracting_quantities(self):
         """Testing quantities and availablility states in subcontracted BoM report
@@ -1184,7 +1416,6 @@ class MrpSubcontractingPurchaseTest(TestAccountSubcontractingFlows):
     def test_replenish_with_subcontracting_bom(self):
         """ Checks that a subcontracting bom cannot trigger a 'Manufacture' replenish.
         """
-        self.warehouse.route_ids.filtered(lambda r: r.get_external_id()).product_selectable = False
         self.assertEqual(self.finished.bom_ids.type, 'subcontract')
         replenish_wizard = self.env['product.replenish'].with_context(default_product_tmpl_id=self.finished.product_tmpl_id.id).create({
             'product_id': self.finished.id,
@@ -1200,6 +1431,7 @@ class MrpSubcontractingPurchaseTest(TestAccountSubcontractingFlows):
         """
         resupply_product = self.comp3
         resupply_sub_on_order_route = self.env['stock.route'].search([('name', '=', 'Resupply Subcontractor on Order')], limit=1)
+        resupply_sub_on_order_route.product_selectable = True
         resupply_product.route_ids = [Command.link(resupply_sub_on_order_route.id)]
         self.finished2.seller_ids = [Command.create({
             'partner_id': self.subcontractor_partner1.id,

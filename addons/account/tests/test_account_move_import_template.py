@@ -4,9 +4,10 @@ from odoo.tests import TransactionCase, tagged
 @tagged("post_install", "-at_install")
 class TestAccountMoveImportTemplate(TransactionCase):
 
-    def setUp(self):
-        super().setUp()
-        self.AccountMove = self.env['account.move']
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.AccountMove = cls.env['account.move']
 
     def fetch_template_for_type(self, move_type):
         return self.AccountMove.with_context(default_move_type=move_type).get_import_templates()

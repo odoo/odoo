@@ -4,6 +4,7 @@ from freezegun import freeze_time
 
 from odoo import Command
 from odoo.addons.l10n_it_edi_doi.tests.common import TestItEdiDoi
+from odoo.exceptions import ValidationError
 from odoo.tests import tagged, Form
 
 
@@ -362,8 +363,8 @@ class TestItEdiDoiRemaining(TestItEdiDoi):
                    'active_id': order.id,
                    'default_journal_id': self.company_data_2['default_journal_sale'].id,
                }).create({
-                   'advance_payment_method': 'percentage',
-                   'amount': 50,
+                   'advance_payment_method': 'downpayment',
+                   'percentage': 0.50,
                }).create_invoices()
 
         invoice = order.invoice_ids[0]
@@ -526,3 +527,34 @@ class TestItEdiDoiRemaining(TestItEdiDoi):
             'not_yet_invoiced': 2000.0,
             'remaining': -11000.0,
         }])
+
+    def test_sale_order_cancelled_no_warning(self):
+        declaration = self.declaration_1000
+        order = self._create_sale_order_doi(declaration, [
+            Command.create({
+                'name': 'declaration line',
+                'product_id': self.product_1.id,
+                'price_unit': 2000.0,
+                'tax_ids': [Command.set(declaration.company_id.l10n_it_edi_doi_tax_id.ids)],
+            }),
+        ])
+        self.assertTrue(order.l10n_it_edi_doi_warning)
+
+        order._action_cancel()
+        self.assertEqual(order.state, 'cancel')
+        self.assertEqual(order.l10n_it_edi_doi_warning, '')
+
+    def test_sale_order_declaration_checked_in_batch(self):
+        """
+        The declaration of an order has to be checked even if an order
+        without declaration comes before it in the same batch.
+        """
+        order_vals = self.get_sale_order_vals(self.declaration_1000, [])
+        order_without_declaration_vals = {**order_vals, 'l10n_it_edi_doi_id': False}
+        # The declaration belongs to another partner, so it is not valid for this order
+        invalid_order_vals = {**order_vals, 'partner_id': self.italian_partner_b.id}
+
+        with self.assertRaises(ValidationError):
+            self.env['sale.order'].create([invalid_order_vals])
+        with self.assertRaises(ValidationError):
+            self.env['sale.order'].create([order_without_declaration_vals, invalid_order_vals])

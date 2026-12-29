@@ -22,12 +22,13 @@ except ImportError:
 @tagged('at_install', '-post_install')  # LEGACY at_install
 class TestCalendar(SavepointCaseWithUserDemo):
 
-    def setUp(self):
-        super(TestCalendar, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.CalendarEvent = self.env['calendar.event']
+        cls.CalendarEvent = cls.env['calendar.event']
         # In Order to test calendar, I will first create One Simple Event with real data
-        self.event_tech_presentation = self.CalendarEvent.create({
+        cls.event_tech_presentation = cls.CalendarEvent.create({
             'privacy': 'private',
             'start': '2011-04-30 16:00:00',
             'stop': '2011-04-30 18:30:00',
@@ -355,7 +356,7 @@ class TestCalendar(SavepointCaseWithUserDemo):
     def test_meeting_creation_from_partner_form(self):
         """ When going from a partner to the Calendar and adding a meeting, both current user and partner
          should be attendees of the event """
-        calendar_action = self.partner_demo.schedule_meeting()
+        calendar_action = self.partner_demo.action_schedule_meeting()
         event = self.env['calendar.event'].with_context(calendar_action['context']).create({
             'name': 'Super Meeting',
             'start': datetime(2020, 12, 13, 17),

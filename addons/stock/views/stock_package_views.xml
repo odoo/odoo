@@ -46,6 +46,18 @@
                             <field name="parent_package_id" domain="[('id', '!=', id), '|', ('location_id', '=', location_id), ('location_id', '=', False)]" widget="package_m2o" context="{'show_src_package': 1}"/>
                         </group>
                         <group>
+                            <label for="shipping_weight"/>
+                            <div class="o_row" name="Shipping Weight">
+                                <field name="shipping_weight" class="oe_inline"/>
+                                <span><field name="weight_uom_name"/></span>
+                                <span class="text-muted">(computed: <field name="weight" class="oe_inline" nolabel="1"/></span><span class="text-muted"><field name="weight_uom_name" nolabel="1" class="oe_inline"/>)</span>
+                            </div>
+                            <label for="shipping_volume"/>
+                            <div class="o_row" name="Shipping Volume">
+                                <field name="shipping_volume" class="oe_inline"/>
+                                <span><field name="volume_uom_name"/></span>
+                                <span class="text-muted">(computed: <field name="volume" class="oe_inline" nolabel="1"/></span><span class="text-muted"><field name="volume_uom_name" nolabel="1" class="oe_inline"/>)</span>
+                            </div>
                             <field name='company_id' groups="base.group_multi_company"/>
                             <field name="pack_date"/>
                         </group>
@@ -98,7 +110,7 @@
         <field name="arch" type="xml">
             <list create="0" editable="bottom" js_class="stock_add_package_list_view" open_form_view="1">
                 <header>
-                    <button class="btn-primary" name="action_put_in_pack" type="object" string="Put in Pack"/>
+                    <button class="btn-primary" name="action_put_in_pack" type="object" context="{'confirm_pack_in_pack': True}" string="Put in Pack"/>
                     <button class="btn-secondary" name="action_remove_package" type="object" string="Remove"/>
                 </header>
                 <field name="name" string="Package"/>
@@ -162,4 +174,23 @@
     </record>
 
     <menuitem id="menu_package" name="Packages" parent="menu_stock_inventory_control" action="action_package_view" groups="stock.group_tracking_lot" sequence="102"/>
+    <record id="action_print_package_label_pdf" model="ir.actions.server">
+        <field name="name">Package Barcode (PDF)</field>
+        <field name="model_id" ref="stock.model_stock_package"/>
+        <field name="binding_model_id" ref="stock.model_stock_package"/>
+        <field name="binding_view_types">list,kanban,form</field>
+        <field name="binding_type">report</field>
+        <field name="state">code</field>
+        <field name="code">action = env['stock.package.label.layout']._process_package_labels(records, 'pdf')</field>
+    </record>
+
+    <record id="action_print_package_label_zpl" model="ir.actions.server">
+        <field name="name">Package Barcode (ZPL)</field>
+        <field name="model_id" ref="stock.model_stock_package"/>
+        <field name="binding_model_id" ref="stock.model_stock_package"/>
+        <field name="binding_view_types">list,kanban,form</field>
+        <field name="binding_type">report</field>
+        <field name="state">code</field>
+        <field name="code">action = env['stock.package.label.layout']._process_package_labels(records, 'zpl')</field>
+    </record>
 </odoo>

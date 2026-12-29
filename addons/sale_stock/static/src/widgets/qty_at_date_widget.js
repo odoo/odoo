@@ -3,18 +3,18 @@ import { localization } from "@web/core/l10n/localization";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { usePopover } from "@web/core/popover/popover_hook";
-import { Component, computed } from "@odoo/owl";
+import { Component, computed, t, useProps } from "@odoo/owl";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
 import { roundPrecision } from "@web/core/utils/numbers";
 import { _t } from "@web/core/l10n/translation";
 
 export class QtyAtDatePopover extends Component {
     static template = "sale_stock.QtyAtDatePopover";
-    static props = {
-        record: Object,
-        calcData: Object,
-        close: Function,
-    };
+    props = useProps({
+        record: t.object(),
+        calcData: t.object(),
+        close: t.function(),
+    });
     setup() {
         this.actionService = useService("action");
     }
@@ -44,7 +44,7 @@ export class QtyAtDatePopover extends Component {
 export class QtyAtDateWidget extends Component {
     static components = { Popover: QtyAtDatePopover };
     static template = "sale_stock.QtyAtDate";
-    static props = {...standardWidgetProps};
+    props = useProps(standardWidgetProps);
 
     calcData = computed(() => this.initCalcData());
 
@@ -62,6 +62,7 @@ export class QtyAtDateWidget extends Component {
             if (data.state === 'sale') {
                 calcData.will_be_fulfilled = data.free_qty_today >= data.qty_to_deliver;
             } else {
+                calcData.hasAvailableStock = data.free_qty_today >= data.qty_to_deliver;
                 calcData.will_be_fulfilled = data.virtual_available_at_date >= data.qty_to_deliver;
             }
             calcData.will_be_late = data.forecast_expected_date && data.forecast_expected_date > data.scheduled_date;
@@ -79,12 +80,12 @@ export class QtyAtDateWidget extends Component {
     async calcDataForDisplay(calcData) {
         const { data } = this.props.record;
         let lineUom;
-        if (data.product_uom_id?.[0]) {
-            lineUom = (await this.orm.read("uom.uom", [data.product_uom_id[0]], ["factor"]))[0];
+        if (data.product_uom_id?.id) {
+            lineUom = (await this.orm.read("uom.uom", [data.product_uom_id.id], ["factor"]))[0];
         }
         let lineProduct;
-        if (data.product_id?.[0]) {
-            lineProduct = await this.orm.searchRead("product.product", [["id", "=", data.product_id[0]]], ["uom_id"]);
+        if (data.product_id?.id) {
+            lineProduct = await this.orm.searchRead("product.product", [["id", "=", data.product_id.id]], ["uom_id"]);
         }
         let productUom;
         if (lineProduct?.[0]?.uom_id?.[0]) {
@@ -94,6 +95,7 @@ export class QtyAtDateWidget extends Component {
             calcData.product_uom_virtual_available_at_date = roundPrecision(data.virtual_available_at_date * lineUom.factor / productUom.factor, 1);
             calcData.product_uom_free_qty_today = roundPrecision(data.free_qty_today * lineUom.factor / productUom.factor, 1);
             calcData.product_uom_name = productUom.name;
+            calcData.product_uom_id = productUom.id;
         }
     }
 

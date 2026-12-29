@@ -5,7 +5,7 @@ from odoo.exceptions import UserError
 from odoo.addons.mail.models.mail_mail import MailDeliveryException
 from odoo.addons.mail.tests.common import MailCommon
 from odoo.tests.common import tagged, HttpCase
-from werkzeug.urls import url_parse
+from urllib.parse import urlsplit, parse_qs
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
@@ -14,11 +14,8 @@ class TestResetPassword(HttpCase, MailCommon):
     @classmethod
     def setUpClass(cls):
         super(TestResetPassword, cls).setUpClass()
-        cls.test_user = cls.env['res.users'].create({
-            'login': 'test',
-            'name': 'The King',
-            'email': 'noop@example.com',
-        })
+        cls.test_user = cls.env.ref('base.test_user')
+        cls.test_user.email = 'noop@example.com'
 
     def test_reset_password(self):
         """
@@ -27,13 +24,39 @@ class TestResetPassword(HttpCase, MailCommon):
             'signup_email' is used in the web controller (web_auth_reset_password) to detect this behaviour
         """
 
-        self.assertEqual(self.test_user.email, url_parse(self.test_user.with_context(create_user=True).partner_id._get_signup_url()).decode_query()["signup_email"], "query must contain 'signup_email'")
+        self.assertEqual([self.test_user.email], parse_qs(urlsplit(self.test_user.with_context(create_user=True).partner_id._get_signup_url()).query)["signup_email"], "query must contain 'signup_email'")
 
         # Invalidate signup_url to skip signup process
         self.env.invalidate_all()
         self.test_user.action_reset_password()
 
-        self.assertNotIn("signup_email", url_parse(self.test_user.partner_id._get_signup_url()).decode_query(), "query should not contain 'signup_email'")
+        self.assertNotIn("signup_email", parse_qs(urlsplit(self.test_user.partner_id._get_signup_url()).query), "query should not contain 'signup_email'")
+
+    def test_login_and_reset_password_with_trailing_white_space(self):
+        """
+            Test that a user record is still found when the login or the email is passed with trailing white space during a login or a reset password
+        """
+
+        self.test_user.password = 'test_password'
+        self.env['ir.config_parameter'].sudo().set_bool('auth_signup.reset_password', True)
+        self.authenticate(None, None)
+
+        # Reset Password test
+        with self.mock_mail_gateway():
+            self.url_open('/web/reset_password', data={
+                'login': 'test   ',
+                'csrf_token': self.csrf_token(),
+            })
+        self.assertEqual(len(self._mails), 1)
+        self.assertIn(self.test_user.email, self._mails[0]['email_to'][0])
+
+        # Login test
+        response = self.url_open('/web/login', data={
+            'login': '   test',
+            'password': 'test_password',
+            'csrf_token': self.csrf_token(),
+        }, allow_redirects=False)
+        self.assertEqual(response.status_code, 303)
 
     @patch('odoo.addons.mail.models.mail_mail.MailMail.send')
     def test_reset_password_mail_server_error(self, mock_send):

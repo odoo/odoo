@@ -15,7 +15,7 @@ class TestMrpCommon(TestStockCommon):
     _test_user_name = 'Test MRP/Stock User'
 
     @classmethod
-    def generate_mo(cls, tracking_final='none', tracking_base_1='none', tracking_base_2='none', qty_final=5, qty_base_1=4, qty_base_2=1, picking_type_id=False):
+    def generate_mo(cls, tracking_final=False, tracking_base_1=False, tracking_base_2=False, qty_final=5, qty_base_1=4, qty_base_2=1, picking_type_id=False):
         """ This function generate a manufacturing order with one final
         product and two consumed product. Arguments allows to choose
         the tracking/qty for each different products. It returns the
@@ -274,10 +274,22 @@ class TestMrpCommon(TestStockCommon):
             }
         )
 
+    def all_calendars(self):
+        """Return every working schedule, as an administrator of all companies.
+
+        Working schedules are master-data, and some of them are used by
+        employees of companies the test user has no access to, which `hr`
+        forbids editing.
+        """
+        Company = self.env['res.company'].sudo()
+        return self.env['resource.calendar'].sudo().with_context(
+            allowed_company_ids=Company.search([]).ids,
+        ).search([])
+
     def full_availability(self):
         """set full availability for all calendars"""
         # setup master-data: resource.calendar edits require HR/system rights
-        calendar = self.env['resource.calendar'].sudo().search([])
+        calendar = self.all_calendars()
         calendar.write({'attendance_ids': [(5, 0, 0)]})
         calendar.write({'attendance_ids': [
             (0, 0, {'dayofweek': '0', 'hour_from': 0, 'hour_to': 24}),

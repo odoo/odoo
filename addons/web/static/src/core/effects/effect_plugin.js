@@ -19,7 +19,7 @@ const effectRegistry = registry.category("effects");
  * disabled, displays the message in a notification.
  *
  * @param {Object} [params={}]
- * @param {string} [params.message="Well Done!"]
+ * @param {TranslatedString} [params.message="Well Done!"]
  *    The message in the notice the rainbowman holds or the content of the notification if effects are disabled
  *    Can be a simple a string
  *    Can be a string representation of html (prefer component if you want interactions in the DOM)
@@ -66,10 +66,8 @@ effectRegistry.add("rainbow_man", rainbowMan);
 // -----------------------------------------------------------------------------
 
 export class EffectPlugin extends Plugin {
-    /** @private */
-    overlay = usePlugin(OverlayPlugin);
-    /** @private */
-    scope = useScope();
+    #overlay = usePlugin(OverlayPlugin);
+    #scope = useScope();
 
     /**
      * @param {Object} [params] various params depending on the type of effect
@@ -78,9 +76,9 @@ export class EffectPlugin extends Plugin {
     add(params = {}) {
         const type = params.type || "rainbow_man";
         const effect = effectRegistry.get(type);
-        const { Component, props } = this.scope.run(() => effect(params)) || {};
+        const { Component, props } = this.#scope.run(() => effect(params)) || {};
         if (Component) {
-            const remove = this.overlay.add(Component, {
+            const remove = this.#overlay.add(Component, {
                 ...props,
                 close: () => remove(),
             });

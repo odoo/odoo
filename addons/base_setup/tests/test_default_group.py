@@ -1,22 +1,22 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo.tests.common import tagged, TransactionCase
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestResConfig(TransactionCase):
 
-    def setUp(self):
-        super(TestResConfig, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.user = self.env.ref('base.user_admin')
-        self.company = self.env['res.company'].create({'name': 'oobO'})
-        self.user.write({'company_ids': [(4, self.company.id)], 'company_id': self.company.id})
-        Settings = self.env['res.config.settings'].with_user(self.user.id)
-        self.config = Settings.create({})
+        cls.user = cls.env.ref('base.user_admin')
+        cls.company = cls.env['res.company'].create({'name': 'oobO'})
+        cls.user.write({'company_ids': [(4, cls.company.id)], 'company_id': cls.company.id})
+        Settings = cls.env['res.config.settings'].with_user(cls.user.id)
+        cls.config = Settings.create({})
 
-    def test_create_user_default_user_regular_groups(self):
+    def test_create_user_default_user_groups(self):
         # Add a group to the default user groups
 
         company = self.env['res.company'].create({'name': 'My Last Company'})
@@ -34,7 +34,7 @@ class TestResConfig(TransactionCase):
 
         self.assertTrue(user not in group_system.all_user_ids)
 
-        self.env.ref('base.default_user_regular_group').implied_ids |= group_system
+        self.env.ref('base.default_user_group').implied_ids |= group_system
 
         new_partner = self.env['res.partner'].create({'name': 'New User'})
         new_user = self.env['res.users'].create({

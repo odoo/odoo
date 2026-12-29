@@ -21,12 +21,11 @@
         <record id="rfq1" model="purchase.order">
             <field name="partner_id" ref="base.res_partner_1"/>
             <field name="user_id" ref="base.user_admin"/>
-            <field name="requisition_id" ref="bo_requisition"/>
+            <field name="requisition_ids" eval="[(4, ref('bo_requisition'))]"/>
         </record>
 
         <record id="rfq1_line" model="purchase.order.line">
             <field name="order_id" ref="rfq1"/>
-            <field name="name" model="purchase.order.line" eval="obj().env.ref('product.product_product_13').partner_ref"/>
             <field name="date_planned" eval="time.strftime('%Y-%m-10')"/>
             <field name="product_id" ref="product.product_product_13"/>
             <field name="uom_id" ref="uom.product_uom_unit"/>
@@ -39,12 +38,11 @@
         <record id="rfq2" model="purchase.order">
             <field name="partner_id" ref="base.res_partner_1"/>
             <field name="user_id" ref="base.user_admin"/>
-            <field name="requisition_id" ref="bo_requisition"/>
+            <field name="requisition_ids" eval="[(4, ref('bo_requisition'))]"/>
         </record>
 
         <record id="rfq2_line" model="purchase.order.line">
             <field name="order_id" ref="rfq2"/>
-            <field name="name" model="purchase.order.line" eval="obj().env.ref('product.product_product_13').partner_ref"/>
             <field name="date_planned" eval="time.strftime('%Y-%m-15')"/>
             <field name="product_id" ref="product.product_product_13"/>
             <field name="uom_id" ref="uom.product_uom_unit"/>

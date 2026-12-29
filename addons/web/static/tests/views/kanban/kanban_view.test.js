@@ -29,7 +29,7 @@ import {
     test,
     tick,
 } from "@odoo/hoot";
-import { onMounted, onPatched } from "@odoo/owl";
+import { Component, onMounted, onPatched, t, useProps, xml } from "@odoo/owl";
 import { addNewRule } from "@web/../tests/core/tree_editor/condition_tree_editor_test_helpers";
 import {
     MockServer,
@@ -285,6 +285,37 @@ test("kanban rendering with class and style attributes", async () => {
     });
 });
 
+test("widgets get their t-att attributes in extractProps", async () => {
+    class MyWidget extends Component {
+        static template = xml`<span t-out="this.props.label"/>`;
+        props = useProps({
+            label: t.string(),
+        });
+    }
+    registry.category("view_widgets").add("my_widget", {
+        component: MyWidget,
+        extractProps: (widgetInfo, dynamicInfo, { label }) => ({ label }),
+    });
+    await mountView({
+        type: "kanban",
+        resModel: "partner",
+        arch: `
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo" invisible="1"/>
+                        <widget name="my_widget" t-att-label="record.foo.value"
+                                class="my_static" t-att-class="{ my_dynamic: record.foo.value === 'yop' }"
+                                t-attf-style="color: {{ record.foo.value === 'yop' ? 'red' : 'blue' }};"/>
+                    </t>
+                </templates>
+            </kanban>`,
+    });
+    expect(".o_widget_my_widget:first").toHaveText("yop");
+    expect(".o_widget_my_widget:first").toHaveStyle({ color: "rgb(255, 0, 0)" });
+    expect(".o_widget_my_widget:first").toHaveClass("my_static my_dynamic");
+});
+
 test("kanban records are clickable by default", async () => {
     await mountView({
         type: "kanban",
@@ -538,6 +569,7 @@ test("empty group when grouped by date as default groupby", async () => {
     expect(queryAll(".o_kanban_record", { root: getKanbanColumn(1) })).toHaveCount(3);
 });
 
+test.tags("desktop");
 test("grouped rendering with active field (archivable false)", async () => {
     // add active field on partner model and make all records active
     Partner._fields.active = fields.Boolean({ default: true });
@@ -1206,6 +1238,42 @@ test("click on a button type='archive' to archive a record in a column", async (
     expect.verifySteps(["archive:1"]);
 });
 
+test("click on a button type='archive' uses the archiveRecord of a custom renderer", async () => {
+    // e.g. hr_recruitment's RecruitmentKanbanRenderer overrides archiveRecord to warn that
+    // archiving a job position also archives its applicants
+    class CustomKanbanRenderer extends KanbanRenderer {
+        async archiveRecord(record, active) {
+            expect.step(`custom archiveRecord: ${record.resId} ${active}`);
+        }
+    }
+    registry.category("views").add("custom_archive_kanban", {
+        ...kanbanView,
+        Renderer: CustomKanbanRenderer,
+    });
+    onRpc("action_archive", ({ args }) => {
+        expect.step(`archive:${args[0]}`);
+        return true;
+    });
+
+    await mountView({
+        type: "kanban",
+        resModel: "partner",
+        arch: `
+            <kanban js_class="custom_archive_kanban">
+                <templates>
+                    <t t-name="card">
+                        <a role="menuitem" type="archive" class="dropdown-item o_archive">archive</a>
+                        <field name="foo"/>
+                    </t>
+                </templates>
+            </kanban>`,
+    });
+
+    await contains(".o_kanban_record .o_archive").click();
+    expect(".modal").toHaveCount(0);
+    expect.verifySteps(["custom archiveRecord: 1 true"]);
+});
+
 test("click on a button type='unarchive' to unarchive a record in a column", async () => {
     onRpc("action_unarchive", ({ args }) => {
         expect.step(`unarchive:${args[0]}`);
@@ -1354,6 +1422,61 @@ test("Open new card in form view, without reloading the kanban view", async () =
         "get_views",
         "web_read",
     ]);
+});
+
+test.tags("desktop");
+test("kanban grouped by many2many: a multi drag leaves the other columns alone", async () => {
+    Partner._records[0].category_ids = [6]; // yop, int_field 10
+    Partner._records[1].category_ids = [6]; // blip, int_field 9
+    Partner._records[2].category_ids = [6]; // gnap, int_field 17
+    Partner._records[3].category_ids = [7]; // blip, int_field -4
+
+    onRpc("web_save", () => expect.step("web_save"));
+    onRpc("web_save_multi", () => expect.step("web_save_multi"));
+    onRpc("web_resequence", ({ args }) => {
+        expect.step(["web_resequence", args[0]]);
+        return [];
+    });
+
+    await mountView({
+        type: "kanban",
+        resModel: "partner",
+        arch: `
+            <kanban>
+                <field name="int_field" widget="handle"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo"/>
+                    </t>
+                </templates>
+            </kanban>`,
+        groupBy: ["category_ids"],
+    });
+    expect(".o_kanban_group").toHaveCount(2);
+    expect(getKanbanRecordTexts(0)).toEqual(["blip", "yop", "gnap"]);
+    expect(getKanbanRecordTexts(1)).toEqual(["blip"]);
+
+    // select the two first cards of the first column, plus the card of the second one
+    await keyDown("alt");
+    await animationFrame();
+    await contains(".o_kanban_group:eq(0) .o_kanban_record:eq(0)").click();
+    await contains(".o_kanban_group:eq(0) .o_kanban_record:eq(1)").click();
+    await keyUp("alt");
+    await animationFrame();
+    await contains(".o_kanban_group:eq(1) .o_kanban_record:eq(0)").click();
+    expect(".o_record_selected").toHaveCount(3);
+
+    // a record can't change column when grouped by a many2many, so only the two selected
+    // cards of the dragged column come along: the third one is left where it is, and no
+    // record is written
+    await contains(".o_kanban_group:eq(0) .o_kanban_record:eq(1)").dragAndDrop(
+        ".o_kanban_group:eq(0) .o_kanban_record:eq(2)"
+    );
+
+    expect.verifySteps([["web_resequence", [3, 2, 1]]]);
+    expect(getKanbanRecordTexts(0)).toEqual(["gnap", "blip", "yop"]);
+    expect(getKanbanRecordTexts(1)).toEqual(["blip"]);
+    expect(".o_record_selected").toHaveCount(3);
 });
 
 test("prevent deletion when grouped by many2many field", async () => {
@@ -2357,7 +2480,7 @@ test("edit a favorite: group by = default_group_by", async () => {
     await contains(".o_searchview_facet_label").click();
     await addNewRule();
     await contains("button:contains('Search')").click();
-    expect(getFacetTexts()).toEqual(["Id = 1"]);
+    expect(getFacetTexts()).toEqual(["Id = ( )"]);
 });
 
 test.tags("desktop");
@@ -2400,7 +2523,7 @@ test("edit a favorite: group by != default_group_by", async () => {
     await contains(".o_searchview_facet_label").click();
     await addNewRule();
     await contains("button:contains('Search')").click();
-    expect(getFacetTexts()).toEqual(["Id = 1", "Product"]);
+    expect(getFacetTexts()).toEqual(["Id = ( )", "Product"]);
 });
 
 test.tags("desktop");
@@ -4455,6 +4578,26 @@ test("open config dropdown on kanban with records and groups draggable off", asy
     expect(".o-dropdown--menu").toHaveCount(1);
 });
 
+test.tags("mobile");
+test("do not display config dropdown on kanban column if it is empty", async () => {
+    await mountView({
+        type: "kanban",
+        resModel: "partner",
+        arch: `
+            <kanban group_edit="0" group_delete="0">
+                <templates>
+                    <t t-name="card">
+                        <field name="id"/>
+                    </t>
+                </templates>
+            </kanban>`,
+        groupBy: ["product_id"],
+    });
+
+    expect(".o_kanban_group").toHaveCount(2);
+    expect(".o_kanban_group .o_group_config").toHaveCount(0);
+});
+
 test("kanban with color attribute", async () => {
     Category._records[0].color = 5;
     Category._records[1].color = 6;
@@ -4472,8 +4615,8 @@ test("kanban with color attribute", async () => {
             </kanban>`,
     });
 
-    expect(getKanbanRecord({ index: 0 })).toHaveClass("o_kanban_color_5");
-    expect(getKanbanRecord({ index: 1 })).toHaveClass("o_kanban_color_6");
+    expect(getKanbanRecord({ index: 0 })).toHaveClass("o_colorlist_color_5");
+    expect(getKanbanRecord({ index: 1 })).toHaveClass("o_colorlist_color_6");
 });
 
 test("edit the kanban color with the colorpicker", async () => {
@@ -4501,7 +4644,7 @@ test("edit the kanban color with the colorpicker", async () => {
 
     await toggleKanbanRecordDropdown(0);
 
-    expect(".o_kanban_record.o_kanban_color_12").toHaveCount(0, {
+    expect(".o_kanban_record.o_colorlist_color_12").toHaveCount(0, {
         message: "no record should have the color 12",
     });
     expect(
@@ -4513,11 +4656,11 @@ test("edit the kanban color with the colorpicker", async () => {
         })
     ).toHaveCount(12, { message: "the color picker should have 12 children (the colors)" });
 
-    await contains(".o_kanban_colorpicker .o_colorlist_item_color_9").click();
+    await contains(".o_kanban_colorpicker button[title='Raspberry']").click();
 
     // should write on the color field
     expect.verifySteps(["write-color-9"]);
-    expect(getKanbanRecord({ index: 0 })).toHaveClass("o_kanban_color_9");
+    expect(getKanbanRecord({ index: 0 })).toHaveClass("o_colorlist_color_9");
 });
 
 test("kanban with colorpicker and node with color attribute", async () => {
@@ -4543,12 +4686,12 @@ test("kanban with colorpicker and node with color attribute", async () => {
                 </templates>
             </kanban>`,
     });
-    expect(getKanbanRecord({ index: 0 })).toHaveClass("o_kanban_color_3");
+    expect(getKanbanRecord({ index: 0 })).toHaveClass("o_colorlist_color_3");
     await toggleKanbanRecordDropdown(0);
-    await contains(`.o_kanban_colorpicker .o_colorlist_item_color_9[title="Raspberry"]`).click();
+    await contains(`.o_kanban_colorpicker button[title="Raspberry"]`).click();
     // should write on the color field
     expect.verifySteps(["write-color-9"]);
-    expect(getKanbanRecord({ index: 0 })).toHaveClass("o_kanban_color_9");
+    expect(getKanbanRecord({ index: 0 })).toHaveClass("o_colorlist_color_9");
 });
 
 test("edit the kanban color with translated colors resulting in the same terms", async () => {
@@ -4577,8 +4720,8 @@ test("edit the kanban color with translated colors resulting in the same terms",
     });
 
     await toggleKanbanRecordDropdown(0);
-    await contains(".o_kanban_colorpicker .o_colorlist_item_color_9").click();
-    expect(getKanbanRecord({ index: 0 })).toHaveClass("o_kanban_color_9");
+    await contains(".o_kanban_colorpicker button[title='Raspberry']").click();
+    expect(getKanbanRecord({ index: 0 })).toHaveClass("o_colorlist_color_9");
 });
 
 test("load more records in column", async () => {
@@ -5645,6 +5788,384 @@ test("ungrouped kanban without handle field", async () => {
 
     expect(getKanbanRecordTexts()).toEqual(["yop", "blip", "gnap", "blip"]);
     expect.verifySteps([]);
+});
+
+test.tags("desktop");
+test("kanban with handle field: drag and drop multiple selected records", async () => {
+    Partner._records = [
+        { id: 1, int_field: 0, foo: "alpha" },
+        { id: 2, int_field: 1, foo: "bravo" },
+        { id: 3, int_field: 2, foo: "charlie" },
+        { id: 4, int_field: 3, foo: "delta" },
+    ];
+
+    const resequenceDef = Promise.withResolvers();
+    onRpc("web_resequence", ({ args, kwargs }) => {
+        expect.step(["web_resequence", args[0], kwargs.field_name, kwargs.offset]);
+        return resequenceDef.promise;
+    });
+
+    await mountView({
+        resModel: "partner",
+        type: "kanban",
+        arch: `
+            <kanban>
+                <field name="int_field" widget="handle"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo"/>
+                    </t>
+                </templates>
+            </kanban>`,
+    });
+    expect(queryAllTexts(".o_kanban_record:not(.o_kanban_ghost)")).toEqual([
+        "alpha",
+        "bravo",
+        "charlie",
+        "delta",
+    ]);
+
+    // select "bravo" and "delta"
+    await keyDown("alt");
+    await animationFrame();
+    await contains(".o_kanban_record:contains(bravo)").click();
+    await keyUp("alt");
+    await animationFrame();
+    await contains(".o_kanban_record:contains(delta)").click();
+    expect(".o_record_selected").toHaveCount(2);
+
+    // drag "delta" and drop it before "alpha": "bravo" and "delta" move together, in that order
+    const { drop, moveTo } = await contains(".o_kanban_record:contains(delta)").drag();
+    await moveTo(".o_kanban_record:contains(alpha)");
+    expect(".o_kanban_record.o_dragged .o_multi_drag_placeholder").toHaveText("Move 2 records");
+    expect(".o_kanban_record.o_multi_drag_hidden").toHaveCount(1);
+    expect(".o_kanban_record.o_multi_drag_hidden").not.toBeVisible();
+    expect(".o_dragged > .o_multi_drag_hidden").not.toBeVisible();
+    await drop();
+
+    // the cards reappear at their new position before the resequence rpc resolves
+    expect(".o_multi_drag_placeholder").toHaveCount(0);
+    expect(".o_kanban_record.o_multi_drag_hidden").toHaveCount(0);
+    expect(queryAllTexts(".o_kanban_record:not(.o_kanban_ghost):visible")).toEqual([
+        "bravo",
+        "delta",
+        "alpha",
+        "charlie",
+    ]);
+    resequenceDef.resolve();
+    await animationFrame();
+
+    expect.verifySteps([["web_resequence", [2, 4, 1, 3], "int_field", 0]]);
+    expect(queryAllTexts(".o_kanban_record:not(.o_kanban_ghost)")).toEqual([
+        "bravo",
+        "delta",
+        "alpha",
+        "charlie",
+    ]);
+    expect(".o_record_selected").toHaveCount(2, {
+        message: "the moved records should still be selected after the move",
+    });
+});
+
+test.tags("desktop");
+test("kanban with handle field: drag and drop a single selected record is unaffected", async () => {
+    Partner._records = [
+        { id: 1, int_field: 0, foo: "alpha" },
+        { id: 2, int_field: 1, foo: "bravo" },
+        { id: 3, int_field: 2, foo: "charlie" },
+        { id: 4, int_field: 3, foo: "delta" },
+    ];
+
+    onRpc("web_resequence", ({ args, kwargs }) => {
+        expect.step(["web_resequence", args[0], kwargs.field_name, kwargs.offset]);
+    });
+
+    await mountView({
+        resModel: "partner",
+        type: "kanban",
+        arch: `
+            <kanban>
+                <field name="int_field" widget="handle"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo"/>
+                    </t>
+                </templates>
+            </kanban>`,
+    });
+
+    // a single selected record behaves like a normal drag
+    await keyDown("alt");
+    await animationFrame();
+    await contains(".o_kanban_record:contains(delta)").click();
+    await keyUp("alt");
+    expect(".o_record_selected").toHaveCount(1);
+
+    const { drop, moveTo } = await contains(".o_kanban_record:contains(delta)").drag();
+    await moveTo(".o_kanban_record:contains(alpha)");
+    expect(".o_multi_drag_placeholder").toHaveCount(0);
+    await drop();
+
+    expect.verifySteps([["web_resequence", [4, 1, 2, 3], "int_field", 0]]);
+    expect(queryAllTexts(".o_kanban_record:not(.o_kanban_ghost)")).toEqual([
+        "delta",
+        "alpha",
+        "bravo",
+        "charlie",
+    ]);
+    expect(".o_record_selected").toHaveCount(0, {
+        message: "the selection is dropped when the drag isn't a multi record one",
+    });
+});
+
+test.tags("desktop");
+test("kanban with handle field: drag and drop a record outside of the selection", async () => {
+    Partner._records = [
+        { id: 1, int_field: 0, foo: "alpha" },
+        { id: 2, int_field: 1, foo: "bravo" },
+        { id: 3, int_field: 2, foo: "charlie" },
+        { id: 4, int_field: 3, foo: "delta" },
+    ];
+
+    onRpc("web_resequence", ({ args, kwargs }) => {
+        expect.step(["web_resequence", args[0], kwargs.field_name, kwargs.offset]);
+    });
+
+    await mountView({
+        resModel: "partner",
+        type: "kanban",
+        arch: `
+            <kanban>
+                <field name="int_field" widget="handle"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo"/>
+                    </t>
+                </templates>
+            </kanban>`,
+    });
+
+    // select "alpha" and "bravo"
+    await keyDown("alt");
+    await animationFrame();
+    await contains(".o_kanban_record:contains(alpha)").click();
+    await keyUp("alt");
+    await animationFrame();
+    await contains(".o_kanban_record:contains(bravo)").click();
+    expect(".o_record_selected").toHaveCount(2);
+
+    // drag "delta", which isn't part of the selection: it moves on its own
+    const { drop, moveTo } = await contains(".o_kanban_record:contains(delta)").drag();
+    await moveTo(".o_kanban_record:contains(alpha)");
+    expect(".o_multi_drag_placeholder").toHaveCount(0);
+    expect(".o_kanban_record.o_multi_drag_hidden").toHaveCount(0);
+    await drop();
+
+    expect.verifySteps([["web_resequence", [4, 1, 2, 3], "int_field", 0]]);
+    expect(queryAllTexts(".o_kanban_record:not(.o_kanban_ghost)")).toEqual([
+        "delta",
+        "alpha",
+        "bravo",
+        "charlie",
+    ]);
+    expect(".o_record_selected").toHaveCount(0, {
+        message: "the selection is dropped when the drag isn't a multi record one",
+    });
+});
+
+test.tags("desktop");
+test("grouped kanban: an invalid record is not saved when dropped in another column", async () => {
+    Partner._records = [
+        { id: 1, bar: false, foo: false },
+        { id: 2, bar: false, foo: "bravo" },
+        { id: 4, bar: true, foo: "charlie" },
+    ];
+    onRpc("web_save", ({ args }) => {
+        expect.step(["web_save", args[0]]);
+    });
+
+    await mountView({
+        resModel: "partner",
+        type: "kanban",
+        arch: `
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo" required="1"/>
+                    </t>
+                </templates>
+            </kanban>`,
+        groupBy: ["bar"],
+    });
+    expect(".o_kanban_group:eq(0) .o_kanban_record").toHaveCount(2);
+
+    // the first record has no "foo" while the field is required: it can't be saved,
+    // so the whole selection stays put
+    await keyDown("alt");
+    await animationFrame();
+    await contains(".o_kanban_group:eq(0) .o_kanban_record:eq(0)").click();
+    await keyUp("alt");
+    await animationFrame();
+    await contains(".o_kanban_group:eq(0) .o_kanban_record:eq(1)").click();
+    expect(".o_record_selected").toHaveCount(2);
+
+    await contains(".o_kanban_group:eq(0) .o_kanban_record:eq(1)").dragAndDrop(
+        ".o_kanban_group:eq(1)"
+    );
+
+    expect.verifySteps([]);
+    expect(".o_notification").toHaveCount(1);
+    expect(".o_kanban_group:eq(0) .o_kanban_record").toHaveCount(2);
+    expect(".o_kanban_group:eq(1) .o_kanban_record").toHaveCount(1);
+});
+
+test.tags("desktop");
+test("grouped kanban with handle field: drag and drop multiple selected records across groups", async () => {
+    Partner._records = [
+        { id: 1, int_field: 0, bar: false, foo: "alpha" },
+        { id: 2, int_field: 1, bar: false, foo: "bravo" },
+        { id: 3, int_field: 2, bar: false, foo: "echo" },
+        { id: 4, int_field: 0, bar: true, foo: "charlie" },
+        { id: 5, int_field: 1, bar: true, foo: "delta" },
+    ];
+
+    onRpc("web_resequence", ({ args, kwargs }) => {
+        expect.step(["web_resequence", args[0], kwargs.field_name, kwargs.offset]);
+    });
+    onRpc("web_save", ({ args }) => {
+        expect.step(["web_save", args[0]]);
+    });
+
+    await mountView({
+        resModel: "partner",
+        type: "kanban",
+        arch: `
+            <kanban>
+                <field name="int_field" widget="handle"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo"/>
+                    </t>
+                </templates>
+            </kanban>`,
+        groupBy: ["bar"],
+    });
+    expect(".o_kanban_group").toHaveCount(2);
+
+    // select "alpha" and "bravo", in the group that also contains "echo" (which stays behind)
+    await keyDown("alt");
+    await animationFrame();
+    await contains(".o_kanban_record:contains(alpha)").click();
+    await keyUp("alt");
+    await animationFrame();
+    await contains(".o_kanban_record:contains(bravo)").click();
+    expect(".o_record_selected").toHaveCount(2);
+
+    // drag "bravo" into "charlie"'s group: "alpha" and "bravo" move there together, in that order
+    const { drop, moveTo } = await contains(".o_kanban_record:contains(bravo)").drag();
+    await moveTo(".o_kanban_record:contains(charlie)");
+    await drop();
+
+    expect.verifySteps([
+        ["web_save", [1, 2]],
+        ["web_resequence", [1, 2, 4, 5], "int_field", 0],
+    ]);
+    expect(queryAllTexts(".o_kanban_record")).toEqual([
+        "echo",
+        "alpha",
+        "bravo",
+        "charlie",
+        "delta",
+    ]);
+    expect(".o_record_selected").toHaveCount(2, {
+        message: "the moved records should still be selected after the move",
+    });
+});
+
+test.tags("desktop");
+test("grouped kanban with handle field: drag and drop selected records lumped across different groups", async () => {
+    Partner._records = [
+        { id: 1, int_field: 0, bar: false, foo: "alpha" },
+        { id: 2, int_field: 1, bar: false, foo: "bravo" },
+        { id: 3, int_field: 2, bar: false, foo: "echo" },
+        { id: 4, int_field: 0, bar: true, foo: "charlie" },
+        { id: 5, int_field: 1, bar: true, foo: "delta" },
+    ];
+
+    const saveDef = Promise.withResolvers();
+    onRpc("web_resequence", ({ args, kwargs }) => {
+        expect.step(["web_resequence", args[0], kwargs.field_name, kwargs.offset]);
+    });
+    onRpc("web_save", async ({ args }) => {
+        expect.step(["web_save", args[0]]);
+        await saveDef.promise;
+    });
+
+    await mountView({
+        resModel: "partner",
+        type: "kanban",
+        arch: `
+            <kanban>
+                <field name="int_field" widget="handle"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo"/>
+                    </t>
+                </templates>
+            </kanban>`,
+        groupBy: ["bar"],
+    });
+    expect(".o_kanban_group").toHaveCount(2);
+    expect(queryAllTexts(".o_kanban_record")).toEqual([
+        "alpha",
+        "bravo",
+        "echo",
+        "charlie",
+        "delta",
+    ]);
+
+    // select "bravo" and "delta", which belong to two different groups
+    await keyDown("alt");
+    await animationFrame();
+    await contains(".o_kanban_record:contains(bravo)").click();
+    await keyUp("alt");
+    await animationFrame();
+    await contains(".o_kanban_record:contains(delta)").click();
+    expect(".o_record_selected").toHaveCount(2);
+
+    // drop "bravo" at the top of its own group: "delta" comes along and changes group,
+    // while "bravo" stays in its group and needs no update
+    const { drop, moveTo } = await contains(".o_kanban_record:contains(bravo)").drag();
+    await moveTo(".o_kanban_record:contains(alpha)");
+    await drop();
+
+    // both reappear at their new position at once, before the web_save resolves
+    expect(".o_multi_drag_placeholder").toHaveCount(0);
+    expect(".o_kanban_record.o_multi_drag_hidden").toHaveCount(0);
+    expect(queryAllTexts(".o_kanban_record:visible")).toEqual([
+        "bravo",
+        "delta",
+        "alpha",
+        "echo",
+        "charlie",
+    ]);
+    saveDef.resolve();
+    await animationFrame();
+
+    expect.verifySteps([
+        ["web_save", [5]],
+        ["web_resequence", [2, 5, 1, 3], "int_field", 0],
+    ]);
+    expect(queryAllTexts(".o_kanban_record")).toEqual([
+        "bravo",
+        "delta",
+        "alpha",
+        "echo",
+        "charlie",
+    ]);
+    expect(".o_record_selected").toHaveCount(2, {
+        message: "the moved records should still be selected after the move",
+    });
 });
 
 test("click on image field in kanban (with default global_click)", async () => {
@@ -7021,6 +7542,98 @@ test("group by properties and drag and drop", async () => {
     expect(".o_kanban_group:nth-child(3) .o_kanban_record").toHaveCount(2);
 });
 
+test.tags("desktop");
+test("group by properties and drag and drop multiple selected records", async () => {
+    Partner._fields.properties = fields.Properties({
+        definition_record: "parent_id",
+        definition_record_field: "properties_definition",
+    });
+    Partner._fields.parent_id = fields.Many2one({ relation: "partner" });
+    Partner._fields.properties_definition = fields.PropertiesDefinition();
+
+    const definition = [
+        { name: "my_char", string: "My Char", type: "char" },
+        { name: "my_int", string: "My Int", type: "integer" },
+    ];
+    Partner._records[0].properties_definition = definition;
+    Partner._records[1].parent_id = 1;
+    Partner._records[2].parent_id = 1;
+
+    const properties = (value, int) => [
+        { ...definition[0], value },
+        { ...definition[1], value: int },
+    ];
+
+    onRpc("web_read_group", () => ({
+        groups: [
+            {
+                "properties.my_char": "aaa",
+                __extra_domain: [["properties.my_char", "=", "aaa"]],
+                __count: 2,
+                __records: [
+                    { id: 2, properties: properties("aaa", 1) },
+                    { id: 3, properties: properties("aaa", 2) },
+                ],
+            },
+            {
+                "properties.my_char": "bbb",
+                __extra_domain: [["properties.my_char", "=", "bbb"]],
+                __count: 0,
+                __records: [],
+            },
+        ],
+        length: 2,
+    }));
+    onRpc("get_property_definition", () => definition[0]);
+    onRpc("web_resequence", () => []);
+    onRpc("web_save_multi", ({ args }) => {
+        expect.step(["web_save_multi", args[0], args[1]]);
+    });
+    onRpc("web_save", ({ args }) => {
+        expect.step(["web_save", args[0]]);
+    });
+
+    await mountView({
+        type: "kanban",
+        resModel: "partner",
+        arch: `
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo"/>
+                    </t>
+                </templates>
+            </kanban>`,
+        groupBy: ["properties.my_char"],
+    });
+    expect(".o_kanban_group:first-child .o_kanban_record").toHaveCount(2);
+
+    // select both records of the first group and drag them into the second one
+    await keyDown("alt");
+    await animationFrame();
+    await contains(".o_kanban_group:first-child .o_kanban_record:eq(0)").click();
+    await keyUp("alt");
+    await animationFrame();
+    await contains(".o_kanban_group:first-child .o_kanban_record:eq(1)").click();
+    expect(".o_record_selected").toHaveCount(2);
+
+    await contains(".o_kanban_group:first-child .o_kanban_record:eq(1)").dragAndDrop(
+        ".o_kanban_group:nth-child(2)"
+    );
+
+    // the property is written as part of the whole properties field, so each record
+    // has its own values: they can't share a single web_save
+    expect.verifySteps([
+        [
+            "web_save_multi",
+            [2, 3],
+            [{ properties: properties("bbb", 1) }, { properties: properties("bbb", 2) }],
+        ],
+    ]);
+    expect(".o_kanban_group:first-child .o_kanban_record").toHaveCount(0);
+    expect(".o_kanban_group:nth-child(2) .o_kanban_record").toHaveCount(2);
+});
+
 test("grouped on field with readonly expression depending on context", async () => {
     await mountView({
         type: "kanban",
@@ -7351,7 +7964,7 @@ test("selection can be enabled with the 'alt' key", async () => {
     await keyDown("alt");
     await animationFrame();
     expect(".o_kanban_record").toHaveClass("o_record_selection_available");
-    expect(".o_kanban_record > .o_record_selection_tooltip").toHaveText("Click to select");
+    expect(".o_kanban_record > .o_record_selection_btn").toHaveAttribute("aria-pressed", "false");
     await contains(".o_kanban_record:nth-of-type(1)").click();
     expect(".o_selection_box").toHaveCount(1);
     await keyUp("alt");
@@ -7361,6 +7974,46 @@ test("selection can be enabled with the 'alt' key", async () => {
         message: "selection counter has the right number of selected items",
     });
     expect(".o_record_selected").toHaveCount(2);
+});
+
+test("selection mode: the card is the only Tab stop", async () => {
+    await mountView({
+        type: "kanban",
+        resModel: "partner",
+        arch: `
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo"/>
+                        <a href="#" class="o_test_link">Link</a>
+                    </t>
+                </templates>
+            </kanban>`,
+    });
+    expect(".o_test_link:first").not.toHaveAttribute("tabindex");
+
+    await keyDown("alt");
+    await contains(getKanbanRecord({ index: 0 })).click();
+    await keyUp("alt");
+    await animationFrame();
+    expect(".o_record_selected").toHaveCount(1);
+    expect(getKanbanRecord({ index: 0 })).toHaveAttribute("tabindex", "0");
+    expect(".o_kanban_record:first .o_record_selection_btn").toHaveAttribute("tabindex", "-1");
+    expect(".o_test_link:first").toHaveAttribute("tabindex", "-1");
+
+    await pointerDown(getKanbanRecord({ index: 0 }));
+    expect(getKanbanRecord({ index: 0 })).toBeFocused();
+    await press("Tab");
+    expect(getKanbanRecord({ index: 1 })).toBeFocused();
+    await press("ArrowRight");
+    expect(getKanbanRecord({ index: 2 })).toBeFocused();
+    await press("space");
+    await animationFrame();
+    expect(getKanbanRecord({ index: 2 })).toHaveClass("o_record_selected");
+
+    await contains(".o_unselect_all").click();
+    expect(".o_record_selected").toHaveCount(0);
+    expect(".o_test_link:first").not.toHaveAttribute("tabindex");
 });
 
 test.tags("desktop");
@@ -7551,9 +8204,10 @@ test("drag and drop records and quickly open a record", async () => {
         ".o_kanban_group:nth-child(2)"
     );
     await contains(".o_kanban_record:eq(0)").click();
+    // the second move waits on the mutex, the card moves once the first save returned
     expect(".o_kanban_view").toHaveCount(1);
-    expect(".o_kanban_group:first-child .o_kanban_record").toHaveCount(0);
-    expect(".o_kanban_group:nth-child(2) .o_kanban_record").toHaveCount(4);
+    expect(".o_kanban_group:first-child .o_kanban_record").toHaveCount(1);
+    expect(".o_kanban_group:nth-child(2) .o_kanban_record").toHaveCount(3);
     expect.verifySteps(["web_save"]);
 
     defs[0].resolve();
@@ -7609,13 +8263,16 @@ test("groups will be scrolled to on unfold if outside of viewport", async () => 
     await contains(".o_column_folded:eq(0)").click();
     await animationFrame();
     expect(".o_content").toHaveProperty("scrollLeft", 0, {
-        message: "Group should be completely inside the viewport after unfold, no scroll"
+        message: "Group should be completely inside the viewport after unfold, no scroll",
     });
 
     // "column 6" is followed by a folded group ("column 7"), which ends up outside
     // of the viewport after the unfold: scroll to that group
     contains(".o_content").scroll({
-        left: content().scrollLeft + queryRect(".o_column_folded:eq(0)").right - queryRect(".o_content").right,
+        left:
+            content().scrollLeft +
+            queryRect(".o_column_folded:eq(0)").right -
+            queryRect(".o_content").right,
     });
     let scrollLeft = content().scrollLeft;
     await contains(".o_column_folded:eq(0)").click();
@@ -7746,6 +8403,53 @@ test("click on New while kanban is loading", async () => {
 
     await createKanbanRecord();
     expect.verifySteps(["create record"]);
+});
+
+test("middle click on New button opens a new record in a new window", async () => {
+    await mountView({
+        arch: `
+            <kanban>
+                <templates>
+                    <div t-name="card">
+                        <field name="foo"/>
+                    </div>
+                </templates>
+            </kanban>`,
+        resModel: "partner",
+        type: "kanban",
+        createRecord: (newWindow) => expect.step(`createRecord - newWindow: ${newWindow}`),
+    });
+
+    await contains(".o-kanban-button-new").click();
+    expect.verifySteps(["createRecord - newWindow: false"]);
+
+    await contains(".o-kanban-button-new").middleClick();
+    expect.verifySteps(["createRecord - newWindow: true"]);
+});
+
+test("middle click on New button of a kanban with quick create opens a new record in a new window", async () => {
+    await mountView({
+        arch: `
+            <kanban default_group_by="product_id" on_create="quick_create">
+                <templates>
+                    <div t-name="card">
+                        <field name="foo"/>
+                    </div>
+                </templates>
+            </kanban>`,
+        resModel: "partner",
+        type: "kanban",
+        createRecord: (newWindow) => expect.step(`createRecord - newWindow: ${newWindow}`),
+    });
+
+    await contains(".o-kanban-button-new").middleClick();
+    expect.verifySteps(["createRecord - newWindow: true"]);
+
+    await contains(".o-kanban-button-new").click();
+    await animationFrame();
+
+    expect(".o_kanban_quick_create").toHaveCount(1);
+    expect.verifySteps([]);
 });
 
 test(`kanban with custom cog action that has a confirmation target="new" action`, async () => {
@@ -8768,7 +9472,7 @@ test("add o-navigable to buttons with dropdown-item class and view buttons", asy
 
 test.tags("desktop");
 test(`[Offline] disable unavailable records when offline`, async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     patchWithCleanup(OfflinePlugin.prototype, {
         isAvailableOffline(actionId, viewType, resId) {
             if (actionId === 234 && viewType === "form") {
@@ -8804,7 +9508,7 @@ test(`[Offline] disable unavailable records when offline`, async () => {
 test.tags("desktop");
 test(`[Offline] use offline searchbar`, async () => {
     expect.errors(2);
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountView({
         resModel: "partner",
         type: "kanban",
@@ -8876,13 +9580,17 @@ test(`[Offline] use offline searchbar`, async () => {
         "/web/dataset/call_kw/partner/web_search_read",
         "/web/dataset/call_kw/partner/web_read_group",
     ]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+        "offline: /web/dataset/call_kw/partner/web_read_group",
+    ]);
 });
 
 test.tags("desktop");
 test(`[Offline] keep facets name when coming back online`, async () => {
     expect.errors(2);
     Partner._records.push({ foo: "boo" });
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountView({
         resModel: "partner",
         type: "kanban",
@@ -8956,12 +9664,16 @@ test(`[Offline] keep facets name when coming back online`, async () => {
         "/web/dataset/call_kw/partner/web_search_read",
         "/web/dataset/call_kw/partner/web_read_group",
     ]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+        "offline: /web/dataset/call_kw/partner/web_read_group",
+    ]);
 });
 
 test.tags("desktop");
 test(`[Offline] keep facets name when coming back online (favorite filter)`, async () => {
     expect.errors(2);
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountView({
         resModel: "partner",
         type: "kanban",
@@ -9027,6 +9739,10 @@ test(`[Offline] keep facets name when coming back online (favorite filter)`, asy
         "/web/dataset/call_kw/partner/web_search_read",
         "/web/dataset/call_kw/partner/web_search_read",
     ]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+    ]);
 });
 
 test.tags("desktop");
@@ -9059,7 +9775,7 @@ test("[Offline] disable new button if not previously visited", async () => {
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
 
@@ -9071,7 +9787,7 @@ test("[Offline] disable new button if not previously visited", async () => {
 test.tags("desktop");
 test("[Offline] create record when offline (quickCreate)", async () => {
     expect.errors(1); // 1x ConnectionLostError
-    onRpc("web_save", () => expect.step(`web_save`));
+    onRpc("web_save_offline", () => expect.step(`web_save_offline`));
     Partner._views = {
         "kanban,false": `
             <kanban default_group_by="product_id" on_create="quick_create" quick_create_view="some_view_ref">
@@ -9100,7 +9816,7 @@ test("[Offline] create record when offline (quickCreate)", async () => {
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
     expect(".o_kanban_record:not(.o_kanban_ghost)").toHaveCount(4);
@@ -9134,7 +9850,11 @@ test("[Offline] create record when offline (quickCreate)", async () => {
     await setOffline(false);
 
     expect(getService(OfflinePlugin).isOffline()).toBe(false);
-    await expect.waitForSteps(["web_save"]); // We sync when the connection returns
+    await expect.waitForSteps([
+        "offline: /web/dataset/call_kw/partner/onchange",
+        "offline: /web/dataset/call_kw/partner/web_save",
+        "web_save_offline",
+    ]);
     //The current view is not updated when the offline is sync.
     //In this case we don't see the newly created record, until the view is reloaded.
     expect(".o_kanban_record:not(.o_kanban_ghost)").toHaveCount(4, {
@@ -9148,9 +9868,76 @@ test("[Offline] create record when offline (quickCreate)", async () => {
 });
 
 test.tags("desktop");
+test("[Offline] create record when offline (quickCreate): the skipped onchange is made when replaying the save", async () => {
+    expect.errors(1); // 1x ConnectionLostError
+    onRpc("web_save_offline", ({ kwargs }) => {
+        expect.step(`web_save_offline ${kwargs.onchange_fields}`);
+    });
+    Partner._onChanges = {
+        foo(record) {
+            if (record.foo === "twilight sparkle") {
+                record.int_field = 7;
+            }
+        },
+    };
+    Partner._views = {
+        "kanban,false": `
+            <kanban default_group_by="product_id" on_create="quick_create" quick_create_view="some_view_ref">
+                <templates>
+                    <t t-name="card">
+                        <field name="foo"/>
+                    </t>
+                </templates>
+            </kanban>`,
+        "form,false": `<form><field name="foo"/></form>`,
+        "form,some_view_ref": `<form><field name="foo" on_change="1"/><field name="int_field"/></form>`,
+        "search,false": `<search/>`,
+    };
+    defineActions([
+        {
+            id: 1,
+            name: "Partners Action",
+            res_model: "partner",
+            views: [
+                [false, "kanban"],
+                [false, "form"],
+            ],
+            search_view_id: [false, "search"],
+        },
+    ]);
+
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction(1);
+
+    // Put in cache the on_change
+    await createKanbanRecord();
+    await contains(`.o_kanban_cancel`).click();
+
+    await setOffline(true);
+    await createKanbanRecord();
+    await editKanbanRecordQuickCreateInput("foo", "twilight sparkle");
+    await validateKanbanRecord();
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/onchange",
+        "offline: /web/dataset/call_kw/partner/onchange",
+        "offline: /web/dataset/call_kw/partner/web_save",
+    ]);
+
+    await setOffline(false);
+    await expect.waitForSteps(["web_save_offline foo"]);
+    await animationFrame();
+    expect(
+        MockServer.env["partner"].find((record) => record.foo === "twilight sparkle").int_field
+    ).toBe(7);
+    expect.verifyErrors([
+        `Connection to "/web/dataset/call_kw/partner/onchange" couldn't be established`,
+    ]);
+});
+
 test("[Offline] create record when offline (form view)", async () => {
     expect.errors(2); // 2x ConnectionLostError
-    onRpc("web_save", () => expect.step(`web_save`));
+    onRpc("web_save_offline", () => expect.step(`web_save_offline`));
     Partner._views = {
         "kanban,false": `
             <kanban>
@@ -9177,7 +9964,7 @@ test("[Offline] create record when offline (form view)", async () => {
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
     expect(".o_kanban_record:not(.o_kanban_ghost)").toHaveCount(4);
@@ -9213,7 +10000,12 @@ test("[Offline] create record when offline (form view)", async () => {
     await setOffline(false);
 
     expect(getService(OfflinePlugin).isOffline()).toBe(false);
-    await expect.waitForSteps(["web_save"]); // We sync when the connection returns
+    await expect.waitForSteps([
+        "offline: /web/dataset/call_kw/partner/onchange",
+        "offline: /web/dataset/call_kw/partner/web_save",
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+        "web_save_offline",
+    ]);
     //The current view is not updated when the offline is sync.
     //In this case we don't see the newly created record, until the view is reloaded.
     expect(".o_kanban_record:not(.o_kanban_ghost)").toHaveCount(4, {
@@ -9270,7 +10062,7 @@ test("[Offline] disable new button even if previously visited (on_create)", asyn
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
     expect(".o_kanban_record:not(.o_kanban_ghost)").toHaveCount(4);

@@ -152,7 +152,7 @@ class TestAccountMove(AccountTestInvoicingCommon):
     def test_fiscal_position_multicompany(self):
         """A move is assigned a fiscal position that matches its own company."""
         company1 = self.company_data["company"]
-        company2 = self._create_company(name='company2')
+        company2 = self.add_company('base.test_company_with_branch')
         partner = self.env['res.partner'].create({'name': 'Belouga'})
         fpos1 = self.env["account.fiscal.position"].create(
             {
@@ -493,6 +493,32 @@ class TestAccountMove(AccountTestInvoicingCommon):
             {'name': 'included_tax_line',        'debit': 200.0,     'credit': 0.0,      'tax_ids': [],                                  'tax_line_id': self.included_percent_tax.id},
             {'name': 'credit_line_1',            'debit': 0.0,       'credit': 1200.0,   'tax_ids': [],                                  'tax_line_id': False},
         ])
+
+    def test_unlink_or_reverse_never_posted_entry_in_locked_period(self):
+        """ An entry that was never posted is deleted even when its date falls in a locked period: there is
+        nothing to reverse. A posted entry in the same period is reversed. """
+        posted_move = self.env['account.move'].create({
+            'move_type': 'entry',
+            'date': fields.Date.from_string('2016-01-01'),
+            'line_ids': [
+                (0, None, self.entry_line_vals_1),
+                (0, None, self.entry_line_vals_2),
+            ],
+        })
+        posted_move.action_post()
+        self.assertFalse(self.test_move.posted_before)
+        self.test_move.company_id.fiscalyear_lock_date = fields.Date.from_string('2017-01-01')
+
+        (self.test_move + posted_move)._unlink_or_reverse()
+
+        self.assertFalse(self.test_move.exists(), 'The never-posted entry should have been deleted')
+        self.assertFalse(
+            self.env['account.move'].search([('reversed_entry_id', '=', self.test_move.id)]),
+            'A never-posted entry must not be reversed',
+        )
+        self.assertEqual(posted_move.state, 'posted')
+        reversal = self.env['account.move'].search([('reversed_entry_id', '=', posted_move.id)])
+        self.assertEqual(reversal.state, 'posted', 'The posted entry in the locked period should have been reversed')
 
     def test_misc_prevent_unlink_posted_items(self):
         def unlink_posted_items():
@@ -968,6 +994,81 @@ class TestAccountMove(AccountTestInvoicingCommon):
             {'name': 'credit', 'debit': 0.0,   'credit': 100.0, 'account_id': income_account.id, 'tax_ids': caba_tax.ids, 'tax_line_id': False},
         ])
 
+    def test_always_exigible_caba_bank_reco_discount(self):
+        """ When doing bank reconciliation, it's possible to apply directly some discount at reconciliation. For example, a 10% discount due to
+        early payment. In such case, the move written in the bank journal will contain a receivable line, as well as a base and tax line in order
+        to reduce the declared tax amounts. This test makes sure this works well with cash basis taxes, checking the computation of
+        always_tax_exigible.
+        """
+        tax_account = self.company_data['default_account_tax_sale']
+        receivable_account = self.company_data['default_account_receivable']
+        income_account = self.company_data['default_account_revenue']
+        bank_account = self.company_data['default_journal_bank'].default_account_id
+
+        tax_account.reconcile = True
+
+        caba_tax = self.env['account.tax'].create({
+            'name': "CABA",
+            'amount_type': 'percent',
+            'amount': 20.0,
+            'tax_exigibility': 'on_payment',
+            'cash_basis_transition_account_id': self.safe_copy(tax_account).id,
+            'invoice_repartition_line_ids': [
+                (0, 0, {
+                    'repartition_type': 'base',
+                }),
+                (0, 0, {
+                    'repartition_type': 'tax',
+                    'account_id': tax_account.id,
+                }),
+            ],
+            'refund_repartition_line_ids': [
+                (0, 0, {
+                    'repartition_type': 'base',
+                }),
+                (0, 0, {
+                    'repartition_type': 'tax',
+                    'account_id': tax_account.id,
+                }),
+            ],
+        })
+
+        move_form = Form(self.env['account.move'].with_context(default_move_type='entry'))
+
+        move_form.journal_id = self.company_data['default_journal_bank']
+
+        # Receivable line ; will be reconciled with the invoice (assuming the total of the invoice is here 100, tax included)
+        with move_form.line_ids.new() as receivable_line:
+            receivable_line.name = 'receivable'
+            receivable_line.account_id = receivable_account
+            receivable_line.credit = 100
+
+        # Bank line
+        with move_form.line_ids.new() as bank_line:
+            bank_line.name = 'bank'
+            bank_line.account_id = bank_account
+            bank_line.debit = 90
+
+        # 10% discount
+        with move_form.line_ids.new() as discount_line:
+            discount_line.name = 'discount'
+            discount_line.account_id = income_account
+            discount_line.debit = 8.33  # So that base + tax amounts to 10
+            discount_line.tax_ids.clear()
+            discount_line.tax_ids.add(caba_tax)
+
+        move = move_form.save()
+
+        self.assertTrue(move.always_tax_exigible)
+
+        self.assertRecordValues(move.line_ids.sorted(lambda x: x.balance), [
+            # pylint: disable=C0326
+            {'name': 'receivable', 'debit':  0.0,  'credit': 100.0, 'account_id': receivable_account.id, 'tax_ids': [],           'tax_line_id': False},
+            {'name': 'CABA',       'debit':  1.67, 'credit':   0.0, 'account_id': tax_account.id,        'tax_ids': [],           'tax_line_id': caba_tax.id},
+            {'name': 'discount',   'debit':  8.33, 'credit':   0.0, 'account_id': income_account.id,     'tax_ids': caba_tax.ids, 'tax_line_id': False},
+            {'name': 'bank',       'debit': 90.0,  'credit':   0.0, 'account_id': bank_account.id,       'tax_ids': [],           'tax_line_id': False},
+        ])
+
     def test_misc_with_taxes_reverse(self):
         test_account = self.company_data['default_account_revenue']
 
@@ -1140,6 +1241,9 @@ class TestAccountMove(AccountTestInvoicingCommon):
 
         with self.assertRaisesRegex(UserError, 'not balanced'):
             self.env['account.move'].create({'line_ids': [Command.link(honest_move.line_ids[0].id)]})
+
+        with self.assertRaisesRegex(UserError, 'not balanced'), self.env.cr.savepoint():
+            self.env['account.move'].create({'invoice_line_ids': [Command.link(honest_move.line_ids[0].id)]})
 
         stealer_move = self.env['account.move'].create({})
         with self.assertRaisesRegex(UserError, 'not balanced'):
@@ -1359,19 +1463,18 @@ class TestAccountMove(AccountTestInvoicingCommon):
         any recomputation on account.move or account.move.line fields
         """
         # Prepare patching
-        protected_models = ['account.move', 'account.move.line']
-        original_recompute = {model: self.env[model]._recompute_field for model in protected_models}
+        original_recompute = fields.Field.recompute
         fields_recomputed = []
 
-        def mock_recompute(self, field, ids=None):
-            ids_to_compute = self.env.transaction.tocompute.get(field, ())
-            ids = ids_to_compute if ids is None else [id_ for id_ in ids if id_ in ids_to_compute]
+        def mock_recompute(field, records):
+            ids_to_compute = records.env.transaction.tocompute.get(field, ())
+            ids = [id_ for id_ in records._ids if id_ in ids_to_compute]
             if field.store and (
-                (self._name == 'account.move' and invoice.id in ids)
-                or (self._name == 'account.move.line' and set(invoice.line_ids.ids) & set(ids))
+                (records._name == 'account.move' and invoice.id in ids)
+                or (records._name == 'account.move.line' and set(invoice.line_ids.ids) & set(ids))
             ):
                 fields_recomputed.append(str(field))
-            original_recompute[self._name](field, ids)
+            original_recompute(field, records)
 
         # Setup data
         invoice = self.env['account.move'].create({
@@ -1387,8 +1490,7 @@ class TestAccountMove(AccountTestInvoicingCommon):
         self.env.flush_all()
 
         # Check
-        for model in protected_models:
-            self.patch(self.env.registry[model], '_recompute_field', mock_recompute)
+        self.patch(fields.Field, 'recompute', mock_recompute)
 
         invoice.company_id.partner_id.write({
             'street': 'New Street',
@@ -1455,6 +1557,62 @@ class TestAccountMove(AccountTestInvoicingCommon):
         }])
         move.line_ids.account_id = shared_account
         move.action_post()
+
+    def test_post_invoice_fails_with_tax_and_journal_company_inconsistency(self):
+        """
+        Ensure that an invoice cannot be posted when at least one line tax
+        belongs to a different company than the journal.
+
+        The company check of the ORM only runs on the written fields, so moving
+        a draft invoice to another company keeps the taxes of the former company.
+        The inconsistency would then only be detected when resetting to draft.
+        """
+        tax = self.company_data['default_tax_purchase']
+        company_branch, company_b = self.env['res.company'].create([
+            {
+                'name': 'Company Branch',
+                'parent_id': self.env.company.id,
+                'country_id': self.env.company.country_id.id,
+            },
+            {
+                'name': 'Company B',
+                'country_id': self.env.company.country_id.id,
+            },
+        ])
+        self.env.cr.precommit.run()
+        self.env.user.company_ids |= company_branch | company_b
+        journal_branch, journal_b = self.env['account.journal'].create([
+            {
+                'name': 'Company Branch Purchase Journal',
+                'type': 'purchase',
+                'code': 'CBrP',
+                'company_id': company_branch.id,
+            },
+            {
+                'name': 'Company B Purchase Journal',
+                'type': 'purchase',
+                'code': 'CBP',
+                'company_id': company_b.id,
+            },
+        ])
+        invoice = self.init_invoice('in_invoice', products=self.product_a, taxes=tax)
+        invoice = invoice.with_context(allowed_company_ids=(self.env.company | company_branch | company_b).ids)
+
+        # Ensure branch company aren't considered as inconsistency
+        invoice.write({'company_id': company_branch.id, 'journal_id': journal_branch.id})
+        invoice.action_post()
+        invoice.button_draft()
+
+        # Ensure posting fails when the tax's company is different than the journal's company,
+        # even if the accounts are shared between the two companies
+        for account in invoice.line_ids.account_id:
+            account.write({
+                'company_ids': [Command.link(company_b.id)],
+                'code_mapping_ids': [Command.create({'company_id': company_b.id, 'code': account.code})],
+            })
+        invoice.write({'name': '/', 'company_id': company_b.id, 'journal_id': journal_b.id})
+        with self.assertRaisesRegex(UserError, rf"The entry is using taxes \({tax.display_name}\) from a different company\."):
+            invoice.action_post()
 
     def test_journal_entry_analytic_distribution_search_is_set(self):
         """ Verify searching on analytic_distribution with 'is set', 'is not set'."""
@@ -1527,4 +1685,4 @@ class TestAccountMove(AccountTestInvoicingCommon):
         })
 
         line = invoice.invoice_line_ids.filtered(lambda l: l.product_id == self.product_a)[:1]
-        self.assertEqual(line.name, "product_a\nBouteille d'eau")
+        self.assertEqual(line.label, "product_a\nBouteille d'eau")

@@ -1,3 +1,5 @@
+import { ColorList } from "@web/core/colorlist/colorlist";
+
 export function convertRecordToEvent(record, forceAllDay = false) {
     const allDay =
         forceAllDay || record.isAllDay || record.end.diff(record.start, "hours").hours >= 24;
@@ -5,13 +7,18 @@ export function convertRecordToEvent(record, forceAllDay = false) {
     if (record.isAllDay || (allDay && end.toMillis() !== end.startOf("day").toMillis())) {
         end = end.plus({ days: 1 });
     }
-    return {
+    const event = {
         id: record.id,
         title: record.title,
         start: record.start.toISO(),
         end: end.toISO(),
         allDay,
     };
+    const color = getColor(record.colorIndex);
+    if (typeof color === "string") {
+        event.color = color;
+    }
+    return event;
 }
 
 const CSS_COLOR_REGEX =
@@ -38,6 +45,24 @@ export function getColor(key) {
 }
 
 /**
+ * The palette color of a color index (see getColor) as a CSS value, which its producer sets in
+ * the custom property the stylesheets of the calendars read: empty for a CSS color, which the
+ * producers apply themselves.
+ * @param {*} key
+ * @returns {string}
+ */
+export function getPaletteColor(key) {
+    const color = getColor(key);
+    return typeof color === "string" ? "" : `var(--o-colors-${color || 0})`;
+}
+
+export function getBadgeColorClass(colorIndex) {
+    return Number.isInteger(colorIndex) && colorIndex >= 0 && colorIndex < ColorList.COLORS.length
+        ? `o_badge_color_${colorIndex}`
+        : "";
+}
+
+/**
  * Formats a date span between two dates with various formatting options.
  * @param {DateTime} start
  * @param {DateTime} end
@@ -56,4 +81,19 @@ export function getFormattedDateSpan(start, end, options = {}) {
             ? start.toFormat(options.sameDayFormat ?? "DDD")
             : start.toFormat("DDD") + " - " + end.toFormat("DDD");
     }
+}
+
+export function joinClasses(...classes) {
+    return classes.flat().filter(Boolean).join(" ");
+}
+
+/**
+ * FullCalendar resolves the time zones with Temporal, which doesn't know the luxon fixed-offset
+ * zones names (e.g. "UTC+1").
+ *
+ * @returns {string}
+ */
+export function getFullCalendarTimeZone() {
+    const zone = luxon.Settings.defaultZone;
+    return zone.isUniversal ? zone.formatOffset(0, "short") : zone.name;
 }

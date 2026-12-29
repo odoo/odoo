@@ -13,6 +13,7 @@ class TestKpiProvider(TransactionCase):
 
         # Clean things for the test
         cls.env['account.payment'].search([]).action_cancel()
+        cls.env['account.bank.statement'].search([]).unlink()
         moves_to_unlink = cls.env['account.move'].search([])
         # This field is only present in account_accountant
         if 'deferred_move_ids' in moves_to_unlink._fields:

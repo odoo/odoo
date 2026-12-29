@@ -4,9 +4,13 @@ import json
 import logging
 from importlib import metadata
 from io import StringIO
+from http import HTTPStatus
 from socket import gethostbyname
 from unittest.mock import patch
 
+import psycopg2
+
+from odoo.http.dispatcher import conceal_debug_traceback, serialize_exception
 from odoo.http.requestlib import Request
 from odoo.http.router import root
 from odoo.http.stream import content_disposition
@@ -24,7 +28,7 @@ werkzeug_version = metadata.version('werkzeug')
 
 @tagged('post_install', '-at_install')
 class TestHttpMisc(TestHttpBase):
-    def test_misc0_redirect(self):
+    def test_misc00_redirect(self):
         res = self.nodb_url_open('/test_http//greeting')
         awaited_codes = [404]
         if parse_version('2.2.0') <= parse_version(werkzeug_version) <= parse_version('3.0.1'):
@@ -33,7 +37,7 @@ class TestHttpMisc(TestHttpBase):
             awaited_codes.append(308)
         self.assertIn(res.status_code, awaited_codes)
 
-    def test_misc1_reverse_proxy(self):
+    def test_misc01_reverse_proxy(self):
         # client <-> reverse-proxy <-> odoo
         client_ip = '127.0.0.16'
         reverseproxy_ip = gethostbyname(HOST)
@@ -60,7 +64,7 @@ class TestHttpMisc(TestHttpBase):
             self.assertEqual(res.json()['REMOTE_ADDR'], client_ip)
             self.assertEqual(res.json()['HTTP_HOST'], host)
 
-    def test_misc2_local_redirect(self):
+    def test_misc02_local_redirect(self):
         def local_redirect(path):
             fake_req = DotDict(db=False)
             return Request.redirect(fake_req, path, local=True).headers['Location']
@@ -80,9 +84,9 @@ class TestHttpMisc(TestHttpBase):
         # https://infra.spec.whatwg.org/#ascii-tab-or-newline
         for char in "\t\n\r":
             with self.subTest(f"Redirect with control character {char.encode()}"):
-                self.assertEqual(local_redirect(f'/{char}/hello?a=b'), '/hello?a=b')
+                self.assertEqual(local_redirect(f'/{char}/hello?a=b'), '/?a=b')
 
-    def test_misc3_is_static_file(self):
+    def test_misc03_is_static_file(self):
         uri = 'test_http/static/src/img/gizeh.png'
         path = file_path(uri)
 
@@ -97,7 +101,7 @@ class TestHttpMisc(TestHttpBase):
         self.assertIsNone(root.get_static_file(f'odoo.com/{uri}'), "No host allowed")
         self.assertIsNone(root.get_static_file(f'http://odoo.com/{uri}'), "No host allowed")
 
-    def test_misc4_rpc_qweb(self):
+    def test_misc04_rpc_qweb(self):
         jack = new_test_user(self.env, 'jackoneill', context={'lang': 'en_US'})
         milky_way = self.env.ref('test_http.milky_way')
 
@@ -117,7 +121,7 @@ class TestHttpMisc(TestHttpBase):
                 self.assertNotIn('error', res_rpc.keys(), res_rpc.get('error', {}).get('data', {}).get('message'))
                 self.assertIn(milky_way.name, res_rpc['result'], "QWeb template was correctly rendered")
 
-    def test_misc5_geoip(self):
+    def test_misc05_geoip(self):
         res = self.nodb_url_open('/test_http/geoip')
         res.raise_for_status()
         self.assertEqual(res.json(), {
@@ -150,17 +154,17 @@ class TestHttpMisc(TestHttpBase):
                 'time_zone': 'Europe/Paris',
             })
 
-    def test_misc6_upload_file_retry(self):
+    def test_misc06_upload_file_retry(self):
         file = StringIO("Hello world!")
         with patch.object(test_http.controllers, 'should_fail', True):
             res = self.url_open('/test_http/upload_file', files={'ufile': file})
             res.raise_for_status()
             self.assertEqual(res.text, file.getvalue())
 
-    def test_misc7_robotstxt(self):
+    def test_misc07_robotstxt(self):
         self.nodb_url_open('/robots.txt').raise_for_status()
 
-    def test_misc8_concurrency_error(self):
+    def test_misc08_concurrency_error(self):
         with (
             self.assertLogs('odoo.http') as log_catcher,
             patch.object(test_http.controllers, 'should_fail', True),
@@ -168,11 +172,92 @@ class TestHttpMisc(TestHttpBase):
             self.url_open('/test_http/concurrency_error').raise_for_status()
         self.assertIn("A dummy concurrency error occurred", log_catcher.output[0])
 
-    def test_misc9_webversion(self):
+    def test_misc09_webversion(self):
         res = self.nodb_url_open('/web/version')
         res.raise_for_status()
         self.assertEqual(res.headers.get('Content-Type'), 'application/json; charset=utf-8')
         self.assertEqual(set(res.json()), {'version', 'version_info'})
+
+    def test_misc10_request_uri_too_long(self):
+        response = self.url_open('/' + 'a' * 95536)
+        self.assertIn(HTTPStatus(response.status_code), (
+            HTTPStatus.REQUEST_URI_TOO_LONG,
+            HTTPStatus.REQUEST_HEADER_FIELDS_TOO_LARGE,
+        ))
+
+    def test_misc11_primary_database_unreachable(self):
+        cursor = self.registry.cursor
+
+        def primary_down_cursor(readonly=False):
+            if not readonly:
+                # Simulate a primary database that refuses new connections.
+                raise psycopg2.OperationalError("FATAL:  the database system is shutting down\n")
+            return cursor(readonly=readonly)
+
+        self.authenticate("demo", "demo")
+        write_partner = {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "params": {
+                "model": "res.partner",
+                "method": "write",
+                "args": [self.partner_demo.ids, {"name": "Marc Demo"}],
+                "kwargs": {},
+            },
+        }
+        for url, payload in (
+            ("/test_http/greeting-public?readonly=0", None),
+            ("/web/dataset/call_kw/res.partner/write", write_partner),
+        ):
+            with (
+                self.subTest(url=url),
+                patch.object(self.registry, "cursor", primary_down_cursor),
+                self.assertLogs("odoo.http", "WARNING") as capture,
+            ):
+                res = self.url_open(url, json=payload)
+                self.assertEqual(res.status_code, HTTPStatus.SERVICE_UNAVAILABLE)
+                self.assertNotIn("Traceback", res.text)
+                self.assertNotIn("the database system is shutting down", res.text)
+                self.assertEqual(capture.output, [
+                    Like("WARNING:odoo.http:Cannot open a read/write cursor\nTraceback...the database system is shutting down"),
+                ])
+
+    def test_misc12_log_response_body_size(self):
+        expected_body = b"Tek'ma'te"
+        for url, transfer_encoding in (
+            ('/test_http/greeting', None),
+            ('/test_http/greeting-stream', 'chunked'),
+        ):
+            with (
+                self.subTest(url=url),
+                self.assertLogs('odoo.http.server', logging.INFO) as capture,
+            ):
+                res = self.nodb_url_open(url)
+                res.raise_for_status()
+                self._wait_remaining_requests()  # the access log is emitted after the body is sent
+            self.assertEqual(res.content, expected_body)
+            self.assertEqual(res.headers.get('Transfer-Encoding'), transfer_encoding)
+            self.assertEqual(len(capture.records), 1)
+            self.assertEqual(capture.records[0].http_response_body, len(expected_body))
+
+    def test_misc13_close_response_iterable(self):
+        # PEP-3333: If the iterable returned by the application has a close() method,
+        # the server or gateway must call that method upon completion of the current request
+        for url, message in (
+            ('/test_http/greeting-call-on-close', 'call_on_close'),
+            ('/test_http/greeting-iter-not-body', 'close'),
+        ):
+            with (
+                self.subTest(url=url),
+                self.assertLogs('odoo.addons.test_http.controllers', logging.INFO) as capture,
+            ):
+                res = self.nodb_url_open(url)
+                res.raise_for_status()
+                self._wait_remaining_requests()
+            self.assertEqual(res.content, b"Tek'ma'te")
+            self.assertEqual(capture.output, [
+                f'INFO:odoo.addons.test_http.controllers:{message}',
+            ])
 
 
 @tagged('post_install', '-at_install')
@@ -286,7 +371,7 @@ class TestHttpEnsureDb(TestHttpBase):
         self.assertEqual(res.text, 'basededonnée1')
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestContentDisposition(BaseCase):
 
     def test_content_disposition(self):
@@ -343,3 +428,51 @@ class TestFragmentToQueryString(TestHttpBase):
             capture.output,
             "It seems all the controller testing fragment_to_query_string weren't run.",
         )
+
+
+@tagged('-at_install', 'post_install')
+class TestConcealDebugTraceback(TestHttpBase):
+    def test_conceal_debug_traceback(self):
+        for exception, is_suppressed in [
+            ('ValueError', True),  # listed in conceal_debug_traceback()
+            ('AccessDenied', True),  # always concealed
+            ('UserError', False),  # not listed
+        ]:
+            with self.assertLogs('odoo.http', 'ERROR') as log_capture:
+                res = self.url_open(f'/test_http/suppress-traceback/{exception}')
+                self.assertNotEqual(res.status_code, 200)
+
+                # The traceback can be suppressed in the response debug
+                if is_suppressed:
+                    self.assertNotIn("Traceback", res.json()['debug'])
+                else:
+                    self.assertIn("Traceback", res.json()['debug'])
+
+            # The traceback is always logged
+            self.assertEqual(log_capture.output, [
+                Like(f'...Traceback...\n{exception}: error message'),
+            ])
+
+        s = conceal_debug_traceback(ZeroDivisionError)
+        try:
+            with s:
+                1 / 0
+        except ZeroDivisionError as exc:
+            self.assertEqual(
+                serialize_exception(exc)['debug'],
+                "ZeroDivisionError: division by zero\n",
+                "The traceback must be concealed from the debug")
+
+        try:
+            with s:
+                [][0]  # ruff: ignore[potential-index-error]
+        except IndexError as exc:
+            self.assertEqual(
+                serialize_exception(exc)['debug'],
+                Like("""\
+Traceback (most recent call last):
+  File ".../odoo/addons/test_http/tests/test_misc.py", line ..., in test_conceal_debug_traceback
+    [][0]  # ruff: ignore[potential-index-error]
+...IndexError: list index out of range
+"""),
+                "The traceback must be visible in the debug")

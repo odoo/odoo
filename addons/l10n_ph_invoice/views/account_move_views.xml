@@ -23,6 +23,12 @@
                     />
                 </div>
             </xpath>
+            <!-- The ID of the privilege holder, right under the customer address -->
+            <xpath expr="//group[@id='header_left_group']//field[@name='partner_id']/parent::div" position="after">
+                <field name="l10n_ph_discount_id_no"
+                       invisible="not l10n_ph_id_discount_type"
+                       readonly="state != 'draft'"/>
+            </xpath>
             <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='discount']" position="after">
                 <field name="l10n_ph_regular_discount_amount" readonly="1" optional="hide"
                        column_invisible="parent.country_code != 'PH'"/>

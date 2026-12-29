@@ -6,9 +6,10 @@
         snippet_name.f="s_blog_posts"
         main_page_url.f="/blog"
         snippet_classes="'s_dynamic_snippet_blog_posts %s' % snippet_extra_classes"
-        custom_template_data.f='{"blog_posts_post_author_active":true, "blog_posts_post_teaser_active":true, "blog_posts_post_date_active":true, "blog_posts_post_category_active":true, "blog_posts_post_new_active":true}'
+        custom_template_data.f='{"blog_posts_post_author_active":true, "blog_posts_post_teaser_active":true, "blog_posts_post_date_active":true, "blog_posts_post_category_active":true, "blog_posts_post_new_active":true, "blog_posts_post_cover_active":true}'
         snippet_title.f="Latest Stories"
         snippet_description.f="Explore fresh ideas and updates from our editorial team.">
+
         <t t-out="0"/>
     </t>
 </template>
@@ -129,7 +130,7 @@
         <div t-attf-class="pb-4 {{not data_last and 'border-bottom'}}">
             <div class="row flex-md-nowrap">
                 <div class="s_blog_posts_post_cover_col col mb-2 mb-md-0">
-                    <a class="d-block h-100 text-decoration-none" t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']">
+                    <a class="d-block h-100 text-decoration-none" t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" tabindex="-1" aria-hidden="true">
                         <div class="s_blog_posts_post_cover h-100">
                             <t t-call="website.record_cover"
                                 _record="record"
@@ -211,7 +212,7 @@
                 <t t-call="website_blog.s_dynamic_snippet_template_teaser"
                     teaser_custom_class.f="lead h4-fs"/>
             </a>
-            <a class="btn btn-primary d-lg-none w-100 w-sm-auto mt-4" t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']">Read Now <i class="oi" data-icon="east" role="presentation"/></a>
+            <a class="btn btn-primary d-lg-none w-100 w-sm-auto mt-4" t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']">Read Now <i class="oi" data-icon="east" role="img" aria-hidden="true"/></a>
         </div>
     </t>
 </template>
@@ -221,9 +222,11 @@
     <t t-if="len(records)">
         <t t-set="data" t-value="records[0]"/>
         <t t-set="record" t-value="data['_record']"/>
+        <!-- Default to showing the cover unless it was explicitly disabled -->
+        <t t-set="blog_posts_post_cover_active" t-value="blog_posts_post_cover_active is not False"/>
         <div t-if="is_sample" class="position-absolute bottom-0 end-0 px-4 py-2 text-bg-info rounded-pill">Sample</div>
         <div class="s_dynamic_snippet_content_position row">
-            <div class="col-lg-7 order-2 order-lg-1 align-content-center">
+            <div t-attf-class="col-lg-#{'7' if blog_posts_post_cover_active else '12'} order-2 order-lg-1 align-content-center">
                 <h2 t-field="record.name"/>
                 <div class="d-flex flex-wrap mb-2">
                     <span class="w-100 w-sm-auto">
@@ -235,9 +238,9 @@
                     <t t-call="website_blog.s_dynamic_snippet_template_category"/>
                 </div>
                 <t t-call="website_blog.s_dynamic_snippet_template_teaser" teaser_custom_class.f="lead"/>
-                <a class="btn btn-primary" t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']">Read Now <i class="oi" data-icon="east" role="presentation"/></a>
+                <a class="btn btn-primary" t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']">Read Now <i class="oi" data-icon="east" role="presentation" aria-hidden="true"/></a>
             </div>
-            <div class="col-lg-5 order-1 order-lg-2 h-auto mb-4 mb-lg-0">
+            <div t-if="blog_posts_post_cover_active" class="col-lg-5 order-1 order-lg-2 h-auto mb-4 mb-lg-0">
                 <t t-call="website.record_cover"
                     _record="record"
                     additionnal_classes.f="ratio ratio-16x9 rounded overflow-hidden"/>
@@ -267,7 +270,7 @@
                     <t t-call="website_blog.s_dynamic_snippet_template_category"/>
                 </div>
                 <p class="lead" t-field="record.subtitle"/>
-                <a class="btn btn-primary w-100 w-sm-auto" t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']">Read Now <i class="oi" data-icon="east" role="presentation"/></a>
+                <a class="btn btn-primary w-100 w-sm-auto" t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']">Read Now <i class="oi" data-icon="east" role="presentation" aria-hidden="true"/></a>
             </div>
             <div class="col-12 col-sm-4 mb-3 mb-lg-0">
                 <t t-call="website.record_cover"
@@ -295,7 +298,7 @@
                             in <span t-field="record.blog_id.name"/>
                         </span>
                     </span>
-                    <span class="text-primary text-nowrap">Read Now <i class="oi" data-icon="east"/></span>
+                    <span class="text-primary text-nowrap">Read Now <i class="oi" data-icon="east" role="img" aria-hidden="true"/></span>
                 </span>
             </a>
         </div>

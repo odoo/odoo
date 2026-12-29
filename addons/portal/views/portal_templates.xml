@@ -79,18 +79,21 @@
 
     <!-- Added by another template so that it can be disabled if needed -->
     <template id="footer_language_selector" inherit_id="portal.frontend_layout" name="Footer Language Selector">
-        <xpath expr="//*[hasclass('o_footer_copyright_name')]" position="after">
-            <t id="language_selector_call"
+        <t id="language_selector_hook" position="replace">
+            <t
+                id="language_selector_call"
                 t-call="portal.language_selector"
-                _div_classes="(_div_classes or '') + ' dropup'"/>
-        </xpath>
+                _div_classes="(_div_classes or '') + ' dropup'"
+                _btn_class.f="btn btn-sm btn-light"
+            />
+        </t>
     </template>
 
     <template id="language_selector" name="Language Selector">
         <t t-set="language_selector_visible" t-value="len(frontend_languages) &gt; 1"/>
         <div t-attf-class="js_language_selector #{_div_classes} d-print-none" t-if="language_selector_visible">
             <t t-set="active_lang" t-value="frontend_languages[lang]"/>
-            <button t-attf-class="border-0 dropdown-toggle #{_btn_class or 'btn btn-sm btn-outline-secondary'}" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+            <button t-attf-class="border-0 dropdown-toggle #{_btn_class or 'btn btn-sm btn-secondary'}" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                 <span t-if="not no_text"
                         t-attf-class="#{_txt_class}"
                         t-out="active_lang.name.split('/').pop()"/>
@@ -141,11 +144,13 @@
     <template id="portal_breadcrumbs" name="Portal Breadcrumbs">
         <ol t-if="page_name != 'home'" class="o_portal_submenu breadcrumb mb-0 flex-grow-1 px-0">
             <li class="breadcrumb-item ms-1"><a href="/my/home" aria-label="Home" title="Home"><i class="oi" data-icon="home"/></a></li>
-            <li t-if="page_name == 'my_addresses'" class="breadcrumb-item">Addresses</li>
-            <li t-elif="page_name == 'address_form'" class="breadcrumb-item">
+            <li t-if="page_name == 'my_addresses'" class="breadcrumb-item active">Addresses</li>
+
+            <li t-elif="page_name in ['my_details', 'address_form']" class="breadcrumb-item active">
                 <a href="/my/addresses" aria-label="Addresses" title="Addresses">Addresses</a>
             </li>
-            <li t-if="page_name in ['my_details', 'address_form']" class="breadcrumb-item">Details</li>
+            <li t-if="page_name == 'my_details'" class="breadcrumb-item active">Account Details</li>
+            <li t-if="page_name == 'address_form'" class="breadcrumb-item active">Details</li>
         </ol>
     </template>
 
@@ -424,7 +429,7 @@
                             </div>
                         </t>
                         <input type="search" class="form-control border-0 bg-light" placeholder="Search" t-att-value='search' name="search"/>
-                        <button class="btn btn-light" type="submit">
+                        <button aria-label="Search" class="btn btn-light" type="submit">
                             <span class="oi" data-icon="search"/>
                         </button>
                     </div>
@@ -508,8 +513,8 @@
                             <input type="password" t-attf-class="form-control {{ 'is-invalid' if get_error(errors, 'password.old') else '' }}"
                                    id="current" name="old"
                                    autocomplete="current-password" required="required"/>
-                            <button class="btn border border-start-0 o_show_password rounded-end" type="button">
-                                <i class="oi" data-icon="visibility"/>
+                            <button class="btn border border-start-0 o_show_password rounded-end" type="button" aria-label="Show password">
+                                <i class="oi" data-icon="visibility" aria-hidden="true"/>
                             </button>
                             <div class="invalid-feedback">
                                 <t t-out="get_error(errors, 'password.old')"/>
@@ -523,8 +528,8 @@
                                 t-attf-class="form-control {{ 'is-invalid' if get_error(errors, 'password.new1') else '' }}"
                                 id="new" name="new1"
                                 autocomplete="new-password" required="required"/>
-                            <button type="button" class="btn border border-start-0 o_show_password rounded-end">
-                                <i class="oi" data-icon="visibility"/>
+                            <button type="button" class="btn border border-start-0 o_show_password rounded-end" aria-label="Show password">
+                                <i class="oi" data-icon="visibility" aria-hidden="true"/>
                             </button>
                             <div class="invalid-feedback">
                                 <t t-out="get_error(errors, 'password.new1')"/>
@@ -537,8 +542,8 @@
                             <input type="password" t-attf-class="form-control {{ 'is-invalid' if get_error(errors, 'password.new2') else '' }}"
                                 id="new2" name="new2"
                                 autocomplete="new-password" required="required"/>
-                            <button type="button" class="btn border border-start-0 o_show_password rounded-end">
-                                <i class="oi" data-icon="visibility"/>
+                            <button type="button" class="btn border border-start-0 o_show_password rounded-end" aria-label="Show password">
+                                <i class="oi" data-icon="visibility" aria-hidden="true"/>
                             </button>
                             <div class="invalid-feedback">
                                 <t t-out="get_error(errors, 'password.new2')"/>
@@ -557,7 +562,7 @@
             <section t-if="debug and allow_api_keys">
                 <h4>
                 Developer API Keys
-                    <a href="https://www.odoo.com/documentation/latest/developer/reference/external_api.html#api-key" target="_blank">
+                    <a aria-label="Documentation" href="/web/documentation/developer/reference/external_api.html#api-key" target="_blank">
                         <i title="Documentation" class="oi oi-fw o_button_icon" data-icon="info"></i>
                     </a>
                 </h4>
@@ -620,7 +625,7 @@
                                     </p>
                                     <hr/>
                                     <p>1. Enter your password to confirm you own this account</p>
-                                    <input name="password" type="password" required="1"
+                                    <input name="password" type="password" autocomplete="current-password" required="1"
                                         t-attf-class="form-control #{'is-invalid' if deactivate_error == 'password' else ''}"
                                         placeholder="Password"/>
                                     <div t-if="deactivate_error == 'password'" class="invalid-feedback">
@@ -708,13 +713,14 @@
             :hash : signed token with the partner_id using `_sign_token` method (on mail.thread)
             :pid : identifier of the partner signing the token
             :hide_header bool (optional) : hide the chatter header
+            :display_rating bool (optional): render the chatter in its reviews layout (see `portal_rating`)
 
         NOTE: for standard portal flows, _get_page_view_values should be used to properly setup the template parameters
     -->
     <template id="message_thread">
         <h3 t-if="not hide_header">Communication History</h3>
         <div id="discussion" data-anchor="true"
-            class="d-print-none o_portal_chatter o_not_editable p-0 mx-n3"
+            t-attf-class="d-print-none o_portal_chatter o_not_editable p-0 #{'' if display_rating else 'mx-n3'}"
             t-att-data-token="token"
             t-att-data-res_model="object._name"
             t-att-data-pid="pid"
@@ -781,7 +787,7 @@
             <div class="o_portal_my_details">
                 <div t-field="user_id.partner_id" t-options='{"widget": "contact", "fields": ["email", "phone", "address"]}'/>
             </div>
-            <a role="button" href="/my/account" class="btn btn-link p-0 mt-3"><i class="oi oi-filled" data-icon="edit"/> Edit information</a>
+            <a role="button" href="/my/account" class="btn btn-light w-100 mt-3 text-reset"><i class="oi oi-filled" data-icon="edit"/> Edit information</a>
             <div name="portal_contact" class="o_my_contact mt-5" t-if="sales_user">
                 <t t-call="portal.portal_contact"/>
             </div>

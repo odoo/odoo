@@ -1,17 +1,20 @@
 import { fields, Record } from "@mail/model/export";
 import { BlurManager } from "@mail/discuss/call/common/blur_manager";
+import { BusPlugin } from "@bus/services/bus_plugin";
+import { PresencePlugin } from "@bus/services/presence_plugin";
+import { DiscussP2PPlugin } from "@mail/discuss/call/common/discuss_p2p_plugin";
+import { CallInvitationsPlugin } from "@mail/discuss/call/common/call_invitations";
 import { CallPermissionDialog } from "@mail/discuss/call/common/call_permission_dialog";
-import { CALL_PROMOTE_FULLSCREEN } from "@mail/discuss/call/common/discuss_channel_model_patch";
 import { CALL_GRID_LAYOUT } from "@mail/discuss/call/common/call_layout";
 import { monitorAudio } from "@mail/utils/common/media_monitoring";
 import { CallPermissionDeniedDialog } from "@mail/discuss/call/common/call_permission_denied_dialog";
 import { rpc } from "@web/core/network/rpc";
 import { assignDefined, closeStream } from "@mail/utils/common/misc";
 
-import { markup, proxy, toRaw } from "@odoo/owl";
+import { markup, proxy, toRaw, usePlugin } from "@odoo/owl";
 
-import { browser } from "@web/core/browser/browser";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { pick } from "@web/core/utils/objects";
@@ -23,6 +26,10 @@ import { url } from "@web/core/utils/urls";
 import { isBrowserSafari, isMobileOS } from "@web/core/browser/feature_detection";
 import { CallAction } from "@mail/discuss/call/common/call_actions";
 import { ACTION_TAGS } from "@mail/core/common/action";
+import { MailFullscreenPlugin } from "@mail/core/common/mail_fullscreen";
+import { PttExtensionPlugin } from "@mail/discuss/call/common/ptt_extension_plugin";
+import { PipPlugin } from "@mail/discuss/call/common/pip_plugin";
+import { CONNECTION_TYPES } from "@mail/discuss/call/common/connection_types";
 
 let sequence = 1;
 const getSequence = () => sequence++;
@@ -70,9 +77,18 @@ const getSequence = () => sequence++;
 /**
  * @typedef {Object} ToggleVideoOptions
  * @property {boolean} [force] if defined, bypass the toggle to force the state
- * @property {import("@web/env").OdooEnv} [env]
  * @property {boolean} [refreshStream] if true, the stream be requested from the device again instead of
  *     potentially reusing the current stream.
+ * @property {Window} [sourceWindow] the window to take the video from, e.g. the picture-in-picture
+ *     window. Defaults to the main window.
+ */
+
+/**
+ * @typedef {Object} SetVideoOptions
+ * @property {boolean} [activateVideo=false]
+ * @property {boolean} [refreshStream] whether we are requesting a new stream
+ * @property {Window} [sourceWindow] the window to take the video from, e.g. the picture-in-picture
+ *     window. Defaults to the main window.
  */
 
 /**
@@ -93,16 +109,12 @@ function subscribe(target, event, f) {
 }
 
 export const PTT_RELEASE_DURATION = 200;
+export const PTT_MUTED_WARNING_DELAY = 500;
+const RECORDING_CONNECTION_TIMEOUT = 15_000;
 const SW_MESSAGE_TYPE = {
     POST_RTC_LOGS: "POST_RTC_LOGS",
 };
 
-export const CONNECTION_TYPES = {
-    /** @type {"p2p"} */
-    P2P: "p2p",
-    /** @type {"server"} */
-    SERVER: "server",
-};
 const SCREEN_CONFIG = {
     width: { max: 1920 },
     height: { max: 1080 },
@@ -128,6 +140,7 @@ export const CROSS_TAB_CLIENT_MESSAGE = {
     LEAVE: "LEAVE", // request the host to leave the call
     UPDATE_VOLUME: "UPDATE_VOLUME", // sent by a tab to signal a volume change
 };
+export const CROSS_TAB_INIT_TIMEOUT = 2000;
 const PING_INTERVAL = 30_000;
 const UNAVAILABLE_AS_REMOTE = _t("This action can only be done in the call tab.");
 const CALL_FULLSCREEN_ID = Symbol("CALL_FULLSCREEN");
@@ -148,15 +161,12 @@ const VIEW_TO_RESTORE = Object.freeze({
 });
 
 /**
- * @param {Array<RTCIceServer>} iceServers
+ * @param {Array<RTCIceServer & { url?: string }>} iceServers
  * @returns {Boolean}
  */
 function hasTurn(iceServers) {
-    return iceServers.some(
-        (server) =>
-            server.url?.startsWith("turn:") ||
-            server.urls?.startsWith?.("turn:") ||
-            server.urls?.some?.((url) => url.startsWith("turn:"))
+    return iceServers.some((server) =>
+        [server.url, server.urls].flat().some((url) => url?.startsWith("turn:"))
     );
 }
 
@@ -349,6 +359,10 @@ export class Rtc extends Record {
     disconnectMicAudioTrackListeners;
     /** @type {ReturnType<setTimeout>} */
     pttReleaseTimeout;
+    /** @type {number|undefined} */
+    pttMutedWarningTimeout;
+    showPttMutedWarning = false;
+    isPttMutedWarningDismissed = false;
     /**
      * Whether the network fell back to p2p mode in a SFU call.
      */
@@ -369,23 +383,36 @@ export class Rtc extends Record {
      * @type {ViewToRestore}
      */
     viewToRestore = VIEW_TO_RESTORE.NONE;
+    can_record_audio = false;
+    can_record_transcription = false;
+    can_record_video = false;
+    /** @type {{audio?: boolean, video?: boolean, transcription?: boolean} | null} */
+    recordingRequest = null;
+    recordingState = fields.Attr({ audio: false, transcription: false, video: false });
+    /** Mirrors `screenTrack.enabled`, which a template cannot observe. */
+    isScreenTrackPaused = false;
     /** @type {RtcLog} */
     logs = {};
-    /** @type {Map<any, {id: any, position: "bottom"|"top", text: string}>} call notifications by id */
+    /** @type {Map<any, {id: any, position: "bottom"|"top", text: TranslatedString}>} call notifications by id */
     notifications = proxy(new Map());
     /** @type {Map<string, number>} timeoutId by notificationId for call notifications */
     timeouts = new Map();
     /** @type {Map<number, number>} timeoutId by sessionId for download pausing delay */
     downloadTimeouts = new Map();
-    /** @type {{urls: string[]}[]} */
-    iceServers = fields.Attr(undefined, {
-        compute() {
-            return this.iceServers ? this.iceServers : GET_DEFAULT_ICE_SERVERS();
-        },
-    });
+    /** @type {RTCIceServer[]|false} */
+    iceServers = undefined;
+    /** @returns {RTCIceServer[]} */
+    get effectiveIceServers() {
+        return this.iceServers ? this.iceServers : GET_DEFAULT_ICE_SERVERS();
+    }
+    /** @type {Promise<void[]>|undefined} */
+    mediaPermissionsPromise;
     /** @type {"granted" | "denied" | "prompt" | undefined} */
     microphonePermission;
     isMicrophonePermissionWarningDismissed = false;
+    isFullscreenHintDismissed = false;
+    /** Whether a media permission dialog is currently shown, it already conveys the permission warning. */
+    isCallPermissionDialogOpen = false;
     /** @type {"granted" | "denied" | "prompt" | undefined} */
     cameraPermission;
     /**
@@ -403,36 +430,23 @@ export class Rtc extends Record {
      * unless you need to access actual connection data (connection stats, streams,...), which can only
      * be accessed from the tab that is hosting the call.
      */
-    selfSession = fields.One("discuss.channel.rtc.session", {
-        compute() {
-            return (
-                this.localSession ||
-                this.store["discuss.channel.rtc.session"].get(this._remotelyHostedSessionId)
-            );
-        },
-        onDelete() {
-            if (this.channel) {
-                this.channel.promoteFullscreen = CALL_PROMOTE_FULLSCREEN.INACTIVE;
-            }
-        },
-    });
+    selfSession = this.computed(
+        () =>
+            this.localSession ||
+            this.store["discuss.channel.rtc.session"].get(this._remotelyHostedSessionId)
+    );
     /**
      * The DiscussChannel of the current user for the call hosted by this tab.
      */
     localChannel = fields.One("discuss.channel");
-    channel = fields.One("discuss.channel", {
-        compute() {
-            if (this.localChannel) {
-                return this.localChannel;
-            }
-            return this._remotelyHostedChannelId;
-        },
-        onUpdate() {
-            if (!this.channel) {
-                return;
-            }
-            this.store["discuss.channel"].getOrFetch(this.channel.id);
-        },
+    channel = this.computed(() => {
+        if (this.localChannel) {
+            return this.localChannel;
+        }
+        if (this._remotelyHostedChannelId) {
+            return this.store["discuss.channel"].insert(this._remotelyHostedChannelId);
+        }
+        return undefined;
     });
     /**
      * Html element embedding the rtc service. Used to scope the dialog to the correct
@@ -460,11 +474,19 @@ export class Rtc extends Record {
     sfuTimeout;
     /** @type {AudioContext} AudioContext used to mix screen and mic audio */
     audioContext;
+    /** id of the latest camera request, older ones are discarded */
+    cameraRequestId = 0;
+    /** @type {boolean|undefined} mute state to restore once the pending microphone request settles */
+    micMuteToRestore;
+    /** id of the latest microphone request, older ones are discarded */
+    micRequestId = 0;
     // cross tab sync
-    _broadcastChannel = new browser.BroadcastChannel("call_sync_state");
+    _broadcastChannel = new window.BroadcastChannel("call_sync_state");
     _remotelyHostedSessionId;
     _remotelyHostedChannelId;
     _crossTabTimeoutId;
+    crossTabInitDeferred = Promise.withResolvers();
+    isStarted = false;
     /** @type {number} count of how many times the p2p service attempted a connection recovery */
     _p2pRecoveryCount = 0;
 
@@ -486,12 +508,30 @@ export class Rtc extends Record {
      * @returns {boolean}
      */
     get isBrowserFullscreen() {
-        return this.isFullscreen && this.fullscreen.isBrowserFullscreen;
+        return this.isFullscreen && this.fullscreen.isBrowserFullscreen();
+    }
+
+    /**
+     * Starting requires transcription or video with audio. Any recording
+     * capability permits stopping an existing recording.
+     */
+    canRecord() {
+        if (this.isRecording()) {
+            return this.can_record_audio || this.can_record_transcription || this.can_record_video;
+        }
+        return this.can_record_transcription || (this.can_record_audio && this.can_record_video);
+    }
+
+    isRecording() {
+        const { audio, transcription, video } = this.recordingState;
+        return Boolean(audio || transcription || video);
     }
 
     get showMicrophonePermissionWarning() {
         return (
-            !this.isMicrophonePermissionWarningDismissed && this.microphonePermission !== "granted"
+            !this.isCallPermissionDialogOpen &&
+            !this.isMicrophonePermissionWarningDismissed &&
+            this.microphonePermission !== "granted"
         );
     }
 
@@ -499,87 +539,151 @@ export class Rtc extends Record {
         return !this.selfSession?.isMute && this.isMicAudioTrackMuted;
     }
 
-    /** @type {CallAction[]} */
-    callActions = fields.Attr([], {
-        /** @this {import("models").Rtc} */
-        compute() {
-            const transformedActions = registry
-                .category("discuss.call/actions")
-                .getEntries()
-                .map(([id, definition]) => new CallAction({ owner: this, id, definition }));
-            for (const action of transformedActions) {
-                action.setup();
-                void action.isActive;
-            }
-            return transformedActions;
-        },
-        /** @this {import("models").Rtc} */
-        onUpdate() {
-            for (const action of this.callActions) {
-                if (action.isActive === this.lastActions[action.id]) {
-                    continue;
-                }
-                if (!action.tags.includes(ACTION_TAGS.CALL_ACTION_TRACKED)) {
-                    continue;
-                }
-                if (action.isActive) {
-                    if (!this.actionsStack.includes(action.id)) {
-                        this.actionsStack.unshift(action.id);
-                    }
-                } else {
-                    const index = this.actionsStack.indexOf(action.id);
-                    if (index !== -1) {
-                        this.actionsStack.splice(index, 1);
-                    }
-                }
-            }
-            this.lastSelfCallAction = this.actionsStack[0];
-            this.lastActions = Object.fromEntries(
-                this.callActions.map((action) => [action.id, action.isActive])
-            );
-        },
+    /**
+     * Warnings take priority over the hint, and it is hidden in PiP since the main
+     * window still offers Fullscreen there but has no video to show.
+     */
+    showFullscreenHint = this.computed(
+        () =>
+            !this.isFullscreenHintDismissed &&
+            !this.isFullscreen &&
+            this.channel?.isFullscreenPromotable &&
+            !this.isPipMode &&
+            !this.isCallPermissionDialogOpen &&
+            !this.showMicrophonePermissionWarning &&
+            !this.showMicrophoneSilentWarning &&
+            !this.showPttMutedWarning
+    );
+
+    callActions = this.computed(() => {
+        const transformedActions = registry
+            .category("discuss.call/actions")
+            .getEntries()
+            .map(([id, definition]) => new CallAction({ id, definition, store: this.store }));
+        for (const action of transformedActions) {
+            void action.isActive;
+        }
+        return transformedActions;
     });
 
     setup() {
+        this.onEnter(
+            () => [this.channel],
+            (channel) => () => channel.clearActiveSpeakers()
+        );
         // the services and the dialog the record holds, assigned when the service starts or
         // when a call runs
         /** @type {SfuClientState} */
         this.SFU_CLIENT_STATE = undefined;
         /** @type {() => Promise<void>} */
         this.closeCallPermissionDialog = undefined;
-        /** @type {Services["dialog"]} */
+        /** @type {DialogPlugin} */
         this.dialog = undefined;
-        /** @type {Services["mail.fullscreen"]} */
+        /** @type {MailFullscreenPlugin} */
         this.fullscreen = undefined;
-        /** @type {Services["notification"]} */
+        /** @type {import("@web/core/notifications/notification_plugin").NotificationPlugin} */
         this.notification = undefined;
-        /** @type {Services["discuss.p2p"]} */
+        /** @type {import("@mail/discuss/call/common/peer_to_peer").PeerToPeer} */
         this.p2pService = undefined;
-        /** @type {Services["discuss.pip_service"]} */
-        this.pipService = undefined;
-        /** @type {Services["discuss.ptt_extension"]} */
-        this.pttExtService = undefined;
-        /** @type {Services["mail.sound_effects"]} */
-        this.soundEffectsService = undefined;
+        /** @type {PipPlugin} */
+        this.pip = undefined;
+        /** @type {PttExtensionPlugin} */
+        this.pttExtension = undefined;
+        /** @type {import("@mail/core/common/sound_effects_plugin").SoundEffectsPlugin} */
+        this.soundEffects = undefined;
         this.linkVoiceActivationDebounce = debounce(this.linkVoiceActivation, 500);
         this.upgradeConnectionDebounce = debounce(this._upgradeConnection, 15000, true);
         this.blurManager = undefined;
     }
 
     start() {
-        const services = this.store.env.services;
-        this.notification = services.notification;
-        this.dialog = services.dialog;
-        this.soundEffectsService = services["mail.sound_effects"];
-        this.pttExtService = services["discuss.ptt_extension"];
+        if (this.isStarted) {
+            return;
+        }
+        this.isStarted = true;
+        this.notification = this.store.notification;
+        this.soundEffects = this.store.soundEffects;
         if (this._broadcastChannel) {
             this._broadcastChannel.onmessage = this._onBroadcastChannelMessage.bind(this);
             this._postToTabs({ type: CROSS_TAB_CLIENT_MESSAGE.INIT });
         }
-        this.p2pService = services["discuss.p2p"];
+        setTimeout(() => this.crossTabInitDeferred.resolve(), CROSS_TAB_INIT_TIMEOUT);
+        this.onChange(
+            () => [this.channel],
+            function onChangeChannel(channel) {
+                if (channel) {
+                    this.store["discuss.channel"].getOrFetch(channel.id);
+                }
+            },
+            { immediate: true }
+        );
+        this.onChange(
+            () => [this.callActions],
+            function onChangeCallActions(callActions) {
+                for (const action of callActions) {
+                    if (action.isActive === this.lastActions[action.id]) {
+                        continue;
+                    }
+                    if (!action.tags.includes(ACTION_TAGS.CALL_ACTION_TRACKED)) {
+                        continue;
+                    }
+                    if (action.isActive) {
+                        if (!this.actionsStack.includes(action.id)) {
+                            this.actionsStack.unshift(action.id);
+                        }
+                    } else {
+                        const index = this.actionsStack.indexOf(action.id);
+                        if (index !== -1) {
+                            this.actionsStack.splice(index, 1);
+                        }
+                    }
+                }
+                this.lastSelfCallAction = this.actionsStack[0];
+                this.lastActions = Object.fromEntries(
+                    callActions.map((action) => [action.id, action.isActive])
+                );
+            },
+            { immediate: true }
+        );
+        this.onChange(
+            () => [this.isRecording()],
+            function onChangeRecordingState(isRecording) {
+                if (isRecording) {
+                    this.addCallNotification({
+                        id: "recording_started",
+                        text: _t("Recording has started"),
+                    });
+                }
+            },
+            { immediate: true, initialRun: false }
+        );
+        this.onChange(
+            () => [this.recordingRequest],
+            function onChangeRecordingRequest(recordingRequest) {
+                if (!recordingRequest) {
+                    return;
+                }
+                const timeout = window.setTimeout(() => {
+                    this.recordingRequest = null;
+                    this.addCallNotification({
+                        id: "recording_failed",
+                        text: _t("Could not start the recording"),
+                    });
+                }, RECORDING_CONNECTION_TIMEOUT);
+                return () => window.clearTimeout(timeout);
+            },
+            { immediate: true }
+        );
+        this.onChange(
+            () => [this.store.settings.useCallAutoFocus],
+            function onChangeUseCallAutoFocus() {
+                this.channel?.updateActiveSpeakers();
+            },
+            { initialRun: false }
+        );
         this.onChange(
             () => [this.store.settings.useBlur],
-            function onChangeUseBlur(useBlur) {
+            function onChangeUseBlur() {
                 if (this.isSendingCamera) {
                     this.toggleVideo("camera", { force: true });
                 }
@@ -598,14 +702,31 @@ export class Rtc extends Record {
         );
         this.onChange(
             () => [this.store.settings.voiceActivationThreshold, this.store.settings.usePushToTalk],
-            function onChangeVoiceActivation(voiceActivationThreshold, usePushToTalk) {
+            function onChangeVoiceActivation() {
                 this.linkVoiceActivationDebounce();
             },
             { initialRun: false }
         );
         this.onChange(
+            () => [
+                this.localSession?.is_muted,
+                this.localSession?.is_deaf,
+                this.store.settings.usePushToTalk,
+            ],
+            function onChangeIsMute(isMuted, isDeaf, usePushToTalk) {
+                if (!isMuted || isDeaf || !usePushToTalk) {
+                    this.cancelPttMutedWarningTimeout();
+                    this.showPttMutedWarning = false;
+                }
+                if (!isMuted || !usePushToTalk) {
+                    this.isPttMutedWarningDismissed = false;
+                }
+            },
+            { initialRun: false }
+        );
+        this.onChange(
             () => [this.store.settings.audioInputDeviceId],
-            function onChangeAudioInputDeviceId(audioInputDeviceId) {
+            function onChangeAudioInputDeviceId() {
                 if (this.localSession) {
                     this.resetMicAudioTrack({ force: true });
                 }
@@ -623,7 +744,7 @@ export class Rtc extends Record {
         );
         this.onChange(
             () => [this.store.settings.cameraInputDeviceId],
-            function onChangeCameraInputDeviceId(cameraInputDeviceId) {
+            function onChangeCameraInputDeviceId() {
                 if (this.localSession && this.cameraTrack) {
                     this.toggleVideo("camera", { force: true, refreshStream: true });
                 }
@@ -639,15 +760,15 @@ export class Rtc extends Record {
                 session.playAudio();
             }
         });
-        browser.addEventListener("blur", () => this.onBlur());
-        browser.addEventListener(
+        window.addEventListener("blur", () => this.onBlur());
+        window.addEventListener(
             "keydown",
             (ev) => {
                 this.onKeyDown(ev);
             },
             { capture: true }
         );
-        browser.addEventListener(
+        window.addEventListener(
             "keyup",
             (ev) => {
                 this.onKeyUp(ev);
@@ -655,7 +776,7 @@ export class Rtc extends Record {
             { capture: true }
         );
 
-        browser.addEventListener("pagehide", () => {
+        window.addEventListener("pagehide", () => {
             if (this.localChannel) {
                 const data = JSON.stringify({
                     params: { channel_id: this.localChannel.id, session_id: this.selfSession.id },
@@ -664,7 +785,7 @@ export class Rtc extends Record {
                 // using sendBeacon allows sending a post request even when the
                 // browser prevents async requests from firing when the browser
                 // is closed. Alternatives like synchronous XHR are not reliable.
-                browser.navigator.sendBeacon("/mail/rtc/channel/leave_call", blob);
+                window.navigator.sendBeacon("/mail/rtc/channel/leave_call", blob);
                 this.sfuClient?.disconnect();
             }
         });
@@ -676,7 +797,7 @@ export class Rtc extends Record {
          * This is distinct from this.recover which tries to restore
          * connections that were established but failed or timed out.
          */
-        browser.setInterval(async () => {
+        window.setInterval(async () => {
             if (!this.localSession || !this.localChannel) {
                 return;
             }
@@ -702,7 +823,7 @@ export class Rtc extends Record {
             !this.store.settings.usePushToTalk ||
             (ev instanceof KeyboardEvent && !this.store.settings.isPushToTalkKey(ev)) ||
             !this.localSession.isTalking ||
-            this.pttExtService.voiceActivated
+            this.pttExtension.voiceActivated()
         ) {
             return false;
         }
@@ -720,6 +841,7 @@ export class Rtc extends Record {
         if (!this.isPushToTalkRelease(ev)) {
             return;
         }
+        this.cancelPttMutedWarningTimeout();
         this.setPttReleaseTimeout();
     }
 
@@ -727,16 +849,27 @@ export class Rtc extends Record {
         if (!this.isPushToTalkRelease()) {
             return;
         }
+        this.cancelPttMutedWarningTimeout();
         this.setPttReleaseTimeout();
     }
 
+    /** @param {boolean} paused */
+    setScreenTrackPaused(paused) {
+        this.screenTrack.enabled = !paused;
+        this.isScreenTrackPaused = paused;
+    }
+
     setPttReleaseTimeout(duration = PTT_RELEASE_DURATION) {
-        this.pttReleaseTimeout = browser.setTimeout(() => {
+        const releaseDelay = this.localSession?.isMute
+            ? duration
+            : Math.max(this.store.settings.voiceActiveDuration || 0, duration);
+        this.pttReleaseTimeout = window.setTimeout(() => {
+            this.cancelPttMutedWarningTimeout();
             this.setTalking(false);
             if (!this.localSession?.isMute) {
-                this.soundEffectsService.play("ptt-release");
+                this.soundEffects.play("ptt-release");
             }
-        }, Math.max(this.store.settings.voiceActiveDuration || 0, duration));
+        }, releaseDelay);
     }
 
     onPushToTalk() {
@@ -747,15 +880,45 @@ export class Rtc extends Record {
         ) {
             return;
         }
-        browser.clearTimeout(this.pttReleaseTimeout);
+        window.clearTimeout(this.pttReleaseTimeout);
+        if (this.localSession.is_muted && !this.localSession.is_deaf) {
+            this.startPttMutedWarningTimeout();
+        }
         if (!this.localSession.isTalking && !this.localSession.isMute) {
-            this.soundEffectsService.play("ptt-press");
+            this.soundEffects.play("ptt-press");
         }
         this.setTalking(true);
     }
 
+    startPttMutedWarningTimeout() {
+        if (
+            this.pttMutedWarningTimeout ||
+            this.showPttMutedWarning ||
+            this.isPttMutedWarningDismissed ||
+            this.microphonePermission !== "granted"
+        ) {
+            return;
+        }
+        this.pttMutedWarningTimeout = setTimeout(() => {
+            this.showPttMutedWarning = true;
+            this.pttMutedWarningTimeout = undefined;
+        }, PTT_MUTED_WARNING_DELAY);
+    }
+
+    cancelPttMutedWarningTimeout() {
+        clearTimeout(this.pttMutedWarningTimeout);
+        this.pttMutedWarningTimeout = undefined;
+    }
+
+    /**
+     * @param {Object} [options]
+     * @param {Element} [options.rootEl] an element of the page opening the picture-in-picture
+     */
     async openPip(options) {
         if (this.isHost) {
+            if (!this.channel) {
+                return;
+            }
             if (this.isFullscreen) {
                 this.exitFullscreen();
                 // Always restore as the full-window overlay: re-entering browser fullscreen
@@ -763,7 +926,9 @@ export class Rtc extends Record {
                 // denied and leave us in the overlay anyway.
                 this.viewToRestore = VIEW_TO_RESTORE.FULLSCREEN;
             }
-            await this.pipService.openPip(options);
+            const pipWindow = await this.pip.open(options);
+            pipWindow.addEventListener("keydown", (ev) => this.onKeyDown(ev));
+            pipWindow.addEventListener("keyup", (ev) => this.onKeyUp(ev));
             return;
         }
         this.notification.add(UNAVAILABLE_AS_REMOTE, {
@@ -773,7 +938,7 @@ export class Rtc extends Record {
 
     closePip() {
         if (this.isHost) {
-            this.pipService.closePip();
+            this.pip.close();
         } else {
             this._remoteAction({ pip: false });
         }
@@ -782,7 +947,7 @@ export class Rtc extends Record {
     /**
      * @param {Object} param0
      * @param {any} param0.id
-     * @param {string} param0.text
+     * @param {TranslatedString} param0.text
      * @param {number} [param0.delay]
      * @param {"bottom"|"top"} [param0.position="bottom"] Corner of the call view the notification is anchored to.
      */
@@ -793,7 +958,7 @@ export class Rtc extends Record {
         this.notifications.set(id, { id, position, text });
         this.timeouts.set(
             id,
-            browser.setTimeout(() => {
+            window.setTimeout(() => {
                 this.notifications.delete(id);
                 this.timeouts.delete(id);
             }, delay)
@@ -804,7 +969,7 @@ export class Rtc extends Record {
      * @param {any} id
      */
     removeCallNotification(id) {
-        browser.clearTimeout(this.timeouts.get(id));
+        window.clearTimeout(this.timeouts.get(id));
         this.notifications.delete(id);
         this.timeouts.delete(id);
     }
@@ -815,27 +980,31 @@ export class Rtc extends Record {
     async leaveCall(channel = this.localChannel) {
         this.store.fullscreenChannel = null;
         this.hasPendingRequest = true;
-        await rpc("/mail/rtc/channel/leave_call", { channel_id: channel.id }, { silent: true });
+        // Must precede the RPC: otherwise, the echoed session removal would read as a server-initiated disconnect.
         this.endCall(channel);
-        this.hasPendingRequest = false;
+        try {
+            await rpc("/mail/rtc/channel/leave_call", { channel_id: channel.id }, { silent: true });
+        } finally {
+            this.hasPendingRequest = false;
+        }
     }
 
     /**
      * @param {import("models").DiscussChannel} [channel]
      */
     endCall(channel = this.localChannel) {
-        this._endHost();
         if (channel.self_member_id) {
             channel.self_member_id.rtc_inviting_session_id = undefined;
         }
         channel.activeRtcSession = undefined;
         if (channel.eq(this.localChannel)) {
+            this._endHost();
             this.logs.end = new Date().toISOString();
             this.dumpLogs();
-            this.pttExtService.unsubscribe();
+            this.pttExtension.unsubscribe();
             this.network?.disconnect();
             this.clear();
-            this.soundEffectsService.play("call-leave");
+            this.soundEffects.play("call-leave");
         }
     }
 
@@ -845,7 +1014,7 @@ export class Rtc extends Record {
             return;
         }
         await this.setDeaf(true);
-        this.soundEffectsService.play("earphone-off");
+        this.soundEffects.play("earphone-off");
     }
 
     /**
@@ -888,7 +1057,7 @@ export class Rtc extends Record {
             return;
         }
         await this.setMute(true);
-        this.soundEffectsService.play("mic-off");
+        this.soundEffects.play("mic-off");
     }
 
     /**
@@ -903,12 +1072,13 @@ export class Rtc extends Record {
      */
     async enterFullscreen(props, { browserFullscreen = false } = {}) {
         const Meeting = registry.category("discuss.call/components").get("Meeting");
+        this.isFullscreenHintDismissed = true;
         this.viewToRestore =
             browserFullscreen && this.isFullscreen && !this.isBrowserFullscreen
                 ? VIEW_TO_RESTORE.FULLSCREEN
                 : VIEW_TO_RESTORE.NONE;
         this.store.fullscreenChannel = this.channel;
-        if (browserFullscreen) {
+        if (browserFullscreen || isMobileOS()) {
             this.removeCallNotification("minimize_hint");
         } else {
             this.addCallNotification({
@@ -939,10 +1109,10 @@ export class Rtc extends Record {
      *
      * @param {Object} [options]
      * @param {string} [options.confirmIcon] Icon displayed on the confirm button.
-     * @param {string} [options.confirmLabel] Label of the confirm button.
-     * @param {string} [options.description] Secondary text describing the consequences of switching.
-     * @param {string} [options.message] Message displayed in the dialog.
-     * @param {string} [options.title] Title of the dialog.
+     * @param {TranslatedString} [options.confirmLabel] Label of the confirm button.
+     * @param {TranslatedString} [options.description] Secondary text describing the consequences of switching.
+     * @param {TranslatedString} [options.message] Message displayed in the dialog.
+     * @param {TranslatedString} [options.title] Title of the dialog.
      * @returns {Promise<boolean>} Whether the user confirmed the action.
      */
     async askCallSwitchConfirmation({
@@ -1054,7 +1224,7 @@ export class Rtc extends Record {
             }
             await this.joinCall(channel, joinCallOpts);
             if (fullscreen && this.selfSession) {
-                this.enterFullscreen();
+                await this.enterFullscreen();
             }
         }
     }
@@ -1095,7 +1265,90 @@ export class Rtc extends Record {
             return;
         }
         await this.setDeaf(false);
-        this.soundEffectsService.play("earphone-on");
+        this.soundEffects.play("earphone-on");
+    }
+
+    stopRecording() {
+        return this.setRecording({ audio: false, transcription: false, video: false });
+    }
+
+    /**
+     * Apply recording output changes or queue them until the SFU connects.
+     * Queued requests expire after 15 seconds without an SFU connection.
+     * Omitted outputs keep their current state. Disabling every output cancels
+     * a pending request and requires a connected SFU. Request failures appear
+     * in call notifications.
+     *
+     * @param {Object} [options]
+     * @param {boolean} [options.audio]
+     * @param {boolean} [options.video]
+     * @param {boolean} [options.transcription]
+     */
+    async setRecording(options = {}) {
+        const {
+            audio = this.recordingState.audio,
+            transcription = this.recordingState.transcription,
+            video = this.recordingState.video,
+        } = options;
+        const isStopping = !audio && !transcription && !video;
+        if (!this.sfuClient || this.sfuClient.state !== this.SFU_CLIENT_STATE.CONNECTED) {
+            if (isStopping) {
+                this.recordingRequest = null;
+                this.addCallNotification({
+                    id: "stop_recording_failed",
+                    text: _t("Could not stop the recording"),
+                });
+                return;
+            }
+            if (this.recordingRequest) {
+                return;
+            }
+            this.recordingRequest = options;
+            if (!this.serverInfo) {
+                this.upgradeConnectionDebounce();
+            }
+            return;
+        }
+        this.recordingRequest = null;
+        let allowed;
+        try {
+            allowed = await this.sfuClient.setRecording(options);
+        } catch {
+            this.addCallNotification({
+                id: isStopping ? "stop_recording_failed" : "recording_failed",
+                text: isStopping
+                    ? _t("Could not stop the recording")
+                    : _t("Could not start the recording"),
+            });
+            return;
+        }
+        if (!allowed) {
+            this.addCallNotification({
+                id: isStopping ? "stop_recording_not_allowed" : "recording_not_allowed",
+                text: isStopping
+                    ? _t("You are not allowed to stop the recording")
+                    : _t("Recording is not allowed"),
+            });
+        }
+    }
+
+    /** @param {"camera" | "microphone" | "usermedia"} elementName */
+    supportsMediaCaptureElement(elementName) {
+        const constructorName = {
+            camera: "HTMLCameraElement",
+            microphone: "HTMLMicrophoneElement",
+            usermedia: "HTMLUserMediaElement",
+        }[elementName];
+        return typeof window[constructorName] === "function";
+    }
+
+    /** @param {"camera" | "microphone"} media */
+    shouldShowMediaPermissionDialog(media) {
+        const permission = media === "camera" ? this.cameraPermission : this.microphonePermission;
+        return (
+            permission === "prompt" ||
+            (permission === "denied" && this.supportsMediaCaptureElement(media))
+        );
     }
 
     /**
@@ -1106,13 +1359,15 @@ export class Rtc extends Record {
      */
     showMediaPermissionDialog(media, { props = {}, options = {} } = {}) {
         const permission = media === "camera" ? this.cameraPermission : this.microphonePermission;
-        if (permission === "denied") {
+        if (permission === "denied" && !this.supportsMediaCaptureElement(media)) {
             // Bypass the permission dialog in this case: we still need to do
             // the potential thing that was supposed to be done once it closes.
             options.onClose?.();
             this.showMediaUnavailableWarning({ [media]: true }, options);
             return;
         }
+        const onClose = options.onClose;
+        this.isCallPermissionDialogOpen = true;
         this.closeCallPermissionDialog = this.dialog.add(
             CallPermissionDialog,
             {
@@ -1130,8 +1385,43 @@ export class Rtc extends Record {
             {
                 rootRef: options.rootRef || (() => this.rootEl),
                 ...options,
+                onClose: () => {
+                    this.isCallPermissionDialogOpen = false;
+                    onClose?.();
+                },
             }
         );
+    }
+
+    /**
+     * Starts a meeting call and requests any required media permissions.
+     *
+     * @param {import("models").DiscussChannel} channel
+     * @param {Object} [initialState={}]
+     * @param {boolean} [initialState.fullscreen=false] open the fullscreen meeting view once joined
+     */
+    async startMeetingCall(channel, { fullscreen = false } = {}) {
+        await this.mediaPermissionsPromise;
+        const isMicrophonePermissionPending = this.shouldShowMediaPermissionDialog("microphone");
+        await this.toggleCall(channel, {
+            camera: this.cameraPermission === "granted" || !isMicrophonePermissionPending,
+            fullscreen,
+        });
+        if (isMicrophonePermissionPending && channel.isSelfInCall) {
+            this.showMediaPermissionDialog("microphone");
+        }
+    }
+
+    /**
+     * Prompts the user for the media permissions required by a meeting
+     */
+    async showMeetingMediaPermissionDialog() {
+        await this.mediaPermissionsPromise;
+        if (this.shouldShowMediaPermissionDialog("microphone")) {
+            this.showMediaPermissionDialog("microphone");
+        } else if (this.shouldShowMediaPermissionDialog("camera")) {
+            this.showMediaPermissionDialog("camera");
+        }
     }
 
     /**
@@ -1173,7 +1463,7 @@ export class Rtc extends Record {
      */
     async askForBrowserPermission({ audio, video, deviceId }, options = {}) {
         try {
-            const sourceWindow = options.rootRef?.()?.ownerDocument?.defaultView || browser;
+            const sourceWindow = options.rootRef?.()?.ownerDocument?.defaultView || window;
             const stream = await sourceWindow.navigator.mediaDevices.getUserMedia({
                 audio: audio
                     ? { ...this.store.settings.audioConstraints, ...(deviceId && { deviceId }) }
@@ -1211,16 +1501,17 @@ export class Rtc extends Record {
             this._remoteAction({ is_muted: false });
             return;
         }
-        if (this.microphonePermission === "prompt") {
+        if (this.shouldShowMediaPermissionDialog("microphone")) {
             this.showMediaPermissionDialog("microphone", { options });
             return;
         }
-        if (this.micAudioTrack) {
-            await this.setMute(false);
-        } else {
+        if (!this.micAudioTrack) {
             await this.resetMicAudioTrack({ force: true }, options);
         }
-        this.soundEffectsService.play("mic-on");
+        if (this.micAudioTrack) {
+            await this.setMute(false);
+            this.soundEffects.play("mic-on");
+        }
     }
 
     //----------------------------------------------------------------------
@@ -1230,7 +1521,9 @@ export class Rtc extends Record {
     async _loadSfu() {
         const load = async () => {
             await loadSfuAssets();
-            const sfuModule = odoo.loader.modules.get("@mail/../lib/odoo_sfu/odoo_sfu");
+            const sfuModule =
+                odoo.loader.modules.get("@_custom/mail/../lib/odoo_sfu/odoo_sfu") ??
+                odoo.loader.modules.get("@mail/../lib/odoo_sfu/odoo_sfu");
             this.SFU_CLIENT_STATE = sfuModule.SFU_CLIENT_STATE;
             this.sfuClient = new sfuModule.SfuClient();
         };
@@ -1239,7 +1532,7 @@ export class Rtc extends Record {
         } catch {
             // trying again with a delay in case of race condition with the asset loading.
             await new Promise((resolve, reject) => {
-                browser.setTimeout(async () => {
+                window.setTimeout(async () => {
                     try {
                         await load();
                     } catch (error) {
@@ -1264,7 +1557,7 @@ export class Rtc extends Record {
         // loading p2p in any case as we may need to receive peer-to-peer connections from users who failed to connect to the SFU.
         this.p2pService.connect(this.localSession.id, this.localChannel.id, {
             info: this.formatInfo(),
-            iceServers: this.iceServers,
+            iceServers: this.effectiveIceServers,
         });
         this.network = new Network(this.p2pService);
         this.updateUpload();
@@ -1369,8 +1662,8 @@ export class Rtc extends Record {
     }
 
     _refreshCrossTabTimeout() {
-        browser.clearTimeout(this._crossTabTimeoutId);
-        this._crossTabTimeoutId = browser.setTimeout(() => {
+        window.clearTimeout(this._crossTabTimeoutId);
+        this._crossTabTimeoutId = window.setTimeout(() => {
             this.clear();
         }, PING_INTERVAL + 10_000);
     }
@@ -1387,9 +1680,10 @@ export class Rtc extends Record {
                 this._remotelyHostedChannelId = hostedChannelId;
                 this._refreshCrossTabTimeout();
                 this.updateSessionInfo(changes);
+                this.crossTabInitDeferred.resolve();
                 return;
             case CROSS_TAB_HOST_MESSAGE.CLOSE: {
-                if (this._remotelyHostedSessionId !== hostedSessionId) {
+                if (this.isHost || this._remotelyHostedSessionId !== hostedSessionId) {
                     return;
                 }
                 this.clear();
@@ -1483,7 +1777,7 @@ export class Rtc extends Record {
 
     /**
      * @param {import("models").RtcSession} session
-     * @param {String} entry
+     * @param {TranslatedString} entry
      * @param {Object} [param2]
      * @param {Error} [param2.error]
      * @param {String} [param2.step] current step of the flow
@@ -1502,7 +1796,7 @@ export class Rtc extends Record {
         console.debug(
             `%c${new Date().toLocaleString()} - [${entry}]`,
             "color: #e36f17; font-weight: bold;",
-            toRaw(session)._raw,
+            session,
             param2
         );
         if (!this.logs) {
@@ -1587,6 +1881,26 @@ export class Rtc extends Record {
             case "info_change":
                 this.updateSessionInfo(payload);
                 return;
+            case "channel_info_change": {
+                if (payload.stopCode === "recording_timeout") {
+                    this.notification.add(_t("Recording stopped due to timeout"), {
+                        type: "warning",
+                        sticky: true,
+                    });
+                } else if (payload.stopCode === "disk_space_exhausted") {
+                    this.notification.add(
+                        _t("Recording cannot start due to insufficient disk space"),
+                        { type: "danger", sticky: true }
+                    );
+                } else if (payload.stopCode === "recording_failed") {
+                    this.notification.add(_t("Recording stopped due to an internal error"), {
+                        type: "danger",
+                        sticky: true,
+                    });
+                }
+                this.recordingState = payload.state;
+                return;
+            }
             case "track":
                 {
                     const { sessionId, type, track, active, sequence } = payload;
@@ -1624,7 +1938,7 @@ export class Rtc extends Record {
                 const { id } = payload;
                 const session = this.store["discuss.channel.rtc.session"].get(id);
                 if (
-                    this.selfSession?.persona.main_user_id?.share !== false ||
+                    this.store.self_user?.share !== false ||
                     this.serverInfo ||
                     this.fallbackMode ||
                     !session?.channel.eq(this.localChannel)
@@ -1632,7 +1946,7 @@ export class Rtc extends Record {
                     return;
                 }
                 this._p2pRecoveryCount++;
-                if (this._p2pRecoveryCount > 1 || !hasTurn(this.iceServers)) {
+                if (this._p2pRecoveryCount > 1 || !hasTurn(this.effectiveIceServers)) {
                     this.upgradeConnectionDebounce();
                 }
             }
@@ -1649,19 +1963,35 @@ export class Rtc extends Record {
                 this.sfuClient.broadcast({ sequence: getSequence() });
                 break;
             case this.SFU_CLIENT_STATE.CONNECTED:
-                browser.clearTimeout(this.sfuTimeout);
+                window.clearTimeout(this.sfuTimeout);
                 this.sfuClient.updateInfo(this.formatInfo(), {
                     needRefresh: true, // asks the server to send the info from all the channel
                 });
                 this.sfuClient.updateUpload("audio", this.audioTrack);
                 this.sfuClient.updateUpload("camera", this.cameraTrack);
                 this.sfuClient.updateUpload("screen", this.screenTrack);
+                this.recordingState = this.sfuClient.recordingState;
+                this.can_record_audio = this.sfuClient.availableFeatures.recording.audio;
+                this.can_record_transcription =
+                    this.sfuClient.availableFeatures.recording.transcription;
+                this.can_record_video = this.sfuClient.availableFeatures.recording.video;
+                if (this.recordingRequest) {
+                    this.setRecording(this.recordingRequest);
+                }
                 return;
             case this.SFU_CLIENT_STATE.CLOSED:
                 {
                     if (!this.localChannel) {
                         return;
                     }
+                    this.can_record_audio = false;
+                    this.can_record_transcription = false;
+                    this.can_record_video = false;
+                    this.recordingState = {
+                        audio: false,
+                        transcription: false,
+                        video: false,
+                    };
                     let text;
                     if (cause === "full") {
                         text = _t("Channel full");
@@ -1745,14 +2075,14 @@ export class Rtc extends Record {
         }
         if (this.connectionType === CONNECTION_TYPES.SERVER) {
             if (this.sfuClient.state === this.SFU_CLIENT_STATE.DISCONNECTED) {
-                browser.clearTimeout(this.sfuTimeout);
-                this.sfuTimeout = browser.setTimeout(() => {
+                window.clearTimeout(this.sfuTimeout);
+                this.sfuTimeout = window.setTimeout(() => {
                     this.log(this.selfSession, "sfu connection timeout", { important: true });
                     this._downgradeConnection();
                 }, 10000);
                 await this.sfuClient.connect(this.serverInfo.url, this.serverInfo.jsonWebToken, {
                     channelUUID: this.serverInfo.channelUUID,
-                    iceServers: this.iceServers,
+                    iceServers: this.effectiveIceServers,
                 });
             }
             return;
@@ -1795,18 +2125,22 @@ export class Rtc extends Record {
             this.notification.add(_t("Your browser does not support webRTC."), { type: "warning" });
             return;
         }
-        this.pttExtService.subscribe();
         this.hasPendingRequest = true;
-        const data = await rpc(
-            "/mail/rtc/channel/join_call",
-            {
-                camera,
-                channel_id: channel.id,
-                check_rtc_session_ids: channel.rtc_session_ids.map((session) => session.id),
-            },
-            { silent: true }
-        );
-        this.hasPendingRequest = false;
+        let data;
+        try {
+            data = await rpc(
+                "/mail/rtc/channel/join_call",
+                {
+                    camera,
+                    channel_id: channel.id,
+                    check_rtc_session_ids: channel.rtc_session_ids.map((session) => session.id),
+                },
+                { silent: true }
+            );
+        } finally {
+            this.hasPendingRequest = false;
+        }
+        this.pttExtension.subscribe();
         // Initializing a new session implies closing the current session.
         this.clear();
         this.localChannel = channel;
@@ -1849,23 +2183,23 @@ export class Rtc extends Record {
         if (!this.localChannel?.id) {
             return;
         }
-        this.soundEffectsService.play("call-join");
+        this.soundEffects.play("call-join");
         this._host();
         this.cleanups.push(
             // only register the beforeunload event if there is a call as FireFox will not place
             // the pages with beforeunload listeners in the bfcache.
-            subscribe(browser, "beforeunload", (event) => {
+            subscribe(window, "beforeunload", (event) => {
                 event.preventDefault();
             })
         );
         this.channel?.focusAvailableVideo();
         let isPipActionSupported = false;
         try {
-            browser.navigator.mediaSession.setActionHandler(
+            window.navigator.mediaSession.setActionHandler(
                 "enterpictureinpicture",
                 ({ enterPictureInPictureReason }) => {
                     if (enterPictureInPictureReason === "contentoccluded") {
-                        this.openPip({ context: { root: { el: this.rootEl } } });
+                        this.openPip({ rootEl: this.rootEl });
                     }
                 }
             );
@@ -1875,7 +2209,7 @@ export class Rtc extends Record {
         }
         if (isPipActionSupported) {
             this.cleanups.push(() =>
-                browser.navigator.mediaSession.setActionHandler("enterpictureinpicture", null)
+                window.navigator.mediaSession.setActionHandler("enterpictureinpicture", null)
             );
         }
     }
@@ -1885,7 +2219,7 @@ export class Rtc extends Record {
             channelId: this.localChannel.id,
             selfSessionId: this.localSession.id,
             start: new Date().toISOString(),
-            hasTurn: hasTurn(this.iceServers),
+            hasTurn: hasTurn(this.effectiveIceServers),
             entriesBySessionId: {},
         };
     }
@@ -1907,7 +2241,7 @@ export class Rtc extends Record {
             logs.push(this.buildSnapshot());
         }
         if (logs.length || download) {
-            browser.navigator.serviceWorker?.controller?.postMessage({
+            window.navigator.serviceWorker?.controller?.postMessage({
                 name: SW_MESSAGE_TYPE.POST_RTC_LOGS,
                 logs,
                 download,
@@ -1965,17 +2299,6 @@ export class Rtc extends Record {
         };
     }
 
-    logSnapshot() {
-        if (!this.localChannel) {
-            // a snapshot out of a call would not collect any data
-            return;
-        }
-        browser.navigator.serviceWorker?.controller?.postMessage({
-            name: SW_MESSAGE_TYPE.POST_RTC_LOGS,
-            logs: [this.buildSnapshot()],
-        });
-    }
-
     async ping() {
         const data = await rpc(
             "/discuss/channel/ping",
@@ -2022,14 +2345,26 @@ export class Rtc extends Record {
         this.exitFullscreen();
         this._remotelyHostedSessionId = undefined;
         this._remotelyHostedChannelId = undefined;
-        browser.clearTimeout(this._crossTabTimeoutId);
+        window.clearTimeout(this._crossTabTimeoutId);
         this.cleanups.splice(0).forEach((cleanup) => cleanup());
-        browser.clearTimeout(this.sfuTimeout);
+        window.clearTimeout(this.sfuTimeout);
         this.sfuClient = undefined;
         this.network = undefined;
+        this.can_record_audio = false;
+        this.can_record_transcription = false;
+        this.can_record_video = false;
+        this.recordingRequest = null;
         this.audioContext?.close();
+        this.recordingState = {
+            audio: false,
+            transcription: false,
+            video: false,
+        };
         this.audioContext = undefined;
         this._p2pRecoveryCount = 0;
+        this.micRequestId++;
+        this.micMuteToRestore = undefined;
+        this.cancelPttMutedWarningTimeout();
         this.closeCallPermissionDialog?.();
         this.updateAndBroadcastDebounce?.cancel();
         this.disconnectAudioMonitor?.();
@@ -2060,16 +2395,20 @@ export class Rtc extends Record {
             isSendingCamera: false,
             isSendingScreen: false,
             isMicAudioTrackMuted: false,
+            isCallPermissionDialogOpen: false,
             isMicrophonePermissionWarningDismissed: false,
+            isFullscreenHintDismissed: false,
+            isPttMutedWarningDismissed: false,
             localChannel: undefined,
             localSession: undefined,
             micAudioTrack: undefined,
             screenAudioTrack: undefined,
             screenTrack: undefined,
             serverInfo: undefined,
+            showPttMutedWarning: false,
             updateAndBroadcastDebounce: undefined,
         });
-        this.pipService?.closePip();
+        this.pip?.close();
     }
 
     /**
@@ -2129,7 +2468,7 @@ export class Rtc extends Record {
         }
         this.localSession.isTalking = isTalking;
         if (!this.localSession.isMute) {
-            this.pttExtService.notifyIsTalking(isTalking);
+            this.pttExtension.notifyIsTalking(isTalking);
             await this.refreshMicAudioStatus();
         }
     }
@@ -2138,9 +2477,9 @@ export class Rtc extends Record {
      * Applies blur effect to a video stream using BlurManager.
      *
      * @param {MediaStream} videoStream - input video stream.
-     * @returns {Promise<BlurManager>} - BlurManager instance.
+     * @returns {BlurManager} - BlurManager instance.
      */
-    async applyBlurEffect(videoStream) {
+    applyBlurEffect(videoStream) {
         return new BlurManager(videoStream, {
             backgroundBlur: this.store.settings.backgroundBlurAmount,
             edgeBlur: this.store.settings.edgeBlurAmount,
@@ -2151,17 +2490,7 @@ export class Rtc extends Record {
      * @param {string} type
      * @param {ContextOptions & ToggleVideoOptions} [options]
      */
-    async toggleVideo(type, options) {
-        let force;
-        let env;
-        let refreshStream;
-        if (typeof options === "boolean") {
-            force = options;
-        } else {
-            force = options?.force;
-            env = options?.env;
-            refreshStream = options?.refreshStream;
-        }
+    async toggleVideo(type, options = {}) {
         if (this.isRemote) {
             this.notification.add(UNAVAILABLE_AS_REMOTE, {
                 type: "warning",
@@ -2173,26 +2502,33 @@ export class Rtc extends Record {
         }
         switch (type) {
             case "camera": {
-                if (this.cameraPermission === "prompt" && !this.cameraTrack) {
+                if (!this.cameraTrack && this.shouldShowMediaPermissionDialog("camera")) {
                     this.showMediaPermissionDialog("camera", { options });
                     return;
                 }
                 const track = this.cameraTrack;
-                const isSendingCamera = force ?? !this.isSendingCamera;
+                const isSendingCamera = options.force ?? !this.isSendingCamera;
                 this.isSendingCamera = false;
-                await this.setVideo(track, type, {
-                    activateVideo: isSendingCamera,
-                    env,
-                    rootRef: options?.rootRef,
-                    refreshStream,
-                });
+                if (
+                    (await this.setVideo(track, type, {
+                        activateVideo: isSendingCamera,
+                        rootRef: options.rootRef,
+                        refreshStream: options.refreshStream,
+                        sourceWindow: options.sourceWindow,
+                    })) === false
+                ) {
+                    return;
+                }
                 break;
             }
             case "screen": {
                 const track = this.screenTrack;
-                const isSendingScreen = force ?? !this.isSendingScreen;
+                const isSendingScreen = options.force ?? !this.isSendingScreen;
                 this.isSendingScreen = false;
-                await this.setVideo(track, type, { activateVideo: isSendingScreen, env });
+                await this.setVideo(track, type, {
+                    activateVideo: isSendingScreen,
+                    sourceWindow: options.sourceWindow,
+                });
                 break;
             }
         }
@@ -2261,22 +2597,14 @@ export class Rtc extends Record {
     }
 
     /**
+     * Resolves to false when a newer camera request replaced this one.
+     *
      * @param {MediaStreamTrack} track
      * @param {String} type 'camera' or 'screen'
-     * @param {Object} [options] options
-     * @param {Boolean} [options.activateVideo=false] options
-     * @param {import("@web/env").OdooEnv} [options.env]
-     * @param {Boolean} [options.refreshStream] whether we are requesting a new stream
+     * @param {ContextOptions & SetVideoOptions} [options]
      */
-    async setVideo(track, type, options) {
-        let activateVideo;
-        let env;
-        if (typeof options === "boolean") {
-            activateVideo = options ?? false;
-        } else {
-            activateVideo = options?.activateVideo ?? false;
-            env = options?.env;
-        }
+    async setVideo(track, type, options = {}) {
+        const cameraRequestId = type === "camera" ? ++this.cameraRequestId : undefined;
         const stopVideo = () => {
             if (track) {
                 track.stop();
@@ -2292,13 +2620,17 @@ export class Rtc extends Record {
                     this.screenTrack = undefined;
                     closeStream(this.sourceScreenStream);
                     this.sourceScreenStream = null;
+                    if (this.screenAudioTrack) {
+                        this.screenAudioTrack = undefined;
+                        this.updateAudioTrack();
+                    }
                     break;
                 }
             }
         };
-        if (!activateVideo) {
+        if (!options.activateVideo) {
             if (type === "screen") {
-                this.soundEffectsService.play("screen-sharing");
+                this.soundEffects.play("screen-sharing");
             }
             if (type === "camera" && this.blurManager) {
                 this.blurManager.close();
@@ -2309,13 +2641,14 @@ export class Rtc extends Record {
         }
         /** @type {MediaStream} */
         let sourceStream;
-        const sourceWindow = env?.pipWindow ?? browser;
+        const sourceWindow = options.sourceWindow ?? window;
         try {
             if (type === "camera") {
-                if (this.sourceCameraStream && !options?.refreshStream) {
+                if (this.sourceCameraStream && !options.refreshStream) {
                     sourceStream = this.sourceCameraStream;
                 } else {
                     closeStream(this.sourceCameraStream);
+                    this.sourceCameraStream = null;
                     sourceStream = await sourceWindow.navigator.mediaDevices.getUserMedia({
                         video: this.store.settings.cameraConstraints,
                     });
@@ -2338,9 +2671,12 @@ export class Rtc extends Record {
                         controller,
                     });
                 }
-                this.soundEffectsService.play("screen-sharing");
+                this.soundEffects.play("screen-sharing");
             }
         } catch {
+            if (type === "camera" && cameraRequestId !== this.cameraRequestId) {
+                return false;
+            }
             this.showMediaUnavailableWarning(
                 {
                     camera: type === "camera",
@@ -2350,6 +2686,10 @@ export class Rtc extends Record {
             );
             stopVideo();
             return;
+        }
+        if (type === "camera" && cameraRequestId !== this.cameraRequestId) {
+            closeStream(sourceStream);
+            return false;
         }
         if (!this.selfSession) {
             closeStream(sourceStream);
@@ -2373,14 +2713,29 @@ export class Rtc extends Record {
         if (this.store.settings.useBlur && type === "camera") {
             this.blurManager?.close();
             this.blurManager = undefined;
+            let blurManager;
             try {
-                this.blurManager = await this.applyBlurEffect(sourceStream);
-                const blurredStream = await this.blurManager.stream;
+                blurManager = this.applyBlurEffect(sourceStream);
+                this.blurManager = blurManager;
+                const blurredStream = await blurManager.stream;
                 outputTrack = blurredStream.getVideoTracks()[0];
             } catch (_e) {
-                this.notification.add(_e.message, { type: "warning" });
-                this.store.settings.useBlur = false;
+                if (cameraRequestId === this.cameraRequestId) {
+                    this.notification.add(_e.message, { type: "warning" });
+                    this.store.settings.useBlur = false;
+                }
                 outputTrack = sourceStream.getVideoTracks()[0];
+            }
+            if (cameraRequestId !== this.cameraRequestId) {
+                blurManager?.close();
+                if (toRaw(this.blurManager) === blurManager) {
+                    this.blurManager = undefined;
+                }
+                // a reused source stream is still owned by the current camera
+                if (sourceStream !== this.sourceCameraStream) {
+                    closeStream(sourceStream);
+                }
+                return false;
             }
         } else if (!this.store.settings.useBlur && type === "camera") {
             this.blurManager?.close();
@@ -2397,6 +2752,7 @@ export class Rtc extends Record {
             }
             case "screen": {
                 Object.assign(this, {
+                    isScreenTrackPaused: false,
                     isSendingScreen: Boolean(outputTrack),
                     screenAudioTrack: screenAudioTrack,
                     screenTrack: outputTrack,
@@ -2431,6 +2787,8 @@ export class Rtc extends Record {
             this.audioTrack = destination.stream.getAudioTracks()[0];
         } else {
             this.audioTrack = micAudioTrack ?? screenAudioTrack;
+            this.audioContext?.close();
+            this.audioContext = undefined;
         }
         await this.network?.updateUpload("audio", this.audioTrack);
     }
@@ -2441,11 +2799,16 @@ export class Rtc extends Record {
      * @param {ContextOptions} [options]
      */
     async resetMicAudioTrack({ force = false }, options = {}) {
+        const micRequestId = ++this.micRequestId;
+        const wasMuted = this.micMuteToRestore ?? Boolean(this.localSession?.is_muted);
+        this.micMuteToRestore = undefined;
         this.disconnectMicAudioTrackListeners?.();
         this.micAudioTrack?.stop();
         this.micAudioTrack = undefined;
         this.isMicAudioTrackMuted = false;
-        this.audioTrack?.stop();
+        if (this.audioTrack !== this.screenAudioTrack) {
+            this.audioTrack?.stop();
+        }
         this.audioTrack = undefined;
         if (!this.localChannel) {
             return;
@@ -2454,17 +2817,28 @@ export class Rtc extends Record {
             this.setMute(true);
         }
         if (force) {
+            this.micMuteToRestore = wasMuted;
             let micAudioTrack;
             try {
-                const audioStream = await browser.navigator.mediaDevices.getUserMedia({
+                const audioStream = await window.navigator.mediaDevices.getUserMedia({
                     audio: this.store.settings.audioConstraints,
                 });
                 micAudioTrack = audioStream.getAudioTracks()[0];
+                if (micRequestId !== this.micRequestId) {
+                    micAudioTrack.stop();
+                    return;
+                }
+                this.micMuteToRestore = undefined;
                 if (this.localSession) {
-                    this.setMute(false);
+                    this.setMute(wasMuted);
                 }
             } catch {
+                if (micRequestId !== this.micRequestId) {
+                    return;
+                }
+                this.micMuteToRestore = undefined;
                 this.showMediaUnavailableWarning({ microphone: true }, options);
+                this.updateAudioTrack();
                 return;
             }
             if (!this.localSession) {
@@ -2482,6 +2856,8 @@ export class Rtc extends Record {
             this.micAudioTrack = micAudioTrack;
             this.setupMicAudioTrackListeners();
             this.linkVoiceActivationDebounce();
+            this.updateAudioTrack();
+        } else {
             this.updateAudioTrack();
         }
     }
@@ -2592,12 +2968,15 @@ export class Rtc extends Record {
             session.isTalking = false;
             this.remoteAudioMonitors.get(session.id)?.();
             try {
-                this.remoteAudioMonitors.set(
-                    session.id,
-                    await monitorAudio(track, {
-                        onTic: (volume) => this.updateTalkingVolume(session, volume),
-                    })
-                );
+                const disconnectMonitor = await monitorAudio(track, {
+                    onTic: (volume) => this.updateTalkingVolume(session, volume),
+                });
+                if (session.audioStream === stream) {
+                    this.remoteAudioMonitors.set(session.id, disconnectMonitor);
+                } else {
+                    // the stream was replaced or removed while the monitor was being set up
+                    disconnectMonitor();
+                }
             } catch {
                 // ignore monitor setup failures.
             }
@@ -2720,7 +3099,7 @@ export class Rtc extends Record {
         const downloadTimeout = this.downloadTimeouts.get(rtcSession.id);
         if (downloadTimeout) {
             this.downloadTimeouts.delete(rtcSession.id);
-            browser.clearTimeout(downloadTimeout);
+            window.clearTimeout(downloadTimeout);
         }
         if (rtcSession.videoComponentCount > 0) {
             this.network?.updateDownload(rtcSession.id, {
@@ -2734,7 +3113,7 @@ export class Rtc extends Record {
              */
             this.downloadTimeouts.set(
                 rtcSession.id,
-                browser.setTimeout(() => {
+                window.setTimeout(() => {
                     this.downloadTimeouts.delete(rtcSession.id);
                     this.network?.updateDownload(rtcSession.id, {
                         camera: false,
@@ -2749,17 +3128,7 @@ export class Rtc extends Record {
 Rtc.register();
 
 export const rtcService = {
-    dependencies: [
-        "bus_service",
-        "discuss.p2p",
-        "discuss.pip_service",
-        "discuss.ptt_extension",
-        "mail.fullscreen",
-        "mail.sound_effects",
-        "mail.store",
-        "notification",
-        "presence",
-    ],
+    dependencies: ["mail.store"],
     /**
      * @param {import("@web/env").OdooEnv} env
      * @param {import("services").ServiceFactories} services
@@ -2767,9 +3136,13 @@ export const rtcService = {
     start(env, services) {
         const store = services["mail.store"];
         const rtc = store.rtc;
-        rtc.pipService = services["discuss.pip_service"];
+        const pttExtension = usePlugin(PttExtensionPlugin);
+        pttExtension.rtc = rtc;
+        rtc.pttExtension = pttExtension;
+        usePlugin(CallInvitationsPlugin);
+        rtc.pip = usePlugin(PipPlugin);
         rtc.onChange(
-            () => [rtc.pipService.state.active],
+            () => [rtc.pip.isActive()],
             function onChangePipMode(isPipMode) {
                 if (!isPipMode) {
                     if (rtc.viewToRestore !== VIEW_TO_RESTORE.NONE && rtc.channel) {
@@ -2786,9 +3159,19 @@ export const rtcService = {
             },
             { immediate: true, initialRun: false }
         );
-        rtc.fullscreen = services["mail.fullscreen"];
         rtc.onChange(
-            () => [rtc.fullscreen.id],
+            () => [store.meetingViewOpened],
+            function onChangeMeetingViewOpened(meetingViewOpened) {
+                if (!meetingViewOpened) {
+                    rtc.channel?.resetCallFocus();
+                }
+            },
+            { immediate: true, initialRun: false }
+        );
+        rtc.dialog = usePlugin(DialogPlugin);
+        rtc.fullscreen = usePlugin(MailFullscreenPlugin);
+        rtc.onChange(
+            () => [rtc.fullscreen.id()],
             function onChangeFullscreen(fullscreenId) {
                 const wasFullscreen = rtc.isFullscreen;
                 rtc.isFullscreen = fullscreenId === CALL_FULLSCREEN_ID;
@@ -2797,24 +3180,32 @@ export const rtcService = {
                     rtc.displaySurface !== "browser" &&
                     fullscreenId === CALL_FULLSCREEN_ID
                 ) {
-                    rtc.screenTrack.enabled = false;
+                    rtc.setScreenTrackPaused(true);
                 } else if (!rtc.isFullscreen) {
                     if (wasFullscreen && rtc.screenTrack) {
-                        rtc.screenTrack.enabled = true;
+                        rtc.setScreenTrackPaused(false);
                     }
                 }
             },
             { immediate: true, initialRun: false }
         );
-        browser.navigator.permissions?.query({ name: "microphone" }).then((status) => {
-            rtc.microphonePermission = status.state;
-            status.onchange = () => (rtc.microphonePermission = status.state);
-        });
-        browser.navigator.permissions?.query({ name: "camera" }).then((status) => {
-            rtc.cameraPermission = status.state;
-            status.onchange = () => (rtc.cameraPermission = status.state);
-        });
-        rtc.p2pService = services["discuss.p2p"];
+        rtc.mediaPermissionsPromise = Promise.all([
+            window.navigator.permissions
+                ?.query({ name: "microphone" })
+                .then((status) => {
+                    rtc.microphonePermission = status.state;
+                    status.onchange = () => (rtc.microphonePermission = status.state);
+                })
+                .catch(() => {}),
+            window.navigator.permissions
+                ?.query({ name: "camera" })
+                .then((status) => {
+                    rtc.cameraPermission = status.state;
+                    status.onchange = () => (rtc.cameraPermission = status.state);
+                })
+                .catch(() => {}),
+        ]);
+        rtc.p2pService = usePlugin(DiscussP2PPlugin).p2p;
         rtc.p2pService.acceptOffer = async (id, sequence) => {
             const session = await store["discuss.channel.rtc.session"].getWhenReady(Number(id));
             /**
@@ -2823,47 +3214,42 @@ export const rtcService = {
              */
             return sequence >= session?.sequence;
         };
-        services["bus_service"].subscribe(
-            "discuss.channel.rtc.session/sfu_hot_swap",
-            async ({ serverInfo }) => {
-                if (!rtc.localSession) {
-                    return;
-                }
-                if (rtc.serverInfo?.channelUUID === serverInfo.channelUUID) {
-                    // we clear peers as inbound p2p connections may still be active
-                    rtc.p2pService.removeALlPeers();
-                    // no reason to swap if the server is the same, if at some point we want to force a swap
-                    // there should be an explicit flag in the event payload.
-                    return;
-                }
-                rtc.serverInfo = serverInfo;
-                await rtc._initConnection();
+        const bus = usePlugin(BusPlugin);
+        bus.subscribe("discuss.channel.rtc.session/sfu_hot_swap", async ({ serverInfo }) => {
+            if (!rtc.localSession) {
+                return;
             }
-        );
-        services["bus_service"].subscribe("discuss.channel.rtc.session/ended", ({ sessionId }) => {
+            if (rtc.serverInfo?.channelUUID === serverInfo.channelUUID) {
+                // we clear peers as inbound p2p connections may still be active
+                rtc.p2pService.removeALlPeers();
+                // no reason to swap if the server is the same, if at some point we want to force a swap
+                // there should be an explicit flag in the event payload.
+                return;
+            }
+            rtc.serverInfo = serverInfo;
+            await rtc._initConnection();
+        });
+        bus.subscribe("discuss.channel.rtc.session/ended", ({ sessionId }) => {
             if (rtc.localSession?.id === sessionId) {
                 rtc.notifyServerDisconnect();
                 rtc.endCall();
             }
         });
-        services["bus_service"].subscribe(
-            "discuss.channel.rtc.session/update_and_broadcast",
-            (payload) => {
-                const { store_data, channelId } = payload;
-                /**
-                 * If this event comes from the channel of the current call, information is shared in real time
-                 * through the peer to peer connection. So we do not use this less accurate broadcast.
-                 */
-                if (channelId !== rtc.channel?.id) {
-                    rtc.store.insert(store_data);
-                }
+        bus.subscribe("discuss.channel.rtc.session/update_and_broadcast", (payload) => {
+            const { store_data, channelId } = payload;
+            /**
+             * If this event comes from the channel of the current call, information is shared in real time
+             * through the peer to peer connection. So we do not use this less accurate broadcast.
+             */
+            if (channelId !== rtc.channel?.id) {
+                rtc.store.insert(store_data);
             }
-        );
+        });
         /**
          * Attempts to play RTC medias when a user shows signs of presence (interaction with the page) as
          * they cannot be played on windows that have not been interacted with.
          */
-        services["presence"].bus.addEventListener(
+        usePlugin(PresencePlugin).bus.addEventListener(
             "presence",
             () => {
                 env.bus.trigger("RTC-SERVICE:PLAY_MEDIA");

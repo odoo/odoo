@@ -1,18 +1,11 @@
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { Cache } from "@web/core/utils/cache";
 import { ModelEdit } from "./cached_model_utils";
 
-/**
- * @typedef { Object } CachedModelShared
- * @property { CachedModelPlugin['ormRead'] } ormRead
- * @property { CachedModelPlugin['ormSearchRead'] } ormSearchRead
- * @property { CachedModelPlugin['useModelEdit'] } useModelEdit
- */
-
 export class CachedModelPlugin extends Plugin {
     static id = "cachedModel";
-    static shared = ["ormRead", "ormSearchRead", "useModelEdit"];
-    static dependencies = ["domObserver"];
+    static shared = shared(["ormRead", "ormSearchRead", "useModelEdit"]);
+    static dependencies = ["history"];
     /** @type {import("plugins").BuilderResources} */
     resources = {
         on_ready_to_save_document_handlers: this.savePendingRecords.bind(this),
@@ -27,7 +20,7 @@ export class CachedModelPlugin extends Plugin {
             JSON.stringify
         );
         this.modelEditCache = new Cache(
-            ({ model, recordId }) => new ModelEdit(this.dependencies.domObserver, model, recordId),
+            ({ model, recordId }) => new ModelEdit(this.dependencies.history, model, recordId),
             JSON.stringify
         );
     }

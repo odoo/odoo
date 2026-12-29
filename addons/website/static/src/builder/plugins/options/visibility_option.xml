@@ -2,9 +2,9 @@
 <templates xml:space="preserve">
 
 <t t-name="website.DeviceVisibility">
-    <BuilderButton className="'o-hb-btn-has-icon btn-danger-color-active'" action="'toggleDeviceVisibility'" actionParam="'no_desktop'" preview="false" title.translate="Hide on Desktop" titleActive.translate="Show on Desktop" icon="'desktop_access_disabled'">
+    <BuilderButton className="'o_hb_btn_has_icon btn-danger-color-active'" action="'toggleDeviceVisibility'" actionParam="'no_desktop'" preview="false" title.translate="Hide on Desktop" titleActive.translate="Show on Desktop" icon="'desktop_access_disabled'">
 	</BuilderButton>
-    <BuilderButton className="'o-hb-btn-has-icon btn-danger-color-active'" action="'toggleDeviceVisibility'" actionParam="'no_mobile'" preview="false" title.translate="Hide on Mobile" titleActive.translate="Show on Mobile" icon="'mobile_off'">
+    <BuilderButton className="'o_hb_btn_has_icon btn-danger-color-active'" action="'toggleDeviceVisibility'" actionParam="'no_mobile'" preview="false" title.translate="Hide on Mobile" titleActive.translate="Show on Mobile" icon="'mobile_off'">
 	</BuilderButton>
 </t>
 
@@ -82,6 +82,12 @@
 		            <BuilderSelectItem dataAttributeActionValue="'[{&quot;id&quot;:2,&quot;value&quot;:&quot;false&quot;}]'">Visible for Logged Out</BuilderSelectItem>
 		            <BuilderSelectItem dataAttributeActionValue="''">Visible for Everyone</BuilderSelectItem>
 		        </BuilderSelect>
+		    </BuilderRow>
+		    <BuilderRow label.translate="Visible From" tooltip.translate="The element appears at this time, in your timezone. All visitors see it appear at the same moment, whatever their timezone." level="1" t-if="this.isActiveItem('visibility_conditional')" preview="false">
+		        <BuilderDateTimePicker type="'datetime'" dataAttributeAction="'visibilityFrom'"/>
+		    </BuilderRow>
+		    <BuilderRow label.translate="Visible Until" tooltip.translate="The element disappears at this time, in your timezone. All visitors see it disappear at the same moment, whatever their timezone." level="1" t-if="this.isActiveItem('visibility_conditional')" preview="false">
+		        <BuilderDateTimePicker type="'datetime'" dataAttributeAction="'visibilityUntil'"/>
 		    </BuilderRow>
 	    </t>
     </BuilderRow>

@@ -272,6 +272,19 @@ class TestAccountAccount(TestAccountMergeCommon):
         new_account.code = alternate_code
         self.assertEqual(new_account.account_type, existing_account.account_type)
 
+    def test_compute_account_type_on_code_change(self):
+        """ Changing the code should recompute account_type and reconcile too, since reconcile depends on it. """
+        receivable_account = self.company_data['default_account_receivable']
+
+        new_code = self.env['account.account']._search_new_account_code(receivable_account.code)
+        with Form(self.env['account.account']) as account_form:
+            account_form.name = "A new account"
+            account_form.code = new_code
+
+        account = account_form.record
+        self.assertEqual(account.account_type, 'asset_receivable')
+        self.assertTrue(account.reconcile)
+
     def test_get_closest_parent_account(self):
         self.env['account.account'].create({
             'code': 99998,
@@ -794,8 +807,16 @@ class TestAccountAccount(TestAccountMergeCommon):
                 expected_field_value = account_to_unmerge.ids if referencing_record._fields[fname].type == 'many2many' else account_to_unmerge.id
                 self.assertRecordValues(referencing_record, [{fname: expected_field_value}])
 
-        # Step 2: Unmerge the account
-        new_account = account_to_unmerge.with_context({
+        # Step 2: Unmerge the account, as an accounting administrator without the Access Rights group
+        account_manager = new_test_user(
+            self.env,
+            login='account_manager_without_access_rights',
+            groups='base.group_user,account.group_account_manager',
+            company_id=company_1.id,
+            company_ids=[Command.set([company_1.id, company_2.id])],
+        )
+        self.assertFalse(account_manager.has_group('base.group_erp_manager'))
+        new_account = account_to_unmerge.with_user(account_manager).with_context({
             'account_unmerge_confirm': True,
             'allowed_company_ids': [company_1.id, company_2.id],
         })._action_unmerge()
@@ -909,16 +930,18 @@ class TestAccountAccount(TestAccountMergeCommon):
 
         with Form(account) as account_form:
             # Test that the code mapping gives correct values once the form has been opened (which should call search)
-            self.assertRecordValues(account.code_mapping_ids, [
+            expected_company_ids = (self.company_data['company'] + self.company_data_2['company'] + company_3).ids
+            self.assertRecordValues(account.code_mapping_ids.filtered(lambda m: m.company_id.id in expected_company_ids), [
                 {'company_id': self.company_data['company'].id, 'code': 'test1'},
                 {'company_id': self.company_data_2['company'].id, 'code': False},
                 {'company_id': company_3.id, 'code': False},
             ])
 
             # Test that we are able to set a new code for companies 2 and 3 via the company mapping
-            with account_form.code_mapping_ids.edit(1) as code_mapping_form:
+            company_ids_in_form = [vals['company_id'] for vals in account_form.code_mapping_ids._records]
+            with account_form.code_mapping_ids.edit(company_ids_in_form.index(self.company_data_2['company'].id)) as code_mapping_form:
                 code_mapping_form.code = 'test2'
-            with account_form.code_mapping_ids.edit(2) as code_mapping_form:
+            with account_form.code_mapping_ids.edit(company_ids_in_form.index(company_3.id)) as code_mapping_form:
                 code_mapping_form.code = 'test3'
 
             # Test that writing codes and companies at the same time doesn't trigger the constraint
@@ -944,7 +967,11 @@ class TestAccountAccount(TestAccountMergeCommon):
                 {'company_id': self.company_data_2['company'].id, 'code': False},
                 {'company_id': company_3.id, 'code': False},
             ]
-            actual_code_mapping_vals_list = account_form.code_mapping_ids._records
+            expected_company_ids = {self.company_data['company'].id, self.company_data_2['company'].id, company_3.id}
+            actual_code_mapping_vals_list = [
+                vals for vals in account_form.code_mapping_ids._records
+                if vals['company_id'] in expected_company_ids
+            ]
 
             for expected_code_mapping_vals, actual_code_mapping_vals in zip(expected_code_mapping_vals_list, actual_code_mapping_vals_list):
                 for key, expected_val in expected_code_mapping_vals.items():
@@ -953,9 +980,10 @@ class TestAccountAccount(TestAccountMergeCommon):
             account_form.name = "My Test Account"
             account_form.code = 'test1'
             account_form.account_type = 'asset_current'
-            with account_form.code_mapping_ids.edit(1) as code_mapping_form:
+            company_ids_in_form = [vals['company_id'] for vals in account_form.code_mapping_ids._records]
+            with account_form.code_mapping_ids.edit(company_ids_in_form.index(self.company_data_2['company'].id)) as code_mapping_form:
                 code_mapping_form.code = 'test2'
-            with account_form.code_mapping_ids.edit(2) as code_mapping_form:
+            with account_form.code_mapping_ids.edit(company_ids_in_form.index(company_3.id)) as code_mapping_form:
                 code_mapping_form.code = 'test3'
 
             # Test that writing codes and companies at the same time doesn't trigger the constraint

@@ -1,10 +1,11 @@
-import { Store } from "@mail/core/common/store_service";
+import { Store } from "@mail/core/common/store_plugin";
 import { fields } from "@mail/model/misc";
 import { compareDatetime } from "@mail/utils/common/misc";
 
 import { localeCompare } from "@web/core/l10n/utils";
 import { patch } from "@web/core/utils/patch";
-import { debounce } from "@web/core/utils/timing";
+
+/** @import { AwaitChatHubInit } from "@mail/core/common/chat_hub_model" */
 
 /** @type {import("models").Store} */
 const storeServicePatch = {
@@ -17,6 +18,8 @@ const storeServicePatch = {
         this.fetchChannelPromiseByChannelId = new Map();
         /** @type {boolean|undefined} whether some channels are unpinned (hidden from the sidebar) */
         this.has_hidden_channels = undefined;
+        /** @type {string|undefined} */
+        this.invitation_email_token = undefined;
         /** @type {boolean|undefined} */
         this.isChannelTokenSecret = undefined;
         /** @type {boolean|undefined} */
@@ -28,12 +31,10 @@ const storeServicePatch = {
          * @type {string[]}
          */
         this.channel_types_with_seen_infos = [];
-        // Debounce it to avoid intensive client => worker communication.
-        // Should be moved in the bus service at some point.
-        this.updateBusSubscription = debounce(
-            () => this.env.services.bus_service.forceUpdateChannels(),
-            0
-        );
+        /** ⚠️ {@link AwaitChatHubInit} */
+        this.displayedChannels = fields.Many("discuss.channel", {
+            inverse: "storeAsDisplayedChannels",
+        });
         this.favoriteChannels = fields.Many("discuss.channel", {
             inverse: "storeAsFavoriteChannels",
         });
@@ -95,17 +96,32 @@ const storeServicePatch = {
     sortMembers(m1, m2) {
         return localeCompare(m1.name, m2.name) || m1.id - m2.id;
     },
-    /** @param {number[]} partnerIds */
+    /** @override */
+    sortPartnerSuggestionsContext(thread) {
+        return Object.assign(super.sortPartnerSuggestionsContext(...arguments), {
+            recentChatPartnerIds: this.getRecentChatPartnerIds(),
+            memberPartnerIds: new Set(
+                thread?.channel?.channel_member_ids
+                    .filter((member) => member.partner_id)
+                    .map((member) => member.partner_id.id)
+            ),
+        });
+    },
+    /**
+     * @param {number[]} partnerIds
+     * @returns {Promise<import("models").DiscussChannel>}
+     */
     async startChat(partnerIds) {
         const partners_to = [...new Set([this.self.id, ...partnerIds])];
+        let chat;
         if (partners_to.length === 1) {
-            const chat = await this.joinChat(partners_to[0], true);
+            chat = await this.joinChat(partners_to[0], true);
             chat.open({ focus: true, bypassCompact: true });
         } else if (partners_to.length === 2) {
             const correspondentId = partners_to.find(
                 (partnerId) => partnerId !== this.store.self_user?.partner_id?.id
             );
-            const chat = await this.joinChat(correspondentId, true);
+            chat = await this.joinChat(correspondentId, true);
             chat.open({ focus: true, bypassCompact: true });
         } else {
             const users_to = [
@@ -116,8 +132,9 @@ const storeServicePatch = {
                         .filter(Boolean),
                 ]),
             ];
-            await this.createGroupChat({ users_to });
+            chat = await this.createGroupChat({ users_to });
         }
+        return chat;
     },
 };
 

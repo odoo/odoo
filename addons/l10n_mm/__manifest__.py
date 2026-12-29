@@ -9,9 +9,11 @@
     """,
     'website': 'https://www.odoo.com/documentation/latest/applications/finance/fiscal_localizations.html',
     'depends': [
+        'account',
         'account_qr_code_emv',
         'l10n_account_withholding_tax',
     ],
+    'auto_install': ['account'],
     'data': [
         'views/res_bank_views.xml',
         'views/res_config_settings_views.xml',

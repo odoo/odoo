@@ -1,6 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import random
 from datetime import datetime, timedelta
 
 from dateutil.relativedelta import relativedelta
@@ -9,12 +8,12 @@ from odoo import SUPERUSER_ID, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
 from odoo.http import request
-from odoo.tools import float_round
+from odoo.tools import float_round, format_amount
+from odoo.tools.image import image_data_uri
 
 from odoo.addons.website_sale.models.website import (
     FISCAL_POSITION_SESSION_CACHE_KEY,
     PRICELIST_SELECTED_SESSION_CACHE_KEY,
-    PRICELIST_SESSION_CACHE_KEY,
 )
 
 
@@ -86,7 +85,7 @@ class SaleOrder(models.Model):
         self.amount_delivery = 0.0
         for order in self.filtered("website_id"):
             delivery_lines = order.order_line.filtered("is_delivery")
-            if order.website_id.show_line_subtotals_tax_selection == "tax_excluded":
+            if order.website_id.tax_display == "tax_excluded":
                 order.amount_delivery = sum(delivery_lines.mapped("price_subtotal"))
             else:
                 order.amount_delivery = sum(delivery_lines.mapped("price_total"))
@@ -156,24 +155,24 @@ class SaleOrder(models.Model):
     def _search_abandoned_cart(self, operator, _value):
         if operator != "in":
             return NotImplemented
-        website_ids = self.env["website"].search_read(
-            fields=["id", "cart_abandoned_delay", "partner_id"]
+        website_ids = self.env["website"].search_fetch(
+            [], field_names=["cart_abandoned_delay", "partner_id"]
         )
         return Domain.AND((
             Domain("state", "=", "draft"),
             Domain("order_line", "!=", False),
             Domain.OR(
                 [
-                    ("website_id", "=", website_id["id"]),
+                    ("website_id", "=", website_id.id),
                     (
                         "date_order",
                         "<=",
                         fields.Datetime.to_string(
                             fields.Datetime.now()
-                            - relativedelta(hours=website_id["cart_abandoned_delay"] or 1.0)
+                            - relativedelta(hours=website_id.cart_abandoned_delay or 1.0)
                         ),
                     ),
-                    ("partner_id", "!=", website_id["partner_id"][0]),
+                    ("partner_id", "!=", website_id.partner_id.id),
                 ]
                 for website_id in website_ids
             ),
@@ -390,9 +389,9 @@ class SaleOrder(models.Model):
             "tax": self.amount_tax,
         }
 
-        delivery_line = self.order_line.filtered("is_delivery")
-        if delivery_line:
-            tracking_dict["shipping"] = delivery_line.price_subtotal
+        delivery_lines = self.order_line.filtered("is_delivery")
+        if delivery_lines:
+            tracking_dict["shipping"] = sum(delivery_lines.mapped("price_subtotal"))
 
         has_previous = bool(
             self
@@ -486,7 +485,7 @@ class SaleOrder(models.Model):
             request.session[FISCAL_POSITION_SESSION_CACHE_KEY] = new_fpos.id
             request.fiscal_position = new_fpos
 
-        # If user explicitely selected a valid pricelist, we don't want to change it
+        # If user explicitly selected a valid pricelist, we don't want to change it
         if selected_pricelist_id := request.session.get(PRICELIST_SELECTED_SESSION_CACHE_KEY):
             selected_pricelist = (
                 self.env["product.pricelist"].browse(selected_pricelist_id).exists()
@@ -505,9 +504,7 @@ class SaleOrder(models.Model):
             # we need to recompute the prices to match the new pricelist if it changed
             self._recompute_prices()
 
-            new_pricelist = self.pricelist_id
-            request.session[PRICELIST_SESSION_CACHE_KEY] = new_pricelist.id
-            request.pricelist = new_pricelist
+            self.env.website._set_current_pricelist(self.pricelist_id)
 
         if self.carrier_id and "partner_shipping_id" in fnames and self._has_deliverable_products():
             # Update the delivery method on shipping address change.
@@ -527,6 +524,8 @@ class SaleOrder(models.Model):
         """
         self.ensure_one()
         self = self.with_company(self.company_id)
+
+        self._check_not_partially_paid()  # Prevent modifying the cart if it's partially paid
 
         product = self.env["product.product"].browse(product_id)
         if not uom_id or not product._has_multiple_uoms():
@@ -606,6 +605,15 @@ class SaleOrder(models.Model):
             return self.env["sale.order.line"]
 
         if product.type == "combo":
+            return self.env["sale.order.line"]
+
+        # A product with a custom value selected is never merged into an existing line, even if no
+        # text was typed
+        combination = product.product_tmpl_id._get_closest_possible_combination(
+            product.product_template_attribute_value_ids
+            | self.env["product.template.attribute.value"].browse(no_variant_attribute_value_ids)
+        )
+        if combination.filtered("is_custom"):
             return self.env["sale.order.line"]
 
         domain = [
@@ -724,10 +732,8 @@ class SaleOrder(models.Model):
             available_qty = float_round(available_qty, precision_digits=0, rounding_method="DOWN")
 
             if product.minimum_quantity:
-                min_qty = float_round(
-                    product_uom._compute_quantity(product.minimum_quantity, uom, round=False),
-                    precision_digits=0,
-                    rounding_method="UP",
+                min_qty = self._get_remaining_minimum_qty(
+                    product, exclude_line=self._get_common_product_lines(product.id), uom=uom
                 )
                 if available_qty < min_qty:
                     if order_line:
@@ -910,19 +916,12 @@ class SaleOrder(models.Model):
                 Command.set(no_variant_attribute_values.ids)
             ]
 
-        # add is_custom attribute values that were not received
-        custom_values = product_custom_attribute_values or []
-        received_custom_values = product.env["product.template.attribute.value"].browse([
-            int(ptav["custom_product_template_attribute_value_id"]) for ptav in custom_values
-        ])
-
-        for ptav in combination.filtered(
-            lambda ptav: ptav.is_custom and ptav not in received_custom_values
-        ):
-            custom_values.append({
-                "custom_product_template_attribute_value_id": ptav.id,
-                "custom_value": "",
-            })
+        # Ignore the custom values left empty
+        custom_values = [
+            custom_value
+            for custom_value in product_custom_attribute_values or []
+            if (custom_value.get("custom_value") or "").strip()
+        ]
 
         if custom_values:
             values["product_custom_attribute_value_ids"] = [
@@ -973,15 +972,26 @@ class SaleOrder(models.Model):
         if request:
             request.session["website_sale_cart_quantity"] = self.cart_quantity
 
-    def _verify_cart(self):
-        """Check cart content and clear outdated/invalid lines."""
-        self.ensure_one()
+    def _cleanup_cart(self, *, force_update_checks=False):
+        """Check the cart content and clear the lines that are no longer valid.
 
-        # Remove lines with inactive products
-        self.order_line.filtered(lambda sol: sol.product_id and not sol.product_id.active).unlink()
+        :param bool force_update_checks: Whether to run the post-update checks even if no line
+            was removed, e.g. on a revived cart.
+        :rtype: None
+        """
+        self.ensure_one()
+        invalid_lines = self.order_line.filtered(lambda sol: sol._is_invalid_line())
+        invalid_lines.unlink()
+
+        if invalid_lines or force_update_checks:
+            self._verify_cart_after_update()
 
     def _cart_accessories(self):
-        """Suggest accessories based on 'Accessory Products' of products in cart."""
+        """Suggest accessories based on 'Accessory Products' of products in cart.
+
+        They are ordered like the cart lines, so that the list stays stable when it is loaded
+        again after the cart changed.
+        """
         product_ids = set(self.website_order_line.product_id.ids)
         all_accessory_products = self.env["product.product"]
         for line in self.website_order_line.filtered("product_id"):
@@ -996,16 +1006,10 @@ class SaleOrder(models.Model):
                             self.env["product.product"]._check_company_domain(line.company_id)
                         )
                         and product._is_variant_possible()
-                        and not (
-                            self.website_id.prevent_sale
-                            and self.website_id._prevent_product_sale(
-                                product, not product._get_contextual_price()
-                            )
-                        )
                     )
                 )
 
-        return random.sample(all_accessory_products, len(all_accessory_products))
+        return all_accessory_products
 
     def _prepare_invoice(self):
         res = super()._prepare_invoice()
@@ -1133,6 +1137,14 @@ class SaleOrder(models.Model):
         """
         return bool(self.order_line.product_id) and not self.only_services
 
+    def _get_checkout_delivery_address(self):
+        """Return the address to select in the delivery address list of the checkout.
+
+        :return: The delivery address to select.
+        :rtype: res.partner
+        """
+        return self.partner_shipping_id
+
     def _get_preferred_delivery_method(self, available_delivery_methods):
         """Get the preferred delivery method based on available delivery methods for the order.
 
@@ -1174,14 +1186,28 @@ class SaleOrder(models.Model):
         rate = rate or delivery_method.rate_shipment(self)
         if rate.get("success"):
             self.set_delivery_line(delivery_method, rate["price"])
+            self._set_estimated_commitment_date()
 
-            if delivery_method.enable_delivery_estimate and (
-                estimated_delivery_date := delivery_method._get_estimate_delivery_days()
+    def _set_estimated_commitment_date(self):
+        """Set the commitment date to the first date that the delivery method can deliver on.
+
+        A date already set is kept if the delivery method still offers it. The commitment date is
+        left untouched when the delivery method has no estimated delivery, and reset when it has one
+        but gives no estimation.
+
+        :return: None
+        """
+        self.ensure_one()
+        if self.carrier_id.delivery_estimate_mode == "none":
+            return
+        if delivery_estimate_dates := self.carrier_id._get_delivery_estimate_dates(order=self):
+            if (
+                not self.commitment_date
+                or self.commitment_date.date().isoformat() not in delivery_estimate_dates
             ):
-                self.commitment_date = estimated_delivery_date[0]
-            else:
-                # reset `commitment_date` if it doesn't have an estimated delivery date set
-                self.commitment_date = None
+                self.commitment_date = delivery_estimate_dates[0]
+        else:
+            self.commitment_date = None
 
     def _get_delivery_methods(self):
         # searching on website_published will also search for available website (_search method on
@@ -1293,8 +1319,19 @@ class SaleOrder(models.Model):
             )
             return False
 
+        # Products may have become unsellable since they were added to the cart,
+        # the cart page removes their lines.
+        if any(line._is_invalid_line() for line in self.order_line):
+            self._add_warning_alert(
+                self.env._(
+                    "Some products are no longer available and have been removed from your cart."
+                )
+            )
+            return False
+
         if not self._has_deliverable_products():
-            return bool(self.order_line)  # Empty cart => block the customer
+            # Empty cart => block the customer
+            return any(line for line in self.order_line if not line.is_delivery)
 
         # Uses list comprehension to ensure all products are checked and potential alerts are saved.
         if not all([sol._check_availability() for sol in self.order_line]):  # noqa: C419
@@ -1373,7 +1410,7 @@ class SaleOrder(models.Model):
         """Whether the commitment date is still up to date with the carrier constraints."""
         self.ensure_one()
         allowed_commitment_dates = (
-            self.commitment_date and self.carrier_id._get_estimate_delivery_days()
+            self.commitment_date and self.carrier_id and self.carrier_id._get_delivery_estimate_dates(order=self)
         ) or []
         if (
             not allowed_commitment_dates  # No allowed date means any date is acceptable.
@@ -1429,7 +1466,7 @@ class SaleOrder(models.Model):
         return super()._clear_alerts()
 
     @api.model
-    def retrieve_ecommerce_dashboard(self, period_days):
+    def retrieve_ecommerce_dashboard(self, domain=None, period_days=7):
         """Retrieve statistics for the eCommerce dashboard for a given period(number of days).
 
         :param int period_days: The selected days used to filter orders and visitors.
@@ -1443,7 +1480,14 @@ class SaleOrder(models.Model):
             "to_fulfill": 0,
             "to_confirm": 0,
             "to_invoice": 0,
-            "currency_id": self.env.company.currency_id.id,
+            "cards": {
+                "to_confirm": {"label": self.env._("To Confirm"), "title": self.env._("Orders to Confirm")},
+                "to_fulfill": {"label": self.env._("To Fulfill"), "title": self.env._("Orders to Fulfill")},
+                "to_invoice": {"label": self.env._("To Invoice"), "title": self.env._("Orders to Invoice")},
+                "visitors": {"label": self.env._("Visitors")},
+                "orders": {"label": self.env._("Orders")},
+                "sales": {"label": self.env._("Sales")},
+            },
         }
 
         ecommerce_orders_domain = Domain("website_id", "!=", False) & Domain("state", "=", "sale")
@@ -1473,6 +1517,9 @@ class SaleOrder(models.Model):
         }
 
         self._fill_dashboard_gains(dashboard_data, current_period_totals, previous_period_totals)
+        dashboard_data["sales"]["total"] = format_amount(
+            self.env, dashboard_data["sales"]["total"], self.env.company.currency_id,
+        )
 
         dashboard_data.update({
             "to_fulfill": self.search_count(
@@ -1494,6 +1541,25 @@ class SaleOrder(models.Model):
     def _get_common_product_lines(self, product_id=None):
         """Get all the lines of the current order with the given product."""
         return self.order_line.filtered(lambda sol: sol.product_id.id == product_id)
+
+    def _get_mergeable_line_qty(self, product, uom, combination):
+        """Return the quantity of the cart line that adding `product` would be merged with.
+
+        :param product.product product: The product being added.
+        :param uom.uom uom: The unit of measure of the product being added.
+        :param product.template.attribute.value combination: The selected combination, including
+            the no_variant and custom attribute values.
+        :return: The quantity of the matching line, in `uom`, or 0 if there is none.
+        :rtype: float
+        """
+        if not self or combination.filtered("is_custom"):
+            return 0.0
+        no_variant_ptavs = combination.filtered(
+            lambda ptav: ptav.attribute_id.create_variant == "no_variant"
+        )
+        return self._cart_find_product_line(
+            product.id, uom.id, no_variant_attribute_value_ids=no_variant_ptavs.sorted().ids
+        )[:1].product_uom_qty
 
     def _get_cart_and_free_qty(self, product):
         """Get cart quantity and free quantity for given product.
@@ -1557,3 +1623,209 @@ class SaleOrder(models.Model):
         if not (lines := self.order_line):
             return True
         return not any(product._is_sold_out() for product in lines.product_id)
+
+    def _get_cart_data(self, *, clear_alerts=True) -> dict:
+        """Return the shared cart data used by the OWL cart components.
+
+        Called on the cart, or on the last order on the confirmation page, possibly empty.
+
+        The order history isn't included, as it is only needed once the quick reorder is opened:
+        see `_get_order_history_data`.
+
+        :param bool clear_alerts: Whether to clear the alerts of the order and its lines, as they
+            are transient and the components render them. Not on the cart page, which renders the
+            alerts of the order after preparing its cart data, then clears them.
+        :return: The lines, totals, currency and quantity of the order, whether the customer has
+            an order history, and the cart page options of the current website.
+        :rtype: dict
+        """
+        website = self.env.website
+        result = {
+            "lines": {},
+            "totals": {},
+            "has_order_history": self._has_order_history(),
+            "currency_id": None,
+            "cart_quantity": 0,
+            "is_quantity_view_active": website.is_view_active("website_sale.product_quantity"),
+            "is_wishlist_view_active": website.is_view_active("website_sale.wishlist_cart_lines"),
+            "is_promo_code_view_active": website.is_view_active("website_sale.promo_code"),
+            "show_product_reference_price": website.show_product_reference_price,
+        }
+
+        if not self:
+            return result
+
+        result.update({
+            "lines": self._get_cart_lines_data(),
+            "totals": self._get_cart_totals_data(),
+            "currency_id": self.currency_id.id,
+            "cart_quantity": self.cart_quantity,
+        })
+        if clear_alerts:
+            self._clear_alerts()
+
+        return result
+
+    def _get_order_history_domain(self) -> Domain:
+        """Return the domain of the confirmed orders of the current user on the current website, from
+        which the order history is built.
+
+        :rtype: Domain
+        """
+        return Domain([
+            ("partner_id", "=", self.env.user.partner_id.id),
+            ("state", "=", "sale"),
+            ("website_id", "=", self.env.website.id),
+        ])
+
+    def _has_order_history(self) -> bool:
+        """Return whether the current user has confirmed orders to reorder from, without preparing
+        the order history.
+
+        The order history can still be empty, e.g. if all its products are already in the cart.
+
+        :rtype: bool
+        """
+        # The public partner is shared by all visitors: it has no order history of its own
+        if self.env.website.is_public_user():
+            return False
+        return bool(
+            self.env["sale.order"]
+            .sudo()
+            .search_count(self._get_order_history_domain(), limit=1),
+        )
+
+    def _get_order_history_data(self) -> dict:
+        """Prepare the order history of the current user, without the products of this cart.
+
+        The valid order lines of the last 10 confirmed orders are considered and grouped by date. An
+        order line is not valid if:
+
+        - Its product is already in the cart.
+        - It's a combo parent line.
+        - It has an unsellable product.
+        - Its sale is prevented (zero-priced or in a restricted category).
+        - It has an already seen product (duplicate or identical combo).
+
+        The dates are represented by labels like "Today", "Yesterday", or "X days ago".
+
+        :return: The order history, in the format
+                 {'is_public_user': bool,
+                  'order_history': [{'label': str, 'lines': [dict, ...]}, ...]}, where each
+                 line is prepared by `sale.order.line._get_order_history_line_data`.
+        :rtype: dict
+        """
+
+        def is_same_combo(line1_, line2_):
+            """Check if two combo lines have the same linked product combination."""
+            return line1_.linked_line_ids.product_id.ids == line2_.linked_line_ids.product_id.ids
+
+        # The public partner is shared by all visitors: it has no order history of its own
+        if self.env.website.is_public_user():
+            return {"is_public_user": True, "order_history": []}
+
+        # Get the last 10 confirmed orders from the current website user.
+        previous_orders_lines_sudo = (
+            self
+            .env["sale.order"]
+            .sudo()
+            .search(self._get_order_history_domain(), order="date_order desc", limit=10)
+            .order_line
+        )
+
+        # Prepare the order history.
+        SaleOrderLineSudo = self.env["sale.order.line"].sudo()
+        cart_lines_sudo = self.order_line
+        seen_lines_sudo = SaleOrderLineSudo
+        lines_per_order_date = {}
+        for line_sudo in previous_orders_lines_sudo:
+            # Ignore lines that are combo parents, unsellable, or prevented from sale.
+            product_id = line_sudo.product_id.id
+            if (
+                line_sudo.linked_line_id.product_type == "combo"
+                or not line_sudo._is_sellable()
+                or self.env.website._prevent_product_sale(line_sudo.product_id)
+            ):
+                continue
+
+            # Ignore lines that are already in the cart or have already been seen.
+            is_combo = line_sudo.product_type == "combo"
+            if any(
+                line.product_id.id == product_id
+                and (not is_combo or is_same_combo(line_sudo, line))
+                for line in cart_lines_sudo + seen_lines_sudo
+            ):
+                continue
+            seen_lines_sudo |= line_sudo
+
+            # Group lines by date.
+            days_ago = (fields.Date.context_today(self) - line_sudo.order_id.date_order.date()).days
+            if days_ago == 0:
+                line_group_label = self.env._("Today")
+            elif days_ago == 1:
+                line_group_label = self.env._("Yesterday")
+            else:
+                line_group_label = self.env._("%s days ago", days_ago)
+            lines_per_order_date.setdefault(line_group_label, [])
+            lines_per_order_date[line_group_label].append(line_sudo._get_order_history_line_data())
+
+        # Flatten the line groups to get the final order history.
+        return {
+            "is_public_user": self.env.website.is_public_user(),
+            "order_history": [
+                {"label": label, "lines": lines} for label, lines in lines_per_order_date.items()
+            ],
+        }
+
+    def _get_cart_lines_data(self) -> dict:
+        return {
+            "cart_lines": [line._get_cart_line_data() for line in self.website_order_line],
+            # The products of the cart, which the accessories and the order history leave out:
+            # they're loaded again when these change, rather than on each cart update.
+            "product_ids": sorted(self.website_order_line.product_id.ids),
+        }
+
+    def _get_cart_totals_data(self) -> dict:
+        tax_included = self.website_id.tax_display == "tax_included"
+        return {
+            "has_carrier": bool(self.carrier_id),
+            "has_deliverable_products": self._has_deliverable_products(),
+            "amount_delivery": self.amount_delivery,
+            "amount_untaxed": self.amount_untaxed,
+            "tax_subtotals": (
+                self.tax_totals["subtotals"]
+                if self.tax_totals and self.tax_totals["subtotals"]
+                else False
+            ),
+            "amount_total": self.amount_total,
+            "tax_included": tax_included,
+            "is_paid": self._is_paid(),
+            "amount_paid": self.amount_paid,
+            # Which amounts of the order to show, overridable by other modules.
+            "show_untaxed_amount": not tax_included,
+            "show_tax_lines": True,
+            "show_total": True,
+        }
+
+    def _get_cart_accessories_data(self) -> list[dict]:
+        return [
+            {
+                "id": accessory.id,
+                "product_tmpl_id": accessory.product_tmpl_id.id,
+                "type": accessory.type,
+                "display_name": accessory.with_context(display_default_code=False).display_name,
+                "website_url": accessory.website_url,
+                "website_published": accessory.website_published,
+                # Unpublished products can't be accessed through `/web/image` by the customer.
+                "image_uri": (
+                    image_data_uri(accessory.image_128)
+                    if not accessory.website_published and accessory.image_128
+                    else False
+                ),
+                # Its `unique` URL, which the browser caches
+                "image_url": self.website_id.image_url(accessory, "image_128"),
+                "description_sale": accessory.description_sale,
+                "combination_info": accessory._get_combination_info_variant(),
+            }
+            for accessory in self._cart_accessories()
+        ]

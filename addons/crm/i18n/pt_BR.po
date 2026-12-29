@@ -20,9 +20,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-06-19 04:40+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"PO-Revision-Date: 2026-09-10 21:07+0000\n"
+"Last-Translator: \"Maitê Dietze (madi)\" <madi@odoo.com>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
 "master/crm/pt_BR/>\n"
 "Language: pt_BR\n"
@@ -31,7 +31,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__lead_all_assigned_month_count
@@ -192,7 +192,7 @@ msgstr "<span class=\"me-1\"> de </span>"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "<span class=\"mx-3 mb-1\" invisible=\"type == 'lead'\"> at</span>"
-msgstr ""
+msgstr "<span class=\"mx-3 mb-1\" invisible=\"type == 'lead'\"> em</span>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
@@ -439,6 +439,11 @@ msgid "Accept Emails From"
 msgstr "Aceitar e-mails de"
 
 #. module: crm
+#: model:ir.model,name:crm.model_res_groups
+msgid "Access Groups"
+msgstr ""
+
+#. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/components/lead_generation_dropdown/lead_generation_dropdown.js:0
 msgid "Access request for \"%s\""
@@ -584,11 +589,6 @@ msgid "Address:"
 msgstr "Endereço:"
 
 #. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
-msgid "Advanced Pipelines"
-msgstr ""
-
-#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_id
 #: model_terms:ir.ui.view,arch_db:crm.crm_team_view_tree
 msgid "Alias"
@@ -636,16 +636,15 @@ msgstr "Modelo de alias"
 
 #. module: crm
 #. odoo-javascript
+#: code:addons/crm/static/src/components/team_switcher/team_switcher.js:0
+msgid "All Sales Teams"
+msgstr "Todas as equipes de Vendas"
+
+#. module: crm
+#. odoo-javascript
 #: code:addons/crm/static/src/js/tours/crm.js:0
 msgid "All set. Let’s <b>Schedule</b> it."
 msgstr "Pronto. Vamos <b>agendar</b> isso."
-
-#. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
-msgid ""
-"Allow salespeople to belong to multiple teams and navigate between dedicated "
-"pipelines."
-msgstr ""
 
 #. module: crm
 #: model:ir.model.fields.selection,name:crm.selection__crm_team_member__assignment_rules__unlimited
@@ -667,11 +666,9 @@ msgstr "Arquivado"
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
 msgid ""
-"As you are a member of no Sales Team, you are showed the Pipeline of the "
-"<b>first team by default.</b>"
+"As you are a member of no Sales Team, you are showed the entire Pipeline.<br/"
+">"
 msgstr ""
-"Como você não é membro de nenhuma equipe de vendas, o funil da <b>primeira "
-"equipe é exibido por padrão.</b>"
 
 #. module: crm
 #. odoo-javascript
@@ -683,6 +680,11 @@ msgstr "Peça ao seu líder de equipe para obter acesso"
 #: model_terms:ir.ui.view,arch_db:crm.sales_team_form_view_in_crm
 msgid "Assign Leads"
 msgstr "Atribuir leads"
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
+msgid "Assign salespersons into multiple Sales Teams."
+msgstr "Atribua vendedores a várias equipes."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_lead2opportunity_partner_mass
@@ -790,7 +792,7 @@ msgstr "Devolvido"
 #. odoo-javascript
 #: code:addons/crm/static/src/components/promote_mail_plugins_dialog/promote_mail_plugins_dialog.xml:0
 msgid "Bring Odoo into your inbox:"
-msgstr ""
+msgstr "Receba o Odoo na sua caixa de entrada:"
 
 #. module: crm
 #: model:ir.module.module,shortdesc:base.module_crm
@@ -904,6 +906,8 @@ msgid ""
 "Click on the breadcrumbs to go back to your Pipeline. Odoo will save all "
 "your changes as you navigate."
 msgstr ""
+"Clique na trilha de navegação para voltar ao seu funil. O Odoo salvará todas "
+"as suas alterações à medida que você navegar."
 
 #. module: crm
 #. odoo-javascript
@@ -998,7 +1002,7 @@ msgstr "Parabéns, boa sorte na captura de peixes grandes! :)"
 #. odoo-javascript
 #: code:addons/crm/static/src/components/promote_mail_plugins_dialog/promote_mail_plugins_dialog.xml:0
 msgid "Connect to Gmail or Outlook accounts."
-msgstr ""
+msgstr "Conecte-se a contas do Gmail ou do Outlook."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_pls_update_view_form
@@ -1069,12 +1073,12 @@ msgstr "Data da conversão de lead para oportunidade"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_lead2opportunity_partner_mass
 msgid "Convert"
-msgstr ""
+msgstr "Converter"
 
 #. module: crm
 #: model:ir.model.fields.selection,name:crm.selection__crm_lead2opportunity_partner_mass__name__convert_and_merge
 msgid "Convert & Merge with Opportunities"
-msgstr ""
+msgstr "Converter e mesclar com oportunidades"
 
 #. module: crm
 #: model:ir.model,name:crm.model_crm_lead2opportunity_partner_mass
@@ -1133,7 +1137,7 @@ msgstr "País"
 #. odoo-javascript
 #: code:addons/crm/static/src/components/promote_mail_plugins_dialog/promote_mail_plugins_dialog.xml:0
 msgid "Create Contacts, Leads, Tickets, Projects and Tasks."
-msgstr ""
+msgstr "Crie contatos, leads, tickets, Projetos e tarefas."
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_res_config_settings__module_website_crm_iap_reveal
@@ -1191,6 +1195,12 @@ msgstr "Criar uma oportunidade"
 #: model_terms:ir.ui.view,arch_db:crm.crm_action_helper
 msgid "Create an opportunity to start playing with your pipeline."
 msgstr "Crie uma oportunidade para começar a explorar o seu funil de vendas."
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/js/tours/crm.js:0
+msgid "Create your new contact."
+msgstr "Crie seu novo contato."
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner_mass__create_uid
@@ -1361,6 +1371,11 @@ msgid "Digest"
 msgstr "Resumo"
 
 #. module: crm
+#: model:ir.model,name:crm.model_discuss_channel
+msgid "Discussion Channel"
+msgstr "Canal de Discussão"
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_calendar_event__display_name
 #: model:ir.model.fields,field_description:crm.field_crm_activity_report__display_name
 #: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner_mass__display_name
@@ -1376,10 +1391,11 @@ msgstr "Resumo"
 #: model:ir.model.fields,field_description:crm.field_crm_team__display_name
 #: model:ir.model.fields,field_description:crm.field_crm_team_member__display_name
 #: model:ir.model.fields,field_description:crm.field_digest_digest__display_name
+#: model:ir.model.fields,field_description:crm.field_discuss_channel__display_name
 #: model:ir.model.fields,field_description:crm.field_ir_config_parameter__display_name
-#: model:ir.model.fields,field_description:crm.field_ir_http__display_name
 #: model:ir.model.fields,field_description:crm.field_mail_activity__display_name
 #: model:ir.model.fields,field_description:crm.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:crm.field_res_groups__display_name
 #: model:ir.model.fields,field_description:crm.field_res_partner__display_name
 #: model:ir.model.fields,field_description:crm.field_res_users__display_name
 #: model:ir.model.fields,field_description:crm.field_utm_campaign__display_name
@@ -1430,12 +1446,12 @@ msgstr ""
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner_mass__duplicated_lead_ids
 msgid "Duplicated Lead"
-msgstr ""
+msgstr "Introdução duplicada"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner_mass__duplicated_lead_ids_domain
 msgid "Duplicated Lead Ids Domain"
-msgstr ""
+msgstr "Domínio de IDs de lead duplicados"
 
 #. module: crm
 #. odoo-python
@@ -1542,7 +1558,7 @@ msgstr "Estimativa de data em que a oportunidade será ganha."
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner_mass__force_assignment
 msgid "Even if assigned"
-msgstr ""
+msgstr "Mesmo que seja atribuído"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
@@ -1634,7 +1650,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/crm/static/src/components/promote_mail_plugins_dialog/promote_mail_plugins_dialog.xml:0
 msgid "Find any Odoo record without leaving your inbox."
-msgstr ""
+msgstr "Encontre qualquer registro do Odoo sem sair da sua caixa de entrada."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_stage_form
@@ -1729,19 +1745,19 @@ msgstr "Obter motivo da perda"
 #. odoo-javascript
 #: code:addons/crm/static/src/components/promote_mail_plugins_dialog/promote_mail_plugins_dialog.xml:0
 msgid "Get it for Gmail"
-msgstr ""
+msgstr "Baixe para o Gmail"
 
 #. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/components/promote_mail_plugins_dialog/promote_mail_plugins_dialog.xml:0
 msgid "Get it for Outlook"
-msgstr ""
+msgstr "Baixe para o Outlook"
 
 #. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/components/lead_generation_dropdown/lead_generation_dropdown.js:0
 msgid "Get our Mail Plugins!"
-msgstr ""
+msgstr "Baixe nossos plug-ins de e-mail!"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_team_member_view_form
@@ -1752,18 +1768,13 @@ msgstr "Dê prioridade se"
 #. odoo-javascript
 #: code:addons/crm/static/src/components/promote_mail_plugins_dialog/promote_mail_plugins_dialog.xml:0
 msgid "Gmail"
-msgstr ""
+msgstr "Gmail"
 
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
 msgid "Go, go, go! Congrats for your first deal."
 msgstr "É isso aí! Parabéns pelo seu primeiro contrato."
-
-#. module: crm
-#: model:ir.model,name:crm.model_ir_http
-msgid "HTTP Routing"
-msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__has_message
@@ -1820,10 +1831,11 @@ msgstr "Horas"
 #: model:ir.model.fields,field_description:crm.field_crm_team__id
 #: model:ir.model.fields,field_description:crm.field_crm_team_member__id
 #: model:ir.model.fields,field_description:crm.field_digest_digest__id
+#: model:ir.model.fields,field_description:crm.field_discuss_channel__id
 #: model:ir.model.fields,field_description:crm.field_ir_config_parameter__id
-#: model:ir.model.fields,field_description:crm.field_ir_http__id
 #: model:ir.model.fields,field_description:crm.field_mail_activity__id
 #: model:ir.model.fields,field_description:crm.field_res_config_settings__id
+#: model:ir.model.fields,field_description:crm.field_res_groups__id
 #: model:ir.model.fields,field_description:crm.field_res_partner__id
 #: model:ir.model.fields,field_description:crm.field_res_users__id
 #: model:ir.model.fields,field_description:crm.field_utm_campaign__id
@@ -1943,7 +1955,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/crm/static/src/components/lead_generation_dropdown/lead_generation_dropdown.js:0
 msgid "Install request for \"%s\""
-msgstr ""
+msgstr "Solicitação de instalação para “%s ”"
 
 #. module: crm
 #. odoo-javascript
@@ -2011,7 +2023,7 @@ msgstr "Manter a equipe atual"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_lead2opportunity_partner_mass
 msgid "Keep current teams"
-msgstr ""
+msgstr "Manter as equipes atuais"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.merge_opportunity_form
@@ -2021,7 +2033,7 @@ msgstr "Manter o usuário atual"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_lead2opportunity_partner_mass
 msgid "Keep current users"
-msgstr ""
+msgstr "Manter os usuários atuais"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_digest_digest__kpi_crm_lead_created_value
@@ -2335,14 +2347,14 @@ msgstr "Contagem de leads/oportunidades"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_lead2opportunity_partner_mass
 msgid "Leads/Opportunities to merge"
-msgstr ""
+msgstr "Leads/Oportunidades a serem mescladas"
 
 #. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/components/promote_mail_plugins_dialog/promote_mail_plugins_dialog.xml:0
 #: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
 msgid "Learn More"
-msgstr ""
+msgstr "Saiba mais"
 
 #. module: crm
 #. odoo-javascript
@@ -2368,11 +2380,13 @@ msgid ""
 "Link these opportunities to customers by either finding a match or creating "
 "a new one."
 msgstr ""
+"Vincule essas oportunidades aos clientes, seja encontrando uma "
+"correspondência ou criando uma nova."
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner_mass__link_to_matching_customer
 msgid "Link to matching customers"
-msgstr ""
+msgstr "Link para clientes correspondentes"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__partner_id
@@ -2488,7 +2502,7 @@ msgstr "Gerenciar planos recorrentes"
 #. odoo-javascript
 #: code:addons/crm/static/src/components/team_switcher/team_switcher.xml:0
 msgid "Manage Teams"
-msgstr ""
+msgstr "Gerenciar equipes"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
@@ -2529,16 +2543,6 @@ msgstr "Marcar como perdido"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
-msgid "Mark as lost"
-msgstr "Marcar como perdido"
-
-#. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
-msgid "Mark as won"
-msgstr "Marcar como ganho"
-
-#. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "Marketing"
 msgstr "Marketing"
 
@@ -2550,12 +2554,12 @@ msgstr "Marketing:"
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Ícone de símbolos de material, por exemplo, lista de verificação"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__lead_all_assigned_month_exceeded
 msgid "Maximum Leads To Assign"
-msgstr ""
+msgstr "Número máximo de leads a serem atribuídos"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__medium_id
@@ -2690,7 +2694,7 @@ msgstr "Meus leads"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 msgid "My Opportunities"
-msgstr ""
+msgstr "Minhas oportunidades"
 
 #. module: crm
 #: model:ir.ui.menu,name:crm.menu_crm_opportunities
@@ -3059,6 +3063,131 @@ msgid ""
 "Compare revenues with forecasts and budgets in real time.\n"
 "\n"
 msgstr ""
+"Odoo CRM\n"
+"--------\n"
+"\n"
+"Aumente a produtividade das vendas, melhore as taxas de conversão e aumente "
+"a receita com o Odoo\n"
+"<a href=\"https://www.odoo.com/app/crm\">CRM de código aberto</a>.\n"
+"\n"
+"Gerencie seu funil de vendas sem esforço. Atraia leads, faça o "
+"acompanhamento por telefone e reuniões. Analise a qualidade dos seus leads "
+"para tomar decisões\n"
+"informadas e economize tempo integrando e-mails diretamente ao aplicativo.\n"
+"\n"
+"Seu funil de vendas, do jeito que você gosta\n"
+"--------------------------------------\n"
+"\n"
+"Acompanhe seu pipeline de oportunidades com a revolucionária visualização "
+"kanban. Trabalhe\n"
+"dentro do seu funil de Vendas e obtenha informações visuais instantâneas "
+"sobre as próximas ações,\n"
+"novas mensagens, principais oportunidades e receitas esperadas.\n"
+"\n"
+"Gerenciamento de leads simplificado\n"
+"-------------------------\n"
+"\n"
+"Crie leads automaticamente a partir de e-mails recebidos. Analise a "
+"eficiência dos leads e\n"
+"compare o desempenho por campanhas, canais ou equipe de Vendas.\n"
+"\n"
+"Encontre duplicatas, junte leads e atribua-os ao vendedor certo em uma\n"
+"única operação. Dedique menos tempo à administração e mais tempo à "
+"qualificação de leads.\n"
+"\n"
+"Organize suas oportunidades\n"
+"---------------------------\n"
+"\n"
+"Organize suas oportunidades para manter o foco nos melhores negócios. "
+"Gerencie todas as\n"
+"suas interações com o cliente a partir da oportunidade, como e-mails, "
+"telefones,\n"
+"notas internas, reuniões e cotações.\n"
+"\n"
+"Acompanhe as oportunidades que lhe interessam para ser notificado sobre "
+"eventos específicos:\n"
+"negócio fechado ou perdido, mudança de estágio, nova demanda do cliente, "
+"etc.\n"
+"\n"
+"Integração e automação de e-mail\n"
+"--------------------------------\n"
+"\n"
+"Trabalhe com os aplicativos de e-mail que você já usa diariamente. Não "
+"importa se sua\n"
+"empresa usa o Microsoft Outlook ou o Gmail, ninguém precisa mudar a maneira "
+"como\n"
+"trabalha, para que todos continuem produtivos.\n"
+"\n"
+"Encaminhe, classifique e filtre e-mails recebidos automaticamente. O Odoo "
+"CRM lida com os\n"
+"e-mails recebidos e os encaminha para as oportunidades certas ou para a "
+"equipe de Vendas. Novos leads são\n"
+"criados instantaneamente e os vendedores interessados são notificados "
+"automaticamente.\n"
+"\n"
+"Agenda colaborativa\n"
+"--------------------\n"
+"\n"
+"Agende suas reuniões e chamadas de telefone usando o calendário integrado. "
+"Você pode\n"
+"ver sua agenda e a de seus colegas em uma única visualização. Como gerente, "
+"é fácil\n"
+"ver com o que sua equipe está ocupada.\n"
+"\n"
+"Automação de leads e campanhas de marketing\n"
+"---------------------------------------\n"
+"\n"
+"Impulsione o desempenho automatizando tarefas com o Odoo <a href=\"https://"
+"www.odoo.com/app/crm\">CRM</a>.\n"
+"\n"
+"Use nossas campanhas de marketing para automatizar a aquisição de leads, "
+"acompanhamentos e\n"
+"promoções. Defina regras de automação (por exemplo, solicitar que um "
+"vendedor ligue, envie um\n"
+"e-mail, ...) com base em gatilhos (nenhuma atividade nos últimos 20 dias, "
+"resposta a um\n"
+"e-mail promocional, etc.)\n"
+"\n"
+"Otimize as campanhas desde o lead até o fechamento da venda, em todos os "
+"canais. Tome decisões mais inteligentes\n"
+"sobre onde investir e mostre o impacto de suas atividades de marketing nos\n"
+"resultados financeiros da sua empresa.\n"
+"\n"
+"Personalize seu ciclo de vendas\n"
+"--------------------------\n"
+"\n"
+"Personalize seu ciclo de vendas configurando etapas de vendas que se "
+"encaixem perfeitamente na sua\n"
+"abordagem de vendas. Monitore as estatísticas para obter previsões precisas "
+"e melhorar seu\n"
+"desempenho de vendas em todas as etapas do relacionamento com o cliente.\n"
+"\n"
+"Impulsione o engajamento com gamificação\n"
+"----------------------------------\n"
+"\n"
+"### Aproveite o desejo natural de competição da sua equipe\n"
+"\n"
+"Reforce bons hábitos e melhore as taxas de conversão com reconhecimento em "
+"tempo real e\n"
+"recompensas inspiradas em [mecânicas de jogo](http://en.wikipedia.org/wiki/"
+"Gamification).\n"
+"Alinhe as equipes de vendas em torno de objetivos de negócios claros por "
+"meio de desafios,\n"
+"metas pessoais e tabelas de classificação por equipe.\n"
+"\n"
+"### Tabelas de classificação\n"
+"\n"
+"Promova líderes e a competição entre a equipe de vendas com índices de "
+"desempenho.\n"
+"\n"
+"### Metas pessoais\n"
+"\n"
+"Atribua metas claras aos usuários para alinhá-los aos objetivos da empresa.\n"
+"\n"
+"### Metas da equipe\n"
+"\n"
+"Compare receitas com previsões e orçamentos em tempo real.\n"
+"\n"
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_case_form_view_salesteams_opportunity
@@ -3247,7 +3376,7 @@ msgstr "Fora de rotação"
 #. odoo-javascript
 #: code:addons/crm/static/src/components/promote_mail_plugins_dialog/promote_mail_plugins_dialog.xml:0
 msgid "Outlook"
-msgstr ""
+msgstr "Outlook"
 
 #. module: crm
 #: model:crm.recurring.plan,name:crm.crm_recurring_plan_over_3_years
@@ -3365,12 +3494,6 @@ msgid "Pipeline"
 msgstr "Funil de vendas"
 
 #. module: crm
-#. odoo-javascript
-#: code:addons/crm/static/src/components/team_switcher/team_switcher.js:0
-msgid "Pipeline - %s"
-msgstr ""
-
-#. module: crm
 #: model:ir.actions.act_window,name:crm.crm_activity_report_action_team
 msgid "Pipeline Activities"
 msgstr "Atividades do funil"
@@ -3448,7 +3571,7 @@ msgstr "Domínio da atribuição preferencial"
 #. odoo-javascript
 #: code:addons/crm/static/src/components/promote_mail_plugins_dialog/promote_mail_plugins_dialog.xml:0
 msgid "Preview records and open their forms in one click."
-msgstr ""
+msgstr "Visualize registros e abra seus formulários com um clique."
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__priority
@@ -3707,7 +3830,7 @@ msgstr "Número uniformizado"
 #. odoo-javascript
 #: code:addons/crm/static/src/components/promote_mail_plugins_dialog/promote_mail_plugins_dialog.xml:0
 msgid "Save emails and attachments directly to Odoo."
-msgstr ""
+msgstr "Salve e-mails e anexos diretamente no Odoo."
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_lead_action_my_activities
@@ -3979,7 +4102,7 @@ msgstr "Subtipo"
 #. odoo-javascript
 #: code:addons/crm/static/src/components/lead_generation_dropdown/lead_generation_dropdown.js:0
 msgid "Survey"
-msgstr ""
+msgstr "Pesquisas"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
@@ -4019,7 +4142,7 @@ msgstr "Marcadores:"
 #. odoo-javascript
 #: code:addons/crm/static/src/views/crm_search_model.js:0
 msgid "Team"
-msgstr ""
+msgstr "Equipe"
 
 #. module: crm
 #: model:ir.ui.menu,name:crm.sales_team_menu_team_pipeline
@@ -4035,7 +4158,7 @@ msgstr "Membros da equipe"
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
 msgid "Template for Leads & Opportunities"
-msgstr ""
+msgstr "Modelo para leads e oportunidades"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_merge_summary
@@ -4273,7 +4396,7 @@ msgstr "Dica: transforme uma seleção de oportunidades em um mapa"
 #. odoo-javascript
 #: code:addons/crm/static/src/components/promote_mail_plugins_dialog/promote_mail_plugins_dialog.xml:0
 msgid "Tired of copy-pasting emails?"
-msgstr ""
+msgstr "Cansado de copiar e colar e-mails?"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_list_simplified
@@ -4297,7 +4420,7 @@ msgstr ""
 #: code:addons/crm/models/crm_lead.py:0
 msgid ""
 "To work with the CRM, you should <a name=\"%d\" type=\"action\" "
-"tabindex=\"-1\">join a team.</a>"
+"tabindex=\"-1\">join a Team.</a>"
 msgstr ""
 "Para trabalhar com o CRM, você deve <a name=\"%d\" type=\"action\" "
 "tabindex=\"-1\">fazer parte de uma equipe.</a>"
@@ -4305,8 +4428,8 @@ msgstr ""
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
-msgid "To work with the CRM, you should join a team."
-msgstr "Para trabalhar com o CRM, você deve fazer parte de uma equipe."
+msgid "To work with the CRM, you should be added to a Team."
+msgstr "Para trabalhar com o CRM, você deve ser adicionado a uma equipe."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
@@ -4334,7 +4457,7 @@ msgstr "Principais pontos positivos"
 #. module: crm
 #: model:ir.module.module,summary:base.module_crm
 msgid "Track leads and close opportunities"
-msgstr ""
+msgstr "Monitore leads e ganhe oportunidades"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_activity_report_view_search
@@ -4605,7 +4728,7 @@ msgstr "O que aconteceu de errado?"
 #. odoo-javascript
 #: code:addons/crm/static/src/views/crm_kanban/crm_column_progress.js:0
 msgid "Without activities scheduled"
-msgstr ""
+msgstr "Sem atividades programadas"
 
 #. module: crm
 #: model:crm.stage,name:crm.stage_lead4
@@ -4665,6 +4788,8 @@ msgid ""
 "You can make your opportunity advance through your pipeline by clicking on "
 "stages here. Try sending it to the next stage!"
 msgstr ""
+"Você pode fazer com que sua oportunidade avance no seu funil clicando nas "
+"etapas aqui. Tente enviá-la para a próxima etapa!"
 
 #. module: crm
 #. odoo-python
@@ -4741,7 +4866,7 @@ msgstr "atribuído)"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "at"
-msgstr ""
+msgstr "em"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
@@ -4896,22 +5021,15 @@ msgid "valid phone number"
 msgstr "número de telefone válido"
 
 #~ msgid ""
+#~ "As you are a member of no Sales Team, you are showed the Pipeline of "
+#~ "<b>all teams by default.</b>"
+#~ msgstr ""
+#~ "Como você não faz parte de nenhuma equipe de Vendas, o pipeline de todas "
+#~ "as equipes <b>é exibido por padrão.</b>"
+
+#~ msgid ""
 #~ "<i class=\"oi\" data-icon=\"east\"/>\n"
 #~ "                                Install Extension"
 #~ msgstr ""
 #~ "<i class=\"oi\" data-icon=\"east\"/>\n"
 #~ "                                Instalar extensão"
-
-#~ msgid "Assign salespersons into multiple Sales Teams."
-#~ msgstr "Atribua vendedores a várias equipes."
-
-#~ msgid ""
-#~ "Make and receive calls from Odoo with Ringover's dialer. Track calls, SMS "
-#~ "messages, and get AI-powered transcripts of your conversations."
-#~ msgstr ""
-#~ "Faça e receba chamadas do Odoo com o discador do Ringover. Rastreie "
-#~ "chamadas, mensagens SMS e obtenha transcrições de suas conversas com "
-#~ "tecnologia de IA."
-
-#~ msgid "Ringover VOIP Phone"
-#~ msgstr "Telefone VOIP Ringover"

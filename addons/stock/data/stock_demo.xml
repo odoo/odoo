@@ -6,7 +6,7 @@
             <field eval="[(3, ref('group_stock_manager')), (4, ref('group_stock_user'))]" name="group_ids"/>
         </record>
 
-        <record id="base.default_user_regular_group" model="res.groups">
+        <record id="base.default_user_group" model="res.groups">
             <field name="implied_ids" eval="[(4, ref('stock.group_stock_manager'))]"/>
         </record>
 
@@ -167,8 +167,8 @@
             <field name="name">My Company, Chicago</field>
             <field eval="1" name="active"/>
             <field name="street">90 Streets Avenue</field>
-            <field model="res.country" name="country_id" search="[('code','ilike','us')]"/>
-            <field model="res.country.state" name="state_id" search="[('code','ilike','il')]"/>
+            <field name="country_id" ref="base.us"/>
+            <field name="state_id" ref="base.state_us_14"/>
             <field name="zip">60610</field>
             <field name="city">Chicago</field>
             <field name="email">chicago@yourcompany.com</field>
@@ -182,7 +182,7 @@
             <field name="parent_id" ref="res_partner_company_1"/>
             <field name="email">jeff.lawson52@example.com</field>
             <field name="phone">(461)-417-6587</field>
-            <field name="image_1920" type="bytes" file="stock/static/img/res_partner_address_41.jpg"/>
+            <field name="image_1920" type="bytes" file="stock/static/img/res_partner_address_41.webp"/>
             <field name="company_id" eval="False"/>
         </record>
 

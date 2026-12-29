@@ -1,4 +1,4 @@
-import { browser } from "@web/core/browser/browser";
+import { location } from "@web/core/browser/browser";
 import { PortalRatingPlugin } from "@portal_rating/chatter/portal/portal_rating_plugin";
 import { Chatter } from "@mail/chatter/web_portal_project/chatter";
 import { useMaybePlugin } from "@mail/utils/common/hooks";
@@ -24,9 +24,9 @@ const chatterPatch = {
 
     changeThread() {
         super.changeThread(...arguments);
-        if (this.displayRating && this.state.thread) {
-            this.state.thread.ratingChatter = true;
-            this.state.thread.reviewChatter = this.reviewChatter;
+        if (this.displayRating && this.thread()) {
+            this.thread().ratingChatter = true;
+            this.thread().reviewChatter = this.reviewChatter;
         }
     },
 
@@ -36,25 +36,25 @@ const chatterPatch = {
 
     onReviewPostCallback() {
         this.state.showReviewComposer = false;
-        const { thread } = this.state;
+        const thread = this.thread();
         thread.selectedRating = false;
         this.reloadReviews(thread);
     },
 
     onClickStarDomain(star) {
-        const { thread } = this.state;
+        const thread = this.thread();
         thread.selectedRating = star;
         this.reloadReviews(thread);
     },
 
     onClickStarDomainReset() {
-        const { thread } = this.state;
+        const thread = this.thread();
         thread.selectedRating = false;
         this.reloadReviews(thread);
     },
 
     get ratingStats() {
-        return this.state.thread?.rating_stats;
+        return this.thread()?.rating_stats;
     },
 
     get threadShowDates() {
@@ -62,7 +62,7 @@ const chatterPatch = {
     },
 
     get loginRedirectUrl() {
-        return `/web/login?redirect=${encodeURIComponent(browser.location.pathname)}#discussion`;
+        return `/web/login?redirect=${encodeURIComponent(location.pathname)}#discussion`;
     },
 };
 

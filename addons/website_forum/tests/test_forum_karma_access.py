@@ -126,12 +126,12 @@ class TestForumCRUD(TestForumCommon):
 
         # One should not be able to access a vote from someone else
         with self.assertRaises(AccessError):
-            new_employee_vote.with_user(self.user_portal).read(['vote'])
+            new_employee_vote.with_user(self.user_portal).fetch(['vote'])
         with self.assertRaises(AccessError):
-            new_portal_vote.with_user(self.user_employee).read(['vote'])
+            new_portal_vote.with_user(self.user_employee).fetch(['vote'])
 
         # Admins should be able to access all votes
-        (new_employee_vote + new_portal_vote).with_user(self.user_admin).read(['vote'])
+        (new_employee_vote + new_portal_vote).with_user(self.user_admin).fetch(['vote'])
 
 
 class TestForumKarma(TestForumCommon):
@@ -195,33 +195,23 @@ class TestForumKarma(TestForumCommon):
 
         # check karma done on right forum, using context values
         self.user_portal.karma = KARMA['post']
-        for karma_value, has_nofollow in [
-            (self.user_portal.karma + 1, True),
-            (self.user_portal.karma, False),
-        ]:
-            with self.subTest(karma_value=karma_value):
-                self.forum.karma_dofollow = karma_value
-                post = Post.with_user(self.user_portal).with_context(default_content='<p>Super <a href="www.link.com">Link</a></p>').create({
-                    'name': "Bypass",
-                    'forum_id': self.forum.id,
-                })
-                if has_nofollow:
-                    self.assertTrue("nofollow" in post.content, 'website_forum: default_content in context should not bypass karma check.')
-                else:
-                    self.assertFalse("nofollow" in post.content, 'website_forum: default_content in context should not bypass karma check.')
-                # reset karma
-                self.user_portal.karma = KARMA['post']
+        post = Post.with_user(self.user_portal).with_context(default_content='<p>Super <a href="https://www.link.com">Link</a></p>').create({
+            'name': "Bypass",
+            'forum_id': self.forum.id,
+        })
+        self.assertTrue("nofollow" in post.content, 'website_forum: default_content in context should not bypass karma check.')
+        self.assertTrue("noopener" in post.content, 'website_forum: default_content in context should not bypass karma check.')
+        self.assertTrue("noreferrer" in post.content, 'website_forum: default_content in context should not bypass karma check.')
+        self.assertTrue("ugc" in post.content, 'website_forum: default_content in context should not bypass karma check.')
 
-                post = Post.with_user(self.user_portal).with_context(default_forum_id=self.forum.id).create({
-                    'name': "Bypass",
-                    'content': '<p>Super <a href="www.link.com">Link</a></p>',
-                })
-                if has_nofollow:
-                    self.assertTrue("nofollow" in post.content, 'website_forum: default_forum_id in context should not bypass karma check.')
-                else:
-                    self.assertFalse("nofollow" in post.content, 'website_forum: default_forum_id in context should not bypass karma check.')
-                # reset karma
-                self.user_portal.karma = KARMA['post']
+        post = Post.with_user(self.user_portal).with_context(default_forum_id=self.forum.id).create({
+            'name': "Bypass",
+            'content': '<p>Super <a href="https://www.link.com">Link</a></p>',
+        })
+        self.assertTrue("nofollow" in post.content, 'website_forum: default_forum_id in context should not bypass karma check.')
+        self.assertTrue("noopener" in post.content, 'website_forum: default_forum_id in context should not bypass karma check.')
+        self.assertTrue("noreferrer" in post.content, 'website_forum: default_forum_id in context should not bypass karma check.')
+        self.assertTrue("ugc" in post.content, 'website_forum: default_forum_id in context should not bypass karma check.')
 
     def test_close_post_all(self):
         self.user_portal.karma = KARMA['close_all']

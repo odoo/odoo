@@ -1,0 +1,56 @@
+.o_attendance_dashboard {
+    /* room for the focus outline and the scrollbar, which the horizontal scroll would clip or overlap */
+    margin: calc(-1 * var(--o-bs-spacer-1));
+    padding: var(--o-bs-spacer-1);
+}
+
+.o_attendance_kpi {
+    --o-attendance-kpi-color: var(--gray-600);
+    flex: 0 0 auto;
+    min-width: 8.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--o-bs-spacer-2) var(--o-bs-spacer-3);
+    border: var(--border-width) solid transparent;
+    border-radius: var(--border-radius-lg);
+    background-color: color-mix(in srgb, var(--o-attendance-kpi-color) 16%, var(--o-view-background-color));
+    color: var(--body-color);
+    line-height: 1.3;
+    white-space: nowrap;
+    transition: background-color .15s ease-in-out, border-color .15s ease-in-out;
+
+    &:hover,
+    &.active {
+        background-color: color-mix(in srgb, var(--o-attendance-kpi-color) 26%, var(--o-view-background-color));
+    }
+
+    &.active {
+        border-color: var(--o-attendance-kpi-color);
+        box-shadow: inset 0 0 0 1px var(--o-attendance-kpi-color);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--o-attendance-kpi-color);
+        outline-offset: 2px;
+    }
+
+    /* only the colors of the gantt: the attendances to review are orange, the ongoing ones are to review */
+    &[name="to_review"],
+    &[name="at_work"] { --o-attendance-kpi-color: var(--orange); }
+
+    @media (max-width: 767.98px) {
+        min-width: 0;
+    }
+}
+
+.o_attendance_kpi_value {
+    font-size: 1.15em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in srgb, var(--o-attendance-kpi-color) 55%, var(--emphasis-color));
+}
+
+.o_attendance_kpi_label {
+    font-weight: var(--o-bs-font-weight-medium);
+}

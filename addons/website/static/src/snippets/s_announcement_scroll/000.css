@@ -1,0 +1,40 @@
+.s_announcement_scroll {
+    overflow-x: clip;
+    font-size: clamp(40px, calc(var(--marquee-item-font-size, 80) * .05vw), 200px);
+
+    .s_announcement_scroll_marquee_item {
+        white-space: preserve nowrap;
+        caret-color: transparent; /* o_not_editable doesn't hide the caret on Firefox */
+    }
+
+    /* Item options */
+    .s_announcement_scroll_heading_family .s_announcement_scroll_marquee_item {
+        font-family: var(--o-theme-headings-font);
+        font-weight: var(--o-bs-headings-font-weight);
+    }
+
+    /* Animation options, read by website/static/src/interactions/marquee.css */
+    &.s_announcement_scroll_direction_right {
+        --marquee-animation: o-marquee-scroll-right;
+    }
+    &.s_announcement_scroll_direction_none {
+        --marquee-animation: none;
+
+        .o_marquee_pause {
+            display: none;
+        }
+    }
+    &.s_announcement_scroll_hover_pause {
+        --marquee-hover-play-state: paused;
+    }
+    &.s_announcement_scroll_hover_slow {
+        --marquee-hover-play-state: running;
+        --marquee-animation-hover-multiplier: 2;
+    }
+    &.s_announcement_scroll_hover_direction {
+        --marquee-hover-play-state: paused, running;
+    }
+    &.s_announcement_scroll_parallax {
+        --marquee-scroll-play-state: paused;
+    }
+}

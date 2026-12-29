@@ -14,7 +14,7 @@ class Data_RecycleRecord(models.Model):
     name = fields.Char('Record Name', compute='_compute_name', compute_sudo=True)
     recycle_model_id = fields.Many2one('data_recycle.model', string='Recycle Model', index='btree_not_null', ondelete='cascade')
 
-    res_id = fields.Many2oneReference('Record ID', index=True, model_field='res_model_name')
+    res_id = fields.Many2oneReference('Record ID', index=True, model_field='res_model_name', ondelete='ignore')
     res_model_id = fields.Many2one(related='recycle_model_id.res_model_id', store=True, readonly=True)
     res_model_name = fields.Char(related='recycle_model_id.res_model_name', store=True, readonly=True)
 
@@ -62,6 +62,16 @@ class Data_RecycleRecord(models.Model):
             recs = self.env[model].with_context(active_test=False).sudo().browse(record_ids).exists()
             records += [r for r in recs]
         return records
+
+    def action_open_original_record(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': self.res_model_name,
+            'res_id': self.res_id,
+            'views': [(False, 'form')],
+            'context': {'create': False, 'edit': False},
+        }
 
     def action_validate(self):
         records_done = self.env['data_recycle.record']

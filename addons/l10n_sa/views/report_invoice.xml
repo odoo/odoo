@@ -26,41 +26,6 @@
             </div>
         </div>
         <!-- End ZATCA QR -->
-        <!-- Debit note title -->
-        <xpath expr="//t[@name='invoice_title']/.." position="attributes">
-            <attribute name="t-if">o.move_type == 'out_invoice' and o.state == 'posted' and not o.debit_origin_id</attribute>
-        </xpath>
-        <xpath expr="//t[@name='draft_invoice_title']/.." position="attributes">
-            <attribute name="t-elif">o.move_type == 'out_invoice' and o.state == 'draft' and not o.debit_origin_id</attribute>
-        </xpath>
-        <xpath expr="//t[@name='invoice_title_ar']/.." position="attributes">
-            <attribute name="t-if">o.move_type == 'out_invoice' and o.state == 'posted' and not o.debit_origin_id</attribute>
-        </xpath>
-        <xpath expr="//t[@name='draft_invoice_title_ar']/.." position="attributes">
-            <attribute name="t-elif">o.move_type == 'out_invoice' and o.state == 'posted' and not o.debit_origin_id</attribute>
-        </xpath>
-        <xpath expr="//t[@name='invoice_title_en']/.." position="attributes">
-            <attribute name="t-if">o.move_type == 'out_invoice' and o.state == 'posted' and not o.debit_origin_id</attribute>
-        </xpath>
-        <xpath expr="//t[@name='draft_invoice_title_en']/.." position="attributes">
-            <attribute name="t-elif">o.move_type == 'out_invoice' and o.state == 'posted' and not o.debit_origin_id</attribute>
-        </xpath>
-        <xpath expr="//t[@name='invoice_title']/.." position="after">
-            <span t-elif="o.move_type == 'out_invoice' and o.debit_origin_id">
-                <t name="debit_note_title">Debit Note</t>
-            </span>
-        </xpath>
-        <xpath expr="//t[@name='invoice_title_ar']/.." position="after">
-            <span t-elif="o.move_type == 'out_invoice' and o.debit_origin_id">
-                <t name="debit_note_title_ar">إشعار المدين</t>
-            </span>
-        </xpath>
-        <xpath expr="//t[@name='invoice_title_en']/.." position="after">
-            <span t-elif="o.move_type == 'out_invoice' and o.debit_origin_id">
-                <t name="debit_note_title_en">Debit Note</t>
-            </span>
-        </xpath>
-        <!-- End Debit note title -->
         <!-- Information div -->
         <xpath expr="//div[@name='delivery_date']/strong[3]" position="replace">
             <strong>Supply Date</strong>
@@ -162,8 +127,12 @@
                 <span class="text-nowrap" t-field="line.price_total">31.05</span>
             </td>
         </t>
-        <xpath expr="//td[@name='td_price_unit']/span" position="attributes">
-            <attribute name="t-options">{'widget': 'monetary', 'display_currency': o.currency_id}</attribute>
+        <xpath expr="//td[@name='td_price_unit']/span" position="replace">
+            <span class="text-nowrap">
+                <t t-if="o.currency_id.position == 'before'" t-out="o.currency_id.symbol"/>
+                <t>$0</t>
+                <t t-if="o.currency_id.position == 'after'" t-out="o.currency_id.symbol"/>
+            </span>
         </xpath>
         <td name="td_subtotal_grouped" position="before">
             <td name="td_vat_amount_grouped" t-attf-class="text-end {{ 'd-none d-md-table-cell' if report_type == 'html' else '' }}">
@@ -215,23 +184,24 @@
         <!-- End Call custom tax totals templates -->
         <!-- Dates in Saudi Format -->
         <div t-field="o.invoice_date" position="attributes">
-            <attribute name="t-options">{'format': 'YYYY-MM-dd'}</attribute>
+            <attribute name="t-options">{'format': 'yyyy-MM-dd'}</attribute>
         </div>
         <div t-field="o.invoice_date_due" position="attributes">
-            <attribute name="t-options">{'format': 'YYYY-MM-dd'}</attribute>
+            <attribute name="t-options">{'format': 'yyyy-MM-dd'}</attribute>
         </div>
         <div t-field="o.delivery_date" position="attributes">
-            <attribute name="t-options">{'format': 'YYYY-MM-dd'}</attribute>
+            <attribute name="t-options">{'format': 'yyyy-MM-dd'}</attribute>
         </div>
         <t t-out="payment_vals['date']" position="attributes">
-            <attribute name="t-options">{'widget': 'date', 'format': 'YYYY-MM-dd'}</attribute>
+            <attribute name="t-options">{'widget': 'date', 'format': 'yyyy-MM-dd'}</attribute>
         </t>
         <!-- End Dates in Saudi Format -->
     </template>
 
     <template id="l10n_sa_document_tax_totals" inherit_id="l10n_gcc_invoice.l10n_gcc_document_tax_totals" primary="True">
         <span t-out="subtotal['name']" position="replace">
-            <span class="text-nowrap">Invoice Taxable Amount <span t-if="display_in_lang_sec"> /</span></span>
+            <span t-if="not subtotal['tax_groups'] or not o.env['account.tax.group'].browse(subtotal['tax_groups'][0]['id']).preceding_subtotal" class="text-nowrap">Invoice Taxable Amount <span t-if="display_in_lang_sec"> /</span></span>
+            <span t-else="" t-out="subtotal['name']"/>
         </span>
         <span name="untaxed_amount_ar" position="replace">
             <span name="untaxed_amount_ar" t-if="display_in_ar" t-translation="off" dir="rtl" class="text-nowrap">المبلغ الخاضع للضريبة
@@ -268,7 +238,8 @@
 
     <template id="l10n_sa_document_tax_totals_company_currency_template" inherit_id="l10n_gcc_invoice.l10n_gcc_document_tax_totals_company_currency_template" primary="True">
         <span t-out="subtotal['name']" position="replace">
-            <span class="text-nowrap">Invoice Taxable Amount <span t-if="display_in_lang_sec"> /</span></span>
+            <span t-if="not subtotal['tax_groups'] or not o.env['account.tax.group'].browse(subtotal['tax_groups'][0]['id']).preceding_subtotal" class="text-nowrap">Invoice Taxable Amount <span t-if="display_in_lang_sec"> /</span></span>
+            <span t-else="" t-out="subtotal['name']"/>
         </span>
         <span name="untaxed_amount_ar" position="replace">
             <span name="untaxed_amount_ar" t-if="display_in_ar" t-translation="off" dir="rtl" class="text-nowrap">المبلغ الخاضع للضريبة

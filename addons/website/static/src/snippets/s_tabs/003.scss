@@ -1,11 +1,12 @@
 .s_tabs_common {
-    --tabs-bg-color: #{$gray-100};
-    --tabs-link-color: #{$body-color};
+    --tabs-bg-color: var(--gray-100);
+    --tabs-link-color: var(--o-bs-body-color);
 
     .nav-link:focus-visible {
+        --o-forced-colors-active-outline-offset: -2px;
         // Replace "focus-visible" shadow with an inner shadow so that it's visible with container
         // that use "overflow: hidden".
-        box-shadow: inset 0 0 $focus-ring-blur $focus-ring-width $focus-ring-color;
+        --o-focus-ring: var(--o-focus-ring-inset);
     }
 
     .nav-underline {
@@ -15,20 +16,20 @@
     .s_tabs_content {
         &.s_tabs_slide_up, &.s_tabs_slide_down, &.s_tabs_slide_left, &.s_tabs_slide_right {
             > .tab-pane.fade {
-                transition: $transition-base;
+                transition: var(--o-bs-transition-base);
             }
         }
         &.s_tabs_slide_up > .tab-pane.fade:where(:not(.show)) {
-            transform: translateY(map-get($spacers, 3) * -1);
+            transform: translateY(calc(var(--o-bs-spacer-3) * -1));
         }
         &.s_tabs_slide_down > .tab-pane.fade:where(:not(.show)) {
-            transform: translateY(map-get($spacers, 3));
+            transform: translateY(var(--o-bs-spacer-3));
         }
         &.s_tabs_slide_left > .tab-pane.fade:where(:not(.show)) {
-            transform: translateX(map-get($spacers, 3) * -1);
+            transform: translateX(calc(var(--o-bs-spacer-3) * -1)) #{"/*rtl:translateX(var(--o-bs-spacer-3))*/"};
         }
         &.s_tabs_slide_right > .tab-pane.fade:where(:not(.show)) {
-            transform: translateX(map-get($spacers, 3));
+            transform: translateX(var(--o-bs-spacer-3)) #{"/*rtl:translateX(calc(var(--o-bs-spacer-3) * -1))*/"};
         }
     }
 
@@ -42,28 +43,40 @@
         }
 
         .nav {
-            @include media-breakpoint-down(md) {
+            @media (max-width: 767.98px) { /* media-breakpoint-down(md) */
                 white-space: nowrap;
             }
         }
 
-        .s_tabs_nav:has(.nav-tabs), .s_tabs_nav:has(.nav-buttons) {
-            background: var(--tabs-bg-color, $gray-100);
+        .s_tabs_nav:not(.o_cc) {
+            &:where(:has(.nav-tabs, .nav-buttons)) {
+                background: var(--tabs-bg-color, var(--gray-100));
+            }
 
-            .nav .nav-item a.nav-link {
-                color: var(--tabs-link-color, $body-color);
+            .nav:where(.nav-tabs, .nav-buttons) .nav-link {
+                color: var(--tabs-link-color, var(--o-bs-body-color));
+
+                &.active {
+                    background-color: var(--tabs-active-bg-color, var(--white));
+                }
+            }
+        }
+
+        .s_tabs_nav.o_cc {
+            .nav:where(.nav-tabs, .nav-buttons) .nav-link:not(.active) {
+                color: var(--tabs-link-color);
             }
         }
 
         .nav-tabs a.active {
-            color: $body-color;
+            color: var(--o-bs-body-color);
         }
 
         .nav-underline {
-            border-bottom: $border-width solid $border-color;
+            border-bottom: var(--o-bs-border-width) solid var(--o-border-color);
 
             .nav-link {
-                margin-bottom: $border-width * -1;
+                margin-bottom: calc(var(--o-bs-border-width) * -1);
 
                 &:not(.active) {
                     border: 0;
@@ -72,16 +85,16 @@
         }
 
         &.row .nav-underline {
-            @include media-breakpoint-up(sm) {
+            @media (min-width: 576px) { /* media-breakpoint-up(sm) */
                 border-bottom: 0;
-                border-left: $border-width solid $border-color;
+                border-left: var(--o-bs-border-width) solid var(--o-border-color);
 
                 .nav-link {
-                    margin-left: $border-width * -1;
-                    padding: map-get($spacers, 1) map-get($spacers, 3);
+                    margin-left: calc(var(--o-bs-border-width) * -1);
+                    padding: var(--o-bs-spacer-1) var(--o-bs-spacer-3);
 
                     &.active {
-                        border-left: $border-width * 2 solid $link-color;
+                        border-left: calc(var(--o-bs-border-width) * 2) solid var(--link-color);
                         border-bottom: 0;
                     }
                 }
@@ -95,21 +108,22 @@
             }
         }
 
-        .nav-buttons {
-            .active {
-                color: color-contrast($white);
-                background-color: $white;
-
-                &:where(:not(:focus-visible)) {
-                    box-shadow: $box-shadow-sm;
-                }
+        .s_tabs_nav .nav {
+            &.justify-content-center {
+                justify-content: safe center !important;
+            }
+            &.justify-content-end {
+                justify-content: safe flex-end !important;
             }
         }
 
-        .nav-pills {
+        .nav-buttons {
             .active {
-                &:where(:focus-visible) {
-                    box-shadow: inset 0 0 $focus-ring-blur $focus-ring-width rgba($nav-pills-link-active-color, $focus-ring-opacity);
+                color: color-contrast($white);
+                background-color: var(--white);
+
+                &:where(:not(:focus-visible)) {
+                    box-shadow: var(--box-shadow-sm);
                 }
             }
         }

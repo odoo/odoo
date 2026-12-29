@@ -5,6 +5,7 @@ from datetime import timedelta
 import operator as py_operator
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 
 
 PY_OPERATORS = {
@@ -33,16 +34,35 @@ class ProductTemplate(models.Model):
     is_kits = fields.Boolean(compute='_compute_is_kits', search='_search_is_kits')
 
     def _compute_bom_count(self):
-        for product in self:
-            product.bom_count = self.env['mrp.bom'].search_count(
-                ['|', ('product_tmpl_id', 'in', product.ids), ('byproduct_ids.product_id.product_tmpl_id', 'in', product.ids)]
-            )
+        count_per_template = collections.defaultdict(int)
+        count_boms_by_product_tmpl = self.env['mrp.bom']._read_group(
+            domain=[('product_tmpl_id', 'in', self.ids)],
+            groupby=['product_tmpl_id'],
+            aggregates=['__count'],
+        )
+        for template, count in count_boms_by_product_tmpl:
+            count_per_template[template] += count
+
+        # BoMs producing the template as a by-product, except its own BoMs (already counted above)
+        byproduct_domain = Domain('product_id.product_tmpl_id', 'in', self.ids)
+        if self.env.context.get('active_test', True):
+            byproduct_domain &= Domain('bom_id.active', '=', True)
+        count_boms_by_byproduct = self.env['mrp.bom.byproduct']._read_group(
+            domain=byproduct_domain,
+            groupby=['product_id.product_tmpl_id', 'bom_id.product_tmpl_id'],
+            aggregates=['bom_id:count_distinct'],
+        )
+        for byproduct_template, bom_template, count in count_boms_by_byproduct:
+            if byproduct_template != bom_template:
+                count_per_template[byproduct_template] += count
+        for template in self:
+            template.bom_count = count_per_template[template._origin]
 
     @api.depends_context('company')
     def _compute_is_kits(self):
         domain = [('product_tmpl_id', 'in', self.ids), ('type', '=', 'phantom'), '|', ('company_id', '=', False), ('company_id', '=', self.env.company.id)]
-        bom_mapping = self.env['mrp.bom'].sudo().search_read(domain, ['product_tmpl_id'])
-        kits_ids = set(b['product_tmpl_id'][0] for b in bom_mapping)
+        bom_mapping = self.env['mrp.bom'].sudo().search_fetch(domain, ['product_tmpl_id'])
+        kits_ids = set(bom_mapping.product_tmpl_id.ids)
         for template in self:
             template.is_kits = (template.id in kits_ids)
 
@@ -71,7 +91,7 @@ class ProductTemplate(models.Model):
 
     def write(self, vals):
         if 'active' in vals:
-            self.filtered(lambda p: p.active != vals['active']).with_context(active_test=False).bom_ids.write({
+            self.filtered(lambda p: p.active != vals['active']).sudo().with_context(active_test=False).bom_ids.write({
                 'active': vals['active']
             })
         return super().write(vals)
@@ -98,7 +118,7 @@ class ProductTemplate(models.Model):
         return action
 
     def action_archive(self):
-        filtered_products = self.env['mrp.bom.line'].search([('product_id', 'in', self.product_variant_ids.ids), ('bom_id.active', '=', True)]).product_id.mapped('display_name')
+        filtered_products = self.env['mrp.bom.line'].sudo().search([('product_id', 'in', self.product_variant_ids.ids), ('bom_id.active', '=', True)]).product_id.mapped('display_name')
         res = super().action_archive()
         if filtered_products:
             return {
@@ -132,11 +152,37 @@ class ProductProduct(models.Model):
     is_kits = fields.Boolean(compute="_compute_is_kits", search='_search_is_kits')
 
     def _compute_bom_count(self):
+        count_per_product, count_per_template = collections.defaultdict(int), collections.defaultdict(int)
+        count_bom_product_groups = self.env['mrp.bom']._read_group(
+            domain=[
+                '|',
+                ('product_id', 'in', self.ids),
+                '&',
+                ('product_id', '=', False),
+                ('product_tmpl_id', 'in', self.product_tmpl_id.ids),
+            ],
+            groupby=['product_id', 'product_tmpl_id'],
+            aggregates=['__count'],
+        )
+        for product, template, count in count_bom_product_groups:
+            if product:
+                count_per_product[product] += count
+            else:
+                count_per_template[template] += count
+
+        # no overlap with the BoMs above. `_check_bom_lines` already forbids a by-product equal to the BoM product.
+        byproduct_domain = Domain('product_id', 'in', self.ids)
+        if self.env.context.get('active_test', True):
+            byproduct_domain &= Domain('bom_id.active', '=', True)
+        count_bom_by_byproduct = self.env['mrp.bom.byproduct']._read_group(
+            domain=byproduct_domain,
+            groupby=['product_id'],
+            aggregates=['bom_id:count_distinct'],
+        )
+        for product, count in count_bom_by_byproduct:
+            count_per_product[product] += count
         for product in self:
-            product.bom_count = self.env['mrp.bom'].search_count([
-                '|', '|', ('byproduct_ids.product_id', 'in', product.ids), ('product_id', 'in', product.ids),
-                '&', ('product_id', '=', False), ('product_tmpl_id', 'in', product.product_tmpl_id.ids),
-            ])
+            product.bom_count = count_per_product[product._origin] + count_per_template[product.product_tmpl_id._origin]
 
     @api.depends_context('company')
     def _compute_is_kits(self):
@@ -186,7 +232,7 @@ class ProductProduct(models.Model):
 
     def write(self, vals):
         if 'active' in vals:
-            self.filtered(lambda p: p.active != vals['active']).with_context(active_test=False).variant_bom_ids.write({
+            self.filtered(lambda p: p.active != vals['active']).sudo().with_context(active_test=False).variant_bom_ids.write({
                 'active': vals['active']
             })
         return super().write(vals)
@@ -248,8 +294,7 @@ class ProductProduct(models.Model):
         with 'phantom' as BoM type.
         """
         bom_kits = self.env['mrp.bom'].sudo()._bom_find(self, bom_type='phantom', company_id=self.env.company.id)
-        kits = self.filtered(lambda p: bom_kits.get(p))
-        regular_products = self - kits
+        _kits, regular_products = self.partitioned(bom_kits.get)
         res = (
             super(ProductProduct, regular_products)._compute_quantities_dict(lot_id, owner_id, package_id, from_date=from_date, to_date=to_date)
             if regular_products
@@ -257,16 +302,35 @@ class ProductProduct(models.Model):
         )
         qties = self.env.context.get("mrp_compute_quantities", {})
         qties.update(res)
+
+        # preload product phantom boms to avoid individual calls to _bom_find in explode method
+        phantom_boms_cache = {}
+        grouped_bom_ids = collections.defaultdict(set)
+        for bom in bom_kits.values():
+            grouped_bom_ids[bom.picking_type_id, bom.company_id.id].add(bom.id)
+        for (picking_type, company_id), bom_ids in grouped_bom_ids.items():
+            boms = self.env['mrp.bom'].browse(bom_ids)
+            phantom_boms_cache.update(self.env['mrp.bom'].preload_phantom_boms(
+                products=boms.bom_line_ids.product_id,
+                picking_type=picking_type,
+                company_id=company_id,
+            ))
+        self.env.cr.cache['phantom_boms_cache'] = phantom_boms_cache
+        explode_env = self.with_context(bom_cost_share_cache={}).env
+
         # pre-compute bom lines and identify missing kit components to prefetch
         bom_sub_lines_per_kit = {}
         prefetch_component_ids = set()
         for product in bom_kits:
-            __, bom_sub_lines = bom_kits[product].explode(product, 1)
+            __, bom_sub_lines = bom_kits[product].with_env(explode_env).explode(product, 1)
             bom_sub_lines_per_kit[product] = bom_sub_lines
             for bom_line, __ in bom_sub_lines:
                 if bom_line.product_id.id not in qties:
                     prefetch_component_ids.add(bom_line.product_id.id)
+        # invalidate the cache to keep it localized to this compute method
+        self.env.cr.cache.pop('phantom_boms_cache', None)
         # compute kit quantities
+        compute_env = self.with_context(mrp_compute_quantities=qties).with_prefetch(prefetch_component_ids).env
         for product in bom_kits:
             bom_sub_lines = bom_sub_lines_per_kit[product]
             # group lines by component
@@ -280,7 +344,7 @@ class ProductProduct(models.Model):
             ratios_free_qty = []
 
             for component, bom_sub_lines in bom_sub_lines_grouped.items():
-                component = component.with_context(mrp_compute_quantities=qties).with_prefetch(prefetch_component_ids)
+                component = component.with_env(compute_env)
                 qty_per_kit = 0
                 for bom_line, bom_line_data in bom_sub_lines:
                     if not component.is_storable or bom_line.uom_id.is_zero(bom_line_data['qty']):
@@ -398,7 +462,7 @@ class ProductProduct(models.Model):
         return list(product_ids)
 
     def action_archive(self):
-        filtered_products = self.env['mrp.bom.line'].search([('product_id', 'in', self.ids), ('bom_id.active', '=', True)]).product_id.mapped('display_name')
+        filtered_products = self.env['mrp.bom.line'].sudo().search([('product_id', 'in', self.ids), ('bom_id.active', '=', True)]).product_id.mapped('display_name')
         res = super().action_archive()
         if filtered_products:
             return {

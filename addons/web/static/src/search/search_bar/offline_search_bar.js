@@ -1,12 +1,13 @@
-import { onWillRender } from "@web/owl2/utils";
-import { useAutofocus, useService } from "@web/core/utils/hooks";
-import { Component, onWillStart, usePlugin, proxy, signal, t, useProps } from "@odoo/owl";
+import { useAutofocus, useBus, useService } from "@web/core/utils/hooks";
+import { Component, computed, onWillStart, usePlugin, proxy, signal, t, useProps } from "@odoo/owl";
 import { OfflinePlugin } from "@web/core/offline/offline_plugin";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { fuzzyLookup } from "@web/core/utils/search";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
+import { useCommand } from "@web/core/commands/command_hook";
+import { _t } from "@web/core/l10n/translation";
 
 const INITIAL_SEARCH_LIMIT = 8;
 
@@ -27,12 +28,36 @@ export class OfflineSearchBar extends Component {
     setup() {
         this.ui = useService("ui");
         this.inputRef = this.autofocusRef;
+        this.visibilityState = proxy(this.props.toggler?.state || { showSearchBar: true });
         if (!(this.env.config.disableSearchBarAutofocus || !this.props.autofocus)) {
-            // only force the focus on touch devices on small screens
-            useAutofocus({ ref: this.autofocusRef, mobile: this.ui.isSmall });
+            // only force the focus on touch devices on small screens, and there only
+            // once the user opened the search bar with the toggler: focusing it when
+            // it is displayed by default would open the virtual keyboard
+            const waitForToggle = this.props.toggler && this.ui.isSmall;
+            useAutofocus({
+                ref: waitForToggle
+                    ? computed(() =>
+                          this.visibilityState.manuallyToggled ? this.inputRef() : null
+                      )
+                    : this.inputRef,
+                mobile: this.ui.isSmall,
+            });
         }
         this.searchBarDropdownState = useDropdownState();
-        this.visibilityState = proxy(this.props.toggler?.state || { showSearchBar: true });
+        useCommand(
+            _t("Toggle search panel"),
+            () => {
+                if (this.searchBarDropdownState.isOpen) {
+                    this.searchBarDropdownState.close();
+                } else if (!this.isSearchMenuDisabled) {
+                    this.searchBarDropdownState.open();
+                }
+            },
+            {
+                hotkey: "alt+shift+q",
+                hotkeyOptions: { bypassEditableProtection: true },
+            }
+        );
 
         useHotkey("backspace", () => this.onBackspace(), {
             area: () => this.inputRef(),
@@ -46,19 +71,20 @@ export class OfflineSearchBar extends Component {
             limit: INITIAL_SEARCH_LIMIT,
         });
 
+        this.currentSearch = computed(() => {
+            const currentSearch = this.env.searchModel.getCurrentSearch();
+            return (
+                this.allSearches.find((search) => search.key === currentSearch.key) || currentSearch
+            );
+        });
+        useBus(this.env.searchModel, "update", () => signal.trigger(this.currentSearch));
+
         const offlinePlugin = usePlugin(OfflinePlugin);
         onWillStart(async () => {
             const { actionId, viewType } = this.env.config;
             this.allSearches = await offlinePlugin.getAvailableSearches(actionId, viewType);
             this.emptySearch = this.allSearches.find((search) => !search.facets.length) || null;
             this.state.searches = this.allSearches;
-        });
-
-        onWillRender(() => {
-            const currentSearch = this.env.searchModel.getCurrentSearch();
-            this.currentSearch =
-                this.allSearches.find((search) => search.key === currentSearch.key) ||
-                currentSearch;
         });
     }
 
@@ -69,10 +95,11 @@ export class OfflineSearchBar extends Component {
     }
 
     canRemoveSearch() {
+        const currentSearch = this.currentSearch();
         return (
-            this.currentSearch.facets.length &&
+            currentSearch.facets.length &&
             (this.emptySearch ||
-                (this.allSearches.length && this.currentSearch.key !== this.allSearches[0].key))
+                (this.allSearches.length && currentSearch.key !== this.allSearches[0].key))
         );
     }
 

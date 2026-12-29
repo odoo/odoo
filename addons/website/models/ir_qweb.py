@@ -2,11 +2,12 @@
 import re
 
 from collections import OrderedDict
+from datetime import timezone
 
 from odoo import models
 from odoo.http import request
 from odoo.addons.website.tools import add_form_signature
-
+from odoo.exceptions import AccessError
 
 re_background_image = re.compile(r"(background-image\s*:\s*url\(\s*['\"]?\s*)([^)'\"]+)")
 re_translate_span = re.compile(r'<span.+?data-oe-translation-source-sha.+?>(.+?)</span>')
@@ -23,6 +24,11 @@ class IrQweb(models.AbstractModel):
         'link': 'href',
         'script': 'src',
         'img': 'src',
+    }
+
+    SRCSET_ATTRS = {
+        'img': 'srcset',
+        'link': 'imagesrcset',
     }
 
     def _compile_root(self, element, compile_context):
@@ -70,6 +76,31 @@ class IrQweb(models.AbstractModel):
                         atts['data-oe-translate-{}'.format(att.removesuffix('.translate'))] = value
                         atts[att] = match.group(1)
 
+    def _is_post_processing_att_needed(self, tagName, static_atts, dynamic_atts):
+        # The attributes are modified by `_post_process_website_att` when they
+        # hold a URL (rewritten for the language, the routing and the CDN), on
+        # images (lazy loading), on iframes and scripts, and on the containers
+        # of iframes (third-party trackers). The dynamic style and classes are
+        # only considered when their source mentions a background image or one
+        # of these containers.
+        if super()._is_post_processing_att_needed(tagName, static_atts, dynamic_atts):
+            return True
+        if tagName in ('img', 'iframe', 'script'):
+            return True
+        if url_attribute := self.URL_ATTRS.get(tagName):
+            names = static_atts.keys() | dynamic_atts.keys()
+            if url_attribute in names or f'data-{url_attribute}' in names:
+                return True
+        styles = (static_atts.get('style'), dynamic_atts.get('style'))
+        if any(style and 'background' in style for style in styles):
+            return True
+        classes = (static_atts.get('class'), dynamic_atts.get('class'))
+        if any(classes):
+            containers = self.env['website']._get_blocked_iframe_containers_classes()
+            if any(source and any(container in source for container in containers) for source in classes):
+                return True
+        return False
+
     def _post_processing_att(self, tagName, atts):
         if atts.get('data-no-post-process'):
             return atts
@@ -77,8 +108,15 @@ class IrQweb(models.AbstractModel):
         atts = super()._post_processing_att(tagName, atts)
 
         website = self.env.website
-        if website and tagName == 'img' and 'loading' not in atts:
-            atts['loading'] = 'lazy'  # default is auto
+
+        if website and tagName == 'img':
+            if 'loading' not in atts:
+                atts['loading'] = 'lazy'  # default is auto
+            if len(dimensions := atts.get('data-img-dimensions', '').split(' ')) == 3:
+                src, natural_width, natural_height = dimensions
+                if src == atts.get('src'):
+                    atts['width'] = natural_width
+                    atts['height'] = natural_height
 
         if self.env.context.get('inherit_branding') or self.env.context.get('rendering_bundle') or \
            self.env.context.get('edit_translations') or self.env.context.get('debug') or (request and request.session.debug):
@@ -109,6 +147,16 @@ class IrQweb(models.AbstractModel):
                 atts[name] = website.get_cdn_url(atts[name])
             if data_name in atts and atts[data_name] not in (False, None, ()):
                 atts[data_name] = website.get_cdn_url(atts[data_name])
+        srcset_name = self.SRCSET_ATTRS.get(tagName)
+        if atts.get(srcset_name):
+            atts = OrderedDict(atts)
+            candidates = []
+            for candidate in re.split(r',\s+', str(atts[srcset_name]).strip()):
+                if not candidate:
+                    continue
+                url, *descriptors = candidate.split()
+                candidates.append(' '.join([website.get_cdn_url(url), *descriptors]))
+            atts[srcset_name] = ', '.join(candidates)
         atts = self._adapt_style_background_image(atts, website.get_cdn_url)
 
         return atts
@@ -117,3 +165,87 @@ class IrQweb(models.AbstractModel):
         if isinstance(atts.get('style'), str) and 'background-image' in atts['style']:
             atts['style'] = re_background_image.sub(lambda m: '%s%s' % (m[1], url_adapter(m[2])), atts['style'])
         return atts
+
+    def _can_user_modify(self, record):
+        try:
+            self.env.website._check_user_can_modify(record)
+        except AccessError:
+            return False
+        return True
+
+    def _get_visibility_datetime_range(self, el):
+        """ Return the visibility range of ``el`` as a tuple
+        ``(visible_from, visible_until)`` of POSIX timestamps.
+        Empty or not valid limit is None. """
+        def parse(value):
+            try:
+                return int(value)
+            except (TypeError, ValueError):
+                return None
+        return parse(el.get('data-visibility-from')), parse(el.get('data-visibility-until'))
+
+    def _check_datetime_visibility(self, visible_from, visible_until):
+        """ Return True if the current time is in the visibility range or when
+        ``rendering_bundle`` or ``rendering_new_page_template`` is in context.
+        The range includes ``visible_from`` and does not include
+        ``visible_until``. A limit that is None does not apply. The limits are
+        POSIX timestamps in seconds. The current time is extracted from
+        cr.now() such that multiple checks in the same rendering process get
+        the same time. """
+        if self.env.context.get('rendering_bundle') or self.env.context.get('rendering_new_page_template'):
+            # The view is a (custom) snippet not yet added to a page, or a page
+            # template. Never drop out of range elements in this case.
+            return True
+        now = self.env.cr.now().replace(tzinfo=timezone.utc).timestamp()
+        return (visible_from is None or visible_from <= now) and (visible_until is None or now < visible_until)
+
+    def _prepare_environment(self, values):
+        irQweb = super()._prepare_environment(values)
+        values['check_datetime_visibility'] = self._check_datetime_visibility
+        return irQweb
+
+    def _compile_node(self, el, compile_context, level):
+        """ Add a `t-if` that calls `check_datetime_visibility` to
+        conditionally-visible nodes that have `data-visibility-from` and/or
+        `data-visibility-until`. Thus, the node is not in the HTML document
+        when the current time is out of range, and the visitor cannot see it in
+        the page source. The check occurs at render time, because the compiled
+        view can be cached.
+
+        Do not add the `t-if` when branding is active (edit mode or translation
+        mode), because the user must be able to edit or translate the node.
+
+        Note that the `t-if` will be ignored by `check_datetime_visibility` at
+        render time if the context contains `rendering_bundle` or
+        `rendering_new_page_template`. The check is not made here to avoid
+        having to add these two keys to the cache.
+
+        Elements outside their visibility datetime range are always hidden
+        outside edit / translation mode, see `hideOutOfDatetimeRangeElements`.
+
+        The `data-visibility` attributes must be static.
+        Trying to compile `t-att-...` or `t-attf-...` will produce an error.
+        Dictionary forms (`t-att="{...}"`) can't be detected. In this case the
+        node will silently leak into the page's HTML independently on branding
+        and `hideOutOfDatetimeRangeElements` will hide it. """
+        dynamic_atts = {
+            f'{directive}-data-visibility{suffix}'
+            for directive in ('t-att', 't-attf')
+            for suffix in ('-from', '-until')
+        }
+        if dynamic_atts & set(el.attrib.keys()):
+            raise SyntaxError("A node cannot have a dynamic visibility or visibility datetime range")
+        is_conditional = el.attrib.get("data-visibility") == "conditional"
+        has_datetime_range = "data-visibility-from" in el.attrib or "data-visibility-until" in el.attrib
+        if is_conditional and has_datetime_range:
+            # Check independently of branding, so the template does not fail only for the visitors.
+            if {'t-if', 't-elif', 't-else'} & set(el.attrib.keys()):
+                raise SyntaxError("A node with a visibility datetime range cannot have t-if, t-elif or t-else directives")
+            skip_datetime_check = (
+                compile_context.get("inherit_branding") or
+                compile_context.get("edit_translations")
+            )
+            if not skip_datetime_check:
+                visible_from, visible_until = self._get_visibility_datetime_range(el)
+                el.set('t-if', f"check_datetime_visibility({visible_from!r}, {visible_until!r})")
+        return super()._compile_node(el, compile_context, level)

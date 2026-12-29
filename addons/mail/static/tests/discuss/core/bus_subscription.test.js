@@ -1,7 +1,8 @@
 import { waitForChannels } from "@bus/../tests/bus_test_helpers";
+import { onWebsocketEvent } from "@bus/../tests/mock_websocket";
 import {
+    actionPanel,
     click,
-    contains,
     defineMailModels,
     MENU_ACTIVE_IDS,
     openDiscuss,
@@ -10,9 +11,20 @@ import {
     startServer,
     triggerHotkey,
 } from "@mail/../tests/mail_test_helpers";
-import { describe, edit, expect, mockDate, press, runAllTimers, test } from "@odoo/hoot";
+import {
+    describe,
+    edit,
+    expect,
+    mockDate,
+    press,
+    runAllTimers,
+    test,
+    waitFor,
+    waitForNone,
+} from "@odoo/hoot";
 
-import { Command, getService, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { Command, contains, getService, serverState } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 
 defineMailModels();
 
@@ -42,12 +54,12 @@ test("bus subscription updated when opening/closing chat window as a non member"
     });
     setupChatHub({ opened: [channelId] });
     await start();
-    await contains(".o-mail-ChatWindow:has(:text('Sales'))");
+    await waitFor(".o-mail-ChatWindow:has(:text('Sales')):count(1)");
     await waitForChannels([`discuss.channel_${channelId}`]);
     await click("[title*='Close Chat Window']", {
         parent: [".o-mail-ChatWindow:has(:text('Sales'))"],
     });
-    await contains(".o-mail-ChatWindow:has(:text('Sales'))", { count: 0 });
+    await waitForNone(".o-mail-ChatWindow:has(:text('Sales'))");
     await waitForChannels([`discuss.channel_${channelId}`], { operation: "delete" });
     await press(["control", "k"]);
     await click(".o_command_palette_search input");
@@ -65,10 +77,12 @@ test("bus subscription updated when joining non-member thread open in discuss", 
     await start();
     await openDiscuss(channelId);
     await waitForChannels([`discuss.channel_${channelId}`]);
-    await contains(".o-discuss-ChannelMemberList"); // wait for auto-open of this panel
-    await click("[title='Add People']");
-    await click(".o-discuss-ChannelInvitation-selectable:has(:text('Mitchell Admin'))");
-    await click(".o-discuss-ChannelInvitation [title='Invite']:enabled");
+    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    await contains("[title='Add People']:count(1)").click();
+    await contains(
+        ".o-discuss-ChannelInvitation-selectable:has(:text('Mitchell Admin')):count(1)"
+    ).click();
+    await contains(".o-discuss-ChannelInvitation button:text('Invite'):enabled:count(1)").click();
     await waitForChannels([`discuss.channel_${channelId}`], { operation: "delete" });
 });
 
@@ -84,15 +98,15 @@ test("bus subscription is refreshed when channel is joined", async () => {
     await openDiscuss();
     await runAllTimers(); // settle the bus subscriptions from start/openDiscuss
     await triggerHotkey("control+k");
-    patchWithCleanup(getService("mail.store"), {
-        updateBusSubscription: () => expect.step("update_bus_subscription"),
+    patch(getService("mail.store").bus, {
+        forceUpdateChannels: () => expect.step("update-channels"),
     });
-    await click(".o-mail-DiscussCommand:has(:text('Sales'))");
-    await contains(".o-mail-DiscussContent-threadName[title='Sales']");
-    await click("button:text('Add People')");
-    await click("[name='selectablePartnerName']:text('Mitchell Admin')");
-    await click("button:text('Invite')");
-    await expect.waitForSteps(["update_bus_subscription"]);
+    await contains(".o-mail-DiscussCommand:has(:text('Sales')):count(1)").click();
+    await waitFor(".o-mail-DiscussContent-threadName[title='Sales']:count(1)");
+    await contains("button:text('Add People'):count(1)").click();
+    await contains("[name='selectablePartnerName']:text('Mitchell Admin'):count(1)").click();
+    await contains("button:text('Invite'):count(1)").click();
+    await expect.waitForSteps(["update-channels"]);
 });
 
 test("bus subscription is refreshed when channel is left", async () => {
@@ -102,17 +116,42 @@ test("bus subscription is refreshed when channel is left", async () => {
     mockDate(later.toUTC().toFormat("yyyy-MM-dd HH:mm:ss"));
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
-    await contains(".o-mail-Discuss[data-active]");
+    await waitFor(".o-mail-Discuss[data-active]:count(1)");
     await runAllTimers(); // settle the bus subscriptions from start/openDiscuss
     await openDiscuss();
-    patchWithCleanup(getService("mail.store"), {
-        updateBusSubscription: () => expect.step("update_bus_subscription"),
+    patch(getService("mail.store").bus, {
+        forceUpdateChannels: () => expect.step("update-channels"),
     });
-    await contains(".o-mail-MessagingMenuItem");
-    await contains(".o-mail-MessagingMenuItem:has(:text('General'))");
+    await waitFor(".o-mail-MessagingMenuItem:count(1)");
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('General')):count(1)");
     await click("[title='Channel Actions']");
     await click(".o-dropdown-item:contains('Leave Conversation')");
     await click(".o_dialog button:text('Leave Conversation')");
-    await contains(".o-mail-MessagingMenuItem", { count: 0 });
-    await expect.waitForSteps(["update_bus_subscription"]);
+    await waitForNone(".o-mail-MessagingMenuItem");
+    await expect.waitForSteps(["update-channels"]);
+});
+
+test("bus subscription starts from the joined notification", async () => {
+    const pyEnv = await startServer();
+    await start();
+    await waitForChannels([
+        `odoo-presence-res.users_${serverState.odoobotUid}-${serverState.odoobotUid}`,
+    ]);
+    const johnPartner = pyEnv["res.partner"].create({ name: "John" });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: johnPartner }),
+        ],
+        channel_type: "group",
+    });
+    onWebsocketEvent("subscribe", ({ last }) => expect.step(`subscribe - last ${last}`));
+    const [partner] = pyEnv["res.partner"].read(serverState.partnerId);
+    // The worker gets another notification after "joined" in the same batch: the
+    // notifications of the new channel between both must not be missed.
+    const lastId = pyEnv["bus.bus"]._sendmany([
+        [partner, "discuss.channel/joined", { channel_id: channelId, store_data: {} }],
+        [partner, "mail.record/insert", {}],
+    ]);
+    await expect.waitForSteps([`subscribe - last ${lastId - 1}`]);
 });

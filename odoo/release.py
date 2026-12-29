@@ -12,7 +12,7 @@ RELEASE_LEVELS_DISPLAY = {ALPHA: 'a',
 #  (6,1,0,'beta',0) < (6,1,0,'candidate',1) < (6,1,0,'candidate',2)
 #  (6,1,0,'candidate',2) < (6,1,0,'final',0) < (6,1,2,'final',0)
 # NOTE: during release, the MAJOR version can become an arbitrary string ('saas~xx')
-version_info = (19, 5, 0, ALPHA, 1, '')
+version_info = (20, 2, 0, ALPHA, 1, '')
 series = serie = major_version = '.'.join(str(s) for s in version_info[:2])
 version = series + RELEASE_LEVELS_DISPLAY[version_info[3]] + str(version_info[4] or '') + version_info[5]
 
@@ -33,6 +33,11 @@ url = 'https://www.odoo.com'
 author = 'OpenERP S.A.'
 author_email = 'info@odoo.com'
 license = 'LGPL-3'
+
+if version_info[3] == FINAL:
+    documentation_url = f'{url}/documentation/{series.replace('~', '-')}'
+else:
+    documentation_url = f'{url}/documentation/master'
 
 nt_service_name = "odoo-server-" + series.replace('~','-')
 

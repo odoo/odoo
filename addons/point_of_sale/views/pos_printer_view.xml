@@ -14,14 +14,15 @@
                     </div>
                     <group>
                         <group>
+                            <field name="pos_config_ids" widget="many2many_tags" placeholder="None" options="{'no_quick_create': True}"/>
                             <field name="use_type" widget="radio" options="{'horizontal': True}" class="pb-1"/>
                             <field name="printer_type" widget="radio" options="{'horizontal': True}" class="pb-1" invisible="True" />  <!-- Invisble to be overrided -->
                             <field name="printer_ip" invisible="printer_type != 'epson_epos'" placeholder="10.100.50.87" required="printer_type == 'epson_epos'"/>
                             <field name="use_lna"/>
-                            <field name="paper_size_keys" invisible="True"/>
+                            <field name="paper_size_keys" invisible="True"/> <!-- available_field option of paper_size -->
                             <field name="paper_size" widget="dynamic_selection" options="{'available_field': 'paper_size_keys'}"/>
                             <field name="timeout" widget="integer" options="{'type': 'number', 'step': 1000}" placeholder="3000" groups="base.group_no_one"/>
-                            <field name="product_categories_ids" invisible="use_type != 'preparation'" widget="many2many_tags" required="use_type == 'preparation'" placeholder="None"/>
+                            <field name="product_categories_ids" invisible="use_type != 'preparation'" widget="many2many_tags" required="use_type == 'preparation'" placeholder="None" context="{'default_pos_config_ids': False}"/>
                             <field name="use_cashdrawer" invisible="use_type != 'receipt' or paper_size == 'label'"/>
                             <field name="is_split_per_product" invisible="use_type != 'preparation'"/>
                         </group>
@@ -96,6 +97,18 @@
                     </t>
                 </templates>
             </kanban>
+        </field>
+    </record>
+
+    <record id="view_pos_printer_search" model="ir.ui.view">
+        <field name="name">pos.printer.search</field>
+        <field name="model">pos.printer</field>
+        <field name="arch" type="xml">
+            <search string="Printers">
+                <field name="name"/>
+                <filter string="Receipt" name="receipt" domain="[('use_type', '=', 'receipt')]"/>
+                <filter string="Preparation" name="preparation" domain="[('use_type', '=', 'preparation')]"/>
+            </search>
         </field>
     </record>
 

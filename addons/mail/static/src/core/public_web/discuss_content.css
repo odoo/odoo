@@ -1,0 +1,47 @@
+.o-mail-DiscussContent {
+    .o-mail-Thread {
+        flex-grow: 1;
+    }
+}
+
+.o-mail-DiscussContent-panelContainer {
+    background-color: var(--o-view-background-color);
+}
+
+.o-mail-DiscussContent-selfAvatar {
+    height: 30px;
+    width: 30px;
+}
+
+.o-mail-DiscussContent-threadAvatar {
+    img {
+        height: calc(var(--o-bs-font-size-base) * var(--o-line-height-base) + var(--o-bs-btn-padding-y));
+        aspect-ratio: 1;
+    }
+
+    a {
+        i {
+            transform: translate(-50%, -50%);
+            opacity: 0;
+        }
+
+        &:hover {
+            background-color: color-mix(in srgb, var(--o-bs-black) 50%, transparent);
+            i {
+                opacity: 1;
+            }
+        }
+    }
+}
+
+.o-mail-DiscussContent-threadDescription:not(:focus) {
+    color: var(--o-bs-text-muted);
+}
+
+.o-mail-DiscussContentCircleAction {
+    --o-btn-circle-height: 32px;
+}
+
+.o-mail-DiscussContent-threadDescriptionBox {
+    flex-shrink: 10000;
+}

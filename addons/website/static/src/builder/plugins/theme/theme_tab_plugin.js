@@ -1,5 +1,5 @@
 import { proxy } from "@odoo/owl";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { getCSSVariableValue, getHtmlStyle } from "@html_editor/utils/formatting";
 import { withSequence } from "@html_editor/utils/resource";
 import { ThemeAdvancedOption } from "./theme_advanced_option";
@@ -31,16 +31,6 @@ import { BaseOptionComponent } from "@html_builder/core/base_option_component";
 import { ImageSize } from "@html_builder/plugins/image/image_size";
 
 /**
- * @typedef { Object } ThemeTabShared
- * @property { ThemeTabPlugin['buildGray'] } buildGray
- * @property { ThemeTabPlugin['getFontWeights'] } getFontWeights
- * @property { ThemeTabPlugin['getGrays'] } getGrays
- * @property { ThemeTabPlugin['getGrayParams'] } getGrayParams
- * @property { ThemeTabPlugin['setGrays'] } setGrays
- * @property { ThemeTabPlugin['setGrayParams'] } setGrayParams
- */
-
-/**
  * @typedef {import("@html_builder/core/builder_options_plugin").BuilderOptionContainer[]} theme_options
  */
 
@@ -52,8 +42,8 @@ export const GRAY_PARAMS = {
 export const OPTION_POSITIONS = {
     COLORS: 10,
     SETTINGS: 20,
-    PARAGRAPH: 30,
-    HEADINGS: 40,
+    HEADINGS: 30,
+    PARAGRAPH: 40,
     BUTTON: 50,
     LINK: 60,
     INPUT: 70,
@@ -100,14 +90,14 @@ function parseFontFaceWeight(weightDescriptor) {
 
 export class ThemeTabPlugin extends Plugin {
     static id = "themeTab";
-    static shared = [
+    static shared = shared([
         "getGrayParams",
         "getGrays",
         "setGrays",
         "setGrayParams",
         "buildGray",
         "getFontWeights",
-    ];
+    ]);
     grayParams = {};
     grays = proxy({});
 

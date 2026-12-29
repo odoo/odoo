@@ -49,7 +49,7 @@ class MailTrackingDurationMixinCase(MailCommon):
     def _create_records(cls, test_model_name, count=5, record_vals=None):
         return cls.env[test_model_name].create([
             {
-                'name': 'Test Record {idx}',
+                'name': f'Test Record {idx}',
                 **(record_vals or {}),
             }
             for idx in range(count)
@@ -81,7 +81,7 @@ class MailTrackingDurationMixinCase(MailCommon):
     def assertTrackingDuration(self, records, expected_trackings):
         """ Assert content of records's duration_tracking value. """
         for record in records:
-            self.assertDictEqual(record.duration_tracking, dict(expected_trackings[record]))
+            self.assertDictEqual(record.duration_tracking, dict(expected_trackings[record]), msg=record.name)
 
     def _test_record_duration_tracking(self):
         """ Moves a record's many2one field through several values and asserts
@@ -128,5 +128,6 @@ class MailTrackingDurationMixinCase(MailCommon):
                         str(self.stage_4.id): 220,
                         'd': str(last_stage_update_on),
                         's': self.stage_3.id,
-                    }
+                    },
+                    msg=record.name,
                 )

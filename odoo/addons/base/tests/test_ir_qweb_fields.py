@@ -1,9 +1,7 @@
-# -*- coding: utf-8 -*-
-
 from odoo.tests import tagged, common
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestQwebFieldTime(common.TransactionCase):
     def value_to_html(self, value, options=None):
         options = options or {}
@@ -45,7 +43,7 @@ class TestQwebFieldTime(common.TransactionCase):
             self.value_to_html(24)
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestQwebFieldInteger(common.TransactionCase):
     def value_to_html(self, value, options=None):
         options = options or {}
@@ -60,21 +58,21 @@ class TestQwebFieldInteger(common.TransactionCase):
         )
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestQwebFieldFloatConverter(common.TransactionCase):
     def value_to_html(self, value, options=None):
         options = options or {}
         return self.env['ir.qweb.field.float'].value_to_html(value, options)
 
     def test_float_value_to_html_no_precision(self):
-        self.assertEqual(self.value_to_html(3), '3.0')
+        self.assertEqual(self.value_to_html(3), '3')
         self.assertEqual(self.value_to_html(3.1), '3.1')
         self.assertEqual(self.value_to_html(3.1231239), '3.123124')
 
     def test_float_value_to_html_with_precision(self):
         options = {'precision': 3}
-        self.assertEqual(self.value_to_html(3, options), '3.000')
-        self.assertEqual(self.value_to_html(3.1, options), '3.100')
+        self.assertEqual(self.value_to_html(3, options), '3')
+        self.assertEqual(self.value_to_html(3.1, options), '3.1')
         self.assertEqual(self.value_to_html(3.123, options), '3.123')
         self.assertEqual(self.value_to_html(3.1239, options), '3.124')
 
@@ -109,7 +107,7 @@ class TestQwebFieldFloatConverter(common.TransactionCase):
         self.assertEqual(self.value_to_html(3.12349, options), '3.1235')
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestQwebFieldContact(common.TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -139,7 +137,7 @@ class TestQwebFieldContact(common.TransactionCase):
         self.assertIn('itemprop="telephone"', result, "Empty telephone itemprop should be added to prevent issue with iOS Safari")
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestQwebFieldOne2Many(common.TransactionCase):
     def value_to_html(self, value, options=None):
         options = options or {}
@@ -155,7 +153,7 @@ class TestQwebFieldOne2Many(common.TransactionCase):
         self.assertEqual(self.value_to_html(parent.child_ids), "Parent, Child")
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestQwebFieldMany2Many(common.TransactionCase):
     def value_to_html(self, value, options=None):
         options = options or {}
@@ -166,17 +164,22 @@ class TestQwebFieldMany2Many(common.TransactionCase):
         self.assertFalse(self.value_to_html(user.group_ids))
 
     def test_many2many_with_values(self):
+        # remove group_multi_currency, auto-granted since 2+ currencies are active
+        group_user = self.env.ref('base.group_user')
+        group_mc = self.env.ref('base.group_multi_currency')
+        group_user.sudo()._remove_group(group_mc)
+
         user = self.env['res.users'].create({
             'name': 'User2',
             'login': 'user2@example.com',
         })
         self.assertEqual(
-            self.value_to_html(user.all_group_ids[:3].sorted()),
-            'Role / Light User, Role / User, Technical Features',
+            self.value_to_html(user.all_group_ids[:2].sorted()),
+            'Role / User, Technical Features',
         )
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestQwebFieldMany2One(common.TransactionCase):
     def value_to_html(self, value, options=None):
         options = options or {}
@@ -192,7 +195,7 @@ class TestQwebFieldMany2One(common.TransactionCase):
         self.assertEqual(self.value_to_html(child.parent_id), 'BigBoss')
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestQwebFieldText(common.TransactionCase):
 
     def test_attributes_include_dir_auto(self):
@@ -200,3 +203,19 @@ class TestQwebFieldText(common.TransactionCase):
         partner = self.env['res.partner'].create({'name': 'Test', 'comment': 'Test comment'})
         attrs = self.env['ir.qweb.field.text'].attributes(partner, 'comment', {'inherit_branding': False, 'translate': False})
         self.assertEqual(attrs['dir'], 'auto')
+
+    def test_monetary_field_render_without_currency_fields(self):
+        converter = self.env['ir.qweb.field.monetary']
+        company_currency = self.env.company.currency_id
+
+        html_default = converter.value_to_html(123.45, {})
+        self.assertIn('123.45', html_default)
+        self.assertIn(company_currency.symbol, html_default)
+
+        html_false = converter.value_to_html(99.95, {'display_currency': False})
+        self.assertIn('99.95', html_false)
+        self.assertIn(company_currency.symbol, html_false)
+
+        html_empty_rec = converter.value_to_html(123.45, {'display_currency': self.env['res.currency']})
+        self.assertIn('123.45', html_empty_rec)
+        self.assertIn(company_currency.symbol, html_empty_rec)

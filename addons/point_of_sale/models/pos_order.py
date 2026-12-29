@@ -1,14 +1,18 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import logging
 from collections import defaultdict
+from datetime import datetime
 from pprint import pformat
 from random import randrange
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
+from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
+from psycopg2.errors import UniqueViolation
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import ConcurrencyError, UserError, ValidationError
 from odoo.fields import Command, Domain
 from odoo.tools import (
     SQL,
@@ -21,6 +25,7 @@ from odoo.tools import (
 )
 
 _logger = logging.getLogger(__name__)
+TRACKING_NUMBER_SEQUENCE_CODE = 'pos.order.tracking.number'
 
 
 class PosOrder(models.Model):
@@ -106,6 +111,9 @@ class PosOrder(models.Model):
             if order.get('session_id') and order['session_id'] != pos_order.session_id.id:
                 pos_order.write({'session_id': order['session_id']})
 
+            # Customer account payments require the customer to be set on the order when created
+            if 'partner_id' in order:
+                pos_order.write({'partner_id': order.pop('partner_id')})
             self._update_lines(order, pos_order, ['lines', 'payment_ids'])
             del order['uuid']
             if "access_token" in order:
@@ -131,6 +139,25 @@ class PosOrder(models.Model):
 
         self_comp = self.with_company(pos_order.company_id)
         self_comp._process_payment_lines(order, pos_order, pos_session, draft)
+
+        # Lines changed on another device while this one was paying offline: keep the
+        # payments but leave the order draft so the difference can be settled
+        if not draft and existing_order:
+            # The order total comes from the device, it doesn't include the lines added meanwhile by another device
+            total = pos_order.with_context(active_test=False)._get_order_tax_totals()['total_amount_currency']
+            # The frontend and backend may apply the cash rounding differently or drift by a cent
+            tolerance = max(
+                pos_order.config_id.cash_rounding and pos_order.config_id.rounding_method.rounding or 0.0,
+                pos_order.currency_id.rounding,
+            )
+            if pos_order.currency_id.compare_amounts(abs(abs(total) - abs(pos_order.amount_paid)), tolerance) > 0:
+                draft = True
+                pos_order.message_post(body=_(
+                    "The order was validated with a total of %(paid)s, but its lines now amount to %(total)s because they were changed on another device. The order stays open until the difference is settled.",
+                    paid=formatLang(self.env, pos_order.amount_paid, currency_obj=pos_order.currency_id),
+                    total=formatLang(self.env, total, currency_obj=pos_order.currency_id),
+                ))
+
         return pos_order._process_saved_order(draft)
 
     def _process_saved_order(self, draft):
@@ -176,8 +203,7 @@ class PosOrder(models.Model):
 
     def _generate_order_invoice(self):
         self.ensure_one()
-        has_paylater_pm = any(payment.payment_method_id.type == 'pay_later' for payment in self.payment_ids)
-        if (self.to_invoice or has_paylater_pm) and self.state == 'paid' and self.config_id.journal_id and not self.is_singly_invoiced:
+        if self.to_invoice and self.state == 'paid' and self.config_id.journal_id and not self.is_singly_invoiced:
             self.to_invoice = True  # Ensure true if has_paylater_pm is true
             should_generate_pdf = self.env.context.get('generate_pdf') or self.config_id.use_download_invoice
             self.with_context(generate_pdf=should_generate_pdf)._generate_pos_order_invoice()
@@ -240,6 +266,11 @@ class PosOrder(models.Model):
                 'payment_method_id': cash_payment_method.id,
                 'is_change': True,
             }
+            if foreign_currency := order.payment_ids[0].foreign_currency_id:
+                return_payment_vals.update({
+                    'amount_currency': return_payment_vals['amount'] * foreign_currency.rate,
+                    'foreign_currency_id': foreign_currency.id,
+                })
             order.add_payment(return_payment_vals)
             order._compute_prices()
 
@@ -248,6 +279,51 @@ class PosOrder(models.Model):
             .filtered(lambda m: m.is_valued and m.product_id.valuation == 'real_time' and m.product_id.id == product.id)\
             .sorted(lambda x: x.date)
         return moves._get_price_unit()
+
+    @api.model
+    def _default_tracking_number(self):
+        sequence = self.env['ir.sequence'].sudo().search([
+            ('code', '=', TRACKING_NUMBER_SEQUENCE_CODE),
+            ('company_id', '=', self.env.company.id)
+        ], order='id', limit=1)
+        if not sequence:
+            sequence = self.env['ir.sequence'].sudo().create({
+                'name': 'PoS Order Tracking Number',
+                'implementation': 'standard',
+                'use_date_range': True,
+                'company_id': self.env.company.id,
+                'code': TRACKING_NUMBER_SEQUENCE_CODE,
+            })
+        tz = ZoneInfo(self.env.company.tz or 'UTC')
+        today = datetime.now(tz).date()
+        DateRange = self.env['ir.sequence.date_range'].sudo()
+        in_range = DateRange.search_count([
+            ('sequence_id', '=', sequence.id),
+            ('date_from', '<=', today),
+            ('date_to', '>=', today),
+        ])
+        if not in_range:
+            try:
+                DateRange.create({
+                    'sequence_id': sequence.id,
+                    'date_from': today,
+                    'date_to': today,
+                })
+            except UniqueViolation as e:
+                # Use the retrying mechanism
+                raise ConcurrencyError() from e
+        return sequence._next(sequence_date=today)
+
+    @api.autovacuum
+    def _gc_tracking_number_date_ranges(self):
+        sequence = self.env['ir.sequence'].sudo().search([
+            ('code', '=', TRACKING_NUMBER_SEQUENCE_CODE),
+        ])
+        if sequence.exists():
+            self.env['ir.sequence.date_range'].search([
+                ('sequence_id', 'in', sequence.ids),
+                ('date_to', '<', fields.Date.today() - relativedelta(days=2))
+            ]).unlink()
 
     name = fields.Char(string='Order Ref', required=True, readonly=True, copy=False, default='/')
     date_order = fields.Datetime(string='Date', readonly=True, index=True, default=fields.Datetime.now)
@@ -272,7 +348,7 @@ class PosOrder(models.Model):
     partner_id = fields.Many2one('res.partner', string='Customer', change_default=True, index='btree_not_null')
     sequence_number = fields.Integer(string='Sequence Number', copy=False,
                                      help='A session-unique sequence number for the order. Negative if generated from the client')
-    session_id = fields.Many2one('pos.session', string='Session', index=True, domain="[('state', '=', 'opened')]")
+    session_id = fields.Many2one('pos.session', string='Session', index=True, ui_domain="[('state', '=', 'opened')]")
     config_id = fields.Many2one('pos.config', compute='_compute_order_config_id', string="Point of Sale", readonly=False, store=True, index=True)
     currency_id = fields.Many2one('res.currency', related='config_id.currency_id', string="Currency")
     currency_rate = fields.Float("Currency Rate", compute='_compute_currency_rate', compute_sudo=True, store=True, digits=0, readonly=True,
@@ -288,8 +364,9 @@ class PosOrder(models.Model):
     floating_order_name = fields.Char(string='Order Name')
     general_customer_note = fields.Text(string='General Customer Note')
     internal_note = fields.Text(string='Internal Note')
+    last_general_customer_note = fields.Text(string='Last Sent General Customer Note', copy=False)
+    last_internal_note = fields.Text(string='Last Sent Internal Note', copy=False)
     nb_print = fields.Integer(string='Number of Print', readonly=True, copy=False, default=0)
-    print_history = fields.Json('Print History', copy=False)
     pos_reference = fields.Char(string='Receipt Number', readonly=True, copy=False, index=True)
     sale_journal = fields.Many2one('account.journal', related='session_id.config_id.journal_id', string='Sales Journal', store=True, readonly=True, ondelete='restrict')
     fiscal_position_id = fields.Many2one(
@@ -329,9 +406,6 @@ class PosOrder(models.Model):
 
     prep_order_ids = fields.One2many('pos.prep.order', 'pos_order_id', string='Preparation orders')
     _unique_uuid = models.Constraint('unique (uuid)', 'An order with this uuid already exists')
-
-    def ask_for_ticket_printing(self):
-        self.config_id._notify("TICKET_PRINTING_REQUESTED", self.ids)
 
     def is_refund_or_negative(self):
         return self.is_refund or self.amount_total < 0
@@ -419,19 +493,18 @@ class PosOrder(models.Model):
 
     def _get_order_tax_totals(self):
         self.ensure_one()
-        self.amount_paid = sum(payment.amount for payment in self.payment_ids)
-        self.amount_return = -sum((payment.amount < 0 and payment.amount) or 0 for payment in self.payment_ids)
         base_lines = self.lines._prepare_base_lines_for_taxes_computation()
         self.env['account.tax']._add_tax_details_in_base_lines(base_lines, self.company_id)
         self.env['account.tax']._round_base_lines_tax_details(base_lines, self.company_id)
 
         cash_rounding = None
-        only_cash = self.config_id.only_round_cash_method
-        available_type = ['cash'] if only_cash else ['cash', 'bank']
+        payment_methods = self.payment_ids
 
-        if self.payment_ids.filtered_domain([
-            ('payment_method_id.type', 'in', available_type),
-        ]):
+        if self.config_id.only_round_cash_method:
+            payment_methods = payment_methods.filtered_domain([
+                ("payment_method_id.type", "in", ["cash"])
+            ])
+        if payment_methods:
             cash_rounding = self.config_id.rounding_method
 
         return self.env['account.tax']._get_tax_totals_summary(
@@ -449,6 +522,8 @@ class PosOrder(models.Model):
             rounding_base_amount_currency = tax_totals.get('cash_rounding_base_amount_currency', 0)
             amount_total = tax_totals['total_amount_currency'] - rounding_base_amount_currency
             refund_factor = -1 if order.is_refund_or_negative() else 1
+            order.amount_paid = sum(payment.amount for payment in order.payment_ids)
+            order.amount_return = -sum((payment.amount < 0 and payment.amount) or 0 for payment in order.payment_ids)
             order.amount_tax = refund_factor * tax_totals['tax_amount_currency']
             order.amount_total = refund_factor * amount_total
             order.amount_difference = order.amount_paid - amount_total
@@ -498,13 +573,14 @@ class PosOrder(models.Model):
         values.setdefault('pricelist_id', session.config_id.pricelist_id.id)
         values.setdefault('fiscal_position_id', session.config_id.default_fiscal_position_id.id)
         values.setdefault('company_id', session.config_id.company_id.id)
+        if 'tracking_number' not in values:
+            values['tracking_number'] = self.with_company(values['company_id'])._default_tracking_number()
         if session.config_id.use_presets and session.config_id.default_preset_id:
             values.setdefault('preset_id', session.config_id.default_preset_id.id)
 
         if not values.get('pos_reference'):
-            reference, tracking_number = session.config_id._get_next_order_refs()
+            reference = session.config_id._get_next_order_refs()[0]
             values['pos_reference'] = reference
-            values['tracking_number'] = tracking_number
 
         if not values.get('sequence_number'):
             self._update_sequence_number(session, values)
@@ -524,8 +600,6 @@ class PosOrder(models.Model):
             allowed_vals = ['paid', 'done', 'invoiced']
             if vals.get('state') and vals['state'] not in allowed_vals and order.state in allowed_vals:
                 raise UserError(_('This order has already been paid. You cannot set it back to draft or edit it.'))
-            if vals.get('state') and vals['state'] in ('cancel', 'paid', 'done') and order.print_history:
-                vals['print_history'] = False
 
         list_line = self._create_pm_change_log(vals)
         res = super().write(vals)
@@ -564,6 +638,10 @@ class PosOrder(models.Model):
                 message_list.append(_("Added %(payment_method)s with %(amount)s",
                     payment_method=payment_method_id.name,
                     amount=amount))
+                if new_pm[2].get('is_forced'):
+                    message_list.append(self.env._("Payment %(payment_method)s of %(amount)s was forced",
+                        payment_method=payment_method_id.name,
+                        amount=amount))
             elif orm_command == 1:
                 pm_id = self.env['pos.payment'].browse(new_pm[1])
                 old_pm = pm_id.payment_method_id.name
@@ -575,6 +653,11 @@ class PosOrder(models.Model):
                     new_payment_method = self.env['pos.payment.method'].browse(new_pm[2].get('payment_method_id'))
                 if new_pm[2].get('amount'):
                     new_amount = formatLang(self.env, new_pm[2].get('amount'), currency_obj=pm_id.currency_id)
+
+                if new_pm[2].get('is_forced') and not pm_id.is_forced:
+                    message_list.append(self.env._("Payment %(payment_method)s of %(amount)s was forced",
+                        payment_method=old_pm,
+                        amount=old_amount))
 
                 if new_payment_method and new_amount:
                     message_list.append(_("%(old_pm)s changed to %(new_pm)s and from %(old_amount)s to %(new_amount)s",
@@ -780,51 +863,47 @@ class PosOrder(models.Model):
 
         return True
 
-    def _prepare_product_aml_dict(self, base_line_vals, update_base_line_vals, rate, sign):
-        amount_currency = update_base_line_vals['amount_currency']
-        balance = self.company_id.currency_id.round(amount_currency * rate)
-        order_line = base_line_vals['record']
-        return {
-            'name': order_line.full_product_name,
-            'product_id': order_line.product_id.id,
-            'quantity': order_line.qty * sign,
-            'account_id': base_line_vals['account_id'].id,
-            'partner_id': base_line_vals['partner_id'].id,
-            'currency_id': base_line_vals['currency_id'].id,
-            'tax_ids': [(6, 0, base_line_vals['tax_ids'].ids)],
-            'tax_tag_ids': update_base_line_vals['tax_tag_ids'],
-            'amount_currency': amount_currency,
-            'balance': balance,
-            'no_followup': False,
-        }
-
     @api.model
     def get_example_order_data(self):
         last_order = self.env['pos.order'].search([], order='id desc', limit=1)
         return last_order.order_receipt_generate_data()
 
-    def action_pos_order_receipt(self):
+    def get_receipt_print_data(self):
+        """Return what the backend needs to print the receipt of this order.
+
+        The receipts are rendered server side, as the client only has to forward
+        them to the printers it can reach: an ePOS document for the printers on
+        its local network, an image for the ones behind an IoT box. Rendering is
+        done once per format and paper size, printers sharing both share theirs.
+        The receipt html is always returned to allow the browser printing flow,
+        used when no printer is configured or when they all failed to print.
+        """
         self.ensure_one()
+        order = self.with_company(self.company_id)
+        printers = order.config_id.receipt_printer_ids.filtered(
+            lambda printer: printer._can_print_backend_receipt(),
+        )
+        receipts = {}
+        printers_data = []
+        for printer in printers:
+            key = (printer._get_backend_receipt_format(), printer.paper_size)
+            if key not in receipts:
+                receipts[key] = order._order_receipt_generate_for_format(*key)
+            if receipts[key]:
+                printers_data.append({**printer._get_backend_print_data(), 'receipt': receipts[key]})
         return {
-            "type": "ir.actions.act_url",
-            "url": f"/pos/receipt/{self.id}?company_id={self.company_id.id}",
-            "target": "new",
+            'printers': printers_data,
+            'receipt_html': order.order_receipt_generate_html(),
+            'config_id': order.config_id.id,
         }
+
+    def mark_receipt_as_printed(self):
+        """Count a print of the receipt, as the register does once it printed it."""
+        self.ensure_one()
+        self.nb_print += 1
 
     def _get_invoice_post_context(self):
         return {"skip_invoice_sync": True}
-
-    def _get_payments(self):
-        return self.payment_ids.sudo().with_company(self.company_id)
-
-    def _reconcile_invoice_payments(self, invoice, payment_moves):
-        # Gather the lines with the same rights that reconcile them: a salesperson cannot read the payment moves.
-        invoice = invoice.sudo()
-        payment_moves = payment_moves.sudo()
-        receivable_account = self.env["res.partner"]._find_accounting_partner(invoice.partner_id).with_company(self.company_id).property_account_receivable_id
-        payment_receivable_lines = payment_moves.pos_payment_ids._get_receivable_lines_for_invoice_reconciliation(receivable_account)
-        invoice_receivable_lines = invoice.line_ids.filtered(lambda line: line.account_id == receivable_account and not line.reconciled)
-        (payment_receivable_lines | invoice_receivable_lines).with_company(invoice.company_id).reconcile()
 
     def _post_cancel_message(self, author_id=None):
         author_id = author_id or self.env.user.partner_id.id
@@ -909,7 +988,7 @@ class PosOrder(models.Model):
                 # In theory, this situation is unintended
                 # In practice it can happen when "Tip later" option is used
                 # This will update the order if edited after payent from UI.
-                if existing_order.state == "paid" and not existing_order.nb_print:
+                if existing_order.state == "paid" and not existing_order.nb_print and not existing_order.account_move:
                     self.process_saved_payments(order, existing_order)
                 order_ids.append(existing_order.id)
                 _logger.info("PoS synchronisation #%d order %s sync ignored for existing PoS order %s (state: %s)", sync_token, order_log_name, existing_order, existing_order.state)
@@ -962,7 +1041,7 @@ class PosOrder(models.Model):
 
     def _prepare_refund_values(self, current_session):
         self.ensure_one()
-        pos_reference, tracking_number = current_session.config_id._get_next_order_refs()
+        pos_reference = current_session.config_id._get_next_order_refs()[0]
         return {
             'name': _('%(name)s REFUND', name=self.name),
             'session_id': current_session.id,
@@ -972,7 +1051,7 @@ class PosOrder(models.Model):
             'amount_paid': 0,
             'is_total_cost_computed': False,
             'is_refund': True,
-            'tracking_number': tracking_number,
+            'to_invoice': bool(self.account_move),
         }
 
     def _prepare_mail_values(self, email, ticket, basic_ticket):
@@ -1011,10 +1090,15 @@ class PosOrder(models.Model):
             refund_order = order.copy(
                 order._prepare_refund_values(current_session),
             )
+            line_mapping = {}
             for line in order.lines:
                 if line.refunded_qty < line.qty:
                     refund_line = line.copy(line._prepare_refund_data(refund_order))
                     refund_line._onchange_amount_line_all()
+                    line_mapping[line] = refund_line
+            for line, refund_line in line_mapping.items():
+                if line.combo_parent_id:
+                    refund_line.combo_parent_id = line_mapping.get(line.combo_parent_id, False)
             refund_order._compute_prices()
             refund_orders |= refund_order
             refund_order.config_id.notify_synchronisation(current_session.id, 0)
@@ -1139,10 +1223,9 @@ class PosOrder(models.Model):
                 ('state', '!=', 'draft'),
                 ('is_refund', '=', True),
             ])
-        order_domain = state_domain & Domain(domain) & Domain([
-            ('config_id', 'in', [config_id] + pos_config.trusted_config_ids.ids),
-            ('config_id.currency_id', '=', pos_config.currency_id.id)
-        ])
+        order_domain = state_domain & Domain(domain) & Domain(
+            'config_id.currency_id', '=', pos_config.currency_id.id
+        ) & pos_config._get_paid_orders_config_domain()
         orders = self.search(order_domain, limit=limit, offset=offset, order='create_date desc')
         PosOrderLineModel = self.env['pos.order.line']
         line_queries = [
@@ -1192,17 +1275,24 @@ class PosOrder(models.Model):
         return body
 
     def _set_product_qty_available(self):
+        pass
+
+    def _update_closing_qty_available(self, reverse=False):
         if not self._should_update_quantity_on_product():
             return
-        for line in self.lines:
-            if line.product_id.is_storable:
-                line.product_id.sudo().qty_available -= line.qty
+        sign = 1 if reverse else -1
+        for line in self.lines.filtered(lambda line: line.product_id.is_storable):
+            line.product_id.sudo().with_company(line.company_id).qty_available += sign * line.qty
 
     @api.model
     def _should_update_quantity_on_product(self):
         """ Overriden in pos_stock, as the quantity update is handled through the stock module.
         """
         return True
+
+    def snooze_notification(self):
+        self.ensure_one()
+        self.config_id._notify('SNOOZE_NOTIFICATION', self.id)
 
     ##############################################################
     #                 Accounting related methods                 #
@@ -1221,19 +1311,12 @@ class PosOrder(models.Model):
         name = base_line['account_id'].name
         product_id = product.id if product else False
         if product:
-            desc = product.description_sale
-            name = f"{product.display_name} {desc}" if desc else product.display_name
-
-        if self.config_id._is_quantities_set():
-            quantity = base_line['_aggregated_quantity']
-            price_unit = base_line['price_unit'] / quantity if quantity else base_line['price_unit']
-        else:
-            quantity, price_unit = 1.0, base_line['price_unit']
+            name = product.description_sale
 
         line_vals = {
             'name': name,
-            'quantity': quantity,
-            'price_unit': price_unit,
+            'quantity': base_line['quantity'],
+            'price_unit': base_line['price_unit'],
             'display_type': 'product',
             'extra_tax_data': self.env['account.tax']._export_base_line_extra_tax_data(base_line),
             'account_id': base_line['account_id'].id,
@@ -1251,17 +1334,25 @@ class PosOrder(models.Model):
 
         AccountTax = self.env['account.tax']
         company = self.company_id
-        aggregated = AccountTax._reduce_base_lines_with_grouping_function(
+        reduced_base_lines = AccountTax._reduce_base_lines_with_grouping_function(
             base_lines,
             grouping_function=self._grouping_function,
             aggregate_function=aggregate_function,
         )
+
+        if self.config_id._is_quantities_set():
+            for base_line in reduced_base_lines:
+                if quantity := base_line['_aggregated_quantity']:
+                    base_line['price_unit'] /= quantity
+                    base_line['quantity'] = quantity
+
         AccountTax._fix_base_lines_tax_details_on_manual_tax_amounts(
-            aggregated,
+            reduced_base_lines,
             company,
         )
+
         to_create = []
-        for base_line in aggregated:
+        for base_line in reduced_base_lines:
             to_create.append({
                 'account.move.line': self._prepare_move_line_vals_from_base_line(base_line),
                 'metadata': {
@@ -1291,11 +1382,7 @@ class PosOrder(models.Model):
             return []
 
         to_create = []
-        is_percentage = self.pricelist_id and any(
-            self.pricelist_id.item_ids.filtered(
-                lambda rule: rule.compute_price == "percentage",
-            ),
-        )
+        is_percentage = bool(self.pricelist_id.item_ids.filtered('is_plain_discount'))
 
         for base_line in base_lines:
             line = base_line['record']
@@ -1314,11 +1401,9 @@ class PosOrder(models.Model):
                     },
                 })
             elif line.product_id.type != 'combo':
-                desc = product.description_sale
-                name = f"{product.display_name} {desc}" if desc else product.display_name
                 to_create.append({
                     'account.move.line': {
-                        'name': name,
+                        'name': line._get_invoice_line_name(),
                         'display_type': 'product',
                         'quantity': base_line['quantity'],
                         'discount': base_line['discount'],
@@ -1433,7 +1518,12 @@ class PosOrder(models.Model):
             foreign_currency = payment.foreign_currency_id
             if foreign_currency == payment.currency_id:
                 foreign_currency = self.env['res.currency']
-            key = (pm, foreign_currency)
+
+            # Customer account payments are grouped per customer, so each
+            # one gets its own transfer to the customer receivable.
+            line_partner = payment.pos_order_id.partner_id if pm.type == 'pay_later' else partner
+            key = (pm, foreign_currency, line_partner)
+
             combined_currency.setdefault(key, {
                 'amount': 0.0,
                 'amount_currency': 0.0,
@@ -1444,16 +1534,23 @@ class PosOrder(models.Model):
 
         # Combined payments: aggregate all orders for a given PM into one slot
         result = []
-        for (pm, foreign_currency), data in combined_currency.items():
-            partner_account = partner.property_account_receivable_id if partner else None
-            destination_account = partner_account or session._get_receivable_account()
+        # All the payment_term lines share the same receivable: an invoice
+        # cannot hold several receivable accounts or partners. On the session
+        # invoice, customer account payments are moved to the customer
+        # receivable by a separate entry (see _create_pay_later_payment_line).
+        partner_account = partner.property_account_receivable_id if partner else None
+        destination_account = partner_account or session._get_receivable_account()
+        for (pm, foreign_currency, line_partner), data in combined_currency.items():
+            name = pm.name
+            if pm.type == 'pay_later' and line_partner:
+                name = f'{pm.name} - {line_partner.name}'
 
             result.append({
                 'account.move.line': {
                     'display_type': 'payment_term',
-                    'name': pm.name,
+                    'name': name,
                     'account_id': destination_account.id,
-                    'partner_id': partner.id if partner else None,
+                    'partner_id': line_partner.id if line_partner else None,
                     'date_maturity': today,
                     # Always expressed in the currency of the move: this line is summed
                     # with the other payment_term lines by account.move._compute_amount
@@ -1464,6 +1561,7 @@ class PosOrder(models.Model):
                 'metadata': {
                     'payment_method_id': pm,
                     'amount': data['amount'],
+                    'partner': line_partner,
                     # The currency actually handed over by the customer, only relevant
                     # for the payment side (liquidity) of the accounting.
                     'foreign_currency_id': foreign_currency,
@@ -1479,6 +1577,14 @@ class PosOrder(models.Model):
         lines = invoice.line_ids.filtered_domain([
             ('display_type', '!=', 'rounding'),
         ])
+
+        # The rounding line computed by account.move on the whole move total must
+        # always be dropped, even when no rounding is needed (e.g. card + cash payments).
+        rounding_line = invoice.line_ids.filtered(
+            lambda line: line.display_type == 'rounding' and not line.tax_line_id,
+        )
+        if rounding_line:
+            line_ids_commands.append(Command.unlink(rounding_line.id))
 
         debit = sum(lines.mapped('debit'))
         credit = sum(lines.mapped('credit'))
@@ -1498,12 +1604,6 @@ class PosOrder(models.Model):
         profit = invoice.invoice_cash_rounding_id.loss_account_id
         lost = invoice.invoice_cash_rounding_id.profit_account_id
         account = profit if invoice_difference > 0.0 else lost
-        rounding_line = invoice.line_ids.filtered(
-            lambda line: line.display_type == 'rounding' and not line.tax_line_id,
-        )
-
-        if rounding_line:
-            line_ids_commands.append(Command.unlink(rounding_line.id))
 
         line_ids_commands.append(Command.create({
             'name': invoice.invoice_cash_rounding_id.name,
@@ -1597,25 +1697,31 @@ class PosOrder(models.Model):
     def _generate_pos_order_invoice(self):
         if not self.env['res.company']._with_locked_records(self, allow_raising=False):
             raise UserError(_("Some orders are already being invoiced. Please try again later."))
+        if any(not order.partner_id for order in self):
+            raise UserError(_("A customer is required on the order to create an invoice."))
 
         company = self.company_id
         vals = self._prepare_invoice_vals()
+        vals['line_ids'] = []
 
-        lines = []
+        # Orders already in a session closing entry (closed session or
+        # periodic closing cron) are paid there, their part is reversed from
+        # that entry instead of registering their payments again.
+        globally_invoiced = self.filtered('is_globally_invoiced')
+
         total_payments_by_session = {}
-        for order in self:
-            payments = order._prepare_account_move_line_data_for_payments(
+        for order in self - globally_invoiced:
+            payments = order.with_company(order.company_id)._prepare_account_move_line_data_for_payments(
                 order.partner_id,
             )
 
             line_data = [pm['account.move.line'] for pm in payments]
             payment_commands = [Command.create(pm_data) for pm_data in line_data]
             extra_commands = order._prepare_invoice_extra_line_commands(payments)
-            lines += payment_commands + extra_commands
             total_payments_by_session.setdefault(order.session_id, [])
             total_payments_by_session[order.session_id] += payments
+            vals['line_ids'] += payment_commands + extra_commands
 
-        vals['line_ids'] = lines
         AccountMove = self.env['account.move'].sudo().with_company(company)
         move_ctx = AccountMove.with_context(
             default_move_type=vals['move_type'],
@@ -1628,10 +1734,22 @@ class PosOrder(models.Model):
             **self._get_invoice_post_context(),
         )
 
+        reversal_moves = []
+        grouped_by_move = {}
+        for order in globally_invoiced:
+            grouped_by_move.setdefault(order.account_move, self.env['pos.order'])
+            grouped_by_move[order.account_move] |= order
+
+        for move, orders in grouped_by_move.items():
+            reversal_move = orders.session_id._create_partial_reversal_move_from_session_closing(orders)
+            reversal_move._post()
+            reversal_moves.append((orders, reversal_move))
+            orders._update_closing_qty_available(reverse=True)
+
         # Create rounding line if needed
         data = self._prepare_account_move_line_data_for_rounding(invoice)
         with self.env['account.move']._check_balanced({'records': invoice}):
-            invoice.with_context(linked_to_pos=True).line_ids = data
+            invoice.with_context(linked_to_pos=True, skip_invoice_sync=True).line_ids = data
 
         # Set account_move before _post() so that invoice.pos_order_ids is
         # populated when stock_account computes COGS via _get_cogs_value()
@@ -1640,32 +1758,36 @@ class PosOrder(models.Model):
         self.account_move = invoice
         invoice_ctx._post()
 
-        if not self.env.context.get('skip_payment'):
-            name_str = " - ".join(self.mapped('name')) if len(self) > 1 else self.name
-            all_payment_lines = self.env['account.move.line']
-            payment_term_lines = invoice.line_ids.filtered(
-                lambda line: line.display_type == 'payment_term',
-            )
+        # Only posted lines can be reconciled
+        for orders, move in reversal_moves:
+            session = orders.session_id
+            session._reconcile_partial_reversal_move(orders, invoice, move)
 
-            for session, payments in total_payments_by_session.items():
-                for payment in payments:
-                    metadata = payment['metadata']
-                    pm = metadata['payment_method_id']
+        name_str = " - ".join(self.mapped('name')) if len(self) > 1 else self.name
+        payment_term_lines = iter(invoice.line_ids.filtered(
+            lambda line: line.display_type == 'payment_term',
+        ))
 
-                    all_payment_lines |= pm._create_payment_line(
-                        session,
-                        metadata['amount'],
-                        self.partner_id.property_account_receivable_id,
-                        f"POS Order {name_str}",
-                        self.partner_id,
-                        metadata['foreign_currency_id'].id,
-                        metadata['amount_currency'],
-                    )
+        for session, payments in total_payments_by_session.items():
+            for payment in payments:
+                metadata = payment['metadata']
+                pm = metadata['payment_method_id']
 
-            to_reconcile = (payment_term_lines | all_payment_lines).filtered(
-                lambda line: not line.reconciled,
-            )
-            to_reconcile.with_context(skip_invoice_sync=True).reconcile()
+                payment_line = pm._create_payment_line(
+                    session,
+                    metadata['amount'],
+                    self.partner_id.property_account_receivable_id,
+                    f"POS Order {name_str}",
+                    self.partner_id,
+                    metadata['foreign_currency_id'].id,
+                    metadata['amount_currency'],
+                )
+
+                to_reconcile = (next(payment_term_lines) + payment_line).filtered(
+                    lambda line: not line.reconciled,
+                )
+                if len(to_reconcile) > 1:
+                    to_reconcile.with_context(skip_invoice_sync=True).reconcile()
 
         body = _("This invoice has been created from the point of sale session:%s",
             Markup().join(Markup("%s ") % order._get_html_link() for order in self),
@@ -1676,7 +1798,7 @@ class PosOrder(models.Model):
         else:
             order.defer_invoice_pdf = True
 
-        statement = self.session_id.bank_statement_id
+        statement = self.session_id.sudo().bank_statement_id
         if statement:
             statement._compute_balance_end_real()
 
@@ -1696,15 +1818,11 @@ class PosOrder(models.Model):
     def action_pos_order_invoice(self):
         self.ensure_one()
         account_move = self.account_move
-        globally = self.is_globally_invoiced
         singly = self.is_singly_invoiced
 
         if singly and account_move:
             # Already has a real customer invoice (account_move is not a session closing entry).
             move = self.account_move
-        elif (self.session_id and self.session_id.state == 'closed') or (globally and account_move):
-            # Session is closed: reverse the closing entry and create a proper invoice.
-            move = self._generate_invoice_after_session_closing()
         else:
             # Session still open: standard path (also handles pos_stock picking creation).
             move = self._prepare_missing_invoice_moves()
@@ -1719,55 +1837,3 @@ class PosOrder(models.Model):
             'target': 'current',
             'res_id': move.id,
         }
-
-    def _generate_invoice_after_session_closing(self):
-        """
-        This method will reverse the corresponding amount from the global
-        session closing entry and create a new invoice with the same
-        amount, so that the invoice will be correctly taken into account
-        in the fiscal report of the day of the order, and not in the day
-        of the session closing.
-        """
-        self.ensure_one()
-        if self.session_id.state != "closed" and not self.is_globally_invoiced:
-            return self._generate_pos_order_invoice()
-
-        session = self.session_id
-        refund_move = self.account_move if self.is_globally_invoiced or not session.refund_move_ids else session.refund_move_ids[-1]
-        sale_move = self.account_move if self.is_globally_invoiced or not session.sale_move_ids else session.sale_move_ids[-1]
-        global_move = refund_move if self.is_refund_or_negative() else sale_move
-
-        if not global_move or global_move.state != "posted":
-            return self.env['account.move']
-
-        invoice = self.with_context(
-            skip_payment=True,
-        )._generate_pos_order_invoice()
-        session = self.session_id
-        move = session._create_partial_reversal_move_from_session_closing(self)
-        sign = -1 if self.is_refund_or_negative() else 1
-        move.line_ids = [
-            Command.create({
-                'name': _("Reversal for %s", self.name),
-                'account_id': global_move.line_ids[0].account_id.id,
-                'partner_id': global_move.partner_id.id,
-                'balance': invoice.amount_total * sign,
-            }),
-            Command.create({
-                'name': _("Counterpart for invoice payment %s", invoice.name),
-                'account_id': invoice.partner_id.property_account_receivable_id.id,
-                'partner_id': invoice.partner_id.id,
-                'balance': -invoice.amount_total * sign,
-            }),
-        ]
-
-        move._post()
-        counter_part = move.line_ids[-1]
-        to_reconcile = invoice.line_ids.filtered_domain([
-            ('account_id', '=', counter_part.account_id.id),
-            ('reconciled', '=', False),
-        ])
-        (to_reconcile | counter_part).with_context(
-            skip_invoice_sync=True,
-        ).reconcile()
-        return invoice

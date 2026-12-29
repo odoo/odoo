@@ -2,10 +2,15 @@ import { expect, microTick } from "@odoo/hoot";
 
 export class FakeSerialPort {
     constructor() {
+        this.connected = true;
         this.isOpen = false;
         this.options = null;
         this.dataPending = Promise.withResolvers();
-        this.readable = new ReadableStream({
+        this.writeBuffer = "";
+    }
+
+    _createReadable() {
+        return new ReadableStream({
             pull: async (controller) => {
                 // eslint-disable-next-line no-constant-condition
                 while (true) {
@@ -15,12 +20,13 @@ export class FakeSerialPort {
                 }
             },
         });
-        this.writable = new WritableStream({
-            write: (chunk) => {
-                this.writeBuffer += new TextDecoder().decode(chunk);
-            },
-        });
-        this.writeBuffer = "";
+    }
+
+    async simulateReadError(name, { fatal }) {
+        this.dataPending.reject(new DOMException("", name));
+        this.dataPending = Promise.withResolvers();
+        this.readable = fatal ? null : this._createReadable();
+        await microTick();
     }
 
     async simulateResponse(response) {
@@ -37,9 +43,17 @@ export class FakeSerialPort {
     open(options) {
         this.options = options;
         this.isOpen = true;
+        this.readable = this._createReadable();
+        this.writable = new WritableStream({
+            write: (chunk) => {
+                this.writeBuffer += new TextDecoder().decode(chunk);
+            },
+        });
     }
 
     close() {
         this.isOpen = false;
+        this.readable = null;
+        this.writable = null;
     }
 }

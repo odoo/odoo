@@ -110,6 +110,7 @@ class TestPurchaseDownpayment(TestPurchaseToInvoiceCommon):
         accrued_wizard = self.env['account.accrued.orders.wizard'].with_context(
             active_model='purchase.order',
             active_ids=po.ids,
+            default_accrual_type='bill_to_receive',
         ).create({
             'account_id': self.company_data['default_account_expense'].id,
             'date': fields.Date.today(),
@@ -118,7 +119,8 @@ class TestPurchaseDownpayment(TestPurchaseToInvoiceCommon):
         # Receive 1 qty to have something to accrual.
         po.order_line.qty_received = 1
 
-        self.assertRecordValues(self.env['account.move'].search(accrued_wizard.create_entries()['domain']).line_ids, [
+        accrual_lines = self.env['account.move'].search(accrued_wizard.create_entries()['domain']).line_ids
+        self.assertRecordValues(accrual_lines, [
             # reverse move lines
             {'account_id': account_expense.id, 'debit': 0, 'credit': 235.0},
             {'account_id': accrued_wizard.account_id.id, 'debit': 235.0, 'credit': 0},
@@ -126,7 +128,7 @@ class TestPurchaseDownpayment(TestPurchaseToInvoiceCommon):
             {'account_id': account_expense.id, 'debit': 235.0, 'credit': 0},
             {'account_id': accrued_wizard.account_id.id, 'debit': 0, 'credit': 235.0},
         ])
-        self.assertFalse(self.env['account.move'].search(accrued_wizard.create_entries()['domain']).line_ids.filtered(lambda l: l.is_downpayment))
+        self.assertFalse(accrual_lines.filtered(lambda l: l.is_downpayment))
 
     def test_downpayment_exchange_rate(self):
         self.env['res.currency.rate'].create({'currency_id': self.other_currency.id, 'rate': 1.5, 'name': fields.Date.subtract(fields.Date.today(), days=1)})

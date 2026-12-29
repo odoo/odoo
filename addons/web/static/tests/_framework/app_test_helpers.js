@@ -4,7 +4,7 @@ import {
     animationFrame,
     beforeEach,
     getCurrent,
-    registerDebugInfo,
+    trackObject,
 } from "@odoo/hoot";
 import { App, Scope } from "@odoo/owl";
 import { startRouter } from "@web/core/browser/router";
@@ -37,6 +37,11 @@ class TestScope extends Scope {}
 class TestApp extends App {
     test = true;
     scope = new TestScope(this);
+
+    constructor(config) {
+        super(config);
+        this.env = config.config.env;
+    }
 
     destroy() {
         this.scope.finalize(() => {});
@@ -80,7 +85,7 @@ afterEach(function restoreMainRegistry() {
 beforeEach(() => {
     patch(App.apps, {
         add(app) {
-            registerDebugInfo("app", app);
+            trackObject("app", app);
             if (!(app instanceof TestApp)) {
                 after(() => destroyApp(app));
             }
@@ -207,9 +212,11 @@ export async function makeTestApp(options) {
     }
 
     const app = new TestApp({
+        config: {
+            env: Object.assign(makeEnv(), testEnv),
+        },
         customDirectives,
         dev: false,
-        env: Object.assign(makeEnv(), testEnv),
         getTemplate,
         globalValues,
         name: getCurrent().test?.fullName || "TEST",
@@ -285,19 +292,26 @@ export function restoreRegistry(registry) {
 }
 
 /**
+ * @template {any[]} [P=any[]]
  * @template [T=void]
- * @param {() => T} fn
+ * @param {(...args: P) => T} fn
+ * @param {P} args
  * @returns {Promise<T>}
  */
-export async function runTestScope(fn) {
+export async function runTestScope(fn, ...args) {
     const app = getTestApp() || (await makeTestApp());
-    return app.scope.run(fn);
+    return app.scope.run(fn, ...args);
 }
 
 /**
  * Makes a function to set Offline all RPCs and set Offline the service.
+ *
+ * @param {(route: string, request: Request) => void} [onOfflineRPC] called each time
+ *  an RPC hits the network while offline, with the pathname of the request. The
+ *  connection checks of the offline plugin (`version_info`) are ignored: their number
+ *  depends on timing.
  */
-export function mockOffline() {
+export function mockOffline(onOfflineRPC) {
     /**
      * @param {boolean} offline
      */
@@ -308,8 +322,12 @@ export function mockOffline() {
     }
 
     let _offline = false;
-    onRpc("/*", () => {
+    onRpc("/*", (request) => {
         if (_offline) {
+            const route = new URL(request.url).pathname;
+            if (route !== "/web/webclient/version_info") {
+                onOfflineRPC?.(route, request);
+            }
             return new Response("", { status: 502 });
         }
     });

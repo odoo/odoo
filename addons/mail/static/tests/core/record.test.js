@@ -4,17 +4,17 @@ import { after, afterEach, beforeEach, describe, expect, test, tick } from "@odo
 import { advanceTime, animationFrame } from "@odoo/hoot-mock";
 import { Component, immediateEffect, markup, proxy, toRaw, xml } from "@odoo/owl";
 import {
+    destroyApp,
     getService,
     mockService,
     mountWithCleanup,
-    patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 
 import { Record, Store, makeStore } from "@mail/model/export";
 import { AND, fields, makeRecordFieldLocalId, normalizeManyCommands } from "@mail/model/misc";
 import { serializeDateTime } from "@web/core/l10n/dates";
 import { registry } from "@web/core/registry";
-import { browser } from "@web/core/browser/browser";
 
 const Markup = markup().constructor;
 
@@ -42,7 +42,6 @@ const expectRecord = (record, not = false) => {
 const localRegistry = registry.category("discuss.model.test");
 
 beforeEach(() => {
-    Record.register(localRegistry);
     Store.register(localRegistry);
     mockService("store", (env) => makeStore(env, { localRegistry }));
 });
@@ -56,7 +55,6 @@ async function start() {
     await start2();
     /** @type {Store} */
     const store = getService("store");
-    after(() => store._runDisposeFns());
     return store;
 }
 
@@ -264,6 +262,30 @@ test("Assign & Delete on fields with inverses", async () => {
     expect(thread.messages).toBeEmpty();
 });
 
+test("Setting the length of a record list adapts inverses", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        members = fields.Many("Member", { inverse: "thread" });
+    }).register(localRegistry);
+    (class Member extends Record {
+        static id = "name";
+        name;
+        thread = fields.One("Thread");
+    }).register(localRegistry);
+    const store = await start();
+    const thread = store.Thread.insert("General");
+    const [john, marc] = store.Member.insert(["John", "Marc"]);
+    thread.members = [john, marc];
+    thread.members.length = 1;
+    expect(thread.members).toHaveLength(1);
+    expectRecord(john.thread).toEqual(thread);
+    expect(Boolean(marc.thread)).toBe(false);
+    thread.members.length = 0;
+    expect(thread.members).toBeEmpty();
+    expect(Boolean(john.thread)).toBe(false);
+});
+
 test("Assign & Delete on _inherits fields", async () => {
     (class Thread extends Record {
         static id = "name";
@@ -301,16 +323,21 @@ test("Assign & Delete on _inherits fields", async () => {
     expect(channel.exists()).toBe(false);
 });
 
-test("onAdd/onDelete hooks on relational with inverse", async () => {
+test("onEnter on relational with inverse", async () => {
     let logs = [];
     (class Thread extends Record {
         static id = "name";
         name;
-        members = fields.Many("Member", {
-            inverse: "thread",
-            onAdd: (member) => logs.push(`Thread.onAdd(${member.name})`),
-            onDelete: (member) => logs.push(`Thread.onDelete(${member.name})`),
-        });
+        members = fields.Many("Member", { inverse: "thread" });
+        setup() {
+            this.onEnter(
+                () => this.members,
+                (member) => {
+                    logs.push(`Thread.onAdd(${member.name})`);
+                    return () => logs.push(`Thread.onDelete(${member.name})`);
+                }
+            );
+        }
     }).register(localRegistry);
     (class Member extends Record {
         static id = "name";
@@ -379,31 +406,15 @@ test("Computed fields", async () => {
     expect(thread.type).toBe("group chat");
 });
 
-test("Computed fields: lazy (default) vs. eager", async () => {
+test("a compute runs once per change and not on read", async () => {
     (class Thread extends Record {
         static id = "name";
         name;
-        computeType() {
-            if (this.members.length === 0) {
-                return "empty chat";
-            } else if (this.members.length === 1) {
-                return "self-chat";
-            } else if (this.members.length === 2) {
-                return "dm chat";
-            } else {
-                return "group chat";
-            }
-        }
-        typeLazy = this.computed(() => {
-            expect.step("LAZY");
-            return this.computeType();
-        });
-        typeEager = fields.Attr("", {
+        count = fields.Attr(0, {
             compute() {
-                expect.step("EAGER");
-                return this.computeType();
+                expect.step(`compute:${this.members.length}`);
+                return this.members.length;
             },
-            eager: true,
         });
         members = fields.Many("Persona");
     }).register(localRegistry);
@@ -413,25 +424,112 @@ test("Computed fields: lazy (default) vs. eager", async () => {
     }).register(localRegistry);
     const store = await start();
     const thread = store.Thread.insert("General");
-    const members = thread.members;
-    expect.verifySteps(["EAGER"]);
-    expect(thread.typeEager).toBe("empty chat");
+    expect.verifySteps(["compute:0"]);
+    expect(thread.count).toBe(0);
     expect.verifySteps([]);
-    expect(thread.typeLazy).toBe("empty chat");
-    expect.verifySteps(["LAZY"]);
-    members.add("John");
-    expect.verifySteps(["EAGER"]);
-    expect(thread.typeEager).toBe("self-chat");
+    thread.members.add("John");
+    expect.verifySteps(["compute:1"]);
+    expect(thread.count).toBe(1);
     expect.verifySteps([]);
-    members.add("Antony");
-    expect.verifySteps(["EAGER"]);
-    expect(thread.typeEager).toBe("dm chat");
+    store.Thread.insert({ name: "General", members: ["John", "Marc"] });
+    expect.verifySteps(["compute:2"]);
+    expect(thread.count).toBe(2);
     expect.verifySteps([]);
-    members.add("Demo");
-    expect.verifySteps(["EAGER"]);
-    expect(thread.typeEager).toBe("group chat");
-    expect(thread.typeLazy).toBe("group chat");
-    expect.verifySteps(["LAZY"]);
+});
+
+test("a compute runs before the onChanges of setup()", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        admin = fields.One("Persona", {
+            compute() {
+                return this.members[0];
+            },
+        });
+        members = fields.Many("Persona");
+        setup() {
+            super.setup(...arguments);
+            this.onChange(
+                () => [this.admin],
+                (admin) => expect.step(`admin:${admin?.name}`),
+                { immediate: true }
+            );
+        }
+    }).register(localRegistry);
+    (class Persona extends Record {
+        static id = "name";
+        name;
+    }).register(localRegistry);
+    const store = await start();
+    store.Thread.insert({ name: "General", members: ["John"] });
+    expect.verifySteps(["admin:John"]);
+});
+
+test("a compute runs before the onChanges of setup() on an update", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        x = 0;
+        y = 0;
+        admin = fields.One("Persona", {
+            compute() {
+                return this.members[0];
+            },
+        });
+        members = fields.Many("Persona");
+        setup() {
+            super.setup(...arguments);
+            this.onChange(
+                () => [this.admin, this.x, this.y],
+                (admin, x, y) => expect.step(`admin:${admin?.name} x:${x} y:${y}`),
+                { immediate: true }
+            );
+        }
+    }).register(localRegistry);
+    (class Persona extends Record {
+        static id = "name";
+        name;
+    }).register(localRegistry);
+    const store = await start();
+    store.Thread.insert("General");
+    expect.verifySteps(["admin:undefined x:0 y:0"]);
+    store.Thread.insert({ name: "General", x: 1, members: ["John"], y: 1 });
+    expect.verifySteps(["admin:John x:1 y:1"]);
+});
+
+test("an onChange of setup() sees every compute of its record", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        admin = fields.One("Persona", {
+            compute() {
+                return this.members[0];
+            },
+        });
+        size = fields.Attr(0, {
+            compute() {
+                return this.members.length;
+            },
+        });
+        members = fields.Many("Persona");
+        setup() {
+            super.setup(...arguments);
+            this.onChange(
+                () => [this.admin, this.size],
+                (admin, size) => expect.step(`admin:${admin?.name} size:${size}`),
+                { immediate: true }
+            );
+        }
+    }).register(localRegistry);
+    (class Persona extends Record {
+        static id = "name";
+        name;
+    }).register(localRegistry);
+    const store = await start();
+    store.Thread.insert({ name: "General", members: ["John"] });
+    expect.verifySteps(["admin:John size:1"]);
+    store.Thread.insert({ name: "General", members: ["Marc", "John"] });
+    expect.verifySteps(["admin:Marc size:2"]);
 });
 
 test("insert on html field", async () => {
@@ -481,25 +579,24 @@ test("Unshift preserves order", async () => {
     expect(thread.messages.map((msg) => msg.id)).toEqual([7, 6, 5, 4, 3, 2, 1]);
 });
 
-test("onAdd hook should see fully inserted data", async () => {
+test("onEnter should see fully inserted data", async () => {
     (class Thread extends Record {
         static id = "name";
         name;
-        members = fields.Many("Member", {
-            inverse: "thread",
-            onAdd: (member) =>
-                expect.step(`Thread.onAdd::${member.name}.${member.type}.${member.isAdmin}`),
-        });
+        members = fields.Many("Member", { inverse: "thread" });
+        setup() {
+            this.onEnter(
+                () => this.members,
+                (member) =>
+                    expect.step(`Thread.onAdd::${member.name}.${member.type}.${member.isAdmin}`)
+            );
+        }
     }).register(localRegistry);
     (class Member extends Record {
         static id = "name";
         name;
         type;
-        isAdmin = fields.Attr(false, {
-            compute() {
-                return this.type === "admin";
-            },
-        });
+        isAdmin = this.computed(() => this.type === "admin");
         thread = fields.One("Thread");
     }).register(localRegistry);
     const store = await start();
@@ -685,11 +782,15 @@ test("lazy compute should re-compute while they are observed", async () => {
 });
 
 test("store updates can be observed", async () => {
+    localRegistry.remove("Store");
+    (class extends Store {
+        static _name = "Store";
+        abc;
+    }).register(localRegistry);
     const store = await start();
     function onUpdate() {
         expect.step(`abc:${store.abc}`);
     }
-    const rawStore = toRaw(store)._raw;
     const disposeFn = immediateEffect(() => {
         onUpdate();
     });
@@ -697,23 +798,29 @@ test("store updates can be observed", async () => {
     expect.verifySteps(["abc:undefined"]);
     store.abc = 1;
     expect.verifySteps(["abc:1"]); // observable from makeStore"
-    rawStore.store.abc = 2;
+    store.store.abc = 2;
     expect.verifySteps(["abc:2"]); // observable from record.store
-    rawStore.Model.store.abc = 3;
+    store.Model.store.abc = 3;
     expect.verifySteps(["abc:3"]);
 });
 
-test("onAdd/onDelete hooks on one without inverse", async () => {
+test("onEnter on one without inverse", async () => {
     (class Thread extends Record {
         static id = "name";
     }).register(localRegistry);
     (class Member extends Record {
         static id = "name";
         name;
-        thread = fields.One("Thread", {
-            onAdd: (thread) => expect.step(`thread.onAdd(${thread.name})`),
-            onDelete: (thread) => expect.step(`thread.onDelete(${thread.name})`),
-        });
+        thread = fields.One("Thread");
+        setup() {
+            this.onEnter(
+                () => [this.thread],
+                (thread) => {
+                    expect.step(`thread.onAdd(${thread.name})`);
+                    return () => expect.step(`thread.onDelete(${thread.name})`);
+                }
+            );
+        }
     }).register(localRegistry);
     const store = await start();
     const general = store.Thread.insert("General");
@@ -727,14 +834,20 @@ test("onAdd/onDelete hooks on one without inverse", async () => {
     await expect.waitForSteps(["thread.onDelete(General)"]);
 });
 
-test("onAdd/onDelete hooks on many without inverse", async () => {
+test("onEnter on many without inverse", async () => {
     (class Thread extends Record {
         static id = "name";
         name;
-        members = fields.Many("Member", {
-            onAdd: (member) => expect.step(`members.onAdd(${member.name})`),
-            onDelete: (member) => expect.step(`members.onDelete(${member.name})`),
-        });
+        members = fields.Many("Member");
+        setup() {
+            this.onEnter(
+                () => this.members,
+                (member) => {
+                    expect.step(`members.onAdd(${member.name})`);
+                    return () => expect.step(`members.onDelete(${member.name})`);
+                }
+            );
+        }
     }).register(localRegistry);
     (class Member extends Record {
         static id = "name";
@@ -752,6 +865,103 @@ test("onAdd/onDelete hooks on many without inverse", async () => {
     await expect.waitForSteps(["members.onAdd(John)"]);
     general.members = undefined;
     await expect.waitForSteps(["members.onDelete(Jane)", "members.onDelete(John)"]);
+});
+
+test("onEnter sees the changes made by its own callback", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        members = fields.Many("Member");
+        setup() {
+            this.onEnter(
+                () => this.members,
+                (member) => {
+                    expect.step(`added(${member.name})`);
+                    while (this.members.length > 1) {
+                        const popped = this.members.pop();
+                        expect.step(`popped(${popped.name})`);
+                    }
+                }
+            );
+        }
+    }).register(localRegistry);
+    (class Member extends Record {
+        static id = "name";
+        name;
+    }).register(localRegistry);
+    const store = await start();
+    const thread = store.Thread.insert("General");
+    const [john, marc] = store.Member.insert(["John", "Marc"]);
+    thread.members.add(john);
+    expect.verifySteps(["added(John)"]);
+    thread.members.unshift(marc);
+    expect.verifySteps(["added(Marc)", "popped(John)"]);
+    thread.members.add(john);
+    expect.verifySteps(["added(John)", "popped(John)"]);
+});
+
+test("onEnter runs for the other records when the callback of one throws", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        members = fields.Many("Member");
+        setup() {
+            this.onEnter(
+                () => this.members,
+                (member) => {
+                    if (member.name === "John") {
+                        throw new Error("boom");
+                    }
+                    expect.step(`enter:${member.name}`);
+                    return () => expect.step(`leave:${member.name}`);
+                }
+            );
+        }
+    }).register(localRegistry);
+    (class Member extends Record {
+        static id = "name";
+        name;
+    }).register(localRegistry);
+    const store = await start();
+    store._.warnErrors = false;
+    const thread = store.Thread.insert("General");
+    const [john, marc] = store.Member.insert(["John", "Marc"]);
+    expect(() => (thread.members = [john, marc])).toThrow("boom");
+    expect.verifySteps(["enter:Marc"]);
+    thread.members.delete(marc);
+    expect.verifySteps(["leave:Marc"]);
+});
+
+test("onEnter runs once per record, even when the list holds it twice", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        members = fields.Many("Member");
+        setup() {
+            this.onEnter(
+                () => this.members,
+                (member) => {
+                    expect.step(`enter:${member.name}`);
+                    return () => expect.step(`leave:${member.name}`);
+                }
+            );
+        }
+    }).register(localRegistry);
+    (class Member extends Record {
+        static id = "name";
+        name;
+    }).register(localRegistry);
+    const store = await start();
+    const thread = store.Thread.insert("General");
+    const john = store.Member.insert("John");
+    thread.members.push(john, john);
+    expect(thread.members).toHaveLength(2);
+    expect.verifySteps(["enter:John"]);
+    thread.members.delete(john);
+    expect(thread.members).toHaveLength(1);
+    expect.verifySteps([]);
+    thread.members.delete(john);
+    expect.verifySteps(["leave:John"]);
 });
 
 test("record list assign should update inverse fields", async () => {
@@ -780,11 +990,16 @@ test("record list assign should update inverse fields", async () => {
 test("datetime type record", async () => {
     (class Thread extends Record {
         static id = "name";
+        setup() {
+            super.setup(...arguments);
+            this.onChange(
+                () => [this.date],
+                () => expect.step("DATE_UPDATED"),
+                { immediate: true, initialRun: false }
+            );
+        }
         name;
-        date = fields.Attr(undefined, {
-            type: "datetime",
-            onUpdate: () => expect.step("DATE_UPDATED"),
-        });
+        date = fields.Attr(undefined, { type: "datetime" });
     }).register(localRegistry);
     const store = await start();
     await expect.waitForSteps([]);
@@ -813,6 +1028,239 @@ test("datetime type record", async () => {
     expect(general.date.day).toBe(22);
 });
 
+test("immediate onChange runs once the write is applied", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        setup() {
+            super.setup(...arguments);
+            this.onChange(
+                () => [this.name, this.count],
+                (name, count) => expect.step(`${name}:${count}`),
+                { immediate: true }
+            );
+        }
+        name;
+        count = 0;
+    }).register(localRegistry);
+    const store = await start();
+    const general = store.Thread.insert({ name: "General", count: 1 });
+    expect.verifySteps(["General:1"]);
+    store._.MAKE_UPDATE(() => {
+        general.count = 2;
+        expect.verifySteps([]);
+        general.count = 3;
+    });
+    expect.verifySteps(["General:3"]);
+});
+
+test("writes of the queues drain do not wake the update observers", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        members = fields.Many("Persona");
+    }).register(localRegistry);
+    (class Persona extends Record {
+        static id = "name";
+        name;
+    }).register(localRegistry);
+    const store = await start();
+    store.Thread.insert([
+        { name: "A", members: ["John"] },
+        { name: "B", members: ["John"] },
+        { name: "C", members: ["John"] },
+    ]);
+    const dispose = immediateEffect(() => {
+        expect.step(`updating:${store._.isUpdateInProgress()}`);
+    });
+    expect.verifySteps(["updating:false"]);
+    store.Persona.get("John").delete();
+    expect.verifySteps(["updating:true", "updating:false"]);
+    dispose();
+});
+
+test("an onChange keeps running after its callback writes a dependency", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        count = 0;
+    }).register(localRegistry);
+    const store = await start();
+    const general = store.Thread.insert("General");
+    general.onChange(
+        () => [general.count],
+        (count) => {
+            expect.step(`count:${count}`);
+            if (count > 5) {
+                general.count = 5;
+            }
+        },
+        { immediate: true, initialRun: false }
+    );
+    general.count = 10;
+    expect.verifySteps(["count:10"]);
+    general.count = 7;
+    expect.verifySteps(["count:7"]);
+});
+
+test("an immediate onChange that throws does not stop the other observers", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        count = 0;
+    }).register(localRegistry);
+    const store = await start();
+    store._.warnErrors = false;
+    const general = store.Thread.insert("General");
+    general.onChange(
+        () => [general.count],
+        (count) => {
+            if (count === 1) {
+                throw new Error("boom");
+            }
+        },
+        { immediate: true, initialRun: false }
+    );
+    general.onChange(
+        () => [general.count],
+        (count) => expect.step(`count:${count}`),
+        { immediate: true, initialRun: false }
+    );
+    expect(() => (general.count = 1)).toThrow("boom");
+    expect.verifySteps(["count:1"]);
+    general.count = 2;
+    expect.verifySteps(["count:2"]);
+});
+
+test("an immediate onChange that throws in its dependencies leaves the store usable", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        count = 0;
+        other = 0;
+    }).register(localRegistry);
+    const store = await start();
+    store._.warnErrors = false;
+    const general = store.Thread.insert("General");
+    general.onChange(
+        () => {
+            if (general.count === 2) {
+                throw new Error("boom");
+            }
+            return [general.count];
+        },
+        (count) => {
+            if (count === 1) {
+                general.count = 2;
+            }
+        },
+        { immediate: true, initialRun: false }
+    );
+    general.onChange(
+        () => [general.other],
+        (other) => expect.step(`other:${other}`),
+        { immediate: true, initialRun: false }
+    );
+    expect(() => (general.count = 1)).toThrow("boom");
+    general.other = 1;
+    expect.verifySteps(["other:1"]);
+});
+
+test("an immediate onChange that inserts records keeps the computeds of the insert held", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        admin = fields.One("Persona");
+        members = fields.Many("Persona");
+        adminName = this.computed(() => (this.admin ? this.members[0].name : "none"));
+    }).register(localRegistry);
+    (class Persona extends Record {
+        static id = "name";
+        name;
+    }).register(localRegistry);
+    const store = await start();
+    const general = store.Thread.insert("General");
+    general.onChange(
+        () => [general.admin],
+        (admin) => {
+            if (admin) {
+                store.Thread.insert({ name: "Other", admin: "John", members: ["John"] });
+            }
+        },
+        { immediate: true, initialRun: false }
+    );
+    general.onChange(
+        () => [store.Thread.get("Other")?.adminName],
+        (adminName) => expect.step(`adminName:${adminName}`),
+        { immediate: true, initialRun: false }
+    );
+    general.admin = "Marc";
+    expect.verifySteps(["adminName:John"]);
+});
+
+test("an immediate onChange of a record deleted in the same update does not run", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        count = 0;
+    }).register(localRegistry);
+    const store = await start();
+    const general = store.Thread.insert("General");
+    const other = store.Thread.insert("Other");
+    general.onChange(
+        () => [general.count],
+        (count) => {
+            expect.step(`general:${count}`);
+            other.delete();
+        },
+        { immediate: true, initialRun: false }
+    );
+    other.onChange(
+        () => [general.count],
+        (count) => expect.step(`other:${count}`),
+        { immediate: true, initialRun: false }
+    );
+    general.count = 1;
+    expect.verifySteps(["general:1"]);
+    expect(other.exists()).toBe(false);
+});
+
+test("immediate onChanges run what one of them starts before the next one", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        count = 0;
+        first = 0;
+        second = 0;
+        other = fields.One("Thread");
+    }).register(localRegistry);
+    const store = await start();
+    const general = store.Thread.insert({ name: "General", other: "Other" });
+    general.onChange(
+        () => [general.count],
+        () => {
+            expect.step("first");
+            general.first = 1;
+            general.other.delete();
+        },
+        { immediate: true, initialRun: false }
+    );
+    general.onChange(
+        () => [general.count],
+        () => expect.step(`second:${general.second} other:${general.other?.name}`),
+        { immediate: true, initialRun: false }
+    );
+    general.onChange(
+        () => [general.first],
+        () => {
+            expect.step("third");
+            general.second = 1;
+        },
+        { immediate: true, initialRun: false }
+    );
+    general.count = 1;
+    expect.verifySteps(["first", "third", "second:1 other:undefined"]);
+});
+
 test("attr that are default [] should be isolated per record", async () => {
     // If the default value is stored and reused for all records,
     // this could lead to mistakenly sharing the default value among records
@@ -829,6 +1277,27 @@ test("attr that are default [] should be isolated per record", async () => {
     p1.names.push("John");
     expect(p1.names).toEqual(["John"]);
     expect(p2.names).toEqual([]);
+});
+
+test("in-place mutation of an array attr is reactive", async () => {
+    (class Person extends Record {
+        static id = "id";
+        id;
+        names = fields.Attr([], { asProxy: true });
+    }).register(localRegistry);
+    const store = await start();
+    const person = store.Person.insert({ id: 1 });
+    const disposeFn = immediateEffect(() => {
+        expect.step(`names:${person.names.length}`);
+    });
+    after(() => disposeFn());
+    expect.verifySteps(["names:0"]);
+    person.names.push("John");
+    expect.verifySteps(["names:1"]);
+    person.names.push("Jane");
+    expect.verifySteps(["names:2"]);
+    person.names = [];
+    expect.verifySteps(["names:0"]);
 });
 
 test("record.toData() is JSON stringified and can be reinserted as record", async () => {
@@ -870,7 +1339,7 @@ test("record.toData() is JSON stringified and can be reinserted as record", asyn
     expect(p.team.name).toBe("Discuss");
     expect(p.signature.toString()).toBe("<p>-- John</p>");
     expect(p.signature).toBeInstanceOf(Markup);
-    expect(toRaw(store.Person.records.get(p.localId))).toBe(toRaw(p));
+    expect(store.Person.records.get(p.localId)).toBe(p);
     expect(serializeDateTime(p.due_datetime)).toBe("2024-08-28 10:19:44");
     // export data, delete, then insert back
     const data = p.toData();
@@ -892,14 +1361,14 @@ test("record.toData() is JSON stringified and can be reinserted as record", asyn
     store.Message.get("1").delete();
     store.Message.get("2").delete();
     store.Team.get("Discuss").delete();
-    expect(toRaw(store.Person.records.get(p.localId))).toBe(undefined);
+    expect(store.Person.records.get(p.localId)).toBe(undefined);
     store.insert(serializedData);
     const p2 = store.Person.get(1);
     // Same assertions as before
     expect(p2.names).toEqual(["John", "Marc"]);
     expect(p2.messages.map((msg) => msg.body)).toEqual(["1", "2"]);
     expect(p2.team.name).toBe("Discuss");
-    expect(toRaw(store.Person.records.get(p2.localId))).toBe(toRaw(p2));
+    expect(store.Person.records.get(p2.localId)).toBe(p2);
     expect(serializeDateTime(p2.due_datetime)).toBe("2024-08-28 10:19:44");
     expect(p2.signature.toString()).toBe("<p>-- John</p>");
     expect(p.signature).toBeInstanceOf(Markup);
@@ -1122,7 +1591,7 @@ test("Inserting single-id data on non-single id Model throws human-readable erro
         author = fields.One("Persona");
     }).register(localRegistry);
     const store = await start();
-    store.warnErrors = false;
+    store._.warnErrors = false;
     const paul = store.Persona.insert({ partner_id: 1 });
     store.Persona.insert({ guest_id: 2 });
     expect(store.Persona.get({ partner_id: 1 }).exists()).toBe(true);
@@ -1207,21 +1676,21 @@ test("Deleted records are not returned by 'Model.records' nor 'Model.get()'", as
         static id = "id";
         id;
         thread = fields.One("Thread");
-        allMessagesInStore = fields.Many("Message", {
-            compute() {
-                if (deleting) {
-                    expect.step("allMessagesInStore:compute");
-                    expect(this._lastAllMessagesInStore.some((m) => m.exists())).toBe(false);
-                }
-                expect(this.thread.hasMessages).toBe(Boolean(store.Message.records.size > 0));
-                assertExists(this.store);
-                const allMessagesInStore = [...store.Message.records.values()];
-                toRaw(this)._raw._lastAllMessagesInStore = allMessagesInStore;
-                return allMessagesInStore;
-            },
-            eager: true,
-        });
-        _lastAllMessagesInStore;
+        allMessagesInStore = fields.Many("Message");
+        setup() {
+            this.onChange(
+                () => [...this.store.Message.records.values()],
+                function (...messages) {
+                    if (deleting) {
+                        expect.step("allMessagesInStore:onchange");
+                    }
+                    assertExists(this.store);
+                    expect(this.thread.hasMessages).toBe(messages.length > 0);
+                    this.allMessagesInStore = messages;
+                },
+                { immediate: true }
+            );
+        }
     }).register(localRegistry);
     const store = await start();
     const thread = store.Thread.insert({ name: "General" });
@@ -1233,24 +1702,28 @@ test("Deleted records are not returned by 'Model.records' nor 'Model.get()'", as
     deleting = true;
     message.delete();
     deleting = false;
-    expect.verifySteps(["allMessagesInStore:compute"]);
+    expect.verifySteps(["allMessagesInStore:onchange"]);
     assertExists(store);
     expect(thread.messages.length).toEqual(0);
 });
 
-test("record.delete() should clear relation (inverse + computed)", async () => {
+test("record.delete() should clear relation (inverse + written by onChange)", async () => {
     (class Thread extends Record {
         static id = "name";
         name;
-        members = fields.Many("Member", {
-            inverse: "thread",
-            onDelete: (member) => member?.delete(),
-        });
-        onlineMembers = fields.Many("Member", {
-            compute() {
-                return this.members.filter((member) => member.online);
-            },
-        });
+        members = fields.Many("Member", { inverse: "thread" });
+        onlineMembers = fields.Many("Member");
+        setup() {
+            this.onChange(
+                () => [this.members.filter((member) => member.online)],
+                (onlineMembers) => (this.onlineMembers = onlineMembers),
+                { immediate: true }
+            );
+            this.onEnter(
+                () => this.members,
+                (member) => () => member.delete()
+            );
+        }
     }).register(localRegistry);
     (class Member extends Record {
         static id = "name";
@@ -1286,7 +1759,28 @@ test("record.delete() should empty its own relations", async () => {
     thread.delete();
     expect(john.exists()).toBe(true);
     expect.verifySteps(["members:0"]);
-    expect(toRaw(john)._raw._.uses.data.size).toBe(0);
+    expect(john._.uses.data.size).toBe(0);
+});
+
+test("record.delete() should clear the relations pointing at it", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        composer = fields.One("Composer");
+        drafts = fields.Many("Composer");
+    }).register(localRegistry);
+    (class Composer extends Record {
+        static id = "name";
+        name;
+    }).register(localRegistry);
+    const store = await start();
+    const composer = store.Composer.insert({ name: "c1" });
+    const thread = store.Thread.insert({ name: "general", composer, drafts: [composer] });
+    expect(thread.composer.name).toBe("c1");
+    expect(thread.drafts.length).toBe(1);
+    composer.delete();
+    expect(thread.composer).toBe(undefined);
+    expect(thread.drafts.length).toBe(0);
 });
 
 test("Delete record with side-effect compute to insert it should have resulting record with only insert data (old data is removed)'", async () => {
@@ -1301,12 +1795,15 @@ test("Delete record with side-effect compute to insert it should have resulting 
      */
     (class DiscussApp extends Record {
         static id;
-        state = fields.One("DiscussAppState", {
-            compute: () => ({}),
-            onDelete() {
-                this.state = {};
-            },
-        });
+        state = fields.One("DiscussAppState");
+        setup() {
+            this.onEnter(
+                () => [this.state],
+                () => () => {
+                    this.state = {};
+                }
+            );
+        }
     }).register(localRegistry);
     (class DiscussAppState extends Record {
         static id;
@@ -1318,7 +1815,7 @@ test("Delete record with side-effect compute to insert it should have resulting 
         name;
     }).register(localRegistry);
     const store = await start();
-    const discussApp = store.DiscussApp.insert();
+    const discussApp = store.DiscussApp.insert({ state: {} });
     discussApp.state = { thread: "General", status: "ready" };
     expect(discussApp.state.status).toEqual("ready");
     expectRecord(discussApp.state.thread).toEqual(store.Thread.get("General"));
@@ -1327,21 +1824,34 @@ test("Delete record with side-effect compute to insert it should have resulting 
     expect(discussApp.state.thread).toBe(undefined);
 });
 
-test("Can delete record with chained onDelete: () => record.delete()", async () => {
+test("Can delete record with chained onEnter: () => record.delete()", async () => {
     (class Channel extends Record {
         static id = "name";
         name;
-        thread = fields.One("Thread", { onDelete: (thread) => thread?.delete() }); // intentional onDelete to thread.delete() potentially twice during update cycle
+        thread = fields.One("Thread", { inverse: "channel" });
+        setup() {
+            this.onEnter(
+                () => [this.thread],
+                (thread) => () => thread.delete()
+            );
+        }
     }).register(localRegistry);
     (class Thread extends Record {
         static id;
         channel = fields.One("Channel", { inverse: "thread" });
-        correspondent = fields.One("User", {
-            compute() {
-                return this.members[0];
-            },
-        });
-        members = fields.Many("User", { onDelete: (user) => user?.delete(), inverse: "threads" }); // intentional onDelete so that re-computed correspondent on delete
+        correspondent = fields.One("User");
+        members = fields.Many("User", { inverse: "threads" });
+        setup() {
+            this.onChange(
+                () => [this.members[0]],
+                (correspondent) => (this.correspondent = correspondent),
+                { immediate: true }
+            );
+            this.onEnter(
+                () => this.members,
+                (user) => () => user.delete()
+            );
+        }
     }).register(localRegistry);
     (class User extends Record {
         static id = "name";
@@ -1351,22 +1861,42 @@ test("Can delete record with chained onDelete: () => record.delete()", async () 
     const store = await start();
     const john = store.User.insert("john");
     const thread = store.Thread.insert({ channel: "general", members: [john] });
-    expectRecord(thread.correspondent).toEqual(john); // intentional observing correspondent field for compute on thread deletion
+    expectRecord(thread.correspondent).toEqual(john);
     thread.delete();
     expect(thread.exists()).toBe(false);
+});
+
+test("a getter patched after the store is made returns the patched value", async () => {
+    const Thread = class Thread extends Record {
+        static id = "name";
+        name;
+        get label() {
+            return `Thread: ${this.name}`;
+        }
+    };
+    Thread.register(localRegistry);
+    const store = await start();
+    patch(Thread.prototype, {
+        get label() {
+            return `${super.label} (patched)`;
+        },
+    });
+    expect(store.Thread.insert("general").label).toBe("Thread: general (patched)");
 });
 
 test("fields, getters and functions are inherited", async () => {
     (class Thread extends Record {
         static id = "id";
         id;
-        channel = fields.One("Channel", {
-            compute() {
-                return this.id;
-            },
-            inverse: "thread",
-        });
+        channel = fields.One("Channel", { inverse: "thread" });
         name;
+        setup() {
+            this.onChange(
+                () => [this.id],
+                (id) => (this.channel = id),
+                { immediate: true }
+            );
+        }
         get displayName() {
             return `Thread: ${this.name}`;
         }
@@ -1394,13 +1924,15 @@ test("shadowed fields, getters and functions are not inherited", async () => {
     (class Thread extends Record {
         static id = "id";
         id;
-        channel = fields.One("Channel", {
-            compute() {
-                return this.id;
-            },
-            inverse: "thread",
-        });
+        channel = fields.One("Channel", { inverse: "thread" });
         name;
+        setup() {
+            this.onChange(
+                () => [this.id],
+                (id) => (this.channel = id),
+                { immediate: true }
+            );
+        }
         get displayName() {
             return `Thread: ${this.name}`;
         }
@@ -1482,6 +2014,23 @@ test("A field declared with localStorage() is restored from local storage", asyn
     expect(message.body).toBe("test");
 });
 
+test("localStorage entry equal to the field default is dropped on restore", async () => {
+    class Message extends Record {
+        static id = "id";
+        id;
+        body = this.localStorage("hello");
+    }
+    Message.register(localRegistry);
+    const bodyLocalId = makeRecordFieldLocalId(Message.localId(1), "body");
+    localStorage.setItem(bodyLocalId, toRawValue("hello"));
+    const store = await start();
+    const message = store.Message.insert(1);
+    expect(message.body).toBe("hello");
+    expect(localStorage.getItem(bodyLocalId)).toBe(null);
+    message.body = "world";
+    expect(localStorage.getItem(bodyLocalId)).toBe(toRawValue("world"));
+});
+
 test("Fields updated from the local storage do not trigger another storage event", async () => {
     class Message extends Record {
         static id = "id";
@@ -1490,7 +2039,7 @@ test("Fields updated from the local storage do not trigger another storage event
     }
     Message.register(localRegistry);
     const bodyLocalId = makeRecordFieldLocalId(Message.localId(1), "body");
-    patchWithCleanup(browser.localStorage, {
+    patch(window.localStorage, {
         setItem(key, value) {
             if (key === bodyLocalId) {
                 expect.step(`setItem ${JSON.parse(value).value}`);
@@ -1506,7 +2055,7 @@ test("Fields updated from the local storage do not trigger another storage event
     message.body = "2";
     expect(message.body).toBe("2");
     await expect.waitForSteps(["setItem 2"]);
-    browser.dispatchEvent(
+    window.dispatchEvent(
         new StorageEvent("storage", { key: bodyLocalId, newValue: toRawValue("3") })
     );
     await tick();
@@ -1572,7 +2121,6 @@ test("observers of a record created by a component outlive that component", asyn
     const store = await start();
     let persona;
     class Creator extends Component {
-        static props = {};
         static template = xml`<t/>`;
         setup() {
             persona = store.Persona.insert("John");
@@ -1585,7 +2133,6 @@ test("observers of a record created by a component outlive that component", asyn
     }
     class Parent extends Component {
         static components = { Creator };
-        static props = {};
         static template = xml`<Creator t-if="this.state.hasCreator"/>`;
         setup() {
             this.state = proxy({ hasCreator: true });
@@ -1605,16 +2152,11 @@ test("computed field first read by a component outlives that component", async (
         static id = "id";
         id;
         count = 0;
-        multiplicity = fields.Attr(undefined, {
-            compute() {
-                return this.count > 3 ? "many" : "few";
-            },
-        });
+        multiplicity = this.computed(() => (this.count > 3 ? "many" : "few"));
     }).register(localRegistry);
     const store = await start();
     const channel = store.Channel.insert(1);
     class Reader extends Component {
-        static props = {};
         static template = xml`<t/>`;
         setup() {
             expect.step(`read:${channel.multiplicity}`);
@@ -1622,7 +2164,6 @@ test("computed field first read by a component outlives that component", async (
     }
     class Parent extends Component {
         static components = { Reader };
-        static props = {};
         static template = xml`<Reader t-if="this.state.hasReader"/>`;
         setup() {
             this.state = proxy({ hasReader: true });
@@ -1705,7 +2246,7 @@ test("a patch cannot redeclare a computed", async () => {
         label = this.computed(() => "base");
     };
     Thread.register(localRegistry);
-    patchWithCleanup(Thread.prototype, {
+    patch(Thread.prototype, {
         setup() {
             super.setup();
             this.label = this.computed(() => "patched");
@@ -1751,7 +2292,7 @@ test("a computed does not recompute once its record is deleted", async () => {
 });
 
 test("writing on a computed is warned + ignored", async () => {
-    patchWithCleanup(console, { warn: (msg) => expect.step(msg) });
+    patch(console, { warn: (msg) => expect.step(msg) });
     (class Thread extends Record {
         static id = "name";
         name;
@@ -1766,6 +2307,102 @@ test("writing on a computed is warned + ignored", async () => {
     expect(thread.label).toBe("label 0");
     thread.counter = 1;
     expect(thread.label).toBe("label 1");
+});
+
+test("a name the model does not declare is warned + dropped", async () => {
+    patch(console, { warn: (msg) => expect.step(msg) });
+    (class Thread extends Record {
+        static id = "name";
+        name;
+    }).register(localRegistry);
+    const store = await start();
+    const thread = store.Thread.insert("general");
+    thread.foo = 1;
+    store.Thread.insert({ name: "general", bar: 2 });
+    expect.verifySteps([
+        'Dropping unknown field "foo" written on "Thread": records only hold declared fields.',
+        'Dropping unknown field "bar" inserted on "Thread": records only hold declared fields.',
+    ]);
+    expect(thread.foo).toBe(undefined);
+    expect(thread.bar).toBe(undefined);
+});
+
+test("a setter of the class runs on an assignment and on an insert", async () => {
+    patch(console, { warn: (msg) => expect.step(msg) });
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        received = fields.Attr([]);
+        set volume(value) {
+            this.received.push(value);
+        }
+        get volume() {
+            return this.received.at(-1);
+        }
+        open() {
+            return "opened";
+        }
+    }).register(localRegistry);
+    const store = await start();
+    const thread = store.Thread.insert("general");
+    thread.volume = 1;
+    store.Thread.insert({ name: "general", volume: 2 });
+    expect(thread.received).toEqual([1, 2]);
+    expect(thread.volume).toBe(2);
+    store.Thread.insert({ name: "general", open: "shadowed" });
+    expect(thread.open).toBe("shadowed");
+    expect.verifySteps([]);
+});
+
+test("a write in setup of an inherited name is warned + dropped", async () => {
+    patch(console, { warn: (msg) => expect.step(msg) });
+    let writeInSetup = false;
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        label;
+        channel = fields.One("Channel", { inverse: "thread" });
+    }).register(localRegistry);
+    (class Channel extends Record {
+        static id = "id";
+        static _inherits = { Thread: "thread" };
+        id;
+        thread = fields.One("Thread", { inverse: "channel" });
+        setup() {
+            super.setup(...arguments);
+            if (writeInSetup) {
+                this.label = "child";
+            }
+        }
+    }).register(localRegistry);
+    const store = await start();
+    const thread = store.Thread.insert({ name: "general", label: "parent" });
+    writeInSetup = true;
+    const channel = store.Channel.insert({ id: 1, thread });
+    expect(channel.label).toBe("parent");
+    store.Channel.insert({ id: 1, label: "inserted" });
+    expect(channel.label).toBe("inserted");
+    expect(thread.label).toBe("inserted");
+    expect.verifySteps([
+        'Dropping unknown field "label" written on "Channel": records only hold declared fields.',
+    ]);
+});
+
+test("the version keys of a payload assigned on a record are not warned", async () => {
+    patch(console, { warn: (msg) => expect.step(msg) });
+    (class Thread extends Record {
+        static id = "name";
+        name;
+    }).register(localRegistry);
+    const store = await start();
+    const thread = store.Thread.insert("general");
+    Object.assign(thread, {
+        __field_versions__: { name: null },
+        __version__: "2026-11-18T15:00:00.000000",
+        name: "general",
+    });
+    expect.verifySteps([]);
+    expect(thread.name).toBe("general");
 });
 
 test("an onChange registered in setup runs on the proxy and cleans up", async () => {
@@ -1800,6 +2437,38 @@ test("an onChange registered in setup runs on the proxy and cleans up", async ()
     await expect.waitForSteps(["cleanup"]);
 });
 
+test("an onChange of a deleted record cleans up on the whole record and stops", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        static _name = "Thread";
+        name;
+        messages = fields.Many("Message", { inverse: "thread" });
+        setup() {
+            super.setup(...arguments);
+            this.onChange(
+                () => [this.messages.length],
+                function onChangeMessages(count) {
+                    expect.step(`run ${count}`);
+                    return () => expect.step(`cleanup ${this.messages.length}`);
+                },
+                { immediate: true }
+            );
+        }
+    }).register(localRegistry);
+    (class Message extends Record {
+        static id = "body";
+        static _name = "Message";
+        body;
+        thread = fields.One("Thread", { inverse: "messages" });
+    }).register(localRegistry);
+    const store = await start();
+    const thread = store.Thread.insert({ name: "general", messages: ["hello"] });
+    expect.verifySteps(["run 1"]);
+    thread.delete();
+    expect.verifySteps(["cleanup 1"]);
+    expect(thread.messages).toHaveLength(0);
+});
+
 test("a computed is left out of toData()", async () => {
     (class Thread extends Record {
         static id = "name";
@@ -1808,8 +2477,8 @@ test("a computed is left out of toData()", async () => {
     }).register(localRegistry);
     const store = await start();
     const thread = store.Thread.insert("general");
+    expect(thread.toData()).toEqual({ Thread: [{ name: "general" }] });
     expect(thread.label).toBe("a thread");
-    expect(Object.keys(thread.toData())).not.toInclude("label");
 });
 
 test("a read of a computed field in a child model reads it on the parent model", async () => {
@@ -1865,7 +2534,7 @@ test("a record made while the store is made reads the true store", async () => {
     localRegistry.remove("Store");
     (class TestStore extends Store {
         static _name = "Store";
-        thread = fields.One("Thread", { compute: () => ({ name: "boot" }), eager: true });
+        thread = fields.One("Thread", { compute: () => ({ name: "boot" }) });
     }).register(localRegistry);
     (class Thread extends Record {
         static id = "name";
@@ -1882,4 +2551,236 @@ test("a record made while the store is made reads the true store", async () => {
     const store = await start();
     expect(store.thread.name).toBe("boot");
     expect(store.thread.messages._store).toBe(store);
+});
+
+test("a value written by setup() keeps the field declared on the class", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        setup() {
+            super.setup(...arguments);
+            this.message = { id: 1 };
+        }
+        message = fields.One("Message");
+    }).register(localRegistry);
+    (class Message extends Record {
+        static id = "id";
+        id;
+    }).register(localRegistry);
+    const store = await start();
+    const thread = store.Thread.insert("general");
+    expect(thread.message.id).toBe(1);
+    expect(thread.message).toBe(store.Message.get(1));
+});
+
+test("forEach visits every record when the callback deletes one", async () => {
+    (class Message extends Record {
+        static id = "id";
+        id;
+    }).register(localRegistry);
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        messages = fields.Many("Message");
+    }).register(localRegistry);
+    const store = await start();
+    const thread = store.Thread.insert({
+        name: "General",
+        messages: [{ id: 1 }, { id: 2 }, { id: 3 }],
+    });
+    const visited = [];
+    thread.messages.forEach((message) => {
+        visited.push(message.id);
+        if (message.id === 1) {
+            thread.messages.delete(message);
+        }
+    });
+    expect(visited).toEqual([1, 2, 3]);
+    expect(thread.messages.map((message) => message.id)).toEqual([2, 3]);
+});
+
+test("find returns the record its callback matched", async () => {
+    (class Message extends Record {
+        static id = "id";
+        id;
+    }).register(localRegistry);
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        messages = fields.Many("Message");
+    }).register(localRegistry);
+    const store = await start();
+    const thread = store.Thread.insert({
+        name: "General",
+        messages: [{ id: 1 }, { id: 2 }, { id: 3 }],
+    });
+    const message = thread.messages.find((message) => {
+        if (message.id === 1) {
+            thread.messages.delete(message);
+        }
+        return message.id === 3;
+    });
+    expect(message.id).toBe(3);
+    expect(thread.messages.map((message) => message.id)).toEqual([2, 3]);
+});
+
+test("reduce visits the records the relation holds when it starts", async () => {
+    (class Message extends Record {
+        static id = "id";
+        id;
+    }).register(localRegistry);
+    (class Thread extends Record {
+        static id = "name";
+        name;
+        messages = fields.Many("Message");
+    }).register(localRegistry);
+    const store = await start();
+    const thread = store.Thread.insert({
+        name: "General",
+        messages: [{ id: 1 }, { id: 2 }, { id: 3 }],
+    });
+    const visited = thread.messages.reduce((acc, message) => {
+        if (message.id === 1) {
+            thread.messages.add({ id: 9 });
+        }
+        return [...acc, message.id];
+    }, []);
+    expect(visited).toEqual([1, 2, 3]);
+    expect(thread.messages.map((message) => message.id)).toEqual([1, 2, 3, 9]);
+});
+
+describe("RecordList read methods", () => {
+    let thread;
+
+    beforeEach(async () => {
+        (class Message extends Record {
+            static id = "id";
+            id;
+            selected = false;
+        }).register(localRegistry);
+        (class Thread extends Record {
+            static id = "name";
+            name;
+            messages = fields.Many("Message");
+        }).register(localRegistry);
+        const store = await start();
+        thread = store.Thread.insert({
+            name: "General",
+            messages: [{ id: 1 }, { id: 2 }, { id: 3 }],
+        });
+    });
+
+    const mutations = {
+        shift: {
+            run: (messages) => messages.shift(),
+            ids: [2, 3],
+        },
+        unshift: {
+            run: (messages) => messages.unshift({ id: 9 }),
+            ids: [9, 1, 2, 3],
+        },
+        "indexed replacement": {
+            run: (messages) => (messages[1] = thread.store.Message.insert({ id: 9 })),
+            ids: [1, 9, 3],
+        },
+        "owner deletion": {
+            run: () => thread.delete(),
+            ids: [],
+        },
+    };
+    const methods = ["map", "filter", "forEach", "find", "findIndex", "some", "every", "reduce"];
+
+    for (const [mutation, { run, ids }] of Object.entries(mutations)) {
+        test(`${mutation} only exposes the completed mutation to immediate observers`, () => {
+            const snapshots = [];
+            after(
+                immediateEffect(() => {
+                    snapshots.push([...thread.messages].map((message) => message.id));
+                })
+            );
+            run(thread.messages);
+            expect(snapshots).toEqual([[1, 2, 3], ids]);
+        });
+    }
+
+    for (const method of methods) {
+        for (const [mutation, { run, ids }] of Object.entries(mutations)) {
+            test(`${method} preserves the initial records during ${mutation}`, () => {
+                const messages = thread.messages;
+                const visited = [];
+                const visit = (message, index) => {
+                    visited.push([message.id, index]);
+                    if (index === 0) {
+                        run(messages);
+                    }
+                    // Keep search predicates from stopping before the final index.
+                    return method === "every";
+                };
+                if (method === "reduce") {
+                    messages.reduce((acc, message, index) => {
+                        visit(message, index);
+                        return acc;
+                    }, null);
+                } else {
+                    messages[method](visit);
+                }
+                expect(visited).toEqual([
+                    [1, 0],
+                    [2, 1],
+                    [3, 2],
+                ]);
+                expect([...messages].map((message) => message.id)).toEqual(ids);
+            });
+        }
+
+        if (method !== "reduce") {
+            test(`${method} binds the callback to thisArg`, () => {
+                const context = {};
+                const visited = [];
+                thread.messages[method](function (message) {
+                    expect(this).toBe(context);
+                    visited.push(message.id);
+                    return method === "every";
+                }, context);
+                expect(visited).toEqual([1, 2, 3]);
+            });
+        }
+    }
+
+    test("map preserves records when an immediate onChange deletes their owner", () => {
+        const messages = thread.messages;
+        const firstMessage = messages[0];
+        firstMessage.onChange(
+            () => [firstMessage.selected],
+            (selected) => {
+                if (selected) {
+                    thread.delete();
+                }
+            },
+            { immediate: true }
+        );
+        const ids = messages.map((message) => {
+            message.selected = true;
+            return message.id;
+        });
+        expect(thread.exists()).toBe(false);
+        expect(messages.length).toBe(0);
+        expect(ids).toEqual([1, 2, 3]);
+    });
+});
+
+test("destroying the app disposes the records of the store", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+    }).register(localRegistry);
+    const store = await start();
+    const thread = store.Thread.insert("General");
+    thread.onChange(
+        () => [],
+        () => () => expect.step("record disposed")
+    );
+    await expect.waitForSteps([]);
+    destroyApp();
+    await expect.waitForSteps(["record disposed"]);
 });

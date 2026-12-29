@@ -1,11 +1,10 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from datetime import datetime, timedelta
 
 from odoo import fields, tests
 from odoo.fields import Command
-from odoo.tests import tagged, Form
+from odoo.tests import Form
 from freezegun import freeze_time
 
 
@@ -184,7 +183,7 @@ class TestReportStockQuantity(tests.TransactionCase):
             'is_storable': True,
         })
 
-        today = datetime.now()
+        today = fields.Date.context_today(product)
         two_days_ago = today - timedelta(days=2)
         in_two_days = today + timedelta(days=2)
 
@@ -236,8 +235,8 @@ class TestReportStockQuantity(tests.TransactionCase):
         Verify that available quantities are correctly computed at different past dates
         when using multi-step receipt/delivery.
         """
-        def get_inv_qty_at_date(product_id, inv_datetime):
-            product = self.env['product.product'].with_context(to_date=inv_datetime).browse(product_id)
+        def get_inv_qty_at_date(product_id, inv_datetime, warehouse_id):
+            product = self.env['product.product'].with_context(to_date=inv_datetime, warehouse_id=warehouse_id).browse(product_id)
             return (product.qty_available, product.virtual_available)
         # We add a second warehouse and put the resuplying flow in push mechanic to test receipt in 2 steps with an external transfer
         warehouse, warehouse_2 = self.wh, self.env['stock.warehouse'].sudo().create({
@@ -249,14 +248,14 @@ class TestReportStockQuantity(tests.TransactionCase):
             'resupply_wh_ids': [Command.set(warehouse_2.ids)],
             'delivery_steps': 'pick_ship',
         })
-        warehouse.resupply_route_ids.rule_ids.filtered(lambda r: r.location_src_id == transit_loc).action = 'push'
         product = self.env['product.product'].create({'name': 'Test', 'is_storable': True})
+        self.env['stock.quant']._update_available_quantity(product, warehouse_2.lot_stock_id, 150)
         today = fields.Date.today()
         with freeze_time(today - timedelta(days=8)):
             move_transit = self.env['stock.move'].create({
-                'warehouse_id': warehouse.id,
-                'picking_type_id': warehouse.in_type_id.id,
-                'location_id': self.supplier_location.id,
+                'partner_id': warehouse.partner_id.id,
+                'picking_type_id': warehouse_2.out_type_id.id,
+                'location_id': warehouse_2.lot_stock_id.id,
                 'location_dest_id': transit_loc.id,
                 'forecasted_location_id': warehouse.lot_stock_id.id,
                 'route_ids': [Command.set(warehouse.resupply_route_ids.ids)],
@@ -307,7 +306,7 @@ class TestReportStockQuantity(tests.TransactionCase):
             (move_out.date - timedelta(days=1), (100.0, 115.0)),  # The backorder of move_out contributes in the outgoing qty
             (today - timedelta(days=1), (75.0, 90.0)),
         ):
-            qty = get_inv_qty_at_date(product.id, date)
+            qty = get_inv_qty_at_date(product.id, date, warehouse.id)
             self.assertEqual(qty, expected_qties)
 
     def test_transfer_where_qty_done_differs_from_demand(self):
@@ -508,3 +507,70 @@ class TestReportStockQuantity(tests.TransactionCase):
             ['product_qty:sum'],
         )
         self.assertEqual(report[0][2], 0.0)
+
+    def test_forecast_after_quant_cleaning_following_a_delivery(self):
+        """
+        Ensure the forecast remains correct after the delivered stock quant
+        reaches zero and is cleaned up, with an unconfirmed future receipt.
+        """
+        product = self.env['product.product'].create({
+            'name': 'Forecast flattening test product',
+            'is_storable': True,
+        })
+        start = fields.Date.today()
+
+        receipt = self.env['stock.move'].create({
+            'location_id': self.supplier_location.id,
+            'location_dest_id': self.wh.lot_stock_id.id,
+            'product_id': product.id,
+            'uom_id': self.uom_unit.id,
+            'product_uom_qty': 6.0,
+        })
+        receipt._action_confirm()
+        receipt.write({'quantity': 6.0, 'picked': True})
+        receipt._action_done()
+
+        with freeze_time(start + timedelta(days=5)):
+            delivery = self.env['stock.move'].create({
+                'location_id': self.wh.lot_stock_id.id,
+                'location_dest_id': self.customer_location.id,
+                'product_id': product.id,
+                'uom_id': self.uom_unit.id,
+                'product_uom_qty': 6.0,
+            })
+            delivery._action_confirm()
+            delivery.write({'quantity': 6.0, 'picked': True})
+            delivery._action_done()
+
+            future_receipt = self.env['stock.move'].create({
+                'location_id': self.supplier_location.id,
+                'location_dest_id': self.wh.lot_stock_id.id,
+                'product_id': product.id,
+                'uom_id': self.uom_unit.id,
+                'product_uom_qty': 6.0,
+                'date': fields.Datetime.now() + timedelta(days=10),
+            })
+            future_receipt._action_confirm()
+
+            self.assertEqual(product.qty_available, 0.0)
+            # Simulate what the scheduler does once on-hand reaches exactly 0.
+            self.env['stock.quant']._quant_tasks()
+            self.assertFalse(self.env['stock.quant'].search([
+                ('product_id', '=', product.id), ('location_id', '=', self.wh.lot_stock_id.id),
+            ]))
+
+            report = self.env['report.stock.quantity']._read_group(
+                [
+                    ('state', '=', 'forecast'), ('product_id', '=', product.id),
+                    ('date', '>=', start - timedelta(days=2)), ('date', '<=', start + timedelta(days=16)),
+                ],
+                ['date:day'],
+                ['product_qty:sum'],
+            )
+            qty_by_date = dict(report)
+            self.assertEqual(qty_by_date[start - timedelta(days=1)], 0.0)
+            self.assertEqual(qty_by_date[start], 6.0)  # receipt day
+            self.assertEqual(qty_by_date[start + timedelta(days=4)], 6.0)
+            self.assertEqual(qty_by_date[start + timedelta(days=5)], 0.0)  # delivery day
+            self.assertEqual(qty_by_date[start + timedelta(days=14)], 0.0)
+            self.assertEqual(qty_by_date[start + timedelta(days=15)], 6.0)  # future receipt day

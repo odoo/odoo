@@ -30,7 +30,10 @@ class WebsitePagePropertiesBase(models.TransientModel):
     def _get_menu_domain(self, url=None):
         self.ensure_one()
         target = self.target_model_id
-        domain = [('website_id', '=', self.website_id.id)]
+        domain = [
+            ('website_id', '=', self.website_id.id),
+            ('id', 'child_of', self.website_id.menu_id.id),
+        ]
         url_to_check = url or self.url
         # For website pages, rely primarily on page_id as it stays stable
         # across URL changes. Fall back to URL for non-page targets.
@@ -171,7 +174,7 @@ class WebsitePagePropertiesBase(models.TransientModel):
             target.is_published = self.is_published
 
     def _get_ir_ui_view_unpublish_group(self):
-        return self.env.ref('base.group_user_regular')
+        return self.env.ref('base.group_user')
 
     def _is_ir_ui_view_unpublished(self, view):
         view.ensure_one()
@@ -181,11 +184,6 @@ class WebsitePagePropertiesBase(models.TransientModel):
     def _is_ir_ui_view_published(self, view):
         view.ensure_one()
         return not view.visibility
-
-    def write(self, vals):
-        if 'is_published' in vals and any(self._ids):
-            self.env.transaction.invalidate_ormcache('templates')
-        return super().write(vals)
 
 
 class WebsitePageProperties(models.TransientModel):
@@ -207,7 +205,7 @@ class WebsitePageProperties(models.TransientModel):
     has_parent_page = fields.Boolean(compute='_compute_has_parent_page', readonly=False,
         help="Improve navigation and hierarchy of site by adding parent page in breadcrumbs format.")
     parent_id = fields.Many2one(related='target_model_id.parent_id', readonly=False,
-        domain="['|', ('website_id', '=?', website_id), ('website_id', '=', False), ('id', '!=', target_model_id)]")
+        ui_domain="['|', ('website_id', '=?', website_id), ('website_id', '=', False), ('id', '!=', target_model_id)]")
     old_url = fields.Char()
     redirect_old_url = fields.Boolean(default=False, store=False)
     redirect_type = fields.Selection(

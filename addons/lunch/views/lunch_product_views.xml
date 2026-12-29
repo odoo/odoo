@@ -38,7 +38,7 @@
         <field name="model">lunch.product</field>
         <field name="arch" type="xml">
             <list string="Products List">
-                <field name="currency_id" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/> <!-- currency of the price monetary widget -->
                 <field name="name"/>
                 <field name="category_id"/>
                 <field name="supplier_id"/>
@@ -46,6 +46,26 @@
                 <field name="description"/>
                 <field name="price" widget="monetary"/>
             </list>
+        </field>
+    </record>
+
+    <record id="lunch_product_view_help" model="ir.ui.view">
+        <field name="name">lunch.product.help</field>
+        <field name="model">lunch.product</field>
+        <field name="arch" type="xml">
+            <help data_method="get_help_data">
+                <t invisible="not data.get('has_location')">
+                    <t t-out="action_help"/>
+                </t>
+                <t invisible="data.get('has_location')">
+                    <p class="o_view_nocontent_smiling_face">
+                        No location found
+                    </p>
+                    <p>
+                        Please create a location to start ordering.
+                    </p>
+                </t>
+            </help>
         </field>
     </record>
 
@@ -57,6 +77,7 @@
         <field name="arch" type="xml">
             <xpath expr="//list" position="attributes">
                 <attribute name="js_class">lunch_list</attribute>
+                <attribute name="help_id">%(lunch.lunch_product_view_help)d</attribute>
                 <attribute name="create">0</attribute>
             </xpath>
         </field>
@@ -67,8 +88,8 @@
         <field name="model">lunch.product</field>
         <field name="arch" type="xml">
             <form string="Products Form">
-                <field name="company_id" invisible="1"/>
-                <field name="currency_id" invisible="1"/>
+                <field name="company_id" invisible="1"/> <!-- company the related currency_id is read from -->
+                <field name="currency_id" invisible="1"/> <!-- currency of the price monetary widget -->
                 <sheet>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <div class="d-flex flex-column-reverse flex-md-row align-items-center gap-3">
@@ -82,7 +103,7 @@
                     </div>
                     <group>
                         <group>
-                            <field name="active" invisible="1"/>
+                            <field name="active" invisible="1"/> <!-- drives invisible of the Archived web_ribbon widget -->
                             <field name='category_id'/>
                             <field name='supplier_id'/>
                             <field name='price' widget="monetary"/>
@@ -104,7 +125,7 @@
         <field name="model">lunch.product</field>
         <field name="priority">999</field>
         <field name="arch" type="xml">
-            <kanban js_class="lunch_kanban" create="0" edit="0" group_create="0" class="o_kanban_mobile">
+            <kanban js_class="lunch_kanban" create="0" edit="0" group_create="0" class="o_kanban_mobile" help_id="%(lunch.lunch_product_view_help)d">
                 <field name="currency_id"/>
                 <field name="is_new"/>
                 <templates>

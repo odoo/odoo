@@ -6,7 +6,7 @@ import {
     iconClasses,
     getTableColgroup,
 } from "../utils/dom_info";
-import { Plugin } from "../plugin";
+import { Plugin, shared } from "../plugin";
 import { closestBlock } from "../utils/blocks";
 import { unwrapContents, splitTextNode } from "../utils/dom";
 import { fillHtmlTransferData } from "../utils/clipboard";
@@ -17,8 +17,8 @@ import {
     getBaseContainerSelector,
 } from "@html_editor/utils/base_container";
 import { DIRECTIONS } from "../utils/position";
-import { isHtmlContentSupported } from "./selection_plugin";
 import { getRowIndex } from "@html_editor/utils/table";
+import { EMAIL_REGEX } from "@html_editor/main/link/utils";
 
 /**
  * @typedef { import("./selection_plugin").EditorSelection } EditorSelection
@@ -103,12 +103,10 @@ export const CLIPBOARD_WHITELISTS = {
     styledTags: ["SPAN", "B", "STRONG", "I", "S", "U", "FONT", "TD", "COL", "TR", "TH"],
 };
 
-const ONLY_LINK_REGEX = /^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/[\w-./?%&=]*)?$/i;
-
-/**
- * @typedef {Object} ClipboardShared
- * @property {ClipboardPlugin['pasteText']} pasteText
- */
+const ONLY_LINK_REGEX = new RegExp(
+    `^(https?:\\/\\/)?([\\w-]+\\.)+[\\w-]+(\\/[\\w-./?%&=]*)?$|${EMAIL_REGEX.source}`,
+    "i"
+);
 
 /**
  * @typedef {((img: HTMLImageElement) => void)[]} on_image_added_handlers
@@ -137,7 +135,10 @@ export class ClipboardPlugin extends Plugin {
         "delete",
         "lineBreak",
     ];
-    static shared = ["pasteText"];
+    static shared = shared(["pasteText"]);
+    resources = {
+        before_sanitize_processors: this.filterSupportedPlugins.bind(this),
+    };
 
     setup() {
         this.addDomListener(this.editable, "copy", this.onCopy);
@@ -210,7 +211,10 @@ export class ClipboardPlugin extends Plugin {
         // refresh selection after potential changes from `before_paste` handlers
         selection = this.dependencies.selection.getEditableSelection();
 
-        if (this.checkPredicates("should_paste_as_text_predicates", selection, ev.clipboardData) ?? false) {
+        if (
+            this.checkPredicates("should_paste_as_text_predicates", selection, ev.clipboardData) ??
+            false
+        ) {
             this.pasteText(ev.clipboardData.getData("text/plain"));
         } else {
             this.handlePasteUnsupportedHtml(selection, ev.clipboardData) ||
@@ -227,7 +231,7 @@ export class ClipboardPlugin extends Plugin {
      * @param {DataTransfer} clipboardData
      */
     handlePasteUnsupportedHtml(selection, clipboardData) {
-        if (!isHtmlContentSupported(selection)) {
+        if (!this.dependencies.dom.supportsHtmlContent(selection)) {
             const text = this.processThrough(
                 "clipboard_paste_text_processors",
                 clipboardData.getData("text/plain"),
@@ -253,7 +257,11 @@ export class ClipboardPlugin extends Plugin {
                 return true;
             }
             if (fragment.hasChildNodes()) {
-                this.dependencies.dom.insert(fragment);
+                const processedFragment = this.processThrough(
+                    "paste_odoo_editor_html_processors",
+                    fragment
+                );
+                this.dependencies.dom.insert(processedFragment);
             }
             return true;
         }
@@ -274,12 +282,9 @@ export class ClipboardPlugin extends Plugin {
         }
         const fragment = parseHTML(this.document, clipboardHtml);
         this.dependencies.sanitize.sanitize(fragment);
-        if (this.delegateTo("paste_odoo_editor_html_overrides", selection, fragment)) {
-            return true;
-        }
         if (files.length || clipboardHtml) {
             const clipboardElem = this.prepareClipboardData(clipboardHtml);
-            if (this.delegateTo("paste_html_overrides", selection, clipboardElem)) {
+            if (this.delegateTo("paste_html_overrides", selection, clipboardElem, fragment)) {
                 return true;
             }
             // @phoenix @todo: should it be handled in table plugin?
@@ -350,27 +355,45 @@ export class ClipboardPlugin extends Plugin {
                 ) {
                     this.dependencies.lineBreak.insertLineBreak();
                 } else {
-                    const [blockBefore] = this.dependencies.split.splitBlock();
+                    const { before } = this.dependencies.split.splitBlock();
                     if (
+                        this.config.baseContainers.includes("DIV") &&
                         block &&
+                        before &&
                         block.matches(baseContainerGlobalSelector) &&
-                        blockBefore &&
-                        !blockBefore.matches(getBaseContainerSelector("DIV"))
+                        !before.matches(getBaseContainerSelector("DIV"))
                     ) {
                         // Do something only if blockBefore is not a DIV (which is the no-margin option)
                         // replace blockBefore by a DIV.
                         const div = this.dependencies.baseContainer.createBaseContainer({
                             nodeName: "DIV",
-                            children: [...childNodes(blockBefore)],
+                            children: [...childNodes(before)],
                         });
                         const cursors = this.dependencies.selection.preserveSelection();
-                        blockBefore.replaceWith(div);
-                        cursors.remapNode(blockBefore, div).restore();
+                        before.replaceWith(div);
+                        cursors.remapNode(before, div).restore();
                     }
                 }
             }
             textIndex++;
         }
+    }
+
+    filterSupportedPlugins(content) {
+        if (
+            content?.nodeType !== Node.ELEMENT_NODE &&
+            content?.nodeType !== Node.DOCUMENT_FRAGMENT_NODE
+        ) {
+            return content;
+        }
+        const pluginSet = new Set((this.config?.Plugins || []).map((p) => p.id));
+        content.querySelectorAll("[data-require-plugins]").forEach((element) => {
+            const requiredPlugins = element.getAttribute("data-require-plugins").split(",");
+            if (requiredPlugins.some((pluginId) => !pluginSet.has(pluginId))) {
+                element.remove();
+            }
+        });
+        return content;
     }
 
     /**
@@ -383,7 +406,7 @@ export class ClipboardPlugin extends Plugin {
     prepareClipboardData(clipboardData) {
         const fragment = parseHTML(this.document, clipboardData);
         this.dependencies.sanitize.sanitize(fragment);
-        const container = this.document.createElement("fake-container");
+        const container = this.document.createElement("div");
         container.append(fragment);
 
         for (const tableElement of container.querySelectorAll("table")) {
@@ -510,6 +533,11 @@ export class ClipboardPlugin extends Plugin {
             }
         } else if (node.nodeType !== Node.TEXT_NODE) {
             if (["TD", "TH", "COL"].includes(node.nodeName)) {
+                // Convert table headers to cells when they are not
+                // in the first row.
+                if (node.nodeName === "TH" && getRowIndex(node) !== 0) {
+                    node = this.dependencies.dom.setTagName(node, "td");
+                }
                 // Insert base container into empty TD.
                 if (isEmptyBlock(node)) {
                     const baseContainer = this.dependencies.baseContainer.createBaseContainer();
@@ -656,7 +684,7 @@ export class ClipboardPlugin extends Plugin {
     async onDrop(ev) {
         ev.preventDefault();
         const selection = this.dependencies.selection.getEditableSelection();
-        if (!isHtmlContentSupported(selection)) {
+        if (!this.dependencies.dom.supportsHtmlContent(selection)) {
             return;
         }
         const nodeToSplit =
@@ -677,35 +705,24 @@ export class ClipboardPlugin extends Plugin {
         const odooEditorHtml = ev.dataTransfer.getData("application/vnd.odoo.odoo-editor");
         const fileTransferItems = !odooEditorHtml && getImageFiles(dataTransfer);
         const htmlTransferItem = [...dataTransfer.items].find((item) => item.type === "text/html");
-        if (fileTransferItems.length || htmlTransferItem || odooEditorHtml) {
-            const deleteAndSetSelection = (offsetNode, offset) => {
-                if (offsetNode.nodeType === Node.ELEMENT_NODE && offset > 1) {
-                    // Store number of children before deleting selection
-                    // Deleting the selection may remove one or more child nodes,
-                    // which shifts the indices of remaining children. To keep the
-                    // caret at the intended position, we subtract the number of
-                    // removed children from the original offset.
-                    const initialLength = offsetNode.childNodes.length;
-                    this.dependencies.delete.deleteSelection();
-                    const removedCount = initialLength - offsetNode.childNodes.length;
-                    offset -= removedCount;
-                } else {
-                    // For TEXT_NODEs, offset remains valid; just delete selection
-                    this.dependencies.delete.deleteSelection();
-                }
-
-                this.dependencies.selection.setSelection({
-                    anchorNode: offsetNode,
-                    anchorOffset: offset,
-                });
-            };
-
+        if (fileTransferItems.length || htmlTransferItem) {
+            let dropRange;
             if (this.document.caretPositionFromPoint) {
-                const range = this.document.caretPositionFromPoint(ev.clientX, ev.clientY);
-                deleteAndSetSelection(range.offsetNode, range.offset);
+                const caretPosition = this.document.caretPositionFromPoint(ev.clientX, ev.clientY);
+                if (caretPosition) {
+                    dropRange = this.document.createRange();
+                    dropRange.setStart(caretPosition.offsetNode, caretPosition.offset);
+                }
             } else if (this.document.caretRangeFromPoint) {
-                const range = this.document.caretRangeFromPoint(ev.clientX, ev.clientY);
-                deleteAndSetSelection(range.startContainer, range.startOffset);
+                dropRange = this.document.caretRangeFromPoint(ev.clientX, ev.clientY);
+            }
+
+            if (dropRange) {
+                this.dependencies.delete.deleteSelection();
+                this.dependencies.selection.setSelection({
+                    anchorNode: dropRange.startContainer,
+                    anchorOffset: dropRange.startOffset,
+                });
             }
         }
         if (

@@ -146,13 +146,9 @@ class TestCreatePicking(ProductVariantsCommon):
             'name': 'Roger'
         })
 
-        routes = self.env.ref('stock.route_warehouse0_mto') + self.env.ref('purchase_stock.route_warehouse0_buy')
-        routes.product_selectable = True
-
         product = self.env['product.product'].create({
             'name': 'product',
             'is_storable': True,
-            'route_ids': routes,
             'supplier_taxes_id': [(6, 0, [])],
         })
 
@@ -282,15 +278,13 @@ class TestCreatePicking(ProductVariantsCommon):
         partner_demo_customer = self.partner_id
         final_location = partner_demo_customer.property_stock_customer
         warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
-        mto_route = self.env.ref('stock.route_warehouse0_mto')
+        mto_route = warehouse.mto_pull_id.route_id
         mto_route.active = True
         mto_route.rule_ids.procure_method = 'mts_else_mto'
-        routes = mto_route + self.env.ref('purchase_stock.route_warehouse0_buy')
-        routes.product_selectable = True
         self.product_id_1 = self.env['product.product'].create({
             'name': 'ProductA',
             'is_storable': True,
-            'route_ids': routes,
+            'route_ids': [Command.set([mto_route.id])],
             'seller_ids': [Command.create({
                 'partner_id': self.partner_id.id,
                 'min_qty': 5,
@@ -367,7 +361,6 @@ class TestCreatePicking(ProductVariantsCommon):
         product = self.env['product.product'].create({
             'name': 'product',
             'is_storable': True,
-            'route_ids': [(4, self.ref('stock.route_warehouse0_mto')), (4, self.ref('purchase_stock.route_warehouse0_buy'))],
         })
 
         seller = self.env['product.supplierinfo'].create({
@@ -508,15 +501,10 @@ class TestCreatePicking(ProductVariantsCommon):
         picking_type_out = self.env.ref('stock.picking_type_out')
         partner = self.env['res.partner'].create({'name': 'AAA', 'email': 'from.test@example.com'})
 
-        warehouse1 = self.env.ref('stock.warehouse0')
-        route_buy = warehouse1.buy_pull_id.route_id
-        route_mto = warehouse1.mto_pull_id.route_id
-
         product = self.env['product.product'].create({
             'name': 'Usb Keyboard',
             'is_storable': True,
             'uom_id': unit,
-            'route_ids': [(6, 0, [route_buy.id, route_mto.id])]
         })
         self.env['product.supplierinfo'].create({
             'product_id': product.id,
@@ -651,13 +639,12 @@ class TestCreatePicking(ProductVariantsCommon):
         vendor = self.env['res.partner'].create({
             'name': 'Roger'
         })
-        # This needs to be tried with MTO route activated
-        self.env['stock.route'].browse(self.ref('stock.route_warehouse0_mto')).action_unarchive()
-        self.env['stock.route'].browse(self.ref('stock.route_warehouse0_mto')).rule_ids.procure_method = "make_to_order"
+        route_mto = picking_type_out.warehouse_id.mto_pull_id.route_id
+        route_mto.active = True
         product = self.env['product.product'].create({
             'name': 'product',
             'is_storable': True,
-            'route_ids': [(4, self.ref('stock.route_warehouse0_mto')), (4, self.ref('purchase_stock.route_warehouse0_buy'))],
+            'route_ids': [Command.set([route_mto.id])],
             'supplier_taxes_id': [(6, 0, [])],
         })
         self.env['product.supplierinfo'].create({
@@ -747,6 +734,28 @@ class TestCreatePicking(ProductVariantsCommon):
         # check that the price has been updated in the purchase order line and in the stock.move
         self.assertEqual(purchase_order.order_line.price_unit, 0)
         self.assertEqual(purchase_order.picking_ids.move_ids.price_unit, 0)
+
+    def test_update_qty_on_confirmed_po(self):
+        """ A PO is confirmed with an Expected Arrival in 8 days. Decreasing and increasing the
+        ordered quantity updates the receipt move, whose deadline stays on the Promised Date.
+        """
+        date_promised = datetime.today().replace(microsecond=0) + timedelta(days=8)
+        purchase_order = self.env['purchase.order'].create({
+            'partner_id': self.partner_id.id,
+            'date_order': datetime.today().replace(microsecond=0) - timedelta(days=1),
+            'order_line': [Command.create({'product_id': self.product_id_1.id, 'product_qty': 3.0, 'date_planned': date_promised})],
+        })
+        purchase_order.button_confirm()
+
+        with Form(purchase_order) as po_form:
+            with po_form.order_line.edit(0) as line:
+                line.product_qty = 2.0
+        self.assertRecordValues(purchase_order.picking_ids.move_ids, [{'product_uom_qty': 2.0, 'date_deadline': date_promised}])
+
+        with Form(purchase_order) as po_form:
+            with po_form.order_line.edit(0) as line:
+                line.product_qty = 5.0
+        self.assertRecordValues(purchase_order.picking_ids.move_ids, [{'product_uom_qty': 5.0, 'date_deadline': date_promised}])
 
     def test_return_to_vendor_multi_step(self):
         self.env.user.group_ids += self.env.ref('stock.group_stock_multi_locations')
@@ -901,7 +910,7 @@ class TestCreatePicking(ProductVariantsCommon):
                 }),
             ]
         })
-        self.assertEqual(po.order_line.name, '[123] ABC (red)\nPurchase description' + ('\nNo variant: extra' if product_matrix_installed else ''))
+        self.assertEqual(po.order_line.name, 'Purchase description' + ('\nNo variant: extra' if product_matrix_installed else ''))
         po.order_line.name += '\nRandom purchase notes'
         po.button_confirm()
         self.assertEqual(po.picking_ids.move_ids.description_picking, ('No variant: extra\n' if product_matrix_installed else '') + '[123] ABC\nReceive with care')
@@ -999,3 +1008,12 @@ class TestCreatePicking(ProductVariantsCommon):
             f"{po.name} - VEN1-REF",
             "The vendor reference should be propagated to the receipt source document.",
         )
+
+    def test_receipt_empty_list_help_purchase_orders_button(self):
+        """ The "Purchase Orders" button of the empty receipts list must only be
+        shown to users having access to the Purchase app. """
+        stock_user = mail_new_test_user(self.env, login='stock_user_no_purchase', groups='stock.group_stock_user')
+        view_id = self.env.ref('stock.vpicktree').id
+        Picking = self.env['stock.picking']
+        self.assertNotIn('Purchase Orders', Picking.with_user(stock_user).get_view(view_id)['arch'])
+        self.assertIn('Purchase Orders', Picking.with_user(self.user_purchase_user).get_view(view_id)['arch'])

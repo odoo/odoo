@@ -11,7 +11,6 @@ class ResPartnerBank(models.Model):
     _inherit = 'res.partner.bank'
 
     display_qr_setting = fields.Boolean(compute='_compute_display_qr_setting')
-    company_qr_code = fields.Boolean(related='company_id.qr_code')
     include_reference = fields.Boolean(string="Include Reference", help="Include the reference in the QR code.")
     proxy_type = fields.Selection(
         [('none', 'None')],
@@ -51,6 +50,11 @@ class ResPartnerBank(models.Model):
     @api.depends_context("company")
     def _compute_display_qr_setting(self):
         self.display_qr_setting = False
+
+    @api.model
+    def _get_lock_trust_fields(self):
+        # EXTENDS account
+        return super()._get_lock_trust_fields() | {'proxy_type', 'proxy_value'}
 
     # CRC16 calculation with polynomial 0x1021 and initial value 0xFFFF
     def _get_crc16(self, data, poly=0x1021, init=0xFFFF):

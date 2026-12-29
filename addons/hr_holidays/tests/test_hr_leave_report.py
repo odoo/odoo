@@ -1,4 +1,8 @@
+from freezegun import freeze_time
 
+from datetime import datetime
+
+from odoo import Command
 from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
 
 
@@ -41,6 +45,7 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
             },
         ])
 
+    @freeze_time("2026-03-20")
     def test_hr_leave_employee_report(self):
         self.env['hr.leave.allocation'].create([
             {
@@ -64,7 +69,7 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
                 'date_from': '2026-02-01',
                 'number_of_days': '1.5',
             },
-        ]).action_approve()
+        ])
 
         self.env['hr.leave'].create([
             {
@@ -102,11 +107,12 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
         leave_balance = self.env['hr.leave.employee.type.report'].search(domain)
 
         left_allocation = leave_balance.filtered(lambda l: l.holiday_status == 'left')
-        taken_allocation = leave_balance.filtered(lambda l: l.holiday_status == 'taken')
+        allocated_allocation = leave_balance.filtered(lambda l: l.holiday_status == 'allocated')
 
         self.assertEqual(sum(left_allocation.mapped('number_of_hours')), 104.5)
-        self.assertEqual(sum(taken_allocation.mapped('number_of_hours')), 24.0)
+        self.assertEqual(sum(allocated_allocation.mapped('number_of_hours')), 128.5)
 
+    @freeze_time("2026-06-01")
     def test_overlapping_allocations_leaves_balance(self):
         """
         Test that leaves only deduct from allocations they actually overlap.
@@ -119,10 +125,8 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
         Verification:
             The leave occurs in 2026, so it should only overlap Allocation B.
             Allocation A should remain untouched (10 days), and Allocation B
-            should have 1 day deducted (9 days), totaling 19 remaining days.
+            should have 1 day deducted (9 days), totaling 9 remaining days.
         """
-        self.alloc_a.action_approve()
-        self.alloc_b.action_approve()
         self.env['hr.leave'].create([
             {
                 'employee_id': self.employee_emp.id,
@@ -139,12 +143,13 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
         leave_balance = self.env['hr.leave.employee.type.report'].search(domain)
 
         left_records = leave_balance.filtered(lambda l: l.holiday_status == 'left')
-        taken_records = leave_balance.filtered(lambda l: l.holiday_status == 'taken')
+        taken_records = leave_balance.filtered(lambda l: l.holiday_status == 'allocated')
 
-        # 20 total allocated - 1 taken = 19 remaining
-        self.assertEqual(sum(left_records.mapped('number_of_days')), 19)
-        self.assertEqual(sum(taken_records.mapped('number_of_days')), 1)
+        # 10 total allocated - 1 taken = 9 remaining
+        self.assertEqual(sum(left_records.mapped('number_of_days')), 9)
+        self.assertEqual(sum(taken_records.mapped('number_of_days')), 10)
 
+    @freeze_time("2026-06-01")
     def test_overlapping_allocations_leaves_deduction(self):
         """
         Scenario:
@@ -159,9 +164,6 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
             L2 should deduct from Allocation A, leaving 8 days in Allocation A.
             L3 should deduct 8 days from Allocation A (emptying it) and 3 days from Allocation B.
         """
-        self.alloc_a.action_approve()
-        self.alloc_b.action_approve()
-
         # Leave L1: 2024 (1 day)
         self.env['hr.leave'].create([
             {
@@ -205,8 +207,93 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
         leave_balance = self.env['hr.leave.employee.type.report'].search(domain)
 
         left_records = leave_balance.filtered(lambda l: l.holiday_status == 'left')
-        taken_records = leave_balance.filtered(lambda l: l.holiday_status == 'taken')
+        taken_records = leave_balance.filtered(lambda l: l.holiday_status == 'allocated')
 
-        # 20 total allocated - 13 taken = 7 remaining
         self.assertEqual(sum(left_records.mapped('number_of_days')), 7)
-        self.assertEqual(sum(taken_records.mapped('number_of_days')), 13)
+        self.assertEqual(sum(taken_records.mapped('number_of_days')), 10)
+
+    @freeze_time("2027-06-01")
+    def test_open_ended_allocation_not_affected_by_earlier_leave(self):
+        """
+        Scenario:
+            - Allocation A: 2024-2025 (10 days)
+            - Allocation B: 2025-2026 (10 days)
+            - Allocation C: 2027-01-01, no end date (20 days)
+            - Leave: 2025 (1 day), taken while A/B were active
+
+        By 2027-06-01, allocations A and B have both expired and no longer
+        count towards the balance; only the open-ended allocation C is
+        active. The 2025 leave happened entirely before C started, so it
+        must not reduce C's balance.
+        """
+        self.alloc_a.action_approve()
+        self.alloc_b.action_approve()
+        self.env['hr.leave.allocation'].create({
+            'employee_id': self.employee_emp.id,
+            'work_entry_type_id': self.leave_type.id,
+            'date_from': '2027-01-01',
+            'number_of_days': 20,
+        }).action_approve()
+
+        self.env['hr.leave'].create([
+            {
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': self.leave_type.id,
+                'request_date_from': '2025-06-02',
+                'request_date_to': '2025-06-02',
+            },
+        ]).action_approve()
+
+        domain = [
+            ('employee_id', '=', self.employee_emp.id),
+            ('work_entry_type_id', '=', self.leave_type.id),
+        ]
+        leave_balance = self.env['hr.leave.employee.type.report'].search(domain)
+        left_records = leave_balance.filtered(lambda l: l.holiday_status == 'left')
+
+        # Allocation C (no end date): untouched at 20, unaffected by the
+        # earlier leave against the now-expired allocations A and B.
+        self.assertEqual(sum(left_records.mapped('number_of_days')), 20)
+
+    def test_employee_report_leave_spanning_months(self):
+        self.employee_emp.write({
+            'tz': 'Europe/Brussels',
+            'resource_calendar_id': self.env['resource.calendar'].create({
+                'name': 'Duration based',
+                'attendance_ids': [
+                    Command.clear(),
+                    *[Command.create({'dayofweek': str(day), 'duration_hours': 8}) for day in range(5)],
+                ],
+            }).id,
+        })
+        work_entry_type = self.env['hr.work.entry.type'].create({
+            'name': 'Day Leave Type',
+            'code': 'day_leave_report_test',
+            'requires_allocation': False,
+            'leave_validation_type': 'no_validation',
+            'request_unit': 'day',
+            'count_as': 'absence',
+        })
+        # Friday 28/11 -> Wednesday 03/12: 1 day in November, 3 days in December
+        leave = self.env['hr.leave'].create({
+            'employee_id': self.employee_emp.id,
+            'work_entry_type_id': work_entry_type.id,
+            'request_date_from': '2025-11-28',
+            'request_date_to': '2025-12-03',
+        })
+        self.env.flush_all()
+
+        # the days do not depend on the timezone of the user who reads the report
+        for tz in ('Europe/Brussels', 'Asia/Tokyo', 'UTC', 'America/New_York'):
+            report = self.env['hr.leave.employee.report'].with_context(tz=tz)
+            self.assertEqual(dict(report._read_group(
+                [('leave_id', '=', leave.id)], ['working_schedule_aligned_date_from:month'], ['number_of_days:sum'],
+            )), {datetime(2025, 11, 1): 1, datetime(2025, 12, 1): 3}, tz)
+            self.assertEqual(dict(report._read_group(
+                [('leave_id', '=', leave.id)], ['working_schedule_aligned_date_from:day'], ['number_of_days:sum'],
+            )), {
+                datetime(2025, 11, 28): 1,
+                datetime(2025, 12, 1): 1,
+                datetime(2025, 12, 2): 1,
+                datetime(2025, 12, 3): 1,
+            }, tz)

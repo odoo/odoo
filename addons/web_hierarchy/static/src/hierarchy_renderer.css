@@ -1,0 +1,61 @@
+.o_hierarchy_renderer {
+    --o-hierarchy-edge-width: calc(var(--o-bs-border-width) * 2);
+
+    min-height: 300px;
+    user-select: none;
+    touch-action: none;
+
+    .o_hierarchy_canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform-origin: 0 0;
+        opacity: 0;
+    }
+
+    &.o_hierarchy_ready .o_hierarchy_canvas {
+        opacity: 1;
+    }
+
+    .o_hierarchy_edges {
+        position: absolute;
+        overflow: visible;
+        width: 1px;
+        height: 1px;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .o_hierarchy_edge {
+        stroke: var(--border-color);
+        stroke-width: var(--o-hierarchy-edge-width);
+        vector-effect: non-scaling-stroke;
+    }
+
+    .o_hierarchy_node_container {
+        position: absolute;
+        top: 0;
+        /*rtl:ignore*/
+        left: 0;
+        z-index: 1;
+        cursor: default;
+        /* let the card fill the min-height of its container */
+        display: flex;
+        flex-direction: column;
+
+        > * {
+            flex-grow: 1;
+        }
+    }
+
+    .o_hierarchy_controls {
+        position: absolute;
+        inset: auto 0 0;
+        z-index: 3;
+        pointer-events: auto;
+    }
+
+    .o_hierarchy_zoom_level {
+        width: 3.75rem;
+    }
+}

@@ -1,6 +1,6 @@
-import { afterEach, expect, test } from "@odoo/hoot";
+import { after, afterEach, expect, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-dom";
-import { Component, onMounted, onPatched, proxy, t, useProps, xml } from "@odoo/owl";
+import { Component, onMounted, onPatched, proxy, t, toRaw, useProps, xml } from "@odoo/owl";
 import {
     WithLazyGetterTrap,
     clearGettersCache,
@@ -13,9 +13,13 @@ import {
     patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
 import { registry } from "@web/core/registry";
+import { services } from "@web/core/services";
 import { zip } from "@web/core/utils/arrays";
 import { PosDataPlugin } from "@point_of_sale/app/plugins/pos_data_plugin";
 import { PosTicketPrinterPlugin } from "@point_of_sale/app/plugins/pos_ticket_printer_plugin";
+import { RecordLinkPlugin } from "@mail/core/common/record_link_plugin";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { CameraPreviewPlugin } from "@mail/discuss/call/common/camera_preview_plugin";
 
 /**
  * @param {string} value
@@ -144,6 +148,15 @@ class Root extends Component {
 
 test("each getter should only be called once and only when needed", async () => {
     clearRegistry(registry.category("services"));
+    // these plugins need the legacy services that were just cleared
+    services.delete(CameraPreviewPlugin);
+    services.delete(RecordLinkPlugin);
+    services.delete(StorePlugin);
+    after(() => {
+        services.add(CameraPreviewPlugin);
+        services.add(RecordLinkPlugin);
+        services.add(StorePlugin);
+    });
 
     patchWithCleanup(PosDataPlugin.prototype, {
         _onWillStart() {
@@ -215,6 +228,15 @@ test("each getter should only be called once and only when needed", async () => 
 
 test("only dependent components rerender", async () => {
     clearRegistry(registry.category("services"));
+    // these plugins need the legacy services that were just cleared
+    services.delete(CameraPreviewPlugin);
+    services.delete(RecordLinkPlugin);
+    services.delete(StorePlugin);
+    after(() => {
+        services.add(CameraPreviewPlugin);
+        services.add(RecordLinkPlugin);
+        services.add(StorePlugin);
+    });
 
     patchWithCleanup(PosDataPlugin.prototype, {
         _onWillStart() {
@@ -372,4 +394,54 @@ test("dynamically creates a lazy getter", () => {
     reactiveObj.notRelatedValue = 1;
     expect(reactiveObj.hello).toBe("Hello World");
     expect(computeCallCount).toBe(2);
+});
+
+test("computed values are created lazily on first read", () => {
+    const owl = odoo.loader.modules.get("@odoo/owl");
+    const { WithLazyGetterTrap: LazyTrap } = odoo.loader.factories
+        .get("@point_of_sale/lazy_getter")
+        .fn((dep) =>
+            dep === "@odoo/owl"
+                ? {
+                      ...owl,
+                      computed(getter, options) {
+                          expect.step(options?.name);
+                          return owl.computed(getter, options);
+                      },
+                  }
+                : odoo.loader.require(dep)
+        );
+
+    class DemoClass extends LazyTrap {
+        constructor() {
+            super({});
+            this.x = 1;
+        }
+        get doubled() {
+            return this.x * 2;
+        }
+        get tripled() {
+            return this.x * 3;
+        }
+    }
+
+    const reactiveObj = proxy(new DemoClass());
+    expect.verifySteps([]);
+
+    expect(reactiveObj.doubled).toBe(2);
+    expect.verifySteps(["lazyGetter(doubled)"]);
+
+    expect(reactiveObj.doubled).toBe(2);
+    reactiveObj.x = 4;
+    expect(reactiveObj.doubled).toBe(8);
+    expect.verifySteps([]);
+
+    expect(reactiveObj.tripled).toBe(12);
+    expect.verifySteps(["lazyGetter(tripled)"]);
+
+    // Reading another getter on the raw object does not break reactivity of existing getters
+    const rawObj = toRaw(reactiveObj);
+    expect(rawObj.tripled).toBe(12);
+    reactiveObj.x = 5;
+    expect(reactiveObj.doubled).toBe(10);
 });

@@ -1,6 +1,6 @@
 import { isVisible } from "@html_builder/utils/utils";
 import { NATIVE_MUTATION_TYPES } from "@html_editor/core/dom_observer_plugin";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { isElement } from "@html_editor/utils/dom_info";
 import { closestElement, selectElements } from "@html_editor/utils/dom_traversal";
 import { _t } from "@web/core/l10n/translation";
@@ -14,34 +14,30 @@ import { _t } from "@web/core/l10n/translation";
  *     dropNear: CSSSelector;
  *     excludeNearParent: CSSSelector;
  * }} DropzoneSelector
- *
- * @typedef { Object } DropZoneShared
- * @property { DropZonePlugin['activateDropzones'] } activateDropzones
- * @property { DropZonePlugin['removeDropzones'] } removeDropzones
- * @property { DropZonePlugin['getDropRootElement'] } getDropRootElement
- * @property { DropZonePlugin['getSelectorSiblings'] } getSelectorSiblings
- * @property { DropZonePlugin['getSelectorChildren'] } getSelectorChildren
- * @property { DropZonePlugin['getSelectors'] } getSelectors
  */
 
 /**
  * @typedef {DropzoneSelector[]} dropzone_selectors
  * @typedef {((el: HTMLElement) => boolean | undefined)[]} is_valid_for_sibling_dropzone_predicates
+ * @typedef {CSSSelector[]} ignored_sibling_selectors
+ * Selectors of elements that should not be considered as siblings when moving
+ * elements (with the drag and drop and the overlay arrows)
  */
 
 export class DropZonePlugin extends Plugin {
     static id = "dropzone";
     static dependencies = ["history", "setup_editor_plugin"];
-    static shared = [
+    static shared = shared([
         "activateDropzones",
         "removeDropzones",
         "getDropRootElement",
         "getSelectorSiblings",
         "getSelectorChildren",
         "getSelectors",
-    ];
+    ]);
     /** @type {import("plugins").BuilderResources} */
     resources = {
+        ignored_sibling_selectors: ".o_we_no_overlay",
         /**
          * @param {import("@html_editor/core/dom_observer_plugin").NativeMutation} mutation
          * @returns {boolean | undefined}
@@ -59,11 +55,7 @@ export class DropZonePlugin extends Plugin {
                 }
             }
         },
-        can_contain_selection_placeholder_predicates: (container) => {
-            if (container.classList.contains("oe_structure")) {
-                return false;
-            }
-        },
+        properties: { predicate: ".oe_structure", selectionPlaceholders: false },
         is_valid_for_sibling_dropzone_predicates: (el) => {
             if (
                 // Do not drop blocks into an image field.
@@ -80,6 +72,7 @@ export class DropZonePlugin extends Plugin {
         this.snippetModel = this.config.snippetModel;
         this.dropzoneSelectors = this.getResource("dropzone_selectors");
         this.iframe = this.document.defaultView.frameElement;
+        this.ignoredSiblingSelectors = this.getResource("ignored_sibling_selectors").join(", ");
     }
 
     /**
@@ -487,7 +480,7 @@ export class DropZonePlugin extends Plugin {
         { selectorSiblings, selectorChildren, selectorSanitized, selectorGrids },
         { toInsertInline, isContentInIframe = true } = {}
     ) {
-        const isIgnored = (el) => el.matches(".o_we_no_overlay") || !isVisible(el);
+        const isIgnored = (el) => el.matches(this.ignoredSiblingSelectors) || !isVisible(el);
         let hookEls = [];
         for (const parentEl of selectorChildren) {
             const validChildrenEls = [...parentEl.children].filter((el) => !isIgnored(el));

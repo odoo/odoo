@@ -1,14 +1,16 @@
 import { render } from "@web/owl2/utils";
 import { expect, test } from "@odoo/hoot";
-import { queryAllTexts } from "@odoo/hoot-dom";
+import { queryAllTexts, waitFor } from "@odoo/hoot-dom";
 import { animationFrame, mockFetch, runAllTimers } from "@odoo/hoot-mock";
-import { Component, onMounted, useProps, xml } from "@odoo/owl";
+import { Component, onMounted, xml } from "@odoo/owl";
 import {
     contains,
     defineActions,
+    defineMenus,
     defineModels,
     fields,
     getService,
+    makeServerError,
     models,
     mountWithCleanup,
     onRpc,
@@ -66,7 +68,6 @@ test("error in a client action (at rendering)", async () => {
     expect.assertions(9);
     class Boom extends Component {
         static template = xml`<div><t t-out="this.a.b.c"/></div>`;
-        props = useProps();
     }
     actionRegistry.add("Boom", Boom);
     onRpc("web_search_read", () => {
@@ -96,11 +97,9 @@ test("dialog opened while an action fails is not closed", async () => {
     class CustomDialog extends Component {
         static components = { Dialog };
         static template = xml`<Dialog title="'Access Error'">content</Dialog>`;
-        props = useProps();
     }
     class Boom extends Component {
         static template = xml`<div><t t-out="this.a.b.c"/></div>`;
-        props = useProps();
     }
     actionRegistry.add("Boom", Boom);
 
@@ -116,6 +115,36 @@ test("dialog opened while an action fails is not closed", async () => {
     expect(".o_kanban_view").toHaveCount(1);
 });
 
+test("server error on the first load of a lazy view opened from a menu", async () => {
+    expect.errors(1);
+    class Home extends Component {
+        static template = xml`<div class="o_home">Home</div>`;
+    }
+    actionRegistry.add("first_app", Home);
+    defineMenus([{ id: 1, name: "First App", actionID: "first_app" }]);
+    const def = Promise.withResolvers();
+    onRpc("web_search_read", async () => {
+        await def.promise;
+        throw makeServerError({ message: "Oups" });
+    });
+
+    await mountWithCleanup(WebClient);
+    await waitFor(".o_home");
+
+    await getService("action").doAction(1, { clearBreadcrumbs: true });
+    expect(".o_kanban_view").toHaveCount(1);
+    expect(".o_home").toHaveCount(0);
+
+    def.resolve();
+    await waitFor(".o_error_dialog");
+    await runAllTimers();
+    await animationFrame();
+    expect(".o_error_dialog").toHaveCount(1);
+    expect(".o_kanban_view").toHaveCount(1);
+    expect(".o_home").toHaveCount(0);
+    expect.verifyErrors(["Oups"]);
+});
+
 test("error in a client action (after the first rendering)", async () => {
     expect.errors(1);
 
@@ -125,7 +154,6 @@ test("error in a client action (after the first rendering)", async () => {
                 <t t-if="this.boom" t-out="this.a.b.c"/>
                 <button t-else="" class="my_button" t-on-click="this.onClick">Click Me</button>
             </div>`;
-        props = useProps();
         setup() {
             this.boom = false;
         }

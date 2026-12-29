@@ -2,12 +2,10 @@ import { Activity } from "@mail/core/web/activity";
 import { formatList } from "@web/core/l10n/utils";
 import { patch } from "@web/core/utils/patch";
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 
 patch(Activity.prototype, {
     setup() {
         super.setup();
-        this.orm = useService("orm");
         this.isToday = (datetime) => {
             if (!datetime) {
                 return false;
@@ -21,11 +19,8 @@ patch(Activity.prototype, {
         }
         return formatList(this.meeting.partner_ids.map((p) => p.name));
     },
-    get dateFormat() {
-        return luxon.DateTime.DATE_FULL;
-    },
     get meeting() {
-        return this.activity().calendar_event_id;
+        return this.props.activity().calendar_event_id;
     },
     get timeFormat() {
         return luxon.DateTime.TIME_SIMPLE;
@@ -39,6 +34,6 @@ patch(Activity.prototype, {
             : this.attendeeNames;
     },
     onClickReschedule() {
-        this.activity().rescheduleMeeting();
+        this.props.activity().rescheduleMeeting();
     },
 });

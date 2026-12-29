@@ -3,6 +3,7 @@ import { setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { prepareRoundingVals, getSingleProductOrder } from "../accounting/utils";
 import { imageDataUri } from "@point_of_sale/utils";
+import { renderToElement } from "@web/core/utils/render";
 import {
     renameProduct,
     setProductPrice,
@@ -51,6 +52,8 @@ test("ticket data renders totals, cashier, payments, order lines and qr code for
                 css: "tbody[name='company_info']",
                 text: "Hoot",
             },
+            { css: "tr[name='taxes_line']", text: "on $ 300.00" },
+            { css: "tr", text: "Base", negation: true },
         ],
     });
 });
@@ -93,11 +96,36 @@ test("ticket data renders tip lines and line css rules", async () => {
             {
                 name: "Tips",
                 quantity: "1",
-                price_unit: "1.00",
                 line_price: "1.00",
             },
         ],
     });
+});
+
+test("ticket data shows the unit price on combos, not on their items", async () => {
+    const store = await setupPosEnv();
+    const order = store.addNewOrder();
+    const comboLine = await store.addLineToOrder(
+        {
+            product_tmpl_id: store.models["product.template"].get(7),
+            payload: [
+                [{ combo_item_id: store.models["product.combo.item"].get(1), qty: 1 }],
+                [{ combo_item_id: store.models["product.combo.item"].get(3), qty: 1 }],
+            ],
+            qty: 2,
+        },
+        order
+    );
+
+    const { data, ticket } = renderReceipt(store, order);
+    const unitPrices = [...ticket.querySelectorAll("[name='standard-unit-price']")];
+    expect(data.lines).toHaveLength(1 + comboLine.combo_line_ids.length);
+    expect(unitPrices).toHaveLength(1);
+    expect(unitPrices[0].textContent).toInclude("375.00"); // Combo items 100 + 200, taxed 25%
+    // Each combo choice is printed on its own line, its quantity next to its name
+    expect([...ticket.querySelectorAll(".combo-child-qty")].map((el) => el.textContent)).toEqual(
+        comboLine.combo_line_ids.map((child) => `${child.qty} ${child.full_product_name}`)
+    );
 });
 
 test("ticket data does not render internal notes", async () => {
@@ -199,7 +227,71 @@ test("ticket data renders receipt change on overpayment", async () => {
     expectTicketData(ticket, {
         total_amount: "$ 115.00",
         is_change: true,
-        change_amount: "-5",
+        change_amount: "$ 5.00",
+    });
+});
+
+test("ticket data renders the change once and formatted for a synced order", async () => {
+    const store = await setupPosEnv();
+    const order = store.addNewOrder();
+    const product = store.models["product.template"].get(5);
+    const cashPm = store.models["pos.payment.method"].get(1);
+
+    await store.addLineToOrder({ product_tmpl_id: product, qty: 1 }, order);
+    addPayment(order, cashPm, 120.0);
+    const changeLine = addPayment(order, cashPm, -5.0);
+    changeLine.is_change = true;
+    order.setOrderPrices();
+    order.amount_return = 5.0; // recomputed by the server on sync
+    order.state = "paid";
+
+    const { ticket } = renderReceipt(store, order);
+    expectTicketData(ticket, {
+        total_amount: "$ 115.00",
+        payment_lines: [{ name: cashPm.name, amount: "120.00" }],
+        change_amount: "$ 5.00",
+    });
+});
+
+test("ticket data renders no change for a synced cash refund", async () => {
+    const store = await setupPosEnv();
+    const order = store.addNewOrder();
+    const product = store.models["product.template"].get(5);
+    const cashPm = store.models["pos.payment.method"].get(1);
+
+    await store.addLineToOrder({ product_tmpl_id: product, qty: -1 }, order);
+    addPayment(order, cashPm, -115.0);
+    order.setOrderPrices();
+    order.amount_return = 115.0; // recomputed by the server on sync
+    order.state = "paid";
+
+    const { ticket } = renderReceipt(store, order);
+    expectTicketData(ticket, {
+        total_amount: "$ -115.00",
+        payment_lines: [{ name: cashPm.name, amount: "-115.00" }],
+        is_change: false,
+    });
+});
+
+test("ticket data renders foreign currency change when payment is in different currency", async () => {
+    const store = await setupPosEnv();
+    const order = store.addNewOrder();
+    const product = store.models["product.template"].get(5);
+    const cashPm = store.models["pos.payment.method"].get(1);
+    const eurCurrency = store.models["res.currency"].get(125);
+
+    await store.addLineToOrder({ product_tmpl_id: product, qty: 1 }, order);
+    const paymentLine = addPayment(order, cashPm, 120.0);
+    paymentLine.foreign_currency_id = eurCurrency;
+    order.setOrderPrices();
+
+    const { data, ticket } = renderReceipt(store, order);
+    expect(data.order.amount_return).toBe("$\u00a0-5.00");
+    expect(data.order.amount_return_currency).toBe("-4.35\u00a0€");
+    expectTicketData(ticket, {
+        total_amount: "$ 115.00",
+        is_change: true,
+        change_amount: "4.35 €",
     });
 });
 
@@ -755,4 +847,30 @@ test("test_printed_receipt_tour: basic receipt hides totals and prices", async (
     expect(Boolean(ticket.querySelector('div[name="prices"]'))).toBe(false);
     expect(Boolean(ticket.querySelector(".price-incl"))).toBe(false);
     expect(Boolean(ticket.querySelector(".price-unit"))).toBe(false);
+});
+
+test("bill renders an order qr code only for unpaid orders when bill printing is enabled", async () => {
+    const store = await setupPosEnv();
+    const order = store.addNewOrder();
+    const product = store.models["product.template"].get(5);
+    await store.addLineToOrder({ product_tmpl_id: product, qty: 1 }, order);
+
+    const render = (iface_printbill) => {
+        store.config.iface_printbill = iface_printbill;
+        const data = store.ticketPrinter.getOrderReceiptData(order);
+        return { data, ticket: renderToElement("point_of_sale.pos_order_receipt", data) };
+    };
+
+    let { data, ticket } = render(true);
+    expect(Boolean(data.image.order_qr_code)).toBe(true);
+    expect(Boolean(ticket.querySelector(".order-qr-code"))).toBe(true);
+
+    ({ data, ticket } = render(false));
+    expect(data.image.order_qr_code).toBe(false);
+    expect(Boolean(ticket.querySelector(".order-qr-code"))).toBe(false);
+
+    order.state = "paid";
+    ({ data, ticket } = render(true));
+    expect(data.image.order_qr_code).toBe(false);
+    expect(Boolean(ticket.querySelector(".order-qr-code"))).toBe(false);
 });

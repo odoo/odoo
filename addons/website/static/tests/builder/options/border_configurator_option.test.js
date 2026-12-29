@@ -1,9 +1,11 @@
+import { addBuilderAction, addBuilderOption } from "@html_builder/../tests/helpers";
+import { BuilderAction } from "@html_builder/core/builder_action";
 import { BorderConfigurator } from "@html_builder/plugins/border_configurator_option";
-import { addBuilderOption } from "@html_builder/../tests/helpers";
-import { expect, test } from "@odoo/hoot";
+import { advanceTime, expect, test } from "@odoo/hoot";
 import { waitFor, waitForNone, click, queryOne } from "@odoo/hoot-dom";
 import { xml } from "@odoo/owl";
-import { contains, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { contains } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 import {
     defineWebsiteModels,
     setupWebsiteBuilder,
@@ -13,7 +15,7 @@ defineWebsiteModels();
 
 test("empty border input is treated as 0", async () => {
     let expectBorder = false;
-    patchWithCleanup(BorderConfigurator.prototype, {
+    patch(BorderConfigurator.prototype, {
         hasBorder(editingElement) {
             const styleActionValue = this.env.editor.shared.builderActions
                 .getAction("styleAction")
@@ -37,7 +39,7 @@ test("empty border input is treated as 0", async () => {
     await setupWebsiteBuilder(`<section class="test-options-target">Bordered block</section>`, {
         loadIframeBundles: true,
     });
-    const borderOptionInputSelector = ".options-container [data-label=Border] input";
+    const borderOptionInputSelector = ".o_hb_options_container [data-label=Border] input";
 
     expectBorder = false;
     await contains(":iframe section").click();
@@ -68,13 +70,13 @@ test("hasBorder is true when multiple-value border starts by 0", async () => {
         loadIframeBundles: true,
     });
     await contains(":iframe section").click();
-    await waitFor(".options-container [data-label=Border]");
-    expect(".options-container [data-label=Border] input").toHaveValue("0");
-    expect(".options-container [data-label=Border] .o_we_color_preview").not.toHaveCount();
-    await contains(".options-container [data-label=Border] input").edit("0 3 4 4", {
+    await waitFor(".o_hb_options_container [data-label=Border]");
+    expect(".o_hb_options_container [data-label=Border] input").toHaveValue("0");
+    expect(".o_hb_options_container [data-label=Border] .o_we_color_preview").not.toHaveCount();
+    await contains(".o_hb_options_container [data-label=Border] input").edit("0 3 4 4", {
         confirm: "enter",
     });
-    expect(".options-container [data-label=Border] .o_we_color_preview").toBeVisible();
+    expect(".o_hb_options_container [data-label=Border] .o_we_color_preview").toBeVisible();
     expect(":iframe section").toHaveStyle({
         "border-top-width": "0px",
         "border-right-width": "3px",
@@ -103,7 +105,7 @@ test("Elements with withBSClass = false don't reset their style when width is ch
 
     // click on separator
     await click(queryOne(":iframe .s_hr"));
-    await waitFor(".we-bg-options-container");
+    await waitFor(".o_hb_bg_options_container");
 
     // set color to white
     await click(queryOne("[data-label='Border'] .o_we_color_preview"));
@@ -112,8 +114,8 @@ test("Elements with withBSClass = false don't reset their style when width is ch
     await waitForNone(".o_popover");
 
     // set style to dotted
-    await click(queryOne("[data-label='Border'] .o-hb-select-toggle"));
-    await waitFor("[data-label='Border'] .o-hb-select-toggle.show", { timeout: 500 });
+    await click(queryOne("[data-label='Border'] .o_hb_select_toggle"));
+    await waitFor("[data-label='Border'] .o_hb_select_toggle.show", { timeout: 500 });
     await click(queryOne(".o_popover [data-action-value='dotted']"));
 
     // edit width and check that color and style have been kept
@@ -121,4 +123,60 @@ test("Elements with withBSClass = false don't reset their style when width is ch
     expect(":iframe .s_hr hr").toHaveStyle({
         "border-top": "10px dotted rgb(255, 255, 255)",
     });
+});
+test("Up and down arrows update the radius when withRadiusPresets=false", async () => {
+    addBuilderOption({
+        selector: ".test-options-target",
+        template: xml`<BorderConfigurator label="'Border'" withRoundCorner="true" withRadiusPresets="false"/>`,
+    });
+    await setupWebsiteBuilder(`<section class="test-options-target">Bordered block</section>`);
+    await contains(":iframe section").click();
+    await waitFor(".o_hb_options_container [data-label='Round Corners']");
+    expect(".o_hb_options_container [data-label='Round Corners'] input").toHaveValue("0");
+    function expectRadiusValue(value) {
+        expect(".o_hb_options_container [data-label='Round Corners'] input").toHaveValue(value);
+        expect(":iframe section").toHaveStyle({
+            "--box-border-top-left-radius": `${value}px`,
+            "--box-border-top-right-radius": `${value}px`,
+            "--box-border-bottom-left-radius": `${value}px`,
+            "--box-border-bottom-right-radius": `${value}px`,
+        });
+    }
+    await contains(".o_hb_options_container [data-label='Round Corners'] input").press("ArrowUp");
+    await advanceTime(750);
+    expectRadiusValue("1");
+    await contains(".o_hb_options_container [data-label='Round Corners'] input").press("ArrowDown");
+    await advanceTime(750);
+    expectRadiusValue("0");
+});
+test("Up and down arrows update the radius with a custom action", async () => {
+    addBuilderOption({
+        selector: ".test-options-target",
+        template: xml`<BorderConfigurator label="'Border'" action="'customStyleAction'" withRoundCorner="true"/>`,
+    });
+    addBuilderAction({
+        CustomStyleAction: class extends BuilderAction {
+            static id = "customStyleAction";
+            getValue({ editingElement }) {
+                return editingElement.dataset.value;
+            }
+            apply({ editingElement, value }) {
+                editingElement.dataset.value = value;
+            }
+        },
+    });
+    await setupWebsiteBuilder(`<section class="test-options-target">Bordered block</section>`);
+    await contains(":iframe section").click();
+    await waitFor(".o_hb_options_container [data-label='Round Corners']");
+    expect(".o_hb_options_container [data-label='Round Corners'] input").toHaveValue("0");
+    function expectRadiusValue(value) {
+        expect(".o_hb_options_container [data-label='Round Corners'] input").toHaveValue(value);
+        expect(":iframe section").toHaveAttribute("data-value", `${value}px`);
+    }
+    await contains(".o_hb_options_container [data-label='Round Corners'] input").press("ArrowUp");
+    await advanceTime(750);
+    expectRadiusValue("1");
+    await contains(".o_hb_options_container [data-label='Round Corners'] input").press("ArrowDown");
+    await advanceTime(750);
+    expectRadiusValue("0");
 });

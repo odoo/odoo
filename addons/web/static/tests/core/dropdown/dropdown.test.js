@@ -31,6 +31,7 @@ import { Dialog } from "@web/core/dialog/dialog";
 import { DropdownPopover } from "@web/core/dropdown/_behaviours/dropdown_popover";
 import { CheckboxItem } from "@web/core/dropdown/checkbox_item";
 import { Dropdown } from "@web/core/dropdown/dropdown";
+import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { useActiveElement } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
@@ -151,6 +152,42 @@ test("can be toggled", async () => {
     expect(DROPDOWN_TOGGLE).toHaveAttribute("aria-expanded", "false");
 });
 
+test("toggler references its menu", async () => {
+    await mountWithCleanup(SimpleDropdown);
+    expect(DROPDOWN_TOGGLE).toHaveAttribute("aria-haspopup", "menu");
+    expect(DROPDOWN_TOGGLE).not.toHaveAttribute("aria-controls");
+
+    await click(DROPDOWN_TOGGLE);
+    await animationFrame();
+    const menuId = queryOne(DROPDOWN_MENU).id;
+    expect(menuId).not.toBe("");
+    expect(DROPDOWN_TOGGLE).toHaveAttribute("aria-controls", menuId);
+
+    if (isSmall()) {
+        await click(".o_bottom_sheet_handle_bar");
+    } else {
+        await click(DROPDOWN_TOGGLE);
+    }
+    await animationFrame();
+    expect(DROPDOWN_TOGGLE).not.toHaveAttribute("aria-controls");
+});
+
+test("toggler keeps its own aria-haspopup", async () => {
+    class Parent extends Component {
+        static components = { Dropdown, DropdownItem };
+        static template = xml`
+            <Dropdown>
+                <button aria-haspopup="listbox">Dropdown</button>
+                <t t-set-slot="content">
+                    <DropdownItem>Item A</DropdownItem>
+                </t>
+            </Dropdown>
+        `;
+    }
+    await mountWithCleanup(Parent);
+    expect(DROPDOWN_TOGGLE).toHaveAttribute("aria-haspopup", "listbox");
+});
+
 test("initial open state can be true", async () => {
     class Parent extends SimpleDropdown {
         setup() {
@@ -215,6 +252,62 @@ test("close on click outside an active element", async () => {
     }
     await animationFrame();
     expect(DROPDOWN_MENU).toHaveCount(0);
+});
+
+test.tags("desktop");
+test("keyboard navigation pauses while a child dialog is active", async () => {
+    class CustomDialog extends Component {
+        static components = { Dialog };
+        static template = xml`
+            <Dialog title="'Navigation test'">
+                <input class="dialog-input"/>
+                <button class="dialog-next">Next</button>
+            </Dialog>
+        `;
+    }
+
+    class ActiveElementDropdown extends Component {
+        static components = { Dropdown, DropdownItem };
+        static template = xml`
+            <div t-ref="this.activeRef">
+                <Dropdown>
+                    <button>Dropdown</button>
+                    <t t-set-slot="content">
+                        <button class="o-navigable open-dialog" t-on-click="this.openDialog">Open dialog</button>
+                        <DropdownItem class="'item-b'">Item B</DropdownItem>
+                    </t>
+                </Dropdown>
+            </div>
+        `;
+        activeRef = signal.ref();
+
+        setup() {
+            useActiveElement(this.activeRef);
+            this.dialog = useService("dialog");
+        }
+
+        openDialog() {
+            this.dialog.add(CustomDialog);
+        }
+    }
+
+    await mountWithCleanup(ActiveElementDropdown);
+    await contains(DROPDOWN_TOGGLE).click();
+    await contains(".open-dialog").click();
+    expect(DROPDOWN_MENU).toHaveCount(1);
+    await contains(".dialog-input").focus();
+    await press("Tab");
+    await animationFrame();
+    expect(".dialog-next").toBeFocused();
+    expect(DROPDOWN_MENU).toHaveCount(1);
+
+    await click(".modal-dialog .btn-close");
+    await animationFrame();
+    expect(".modal-dialog").toHaveCount(0);
+    expect(".open-dialog").toBeFocused();
+    await press("ArrowDown");
+    await animationFrame();
+    expect(".item-b").toBeFocused();
 });
 
 test("close on click outside when the opening active element was removed", async () => {
@@ -682,6 +775,32 @@ test("tooltip on toggler", async () => {
     expect(".o-tooltip").toHaveText("My tooltip");
 });
 
+test.tags("mobile");
+test("tooltip on toggler isn't shown after closing the bottom sheet", async () => {
+    class Parent extends Component {
+        static components = { Dropdown };
+        static template = xml`
+                <Dropdown>
+                    <button data-tooltip="My tooltip">Dropdown toggler</button>
+                    <t t-set-slot="content">
+                        Hello
+                    </t>
+                </Dropdown>
+            `;
+    }
+
+    await mountWithCleanup(Parent);
+    await click(DROPDOWN_TOGGLE);
+    await animationFrame();
+    expect(".o_bottom_sheet").toHaveCount(1);
+
+    await click(".o_bottom_sheet_backdrop");
+    await runAllTimers();
+    expect(".o_bottom_sheet").toHaveCount(0);
+    expect(DROPDOWN_TOGGLE).not.toBeFocused({ message: "the toggler isn't refocused" });
+    expect(".o-tooltip").toHaveCount(0);
+});
+
 test("date picker inside does not close when a click occurs in date picker", async () => {
     class Parent extends Component {
         static components = { DateTimeInput, Dropdown };
@@ -745,6 +864,30 @@ test("onOpened callback props called after the menu has been mounted", async () 
     await animationFrame();
 
     expect.verifySteps(["onOpened"]);
+});
+
+test("clicking outside closes the dropdown state once", async () => {
+    class Parent extends SimpleDropdown {
+        setup() {
+            this.dropdownProps = {
+                state: useDropdownState({ onClose: () => expect.step("close") }),
+            };
+        }
+    }
+    await mountWithCleanup(Parent);
+
+    await click(DROPDOWN_TOGGLE);
+    await animationFrame();
+    expect(DROPDOWN_MENU).toHaveCount(1);
+
+    if (isSmall()) {
+        await click(".o_bottom_sheet_backdrop");
+    } else {
+        await click("div.outside");
+    }
+    await animationFrame();
+    expect(DROPDOWN_MENU).toHaveCount(0);
+    expect.verifySteps(["close"]);
 });
 
 test("dropdown button can be disabled", async () => {
@@ -867,7 +1010,7 @@ test("don't close parent dropdown when clicking in a child active element", asyn
     expect(DROPDOWN_MENU).toHaveCount(1);
 
     if (isSmall()) {
-        await click(".modal-dialog [data-icon='west']");
+        await click(".modal-dialog [data-icon='arrow_back']");
     } else {
         await click(".modal-dialog .btn-close");
     }
@@ -1122,6 +1265,36 @@ test("multi-level dropdown: parent closing modes on item selection", async () =>
     await click(".item4");
     await animationFrame();
     expect(DROPDOWN_MENU).toHaveCount(0);
+});
+
+test("multi-level dropdown: closing all parents stops at a dropdown not closing its parents", async () => {
+    class Parent extends Component {
+        static components = { Dropdown, DropdownItem };
+        static template = xml`
+            <Dropdown>
+                <button class="dropdown-a">Dropdown A</button>
+                <t t-set-slot="content">
+                    <Dropdown closeParents="false">
+                        <button class="dropdown-b">Dropdown B</button>
+                        <t t-set-slot="content">
+                            <DropdownItem class="'item'" closingMode="'all'">Item</DropdownItem>
+                        </t>
+                    </Dropdown>
+                </t>
+            </Dropdown>
+        `;
+    }
+    await mountWithCleanup(Parent);
+    await click(".dropdown-a");
+    await animationFrame();
+    await click(".dropdown-b");
+    await animationFrame();
+    expect(DROPDOWN_MENU).toHaveCount(2);
+
+    await click(".item");
+    await animationFrame();
+    expect(DROPDOWN_MENU).toHaveCount(1);
+    expect(".dropdown-b").toBeVisible();
 });
 
 test("multi-level dropdown: recursive template can be rendered", async () => {
@@ -1402,6 +1575,7 @@ test("multi-level dropdown: submenu keeps position when patched", async () => {
 
     patchWithCleanup(DropdownPopover.prototype, {
         setup() {
+            super.setup(...arguments);
             let previousMenuRect;
             onPatched(() => {
                 expect.step(`submenu dropdown patched`);
@@ -1505,6 +1679,41 @@ test("multi-level dropdown: mouseentering a dropdown item should close any subdr
     expect(DROPDOWN_MENU).toHaveCount(1, {
         message: "only 1st menu is opened",
     });
+});
+
+test.tags("desktop");
+test("multi-level dropdown: a dropdown in the toggler of another one is not its submenu", async () => {
+    class Parent extends Component {
+        static components = { Dropdown, DropdownItem };
+        static template = xml`
+            <Dropdown>
+                <div class="outer d-inline-flex align-items-center gap-2 p-2 border">
+                    Outer
+                    <Dropdown>
+                        <button class="inner">Inner</button>
+                        <t t-set-slot="content">
+                            <DropdownItem class="'inner-item'">Inner Item</DropdownItem>
+                        </t>
+                    </Dropdown>
+                </div>
+                <t t-set-slot="content">
+                    <DropdownItem class="'outer-item'">Outer Item</DropdownItem>
+                </t>
+            </Dropdown>
+        `;
+    }
+    await mountWithCleanup(Parent);
+    expect(".inner").not.toHaveClass("o-dropdown--has-parent");
+
+    await hover(".inner");
+    await animationFrame();
+    expect(DROPDOWN_MENU).toHaveCount(0);
+
+    await click(".inner");
+    await animationFrame();
+    expect(DROPDOWN_MENU).toHaveCount(1);
+    expect(DROPDOWN_MENU).not.toHaveClass("o-dropdown--menu-submenu");
+    expect(".inner-item").toHaveCount(1);
 });
 
 test.tags("desktop");

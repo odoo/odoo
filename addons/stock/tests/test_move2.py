@@ -287,9 +287,10 @@ class TestPickShip(TestStockCommon):
         # return a part of what we've done
         return_pick = picking_pick._create_return()
         return_pick.move_ids[0].product_uom_qty = 2.0
-        return_pick._action_done()
-        # the client picking should not be assigned anymore, as we returned partially what we took
-        self.assertEqual(picking_client.state, 'confirmed')
+        return_pick.button_validate()
+        # the client move only loses the quantity that was returned
+        self.assertEqual(picking_client.move_ids.quantity, 8.0)
+        self.assertEqual(return_pick.move_ids.quantity, 2.0)
 
     def test_mto_moves_extra_qty(self):
         """ Ensure that a move in MTO will support an extra quantity. The extra
@@ -330,6 +331,7 @@ class TestPickShip(TestStockCommon):
         # return more than we've done
         return_pick = picking_pick._create_return()
         return_pick.move_ids[0].product_uom_qty = 12.0
+        picking_client.do_unreserve()
         return_pick.action_assign()
 
         # Verify the extra move has been merged with the original move
@@ -2276,11 +2278,6 @@ class TestSinglePicking(TestStockCommon):
         to define the `location_dest_id`.
         """
         partner = self.env['res.partner'].sudo().create({'name': 'Partner'})
-        shelf_location = self.env['stock.location'].create({
-            'name': 'shelf1',
-            'usage': 'internal',
-            'location_id': self.stock_location.id,
-        })
 
         # We need to activate multi-locations to use putaway rules.
         grp_multi_loc = self.env.ref('stock.group_stock_multi_locations')
@@ -2288,7 +2285,7 @@ class TestSinglePicking(TestStockCommon):
         putaway_product = self.env['stock.putaway.rule'].create({
             'product_id': self.productA.id,
             'location_in_id': self.stock_location.id,
-            'location_out_id': shelf_location.id,
+            'location_out_id': self.shelf_1.id,
         })
         # Changes config of receipt type to allow to edit move lines directly.
         receipt_form = Form(self.env['stock.picking'], view='stock.view_picking_form')
@@ -2306,7 +2303,20 @@ class TestSinglePicking(TestStockCommon):
         # Checks receipt has still its destination location and checks its move
         # line took the one from the putaway rule.
         self.assertEqual(receipt.location_dest_id.id, self.stock_location.id)
-        self.assertEqual(receipt.move_line_ids.location_dest_id.id, shelf_location.id)
+        self.assertEqual(receipt.move_line_ids.location_dest_id.id, self.shelf_1.id)
+
+        # Without putaway rule: extra SML must follow last existing line's destination
+        putaway_product.active = False
+        existing_smls = receipt.move_line_ids
+        existing_smls.location_dest_id = self.shelf_2
+        receipt.move_ids._set_quantity_done(2)
+        self.assertEqual((receipt.move_line_ids - existing_smls).location_dest_id, self.shelf_2)
+
+        # With putaway rule active: extra SML must land on shelf via putaway
+        putaway_product.active = True
+        existing_smls = receipt.move_line_ids
+        receipt.move_ids._set_quantity_done(3)
+        self.assertEqual((receipt.move_line_ids - existing_smls).location_dest_id, self.shelf_1)
 
     def test_cancel_plan_transfer(self):
         """ Test canceling plan transfer """
@@ -3359,6 +3369,59 @@ class TestRoutes(TestStockCommon):
         ship = pick.move_ids.move_dest_ids.picking_id
         self.assertEqual(ship.location_dest_id, final_location)
         self.assertEqual(ship.move_ids.location_dest_id, final_location)
+
+    def test_push_rule_moves_source_location(self):
+        """
+        Check that the source location on pushed moves is accurately set to be the
+        rule.location_src_id if it's a child of the old_move.location_dest_id
+        """
+        warehouse = self.warehouse_1
+        warehouse.reception_steps = 'two_steps'
+        input_subloc = self.env['stock.location'].create({
+            'name': 'Sublocation',
+            'location_id': warehouse.wh_input_stock_loc_id.id,
+        })
+        self.env['stock.rule'].create({
+            'name': 'Input/Sub -> Scrap',
+            'location_src_id': input_subloc.id,
+            'location_dest_id': self.scrap_location.id,
+            'route_id': warehouse.reception_route_id.id,
+            'company_id': self.env.company.id,
+            'picking_type_id': self.picking_type_in.id,
+            'action': 'push',
+            'auto': 'manual',
+        })
+
+        move = self.env['stock.move'].create({
+            'location_id': self.supplier_location.id,
+            'location_dest_id': warehouse.wh_input_stock_loc_id.id,
+            'picking_type_id': self.picking_type_in.id,
+            'product_id': self.product1.id,
+            'uom_id': self.uom_unit.id,
+            'product_uom_qty': 2.0,
+            'move_line_ids': [
+                Command.create({
+                    'location_dest_id': input_subloc.id,
+                    'quantity': 1.0,
+                }),
+                Command.create({
+                    'location_dest_id': warehouse.wh_input_stock_loc_id.id,
+                    'quantity': 1.0,
+                }),
+            ],
+        })
+        move.picked = True
+        move._action_done()
+
+        self.assertEqual(len(move.move_dest_ids), 2)
+        push_move_a, push_move_b = move.move_dest_ids
+        self.assertEqual(push_move_a.location_id, input_subloc)
+        self.assertEqual(push_move_b.location_id, warehouse.wh_input_stock_loc_id)
+        self.assertEqual(push_move_a.location_dest_id, self.scrap_location)
+        self.assertEqual(push_move_b.location_dest_id, self.stock_location)
+        self.assertNotEqual(push_move_a.picking_id, push_move_b.picking_id)
+        self.assertEqual(push_move_a.picking_id.location_id, input_subloc)
+        self.assertEqual(push_move_b.picking_id.location_id, warehouse.wh_input_stock_loc_id)
 
 
 class TestAutoAssign(TestStockCommon):

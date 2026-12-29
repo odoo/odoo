@@ -1,10 +1,10 @@
-import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
 import { Plugin } from "@html_editor/plugin";
 import { removeClass, removeStyle } from "@html_editor/utils/dom";
 import { isTextNode } from "@html_editor/utils/dom_info";
 import { closestElement, descendants } from "@html_editor/utils/dom_traversal";
 import { nodeSize } from "@html_editor/utils/position";
 import { withSequence } from "@html_editor/utils/resource";
+import { usePopupAriaLink } from "@html_editor/toolbar_dropdown_hook";
 import { Component, proxy, signal, xml, useProps, t } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
@@ -16,7 +16,7 @@ import { StackingComponent, useStackingComponentState } from "./stacking_compone
 
 export class HighlightPlugin extends Plugin {
     static id = "highlight";
-    static dependencies = ["history", "selection", "split", "format", "edit_interaction"];
+    static dependencies = ["dom", "history", "selection", "split", "format", "edit_interaction"];
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         format_specs: [
@@ -54,7 +54,9 @@ export class HighlightPlugin extends Plugin {
                 },
             },
         ],
-        toolbar_groups: [withSequence(50, { id: "websiteDecoration" })],
+        toolbar_groups: [
+            withSequence(50, { id: "websiteDecoration", description: _t("Text effects") }),
+        ],
         toolbar_items: [
             {
                 id: "highlight",
@@ -75,17 +77,16 @@ export class HighlightPlugin extends Plugin {
                         getMaxFontSize: this.getMaxFontSize.bind(this),
                     },
                     onClick: this.completeHighlightSelection.bind(this),
+                    setTransparentSelection: (isTransparent) =>
+                        this.editable.classList.toggle("o_transparent_selection", isTransparent),
                 },
-                isAvailable: isHtmlContentSupported,
+                isAvailable: this.dependencies.dom.supportsHtmlContent,
             },
         ],
-        toolbar_namespace_providers: [
-            withSequence(
-                90,
-                (targetedNodes, editableSelection) =>
-                    closestElement(editableSelection.anchorNode, ".o_text_highlight") && "compact"
-            ),
-        ],
+        properties: withSequence(20, {
+            predicate: (node) => closestElement(node, ".o_text_highlight"),
+            toolbar: "compact",
+        }),
         normalize_processors: withSequence(0, (root) => {
             for (const node of root.querySelectorAll(".o_text_highlight")) {
                 // Signal to the interaction that there is (maybe) a new element
@@ -292,18 +293,23 @@ class HighlightToolbarButton extends Component {
         isDisabled: t.boolean(),
         highlightConfiguratorProps: t.object(),
         onClick: t.function(),
+        setTransparentSelection: t.function(),
         title: t.string(),
         getSelection: t.function(),
     });
     static template = xml`
-        <button t-ref="this.root" t-attf-class="btn btn-light o-select-highlight {{this.highlightState.highlightId ? 'active' : ''}}" t-on-click="this.openHighlightConfigurator" t-att-title="this.props.title">
-            <i class="oi oi-fw py-1" data-icon="stylus_laser_pointer"/>
+        <button type="button" t-ref="this.root" t-attf-class="btn btn-light o_hb_select_highlight {{this.highlightState.highlightId ? 'active' : ''}}" t-on-click="this.openHighlightConfigurator" t-att-title="this.props.title" t-att-aria-label="this.props.title"
+                aria-haspopup="dialog" t-att-aria-expanded="this.state.isOpen ? 'true' : 'false'"
+                t-att-aria-controls="this.state.isOpen ? this.configuratorId : false">
+            <i class="oi oi-fw py-1" data-icon="stylus_laser_pointer" role="img" aria-hidden="true"/>
         </button>
     `;
     root = signal.ref();
+    configuratorRef = signal.ref();
 
     setup() {
         this.highlightState = proxy(this.props.highlightConfiguratorProps.getHighlightState());
+        this.state = proxy({ isOpen: false });
         this.componentStack = useStackingComponentState();
         this.componentStack.push(HighlightConfigurator, {
             componentStack: this.componentStack,
@@ -311,19 +317,30 @@ class HighlightToolbarButton extends Component {
         });
         this.configuratorPopover = usePopover(StackingComponent, {
             onClose: () => {
+                this.state.isOpen = false;
+                this.props.setTransparentSelection(false);
                 while (this.componentStack.stack.length > 1) {
                     this.componentStack.pop();
                 }
             },
+            ref: this.configuratorRef,
+            role: "dialog",
             withScope: true,
         });
+        this.configuratorId = usePopupAriaLink(
+            this.root,
+            this.configuratorRef,
+            "o_highlight_configurator_"
+        );
     }
     openHighlightConfigurator() {
         this.props.onClick();
+        this.props.setTransparentSelection(true);
         this.configuratorPopover.open(this.root(), {
             stackState: this.componentStack,
-            style: "max-height: 300px; width: 262px",
+            style: "max-height: 320px; width: 250px",
             class: "d-flex flex-column p-2",
         });
+        this.state.isOpen = true;
     }
 }

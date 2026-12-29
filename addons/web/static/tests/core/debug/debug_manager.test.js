@@ -1,14 +1,17 @@
-import { beforeEach, describe, expect, test } from "@odoo/hoot";
 import {
+    animationFrame,
+    beforeEach,
     click,
+    describe,
+    expect,
     queryAll,
     queryAllProperties,
     queryAllTexts,
     queryOne,
     queryText,
-} from "@odoo/hoot-dom";
-import { animationFrame } from "@odoo/hoot-mock";
-import { Component, useProps, xml } from "@odoo/owl";
+    test,
+} from "@odoo/hoot";
+import { Component, xml } from "@odoo/owl";
 import {
     assignDialogTestEnv,
     clearRegistry,
@@ -24,12 +27,18 @@ import {
     serverState,
     webModels,
 } from "@web/../tests/web_test_helpers";
-import { browser } from "@web/core/browser/browser";
+import { location } from "@web/core/browser/browser";
 import { useDebugCategory, useOwnDebugContext } from "@web/core/debug/debug_context";
 import { DebugMenu } from "@web/core/debug/debug_menu";
-import { becomeSuperuser, regenerateAssets } from "@web/core/debug/debug_menu_items";
+import {
+    becomeSuperuser,
+    regenerateAssets,
+    toggleRPCCache,
+} from "@web/core/debug/debug_menu_items";
+import { isRPCCacheDisabled } from "@web/core/network/rpc_cache";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
+import { redirect } from "@web/core/utils/urls";
 import { ActionDialog } from "@web/webclient/actions/action_dialog";
 import { openViewItem } from "@web/webclient/debug/debug_items";
 import { WebClient } from "@web/webclient/webclient";
@@ -37,7 +46,6 @@ import { WebClient } from "@web/webclient/webclient";
 class DebugMenuParent extends Component {
     static template = xml`<DebugMenu/>`;
     static components = { DebugMenu };
-    props = useProps();
     setup() {
         useOwnDebugContext({ categories: ["default", "custom"] });
     }
@@ -51,8 +59,6 @@ onRpc("ir.attachment", "regenerate_assets_bundles", () => {
     return true;
 });
 beforeEach(() => {
-    // Remove this service to clear the debug menu from anything else than what the test insert into
-    registry.category("services").remove("profiling");
     clearRegistry(debugRegistry.category("default"));
     clearRegistry(debugRegistry.category("custom"));
 });
@@ -201,7 +207,7 @@ describe("DebugMenu", () => {
     });
 
     test("can regenerate assets bundles", async () => {
-        patchWithCleanup(browser.location, {
+        patchWithCleanup(location, {
             reload: () => expect.step("reloadPage"),
         });
         debugRegistry.category("default").add("regenerateAssets", regenerateAssets);
@@ -213,6 +219,42 @@ describe("DebugMenu", () => {
         await click(item);
         await animationFrame();
         expect.verifySteps(["ir.attachment/regenerate_assets_bundles", "reloadPage"]);
+    });
+
+    test("can disable the rpc cache", async () => {
+        redirect("/odoo");
+        patchWithCleanup(location, {
+            reload: () => expect.step("reloadPage"),
+        });
+        debugRegistry.category("default").add("toggleRPCCache", toggleRPCCache);
+        await mountWithCleanup(DebugMenuParent);
+        await contains("button.dropdown-toggle").click();
+        const item = queryOne(".dropdown-menu .dropdown-item");
+        expect(item).toHaveText("Disable RPC Cache");
+        expect(isRPCCacheDisabled()).toBe(false);
+
+        await click(item);
+        await animationFrame();
+        expect(isRPCCacheDisabled()).toBe(true);
+        expect.verifySteps(["reloadPage"]);
+    });
+
+    test("can re-enable the rpc cache", async () => {
+        redirect("/odoo?cache=0");
+        patchWithCleanup(location, {
+            reload: () => expect.step("reloadPage"),
+        });
+        debugRegistry.category("default").add("toggleRPCCache", toggleRPCCache);
+        await mountWithCleanup(DebugMenuParent);
+        await contains("button.dropdown-toggle").click();
+        const item = queryOne(".dropdown-menu .dropdown-item");
+        expect(item).toHaveText("Enable RPC Cache");
+        expect(isRPCCacheDisabled()).toBe(true);
+
+        await click(item);
+        await animationFrame();
+        expect(isRPCCacheDisabled()).toBe(false);
+        expect.verifySteps(["reloadPage"]);
     });
 
     test("cannot acess the Become superuser menu if not admin", async () => {
@@ -296,6 +338,28 @@ describe("DebugMenu", () => {
         await animationFrame();
         expect(".o_breadcrumb .active").toHaveCount(1);
         expect(".o_breadcrumb .active").toHaveText("Partners");
+    });
+
+    test("can edit the banner and help views of a view", async () => {
+        serverState.debug = "1";
+
+        webModels.ResPartner._views.list = `<list banner_id="31" help_id="32"><field name="id"/></list>`;
+        webModels.IrUiView._records.push({ id: 31, name: "Banner View" });
+        webModels.IrUiView._views.form = `<form><field name="id"/></form>`;
+
+        defineWebModels();
+        await mountWithCleanup(WebClient);
+        await getService("action").doAction({
+            name: "Partners",
+            res_model: "res.partner",
+            type: "ir.actions.act_window",
+            views: [[false, "list"]],
+        });
+        await contains(".o_debug_manager button").click();
+        expect(".dropdown-menu .dropdown-item:contains('View: Help')").toHaveCount(1);
+        await contains(".dropdown-menu .dropdown-item:contains('View: Banner')").click();
+        expect(".o_breadcrumb .active").toHaveText("Banner View");
+        expect(".o_field_widget[name=id]").toHaveText("31");
     });
 
     test("can edit a search view", async () => {
@@ -394,6 +458,60 @@ describe("DebugMenu", () => {
         expect(".modal #formview_default_fields option").toHaveCount(2);
         expect(".modal #formview_default_fields option:nth-child(1)").toHaveText("");
         expect(".modal #formview_default_fields option:nth-child(2)").toHaveText("Name = p1");
+    });
+
+    test("set defaults: fields are sorted by label", async () => {
+        serverState.debug = "1";
+
+        class Partner extends models.Model {
+            _name = "partner";
+
+            zone = fields.Char({ string: "Zone" });
+            code = fields.Char({ string: "Code" });
+            reference = fields.Char({ string: "Reference" });
+            alias = fields.Char({ string: "Alias" });
+
+            _records = [{ id: 1, zone: "z", code: "c", reference: "r", alias: "a" }];
+
+            _views = {
+                "form,18": /* xml */ `
+                    <form>
+                        <field name="zone"/>
+                        <field name="code"/>
+                        <field name="reference"/>
+                        <field name="alias"/>
+                    </form>
+                `,
+            };
+        }
+
+        class IrUiView extends models.Model {
+            _name = "ir.ui.view";
+
+            name = fields.Char();
+            model = fields.Char();
+
+            _records = [{ id: 18 }];
+        }
+
+        defineModels([Partner, IrUiView]);
+        await mountWithCleanup(WebClient);
+        await getService("action").doAction({
+            name: "Partners",
+            res_model: "partner",
+            res_id: 1,
+            type: "ir.actions.act_window",
+            views: [[18, "form"]],
+        });
+        await contains(".o_debug_manager button").click();
+        await contains(".dropdown-menu .dropdown-item:contains('Set Default Values')").click();
+        expect(queryAllTexts(".modal #formview_default_fields option")).toEqual([
+            "",
+            "Alias = a",
+            "Code = c",
+            "Reference = r",
+            "Zone = z",
+        ]);
     });
 
     test("set defaults: click close", async () => {
@@ -565,11 +683,11 @@ describe("DebugMenu", () => {
             "Creation User:",
             "Some user",
             "Creation Date:",
-            "01/26/2023 15:12:10",
+            "01/26/2023 03:12:10 PM",
             "Latest Modification by:",
             "Another User",
             "Latest Modification Date:",
-            "01/26/2023 15:13:31",
+            "01/26/2023 03:13:31 PM",
         ]);
     });
 
@@ -748,19 +866,99 @@ describe("DebugMenu", () => {
 
         expect(queryAllTexts`.modal #formview_default_fields option`).toEqual([
             "",
-            "Foo = 121212121212121212121212121212121212121212121212121212121...",
             "Description = 121212121212121212121212121212121212121212121212121212121...",
+            "Foo = 121212121212121212121212121212121212121212121212121212121...",
         ]);
 
         expect(queryAllProperties(".modal #formview_default_fields option", "value")).toEqual([
             "",
-            "foo",
             "description",
+            "foo",
         ]);
 
         await contains(".modal #formview_default_fields").select("foo");
         await contains(".modal .modal-footer button:nth-child(2)").click();
         expect(".modal").toHaveCount(0);
         expect.verifySteps([["partner", "foo", fooValue, true, true, false]]);
+    });
+
+    test("set defaults: settings default value with date and datetime values", async () => {
+        serverState.debug = "1";
+
+        const dateValue = "2024-01-01 00:00:00";
+        const datetimeValue = "2024-01-01 12:34:56";
+        const argSteps = [];
+
+        onRpc("ir.default", "set", async (args) => {
+            argSteps.push(args.args);
+            return true;
+        });
+
+        class Partner extends models.Model {
+            _name = "partner";
+
+            dateField = fields.Date();
+            datetimeField = fields.Datetime();
+
+            _records = [
+                {
+                    id: 1,
+                    display_name: "p1",
+                    dateField: dateValue,
+                    datetimeField: datetimeValue,
+                },
+            ];
+
+            _views = {
+                form: `
+                    <form>
+                        <field name="dateField"/>
+                        <field name="datetimeField"/>
+                    </form>`,
+            };
+        }
+
+        defineModels([Partner]);
+
+        await mountWithCleanup(WebClient);
+
+        await getService("action").doAction({
+            name: "Partners",
+            res_model: "partner",
+            res_id: 1,
+            type: "ir.actions.act_window",
+            views: [[false, "form"]],
+        });
+        await contains(".o_debug_manager button").click();
+        await contains(".dropdown-menu .dropdown-item:contains('Set Default Values')").click();
+        expect(".modal").toHaveCount(1);
+
+        expect(queryAllTexts`.modal #formview_default_fields option`).toEqual([
+            "",
+            "Date field = 01/01/2024",
+            "Datetime field = 01/01/2024 01:34:56 PM",
+        ]);
+
+        expect(queryAllProperties(".modal #formview_default_fields option", "value")).toEqual([
+            "",
+            "dateField",
+            "datetimeField",
+        ]);
+
+        await contains(".modal #formview_default_fields").select("dateField");
+        await contains(".modal .modal-footer button:nth-child(2)").click();
+        expect(".modal").toHaveCount(0);
+
+        await contains(".o_debug_manager button").click();
+        await contains(".dropdown-menu .dropdown-item:contains('Set Default Values')").click();
+        expect(".modal").toHaveCount(1);
+        await contains(".modal #formview_default_fields").select("datetimeField");
+        await contains(".modal .modal-footer button:nth-child(2)").click();
+        expect(".modal").toHaveCount(0);
+
+        expect(argSteps).toEqual([
+            ["partner", "dateField", "2024-01-01", true, true, false],
+            ["partner", "datetimeField", "2024-01-01 12:34:56", true, true, false],
+        ]);
     });
 });

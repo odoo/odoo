@@ -54,11 +54,11 @@ database, without the s_newsletter_list class. See fixNewsletterListClass.
     <div t-attf-class="s_newsletter_subscribe_form s_newsletter_list js_subscribe #{_contentClasses}" data-vxml="001" data-list-id="0" data-name="Newsletter Form">
         <div class="js_subscribed_wrap d-none">
             <t t-if="thank_you_message" t-out="thank_you_message"/>
-            <p t-else="" class="h4-fs text-center text-success"><i class="oi" data-icon="check_circle" role="img"/> Thanks for registering!</p>
+            <p t-else="" class="h4-fs text-center text-success"><i class="oi" data-icon="check_circle" role="img" aria-hidden="true"/> Thanks for registering!</p>
         </div>
         <div class="js_subscribe_wrap">
             <div t-attf-class="{{_wrap_classes or 'input-group'}}">
-                <input type="email" name="email" t-attf-class="s_newsletter_subscribe_form_input js_subscribe_value form-control #{_input_classes}" placeholder="Email Address"/>
+                <input type="email" name="email" t-attf-class="s_newsletter_subscribe_form_input js_subscribe_value o_bs_focus_ring form-control #{_input_classes}" placeholder="Email Address"/>
                 <a role="button" href="#" t-attf-class="js_subscribe_btn o_submit {{_btn_classes or 'btn btn-primary'}}">Subscribe</a>
             </div>
         </div>
@@ -147,7 +147,7 @@ database, without the s_newsletter_list class. See fixNewsletterListClass.
                     <h2 class="h1-fs">Subscribe to our newsletter</h2>
                     <p class="lead">Be the first to find out all the latest new, products and trends.</p>
                     <t t-set="thank_you_message">
-                        <p class="h5-fs mt-4 text-success"><i class="oi" data-icon="check_circle" role="img"/> Thanks for registering!</p>
+                        <p class="h5-fs mt-4 text-success"><i class="oi" data-icon="check_circle" role="img" aria-hidden="true"/> Thanks for registering!</p>
                     </t>
                     <t t-snippet-call="website_mass_mailing.s_newsletter_subscribe_form"
                         thank_you_message="thank_you_message"
@@ -173,8 +173,8 @@ database, without the s_newsletter_list class. See fixNewsletterListClass.
                     <div class="mb-0 py-2 col-12 s_website_form_field s_website_form_model_required" data-type="char" data-name="Field">
                         <div class="row s_col_no_resize s_col_no_bgcolor">
                             <label class="col-form-label col-sm-auto s_website_form_label" style="width: 250px" for="mailing_sub1">
-                                <span class="s_website_form_label_content">Name</span>
-                                <span class="s_website_form_mark"> *</span>
+                                <span class="s_website_form_label_content o_not_translate_inline">Name</span>
+                                <span class="s_website_form_mark o_not_translate_inline"> *</span>
                             </label>
                             <div t-if="env['mailing.contact']._is_name_split_activated()" class="col-sm row">
                                 <div class="col-sm-6">
@@ -194,8 +194,8 @@ database, without the s_newsletter_list class. See fixNewsletterListClass.
                     <div class="mb-0 py-2 col-12 s_website_form_field s_website_form_model_required" data-type="email" data-name="Field">
                         <div class="row s_col_no_resize s_col_no_bgcolor">
                             <label class="col-form-label col-sm-auto s_website_form_label" style="width: 250px" for="mailing_sub2">
-                                <span class="s_website_form_label_content">Email</span>
-                                <span class="s_website_form_mark"> *</span>
+                                <span class="s_website_form_label_content o_not_translate_inline">Email</span>
+                                <span class="s_website_form_mark o_not_translate_inline"> *</span>
                             </label>
                             <div class="col-sm">
                                 <input id="mailing_sub2" type='email' class='form-control s_website_form_input' name="email" placeholder="johnsmith@example.com"/>
@@ -205,8 +205,8 @@ database, without the s_newsletter_list class. See fixNewsletterListClass.
                     <div class="mb-0 py-2 col-12 s_website_form_field s_website_form_model_required" data-type="many2many" data-name="Field">
                         <div class="row s_col_no_resize s_col_no_bgcolor">
                             <label class="col-sm-auto s_website_form_label" style="width: 250px" for="mailing_list_">
-                                <span class="s_website_form_label_content">Subscribe to</span>
-                                <span class="s_website_form_mark"> *</span>
+                                <span class="s_website_form_label_content o_not_translate_inline">Subscribe to</span>
+                                <span class="s_website_form_mark o_not_translate_inline"> *</span>
                             </label>
                             <div class="col-sm">
                                 <div class="row s_col_no_resize s_col_no_bgcolor s_website_form_multiple" data-name="list_ids" data-display="horizontal">
@@ -228,8 +228,8 @@ database, without the s_newsletter_list class. See fixNewsletterListClass.
                     <div class="mb-0 py-2 col-12 s_website_form_field s_website_form_custom s_website_form_required" data-type="boolean" data-name="Field">
                         <div class="row s_col_no_resize s_col_no_bgcolor">
                             <label class="col-sm-auto s_website_form_label" style="width: 250px;" for="mailing_sub3">
-                                <span class="s_website_form_label_content">I agree to receive updates</span>
-                                <span class="s_website_form_mark"> *</span>
+                                <span class="s_website_form_label_content o_not_translate_inline">I agree to receive updates</span>
+                                <span class="s_website_form_mark o_not_translate_inline"> *</span>
                             </label>
                             <div class="col-sm">
                                 <div class="form-check">
@@ -253,7 +253,7 @@ database, without the s_newsletter_list class. See fixNewsletterListClass.
                 <div class="oe_structure">
                     <section class="s_text_block pt64 pb64 o_colored_level o_cc o_cc2 text-center" data-snippet="s_text_block">
                         <div class="container">
-                            <i class="oi oi-filled oi-2x mb-3 rounded-circle text-bg-success" data-icon="send" role="presentation"/>
+                            <i class="oi oi-filled oi-2x mb-3 rounded-circle text-bg-success" data-icon="send" role="img" aria-hidden="true"/>
                             <h1 class="fw-bolder">Thank you for subscribing!</h1>
                             <p class="lead">You will now be informed about the latest news.</p>
                         </div>
@@ -271,28 +271,30 @@ database, without the s_newsletter_list class. See fixNewsletterListClass.
              data-show-after="5000" data-display="afterDelay" data-consents-duration="7"
              data-bs-focus="false" data-bs-backdrop="false" tabindex="-1" role="dialog">
             <div class="modal-dialog d-flex">
-                <div class="modal-content oe_structure">
+                <div class="s_popup_wrapper position-relative w-100">
                     <button class="s_popup_close js_close_popup border-0 p-0 o_we_no_overlay o_not_editable" aria-label="Close">×</button>
-                    <section class="s_text_block oe_img_bg o_bg_img_center pt88 pb64" data-snippet="s_text_block" data-name="Text"
-                             style="background-image: url('/web/image/website.landscape_xl_1'); background-position: 0 100%;">
-                        <div class="container s_allow_columns">
-                            <div class="row">
-                                <div class="col-lg-12 bg-black-50">
-                                    <h2 style="text-align: center;">Always <b>First</b>.</h2>
-                                    <p style="text-align: center;">Be the first to find out all the latest news,<br/> products, and trends.</p>
+                    <div class="modal-content oe_structure shadow">
+                        <section class="s_text_block oe_img_bg o_bg_img_center pt88 pb64" data-snippet="s_text_block" data-name="Text"
+                                style="background-image: url('/web/image/website.landscape_xl_1'); background-position: 0 100%;">
+                            <div class="container s_allow_columns">
+                                <div class="row">
+                                    <div class="col-lg-12 bg-black-50">
+                                        <h2 style="text-align: center;">Always <b>First</b>.</h2>
+                                        <p style="text-align: center;">Be the first to find out all the latest news,<br/> products, and trends.</p>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </section>
-                    <section class="s_text_block" data-snippet="s_text_block" data-name="Text">
-                        <div class="container">
-                            <div class="row s_nb_column_fixed g-0">
-                                <div class="col-lg-8 offset-lg-2 pt32 pb32">
-                                    <t t-snippet-call="website_mass_mailing.s_newsletter_subscribe_form"/>
+                        </section>
+                        <section class="s_text_block" data-snippet="s_text_block" data-name="Text">
+                            <div class="container">
+                                <div class="row s_nb_column_fixed g-0">
+                                    <div class="col-lg-8 offset-lg-2 pt32 pb32">
+                                        <t t-snippet-call="website_mass_mailing.s_newsletter_subscribe_form"/>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </section>
+                        </section>
+                    </div>
                 </div>
             </div>
         </div>
@@ -314,15 +316,15 @@ database, without the s_newsletter_list class. See fixNewsletterListClass.
                             <div class="s_website_form_rows row s_col_no_bgcolor">
                                 <div class="s_website_form_field col-lg-6 mb-3" data-type="char" data-name="Field">
                                     <label class="s_website_form_label" style="width: 200px" for="mailing_sub1">
-                                        <span class="s_website_form_label_content">Name</span>
-                                        <span class="s_website_form_mark"> *</span>
+                                        <span class="s_website_form_label_content o_not_translate_inline">Name</span>
+                                        <span class="s_website_form_mark o_not_translate_inline"> *</span>
                                     </label>
                                     <input id="mailing_sub1" type="text" class="form-control s_website_form_input" name="name" required="1" placeholder="John Smith"/>
                                 </div>
                                 <div class="col-lg-6 mb-3 s_website_form_field s_website_form_model_required" data-type="email" data-name="Field">
                                     <label class="s_website_form_label" style="width: 200px" for="mailing_sub2">
-                                        <span class="s_website_form_label_content">Email</span>
-                                        <span class="s_website_form_mark"> *</span>
+                                        <span class="s_website_form_label_content o_not_translate_inline">Email</span>
+                                        <span class="s_website_form_mark o_not_translate_inline"> *</span>
                                     </label>
                                     <input id="mailing_sub2" type='email' class='form-control s_website_form_input' name="email" placeholder="johnsmith@example.com"/>
                                 </div>
@@ -331,8 +333,8 @@ database, without the s_newsletter_list class. See fixNewsletterListClass.
                                 </div>
                                 <div class="col-lg-12 s_website_form_field s_website_form_model_required mb-3" data-type="many2many" data-name="Field">
                                     <label class="col-sm-auto s_website_form_label d-none" style="width: 250px">
-                                        <span class="s_website_form_label_content">Our mailing lists</span>
-                                        <span class="s_website_form_mark"> *</span>
+                                        <span class="s_website_form_label_content o_not_translate_inline">Our mailing lists</span>
+                                        <span class="s_website_form_mark o_not_translate_inline"> *</span>
                                     </label>
                                     <div class="s_website_form_multiple" data-name="list_ids" data-display="vertical">
                                         <div id="checkbox_sample" class="checkbox col-12">
@@ -356,7 +358,7 @@ database, without the s_newsletter_list class. See fixNewsletterListClass.
                             <div class="oe_structure">
                                 <section class="s_text_block border rounded pt40 pb40 text-center" data-snippet="s_text_block">
                                     <div class="container">
-                                        <i class="oi oi-filled mb-3 rounded-circle text-bg-success" data-icon="send" role="presentation"/>
+                                        <i class="oi oi-filled mb-3 rounded-circle text-bg-success" data-icon="send" role="img" aria-hidden="true"/>
                                         <h2 class="h4">Thank you for subscribing!</h2>
                                         <p class="text-muted">You will now be informed about the latest news.</p>
                                     </div>

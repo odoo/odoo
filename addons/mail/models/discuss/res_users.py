@@ -28,10 +28,7 @@ class ResUsers(models.Model):
             self.env["discuss.channel"].search([("group_ids", "in", user_group_ids)])._subscribe_users_automatically()
         return res
 
-    def unlink(self):
-        self._unsubscribe_from_non_public_channels()
-        return super().unlink()
-
+    @api.ondelete(at_uninstall=False)
     def _unsubscribe_from_non_public_channels(self, reset_role=False):
         """This method un-subscribes users from group restricted channels. Main purpose
         of this method is to prevent sending internal communication to archived / deleted users.
@@ -57,6 +54,7 @@ class ResUsers(models.Model):
             "res_users_settings_id",
             "_store_settings_fields",
             value=self.env["res.users.settings"]._find_or_create_for_user,
+            version=False,
         )
 
     def _store_init_global_fields(self, res: Store.FieldList):

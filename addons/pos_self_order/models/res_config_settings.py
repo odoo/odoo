@@ -1,11 +1,11 @@
 import zipfile
 from io import BytesIO
+from urllib.parse import unquote
 
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 from odoo.tools.misc import split_every
-from werkzeug.urls import url_unquote
 
 
 class ResConfigSettings(models.TransientModel):
@@ -36,6 +36,8 @@ class ResConfigSettings(models.TransientModel):
     def _onchange_pos_self_order_service_mode(self):
         if self.pos_self_ordering_service_mode == 'counter':
             self.pos_self_ordering_pay_after = "each"
+        elif self.pos_self_ordering_service_mode == 'dynamic_qr':
+            self.pos_self_ordering_pay_after = "meal"
 
     @api.onchange("pos_self_ordering_default_language_id", "pos_self_ordering_available_language_ids")
     def _onchange_pos_self_order_kiosk_default_language(self):
@@ -50,6 +52,8 @@ class ResConfigSettings(models.TransientModel):
             self.use_kiosk_mode = True
             self.pos_module_pos_restaurant = False
             self.pos_self_ordering_pay_after = "each"
+            if self.pos_self_ordering_service_mode == 'dynamic_qr':
+                self.pos_self_ordering_service_mode = 'counter'
         else:
             self.use_kiosk_mode = False
 
@@ -66,6 +70,8 @@ class ResConfigSettings(models.TransientModel):
 
         if self.pos_self_ordering_service_mode == 'counter' and self.pos_self_ordering_mode == 'mobile':
             self.pos_self_ordering_pay_after = "each"
+        elif self.pos_self_ordering_service_mode == 'dynamic_qr' and self.pos_self_ordering_mode == 'mobile':
+            self.pos_self_ordering_pay_after = "meal"
 
     def custom_link_action(self):
         self.ensure_one()
@@ -116,7 +122,7 @@ class ResConfigSettings(models.TransientModel):
             for table in table_ids:
                 table_number = table.table_number
                 floor_name = table.floor_id.name
-                url = url_unquote(self.pos_config_id._get_self_order_url(table.id))
+                url = unquote(self.pos_config_id._get_self_order_url(table_id=table.id))
                 qr_images.append({
                     'images': self.pos_config_id._generate_single_qr_code__(url),
                     'name': f"{floor_name} - {table_number}",
@@ -124,7 +130,7 @@ class ResConfigSettings(models.TransientModel):
                 excel_rows.append([self.pos_config_id.name, floor_name, table_number, url])
             headers = ['Pos config', 'Floor', 'Table id', 'Url shortened']
         else:
-            url = url_unquote(self.pos_config_id._get_self_order_url())
+            url = unquote(self.pos_config_id._get_self_order_url())
             qr_images.append({
                 'images': self.pos_config_id._generate_single_qr_code__(url),
                 'name': "generic",
@@ -170,14 +176,14 @@ class ResConfigSettings(models.TransientModel):
         Generate the data needed to print the QR codes page
         """
         name = ""
-        url = url_unquote(self.pos_config_id._get_self_order_url())
+        url = unquote(self.pos_config_id._get_self_order_url())
         if self.pos_self_ordering_mode == 'mobile' and self.pos_module_pos_restaurant:
             table_ids = self.pos_config_id.floor_ids.table_ids
             if not table_ids:
                 raise ValidationError(_("In Self-Order mode, you must have at least one table to generate QR codes"))
 
             if self.pos_self_ordering_service_mode == 'table':
-                url = url_unquote(self.pos_config_id._get_self_order_url(table_ids[0].id))
+                url = unquote(self.pos_config_id._get_self_order_url(table_ids[0].id))
                 name = table_ids[0].table_number
 
         return self.env.ref("pos_self_order.report_self_order_qr_codes_page").report_action(

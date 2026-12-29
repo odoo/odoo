@@ -31,7 +31,7 @@ class ProductPublicCategory(models.Model):
     cover_image = fields.Image(
         string="Cover Image", help="Displayed only in the Category List Snippet."
     )
-    is_published = fields.Boolean(compute="_compute_is_published")
+    is_published = fields.Boolean(compute="_compute_is_published", index=False)
     not_in_shop = fields.Boolean(
         string="Not in Shop",
         help="If checked, the category will not be displayed in the main catalog page",
@@ -119,14 +119,18 @@ class ProductPublicCategory(models.Model):
             )
 
     def _compute_website_url(self):
-        super()._compute_website_url()
+        assignable_categories = (
+            self.filtered("id")
+            if self.env.user._is_internal()
+            else self.filtered(lambda c: c.id and c.has_published_products)
+        )
         slug = self.env["ir.http"]._slug
-        for category in self:
-            if category.id:
-                # Only take the current category and its 4 closest parents to avoid having too long
-                # URLs. This number should stay in sync with the category route computation.
-                category_slugs = [slug(cat) for cat in category.parents_and_self[-5:]]
-                category.website_url = f"{SHOP_PATH}/category/%s" % "/".join(category_slugs)
+        for category in assignable_categories:
+            # Only take the current category and its 4 closest parents to avoid having too long
+            # URLs. This number should stay in sync with the category route computation.
+            category_slugs = [slug(cat) for cat in category.parents_and_self[-5:]]
+            category.website_url = f"{SHOP_PATH}/category/{"/".join(category_slugs)}"
+        super(ProductPublicCategory, self - assignable_categories)._compute_website_url()
 
     @api.depends_context("company", "website_id")
     def _compute_has_published_products(self):
@@ -145,9 +149,10 @@ class ProductPublicCategory(models.Model):
         if not (operator == "in" and True in value):
             return NotImplemented
 
+        website = self.env.website or self.env["website"].browse(self.env.context.get("host_id"))
         published_products_domain = (
             Domain([("active", "=", True), ("is_published", "=", True)])
-            & self.env["website"].sale_product_domain()
+            & website.sale_product_domain()
         )
         # Bypass access rules in the subquery to avoid adding `has_published_products = True` twice.
         subquery = self._search(

@@ -23,11 +23,7 @@ export class GraphController extends Component {
     rootRef = signal.ref();
 
     setup() {
-        this.model = useModelWithSampleData(
-            this.props.Model,
-            this.props.modelParams,
-            this.modelOptions
-        );
+        this.model = useModelWithSampleData(this.props.Model, this.props.modelParams);
 
         useSetupAction({
             rootRef: this.rootRef,
@@ -37,23 +33,14 @@ export class GraphController extends Component {
         this.searchBarToggler = useSearchBarToggler();
     }
 
-    get modelOptions() {
-        return {
-            lazy:
-                !this.env.config.isReloadingController &&
-                !this.env.inDialog &&
-                !!this.props.display.controlPanel,
-        };
-    }
-
     /**
      * @returns {Object}
      */
     getContext() {
         // expand context object? change keys?
-        const { measure, groupBy, mode } = this.model.metaData;
+        const { activeMeasures, groupBy, mode } = this.model.metaData;
         const context = {
-            graph_measure: measure,
+            graph_measure: activeMeasures,
             graph_mode: mode,
             graph_groupbys: groupBy.map((gb) => gb.spec),
         };
@@ -62,6 +49,8 @@ export class GraphController extends Component {
             context.graph_stacked = this.model.metaData.stacked;
             if (mode === "line") {
                 context.graph_cumulated = this.model.metaData.cumulated;
+            } else if (mode === "bar") {
+                context.graph_all_dates = this.model.metaData.allDates;
             }
         }
         return context;

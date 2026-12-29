@@ -56,3 +56,4 @@ Lara Valeri lav@adhoc.inc https://github.com/lav-adhoc
 Juan Ignacio Rivero jr@adhoc.inc https://github.com/Jradhoc
 Joaquin Arroyo joa@adhoc.inc https://github.com/joa-adhoc
 Luciano Esperlazza les@adhoc.inc https://github.com/les-adhoc
+Andrés Zacchino az@adhoc.inc https://github.com/az-adhoc

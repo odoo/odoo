@@ -1,16 +1,10 @@
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 import { withSequence } from "@html_editor/utils/resource";
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { _t } from "@web/core/l10n/translation";
 import { VideoSelector } from "@html_editor/main/media/media_dialog/video_selector";
 import { getBgImageURLFromEl } from "@html_builder/utils/utils_css";
-
-/**
- * @typedef { Object } WebsiteBackgroundVideoShared
- * @property { WebsiteBackgroundVideoPlugin['loadReplaceBackgroundVideo'] } loadReplaceBackgroundVideo
- * @property { WebsiteBackgroundVideoPlugin['applyReplaceBackgroundVideo'] } applyReplaceBackgroundVideo
- */
 
 function getBgVideoOrParallax(editingElement) {
     // Make sure parallax and video element are considered to be below the
@@ -54,11 +48,11 @@ export class WebsiteBackgroundShapeOptionPlugin extends Plugin {
 export class WebsiteBackgroundVideoPlugin extends Plugin {
     static id = "websiteBackgroundVideoPlugin";
     static dependencies = ["media"];
-    static shared = [
+    static shared = shared([
         "loadReplaceBackgroundVideo",
         "applyReplaceBackgroundVideo",
         "removeBackgroundVideo",
-    ];
+    ]);
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         builder_actions: {
@@ -80,14 +74,15 @@ export class WebsiteBackgroundVideoPlugin extends Plugin {
                         Component: VideoSelector,
                         props: {
                             isForBgVideo: true,
+                            allowVideoFile: !!this.config.allowVideoFile,
                             vimeoPreviewIds: [
                                 "528686125",
                                 "430330731",
-                                "509869821",
+                                "745787040",
                                 "397142251",
                                 "763851966",
                                 "486931161",
-                                "1092009120",
+                                "644752175",
                                 "728584384",
                                 "865314310",
                                 "511727912",
@@ -98,17 +93,18 @@ export class WebsiteBackgroundVideoPlugin extends Plugin {
                 ],
                 visibleTabs: ["VIDEO_BACKGROUND"],
                 save: (media) => {
-                    resolve(media.querySelector("iframe").src);
+                    const playerEl = media.querySelector("iframe, video");
+                    resolve({
+                        src: playerEl.getAttribute("src"),
+                        isVideoFile: playerEl.tagName === "VIDEO",
+                    });
                 },
             });
             onClose.then(resolve);
         });
     }
-    applyReplaceBackgroundVideo({
-        editingElement,
-        loadResult: mediaSrc,
-        params: { forceClean = false },
-    }) {
+    applyReplaceBackgroundVideo({ editingElement, loadResult, params: { forceClean = false } }) {
+        const { src: mediaSrc, isVideoFile } = loadResult || {};
         if (!forceClean && !mediaSrc) {
             // No video has been chosen by the user on the media dialog
             return;
@@ -116,8 +112,14 @@ export class WebsiteBackgroundVideoPlugin extends Plugin {
         editingElement.classList.toggle("o_background_video", !!mediaSrc);
         if (mediaSrc) {
             editingElement.dataset.bgVideoSrc = mediaSrc;
+            if (isVideoFile) {
+                editingElement.dataset.bgVideoIsFile = "true";
+            } else {
+                delete editingElement.dataset.bgVideoIsFile;
+            }
         } else {
             delete editingElement.dataset.bgVideoSrc;
+            delete editingElement.dataset.bgVideoIsFile;
         }
     }
     /**
@@ -131,7 +133,7 @@ export class WebsiteBackgroundVideoPlugin extends Plugin {
         editingElement.querySelector(":scope > .o_we_bg_filter")?.remove();
         this.applyReplaceBackgroundVideo({
             editingElement,
-            loadResult: "",
+            loadResult: {},
             params: { ...params, forceClean: true },
         });
         this.trigger("on_bg_image_hidden_handlers", editingElement);

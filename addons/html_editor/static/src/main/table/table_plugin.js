@@ -1,9 +1,10 @@
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { baseContainerGlobalSelector } from "@html_editor/utils/base_container";
 import { isBlock } from "@html_editor/utils/blocks";
 import { removeClass, removeStyle } from "@html_editor/utils/dom";
 import {
     getDeepestPosition,
+    isContentEditable,
     isProtected,
     isProtecting,
     isEmptyBlock,
@@ -19,57 +20,31 @@ import {
     descendants,
     firstLeaf,
     lastLeaf,
+    selectElements,
 } from "@html_editor/utils/dom_traversal";
 import { parseHTML } from "@html_editor/utils/html";
 import { DIRECTIONS, leftPos, rightPos, nodeSize } from "@html_editor/utils/position";
 import { withSequence } from "@html_editor/utils/resource";
 import { findInSelection } from "@html_editor/utils/selection";
 import {
+    TABLE_WRAPPER_SELECTOR,
     getColumnIndex,
     getRowIndex,
     getTableCells,
     getSelectedCellsMergeInfo,
+    getTableRoot,
+    getTableWrapper,
+    isTableWrapper,
+    unwrapTables,
+    wrapTableInScrollContainer,
 } from "@html_editor/utils/table";
-import { isBrowserFirefox } from "@web/core/browser/feature_detection";
+import { isBrowserFirefox, isMacOS } from "@web/core/browser/feature_detection";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
-import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
 import { BG_CLASSES_REGEX } from "@html_editor/utils/color";
-import { rgbaToHex } from "@web/core/utils/colors";
 import { _t } from "@web/core/l10n/translation";
 
 export const BORDER_SENSITIVITY = 5;
 const LONG_PRESS_DELAY = 200;
-
-const tableInnerComponents = new Set(["THEAD", "TBODY", "TFOOT", "TR", "TH", "TD"]);
-function isUnremovableTableComponent(node, root) {
-    if (!tableInnerComponents.has(node.nodeName)) {
-        return false;
-    }
-    if (!root) {
-        return true;
-    }
-    const closestTable = closestElement(node, "table");
-    return !root.contains(closestTable);
-}
-
-/**
- * @typedef { Object } TableShared
- * @property { TablePlugin['insertTable'] } insertTable
- * @property { TablePlugin['addColumn'] } addColumn
- * @property { TablePlugin['addRow'] } addRow
- * @property { TablePlugin['turnIntoHeader'] } turnIntoHeader
- * @property { TablePlugin['moveColumn'] } moveColumn
- * @property { TablePlugin['moveRow'] } moveRow
- * @property { TablePlugin['removeColumn'] } removeColumn
- * @property { TablePlugin['removeRow'] } removeRow
- * @property { TablePlugin['turnIntoRow'] } turnIntoRow
- * @property { TablePlugin['clearColumnContent'] } clearColumnContent
- * @property { TablePlugin['clearRowContent'] } clearRowContent
- * @property { TablePlugin['toggleAlternatingRows'] } toggleAlternatingRows
- * @property { TablePlugin['mergeSelectedCells'] } mergeSelectedCells
- * @property { TablePlugin['unmergeSelectedCell'] } unmergeSelectedCell
- * @property { TablePlugin['buildTableGrid'] } buildTableGrid
- */
 
 /**
  * @typedef {((el: HTMLElement) => HTMLElement)[]} deselect_custom_selected_nodes_processors
@@ -90,7 +65,11 @@ export class TablePlugin extends Plugin {
         "split",
         "color",
     ];
-    static shared = [
+    static defaultConfig = {
+        allowScrollableTables: true,
+        saveScrollableTables: false,
+    };
+    static shared = shared([
         "insertTable",
         "addColumn",
         "addRow",
@@ -106,8 +85,7 @@ export class TablePlugin extends Plugin {
         "mergeSelectedCells",
         "unmergeSelectedCell",
         "buildTableGrid",
-    ];
-    toolbarNamespace = "table";
+    ]);
     /** @type {import("plugins").EditorResources} */
     resources = {
         user_commands: [
@@ -116,7 +94,7 @@ export class TablePlugin extends Plugin {
                 run: (params) => {
                     this.insertTable(params);
                 },
-                isAvailable: isHtmlContentSupported,
+                isAvailable: this.dependencies.dom.supportsHtmlContent,
             },
             {
                 id: "mergeTableCells",
@@ -132,6 +110,10 @@ export class TablePlugin extends Plugin {
                 id: "mergeCells",
                 groupId: "table_cell_merge",
                 commandId: "mergeTableCells",
+                description: () =>
+                    this.isUnmergeCellsAvailable()
+                        ? _t("Unmerge selected table cell")
+                        : _t("Merge selected table cells"),
                 isActive: () => this.isUnmergeCellsAvailable(),
             },
         ],
@@ -152,18 +134,14 @@ export class TablePlugin extends Plugin {
             },
         ],
         toolbar_groups: [
-            withSequence(35, { id: "table_cell_merge", namespaces: ["expanded", "table"] }),
+            withSequence(28, {
+                id: "table_cell_merge",
+                description: _t("Cell merge"),
+                namespaces: ["expanded", "table"],
+            }),
         ],
 
         /** Providers */
-        toolbar_namespace_providers: [
-            withSequence(
-                90,
-                (targetedNodes, editableSelection) =>
-                    closestElement(editableSelection.anchorNode, ".o_selected_td") &&
-                    this.toolbarNamespace
-            ),
-        ],
         expandable_toolbar_namespaces_providers: "table",
         color_target_providers: (node) => closestElement(node, ".o_selected_td"),
         overlay_selection_target_rect_providers: this.getTableSelectionRangeRect.bind(this),
@@ -198,13 +176,28 @@ export class TablePlugin extends Plugin {
         on_will_split_block_handlers: this.resetTableSelection.bind(this),
 
         /** Processors */
-        before_insert_processors: this.normalizeTableStructure.bind(this),
-        clean_for_save_processors: (root) => {
+        clean_for_save_processors: (root, { preserveSelection = false } = {}) => {
+            if (!this.config.saveScrollableTables) {
+                // Wrappers are only needed while editing.
+                const cursors =
+                    preserveSelection && this.dependencies.selection.preserveSelection();
+                unwrapTables(root);
+                if (cursors) {
+                    cursors.restore();
+                }
+            }
             this.deselectTable(root);
             return root;
         },
+        html_compatibility_processors: this.adaptTables.bind(this),
         normalize_processors: this.normalizeTable.bind(this),
         clipboard_content_processors: this.processContentForClipboard.bind(this),
+        paste_odoo_editor_html_processors: (fragment) => {
+            if (!this.config.allowScrollableTables) {
+                unwrapTables(fragment);
+            }
+            return fragment;
+        },
         resize_target_processors: this.processTableResizeTargets.bind(this),
         resize_width_reset_processors: this.processTableWidthReset.bind(this),
         targeted_nodes_processors: this.adjustTargetedNodes.bind(this),
@@ -224,36 +217,52 @@ export class TablePlugin extends Plugin {
         paste_odoo_editor_html_overrides: this.handlePasteTableIntoExistingTable.bind(this),
 
         /** Predicates */
-        is_node_removable_predicates: (node, root) => {
-            if (isUnremovableTableComponent(node, root)) {
-                return false;
-            }
-        },
-        is_node_splittable_predicates: (node) => {
-            if (node.nodeName === "TABLE" || tableInnerComponents.has(node.nodeName)) {
-                return false;
-            }
-        },
         is_node_fully_selected_predicates: (node) => {
             if (closestElement(node, ".o_selected_td")) {
                 return true;
             }
         },
-        is_selection_blocker_predicates: (node) => {
-            if (node.nodeName === "TABLE") {
-                return true;
-            }
-        },
-        can_contain_selection_placeholder_predicates: (container) => {
-            if (container.nodeName === "TABLE") {
-                return false;
-            } else if (["TD", "TH"].includes(container.nodeName) && container.closest(".o_table")) {
+        is_no_inline_root_predicates: (node) => {
+            if (isTableWrapper(node)) {
                 return true;
             }
         },
 
+        /** Properties */
+        properties: [
+            { predicate: (node) => closestElement(node, "TD, TH"), powerButtons: false },
+            // Tab moves between cells instead of indenting.
+            { predicate: isTableCell, indentable: false },
+            // Before the other `toolbar` declarations, so that the content of the
+            // selected cells (images, inline code...) gets the table toolbar too.
+            withSequence(5, {
+                predicate: (node) => closestElement(node, ".o_selected_td"),
+                toolbar: "table",
+            }),
+            {
+                // A table component is unremovable on its own, but removable along
+                // with its parent (`"cascade"`); otherwise removing it would leave
+                // a structurally broken table.
+                predicate: "THEAD, TBODY, TFOOT, TR, TH, TD",
+                removable: "cascade",
+                splittable: false,
+            },
+            {
+                predicate: "TABLE",
+                splittable: false,
+                selectionPlaceholders: false,
+                selectionBlocker: true,
+            },
+            {
+                predicate: TABLE_WRAPPER_SELECTOR,
+                selectionPlaceholders: false,
+                selectionBlocker: true,
+            },
+            { predicate: ".o_table td, .o_table th", selectionPlaceholders: true },
+        ],
+
         /** Selectors */
-        move_node_whitelist_selectors: "table",
+        move_node_whitelist_selectors: `${TABLE_WRAPPER_SELECTOR}, :not(${TABLE_WRAPPER_SELECTOR}) > table`,
     };
 
     setup() {
@@ -286,8 +295,43 @@ export class TablePlugin extends Plugin {
             }
         });
         this.onMousemove = this.onMousemove.bind(this);
+    }
 
-        this.normalizeTableStructure(this.editable);
+    /**
+     * Wraps the table in a scroll container so a wide table scrolls on its own.
+     * Nested, non-editable and protected tables are skipped.
+     *
+     * @param {HTMLTableElement} table
+     */
+    wrapTable(table) {
+        if (
+            !this.config.allowScrollableTables ||
+            getTableWrapper(table) ||
+            closestElement(table, isTableCell) ||
+            !isContentEditable(table) ||
+            isProtected(table) ||
+            isProtecting(table)
+        ) {
+            return;
+        }
+        const cursors = this.dependencies.selection.preserveSelection();
+        wrapTableInScrollContainer(table);
+        cursors.restore();
+    }
+
+    /**
+     * Inserted content goes through `adaptTables` while still detached,
+     * where `isContentEditable` is always false and its tables are not
+     * wrapped: wrap them once they are in the editable.
+     *
+     * @param {HTMLElement | DocumentFragment} root
+     * @returns {HTMLElement | DocumentFragment}
+     */
+    normalizeTable(root) {
+        for (const table of selectElements(root, "table")) {
+            this.wrapTable(table);
+        }
+        return root;
     }
 
     processTableResizeTargets(item, neighbor, position, defaultMinSize) {
@@ -384,6 +428,7 @@ export class TablePlugin extends Plugin {
         if (clipboardRoot.childNodes.length !== 1 || sourceTable?.nodeName !== "TABLE") {
             return false;
         }
+        this.fillMissingCells(sourceTable);
 
         // Source table size.
         const sourceRows = sourceTable.rows;
@@ -505,36 +550,111 @@ export class TablePlugin extends Plugin {
     }
 
     /**
-     * Inherits table-level colors to all child tds to make it
-     * easier to add/remove style on tables.
+     * Adapts the tables contained in `root` to the structure the table
+     * operations rely on:
+     * - the cells missing from ragged rows are filled in, so that every
+     *   table forms a complete grid.
+     * - every table has a `<tbody>`, with all direct child rows wrapped in it
+     *   and `<thead>` elements either merged into it or converted into one.
+     * - the inline widths of the first row's cells are moved to the `<col>`
+     *   elements of a `<colgroup>`.
+     * - table-level colors are inherited by all child tds, to make it easier
+     *   to add/remove style on tables.
      *
-     * @param {Element} root
+     * @param {HTMLElement | DocumentFragment} root
+     * @returns {HTMLElement | DocumentFragment}
      */
-    normalizeTable(root) {
-        const tables = root.querySelectorAll("table");
-        for (const table of tables) {
-            const firstRow = table.rows[0];
-            let colgroup;
-            for (const cell of firstRow?.children || []) {
-                const width = cell.style.width;
-                if (!width) {
-                    continue;
-                }
-                if (!colgroup) {
-                    colgroup = this.document.createElement("colgroup");
-                }
-                // Apply width to col
-                const col = this.document.createElement("col");
-                col.style.width = width;
-                colgroup.appendChild(col);
-                // Remove the inline width from the cell
-                cell.style.removeProperty("width");
+    adaptTables(root) {
+        for (const table of selectElements(root, "table")) {
+            const looseRows = table.querySelectorAll(":scope > tr");
+            if (looseRows.length) {
+                const looseRowsTbody = table.ownerDocument.createElement("tbody");
+                looseRows[0].before(looseRowsTbody);
+                looseRowsTbody.append(...looseRows);
             }
-            if (colgroup) {
-                table.prepend(colgroup);
+            this.fillMissingCells(table);
+            let tbody = table.tBodies[0];
+            const thead = table.tHead;
+
+            if (thead) {
+                const thChildren = thead.querySelectorAll("th");
+                thChildren.forEach((th) => th.classList.add("o_table_header"));
+
+                if (tbody) {
+                    // If a <tbody> already exists, move all rows from
+                    // <thead> into the start of <tbody>.
+                    tbody.prepend(...thead.rows);
+                    thead.remove();
+                } else {
+                    // Otherwise, replace the <thead> with <tbody>
+                    tbody = this.dependencies.dom.setTagName(thead, "TBODY");
+                }
             }
 
-            // --- Normalize table colors ---
+            if (!tbody) {
+                tbody = table.ownerDocument.createElement("tbody");
+                const row = tbody.insertRow();
+                row.insertCell().append(this.dependencies.baseContainer.createBaseContainer());
+                table.append(tbody);
+            }
+
+            // --- Normalize colgroup ---
+            // Only one colgroup allowed, drop any extras.
+            table.querySelectorAll(":scope > colgroup ~ colgroup").forEach((el) => el.remove());
+            const cells = [...(table.rows[0]?.cells ?? [])];
+            let colgroup = table.querySelector(":scope > colgroup");
+            const hasInlineWidth = cells.some((cell) => cell.style.width);
+            if (colgroup || hasInlineWidth) {
+                if (!colgroup) {
+                    colgroup = this.document.createElement("colgroup");
+                    table.prepend(colgroup);
+                }
+                const colCount = cells.reduce((count, cell) => count + cell.colSpan, 0);
+                while (colgroup.children.length < colCount) {
+                    colgroup.append(this.document.createElement("col"));
+                }
+                if (hasInlineWidth) {
+                    const cols = colgroup.children;
+                    let index = 0;
+
+                    for (const cell of cells) {
+                        const width = cell.style.width;
+                        const end = index + cell.colSpan;
+                        if (width) {
+                            let knownWidth = 0;
+                            const unresolvedCols = [];
+                            for (let i = index; i < end; i++) {
+                                const colWidth = cols[i].style.width;
+                                if (colWidth) {
+                                    knownWidth += parseFloat(colWidth) || 0;
+                                } else {
+                                    unresolvedCols.push(cols[i]);
+                                }
+                            }
+
+                            if (cell.colSpan === 1 && unresolvedCols.length) {
+                                // Copied as is to keep the widths that can't be split,
+                                // such as calc() ones.
+                                unresolvedCols[0].style.width = width;
+                            } else if (unresolvedCols.length) {
+                                const widthPerColumn =
+                                    (parseFloat(width) - knownWidth) / unresolvedCols.length;
+                                // A width that isn't positive means that the cols already
+                                // cover the cell's width, so they win over it.
+                                if (widthPerColumn > 0) {
+                                    const unit = width.replace(/^[\d.]+/, "");
+                                    for (const col of unresolvedCols) {
+                                        col.style.width = `${widthPerColumn}${unit}`;
+                                    }
+                                }
+                            }
+                            cell.style.removeProperty("width");
+                        }
+                        index = end;
+                    }
+                }
+            }
+
             const tableColor = table.style.color;
             const tableBgColor = table.style.backgroundColor;
 
@@ -551,19 +671,27 @@ export class TablePlugin extends Plugin {
         return root;
     }
 
+    /**
+     * Return a table element with the specified number of rows and columns.
+     *
+     * @param {Object} [shape = {}]
+     * @param {number} [shape.rows = 2]
+     * @param {number} [shape.cols = 2]
+     * @returns {HTMLTableElement}
+     */
     createTable({ rows = 2, cols = 2 } = {}) {
         const baseContainer = this.dependencies.baseContainer.createBaseContainer();
         const baseContainerHtml = baseContainer.outerHTML;
         const tdsHtml = new Array(cols).fill(`<td>${baseContainerHtml}</td>`).join("");
         const trsHtml = new Array(rows).fill(`<tr>${tdsHtml}</tr>`).join("");
         const tableHtml = `<table class="table table-bordered o_table"><tbody>${trsHtml}</tbody></table>`;
-        return parseHTML(this.document, tableHtml);
+        return parseHTML(this.document, tableHtml).firstChild;
     }
 
     _insertTable({ rows = 2, cols = 2 } = {}) {
         const newTable = this.createTable({ rows, cols });
-        const [table] = this.dependencies.dom.insert(newTable);
-        return table;
+        this.dependencies.dom.insert(newTable);
+        return newTable;
     }
     insertTable({ rows = 2, cols = 2 } = {}) {
         const table = this._insertTable({ rows, cols });
@@ -943,8 +1071,10 @@ export class TablePlugin extends Plugin {
             return;
         }
         const baseContainer = this.dependencies.baseContainer.createBaseContainer();
-        table.before(baseContainer);
-        table.remove();
+        // Remove the wrapper along with the table, if it has one.
+        const tableRoot = getTableRoot(table);
+        tableRoot.before(baseContainer);
+        tableRoot.remove();
         this.dependencies.selection.setCursorStart(baseContainer);
     }
 
@@ -1187,11 +1317,11 @@ export class TablePlugin extends Plugin {
         // Expand range to fully include tables.
         const firstTable = fullySelectedTables[0];
         if (firstTable.contains(startContainer)) {
-            [startContainer, startOffset] = leftPos(firstTable);
+            [startContainer, startOffset] = leftPos(getTableRoot(firstTable));
         }
         const lastTable = fullySelectedTables.at(-1);
         if (lastTable.contains(endContainer)) {
-            [endContainer, endOffset] = rightPos(lastTable);
+            [endContainer, endOffset] = rightPos(getTableRoot(lastTable));
         }
         range = { startContainer, startOffset, endContainer, endOffset };
 
@@ -1352,9 +1482,9 @@ export class TablePlugin extends Plugin {
                     ["ArrowRight", "ArrowDown"].includes(ev.key) && direction === DIRECTIONS.LEFT;
                 let targetNode;
                 if (deselectingBackward) {
-                    targetNode = endTable.previousElementSibling;
+                    targetNode = getTableRoot(endTable).previousElementSibling;
                 } else if (deselectingForward) {
-                    targetNode = endTable.nextElementSibling;
+                    targetNode = getTableRoot(endTable).nextElementSibling;
                 }
                 if (targetNode) {
                     ev.preventDefault();
@@ -1647,12 +1777,33 @@ export class TablePlugin extends Plugin {
     onMousedown(ev) {
         this._currentMouseState = ev.type;
         this._lastMousedownPosition = [ev.x, ev.y];
+        delete this._isKeyDown;
         const isPointerInsideCell = this.isPointerInsideCell(ev);
         const td = closestElement(ev.target, isTableCell);
         if (isPointerInsideCell) {
-            if (
-                !isProtected(td) &&
-                !isProtecting(td) &&
+            const isUnprotectedCell = !isProtected(td) && !isProtecting(td);
+            const isMultiSelectClick = isMacOS() ? ev.metaKey : ev.ctrlKey;
+            if (isUnprotectedCell && isMultiSelectClick) {
+                td.classList.toggle("o_selected_td");
+                const table = closestElement(td, "table");
+                const selectedTds = table.querySelectorAll(".o_selected_td");
+                table.classList.toggle("o_selected_table", selectedTds.length > 0);
+                const cell = td.classList.contains("o_selected_td") ? td : [...selectedTds].at(-1);
+                if (cell) {
+                    // Force a non-collapsed selection on a selected cell to
+                    // avoid having a collapsed selection that is actually
+                    // selecting something.
+                    ev.preventDefault();
+                    this.dependencies.selection.setSelection({
+                        anchorNode: cell,
+                        anchorOffset: 0,
+                        focusNode: cell,
+                        focusOffset: nodeSize(cell),
+                    });
+                    this.dependencies.selection.focusEditable();
+                }
+            } else if (
+                isUnprotectedCell &&
                 ((isEmptyBlock(td) && ev.detail === 2) || ev.detail === 3)
             ) {
                 this.handleFirefoxSelection();
@@ -1812,8 +1963,8 @@ export class TablePlugin extends Plugin {
         const rowOffset = currentRowIndex + (isArrowUp ? -1 : currentCell.rowSpan);
         let targetNode = tableGrid[rowOffset]?.[currentColIndex];
         const siblingElement = isArrowUp
-            ? currentTable.previousElementSibling
-            : currentTable.nextElementSibling;
+            ? getTableRoot(currentTable).previousElementSibling
+            : getTableRoot(currentTable).nextElementSibling;
         if (!targetNode && siblingElement) {
             // If no target cell is available, navigate to sibling element
             targetNode = siblingElement;
@@ -1880,6 +2031,17 @@ export class TablePlugin extends Plugin {
             td.classList.toggle("o_selected_td", true);
             this.processThrough("deselect_custom_selected_nodes_processors", td);
         }
+        // Force a non-collapsed selection when selecting a single cell to avoid
+        // having a collapsed selection that is actually selecting something.
+        if (tdsToSelect.size === 1 && selection.isCollapsed) {
+            const [cell] = tdsToSelect.values();
+            this.dependencies.selection.setSelection({
+                anchorNode: cell,
+                anchorOffset: 0,
+                focusNode: cell,
+                focusOffset: nodeSize(cell),
+            });
+        }
     }
 
     /**
@@ -1924,25 +2086,21 @@ export class TablePlugin extends Plugin {
             return null;
         }
 
-        const firstStyle = getComputedStyle(selectedTds[0]);
-        const backgroundColor = firstStyle.backgroundColor;
-        const backgroundImage = firstStyle.backgroundImage;
-        // If the first selected cell doesn't have any background style, we
-        // consider that there's no common background style.
-        if (backgroundImage === "none" && backgroundColor === "rgba(0, 0, 0, 0)") {
-            return null;
-        }
-
-        const allSameStyle = selectedTds.slice(1).every((td) => {
-            const s = getComputedStyle(td);
-            return s.backgroundColor === backgroundColor && s.backgroundImage === backgroundImage;
-        });
+        const backgroundColor = this.dependencies.color.getElementColors(
+            selectedTds[0]
+        ).backgroundColor;
+        const allSameStyle = selectedTds
+            .slice(1)
+            .every(
+                (td) =>
+                    this.dependencies.color.getElementColors(td).backgroundColor === backgroundColor
+            );
 
         if (!allSameStyle) {
             return "#00000000";
         }
 
-        return backgroundImage !== "none" ? backgroundImage : rgbaToHex(backgroundColor);
+        return backgroundColor;
     }
 
     adjustTargetedNodes(targetedNodes) {
@@ -1981,45 +2139,6 @@ export class TablePlugin extends Plugin {
     }
 
     /**
-     * Normalize the structure of all tables contained in `container`.
-     *
-     * Ensures every table has a `<tbody>` and merges or converts `<thead>`
-     * elements when necessary. Table operations rely on the presence of a
-     * `<tbody>`, so every table must contain one.
-     *
-     * @param {HTMLElement | DocumentFragment} container
-     * @returns {HTMLElement | DocumentFragment}
-     */
-    normalizeTableStructure(container) {
-        container.querySelectorAll("table").forEach((table) => {
-            let tbody = table.tBodies[0];
-            const thead = table.tHead;
-
-            if (thead) {
-                const thChildren = thead.querySelectorAll("th");
-                thChildren.forEach((th) => th.classList.add("o_table_header"));
-
-                if (tbody) {
-                    // If a <tbody> already exists, move all rows from
-                    // <thead> into the start of <tbody>.
-                    tbody.prepend(...thead.rows);
-                    thead.remove();
-                } else {
-                    // Otherwise, replace the <thead> with <tbody>
-                    tbody = this.dependencies.dom.setTagName(thead, "TBODY");
-                }
-            }
-
-            if (!tbody) {
-                tbody = table.ownerDocument.createElement("tbody");
-                tbody.innerHTML = `<tr><td><div class="o-paragraph"><br></div></td></tr>`;
-                table.append(tbody);
-            }
-        });
-        return container;
-    }
-
-    /**
      * @param {DocumentFragment} clonedContents
      * @param {import("@html_editor/core/selection_plugin").EditorSelection} selection
      */
@@ -2055,16 +2174,18 @@ export class TablePlugin extends Plugin {
             // just its rows.
             clonedContents = tableClone;
         }
-        const startTable = closestElement(selection.startContainer, "table");
-        if (clonedContents.firstChild.nodeName === "TABLE" && startTable) {
+        const isTableRoot = (node) => node?.nodeName === "TABLE" || isTableWrapper(node);
+
+        const startTableRoot = getTableRoot(selection.startContainer);
+        if (isTableRoot(clonedContents.firstChild) && startTableRoot) {
             // Make sure the full leading table is copied.
-            clonedContents.firstChild.after(startTable.cloneNode(true));
+            clonedContents.firstChild.after(startTableRoot.cloneNode(true));
             clonedContents.firstChild.remove();
         }
-        const endTable = closestElement(selection.endContainer, "table");
-        if (clonedContents.lastChild.nodeName === "TABLE" && endTable) {
+        const endTableRoot = getTableRoot(selection.endContainer);
+        if (isTableRoot(clonedContents.lastChild) && endTableRoot) {
             // Make sure the full trailing table is copied.
-            clonedContents.lastChild.before(endTable.cloneNode(true));
+            clonedContents.lastChild.before(endTableRoot.cloneNode(true));
             clonedContents.lastChild.remove();
         }
         this.deselectTable(clonedContents);
@@ -2118,5 +2239,42 @@ export class TablePlugin extends Plugin {
         }
         this.tableGridMap.set(table, grid);
         return grid;
+    }
+
+    /**
+     * Adds the cells missing from the rows of a ragged table.
+     *
+     * @param {HTMLTableElement} table
+     */
+    fillMissingCells(table) {
+        const rows = [...table.rows];
+        if (!rows.length) {
+            return;
+        }
+        const grid = this.buildTableGrid(table);
+        const width = Math.max(...grid.map((gridRow) => gridRow.length));
+        let hasMissingCells = false;
+        for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+            const row = rows[rowIndex];
+            const isHeaderRow =
+                row.cells.length > 0 && [...row.cells].every((cell) => cell.nodeName === "TH");
+            for (let colIndex = 0; colIndex < width; colIndex++) {
+                if (grid[rowIndex][colIndex]) {
+                    continue;
+                }
+                const newCell = this.document.createElement(isHeaderRow ? "th" : "td");
+                if (isHeaderRow) {
+                    newCell.classList.add("o_table_header");
+                }
+                newCell.append(this.dependencies.baseContainer.createBaseContainer());
+                // The cells lost by a partial copy are the leading ones of
+                // the first row, and the trailing ones of any other.
+                row.insertBefore(newCell, rowIndex === 0 ? row.firstChild : null);
+                hasMissingCells = true;
+            }
+        }
+        if (hasMissingCells) {
+            this.tableGridMap.delete(table);
+        }
     }
 }

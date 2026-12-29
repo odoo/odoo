@@ -1,7 +1,9 @@
 from freezegun import freeze_time
 from os.path import join as opj
+from unittest.mock import patch
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+from odoo.addons.account_edi_ubl_cii.tests.common import TestUblCiiCommon
 from odoo import fields
 from odoo.tools import misc
 
@@ -24,6 +26,18 @@ class TestUBLCommon(AccountTestInvoicingCommon):
         # remove this tax, otherwise, at import, this tax with children taxes can be selected and the total is wrong
         cls.tax_armageddon.children_tax_ids.unlink()
         cls.tax_armageddon.unlink()
+
+        # No wkhtmltopdf in tests: the invoice report is rendered as HTML, store a real PDF instead.
+        IrActionsReport = cls.env.registry['ir.actions.report']
+        get_splitted_report = IrActionsReport._get_splitted_report
+
+        def _get_splitted_report(self, report_ref, content, report_type):
+            content_by_id = get_splitted_report(self, report_ref, content, report_type)
+            if report_type == 'html':
+                return {res_id: TestUblCiiCommon._get_pdf_bytes() for res_id in content_by_id}
+            return content_by_id
+
+        cls.startClassPatcher(patch.object(IrActionsReport, '_get_splitted_report', _get_splitted_report))
 
         cls.move_template = cls.env['mail.template'].create({
             'auto_delete': True,
@@ -81,14 +95,17 @@ class TestUBLCommon(AccountTestInvoicingCommon):
     # IMPORT HELPERS
     # -------------------------------------------------------------------------
 
+    def _create_attachment_from_binary(self, binary_value):
+        return self.env['ir.attachment'].create({'name': binary_value.filename, 'raw': binary_value})
+
     @freeze_time('2017-01-01')
-    def _assert_imported_invoice_from_etree(self, invoice, attachment):
+    def _assert_imported_invoice_from_etree(self, invoice, xml_file):
         """
         Create an account.move directly from an xml file, asserts the invoice obtained is the same as the expected
         invoice.
         """
         # /!\ use the same journal as the invoice's one to import the attachment !
-        invoice.journal_id.create_document_from_attachment(attachment.ids)
+        invoice.journal_id.create_document_from_attachment(self._create_attachment_from_binary(xml_file).ids)
         new_invoice = self.env['account.move'].search([], order='id desc', limit=1)
 
         self.assertTrue(new_invoice)
@@ -145,6 +162,8 @@ class TestUBLCommon(AccountTestInvoicingCommon):
             'city': seller.city,
             'vat': seller.vat,
             'country_id': seller.country_id.id,
+            'routing_scheme': seller.routing_scheme,
+            'routing_endpoint': seller.routing_endpoint,
         })
 
         move_type = invoice_kwargs['move_type']
@@ -173,17 +192,22 @@ class TestUBLCommon(AccountTestInvoicingCommon):
             account_move._generate_and_send(sending_methods=['manual'])
         return account_move
 
-    def _assert_invoice_attachment(self, attachment, xpaths, expected_file_path):
-        """
-        Get attachment from a posted account.move, and asserts it's the same as the expected xml file.
-        """
-        self.assertTrue(attachment)
+    def _adapt_expected_etree_to_installed_modules(self, expected_etree):
+        """ Hook for subclasses to adjust the expected etree based on which optional
+        modules are installed, before comparison. """
 
-        xml_content = attachment.raw.content
+    def _assert_invoice_attachment(self, xml_file, xpaths, expected_file_path):
+        """
+        Get the xml file from a posted account.move, and asserts it's the same as the expected xml file.
+        """
+        self.assertTrue(xml_file)
+
+        xml_content = xml_file.content
         xml_etree = self.get_xml_tree_from_string(xml_content)
 
         expected_file_full_path = misc.file_path(f'{self.test_module}/tests/test_files/{expected_file_path}')
         expected_etree = etree.parse(expected_file_full_path).getroot()
+        self._adapt_expected_etree_to_installed_modules(expected_etree)
 
         modified_etree = self.with_applied_xpath(
             expected_etree,
@@ -195,14 +219,15 @@ class TestUBLCommon(AccountTestInvoicingCommon):
             modified_etree,
         )
 
-        return attachment
+        return xml_file
 
-    def _test_import_partner(self, attachment, seller, buyer):
+    def _test_import_partner(self, xml_file, seller, buyer):
         """
         Given a buyer and seller in an EDI attachment.
         * Uploading the attachment as an invoice should create an invoice with the partner = buyer.
         * Uploading the attachment as a vendor bill should create a bill with the partner = seller.
         """
+        attachment = self._create_attachment_from_binary(xml_file)
         # Import attachment as an invoice
         new_invoice = self.company_data['default_journal_sale']._create_document_from_attachment(attachment.ids)
         self.assertEqual(buyer, new_invoice.partner_id)
@@ -211,11 +236,12 @@ class TestUBLCommon(AccountTestInvoicingCommon):
         new_invoice = self.company_data['default_journal_purchase']._create_document_from_attachment(attachment.ids)
         self.assertEqual(seller, new_invoice.partner_id)
 
-    def _test_import_in_journal(self, attachment):
+    def _test_import_in_journal(self, xml_file):
         """
         If the context contains the info about the current default journal, we should use it
         instead of infering the journal from the move type.
         """
+        attachment = self._create_attachment_from_binary(xml_file)
         journal2 = self.company_data['default_journal_sale'].copy()
         journal2.default_account_id = self.company_data['default_account_revenue'].id
         journal3 = journal2.copy()
@@ -233,9 +259,9 @@ class TestUBLCommon(AccountTestInvoicingCommon):
         new_invoice3 = self.env['account.journal'].with_context(default_move_type='out_invoice')._create_document_from_attachment(attachment.id)
         self.assertEqual(new_invoice3.journal_id, self.company_data['default_journal_sale'])
 
-    def _test_encoding_in_attachment(self, attachment, filename):
+    def _test_encoding_in_attachment(self, xml_file, filename):
         """
         Generate an invoice, assert that the tag '<?xml version='1.0' encoding='UTF-8'?>' is present in the attachment
         """
-        self.assertTrue(filename in attachment.name)
-        self.assertIn(b"<?xml version='1.0' encoding='UTF-8'?>", attachment.raw.content)
+        self.assertTrue(filename in xml_file.filename)
+        self.assertIn(b"<?xml version='1.0' encoding='UTF-8'?>", xml_file.content)

@@ -1,8 +1,9 @@
-import { Component, signal, usePlugin } from "@odoo/owl";
+import { Component, signal, useListener, usePlugin } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
-import { WebSerialScale } from "../../web_serial_scale";
+import { getConnectedPorts, openWebSerialPort } from "../../web_serial_device";
+import { WEB_SERIAL_SCALES } from "../../web_serial_scale";
 
 export class ConnectWebSerialScale extends Component {
     static template = `iot_webserial.ConnectWebSerialScale`;
@@ -11,16 +12,20 @@ export class ConnectWebSerialScale extends Component {
         super.setup();
         this.notification = usePlugin(NotificationPlugin);
         this.loading = signal(false);
+        this.connected = signal(false);
+        if (navigator.serial) {
+            const update = () => this.updateConnectedState();
+            update();
+            useListener(navigator.serial, "connect", update);
+            useListener(navigator.serial, "disconnect", update);
+        }
+    }
+
+    async updateConnectedState() {
+        this.connected.set((await getConnectedPorts()).length > 0);
     }
 
     checkBrowserCompatibility() {
-        if (!window.isSecureContext) {
-            this.notification.add(
-                _t("Connecting a scale directly requires you to access Odoo via HTTPS."),
-                { type: "danger" }
-            );
-            return false;
-        }
         if (!navigator.serial) {
             this.notification.add(
                 _t(
@@ -48,17 +53,18 @@ export class ConnectWebSerialScale extends Component {
             return;
         }
 
-        const scale = new WebSerialScale(port);
         try {
-            if (await scale.open()) {
+            const scale = await openWebSerialPort(port, WEB_SERIAL_SCALES);
+            if (scale) {
                 this.notification.add(_t("Scale connected successfully!"), { type: "success" });
-                await port.close();
+                await scale.close();
             } else {
                 this.notification.add(_t("Your scale is not compatible with Odoo."), {
                     type: "danger",
                 });
                 await port.forget();
             }
+            await this.updateConnectedState();
         } catch {
             await port.forget();
             this.notification.add(_t("Failed to open device."), { type: "danger" });

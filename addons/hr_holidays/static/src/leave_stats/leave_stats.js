@@ -3,14 +3,14 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { useRecordObserver } from "@web/model/relational_model/utils";
 import { formatFloatTime } from "@web/views/fields/formatters";
-import { Component, onWillStart, proxy } from "@odoo/owl";
+import { Component, onWillStart, proxy, useProps } from "@odoo/owl";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
 import { _t } from "@web/core/l10n/translation";
 const { DateTime } = luxon;
 
 export class LeaveStatsComponent extends Component {
     static template = "hr_holidays.LeaveStatsComponent";
-    static props = { ...standardWidgetProps };
+    props = useProps(standardWidgetProps);
 
     setup() {
         this.orm = useService("orm");
@@ -115,7 +115,13 @@ export class LeaveStatsComponent extends Component {
             name: _t("View Overlaps"),
             type: "ir.actions.act_window",
             res_model: "hr.leave",
-            views: [[false, "gantt"]],
+            // the gantt view is not available in community
+            views: registry.category("views").contains("gantt")
+                ? [[false, "gantt"]]
+                : [
+                      [false, "list"],
+                      [false, "form"],
+                  ],
             domain: [["id", "in", this.state.departmentLeavesIds]],
             context: {
                 default_start_date: serializeDate(this.props.record.data.request_date_from),
@@ -134,7 +140,10 @@ export class LeaveStatsComponent extends Component {
             "hr.work.entry.type",
             "get_allocation_data_request",
             [this.state.date_from],
-            { context: { employee_id: employee.id } }
+            { context: { employee_id: employee.id }, same_year_only: true }
+        );
+        this.state.rawAllocationData = Object.fromEntries(
+            allocation_data.map(([, vals, , id]) => [id, vals])
         );
         this.state.leaves = allocation_data
             .filter(([, vals]) => vals.leaves_approved > 0)

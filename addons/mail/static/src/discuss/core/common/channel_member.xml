@@ -1,29 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="discuss.ChannelMember">
-        <t t-set="memberAtRender" t-value="this.member()"/>
-        <div class="o-discuss-ChannelMember d-flex align-items-center p-1 bg-inherit rounded-3" t-att-class="this.attClass" t-on-click.stop="(ev) => this.onClickAvatar(ev, { memberAtRender })">
-            <DiscussAvatar record="this.member()"/>
-            <div t-ref="this.displayNameRef" class="d-flex overflow-hidden flex-column lh-sm">
-                <span class="ms-2 text-truncate text-muted fw-bold" t-out="this.member().name" t-att-title="this.member().name"/>
-                <span t-if="this.member().isInvitationPending" class="ms-2 pe-1 text-truncate smaller fst-italic text-muted">Invitation Pending</span>
+        <t t-set="memberAtRender" t-value="this.props.member()"/>
+        <div class="o-discuss-ChannelMember d-flex align-items-center bg-inherit rounded-3" t-att-class="this.attClass" t-on-click.stop="(ev) => this.onClickAvatar(ev, { memberAtRender })" t-ref="this.rootRef">
+            <ChannelMemberContextMenu t-if="this.rightClickMenu.shouldRender and this.actions.actions.length" t-props="this.rightClickMenu.menuProps"/>
+            <div class="o-discuss-ChannelMember-content d-flex align-items-center flex-grow-1 overflow-hidden p-1 rounded-start-3" t-att-class="{ 'rounded-end-3': !this.actions.actions.length }">
+                <DiscussAvatar record="this.props.member()"/>
+                <div t-ref="this.displayNameRef" class="d-flex overflow-hidden flex-column lh-sm">
+                    <div class="d-flex align-items-center">
+                        <span class="ms-2 text-truncate text-muted fw-bold" t-out="this.props.member().name" t-att-title="this.props.member().name"/>
+                        <i t-if="this.showOwnerIcon" class="oi ms-1 text-warning lh-sm" data-icon="crown_f" role="img" title="Owner" aria-label="Owner"/>
+                        <i t-if="this.showAdminIcon" class="oi ms-1 opacity-75 lh-sm" data-icon="crown" role="img" title="Admin" aria-label="Admin"/>
+                    </div>
+                    <span t-if="this.props.member().partner_id?.statusSubtitle()" class="ms-2 smaller text-truncate"><t t-call="mail.statusSubtitle" partner="this.props.member().partner_id"/></span>
+                    <span t-if="this.props.member().isInvitationPending" class="ms-2 pe-1 text-truncate smaller fst-italic text-muted">Invitation Pending</span>
+                </div>
+                <span class="o-discuss-ChannelMember-callIndicators ms-auto d-flex align-items-center o-gap-0_5 ps-2">
+                    <span t-if="this.props.member().in(this.props.member().channel_id.invited_member_ids)" class="oi p-1 opacity-75" data-icon="person_add"/>
+                    <span t-if="this.props.member().rtcSession?.is_muted and !this.props.member().rtcSession?.is_deaf" class="oi p-1 opacity-75" data-icon="mic_off"/>
+                    <span t-elif="this.props.member().rtcSession?.is_deaf" class="oi p-1 opacity-75" data-icon="hearing_disabled"/>
+                    <span t-if="this.props.member().rtcSession?.raisingHand" class="oi p-1" data-icon="back_hand"/>
+                </span>
             </div>
-            <i t-if="this.member().channel_role === 'owner'" class="oi oi-filled ms-1 text-warning lh-sm" data-icon="star" role="img" title="Channel Owner" aria-label="Channel Owner"/>
-            <i t-if="this.member().channel_role === 'admin'" class="oi oi-filled ms-1 text-primary lh-sm" data-icon="star" role="img" title="Channel Admin" aria-label="Channel Admin"/>
-            <span class="o-discuss-ChannelMember-callIndicators ms-auto d-flex align-items-center o-gap-0_5 ps-2">
-                <span t-if="this.member().in(this.member().channel_id.invited_member_ids)" class="oi p-1 opacity-75" data-icon="person_add"/>
-                <span t-if="this.member().rtcSession?.is_muted and !this.member().rtcSession?.is_deaf" class="oi p-1 opacity-75" data-icon="mic_off"/>
-                <span t-elif="this.member().rtcSession?.is_deaf" class="oi p-1 opacity-75" data-icon="hearing_disabled"/>
-                <span t-if="this.member().rtcSession?.raisingHand" class="oi p-1" data-icon="back_hand"/>
-            </span>
-            <div t-if="this.actions.actions.length" class="o-discuss-ChannelMember-actions" t-att-class="{
+            <div t-if="this.actions.actions.length" class="o-discuss-ChannelMember-actions py-1 pe-1 rounded-end-3 align-self-stretch align-items-center" t-att-class="{
                 'd-none': !this.showingActions.isOpen and !this.store.useMobileView,
                 'd-flex': this.showingActions.isOpen or this.store.useMobileView,
             }">
-                <Dropdown state="this.showingActions" position="'bottom-end'" menuClass="'my-1 ' + this.store.discussDropdownMenuClass(this)">
-                    <button class="btn btn-light rounded-circle d-flex o-p-0_5 ms-1 align-items-center justify-content-center o-mail-DiscussApp-sidebarBgColor border" t-att-class="{ 'o-showingActions': this.showingActions.isOpen }" title="Member Actions">
-                        <i role="img" class="oi oi-fw oi-lg" data-icon="more_horiz"/>
-                    </button>
+                <Dropdown state="this.showingActions" position="'bottom-end'" menuClass="'my-1 ' + this.store.discussDropdownMenuClass(this.ancestors)">
+                    <button class="btn oi o-discuss-ellipsisButton o-mail-DiscussApp-sidebarBgColor" title="Member Actions"/>
                     <t t-set-slot="content">
                         <ActionList actions="this.actions.actionsComputed" dropdown="true"/>
                     </t>

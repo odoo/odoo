@@ -1,10 +1,8 @@
-import base64
-
 from lxml import etree
 
 from odoo import api, fields, models
-from odoo.addons.account_edi_proxy_client.models.account_edi_proxy_user import AccountEdiProxyError
-from odoo.exceptions import UserError
+from odoo.addons.l10n_gr_edi import utils
+from odoo.exceptions import RedirectWarning, UserError
 from odoo.tools import cleanup_xml_node, float_repr
 from odoo.tools.image import image_data_uri
 
@@ -116,7 +114,6 @@ class AccountMove(models.Model):
 
     def _l10n_gr_edi_prepare_invoice_submission(self):
         self.ensure_one()
-        self.env['res.company']._with_locked_records(self)
 
         # Recheck after locking in case another worker issued the invoice
         if self.env['l10n_gr_edi.document'].search([
@@ -192,7 +189,7 @@ class AccountMove(models.Model):
             })
 
             # Discard any PDF generated before receiving the provider values
-            if self.invoice_pdf_report_id:
+            if self.invoice_pdf_report_file:
                 self.invoice_pdf_report_file = False
 
             self.l10n_gr_edi_document_ids.filtered(
@@ -262,59 +259,34 @@ class AccountMove(models.Model):
 
         if verification_url:
             values['barcode_src'] = image_data_uri(
-                base64.b64encode(
-                    self.env['ir.actions.report'].barcode(
-                        barcode_type='QR',
-                        value=verification_url,
-                        width=180,
-                        height=180,
-                        quiet=0,
-                    )
+                self.env['ir.actions.report'].barcode(
+                    barcode_type='QR',
+                    value=verification_url,
+                    width=180,
+                    height=180,
+                    quiet=0,
                 )
             )
 
         return values
 
-    def _l10n_gr_edi_send_invoices(self):
-        # EXTENDS 'l10n_gr_edi'
-        """Send customer invoices individually through the IAP proxy."""
-        for company, invoices in self.grouped('company_id').items():
-            proxy_user = company._l10n_gr_edi_get_proxy_user()
-
-            for invoice in invoices:
-                submission = invoice._l10n_gr_edi_prepare_invoice_submission()
-                if not submission:
-                    continue
-
-                document, request_values = submission
-                try:
-                    result = proxy_user._l10n_gr_edi_proxy_request('send_invoice', request_values)
-                except AccountEdiProxyError as error:
-                    unknown_result_message = self.env._(
-                        "The electronic invoice submission result could not be confirmed. "
-                        "Retry the submission to retrieve the existing result."
-                    )
-                    if error.code == 'invalid_request':
-                        document.write({
-                            'state': 'invoice_error',
-                            'message': error.message or self.env._(
-                                "The electronic invoice request could not be processed. "
-                                "Please contact Odoo support if the problem persists."
-                            ),
-                        })
-                    elif error.code == 'e_invoo_request_failed':
-                        document.message = error.message or unknown_result_message
-                    else:
-                        document.message = unknown_result_message
-                else:
-                    invoice._l10n_gr_edi_handle_invoice_proxy_result(document, result)
-
     def l10n_gr_edi_try_send_invoices(self):
         # EXTENDS 'l10n_gr_edi'
+        bridge_module = self.env['ir.module.module']._get('l10n_gr_edi_e_invoo_bridge')
+        if bridge_module.state != 'installed':
+            raise RedirectWarning(
+                message=self.env._(
+                    "Please also activate the '%(module_name)s' module to be able to send invoices to myDATA.",
+                    module_name=bridge_module.display_name,
+                ),
+                action=bridge_module._get_records_action(),
+                button_text=self.env._("Go to module"),
+            )
+
         valid_move_ids = []
         for move in self.filtered('l10n_gr_edi_enable_send_invoices'):
-            if error := move._l10n_gr_edi_get_pre_error_string():
-                move._l10n_gr_edi_create_error_document({'error': error})
+            if error := move._l10n_gr_edi_get_pre_error_dict():
+                self.env['l10n_gr_edi.document']._l10n_gr_edi_create_error_document(move, {'error': utils.get_pre_error_string(error)})
             else:
                 valid_move_ids.append(move.id)
 

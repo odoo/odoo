@@ -1,5 +1,4 @@
 import { Component, signal, useProps, t } from "@odoo/owl";
-import { rpc } from "@web/core/network/rpc";
 import { AutoCompleteWithPages } from "@website/components/autocomplete_with_pages/autocomplete_with_pages";
 
 // TODO: we probably don't need it anymore after merging html_builder
@@ -7,8 +6,8 @@ import { AutoCompleteWithPages } from "@website/components/autocomplete_with_pag
 export class UrlAutoComplete extends Component {
     props = useProps({
         options: t.object(),
-        loadAnchors: t.function(),
-        targetDropdown: t.instanceOf(HTMLElement),
+        loadOptionsSource: t.function(),
+        dropdownTarget: t.instanceOf(HTMLElement),
     });
     static template = "website.UrlAutoComplete";
     static components = { AutoCompleteWithPages };
@@ -25,59 +24,20 @@ export class UrlAutoComplete extends Component {
         return classList.join(" ");
     }
 
-    get dropdownOptions() {
-        const options = {};
-        if (this.props.options?.position) {
-            options.position = this.props.options?.position;
-        }
-        return options;
-    }
-
     get sources() {
         return [
             {
                 optionSlot: "option",
-                options: async (term) => {
-                    const makeItem = (item) => ({
-                        cssClass: "ui-autocomplete-item",
-                        label: item.label,
-                        onSelect: this.onSelect.bind(this, item.value),
-                    });
-
-                    if (term[0] === "#") {
-                        const anchors = await this.props.loadAnchors(
-                            term,
-                            this.props.options && this.props.options.body
-                        );
-                        return anchors.map((anchor) => makeItem({ label: anchor, value: anchor }));
-                    } else if (term.startsWith("http") || term.length === 0) {
-                        // avoid useless call to /website/get_suggested_links
-                        return [];
-                    }
+                options: (term) => {
                     if (this.props.options.isDestroyed?.()) {
                         return [];
                     }
-                    const res = await rpc("/website/get_suggested_links", {
-                        needle: term,
-                        limit: 15,
-                    });
-                    const choices = [];
-                    for (const page of res.matching_pages) {
-                        choices.push(makeItem(page));
-                    }
-                    for (const other of res.others) {
-                        if (other.values.length) {
-                            choices.push({
-                                cssClass: "ui-autocomplete-category",
-                                data: { separator: true },
-                                label: other.title,
-                            });
-                            for (const page of other.values) {
-                                choices.push(makeItem(page));
-                            }
-                        }
-                    }
-                    return choices;
+                    return this.props.loadOptionsSource(
+                        term,
+                        this.props.options.body,
+                        this.onSelect.bind(this),
+                        this.props.options.websiteId
+                    );
                 },
             },
         ];
@@ -85,11 +45,11 @@ export class UrlAutoComplete extends Component {
 
     onSelect(value) {
         this.inputRef().value = value;
-        this.props.targetDropdown.value = value;
+        this.props.dropdownTarget.value = value;
         this.props.options.urlChosen?.();
     }
 
     onInput({ inputValue }) {
-        this.props.targetDropdown.value = inputValue;
+        this.props.dropdownTarget.value = inputValue;
     }
 }

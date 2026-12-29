@@ -22,6 +22,8 @@ import { createBaseContainer } from "@html_editor/utils/base_container";
 import { expectElementCount } from "./_helpers/ui_expectations";
 import { nodeSize } from "@html_editor/utils/position";
 import { iconClasses } from "@html_editor/utils/dom_info";
+import { Plugin } from "@html_editor/plugin";
+import { closestElement } from "@html_editor/utils/dom_traversal";
 
 function isInline(node) {
     return ["I", "B", "U", "S", "EM", "STRONG", "IMG", "BR", "A", "FONT"].includes(node);
@@ -122,10 +124,43 @@ describe("Html Paste cleaning - whitelist", () => {
                 <table class="table table-bordered o_table">
                     <tbody>
                         <tr>
-                            <td><p>[]<br></p></td>
+                            <td><p><br></p></td>
                         </tr>
                     </tbody>
-                </table>
+                </table>[]
+            `),
+        });
+    });
+
+    test("should convert table headers in non-first rows to normal cells on paste", async () => {
+        await testEditor({
+            contentBefore: `
+                <p>[]<br></p>
+            `,
+            stepFunction: async (editor) => {
+                pasteHtml(
+                    editor,
+                    unformat(`
+                        <table>
+                            <thead>
+                                <tr><th>Header 1</th></tr>
+                                <tr><th>Header 2</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Cell</td></tr>
+                            </tbody>
+                        </table>
+                    `)
+                );
+            },
+            contentAfter: unformat(`
+                <table class="table table-bordered o_table">
+                    <tbody>
+                        <tr><th class="o_table_header">Header 1</th></tr>
+                        <tr><td>Header 2</td></tr>
+                        <tr><td>Cell</td></tr>
+                    </tbody>
+                </table>[]
             `),
         });
     });
@@ -296,6 +331,19 @@ describe("Simple text", () => {
                     pasteText(editor, "a\r\nb\r\nc\r\nd");
                 },
                 contentAfter: "<div>a</div>" + "<div>b</div>" + "<div>c</div>" + "<p>d[]</p>",
+            });
+        });
+
+        test("should paste text and understand \\n newlines as P if config does not support DIV", async () => {
+            await testEditor({
+                contentBefore: "<p>[]<br></p>",
+                stepFunction: async (editor) => {
+                    pasteText(editor, "a\nb\nc\nd");
+                },
+                contentAfter: "<p>a</p><p>b</p><p>c</p><p>d[]</p>",
+                config: {
+                    baseContainers: ["P"],
+                },
             });
         });
 
@@ -508,6 +556,16 @@ describe("Simple html span", () => {
                     pasteHtml(editor, simpleHtmlCharX);
                 },
                 contentAfter: "<p>abx[]cd</p>",
+            });
+        });
+
+        test("should paste a text with whitespace textNode in a p", async () => {
+            await testEditor({
+                contentBefore: "<p>ab[]cd</p>",
+                stepFunction: async (editor) => {
+                    pasteHtml(editor, `<span>x</span> <span>y</span>`);
+                },
+                contentAfter: "<p>abx y[]cd</p>",
             });
         });
 
@@ -1269,7 +1327,7 @@ describe("Unwrapping html element", () => {
                     '<p><font style="background-color: rgb(255, 0, 0);">abc</font></p>'
                 );
             },
-            contentAfter: '<h1><font style="background-color: rgb(255, 0, 0);">abc</font>[]</h1>',
+            contentAfter: '<h1><font style="background-color: rgb(255, 0, 0);">abc[]</font></h1>',
         });
     });
 
@@ -1282,7 +1340,7 @@ describe("Unwrapping html element", () => {
                     '<div class="o-paragraph"><font style="background-color: rgb(255, 0, 0);">abc</font></div>'
                 );
             },
-            contentAfter: '<h1><font style="background-color: rgb(255, 0, 0);">abc</font>[]</h1>',
+            contentAfter: '<h1><font style="background-color: rgb(255, 0, 0);">abc[]</font></h1>',
         });
     });
 
@@ -1403,8 +1461,40 @@ describe("Unwrapping html element", () => {
 });
 
 describe("Complex html span", () => {
+    const spanStyle =
+        "font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, " +
+        "Roboto, &quot;Helvetica Neue&quot;, Arial, &quot;Noto Sans&quot;, sans-serif, &quot;" +
+        "Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot;, &quot;" +
+        "Noto Color Emoji&quot;; font-variant-ligatures: normal; font-variant-caps: normal; " +
+        "letter-spacing: normal; orphans: 2; text-align: left; text-indent: 0px; " +
+        "text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; " +
+        "-webkit-text-stroke-width: 0px; text-decoration-thickness: initial; " +
+        "text-decoration-style: initial; text-decoration-color: initial; " +
+        "display: inline !important; float: none;";
+    const bStyle =
+        "box-sizing: border-box; font-weight: bolder; font-family: -apple-system, " +
+        "BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, " +
+        "&quot;Noto Sans&quot;, sans-serif, &quot;Apple Color Emoji&quot;, " +
+        "&quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot;, &quot;Noto Color Emoji&quot;; " +
+        "font-variant-ligatures: normal; font-variant-caps: normal; letter-spacing: normal; " +
+        "orphans: 2; text-align: left; text-indent: 0px; text-transform: none; " +
+        "white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; " +
+        "text-decoration-thickness: initial; text-decoration-style: initial; " +
+        "text-decoration-color: initial";
+    const span2Style =
+        "font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, " +
+        "Roboto, &quot;Helvetica Neue&quot;, Arial, &quot;Noto Sans&quot;, sans-serif, " +
+        "&quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot;, " +
+        "&quot;Noto Color Emoji&quot;; font-variant-ligatures: normal; font-variant-caps: normal; " +
+        "letter-spacing: normal; orphans: 2; text-align: left; text-indent: 0px; " +
+        "text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; " +
+        "-webkit-text-stroke-width: 0px; text-decoration-thickness: initial; " +
+        "text-decoration-style: initial; text-decoration-color: initial; " +
+        "display: inline !important; float: none";
     const complexHtmlData =
-        '<span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, &quot;Noto Sans&quot;, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot;, &quot;Noto Color Emoji&quot;; font-variant-ligatures: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: left; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; display: inline !important; float: none;">1</span><b style="box-sizing: border-box; font-weight: bolder; font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, &quot;Noto Sans&quot;, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot;, &quot;Noto Color Emoji&quot;; font-variant-ligatures: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: left; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial;">23</b><span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, &quot;Noto Sans&quot;, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot;, &quot;Noto Color Emoji&quot;; font-variant-ligatures: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: left; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; display: inline !important; float: none;"><span> </span>4</span>';
+        `<span style="${spanStyle}">1</span>` +
+        `<b style="${bStyle}">23</b>` +
+        `<span style="${span2Style}"><span>\u00A0</span>4</span>`;
 
     describe("range collapsed", () => {
         test("should paste a text at the beginning of a p", async () => {
@@ -1879,7 +1969,7 @@ describe("Complex html 3 p", () => {
                     pasteHtml(editor, complexHtmlData);
                 },
                 contentAfter:
-                    '<div class="oe_unbreakable">1ab<span class="a">c1<i>X</i>2</span><p>3<i>X</i>4</p><span class="a">5<i>X</i>6[]</span>f</div>',
+                    '<div class="oe_unbreakable">1ab<span class="a">c1<i>X</i>2</span><p>3<i>X</i>4</p>5<i>X</i>6[]f</div>',
             });
         });
 
@@ -1934,7 +2024,7 @@ describe("Complex html 3 p", () => {
                     pasteHtml(editor, complexHtmlData);
                 },
                 contentAfter:
-                    '<div>2a<span class="a">b1<i>X</i>2</span><p>3<i>X</i>4</p><span class="a">5<i>X</i>6[]</span>e<br>f</div>',
+                    '<div>2a<span class="a">b1<i>X</i>2</span><p>3<i>X</i>4</p>5<i>X</i>6[]e<br>f</div>',
             });
         });
     });
@@ -1951,7 +2041,7 @@ describe("Complex html p+i", () => {
                 stepFunction: async (editor) => {
                     pasteHtml(editor, complexHtmlData);
                 },
-                contentAfter: "<p>12</p><p><i>ii</i>[]abcd</p>",
+                contentAfter: "<p>12</p><p><i>ii[]</i>abcd</p>",
             });
         });
 
@@ -1961,7 +2051,7 @@ describe("Complex html p+i", () => {
                 stepFunction: async (editor) => {
                     pasteHtml(editor, complexHtmlData);
                 },
-                contentAfter: "<p>ab12</p><p><i>ii</i>[]cd</p>",
+                contentAfter: "<p>ab12</p><p><i>ii[]</i>cd</p>",
             });
         });
 
@@ -1972,7 +2062,7 @@ describe("Complex html p+i", () => {
                     pasteHtml(editor, complexHtmlData);
                 },
                 contentAfter:
-                    '<p>a<span class="a">b12</span></p><p><span class="a"><i>ii</i>[]c</span>d</p>',
+                    '<p>a<span class="a">b12</span></p><p><span class="a"><i>ii[]</i>c</span>d</p>',
             });
         });
     });
@@ -1984,7 +2074,7 @@ describe("Complex html p+i", () => {
                 stepFunction: async (editor) => {
                     pasteHtml(editor, complexHtmlData);
                 },
-                contentAfter: "<p>a12</p><p><i>ii</i>[]d</p>",
+                contentAfter: "<p>a12</p><p><i>ii[]</i>d</p>",
             });
         });
 
@@ -1995,7 +2085,7 @@ describe("Complex html p+i", () => {
                     pasteHtml(editor, complexHtmlData);
                 },
                 contentAfter:
-                    '<p>a<span class="a">b12</span></p><p><span class="a"><i>ii</i>[]e</span>f</p>',
+                    '<p>a<span class="a">b12</span></p><p><span class="a"><i>ii[]</i>e</span>f</p>',
             });
         });
 
@@ -2006,7 +2096,7 @@ describe("Complex html p+i", () => {
                     pasteHtml(editor, complexHtmlData);
                 },
                 contentAfter:
-                    '<p>a<span class="a">b12</span></p><p><span class="a"><i>ii</i>[]e</span>f</p>',
+                    '<p>a<span class="a">b12</span></p><p><span class="a"><i>ii[]</i>e</span>f</p>',
             });
         });
 
@@ -2017,7 +2107,7 @@ describe("Complex html p+i", () => {
                     pasteHtml(editor, complexHtmlData);
                 },
                 contentAfter:
-                    '<p>a<span class="a">b12</span></p><p><span class="a"><i>ii</i>[]e</span>f</p>',
+                    '<p>a<span class="a">b12</span></p><p><span class="a"><i>ii[]</i>e</span>f</p>',
             });
         });
 
@@ -2027,7 +2117,7 @@ describe("Complex html p+i", () => {
                 stepFunction: async (editor) => {
                     pasteHtml(editor, complexHtmlData);
                 },
-                contentAfter: "<div>a<p>b12</p><p><i>ii</i>[]e</p>f</div>",
+                contentAfter: "<div>a<p>b12</p><p><i>ii[]</i>e</p>f</div>",
             });
         });
 
@@ -2037,7 +2127,7 @@ describe("Complex html p+i", () => {
                 stepFunction: async (editor) => {
                     pasteHtml(editor, complexHtmlData);
                 },
-                contentAfter: "<div>a<p>b12</p><p><i>ii</i>[]e</p>f</div>",
+                contentAfter: "<div>a<p>b12</p><p><i>ii[]</i>e</p>f</div>",
             });
         });
 
@@ -2047,7 +2137,7 @@ describe("Complex html p+i", () => {
                 stepFunction: async (editor) => {
                     pasteHtml(editor, complexHtmlData);
                 },
-                contentAfter: `<div>1ab<span class="a">c12</span></div><div><span class="a"><i>ii</i>[]</span>f</div>`,
+                contentAfter: `<div>1ab<span class="a">c12</span></div><div><span class="a"><i>ii[]</i></span>f</div>`,
             });
         });
 
@@ -2057,7 +2147,7 @@ describe("Complex html p+i", () => {
                 stepFunction: async (editor) => {
                     pasteHtml(editor, complexHtmlData);
                 },
-                contentAfter: `<div>2a12</div><div><i>ii</i>[]<span class="a">d</span>ef</div>`,
+                contentAfter: `<div>2a12</div><div><i>ii[]</i><span class="a">d</span>ef</div>`,
             });
         });
 
@@ -2068,18 +2158,18 @@ describe("Complex html p+i", () => {
                     pasteHtml(editor, complexHtmlData);
                 },
                 contentAfter:
-                    '<div class="oe_unbreakable">1ab<span class="a">c12<i><br>ii</i>[]</span>f</div>',
+                    '<div class="oe_unbreakable">1ab<span class="a">c12<br><i>ii[]</i></span>f</div>',
             });
         });
 
-        test("should paste a text when selection leave a spanunsplittable (2)", async () => {
+        test("should paste a text when selection leave a span unsplittable (2)", async () => {
             await testEditor({
                 contentBefore: '<div class="oe_unbreakable">2a[b<span class="a">c]d</span>ef</div>',
                 stepFunction: async (editor) => {
                     pasteHtml(editor, complexHtmlData);
                 },
                 contentAfter:
-                    '<div class="oe_unbreakable">2a12<i><br>ii</i>[]<span class="a">d</span>ef</div>',
+                    '<div class="oe_unbreakable">2a12<br><i>ii[]</i><span class="a">d</span>ef</div>',
             });
         });
 
@@ -2090,7 +2180,7 @@ describe("Complex html p+i", () => {
                     pasteHtml(editor, complexHtmlData);
                 },
                 contentAfter:
-                    '<p>1ab<span class="a">c12</span></p><p><span class="a"><i>ii</i>[]</span>f</p>',
+                    '<p>1ab<span class="a">c12</span></p><p><span class="a"><i>ii[]</i></span>f</p>',
             });
         });
 
@@ -2100,7 +2190,7 @@ describe("Complex html p+i", () => {
                 stepFunction: async (editor) => {
                     pasteHtml(editor, complexHtmlData);
                 },
-                contentAfter: '<p>2a12</p><p><i>ii</i>[]<span class="a">d</span>ef</p>',
+                contentAfter: '<p>2a12</p><p><i>ii[]</i><span class="a">d</span>ef</p>',
             });
         });
 
@@ -2110,7 +2200,7 @@ describe("Complex html p+i", () => {
                 stepFunction: async (editor) => {
                     pasteHtml(editor, complexHtmlData);
                 },
-                contentAfter: '<div>1a<p>b12</p><p><i>ii</i>[]<span class="a">e</span>f</p></div>',
+                contentAfter: '<div>1a<p>b12</p><p><i>ii[]</i><span class="a">e</span>f</p></div>',
             });
         });
 
@@ -2120,7 +2210,7 @@ describe("Complex html p+i", () => {
                 stepFunction: async (editor) => {
                     pasteHtml(editor, complexHtmlData);
                 },
-                contentAfter: `<div>2a<span class="a">b12</span></div><div><span class="a"><i>ii</i>[]</span>e<br>f</div>`,
+                contentAfter: `<div>2a<span class="a">b12</span></div><div><span class="a"><i>ii[]</i></span>e<br>f</div>`,
             });
         });
 
@@ -2130,7 +2220,7 @@ describe("Complex html p+i", () => {
                 stepFunction: async (editor) => {
                     pasteHtml(editor, complexHtmlData);
                 },
-                contentAfter: `<div class="oe_unbreakable">2a<span class="a">b12<i><br>ii</i>[]</span>e<br>f</div>`,
+                contentAfter: `<div class="oe_unbreakable">2a<span class="a">b12<br><i>ii[]</i></span>e<br>f</div>`,
             });
         });
     });
@@ -2263,7 +2353,7 @@ describe("Complex html 3p+b", () => {
                     pasteHtml(editor, complexHtmlData);
                 },
                 contentAfter:
-                    '<div class="oe_unbreakable">1ab<span class="a">c1<b>23</b></span><p>zzz</p><span class="a">45<b>6</b>7[]</span>f</div>',
+                    '<div class="oe_unbreakable">1ab<span class="a">c1<b>23</b></span><p>zzz</p>45<b>6</b>7[]f</div>',
             });
         });
 
@@ -2296,7 +2386,7 @@ describe("Complex html 3p+b", () => {
                     pasteHtml(editor, complexHtmlData);
                 },
                 contentAfter:
-                    '<div>2a<span class="a">b1<b>23</b></span><p>zzz</p><span class="a">45<b>6</b>7[]</span>e<br>f</div>',
+                    '<div>2a<span class="a">b1<b>23</b></span><p>zzz</p>45<b>6</b>7[]e<br>f</div>',
             });
         });
     });
@@ -2549,6 +2639,53 @@ describe("Special cases", () => {
                                                 <li>abc</li>
                                             </ul>
                                         </li>
+                                        <li>def</li>
+                                    </ul>
+                                </li>
+                                <li>ghi</li>
+                            </ul>
+                        </li>
+                        <li>jkl[]</li>
+                    </ul>
+                `),
+            });
+        });
+
+        test("should paste a nested list into another list (3)", async () => {
+            await testEditor({
+                contentBefore: "<ul><li>Alpha</li><li>Beta[]</li></ul>",
+                stepFunction: async (editor) => {
+                    pasteHtml(
+                        editor,
+                        unformat(`
+                            <ol>
+                                <li class="oe-nested">
+                                    <ul>
+                                        <li class="oe-nested">
+                                            <ol>
+                                                <li class="oe-nested">
+                                                    <ul class="o_checklist">
+                                                        <li>abc</li>
+                                                    </ul>
+                                                </li>
+                                                <li>def</li>
+                                            </ol>
+                                        </li>
+                                        <li>ghi</li>
+                                    </ul>
+                                </li>
+                                <li>jkl</li>
+                            </ol>
+                        `)
+                    );
+                },
+                contentAfter: unformat(`
+                    <ul>
+                        <li>Alpha</li>
+                        <li><p>Betaabc</p>
+                            <ul>
+                                <li class="oe-nested">
+                                    <ul>
                                         <li>def</li>
                                     </ul>
                                 </li>
@@ -2984,6 +3121,17 @@ describe("link", () => {
             });
         });
 
+        test("should paste and transform an URL around the strikethrough (collapsed)", async () => {
+            await testEditor({
+                contentBefore: "<p><s>ab[]cd</s></p>",
+                stepFunction: async (editor) => {
+                    pasteText(editor, "http://www.xyz.com");
+                },
+                contentAfter:
+                    '<p><s>ab</s><a href="http://www.xyz.com"><s>http://www.xyz.com</s></a>[]<s>cd</s></p>',
+            });
+        });
+
         test("should paste and not transform an URL in a existing link (collapsed) (1)", async () => {
             await testEditor({
                 contentBefore: '<p>a<a href="http://existing.com">b[]c</a>d</p>',
@@ -3121,7 +3269,7 @@ describe("link", () => {
                     );
                 },
                 contentAfter:
-                    '<p><a href="https://www.odoo.com">odoo.com</a></p><p><a href="https://google.com">google.com[]</a></p>',
+                    '<p><a href="https://www.odoo.com">odoo.com</a></p><p><a href="https://google.com">google.com</a>[]</p>',
             });
         });
         test("should paste html content over an empty link (collapsed) (2)", async () => {
@@ -3134,7 +3282,7 @@ describe("link", () => {
                     );
                 },
                 contentAfter:
-                    '<p><a href="https://www.odoo.com">odoo.com</a></p><p><a href="https://www.google.com">google.com[]</a></p>',
+                    '<p><a href="https://www.odoo.com">odoo.com</a></p><p><a href="https://www.google.com">google.com</a>[]</p>',
             });
         });
 
@@ -3239,6 +3387,106 @@ describe("link", () => {
                     pasteText(editor, "`http://www.xyz.com`");
                 },
                 contentAfter: '<p>ab`<a href="http://www.xyz.com">http://www.xyz.com</a>`[]cd</p>',
+            });
+        });
+
+        test("should transform a mail URL when pasting a mail as text content", async () => {
+            await testEditor({
+                contentBefore: "<p>ab[]</p>",
+                stepFunction: async (editor) => {
+                    pasteText(editor, "user@domain.com");
+                },
+                contentAfter: '<p>ab<a href="mailto:user@domain.com">user@domain.com</a>[]</p>',
+            });
+        });
+
+        test("should transform a mail URL when pasting a mail as text content (2)", async () => {
+            await testEditor({
+                contentBefore: "<p>ab[]</p>",
+                stepFunction: async (editor) => {
+                    pasteText(editor, "mailto:user@domain.com");
+                },
+                contentAfter:
+                    '<p>ab<a href="mailto:user@domain.com">mailto:user@domain.com</a>[]</p>',
+            });
+        });
+
+        test("should transform a mail URL when pasting a mail as text content (3)", async () => {
+            await testEditor({
+                contentBefore: "<p>ab[]</p>",
+                stepFunction: async (editor) => {
+                    pasteText(editor, "MAILTO:user@domain.com");
+                },
+                contentAfter:
+                    '<p>ab<a href="MAILTO:user@domain.com">MAILTO:user@domain.com</a>[]</p>',
+            });
+        });
+
+        test("should transform a mail URL when pasting a mail as html content", async () => {
+            const { el } = await setupEditor("<p>ab[]</p>");
+
+            const clipboardData = new DataTransfer();
+            clipboardData.setData(
+                "text/html",
+                '<span style="color: rgb(0, 0, 0);font-weight: normal;">user@domain.com</span>'
+            );
+            clipboardData.setData("text/plain", "user@domain.com");
+            await dispatch(el, "paste", { clipboardData });
+            expect(cleanLinkArtifacts(getContent(el))).toBe(
+                '<p>ab<a href="mailto:user@domain.com">user@domain.com</a>[]</p>'
+            );
+        });
+
+        test("should transform a mail URL when pasting a mail as html content (2)", async () => {
+            const { el } = await setupEditor("<p>ab[]</p>");
+
+            const clipboardData = new DataTransfer();
+            clipboardData.setData(
+                "text/html",
+                '<span style="color: rgb(0, 0, 0);font-weight: normal;">mailto:user@domain.com</span>'
+            );
+            clipboardData.setData("text/plain", "mailto:user@domain.com");
+            await dispatch(el, "paste", { clipboardData });
+            expect(cleanLinkArtifacts(getContent(el))).toBe(
+                '<p>ab<a href="mailto:user@domain.com">mailto:user@domain.com</a>[]</p>'
+            );
+        });
+
+        test("should transform a mail URL when pasting a mail as odoo html", async () => {
+            const { el } = await setupEditor("<p>ab[]</p>");
+
+            const clipboardData = new DataTransfer();
+            clipboardData.setData("application/vnd.odoo.odoo-editor", "<p>user@domain.com</p>");
+            clipboardData.setData("text/plain", "user@domain.com");
+            await dispatch(el, "paste", { clipboardData });
+            expect(cleanLinkArtifacts(getContent(el))).toBe(
+                '<p>ab<a href="mailto:user@domain.com">user@domain.com</a>[]</p>'
+            );
+        });
+
+        test("should transform a mail URL when pasting a mail as odoo html (2)", async () => {
+            const { el } = await setupEditor("<p>ab[]</p>");
+
+            const clipboardData = new DataTransfer();
+            clipboardData.setData(
+                "application/vnd.odoo.odoo-editor",
+                "<p>mailto:user@domain.com</p>"
+            );
+            clipboardData.setData("text/plain", "mailto:user@domain.com");
+            await dispatch(el, "paste", { clipboardData });
+            expect(cleanLinkArtifacts(getContent(el))).toBe(
+                '<p>ab<a href="mailto:user@domain.com">mailto:user@domain.com</a>[]</p>'
+            );
+        });
+
+        test("should transform a mail URL when pasting multiple URLs among text", async () => {
+            await testEditor({
+                contentBefore: "<p>ab []</p>",
+                stepFunction: async (editor) => {
+                    pasteText(editor, "visit https://google.com user@domain.com");
+                },
+                contentAfter:
+                    '<p>ab visit <a href="https://google.com">https://google.com</a> <a href="mailto:user@domain.com">user@domain.com</a>[]</p>',
             });
         });
     });
@@ -3476,7 +3724,7 @@ describe("link", () => {
                     );
                 },
                 contentAfter:
-                    '<p><a href="https://www.odoo.com">odoo.com</a></p><p><a href="https://google.com">google.com[]</a></p>',
+                    '<p><a href="https://www.odoo.com">odoo.com</a></p><p><a href="https://google.com">google.com</a>[]</p>',
             });
         });
         test("should paste html content over a link if all of its contents is selected (not collapsed) (2)", async () => {
@@ -3489,7 +3737,7 @@ describe("link", () => {
                     );
                 },
                 contentAfter:
-                    '<p><a href="https://www.odoo.com">odoo.com</a></p><p><a href="https://www.google.com">google.com[]</a></p>',
+                    '<p><a href="https://www.odoo.com">odoo.com</a></p><p><a href="https://www.google.com">google.com</a>[]</p>',
             });
         });
         test("should paste URL as label when link with same label and href is selected", async () => {
@@ -3577,6 +3825,20 @@ describe("images", () => {
             await press("Enter");
             expect(cleanLinkArtifacts(getContent(el))).toBe(
                 `<p><a href="${imgUrl}">${imgUrl}</a>[]</p>`
+            );
+        });
+
+        test("should paste an image URL as a link around the strikethrough", async () => {
+            const { el, editor } = await setupEditor("<p><s>ab[]cd</s></p>");
+
+            pasteText(editor, imgUrl);
+            await animationFrame();
+            await expectElementCount(".o-we-powerbox", 1);
+            // Pick the second command (Paste as URL)
+            await press("ArrowDown");
+            await press("Enter");
+            expect(cleanLinkArtifacts(getContent(el))).toBe(
+                `<p><s>ab</s><a href="${imgUrl}"><s>${imgUrl}</s></a>[]<s>cd</s></p>`
             );
         });
 
@@ -3732,6 +3994,46 @@ describe("Odoo editor own html", () => {
                 pasteOdooEditorHtml(editor, `<script>console.log('xss attack')</script>`);
             },
             contentAfter: "<p>a[]b</p>",
+        });
+    });
+
+    test("should convert unsupported base containuers", async () => {
+        class TestSystemPlugin extends Plugin {
+            static id = "x";
+            resources = {
+                system_classes: ["x"],
+                system_attributes: ["data-x"],
+            };
+        }
+        await testEditor({
+            contentBefore: "<p>a[]</p><p>b</p>",
+            stepFunction: async (editor) => {
+                pasteOdooEditorHtml(
+                    editor,
+                    `<div>c</div><div class="x y" data-x="system">d</div><div style="color: red">e</div>`
+                );
+            },
+            contentAfter: `<p>ac</p><p class="y">d</p><p style="color: red">e[]</p><p>b</p>`,
+            config: {
+                baseContainers: ["P"],
+                includePlugins: [TestSystemPlugin],
+            },
+        });
+    });
+
+    test("should unwrap tables if scrollable tables are not allowed", async () => {
+        await testEditor({
+            contentBefore: "<p>[]<br></p>",
+            stepFunction: async (editor) => {
+                pasteOdooEditorHtml(
+                    editor,
+                    `<p>a</p><div class="o_table_wrapper"><table><tbody><tr><td><p>b</p></td></tr></tbody></table></div><p>c</p>`
+                );
+            },
+            contentAfterEdit: `<p>a</p><table><tbody><tr><td><p>b</p></td></tr></tbody></table><p>c[]</p>`,
+            config: {
+                allowScrollableTables: false,
+            },
         });
     });
 });
@@ -4013,9 +4315,9 @@ describe("Paste HTML tables", () => {
             </tr>
             <tr style="height: 20.25pt;">
                 <td colspan="2">14pt MONO TEXT
-                []</td>
+                </td>
             </tr>
-        </tbody></table>`,
+        </tbody></table>[]`,
         });
     });
 
@@ -4123,10 +4425,10 @@ describe("Paste HTML tables", () => {
                     text on color background</td>
             </tr>
             <tr style="height: 21px;">
-                <td rowspan="1" colspan="2">14pt MONO TEXT[]</td>
+                <td rowspan="1" colspan="2">14pt MONO TEXT</td>
             </tr>
         </tbody>
-    </table>`,
+    </table>[]`,
         });
     });
 
@@ -4226,8 +4528,8 @@ describe("Paste HTML tables", () => {
                 );
             },
             contentAfter: `<table class="table table-bordered o_table">
-        <colgroup></colgroup>
-        <colgroup></colgroup>
+        <colgroup><col><col></colgroup>
+        
         <tbody><tr>
             <td><i>Italic then also BOLD</i></td>
             <td><i><s>Italic strike</s></i></td>
@@ -4252,10 +4554,10 @@ describe("Paste HTML tables", () => {
         </tr>
         <tr>
             <td colspan="2">
-                14pt MONO TEXT[]
+                14pt MONO TEXT
             </td>
         </tr>
-    </tbody></table>`,
+    </tbody></table>[]`,
         });
     });
     test("should apply default table classes (table, table-bordered, o_table) on paste", async () => {
@@ -4281,10 +4583,10 @@ describe("Paste HTML tables", () => {
                 <table class="table table-bordered o_table">
                     <tbody>
                         <tr>
-                            <td><p>[]<br></p></td>
+                            <td><p><br></p></td>
                         </tr>
                     </tbody>
-                </table>
+                </table>[]
             `),
         });
     });
@@ -4329,10 +4631,10 @@ describe("Paste HTML tables", () => {
                                 </tr>
                                 <tr>
                                     <td>1</td>
-                                    <td>2[]</td>
+                                    <td>2</td>
                                 </tr>
                             </tbody>
-                        </table>
+                        </table>[]
                     `),
         });
     });
@@ -4359,10 +4661,10 @@ describe("Paste HTML tables", () => {
                             <tbody>
                                 <tr>
                                     <th class="o_table_header">1</th>
-                                    <th class="o_table_header">2[]</th>
+                                    <th class="o_table_header">2</th>
                                 </tr>
                             </tbody>
-                        </table>
+                        </table>[]
                     `),
         });
     });
@@ -4385,8 +4687,19 @@ describe("onDrop", () => {
 
         expect(getContent(el)).toBe("<p>b[]acd</p>");
     });
-    test("should not be able to paste inside some branded node", async () => {
-        const { el } = await setupEditor(`<p data-oe-model="foo" data-oe-type="text">a[b]cd</p>`);
+    test("should not be able to paste html inside plaintext node", async () => {
+        class TestPlaintextPlugin extends Plugin {
+            static id = "testPlaintextPlugin";
+            resources = {
+                properties: {
+                    predicate: (node) => closestElement(node, ".test_plaintext"),
+                    plaintext: true,
+                },
+            };
+        }
+        const { el } = await setupEditor(`<p class="test_plaintext">a[b]cd</p>`, {
+            config: { includePlugins: [TestPlaintextPlugin] },
+        });
         const pElement = el.firstChild;
         const textNode = pElement.firstChild;
 
@@ -4400,7 +4713,7 @@ describe("onDrop", () => {
         await dispatch(pElement, "drop", { dataTransfer: dropData });
         await tick();
 
-        expect(getContent(el)).toBe(`<p data-oe-model="foo" data-oe-type="text">a[b]cd</p>`);
+        expect(getContent(el)).toBe(`<p class="test_plaintext">a[b]cd</p>`);
     });
     test("should add new images form fileTransferItems", async () => {
         const { el } = await setupEditor(`<p>ab[]cd</p>`);
@@ -4687,7 +5000,7 @@ describe("paste table cells into an existing table", () => {
         expect(getContent(el)).toBe(
             unformat(`
                 <p data-selection-placeholder=""><br></p>
-                <table class="table table-bordered o_table o_selected_table">
+                <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                     <tbody>
                         <tr>
                             <td class="o_selected_td"><p>[x1</p></td>
@@ -4698,7 +5011,7 @@ describe("paste table cells into an existing table", () => {
                             <td><p>b2</p></td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
                 <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
             `)
         );
@@ -4730,7 +5043,7 @@ describe("paste table cells into an existing table", () => {
         expect(getContent(el)).toBe(
             unformat(`
                 <p data-selection-placeholder=""><br></p>
-                <table class="table table-bordered o_table o_selected_table">
+                <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                     <tbody>
                         <tr>
                             <td class="o_selected_td"><p><strong>[x11</strong></p></td>
@@ -4741,7 +5054,7 @@ describe("paste table cells into an existing table", () => {
                             <td class="o_selected_td"><p>x22]</p></td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
                 <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
             `)
         );
@@ -4772,7 +5085,7 @@ describe("paste table cells into an existing table", () => {
         expect(getContent(el)).toBe(
             unformat(`
                 <p data-selection-placeholder=""><br></p>
-                <table class="table table-bordered o_table">
+                <div class="o_table_wrapper"><table class="table table-bordered o_table">
                     <tbody>
                         <tr>
                             <td>
@@ -4781,13 +5094,13 @@ describe("paste table cells into an existing table", () => {
                                     <tbody>
                                         <tr><td><p>x</p></td></tr>
                                     </tbody>
-                                </table>[]
-                                <p>a</p>
+                                </table>
+                                <p>[]a</p>
                             </td>
                             <td><p>b</p></td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
                 <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
             `)
         );
@@ -4819,7 +5132,7 @@ describe("paste table cells into an existing table", () => {
         expect(getContent(el)).toBe(
             unformat(`
                 <p data-selection-placeholder=""><br></p>
-                <table class="table table-bordered o_table o_selected_table">
+                <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                     <tbody>
                         <tr>
                             <td class="o_selected_td"><p>[x11</p></td>
@@ -4830,7 +5143,7 @@ describe("paste table cells into an existing table", () => {
                             <td class="o_selected_td"><p>x22]</p></td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
                 <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
             `)
         );
@@ -4861,7 +5174,7 @@ describe("paste table cells into an existing table", () => {
         expect(getContent(el)).toBe(
             unformat(`
                 <p data-selection-placeholder=""><br></p>
-                <table class="table table-bordered o_table o_selected_table">
+                <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                     <tbody>
                         <tr>
                             <td class="o_selected_td"><p>[x1</p></td>
@@ -4872,7 +5185,7 @@ describe("paste table cells into an existing table", () => {
                             <td><p>b2</p></td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
                 <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
             `)
         );
@@ -4904,7 +5217,7 @@ describe("paste table cells into an existing table", () => {
         expect(getContent(el)).toBe(
             unformat(`
                 <p data-selection-placeholder=""><br></p>
-                <table class="table table-bordered o_table o_selected_table">
+                <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                     <tbody>
                         <tr>
                             <td><p>a1</p></td>
@@ -4922,9 +5235,45 @@ describe("paste table cells into an existing table", () => {
                             <td class="o_selected_td"><p>x23]</p></td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
                 <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
             `)
+        );
+    });
+
+    test("should use a live range for the drop position from caretPositionFromPoint", async () => {
+        const base64Image =
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX///+/v7+jQ3Y5AAAADklEQVQI12P4AIX8EAgALgAD/aNpbtEAAAAASUVORK5CYII=";
+
+        const { el } = await setupEditor(
+            `<p>a[<img class="img-fluid" data-file-name="image.png" src="${base64Image}">]</p>`
+        );
+        const pElement = el.firstChild;
+        const imgElement = pElement.lastChild;
+
+        patchWithCleanup(document, {
+            caretPositionFromPoint: () => ({ offsetNode: pElement, offset: 2 }),
+        });
+
+        const dragdata = new DataTransfer();
+        await dispatch(imgElement, "dragstart", { dataTransfer: dragdata });
+        await animationFrame();
+        const imageHTML = dragdata.getData("application/vnd.odoo.odoo-editor");
+        expect(imageHTML).toBe(
+            `<p><img class="img-fluid" data-file-name="image.png" src="${base64Image}"></p>`
+        );
+
+        const dropData = new DataTransfer();
+        dropData.setData(
+            "text/html",
+            `<meta http-equiv="Content-Type" content="text/html;charset=UTF-8"><img src="${base64Image}">`
+        );
+        dropData.setData("application/vnd.odoo.odoo-editor", imageHTML);
+        await dispatch(pElement, "drop", { dataTransfer: dropData });
+        await animationFrame();
+
+        expect(getContent(el)).toBe(
+            `<p>a<img class="img-fluid" data-file-name="image.png" src="${base64Image}">[]</p>`
         );
     });
 });

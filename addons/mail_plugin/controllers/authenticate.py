@@ -7,13 +7,18 @@ import hmac
 import json
 import logging
 import odoo
-import werkzeug
 
 from odoo import _, http
 from odoo.http import request
+from odoo.tools.urls import query_update
 from werkzeug.exceptions import NotFound
 
 _logger = logging.getLogger(__name__)
+
+PLUGIN_REDIRECT_URLS = {
+    'https://download.odoo.com/plugins/v19.2/outlook/login_success.html',
+    'https://gmail-addin-proxy.odoo.com/auth_callback',
+}
 
 
 class Authenticate(http.Controller):
@@ -29,6 +34,10 @@ class Authenticate(http.Controller):
          """
         if not request.env.user._is_internal():
             return request.render('mail_plugin.app_error', {'error': _('Access Error: Only Internal Users can link their inboxes to this database.')})
+
+        if not self._is_plugin_redirect(values.get('redirect')):
+            return self._render_redirect_refused(values.get('redirect'))
+
         return request.render('mail_plugin.app_auth', values)
 
     @http.route(['/mail_client_extension/auth/confirm', '/mail_plugin/auth/confirm'], type='http', auth="user", methods=['POST'])
@@ -42,18 +51,18 @@ class Authenticate(http.Controller):
         old route name "/mail_client_extension/auth/confirm is deprecated as of saas-14.3,it is not needed for newer
         versions of the mail plugin but necessary for supporting older versions
         """
-        parsed_redirect = werkzeug.urls.url_parse(redirect)
-        params = parsed_redirect.decode_query()
+        if not self._is_plugin_redirect(redirect):
+            return self._render_redirect_refused(redirect)
+
         if do:
             name = friendlyname if not info else f'{friendlyname}: {info}'
             auth_code = self._generate_auth_code(scope, name)
-            # params is a MultiDict which does not support .update() with kwargs
             # the state attribute is needed for the gmail connector
-            params.update({'success': 1, 'auth_code': auth_code, 'state': kw.get('state', '')})
+            params = {'success': 1, 'auth_code': auth_code, 'state': kw.get('state', '')}
         else:
-            params.update({'success': 0, 'state': kw.get('state', '')})
-        updated_redirect = parsed_redirect.replace(query=werkzeug.urls.url_encode(params))
-        return request.redirect(updated_redirect.to_url(), local=False)
+            params = {'success': 0, 'state': kw.get('state', '')}
+        updated_redirect = query_update(redirect, params)
+        return request.redirect(updated_redirect, local=False)
 
     @http.route(['/mail_plugin/auth/check_version'], type='jsonrpc', auth="none", cors="*",
                 methods=['POST', 'OPTIONS'])
@@ -77,14 +86,35 @@ class Authenticate(http.Controller):
         auth_message = self._get_auth_code_data(auth_code)
         if not auth_message:
             return {"error": "Invalid code"}
+        if auth_message.get('scope') != 'outlook':
+            return {"error": "Invalid scope"}
         request.update_env(user=auth_message['uid'])
         scope = 'odoo.plugin.' + auth_message.get('scope', '')
-        api_key = request.env['res.users.apikeys']._generate(
+        expiration_days = request.env['ir.config_parameter'].sudo().get_int(
+            'mail_plugin.access_token_expiration_days', 30)
+        if expiration_days <= 0:
+            expiration_days = 30
+        # created in SUDO to ignore the limit
+        api_key = request.env['res.users.apikeys'].sudo()._generate(
             scope,
             auth_message['name'],
-            datetime.datetime.now() + datetime.timedelta(days=1)
+            datetime.datetime.now() + datetime.timedelta(days=expiration_days),
         )
         return {'access_token': api_key}
+
+    def _is_plugin_redirect(self, redirect):
+        if redirect in PLUGIN_REDIRECT_URLS:
+            return True
+
+        custom_urls = request.env['ir.config_parameter'].sudo().get_str('mail_plugin.auth_redirect_urls')
+        return redirect in [url.strip() for url in custom_urls.splitlines() if url.strip()]
+
+    def _render_redirect_refused(self, redirect):
+        _logger.info(
+            "Mail plugin authorization refused: %r is not a registered plugin page"
+            " (add one URL per line to the system parameter mail_plugin.auth_redirect_urls)", redirect)
+
+        return request.render('mail_plugin.redirect_refused', {'redirect': redirect or ''}, status=403)
 
     def _get_auth_code_data(self, auth_code):
         data, auth_code_signature = auth_code.split('.')

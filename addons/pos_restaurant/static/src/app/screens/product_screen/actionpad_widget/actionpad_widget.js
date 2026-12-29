@@ -84,7 +84,7 @@ patch(ActionpadWidget.prototype, {
             return;
         }
         this.currentOrder.cleanCourses(); //remove empty course on fire course.
-        await this.pos.fireCourse(course);
+        await this.pos.unfireCourseOnError(course, () => this.pos.fireCourse(course));
         this.pos.showDefault();
     },
     get showAddCourse() {

@@ -65,7 +65,9 @@ export class FormCompiler extends ViewCompiler {
 
     compile(key, params = {}) {
         const compiled = super.compile(...arguments);
-        if (!params.isSubView) {
+        // a <t> root (e.g. the footer of a form in a dialog) renders no element
+        // the ref could point to, and Owl does not accept t-ref on it
+        if (!params.isSubView && compiled.children[0].tagName !== "t") {
             compiled.children[0].setAttribute("t-ref", "__comp__.rootRef");
         }
         return compiled;
@@ -447,7 +449,7 @@ export class FormCompiler extends ViewCompiler {
         const statusBar = createElement("div", {
             "t-att-class": "{ 'shadow-sm': __comp__.state.isStatusbarStickyPinned }",
         });
-        statusBar.className = "o_form_statusbar d-flex justify-content-between py-2";
+        statusBar.className = "o_form_statusbar d-flex justify-content-between pb-2";
         const buttons = [];
         const others = [];
         for (const child of el.childNodes) {
@@ -563,13 +565,6 @@ export class FormCompiler extends ViewCompiler {
                 pageSlot.setAttribute("className", `"${child.className}"`);
             }
 
-            if (child.getAttribute("autofocus") === "autofocus") {
-                noteBook.setAttribute(
-                    "defaultPage",
-                    `__comp__.props.record.isNew ? "${pageId}" : (__comp__.props.activeNotebookPages[${noteBookId}] || "${pageId}")`
-                );
-            }
-
             let isVisibleExpr;
             if (!invisible || invisible === "False" || invisible === "0") {
                 isVisibleExpr = "true";
@@ -581,6 +576,14 @@ export class FormCompiler extends ViewCompiler {
                 )},__comp__.props.record.evalContextWithVirtualIds)`;
             }
             pageSlot.setAttribute("isVisible", isVisibleExpr);
+
+            if (child.getAttribute("autofocus") === "autofocus") {
+                const pageDefault = `__comp__.props.record.isNew ? "${pageId}" : (__comp__.props.activeNotebookPages[${noteBookId}] || "${pageId}")`;
+                noteBook.setAttribute(
+                    "defaultPage",
+                    `(${isVisibleExpr}) ? (${pageDefault}) : (${noteBook.getAttribute("defaultPage")})`
+                );
+            }
 
             params.notebookPageFields = [];
             for (const contents of child.children) {

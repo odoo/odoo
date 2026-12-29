@@ -11,7 +11,7 @@ from types import MappingProxyType
 
 from . import models
 from . import fields  # must be imported after models
-from .utils import check_pg_name
+from .utils import RegistrySetupError, check_pg_name, setup_warning
 from odoo.exceptions import ValidationError
 from odoo.tools import (
     OrderedSet,
@@ -170,11 +170,11 @@ def add_to_registry(registry: Registry, model_def: type[BaseModel]) -> type[Base
     assert is_model_definition(model_def)
 
     if hasattr(model_def, '_constraints'):
-        _logger.warning("Model attribute '_constraints' is no longer supported, "
-                        "please use @api.constrains on methods instead.")
+        setup_warning(model_def, "model attribute '_constraints' is no longer supported, "
+                      "please use @api.constrains on methods instead.")
     if hasattr(model_def, '_sql_constraints'):
-        _logger.warning("Model attribute '_sql_constraints' is no longer supported, "
-                        "please define models.Constraint on the model.")
+        setup_warning(model_def, "model attribute '_sql_constraints' is no longer supported, "
+                      "please define models.Constraint on the model.")
 
     # all models except 'base' implicitly inherit from 'base'
     name = model_def._name
@@ -185,7 +185,7 @@ def add_to_registry(registry: Registry, model_def: type[BaseModel]) -> type[Base
     # create or retrieve the model's class
     if name in parent_names:
         if name not in registry:
-            raise TypeError(f"Model {name!r} does not exist in registry.")
+            raise RegistrySetupError(f"Model {name!r} does not exist in registry.")
         model_cls = registry[name]
         _check_model_extension(model_cls, model_def)
     else:
@@ -207,7 +207,7 @@ def add_to_registry(registry: Registry, model_def: type[BaseModel]) -> type[Base
     bases = LastOrderedSet([model_def])
     for parent_name in parent_names:
         if parent_name not in registry:
-            raise TypeError(f"Model {name!r} inherits from non-existing model {parent_name!r}.")
+            raise RegistrySetupError(f"Model {name!r} inherits from non-existing model {parent_name!r}.")
         parent_cls = registry[parent_name]
         if parent_name == name:
             for base in parent_cls._base_classes__:
@@ -229,8 +229,8 @@ def add_to_registry(registry: Registry, model_def: type[BaseModel]) -> type[Base
 
     # Transience
     if model_cls._transient and not model_cls._log_access:
-        raise TypeError(
-            "TransientModels must have log_access turned on, "
+        raise RegistrySetupError(
+            f"{model_cls._name}: TransientModels must have log_access turned on, "
             "in order to implement their vacuum policy"
         )
 
@@ -248,23 +248,23 @@ def add_to_registry(registry: Registry, model_def: type[BaseModel]) -> type[Base
 def _check_model_extension(model_cls: type[BaseModel], model_def: type[BaseModel]):
     """ Check whether ``model_cls`` can be extended with ``model_def``. """
     if model_def._table:
-        raise TypeError(
+        raise RegistrySetupError(
             f"{model_def} cannot redefine _table while extending model {model_cls._name!r}. "
             "That class should either remove '_table', or set a different '_name'."
         )
     if model_cls._abstract and not model_def._abstract:
-        raise TypeError(
+        raise RegistrySetupError(
             f"{model_def} transforms the abstract model {model_cls._name!r} into a non-abstract model. "
             "That class should either inherit from AbstractModel, or set a different '_name'."
         )
     if model_cls._transient != model_def._transient:
         if model_cls._transient:
-            raise TypeError(
+            raise RegistrySetupError(
                 f"{model_def} transforms the transient model {model_cls._name!r} into a non-transient model. "
                 "That class should either inherit from TransientModel, or set a different '_name'."
             )
         else:
-            raise TypeError(
+            raise RegistrySetupError(
                 f"{model_def} transforms the model {model_cls._name!r} into a transient model. "
                 "That class should either inherit from Model, or set a different '_name'."
             )
@@ -273,7 +273,7 @@ def _check_model_extension(model_cls: type[BaseModel], model_def: type[BaseModel
 def _check_model_parent_extension(model_cls: type[BaseModel], model_def: type[BaseModel], parent_cls: type[BaseModel]):
     """ Check whether ``model_cls`` can inherit from ``parent_cls``. """
     if model_cls._abstract and not parent_cls._abstract:
-        raise TypeError(
+        raise RegistrySetupError(
             f"In {model_def}, abstract model {model_cls._name!r} cannot inherit from non-abstract model {parent_cls._name!r}."
         )
 
@@ -292,7 +292,7 @@ def _init_model_class_attributes(model_cls: type[BaseModel]):
         if is_model_definition(base):
             # the following attributes are not taken from registry classes
             if model_cls._name not in base._inherit and not base._description:
-                _logger.warning("The model %s has no _description", model_cls._name)
+                setup_warning(model_cls._name, "model has no _description")
             model_cls._description = base._description or model_cls._description
             model_cls._table = base._table or model_cls._table
             model_cls._log_access = getattr(base, '_log_access', model_cls._log_access)
@@ -377,9 +377,9 @@ def _setup(model_cls: type[BaseModel], env: Environment):
 
     # the classes that define this model, i.e., the ones that are not
     # registry classes; the purpose of this attribute is to behave as a
-    # cache of [c for c in model_cls.mro() if not is_model_class(c))], which
+    # cache of [c for c in model_cls.__mro__ if not is_model_class(c))], which
     # is heavily used in function fields.resolve_mro()
-    model_cls._model_classes__ = tuple(c for c in model_cls.mro() if getattr(c, 'pool', None) is None)
+    model_cls._model_classes__ = tuple(c for c in model_cls.__mro__ if getattr(c, 'pool', None) is None)
 
     # 1. determine the proper fields of the model: the fields defined on the
     # class and magic fields, not the inherited or custom ones
@@ -399,14 +399,16 @@ def _setup(model_cls: type[BaseModel], env: Environment):
                 definitions[field.name].append(field)
 
     for name, fields_ in definitions.items():
+        # a non-stored field has no column to protect
+        store = _get_field_arg(fields_, 'store', not (
+            _get_field_arg(fields_, 'compute') or _get_field_arg(fields_, 'related')
+        ))
         if f'{model_cls._name}.{name}' in model_cls.pool._database_translated_fields:
             # the field is currently translated in the database; ensure the
             # field is translated to avoid converting its column to varchar
             # and losing data
-            translate = next((
-                field._args__['translate'] for field in reversed(fields_) if 'translate' in field._args__
-            ), False)
-            if not translate:
+            translate = _get_field_arg(fields_, 'translate', False)
+            if not translate and store:
                 field_translate = FIELD_TRANSLATE.get(
                     model_cls.pool._database_translated_fields[f'{model_cls._name}.{name}'],
                     True
@@ -418,10 +420,8 @@ def _setup(model_cls: type[BaseModel], env: Environment):
             # the field is currently company dependent in the database; ensure
             # the field is company dependent to avoid converting its column to
             # the base data type
-            company_dependent = next((
-                field._args__['company_dependent'] for field in reversed(fields_) if 'company_dependent' in field._args__
-            ), False)
-            if not company_dependent:
+            company_dependent = _get_field_arg(fields_, 'company_dependent', False)
+            if not company_dependent and store:
                 # validate column type again in case the column type is changed by upgrade script
                 rows = env.execute_query(sql.SQL(
                     'SELECT data_type FROM information_schema.columns'
@@ -465,8 +465,8 @@ def _setup(model_cls: type[BaseModel], env: Environment):
 
     # 5. determine and validate rec_name
     if model_cls._rec_name:
-        assert model_cls._rec_name in model_cls._fields, \
-            "Invalid _rec_name=%r for model %r" % (model_cls._rec_name, model_cls._name)
+        if model_cls._rec_name not in model_cls._fields:
+            raise RegistrySetupError(f"Invalid _rec_name={model_cls._rec_name!r} for model {model_cls._name!r}")
     elif 'name' in model_cls._fields:
         model_cls._rec_name = 'name'
     elif model_cls._custom and 'x_name' in model_cls._fields:
@@ -474,11 +474,12 @@ def _setup(model_cls: type[BaseModel], env: Environment):
 
     # 6. determine and validate active_name
     if model_cls._active_name:
-        assert (model_cls._active_name in model_cls._fields
-                and model_cls._active_name in ('active', 'x_active')), \
-            ("Invalid _active_name=%r for model %r; only 'active' and "
-            "'x_active' are supported and the field must be present on "
-            "the model") % (model_cls._active_name, model_cls._name)
+        if not (model_cls._active_name in model_cls._fields
+                and model_cls._active_name in ('active', 'x_active')):
+            raise RegistrySetupError(
+                f"Invalid _active_name={model_cls._active_name!r} for model {model_cls._name!r}; "
+                "only 'active' and 'x_active' are supported and the field must be present on the model"
+            )
     elif 'active' in model_cls._fields:
         model_cls._active_name = 'active'
     elif 'x_active' in model_cls._fields:
@@ -498,12 +499,12 @@ def _check_inherits(model_cls: type[BaseModel]):
     for comodel_name, field_name in model_cls._inherits.items():
         field = model_cls._fields.get(field_name)
         if not field or field.type != 'many2one':
-            raise TypeError(
+            raise RegistrySetupError(
                 f"Missing many2one field definition for _inherits reference {field_name!r} in model {model_cls._name!r}. "
                 f"Add a field like: {field_name} = fields.Many2one({comodel_name!r}, required=True, ondelete='cascade')"
             )
         if not (field.delegate and field.required and (field.ondelete or "").lower() in ("cascade", "restrict")):
-            raise TypeError(
+            raise RegistrySetupError(
                 f"Field definition for _inherits reference {field_name!r} in {model_cls._name!r} "
                 "must be marked as 'delegate', 'required' with ondelete='cascade' or 'restrict'"
             )
@@ -625,6 +626,11 @@ def _add_manual_fields(model_cls: type[BaseModel], env: Environment):
                 _logger.exception("Failed to load field %s.%s: skipped", model_cls._name, field_data['name'])
 
 
+def _get_field_arg(fields_: list[Field], key: str, default: typing.Any = None) -> typing.Any:
+    """ Return the parameter ``key`` given by the last definition in ``fields_``. """
+    return next((field._args__[key] for field in reversed(fields_) if key in field._args__), default)
+
+
 def add_field(model_cls: type[BaseModel], name: str, field: Field, shareable: bool = False):
     """Add ``field`` to ``model_cls`` under ``name`` and set its _shareable flag."""
     # Assert the name is an existing field in the model, or any model in the _inherits
@@ -643,7 +649,7 @@ def add_field(model_cls: type[BaseModel], name: str, field: Field, shareable: bo
         raise ValidationError("You can only add `fields.Field` objects to a model fields")  # pylint: disable=missing-gettext
 
     if not isinstance(getattr(model_cls, name, field), fields.Field):
-        _logger.warning("In model %r, field %r overriding existing value", model_cls._name, name)
+        setup_warning(f"{model_cls._name}.{name}", "field overriding existing value")
     setattr(model_cls, name, field)
     if field._shareable != shareable:
         field._shareable = shareable

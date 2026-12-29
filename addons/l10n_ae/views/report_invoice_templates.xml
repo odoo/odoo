@@ -1,17 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <template id="l10n_ae_report_invoice_document" inherit_id="l10n_gcc_invoice.l10n_gcc_report_invoice_document" primary="True">
-        <!-- Titles -->
-        <t name="credit_note_title" position="replace">
-            <t name="credit_note_title">Tax Credit Note</t>
-        </t>
-        <t name="credit_note_title_ar" position="replace">
-            <t name="credit_note_title_ar">إشعار دائن ضريبي</t>
-        </t>
-        <t name="credit_note_title_en" position="replace">
-            <t name="credit_note_title_en">Tax Credit Note</t>
-        </t>
-        <!-- End Titles -->
         <!-- Invoice table -->
         <th name="th_taxes" position="after">
             <t t-if="display_taxes">
@@ -51,7 +40,7 @@
             </t>
         </td>
         <td name="td_subtotal_grouped" position="before">
-            <td name="td_vat_amount_grouped" t-attf-class="text-end">
+            <td name="td_vat_amount_grouped" t-attf-class="text-end" t-if="display_taxes">
                 <span t-if="(grouped_line.get('display_type') in ('line_section', 'line_subsection') or hide_details)" t-out="grouped_line['l10n_gcc_invoice_tax_amount']"  t-options='{"widget": "monetary", "display_currency": o.currency_id}' class="text-nowrap">4.05</span>
             </td>
         </td>
@@ -62,7 +51,7 @@
             </td>
         </td>
         <xpath expr="//span[@t-out='section_subtotal']/.." position="attributes">
-            <attribute name="colspan">2</attribute>
+            <attribute name="t-att-colspan">2 if display_taxes else 1</attribute>
         </xpath>
         <xpath expr="//t[@t-elif=&quot;line.display_type in ('line_section', 'line_subsection')&quot;]//span[@t-out='section_subtotal']/.." position="after">
             <td colspan="1" class="text-end o_price_total" t-if="o.currency_id != o.company_currency_id">

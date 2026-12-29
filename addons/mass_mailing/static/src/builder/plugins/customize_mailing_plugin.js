@@ -1,13 +1,13 @@
 import { BuilderAction } from "@html_builder/core/builder_action";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 import { memoize } from "@web/core/utils/functions";
 import {
     CUSTOMIZE_MAILING_VARIABLES,
     CUSTOMIZE_MAILING_VARIABLES_DEFAULTS,
 } from "@mass_mailing/builder/plugins/customize_mailing_variables";
-import { splitSelectorAroundCommasOutsideParentheses } from "@mail/views/web/fields/html_mail_field/convert_inline";
 import { getCSSVariableValue } from "@html_editor/utils/formatting";
+import { parseCssText, parseSelector } from "@mail/convert_inline/css_parsers";
 
 const RE_SELECTOR_ENDS_WITH_GT_STAR = />\s*\*\s*$/;
 export const PRIORITY_STYLES = {
@@ -18,10 +18,13 @@ export const PRIORITY_STYLES = {
     hr: new Set(["border-top-width", "border-top-style", "border-top-color"]),
 };
 
+const PLUGIN_ID = "mass_mailing.CustomizeMailingPlugin";
+const ACTION_ID = "mass_mailing.CustomizeMailingVariable";
+
 export class CustomizeMailingPlugin extends Plugin {
-    static id = "mass_mailing.CustomizeMailingPlugin";
-    static dependencies = [];
-    static shared = ["getVariableValue", "setVariable"];
+    static id = PLUGIN_ID;
+    static dependencies = ["history"];
+    static shared = shared(["getVariableValue", "setVariable"]);
 
     resources = {
         builder_actions: {
@@ -88,7 +91,11 @@ export class CustomizeMailingPlugin extends Plugin {
                     ".o_snippet_preview_wrap > div > [data-snippet]"
                 );
             }
-            newStyleSheet.insertRule(previewRule);
+            const ruleIndex = newStyleSheet.insertRule(previewRule);
+            if (cssRule.selectorText === this.cssPrefix) {
+                const newCssRule = newStyleSheet.cssRules[ruleIndex];
+                this.filterNonVariableProperties(newCssRule);
+            }
         }
         return newStyleSheet;
     }
@@ -125,8 +132,13 @@ export class CustomizeMailingPlugin extends Plugin {
     parseDesignElement(styleEl) {
         const rules = [...styleEl.sheet.cssRules];
         for (const rule of rules) {
-            for (const selector of splitSelectorAroundCommasOutsideParentheses(rule.selectorText)) {
-                for (const property of rule.style) {
+            const selectorList = parseSelector(rule.selectorText);
+            for (const complexSelector of selectorList) {
+                const selector = complexSelector.selector;
+                const propertyNames = parseCssText(rule.style.cssText).map(
+                    (property) => property.name
+                );
+                for (const property of propertyNames) {
                     const selectors =
                         property !== "font-family"
                             ? [selector]
@@ -196,11 +208,28 @@ export class CustomizeMailingPlugin extends Plugin {
             ruleStyle.getPropertyPriority(property)
         );
     }
+
+    filterNonVariableProperties(cssRule) {
+        if (!cssRule) {
+            return;
+        }
+        const style = cssRule.style;
+        if (!style) {
+            return;
+        }
+        for (const propertyName of [...style]) {
+            const isVariable = propertyName.startsWith("--");
+            if (!isVariable) {
+                style.removeProperty(propertyName);
+            }
+        }
+    }
 }
 
 export class CustomizeMailingVariable extends BuilderAction {
-    static id = "mass_mailing.CustomizeMailingVariable";
-    static dependencies = ["builderActions", "color", "mass_mailing.CustomizeMailingPlugin", "domObserver"];
+    static id = ACTION_ID;
+    static dependencies = ["builderActions", "color", "history", PLUGIN_ID];
+
     isApplied({ value }) {
         return this.getValue(...arguments) === value;
     }
@@ -210,9 +239,7 @@ export class CustomizeMailingVariable extends BuilderAction {
      * @param { string } params.property
      */
     getValue({ params }) {
-        const variable = this.dependencies["mass_mailing.CustomizeMailingPlugin"].getVariableValue(
-            params.variable
-        );
+        const variable = this.dependencies[PLUGIN_ID].getVariableValue(params.variable);
         if (!params.variable.includes("color") || !/var\(/g.test(variable)) {
             return variable;
         }
@@ -224,38 +251,21 @@ export class CustomizeMailingVariable extends BuilderAction {
     }
     apply({ params, value }) {
         const oldValue = this.getValue(...arguments);
-        this.dependencies.domObserver.applyCustomMutation({
-            apply: () => {
-                this.dependencies["mass_mailing.CustomizeMailingPlugin"].setVariable(
-                    params.variable,
-                    value
-                );
-            },
-            revert: () => {
-                this.dependencies["mass_mailing.CustomizeMailingPlugin"].setVariable(
-                    params.variable,
-                    oldValue
-                );
-            },
+        this.dependencies.history.stageCustomOperation({
+            apply: () => this.dependencies[PLUGIN_ID].setVariable(params.variable, value),
+            revert: () => this.dependencies[PLUGIN_ID].setVariable(params.variable, oldValue),
         });
     }
     clean({ params }) {
+        const value = params.clean ?? "";
         const oldValue = this.getValue(...arguments);
-        this.dependencies.domObserver.applyCustomMutation({
-            apply: () => {
-                this.dependencies["mass_mailing.CustomizeMailingPlugin"].setVariable(
-                    params.variable,
-                    params.clean ?? ""
-                );
-            },
-            revert: () => {
-                this.dependencies["mass_mailing.CustomizeMailingPlugin"].setVariable(
-                    params.variable,
-                    oldValue
-                );
-            },
+        this.dependencies.history.stageCustomOperation({
+            apply: () => this.dependencies[PLUGIN_ID].setVariable(params.variable, value),
+            revert: () => this.dependencies[PLUGIN_ID].setVariable(params.variable, oldValue),
         });
     }
 }
 
-registry.category("mass_mailing-plugins").add(CustomizeMailingPlugin.id, CustomizeMailingPlugin);
+registry
+    .category("mass_mailing-builder-plugins")
+    .add(CustomizeMailingPlugin.id, CustomizeMailingPlugin);

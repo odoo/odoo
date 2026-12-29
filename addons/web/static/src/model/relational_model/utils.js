@@ -13,6 +13,10 @@ import { evaluateExpr } from "@web/core/py_js/py";
 import { user } from "@web/core/user";
 import { unique } from "@web/core/utils/arrays";
 import { omit } from "@web/core/utils/objects";
+import {
+    getCurrencyAggregateSpecs,
+    isConvertedAggregateUsed,
+} from "@web/model/currency_aggregates";
 import { orderByToString } from "@web/search/utils/order_by";
 
 const granularityToInterval = {
@@ -547,11 +551,7 @@ export function getAggregateSpecifications(fields) {
     const currencyFields = unique(
         Object.values(fields)
             .filter((field) => field.aggregator && field.currency_field)
-            .map((field) => [
-                `${field.currency_field}:array_agg_distinct`,
-                `${field.name}:sum_currency`,
-            ])
-            .flat()
+            .flatMap(getCurrencyAggregateSpecs)
     );
     return aggregatableFields.concat(currencyFields);
 }
@@ -595,12 +595,8 @@ function getAggregatesFromGroupData(groupData, fields) {
     for (const keyAggregate of getAggregateSpecifications(fields)) {
         if (keyAggregate in groupData) {
             const [fieldName, aggregate] = keyAggregate.split(":");
-            if (aggregate === "sum_currency") {
-                const currencies =
-                    groupData[fields[fieldName].currency_field + ":array_agg_distinct"];
-                if (currencies.length === 1) {
-                    continue;
-                }
+            if (!isConvertedAggregateUsed(groupData, fields[fieldName], aggregate)) {
+                continue;
             }
             aggregates[fieldName] = groupData[keyAggregate];
         }
@@ -611,7 +607,6 @@ function getAggregatesFromGroupData(groupData, fields) {
 /**
  * @param {import("./datapoint").Field} field
  * @param {any} rawValue
- * @returns {string}
  */
 function getDisplayNameFromGroupData(field, rawValue) {
     switch (field.type) {
@@ -780,7 +775,9 @@ export function useRecordObserver(callback) {
  * @param {string} params.resModel - The model to be used for resequencing.
  * @param {Object} params.orm
  * @param {string} params.fieldName - The field used to handle the sequence.
- * @param {number} params.movedId - The id of the record being moved.
+ * @param {string[]} params.movedIds - The ids of the records being moved, in display
+ *                                     order: several of them for a multi selection drag and
+ *                                     drop, a single one otherwise.
  * @param {number} [params.targetId] - The id of the target position, the record will be resequenced
  *                                     after the target. If undefined, the record will be resequenced
  *                                     as the first record.
@@ -795,29 +792,21 @@ export async function resequence({
     resModel,
     orm,
     fieldName,
-    movedId,
+    movedIds,
     targetId,
     asc = true,
     getSequence = (record) => record[fieldName],
     getResId = (record) => record.id,
     context,
 }) {
-    // Find indices
-    const fromIndex = records.findIndex((d) => d.id === movedId);
-    let toIndex = 0;
-    if (targetId !== null) {
-        const targetIndex = records.findIndex((d) => d.id === targetId);
-        toIndex = fromIndex > targetIndex ? targetIndex + 1 : targetIndex;
-    }
+    // Save the original list in case of error
+    const originalOrder = [...records];
 
-    // Determine which records/groups need to be modified
-    const firstIndex = Math.min(fromIndex, toIndex);
-    const lastIndex = Math.max(fromIndex, toIndex) + 1;
     let reorderAll = records.some((record) => getSequence(record) === undefined);
     if (!reorderAll) {
         let lastSequence = (asc ? -1 : 1) * Infinity;
-        for (let index = 0; index < records.length; index++) {
-            const sequence = getSequence(records[index]);
+        for (const record of records) {
+            const sequence = getSequence(record);
             if ((asc && lastSequence >= sequence) || (!asc && lastSequence <= sequence)) {
                 reorderAll = true;
                 break;
@@ -826,27 +815,32 @@ export async function resequence({
         }
     }
 
-    // Save the original list in case of error
-    const originalOrder = [...records];
-    // Perform the resequence in the list of records/groups
-    const record = records[fromIndex];
-    if (fromIndex !== toIndex) {
-        records.splice(fromIndex, 1);
-        records.splice(toIndex, 0, record);
-    }
+    // Move the records/groups after the target (or first), keeping their relative order
+    const idsToMove = new Set(movedIds);
+    const movedRecords = records.filter((d) => idsToMove.has(d.id));
+    const otherRecords = records.filter((d) => !idsToMove.has(d.id));
+    const insertIndex = (targetId ? otherRecords.findIndex((d) => d.id === targetId) : -1) + 1;
+    // Only what lies between the old and the new range of the moved records/groups
+    // needs a new sequence
+    const firstIndex = Math.min(insertIndex, records.indexOf(movedRecords[0]));
+    const lastIndex = Math.max(
+        insertIndex + movedRecords.length,
+        records.indexOf(movedRecords.at(-1)) + 1
+    );
+    records.splice(
+        0,
+        records.length,
+        ...otherRecords.slice(0, insertIndex),
+        ...movedRecords,
+        ...otherRecords.slice(insertIndex)
+    );
 
-    // Creates the list of records/groups to modify
     let toReorder = records;
-    if (!reorderAll) {
-        toReorder = toReorder.slice(firstIndex, lastIndex).filter((r) => r.id !== movedId);
-        if (fromIndex < toIndex) {
-            toReorder.push(record);
-        } else {
-            toReorder.unshift(record);
-        }
+    if (!reorderAll && movedRecords.length) {
+        toReorder = records.slice(firstIndex, lastIndex);
     }
     if (!asc) {
-        toReorder.reverse();
+        toReorder = [...toReorder].reverse();
     }
 
     const resIds = toReorder.map((d) => getResId(d)).filter((id) => id && !isNaN(id));

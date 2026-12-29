@@ -6,14 +6,18 @@ import { registry } from "@web/core/registry";
  * @param {"granted" | "denied"} expectedState
  */
 function assertGtagConsent(expectedState) {
-    const lastDataLayerEntry = window.dataLayer?.at(-1);
+    let dataLayerEntry = window.dataLayer?.at(-1);
 
-    if (!lastDataLayerEntry || lastDataLayerEntry[0] !== "consent") {
+    if (dataLayerEntry[0] === "config") {
+        // Default consent is registered first.
+        dataLayerEntry = window.dataLayer[0];
+    }
+    if (!dataLayerEntry || dataLayerEntry[0] !== "consent") {
         console.error("Cookie preference change must push a consent update to dataLayer");
         return;
     }
 
-    const allConsentValues = Object.values(lastDataLayerEntry[2]);
+    const allConsentValues = Object.values(dataLayerEntry[2]);
     const allValuesMatch = allConsentValues.every((value) => value === expectedState);
 
     if (!allValuesMatch) {
@@ -23,6 +27,13 @@ function assertGtagConsent(expectedState) {
 
 registry.category("web_tour.tours").add("cookie_bar_updates_gtag_consent", {
     steps: () => [
+        {
+            content: "Ensure gtag consent is denied by default",
+            trigger: "body",
+            run: function () {
+                assertGtagConsent("denied");
+            },
+        },
         {
             content: "Accept all cookies",
             trigger: "a#cookies-consent-all",

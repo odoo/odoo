@@ -5,7 +5,6 @@ from odoo.http import request
 
 from odoo.addons.mail.controllers.thread import ThreadController
 from odoo.addons.mail.controllers.webclient import WebclientController
-from odoo.addons.mail.models.mail_message import SHARE_DOMAIN
 from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.mail.tools.store_handler import store_handler
 from odoo.addons.portal.utils import get_portal_partner
@@ -15,7 +14,7 @@ class PortalThreadController(ThreadController):
 
     def _prepare_message_data(self, post_data, *, thread, from_create=True, **kwargs):
         post_data = super()._prepare_message_data(post_data, thread=thread, from_create=from_create, **kwargs)
-        if from_create and request.env.user._is_public():
+        if from_create:
             if partner := get_portal_partner(
                 thread, kwargs.get("hash"), kwargs.get("pid"), kwargs.get("token")
             ):
@@ -24,7 +23,7 @@ class PortalThreadController(ThreadController):
 
     @classmethod
     def _can_edit_message(cls, message, hash=None, pid=None, token=None, **kwargs):
-        if message.model and message.res_id and message.env.user._is_public():
+        if message.model and message.res_id:
             thread = request.env[message.model].browse(message.res_id)
             partner = get_portal_partner(thread, _hash=hash, pid=pid, token=token)
             if partner and message.author_id == partner:
@@ -44,6 +43,12 @@ class PortalWebClientController(WebclientController):
         **params,
     ):
         access_params = access_params or {}
+        # chatter of mail.thread documents only, other models (e.g. channels) use their own routes
+        if (
+            thread_model not in request.env or
+            not isinstance(request.env[thread_model], request.env.registry["mail.thread"])
+        ):
+            return
         thread = ThreadController._get_thread_with_access(
             thread_model,
             thread_id,
@@ -86,7 +91,10 @@ class PortalWebClientController(WebclientController):
         access_params = access_params or {}
         store.add_global_values(request.env.user.sudo(False)._store_init_global_fields)
         if request.env.user.has_group("website.group_website_restricted_editor"):
-            store.add(request.env.user.partner_id, {"is_user_publisher": True})
+            store.add(
+                request.env.user.partner_id,
+                lambda res: res.attr("is_user_publisher", True, version=False),
+            )
         if thread := self._get_thread_with_access(
             thread_model,
             thread_id,
@@ -103,7 +111,7 @@ class PortalWebClientController(WebclientController):
     def _store_portal_thread_fields(cls, res: Store.FieldList, access_params):
         portal_partner_by_thread = {
             thread: get_portal_partner(
-                # need to use sudo because portal users might not have the right to read the portal partner
+                # need to use sudo because public users might not have the right to read the portal partner
                 thread.sudo(),
                 access_params.get("hash"),
                 access_params.get("pid"),
@@ -134,19 +142,19 @@ class PortalWebClientController(WebclientController):
                 return bool(has_access and portal_partner_by_thread.get(thread))
             return bool(has_access)
 
-        res.attr("can_react", can_react)
-        res.attr("display_name")
-        res.attr("hasReadAccess", lambda t: t.sudo(False).has_access("read"))
+        res.attr("can_react", can_react, version=False)
+        res.attr("display_name", version=False)
+        res.attr("hasReadAccess", lambda t: t.sudo(False).has_access("read"), version=False)
         res.one(
             "portal_partner",
             lambda res: (
                 res.attr("active"),
-                res.one("main_user_id", ["partner_id", "share"]),
+                res.one("main_user_id", ["partner_id", "share"], version=False),
                 res.attr("name"),
                 res.from_method("_store_avatar_fields"),
             ),
-            predicate=lambda t: t in portal_partner_by_thread,
             value=portal_partner_by_thread.get,
+            version=False,
         )
 
     @classmethod
@@ -159,7 +167,7 @@ class PortalWebClientController(WebclientController):
             Domain([("model", "=", records._name), ("res_id", "in", records.ids)])
             & Domain("message_type", "in", records._get_customer_portal_message_types())
             & ~records.env["mail.message"]._get_empty_domain()
-            & SHARE_DOMAIN
+            & records._get_share_message_domain()
         )
 
     @classmethod

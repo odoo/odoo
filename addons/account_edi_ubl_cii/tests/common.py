@@ -1,12 +1,17 @@
 import base64
+import io
 import textwrap
 import uuid
+from unittest.mock import patch
 
 from odoo import Command, fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tools import config, file_open
+from odoo.tools.pdf import OdooPdfFileWriter
+from odoo.tests import tagged
 
 
+@tagged('TestUblCiiCommon')
 class TestUblCiiCommon(AccountTestInvoicingCommon):
 
     _test_user_groups = None  # FIXME list needed groups
@@ -20,11 +25,25 @@ class TestUblCiiCommon(AccountTestInvoicingCommon):
         cls.partner_au = cls._create_partner_au()
         cls.partner_fr = cls._create_partner_fr()
 
+        # No wkhtmltopdf in tests: the invoice report is rendered as HTML, store a real PDF instead.
+        IrActionsReport = cls.env.registry['ir.actions.report']
+        get_splitted_report = IrActionsReport._get_splitted_report
+
+        def _get_splitted_report(self, report_ref, content, report_type):
+            content_by_id = get_splitted_report(self, report_ref, content, report_type)
+            if report_type == 'html':
+                return {res_id: cls._get_pdf_bytes() for res_id in content_by_id}
+            return content_by_id
+
+        cls.startClassPatcher(patch.object(IrActionsReport, '_get_splitted_report', _get_splitted_report))
+
     @classmethod
     def _create_company(cls, **create_values):
         # EXTENDS 'account'
         create_values.setdefault('currency_id', cls.env.ref('base.EUR').id)
+        create_values.setdefault('terms_type', 'plain')
         company = super()._create_company(**create_values)
+        company.currency_id = create_values['currency_id']  # the coa may have reset it to USD
         company.tax_calculation_rounding_method = 'round_globally'
         return company
 
@@ -105,6 +124,8 @@ class TestUblCiiCommon(AccountTestInvoicingCommon):
             'vat': 'FR05677404089',
             'bank_ids': [Command.create({'account_number': 'FR15001559627230', 'allow_out_payment': True})],
             'country_id': cls.env.ref('base.fr').id,
+            'routing_scheme': '9957',
+            'routing_endpoint': 'FR05677404089',
             **kwargs,
         })
 
@@ -160,6 +181,18 @@ class TestUblCiiCommon(AccountTestInvoicingCommon):
     def subfolders(cls):
         return None, None, None
 
+    @classmethod
+    def _get_pdf_bytes(cls, xml_content=None, filename='factur-x.xml'):
+        """ Small A4 PDF, with `xml_content` embedded as `filename` if given. """
+        a4_width_pt, a4_height_pt = 595, 842
+        writer = OdooPdfFileWriter()
+        writer.add_blank_page(a4_width_pt, a4_height_pt)
+        if xml_content:
+            writer.add_attachment(filename, xml_content, subtype='text/xml', afrelationship='/Alternative')
+        buffer = io.BytesIO()
+        writer.write(buffer)
+        return buffer.getvalue()
+
     # -------------------------------------------------------------------------
     # EXPORT HELPERS
     # -------------------------------------------------------------------------
@@ -172,12 +205,12 @@ class TestUblCiiCommon(AccountTestInvoicingCommon):
         subfolder_format, subfolder_document, subfolder_country = self.subfolders()
         subfolder = f'export/{subfolder_format}/{subfolder_document}/{subfolder_country}'
 
-        self.assertTrue(invoice.ubl_cii_xml_id)
+        self.assertTrue(invoice.ubl_cii_xml_file)
 
         if 'EXTERNAL_MODE' in config['test_tags']:
-            self._assert_iap_valid_xml(invoice.ubl_cii_xml_id.raw)
+            self._assert_iap_valid_xml(invoice.ubl_cii_xml_file)
 
-        self.assert_xml(invoice.ubl_cii_xml_id.raw, filename, subfolder=subfolder)
+        self.assert_xml(invoice.ubl_cii_xml_file, filename, subfolder=subfolder)
 
     # -------------------------------------------------------------------------
     # IMPORT HELPERS
@@ -273,7 +306,6 @@ class TestUblCiiBECommon(TestUblCiiCommon):
     @classmethod
     def _create_company(cls, **create_values):
         company = super()._create_company(**create_values)
-
         company.partner_id.write({
             'street': "Chaussée de Namur 40",
             'zip': "1367",
@@ -298,7 +330,6 @@ class TestUblCiiFRCommon(TestUblCiiCommon):
     @classmethod
     def _create_company(cls, **create_values):
         company = super()._create_company(**create_values)
-
         company.partner_id.write({
             'street': "Rue Grand Port 1",
             'zip': "35400",
@@ -306,6 +337,8 @@ class TestUblCiiFRCommon(TestUblCiiCommon):
             'vat': 'FR23334175221',
             'additional_identifiers': {'FR_SIRET': '40678483500521'},
             'country_id': cls.env.ref('base.fr').id,
+            'routing_scheme': '9957',
+            'routing_endpoint': 'FR23334175221',
         })
         return company
 
@@ -347,8 +380,10 @@ class TestUblBis3Common(TestUblCiiCommon):
             'account_number': account_number,
             'partner_id': partner.id,
             'company_id': self.env.company.id,
+            'allow_out_payment': True,
         })
-        mandate = self.env['sdd.mandate'].create({  # noqa: OLS03001
+        mandate = self.env['account.direct.debit.mandate'].create({  # noqa: OLS03001
+            'mandate_type': 'sepa',
             'name': f'mandate_{partner.name}_{account_number[-4:]}',
             'partner_id': partner.id,
             'partner_bank_id': partner_bank.id,

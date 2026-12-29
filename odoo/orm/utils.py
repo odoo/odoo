@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import functools
 import re
+import warnings
 from collections.abc import Reversible
 from collections.abc import Set as AbstractSet
 
@@ -24,6 +25,7 @@ SUPERUSER_ID = 1
 
 # _read_group stuff
 READ_GROUP_TIME_GRANULARITY = {
+    'minute': dateutil.relativedelta.relativedelta(minutes=1),
     'hour': dateutil.relativedelta.relativedelta(hours=1),
     'day': dateutil.relativedelta.relativedelta(days=1),
     'week': dateutil.relativedelta.relativedelta(days=7),
@@ -70,10 +72,19 @@ SQL_OPERATORS = {
 }
 
 
+class RegistrySetupError(Exception):
+    """Signal an invalid definition of models or fields, detected while
+    setting up the registry."""
+
+
+def setup_warning(obj, message: str, stacklevel: int = 1):
+    warnings.warn(f"{obj}: {message}", stacklevel=stacklevel + 1)
+
+
 def check_object_name(name):
     """ Check if the given name is a valid model name.
 
-        The _name attribute in osv and osv_memory object is subject to
+        The _name attribute of models is subject to
         some restrictions. This function returns True or False whether
         the given name is allowed or not.
 
@@ -84,8 +95,8 @@ def check_object_name(name):
 
             psycopg2.ProgrammingError: relation "xxx" does not exist).
 
-        The same restriction should apply to both osv and osv_memory
-        objects for consistency.
+        The same restriction should apply to both regular and transient
+        models for consistency.
 
     """
     return regex_object_name.match(name) is not None
@@ -129,9 +140,10 @@ def expand_ids(id0, ids):
 
 class PrefetchRelational(Reversible):  # noqa: PLW1641
     """ A prefetch object for the values of a relational field. """
-    __slots__ = ('_field', '_records')
+    __slots__ = ('_fallback', '_field', '_records')
 
-    def __init__(self, field, records):
+    def __init__(self, field, records, fallback=()):
+        self._fallback = fallback
         self._field = field
         self._records = records
 
@@ -147,6 +159,9 @@ class PrefetchRelational(Reversible):  # noqa: PLW1641
 
     def __iter__(self):
         field_cache = self._field._get_cache(self._records.env)
+        if not field_cache:
+            yield from self._fallback
+            return
         if self._field.type == 'many2one':
             for id_ in self._records._prefetch_ids:
                 if (coid := field_cache.get(id_)) is not None:
@@ -158,6 +173,9 @@ class PrefetchRelational(Reversible):  # noqa: PLW1641
 
     def __reversed__(self):
         field_cache = self._field._get_cache(self._records.env)
+        if not field_cache:
+            yield from self._fallback
+            return
         if self._field.type == 'many2one':
             for id_ in reversed(self._records._prefetch_ids):
                 if (coid := field_cache.get(id_)) is not None:
@@ -195,17 +213,38 @@ class OriginIds(Reversible):  # noqa: PLW1641
 
 
 class PrefetchUnion(Reversible):
-    """ A prefetch object for the concatenation/union of recordsets.
-    The constructor takes the ids of the concatenation/union and the prefetch
-    ids of the recordsets in the concatenation/union.  The given ids are
-    redundant but have priority when iterating, which makes them prioritary
-    when prefetching.
-    """
-    __slots__ = ('_ids', '_prefetches')
+    """ A prefetch object for the concatenation/union of recordsets. """
+    __slots__ = ('_prefetches',)
 
-    def __init__(self, ids: tuple, *prefetches: Reversible):
-        self._ids = ids
+    def __init__(self, *prefetches: Reversible):
         self._prefetches = prefetches
+
+    def __iter__(self):
+        for it in self._prefetches:
+            yield from it
+
+    def __reversed__(self):
+        for it in reversed(self._prefetches):
+            yield from reversed(it)
+
+
+class Prefetch:
+    relational = PrefetchRelational
+    origin = OriginIds
+
+    @staticmethod
+    def union(*prefetches: Reversible) -> Reversible:
+        """ A prefetch object for the concatenation/union of recordsets. """
+        if not prefetches:
+            return ()
+        ps = {
+            Prefetch.__AlwaysHash(p): p
+            for prefetch in prefetches
+            for p in (prefetch._prefetches if isinstance(prefetch, PrefetchUnion) else (prefetch,))
+        }
+        if len(ps) == 1:
+            return next(iter(ps.values()))
+        return PrefetchUnion(*ps.values())
 
     class __AlwaysHash:
         __slots__ = ('obj',)
@@ -225,46 +264,6 @@ class PrefetchUnion(Reversible):
 
         def __hash__(self):
             return id(self.obj)
-
-    def __iter__(self):
-        it = self._ids
-        yield from it
-        # flatten out prefetches in order to avoid recursion errors
-        stack = list(reversed(self._prefetches))
-        seen = {self.__AlwaysHash(it)}
-        while stack:
-            it = stack.pop()
-            h = self.__AlwaysHash(it)
-            if h in seen:
-                continue
-            seen.add(h)
-            if isinstance(it, PrefetchUnion):
-                stack.extend(reversed(it._prefetches))
-                continue
-            yield from it
-
-    def __reversed__(self):
-        it = self._ids
-        yield from it
-        # flatten out prefetches in order to avoid recursion errors
-        stack = list(self._prefetches)
-        seen = {self.__AlwaysHash(it)}
-        while stack:
-            it = stack.pop()
-            h = self.__AlwaysHash(it)
-            if h in seen:
-                continue
-            seen.add(h)
-            if isinstance(it, PrefetchUnion):
-                stack.extend(it._prefetches)
-                continue
-            yield from reversed(it)
-
-
-class Prefetch:
-    relational = PrefetchRelational
-    origin = OriginIds
-    union = PrefetchUnion
 
 
 @functools.total_ordering

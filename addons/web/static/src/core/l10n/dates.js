@@ -1,4 +1,5 @@
 import { localization } from "@web/core/l10n/localization";
+import { is24HourFormat } from "@web/core/l10n/time";
 import { _t } from "@web/core/l10n/translation";
 import { memoize } from "@web/core/utils/functions";
 import { ensureArray } from "../utils/arrays";
@@ -16,7 +17,7 @@ const { DateTime, Settings } = luxon;
  *  Format used to format a DateTime or to parse a formatted string.
  *  > Default: the session localization format.
  *
- * @typedef {luxon.DateTime} DateTime
+ * @typedef {import("luxon").DateTime} DateTime
  *
  * @typedef {[NullableDateTime, NullableDateTime]} NullableDateRange
  *
@@ -155,13 +156,13 @@ export function clampDate(desired, minDate, maxDate) {
  * Get the week year and week number of a given date as well as the starting
  * date of the week, in the user's locale settings.
  *
- * @param {Date | luxon.DateTime} date
- * @returns {{ year: number, week: number, startDate: luxon.DateTime }}
+ * @param {Date | DateTime} date
+ * @returns {{ year: number, week: number, startDate: DateTime }}
  *  the year the week is part of, and
  *  the ISO week number (1-53) of the Monday nearest to the locale's first day of the week
  */
 export function getLocalYearAndWeek(date) {
-    if (!date.isLuxonDateTime) {
+    if (date instanceof Date) {
         date = DateTime.fromJSDate(date);
     }
     const { weekStart } = localization;
@@ -199,8 +200,8 @@ export function getLocalYearAndWeek(date) {
  * Intl API and the `getWeekInfo` method, which is not supported in all browsers.
  * See: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Locale/getWeekInfo#browser_compatibility
  *
- * @param {luxon.DateTime} date
- * @returns {luxon.DateTime}
+ * @param {DateTime} date
+ * @returns {DateTime}
  */
 export function getStartOfLocalWeek(date) {
     const { weekStart } = localization;
@@ -217,8 +218,8 @@ export function getStartOfLocalWeek(date) {
  * Intl API and the `getWeekInfo` method, which is not supported in all browsers.
  * See: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Locale/getWeekInfo#browser_compatibility
  *
- * @param {luxon.DateTime} date
- * @returns {luxon.DateTime}
+ * @param {DateTime} date
+ * @returns {DateTime}
  */
 export function getEndOfLocalWeek(date) {
     return getStartOfLocalWeek(date).plus({ days: 6 }).endOf("day");
@@ -244,8 +245,7 @@ function formatLocalNumber(value) {
  * days it spans, e.g.: Week 32, Aug 2 - Aug 8
  * As in toLocaleDateString, the year is left out while it is the current one.
  *
- * @param {Date | luxon.DateTime} date
- * @returns {string}
+ * @param {Date | DateTime} date
  */
 export function formatLocalWeekRange(date) {
     const { year, week, startDate } = getLocalYearAndWeek(date);
@@ -505,7 +505,8 @@ export function toLocaleDateTimeString(
     if (!value) {
         return "";
     }
-    const format = { ...DateTime.DATETIME_MED_WITH_SECONDS };
+    const hourCycle = is24HourFormat(localization.timeFormat) ? "h23" : "h12";
+    const format = { ...DateTime.DATETIME_MED_WITH_SECONDS, hourCycle };
     if (!options.showSeconds) {
         delete format.second;
     }

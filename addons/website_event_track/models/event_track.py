@@ -44,7 +44,7 @@ class EventTrack(models.Model):
         return self.env['event.track.stage'].search([], limit=1).id
 
     # description
-    name = fields.Char('Title', required=True, translate=True)
+    name = fields.Char('Title', required=True, translate=True, tracking=True)
     event_id = fields.Many2one('event.event', 'Event', required=True, index=True)
     active = fields.Boolean(default=True)
     user_id = fields.Many2one('res.users', 'Responsible', tracking=True, default=lambda self: self.env.user)
@@ -103,7 +103,7 @@ class EventTrack(models.Model):
         readonly=False, store=True)
     partner_tag_line = fields.Char(
         'Tag Line', compute='_compute_partner_tag_line',
-        help='Description of the partner (name, function and company name)')
+        help='Description of the partner (name, job title and company name)')
     image = fields.Image(
         string="Speaker Photo", compute="_compute_partner_image",
         readonly=False, store=True,
@@ -344,17 +344,17 @@ class EventTrack(models.Model):
             else:
                 domain = [('partner_id', '=', self.env.user.partner_id.id)]
 
-            event_track_visitors = self.env['event.track.visitor'].sudo().search_read(
+            event_track_visitors = self.env['event.track.visitor'].sudo().search_fetch(
                 Domain.AND([
                     domain,
                     [('track_id', 'in', self.ids)]
-                ]), fields=['track_id', 'is_wishlisted', 'is_blacklisted']
+                ]), field_names=['track_id', 'is_wishlisted', 'is_blacklisted']
             )
 
             wishlist_map = {
-                track_visitor['track_id'][0]: {
-                    'is_wishlisted': track_visitor['is_wishlisted'],
-                    'is_blacklisted': track_visitor['is_blacklisted']
+                track_visitor.track_id.id: {
+                    'is_wishlisted': track_visitor.is_wishlisted,
+                    'is_blacklisted': track_visitor.is_blacklisted
                 } for track_visitor in event_track_visitors
             }
             for track in self:
@@ -495,6 +495,9 @@ class EventTrack(models.Model):
     # ------------------------------------------------------------
     # MIXINS
     # ------------------------------------------------------------
+
+    def get_base_url(self):
+        return self.event_id.get_base_url()
 
     @api.model
     def _search_get_detail(self, website, order, options):

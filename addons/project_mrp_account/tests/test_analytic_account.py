@@ -87,7 +87,7 @@ class TestAnalyticAccount(TestMrpAnalyticAccount):
         # setting it to False again to enable changing move.quantity when changing mo.qty_producing
         mo.move_raw_ids.picked = True
         mo.move_raw_ids.picked = False
-        self.assertEqual(mo.state, 'progress')
+        self.assertEqual(mo.state, 'confirmed')
         self.assertEqual(mo.move_raw_ids.analytic_account_line_ids.amount, -50.0)
 
         # increase qty_producing to 10.0
@@ -126,7 +126,7 @@ class TestAnalyticAccount(TestMrpAnalyticAccount):
         mo_form = Form(mo)
         mo_form.qty_producing = 5.0
         mo_form.save()
-        self.assertEqual(mo.state, 'progress')
+        self.assertEqual(mo.state, 'confirmed')
         self.assertFalse(mo.move_raw_ids.analytic_account_line_ids)
 
         # increase qty_producing to 10.0
@@ -164,7 +164,7 @@ class TestAnalyticAccount(TestMrpAnalyticAccount):
         # setting it to False again to enable changing move.quantity when changing mo.qty_producing
         mo.move_raw_ids.picked = True
         mo.move_raw_ids.picked = False
-        self.assertEqual(mo.state, 'progress')
+        self.assertEqual(mo.state, 'confirmed')
         self.assertEqual(mo.move_raw_ids.analytic_account_line_ids.amount, -50.0)
 
         Form.from_action(self.env, mo.button_mark_done()).save().action_backorder()
@@ -358,7 +358,7 @@ class TestAnalyticAccount(TestMrpAnalyticAccount):
         mo_form = Form(mo)
         mo_form.qty_producing = 1
         mo = mo_form.save()
-        self.assertEqual(mo.state, 'to_close')
+        self.assertEqual(mo.state, 'confirmed')
         mo.button_mark_done()
         self.assertEqual(mo.state, 'done')
         self.assertEqual(analytic_account.debit, 100)
@@ -405,7 +405,7 @@ class TestAnalyticAccount(TestMrpAnalyticAccount):
         mo_form = Form(mo)
         mo_form.qty_producing = 5.0
         mo_form.save()
-        self.assertEqual(mo.state, 'progress')
+        self.assertEqual(mo.state, 'confirmed')
         # Setting the move as picked to trigger analytic account lines calculations and
         # setting it to False again to enable changing move.quantity when changing mo.qty_producing
         mo.move_raw_ids.picked = True
@@ -474,7 +474,7 @@ class TestAnalyticAccount(TestMrpAnalyticAccount):
         # setting it to False again to enable changing move.quantity when changing mo.qty_producing
         mo.move_raw_ids.picked = True
         mo.move_raw_ids.picked = False
-        self.assertEqual(mo.state, 'progress')
+        self.assertEqual(mo.state, 'confirmed')
         self.assertEqual(self.analytic_account.balance, -50.0)
 
         # decrease qty_producing to 0.0
@@ -490,7 +490,8 @@ class TestAnalyticAccount(TestMrpAnalyticAccount):
         """
         Tests that the MO cannot be confirmed if the linked project does not
         have an analytic account set on all plans mandatory for the
-        'Manufacturing Order' business domain.
+        'Manufacturing Order' business domain. An MO without project is
+        confirmed.
         """
         self.env.user.group_ids += self.env.ref('mrp.group_mrp_routings')
         self.applicability.business_domain = 'manufacturing_order'
@@ -504,15 +505,16 @@ class TestAnalyticAccount(TestMrpAnalyticAccount):
         })
         self.project[f'{new_analytic_plan._column_name()}'] = new_analytic_account  # Create a new AA and link it to another plan of the project
 
-        mo_form = Form(self.env['mrp.production'])
-        mo_form.product_id = self.product
-        mo_form.bom_id = self.bom
-        mo_form.product_qty = 1
-        mo_form.project_id = self.project
-        mo = mo_form.save()
+        mo, mo_without_project = self.env['mrp.production'].create([
+            {'product_id': self.product.id, 'project_id': self.project.id},
+            {'product_id': self.product.id},
+        ])
 
         with self.assertRaisesRegex(ValidationError, "The Project linked to the Manufacturing Order is missing a mandatory distribution"):
             mo.action_confirm()
+
+        mo_without_project.action_confirm()
+        self.assertEqual(mo_without_project.state, 'confirmed')
 
     def test_bom_aal_generation(self):
         """ This test ensure that when a project is set on a BOM, the aal are correctly generated when the workorder of
@@ -550,3 +552,45 @@ class TestAnalyticAccount(TestMrpAnalyticAccount):
         mo.action_confirm()
         mo.button_mark_done()
         self.assertEqual(mo.move_raw_ids.analytic_account_line_ids.category, 'manufacturing_order')
+
+    def test_analytic_entry_for_extra_cost(self):
+        """ This test ensures that when a manufacturing order has a project and an extra cost set, the generated aal's
+        contain the correct extra cost analytic entry. It also verifies that these entries follow project changes and
+        are removed when the project is unset.
+        """
+        self.bom.extra_cost = 10.0
+        mo_form = Form(self.env['mrp.production'])
+        mo_form.product_id = self.product
+        mo_form.bom_id = self.bom
+        mo_form.product_qty = 2
+        mo_form.project_id = self.project
+        mo = mo_form.save()
+        finished_move = mo.move_finished_ids.filtered(lambda m: m.product_id == mo.product_id)
+
+        # MO is not done yet: no extra cost entry
+        mo.action_confirm()
+        self.assertFalse(finished_move.analytic_account_line_ids)
+
+        mo.button_mark_done()
+        self.assertEqual(mo.state, 'done')
+        extra_cost_line = finished_move.analytic_account_line_ids
+        self.assertEqual(extra_cost_line.amount, -20.0)
+        self.assertEqual(extra_cost_line[self.analytic_plan._column_name()], self.project._get_analytic_accounts())
+
+        # Change the project: the previous line is replaced by one on the new project's account
+        analytic_account = self.env['account.analytic.account'].create({
+            'name': "Test Account",
+            'plan_id': self.analytic_plan.id,
+        })
+        new_project = self.env['project.project'].create({
+            'name': 'New project',
+            f'{self.analytic_plan._column_name()}': analytic_account.id,
+        })
+        mo.write({'project_id': new_project.id})
+        new_extra_cost_line = finished_move.analytic_account_line_ids
+        self.assertEqual(new_extra_cost_line.amount, -20.0)
+        self.assertEqual(new_extra_cost_line[self.analytic_plan._column_name()], analytic_account)
+
+        # Remove the project: the extra cost line is deleted
+        mo.write({'project_id': False})
+        self.assertFalse(finished_move.analytic_account_line_ids)

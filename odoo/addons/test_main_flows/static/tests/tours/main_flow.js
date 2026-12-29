@@ -76,7 +76,7 @@ registry.category("web_tour.tours").add('main_flow_tour', {
     content: "Focus on customer taxes field.",
     async run(actions) {
         await actions.click();
-        const e = document.querySelector(".ui-menu-item:not(.o_m2o_dropdown_option) > a.ui-state-active");
+        const e = document.querySelector(".ui-menu-item:not(.o_m2o_dropdown_option) > a.focus");
         if (e) {
             await actions.click(e);
         } else {
@@ -302,7 +302,7 @@ stepUtils.autoExpandMoreButtons(),
     run: "click",
 }, {
     isActive: ["mobile"],
-    trigger: ".o_selected_row .o_required_modifier[name=product_id] input",
+    trigger: ".o_field_widget[name=bom_line_ids] .o_data_row:nth-child(2).o_selected_row .o_required_modifier[name=product_id] input",
     content: "Click here to open kanban search mobile.",
     run: "click",
 },
@@ -491,7 +491,7 @@ stepUtils.autoExpandMoreButtons(),
     async run(actions) {
         await actions.click();
         const e = document.querySelector(
-            ".o_field_widget[name=taxes_id] .o-autocomplete--dropdown-item:not(.o_m2o_dropdown_option) > a"
+            ".o-autocomplete--dropdown-item:not(.o_m2o_dropdown_option) > a"
         );
         if (e) {
             await actions.click(e);
@@ -660,7 +660,7 @@ stepUtils.autoExpandMoreButtons(),
     run: "click",
 }, {
     isActive: ["mobile"],
-    trigger: ".o_field_widget[name=order_line] .btn:contains(Add)",
+    trigger: "button[name='action_add_from_catalog']",
     content: "Click here to add some lines to your quotations.",
     run: "click",
 }, {
@@ -688,15 +688,21 @@ stepUtils.autoExpandMoreButtons(),
 },
 {
     isActive: ["mobile"],
-    trigger: ".modal:not(.o_inactive_modal) .modal-title:contains(Order Lines)",
+    trigger: `.o_control_panel_navigation .btn [data-icon='search']`,
+    run: "click",
 },
 {
     isActive: ["mobile"],
-    trigger: ".o_field_widget[name=product_id] input",
-    content: "Select a product, or create a new one on the fly. The product will define the default sales price (that you can change), taxes and description automatically.",
+    trigger: ".o_searchview input",
+    content: "Search for the_flow.product.",
+    run: "edit the_flow.product",
+},
+{
+    isActive: ["mobile"],
+    trigger: ".o_searchview_autocomplete .dropdown-item:first, .o_searchview_autocomplete .o-dropdown-item:first",
+    content: "Confirm the search filter.",
     run: "click",
 },
-...stepUtils.mobileKanbanSearchMany2X('Product', 'the_flow.product'),
 {
     isActive: ["desktop"],
     trigger: ".o_field_widget[name=order_line] button:contains(Add Line)",
@@ -705,12 +711,14 @@ stepUtils.autoExpandMoreButtons(),
 },
 {
     isActive: ["mobile"],
-    trigger: ".modal:not(.o_inactive_modal) .modal-title:contains(Order Lines)",
+    trigger: ".o_kanban_record:contains('the_flow.product') button:contains('Add')",
+    content: "Add the_flow.product from catalog.",
+    run: "click",
 },
 {
     isActive: ["mobile"],
-    trigger: ".modal:not(.o_inactive_modal) .modal-footer .btn-primary:contains('Save & Close')",
-    content: 'Save & Close',
+    trigger: ".o-kanban-button-back",
+    content: "Go back to the quotation.",
     run: "click",
 }, {
     // check if the new record is displayed
@@ -719,7 +727,7 @@ stepUtils.autoExpandMoreButtons(),
 },
 {
     isActive: ["mobile"],
-    trigger: ".o_field_widget[name=order_line] .btn:contains(Add)",
+    trigger: "button[name='action_add_from_catalog']",
     content: "Click here to add some lines to your quotations.",
     run: "click",
 },
@@ -758,23 +766,31 @@ stepUtils.autoExpandMoreButtons(),
 },
 {
     isActive: ["mobile"],
-    trigger: '.o_field_widget[name=order_line] .o_kanban_record:contains(the_flow.product)',
-},
-{
-    isActive: ["mobile"],
-    trigger: ".o_field_widget[name=product_id] input",
-    content: "Select a product, or create a new one on the fly. The product will define the default sales price (that you can change), taxes and description automatically.",
+    trigger: `.o_control_panel_navigation .btn [data-icon='search']`,
     run: "click",
 },
-...stepUtils.mobileKanbanSearchMany2X('Product', 'the_flow.service'),
 {
     isActive: ["mobile"],
-    trigger: ".modal:not(.o_inactive_modal) .modal-title:contains('Order Lines')",
+    trigger: ".o_searchview input",
+    content: "Search for the_flow.service.",
+    run: "edit the_flow.service",
 },
 {
     isActive: ["mobile"],
-    trigger: ".modal:not(.o_inactive_modal) .modal-footer .btn-primary:contains('Save & Close')",
-    content: 'Save & Close',
+    trigger: ".o_searchview_autocomplete .dropdown-item:first, .o_searchview_autocomplete .o-dropdown-item:first",
+    content: "Confirm the search filter.",
+    run: "click",
+},
+{
+    isActive: ["mobile"],
+    trigger: ".o_kanban_record:contains('the_flow.service') button:contains('Add')",
+    content: "Add the_flow.service from catalog.",
+    run: "click",
+},
+{
+    isActive: ["mobile"],
+    trigger: ".o-kanban-button-back",
+    content: "Go back to the quotation.",
     run: "click",
 },
 {
@@ -852,6 +868,12 @@ stepUtils.autoExpandMoreButtons(),
     run: "click",
 },
 {
+    isActive: ["desktop"],
+    trigger: ".o_data_cell[name=product_min_qty]",
+    content: "Focus the minimum product quantity input",
+    run: "click",
+},
+{
     trigger: ".o_field_widget[name=product_min_qty] input",
     content: "Set the minimum product quantity",
     run: "edit 1",
@@ -861,7 +883,7 @@ stepUtils.autoExpandMoreButtons(),
     run: "edit 10",
 }, {
     isActive: ["desktop"],
-    trigger: ".o_list_button_save",
+    trigger: ".o_form_button_save",
     content: "Save this reordering rule",
     run: "click",
 }, {
@@ -893,7 +915,7 @@ stepUtils.autoExpandMoreButtons(),
 {
     isActive: ["mobile"],
     content: "Replenish the component to generate a purchase order",
-    trigger: ".o_replenish_buttons",
+    trigger: ".o_data_row:contains('the_flow.component2') .o_replenish_buttons[name=action_replenish]",
     run: "click",
 },
 //Go to purchase:
@@ -957,7 +979,7 @@ stepUtils.autoExpandMoreButtons(),
     content: 'Set the quantity producing',
     run: "edit 1 && click body",
 },
-...stepUtils.statusbarButtonsSteps('Produce', "Produce", ".o_statusbar_status .dropdown-toggle:contains('To Close')"),
+...stepUtils.statusbarButtonsSteps('Produce', "Produce", ".o_statusbar_status .dropdown-toggle:contains('Confirmed')"),
 ...stepUtils.toggleHomeMenu(),
 ...stepUtils.goToAppSteps('sale.sale_menu_root', "Organize your sales activities with the Sales app."),
 {
@@ -1014,22 +1036,12 @@ stepUtils.autoExpandMoreButtons(true),
     trigger: '.o_navbar_breadcrumbs .o_breadcrumb:contains("S0")',
 },
 {
-    isActive: ["desktop"],
     trigger: 'button[name="action_view_project_ids"].oe_stat_button',
     content: 'See Tasks/Projects',
     run: "click",
 },
 {
-    isActive: ["mobile"],
-    trigger: 'button[name="action_view_project_ids"].oe_stat_button',
-    content: 'See Tasks/Projects',
-    run: "click",
-},
-{
-    isActive: ["mobile"],
-    trigger: '.o_kanban_load_more > button',
-    content: 'Click to load more records',
-    run: 'click',
+    trigger: '.o_kanban_view .o_kanban_group',
 },
 {
     trigger: 'article.o_kanban_record',
@@ -1187,7 +1199,7 @@ stepUtils.autoExpandMoreButtons(true),
 },
 {
     isActive: ["enterprise", "desktop"],
-    trigger: '.o_list_button_save',
+    trigger: '.o_form_button_save',
     content: 'Save.',
     run: "click",
 },

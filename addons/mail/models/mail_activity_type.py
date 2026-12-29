@@ -25,7 +25,7 @@ class MailActivityType(models.Model):
         ]
 
     name = fields.Char('Name', required=True, translate=True)
-    summary = fields.Char('Default Summary', translate=True)
+    summary = fields.Char('Summary', translate=True)
     sequence = fields.Integer('Sequence', default=10)
     active = fields.Boolean(default=True)
     create_uid = fields.Many2one('res.users', index=True)
@@ -50,12 +50,8 @@ class MailActivityType(models.Model):
              ' and not available when managing activities for other models.')
     suggested_next_type_id = fields.Many2one(
         'mail.activity.type', string='Suggest Next Activity',
-        domain="['|', ('res_model', '=', False), ('res_model', '=', res_model)]",
+        ui_domain="['|', ('res_model', '=', False), ('res_model', '=', res_model)]",
         help="Suggest this activity once the current one is marked as done.")
-    previous_type_ids = fields.Many2many(
-        'mail.activity.type', 'mail_activity_rel', 'recommended_id', 'activity_id',
-        domain="['|', ('res_model', '=', False), ('res_model', '=', res_model)]",
-        string='Preceding Activities')
     category = fields.Selection([
         ('default', 'None'),
         ('upload_file', 'Upload Document'),
@@ -76,11 +72,6 @@ class MailActivityType(models.Model):
              "Own Activities: the synchronization user will only count their own activities of this type\n"
              "All Activities: the synchronization user will count all the activities of this type, whatever their owner")
 
-    #Fields for display purpose only
-    initial_res_model = fields.Selection(selection=_get_model_selection, string='Initial model', compute="_compute_initial_res_model", store=False,
-            help='Technical field to keep track of the model at the start of editing to support UX related behaviour')
-    res_model_change = fields.Boolean(string="Model has change", default=False, store=False)
-
     @api.constrains('res_model')
     def _check_activity_type_res_model(self):
         self.env['mail.activity.plan.template'].search(
@@ -89,11 +80,6 @@ class MailActivityType(models.Model):
     @api.onchange('res_model')
     def _onchange_res_model(self):
         self.mail_template_ids = self.sudo().mail_template_ids.filtered(lambda template: template.model_id.model == self.res_model)
-        self.res_model_change = self.initial_res_model and self.initial_res_model != self.res_model
-
-    def _compute_initial_res_model(self):
-        for activity_type in self:
-            activity_type.initial_res_model = activity_type.res_model
 
     @api.depends('delay_unit', 'delay_count')
     def _compute_delay_label(self):
@@ -142,13 +128,12 @@ class MailActivityType(models.Model):
             raise UserError(_("The 'To-Do' activity type is used to create reminders from the top bar menu and the command palette. Consequently, it cannot be archived or deleted."))
         return super().action_archive()
 
-    def unlink(self):
+    @api.ondelete(at_uninstall=False)
+    def _unlink_todo(self):
         """ When removing an activity type, put activities into a Todo. """
-        todo_type = self.env.ref('mail.mail_activity_data_todo')
-        self.env['mail.activity'].search([('activity_type_id', 'in', self.ids)]).write({
-            'activity_type_id': todo_type.id,
-        })
-        return super().unlink()
+        activities = self.env['mail.activity'].sudo().with_context(active_test=False).search([('activity_type_id', 'in', self.ids)])
+        if activities:
+            activities.activity_type_id = self.env.ref('mail.mail_activity_data_todo').id
 
     def _get_date_deadline(self):
         """ Return the activity deadline computed from today or from activity_previous_deadline context variable. """

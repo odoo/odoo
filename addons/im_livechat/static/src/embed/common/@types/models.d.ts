@@ -1,23 +1,16 @@
 declare module "models" {
     export interface DiscussChannel {
-        _toggleChatbot: boolean;
+        hasActiveChatbot: Readonly<boolean>;
         hasWelcomeMessage: Readonly<boolean>;
-        isLastMessageFromCustomer: Readonly<unknown>;
-        livechatWelcomeMessage: Message;
-        storeAsActiveVisitorLivechats: Store;
-    }
-    export interface Message {
-        disableChatbotAnswers: boolean;
+        isLastCommentFromVisitor: Readonly<boolean>;
     }
     export interface Store {
-        activeVisitorLivechats: DiscussChannel[];
-        guest_token: null;
-        livechat_available: boolean;
-        livechat_rule: LivechatChannelRule;
+        loadTranslationLanguages: () => Promise<void>;
     }
     export interface Thread {
-        _prevComposerDisabled: boolean;
-        readyToSwapPromise: Promise<void>;
-        resolveReadyToSwap: (value: unknown) => void;
+        hasVisitorTranslation: () => boolean;
+        selectTranslationLang: (lang: string) => Promise<void>;
+        showOriginalMessages: () => void;
+        translationTargetLangName: () => string|undefined;
     }
 }

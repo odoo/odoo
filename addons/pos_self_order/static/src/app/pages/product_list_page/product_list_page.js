@@ -31,11 +31,8 @@ export class ProductListPage extends Component {
         this.ui = useService("ui");
 
         const initCategories = !this.selfOrder.currentCategory;
-        if (initCategories) {
-            this.selfOrder.computeAvailableCategories();
-        }
-        const availableCategories = this.selfOrder.availableCategories;
-        const topCategories = availableCategories.filter((category) => !category.parent_id);
+        this.selfOrder.computeAvailableCategories();
+        const topCategories = this.topCategories;
         const selectedCategory =
             initCategories && topCategories.length > 0
                 ? topCategories[0]
@@ -44,7 +41,6 @@ export class ProductListPage extends Component {
         this.state = proxy({
             selectedCategory: selectedCategory,
             quantityByProductTmplId: {},
-            topCategories: topCategories,
             subCategories: [],
         });
 
@@ -54,9 +50,7 @@ export class ProductListPage extends Component {
                 this.categoryListRef,
                 this.productListRef,
                 (catId) => {
-                    this.state.selectedCategory = this.state.topCategories.find(
-                        (c) => c.id === catId
-                    );
+                    this.state.selectedCategory = this.topCategories.find((c) => c.id === catId);
                 }
             ).scrollToCategory;
         }
@@ -135,7 +129,7 @@ export class ProductListPage extends Component {
     selectCategory(category) {
         this.state.selectedCategory = category;
         if (this.selfOrder.kioskMode) {
-            if (!category.parent_id) {
+            if (category === this.topSelectedCategory) {
                 this.toggleSubCategoryPanel();
             }
             this.ensureCategoryVisible();
@@ -146,7 +140,7 @@ export class ProductListPage extends Component {
     }
 
     ensureCategoryVisible() {
-        if (!this.selfOrder.kioskMode) {
+        if (!this.selfOrder.kioskMode || !this.selectedCategory) {
             return;
         }
 
@@ -158,7 +152,8 @@ export class ProductListPage extends Component {
     }
 
     get topSelectedCategory() {
-        return this.selectedCategory?.parent_id || this.selectedCategory;
+        const category = this.selectedCategory;
+        return category?.parent_id?.self_order_available ? category.parent_id : category;
     }
 
     get selectedCategory() {
@@ -174,27 +169,34 @@ export class ProductListPage extends Component {
         if (!currentCategory) {
             return [];
         }
-        if (currentCategory.parent_id) {
-            return currentCategory.parent_id.child_ids;
-        }
-        return currentCategory.child_ids || [];
+        return (this.topSelectedCategory.children || []).filter((category) =>
+            this.selfOrder.isCategoryAvailable(category.id)
+        );
+    }
+
+    get topCategories() {
+        return this.selfOrder.topCategories;
     }
 
     get productCategories() {
         if (this.selfOrder.kioskMode) {
-            return [this.selectedCategory];
+            return this.selectedCategory ? [this.selectedCategory] : [];
         }
-        return this.state.topCategories;
+        return this.topCategories;
     }
 
     getProducts(category) {
-        return (
-            category.associatedProducts ||
-            this.selfOrder.productByCategIds[category.id] ||
-            []
-        ).filter(
-            (product) => product.self_order_available && this.selfOrder.isProductAvailable(product)
-        );
+        return (category.associatedProducts || this.selfOrder.productByCategIds[category.id] || [])
+            .filter(
+                (product) =>
+                    product.self_order_available && this.selfOrder.isProductAvailable(product)
+            )
+            .toSorted(
+                (a, b) =>
+                    b.is_favorite - a.is_favorite ||
+                    a.pos_sequence - b.pos_sequence ||
+                    a.name.localeCompare(b.name)
+            );
     }
 
     toggleSubCategoryPanel() {

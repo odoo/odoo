@@ -30,6 +30,7 @@ import {
     defineActions,
     defineModels,
     defineWebModels,
+    editFavoriteName,
     editSearch,
     fields,
     getFacetTexts,
@@ -41,16 +42,52 @@ import {
     onRpc,
     patchWithCleanup,
     removeFacet,
+    saveFavorite,
     selectGroup,
     serverState,
+    switchView,
     toggleMenuItem,
     toggleMenuItemOption,
+    toggleSaveFavorite,
     toggleSearchBarMenu,
     validateSearch,
 } from "@web/../tests/web_test_helpers";
 import { cookie } from "@web/core/browser/cookie";
+import { localization } from "@web/core/l10n/localization";
 import { SearchBar, DROPDOWN_CLOSE_DELAY } from "@web/search/search_bar/search_bar";
 import { useSearchBarToggler } from "@web/search/search_bar/search_bar_toggler";
+
+async function mountWithRelativeFilter(string, fieldName, option) {
+    const searchBar = await mountWithSearch(SearchBar, {
+        resModel: "partner",
+        searchViewId: false,
+        searchMenuTypes: ["filter"],
+        searchViewArch: `
+            <search>
+                <filter string="${string}" name="date_filter" date="${fieldName}"/>
+            </search>
+        `,
+    });
+    await toggleSearchBarMenu();
+    await toggleMenuItem(string);
+    await toggleMenuItemOption(string, option);
+    return searchBar;
+}
+
+async function openDatePeriodMenu() {
+    if (!queryAll(`.o_date_period_menu`).length) {
+        await contains(`.o_searchview_facet .o_facet_values`).click();
+    }
+}
+
+async function editDateRange(start, end) {
+    await openDatePeriodMenu();
+    await contains(`.o_date_period_edit`).click();
+    await contains(`${SELECTORS.valueEditor} .o_datetime_input:first`).edit(start);
+    await contains(`${SELECTORS.valueEditor} .o_datetime_input:last`).edit(end);
+    await contains(`.modal footer button`).click();
+}
+
 class Partner extends models.Model {
     name = fields.Char();
     bar = fields.Many2one({ relation: "partner" });
@@ -242,24 +279,6 @@ test("navigation with facets (2)", async () => {
 });
 
 test.tags("desktop");
-test("navigation should move forward from search bar filter", async () => {
-    await mountWithSearch(SearchBar, {
-        resModel: "partner",
-        searchMenuTypes: ["groupBy"],
-        searchViewId: false,
-        context: { search_default_date_group_by: 1 },
-    });
-
-    expect(`.o_searchview .o_searchview_facet`).toHaveCount(1);
-    expect(queryFirst`.o_searchview input`).toBeFocused();
-
-    // press tab to navigate forward to the toggler
-    await keyDown("Tab");
-    await animationFrame();
-    expect(queryFirst`.o_searchview_dropdown_toggler`).toBeFocused();
-});
-
-test.tags("desktop");
 test("navigation should move backward from search bar filter", async () => {
     await mountWithSearch(SearchBar, {
         resModel: "partner",
@@ -290,7 +309,6 @@ test("search input is focused when being toggled", async () => {
             </div>
         `;
         static components = { SearchBar };
-        props = useProps();
         setup() {
             this.searchBarToggler = useSearchBarToggler();
         }
@@ -304,6 +322,101 @@ test("search input is focused when being toggled", async () => {
     await contains(`button [data-icon="search"]`).click();
     expect(".o_searchview input").toHaveCount(1);
     expect(queryFirst`.o_searchview input`).toBeFocused();
+});
+
+test.tags("mobile");
+test("search bar is displayed by default when there are default facets", async () => {
+    class Parent extends Component {
+        static template = xml`
+            <div>
+                <t t-component="this.searchBarToggler.component" t-props="this.searchBarToggler.props"/>
+                <SearchBar toggler="this.searchBarToggler"/>
+            </div>
+        `;
+        static components = { SearchBar };
+        setup() {
+            this.searchBarToggler = useSearchBarToggler();
+        }
+    }
+    await mountWithSearch(Parent, {
+        resModel: "partner",
+        searchMenuTypes: ["groupBy"],
+        searchViewId: false,
+        context: { search_default_date_group_by: 1 },
+    });
+    expect(".o_searchview .o_searchview_facet").toHaveCount(1);
+    expect(".o_searchview input").toHaveCount(1);
+    await contains(`button [data-icon="search"]`).click();
+    expect(".o_searchview input").toHaveCount(0);
+});
+
+test.tags("mobile");
+test("search input is not focused when the search bar is displayed by default", async () => {
+    mockTouch(true);
+    class Parent extends Component {
+        static template = xml`
+            <div>
+                <t t-component="this.searchBarToggler.component" t-props="this.searchBarToggler.props"/>
+                <SearchBar toggler="this.searchBarToggler"/>
+            </div>
+        `;
+        static components = { SearchBar };
+        setup() {
+            this.searchBarToggler = useSearchBarToggler();
+        }
+    }
+    await mountWithSearch(Parent, {
+        resModel: "partner",
+        searchMenuTypes: ["groupBy"],
+        searchViewId: false,
+        context: { search_default_date_group_by: 1 },
+    });
+    expect(".o_searchview input").toHaveCount(1);
+    expect(".o_searchview input").not.toBeFocused();
+
+    // closing and reopening the search bar focuses the input
+    await contains(`button [data-icon="search"]`).click();
+    expect(".o_searchview input").toHaveCount(0);
+    await contains(`button [data-icon="search"]`).click();
+    expect(".o_searchview input").toHaveCount(1);
+    expect(".o_searchview input").toBeFocused();
+});
+
+test.tags("mobile");
+test("search bar toggle state is kept when switching views", async () => {
+    Partner._views.kanban = `
+        <kanban>
+            <templates>
+                <t t-name="card"><field name="foo"/></t>
+            </templates>
+        </kanban>
+    `;
+    defineWebModels();
+    await mountWebClient();
+    await getService("action").doAction({
+        res_model: "partner",
+        type: "ir.actions.act_window",
+        views: [
+            [false, "list"],
+            [false, "kanban"],
+        ],
+    });
+    expect(".o_list_view").toHaveCount(1);
+    expect(".o_searchview input").toHaveCount(0);
+
+    await contains(`button:not(.o_searchview button) [data-icon="search"]`).click();
+    expect(".o_searchview input").toHaveCount(1);
+
+    await switchView("kanban");
+    expect(".o_kanban_view").toHaveCount(1);
+    expect(".o_searchview input").toHaveCount(1);
+
+    await contains(`button:not(.o_searchview button) [data-icon="search"]`).click();
+    expect(".o_searchview input").toHaveCount(0);
+
+    await switchView("list");
+    expect(".o_list_view").toHaveCount(1);
+    expect(".o_searchview input").toHaveCount(0);
 });
 
 test.tags("desktop");
@@ -495,6 +608,48 @@ test("no search text triggers a reload", async () => {
     await animationFrame();
     expect(`.o_searchview_facet_label`).toHaveCount(0);
     expect(updateCount).toBe(1);
+});
+
+test("search on enter/icon click is debounced", async () => {
+    let updateCount = 0;
+    class TestComponent extends Component {
+        static template = xml`<SearchBar/>`;
+        static components = { SearchBar };
+        props = useProps();
+        setup() {
+            useOnChange(
+                () => [this.props.domain],
+                () => updateCount++,
+                { initialRun: false }
+            );
+        }
+    }
+
+    await mountWithSearch(TestComponent, {
+        resModel: "partner",
+        searchMenuTypes: [],
+        searchViewId: false,
+    });
+
+    await keyDown("Enter");
+    expect(updateCount).toBe(1);
+    await keyDown("Enter");
+    expect(updateCount).toBe(1);
+    await click(".o_searchview button");
+    expect(updateCount).toBe(1);
+
+    await advanceTime(500);
+
+    await click(".o_searchview button");
+    expect(updateCount).toBe(2);
+    await queryFirst(".o_searchview_input").focus();
+    await keyDown("Enter");
+    expect(updateCount).toBe(2);
+
+    await advanceTime(500);
+
+    await keyDown("Enter");
+    expect(updateCount).toBe(3);
 });
 
 test("selecting (no result) triggers a search bar rendering", async () => {
@@ -1446,7 +1601,7 @@ test("search a property: definition record id in the context", async () => {
                 <field name="properties"/>
             </search>
         `,
-        context: { active_id: 2 },
+        context: { active_id: 2, active_model: "partner" },
     });
 
     await contains(".o_cp_searchview").click();
@@ -1454,6 +1609,44 @@ test("search a property: definition record id in the context", async () => {
     await contains(".o_expand").click();
     expect.verifySteps(["web_search_read"]);
     expect(`.o_searchview_autocomplete .o-dropdown-item`).toHaveCount(3);
+    expect(queryAll`.o_searchview_autocomplete .o-dropdown-item`[1]).toHaveText(
+        "My Text (Bar 2) for: a"
+    );
+});
+
+test("search a property: active record is not the definition record", async () => {
+    onRpc("web_search_read", ({ kwargs }) => {
+        if (kwargs.specification.display_name && kwargs.specification.child_properties) {
+            expect.step("web_search_read");
+            expect(kwargs.domain).toEqual([["child_properties", "!=", false]]);
+            return {
+                records: [
+                    {
+                        id: 2,
+                        display_name: "Bar 2",
+                        child_properties: [{ type: "char", string: "My Text", name: "my_text" }],
+                    },
+                ],
+            };
+        }
+    });
+
+    await mountWithSearch(SearchBar, {
+        resModel: "partner",
+        searchMenuTypes: [],
+        searchViewId: false,
+        searchViewArch: `
+            <search>
+                <field name="properties"/>
+            </search>
+        `,
+        context: { active_id: 42, active_model: "other.model" },
+    });
+
+    await contains(".o_cp_searchview").click();
+    await editSearch("a");
+    await contains(".o_expand").click();
+    expect.verifySteps(["web_search_read"]);
     expect(queryAll`.o_searchview_autocomplete .o-dropdown-item`[1]).toHaveText(
         "My Text (Bar 2) for: a"
     );
@@ -1499,12 +1692,12 @@ test("edit a filter", async () => {
     await contains(`.modal ${SELECTORS.addNewRule}`).click();
     expect(SELECTORS.condition).toHaveCount(1);
     expect(getCurrentPath()).toBe("Id");
-    expect(getCurrentOperator()).toBe(label("="));
-    expect(getCurrentValue()).toBe("1");
+    expect(getCurrentOperator()).toBe(label("in"));
+    expect(getCurrentValue()).toBe("");
 
     await contains(".modal footer button").click();
     expect(`.modal`).toHaveCount(0);
-    expect(getFacetTexts()).toEqual(["Id = 1", "Bool"]);
+    expect(getFacetTexts()).toEqual(["Id = ( )", "Bool"]);
 });
 
 test("edit a filter with context: context is kept after edition", async () => {
@@ -1620,6 +1813,588 @@ test("navigation: shifting a relative filter into the future updates the domain 
         ["birthday", "<", "today =1d +3m"],
     ]);
     expect(`.modal`).toHaveCount(0);
+});
+
+test("navigation: a relative facet keeps its initial width while shifting its period", async () => {
+    mockDate("2017-03-22T01:00:00");
+    await mountWithRelativeFilter("Birthday", "birthday", "This Month");
+    const facetWidth = () => queryFirst(`.o_searchview_facet`).getBoundingClientRect().width;
+    const isCropped = () => {
+        const valueEl = queryFirst(`.o_searchview_facet .o_facet_value`);
+        return valueEl.scrollWidth > valueEl.clientWidth;
+    };
+    expect(`.o_searchview_facet`).not.toHaveAttribute("style");
+    const marchWidth = facetWidth();
+
+    await contains(`.o_searchview_facet [aria-label="Previous period"]`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: February"]);
+    expect(facetWidth()).toBeCloseTo(marchWidth, { margin: 0.01 });
+    expect(isCropped()).toBe(true);
+    expect(`.o_searchview_facet .o_facet_value`).toHaveAttribute(
+        "data-tooltip",
+        "Birthday: February"
+    );
+
+    await contains(`.o_searchview_facet [aria-label="Previous period"]`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: January"]);
+    expect(facetWidth()).toBeCloseTo(marchWidth, { margin: 0.01 });
+    expect(`.o_searchview_facet .o_facet_value`).toHaveAttribute(
+        "data-tooltip",
+        "Birthday: January"
+    );
+
+    await contains(`.o_searchview_facet [aria-label="Next period"]`).click();
+    await contains(`.o_searchview_facet [aria-label="Next period"]`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: March"]);
+    expect(facetWidth()).toBeCloseTo(marchWidth, { margin: 0.01 });
+    expect(isCropped()).toBe(false);
+
+    // picking a period resets the width
+    await contains(`.o_searchview_facet .o_facet_values`).click();
+    await contains(`.o_date_period_menu .o_item_option:contains(This Month)`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: March"]);
+    expect(`.o_searchview_facet`).not.toHaveAttribute("style");
+});
+
+test("navigation: select the period of a relative filter in its dropdown", async () => {
+    mockDate("2017-03-22T01:00:00"); // Wednesday
+    const searchBar = await mountWithRelativeFilter("Birthday", "birthday", "This Month");
+    expect(`.o_searchview_facet [data-tooltip="Previous period"]`).toHaveCount(1);
+    expect(`.o_searchview_facet [data-tooltip="Next period"]`).toHaveCount(1);
+    expect(`.o_searchview_facet .o_facet_caret`).toHaveCount(1);
+
+    await contains(`.o_searchview_facet .o_facet_values`).click();
+    expect(queryAllTexts(`.o_date_period_menu .o_item_option`)).toEqual([
+        "Today",
+        "This Week",
+        "This Month",
+        "This Quarter",
+        "This Year",
+    ]);
+    expect(queryAllTexts(`.o_date_period_menu .o_item_option.selected`)).toEqual(["This Month"]);
+
+    await press("Escape");
+    await animationFrame();
+    expect(`.o_date_period_menu`).toHaveCount(0);
+
+    // the period of an option shifted by the arrows is not the current one
+    await contains(`.o_searchview_facet [aria-label="Previous period"]`).click();
+    expect(`.o_date_period_menu`).toHaveCount(0);
+    await contains(`.o_searchview_facet .o_facet_values`).click();
+    expect(`.o_date_period_menu .o_item_option.selected`).toHaveCount(0);
+
+    await contains(`.o_date_period_menu .o_item_option:contains(Today)`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: Mar 22"]);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["birthday", ">=", "today"],
+        ["birthday", "<", "today +1d"],
+    ]);
+
+    await contains(`.o_searchview_facet [aria-label="Next period"]`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: Mar 23"]);
+});
+
+test("navigation: edit the period of a relative filter as a custom range", async () => {
+    serverState.debug = "1";
+    mockDate("2017-03-22T01:00:00");
+    onRpc("/web/domain/validate", () => true);
+    const searchBar = await mountWithRelativeFilter("Birthday", "birthday", "Today");
+
+    await contains(`.o_searchview_facet .o_facet_values`).click();
+    await contains(`.o_date_period_edit`).click();
+    expect(`.o_domain_selector_debug_container textarea`).toHaveValue(
+        `["&", ("birthday", ">=", "2017-03-22"), ("birthday", "<=", "2017-03-22")]`
+    );
+    await contains(`.o_domain_selector_debug_container textarea`).edit(
+        `[("birthday", ">=", "2017-03-02"), ("birthday", "<=", "2017-03-11")]`
+    );
+    await contains(`.modal footer button`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: Mar 2 to Mar 11"]);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["birthday", ">=", "2017-03-02"],
+        ["birthday", "<=", "2017-03-11"],
+    ]);
+
+    // the range is shifted by its own number of days
+    await contains(`.o_searchview_facet [aria-label="Next period"]`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: Mar 12 to Mar 21"]);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["birthday", ">=", "2017-03-12"],
+        ["birthday", "<=", "2017-03-21"],
+    ]);
+    await contains(`.o_searchview_facet [aria-label="Previous period"]`).click();
+    await contains(`.o_searchview_facet [aria-label="Previous period"]`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: Feb 20 to Mar 1"]);
+
+    await contains(`.o_searchview_facet .o_facet_values`).click();
+    expect(`.o_date_period_menu .o_item_option.selected`).toHaveCount(0);
+
+    // a domain which is not a range of days replaces the relative filter
+    await contains(`.o_date_period_edit`).click();
+    await contains(`.o_domain_selector_debug_container textarea`).edit(
+        `[("birthday", ">", "2017-03-02")]`
+    );
+    await contains(`.modal footer button`).click();
+    expect(`.o_date_nav_btn`).toHaveCount(0);
+    expect(searchBar.env.searchModel.domain).toEqual([["birthday", ">", "2017-03-02"]]);
+});
+
+test("navigation: edit the period of a datetime relative filter as a custom range", async () => {
+    serverState.debug = "1";
+    mockTimeZone(2);
+    mockDate("2017-03-22T10:00:00");
+    onRpc("/web/domain/validate", () => true);
+    const searchBar = await mountWithRelativeFilter("Birth DateTime", "birth_datetime", "Today");
+
+    await contains(`.o_searchview_facet .o_facet_values`).click();
+    await contains(`.o_date_period_edit`).click();
+    expect(`.o_domain_selector_debug_container textarea`).toHaveValue(
+        `["&", ("birth_datetime", ">=", "2017-03-21 22:00:00"), ("birth_datetime", "<=", "2017-03-22 21:59:59")]`
+    );
+    await contains(`.o_domain_selector_debug_container textarea`).edit(
+        `["&", ("birth_datetime", ">=", "2017-03-01 22:00:00"), ("birth_datetime", "<=", "2017-03-03 21:59:59")]`
+    );
+    await contains(`.modal footer button`).click();
+    expect(getFacetTexts()).toEqual(["Birth DateTime: Mar 2 to Mar 3"]);
+
+    await contains(`.o_searchview_facet [aria-label="Next period"]`).click();
+    expect(getFacetTexts()).toEqual(["Birth DateTime: Mar 4 to Mar 5"]);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["birth_datetime", ">=", "2017-03-03 22:00:00"],
+        ["birth_datetime", "<=", "2017-03-05 21:59:59"],
+    ]);
+});
+
+test("navigation: a custom range covering the period of an option steps by that period", async () => {
+    mockDate("2017-03-22T01:00:00");
+    onRpc("/web/domain/validate", () => true);
+    const searchBar = await mountWithRelativeFilter("Birthday", "birthday", "Today");
+
+    await editDateRange("03/01/2017", "03/31/2017");
+    expect(getFacetTexts()).toEqual(["Birthday: March"]);
+    // the range is fixed: it is not the variable period of the option
+    await openDatePeriodMenu();
+    expect(`.o_date_period_menu .o_item_option.selected`).toHaveCount(0);
+
+    // the navigation steps by month, not by 31 days
+    await contains(`.o_searchview_facet [aria-label="Next period"]`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: April"]);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["birthday", ">=", "2017-04-01"],
+        ["birthday", "<=", "2017-04-30"],
+    ]);
+
+    // a range covering a past period of an option steps by that period too
+    await editDateRange("03/05/2017", "03/11/2017"); // from Sunday to Saturday
+    expect(getFacetTexts()).toEqual(["Birthday: Week 10, Mar 5 - Mar 11"]);
+    await contains(`.o_searchview_facet [aria-label="Next period"]`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: Week 11, Mar 12 - Mar 18"]);
+});
+
+test("navigation: the week of a relative filter follows the week start", async () => {
+    patchWithCleanup(localization, { weekStart: 7 }); // Sunday
+    mockDate("2017-03-22T01:00:00"); // Wednesday
+    onRpc("/web/domain/validate", () => true);
+    const searchBar = await mountWithRelativeFilter("Birthday", "birthday", "This Week");
+
+    await openDatePeriodMenu();
+    await contains(`.o_date_period_edit`).click();
+    expect(queryAll(`${SELECTORS.valueEditor} .o_datetime_input`).map((i) => i.value)).toEqual([
+        "03/19/2017",
+        "03/25/2017",
+    ]);
+    await contains(`.modal-header [aria-label="Close"]`).click();
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["birthday", ">=", "today =week_start"],
+        ["birthday", "<", "today =week_start +1w"],
+    ]);
+    await contains(`.o_searchview_facet [aria-label="Previous period"]`).click();
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["birthday", ">=", "today =week_start -1w"],
+        ["birthday", "<", "today =week_start"],
+    ]);
+
+    // from Monday to Sunday is not a week
+    await editDateRange("03/13/2017", "03/19/2017");
+    expect(getFacetTexts()).toEqual(["Birthday: Mar 13 to Mar 19"]);
+
+    await editDateRange("03/19/2017", "03/25/2017");
+    expect(getFacetTexts()).toEqual(["Birthday: Week 12, Mar 19 - Mar 25"]);
+});
+
+test("navigation: edit the period of a relative filter with the tree editor", async () => {
+    mockDate("2017-03-22T01:00:00");
+    onRpc("/web/domain/validate", () => true);
+    const searchBar = await mountWithRelativeFilter("Birthday", "birthday", "Today");
+
+    await contains(`.o_searchview_facet .o_facet_values`).click();
+    await contains(`.o_date_period_edit`).click();
+    expect(getCurrentOperator()).toBe(label("in range"));
+    expect(queryAll(`${SELECTORS.valueEditor} .o_datetime_input`).map((i) => i.value)).toEqual([
+        "03/22/2017",
+        "03/22/2017",
+    ]);
+    await contains(`${SELECTORS.valueEditor} .o_datetime_input:first`).edit("03/02/2017");
+    await contains(`${SELECTORS.valueEditor} .o_datetime_input:last`).edit("03/11/2017");
+    await contains(`.modal footer button`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: Mar 2 to Mar 11"]);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["birthday", ">=", "2017-03-02"],
+        ["birthday", "<=", "2017-03-11"],
+    ]);
+});
+
+test("navigation: edit the period of a relative filter with an end date as a custom range", async () => {
+    serverState.debug = "1";
+    mockTimeZone(0);
+    mockDate("2017-03-22T01:00:00");
+    onRpc("/web/domain/validate", () => true);
+    const searchBar = await mountWithSearch(SearchBar, {
+        resModel: "partner",
+        searchViewId: false,
+        searchMenuTypes: ["filter"],
+        searchViewArch: `
+            <search>
+                <filter string="Birthday" name="date_filter" date="birthday" end_date="birth_datetime"/>
+            </search>
+        `,
+    });
+    await toggleSearchBarMenu();
+    await toggleMenuItem("Birthday");
+    await toggleMenuItemOption("Birthday", "Today");
+
+    await contains(`.o_searchview_facet .o_facet_values`).click();
+    await contains(`.o_date_period_edit`).click();
+    expect(`.o_domain_selector_debug_container textarea`).toHaveValue(
+        `["&", ("birthday", "<=", "2017-03-22"), "|", ("birth_datetime", ">=", "2017-03-22 00:00:00"), "&", ("birth_datetime", "=", False), ("birthday", ">=", "2017-03-22")]`
+    );
+    await contains(`.o_domain_selector_debug_container textarea`).edit(
+        `["&", ("birthday", "<=", "2017-03-11"), "|", ("birth_datetime", ">=", "2017-03-02 00:00:00"), "&", ("birth_datetime", "=", False), ("birthday", ">=", "2017-03-02")]`
+    );
+    await contains(`.modal footer button`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: Mar 2 to Mar 11"]);
+
+    await contains(`.o_searchview_facet [aria-label="Next period"]`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: Mar 12 to Mar 21"]);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["birthday", "<=", "2017-03-21"],
+        "|",
+        ["birth_datetime", ">=", "2017-03-12 00:00:00"],
+        "&",
+        ["birth_datetime", "=", false],
+        ["birthday", ">=", "2017-03-12"],
+    ]);
+});
+
+test("navigation: select an option of a relative filter in the filter menu over a custom range", async () => {
+    mockDate("2017-03-22T01:00:00");
+    onRpc("/web/domain/validate", () => true);
+    const searchBar = await mountWithRelativeFilter("Birthday", "birthday", "Today");
+    await editDateRange("03/02/2017", "03/11/2017");
+    expect(getFacetTexts()).toEqual(["Birthday: Mar 2 to Mar 11"]);
+
+    await toggleSearchBarMenu();
+    await toggleMenuItem("Birthday");
+    expect(`.o_filter_menu .o_item_option.selected`).toHaveCount(0);
+    await toggleMenuItemOption("Birthday", "This Year");
+    expect(getFacetTexts()).toEqual(["Birthday: 2017"]);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["birthday", ">=", "today =1d =1m"],
+        ["birthday", "<", "today =1d =1m +1y"],
+    ]);
+});
+
+test("navigation: an option shifted by the arrows is not selected in the filter menu", async () => {
+    mockDate("2017-03-22T01:00:00");
+    const searchBar = await mountWithRelativeFilter("Birthday", "birthday", "This Month");
+    expect(`.o_filter_menu .o_item_option.selected`).toHaveCount(1);
+
+    await contains(`.o_searchview_facet [aria-label="Previous period"]`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: February"]);
+    await toggleSearchBarMenu();
+    await toggleMenuItem("Birthday");
+    expect(`.o_filter_menu .o_item_option.selected`).toHaveCount(0);
+
+    await toggleMenuItemOption("Birthday", "This Month");
+    expect(getFacetTexts()).toEqual(["Birthday: March"]);
+    expect(`.o_filter_menu .o_item_option.selected`).toHaveCount(1);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["birthday", ">=", "today =1d"],
+        ["birthday", "<", "today =1d +1m"],
+    ]);
+});
+
+test("navigation: remove a relative filter while its period dropdown is open", async () => {
+    mockDate("2017-03-22T01:00:00");
+    await mountWithRelativeFilter("Birthday", "birthday", "This Month");
+    await toggleSearchBarMenu();
+    await openDatePeriodMenu();
+    await contains(`.o_searchview_facet .o_facet_remove`).click();
+    await animationFrame();
+    expect(`.o_searchview_facet`).toHaveCount(0);
+    expect(`.o_date_period_menu`).toHaveCount(0);
+
+    await toggleSearchBarMenu();
+    await toggleMenuItem("Birthday");
+    await toggleMenuItemOption("Birthday", "This Month");
+    await toggleSearchBarMenu();
+    queryFirst(`.o_searchview input`).focus();
+    await keyDown("ArrowLeft");
+    await animationFrame();
+    await press("ArrowDown");
+    await animationFrame();
+    expect(`.o_date_period_menu`).toHaveCount(1);
+    await press("Backspace");
+    await animationFrame();
+    await runAllTimers();
+    expect(`.o_searchview_facet`).toHaveCount(0);
+    expect(`.o_date_period_menu`).toHaveCount(0);
+});
+
+test("navigation: keyboard interactions with the period dropdown of a relative filter", async () => {
+    mockDate("2017-03-22T01:00:00");
+    const searchBar = await mountWithRelativeFilter("Birthday", "birthday", "This Month");
+    await toggleSearchBarMenu();
+    expect(`.o_searchview_facet`).toHaveAttribute("aria-haspopup", "menu");
+    expect(`.o_searchview_facet`).toHaveAttribute("aria-expanded", "false");
+
+    queryFirst(`.o_searchview input`).focus();
+    await keyDown("ArrowLeft");
+    await animationFrame();
+    expect(`.o_searchview_facet`).toBeFocused();
+
+    await press("ArrowDown");
+    await animationFrame();
+    expect(`.o_date_period_menu`).toHaveCount(1);
+    expect(`.o_searchview_facet`).toHaveAttribute("aria-expanded", "true");
+
+    await press("Escape");
+    await animationFrame();
+    expect(`.o_date_period_menu`).toHaveCount(0);
+    expect(`.o_searchview_facet`).toHaveAttribute("aria-expanded", "false");
+    expect(`.o_searchview_facet`).toBeFocused();
+
+    // Enter opens the dropdown instead of triggering a search
+    await press("Enter");
+    await animationFrame();
+    expect(`.o_date_period_menu`).toHaveCount(1);
+    expect(`.o_searchview_facet`).toHaveAttribute("aria-expanded", "true");
+
+    await press("ArrowDown");
+    await press("Enter");
+    await animationFrame();
+    expect(`.o_date_period_menu`).toHaveCount(0);
+    expect(getFacetTexts()).toEqual(["Birthday: Mar 22"]);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["birthday", ">=", "today"],
+        ["birthday", "<", "today +1d"],
+    ]);
+});
+
+test("navigation: the custom range of a relative filter is kept in the exported state and favorites", async () => {
+    mockDate("2017-03-22T01:00:00");
+    onRpc("/web/domain/validate", () => true);
+    const searchBar = await mountWithRelativeFilter("Birthday", "birthday", "Today");
+    await editDateRange("03/02/2017", "03/11/2017");
+    await contains(`.o_searchview_facet [aria-label="Next period"]`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: Mar 12 to Mar 21"]);
+    const irFilter = searchBar.env.searchModel.getIrFilterValues({});
+    expect(irFilter.domain).toBe(
+        `["&", ("birthday", ">=", "2017-03-12"), ("birthday", "<=", "2017-03-21")]`
+    );
+    const searchModel = JSON.stringify(searchBar.env.searchModel.exportState());
+
+    const restoredSearchBar = await mountWithSearch(SearchBar, {
+        resModel: "partner",
+        searchViewId: false,
+        searchMenuTypes: ["filter"],
+        searchViewArch: `<search/>`,
+        globalState: { searchModel },
+    });
+    expect(restoredSearchBar.env.searchModel.facets.map((f) => f.values)).toEqual([
+        ["Birthday: Mar 12 to Mar 21"],
+    ]);
+    expect(restoredSearchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["birthday", ">=", "2017-03-12"],
+        ["birthday", "<=", "2017-03-21"],
+    ]);
+});
+
+test("navigation: a fixed range stays fixed and a variable period stays variable", async () => {
+    mockDate("2017-03-22T01:00:00");
+    onRpc("/web/domain/validate", () => true);
+    const searchBar = await mountWithRelativeFilter("Birthday", "birthday", "Today");
+    await editDateRange("02/01/2017", "02/28/2017");
+    expect(getFacetTexts()).toEqual(["Birthday: February"]);
+    expect(searchBar.env.searchModel.getIrFilterValues({}).domain).toBe(
+        `["&", ("birthday", ">=", "2017-02-01"), ("birthday", "<=", "2017-02-28")]`
+    );
+    await contains(`.o_searchview_facet [aria-label="Previous period"]`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: January"]);
+    expect(searchBar.env.searchModel.getIrFilterValues({}).domain).toBe(
+        `["&", ("birthday", ">=", "2017-01-01"), ("birthday", "<=", "2017-01-31")]`
+    );
+    const fixedState = JSON.stringify(searchBar.env.searchModel.exportState());
+
+    await openDatePeriodMenu();
+    await contains(`.o_date_period_menu .o_item_option:contains(This Month)`).click();
+    await contains(`.o_searchview_facet [aria-label="Previous period"]`).click();
+    expect(getFacetTexts()).toEqual(["Birthday: February"]);
+    expect(searchBar.env.searchModel.getIrFilterValues({}).domain).toBe(
+        `["&", ("birthday", ">=", "today =1d -1m"), ("birthday", "<", "today =1d")]`
+    );
+    const variableState = JSON.stringify(searchBar.env.searchModel.exportState());
+
+    // restored on a later day, the fixed range keeps its dates while the
+    // variable period follows today
+    mockDate("2017-05-10T01:00:00");
+    const mountRestored = (searchModel) =>
+        mountWithSearch(SearchBar, {
+            resModel: "partner",
+            searchViewId: false,
+            searchMenuTypes: ["filter"],
+            searchViewArch: `<search/>`,
+            globalState: { searchModel },
+        });
+    const fixedSearchBar = await mountRestored(fixedState);
+    expect(fixedSearchBar.env.searchModel.facets.map((f) => f.values)).toEqual([
+        ["Birthday: January"],
+    ]);
+    expect(fixedSearchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["birthday", ">=", "2017-01-01"],
+        ["birthday", "<=", "2017-01-31"],
+    ]);
+    const variableSearchBar = await mountRestored(variableState);
+    expect(variableSearchBar.env.searchModel.facets.map((f) => f.values)).toEqual([
+        ["Birthday: April"],
+    ]);
+});
+
+test.tags("desktop");
+test("date filters and group bys are hidden in views hiding date search items", async () => {
+    mockDate("2017-03-22T01:00:00");
+    const searchBar = await mountWithSearch(SearchBar, {
+        resModel: "partner",
+        searchViewId: false,
+        searchMenuTypes: ["filter", "groupBy"],
+        searchViewArch: `
+            <search>
+                <filter string="Yop" name="yop" domain="[('foo', '=', 'yop')]"/>
+                <filter string="Birthday" name="date_filter" date="birthday"/>
+                <filter string="Birth Day" name="date_group_by" context="{'group_by': 'birthday:day'}"/>
+            </search>
+        `,
+        context: {
+            search_default_yop: 1,
+            search_default_date_filter: 1,
+            search_default_date_group_by: 1,
+        },
+        hideDateSearchItems: true,
+    });
+    expect(getFacetTexts()).toEqual(["Yop"]);
+    expect(searchBar.env.searchModel.domain).toEqual([["foo", "=", "yop"]]);
+    expect(searchBar.env.searchModel.groupBy).toEqual([]);
+
+    await toggleSearchBarMenu();
+    expect(queryAllTexts`.o_filter_menu .o_menu_item`).not.toInclude("Birthday");
+    expect(queryAllTexts`.o_group_by_menu .o_menu_item`).not.toInclude("Birth Day");
+    expect(queryAllTexts`.o_add_custom_group_menu option:not([disabled])`).not.toInclude(
+        "Birthday"
+    );
+
+    await removeFacet("Yop");
+    expect(getFacetTexts()).toEqual([]);
+
+    const restoredSearchBar = await mountWithSearch(SearchBar, {
+        resModel: "partner",
+        searchViewId: false,
+        searchMenuTypes: ["filter", "groupBy"],
+        searchViewArch: `<search/>`,
+        globalState: { searchModel: JSON.stringify(searchBar.env.searchModel.exportState()) },
+    });
+    expect(restoredSearchBar.env.searchModel.facets.map((f) => f.values)).toEqual([
+        ["Birthday: March 2017"],
+        ["Birth Day: Day"],
+    ]);
+    expect(restoredSearchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["birthday", ">=", "2017-03-01"],
+        ["birthday", "<=", "2017-03-31"],
+    ]);
+    expect(restoredSearchBar.env.searchModel.groupBy).toEqual(["birthday:day"]);
+});
+
+test.tags("desktop");
+test("hidden date search items are kept when favorites replace the query", async () => {
+    mockDate("2017-03-22T01:00:00");
+    onRpc("create_filter", ({ args }) => {
+        expect.step(args[0].domain);
+        return [7];
+    });
+    const searchBar = await mountWithSearch(SearchBar, {
+        resModel: "partner",
+        searchViewId: false,
+        searchMenuTypes: ["filter", "favorite"],
+        searchViewArch: `
+            <search>
+                <filter string="Yop" name="yop" domain="[('foo', '=', 'yop')]"/>
+                <filter string="Birthday" name="date_filter" date="birthday"/>
+            </search>
+        `,
+        irFilters: [
+            {
+                context: "{}",
+                domain: "[('bar', '=', True)]",
+                id: 1,
+                is_default: false,
+                name: "My favorite",
+                sort: "[]",
+                user_ids: [2],
+            },
+        ],
+        context: { search_default_yop: 1, search_default_date_filter: 1 },
+        hideDateSearchItems: true,
+    });
+    expect(getFacetTexts()).toEqual(["Yop"]);
+
+    await toggleSearchBarMenu();
+    await toggleSaveFavorite();
+    await editFavoriteName("Saved");
+    await saveFavorite();
+    expect.verifySteps([`[("foo", "=", "yop")]`]);
+    expect(getFacetTexts()).toEqual(["Saved"]);
+
+    await toggleMenuItem("My favorite");
+    expect(getFacetTexts()).toEqual(["My favorite"]);
+
+    searchBar.env.searchModel.clearQuery();
+    await animationFrame();
+    expect(getFacetTexts()).toEqual([]);
+
+    const restoredSearchBar = await mountWithSearch(SearchBar, {
+        resModel: "partner",
+        searchViewId: false,
+        searchMenuTypes: ["filter"],
+        searchViewArch: `<search/>`,
+        globalState: { searchModel: JSON.stringify(searchBar.env.searchModel.exportState()) },
+    });
+    expect(restoredSearchBar.env.searchModel.facets.map((f) => f.values)).toEqual([
+        ["Birthday: March 2017"],
+    ]);
 });
 
 test("edit a favorite", async () => {
@@ -1829,13 +2604,16 @@ test("facets display with any / not any operator (with a complex path)", async f
     expect.verifySteps([`get_views`]);
 
     await contains(".o_facet_with_domain .o_searchview_facet_label").click();
-    expect.verifySteps([`fields_get`]);
+    // the "id" condition displays the record name, which needs to be fetched
+    expect.verifySteps([`fields_get`, `web_search_read`]);
 
     await addNewRule();
 
     await contains(".modal footer button").click();
     expect(getFacetTexts()).toEqual([
-        `Company ➔ Company : ( Id = 1 and Id = 1 ) or Bar ${label("not set")}`,
+        `Company ➔ Company : ( Id = First record and Id = First record ) or Bar ${label(
+            "not set"
+        )}`,
     ]);
     expect.verifySteps([`/web/domain/validate`]);
 });
@@ -1862,12 +2640,15 @@ test("facets display with any / not any operator (with a or)", async function ()
     expect.verifySteps([`get_views`]);
 
     await contains(".o_facet_with_domain .o_searchview_facet_label").click();
-    expect.verifySteps([`fields_get`]);
+    // the "id" condition displays the record name, which needs to be fetched
+    expect.verifySteps([`fields_get`, `web_search_read`]);
 
     await addNewRule();
 
     await contains(".modal footer button").click();
-    expect(getFacetTexts()).toEqual([`Company : ( Id = 1 and Id = 1 ) or Bar ${label("not set")}`]);
+    expect(getFacetTexts()).toEqual([
+        `Company : ( Id = First record and Id = First record ) or Bar ${label("not set")}`,
+    ]);
     expect.verifySteps([`/web/domain/validate`]);
 });
 
@@ -2008,6 +2789,27 @@ test("dropdown menu last element is 'Custom Filter...'", async () => {
     await editSearch("a");
     await animationFrame();
     expect(".o_searchview_autocomplete .o-dropdown-item:last").toHaveText("Custom Filter...");
+});
+
+test("autocomplete is closed after applying a filter from 'Custom Filter...'", async () => {
+    onRpc("/web/domain/validate", () => true);
+    await mountWithSearch(SearchBar, {
+        resModel: "partner",
+        searchMenuTypes: [],
+        searchViewId: false,
+        searchViewArch: `
+            <search>
+                <field name="foo"/>
+            </search>
+        `,
+    });
+    await editSearch("a");
+    await contains(".o_searchview_autocomplete .o-dropdown-item:last").click();
+    expect(".o_searchview_autocomplete").toHaveCount(1);
+    await contains(".modal footer button:contains(Search)").click();
+    expect(".o_searchview_autocomplete").toHaveCount(0);
+    expect(".o_searchview input").toHaveValue("");
+    expect(getFacetTexts()).toEqual(["Id = ( )"]);
 });
 
 test("order by count resets when there is no group left", async () => {

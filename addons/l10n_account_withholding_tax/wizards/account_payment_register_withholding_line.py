@@ -29,13 +29,15 @@ class AccountPaymentRegisterWithholdingLine(models.TransientModel):
         """ Adds a dependency to the payment amount to ensure recomputation when necessary. """
         super()._compute_original_amounts()
 
-    @api.depends('payment_register_id.payment_type')
+    @api.depends('payment_register_id.payment_type', 'tax_id')
     def _compute_type_tax_use(self):
         for line in self:
-            if line.tax_id:
-                line.type_tax_use = line.tax_id.type_tax_use
-            else:
-                line.type_tax_use = 'sale' if line.payment_register_id.payment_type == 'inbound' else 'purchase'
+            type_tax_use = line.tax_id.type_tax_use
+            if type_tax_use == 'none':
+                # Taxes of type 'none' can only be used inside a group, so they take the type of their group.
+                parent_types = set(line.tax_id.parent_tax_ids.mapped('type_tax_use'))
+                type_tax_use = parent_types.pop() if len(parent_types) == 1 else False
+            line.type_tax_use = type_tax_use or ('sale' if line.payment_register_id.payment_type == 'inbound' else 'purchase')
 
     @api.depends('payment_register_id.amount', 'payment_register_id.can_edit_wizard')
     def _compute_comodel_percentage_paid_factor(self):
@@ -50,13 +52,12 @@ class AccountPaymentRegisterWithholdingLine(models.TransientModel):
 
             if wizard.withhold == 'withhold':
                 moves = wizard._get_batches()[0]['lines'].move_id
-                payment_register = self.payment_register_id
                 total_withholding = sum(
                     move.currency_id._convert(
                         from_amount=move.withholding_total_amount_currency,
-                        to_currency=payment_register.currency_id,
-                        company=payment_register.company_id,
-                        date=payment_register.payment_date,
+                        to_currency=wizard.currency_id,
+                        company=wizard.company_id,
+                        date=wizard.payment_date,
                     )
                     for move in moves
                 )

@@ -1,0 +1,37 @@
+@font-face {
+    font-family: 'emojifont';
+    src: local('Segoe UI'),
+         local('Apple Color Emoji'),
+         local('Android Emoji'),
+         local('Noto Color Emoji'),
+         local('Twitter Color Emoji'),
+         local('Twitter Color'),
+         local('EmojiOne Color'),
+         local('EmojiOne'),
+         local(EmojiSymbols),
+         local(Symbola);
+}
+
+/* Emoji */
+.o_mail_emoji {
+    display: inline-block;
+    padding: 0;
+    font-size: 1.3rem;
+    /* eslint-disable-next-line css/font-family-fallbacks -- emoji font */
+    font-family: emojifont;
+}
+
+.o_field_widget:has(.o_field_input_buttons > .o_mail_emojis_buttons) {
+    position: relative;
+}
+.o_field_input_buttons:has(.o_mail_emojis_buttons):has([data-field-type="text"])  {
+    flex-direction: column;
+    justify-content: flex-end;
+}
+.o_mail_composer_form .o_form_renderer  {
+    padding-bottom: 0px;
+    .oe-bordered-editor[name=body] .o_readonly {
+        border: 1px solid var(--o-gray-300);
+        padding: 4px;
+    }
+}

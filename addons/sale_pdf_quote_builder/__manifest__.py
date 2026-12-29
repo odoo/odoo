@@ -6,6 +6,7 @@
     "description": "Build nice quotations",
     "depends": ["sale_management"],
     "data": [
+        "data/ir_config_parameter.xml",
         "data/ir_cron.xml",
         "data/sale_pdf_form_field.xml",
         "report/ir_actions_report.xml",
@@ -14,9 +15,8 @@
         "views/sale_order_template_views.xml",
         "views/sale_order_views.xml",
         "views/sale_pdf_form_field_views.xml",
-        "views/sale_pdf_quote_builder_menus.xml",
         "wizards/res_config_settings_views.xml",
-        'security/ir.access.csv',
+        "security/ir.access.csv",
     ],
     "demo": ["data/sale_pdf_quote_builder_demo.xml"],
     "auto_install": True,

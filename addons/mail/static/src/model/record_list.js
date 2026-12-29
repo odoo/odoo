@@ -9,43 +9,35 @@ import { markRaw } from "@odoo/owl";
 export class RecordList extends Array {
     /** @returns {import("models").Store} */
     get _store() {
-        return this._raw._.owner.store;
+        return this._.owner.store;
     }
-    /** @type {this} */
-    _raw;
-    /** @type {this} */
-    _proxy;
     _ = new RecordListInternal();
 
     constructor() {
         super();
         markRaw(this);
-        const recordList = this;
-        recordList._raw = recordList;
-        recordList._.recordList = recordList;
-        recordList._proxy = markRaw(
-            new Proxy(recordList, {
-                get: (target, name, receiver) => recordList._.proxyGet(name, receiver),
-                set: (target, name, val, receiver) => recordList._.proxySet(name, val, receiver),
+        const recordList = markRaw(
+            new Proxy(this, {
+                get: (target, name) => target._.proxyGet(target, name),
+                set: (target, name, val) => target._.proxySet(target, name, val),
             })
         );
+        this._.recordList = recordList;
         return recordList;
     }
     /** @param {R[]} records */
     push(...records) {
-        const recordList = this._raw;
+        const recordList = this;
         const store = recordList._store;
-        return store.MAKE_UPDATE(function recordListPush() {
+        return store._.MAKE_UPDATE(function recordListPush() {
             const inverse = recordList._.getInverse();
             for (const val of records) {
                 const record = recordList._.insert(val, function recordListPushInsert(record) {
                     recordList._.data().push(record);
-                    recordList._.syncLength();
                     record._.uses.add(recordList);
                 });
-                store._.ADD_QUEUE("onAdd", recordList._.owner, recordList._.name, record);
                 if (inverse) {
-                    store._.updateFields(record, { [inverse]: [["ADD", recordList._.owner]] });
+                    recordList._.echoInverse(inverse, record, "ADD");
                 }
             }
             return recordList._.data().length;
@@ -53,9 +45,9 @@ export class RecordList extends Array {
     }
     /** @returns {R} */
     pop() {
-        const recordList = this._raw;
+        const recordList = this;
         const store = recordList._store;
-        return store.MAKE_UPDATE(function recordListPop() {
+        return store._.MAKE_UPDATE(function recordListPop() {
             /** @type {R} */
             const oldRecordProxy = recordList.at(-1);
             if (oldRecordProxy) {
@@ -66,38 +58,31 @@ export class RecordList extends Array {
     }
     /** @returns {R} */
     shift() {
-        const recordList = this._raw;
+        const recordList = this;
         const store = recordList._store;
-        return store.MAKE_UPDATE(function recordListShift() {
-            const record = recordList._.data().shift();
-            recordList._.syncLength();
-            if (!record) {
-                return;
+        return store._.MAKE_UPDATE(function recordListShift() {
+            const oldRecordProxy = recordList.at(0);
+            if (oldRecordProxy) {
+                recordList.splice(0, 1);
             }
-            record._.uses.delete(recordList);
-            store._.ADD_QUEUE("onDelete", recordList._.owner, recordList._.name, record);
-            const inverse = recordList._.getInverse();
-            if (inverse) {
-                store._.updateFields(record, { [inverse]: [["DELETE", recordList._.owner]] });
-            }
-            return record._proxy;
+            return oldRecordProxy;
         });
     }
     /** @param {R[]} records */
     unshift(...records) {
-        const recordList = this._raw;
+        const recordList = this;
         const store = recordList._store;
-        return store.MAKE_UPDATE(function recordListUnshift() {
+        return store._.MAKE_UPDATE(function recordListUnshift() {
             const inverse = recordList._.getInverse();
             for (let i = records.length - 1; i >= 0; i--) {
                 const record = recordList._.insert(records[i], (record) => {
-                    recordList._.data().unshift(record);
-                    recordList._.syncLength();
+                    const list = recordList._.data().slice();
+                    list.unshift(record);
+                    recordList._.data.set(list);
                     record._.uses.add(recordList);
                 });
-                store._.ADD_QUEUE("onAdd", recordList._.owner, recordList._.name, record);
                 if (inverse) {
-                    store._.updateFields(record, { [inverse]: [["ADD", recordList._.owner]] });
+                    recordList._.echoInverse(inverse, record, "ADD");
                 }
             }
             return recordList._.data().length;
@@ -105,8 +90,8 @@ export class RecordList extends Array {
     }
     /** @param {R} recordProxy */
     indexOf(recordProxy) {
-        const recordList = this._raw;
-        return recordList._.data().indexOf(recordProxy?._raw);
+        const recordList = this;
+        return recordList._.data().indexOf(recordProxy);
     }
     /**
      * @param {number} [start]
@@ -114,82 +99,72 @@ export class RecordList extends Array {
      * @param {...R} [newRecordsProxy]
      */
     splice(start, deleteCount, ...newRecordsProxy) {
-        const recordList = this._raw;
+        const recordList = this;
         const store = recordList._store;
-        return store.MAKE_UPDATE(function recordListSplice() {
+        return store._.MAKE_UPDATE(function recordListSplice() {
             const oldRecords = recordList._.data().slice(start, start + deleteCount);
             // splice on a copy, otherwise each in-place write would notify the list observers mid-splice
             const list = recordList._.data().slice();
-            list.splice(
-                start,
-                deleteCount,
-                ...newRecordsProxy.map((recordProxy) => recordProxy._raw)
-            );
+            list.splice(start, deleteCount, ...newRecordsProxy);
             recordList._.data.set(list);
-            recordList._.syncLength();
             const inverse = recordList._.getInverse();
             for (const oldRecord of oldRecords) {
                 oldRecord._.uses.delete(recordList);
-                store._.ADD_QUEUE("onDelete", recordList._.owner, recordList._.name, oldRecord);
                 if (inverse) {
-                    store._.updateFields(oldRecord, {
-                        [inverse]: [["DELETE", recordList._.owner]],
-                    });
+                    recordList._.echoInverse(inverse, oldRecord, "DELETE");
                 }
             }
-            for (const newRecordProxy of newRecordsProxy) {
-                const newRecord = newRecordProxy._raw;
+            for (const newRecord of newRecordsProxy) {
                 newRecord._.uses.add(recordList);
-                store._.ADD_QUEUE("onAdd", recordList._.owner, recordList._.name, newRecord);
                 if (inverse) {
-                    store._.updateFields(newRecord, { [inverse]: [["ADD", recordList._.owner]] });
+                    recordList._.echoInverse(inverse, newRecord, "ADD");
                 }
             }
         });
     }
     /** @param {(a: R, b: R) => boolean} func */
     sort(func) {
-        const recordList = this._raw;
+        const recordList = this;
         const store = recordList._store;
-        return store.MAKE_UPDATE(function recordListSort() {
+        return store._.MAKE_UPDATE(function recordListSort() {
             store._.sortRecordList(recordList, func);
-            return recordList._proxy;
+            return recordList;
         });
     }
     /** @param {...R[]|...RecordList[R]} collections */
     concat(...collections) {
-        const recordList = this._raw;
-        return recordList._.data()
-            .map((record) => record._proxy)
-            .concat(...collections.map((c) => [...c]));
+        const recordList = this;
+        return recordList._.data().concat(...collections.map((c) => [...c]));
     }
     /**
      * @param {...R}
      * @returns {R|R[]} the added record(s)
      */
     add(...records) {
-        const recordList = this._raw;
+        const recordList = this;
         const store = recordList._store;
-        return store.MAKE_UPDATE(function recordListAdd() {
+        return store._.MAKE_UPDATE(function recordListAdd() {
             if (recordList._.isOne()) {
                 const last = records.at(-1);
-                if (isRecord(last) && recordList._.data().includes(last._raw)) {
+                if (isRecord(last) && recordList._.data().includes(last)) {
                     return last;
                 }
                 return recordList._.insert(last, function recordListAddInsertOne(record) {
                     if (record !== recordList._.data()[0]) {
-                        recordList.splice(0, 1, record._proxy);
+                        recordList.splice(0, 1, record);
                     }
                 });
             }
             const res = [];
             for (const val of records) {
-                if (isRecord(val) && recordList._.data().includes(val._raw)) {
+                if (isRecord(val) && recordList._.data().includes(val)) {
                     continue;
                 }
                 const rec = recordList._.insert(val, function recordListAddInsertMany(record) {
                     if (recordList._.data().indexOf(record) === -1) {
-                        recordList.push(record);
+                        // Not push(): it would echo the inverse again, without the version.
+                        recordList._.data().push(record);
+                        record._.uses.add(recordList);
                     }
                 });
                 res.push(rec);
@@ -199,9 +174,9 @@ export class RecordList extends Array {
     }
     /** @param {...R}  */
     delete(...records) {
-        const recordList = this._raw;
+        const recordList = this;
         const store = recordList._store;
-        return store.MAKE_UPDATE(function recordListDelete() {
+        return store._.MAKE_UPDATE(function recordListDelete() {
             for (const val of records) {
                 recordList._.insert(
                     val,
@@ -217,9 +192,9 @@ export class RecordList extends Array {
         });
     }
     clear() {
-        const recordList = this._raw;
+        const recordList = this;
         const store = recordList._store;
-        return store.MAKE_UPDATE(function recordListClear() {
+        return store._.MAKE_UPDATE(function recordListClear() {
             while (recordList._.data().length > 0) {
                 recordList.pop();
             }
@@ -227,16 +202,117 @@ export class RecordList extends Array {
     }
     /** @yields {R} */
     *[Symbol.iterator]() {
-        const recordList = this._raw;
-        for (const record of recordList._.data()) {
-            yield record._proxy;
-        }
+        const recordList = this;
+        yield* recordList._.data();
     }
     /** @param {number} index */
     at(index) {
         // this custom implement of "at" is slightly faster than auto-calling unimplement array method
-        const recordList = this._raw;
-        return recordList._.data().at(index)?._proxy;
+        const recordList = this;
+        return recordList._.data().at(index);
+    }
+    /**
+     * @param {(record: R, index: number, list: RecordList<R>) => any} fn
+     * @param {any} [thisArg]
+     */
+    map(fn, thisArg) {
+        const recordList = this;
+        return recordList._.data().map((record, index) =>
+            fn.call(thisArg, record, index, recordList)
+        );
+    }
+    /**
+     * @param {(record: R, index: number, list: RecordList<R>) => boolean} fn
+     * @param {any} [thisArg]
+     */
+    filter(fn, thisArg) {
+        const recordList = this;
+        const res = [];
+        recordList._.data().forEach((record, index) => {
+            if (fn.call(thisArg, record, index, recordList)) {
+                res.push(record);
+            }
+        });
+        return res;
+    }
+    /**
+     * @param {(record: R, index: number, list: RecordList<R>) => void} fn
+     * @param {any} [thisArg]
+     */
+    forEach(fn, thisArg) {
+        const recordList = this;
+        recordList._.data().forEach((record, index) => fn.call(thisArg, record, index, recordList));
+    }
+    /**
+     * @param {(record: R, index: number, list: RecordList<R>) => boolean} fn
+     * @param {any} [thisArg]
+     */
+    findIndex(fn, thisArg) {
+        const recordList = this;
+        return recordList._.data().findIndex((record, index) =>
+            fn.call(thisArg, record, index, recordList)
+        );
+    }
+    /**
+     * @param {(record: R, index: number, list: RecordList<R>) => boolean} fn
+     * @param {any} [thisArg]
+     */
+    find(fn, thisArg) {
+        const recordList = this;
+        return recordList._.data().find((record, index) =>
+            fn.call(thisArg, record, index, recordList)
+        );
+    }
+    /**
+     * @param {(record: R, index: number, list: RecordList<R>) => boolean} fn
+     * @param {any} [thisArg]
+     */
+    some(fn, thisArg) {
+        return this.findIndex(fn, thisArg) !== -1;
+    }
+    /**
+     * @param {(record: R, index: number, list: RecordList<R>) => boolean} fn
+     * @param {any} [thisArg]
+     */
+    every(fn, thisArg) {
+        const recordList = this;
+        return !recordList.some((record, index) => !fn.call(thisArg, record, index, recordList));
+    }
+    /**
+     * @param {(acc: any, record: R, index: number, list: RecordList<R>) => any} fn
+     * @param {any} [init]
+     */
+    reduce(fn, ...init) {
+        const recordList = this;
+        const records = recordList._.data();
+        const { length } = records;
+        let index = 0;
+        let acc;
+        if (init.length) {
+            acc = init[0];
+        } else {
+            if (length === 0) {
+                throw new TypeError("Reduce of empty record list with no initial value");
+            }
+            acc = records[0];
+            index = 1;
+        }
+        for (; index < length; index++) {
+            acc = fn(acc, records[index], index, recordList);
+        }
+        return acc;
+    }
+    /**
+     * @param {number} [start]
+     * @param {number} [end]
+     */
+    slice(start, end) {
+        const recordList = this;
+        return recordList._.data().slice(start, end);
+    }
+    /** @param {R} record */
+    includes(record) {
+        return this.indexOf(record) !== -1;
     }
 }
 

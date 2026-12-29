@@ -1,19 +1,15 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import datetime
 import random
 import re
 from contextlib import nullcontext
-
-import werkzeug
-
 from unittest.mock import patch
+from urllib.parse import urlsplit
 
 from odoo.tools import email_normalize, mail
 from odoo.addons.link_tracker.tests.common import MockLinkTracker
 from odoo.addons.mail.tests.common import MailCase, MailCommon, mail_new_test_user
-from odoo.sql_db import Cursor
 from odoo.tests import RecordCapturer
 
 
@@ -306,7 +302,7 @@ class MassMailCase(MailCase, MockLinkTracker):
             self.assertTrue(bool(email))
             for (_url_href, link_url, _dummy, label) in re.findall(mail.HTML_TAG_URL_REGEX, email['body']):
                 if label == click_label and '/r/' in link_url:  # shortened link, like 'http://localhost:8069/r/LBG/m/53'
-                    parsed_url = werkzeug.urls.url_parse(link_url)
+                    parsed_url = urlsplit(link_url)
                     path_items = parsed_url.path.split('/')
                     code, trace_id = path_items[2], int(path_items[4])
                     self.assertEqual(trace.id, trace_id)
@@ -431,7 +427,7 @@ class MassMailCase(MailCase, MockLinkTracker):
         randomized = random.random()
         # Cursor.now() uses transaction's timestamp and not datetime lib -> freeze_time
         # is not sufficient
-        with patch.object(Cursor, 'now', lambda *args, **kwargs: dt):
+        with cls.mock_datetime_and_now(dt):
             traces = cls.env['mailing.trace'].sudo().create([
                 dict({'mass_mailing_id': mailing.id,
                       'model': record._name,
@@ -478,6 +474,7 @@ class MassMailCase(MailCase, MockLinkTracker):
             }
         ])
         cls.mailing_list_3.subscription_ids[0].opt_out = True
+        return cls.mailing_list_1 + cls.mailing_list_2 + cls.mailing_list_3 + cls.mailing_list_4
 
     @classmethod
     def _create_mailing_list_of_x_contacts(cls, contacts_nbr):

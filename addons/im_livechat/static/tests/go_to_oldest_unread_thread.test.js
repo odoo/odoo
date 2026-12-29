@@ -2,7 +2,6 @@ import {
     click,
     contains,
     focus,
-    insertText,
     openDiscuss,
     openMessagingMenu,
     patchUiSize,
@@ -12,9 +11,10 @@ import {
     triggerHotkey,
     MENU_ACTIVE_IDS,
 } from "@mail/../tests/mail_test_helpers";
+import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
 import { withGuest } from "@mail/../tests/mock_server/mail_mock_server";
-import { describe, test } from "@odoo/hoot";
-import { press, waitFor } from "@odoo/hoot-dom";
+import { describe, expect, test } from "@odoo/hoot";
+import { click as hootClick, press, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { Command, serverState } from "@web/../tests/web_test_helpers";
 import { rpc } from "@web/core/network/rpc";
 import { defineLivechatModels } from "./livechat_test_helpers";
@@ -83,29 +83,27 @@ test("tab on discuss composer goes to oldest unread livechat", async () => {
     ]);
     await start();
     await openDiscuss(channelIds[0]);
-    await contains(".o-mail-NotificationItem.o-active:has(:text('Visitor 11'))");
-    await contains(
+    await waitFor(".o-mail-NotificationItem.o-active:has(:text('Visitor 11')):count(1)");
+    await waitFor(
+        ".o-mail-NotificationItem:has(:text('Visitor 13')) .o-mail-NotificationItem-counter:text(1):count(1)"
+    );
+    await waitFor(".o-mail-Composer [o-we-hint-text='Tab to next live chat']:count(1)");
+    await focus(".o-mail-Composer-html");
+    triggerHotkey("Tab");
+    await waitForNone(
         ".o-mail-NotificationItem:has(:text('Visitor 13')) .o-mail-NotificationItem-counter:text(1)"
     );
-    await contains(".o-mail-Composer-input[placeholder='Tab to next live chat']");
-    await focus(".o-mail-Composer-input");
-    triggerHotkey("Tab");
-    await contains(
-        ".o-mail-NotificationItem:has(:text('Visitor 13')) .o-mail-NotificationItem-counter:text(1)",
-        { count: 0 }
+    await waitFor(".o-mail-NotificationItem.o-active:has(:text('Visitor 13')):count(1)");
+    await waitFor(
+        ".o-mail-NotificationItem:has(:text('Visitor 12')) .o-mail-NotificationItem-counter:text(1):count(1)"
     );
-    await contains(".o-mail-NotificationItem.o-active:has(:text('Visitor 13'))");
-    await contains(
+    await waitFor(".o-mail-Composer [o-we-hint-text='Tab to next live chat']:count(1)");
+    await focus(".o-mail-Composer-html");
+    triggerHotkey("Tab");
+    await waitForNone(
         ".o-mail-NotificationItem:has(:text('Visitor 12')) .o-mail-NotificationItem-counter:text(1)"
     );
-    await contains(".o-mail-Composer-input[placeholder='Tab to next live chat']");
-    await focus(".o-mail-Composer-input");
-    triggerHotkey("Tab");
-    await contains(
-        ".o-mail-NotificationItem:has(:text('Visitor 12')) .o-mail-NotificationItem-counter:text(1)",
-        { count: 0 }
-    );
-    await contains(".o-mail-NotificationItem.o-active:has(:text('Visitor 12'))");
+    await waitFor(".o-mail-NotificationItem.o-active:has(:text('Visitor 12')):count(1)");
 });
 
 test.tags("focus required");
@@ -160,9 +158,11 @@ test("Tab livechat picks ended livechats last", async () => {
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.LIVECHAT);
     await click(".o-mail-NotificationItem", { text: "Visitor 4" });
-    await contains(".o-mail-ChatWindow:contains('Visitor 4') .o-mail-Message:contains('Hello')");
-    await contains(".o-mail-ChatWindow:contains('Visitor 4') .o-mail-Composer.o-focused");
-    await contains(".o-mail-ChatWindow:contains('Visitor 4') .badge", { count: 0 });
+    await waitFor(
+        ".o-mail-ChatWindow:contains('Visitor 4') .o-mail-Message:contains('Hello'):count(1)"
+    );
+    await waitFor(".o-mail-ChatWindow:contains('Visitor 4') .o-mail-Composer.o-focused:count(1)");
+    await waitForNone(".o-mail-ChatWindow:contains('Visitor 4') .badge");
     await advanceTime(5_000);
     await withGuest(guestIds[1], () =>
         rpc("/mail/message/post", {
@@ -202,15 +202,19 @@ test("Tab livechat picks ended livechats last", async () => {
      *          4 | 2021-01-02 10:00:04 | false           | false
      */
     await press("Tab");
-    await contains(".o-mail-ChatWindow", { count: 2 });
-    await contains(".o-mail-ChatWindow:contains('Visitor 0') .o-mail-Message:contains('Hello')");
-    await contains(".o-mail-ChatWindow:contains('Visitor 0') .o-mail-Composer.o-focused");
-    await contains(".o-mail-ChatWindow:contains('Visitor 0') .badge", { count: 0 });
+    await waitFor(".o-mail-ChatWindow:count(2)");
+    await waitFor(
+        ".o-mail-ChatWindow:contains('Visitor 0') .o-mail-Message:contains('Hello'):count(1)"
+    );
+    await waitFor(".o-mail-ChatWindow:contains('Visitor 0') .o-mail-Composer.o-focused:count(1)");
+    await waitForNone(".o-mail-ChatWindow:contains('Visitor 0') .badge");
     await press("Tab");
-    await contains(".o-mail-ChatWindow", { count: 3 });
-    await contains(".o-mail-ChatWindow:contains('Visitor 2') .o-mail-Message:contains('Hello')");
-    await contains(".o-mail-ChatWindow:contains('Visitor 2') .o-mail-Composer.o-focused");
-    await contains(".o-mail-ChatWindow:contains('Visitor 2') .badge", { count: 0 });
+    await waitFor(".o-mail-ChatWindow:count(3)");
+    await waitFor(
+        ".o-mail-ChatWindow:contains('Visitor 2') .o-mail-Message:contains('Hello'):count(1)"
+    );
+    await waitFor(".o-mail-ChatWindow:contains('Visitor 2') .o-mail-Composer.o-focused:count(1)");
+    await waitForNone(".o-mail-ChatWindow:contains('Visitor 2') .badge");
     await advanceTime(5_000);
     await withGuest(guestIds[0], () =>
         rpc("/mail/message/post", {
@@ -236,14 +240,18 @@ test("Tab livechat picks ended livechats last", async () => {
      *          4 | 2021-01-02 10:00:04 | false           | false
      */
     await press("Tab");
-    await contains(".o-mail-ChatWindow:contains('Visitor 3') .o-mail-Message:contains('Hello')");
-    await contains(".o-mail-ChatWindow:contains('Visitor 3') .o-mail-Composer.o-focused");
-    await contains(".o-mail-ChatWindow:contains('Visitor 3') .badge", { count: 0 });
+    await waitFor(
+        ".o-mail-ChatWindow:contains('Visitor 3') .o-mail-Message:contains('Hello'):count(1)"
+    );
+    await waitFor(".o-mail-ChatWindow:contains('Visitor 3') .o-mail-Composer.o-focused:count(1)");
+    await waitForNone(".o-mail-ChatWindow:contains('Visitor 3') .badge");
     await press("Tab");
-    await contains(".o-mail-ChatWindow:contains('Visitor 0') .o-mail-Composer.o-focused");
-    await contains(".o-mail-ChatWindow:contains('Visitor 0') .badge", { count: 0 });
+    await waitFor(".o-mail-ChatWindow:contains('Visitor 0') .o-mail-Composer.o-focused:count(1)");
+    await waitForNone(".o-mail-ChatWindow:contains('Visitor 0') .badge");
     await press("Tab");
-    await contains(".o-mail-ChatWindow:contains('Visitor 1') .o-mail-Message:contains('Hello')");
+    await waitFor(
+        ".o-mail-ChatWindow:contains('Visitor 1') .o-mail-Message:contains('Hello'):count(1)"
+    );
     await contains("span", { text: "This live chat conversation has ended." });
 });
 
@@ -285,14 +293,14 @@ test("switching to folded chat window unfolds it", async () => {
     });
     setupChatHub({ opened: [channelIds[0]], folded: [channelIds[1]] });
     await start();
-    await contains(".o-mail-ChatBubble[name='Visitor 12']");
-    await focus(".o-mail-Composer-input", {
+    await waitFor(".o-mail-ChatBubble[name='Visitor 12']:count(1)");
+    await focus(".o-mail-Composer-html", {
         parent: [".o-mail-ChatWindow", { text: "Visitor 11" }],
     });
     triggerHotkey("Tab");
     await contains(".o-mail-ChatWindow", {
         text: "Visitor 12",
-        contains: [".o-mail-Composer-input:focus"],
+        contains: [".o-mail-Composer-html:focus"],
     });
 });
 
@@ -340,15 +348,15 @@ test("switching to hidden chat window unhides it", async () => {
     patchUiSize({ width: 900 }); // enough for 2 chat windows max
     await start();
     // FIXME: expected order: general, 12, 11
-    await contains(".o-mail-ChatWindow", { count: 2 });
-    await contains(".o-mail-ChatWindow", { count: 0, text: "Visitor 11" });
-    await focus(".o-mail-Composer-input", {
+    await waitFor(".o-mail-ChatWindow:count(2)");
+    await waitForNone(".o-mail-ChatWindow:text('Visitor 11')");
+    await focus(".o-mail-Composer-html", {
         parent: [".o-mail-ChatWindow", { text: "Visitor 12" }],
     });
     triggerHotkey("Tab");
     await contains(".o-mail-ChatWindow", {
         text: "Visitor 11",
-        contains: [".o-mail-Composer-input:focus"],
+        contains: [".o-mail-Composer-html:focus"],
     });
 });
 
@@ -384,7 +392,7 @@ test("tab on composer doesn't switch thread if user is typing", async () => {
     ]);
     await start();
     await openDiscuss(channelIds[0]);
-    await insertText(".o-mail-Composer-input", "Hello, ");
+    await insertTextInComposer(".o-mail-Composer", "Hello, ");
     triggerHotkey("Tab");
     await contains(".o-mail-NotificationItem.o-active", { text: "Visitor 11" });
 });
@@ -419,7 +427,55 @@ test("tab on composer doesn't switch thread if no unread thread", async () => {
     ]);
     await start();
     await openDiscuss(channelIds[0]);
-    await focus(".o-mail-Composer-input");
+    await focus(".o-mail-Composer-html");
     triggerHotkey("Tab");
     await contains(".o-mail-NotificationItem.o-active", { text: "Visitor 11" });
+});
+
+test.tags("focus required");
+test("click away after posting moves focus out of composer with unread livechat", async () => {
+    const pyEnv = await startServer();
+    const guestId_1 = pyEnv["mail.guest"].create({ name: "Visitor 11" });
+    const guestId_2 = pyEnv["mail.guest"].create({ name: "Visitor 12" });
+    const channelIds = pyEnv["discuss.channel"].create([
+        {
+            channel_member_ids: [
+                Command.create({
+                    partner_id: serverState.partnerId,
+                    livechat_member_type: "agent",
+                }),
+                Command.create({ guest_id: guestId_1, livechat_member_type: "visitor" }),
+            ],
+            channel_type: "livechat",
+            name: "Livechat 1",
+        },
+        {
+            channel_member_ids: [
+                Command.create({
+                    partner_id: serverState.partnerId,
+                    message_unread_counter: 1,
+                    livechat_member_type: "agent",
+                }),
+                Command.create({ guest_id: guestId_2, livechat_member_type: "visitor" }),
+            ],
+            channel_type: "livechat",
+            name: "Livechat 2",
+        },
+    ]);
+    pyEnv["mail.message"].create({
+        author_guest_id: guestId_2,
+        body: "Hello",
+        model: "discuss.channel",
+        res_id: channelIds[1],
+    });
+    await start();
+    await openDiscuss(channelIds[0]);
+    await waitFor(".o-mail-Composer [o-we-hint-text='Tab to next live chat']:count(1)");
+    await insertTextInComposer(".o-mail-Composer", "Hi there");
+    await press("Enter");
+    await waitFor(".o-mail-Message:has(:text('Hi there')):count(1)");
+    await waitFor(".o-mail-Composer-html:focus:count(1)");
+    await hootClick(".o-mail-Thread");
+    await waitFor(".o-mail-Thread:focus:count(1)");
+    expect(".o-mail-Composer-html:focus").toHaveCount(0);
 });

@@ -24,7 +24,7 @@ which executes its directive but doesn't generate any output in and of
 itself.
 
 To create new XML template, please see :doc:`QWeb Templates documentation
-<https://www.odoo.com/documentation/master/developer/reference/frontend/qweb.html>`
+<https://www.odoo.com/documentation/latest/developer/reference/frontend/qweb.html>`
 
 Rendering process
 =================
@@ -382,7 +382,7 @@ from psycopg2.extensions import TransactionRollbackError
 from psycopg2.errors import ReadOnlySqlTransaction
 from typing import NamedTuple, Literal
 from types import FunctionType
-from urllib.parse import unquote_plus
+from urllib.parse import quote_plus, unquote_plus
 
 from odoo import api, models, tools
 from odoo.modules import Manifest
@@ -404,7 +404,7 @@ from odoo.tools.profiler import ExecutionContext
 from odoo.tools.translate import FORMAT_REGEX
 from odoo.http import request
 from odoo.tools.profiler import QwebTracker
-from odoo.exceptions import UserError, MissingError
+from odoo.exceptions import UserError
 
 from odoo.addons.base.models.assetsbundle import AssetsBundle
 from odoo.addons.base.models.ir_ui_view import MOVABLE_BRANDING
@@ -719,7 +719,6 @@ class IrQweb(models.AbstractModel):
 
             * ``lang`` (str) used language to render the template
             * ``inherit_branding`` (bool) add the tag node branding
-            * ``inherit_branding_auto`` (bool) add the branding on fields
             * ``minimal_qcontext``(bool) To use the minimum context and options
               from ``_prepare_environment``
 
@@ -821,7 +820,16 @@ class IrQweb(models.AbstractModel):
 
                     # Fetch the compiled function and template options
                     if not render_template:
-                        template_functions, def_name, options, _code = irQweb._compile(params.view_ref)
+                        inherit_branding = irQweb.env.context.get('inherit_branding')
+                        edit_translations = irQweb.env.context.get('edit_translations')
+                        if (
+                            (inherit_branding or edit_translations)
+                            and isinstance(params.view_ref, (str, int))
+                            and not self._can_user_modify(self.env['ir.ui.view']._preload_views([params.view_ref])[params.view_ref]['view'].with_user(self.env.user))
+                        ):
+                            inherit_branding = False
+                            edit_translations = False
+                        template_functions, def_name, options, _code = irQweb.with_context(inherit_branding=inherit_branding, edit_translations=edit_translations)._compile(params.view_ref)
                         loaded_functions.update(template_functions)
                         loaded_options[params.view_ref] = options
                         render_template = template_functions[params.method or def_name]
@@ -993,7 +1001,7 @@ class IrQweb(models.AbstractModel):
     # assume cache will be invalidated by third party on write to ir.ui.view
     def _get_template_cache_keys(self):
         """ Return the list of context keys to use for caching ``_compile``. """
-        return ['lang', 'inherit_branding', 'inherit_branding_auto', 'edit_translations', 'profile', 'preserve_comments']
+        return ['lang', 'inherit_branding', 'edit_translations', 'profile', 'preserve_comments']
 
     def _get_template_info(self, template):
         return self.env['ir.ui.view']._get_cached_template_info(template)
@@ -1083,17 +1091,16 @@ class IrQweb(models.AbstractModel):
             return {'not_found_template': not_found_template}, 'not_found_template', frozendict(options), ''
 
         wrap_code = '\n'.join([
-            "def generate_functions():",
+            "def generate_functions(code):",
             indent_code(code, 1),
-            f"    code = {code!r}",
-            "    return template_functions, code",
+            "    return template_functions",
         ])
         compiled = compile(wrap_code, f"<{ref}>", 'exec')
         globals_dict = self.__prepare_globals()
         globals_dict['__builtins__'] = globals_dict  # So that unknown/unsafe builtins are never added.
         unsafe_eval(compiled, globals_dict)
 
-        template_functions, code = globals_dict['generate_functions']()
+        template_functions = globals_dict['generate_functions'](code)
         return template_functions, def_name, frozendict(options), code
 
     def _generate_code(self, template: int | str | etree._Element):
@@ -1202,7 +1209,6 @@ class IrQweb(models.AbstractModel):
         code_lines = []
         json_options = json.scriptsafe.loads(json.scriptsafe.dumps(options, default=str))
         code_lines.append(f'template_options = {pprint.pformat(json_options, indent=4)}')
-        code_lines.append('code = None')
         code_lines.append('template_functions = {}')
 
         for lines in compile_context['template_functions'].values():
@@ -1262,7 +1268,7 @@ class IrQweb(models.AbstractModel):
 
         value = self._preload_trees([id_or_xmlid]).get(id_or_xmlid)
         if value.get('error'):
-            raise value['error']
+            self.env['ir.ui.view']._raise_error(value['error'])
 
         # The compiled template cache can evict entries during a render, causing
         # the same preloaded tree to be processed several times.
@@ -1331,7 +1337,7 @@ class IrQweb(models.AbstractModel):
                 compile_batch[ref] = {
                     'xmlid': ref,
                     'ref': ref,
-                    'error': MissingError(self.env._("External ID can not be loaded: %s", ref)),
+                    'error': ('missing_external', ref),
                 }
 
         return compile_batch
@@ -1383,7 +1389,7 @@ class IrQweb(models.AbstractModel):
                 request=request,  # might be unbound if we're not in an httprequest context, TODO: remove
                 test_mode_enabled=config['test_enable'],
                 json=qwebJSON,
-                quote_plus=werkzeug.urls.url_quote_plus,
+                quote_plus=quote_plus,
                 time=safe_eval.time,
                 datetime=safe_eval.datetime,
                 relativedelta=relativedelta,
@@ -1465,7 +1471,7 @@ class IrQweb(models.AbstractModel):
         attributes.
         """
         return el.tag != 't' and 'groups' not in el.attrib and not any(
-            att.startswith('t-') and att not in ('t-tag-open', 't-inner-content')
+            att.startswith('t-') and att not in ('t-tag-open', 't-tag-close', 't-inner-content')
             for att in el.attrib
         )
 
@@ -2019,6 +2025,12 @@ class IrQweb(models.AbstractModel):
                 # If the content is inserted without using a widget, attributes will never be consumed
                 return code
 
+        # The attributes of the element, in order: (name, value, source), where
+        # value is the static value or the compiled code of the dynamic value,
+        # and source is None for a static value, or the expression or format
+        # string of a dynamic one. The name is None for `t-att`.
+        attributes = []
+
         # Compile the introduced new namespaces of the given element.
         #
         # Add the found new attributes into the `attrs` dictionary like
@@ -2028,7 +2040,7 @@ class IrQweb(models.AbstractModel):
                 key = 'xmlns'
                 if ns_prefix is not None:
                     key = f'xmlns:{ns_prefix}'
-                code.append(indent_code(f'attrs[{key!r}] = {ns_definition!r}', level))
+                attributes.append((key, ns_definition, None))
 
         self._pre_processing_att(el.attrib)
 
@@ -2047,7 +2059,7 @@ class IrQweb(models.AbstractModel):
                     attrib_qname = etree.QName(name)
                     if attrib_qname.namespace:
                         name = f'{nsprefixmap[attrib_qname.namespace]}:{attrib_qname.localname}'
-                    code.append(indent_code(f'attrs[{name!r}] = {value!r}', level))
+                    attributes.append((name, value, None))
 
         # Compile the dynamic attributes of the given element. All
         # attributes will be add to the ``attrs`` dictionary in the
@@ -2055,15 +2067,38 @@ class IrQweb(models.AbstractModel):
         for key in list(el.attrib):
             if key.startswith('t-attf-'):
                 value = el.attrib.pop(key)
-                name = key[7:]
-                code.append(indent_code(f"attrs[{name!r}] = {self._compile_format(value, compile_context)}", level))
+                attributes.append((key[7:], self._compile_format(value, compile_context), value))
             elif key.startswith('t-att-'):
                 value = el.attrib.pop(key)
-                code.append(indent_code(f"attrs[{key[6:]!r}] = {self._compile_expr(value, compile_context)}", level))
+                attributes.append((key[6:], self._compile_expr(value, compile_context), value))
             elif key == 't-att':
                 value = el.attrib.pop(key)
+                attributes.append((None, self._compile_expr(value, compile_context), value))
+
+        if not attributes:
+            return code
+
+        if self._can_output_attributes_directly(el, attributes):
+            # The attributes are output by `_compile_directive_tag_open`
+            # without the ``attrs`` dictionary: the dynamic values are only
+            # evaluated here, in the same order as the other directives.
+            direct_attributes = {}
+            for name, value, source in attributes:
+                if source is None:
+                    direct_attributes[name] = (value, None)
+                else:
+                    varname = compile_context['make_name']('attr')
+                    code.append(indent_code(f"{varname} = {value}", level))
+                    direct_attributes[name] = (None, varname)
+            if compile_context.get('qweb_attrs_created'):
+                code.append(indent_code("attrs = None", level))
+            compile_context.setdefault('qweb_direct_attributes', {})[el] = direct_attributes
+            return code
+
+        for name, value, source in attributes:
+            if name is None:
                 code.append(indent_code(f"""
-                    atts_value = {self._compile_expr(value, compile_context)}
+                    atts_value = {value}
                     if isinstance(atts_value, dict):
                         attrs.update(atts_value)
                     elif isinstance(atts_value, (list, tuple)) and not isinstance(atts_value[0], (list, tuple)):
@@ -2071,12 +2106,38 @@ class IrQweb(models.AbstractModel):
                     elif isinstance(atts_value, (list, tuple)):
                         attrs.update(dict(atts_value))
                     """, level))
+            elif source is None:
+                code.append(indent_code(f'attrs[{name!r}] = {value!r}', level))
+            else:
+                code.append(indent_code(f"attrs[{name!r}] = {value}", level))
 
-        if code:
-            code = [indent_code("attrs = {}", level)] + code
-            compile_context['qweb_attrs_created'] = True
+        code = [indent_code("attrs = {}", level)] + code
+        compile_context['qweb_attrs_created'] = True
 
         return code
+
+    def _can_output_attributes_directly(self, el, attributes):
+        """ Return whether the attributes of the given element can be output
+        without going through the ``attrs`` dictionary and `_post_processing_att`:
+        their names must all be known at compile time (no ``t-att``, no
+        attributes added by a ``t-field`` or a widget), and their post-processing
+        must not be able to modify them.
+        """
+        if 't-field' in el.attrib or el.attrib.get('t-consumed-options') == 'True':
+            return False
+
+        dynamic_atts = {name: source for name, _value, source in attributes if source is not None}
+        static_atts = {name: value for name, value, source in attributes if source is None}
+        return None not in dynamic_atts and not self._is_post_processing_att_needed(el.tag, static_atts, dynamic_atts)
+
+    def _is_post_processing_att_needed(self, tagName, static_atts, dynamic_atts):
+        """ Return whether `_post_processing_att` may modify the attributes of
+        a dynamic node, given its static attributes ``{name: value}`` and the
+        source of its dynamic ones ``{name: expression or format string}``.
+        If not, the generated code outputs the attributes as they are, without
+        calling it.
+        """
+        return 'href' in static_atts or 'href' in dynamic_atts
 
     def _compile_directive_tag_open(self, el, compile_context, level):
         """ Compile the opening tag with attributes of the given element into
@@ -2107,18 +2168,25 @@ class IrQweb(models.AbstractModel):
         # Generates the part of the code that prost process and output the
         # attributes from ``attrs`` dictionary. Consumes `attrs` dictionary
         # and reset it.
-        #
-        # Use str(value) to change Markup into str and escape it, then use str
-        # to avoid the escaping of the other html content.
 
-        if compile_context.get('qweb_attrs_created'):
+        direct_attributes = compile_context.get('qweb_direct_attributes', {}).pop(el, None)
+        if direct_attributes is not None:
+            code = []
+            for name, (value, varname) in direct_attributes.items():
+                if varname is None:
+                    self._append_text(f' {escape(name)}="{escape(value)}"', compile_context)
+                else:
+                    code.extend(self._flush_text(compile_context, level))
+                    attribute = f' {escape(name)}="'.replace('{', '{{').replace('}', '}}')
+                    code.append(indent_code(f"""
+                        if {varname} or isinstance({varname}, str):
+                            yield f{attribute + '{escape(str(' + varname + '))}"'!r}
+                    """, level))
+        elif compile_context.get('qweb_attrs_created'):
             code = self._flush_text(compile_context, level)
             code.append(indent_code(f"""
                 if attrs:
-                    tagName = {el.tag!r}
-                    for name, value in self._post_processing_att(tagName, attrs).items():
-                        if value or isinstance(value, str):
-                            yield f' {{escape(str(name))}}="{{escape(str(value))}}"'
+                    yield from self._render_attributes({el.tag!r}, attrs)
                     attrs = None
             """, level))
         else:
@@ -2783,9 +2851,7 @@ class IrQweb(models.AbstractModel):
                 yield '<'
                 yield tagName
 
-                for name, value in self._post_processing_att(tagName, asset_attrs).items():
-                    if value or isinstance(value, str):
-                        yield f' {escape(str(name))}="{escape(str(value))}"'
+                yield from self._render_attributes(tagName, asset_attrs)
 
                 if tagName in VOID_ELEMENTS:
                     yield '/>'
@@ -2842,6 +2908,20 @@ class IrQweb(models.AbstractModel):
         else:
             raise ValueError(f"unsupported t-debug value: {debugger}")
 
+    def _render_attributes(self, tagName, atts):
+        """ Post-processes the ``attrs`` dictionary of an element into strings of
+            HTML attributes to output.
+
+            Called at rendering time by the compiled templates.
+
+            :returns: generator of strings representing HTML attributes
+        """
+        # Use str(value) to change Markup into str and escape it, then use str
+        # to avoid the escaping of the other html content.
+        for name, value in self._post_processing_att(tagName, atts).items():
+            if value or isinstance(value, str):
+                yield f' {escape(str(name))}="{escape(str(value))}"'
+
     def _post_processing_att(self, tagName, atts):
         """ Method called at compile time for the static node and called at
             runing time for the dynamic attributes.
@@ -2873,12 +2953,12 @@ class IrQweb(models.AbstractModel):
         field_options['tagName'] = tagName
         field_options['expression'] = expression
         field_options['type'] = field_options.get('widget', field.type)
-        inherit_branding = (
-                self.env.context['inherit_branding']
-                if 'inherit_branding' in self.env.context
-                else self.env.context.get('inherit_branding_auto') and record.has_access('write'))
-        field_options['inherit_branding'] = inherit_branding
+        inherit_branding = self.env.context.get('inherit_branding')
         translate = self.env.context.get('edit_translations') and values.get('translatable') and field.translate
+        if (inherit_branding or translate) and not self._can_user_modify(record):
+            inherit_branding = False
+            translate = False
+        field_options['inherit_branding'] = inherit_branding
         field_options['translate'] = translate
 
         # field converter
@@ -3116,6 +3196,9 @@ class IrQweb(models.AbstractModel):
                     if match := lazy_bundle_regex.search(fcontent):
                         bundles.add(match[2])
         return bundles
+
+    def _can_user_modify(self, record):
+        return record.has_access('write')
 
 
 def render(template_name: str | int, values: dict, load: Callable[[str], tuple[etree._Element, str]], **options) -> Markup:

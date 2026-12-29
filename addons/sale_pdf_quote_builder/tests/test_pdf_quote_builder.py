@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import io
 import json
 from functools import partial
 from unittest.mock import patch
@@ -8,8 +9,10 @@ from werkzeug.datastructures import FileStorage
 
 from odoo.fields import Command
 from odoo.http import Response
-from odoo.tests import Form, tagged
+from odoo.tests import Form, HttpCase, tagged
+from odoo.tools import mute_logger
 from odoo.tools.misc import file_open
+from odoo.tools.pdf import PdfFileReader
 
 from .files import forms_pdf, plain_pdf
 from odoo.addons.sale_management.tests.common import SaleManagementCommon
@@ -19,7 +22,7 @@ from odoo.addons.sale_pdf_quote_builder.controllers.quotation_document import (
 
 
 @tagged("-at_install", "post_install")
-class TestPDFQuoteBuilder(SaleManagementCommon):
+class TestPDFQuoteBuilder(SaleManagementCommon, HttpCase):
     _test_user_groups = None  # FIXME list needed groups
 
     @classmethod
@@ -161,7 +164,7 @@ class TestPDFQuoteBuilder(SaleManagementCommon):
         ).get_update_included_pdf_params()
         # should return all document data regardless of access
         self.assertEqual("Header", dialog_param["headers"]["files"][0]["name"])
-        self.assertEqual("Product > Test Product", dialog_param["lines"][0]["name"])
+        self.assertEqual("Test Product", dialog_param["lines"][0]["name"])
 
     def test_quotation_document_is_removed_on_template_change(self):
         so_tmpl = self.env["sale.order.template"].create({
@@ -352,12 +355,15 @@ class TestPDFQuoteBuilder(SaleManagementCommon):
             quotation_document.company_id, "Quotation document shouldn't have a company id"
         )
 
-    def _test_custom_content_kanban_like(self):
-        # TODO VCR finish tour and uncomment
+    def test_custom_content_kanban_like(self):
         self.start_tour(
             f"/odoo/sales/{self.sale_order.id}", "custom_content_kanban_like_tour", login="admin"
         )
-        # Assert documents are selected
+        sol = self.sale_order.order_line.filtered(lambda sol: sol.product_id == self.product)
+        self.assertEqual(sol.product_document_ids, self.product_document)
+        form_fields = json.loads(self.sale_order.customizable_pdf_form_fields)
+        doc_fields = form_fields["line"][str(sol.id)][str(self.product_document.id)]
+        self.assertEqual(doc_fields["custom_form_fields"]["custom_1"], "Test")
 
     def test_quotation_document_is_added_iff_default(self):
         self.assertFalse(self._create_so().quotation_document_ids)
@@ -393,3 +399,14 @@ class TestPDFQuoteBuilder(SaleManagementCommon):
         sof.save()
 
         self.assertFalse(sof.record.quotation_document_ids)
+
+    @mute_logger("pypdf._writer")
+    def test_selected_documents_included_in_confirmed_order_pdf(self):
+        self.sale_order.quotation_document_ids = self.header
+        self.sale_order.action_confirm()
+        report = (
+            self.env["ir.actions.report"]
+            .with_context(force_report_rendering=True)
+            ._render_qweb_pdf("sale.action_report_saleorder", res_ids=self.sale_order.id)
+        )
+        self.assertEqual(len(PdfFileReader(io.BytesIO(report[0]), strict=False).pages), 2)

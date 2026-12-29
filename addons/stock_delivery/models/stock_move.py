@@ -2,6 +2,7 @@
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 
 
 class StockRoute(models.Model):
@@ -12,26 +13,6 @@ class StockRoute(models.Model):
 
 class StockMove(models.Model):
     _inherit = 'stock.move'
-
-    weight = fields.Float(compute='_cal_move_weight', digits='Stock Weight', store=True, compute_sudo=True,
-        # In case of a big database with a lot of stock moves, the RAM gets exhausted
-        # To prevent a process from being killed We create the column 'weight' manually
-        # Then we do the computation in a query by multiplying product weight with qty
-        init_storage=lambda model: model.env.cr.execute("""
-                UPDATE stock_move move
-                SET weight = move.product_qty * product.weight
-                FROM product_product product
-                WHERE move.product_id = product.id
-                AND move.state != 'cancel'
-                """),
-    )
-
-    @api.depends('product_id', 'product_uom_qty', 'uom_id')
-    def _cal_move_weight(self):
-        moves_with_weight = self.filtered(lambda moves: moves.product_id.weight > 0.00)
-        for move in moves_with_weight:
-            move.weight = (move.product_qty * move.product_id.weight)
-        (self - moves_with_weight).weight = 0
 
     def _get_new_picking_values(self):
         vals = super(StockMove, self)._get_new_picking_values()
@@ -115,25 +96,32 @@ class StockMoveLine(models.Model):
             res['context'] = context
         return res
 
-    def _post_put_in_pack_hook(self, package):
-        weight = self.env.context.get('weight')
-        if not weight and self.carrier_id:
-            weight = package._get_weight(self.picking_id[:1].id).get(package, 0.0)
-        if weight:
-            package.shipping_weight = weight
-        return super()._post_put_in_pack_hook(package)
+    def _post_put_in_pack_hook(self, packages):
+        if weight := self.env.context.get('weight'):
+            packages.shipping_weight = weight
+        elif self.carrier_id:
+            picking = self.picking_id[:1]
+            relevant_packages = picking.move_line_ids.result_package_id.outermost_package_id
+            __, all_pack_ids = relevant_packages._get_all_children_package_dest_ids()
+            in_scope_pack_ids = set(self.env['stock.package'].search_fetch([('id', 'in', all_pack_ids), ('picking_ids', 'in', picking.id)]).ids)
+            defined_weights_per_pack = self.env['stock.package']._get_defined_weights_per_package(in_scope_pack_ids)
+            content_weight_per_picking = picking._get_content_weight_per_pickings(in_scope_pack_ids)
+            for package in packages:
+                if weight := package._get_effective_weight_in_pickings(picking, defined_weights_per_pack, content_weight_per_picking, in_scope_pack_ids):
+                    package.shipping_weight = weight
+        return super()._post_put_in_pack_hook(packages)
 
     def _get_package_carrier_type_for_pack(self):
         if len(self.carrier_id) > 1 or any(not ml.carrier_id for ml in self):
             # avoid (duplicate) costs for products
             raise UserError(self.env._("You cannot pack products into the same package when they have different carriers (i.e. check that all of their transfers have a carrier assigned and are using the same carrier)."))
 
-        # As we pass the `delivery_type` ('fixed' or 'base_on_rule' by default) in a key that
+        # As we pass the `delivery_type` ('in_house' by default) in a key that
         # corresponds to the `package_carrier_type` (defaults to 'none'), we do a conversion.
         # No need to convert for other carriers as the `delivery_type` and
         # `package_carrier_type` will be the same in these cases.
         package_carrier_type = self.carrier_id.delivery_type
-        if package_carrier_type in ['fixed', 'base_on_rule']:
+        if package_carrier_type == 'in_house':
             package_carrier_type = 'none'
         return package_carrier_type
 
@@ -141,3 +129,26 @@ class StockMoveLine(models.Model):
         if self.carrier_id:
             return True
         return super()._should_set_package()
+
+    def _get_potential_existing_waves_extra_domain(self, domain_list, picking_type):
+        domain_list = super()._get_potential_existing_waves_extra_domain(domain_list, picking_type)
+        if picking_type.batch_group_by_carrier:
+            carrier_ids = self.carrier_id.ids
+            if any(not line.carrier_id for line in self):
+                carrier_ids += [False]
+            domain_list.append(Domain('picking_ids.carrier_id', 'in', carrier_ids))
+        return domain_list
+
+    def _is_potential_existing_wave_extra(self, wave):
+        res = super()._is_potential_existing_wave_extra(wave)
+        return res and (
+            not self.picking_type_id.batch_group_by_carrier
+            or self.carrier_id == wave.picking_ids.carrier_id
+        )
+
+    def _is_new_potential_line_extra(self, potential_line, picking_type):
+        res = super()._is_new_potential_line_extra(potential_line, picking_type)
+        return res and (
+            not picking_type.batch_group_by_carrier
+            or self.carrier_id == potential_line.carrier_id
+        )

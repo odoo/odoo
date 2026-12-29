@@ -2,10 +2,14 @@
 
 from unittest.mock import patch
 
+import requests
+
+from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.payment import utils as payment_utils
+from odoo.addons.payment_authorize.models.authorize_request import AuthorizeAPI
 from odoo.addons.payment_authorize.tests.common import AuthorizeCommon
 
 
@@ -40,7 +44,10 @@ class AuthorizeTest(AuthorizeCommon):
         ):
             self.assertTrue(
                 payment_utils.check_access_token(
-                    processing_values["access_token"], self.reference, self.partner.id
+                    processing_values["access_token"],
+                    tx.id,
+                    self.partner.id,
+                    scope="payment_authorize-payment",
                 )
             )
 
@@ -62,6 +69,33 @@ class AuthorizeTest(AuthorizeCommon):
                     "x_response_code": "E00040",
                     "x_response_reason_text": "The record cannot be found.",
                 }
+            })
+        self.assertEqual(amount_data, None)  # Amount validation is skipped.
+
+    @mute_logger('odoo.addons.payment_authorize.models.authorize_request')
+    def test_get_transaction_details_raises_on_timeout(self):
+        """Transport failures fetching details should raise ValidationError."""
+        authorize_api = AuthorizeAPI(self.authorize)
+        with patch(
+            'odoo.addons.payment_authorize.models.authorize_request.requests.post',
+            side_effect=requests.exceptions.Timeout(),
+        ):
+            with self.assertRaises(ValidationError):
+                authorize_api.get_transaction_details('60012345678')
+
+    def test_amount_validation_is_skipped_when_transaction_details_request_fails(self):
+        """Test that a ValidationError fetching details skips amount validation."""
+        tx = self._create_transaction('direct')
+        with patch(
+            'odoo.addons.payment_authorize.models.authorize_request.AuthorizeAPI'
+            '.get_transaction_details',
+            side_effect=ValidationError(''),
+        ):
+            amount_data = tx._extract_amount_data({
+                'response': {
+                    'x_response_code': '1',
+                    'x_trans_id': '60012345678',
+                },
             })
         self.assertEqual(amount_data, None)  # Amount validation is skipped.
 
@@ -106,14 +140,15 @@ class AuthorizeTest(AuthorizeCommon):
         The customer profile can only be created from a transaction that has not been voided yet,
         so the tokenization must happen before the validation transaction is voided.
         """
+        self._disable_process_patcher()
         tx = self._create_transaction("direct", operation="validation", tokenize=True)
         call_order = []
 
-        def tokenize(*args, **kwargs):
+        def tokenize(*_args, **_kwargs):
             call_order.append("tokenize")
             tx.with_context(payment_safe_write=True).tokenize = False
 
-        def void(*args, **kwargs):
+        def void(*_args, **_kwargs):
             call_order.append("void")
 
         with (
@@ -135,3 +170,10 @@ class AuthorizeTest(AuthorizeCommon):
             })
 
         self.assertEqual(call_order, ["tokenize", "void"])
+
+    def test_format_response_extracts_reason(self):
+        reason = "dummy reason"
+        response = AuthorizeAPI(self.authorize)._format_response(
+            {"transactionResponse": {"errors": [{"errorText": reason}]}}, "auth_only"
+        )
+        self.assertEqual(response["x_response_reason_text"], reason)

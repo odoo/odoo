@@ -14,23 +14,35 @@
              style="transform:translateY(50%)">
 
             <div class="flex-shrink-0" style="width:8vw">
-                <t t-if="this.previewImages[0]">
-                    <div class="o_configurator_showcase_item o_configurator_showcase_slot_0">
-                        <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages[0].url"/>
+                <t t-if="this.previewImages()[0]">
+                    <div class="o_configurator_showcase_item"
+                        style="--o-configurator-showcase-float-duration: 5.5s;
+                               --o-configurator-showcase-float-delay: 0.55s;
+                               --o-configurator-showcase-float-x: -2.5px;
+                               --o-configurator-showcase-float-y: 6px;">
+                        <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages()[0].url"/>
                     </div>
                 </t>
             </div>
 
             <div class="d-flex flex-column align-items-end gap-4 mt-3 flex-shrink-0" style="width:8vw">
-                <t t-if="this.previewImages[1]">
-                    <div class="o_configurator_showcase_item o_configurator_showcase_slot_1">
-                        <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages[1].url"/>
+                <t t-if="this.previewImages()[1]">
+                    <div class="o_configurator_showcase_item"
+                        style="--o-configurator-showcase-float-duration: 6.5s;
+                               --o-configurator-showcase-float-delay: .4s;
+                               --o-configurator-showcase-float-x: 3px;
+                               --o-configurator-showcase-float-y: 8px;">
+                        <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages()[1].url"/>
                     </div>
                 </t>
                 <div class="flex-shrink-0" style="width:17vw">
-                    <t t-if="this.previewImages[6]">
-                        <div class="o_configurator_showcase_item o_configurator_showcase_slot_6">
-                            <img class="o_configurator_showcase_img h-auto d-block w-100 shadow-lg rounded-3" t-att-src="this.previewImages[6].url"/>
+                    <t t-if="this.previewImages()[6]">
+                        <div class="o_configurator_showcase_item"
+                            style="--o-configurator-showcase-float-duration: 6.25s;
+                                   --o-configurator-showcase-float-delay: .3s;
+                                   --o-configurator-showcase-float-x: -3.5px;
+                                   --o-configurator-showcase-float-y: 7.5px;">
+                            <img class="o_configurator_showcase_img h-auto d-block w-100 shadow-lg rounded-3" t-att-src="this.previewImages()[6].url"/>
                         </div>
                     </t>
                 </div>
@@ -40,17 +52,25 @@
             <div class="d-flex align-items-center flex-column gap-4 flex-shrink-0 position-relative">
 
                 <div class="flex-shrink-0" style="width:12vw">
-                    <t t-if="this.previewImages[2]">
-                        <div class="o_configurator_showcase_item o_configurator_showcase_slot_2">
-                            <img class="o_configurator_showcase_img h-auto d-block w-100 shadow-lg rounded-3" t-att-src="this.previewImages[2].url"/>
+                    <t t-if="this.previewImages()[2]">
+                        <div class="o_configurator_showcase_item"
+                            style="--o-configurator-showcase-float-duration: 6s;
+                                   --o-configurator-showcase-float-delay: .8s;
+                                   --o-configurator-showcase-float-x: -2px;
+                                   --o-configurator-showcase-float-y: 5px;">
+                            <img class="o_configurator_showcase_img h-auto d-block w-100 shadow-lg rounded-3" t-att-src="this.previewImages()[2].url"/>
                         </div>
                     </t>
                 </div>
 
                 <div class="flex-shrink-0" style="width:8vw">
-                    <t t-if="this.previewImages[3]">
-                        <div class="o_configurator_showcase_item o_configurator_showcase_slot_3">
-                            <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages[3].url"/>
+                    <t t-if="this.previewImages()[3]">
+                        <div class="o_configurator_showcase_item"
+                            style="--o-configurator-showcase-float-duration: 7s;
+                                   --o-configurator-showcase-float-delay: .275s;
+                                   --o-configurator-showcase-float-x: 2.5px;
+                                   --o-configurator-showcase-float-y: 7px;">
+                            <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages()[3].url"/>
                         </div>
                     </t>
                 </div>
@@ -59,17 +79,25 @@
                 <div class="position-absolute bottom-100 end-0 d-flex align-items-end gap-4 gap-xxl-5 mb-4">
 
                     <div class="flex-shrink-0 mb-3 mb-xxl-4 me-xxl-4" style="width:15vw">
-                        <t t-if="this.previewImages[4]">
-                            <div class="o_configurator_showcase_item o_configurator_showcase_slot_4">
-                                <img class="o_configurator_showcase_img h-auto d-block w-100 shadow-lg rounded-3" t-att-src="this.previewImages[4].url"/>
+                        <t t-if="this.previewImages()[4]">
+                            <div class="o_configurator_showcase_item"
+                                style="--o-configurator-showcase-float-duration: 5.75s;
+                                       --o-configurator-showcase-float-delay: 1.2s;
+                                       --o-configurator-showcase-float-x: -3px;
+                                       --o-configurator-showcase-float-y: 9px;">
+                                <img class="o_configurator_showcase_img h-auto d-block w-100 shadow-lg rounded-3" t-att-src="this.previewImages()[4].url"/>
                             </div>
                         </t>
                     </div>
 
                     <div class="flex-shrink-0" style="width:16vw">
-                        <t t-if="this.previewImages[5]">
-                            <div class="o_configurator_showcase_item o_configurator_showcase_slot_5">
-                                <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages[5].url"/>
+                        <t t-if="this.previewImages()[5]">
+                            <div class="o_configurator_showcase_item"
+                                style="--o-configurator-showcase-float-duration: 6.75s;
+                                       --o-configurator-showcase-float-delay: .6s;
+                                       --o-configurator-showcase-float-x: 2px;
+                                       --o-configurator-showcase-float-y: 5.5px;">
+                                <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages()[5].url"/>
                             </div>
                         </t>
                     </div>
@@ -81,17 +109,25 @@
                  style="transform:translateY(-50%)">
 
                 <div class="flex-shrink-0" style="width:17vw">
-                    <t t-if="this.previewImages[7]">
-                        <div class="o_configurator_showcase_item o_configurator_showcase_slot_7">
-                            <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages[7].url"/>
+                    <t t-if="this.previewImages()[7]">
+                        <div class="o_configurator_showcase_item"
+                            style="--o-configurator-showcase-float-duration: 7.25s;
+                                   --o-configurator-showcase-float-delay: 1s;
+                                   --o-configurator-showcase-float-x: 3px;
+                                   --o-configurator-showcase-float-y: 4.5px;">
+                            <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages()[7].url"/>
                         </div>
                     </t>
                 </div>
 
                 <div class="flex-shrink-0" style="width:9vw">
-                    <t t-if="this.previewImages[8]">
-                        <div class="o_configurator_showcase_item o_configurator_showcase_slot_8">
-                            <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages[8].url"/>
+                    <t t-if="this.previewImages()[8]">
+                        <div class="o_configurator_showcase_item"
+                            style="--o-configurator-showcase-float-duration: 6s;
+                                   --o-configurator-showcase-float-delay: .5s;
+                                   --o-configurator-showcase-float-x: -2.5px;
+                                   --o-configurator-showcase-float-y: 8.5px;">
+                            <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages()[8].url"/>
                         </div>
                     </t>
                 </div>
@@ -107,7 +143,7 @@
     <div class="o_configurator_screen overflow-x-hidden h-100 d-flex flex-row-reverse justify-content-around position-relative px-3 px-xxl-0">
         <div class="o_description_screen_image_preview position-relative d-none d-lg-flex flex-column w-50 h-100">
             <div class="d-flex flex-grow-1 align-items-center justify-content-center">
-                <t t-if="this.previewImages.length" t-call="website.Configurator.IndustryImageShowcase"/>
+                <t t-if="this.previewImages().length" t-call="website.Configurator.IndustryImageShowcase"/>
             </div>
             <SkipButton skip="this.props.skip" className="'py-2 pb-md-3 text-end mt-auto z-1'"/>
         </div>
@@ -130,7 +166,7 @@
                                     <i class="text-primary" t-if="this.state.selectedType">
                                         <t t-out="this.state.getSelectedType(this.state.selectedType).label"/>
                                     </i>
-                                    <i class="oi ms-auto ps-2" data-icon="keyboard_arrow_down" role="img"/>
+                                    <i class="oi ms-auto ps-2" data-icon="keyboard_arrow_down" role="img" aria-hidden="true"/>
                                 </span>
                             </button>
                             <div id="selectTypeMenu"
@@ -150,7 +186,7 @@
                         </div>
                         <span t-if="this.state.selectedType" class="me-2 o_configurator_show"> for my</span>
                     </div>
-                    <div t-att-class="this.state.selectedType ? '' : 'opacity-0'" class="o_configurator_typing_text d-inline d-md-flex align-items-center o_configurator_industry mb-md-2 mb-lg-4 o_configurator_show">
+                    <div t-att-class="this.state.selectedType ? '' : 'invisible'" class="o_configurator_typing_text d-inline d-md-flex align-items-center o_configurator_industry mb-md-2 mb-lg-4 o_configurator_show">
                         <!-- Use t-set in order to be able to translate, if put in the attribute directly then export POT file will not exist this text-->
                         <label class="o_configurator_industry_wrapper me-2" t-ref="this.industrySelection">
                             <AutoComplete
@@ -159,8 +195,8 @@
                                 sources="this.sources"
                                 onInput.bind="this.onAutocompleteInput"
                                 inputDebounceDelay="100"
-                                menuPositionOptions="{ position: 'bottom-fit' }"
-                                menuCssClass="'custom-ui-autocomplete shadow-lg border-0 o_configurator_show_fast o_configurator_industry_dropdown'"
+                                menuPosition="'bottom-fit'"
+                                menuClass="'custom-ui-autocomplete shadow-lg border-0 o_configurator_show_fast o_configurator_industry_dropdown'"
                                 selectOnBlur="true"
                                 autoSelect="true"
                             />
@@ -168,7 +204,7 @@
                         <span> business</span>
                         <span t-if="this.state.selectedIndustry" class="o_configurator_show">,</span>
                     </div>
-                    <div t-att-class="this.state.selectedType and this.state.selectedIndustry ? '' : 'opacity-0'" class="o_configurator_typing_text d-inline d-md-block mb-md-2 mb-lg-4 o_configurator_show">
+                    <div t-att-class="this.state.selectedType and this.state.selectedIndustry ? '' : 'invisible'" class="o_configurator_typing_text d-inline d-md-block mb-md-2 mb-lg-4 o_configurator_show">
                         <span>with a </span>
                         <div t-attf-class="dropdown d-inline-block o_configurator_purpose_dd {{this.state.selectedPositioning ? 'o_step_completed' : 'o_step_todo'}}"
                             t-on-focusout="this.onDropdownFocusout">
@@ -181,13 +217,13 @@
                                     aria-label="What positioning?"
                                     aria-controls="selectPurposeMenu">
                                 <span class="d-flex align-items-center">
-                                    <t t-if="this.state.selectedPositioning" t-out="this.state.selectedPositioning"/>
-                                    <i class="oi ms-auto ps-2" data-icon="keyboard_arrow_down" role="img"/>
+                                    <t t-out="this.state.selectedPositioning || this.state.formerSelectedPositioning"/>
+                                    <i class="oi ms-auto ps-2" data-icon="keyboard_arrow_down" role="img" aria-hidden="true"/>
                                 </span>
                             </button>
                             <div id="selectPurposeMenu" class="dropdown-menu border-0 shadow-lg show" role="menu" aria-labelledby="selectPurposeToggle">
                                 <t t-if="this.state.positioningsLoading">
-                                    <div class="dropdown-item text-muted"><i class="oi oi-spin me-2" data-icon="progress_activity" role="img"/>Analyzing trends...</div>
+                                    <div class="dropdown-item text-muted"><i class="oi oi-spin me-2" data-icon="progress_activity" role="img" aria-hidden="true"/>Analyzing trends...</div>
                                 </t>
                                 <t t-else="" t-foreach="this.state.positionings" t-as="positioning" t-key="positioning_index">
                                     <button t-on-click="() => this.selectPositioning(positioning)"
@@ -239,11 +275,11 @@
                                             class="small opacity-0 opacity-100-hover btn bg-white text-black border position-absolute top-0 start-100 rounded-circle px-2 py-1 translate-middle transition-base"
                                             title="Remove Logo"
                                             t-on-click.stop="this.removeLogo">
-                                        <i class="oi" data-icon="close_small" role="presentation"/>
+                                        <i class="oi" data-icon="close_small" role="presentation" aria-hidden="true"/>
                                     </button>
                                 </div>
                                 <t t-if="this.state.recommendedPalette">
-                                    <i class="oi fs-4 text-muted me-1" data-icon="east" aria-hidden="true"/>
+                                    <i class="oi fs-4 text-muted me-1" data-icon="east" role="img" aria-hidden="true"/>
                                     <t t-set="logoPalette" t-value="this.state.recommendedPalette"/>
                                     <button t-attf-class="palette_card o_palette_selection_logo_palette o_btn_reset cursor-pointer d-flex align-items-center gap-2 h-100 w-auto position-relative flex-shrink-0 px-3 py-2 rounded border {{this.state.getSelectedPaletteName() === 'recommendedPalette' ? 'selected' : ''}}"
                                             t-attf-style="background-color: {{logoPalette.color3}}; color: {{logoPalette.color5}};"
@@ -260,7 +296,7 @@
                         </t>
                         <t t-else="">
                             <button type="button" class="o_palette_selection_logo_upload btn btn-light border d-flex gap-2 align-items-center justify-content-center text-start mt-3 py-2 px-3" t-on-click="this.uploadLogo">
-                                <i class="oi oi-filled fs-1 flex-shrink-0 me-1" data-icon="cloud_upload"/>
+                                <i class="oi oi-filled fs-1 flex-shrink-0 me-1" data-icon="cloud_upload" role="img" aria-hidden="true"/>
                                 <span class="lh-sm">Upload your <b>Logo</b></span>
                             </button>
                         </t>
@@ -276,7 +312,7 @@
                                         t-on-click="() => this.selectPalette(palette.name, true)">
                                     <span class="flex-grow-1 overflow-hidden text-start text-truncate fw-semibold" t-out="palette.label"/>
                                     <span t-if="isAiRecommended" class="o_palette_card_recommendation_icon bg-success text-white position-absolute top-0 start-100 translate-middle rounded-circle d-flex align-items-center justify-content-center" data-tooltip="AI recommended" data-tooltip-position="top" role="img" aria-label="AI recommended">
-                                        <i class="oi" data-icon="check"/>
+                                        <i class="oi" data-icon="check" role="presentation" aria-hidden="true"/>
                                     </span>
                                     <span class="d-flex gap-1 flex-shrink-0" aria-hidden="true">
                                         <span class="o_palette_card_swatch rounded-1" t-attf-style="background-color: {{palette.color1}};"/>
@@ -295,60 +331,16 @@
     </div>
 </t>
 
-<t t-name="website.Configurator.FeatureSelection">
-    <div class="o_configurator_screen h-100 d-flex flex-column o_feature_selection_screen">
-        <div class="o_configurator_screen_content container d-flex flex-grow-1 align-items-center">
-            <div class="m-auto d-flex mh-100 flex-column">
-                <div class="o_configurator_typing_text o_configurator_show_fast">Add <b class="text-info">Pages</b> and <b class="text-warning">Features</b></div>
-                <h2 class="o_configurator_show_fast text-muted pb-lg-3">You'll be able to create your pages later on.</h2>
-                <div class="page_feature_selection o_configurator_show mt-lg-3 mx-n2">
-                    <div class="w-100 page_feature_selection d-flex flex-wrap">
-                        <t t-foreach="this.state.getFeatures()" t-as="feature" t-key="feature_index">
-                            <t t-set='isInstalled' t-value="feature.module_state == 'installed'"/>
-                            <div class="o_feature_card_container p-2 w-25" t-if="feature.type != 'empty'">
-                                <div t-attf-class="card h-100 {{isInstalled ? 'card_installed' : (feature.selected ? 'border-success' : '')}}"
-                                     t-on-click="() => this.state.toggleFeature(feature.id)"
-                                     t-on-keydown="this.onKeydown"
-                                     tabindex="0"
-                                     role="button">
-                                    <div class="h3 card-body py-3 px-4 mb-0">
-                                        <t t-if="isInstalled">
-                                            <i t-attf-class="oi oi-filled o_configurator_feature_status text-success" data-icon="check_circle" title="Already installed"/>
-                                        </t>
-                                        <t t-else="">
-                                            <i t-attf-class="oi o_configurator_feature_status {{feature.selected ? 'text-success' : 'text-300'}}"  t-attf-data-icon="{{feature.selected ? 'check_circle' : 'circle'}}"/>
-                                        </t>
-                                        <div t-attf-class="h2 mb-0 card-title d-flex align-items-center {{isInstalled ? 'text-muted' : ''}}">
-                                            <i t-attf-class="me-2 oi {{isInstalled ? 'text-muted' : (feature.type == 'page' ? 'text-info' : 'text-warning')}} {{feature.icon_class}}" t-attf-data-icon="{{feature.icon}}"/>
-                                            <h3 class="m-1">
-                                                <t t-out="feature.name"/>
-                                            </h3>
-                                        </div>
-                                        <p class="small card-text text-muted" t-out="feature.description"/>
-                                    </div>
-                                </div>
-                            </div>
-                        </t>
-                    </div>
-                </div>
-                <div class="pt-2">
-                    <button class="btn btn-primary btn-lg" t-on-click="this.buildWebsite">Build my website</button>
-                </div>
-            </div>
-        </div>
-    </div>
-</t>
-
 <t t-name="website.Configurator.ThemePreviewCard">
     <div class="o_theme_selection_col g-col-12 g-col-sm-6 g-col-xl-4">
         <t t-if="previewTheme and previewTheme.name">
             <div class="theme_preview border rounded-3 position-relative overflow-hidden w-100 o_configurator_show_fast" t-att-data-theme-name="previewTheme.name">
-                <h6 class="theme_preview_tip position-absolute pe-none text-center text-muted border border-dark lh-1">Click to select</h6>
-                <div class="theme_svg_container rounded overflow-hidden" dir="ltr">
+                <h6 class="theme_preview_tip position-absolute pe-none text-center text-muted border border-dark lh-1">Select</h6>
+                <div class="theme_preview_container rounded overflow-hidden" dir="ltr">
                     <div class="o_configurator_theme_preview_loader position-absolute top-0 start-0 end-0 bottom-0 d-flex align-items-center justify-content-center pe-none">
                         <span class="spinner-border" role="status"/>
                     </div>
-                    <iframe class="o_configurator_theme_preview_iframe position-absolute top-0 start-0 d-block border-0 pe-none" t-att-src="this.getThemePreviewUrl(previewTheme)" t-on-load="this.onPreviewIframeLoad" title="Theme preview" loading="lazy" scrolling="no" tabindex="-1"/>
+                    <iframe class="o_configurator_theme_preview_iframe position-absolute top-0 start-0 d-block border-0 pe-none" sandbox="allow-same-origin" t-att-src="this.getThemePreviewUrl(previewTheme)" t-on-load="this.onPreviewIframeLoad" title="Theme preview" loading="lazy" scrolling="no" tabindex="-1"/>
                 </div>
                 <button class="o_btn_reset button_area" t-on-click="() => this.chooseTheme(previewTheme.name)"/>
             </div>

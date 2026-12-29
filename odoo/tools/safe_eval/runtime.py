@@ -296,11 +296,16 @@ class _SafeChecker:
     SEQUENCES = frozenset((list, tuple, set, frozenset, OrderedSet))
     ITERATORS = frozenset((
         enumerate, filter, map, range, reversed, zip,
-        type(iter('')), type(iter(b'')), type(iter(bytearray())),
-        type(iter([])), type(iter(())), type(iter(set())),
-        type(iter(reversed([]))),
-        type(iter({}.keys())), type(iter({}.values())), type(iter({}.items())),
+        type(iter('')), type(iter('\xFF')), type(iter(b'')),
+        type(iter(bytearray())),
+        type(iter(())), type(iter(set())),
+        type(iter([])), type(iter(reversed([]))),
+        type(iter({}.keys())), type(iter(reversed({}.keys()))),
+        type(iter({}.values())), type(iter(reversed({}.values()))),
+        type(iter({}.items())), type(iter(reversed({}.items()))),
+        type(iter(OrderedDict())),
         type(iter(range(0))), type(iter(range(1 << 1000))),  # `range_iterator` vs `longrange_iterator`
+        type(iter(lambda: 0, 0)),
     ))
 
     def __init__(self):
@@ -479,7 +484,7 @@ class _SafeWhitelist:
         object,
         NoneType, bool, int, float, str, bytes, bytearray, memoryview,
         # errors
-        Exception,
+        Exception, AssertionError,
         AttributeError, KeyError, TypeError, UnboundLocalError, ValueError,
         ZeroDivisionError,
         # iterators and generators
@@ -765,10 +770,16 @@ def _initialize_safe_whitelist():
     safe_whitelist.add_class('odoo.upgrade.*')
     safe_whitelist.add_function('odoo.upgrade.*')
     safe_whitelist.add_class('odoo.orm.domains.*')
-    safe_whitelist.add_class('odoo.orm.fields.*')
-    safe_whitelist.add_class('odoo.orm.fields_binary.*')
-    safe_whitelist.add_class('odoo.orm.fields_properties.*')
-    safe_whitelist.add_class('odoo.orm.fields_selection.*')
+    safe_whitelist.add_instance('odoo.orm.fields.*')
+    safe_whitelist.add_instance('odoo.orm.fields_binary.*')
+    safe_whitelist.add_instance('odoo.orm.fields_misc.*')
+    safe_whitelist.add_instance('odoo.orm.fields_numeric.*')
+    safe_whitelist.add_instance('odoo.orm.fields_properties.*')
+    safe_whitelist.add_instance('odoo.orm.fields_reference.*')
+    safe_whitelist.add_instance('odoo.orm.fields_relational.*')
+    safe_whitelist.add_instance('odoo.orm.fields_selection.*')
+    safe_whitelist.add_instance('odoo.orm.fields_temporal.*')
+    safe_whitelist.add_instance('odoo.orm.fields_textual.*')
     safe_whitelist.add_class('odoo.orm.models.*')
     safe_whitelist.add_class('odoo.orm.commands.Command')
     safe_whitelist.add_instance('odoo.orm.environments.Environment')
@@ -789,6 +800,8 @@ def _initialize_safe_whitelist():
     safe_whitelist.add_instance('odoo.http.session.Session')
     # Database
     safe_whitelist.add_instance('odoo.sql_db.Cursor')
+    safe_whitelist.add_instance('odoo.sql_db.Savepoint')
+    safe_whitelist.add_instance('odoo.sql_db._FlushingSavepoint')
     # Tools
     safe_whitelist.add_class('odoo.tools.binary.*')
     safe_whitelist.add_class('odoo.tools.convert.xml_import')
@@ -847,8 +860,10 @@ def _initialize_safe_whitelist():
     safe_whitelist.add_function('base64.urlsafe_b64encode')
     # URL
     safe_whitelist.add_function('urllib.parse.quote')
+    safe_whitelist.add_function('urllib.parse.quote_plus')
     # Standard Numbers
     safe_whitelist.add_function('stdnum.pl.nip.compact')
+    safe_whitelist.add_instance('decimal.Decimal')
     # Werkzeug
     safe_whitelist.add_class('werkzeug.datastructures.structures.ImmutableMultiDict')
     safe_whitelist.add_class('werkzeug.datastructures.structures.MultiDict')

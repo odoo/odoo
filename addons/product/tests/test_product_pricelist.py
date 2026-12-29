@@ -81,7 +81,7 @@ class TestProductPricelist(ProductCommon):
             'item_ids': [
                 Command.create({
                     'name': 'Default pricelist',
-                    'compute_price': 'formula',
+                    'compute_price': 'discount',
                     'base': 'pricelist',
                     'base_pricelist_id': cls.pricelist.id,
                 }),
@@ -89,7 +89,7 @@ class TestProductPricelist(ProductCommon):
                     'name': '10% Discount on Assemble Computer',
                     'applied_on': '1_product',
                     'product_tmpl_id': cls.ipad_retina_display.product_tmpl_id.id,
-                    'compute_price': 'formula',
+                    'compute_price': 'discount',
                     'base': 'list_price',
                     'price_discount': 10,
                 }),
@@ -97,7 +97,7 @@ class TestProductPricelist(ProductCommon):
                     'name': '1 surchange on Laptop',
                     'applied_on': '1_product',
                     'product_tmpl_id': cls.laptop_E5023.product_tmpl_id.id,
-                    'compute_price': 'formula',
+                    'compute_price': 'discount',
                     'base': 'list_price',
                     'price_surcharge': 1,
                 }),
@@ -105,7 +105,7 @@ class TestProductPricelist(ProductCommon):
                     'name': '5% Discount on all Computer related products',
                     'applied_on': '2_product_category',
                     'min_quantity': 2,
-                    'compute_price': 'formula',
+                    'compute_price': 'discount',
                     'base': 'list_price',
                     'categ_id': cls.product_category.id,
                     'price_discount': 5,
@@ -115,7 +115,7 @@ class TestProductPricelist(ProductCommon):
                     'applied_on': '3_global',
                     'date_start': '2011-12-27',
                     'date_end': '2011-12-31',
-                    'compute_price': 'formula',
+                    'compute_price': 'discount',
                     'price_discount': 30,
                     'base': 'list_price',
                 }),
@@ -125,7 +125,7 @@ class TestProductPricelist(ProductCommon):
                     'product_tmpl_id': cls.monitor.product_tmpl_id.id,
                     'date_start': '2020-04-06 09:00:00',
                     'date_end': '2020-04-09 12:00:00',
-                    'compute_price': 'formula',
+                    'compute_price': 'discount',
                     'price_discount': 50,
                     'base': 'list_price',
                 }),
@@ -221,7 +221,7 @@ class TestProductPricelist(ProductCommon):
             'name': 'Currency Pricelist',
             'currency_id': self.new_currency.id,
             'item_ids': [(0, 0, {
-                'compute_price': 'formula',
+                'compute_price': 'discount',
                 'base': 'list_price',
                 'price_surcharge': 100
             })]
@@ -235,7 +235,7 @@ class TestProductPricelist(ProductCommon):
             'name': 'Currency with Margin Pricelist',
             'currency_id': self.new_currency.id,
             'item_ids': [(0, 0, {
-                'compute_price': 'formula',
+                'compute_price': 'discount',
                 'base': 'list_price',
                 'price_min_margin': 10,
                 'price_max_margin': 100,
@@ -250,7 +250,7 @@ class TestProductPricelist(ProductCommon):
             'name': 'Currency with Margin Pricelist',
             'currency_id': self.new_currency.id,
             'item_ids': [(0, 0, {
-                'compute_price': 'formula',
+                'compute_price': 'discount',
                 'base': 'list_price',
                 'price_surcharge': 100,
                 'price_max_margin': 90
@@ -259,6 +259,20 @@ class TestProductPricelist(ProductCommon):
         price = pricelist._get_product_price(self.monitor, quantity=1.0)
         # product price use the currency of the pricelist
         self.assertEqual(price, 10090)
+
+    def test_23_price_min_margin_without_max_margin(self):
+        pricelist = self.env['product.pricelist'].create({
+            'name': 'Min Margin Pricelist',
+            'item_ids': [Command.create({
+                'compute_price': 'discount',
+                'base': 'list_price',
+                'price_discount': 5,
+                'price_min_margin': 10,
+            })],
+        })
+        price = pricelist._get_product_price(self.monitor, quantity=1.0)
+        # 1000 - 5% = 950, raised to 1000 + 10 by the minimum margin
+        self.assertEqual(price, 1010)
 
     def test_price_without_pricelist_fallback_product_price(self):
         ProductPricelist = self.env['product.pricelist']
@@ -299,7 +313,7 @@ class TestProductPricelist(ProductCommon):
             'name': 'Customer Pricelist',
             'item_ids': [
                 Command.create({
-                    'compute_price': 'formula',
+                    'compute_price': 'discount',
                 }),
             ] * 101,
         })
@@ -318,6 +332,61 @@ class TestProductPricelist(ProductCommon):
 
         # Assert: The set value is kept
         self.assertEqual(pricelist_item.min_quantity, precise_value)
+
+    def test_pricelist_child_category_rule_priority(self):
+        """Rules on a child category must take precedence over rules on its parent category,
+        regardless of the category names."""
+        all_categ = self.env['product.category'].create({'name': 'All'})
+        drinks_categ = self.env['product.category'].create({
+            'name': 'Drinks',
+            'parent_id': all_categ.id,
+        })
+        soft_categ = self.env['product.category'].create({
+            'name': 'Soft',
+            'parent_id': drinks_categ.id,
+        })
+        self.assertEqual(
+            (all_categ | soft_categ | drinks_categ).sorted().ids,
+            [all_categ.id, drinks_categ.id, soft_categ.id],
+        )
+        soft_product, drinks_product = self.env['product.product'].create([{
+            'name': 'Soft Drink',
+            'categ_id': soft_categ.id,
+            'list_price': 100.0,
+        }, {
+            'name': 'Other Drink',
+            'categ_id': drinks_categ.id,
+            'list_price': 100.0,
+        }])
+        pricelist = self.env['product.pricelist'].create({
+            'name': 'Category Pricelist',
+            'item_ids': [
+                Command.create({
+                    'applied_on': '2_product_category',
+                    'categ_id': drinks_categ.id,
+                    'compute_price': 'discount',
+                    'price_discount': 10,
+                }),
+                Command.create({
+                    'applied_on': '2_product_category',
+                    'categ_id': soft_categ.id,
+                    'compute_price': 'discount',
+                    'price_discount': 5,
+                }),
+            ],
+        })
+
+        items = pricelist.item_ids.sorted()
+        self.assertEqual(items[0].categ_id, soft_categ)
+        self.assertEqual(items[1].categ_id, drinks_categ)
+
+        self.assertEqual(pricelist._get_product_price(soft_product, 1.0), 95.0)
+        self.assertEqual(pricelist._get_product_price(drinks_product, 1.0), 90.0)
+
+        # A higher minimum quantity still takes precedence over the category depth
+        pricelist.item_ids.filtered(lambda item: item.categ_id == drinks_categ).min_quantity = 10
+        self.assertEqual(pricelist._get_product_price(soft_product, 1.0), 95.0)
+        self.assertEqual(pricelist._get_product_price(soft_product, 10.0), 90.0)
 
     def test_remove_product_on_0_product_variant_applied_on_rule(self):
         """Test generation of applied on based on rule data"""

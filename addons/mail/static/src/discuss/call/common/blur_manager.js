@@ -1,6 +1,6 @@
 import { closeStream } from "@mail/utils/common/misc";
 
-import { browser } from "@web/core/browser/browser";
+import { _t } from "@web/core/l10n/translation";
 
 const FPS = 30; // Frames per second for the blurred background stream
 
@@ -28,9 +28,8 @@ export class BlurManager {
     rejectStreamPromise;
     resolveStreamPromise;
     selfieSegmentation = new window.SelfieSegmentation({
-        locateFile: (file) => {
-            return `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1/${file}`;
-        },
+        locateFile: (file) =>
+            `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1/${file}`,
     });
     /**
      * Promise or undefined, based on the input stream, resolved when selfieSegmentation has started painting on the canvas,
@@ -87,7 +86,8 @@ export class BlurManager {
         this.video.removeEventListener("loadeddata", this._onVideoPlay);
         this.video.srcObject = null;
         this.isVideoDataLoaded = false;
-        this.selfieSegmentation.reset();
+        this.selfieSegmentation?.close();
+        this.selfieSegmentation = null;
         closeStream(this.canvasStream);
         this.canvasStream = null;
         this._terminateWorker();
@@ -105,7 +105,7 @@ export class BlurManager {
     async _handleWorkerMessage(e) {
         if (e.data.command === "tick") {
             await this._onFrame();
-            this.worker.postMessage({ command: "tock" });
+            this.worker?.postMessage({ command: "tock" });
         }
     }
 
@@ -152,7 +152,13 @@ export class BlurManager {
         if (!this.isVideoDataLoaded) {
             return;
         }
-        await this.selfieSegmentation.send({ image: this.video });
+        try {
+            await this.selfieSegmentation.send({ image: this.video });
+        } catch (error) {
+            console.warn(error);
+            this.rejectStreamPromise(new Error(_t("Background blur could not be loaded")));
+            this.close();
+        }
     }
 
     /**
@@ -183,10 +189,10 @@ export class BlurManager {
         if (!this.isVideoDataLoaded) {
             return;
         }
-        browser.requestAnimationFrame(async () => {
+        window.requestAnimationFrame(async () => {
             await this._onFrame();
             if (!this.worker) {
-                browser.setTimeout(() => this._requestAnimationFrame(), Math.floor(1000 / FPS));
+                window.setTimeout(() => this._requestAnimationFrame(), Math.floor(1000 / FPS));
             }
         });
     }

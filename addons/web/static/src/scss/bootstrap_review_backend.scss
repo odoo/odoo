@@ -1,23 +1,29 @@
-///
-/// This file regroups the CSS rules made to fix/extend bootstrap in the backend
-/// ==============================================================================
+/* / */
+/* / This file regroups the CSS rules made to fix/extend bootstrap in the backend */
+/* / ============================================================================== */
 
 
-// Buttons
-// ============================================================================
-// Generating bootstrap color buttons was disabled (see import_bootstrap.scss).
-// We do it ourself here generating each btn design type individually.
+/* Buttons */
+/* ============================================================================ */
+/* Generating bootstrap color buttons was disabled (see import_bootstrap.scss). */
+/* We do it ourself here generating each btn design type individually. */
 
 .btn {
     --#{$variable-prefix}btn-disabled-border-color: transparent;
     --#{$prefix}btn-focus-box-shadow: #{$focus-ring-box-shadow};
     --#{$prefix}gradient: #{$o-gradient-btn};
+
+    // Disable the gradient on `.btn-light` (except on hover/focus).
+    &.btn-light:not(:hover, :focus-visible) {
+        --#{$prefix}gradient: none;
+    }
 }
 
-// 1. Render buttons defined in '$o-btns-bs-override' and '$o-btns-bs-outline-override'
-//    maps.
+/* 1. Render buttons defined in '$o-btns-bs-override' and '$o-btns-bs-outline-override' */
+/* maps. */
 @each $-name, $-value in $o-btns-bs-override {
-    .btn-#{$-name} {
+    .btn-#{$-name},
+    .btn-group > .btn-#{$-name} ~ .btn.dropdown-toggle-split {
         @include button-variant(
             o-safe-get($-value, background),
             o-safe-get($-value, border),
@@ -36,7 +42,8 @@
 }
 
 @each $-name, $-value in $o-btns-bs-outline-override {
-    .btn-outline-#{$-name} {
+    .btn-outline-#{$-name},
+    .btn-group > .btn-outline-#{$-name} ~ .btn.dropdown-toggle-split {
         @include button-variant(
             o-safe-get($-value, background),
             o-safe-get($-value, border),
@@ -70,74 +77,101 @@
     }
 }
 
-// 2. Render '$theme-colors' buttons excluding the ones already generated
-//    using the custom maps.
+/* 2. Render '$theme-colors' buttons excluding the ones already generated */
+/* using the custom maps. */
 @each $-name, $-color in $theme-colors {
     @if (not map-get($o-btns-bs-override, $-name)) {
-        .btn-#{$-name} {
+        .btn-#{$-name},
+        .btn-group > .btn-#{$-name} ~ .btn.dropdown-toggle-split {
             @include button-variant($-color, $-color);
         }
     }
     @if (not map-get($o-btns-bs-outline-override, $-name)) {
-        .btn-outline-#{$-name} {
+        .btn-outline-#{$-name},
+        .btn-group > .btn-outline-#{$-name} ~ .btn.dropdown-toggle-split {
             @include button-outline-variant($-color);
         }
     }
 }
 
-// 3. Render custom buttons.
+/* 3. Render custom buttons. */
 @each $-name, $-color in $o-btn-custom {
-    .btn-#{$-name} {
+    .btn-#{$-name},
+    .btn-group > .btn-#{$-name} ~ .btn.dropdown-toggle-split {
         @include button-variant($-color, $-color);
     }
 }
 
-// Bootstrap '$theme-colors' text-x and bg-x classes generation
-// ============================================================================
-// Bootstrap's default behavior is to generate classes directly from its
-// '$theme-colors' map. However, we have disabled this to allow our own
-// approach.
+/* The Bootstrap primary variant, without the override above */
+.o_btn_bs_primary {
+    @include button-variant($primary, $primary);
+}
 
-// 'text-x' classes
-// ----------------------------------------------------------------------------
-// 1. To comply with WCAG standards, we need to use text-colors that are
-//    different from the ones in the '$theme-colors' map. We achieve this by
-//    creating a temporary map that overrides uncompliant colors with
-//    '$o-theme-text-colors' ones.
+.o_btn_navbar {
+    @include button-variant(darken($o-navbar-background, 5%), darken($o-navbar-background, 5%), $o-navbar-entry-color, darken($o-navbar-background, 10%));
+}
+
+.o_btn_hover_danger:hover {
+    @include button-variant($danger, $danger);
+}
+
+/* 4. Space out the buttons of a '.btn-group' instead of letting them overlap */
+/* their borders, making each of them individually recognizable. */
+.btn-group {
+    gap: calc(var(--BtnGroup__btn-spacing, 1px) + #{$btn-border-width});
+}
+
+/* 5. The default font weight of btn-link is lighter than that of other buttons. */
+/* We explicitly set btn-link to use the same font weight as other buttons. */
+.btn-link {
+    font-weight: $btn-font-weight;
+}
+
+/* Bootstrap '$theme-colors' text-x and bg-x classes generation */
+/* ============================================================================ */
+/* Bootstrap's default behavior is to generate classes directly from its */
+/* '$theme-colors' map. However, we have disabled this to allow our own */
+/* approach. */
+
+/* 'text-x' classes */
+/* ---------------------------------------------------------------------------- */
+/* 1. To comply with WCAG standards, we need to use text-colors that are */
+/* different from the ones in the '$theme-colors' map. We achieve this by */
+/* creating a temporary map that overrides uncompliant colors with */
+/* '$o-theme-text-colors' ones. */
 $-o-theme-text-colors: map-merge($theme-colors, $o-theme-text-colors);
 
-// 2. Use different colors for links and buttons when in conjunction with
-//    'text-x' classes to keep consistency with previous versions of Bootstrap.
-//    To do so we pass the values through the 'text-emphasis-variant' mixin.
+/* 2. Use different colors for links and buttons when in conjunction with */
+/* 'text-x' classes to keep consistency with previous versions of Bootstrap. */
+/* To do so we pass the values through the 'text-emphasis-variant' mixin. */
 @each $-name, $-value in $-o-theme-text-colors {
     @include text-emphasis-variant(".text-#{$-name}", $-value);
 }
 
-// 3. Adapt the behaviour of .btn-link buttons when in conjuction with contextual
-//    classes (eg. text-warning). 'muted' is set as default text color, while
-//    the contextual-class color will be used on ':hover'.
-//    Note: For the custom classes, this is duplicated below where the classes are
-//    generated with the o-gray
-.btn-link {
-    font-weight: $btn-font-weight;
+/* 3. Introduce btn-hover-* classes. 'body-color' is set as default text color, while */
+/* the contextual color will be used on ':hover'. */
+/* Note: For the custom classes, this is duplicated below where the classes are */
+/* generated with the o-gray */
+.btn {
+    @each $-name, $-color in $-o-theme-text-colors {
+        &.btn-hover-#{$-name} {
+            --#{$prefix}gradient: none;
 
-    @each $-name, $-color in $-o-theme-text-colors{
-        &.btn-#{$-name}, &.text-#{$-name} {
             @include o-btn-link-variant($o-main-text-color!important, o-text-color($-name) or $-color!important);
         }
     }
 }
 
-// 3. Cleanup temporary map
+/* 3. Cleanup temporary map */
 $-o-theme-text-colors: null;
 
-// 'bg-x' classes
-// ----------------------------------------------------------------------------
-// 1. Generate $theme-colors classes using 'o-print-color()' mixin in order to
-//    assign the color and print relative CSS variables as well. Note that
-//    'black' and 'white' are not included in the map, we'll generate these
-//    classes later in conjunction with legacy 'bg-white-x' and 'bg-black-x'
-//    ones.
+/* 'bg-x' classes */
+/* ---------------------------------------------------------------------------- */
+/* 1. Generate $theme-colors classes using 'o-print-color()' mixin in order to */
+/* assign the color and print relative CSS variables as well. Note that */
+/* 'black' and 'white' are not included in the map, we'll generate these */
+/* classes later in conjunction with legacy 'bg-white-x' and 'bg-black-x' */
+/* ones. */
 @each $-name, $-color in $theme-colors {
     .bg-#{$-name} {
         @include o-print-color($-color, background-color, bg-opacity);
@@ -145,12 +179,12 @@ $-o-theme-text-colors: null;
 }
 
 
-// Bootstrap black/white text-x and bg-x classes + legacy opacity ones
-// ============================================================================
+/* Bootstrap black/white text-x and bg-x classes + legacy opacity ones */
+/* ============================================================================ */
 
-// 1. Define placeholder-selectors (aka pseudo-classes) for both white and
-//    black. We'll then extend placeholder rather than classes to avoid
-//    performance issues during SCSS compilation.
+/* 1. Define placeholder-selectors (aka pseudo-classes) for both white and */
+/* black. We'll then extend placeholder rather than classes to avoid */
+/* performance issues during SCSS compilation. */
 %-text-white {
     @include o-print-color($o-white, color, text-opacity);
 }
@@ -188,10 +222,10 @@ $-o-theme-text-colors: null;
     @extend %-bg-black;
 }
 
-// 2. Generate legacy opacity-variations classes for both white and black. We
-//    don't specifically assign colors here, we just extend placeholder
-//    selectors. To control opacity we act on the '--X-opacity' Bootstrap
-//    default CSS variables.
+/* 2. Generate legacy opacity-variations classes for both white and black. We */
+/* don't specifically assign colors here, we just extend placeholder */
+/* selectors. To control opacity we act on the '--X-opacity' Bootstrap */
+/* default CSS variables. */
 $-o-grayscale-opacities: map-remove($o-opacities, 0, 100);
 @each $-name, $-value in $-o-grayscale-opacities {
     .bg-white-#{$-name} {
@@ -217,25 +251,25 @@ $-o-grayscale-opacities: map-remove($o-opacities, 0, 100);
     }
 }
 
-// 3. Cleanup temporary map
+/* 3. Cleanup temporary map */
 $-o-grayscale-opacities: null;
 
 
-// Odoo custom text/bg colors classes generation
-// ============================================================================
+/* Odoo custom text/bg colors classes generation */
+/* ============================================================================ */
 
-// 1. Extend odoo's custom colors maps adding Bootstrap's grays.
-//    Note: the card-body rule below needs those grays utilities to be defined
-//    before, so that the related o-bg-color text-muted rules work.
+/* 1. Extend odoo's custom colors maps adding Bootstrap's grays. */
+/* Note: the card-body rule below needs those grays utilities to be defined */
+/* before, so that the related o-bg-color text-muted rules work. */
 $-o-text-colors-custom: map-merge($o-text-colors-custom, $o-grays);
 $-o-bg-colors-custom: map-merge($o-bg-colors-custom, $o-grays);
 
-// 2. Generate custom 'text-x' contextual classes
+/* 2. Generate custom 'text-x' contextual classes */
 @each $-name, $-color in $-o-text-colors-custom {
     @include text-emphasis-variant(".text-#{$-name}", $-color);
 }
 
-// 3. Generate custom 'bg-x' and 'text-bg-x' contextual classes
+/* 3. Generate custom 'bg-x' and 'text-bg-x' contextual classes */
 @each $-name, $-color in map-merge($-o-bg-colors-custom, $o-grays) {
     .bg-#{$-name}, .text-bg-#{$-name}  {
         @include o-print-color($-color, background-color, bg-opacity);
@@ -246,44 +280,50 @@ $-o-bg-colors-custom: map-merge($o-bg-colors-custom, $o-grays);
     }
 }
 
-// 4. Cleanup temporary maps
+/* 4. Cleanup temporary maps */
 $-o-text-colors-custom: null;
 $-o-bg-colors-custom: null;
 
-// 5. Adapt the behaviour of .btn-link buttons when in conjuction with the custom
-//    contextual classes (eg. text-action). 'muted' is set as default text color,
-//    while the contextual-class color will be used on ':hover'.
-//    Note: the same is done above for the '$theme-colors'. Here on the
-//    '$o-text-colors-custom' because we don't want it to apply on the '$o-grays'.
-.btn-link {
-    @each $-name, $-color in $o-text-colors-custom{
-        &.btn-#{$-name}, &.text-#{$-name} {
+/* 5. Extends .btn-hover-* classes with the custom contextual colors (eg. 'action' */
+/* or 'favourite'). 'body-color' is set as default text color, while the */
+/* contextual color will be used on ':hover'. */
+/* Note: the same is done above for the '$theme-colors'. Here on the */
+/* '$o-text-colors-custom' because we don't want it to apply on the '$o-grays'. */
+.btn {
+    @each $-name, $-color in $o-text-colors-custom {
+        &.btn-hover-#{$-name} {
+            --#{$prefix}gradient: none;
+
             @include o-btn-link-variant($o-main-text-color!important, o-text-color($-name) or $-color!important);
         }
     }
 }
 
-// 6. Adds a bg-inherit custom utility class
+/* 6. Adds a bg-inherit custom utility class */
 .bg-inherit {
     background-color: inherit;
 }
 
-// Alert
-// ==============================================================================
+/* Alert */
+/* ============================================================================== */
 .alert {
     padding-top: var(--alert-padding-y, $alert-padding-y);
     padding-bottom: var(--alert-padding-y, $alert-padding-y);
     margin-bottom: var(--alert-margin-bottom, $alert-margin-bottom);
 }
 
-// Checkboxes and Radios - transitions and animations
-// ============================================================================
+/* Checkboxes and Radios - transitions and animations */
+/* ============================================================================ */
 .form-check-input {
-    transition: background-color 250ms ease, border-color 200ms ease;
+    @media (prefers-reduced-motion: no-preference) {
+        transition: background-color 250ms ease, border-color 200ms ease;
+    }
 }
 
 .form-check-input[type="checkbox"]:checked {
-    animation: check-grow 300ms ease-in-out;
+    @media (prefers-reduced-motion: no-preference) {
+        animation: check-grow 300ms ease-in-out;
+    }
 }
 
 @keyframes check-grow {
@@ -291,8 +331,8 @@ $-o-bg-colors-custom: null;
     to { background-size: 100% 100%; }
 }
 
-// Switches
-// ============================================================================
+/* Switches */
+/* ============================================================================ */
 .form-switch {
     .form-check-input:checked {
         background-color: $o-success;
@@ -308,10 +348,10 @@ $-o-bg-colors-custom: null;
         border-color: $o-success;
     }
 
-    // Creating a different styling for toggle switches with a purpose of switching
-    // from A to B (eg. switching between month and year) rather than ON/OFF.
-    // The 'o_switch_toggle' class should be use in addition to the default
-    // 'form-switch' Bootstrap class.
+    /* Creating a different styling for toggle switches with a purpose of switching */
+    /* from A to B (eg. switching between month and year) rather than ON/OFF. */
+    /* The 'o_switch_toggle' class should be use in addition to the default */
+    /* 'form-switch' Bootstrap class. */
     &.o_switch_toggle {
         .form-check-input, .form-check-input:checked {
             border-color: $o-action;
@@ -332,8 +372,8 @@ $-o-bg-colors-custom: null;
     }
 }
 
-// Switches
-// ============================================================================
+/* Switches */
+/* ============================================================================ */
 .table {
     > :not(caption) > * > * {
         color: unset;

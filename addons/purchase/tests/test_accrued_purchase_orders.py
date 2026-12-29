@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import fields, Command
+from odoo import Command
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import Form, tagged
 from odoo.exceptions import UserError
@@ -62,38 +62,19 @@ class TestAccruedPurchaseOrders(AccountTestInvoicingCommon):
         cls.purchase_order.button_confirm()
         cls.account_revenue = cls.company_data['default_account_revenue']
         cls.account_expense = cls.company_data['default_account_expense']
-        cls.wizard = cls.env['account.accrued.orders.wizard'].with_context({
+        cls.wizard = cls.create_wizard(cls)
+
+    def create_wizard(self, **kwargs):
+        account_id = kwargs.pop('account_id', self.account_revenue.id)
+
+        return self.env['account.accrued.orders.wizard'].with_context({
             'active_model': 'purchase.order',
-            'active_ids': cls.purchase_order.ids
+            'active_ids': self.purchase_order.ids,
+            'default_accrual_type': 'bill_to_receive',
+            **kwargs,
         }).create({
-            'account_id': cls.account_revenue.id,
+            'account_id': account_id,
         })
-
-    def test_accrued_order(self):
-        # nothing to bill : no entries to be created
-        with self.assertRaises(UserError):
-            self.wizard.create_entries()
-
-        # 5 qty of each product billeable
-        self.purchase_order.order_line.qty_received = 5
-        self.assertRecordValues(self.env['account.move'].search(self.wizard.create_entries()['domain']).line_ids, [
-            # reverse move lines
-            {'account_id': self.account_expense.id, 'debit': 0, 'credit': 5000},
-            {'account_id': self.alt_exp_account.id, 'debit': 0, 'credit': 1000},
-            {'account_id': self.account_revenue.id, 'debit': 6000, 'credit': 0},
-            # move lines
-            {'account_id': self.account_expense.id, 'debit': 5000, 'credit': 0},
-            {'account_id': self.alt_exp_account.id, 'debit': 1000, 'credit': 0},
-            {'account_id': self.account_revenue.id, 'debit': 0, 'credit': 6000},
-        ])
-
-        # received products billed, nothing to bill left
-        move = self.env['account.move'].browse(self.purchase_order.action_create_invoice()['res_id'])
-        move.invoice_date = '2020-01-01'
-        move.action_post()
-
-        with self.assertRaises(UserError):
-            self.wizard.with_context(accrual_entry_date='2020-01-30').create_entries()
 
     def test_multi_currency_accrued_order(self):
         # 5 qty of each product billeable
@@ -223,10 +204,7 @@ class TestAccruedPurchaseOrders(AccountTestInvoicingCommon):
             }
         ])
         purchase_orders.button_confirm()
-        accrued_wizard = self.env['account.accrued.orders.wizard'].with_context(
-            active_model='purchase.order',
-            active_ids=purchase_orders.ids,
-        ).new()
+        accrued_wizard = self.create_wizard(active_ids=purchase_orders.ids)
         with self.assertRaises(UserError, msg="An error should be raised if two different currencies are used for Accrued Expense Entry."):
             accrued_wizard._compute_move_vals()
 
@@ -247,12 +225,8 @@ class TestAccruedPurchaseOrders(AccountTestInvoicingCommon):
         })
         purchase_order.button_confirm()
         purchase_order.order_line.qty_received = 10
-        accrued_wizard = self.env['account.accrued.orders.wizard'].with_context(
-            active_model='purchase.order',
-            active_ids=purchase_order.ids,
-        ).create({
-            'account_id': self.account_revenue.id,
-        })
+        accrued_wizard = self.create_wizard(active_ids=purchase_order.ids)
+
         res = self.env['account.move'].search(accrued_wizard.create_entries()['domain']).line_ids
         self.assertRecordValues(res, [
             {'debit': 0.0, 'credit': 90.0},
@@ -287,12 +261,10 @@ class TestAccruedPurchaseOrders(AccountTestInvoicingCommon):
         purchase_order.order_line.qty_received = 10.0
         purchase_order.order_line.product_qty = 0.0
 
-        wizard = self.env['account.accrued.orders.wizard'].with_context({
-            'active_model': 'purchase.order',
-            'active_ids': purchase_order.ids,
-        }).create({
-            'account_id': self.company_data['default_account_payable'].id,
-        })
+        wizard = self.create_wizard(
+            active_ids=purchase_order.ids,
+            account_id=self.company_data['default_account_payable'].id,
+        )
 
         accrued_entry = wizard.create_entries()
         self.assertTrue(accrued_entry)

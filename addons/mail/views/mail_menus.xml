@@ -34,19 +34,6 @@
         groups="base.group_system"
         sequence="1"
     />
-    <menuitem name="Notifications"
-        id="mail.menu_notification_settings"
-        parent="mail.menu_configuration"
-        action="mail.discuss_notification_settings_action"
-        sequence="2"
-    />
-    <menuitem
-        id="mail.menu_call_settings"
-        name="Voice &amp; Video"
-        parent="mail.menu_configuration"
-        action="mail.discuss_call_settings_action"
-        sequence="5"
-    />
     <menuitem name="Categories"
         id="mail.menu_discuss_category"
         parent="mail.menu_configuration"
@@ -65,6 +52,25 @@
         action="mail.res_role_action"
         sequence="25"
     />
+    <menuitem
+        id="mail.menu_discuss_user_settings"
+        name="User Settings"
+        parent="mail.menu_configuration"
+        sequence="90"
+    />
+    <menuitem name="Notifications..."
+        id="mail.menu_notification_settings"
+        parent="mail.menu_discuss_user_settings"
+        action="mail.discuss_notification_settings_action"
+        sequence="10"
+    />
+    <menuitem
+        id="mail.menu_call_settings"
+        name="Voice &amp; Video..."
+        parent="mail.menu_discuss_user_settings"
+        action="mail.discuss_call_settings_action"
+        sequence="20"
+    />
 
     <record id="base.menu_email" model="ir.ui.menu">
         <field name="sequence">3</field>
@@ -79,12 +85,12 @@
     <menuitem id="mail_alias_menu"
         parent="base.menu_email"
         action="mail_alias_action"
-        sequence="11"
+        sequence="15"
         groups="base.group_no_one"/>
     <menuitem id="mail_alias_domain_menu"
         parent="base.menu_email"
         action="mail_alias_domain_action"
-        sequence="12"
+        sequence="16"
         groups="base.group_no_one"/>
     <menuitem name="Incoming Mail Servers"
         id="menu_action_fetchmail_server_tree"
@@ -96,6 +102,11 @@
         parent="base.menu_email"
         action="action_email_template_tree_all"
         sequence="10"/>
+    <menuitem name="System Notifications"
+        id="ir_ui_view_menu_usage_mail_post"
+        parent="base.menu_email"
+        action="ir_ui_view_action_usage_mail_post"
+        sequence="11"/>
     <menuitem id="mail.discuss_channel_menu_settings"
         name="Channels"
         parent="base.menu_email"

@@ -7,9 +7,14 @@ class HrEmployeeType(models.Model):
     _description = 'Employee Type'
     _order = 'sequence, name'
 
+    def _get_company_country_domain(self):
+        """Fetch all countries currently linked to a company"""
+        country_ids = self.env['res.company'].search([]).mapped('country_id.id')
+        return [('id', 'in', country_ids)]
+
     name = fields.Char(required=True, translate=True)
     code = fields.Char(compute='_compute_code', store=True, readonly=False)
-    country_id = fields.Many2one('res.country', domain=lambda self: [('id', 'in', self.env.companies.country_id.ids)])
+    country_id = fields.Many2one('res.country', domain=_get_company_country_domain)
     country_code = fields.Char(related='country_id.code')
     company_id = fields.Many2one('res.company', string='Company')
     employees_count = fields.Integer(compute='_compute_employee_count', string='Employees')
@@ -70,3 +75,9 @@ class HrEmployeeType(models.Model):
             ], limit=1)
             if countries_with_same_employee_type:
                 raise ValidationError(self.env._("This employee type is used in another company, you can't modify the country where it's applicable for now.\nChange the employee type on the employees of the other company to be able to modify this."))
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_linked_to_employees(self):
+        linked_types = self.filtered(lambda t: t.employee_ids or self.env['hr.version'].search_count([('employee_type_id', 'in', self.ids)], limit=1))
+        if linked_types:
+            raise ValidationError(self.env._("Employee Type is linked to one or more employees. Please unlink them before deleting it"))

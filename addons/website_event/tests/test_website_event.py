@@ -205,7 +205,7 @@ class TestUi(HttpCaseWithUserDemo, HttpCaseWithUserPortal):
             'name': 'Event With Menu',
             'website_menu': True,
             'website_id': self.env.ref('base.default_website').id,
-        })
+        }).with_context(website_id=self.env.ref('base.default_website').id)
         with MockRequest(self.env, website=self.env.ref('base.default_website'), url_root='http://example.com'):
             event.cover_properties = """{"background-image": "url('/1.jpg')"}"""
             meta = event.get_website_meta()
@@ -217,27 +217,36 @@ class TestUi(HttpCaseWithUserDemo, HttpCaseWithUserPortal):
             meta = event.get_website_meta()
             self.assertEqual(meta['opengraph_meta']['og:image'], 'http://example.com/3.jpg')
 
+    def test_website_event_submenu(self):
+        website = self.env.ref('base.default_website')
+        self.env['event.event'].create({
+            'name': 'Some event',
+            'website_id': website.id,
+        })
+        self.start_tour(self.env['website'].get_client_action_url('/event'), 'website_event_submenus', login='admin')
+
 
 @tagged('post_install', '-at_install')
 class TestWebsiteAccess(HttpCaseWithUserDemo, OnlineEventCase):
 
-    def setUp(self):
-        super(TestWebsiteAccess, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.website = self.env['website'].create({'name': 'Website Test'})
-        self.partner = self.env['res.partner'].create([{
+        cls.website = cls.env['website'].create({'name': 'Website Test'})
+        cls.partner = cls.env['res.partner'].create([{
             'name': 'Test Partner1',
             'email': 'test@example.com',
             'city': 'Turlock',
-            'state_id': self.env.ref('base.state_us_5').id,
-            'country_id': self.env.ref('base.us').id,
+            'state_id': cls.env.ref('base.state_us_5').id,
+            'country_id': cls.env.ref('base.us').id,
         }])
-        self.events = self.env['event.event'].create([{
+        cls.events = cls.env['event.event'].create([{
             'name': 'Event 0 - Sitemap test',
             'website_published': True,
             'date_begin': datetime.today() - timedelta(days=1),
             'date_end': datetime.today() + timedelta(days=1),
-            'address_id': self.partner.id,
+            'address_id': cls.partner.id,
         }, {
             'name': 'Event 1 - Sitemap test',
             'website_published': True,
@@ -249,8 +258,8 @@ class TestWebsiteAccess(HttpCaseWithUserDemo, OnlineEventCase):
             'date_end': datetime.today() + timedelta(days=1),
         }])
 
-        self.portal_user = mail_new_test_user(
-            self.env, name='Smeagol', login='user_portal', password='user_portal', email='portal@example.com',
+        cls.portal_user = mail_new_test_user(
+            cls.env, name='Smeagol', login='user_portal', password='user_portal', email='portal@example.com',
             groups='base.group_portal'
         )
 

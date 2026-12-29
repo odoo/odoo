@@ -69,6 +69,7 @@ class SaleOrder(models.Model):
             return
 
         fpos_before = self.fiscal_position_id
+        warehouse_before = self.warehouse_id
         if self.partner_shipping_id.pickup_location_data:
             self.warehouse_id = self.partner_shipping_id.pickup_location_data["id"]
             self._compute_fiscal_position_id()
@@ -76,6 +77,8 @@ class SaleOrder(models.Model):
             self._compute_warehouse_id()
         if fpos_before != self.fiscal_position_id:
             self._recompute_taxes()
+        if warehouse_before != self.warehouse_id:
+            self._set_estimated_commitment_date()
 
     def _is_cart_ready_for_delivery(self):
         """Override of `website_sale` to include errors if no pickup location is selected and to
@@ -165,6 +168,34 @@ class SaleOrder(models.Model):
                         )
                 free_qty -= ol.product_uom_id._compute_quantity(line_qty_in_uom, product.uom_id)
         return insufficient_stock_data
+
+    def _set_in_store_delivery_line(self, in_store_dm):
+        """Set the given in-store delivery method on the order if its rate can be computed.
+
+        :param delivery.carrier in_store_dm: The in-store delivery method to set.
+        :return: Whether the delivery line was set.
+        :rtype: bool
+        """
+        self.ensure_one()
+        rate = in_store_dm.rate_shipment(self)
+        if rate["success"]:
+            self.set_delivery_line(in_store_dm, rate["price"])
+        return rate["success"]
+
+    def _apply_pending_cac_selection(self, selection):
+        """Apply the pickup/delivery selection."""
+        self.ensure_one()
+        if selection.get("type") == "in_store":
+            in_store_dm = self.website_id.sudo().in_store_dm_id
+            if not in_store_dm or not self._set_in_store_delivery_line(in_store_dm):
+                return
+            self.set_pickup_location(selection["pickup_location_data"])
+        elif selection.get("type") == "delivery":
+            delivery_method = (
+                self.env["delivery.carrier"].sudo().browse(selection.get("dm_id")).exists()
+            )
+            if delivery_method and delivery_method.id in self._get_delivery_methods().ids:
+                self._set_delivery_method(delivery_method)
 
     def _can_be_delivered_with(self, delivery_method):
         """Determine whether the order can be delivered using the given delivery method.

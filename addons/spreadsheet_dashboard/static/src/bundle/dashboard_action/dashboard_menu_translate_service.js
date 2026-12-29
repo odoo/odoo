@@ -1,9 +1,9 @@
 import { registry } from "@web/core/registry";
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { registries } from "@odoo/o-spreadsheet";
 
 import { dynamicSpreadsheetTranslate } from "@spreadsheet/o_spreadsheet/translation";
 
-const { urlRegistry } = spreadsheet.registries;
+const { urlRegistry } = registries;
 
 export const dashboardMenuTranslateService = {
     dependencies: ["spreadsheet_dashboard_loader", "spreadsheetLinkMenuCell"],

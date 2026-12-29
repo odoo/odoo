@@ -4,7 +4,7 @@
 <t t-name="stock.StockReportSearchPanel.Regular" t-inherit="web.SearchPanel.Regular">
     <xpath expr="//div/section[1]" position="before">
         <section class="o_search_panel_section o_search_panel_inventory_date">
-            <header class="o_search_panel_section_header pt-4 pb-2 text-uppercase o_cursor_default">
+            <header class="o_search_panel_section_header pt-4 pb-2 text-uppercase text-truncate o_cursor_default">
                 <i class="oi oi-filled o_search_panel_section_icon text-warning me-2" data-icon="calendar_today"/>
                 <b>Inventory at Date</b>
             </header>
@@ -24,20 +24,20 @@
             </div>
         </section>
         <section t-if="this.warehouses.length > 1" class="o_search_panel_section o_search_panel_warehouse">
-            <header class="o_search_panel_section_header pt-4 pb-2 text-uppercase o_cursor_default">
+            <header class="o_search_panel_section_header pt-4 pb-2 text-uppercase text-truncate o_cursor_default">
                 <i t-attf-class="oi oi-filled o_search_panel_section_icon text-warning me-2" data-icon="filter_alt"/>
                 <b>Warehouses</b>
             </header>
             <ul class="list-group d-block o_search_panel_field">
                 <li class="o_search_panel_filter_value list-group-item p-0 mb-1 border-0 o_cursor_pointer">
-                    <span t-on-click="ev => this.clearWarehouseContext(ev)" t-att-class="{'fw-bolder': !this.selectedWarehouse, 'o_search_panel_label_title':true}">All Warehouses</span>
+                    <span t-on-click="ev => this.clearWarehouseContext(ev)" t-att-class="{'fw-bolder': !this.state.selectedWarehouse, 'o_search_panel_label_title':true}">All Warehouses</span>
                 </li>
                 <li class="o_search_panel_filter_value list-group-item p-0 mb-1 border-0 o_cursor_pointer"
                     t-foreach="this.warehouses" t-as="warehouse" t-key="warehouse.id">
                     <div t-out="warehouse.name"
                         t-on-click="ev => this.applyWarehouseContext(warehouse.id, ev)"
-                        t-att-class="{'fw-bolder': this.selectedWarehouse === warehouse.id, 'o_search_panel_label_title':true,
-                        'bg-info-subtle': this.selectedWarehouse === warehouse.id}"/>
+                        t-att-class="{'fw-bolder': this.state.selectedWarehouse === warehouse.id, 'o_search_panel_label_title':true,
+                        'bg-info-subtle': this.state.selectedWarehouse === warehouse.id}"/>
                 </li>
             </ul>
         </section>

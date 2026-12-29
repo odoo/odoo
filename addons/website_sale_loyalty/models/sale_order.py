@@ -7,7 +7,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.http import request
-from odoo.tools import html_sanitize
+from odoo.tools import lazy
 
 
 class SaleOrder(models.Model):
@@ -159,22 +159,6 @@ class SaleOrder(models.Model):
             reward_lines = order.website_order_line.filtered(lambda line: line.is_reward_line)
             order.cart_quantity -= int(sum(reward_lines.mapped("product_uom_qty")))
 
-    def get_promo_code_error(self, delete=True):
-        error = request.session.get("error_promo_code")
-        if error and delete:
-            request.session.pop("error_promo_code")
-        if error:
-            return html_sanitize(error)
-        return error
-
-    def get_promo_code_success_message(self, delete=True):
-        if not request.session.get("successful_code"):
-            return False
-        code = request.session.get("successful_code")
-        if delete:
-            request.session.pop("successful_code")
-        return code
-
     def _set_delivery_method(self, *args, **kwargs):
         super()._set_delivery_method(*args, **kwargs)
         self._update_programs_and_rewards()
@@ -239,15 +223,17 @@ class SaleOrder(models.Model):
         ICP = self.env["ir.config_parameter"]
         validity = ICP.get_int("website_sale_coupon.abandonned_coupon_validity") or 4
         validity = fields.Datetime.to_string(fields.Datetime.now() - timedelta(days=validity))
+        limit = 1000
         so_to_reset = self.env["sale.order"].search([
             ("state", "=", "draft"),
             ("write_date", "<", validity),
             ("website_id", "!=", False),
             ("applied_coupon_ids", "!=", False),
-        ])
+        ], limit=limit)
         so_to_reset.applied_coupon_ids = False
         for so in so_to_reset:
             so._update_programs_and_rewards()
+        return len(so_to_reset), len(so_to_reset) == limit
 
     def _get_claimable_and_showable_rewards(self):
         self.ensure_one()
@@ -260,28 +246,36 @@ class SaleOrder(models.Model):
             "&",
             ("program_id.trigger", "=", "auto"),
             ("program_id.applies_on", "=", "future"),
+            "|",
+            ("expiration_date", "=", False),
+            ("expiration_date", ">=", fields.Date.context_today(self)),
+            # Future programs only count points already on the card
+            "|",
+            ("program_id.applies_on", "!=", "future"),
+            ("points", ">", 0),
         ])
         total_is_zero = self.currency_id.is_zero(self.amount_total)
         global_discount_reward = self._get_applied_global_discount()
-        today = fields.Date.context_today(self)
+        discountable = lazy(lambda: self._discountable_amount(global_discount_reward))
         for coupon in loyality_cards:
             points = self._get_real_points_for_coupon(coupon)
             for reward in coupon.program_id.reward_ids - self.order_line.reward_id:
+                if points < reward.required_points:
+                    continue
                 if (
                     reward.is_global_discount
                     and global_discount_reward
-                    and self._best_global_discount_already_applied(global_discount_reward, reward)
+                    and self._best_global_discount_already_applied(
+                        global_discount_reward, reward, discountable,
+                    )
                 ):
                     continue
                 if reward.reward_type == "discount" and total_is_zero:
                     continue
-                if coupon.expiration_date and coupon.expiration_date < today:
-                    continue
-                if points >= reward.required_points:
-                    if coupon in res:
-                        res[coupon] |= reward
-                    else:
-                        res[coupon] = reward
+                if coupon in res:
+                    res[coupon] |= reward
+                else:
+                    res[coupon] = reward
         return res
 
     def _cart_find_product_line(self, *args, **kwargs):
@@ -441,3 +435,96 @@ class SaleOrder(models.Model):
                 progress_bars.append(bar)
 
         return progress_bars
+
+    def _get_cart_totals_data(self) -> dict:
+        cart_totals = super()._get_cart_totals_data()
+        if promotion_progress_bars := self._get_promotion_progress_bars():
+            cart_totals["promotion_progress_bars"] = promotion_progress_bars
+
+        if cart_rewards := self._get_cart_rewards_data():
+            cart_totals["cart_rewards"] = cart_rewards
+
+        return cart_totals
+
+    def _get_cart_rewards_data(self) -> list[dict]:
+        rewards_by_coupon = self._get_claimable_and_showable_rewards()
+        cart_rewards = []
+        for coupon, rewards in rewards_by_coupon.items():
+            points = self._get_real_points_for_coupon(coupon)
+            formatted_points = coupon._format_points(points)
+            is_loyalty = rewards[0].program_id.program_type == "loyalty"
+            reward_data = []
+            for reward in rewards:
+                program = reward.program_id
+                show_code_details = program.program_type not in {
+                    "ewallet",
+                    "promo_code",
+                    "loyalty",
+                } and (
+                    program.trigger == "with_code"
+                    or (program.trigger == "auto" and program.applies_on == "future")
+                )
+                # The programs showing their code details only show the balance of gift cards, and
+                # promo codes never show points.
+                shows_portal_points = (
+                    not show_code_details
+                    and program.program_type != "promo_code"
+                    and program.portal_visible
+                )
+                reward_data.append({
+                    "id": reward.id,
+                    "description": reward.description,
+                    "program_type": program.program_type,
+                    "program_trigger": program.trigger,
+                    "program_applies_on": program.applies_on,
+                    "portal_visible": program.portal_visible,
+                    "is_nominative": program.is_nominative,
+                    "required_points": reward.required_points,
+                    "formatted_required_points": coupon._format_points(reward.required_points),
+                    "formatted_points": formatted_points,
+                    "button_label": (
+                        self.env._("Use")
+                        if (
+                            (
+                                program.trigger == "with_code"
+                                and program.program_type != "promo_code"
+                            )
+                            or (program.trigger == "auto" and program.applies_on == "future")
+                        )
+                        else self.env._("Claim")
+                    ),
+                    "show_points": (
+                        (show_code_details and program.program_type == "gift_card")
+                        or (shows_portal_points and not program.is_nominative)
+                    ),
+                    "show_required_points": (
+                        shows_portal_points
+                        and program.is_nominative
+                        and program.program_type != "ewallet"
+                    ),
+                    "show_code_details": show_code_details,
+                    "show_ewallet_points": program.program_type == "ewallet",
+                    "multi_product": reward.multi_product,
+                    "products": [
+                        {"id": product.id, "display_name": product.display_name}
+                        for product in reward.reward_product_ids
+                    ]
+                    if reward.multi_product
+                    else [],
+                })
+            cart_rewards.append({
+                "coupon_id": coupon.id,
+                "coupon_code": coupon.code,
+                "coupon_code_display": (
+                    coupon.code[-4:].rjust(14, "★")
+                    if coupon and not coupon.program_id.is_nominative
+                    else False
+                ),
+                "coupon_expiration_date": coupon.expiration_date or False,
+                "point_name": coupon.point_name,
+                "points": points,
+                "formatted_points": formatted_points,
+                "is_loyalty": is_loyalty,
+                "rewards": reward_data,
+            })
+        return cart_rewards

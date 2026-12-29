@@ -72,7 +72,7 @@ export class StateSelectionField extends Component {
 
 export const stateSelectionField = {
     component: StateSelectionField,
-    displayName: _t("Label Selection"),
+    displayName: _t("State Selection"),
     supportedOptions: [
         {
             label: _t("Hide label"),

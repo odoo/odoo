@@ -88,7 +88,7 @@ registry.category("web_tour.tours").add('totp_tour_setup', {
     run: "click",
 },
 {
-    trigger: ".modal div:contains(Enter your current password)",
+    trigger: ".modal div:contains(Enter your own password)",
 },
 {
     content: "Check that we have to enter enhanced security mode and input password",
@@ -106,7 +106,7 @@ registry.category("web_tour.tours").add('totp_tour_setup', {
     trigger: `.modal a:contains("Cannot scan it?")`,
     async run({ edit }) {
         const secret = this.anchor
-            .closest("div")
+            .closest(".modal")
             .querySelector("[name=secret] span:first-child");
         const copyBtn = secret.querySelector("button");
         if (copyBtn) {
@@ -126,6 +126,17 @@ registry.category("web_tour.tours").add('totp_tour_setup', {
 {
     trigger: ".o_notification_content:contains(2-Factor authentication is now enabled)",
     run: "goToUrl /odoo",
+    expectUnloadPage: true,
+},
+...loginIfNeeded(),
+{
+    isActive: ["body:has(input[name=totp_token])"],
+    trigger: "input[name=totp_token]",
+    async run({ edit, click }) {
+        const token = await rpc('/totphook', { offset: 3 });
+        await edit(token);
+        await click("button[type=submit]");
+    },
     expectUnloadPage: true,
 },
 ...loginIfNeeded(),
@@ -166,10 +177,6 @@ registry.category("web_tour.tours").add('totp_login_enabled', {
     trigger: 'button:contains("Log in")',
     run: "click",
     expectUnloadPage: true,
-}, {
-    content: "expect totp screen",
-    trigger: 'label:contains(Authentication Code)',
-    run: "click",
 }, {
     content: "input incorrect code",
     trigger: 'input[name=totp_token]',
@@ -237,10 +244,6 @@ registry.category("web_tour.tours").add('totp_login_device', {
     trigger: 'button:contains("Log in")',
     run: "click",
     expectUnloadPage: true,
-}, {
-    content: "expect totp screen",
-    trigger: 'label:contains(Authentication Code)',
-    run: "click",
 }, {
     content: "check remember device box",
     trigger: 'label[for=switch-remember]',
@@ -316,7 +319,7 @@ registry.category("web_tour.tours").add('totp_login_device', {
     run: "click",
 },
 {
-    trigger: ".modal div:contains(Enter your current password)",
+    trigger: ".modal div:contains(Enter your own password)",
 },
 {
     content: "Check that we have to enter enhanced security mode and input password",
@@ -401,7 +404,7 @@ registry.category("web_tour.tours").add('totp_admin_disables', {
     run: "click",
 },
 {
-    trigger: ".modal div:contains(Enter your current password)",
+    trigger: ".modal div:contains(Enter your own password)",
 },
 { // enhanced security yo
     content: "Check that we have to enter enhanced security mode & input password",

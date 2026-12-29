@@ -4,20 +4,14 @@ from unittest.mock import patch
 from freezegun import freeze_time
 
 from odoo import Command
+from odoo.addons.l10n_eg_edi_eta.tools.eta_serialize import serialize_eta_document
+from odoo.fields import Datetime
 from odoo.exceptions import UserError
 from odoo.tests import tagged
-from odoo.tools import BinaryBytes
 
 from .common import TestEGEdiCommon
 
-ETA_TEST_RESPONSE = {
-    'l10n_eg_uuid': 'UUIDXIL9182712KMHJQ',
-    'l10n_eg_long_id': 'LIDMN12132LASKXXA',
-    'l10n_eg_internal_id': 'INTLA1212MMKA12',
-    'l10n_eg_hash_key': 'BaK12lX1kASdma12',
-    'l10n_eg_submission_number': '12125523452353',
-}
-ETA_TEST_SIGNATURES = [{'1': '1'}]
+ETA_TEST_SIGNATURES = [{'i': 'i'}]
 COMMON_REQUEST_DICT = {
     'issuer': {
         'address': {
@@ -26,7 +20,7 @@ COMMON_REQUEST_DICT = {
             'regionCity': 'Iswan',
             'street': '12th dec. street',
             'buildingNumber': '10',
-            'postalCode': '',
+            'postalCode': '12345',
             'branchID': '0',
         },
         'name': 'branch partner',
@@ -45,10 +39,9 @@ COMMON_REQUEST_DICT = {
 }
 
 
-def mocked_action_post_sign_invoices(self):
+def mocked_action_sign_invoices(self):
     for invoice in self:
-        eta_invoice = self.env['account.edi.format']._l10n_eg_eta_prepare_eta_invoice(self)
-        eta_invoice['signatures'] = ETA_TEST_SIGNATURES
+        eta_invoice = invoice._generate_l10n_eg_edi_json(is_demo=True)
         self.env['ir.attachment'].create(
             {
                 'name': ('ETA_INVOICE_DOC_%s', invoice.name),
@@ -61,21 +54,35 @@ def mocked_action_post_sign_invoices(self):
                 'description': ('Egyptian Tax authority JSON invoice generated for %s.', invoice.name),
             },
         )
+        invoice.l10n_eg_signing_time = Datetime.now()
+        invoice.l10n_eg_is_signed = True
         invoice.invalidate_recordset(fnames=['l10n_eg_eta_json_doc_file'])
     return True
 
 
-def mocked_l10n_eg_edi_post_invoice_web_service(self, invoice):
-    eta_invoice_json = json.loads(invoice.l10n_eg_eta_json_doc_file.content)
-    eta_invoice_json['response'] = ETA_TEST_RESPONSE
-    invoice.l10n_eg_eta_json_doc_file = BinaryBytes(json.dumps(eta_invoice_json).encode())
-    invoice.invalidate_recordset(fnames=['l10n_eg_eta_json_doc_file'])
-    json_doc_attachment_id = self.env['ir.attachment'].search([
-        ('res_model', '=', invoice._name),
-        ('res_id', '=', invoice.id),
-        ('res_field', '=', 'l10n_eg_eta_json_doc_file'),
-    ])
-    return {'success': True, 'attachment': json_doc_attachment_id}
+def _get_eta_response_json(is_inv=True):
+    return {
+        'submissionUUID': 'TZRKK8MFZCPSTW9XCYWBMKME10',
+        'acceptedDocuments': [
+            {
+                'uuid': 'TZRKK8MFZCPSTW9XCYWBMKME11',
+                'longId': 'TZRKK8MFZ CPSTW9XC YWBMKME10A BC123160 2681697',
+                'internalId': is_inv and 'INV/2022/00001' or 'RINV/2022/00001',
+            },
+        ],
+    }
+
+
+def mocked_submit_invoices(self, body, headers, timeout=20):
+    is_inv = json.loads(body)['documents'][0]['documentType'] in ('i', 'ei')
+    return json.dumps(_get_eta_response_json(is_inv=is_inv)).encode()
+
+
+def mocked_get_access_token(self, body, headers, timeout=20):
+    return json.dumps({
+        'access_token': 'test_access_token',
+        'expires_in': 3600,
+    }).encode()
 
 
 @tagged('post_install_l10n', 'post_install', '-at_install')
@@ -83,37 +90,40 @@ class TestEdiJson(TestEGEdiCommon):
 
     _test_user_groups = None  # FIXME list needed groups
 
-    def test_1_simple_test_local_parter_no_tax(self):
+    def test_1_simple_test_local_parter_with_tax(self):
+        invoice = self._create_invoice_eg(
+            partner_id=self.partner_a.id,
+            invoice_line_ids=[
+                {
+                    'product_id': self.product_a.id,
+                    'price_unit': 100.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+                    'tax_ids': [(6, 0, self.env.ref(f'account.{self.env.company.id}_eg_standard_sale_14').ids)],
+                },
+                {
+                    'product_id': self.product_a.id,
+                    'price_unit': 200.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+                    'tax_ids': [(6, 0, self.env.ref(f'account.{self.env.company.id}_eg_standard_sale_14').ids)],
+                },
+            ],
+        )
+        invoice.action_post()
         with freeze_time(self.frozen_today), patch(
             'odoo.addons.l10n_eg_edi_eta.models.account_move.AccountMove.action_post_sign_invoices',
-            new=mocked_action_post_sign_invoices,
+            new=mocked_action_sign_invoices,
         ), patch(
-            'odoo.addons.l10n_eg_edi_eta.models.account_edi_format.AccountEdiFormat._l10n_eg_edi_post_invoice_web_service',
-            new=mocked_l10n_eg_edi_post_invoice_web_service,
+            'odoo.addons.l10n_eg_edi_eta.lib.eta_client.ETAClient.get_access_token',
+            new=mocked_get_access_token,
+        ), patch(
+            'odoo.addons.l10n_eg_edi_eta.lib.eta_client.ETAClient.submit_invoices',
+            new=mocked_submit_invoices,
         ):
-            invoice = self._create_invoice_eg(
-                partner_id=self.partner_a.id,
-                invoice_line_ids=[
-                    {
-                        'product_id': self.product_a.id,
-                        'price_unit': 100.0,
-                        'product_uom_id': self.env.ref('uom.product_uom_unit').id,
-                        'tax_ids': [],
-                    },
-                    {
-                        'product_id': self.product_a.id,
-                        'price_unit': 200.0,
-                        'product_uom_id': self.env.ref('uom.product_uom_unit').id,
-                        'tax_ids': [],
-                    },
-                ],
-            )
-            invoice.action_post()
             invoice.action_post_sign_invoices()
-
-            generated_files = self._process_documents_web_services(invoice, {'eg_eta'})
-            self.assertTrue(generated_files)
-            json_file = json.loads(generated_files[0])
+            wizard = self.create_send_and_print(invoice, default=True)
+            self.assertTrue(wizard.extra_edi_checkboxes and wizard.extra_edi_checkboxes.get('eg_eta_edi', {}).get('checked'))
+            wizard.action_send_and_print()
+            json_file = json.loads(invoice.l10n_eg_eta_json_doc_file.content)
             self.assertEqual(
                 json_file,
                 {
@@ -125,7 +135,7 @@ class TestEdiJson(TestEGEdiCommon):
                                 'regionCity': 'Iswan',
                                 'street': '12th dec. street',
                                 'buildingNumber': '12',
-                                'postalCode': '',
+                                'postalCode': '33445',
                             },
                             'name': 'partner_a',
                             'type': 'B',
@@ -144,10 +154,15 @@ class TestEdiJson(TestEGEdiCommon):
                                 'itemsDiscount': 0.0,
                                 'unitValue': {'currencySold': 'EGP', 'amountEGP': 100.0},
                                 'discount': {'rate': 0.0, 'amount': 0.0},
-                                'taxableItems': [],
+                                'taxableItems': [{
+                                    'amount': 14.0,
+                                    'rate': 14.0,
+                                    'subType': 'V009',
+                                    'taxType': 'T1',
+                                }],
                                 'salesTotal': 100.0,
                                 'netTotal': 100.0,
-                                'total': 100.0,
+                                'total': 114.0,
                             },
                             {
                                 'description': 'product_a',
@@ -161,123 +176,37 @@ class TestEdiJson(TestEGEdiCommon):
                                 'itemsDiscount': 0.0,
                                 'unitValue': {'currencySold': 'EGP', 'amountEGP': 200.0},
                                 'discount': {'rate': 0.0, 'amount': 0.0},
-                                'taxableItems': [],
+                                'taxableItems': [{
+                                    'amount': 28.0,
+                                    'rate': 14.0,
+                                    'subType': 'V009',
+                                    'taxType': 'T1',
+                                }],
                                 'salesTotal': 200.0,
                                 'netTotal': 200.0,
-                                'total': 200.0,
+                                'total': 228.0,
                             },
                         ],
-                        'taxTotals': [],
+                        'taxTotals': [{'amount': 42.0, 'taxType': 'T1'}],
                         'totalSalesAmount': 300.0,
                         'netAmount': 300.0,
-                        'totalAmount': 300.0,
+                        'totalAmount': 342.0,
+                        'serviceDeliveryDate': '2022-03-15',
                     },
-                    'response': ETA_TEST_RESPONSE,
+                    'response': _get_eta_response_json()['acceptedDocuments'][0],
                 },
             )
 
-    def test_2_simple_test_local_parter_vat_14(self):
+    def test_2_simple_test_local_parter_vat_14_discount_credit_note(self):
         with freeze_time(self.frozen_today), patch(
             'odoo.addons.l10n_eg_edi_eta.models.account_move.AccountMove.action_post_sign_invoices',
-            new=mocked_action_post_sign_invoices,
+            new=mocked_action_sign_invoices,
         ), patch(
-            'odoo.addons.l10n_eg_edi_eta.models.account_edi_format.AccountEdiFormat._l10n_eg_edi_post_invoice_web_service',
-            new=mocked_l10n_eg_edi_post_invoice_web_service,
-        ):
-            invoice = self._create_invoice_eg(
-                partner_id=self.partner_a.id,
-                invoice_line_ids=[
-                    {
-                        'product_id': self.product_a.id,
-                        'price_unit': 120.99,
-                        'quantity': 1.0,
-                        'product_uom_id': self.env.ref('uom.product_uom_unit').id,
-                        'tax_ids': [(6, 0, self.env.ref(f'account.{self.env.company.id}_eg_standard_sale_14').ids)],
-                    },
-                    {
-                        'product_id': self.product_a.id,
-                        'price_unit': 999.99,
-                        'quantity': 1.0,
-                        'product_uom_id': self.env.ref('uom.product_uom_unit').id,
-                        'tax_ids': [(6, 0, self.env.ref(f'account.{self.env.company.id}_eg_standard_sale_14').ids)],
-                    },
-                ],
-            )
-            invoice.action_post()
-            invoice.action_post_sign_invoices()
-
-            generated_files = self._process_documents_web_services(invoice, {'eg_eta'})
-            self.assertTrue(generated_files)
-            json_file = json.loads(generated_files[0])
-            self.assertEqual(
-                json_file,
-                {
-                    'request': {**COMMON_REQUEST_DICT,
-                        'receiver': {
-                            'address': {
-                                'country': 'EG',
-                                'governate': 'Cairo',
-                                'regionCity': 'Iswan',
-                                'street': '12th dec. street',
-                                'buildingNumber': '12',
-                                'postalCode': '',
-                            },
-                            'name': 'partner_a',
-                            'type': 'B',
-                            'id': '123456789',
-                        },
-                        'invoiceLines': [
-                            {
-                                'description': 'product_a',
-                                'itemType': 'GS1',
-                                'itemCode': '1KGS1TEST',
-                                'unitType': 'C62',
-                                'quantity': 1.0,
-                                'internalCode': '',
-                                'valueDifference': 0.0,
-                                'totalTaxableFees': 0.0,
-                                'itemsDiscount': 0.0,
-                                'unitValue': {'currencySold': 'EGP', 'amountEGP': 120.99},
-                                'discount': {'rate': 0.0, 'amount': -0.0},
-                                'taxableItems': [{'taxType': 'T1', 'amount': 16.94, 'subType': 'V009', 'rate': 14.0}],
-                                'salesTotal': 120.99,
-                                'netTotal': 120.99,
-                                'total': 137.93,
-                            },
-                            {
-                                'description': 'product_a',
-                                'itemType': 'GS1',
-                                'itemCode': '1KGS1TEST',
-                                'unitType': 'C62',
-                                'quantity': 1.0,
-                                'internalCode': '',
-                                'valueDifference': 0.0,
-                                'totalTaxableFees': 0.0,
-                                'itemsDiscount': 0.0,
-                                'unitValue': {'currencySold': 'EGP', 'amountEGP': 999.99},
-                                'discount': {'rate': 0.0, 'amount': 0.0},
-                                'taxableItems': [{'taxType': 'T1', 'amount': 140.0, 'subType': 'V009', 'rate': 14.0}],
-                                'salesTotal': 999.99,
-                                'netTotal': 999.99,
-                                'total': 1139.99,
-                            },
-                        ],
-                        'taxTotals': [{'taxType': 'T1', 'amount': 156.94}],
-                        'totalSalesAmount': 1120.98,
-                        'netAmount': 1120.98,
-                        'totalAmount': 1277.92,
-                    },
-                    'response': ETA_TEST_RESPONSE,
-                },
-            )
-
-    def test_3_simple_test_local_parter_vat_14_discount_credit_note(self):
-        with freeze_time(self.frozen_today), patch(
-            'odoo.addons.l10n_eg_edi_eta.models.account_move.AccountMove.action_post_sign_invoices',
-            new=mocked_action_post_sign_invoices,
+            'odoo.addons.l10n_eg_edi_eta.lib.eta_client.ETAClient.get_access_token',
+            new=mocked_get_access_token,
         ), patch(
-            'odoo.addons.l10n_eg_edi_eta.models.account_edi_format.AccountEdiFormat._l10n_eg_edi_post_invoice_web_service',
-            new=mocked_l10n_eg_edi_post_invoice_web_service,
+            'odoo.addons.l10n_eg_edi_eta.lib.eta_client.ETAClient.submit_invoices',
+            new=mocked_submit_invoices,
         ):
             invoice = self._create_invoice_eg(
                 move_type='out_refund',
@@ -288,7 +217,7 @@ class TestEdiJson(TestEGEdiCommon):
                         'price_unit': 12.0,
                         'quantity': 1.0,
                         'product_uom_id': self.env.ref('uom.product_uom_unit').id,
-                        'discount': 10.0,
+                        'discount': 9.64953224,
                         'tax_ids': [(6, 0, self.env.ref(f'account.{self.env.company.id}_eg_standard_sale_14').ids)],
                     },
                     {
@@ -303,10 +232,9 @@ class TestEdiJson(TestEGEdiCommon):
             )
             invoice.action_post()
             invoice.action_post_sign_invoices()
-
-            generated_files = self._process_documents_web_services(invoice, {'eg_eta'})
-            self.assertTrue(generated_files)
-            json_file = json.loads(generated_files[0])
+            wizard = self.create_send_and_print(invoice, default=True)
+            wizard.action_send_and_print()
+            json_file = json.loads(invoice.l10n_eg_eta_json_doc_file.content)
             self.assertEqual(
                 json_file,
                 {
@@ -318,7 +246,7 @@ class TestEdiJson(TestEGEdiCommon):
                                 'regionCity': 'Iswan',
                                 'street': '12th dec. street',
                                 'buildingNumber': '12',
-                                'postalCode': '',
+                                'postalCode': '33445',
                             },
                             'name': 'partner_a',
                             'type': 'B',
@@ -337,12 +265,12 @@ class TestEdiJson(TestEGEdiCommon):
                                 'valueDifference': 0.0,
                                 'totalTaxableFees': 0.0,
                                 'itemsDiscount': 0.0,
-                                'unitValue': {'currencySold': 'EGP', 'amountEGP': 12.0},
-                                'discount': {'rate': 10.0, 'amount': 1.2},
-                                'taxableItems': [{'taxType': 'T1', 'amount': 1.51, 'subType': 'V009', 'rate': 14.0}],
-                                'salesTotal': 12.0,
-                                'netTotal': 10.8,
-                                'total': 12.31,
+                                'unitValue': {'currencySold': 'EGP', 'amountEGP': 11.99772},
+                                'discount': {'rate': 9.64953, 'amount': 1.15772},
+                                'taxableItems': [{'taxType': 'T1', 'amount': 1.52, 'subType': 'V009', 'rate': 14.0}],
+                                'salesTotal': 11.99772,
+                                'netTotal': 10.84,
+                                'total': 12.36,
                             },
                             {
                                 'description': 'product_a',
@@ -362,23 +290,26 @@ class TestEdiJson(TestEGEdiCommon):
                                 'total': 102.55,
                             },
                         ],
-                        'taxTotals': [{'taxType': 'T1', 'amount': 14.1}],
-                        'totalDiscountAmount': 11.19556,
-                        'totalSalesAmount': 111.95556,
-                        'netAmount': 100.76,
-                        'totalAmount': 114.86,
+                        'taxTotals': [{'taxType': 'T1', 'amount': 14.11}],
+                        'totalDiscountAmount': 11.15328,
+                        'totalSalesAmount': 111.95328,
+                        'netAmount': 100.8,
+                        'totalAmount': 114.91,
                     },
-                    'response': ETA_TEST_RESPONSE,
+                    'response': _get_eta_response_json(is_inv=False)['acceptedDocuments'][0],
                 },
             )
 
-    def test_4_simple_test_local_parter_vat_14_discount_multiple_tax(self):
+    def test_3_simple_test_local_parter_vat_14_discount_multiple_tax(self):
         with freeze_time(self.frozen_today), patch(
             'odoo.addons.l10n_eg_edi_eta.models.account_move.AccountMove.action_post_sign_invoices',
-            new=mocked_action_post_sign_invoices,
+            new=mocked_action_sign_invoices,
         ), patch(
-            'odoo.addons.l10n_eg_edi_eta.models.account_edi_format.AccountEdiFormat._l10n_eg_edi_post_invoice_web_service',
-            new=mocked_l10n_eg_edi_post_invoice_web_service,
+            'odoo.addons.l10n_eg_edi_eta.lib.eta_client.ETAClient.get_access_token',
+            new=mocked_get_access_token,
+        ), patch(
+            'odoo.addons.l10n_eg_edi_eta.lib.eta_client.ETAClient.submit_invoices',
+            new=mocked_submit_invoices,
         ):
             ref_eg_standard_sale_14 = self.env.ref(f'account.{self.env.company.id}_eg_standard_sale_14').ids
             invoice = self._create_invoice_eg(
@@ -420,10 +351,10 @@ class TestEdiJson(TestEGEdiCommon):
             )
             invoice.action_post()
             invoice.action_post_sign_invoices()
-
-            generated_files = self._process_documents_web_services(invoice, {'eg_eta'})
-            self.assertTrue(generated_files)
-            json_file = json.loads(generated_files[0])
+            wizard = self.create_send_and_print(invoice, default=True)
+            self.assertTrue(wizard.extra_edi_checkboxes and wizard.extra_edi_checkboxes.get('eg_eta_edi', {}).get('checked'))
+            wizard.action_send_and_print()
+            json_file = json.loads(invoice.l10n_eg_eta_json_doc_file.content)
             self.assertEqual(
                 json_file,
                 {
@@ -435,7 +366,7 @@ class TestEdiJson(TestEGEdiCommon):
                                 'regionCity': 'Iswan',
                                 'street': '12th dec. street',
                                 'buildingNumber': '12',
-                                'postalCode': '',
+                                'postalCode': '33445',
                             },
                             'name': 'partner_a',
                             'type': 'B',
@@ -499,19 +430,23 @@ class TestEdiJson(TestEGEdiCommon):
                         'totalDiscountAmount': 122.05445,
                         'totalSalesAmount': 1220.54445,
                         'netAmount': 1098.49,
-                        'totalAmount': 1262.27
+                        'totalAmount': 1262.27,
+                        'serviceDeliveryDate': '2022-03-15',
                     },
-                    'response': ETA_TEST_RESPONSE,
+                    'response': _get_eta_response_json()['acceptedDocuments'][0],
                 },
             )
 
-    def test_5_simple_test_foreign_partner_exempt_discount(self):
+    def test_4_simple_test_foreign_partner_exempt_discount(self):
         with freeze_time(self.frozen_today), patch(
             'odoo.addons.l10n_eg_edi_eta.models.account_move.AccountMove.action_post_sign_invoices',
-            new=mocked_action_post_sign_invoices,
+            new=mocked_action_sign_invoices,
         ), patch(
-            'odoo.addons.l10n_eg_edi_eta.models.account_edi_format.AccountEdiFormat._l10n_eg_edi_post_invoice_web_service',
-            new=mocked_l10n_eg_edi_post_invoice_web_service,
+            'odoo.addons.l10n_eg_edi_eta.lib.eta_client.ETAClient.get_access_token',
+            new=mocked_get_access_token,
+        ), patch(
+            'odoo.addons.l10n_eg_edi_eta.lib.eta_client.ETAClient.submit_invoices',
+            new=mocked_submit_invoices,
         ):
             invoice = self._create_invoice_eg(
                 partner_id=self.partner_b.id,
@@ -537,9 +472,10 @@ class TestEdiJson(TestEGEdiCommon):
             invoice.action_post()
             invoice.action_post_sign_invoices()
 
-            generated_files = self._process_documents_web_services(invoice, {'eg_eta'})
-            self.assertTrue(generated_files)
-            json_file = json.loads(generated_files[0])
+            wizard = self.create_send_and_print(invoice, default=True)
+            self.assertTrue(wizard.extra_edi_checkboxes and wizard.extra_edi_checkboxes.get('eg_eta_edi', {}).get('checked'))
+            wizard.action_send_and_print()
+            json_file = json.loads(invoice.l10n_eg_eta_json_doc_file.content)
             self.assertEqual(
                 json_file,
                 {
@@ -551,13 +487,13 @@ class TestEdiJson(TestEGEdiCommon):
                                 'regionCity': 'New York City',
                                 'street': '5th avenue street',
                                 'buildingNumber': '12',
-                                'postalCode': '',
+                                'postalCode': '54321',
                             },
                             'name': 'partner_b',
                             'type': 'F',
                             'id': 'ESF35999705',
                         },
-                        'documentType': 'i',
+                        'documentType': 'ei',
                         'invoiceLines': [
                             {
                                 'description': 'product_a',
@@ -575,6 +511,8 @@ class TestEdiJson(TestEGEdiCommon):
                                 'salesTotal': 120.98889,
                                 'netTotal': 108.89,
                                 'total': 108.89,
+                                'weightUnitType': 'KGM',
+                                'weightQuantity': 0.1,
                             },
                             {
                                 'description': 'product_b',
@@ -592,6 +530,8 @@ class TestEdiJson(TestEGEdiCommon):
                                 'salesTotal': 4997.74713,
                                 'netTotal': 4348.04,
                                 'total': 4348.04,
+                                'weightUnitType': 'KGM',
+                                'weightQuantity': 0.5,
                             },
                         ],
                         'taxTotals': [{'taxType': 'T1', 'amount': 0.0}],
@@ -599,18 +539,22 @@ class TestEdiJson(TestEGEdiCommon):
                         'totalSalesAmount': 5118.73602,
                         'netAmount': 4456.93,
                         'totalAmount': 4456.93,
+                        'serviceDeliveryDate': '2022-03-15',
                     },
-                    'response': ETA_TEST_RESPONSE,
+                    'response': _get_eta_response_json()['acceptedDocuments'][0],
                 },
             )
 
-    def test_6_simple_test_foreign_parter_exempt_discount_foreign_currency(self):
+    def test_5_simple_test_foreign_parter_exempt_discount_foreign_currency(self):
         with freeze_time(self.frozen_today), patch(
             'odoo.addons.l10n_eg_edi_eta.models.account_move.AccountMove.action_post_sign_invoices',
-            new=mocked_action_post_sign_invoices,
+            new=mocked_action_sign_invoices,
         ), patch(
-            'odoo.addons.l10n_eg_edi_eta.models.account_edi_format.AccountEdiFormat._l10n_eg_edi_post_invoice_web_service',
-            new=mocked_l10n_eg_edi_post_invoice_web_service,
+            'odoo.addons.l10n_eg_edi_eta.lib.eta_client.ETAClient.get_access_token',
+            new=mocked_get_access_token,
+        ), patch(
+            'odoo.addons.l10n_eg_edi_eta.lib.eta_client.ETAClient.submit_invoices',
+            new=mocked_submit_invoices,
         ):
             invoice = self._create_invoice_eg(
                 currency_id=self.currency_aed_id.id,
@@ -643,9 +587,10 @@ class TestEdiJson(TestEGEdiCommon):
             invoice.action_post()
             invoice.action_post_sign_invoices()
 
-            generated_files = self._process_documents_web_services(invoice, {'eg_eta'})
-            self.assertTrue(generated_files)
-            json_file = json.loads(generated_files[0])
+            wizard = self.create_send_and_print(invoice, default=True)
+            self.assertTrue(wizard.extra_edi_checkboxes and wizard.extra_edi_checkboxes.get('eg_eta_edi', {}).get('checked'))
+            wizard.action_send_and_print()
+            json_file = json.loads(invoice.l10n_eg_eta_json_doc_file.content)
             self.assertEqual(
                 json_file,
                 {
@@ -657,12 +602,13 @@ class TestEdiJson(TestEGEdiCommon):
                                 'regionCity': 'New York City',
                                 'street': '5th avenue street',
                                 'buildingNumber': '12',
-                                'postalCode': '',
+                                'postalCode': '54321',
                             },
                             'name': 'partner_b',
                             'type': 'F',
                             'id': 'ESF35999705',
                         },
+                        'documentType': 'ei',
                         'invoiceLines': [
                             {
                                 'description': 'product_a',
@@ -685,6 +631,8 @@ class TestEdiJson(TestEGEdiCommon):
                                 'salesTotal': 610.68889,
                                 'netTotal': 549.62,
                                 'total': 549.62,
+                                'weightUnitType': 'KGM',
+                                'weightQuantity': 0.1,
                             },
                             {
                                 'description': 'product_b',
@@ -707,6 +655,8 @@ class TestEdiJson(TestEGEdiCommon):
                                 'salesTotal': 25226.22989,
                                 'netTotal': 21946.82,
                                 'total': 21946.82,
+                                'weightUnitType': 'KGM',
+                                'weightQuantity': 0.5,
                             },
                         ],
                         'taxTotals': [{'taxType': 'T1', 'amount': 0.0}],
@@ -714,18 +664,22 @@ class TestEdiJson(TestEGEdiCommon):
                         'totalSalesAmount': 25836.91878,
                         'netAmount': 22496.44,
                         'totalAmount': 22496.44,
+                        'serviceDeliveryDate': '2022-03-15',
                     },
-                    'response': ETA_TEST_RESPONSE,
+                    'response': _get_eta_response_json()['acceptedDocuments'][0],
                 },
             )
 
-    def test_7_simple_test_foreign_parter_exempt_discount_foreign_currency_credit_note(self):
+    def test_6_simple_test_foreign_parter_exempt_discount_foreign_currency_credit_note(self):
         with freeze_time(self.frozen_today), patch(
             'odoo.addons.l10n_eg_edi_eta.models.account_move.AccountMove.action_post_sign_invoices',
-            new=mocked_action_post_sign_invoices,
+            new=mocked_action_sign_invoices,
         ), patch(
-            'odoo.addons.l10n_eg_edi_eta.models.account_edi_format.AccountEdiFormat._l10n_eg_edi_post_invoice_web_service',
-            new=mocked_l10n_eg_edi_post_invoice_web_service,
+            'odoo.addons.l10n_eg_edi_eta.lib.eta_client.ETAClient.get_access_token',
+            new=mocked_get_access_token,
+        ), patch(
+            'odoo.addons.l10n_eg_edi_eta.lib.eta_client.ETAClient.submit_invoices',
+            new=mocked_submit_invoices,
         ):
             invoice = self._create_invoice_eg(
                 move_type='out_invoice',
@@ -753,9 +707,10 @@ class TestEdiJson(TestEGEdiCommon):
             invoice.action_post()
             invoice.action_post_sign_invoices()
 
-            generated_files = self._process_documents_web_services(invoice, {'eg_eta'})
-            self.assertTrue(generated_files)
-            json_file = json.loads(generated_files[0])
+            wizard = self.create_send_and_print(invoice, default=True)
+            self.assertTrue(wizard.extra_edi_checkboxes and wizard.extra_edi_checkboxes.get('eg_eta_edi', {}).get('checked'))
+            wizard.action_send_and_print()
+            json_file = json.loads(invoice.l10n_eg_eta_json_doc_file.content)
             self.assertEqual(
                 json_file,
                 {
@@ -767,12 +722,13 @@ class TestEdiJson(TestEGEdiCommon):
                                 'regionCity': 'New York City',
                                 'street': '5th avenue street',
                                 'buildingNumber': '12',
-                                'postalCode': '',
+                                'postalCode': '54321',
                             },
                             'name': 'partner_b',
                             'type': 'F',
                             'id': 'ESF35999705',
                         },
+                        'documentType': 'ei',
                         'invoiceLines': [
                             {
                                 'description': 'product_a',
@@ -795,6 +751,8 @@ class TestEdiJson(TestEGEdiCommon):
                                 'salesTotal': 504.75556,
                                 'netTotal': 454.28,
                                 'total': 454.28,
+                                'weightUnitType': 'KGM',
+                                'weightQuantity': 0.1,
                             },
                             {
                                 'description': 'product_b',
@@ -817,6 +775,8 @@ class TestEdiJson(TestEGEdiCommon):
                                 'salesTotal': 2532.57471,
                                 'netTotal': 2203.34,
                                 'total': 2203.34,
+                                'weightUnitType': 'KGM',
+                                'weightQuantity': 0.5,
                             },
                         ],
                         'taxTotals': [{'taxType': 'T1', 'amount': 0.0}],
@@ -824,18 +784,16 @@ class TestEdiJson(TestEGEdiCommon):
                         'totalSalesAmount': 3037.33027,
                         'netAmount': 2657.62,
                         'totalAmount': 2657.62,
+                        'serviceDeliveryDate': '2022-03-15',
                     },
-                    'response': ETA_TEST_RESPONSE,
+                    'response': _get_eta_response_json()['acceptedDocuments'][0],
                 },
             )
 
-    def test_8_test_serialization_function(self):
+    def test_7_test_serialization_function(self):
         with freeze_time(self.frozen_today), patch(
             'odoo.addons.l10n_eg_edi_eta.models.account_move.AccountMove.action_post_sign_invoices',
-            new=mocked_action_post_sign_invoices,
-        ), patch(
-            'odoo.addons.l10n_eg_edi_eta.models.account_edi_format.AccountEdiFormat._l10n_eg_edi_post_invoice_web_service',
-            new=mocked_l10n_eg_edi_post_invoice_web_service,
+            new=mocked_action_sign_invoices,
         ):
             invoice = self._create_invoice_eg(
                 move_type='out_invoice',
@@ -863,20 +821,15 @@ class TestEdiJson(TestEGEdiCommon):
             invoice.action_post()
             invoice.action_post_sign_invoices()
 
-            generated_files = self._process_documents_web_services(invoice, {'eg_eta'})
-            self.assertTrue(generated_files)
-            json_file = json.loads(generated_files[0])
-            serialized_string = self.env['l10n_eg_edi.thumb.drive']._serialize_for_signing(json_file['request'])
-            self.assertEqual(serialized_string, '"ISSUER""ADDRESS""COUNTRY""EG""GOVERNATE""Cairo""REGIONCITY""Iswan""STREET""12th dec. street""BUILDINGNUMBER""10""POSTALCODE""""BRANCHID""0""NAME""branch partner""TYPE""B""ID""456789123""RECEIVER""ADDRESS""COUNTRY""EG""GOVERNATE""Cairo""REGIONCITY""Iswan""STREET""12th dec. street""BUILDINGNUMBER""12""POSTALCODE""""NAME""عميل 1""TYPE""B""ID""123456789""DOCUMENTTYPE""i""DOCUMENTTYPEVERSION""1.0""DATETIMEISSUED""2022-03-15T00:00:00Z""TAXPAYERACTIVITYCODE""8121""INTERNALID""INV/2022/00001""INVOICELINES""INVOICELINES""DESCRIPTION""product_a""ITEMTYPE""GS1""ITEMCODE""1KGS1TEST""UNITTYPE""C62""QUANTITY""1.0""INTERNALCODE""""VALUEDIFFERENCE""0.0""TOTALTAXABLEFEES""0.0""ITEMSDISCOUNT""0.0""UNITVALUE""CURRENCYSOLD""AED""AMOUNTEGP""504.75556""CURRENCYEXCHANGERATE""5.04756""AMOUNTSOLD""100.0""DISCOUNT""RATE""10.0""AMOUNT""50.47556""TAXABLEITEMS""TAXABLEITEMS""TAXTYPE""T1""AMOUNT""0.0""SUBTYPE""V003""RATE""0.0""SALESTOTAL""504.75556""NETTOTAL""454.28""TOTAL""454.28""INVOICELINES""DESCRIPTION""product_b""ITEMTYPE""EGS""ITEMCODE""EG-EGS-TEST""UNITTYPE""CMT""QUANTITY""5.0""INTERNALCODE""""VALUEDIFFERENCE""0.0""TOTALTAXABLEFEES""0.0""ITEMSDISCOUNT""0.0""UNITVALUE""CURRENCYSOLD""AED""AMOUNTEGP""506.51494""CURRENCYEXCHANGERATE""5.04756""AMOUNTSOLD""100.35""DISCOUNT""RATE""13.0""AMOUNT""329.23471""TAXABLEITEMS""TAXABLEITEMS""TAXTYPE""T1""AMOUNT""0.0""SUBTYPE""V003""RATE""0.0""SALESTOTAL""2532.57471""NETTOTAL""2203.34""TOTAL""2203.34""TAXTOTALS""TAXTOTALS""TAXTYPE""T1""AMOUNT""0.0""TOTALDISCOUNTAMOUNT""379.71027""TOTALSALESAMOUNT""3037.33027""NETAMOUNT""2657.62""TOTALAMOUNT""2657.62""EXTRADISCOUNTAMOUNT""0.0""TOTALITEMSDISCOUNTAMOUNT""0.0""SIGNATURES""SIGNATURES""1""1"')
+            json_file = json.loads(invoice.l10n_eg_eta_json_doc_file.content)
+            serialized_string = serialize_eta_document(json_file['request'])
+            self.assertEqual(serialized_string, '"ISSUER""ADDRESS""COUNTRY""EG""GOVERNATE""Cairo""REGIONCITY""Iswan""STREET""12th dec. street""BUILDINGNUMBER""10""POSTALCODE""12345""BRANCHID""0""NAME""branch partner""TYPE""B""ID""456789123""RECEIVER""ADDRESS""COUNTRY""EG""GOVERNATE""Cairo""REGIONCITY""Iswan""STREET""12th dec. street""BUILDINGNUMBER""12""POSTALCODE""98765""NAME""عميل 1""TYPE""B""ID""123456789""DOCUMENTTYPE""i""DOCUMENTTYPEVERSION""1.0""DATETIMEISSUED""2022-03-15T00:00:00Z""TAXPAYERACTIVITYCODE""8121""INTERNALID""INV/2022/00001""INVOICELINES""INVOICELINES""DESCRIPTION""product_a""ITEMTYPE""GS1""ITEMCODE""1KGS1TEST""UNITTYPE""C62""QUANTITY""1.0""INTERNALCODE""""VALUEDIFFERENCE""0.0""TOTALTAXABLEFEES""0.0""ITEMSDISCOUNT""0.0""UNITVALUE""CURRENCYSOLD""AED""AMOUNTEGP""504.75556""CURRENCYEXCHANGERATE""5.04756""AMOUNTSOLD""100.0""DISCOUNT""RATE""10.0""AMOUNT""50.47556""TAXABLEITEMS""TAXABLEITEMS""TAXTYPE""T1""AMOUNT""0.0""SUBTYPE""V003""RATE""0.0""SALESTOTAL""504.75556""NETTOTAL""454.28""TOTAL""454.28""INVOICELINES""DESCRIPTION""product_b""ITEMTYPE""EGS""ITEMCODE""EG-EGS-TEST""UNITTYPE""CMT""QUANTITY""5.0""INTERNALCODE""""VALUEDIFFERENCE""0.0""TOTALTAXABLEFEES""0.0""ITEMSDISCOUNT""0.0""UNITVALUE""CURRENCYSOLD""AED""AMOUNTEGP""506.51494""CURRENCYEXCHANGERATE""5.04756""AMOUNTSOLD""100.35""DISCOUNT""RATE""13.0""AMOUNT""329.23471""TAXABLEITEMS""TAXABLEITEMS""TAXTYPE""T1""AMOUNT""0.0""SUBTYPE""V003""RATE""0.0""SALESTOTAL""2532.57471""NETTOTAL""2203.34""TOTAL""2203.34""TAXTOTALS""TAXTOTALS""TAXTYPE""T1""AMOUNT""0.0""TOTALDISCOUNTAMOUNT""379.71027""TOTALSALESAMOUNT""3037.33027""NETAMOUNT""2657.62""TOTALAMOUNT""2657.62""EXTRADISCOUNTAMOUNT""0.0""TOTALITEMSDISCOUNTAMOUNT""0.0""SERVICEDELIVERYDATE""2022-03-15""SIGNATURES""SIGNATURES""I""i"')
 
-    def test_10_street2_is_concatenated_with_space(self):
+    def test_8_street2_is_concatenated_with_space(self):
         """Ensure that street and street2 are concatenated with a single space."""
         with freeze_time(self.frozen_today), patch(
             'odoo.addons.l10n_eg_edi_eta.models.account_move.AccountMove.action_post_sign_invoices',
-            new=mocked_action_post_sign_invoices,
-        ), patch(
-            'odoo.addons.l10n_eg_edi_eta.models.account_edi_format.AccountEdiFormat._l10n_eg_edi_post_invoice_web_service',
-            new=mocked_l10n_eg_edi_post_invoice_web_service,
+            new=mocked_action_sign_invoices,
         ):
             partner = self.env['res.partner'].create({
                 'name': 'Partner Street2',
@@ -899,15 +852,13 @@ class TestEdiJson(TestEGEdiCommon):
             invoice.action_post()
             invoice.action_post_sign_invoices()
 
-            generated_files = self._process_documents_web_services(invoice, {'eg_eta'})
-            self.assertTrue(generated_files)
-            json_file = json.loads(generated_files[0])
+            json_file = json.loads(invoice.l10n_eg_eta_json_doc_file.content)
             self.assertEqual(
                 json_file['request']['receiver']['address']['street'],
                 '12th dec. street apt 5',
             )
 
-    def test_11_description_over_eta_character_limit(self):
+    def test_9_description_over_eta_character_limit(self):
         invoice = self._create_invoice_eg(
             partner_id=self.partner_a.id,
             invoice_line_ids=[
@@ -922,8 +873,10 @@ class TestEdiJson(TestEGEdiCommon):
         )
         with self.assertRaisesRegex(UserError, "exceeds the ETA limit of 500 characters"):
             invoice.action_post()
+            wizard = self.create_send_and_print(invoice, default=True)
+            wizard.action_send_and_print()
 
-    def test_12_description_at_eta_character_limit(self):
+    def test_10_description_at_eta_character_limit(self):
         invoice = self._create_invoice_eg(
             partner_id=self.partner_a.id,
             invoice_line_ids=[
@@ -938,3 +891,537 @@ class TestEdiJson(TestEGEdiCommon):
         )
         invoice.action_post()
         self.assertEqual(invoice.state, "posted")
+
+    def test_11_eta_codes_portal_url(self):
+        for mode, expected_url in (
+            ('production', 'https://invoicing.eta.gov.eg/codeusages'),
+            ('preproduction', 'https://preprod.invoicing.eta.gov.eg/codeusages'),
+        ):
+            with self.subTest(mode=mode):
+                self.env.company.l10n_eg_edi_api_mode = mode
+                expected_action = {
+                    'type': 'ir.actions.act_url',
+                    'url': expected_url,
+                    'target': 'new',
+                }
+                self.assertEqual(self.product_a.action_open_eta_codes_portal(), expected_action)
+                self.assertEqual(self.product_a.product_tmpl_id.action_open_eta_codes_portal(), expected_action)
+
+    def test_12_debit_note_document_type(self):
+        invoice = self._create_invoice_eg(
+            partner_id=self.partner_a.id,
+            invoice_line_ids=[
+                {
+                    'product_id': self.product_a.id,
+                    'price_unit': 100.0,
+                    'quantity': 1.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+                    'tax_ids': [Command.set(self.env.ref(f'account.{self.env.company.id}_eg_standard_sale_14').ids)],
+                },
+            ],
+        )
+        invoice.action_post()
+        debit_note = self._create_debit_note(invoice, post=True, reason='Price correction')
+
+        self.assertEqual(invoice._generate_l10n_eg_edi_json(is_demo=True)['documentType'], 'i')
+        self.assertEqual(debit_note._generate_l10n_eg_edi_json(is_demo=True)['documentType'], 'd')
+
+    def test_13_negative_lines_as_discounts(self):
+        tax_14 = self.env.ref(f'account.{self.env.company.id}_eg_standard_sale_14')
+        tax_exempt = self.env.ref(f'account.{self.env.company.id}_eg_exempt_sale')
+        # No ETA code: negative lines are not sent as invoice lines.
+        discount_product = self.env['product.product'].create({'name': 'Discount'})
+        invoice = self._create_invoice_eg(
+            partner_id=self.partner_a.id,
+            invoice_line_ids=[
+                {
+                    'product_id': self.product_a.id,
+                    'price_unit': 100.0,
+                    'quantity': 2.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+                    'tax_ids': [Command.set(tax_14.ids)],
+                },
+                {
+                    'product_id': self.product_b.id,
+                    'price_unit': 200.0,
+                    'quantity': 1.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_cm').id,
+                    'tax_ids': [Command.set(tax_14.ids)],
+                },
+                {
+                    'product_id': self.product_a.id,
+                    'price_unit': -50.0,
+                    'quantity': 1.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+                    'tax_ids': [Command.set(tax_14.ids)],
+                },
+                {
+                    'product_id': discount_product.id,
+                    'price_unit': -100.0,
+                    'quantity': 1.0,
+                    'tax_ids': [Command.set(tax_14.ids)],
+                },
+                {
+                    'product_id': discount_product.id,
+                    'price_unit': -30.0,
+                    'quantity': 1.0,
+                    'tax_ids': [Command.set(tax_exempt.ids)],
+                },
+            ],
+        )
+        invoice.action_post()
+
+        alerts = self.create_send_and_print(invoice, default=True).alerts
+        self.assertNotIn('eg_eta_edi_lines_without_product', alerts)
+        # The -30 left over has no VAT, so extraDiscountAmount does not change the VAT sent.
+        self.assertNotIn('eg_eta_edi_negative_lines_with_taxes', alerts)
+        eta_json = invoice._generate_l10n_eg_edi_json(is_demo=True)
+        # -50 goes on product_a, -100 is split over both 14% lines, and -30 exempt has no line with its taxes.
+        self.assertEqual(
+            [
+                (line['itemCode'], line['salesTotal'], line['discount'], line['netTotal'], line['total'])
+                for line in eta_json['invoiceLines']
+            ],
+            [
+                ('1KGS1TEST', 200.0, {'rate': 0.0, 'amount': 92.86}, 107.14, 122.14),
+                ('EG-EGS-TEST', 200.0, {'rate': 0.0, 'amount': 57.14}, 142.86, 162.86),
+            ],
+        )
+        self.assertEqual(
+            {
+                key: eta_json[key]
+                for key in (
+                    'totalSalesAmount',
+                    'totalDiscountAmount',
+                    'netAmount',
+                    'taxTotals',
+                    'extraDiscountAmount',
+                    'totalAmount',
+                )
+            },
+            {
+                'totalSalesAmount': 400.0,
+                'totalDiscountAmount': 150.0,
+                'netAmount': 250.0,
+                'taxTotals': [{'taxType': 'T1', 'amount': 35.0}],
+                'extraDiscountAmount': 30.0,
+                'totalAmount': 255.0,
+            },
+        )
+
+    def test_14_down_payment_deducted_before_taxes(self):
+        self.ensure_installed('sale')
+        self.env.user.group_ids += self.env.ref('sales_team.group_sale_salesman')
+
+        sale_order = self.env['sale.order'].create({  # noqa: OLS03001
+            'partner_id': self.partner_a.id,
+            'order_line': [
+                Command.create({
+                    'product_id': self.product_a.id,
+                    'price_unit': 1000.0,
+                    'product_uom_qty': 1.0,
+                    'tax_ids': [Command.set(self.env.ref(f'account.{self.env.company.id}_eg_standard_sale_14').ids)],
+                }),
+            ],
+        })
+        sale_order.action_confirm()
+        context = {
+            'active_model': 'sale.order',
+            'active_ids': sale_order.ids,
+            'active_id': sale_order.id,
+            'default_journal_id': self.company_data['default_journal_sale'].id,
+        }
+        downpayment = self.env['sale.advance.payment.inv'].with_context(context).create({  # noqa: OLS03001
+            'advance_payment_method': 'downpayment',
+            'amount': 114.0,
+        })._create_invoices(sale_order)
+        downpayment.invoice_date = '2022-03-15'
+        downpayment.action_post()
+        final_wizard = self.env['sale.advance.payment.inv'].with_context(context).create({})  # noqa: OLS03001
+        final = final_wizard._create_invoices(sale_order)
+        final.invoice_date = '2022-03-15'
+        final.action_post()
+
+        self.assertNotIn('eg_eta_edi_lines_without_product', self.create_send_and_print(final, default=True).alerts)
+        eta_json = final._generate_l10n_eg_edi_json(is_demo=True)
+        # The 100 down payment is deducted before taxes: the VAT is 14% of 900, not of 1000.
+        self.assertEqual(
+            [
+                (line['itemCode'], line['salesTotal'], line['discount'], line['netTotal'], line['total'])
+                for line in eta_json['invoiceLines']
+            ],
+            [('1KGS1TEST', 1000.0, {'rate': 0.0, 'amount': 100.0}, 900.0, 1026.0)],
+        )
+        self.assertEqual(
+            {key: eta_json[key] for key in ('netAmount', 'taxTotals', 'extraDiscountAmount', 'totalAmount')},
+            {
+                'netAmount': 900.0,
+                'taxTotals': [{'taxType': 'T1', 'amount': 126.0}],
+                'extraDiscountAmount': 0.0,
+                'totalAmount': 1026.0,
+            },
+        )
+
+    def test_15_negative_quantity_and_price_sent_positive(self):
+        tax_14 = self.env.ref(f'account.{self.env.company.id}_eg_standard_sale_14')
+        invoice = self._create_invoice_eg(
+            partner_id=self.partner_a.id,
+            invoice_line_ids=[
+                {
+                    'product_id': self.product_a.id,
+                    'price_unit': -100.0,
+                    'quantity': -1.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+                    'tax_ids': [Command.set(tax_14.ids)],
+                },
+                {
+                    'product_id': self.product_b.id,
+                    'price_unit': -50.0,
+                    'quantity': -1.0,
+                    'discount': 100.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_cm').id,
+                    'tax_ids': [Command.set(tax_14.ids)],
+                },
+            ],
+        )
+        invoice.action_post()
+
+        eta_json = invoice._generate_l10n_eg_edi_json(is_demo=True)
+        self.assertEqual(
+            [
+                (
+                    line['quantity'],
+                    line['unitValue']['amountEGP'],
+                    line['salesTotal'],
+                    line['discount'],
+                    line['netTotal'],
+                    line['total'],
+                )
+                for line in eta_json['invoiceLines']
+            ],
+            [
+                (1.0, 100.0, 100.0, {'rate': 0.0, 'amount': 0.0}, 100.0, 114.0),
+                (1.0, 50.0, 50.0, {'rate': 100.0, 'amount': 50.0}, 0.0, 0.0),
+            ],
+        )
+
+    def test_16_returned_quantity_reduces_or_removes_line(self):
+        tax_14 = self.env.ref(f'account.{self.env.company.id}_eg_standard_sale_14')
+        invoice = self._create_invoice_eg(
+            partner_id=self.partner_a.id,
+            invoice_line_ids=[
+                {
+                    'product_id': self.product_a.id,
+                    'price_unit': 100.0,
+                    'quantity': 3.0,
+                    'discount': 10.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+                    'tax_ids': [Command.set(tax_14.ids)],
+                },
+                {
+                    'product_id': self.product_a.id,
+                    'price_unit': 100.0,
+                    'quantity': -1.0,
+                    'discount': 10.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+                    'tax_ids': [Command.set(tax_14.ids)],
+                },
+                {
+                    'product_id': self.product_b.id,
+                    'price_unit': 200.0,
+                    'quantity': 1.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_cm').id,
+                    'tax_ids': [Command.set(tax_14.ids)],
+                },
+                {
+                    'product_id': self.product_b.id,
+                    'price_unit': 200.0,
+                    'quantity': -1.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_cm').id,
+                    'tax_ids': [Command.set(tax_14.ids)],
+                },
+            ],
+        )
+        invoice.action_post()
+
+        eta_json = invoice._generate_l10n_eg_edi_json(is_demo=True)
+        self.assertEqual(
+            [
+                (
+                    line['itemCode'],
+                    line['quantity'],
+                    line['unitValue']['amountEGP'],
+                    line['salesTotal'],
+                    line['discount'],
+                    line['netTotal'],
+                    line['total'],
+                )
+                for line in eta_json['invoiceLines']
+            ],
+            [('1KGS1TEST', 2.0, 100.0, 200.0, {'rate': 10.0, 'amount': 20.0}, 180.0, 205.2)],
+        )
+        self.assertEqual(
+            {
+                key: eta_json[key]
+                for key in (
+                    'totalSalesAmount',
+                    'totalDiscountAmount',
+                    'netAmount',
+                    'taxTotals',
+                    'extraDiscountAmount',
+                    'totalAmount',
+                )
+            },
+            {
+                'totalSalesAmount': 200.0,
+                'totalDiscountAmount': 20.0,
+                'netAmount': 180.0,
+                'taxTotals': [{'taxType': 'T1', 'amount': 25.2}],
+                'extraDiscountAmount': 0.0,
+                'totalAmount': 205.2,
+            },
+        )
+
+    def test_17_final_invoice_switched_to_credit_note(self):
+        self.ensure_installed('sale')
+        self.env.user.group_ids += self.env.ref('sales_team.group_sale_salesman')
+
+        sale_order = self.env['sale.order'].create({  # noqa: OLS03001
+            'partner_id': self.partner_a.id,
+            'order_line': [
+                Command.create({
+                    'product_id': self.product_a.id,
+                    'price_unit': 1000.0,
+                    'product_uom_qty': 10.0,
+                    'tax_ids': [Command.set(self.env.ref(f'account.{self.env.company.id}_eg_standard_sale_14').ids)],
+                }),
+            ],
+        })
+        self.env['sale.order.discount'].create({  # noqa: OLS03001
+            'sale_order_id': sale_order.id,
+            'discount_type': 'so_discount',
+            'discount_percentage': 0.5,
+        }).action_apply_discount()
+        sale_order.action_confirm()
+        context = {
+            'active_model': 'sale.order',
+            'active_ids': sale_order.ids,
+            'active_id': sale_order.id,
+            'default_journal_id': self.company_data['default_journal_sale'].id,
+        }
+        downpayment = self.env['sale.advance.payment.inv'].with_context(context).create({  # noqa: OLS03001
+            'advance_payment_method': 'downpayment',
+            'percentage': 0.5,
+        })._create_invoices(sale_order)
+        downpayment.invoice_date = '2022-03-15'
+        downpayment.action_post()
+        # Invoice 3 of the 10 units: the down payment is then larger, so the final invoice becomes a credit note.
+        sale_order.order_line.filtered(lambda line: line.product_id == self.product_a).product_uom_qty = 3.0
+        final_wizard = self.env['sale.advance.payment.inv'].with_context(context).create({})  # noqa: OLS03001
+        credit_note = final_wizard._create_invoices(sale_order)
+        credit_note.invoice_date = '2022-03-15'
+        credit_note.action_post()
+        self.assertEqual(credit_note.move_type, 'out_refund')
+
+        # The sale discount line is positive on a credit note: it stays a line instead of being split as a discount.
+        eta_json = credit_note._generate_l10n_eg_edi_json(is_demo=True)
+        self.assertEqual(
+            [
+                (line['salesTotal'], line['discount'], line['netTotal'], line['total'])
+                for line in eta_json['invoiceLines']
+            ],
+            [
+                (5000.0, {'rate': 0.0, 'amount': 2000.0}, 3000.0, 3420.0),
+                (2500.0, {'rate': 0.0, 'amount': 1000.0}, 1500.0, 1710.0),
+            ],
+        )
+        self.assertEqual(
+            {key: eta_json[key] for key in ('netAmount', 'taxTotals', 'extraDiscountAmount', 'totalAmount')},
+            {
+                'netAmount': 4500.0,
+                'taxTotals': [{'taxType': 'T1', 'amount': 630.0}],
+                'extraDiscountAmount': 0.0,
+                'totalAmount': 5130.0,
+            },
+        )
+        # The down payment line has no product, so Odoo blocks the sending instead of ETA rejecting it.
+        self.assertIn('eg_eta_edi_lines_without_product', self.create_send_and_print(credit_note, default=True).alerts)
+
+    def test_18_negative_line_exceeding_its_product(self):
+        tax_14 = self.env.ref(f'account.{self.env.company.id}_eg_standard_sale_14')
+        invoice = self._create_invoice_eg(
+            partner_id=self.partner_a.id,
+            invoice_line_ids=[
+                {
+                    'product_id': self.product_a.id,
+                    'price_unit': 100.0,
+                    'quantity': 1.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+                    'tax_ids': [Command.set(tax_14.ids)],
+                },
+                {
+                    'product_id': self.product_a.id,
+                    'price_unit': -150.0,
+                    'quantity': 1.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+                    'tax_ids': [Command.set(tax_14.ids)],
+                },
+                {
+                    'product_id': self.product_b.id,
+                    'price_unit': 200.0,
+                    'quantity': 1.0,
+                    'discount': 50.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_cm').id,
+                    'tax_ids': [Command.set(tax_14.ids)],
+                },
+            ],
+        )
+        invoice.action_post()
+
+        # The -150 is more than its product_a line: it is split over every 14% line, rate 0 despite the 50% discount.
+        eta_json = invoice._generate_l10n_eg_edi_json(is_demo=True)
+        self.assertEqual(
+            [
+                (line['itemCode'], line['salesTotal'], line['discount'], line['netTotal'], line['total'])
+                for line in eta_json['invoiceLines']
+            ],
+            [
+                ('1KGS1TEST', 100.0, {'rate': 0.0, 'amount': 75.0}, 25.0, 28.5),
+                ('EG-EGS-TEST', 200.0, {'rate': 0.0, 'amount': 175.0}, 25.0, 28.5),
+            ],
+        )
+        self.assertEqual(
+            {key: eta_json[key] for key in ('netAmount', 'taxTotals', 'extraDiscountAmount', 'totalAmount')},
+            {
+                'netAmount': 50.0,
+                'taxTotals': [{'taxType': 'T1', 'amount': 7.0}],
+                'extraDiscountAmount': 0.0,
+                'totalAmount': 57.0,
+            },
+        )
+
+    def test_19_return_larger_than_its_line(self):
+        tax_14 = self.env.ref(f'account.{self.env.company.id}_eg_standard_sale_14')
+        invoice = self._create_invoice_eg(
+            partner_id=self.partner_a.id,
+            invoice_line_ids=[
+                {
+                    'product_id': self.product_a.id,
+                    'price_unit': 100.0,
+                    'quantity': 3.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+                    'tax_ids': [Command.set(tax_14.ids)],
+                },
+                {
+                    'product_id': self.product_a.id,
+                    'price_unit': 100.0,
+                    'quantity': -5.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+                    'tax_ids': [Command.set(tax_14.ids)],
+                },
+                {
+                    'product_id': self.product_b.id,
+                    'price_unit': 1000.0,
+                    'quantity': 1.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_cm').id,
+                    'tax_ids': [Command.set(tax_14.ids)],
+                },
+            ],
+        )
+        invoice.action_post()
+
+        # The 2 units returned beyond the 3 sold are split as a discount on product_b.
+        eta_json = invoice._generate_l10n_eg_edi_json(is_demo=True)
+        self.assertEqual(
+            [
+                (line['itemCode'], line['salesTotal'], line['discount'], line['netTotal'], line['total'])
+                for line in eta_json['invoiceLines']
+            ],
+            [('EG-EGS-TEST', 1000.0, {'rate': 0.0, 'amount': 200.0}, 800.0, 912.0)],
+        )
+        self.assertEqual(
+            {key: eta_json[key] for key in ('netAmount', 'taxTotals', 'extraDiscountAmount', 'totalAmount')},
+            {
+                'netAmount': 800.0,
+                'taxTotals': [{'taxType': 'T1', 'amount': 112.0}],
+                'extraDiscountAmount': 0.0,
+                'totalAmount': 912.0,
+            },
+        )
+
+    def test_20_negative_line_left_over_with_taxes_blocked(self):
+        tax_14 = self.env.ref(f'account.{self.env.company.id}_eg_standard_sale_14')
+        tax_exempt = self.env.ref(f'account.{self.env.company.id}_eg_exempt_sale')
+        invoice = self._create_invoice_eg(
+            partner_id=self.partner_a.id,
+            invoice_line_ids=[
+                {
+                    'product_id': self.product_a.id,
+                    'price_unit': 200.0,
+                    'quantity': 1.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+                    'tax_ids': [Command.set(tax_exempt.ids)],
+                },
+                {
+                    'product_id': self.product_b.id,
+                    'price_unit': -50.0,
+                    'quantity': 1.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_cm').id,
+                    'tax_ids': [Command.set(tax_14.ids)],
+                },
+            ],
+        )
+        invoice.action_post()
+
+        # No line carries the 14% of the -50: in extraDiscountAmount, its -7 of VAT would not reach ETA.
+        self.assertIn('eg_eta_edi_negative_lines_with_taxes', self.create_send_and_print(invoice, default=True).alerts)
+
+    def test_21_export_weight_follows_sent_quantity(self):
+        tax_exempt = self.env.ref(f'account.{self.env.company.id}_eg_exempt_sale')
+        product_without_weight = self.env['product.product'].create({
+            'name': 'product_without_weight',
+            'type': 'consu',
+            'weight': 0.0,
+        })
+        invoice = self._create_invoice_eg(
+            partner_id=self.partner_b.id,
+            invoice_line_ids=[
+                {
+                    'product_id': self.product_a.id,
+                    'price_unit': 100.0,
+                    'quantity': 3.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+                    'tax_ids': [Command.set(tax_exempt.ids)],
+                },
+                {
+                    'product_id': self.product_a.id,
+                    'price_unit': 100.0,
+                    'quantity': -1.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+                    'tax_ids': [Command.set(tax_exempt.ids)],
+                },
+                {
+                    'product_id': self.product_b.id,
+                    'price_unit': -50.0,
+                    'quantity': -1.0,
+                    'product_uom_id': self.env.ref('uom.product_uom_cm').id,
+                    'tax_ids': [Command.set(tax_exempt.ids)],
+                },
+                {
+                    'product_id': product_without_weight.id,
+                    'price_unit': -10.0,
+                    'quantity': 1.0,
+                    'tax_ids': [Command.set(tax_exempt.ids)],
+                },
+            ],
+        )
+        invoice.action_post()
+
+        eta_json = invoice._generate_l10n_eg_edi_json(is_demo=True)
+        self.assertEqual(
+            [(line['itemCode'], line['quantity'], line['weightQuantity']) for line in eta_json['invoiceLines']],
+            [('1KGS1TEST', 2.0, 0.2), ('EG-EGS-TEST', 1.0, 0.1)],
+        )
+        # The negative line is deducted from the others, not declared: its product needs no weight.
+        alerts = self.create_send_and_print(invoice, default=True).alerts
+        self.assertNotIn('eg_eta_edi_export_products_with_invalid_weight', alerts)

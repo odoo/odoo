@@ -11,7 +11,7 @@ ACCOUNT_DOCUMENT_LAYOUT_COMPANY_FIELDS = {
     'primary_color',
     'secondary_color',
     'report_tables_id',
-    'qr_code',
+    'display_qr_code',
     'vat',
 }
 
@@ -20,11 +20,12 @@ class BaseDocumentLayout(models.TransientModel):
     _inherit = 'base.document.layout'
 
     from_invoice = fields.Boolean()
-    qr_code = fields.Boolean(related='company_id.qr_code', readonly=False)
+    display_qr_code = fields.Boolean(related='company_id.display_qr_code', readonly=False)
     vat = fields.Char(related='company_id.vat', readonly=False,)
     account_number = fields.Char(compute='_compute_account_number', inverse='_inverse_account_number',)
     country_code = fields.Char(related="company_id.account_fiscal_country_id.code")
     can_configure_later = fields.Boolean(compute='_compute_can_configure_later')
+    account_fiscal_country_id = fields.Many2one(related="company_id.account_fiscal_country_id", readonly=True)
 
     def _check_company_access(self, companies):
         allowed_company_ids = self.env.companies.ids
@@ -91,7 +92,7 @@ class BaseDocumentLayout(models.TransientModel):
             'account.report_invoice_wizard_iframe'
         ]:
             res.update({
-                'qr_code': self.qr_code,
+                'qr_code': self.display_qr_code,
                 'account_number': self.account_number,
             })
 
@@ -111,15 +112,14 @@ class BaseDocumentLayout(models.TransientModel):
             else:
                 record.account_number = ''
 
-    @api.depends('qr_code', 'account_number')
+    @api.depends('display_qr_code', 'account_number')
     def _compute_preview(self):
         # EXTENDS 'web' - Re-trigger preview rendering when invoice-specific fields change.
 
         # Safely route any non-account wizards to the base method.
-        non_account_wizards = self.filtered(lambda w: not w._is_account_layout_configurator())
+        non_account_wizards, account_wizards = self.partitioned(lambda w: not w._is_account_layout_configurator())
         super(BaseDocumentLayout, non_account_wizards)._compute_preview()
 
-        account_wizards = self - non_account_wizards
         if not account_wizards:
             return
 

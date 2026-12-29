@@ -1,48 +1,43 @@
-import { expect, test } from "@odoo/hoot";
-import { click, press, waitFor, waitForNone, queryOne } from "@odoo/hoot-dom";
-import { animationFrame } from "@odoo/hoot-mock";
+import { base64Img, setupEditor } from "@html_editor/../tests/_helpers/editor";
 import { cleanLinkArtifacts } from "@html_editor/../tests/_helpers/format";
 import { getContent, setContent, setSelection } from "@html_editor/../tests/_helpers/selection";
-import { base64Img, setupEditor } from "@html_editor/../tests/_helpers/editor";
-import { contains, onRpc, serverState, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { insertText } from "@html_editor/../tests/_helpers/user_actions";
+import { HtmlField } from "@html_editor/fields/html_field";
 import {
     click as mailClick,
     mailModels,
     openFormView,
     start,
 } from "@mail/../tests/mail_test_helpers";
-import { insertText } from "@html_editor/../tests/_helpers/user_actions";
-import { HtmlField } from "@html_editor/fields/html_field";
-import { browser } from "@web/core/browser/browser";
+import {
+    animationFrame,
+    click,
+    expect,
+    press,
+    queryOne,
+    test,
+    waitFor,
+    waitForNone,
+} from "@odoo/hoot";
+import { queryAllTexts } from "@odoo/hoot-dom";
+import { contains, getService, onRpc, serverState } from "@web/../tests/web_test_helpers";
+import { location } from "@web/core/browser/browser";
+import { patch } from "@web/core/utils/patch";
 import {
     defineWebsiteModels,
     setupWebsiteBuilder,
 } from "@website/../tests/builder/website_helpers";
+import { mockSuggestedLinks } from "@website/../tests/helpers";
 
 defineWebsiteModels();
+
+const RECENTLY_USED_URL_KEY = "website.recently_used_url.1";
 
 test("autocomplete should shown and able to edit the link", async () => {
     onRpc("/website/get_suggested_links", () => {
         expect.step("/website/get_suggested_links");
         return {
-            matching_pages: [
-                {
-                    value: "/contactus",
-                    label: "/contactus (Contact Us)",
-                },
-            ],
-            others: [
-                {
-                    title: "Apps url",
-                    values: [
-                        {
-                            value: "/contactus",
-                            icon: "/website/static/description/icon.png",
-                            label: "/contactus (Contact Us)",
-                        },
-                    ],
-                },
-            ],
+            links: [{ value: "/contactus", label: "/contactus (Contact Us)" }],
         };
     });
     onRpc("/contactus", () => ({}));
@@ -64,8 +59,8 @@ test("autocomplete should shown and able to edit the link", async () => {
     await waitFor(".o-autocomplete--dropdown-menu", { timeout: 3000 });
     expect.verifySteps(["/website/get_suggested_links"]);
 
-    expect(".ui-autocomplete-category").toHaveCount(1);
-    expect(".o-autocomplete--dropdown-item img").toHaveCount(1);
+    // The suggestions are a flat list of URLs, without category titles.
+    expect(queryAllTexts(".o-autocomplete--dropdown-item")).toEqual(["/contactus (Contact Us)"]);
 
     await click(".o-autocomplete--dropdown-item:first");
     // Should update preview with selected item.
@@ -95,24 +90,7 @@ test("autocomplete suggestions for image links don’t update preview until appl
     onRpc("/website/get_suggested_links", () => {
         expect.step("/website/get_suggested_links");
         return {
-            matching_pages: [
-                {
-                    value: "/contactus",
-                    label: "/contactus (Contact Us)",
-                },
-            ],
-            others: [
-                {
-                    title: "Apps url",
-                    values: [
-                        {
-                            value: "/contactus",
-                            icon: "/website/static/description/icon.png",
-                            label: "/contactus (Contact Us)",
-                        },
-                    ],
-                },
-            ],
+            links: [{ value: "/contactus", label: "/contactus (Contact Us)" }],
         };
     });
     onRpc("/contactus", () => ({}));
@@ -136,8 +114,8 @@ test("autocomplete suggestions for image links don’t update preview until appl
     await waitFor(".o-autocomplete--dropdown-menu", { timeout: 3000 });
     expect.verifySteps(["/website/get_suggested_links"]);
 
-    expect(".ui-autocomplete-category").toHaveCount(1);
-    expect(".o-autocomplete--dropdown-item img").toHaveCount(1);
+    // The suggestions are a flat list of URLs, without category titles.
+    expect(queryAllTexts(".o-autocomplete--dropdown-item")).toEqual(["/contactus (Contact Us)"]);
 
     await click(".o-autocomplete--dropdown-item:first");
     // selecting suggestion shouldn’t change image link preview.
@@ -155,7 +133,7 @@ test("LinkPopover opens in full composer", async () => {
             <field name="body" type="html" widget="html_composer_message"/>
         </form>`,
     };
-    patchWithCleanup(HtmlField.prototype, {
+    patch(HtmlField.prototype, {
         onEditorLoad(editor) {
             htmlEditor = editor;
             return super.onEditorLoad(...arguments);
@@ -165,10 +143,10 @@ test("LinkPopover opens in full composer", async () => {
     await openFormView("res.partner", serverState.partnerId);
     await mailClick("button", { text: "Log note" });
     await mailClick("button[title='Open Full Composer']");
-    await waitFor(".odoo-editor-editable");
+    await waitFor(".modal .odoo-editor-editable");
     htmlEditor.editable.focus();
     await insertText(htmlEditor, "test");
-    const node = queryOne(".odoo-editor-editable div");
+    const node = queryOne(".modal .odoo-editor-editable div");
     setSelection({ anchorNode: node, anchorOffset: 0, focusNode: node, focusOffset: 1 });
     await mailClick(".o-we-toolbar [data-icon='link']");
     await waitFor(".o-we-linkpopover");
@@ -177,7 +155,7 @@ test("LinkPopover opens in full composer", async () => {
 });
 
 test("link redirection should be prefixed for url of website pages only", async () => {
-    patchWithCleanup(browser, {
+    patch(window, {
         open(url) {
             expect.step("website page url prefixed");
             expect(url.pathname.startsWith("/@")).toBe(true);
@@ -218,16 +196,16 @@ test("link redirection should be prefixed for url of website pages only", async 
 });
 
 test("link redirection should not be prefixed when the current page is not a website page", async () => {
-    patchWithCleanup(browser, {
+    patch(window, {
         open(url) {
             expect.step("website page url prefixed");
             expect(url.pathname.startsWith("/@")).toBe(true);
         },
-        location: {
-            // simulating being on a non-website page (eg. backend) by using /odoo/ URL
-            href: browser.location.origin + "/odoo/contactus",
-            hostname: browser.location.hostname,
-        },
+    });
+    patch(location, {
+        // simulating being on a non-website page (eg. backend) by using /odoo/ URL
+        href: location.origin + "/odoo/contactus",
+        hostname: location.hostname,
     });
     onRpc("/html_editor/link_preview_internal", () => ({}));
     onRpc("/contactus", () => ({}));
@@ -377,4 +355,44 @@ test("should allow target _blank on custom button", async () => {
     await contains(".o_we_apply_link").click();
     const anchor = editor.editable.querySelector("a");
     expect(anchor).toHaveAttribute("target", "_blank");
+});
+
+test("the applied URL is suggested on top when the user has not typed anything", async () => {
+    mockSuggestedLinks({
+        matching_pages: [{ value: "/aboutus", label: "/aboutus (About us)" }],
+        last_modified_pages: [{ value: "/", label: "/ (Home)" }],
+        app_urls: [{ value: "/contactus", label: "/contactus (Contact Us)" }],
+    });
+    onRpc("/contactus", () => ({}));
+    onRpc("/html_editor/link_preview_internal", () => ({}));
+
+    localStorage.setItem(RECENTLY_USED_URL_KEY, "/previous");
+    await setupEditor('<p>this is a <a href="http://test.com/">li[]nk</a></p>');
+    patch(getService("website"), {
+        get currentWebsite() {
+            return { id: 1 };
+        },
+    });
+    await waitFor(".o-we-linkpopover");
+
+    // Select an URL from the suggestions: it is only remembered once applied.
+    await click(".o_we_edit_link");
+    await contains(".o-autocomplete--input").edit("/", { confirm: false });
+    await waitFor(".o-autocomplete--dropdown-menu");
+    await click(".o-autocomplete--dropdown-item:contains('/contactus')");
+    expect(localStorage.getItem(RECENTLY_USED_URL_KEY)).toBe("/previous");
+    await contains(".o_we_apply_link").click();
+    expect(localStorage.getItem(RECENTLY_USED_URL_KEY)).toBe("/contactus");
+
+    await waitForNone(".o-autocomplete--dropdown-menu");
+    await waitFor(".o_we_edit_link");
+    await click(".o_we_edit_link");
+    await contains(".o-autocomplete--input").edit("/", { confirm: false });
+    await waitFor(".o-autocomplete--dropdown-menu");
+
+    expect(queryAllTexts(".o-autocomplete--dropdown-item")).toEqual([
+        "/contactus (Contact Us)",
+        "/ (Home)",
+        "/aboutus (About us)",
+    ]);
 });

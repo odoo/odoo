@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import json
 import logging
 import math
 import os
@@ -12,7 +13,7 @@ import time
 from bisect import bisect_right, insort
 from collections import defaultdict
 from enum import Enum
-from itertools import chain
+from itertools import chain, count
 from operator import itemgetter
 from typing import TYPE_CHECKING
 from weakref import WeakValueDictionary
@@ -26,9 +27,8 @@ from odoo.service.server import CommonServer
 from odoo.tools import config
 
 from .session_helpers import check_sessions
-from .tools import orjson
 from .tools.misc import acquire_cursor, tuplify
-from .tools.notifications import fetch_bus_notifications
+from .tools.notifications import fetch_bus_notification_batches
 from .websocket_protocol import CloseCode, ConnectionState, InvalidStateException, Opcode
 
 if TYPE_CHECKING:
@@ -45,8 +45,11 @@ _logger = logging.getLogger(__name__)
 # DISPATCH FLOW
 #
 #    +--------------+      +---------------------------+        +----------------------+
-#    |    NOTIFY    | ---> |      BUS DISPATCHER       | <------| SUBSCRIBE (catch-up) |
-#    +--------------+      +-------------+-------------+        +----------------------+
+#    |    NOTIFY    | ---> |                           | <------| SUBSCRIBE (catch-up) |
+#    +--------------+      |      BUS DISPATCHER       |        +----------------------+
+#                          |                           |        +----------------------+
+#                          |                           | <------|  LISTENER (RE)START  |
+#                          +-------------+-------------+        +----------------------+
 #                                        |
 #                        +---------------+---------------+
 #                        |               |               |
@@ -70,9 +73,9 @@ _logger = logging.getLogger(__name__)
 #   |      |   SET IN_FLIGHT, snapshot waiting room.     |
 #   |      | - Kill invalid sessions.                    |
 #   |      | - Fetch notifications (including catch-up   |
-#   |      |   for the waiting room).                    |
-#   |      | - Dispatch to subscribers and to the        |
-#   |      |   waiting room.                             |
+#   |      |   for the waiting room), batch by batch.    |
+#   |      | - Dispatch each batch to subscribers and to |
+#   |      |   the waiting room.                         |
 #   |      | - Promote waiting room to full subscribers. |
 #   |      +----+------------------------------+---------+
 #   |           |                              |
@@ -97,6 +100,8 @@ ERROR_RETRY_JITTER = 10
 # How long (in seconds) the listener blocks waiting for a NOTIFY or a worker blocks
 # waiting for the queue.
 POLL_TIMEOUT = 50
+# Counts the frames sent by the dispatcher, across all topics.
+_send_count = count(1)
 
 
 class DispatchState(Enum):
@@ -206,13 +211,17 @@ class ChannelTopic:
         ``websockets``."""
         if not notifications:
             return
-        payload = orjson.dumps(notifications)
+        payload = json.dumps(notifications, separators=(",", ":")).encode()
         for websocket in websockets:
             try:  # noqa: SIM105
                 websocket.send(payload, Opcode.TEXT)
             except InvalidStateException:
                 # Closed in the meantime: the state was changed to `CLOSING/CLOSED`.
                 pass
+            if next(_send_count) % 1000 == 0:
+                # Sending does not yield: let the websockets send their frames before
+                # the next ones, so a big dispatch does not block the event loop.
+                time.sleep(0)
 
     def dispatch_notifications(self, notifications: list):
         """Dispatch notifications to subscribers and update the notification history.
@@ -322,6 +331,8 @@ class BusDispatcher(threading.Thread):
         ):
             cr.execute("listen imbus")
             cr.commit()
+            # Queue after the commit: a NOTIFY sent before it may be lost.
+            self._notify_all_topics()
             conn = cr._cnx
             sel.register(conn, selectors.EVENT_READ)
             while not stop_event.is_set():
@@ -330,25 +341,21 @@ class BusDispatcher(threading.Thread):
                 conn.poll()
                 channels_by_dbname = defaultdict(list)
                 while conn.notifies:
-                    for channel in orjson.loads(conn.notifies.pop().payload):
-                        try:  # noqa: SIM105
-                            channels_by_dbname[channel[0]].append(tuplify(channel))
-                        except (IndexError, TypeError):
-                            pass  # Protect against malformed channels.
+                    payload = conn.notifies.pop().payload
+                    try:
+                        for channel in json.loads(payload):
+                            channel = tuplify(channel)
+                            hash(channel)  # used as a key of _topic_by_channel
+                            channels_by_dbname[channel[0]].append(channel)
+                    except (ValueError, LookupError, TypeError):
+                        _logger.warning("Bus._listener_loop ignored malformed imbus payload: %r", payload)
                 for dbname, channels in channels_by_dbname.items():
                     with self._lock_for_db(dbname):
                         for channel in channels:
                             topic = self._topic_by_channel.get(channel)
                             if topic is None:
                                 continue
-                            if topic._state is DispatchState.IDLE:
-                                self._queue_topic(topic)
-                            elif topic._state is DispatchState.IN_FLIGHT:
-                                # Do not enqueue directly, otherwise two workers could
-                                # race to fetch the same topic and order/unicity wouldn't
-                                # be guaranteed.
-                                topic._state = DispatchState.DIRTY
-                            # DIRTY and QUEUED: stay in that state.
+                            self._notify_topic(topic)
 
     def run(self):
         self._run_with_retry(self._listener_loop, "Bus._listener_loop")
@@ -368,8 +375,10 @@ class BusDispatcher(threading.Thread):
             try:
                 with acquire_cursor(dbname) as cr:
                     self._kick_invalid_sessions(cr, topics)
-                    notifications_by_channel = self._fetch(cr, topics)
-                self._dispatch(topics, notifications_by_channel)
+                    # Dispatch each batch before the next fetch to avoid pulling all the
+                    # notifications into memory.
+                    for notifications_by_channel, _ in self._fetch(cr, topics):
+                        self._dispatch(topics, notifications_by_channel)
                 success = True
             except psycopg2.Error:
                 # Temporary database failure: retry quickly instead of falling back to the
@@ -417,10 +426,7 @@ class BusDispatcher(threading.Thread):
                 # Not yet a full subscriber nor in the waiting room: put in the waiting
                 # room for catch-up.
                 topic._waiting_room[websocket] = last_fetched_id
-                if topic._state is DispatchState.IDLE:
-                    self._queue_topic(topic)
-                elif topic._state is DispatchState.IN_FLIGHT:
-                    topic._state = DispatchState.DIRTY
+                self._notify_topic(topic)
             for topic in current_topics:
                 if topic in next_topics:
                     continue
@@ -444,6 +450,30 @@ class BusDispatcher(threading.Thread):
                 lock = threading.Lock()
                 self._lock_by_dbname[dbname] = lock
             return lock
+
+    def _notify_topic(self, topic: ChannelTopic):
+        # Must be called with the dbname's lock held.
+        if topic._state is DispatchState.IDLE:
+            self._queue_topic(topic)
+        elif topic._state is DispatchState.IN_FLIGHT:
+            # Do not enqueue directly, otherwise two workers could race to fetch the
+            # same topic and order/unicity wouldn't be guaranteed.
+            topic._state = DispatchState.DIRTY
+        # DIRTY and QUEUED: stay in that state.
+
+    def _notify_all_topics(self):
+        """Notify every topic, as a NOTIFY would, to catch up what was committed while
+        the listener was not listening."""
+        channels_by_dbname = defaultdict(list)
+        for channel in list(self._topic_by_channel):
+            channels_by_dbname[channel[0]].append(channel)
+        for dbname, channels in channels_by_dbname.items():
+            with self._lock_for_db(dbname):
+                for channel in channels:
+                    # The topic may have been dropped since the channels were listed above.
+                    topic = self._topic_by_channel.get(channel)
+                    if topic is not None:
+                        self._notify_topic(topic)
 
     def _queue_topic(self, topic: ChannelTopic):
         # Must be called with the dbname's lock held.
@@ -522,7 +552,8 @@ class BusDispatcher(threading.Thread):
                     self._queue_topic(topic)
 
     def _fetch(self, cr, topics: set[ChannelTopic] | frozenset[ChannelTopic]):
-        """Fetch pending notifications for the given topics, grouped by channel."""
+        """Fetch pending notifications for the given topics, one batch at a time. See
+        :func:`fetch_bus_notification_batches`."""
         channels_by_last_fetched_id = defaultdict(list)
         excluded_ids = set()
         for topic in topics:
@@ -535,7 +566,7 @@ class BusDispatcher(threading.Thread):
                 last_fetched_id = topic._last_fetched_id
                 excluded_ids.update(topic.excluded_ids)
             channels_by_last_fetched_id[last_fetched_id].append(topic._channel)
-        return fetch_bus_notifications(cr, channels_by_last_fetched_id, excluded_ids)
+        return fetch_bus_notification_batches(cr, channels_by_last_fetched_id, excluded_ids)
 
     def _dispatch(
         self,

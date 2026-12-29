@@ -6,19 +6,31 @@ import { debounce } from "@web/core/utils/timing";
 import IndexedDB from "../models/utils/indexed_db";
 import { DataServiceOptions } from "../models/data_service_options";
 import { getOnNotified, uuidv4 } from "@point_of_sale/utils";
-import { ConnectionLostError, rpc, RPCError } from "@web/core/network/rpc";
+import {
+    ConnectionLostError,
+    ConnectionAbortedError,
+    rpc,
+    rpcBus,
+    RPCError,
+} from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import DeviceIdentifierSequence from "../utils/devices_identifier_sequence";
 import { logPosMessage } from "../utils/pretty_console_log";
-import { deserializeDateTime } from "@web/core/l10n/dates";
 import { registerPythonTemplate } from "../utils/convert_python_template";
 import { Base, createRelatedModels } from "@point_of_sale/app/models/related_models";
 import { registry } from "@web/core/registry";
 import { services } from "@web/core/services";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 
 const { DateTime } = luxon;
 const CONSOLE_COLOR = "#28ffeb";
+// Requests that can be safely aborted and replayed: read-only ones and
+// idempotent calls (sync_from_ui matches existing orders by uuid).
+const HEARTBEAT_INTERVAL = 10000;
+const HEARTBEAT_RETRY_INTERVAL = 3000;
+const HEARTBEAT_TIMEOUT = 10000;
+const HEARTBEAT_MAX_FAILED_ATTEMPTS = 3;
 
 export class PosDataPlugin extends Plugin {
     // Must stay above LocalizationPlugin (10) since loading records needs translations.
@@ -27,6 +39,7 @@ export class PosDataPlugin extends Plugin {
     debugMode = usePlugin(DebugModePlugin);
     bus = usePlugin(BusPlugin);
     orm = usePlugin(ORM);
+    notification = usePlugin(NotificationPlugin);
     syncInProgress = signal(false);
     dataLoadedFromCache = signal(false);
     localUnsyncedPaidOrderUuids = signal.Set(new Set()); // UUIDs of paid orders written to IndexedDB but not yet confirmed synced to the server.
@@ -41,6 +54,13 @@ export class PosDataPlugin extends Plugin {
         this.relations = [];
         this.channels = [];
         this.records = {};
+        this.connectivity = {
+            failedAttempts: 0,
+            requestLostAt: 0,
+            promises: new Map(),
+            current: null,
+            timeout: null,
+        };
 
         this.mutex = markRaw(new Mutex());
         this.indexedDBMutex = markRaw(new Mutex());
@@ -51,20 +71,20 @@ export class PosDataPlugin extends Plugin {
         );
 
         this.initializeWebsocket();
-        useListener(window, "offline", () => this.checkConnectivity());
-        useListener(window, "online", () => this.checkConnectivity());
         this.bus.addEventListener("BUS:CONNECT", this.reconnectWebSocket.bind(this));
+        useListener(window, "offline", () => this.goOffline());
+        useListener(window, "online", () => this.heartbeat());
+        useListener(rpcBus, "RPC:RESPONSE", (ev) => this.onRpcResponse(ev.detail));
 
         onWillStart(async () => this._onWillStart());
     }
 
     async _onWillStart() {
-        if (!navigator.onLine) {
-            await this.checkConnectivity();
-        }
-
+        // No heartbeat before loading: a slow ping would load stale data from IndexedDB.
+        // An unreachable server makes load_data fail fast and fallback on local data.
         await this.initializeDeviceIdentifier();
         await this.initializeDataRelation();
+        this.heartbeat();
     }
 
     async initializeDeviceIdentifier() {
@@ -72,35 +92,114 @@ export class PosDataPlugin extends Plugin {
         await this.device.initialize();
     }
 
-    async checkConnectivity() {
-        try {
-            clearTimeout(this.checkConnectivityTimeout);
-            this.checkConnectivityTimeout = null;
-            // Runbot tests will soon be run in dockers with no access to the outside world,
-            // so all their interfaces will be disconnected. The problem is that the browser
-            // considers itself offline when no interface is connected. However, in this case,
-            // if the Odoo server is still accessible.
-            //
-            // This method also makes it possible to run local tests when no connection is
-            // available and an Odoo server is running locally.
-            //
-            // A ping is required to verify that the connection to the server is not possible.
-            this.network.offline = false;
-            this.network.warningTriggered = false;
+    scheduleHeartbeat() {
+        clearTimeout(this.connectivity.timeout);
+        const probablyOffline =
+            this.connectivity.failedAttempts ||
+            this.network.offline ||
+            this.connectivity.requestLostAt;
+        const delay = probablyOffline ? HEARTBEAT_RETRY_INTERVAL : HEARTBEAT_INTERVAL;
+        this.connectivity.timeout = setTimeout(() => this.heartbeat(), delay);
+    }
 
-            await rpc("/pos/ping");
-            await this.syncData();
-            window.dispatchEvent(new CustomEvent("pos-network-online"));
-        } catch (error) {
-            if (error instanceof ConnectionLostError) {
-                this.network.offline = true;
-                if (navigator.onLine) {
-                    this.checkConnectivityTimeout = setTimeout(
-                        () => this.checkConnectivity(),
-                        2000
-                    );
-                }
+    onRpcResponse({ error }) {
+        if (error instanceof ConnectionAbortedError) {
+            return;
+        }
+        if (error instanceof ConnectionLostError) {
+            this.connectivity.requestLostAt ||= Date.now();
+            if (!this.connectivity.failedAttempts) {
+                this.heartbeat();
             }
+        } else if (
+            this.network.offline ||
+            (this.connectivity.requestLostAt &&
+                Date.now() - this.connectivity.requestLostAt >= HEARTBEAT_RETRY_INTERVAL)
+        ) {
+            this.heartbeat();
+        } else {
+            this.connectivity.failedAttempts = 0;
+            this.scheduleHeartbeat();
+        }
+    }
+
+    goOffline() {
+        this.network.offline = true;
+        for (const promise of this.connectivity.promises.values()) {
+            promise?.abort?.();
+        }
+        this.connectivity.promises.clear();
+    }
+
+    /**
+     * The browser will be considered as offline after 3 failed heartbeat attempts.
+     * After 1 successful heartbeat, the browser will be considered online again.
+     */
+    async heartbeat() {
+        if (this.connectivity.current) {
+            return;
+        }
+
+        clearTimeout(this.connectivity.timeout);
+        this.connectivity.current = rpc("/pos/ping", {}, { silent: true });
+        const timer = setTimeout(() => this.connectivity.current.abort(), HEARTBEAT_TIMEOUT);
+        let reachable = true;
+
+        try {
+            await this.connectivity.current;
+        } catch (error) {
+            // Any other error means the server answered, so it is reachable
+            reachable = !(
+                error instanceof ConnectionLostError || error instanceof ConnectionAbortedError
+            );
+        } finally {
+            clearTimeout(timer);
+            this.connectivity.current = null;
+        }
+
+        if (!reachable) {
+            this.connectivity.failedAttempts += 1;
+            if (
+                this.connectivity.failedAttempts >= HEARTBEAT_MAX_FAILED_ATTEMPTS &&
+                !this.network.offline
+            ) {
+                this.goOffline();
+            }
+            this.scheduleHeartbeat();
+            return;
+        }
+
+        this.connectivity.failedAttempts = 0;
+        this.network.warningTriggered = false;
+
+        // Back online detection is based on whether the network was previously offline
+        // or a request was lost a while ago.
+        // Its used to know when dispatching the "pos-network-online" event.
+        const { requestLostAt } = this.connectivity;
+        const backOnline =
+            this.network.offline ||
+            (requestLostAt && Date.now() - requestLostAt >= HEARTBEAT_RETRY_INTERVAL);
+        this.network.offline = false;
+        if (backOnline) {
+            this.connectivity.requestLostAt = 0;
+        }
+        this.scheduleHeartbeat();
+
+        // Listeners expect offline operations to be replayed before being notified
+        try {
+            await this.syncData();
+        } catch (error) {
+            logPosMessage(
+                "DataService",
+                "heartbeat",
+                "Failed to replay offline operations",
+                CONSOLE_COLOR,
+                [error]
+            );
+        }
+
+        if (backOnline) {
+            window.dispatchEvent(new CustomEvent("pos-network-online"));
         }
     }
 
@@ -110,19 +209,6 @@ export class PosDataPlugin extends Plugin {
 
     reconnectWebSocket() {
         this.initializeWebsocket();
-        const channels = [...this.channels];
-        this.channels = [];
-        while (channels.length) {
-            const channel = channels.pop();
-            this.connectWebSocket(channel.channel, channel.method);
-
-            logPosMessage(
-                "DataService",
-                "reconnectWebSocket",
-                `Reconnecting to channe ${channel.channel}`,
-                CONSOLE_COLOR
-            );
-        }
     }
 
     connectWebSocket(channel, method) {
@@ -147,7 +233,25 @@ export class PosDataPlugin extends Plugin {
         return await this.indexedDB.delete(model, ids);
     }
 
+    requestPersistentStorage() {
+        // Ask the browser to exempt this origin's storage (incl. indexedDB) from
+        // automatic eviction under disk pressure. Best-effort: the browser may
+        // deny (or prompt, on Firefox), so don't await it in the startup path.
+        if (navigator.storage?.persist) {
+            navigator.storage.persisted().then(async (persisted) => {
+                const granted = persisted || (await navigator.storage.persist());
+                logPosMessage(
+                    "DataService",
+                    "requestPersistentStorage",
+                    `Persistent storage ${granted ? "granted" : "denied by the browser"}`,
+                    CONSOLE_COLOR
+                );
+            });
+        }
+    }
+
     async initIndexedDB(relations) {
+        this.requestPersistentStorage();
         // This method initializes indexedDB with all models loaded into the PoS. The default key is ID.
         // But some models have another key configured in data_service_options.js. These models are
         // generally those that can be created in the frontend.
@@ -158,6 +262,11 @@ export class PosDataPlugin extends Plugin {
             const key = this.opts.databaseTable[model]?.key || "id";
             return [key, model];
         });
+
+        // Ensure previous connection is closed to avoid blocking silently
+        if (this.indexedDB?.db) {
+            this.indexedDB.db.close();
+        }
 
         return new Promise((resolve) => {
             this.indexedDB = new IndexedDB(this.databaseName, false, models, resolve, this.dialog);
@@ -183,20 +292,17 @@ export class PosDataPlugin extends Plugin {
 
         for (const [model, params] of modelsParams) {
             if (!params.getRecordsBasedOnLines) {
-                const data = this.models[model].getAll();
-                const recordsToPut = data.filter((record) => !params.condition(record));
+                const records = this.models[model].getAll();
+                const recordsToPut = records.filter((record) => !params.condition(record));
 
                 if (model === "pos.order.line") {
                     orderlinesToKeep = recordsToPut;
                 }
 
-                data[model] = recordsToPut;
+                data[model] = recordsToPut.map((r) => r.serializeForIndexedDB());
 
                 if (recordsToPut.length) {
-                    await this.indexedDB.create(
-                        model,
-                        recordsToPut.map((r) => r.serializeForIndexedDB())
-                    );
+                    await this.indexedDB.create(model, data[model]);
                     dataToKeep[model] = recordsToPut.map((r) => r[params.key]);
                 }
             }
@@ -211,12 +317,9 @@ export class PosDataPlugin extends Plugin {
                         ...new Map(recordsToPut.map((r) => [r[params.key], r])).values(),
                     ];
 
-                    data[model] = uniqueRecords;
+                    data[model] = uniqueRecords.map((r) => r.serializeForIndexedDB());
 
-                    await this.indexedDB.create(
-                        model,
-                        uniqueRecords.map((r) => r.serializeForIndexedDB())
-                    );
+                    await this.indexedDB.create(model, data[model]);
                     dataToKeep[model] = uniqueRecords.map((r) => r[params.key]);
                 }
             }
@@ -354,21 +457,30 @@ export class PosDataPlugin extends Plugin {
         return results;
     }
 
-    async getCachedServerIdsFromIndexedDB(models = []) {
-        const allModels = this.indexedDB.dbStores.map((store) => store[1]);
-        const modelsToIgnore = allModels.filter((model) => !models.includes(model));
-        const data = await this.indexedDB.readAllExceptStores(modelsToIgnore);
+    async getCachedServerIdsFromIndexedDB(models = [], cachedData = null) {
+        let data = cachedData;
+        if (!data) {
+            if (models.length) {
+                const allModels = this.indexedDB.dbStores.map((store) => store[1]);
+                const modelsToIgnore = allModels.filter((model) => !models.includes(model));
+                data = await this.indexedDB.readAllExceptStores(modelsToIgnore);
+            } else {
+                data = await this.indexedDB.readAll();
+            }
+        }
         const results = {};
 
         for (const name in data) {
+            if (models.length > 0 && !models.includes(name)) {
+                continue;
+            }
             results[name] = data[name].reduce((acc, item) => {
                 if (typeof item.id === "number") {
-                    // deserializeDateTime(item.write_date) is precise to the second,
-                    // we can divide by 1000 without losing precision.
-                    // Timestamp in Python is giving timestamp in seconds,
-                    // we will thus compare both in seconds.
-                    const date = deserializeDateTime(item.write_date).ts / 1000 || 0; // seconds since epoch
-                    acc[item.id] = date;
+                    // write_date is "YYYY-MM-DD HH:MM:SS" in UTC: make it ISO ("T" + "Z") so
+                    // Date.parse reads it as UTC without Luxon (too slow on every cached record).
+                    acc[item.id] = item.write_date
+                        ? Date.parse(item.write_date.replace(" ", "T") + "Z") / 1000
+                        : Date.now() / 1000;
                 }
                 return acc;
             }, {});
@@ -390,13 +502,8 @@ export class PosDataPlugin extends Plugin {
 
         for (const posModel of registry.category("pos_available_models").getAll()) {
             const pythonModel = posModel.pythonModel;
-            const extraFields = posModel.extraFields || {};
-
             modelClasses[pythonModel] = posModel;
-            relations[pythonModel] = {
-                ...relations[pythonModel],
-                ...extraFields,
-            };
+            relations[pythonModel] ??= {};
         }
 
         const { models, baseData } = createRelatedModels(relations, modelClasses, this.opts);
@@ -436,11 +543,14 @@ export class PosDataPlugin extends Plugin {
         try {
             if (!this.network.offline) {
                 if (this.indexedDB) {
-                    recordsWriteDate = await this.getCachedServerIdsFromIndexedDB();
+                    recordsWriteDate = await this.getCachedServerIdsFromIndexedDB(
+                        [],
+                        params ? localData : null
+                    );
                 }
 
+                // Include newly enabled models even when they are absent from the cache.
                 const testLocalData = {
-                    models: Object.keys(recordsWriteDate),
                     records: recordsWriteDate,
                     search_params: {},
                 };
@@ -449,7 +559,25 @@ export class PosDataPlugin extends Plugin {
                     testLocalData,
                 ]);
                 params = this.getFieldsAndRelations(data);
-                localStorage.setItem(key, JSON.stringify(params));
+                try {
+                    localStorage.setItem(key, JSON.stringify(params));
+                } catch (error) {
+                    logPosMessage(
+                        "DataService",
+                        "loadInitialData",
+                        "Unable to store the data parameters in the local storage",
+                        CONSOLE_COLOR,
+                        [error]
+                    );
+                    if (error?.name === "QuotaExceededError") {
+                        this.notification.add(
+                            _t(
+                                "The browser storage is full: new orders may not be created. Ask your administrator to free some space in this browser."
+                            ),
+                            { type: "warning", sticky: true }
+                        );
+                    }
+                }
                 await this.initIndexedDB(params);
                 this.dataLoadedFromCache.set(true);
             }
@@ -457,6 +585,10 @@ export class PosDataPlugin extends Plugin {
             return this.handleLoadingDataError(error, localData);
         } finally {
             this.initFieldsAndRelations(params);
+        }
+
+        if (!data) {
+            return localData;
         }
 
         try {
@@ -469,23 +601,31 @@ export class PosDataPlugin extends Plugin {
     }
 
     async syncInitialData(data, localData) {
-        for (const template of data["ir.ui.view"]["records"]) {
-            if (template._template) {
-                registerPythonTemplate(template.key, "", template._template);
+        await this.cleanLocalData(data, localData);
+        const updatedRecords = {};
+        for (const [model, values] of Object.entries(data)) {
+            if (values.records?.length) {
+                updatedRecords[model] = values.records;
             }
         }
-        await this.cleanLocalData(data, localData);
-        this.synchronizeServerDataInIndexedDB(localData);
+        if (Object.keys(updatedRecords).length) {
+            this.synchronizeServerDataInIndexedDB(updatedRecords);
+        }
     }
 
     async cleanOldModels(localData, data) {
         // Remove data related to models previously loaded but not anymore.
         // This can happen when uninstalling a module.
         const allModelNames = Object.keys(data);
+        const existingStoreNames = new Set(
+            this.indexedDB.dbStores.map(([, storeName]) => storeName)
+        );
         for (const [model, values] of Object.entries(localData)) {
             if (!allModelNames.includes(model)) {
-                const idsToRemove = values.map((r) => r.id);
-                await this.indexedDB.delete(model, idsToRemove);
+                if (existingStoreNames.has(model)) {
+                    const idsToRemove = values.map((r) => r.id);
+                    await this.indexedDB.delete(model, idsToRemove);
+                }
                 delete localData[model];
             }
         }
@@ -514,6 +654,14 @@ export class PosDataPlugin extends Plugin {
     }
 
     handleLoadingDataError(error, localData) {
+        if (error instanceof ConnectionLostError) {
+            this.network.offline = true;
+            // Server unreachable, fallback silently on local data if there is any
+            if (Object.values(localData).some((records) => records.length)) {
+                return localData;
+            }
+        }
+
         let message = _t("An error occurred while loading the Point of Sale: \n");
         if (error instanceof RPCError) {
             message += error.data.message;
@@ -538,6 +686,11 @@ export class PosDataPlugin extends Plugin {
 
     async initData() {
         const data = await this.loadInitialData();
+        for (const template of data["ir.ui.view"] || []) {
+            if (template._template) {
+                registerPythonTemplate(template.key, "", template._template);
+            }
+        }
         const order = data["pos.order"] || [];
         const orderlines = data["pos.order.line"] || [];
         const posPrepOrder = data["pos.prep.order"] || [];
@@ -639,7 +792,7 @@ export class PosDataPlugin extends Plugin {
         kwargs = {},
         fields = [],
         options = [],
-        uuid = "",
+        uuid = uuidv4(),
     }) {
         this.network.loading = true;
 
@@ -648,7 +801,7 @@ export class PosDataPlugin extends Plugin {
                 throw new ConnectionLostError();
             }
 
-            let result = true;
+            let promise = null;
             let limitedFields = false;
             if (fields.length === 0) {
                 fields = this.fields[model] || [];
@@ -663,31 +816,45 @@ export class PosDataPlugin extends Plugin {
 
             switch (type) {
                 case "write":
-                    result = await this.orm.write(model, ids, values, {
+                    promise = this.orm.write(model, ids, values, {
                         context: { device_identifier: this.device.identifier },
                     });
                     break;
                 case "delete":
-                    result = await this.orm.unlink(model, ids, {
+                    promise = this.orm.unlink(model, ids, {
                         context: { device_identifier: this.device.identifier },
                     });
                     break;
                 case "call":
-                    result = await this.orm.call(model, method, args, kwargs);
+                    promise = this.orm.call(model, method, args, kwargs);
                     break;
                 case "read":
                     queue = false;
-                    result = await this.orm.read(model, ids, fields, {
+                    promise = this.orm.read(model, ids, fields, {
                         ...options,
                         load: false,
                     });
                     break;
                 case "search_read":
                     queue = false;
-                    result = await this.orm.searchRead(model, args, fields, {
+                    promise = this.orm.searchRead(model, args, fields, {
                         ...options,
                         load: false,
                     });
+            }
+
+            // A non-idempotent request may already have been processed by the
+            // server, aborting and replaying it could apply it twice.
+            const isAbortableMethod = type === "call" && this.opts.abortableMethods.has(method);
+            if (this.opts.abortableTypes.has(type) || isAbortableMethod) {
+                this.connectivity.promises.set(uuid, promise);
+            }
+
+            let result;
+            try {
+                result = await promise;
+            } finally {
+                this.connectivity.promises.delete(uuid);
             }
 
             if (type === "create") {
@@ -779,7 +946,9 @@ export class PosDataPlugin extends Plugin {
                 return true;
             }
             return result;
-        } catch (error) {
+        } catch (err) {
+            // Requests are only aborted by the heartbeat when the server is unreachable
+            const error = err instanceof ConnectionAbortedError ? new ConnectionLostError() : err;
             let throwErr = true;
             const uuids = this.network.unsyncData.map((d) => d.uuid);
             if (
@@ -879,9 +1048,6 @@ export class PosDataPlugin extends Plugin {
                 idsMap[model] = idsMap[model] = new Set([...idsMap[model], ...ids]);
             }
 
-            const models = this.getRelatedModels(model);
-            data.models.push(...models);
-
             const domain = [["id", "in", Array.from(ids)]];
             if (["product.product", "product.template"].includes(model)) {
                 if (model === "product.product") {
@@ -909,10 +1075,18 @@ export class PosDataPlugin extends Plugin {
                 };
             }
         }
-        data.models = [...new Set(data.models)];
-        data.records = await this.getCachedServerIdsFromIndexedDB(data.models);
+        const modelsToLoad = Object.keys(data.search_params).flatMap((model) =>
+            this.getModelsLoadedWith(model)
+        );
+        data.models = [...new Set(modelsToLoad)];
 
         if (data.models.length > 0) {
+            const modelsWithoutDomain = data.models.filter(
+                (model) => !data.search_params[model]?.domain?.length
+            );
+            data.records = modelsWithoutDomain.length
+                ? await this.getCachedServerIdsFromIndexedDB(modelsWithoutDomain)
+                : {};
             await this.callRelated(
                 "pos.session",
                 "load_data",
@@ -925,23 +1099,11 @@ export class PosDataPlugin extends Plugin {
         return acc;
     }
 
-    async loadRecordsFromPos(
-        models,
-        domain = {},
-        offset = {},
-        limit = {},
-        context = {},
-        loadRelated = true
-    ) {
-        if (loadRelated) {
-            models = new Set(models);
-            for (const model of models) {
-                const related = this.getRelatedModels(model);
-                related.forEach((m) => models.add(m));
-            }
-            models = [...models];
-        }
-        const localData = await this.getCachedServerIdsFromIndexedDB(models);
+    async loadRecordsFromPos(models, domain = {}, offset = {}, limit = {}, context = {}) {
+        const modelsWithoutDomain = models.filter((model) => !domain[model]?.length);
+        const localData = modelsWithoutDomain.length
+            ? await this.getCachedServerIdsFromIndexedDB(modelsWithoutDomain)
+            : {};
         const search_params = {};
         for (const model of models) {
             search_params[model] = {
@@ -970,24 +1132,29 @@ export class PosDataPlugin extends Plugin {
     async syncData() {
         this.syncInProgress.set(true);
 
-        await this.mutex.exec(async () => {
-            while (this.network.unsyncData.length > 0) {
-                const data = this.network.unsyncData[0];
-                const result = await this.execute({ ...data.args[0], uuid: data.uuid });
+        try {
+            await this.mutex.exec(async () => {
+                while (this.network.unsyncData.length > 0) {
+                    const data = this.network.unsyncData[0];
+                    const result = await this.execute({ ...data.args[0], uuid: data.uuid });
 
-                if (result) {
-                    this.network.unsyncData.shift();
-                } else {
-                    this.network.unsyncData[0].try += 1;
-                    break;
+                    if (result) {
+                        this.network.unsyncData.shift();
+                    } else {
+                        this.network.unsyncData[0].try += 1;
+                        break;
+                    }
                 }
-            }
-        });
-
-        this.syncInProgress.set(false);
+            });
+        } finally {
+            this.syncInProgress.set(false);
+        }
     }
 
     async loadServerOrders(domain) {
+        const finalizedStates = new Map(
+            this.models["pos.order"].filter((o) => o.finalized).map((o) => [o.uuid, o.state])
+        );
         const result = await this.callRelated(
             "pos.order",
             "read_pos_orders",
@@ -1000,6 +1167,10 @@ export class PosDataPlugin extends Plugin {
         const session = this.models["pos.session"].get(odoo.pos_session_id);
         const orders = result["pos.order"] || [];
         for (const order of orders) {
+            // A read started before the payment was committed must not reopen the order
+            if (finalizedStates.has(order.uuid) && !order.finalized) {
+                order.state = finalizedStates.get(order.uuid);
+            }
             // Clear commands
             order.serializeForORM();
             order.config_id = config;
@@ -1154,46 +1325,29 @@ export class PosDataPlugin extends Plugin {
         return data;
     }
 
-    getRelatedModels(model) {
-        // The list of dependent models can be compare to a graph.
-        // We give it a node and it gives all nodes connected to it in the graph.
-        // We also add the independent nodes at the end as those should always be loaded
-        // if they change.
+    getModelsLoadedWith(model) {
         const graph = this.dependencies;
-        const adj = {};
-        for (const [model, dep_models] of Object.entries(graph)) {
-            if (!adj[model]) {
-                adj[model] = new Set();
-            }
-            for (const dep_model of dep_models) {
-                if (!adj[dep_model]) {
-                    adj[dep_model] = new Set();
+        const models = new Set([model]);
+        let added = true;
+        while (added) {
+            added = false;
+            for (const [dependent, dependencies] of Object.entries(graph)) {
+                if (!models.has(dependent) && dependencies.some((dep) => models.has(dep))) {
+                    models.add(dependent);
+                    added = true;
                 }
-                adj[model].add(dep_model);
-                adj[dep_model].add(model);
             }
         }
-
-        const visited = new Set();
-        const stack = [model];
-
+        const stack = [...models];
         while (stack.length) {
-            const mod = stack.pop();
-            if (!visited.has(mod)) {
-                visited.add(mod);
-                (adj[mod] || []).forEach((dep_model) => {
-                    if (!visited.has(dep_model)) {
-                        stack.push(dep_model);
-                    }
-                });
+            for (const dependency of graph[stack.pop()] || []) {
+                if (!models.has(dependency)) {
+                    models.add(dependency);
+                    stack.push(dependency);
+                }
             }
         }
-
-        return Array.from(visited);
-    }
-
-    isDataLoadedFromCache() {
-        return this.dataLoadedFromCache();
+        return Array.from(models);
     }
 }
 

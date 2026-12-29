@@ -46,7 +46,7 @@ class Home(Controller):
         return False
 
     # ideally, this route should be `auth="user"` but that don't work in non-monodb mode.
-    @route(['/web', '/odoo', '/odoo/<path:subpath>', '/scoped_app/<path:subpath>'], type='http', auth="none", readonly=_web_client_readonly)
+    @route(['/web', '/odoo', '/odoo/<path:subpath>', '/scoped_app/<path:subpath>'], type='http', auth="none", replica=_web_client_readonly)
     def web_client(self, s_action=None, **kw):
 
         # Ensure we have both a database and a user
@@ -69,8 +69,8 @@ class Home(Controller):
                 request.env.user._on_webclient_bootstrap()
             context = request.env['ir.http'].webclient_rendering_context()
 
-            # Add the browser_cache_secret here and not in session_info() to ensure that it is only in
-            # the webclient page, which is cache-control: "no-store" (see below)
+            # Add the browser_cache_secret here and not in session_info() so it is only returned
+            # by pages with cache-control: "no-store" (see below)
             # Reuse session security related fields, to change the key when a security event
             # occurs for the user, like a password or 2FA change.
             hmac_payload = request.env.user._session_token_get_values()  # already ordered
@@ -89,7 +89,7 @@ class Home(Controller):
     # within a QWeb template (see `web.webclient_bootstrap` in `webclient_templates.xml`).
     # Only `rpc` is overriden to catch `CheckIdentityException` to display the screen lock dialog.
     # `fetch` isn't and therefore raises an error upon receiving a `CheckIdentityException`.
-    @route('/web/webclient/load_menus', type='http', auth='user', methods=['GET'], readonly=True, check_identity=False)
+    @route('/web/webclient/load_menus', type='http', auth='user', methods=['GET'], replica=True, check_identity=False)
     def web_load_menus(self, lang=None):
         """
         Loads the menus for the webclient
@@ -107,7 +107,7 @@ class Home(Controller):
     def _login_redirect(self, uid, redirect=None):
         return _get_login_redirect_url(uid, redirect)
 
-    @route('/web/login', type='http', auth='none', readonly=False, list_as_website_content=_lt("Login"))
+    @route('/web/login', type='http', auth='none', replica=False, list_as_website_content=_lt("Login"))
     def web_login(self, redirect=None, **kw):
         ensure_db()
         request.params['login_success'] = False
@@ -134,6 +134,8 @@ class Home(Controller):
             try:
                 credential = {key: value for key, value in request.params.items() if key in CREDENTIAL_PARAMS and value}
                 credential.setdefault('type', 'password')
+                if 'login' in credential:
+                    credential['login'] = credential['login'].strip()
                 if request.env['res.users']._should_captcha_login(credential):
                     request.env['ir.http']._verify_request_recaptcha_token('login')
                 auth_info = authenticate(request.session, request.env, credential)
@@ -178,7 +180,7 @@ class Home(Controller):
         valid_values = {k: v for k, v in kwargs.items() if k in LOGIN_SUCCESSFUL_PARAMS}
         return request.render('web.login_successful', valid_values)
 
-    @route('/web/become', type='http', auth='user', sitemap=False, readonly=True)
+    @route('/web/become', type='http', auth='user', sitemap=False, replica=True)
     def switch_to_admin(self):
         uid = request.env.user.id
         if request.env.user._is_system():

@@ -340,7 +340,7 @@ class TestComposerForm(TestMailComposer):
                 body_contains_signature_only=True,
             )
         ))
-        self.assertEqual(composer_form.body, '<p data-o-mail-quote="1">--<br data-o-mail-quote="1"/>Signature</p>')
+        self.assertEqual(composer_form.body, '<p data-o-mail-quote="1">--<br data-o-mail-quote="1">Signature</p>')
 
         # Now with user default template
         self.env['ir.default'].sudo().set(
@@ -638,6 +638,37 @@ class TestComposerForm(TestMailComposer):
 
 @tagged('mail_composer')
 class TestComposerInternals(TestMailComposer):
+
+    @users('employee')
+    def test_mail_composer_allow_header(self):
+        """
+        Test that the 'email_notification_allow_header' field on the mail
+        composer controls whether the email header is visible.
+        """
+        for composition_mode, allow_header in product(['comment', 'mass_mail'], [True, False]):
+            with self.subTest(composition_mode=composition_mode, allow_header=allow_header):
+                composer = self.env['mail.compose.message'].with_context(
+                    self._get_web_context(self.test_record, default_composition_mode=composition_mode)
+                ).create({
+                    'body': '<p>Test Header Visibility</p>',
+                    'email_layout_xmlid': 'mail.test_layout',
+                    'email_notification_allow_header': allow_header,
+                    'partner_ids': [(4, self.partner_employee_2.id)],
+                })
+
+                with self.mock_mail_gateway():
+                    composer._action_send_mail()
+
+                user_email = self._find_sent_email(
+                    self.env.user.email_formatted,
+                    [self.partner_employee_2.email_formatted],
+                )
+                if allow_header:
+                    self.assertIn('HEADER', user_email['body'],
+                                    'Header should be visible when email_notification_allow_header is True')
+                else:
+                    self.assertNotIn('HEADER', user_email['body'],
+                                        'Header should be hidden when email_notification_allow_header is False')
 
     @users('employee')
     @mute_logger('odoo.addons.mail.models.mail_mail')
@@ -940,7 +971,7 @@ class TestComposerInternals(TestMailComposer):
                 })
 
                 # creation values are taken
-                self.assertEqual(composer.body, '<p>Test Body <t t-out="record.name"/></p>')
+                self.assertEqual(composer.body, '<p>Test Body <t t-out="record.name"></t></p>')
                 self.assertEqual(composer.mail_server_id, self.mail_server_default)
                 self.assertEqual(composer.scheduled_date, '{{ datetime.datetime(2023, 1, 10, 10, 0, 0) }}')
                 self.assertEqual(composer.subject, 'My amazing subject for {{ record.name }}')
@@ -968,7 +999,7 @@ class TestComposerInternals(TestMailComposer):
                     'scheduled_date': '{{ datetime.datetime(2023, 1, 10, 10, 0, 0) }}',
                     'subject': 'Back to my amazing subject for {{ record.name }}',
                 })
-                self.assertEqual(composer.body, '<p>Back to my amazing body <t t-out="record.name"/></p>')
+                self.assertEqual(composer.body, '<p>Back to my amazing body <t t-out="record.name"></t></p>')
                 self.assertEqual(composer.mail_server_id, self.mail_server_default)
                 self.assertEqual(composer.scheduled_date, '{{ datetime.datetime(2023, 1, 10, 10, 0, 0) }}')
                 self.assertEqual(composer.subject, 'Back to my amazing subject for {{ record.name }}')
@@ -978,12 +1009,12 @@ class TestComposerInternals(TestMailComposer):
                 composer.write({'template_id': template_void.id})
 
                 if composition_mode == 'comment' and not batch:
-                    self.assertEqual(composer.body, '<p>Back to my amazing body <t t-out="record.name"/></p>')
+                    self.assertEqual(composer.body, '<p>Back to my amazing body <t t-out="record.name"></t></p>')
                     self.assertEqual(composer.mail_server_id, self.mail_server_default)
                     self.assertEqual(composer.scheduled_date, '{{ datetime.datetime(2023, 1, 10, 10, 0, 0) }}')
                     self.assertEqual(composer.subject, 'Back to my amazing subject for {{ record.name }}')
                 else:
-                    self.assertEqual(composer.body, '<p>Back to my amazing body <t t-out="record.name"/></p>')
+                    self.assertEqual(composer.body, '<p>Back to my amazing body <t t-out="record.name"></t></p>')
                     self.assertEqual(composer.mail_server_id, self.mail_server_default)
                     self.assertEqual(composer.scheduled_date, '{{ datetime.datetime(2023, 1, 10, 10, 0, 0) }}')
                     self.assertEqual(composer.subject, 'Back to my amazing subject for {{ record.name }}')
@@ -1855,6 +1886,7 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
                 'partner_cc_ids': partner_3 | partner_4,
             })
 
+    @users('employee')
     def test_mail_composer_recipients_email_only(self):
         """Check that messages can be sent to standalone emails, with no associated partner."""
         email_addrs = [
@@ -2277,6 +2309,7 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
                                         fields_values={
                                             'mail_server_id': self.mail_server_domain,
                                             'reply_to_force_new': bool(reply_to),
+                                            'source_template_id': self.template,
                                         },
                                        )
 
@@ -2302,6 +2335,7 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
                                             email_values={
                                                 'body_content': exp_body,
                                                 'email_from': test_record.user_id.email_formatted,  # set by template
+                                                'reply_to': exp_reply_to,
                                                 'subject': exp_subject,
                                                 'attachments_info': [
                                                     {'name': 'AttFileName_00.txt', 'raw': b'AttContent_00', 'type': 'text/plain'},
@@ -2312,6 +2346,8 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
                                             },
                                             fields_values={
                                                 'mail_server_id': self.mail_server_domain,
+                                                'reply_to_force_new': bool(reply_to),
+                                                'source_template_id': self.template,
                                             },
                                            )
 
@@ -3255,6 +3291,7 @@ class TestComposerResultsMass(TestMailComposer):
                                             'mail_server_id': self.mail_server_domain,
                                             'reply_to': exp_reply_to,
                                             'reply_to_force_new': bool(reply_to),
+                                            'source_template_id': self.template,
                                             'subject': exp_subject,
                                         },
                                        )
@@ -3549,20 +3586,27 @@ class TestComposerResultsMass(TestMailComposer):
         invalid_records = self.env[self.test_record._name].create([
             {'name': f'Test {customer.email}', 'customer_id': customer.id}
             for customer in invalid_partners
-        ])
+        ] + [{'name': 'Test no recipient'}])
         composer = self.env['mail.compose.message'].with_context(self._get_web_context(invalid_records)).create({})
         with self.mock_mail_gateway(mail_unlink_sent=False):
             composer._action_send_mail()
 
-        self.assertEqual(len(self._new_mails), 2, 'Should have created 1 mail.mail per record')
-        self.assertEqual(self._new_mails.mapped('state'), ['exception', 'exception'], 'All emails should be errors')
+        self.assertEqual(len(self._new_mails), 3, 'Should have created 1 mail.mail per record')
+        self.assertEqual(self._new_mails.mapped('state'), ['exception'] * 3, 'All emails should be errors')
+        notifications = self._new_mails.notification_ids
+        self.assertEqual(notifications.mapped('notification_status'), ['exception'] * 3)
         self.assertEqual(
-            self._new_mails.notification_ids.mapped('notification_status'), ['exception', 'exception'],
+            notifications.mapped('failure_type'), ['mail_email_invalid', 'mail_email_missing', 'mail_email_missing'],
+            'One email should fail because invalid, the others because missing'
         )
-        self.assertEqual(
-            self._new_mails.notification_ids.mapped('failure_type'), ['mail_email_invalid', 'mail_email_missing'],
-            'One email should fail because missing, the other because invalid'
-        )
+
+        # retry: still failing, notification of email without any recipient has
+        # no partner nor email, only its failure keeps it valid
+        self._new_mails.sudo().action_retry()
+        with self.mock_mail_gateway(mail_unlink_sent=False):
+            self.env['mail.mail'].sudo().process_email_queue()
+        self.assertEqual(notifications.mapped('notification_status'), ['exception'] * 3)
+        self.assertEqual(notifications[2].failure_type, 'mail_email_missing')
 
         composer = self.env['mail.compose.message'].with_context(self._get_web_context(invalid_records)).create({
             'auto_delete': True,
@@ -3570,8 +3614,8 @@ class TestComposerResultsMass(TestMailComposer):
         })
         with self.mock_mail_gateway(mail_unlink_sent=False):
             composer._action_send_mail()
-        self.assertEqual(len(self._new_mails), 2)
-        self.assertEqual(self._new_mails.mapped('state'), ['cancel', 'cancel'])
+        self.assertEqual(len(self._new_mails), 3)
+        self.assertEqual(self._new_mails.mapped('state'), ['cancel'] * 3)
         self.assertFalse(self._new_mails.notification_ids)
 
     @users('employee')

@@ -25,14 +25,8 @@ $dark: o-color('o-color-5');
 // Overridden here as it is a dependency for some variables/functions afterwards
 $min-contrast-ratio: $o-frontend-min-contrast-ratio !default;
 
-// Prefix for :root CSS variables
-$variable-prefix: '' !default;
-
 // Restore negative margins disabled in BS5 by default
 $enable-negative-margins: true !default;
-
-// Enable CSS grid
-$enable-cssgrid: true !default;
 
 
 // Customize the light and dark text colors for use in our color contrast function.
@@ -72,6 +66,7 @@ $spacers: (
 // grep: BOXED_BODY_BG_ODOO
 $body-bg: o-color('o-cc1-bg') !default;
 $body-color: o-color('o-cc1-text') or color-contrast($body-bg) !default;
+$o-website-palette-is-dark: color-contrast($body-color) == $color-contrast-dark;
 
 // Bootstrap's default value on hover on some components eg. dropdown-item.
 $body-tertiary-bg: mix(color-contrast($body-bg), $body-bg, 10%) !default;
@@ -91,8 +86,23 @@ $link-hover-decoration: if(o-website-value('link-underline') != 'never', underli
 //
 // For higher contrast text. Not applicable for backgrounds.
 
-// Increase contrast when needed, otherwise fallback to BS default
-$primary-text-emphasis: if(not has-enough-contrast(o-color('primary'), $body-bg), increase-contrast(o-color('primary'), $body-bg), null) !default;
+// Adapt Bootstrap's emphasis text to the website palette.
+$primary-text-emphasis: if(
+    $o-website-palette-is-dark,
+    tint-color(o-color('primary'), 40%),
+    if(
+        not has-enough-contrast(o-color('primary'), $body-bg),
+        increase-contrast(o-color('primary'), $body-bg),
+        null
+    )
+) !default;
+
+// Subtle backgrounds
+$primary-bg-subtle: if(
+    $o-website-palette-is-dark,
+    shade-color(o-color('primary'), 70%),
+    tint-color(o-color('primary'), 80%)
+) !default;
 
 // Grid
 $grid-gutter-width: 30px !default;
@@ -144,17 +154,7 @@ $display-font-sizes: (
     6: o-website-value('display-6-font-size') or 2.5rem
 ) !default;
 
-// H2~H6 font families are custom variables.
 $headings-font-family: $o-theme-headings-font !default;
-$h2-font-family: $o-theme-h2-font !default;
-$h3-font-family: $o-theme-h3-font !default;
-$h4-font-family: $o-theme-h4-font !default;
-$h5-font-family: $o-theme-h5-font !default;
-$h6-font-family: $o-theme-h6-font !default;
-$display-1-font-family: $o-theme-display-1-font !default;
-$display-2-font-family: $o-theme-display-2-font !default;
-$display-3-font-family: $o-theme-display-3-font !default;
-$display-4-font-family: $o-theme-display-4-font !default;
 // H2~H6 line heights are custom variables.
 $headings-line-height: o-website-value('headings-line-height') !default;
 $h2-line-height: o-website-value('h2-line-height') or $headings-line-height !default;
@@ -301,10 +301,6 @@ $navbar-nav-link-padding-x: if(index(('outline', 'block'), o-website-value('head
 $navbar-nav-link-padding-x: if(o-website-value('header-links-style') == 'border-bottom', .5rem * 2, null) !default;
 
 
-// Jumbotron
-
-$jumbotron-bg: transparent !default;
-
 // Block Quote
 $blockquote-margin-y: 0 !default;
 
@@ -349,8 +345,6 @@ $accordion-icon-active-color: $accordion-button-active-color !default;
 // Popovers
 $popover-bg: $body-bg !default;
 $popover-border-color: $border-color !default;
-$popover-arrow-color: $body-bg !default;
-$popover-arrow-outer-color: $border-color !default;
 
 // Badge
 $badge-border-radius: $border-radius-pill !default;

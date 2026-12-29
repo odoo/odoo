@@ -60,34 +60,22 @@ class TestWebsiteSalePerformanceNoPricelist(WebsiteSaleCommon, UtilPerf, Product
     def _get_shop_page_queries(self):
         res = defaultdict(int)
         res.update({
-            "account_account_tag": 2,
             "account_tax": 2,
             "account_tax_repartition_line": 2,
-            "ir_attachment": 2,
             "ir_ui_view": 2,
             "product_attribute": 1,
             "product_attribute_value": 3,
             "product_image": 1,
-            "product_pricelist": 1,
             "product_product": 1,
             "product_public_category": 1,
             "product_ribbon": 1,
             "product_tag": 1,
             "product_template": 2,
             "product_template_attribute_line": 2,
-            "res_company": 2,
-            "res_currency": 1,
-            "res_partner": 2,
-            "res_users": 1,
+            "res_company": 1,
             "website_menu": 1,
             "website_page": 1,
         })
-        if self._has_demo_data():
-            res["res_company"] += 1
-            if "website_sale_stock" in self.installed_modules:
-                res["product_template"] += 1
-                # Out of Stock Ribbon in demo data
-                res["product_ribbon"] += 1
         if "website_helpdesk" in self.installed_modules:
             # Additional query used to check whether "Helpdesk" menu should be visible
             res["helpdesk_team"] += 1
@@ -105,7 +93,6 @@ class TestWebsiteSalePerformanceNoPricelist(WebsiteSaleCommon, UtilPerf, Product
     def _get_product_page_queries(self):
         res = defaultdict(int)
         res.update({
-            "account_account_tag": 2,
             "account_tax": 2,
             "account_tax_repartition_line": 2,
             "ir_attachment": 1,
@@ -114,7 +101,6 @@ class TestWebsiteSalePerformanceNoPricelist(WebsiteSaleCommon, UtilPerf, Product
             "product_attribute_value": 2,
             "product_document": 2,
             "product_image": 2,
-            "product_pricelist": 1,
             "product_product": 2,
             "product_public_category": 2,
             "product_ribbon": 1,
@@ -122,19 +108,19 @@ class TestWebsiteSalePerformanceNoPricelist(WebsiteSaleCommon, UtilPerf, Product
             "product_template": 3,
             "product_template_attribute_line": 2,
             "product_template_attribute_value": 4,
-            "res_company": 2,
-            "res_currency": 1,
-            "res_partner": 2,
+            "res_company": 1,
+            "res_partner": 1,
             "res_users": 1,
             "website_menu": 1,
             "website_page": 1,
             "website_sale_extra_field": 1,
         })
-        if self._has_demo_data():
-            res["res_company"] += 1
         if "website_helpdesk" in self.installed_modules:
             # Additional query used to check whether "Helpdesk" menu should be visible
             res["helpdesk_team"] += 1
+        if "website_sale_collect" in self.installed_modules:
+            # Additional query to check the delivery method of the cart for the Click & Collect
+            res["delivery_carrier"] += 1
         return res
 
     def test_product_page_generation(self):
@@ -147,9 +133,7 @@ class TestWebsiteSalePerformanceNoPricelist(WebsiteSaleCommon, UtilPerf, Product
 
     @warmup
     def test_get_combination_info_route(self):
-        no_product_change_query_count = 30
-        if self._has_demo_data():
-            no_product_change_query_count += 1
+        no_product_change_query_count = 31
         if "website_sale_stock" in self.installed_modules:
             no_product_change_query_count += 1
         with self.assertQueryCount(no_product_change_query_count):
@@ -166,9 +150,7 @@ class TestWebsiteSalePerformanceNoPricelist(WebsiteSaleCommon, UtilPerf, Product
 
         # When a new combination matches another product, additional templates and values are sent
         # to the client (tags, images, ...)
-        product_change_query_count = 42
-        if self._has_demo_data():
-            product_change_query_count += 1
+        product_change_query_count = 43
         if "website_sale_stock" in self.installed_modules:
             product_change_query_count += 1
         with self.assertQueryCount(product_change_query_count):
@@ -195,9 +177,10 @@ class TestWebsiteSalePerformanceWithPricelistNoRules(TestWebsiteSalePerformanceN
 
     def _get_shop_page_queries(self):
         res = super()._get_shop_page_queries()
-        res["product_pricelist"] += 3
+        res["product_pricelist"] += 2
         res["product_category"] += 1
         res["product_pricelist_item"] += 1
+        res["res_users"] += 1
         return res
 
     def test_shop_page_generation(self):
@@ -208,7 +191,7 @@ class TestWebsiteSalePerformanceWithPricelistNoRules(TestWebsiteSalePerformanceN
 
     def _get_product_page_queries(self):
         res = super()._get_product_page_queries()
-        res["product_pricelist"] += 3
+        res["product_pricelist"] += 2
         res["product_category"] += 1
         res["product_pricelist_item"] += 2
         return res
@@ -256,12 +239,6 @@ class TestWebsiteSalePerformanceWithPricelist(TestWebsiteSalePerformanceWithPric
     def _get_product_page_queries(self):
         res = super()._get_product_page_queries()
         res["product_pricelist_item"] += 1
-        if "website_sale_subscription" not in self.installed_modules:
-            # FIXME VFE magic comeback when sub is installed makes no **** sense
-            # Seems to come from the `website_sale` template, not the sub override strangely
-            # The rules are fixed, product currency (through _get_main_company) does not have to be
-            # computed anymore
-            res["res_company"] -= 1
         return res
 
     def test_product_page_generation(self):
@@ -284,8 +261,8 @@ class TestWebsiteSalePerformanceWithPricelistDepth(TestWebsiteSalePerformanceWit
             Command.create({
                 "base_pricelist_id": cls.pricelist.id,
                 "base": "pricelist",
-                "compute_price": "percentage",
-                "percent_price": 10,
+                "compute_price": "discount",
+                "price_discount": 10,
             })
         ]
 
@@ -296,7 +273,7 @@ class TestWebsiteSalePerformanceWithPricelistDepth(TestWebsiteSalePerformanceWit
 
     def _get_shop_page_queries(self):
         res = super()._get_shop_page_queries()
-        res["product_pricelist_item"] += 8
+        res["product_pricelist_item"] += 2
         res["product_pricelist"] += 1
         return res
 
@@ -321,6 +298,52 @@ class TestWebsiteSalePerformanceWithPricelistDepth(TestWebsiteSalePerformanceWit
         )
 
 
+class TestWebsiteSalePerformanceCategoriesSidebar(TestWebsiteSalePerformanceNoPricelist):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # Published category with an unpublished child (inaccessible to public/portal users)
+        parent_categ = cls.env["product.public.category"].create({"name": "Published"})
+        cls.env["product.public.category"].create({
+            "name": "Unpublished",
+            "parent_id": parent_categ.id,
+        })
+        cls.heavy_product.public_categ_ids = parent_categ
+
+        # Show the categories as a sidebar instead of a top bar
+        cls.env.ref("website_sale.products_categories_top").active = False
+        cls.env.ref("website_sale.products_categories").active = True
+
+    def _get_shop_page_queries(self):
+        res = super()._get_shop_page_queries()
+        res["product_public_category"] += 3
+        return res
+
+    def test_shop_page_generation(self):
+        select_queries = self._get_shop_page_queries()
+        self._check_url_hot_query(
+            "/shop", sum(select_queries.values()), select_tables_perf=select_queries
+        )
+
+
+# RIBBONS
+
+
+class TestWebsiteSalePerformanceWithAutoAssignedRibbon(TestWebsiteSalePerformanceNoPricelist):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+
+        # The automatically assigned ribbons are fetched with the search, in a single query
+        cls.env["product.ribbon"].create({"name": "New!", "assign": "new"})
+
+    def test_shop_page_generation(self):
+        select_queries = self._get_shop_page_queries()
+        self._check_url_hot_query(
+            "/shop", sum(select_queries.values()), select_tables_perf=select_queries
+        )
+
+
 # STOCK
 
 
@@ -336,6 +359,7 @@ class TestWebsiteSalePerformanceWithTrackedProducts(TestWebsiteSalePerformanceNo
 
     def _get_shop_page_queries(self):
         res = super()._get_shop_page_queries()
+        res["product_product"] += 1
         if "website_sale_stock" in self.installed_modules:
             res["stock_warehouse"] += 2
             res["stock_move"] += 2
@@ -344,11 +368,17 @@ class TestWebsiteSalePerformanceWithTrackedProducts(TestWebsiteSalePerformanceNo
             res["product_product"] += 1
             res["sale_order_line"] += 1
 
+        if "website_sale_collect" in self.installed_modules:
+            res["delivery_carrier"] += 1
+
         if "website_sale_mrp" in self.installed_modules:
             res["mrp_bom"] += 1
 
         if "product_expiry" in self.installed_modules:
             res["stock_quant"] += 1
+            # The removal date filter converts today's date to a datetime in the user's timezone
+            res["res_users"] += 1
+            res["res_partner"] += 1
         return res
 
     def test_shop_page_generation(self):
@@ -370,9 +400,6 @@ class TestWebsiteSalePerformanceWithTrackedProducts(TestWebsiteSalePerformanceNo
         if "website_sale_mrp" in self.installed_modules:
             res["mrp_bom"] += 1
 
-        if "website_sale_collect" in self.installed_modules:
-            res["delivery_carrier"] += 1
-
         if "product_expiry" in self.installed_modules:
             res["stock_quant"] += 1
         return res
@@ -386,6 +413,84 @@ class TestWebsiteSalePerformanceWithTrackedProducts(TestWebsiteSalePerformanceNo
         )
 
 
-# TODO test when heavy product is set as rental/recurring
-# TODO test with enable uoms (& multiple uoms on products)
-# TODO test with prevent zero price sale
+# PREVENT SALE
+
+
+class TestWebsiteSalePerformancePreventZeroPriceSale(TestWebsiteSalePerformanceWithPricelist):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.website.write({"prevent_sale": True, "prevent_sale_for": "zero_price"})
+
+    def test_shop_page_generation(self):
+        select_queries = self._get_shop_page_queries()
+        self._check_url_hot_query(
+            "/shop", sum(select_queries.values()), select_tables_perf=select_queries
+        )
+
+    def test_product_page_generation(self):
+        select_queries = self._get_product_page_queries()
+        self._check_url_hot_query(
+            self.heavy_product.website_url,
+            sum(select_queries.values()),
+            select_tables_perf=select_queries,
+        )
+
+
+# UOM
+
+
+class TestWebsiteSalePerformanceWithUom(TestWebsiteSalePerformanceNoPricelist):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+
+        cls._enable_uom()
+
+    def _get_shop_page_queries(self):
+        res = super()._get_shop_page_queries()
+        res["uom_uom"] += 2
+        return res
+
+    def test_shop_page_generation(self):
+        select_queries = self._get_shop_page_queries()
+        self._check_url_hot_query(
+            "/shop", sum(select_queries.values()), select_tables_perf=select_queries
+        )
+
+    def _get_product_page_queries(self):
+        res = super()._get_product_page_queries()
+        res["uom_uom"] += 3
+        return res
+
+    def test_product_page_generation(self):
+        select_queries = self._get_product_page_queries()
+        self._check_url_hot_query(
+            self.heavy_product.website_url,
+            sum(select_queries.values()),
+            select_tables_perf=select_queries,
+        )
+
+
+class TestWebsiteSalePerformanceWithMultipleUoms(TestWebsiteSalePerformanceWithUom):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+
+        cls.heavy_product.uom_ids = [Command.set([cls.uom_dozen.id, cls.uom_pack_6.id])]
+
+    # the additional units of measure are read from the cached data
+
+    def test_shop_page_generation(self):
+        select_queries = self._get_shop_page_queries()
+        self._check_url_hot_query(
+            "/shop", sum(select_queries.values()), select_tables_perf=select_queries
+        )
+
+    def test_product_page_generation(self):
+        select_queries = self._get_product_page_queries()
+        self._check_url_hot_query(
+            self.heavy_product.website_url,
+            sum(select_queries.values()),
+            select_tables_perf=select_queries,
+        )

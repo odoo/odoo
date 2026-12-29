@@ -89,11 +89,12 @@ class ResPartner(models.Model):
     def action_signup_prepare(self):
         return self.signup_prepare()
 
+    @api.private
     def signup_get_auth_param(self):
         """ Get a signup token related to the partner if signup is enabled.
             If the partner already has a user, get the login parameter.
         """
-        if not self.env.user._is_internal() and not self.env.is_admin():
+        if not self.env.user._is_internal() and not (self.env.su or self.env.user._is_admin()):
             raise exceptions.AccessDenied()
 
         res = defaultdict(dict)

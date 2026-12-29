@@ -3,9 +3,25 @@ import { fields, Record } from "@mail/model/export";
 
 import { router } from "@web/core/browser/router";
 
+const PANEL_WIDTH = 400;
 const SIDEBAR_WIDTH = 400;
 
 export class DiscussApp extends Record {
+    setup() {
+        super.setup(...arguments);
+        this.onChange(
+            () => [this.thread],
+            function onChangeThread(thread) {
+                if (!thread && !this.hasRestoredThread) {
+                    // Keep the stored id until the restore reads it.
+                    return;
+                }
+                this.lastActiveId = this.store["mail.thread"].localIdToActiveId(thread?.localId);
+            },
+            { immediate: true }
+        );
+    }
+
     static singleton = true;
 
     INSPECTOR_WIDTH = 300;
@@ -19,24 +35,18 @@ export class DiscussApp extends Record {
     );
     isActive = false;
     isMemberPanelOpenByDefault = this.localStorage(true);
+    isSidebarCollapseEnabled = this.localStorage(false);
     lastActiveId = this.localStorage(undefined);
-    thread = fields.One("mail.thread", {
-        inverse: "discussAppAsThread",
-        /** @this {import("models").DiscussApp} */
-        onUpdate() {
-            this.lastActiveId = this.store["mail.thread"].localIdToActiveId(this.thread?.localId);
-            if (this.thread) {
-                const menu = this.store.messagingMenu;
-                if (this.sidebarState.activeTab?.notEq(menu.bookmarkTab)) {
-                    const fallback = this.store.inPublicPage ? menu.channelTab : menu.chatTab;
-                    this.sidebarState.activeTab =
-                        this.thread.channel?.primaryMessagingMenuTab ?? fallback;
-                }
-            }
-        },
-    });
+    /** Width shared by the panels on the side of the conversation. */
+    panelWidth = this.localStorage(PANEL_WIDTH);
+    thread = fields.One("mail.thread", { inverse: "discussAppAsThread" });
     hasRestoredThread = false;
     sidebarWidth = this.localStorage(SIDEBAR_WIDTH);
+
+    /** Whether the sidebar offers to collapse: its toggle is in the tabs. */
+    canCollapseSidebar() {
+        return Boolean(this.store.messagingMenu?.sortedVisibleTabs.length);
+    }
 
     /**
      * Write the current discuss selection to the URL and action context so it survives
@@ -48,7 +58,7 @@ export class DiscussApp extends Record {
      */
     setActiveURL(activeId) {
         router.pushState({ active_id: activeId });
-        const action = this.store.env.services.action;
+        const action = this.store.action;
         if (
             this.store.action_discuss_id &&
             action?.currentController?.action.id === this.store.action_discuss_id

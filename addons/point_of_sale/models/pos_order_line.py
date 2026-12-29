@@ -5,7 +5,7 @@ from uuid import uuid4
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
 from odoo.tools import float_is_zero
 
@@ -14,6 +14,7 @@ class PosOrderLine(models.Model):
     _name = 'pos.order.line'
     _description = "Point of Sale Order Line"
     _rec_name = 'product_id'
+    _parent_name = 'combo_parent_id'
     _inherit = ['pos.load.mixin', 'res.currency.rate.consolidation.mixin']
 
     company_id = fields.Many2one('res.company', string='Company', related='order_id.company_id', store=True)
@@ -25,6 +26,11 @@ class PosOrderLine(models.Model):
         comodel_name='product.attribute.custom.value', inverse_name='pos_order_line_id',
         string="Custom Values",
         store=True, readonly=False)
+    attribute_description = fields.Char(
+        string="Attribute Description",
+        compute='_compute_attribute_description',
+        help="Attribute values chosen on the line that are not part of the product variant name.",
+    )
     price_unit = fields.Float(string='Unit Price', digits=0)
     qty = fields.Float('Quantity', digits='Product Unit', default=1)
     price_subtotal = fields.Monetary(string='Tax Excl.',
@@ -123,6 +129,24 @@ class PosOrderLine(models.Model):
         tip_product = self.order_id.config_id.tip_product_id
         return bool(self.order_id.config_id.iface_tipproduct) and bool(tip_product) and self.product_id == tip_product
 
+    def _get_attribute_value_names(self):
+        self.ensure_one()
+        attribute_values = []
+        for value in self.attribute_value_ids:
+            if value.is_custom:
+                if custom_value := self.custom_attribute_value_ids.filtered(
+                    lambda cus: cus.custom_product_template_attribute_value_id == value
+                ):
+                    attribute_values.append(custom_value.name)
+            else:
+                attribute_values.append(value.name)
+
+        if not attribute_values:
+            attribute_values = self.product_id.product_template_variant_value_ids.mapped('name')
+
+        # Also replace commas within custom values.
+        return " - ".join(attribute_values).replace(", ", " - ")
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
@@ -180,24 +204,23 @@ class PosOrderLine(models.Model):
             'price_subtotal': abs(taxes['total_excluded']),  # Line prices are always positive
         }
 
-    @api.onchange('product_id')
-    def _onchange_product_id(self):
-        if self.product_id:
-            price = self.order_id.pricelist_id._get_product_price(
-                self.product_id, self.qty or 1.0, currency=self.currency_id,
-            )
-            self.tax_ids = self.product_id.taxes_id.filtered_domain(self.env['account.tax']._check_company_domain(self.company_id))
-            tax_ids_after_fiscal_position = self.order_id.fiscal_position_id.map_tax(self.tax_ids)
-            self.price_unit = self.env['account.tax']._fix_tax_included_price_company(price, self.tax_ids, tax_ids_after_fiscal_position, self.company_id)
-            self._onchange_qty()
-
     @api.onchange('qty', 'discount', 'price_unit', 'tax_ids')
     def _onchange_qty(self):
+        if self.refunded_orderline_id:
+            line_id = self.ids[0]  # do not just use `id` in case of NewId
+            already_refunded_qty = sum(self.refunded_orderline_id.refund_orderline_ids
+                                       .filtered(lambda l: l.id != line_id and l.order_id.state != 'cancel')
+                                       .mapped('qty'))
+            total_refunded_qty = abs(already_refunded_qty) + abs(self.qty)
+            if abs(self.refunded_orderline_id.qty) - total_refunded_qty < 0:
+                raise ValidationError(_("You cannot refund more than the outstanding quantity for this product."))
         if self.product_id:
+            # refund lines store positive amounts, see _compute_amount_line_all
+            qty = -self.qty if self.order_id.is_refund else self.qty
             price = self.price_unit * (1 - (self.discount or 0.0) / 100.0)
-            self.price_subtotal = self.price_subtotal_incl = price * self.qty
+            self.price_subtotal = self.price_subtotal_incl = price * qty
             if (self.tax_ids):
-                taxes = self.tax_ids_after_fiscal_position.compute_all(price, self.order_id.currency_id, self.qty, product=self.product_id, partner=False)
+                taxes = self.tax_ids_after_fiscal_position.compute_all(price, self.order_id.currency_id, qty, product=self.product_id, partner=False)
                 self.price_subtotal = taxes['total_excluded']
                 self.price_subtotal_incl = taxes['total_included']
 
@@ -299,6 +322,11 @@ class PosOrderLine(models.Model):
             if fiscal_position:
                 account = fiscal_position.map_account(account)
 
+            quantity = line.qty * (-1 if is_refund_document else 1)
+            extra_tax_data = line.extra_tax_data
+            if extra_tax_data and quantity * extra_tax_data.get('quantity', quantity) < 0:
+                extra_tax_data = self.env['account.tax']._reverse_quantity_base_line_extra_tax_data(extra_tax_data)
+
             base_lines.append({
                 **record.env['account.tax']._prepare_base_line_for_taxes_computation(
                     line,
@@ -308,14 +336,49 @@ class PosOrderLine(models.Model):
                     product_id=line.product_id,
                     tax_ids=line.tax_ids_after_fiscal_position,
                     price_unit=line.price_unit,
-                    quantity=line.qty * (-1 if is_refund_document else 1),
+                    quantity=quantity,
                     discount=line.discount,
                     account_id=account,
                     is_refund=is_refund_document,
                     sign=-1 if is_refund_document else 1,
+                    extra_tax_data=extra_tax_data,
                 ),
                 'uom_id': line.product_uom_id,
                 'name': product_name,
             })
 
         return base_lines
+
+    @api.depends(
+        'attribute_value_ids.name',
+        'attribute_value_ids.display_type',
+        'attribute_value_ids.attribute_line_id.value_count',
+        'custom_attribute_value_ids.name',
+        'custom_attribute_value_ids.custom_product_template_attribute_value_id',
+    )
+    @api.depends_context('lang')
+    def _compute_attribute_description(self):
+        for line in self:
+            custom_value_names = {
+                custom_value.custom_product_template_attribute_value_id: custom_value.name
+                for custom_value in line.custom_attribute_value_ids
+            }
+            # Variant values are in the product name and single-value lines were never a choice
+            attribute_names = [
+                custom_value_names.get(ptav) or ptav.name
+                for ptav in line.attribute_value_ids
+                if ptav in custom_value_names or (
+                    ptav.attribute_id.create_variant == 'no_variant'
+                    and (ptav.display_type == 'multi' or ptav.attribute_line_id.value_count > 1)
+                )
+            ]
+            line.attribute_description = f"({', '.join(attribute_names)})" if attribute_names else False
+
+    def _get_invoice_line_name(self):
+        self.ensure_one()
+        line = self.with_context(lang=self.order_id.partner_id.lang or self.env.user.lang)
+        attribute_description = line.attribute_description
+        description = line.product_id.description_sale
+        if not attribute_description:
+            return description
+        return f"{attribute_description}\n{description}" if description else attribute_description

@@ -3,6 +3,7 @@
 import pprint
 
 from odoo import api, models
+from odoo.exceptions import ValidationError
 
 from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.logging import get_payment_logger
@@ -29,7 +30,7 @@ class PaymentTransaction(models.Model):
 
         return {
             "access_token": payment_utils.generate_access_token(
-                processing_values["reference"], processing_values["partner_id"]
+                self.id, processing_values["partner_id"], scope="payment_authorize-payment"
             )
         }
 
@@ -91,6 +92,8 @@ class PaymentTransaction(models.Model):
                     error_message=tx_details.get("err_msg"),
                 )
             )
+            # Post-process immediately, as the state change skipped the processing cron
+            self._try_post_process()
             return None
 
         tx_status = tx_details.get("transaction", {}).get("transactionStatus")
@@ -99,15 +102,16 @@ class PaymentTransaction(models.Model):
             self.with_context(
                 payment_safe_write=True  # The API call is idempotent
             )._set_canceled(extra_allowed_states=("done",))
+            # Post-process immediately, as the state change skipped the processing cron
+            self._try_post_process()
         elif tx_status in const.TRANSACTION_STATUS_MAPPING["refunded"]:
             # The payment has been refunded from Authorize.net side before we could refund it. We
             # create a refund tx on Odoo to reflect the move of the funds.
             self.with_context(
                 payment_safe_write=True  # The API call is idempotent
             )._set_done()
-            # Immediately post-process the transaction as the post-processing will not be
-            # triggered by a customer browsing the transaction from the portal.
-            self.env.ref("payment.cron_post_process_payment_tx")._trigger()
+            # Post-process immediately, as the state change skipped the processing cron
+            self._try_post_process()
         elif any(
             tx_status in const.TRANSACTION_STATUS_MAPPING[k] for k in ("authorized", "captured")
         ):
@@ -139,6 +143,8 @@ class PaymentTransaction(models.Model):
             self.with_context(
                 payment_safe_write=True  # The API call is idempotent
             )._set_error(err_msg)
+            # Post-process immediately, as the state change skipped the processing cron
+            self._try_post_process()
 
     def _send_capture_request(self):
         """Override of `payment` to send a capture request to Authorize."""
@@ -224,9 +230,6 @@ class PaymentTransaction(models.Model):
                     self._set_canceled(extra_allowed_states=("done",))
             elif status_type == "refund" and self.operation == "refund":
                 self._set_done()
-                # Immediately post-process the transaction as the post-processing will not be
-                # triggered by a customer browsing the transaction from the portal.
-                self.env.ref("payment.cron_post_process_payment_tx")._trigger()
         elif status_code == "2":  # Declined
             self._set_canceled(state_message=response_content.get("x_response_reason_text"))
         elif status_code == "4":  # Held for Review
@@ -251,9 +254,12 @@ class PaymentTransaction(models.Model):
         if self.provider_code != "authorize":
             return super()._extract_amount_data(payment_data)
 
-        tx_details = AuthorizeAPI(self.provider_id).get_transaction_details(
-            payment_data.get("response", {}).get("x_trans_id")
-        )
+        try:
+            tx_details = AuthorizeAPI(self.provider_id).get_transaction_details(
+                payment_data.get("response", {}).get("x_trans_id")
+            )
+        except ValidationError:
+            return None  # Skip the validation
         if "err_code" in tx_details:  # Transaction details are missing when an API error occurs.
             return None  # Skip the validation
 

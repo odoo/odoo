@@ -21,6 +21,7 @@ records numbers. """,
     'data': [
         'views/phone_blacklist_views.xml',
         'views/res_partner_views.xml',
+        'wizard/mail_activity_schedule_views.xml',
         'wizard/phone_blacklist_remove_view.xml',
         'security/ir.access.csv',
     ],
@@ -28,6 +29,23 @@ records numbers. """,
         'base',
         'mail',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'phone_validation/static/src/**/*',
+        ],
+        'im_livechat.assets_embed_core': [
+            'phone_validation/static/src/core/common/**/*',
+        ],
+        'mail.assets_public': [
+            'phone_validation/static/src/core/common/**/*',
+        ],
+        'portal.assets_chatter_helpers': [
+            'phone_validation/static/src/core/common/**/*',
+        ],
+        'web.assets_unit_tests': [
+            'phone_validation/static/tests/**/*',
+        ],
+    },
     'auto_install': True,
     'author': 'Odoo S.A.',
     'license': 'LGPL-3',

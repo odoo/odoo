@@ -1,12 +1,6 @@
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { withSequence } from "@html_editor/utils/resource";
 import { registry } from "@web/core/registry";
-
-/**
- * @typedef { Object } EditInteractionShared
- * @property { EditInteractionPlugin['restartInteractions'] } restartInteractions
- * @property { EditInteractionPlugin['stopInteraction'] } stopInteraction
- */
 
 /**
  * @typedef {((commonAncestorEl: HTMLElement) => void)[]} on_content_manually_updated_handlers
@@ -15,11 +9,11 @@ import { registry } from "@web/core/registry";
 export class EditInteractionPlugin extends Plugin {
     static id = "edit_interaction";
 
-    static shared = ["restartInteractions", "stopInteraction"];
+    static shared = shared(["restartInteractions", "stopInteraction"]);
 
     /** @type {import("plugins").WebsiteResources} */
     resources = {
-        normalize_processors: withSequence(0, this.refreshInteractions.bind(this)),
+        on_content_updated_handlers: this.refreshInteractions.bind(this),
         on_content_manually_updated_handlers: this.refreshInteractions.bind(this),
         on_will_save_handlers: withSequence(5, this.stopInteractions.bind(this)),
         on_saved_handlers: this.restartInteractions.bind(this),

@@ -39,12 +39,18 @@
                 <field name="unit_of_measure" widget="radio" options="{'horizontal': True}"/>
                 <field name="request_unit" widget="radio" options="{'horizontal': True}"/>
             </xpath>
+            <field name="country_id" position="before">
+                <field name="company_has_country" invisible="1"/> <!-- drives required of country_id below -->
+            </field>
+            <field name="country_id" position="attributes">
+                <attribute name="required">company_has_country</attribute>
+                <attribute name="placeholder"></attribute>
+            </field>
             <page id="work_entry_payroll_tab" position="before">
                 <page string="Time Off" invisible="not time_off_selectable">
                     <span class="text-muted fst-italic">Configure how time off requests are approved, allocated and managed for this time type.</span>
                     <group>
                         <group name="leave_validation" id="time_off_requests" string="Time Off Requests">
-                            <field name="active" invisible="1"/>
                             <field name="leave_validation_type" string="Approval" widget="radio"/>
                         </group>
                         <group name="allocation_validation" id="allocation_requests" string="Allocation">
@@ -71,7 +77,7 @@
                             <field name="support_document"/>
                             <field name="elligible_for_accrual_rate" readonly="count_as != 'absence'"/>
                             <field name="allow_request_on_top" invisible="count_as == 'absence'"/>
-                            <field name="create_calendar_meeting" invisible="count_as == 'absence'"/>
+                            <field name="create_calendar_meeting"/>
                         </group>
                     </group>
                 </page>
@@ -102,9 +108,12 @@
         <field name="model">hr.work.entry.type</field>
         <field name="inherit_id" ref="hr_work_entry.hr_work_entry_type_view_tree"/>
         <field name="arch" type="xml">
+             <field name="count_as" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </field>
             <field name="count_as" position="after">
-                <field name="unit_of_measure"/>
-                <field name="request_unit"/>
+                <field name="unit_of_measure" optional="hide"/>
+                <field name="request_unit" optional="hide"/>
                 <field name="leave_validation_type" optional="hide" string="Time Type Approval"/>
                 <field name="time_off_selectable" optional="hide"/>
                 <field name="requires_allocation" optional="hide"/>

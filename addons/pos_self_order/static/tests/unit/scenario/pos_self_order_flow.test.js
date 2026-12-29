@@ -1,6 +1,6 @@
 import { expect, test } from "@odoo/hoot";
 import { mockDate } from "@odoo/hoot-mock";
-import { patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { defineParams, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { setupSelfPosEnv } from "@pos_self_order/../tests/unit/utils";
 import { definePosSelfModels } from "@pos_self_order/../tests/unit/data/generate_model_definitions";
 import { SelfOrderRouter } from "@pos_self_order/app/services/self_order_router_service";
@@ -418,7 +418,7 @@ test("self_combo_selector: Office Combo with attributes + 2 plain items", async 
     ]);
     await Utils.clickBtn("Order");
     await Utils.checkOrderNumberShown();
-    await Utils.checkOrderNumberIs("S", "1");
+    await Utils.checkOrderNumberIs("", "1");
     await Utils.clickBtn("Ok");
     await Utils.checkIsNoBtn("Order Now");
 });
@@ -558,7 +558,7 @@ test("self_kiosk_each_table_takeaway_in: table mode, order, qty numpad, close, v
     await Utils.clickNumpad("3");
     await Utils.clickBtn("Order");
     await Utils.checkOrderNumberShown();
-    await Utils.checkOrderNumberIs("K1-", "1");
+    await Utils.checkOrderNumberIs("", "1");
     await Utils.clickBtn("Close");
     await Utils.checkIsNoBtn("My Order");
     await Utils.clickBtn("Order Now");
@@ -678,6 +678,25 @@ test("test_duplicate_order_kiosk: order then close, no My Order button", async (
     await Utils.clickBtn("Order");
     await Utils.clickBtn("Close");
     await Utils.checkIsNoBtn("My Order");
+});
+
+test("click anywhere goes back to landing page", async () => {
+    await setupSelfPosEnv(
+        "kiosk",
+        "counter",
+        "each",
+        { use_presets: false, available_preset_ids: [] },
+        true
+    );
+    await Utils.clickOrderNow();
+    await Utils.clickCategory("Miscellaneous");
+    await Utils.clickProduct("Coca-Cola");
+    await Utils.clickBtn("Checkout");
+    await Utils.clickBtn("Order");
+    await Utils.checkConfirmationPage();
+    await Utils.clickConfirmationPage();
+    await Utils.checkBtn("Order Now");
+    expect(".confirmation-page").toHaveCount(0);
 });
 
 test("kiosk_order_price_null: zero-price product order", async () => {
@@ -1205,14 +1224,13 @@ test("test_self_order_product_availability: mobile unavailable product handling"
     mockDate("2025-07-29 12:00:00");
     const officeComboTemplate = store.models["product.template"].get(230);
     officeComboTemplate.combo_ids = [store.models["product.combo"].get(201)];
-    const snooze = store.models["pos.snooze"].create({
+    store.models["pos.snooze"].create({
         product_template_id: 221,
         pos_config_id: 1,
+        type: "product",
         start_time: "2025-07-29 00:00:00",
         end_time: "2025-07-30 00:00:00",
     });
-    store.config.pos_snooze_ids = [snooze, ...(store.config.pos_snooze_ids || [])];
-    store.snoozeTracker.setSnoozes(store.config.pos_snooze_ids);
     await Utils.checkIsNoBtn("My Order");
     await Utils.clickOrderNow();
     await Utils.selectLocation("In");
@@ -1319,6 +1337,65 @@ test("self_order_mobile_special_products_category: special products category hid
     await Utils.isProductNotDisplayed("Special 1");
 });
 
+test("self_order_hidden_category: hidden category is out of the menu but stays in combos", async () => {
+    const store = await setupSelfPosEnv("mobile", "counter", "each", {}, true);
+    store.models["pos.category"].get(200).self_order_available = false;
+    store.initProducts();
+    store.computeAvailableCategories();
+    await Utils.clickOrderNow();
+    await Utils.selectLocation("Test-Takeout");
+    Utils.checkIsNoCategoryBtn("Miscellaneous");
+    await Utils.isProductNotDisplayed("Combo Product 1");
+    // The products of a hidden category remain selectable as combo choices.
+    await Utils.clickCategory("Combos");
+    await Utils.clickProduct("Office Combo");
+    await Utils.isProductDisplayed("Combo Product 1");
+});
+
+test("self_order_hidden_child_category: hidden child category is out of the kiosk menu", async () => {
+    const store = await setupSelfPosEnv(
+        "kiosk",
+        "counter",
+        "each",
+        {
+            limit_categories: true,
+            iface_available_categ_ids: [203, 204, 205],
+            use_presets: false,
+            available_preset_ids: [],
+        },
+        true
+    );
+    store.models["pos.category"].get(205).self_order_available = false;
+    store.initProducts();
+    store.computeAvailableCategories();
+    await Utils.clickOrderNow();
+    await Utils.clickChildCategory("Test Child Category 1");
+    Utils.checkIsNoChildCategoryBtn("Test Child Category 2");
+});
+
+test("self_order_restricted_child_category: the parent of a restricted category is displayed", async () => {
+    await setupSelfPosEnv(
+        "kiosk",
+        "counter",
+        "each",
+        {
+            limit_categories: true,
+            iface_available_categ_ids: [204],
+            use_presets: false,
+            available_preset_ids: [],
+        },
+        true
+    );
+    await Utils.clickOrderNow();
+    // "Test Child Category 1" is the only available category, it is reached through its parent.
+    await Utils.checkCategoryBtn("Test Category");
+    Utils.checkIsNoChildCategoryBtn("Test Child Category 2");
+    // The parent only gives access to the products of the available child category.
+    await Utils.isProductNotDisplayed("Pepsi");
+    await Utils.clickChildCategory("Test Child Category 1");
+    await Utils.clickProduct("Coca-Cola");
+});
+
 test("self_order_mobile_no_access_token: no access token hides order button", async () => {
     const store = await setupSelfPosEnv("mobile", "table", "each", {}, true);
     store.access_token = null;
@@ -1357,7 +1434,7 @@ test("test_slot_limit_orders: slot limit order test", async () => {
     await Utils.clickProduct("Free");
     await Utils.clickBtn("Checkout");
     await Utils.clickBtn("Order");
-    await Utils.selectSpecificSlot("12:00");
+    await Utils.selectSpecificSlot("12:00pm");
     await Utils.fillInput("Name", "Dr Dre");
     await Utils.fillInput("Phone", "490904390");
     await Utils.clickBtn("Continue");
@@ -1369,7 +1446,30 @@ test("test_slot_limit_orders: slot limit order test", async () => {
     await Utils.clickProduct("Free");
     await Utils.clickBtn("Checkout");
     await Utils.clickBtn("Order");
-    await Utils.checkSlotUnavailable("12:00");
+    await Utils.checkSlotDisabled("12:00pm");
+});
+
+test("test_slot_selection_arabic: slot selection works in Arabic", async () => {
+    await mockDate("2023-07-30 00:00:00");
+    defineParams({ lang: "ar_001" });
+    const store = await setupSelfPosEnv("kiosk", "counter", "each", {}, true);
+    const preset = store.models["pos.preset"].get(2);
+    preset.identification = "name";
+    await Utils.clickOrderNow();
+    await Utils.selectLocation("Out");
+    await Utils.clickCategory("Miscellaneous");
+    await Utils.clickProduct("Free");
+    await Utils.clickBtn("Checkout");
+    await Utils.clickBtn("Order");
+    // Slot labels are shown with Arabic digits
+    await Utils.selectSpecificSlot("١٢:٠٠");
+    const presetTime = store.currentOrder.preset_time;
+    expect(presetTime.isValid).toBe(true);
+    expect(presetTime.toFormat("HH:mm", { numberingSystem: "latn" })).toBe("12:00");
+    await Utils.fillInput("Name", "Dr Dre");
+    await Utils.fillInput("Phone", "490904390");
+    await Utils.clickBtn("Continue");
+    await Utils.clickBtn("Close");
 });
 
 test("test_self_order_preset_btn: check preset button displays correct preset", async () => {

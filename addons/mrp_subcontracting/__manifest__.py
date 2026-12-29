@@ -21,6 +21,7 @@
         'views/subcontracting_portal_views.xml',
         'views/subcontracting_portal_templates.xml',
         'report/mrp_report_bom_structure.xml',
+        'report/mrp_report_mo_overview.xml',
         'security/ir.access.csv',
     ],
     'demo': [
@@ -35,7 +36,7 @@
             'mrp_subcontracting/static/src/subcontracting_portal/move_list_view.js',
         ],
         'web.assets_frontend': [
-            'mrp_subcontracting/static/src/scss/subcontracting_portal.scss',
+            'mrp_subcontracting/static/src/scss/subcontracting_portal.css',
         ],
         'mrp_subcontracting.webclient': [
             ('include', 'web._assets_helpers'),
@@ -43,11 +44,10 @@
 
             'web/static/src/scss/pre_variables.scss',
             'web/static/lib/bootstrap/scss/_variables.scss',
-            'web/static/lib/bootstrap/scss/_variables-dark.scss',
             'web/static/lib/bootstrap/scss/_maps.scss',
 
             ('include', 'web.icons_fonts'),
-            'web/static/src/webclient/navbar/navbar.scss',
+            'web/static/src/webclient/navbar/navbar.css',
             'web/static/src/scss/animation.scss',
             'web/static/src/scss/mimetypes.scss',
             'web/static/src/scss/ui.scss',
@@ -91,18 +91,23 @@
             'web/static/src/libs/bootstrap.js',
 
             ('include', 'web._assets_bootstrap'),
+            'web/static/src/scss/css_variables.scss',
 
             'base/static/src/css/modules.css',
 
-            'web/static/src/core/utils/transitions.scss',
             'web/static/src/core/**/*',
+            ('remove', 'web/static/src/core/**/*.dark.css'),
             ('remove', 'web/static/src/core/emoji_picker/emoji_data.js'),
+            'web/static/src/css/**/*',
             'web/static/src/search/**/*',
             'web/static/src/views/*.js',
             'web/static/src/views/*.xml',
-            'web/static/src/views/*.scss',
+            'web/static/src/views/*.css',
             'web/static/src/views/fields/**/*',
             'web/static/src/views/form/**/*',
+            ('remove', 'web/static/src/views/form/**/*.dark.css'),
+            'web/static/src/views/banner/**/*',
+            'web/static/src/views/help/**/*',
             'web/static/src/views/card/**/*',
             'web/static/src/views/kanban/**/*',
             'web/static/src/views/list/**/*',
@@ -112,8 +117,10 @@
             'web/static/src/views/view_dialogs/**/*',
             'web/static/src/views/widgets/**/*',
             'web/static/src/webclient/**/*',
+            ('remove', 'web/static/src/webclient/reload_company_plugin.js'),
+            ('remove', 'web/static/src/webclient/menus/menu_plugin.js'),
             ('remove', 'web/static/src/webclient/clickbot/clickbot.js'),  # lazy loaded
-            ('remove', 'web/static/src/views/form/button_box/*.scss'),
+            ('remove', 'web/static/src/views/form/button_box/*.css'),
             ('remove', 'web/static/src/webclient/share_target/*'),
 
             # remove the report code and whitelist only what's needed
@@ -123,10 +130,10 @@
 
             'web/static/src/env.js',
 
-            'base/static/src/scss/res_partner.scss',
+            'base/static/src/scss/res_partner.css',
 
             # Form style should be computed before
-            'web/static/src/views/form/button_box/*.scss',
+            'web/static/src/views/form/button_box/*.css',
 
             'mrp_subcontracting/static/src/subcontracting_portal/*',
             'web/static/src/start.js',

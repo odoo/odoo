@@ -5,19 +5,79 @@ import OrderPaymentValidation from "@point_of_sale/app/utils/order_payment_valid
 import { getFilledOrder, setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { MockServer, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { waitUntil } from "@odoo/hoot-dom";
+import { FloorPlan } from "@pos_restaurant/app/screens/floor_screen/floor_plan/floor_plan";
+import { patch } from "@web/core/utils/patch";
 
 const { DateTime } = luxon;
 
 definePosModels();
 
 describe("restaurant pos_store.js", () => {
+    test("postSyncAllOrders removes the empty local order merged on the same table", async () => {
+        const store = await setupPosEnv();
+        const table = store.models["restaurant.table"].get(2);
+        const order = store.addNewOrder({ table_id: table });
+        await store.addLineToOrder(
+            { product_tmpl_id: store.models["product.template"].get(5), qty: 1 },
+            order
+        );
+        // Empty order left by the server merging it in the open order of the table
+        const emptyOrder = store.createNewOrder({ table_id: table });
+        store.setOrder(emptyOrder);
+        await store.syncAllOrders({ orders: [order] });
+        expect(order.isSynced).toBe(true);
+        expect(Boolean(store.models["pos.order"].getBy("uuid", emptyOrder.uuid))).toBe(false);
+        expect(store.getOrder().uuid).toBe(order.uuid);
+    });
+
+    test("addNewOrder keeps the table of an order paid from another device", async () => {
+        const store = await setupPosEnv();
+        const table = store.models["restaurant.table"].get(2);
+        const otherTable = store.models["restaurant.table"].get(3);
+        const order = store.addNewOrder({ table_id: table });
+
+        // Table order still open: a new order without table is a direct sale
+        expect(Boolean(store.addNewOrder().table_id)).toBe(false);
+
+        // Table order paid from another device while displayed: the new order stays on the table
+        store.navigate("ProductScreen", { orderUuid: order.uuid });
+        order.state = "paid";
+        expect(store.addNewOrder().table_id.id).toBe(table.id);
+
+        // An explicit table and refunds are kept as requested
+        store.setOrder(order);
+        expect(store.addNewOrder({ table_id: otherTable }).table_id.id).toBe(otherTable.id);
+        store.setOrder(order);
+        expect(Boolean(store.addNewOrder({ is_refund: true }).table_id)).toBe(false);
+    });
+
+    test("addNewOrder after a local payment does not reuse the paid table", async () => {
+        const store = await setupPosEnv();
+        const table = store.models["restaurant.table"].get(2);
+        const order = store.addNewOrder({ table_id: table });
+        store.navigate("FeedbackScreen", { orderUuid: order.uuid });
+        order.state = "paid";
+
+        // e.g. orderDone() creating the next order when the default screen is the register
+        expect(Boolean(store.addNewOrder().table_id)).toBe(false);
+
+        // Not a restaurant: never inherits the table
+        store.config.module_pos_restaurant = false;
+        store.navigate("ProductScreen", { orderUuid: order.uuid });
+        expect(Boolean(store.addNewOrder().table_id)).toBe(false);
+    });
+
     test("fireCourse", async () => {
+        mockDate("2026-01-01 12:00:00");
         const store = await setupPosEnv();
         store.addNewOrder();
         const course = store.addCourse();
         store.printCourseTicket = async () => true;
         const result = await store.fireCourse(course);
         expect(course.fired).toBe(true);
+        expect(course.fired_date.toUTC().toFormat("yyyy-MM-dd HH:mm:ss")).toBe(
+            "2026-01-01 12:00:00"
+        );
         expect(result).toBe(true);
     });
 
@@ -49,6 +109,24 @@ describe("restaurant pos_store.js", () => {
         await store.setTable(table);
         expect(blankOrder.table_id.id).toBe(table.id);
         expect(store.getOrder().id).toBe(blankOrder.id);
+    });
+
+    test("openExistingOrder does not select a table order that is syncing", async () => {
+        const store = await setupPosEnv();
+        const table = store.models["restaurant.table"].get(2);
+        const currentOrder = store.addNewOrder();
+        const order = store.addNewOrder({ table_id: table });
+        store.setOrder(currentOrder);
+        patchWithCleanup(store, { async syncAllOrders() {} });
+
+        store.syncingOrders.add(order.uuid);
+        expect(await store.openExistingOrder(order)).toBe(false);
+        expect(store.getOrder()).toBe(currentOrder);
+
+        store.syncingOrders.delete(order.uuid);
+        expect(await store.openExistingOrder(order)).toBe(true);
+        expect(store.getOrder()).toBe(order);
+        expect(store.selectedTable).toBe(table);
     });
 
     test("sync dirty order when unsetting table", async () => {
@@ -392,7 +470,7 @@ describe("restaurant pos_store.js", () => {
         expect(orders.length).toBe(2);
     });
 
-    test("prepareOrderTransfer", async () => {
+    test("prepareOrderTransfer moves the order into an empty destination table", async () => {
         const store = await setupPosEnv();
         const tableSrc = store.models["restaurant.table"].get(1);
         const tableDst = store.models["restaurant.table"].get(2);
@@ -401,6 +479,69 @@ describe("restaurant pos_store.js", () => {
         expect(result).toBe(false);
         expect(order.table_id).toBe(tableDst);
         expect(store.getOrder()).toBe(order);
+    });
+
+    describe("mergeOrder", () => {
+        test("blocks transferring a self-order", async () => {
+            const store = await setupPosEnv();
+            const tableSrc = store.models["restaurant.table"].get(2);
+            const tableDst = store.models["restaurant.table"].get(3);
+            store.addNewOrder({ table_id: tableSrc, source: "mobile" });
+            let notified = null;
+            patchWithCleanup(store.notification, {
+                add: (message, options) => {
+                    notified = { message, options };
+                },
+            });
+            let callRelatedCalled = false;
+            patchWithCleanup(store.data, {
+                callRelated: () => {
+                    callRelatedCalled = true;
+                },
+            });
+
+            const result = FloorPlan.prototype.mergeOrder.call(
+                { pos: store, notification: store.notification },
+                { record: tableSrc },
+                { record: tableDst },
+                "right"
+            );
+
+            expect(result).toBe(false);
+            expect(callRelatedCalled).toBe(false);
+            expect(notified.options).toEqual({ type: "danger" });
+        });
+
+        test("blocks merging into a table with an active self-order", async () => {
+            const store = await setupPosEnv();
+            const tableSrc = store.models["restaurant.table"].get(2);
+            const tableDst = store.models["restaurant.table"].get(3);
+            store.addNewOrder({ table_id: tableSrc });
+            store.addNewOrder({ table_id: tableDst, source: "kiosk" });
+            let notified = null;
+            patchWithCleanup(store.notification, {
+                add: (message, options) => {
+                    notified = { message, options };
+                },
+            });
+            let callRelatedCalled = false;
+            patchWithCleanup(store.data, {
+                callRelated: () => {
+                    callRelatedCalled = true;
+                },
+            });
+
+            const result = FloorPlan.prototype.mergeOrder.call(
+                { pos: store, notification: store.notification },
+                { record: tableSrc },
+                { record: tableDst },
+                "right"
+            );
+
+            expect(result).toBe(false);
+            expect(callRelatedCalled).toBe(false);
+            expect(notified.options).toEqual({ type: "danger" });
+        });
     });
 
     test("transferOrder", async () => {
@@ -507,6 +648,12 @@ describe("restaurant pos_store.js", () => {
         expect(order.internal_note).toBe('[{"text":"Hello world","colorIndex":0}]');
         expect(order.lines[0].note).toBe('[{"text":"Demo note","colorIndex":0}]');
         expect(order.pricelist_id.id).toBe(pricelist.id);
+
+        // The data read from the server does not contain the local change made above,
+        // so the order must stay dirty until it is actually sent to the server.
+        expect(order.isDirty()).toBe(true);
+        store.addPendingOrder([order.id]);
+        await store.syncAllOrders();
         expect(order.isDirty()).toBe(false);
     });
 
@@ -533,16 +680,60 @@ describe("restaurant pos_store.js", () => {
         expect(table.getOrders().length).toBe(0);
     });
 
+    test("order cannot be cancelled while it is sent in preparation", async () => {
+        const store = await setupPosEnv();
+        store.config.preparation_printer_ids = store.models["pos.printer"].filter(
+            (printer) => printer.use_type === "preparation"
+        );
+        let resolvePrint;
+        patch(store.ticketPrinter, {
+            printOrderChanges: () => new Promise((resolve) => (resolvePrint = resolve)),
+        });
+        const table = store.models["restaurant.table"].get(2);
+        const order = store.addNewOrder({ table_id: table });
+        const cola = store.models["product.template"].get(5);
+        await store.addLineToOrder({ product_tmpl_id: cola, qty: 1 }, order);
+        store.beforeDeleteOrder = async () => true;
+        let deleteCount = 0;
+        patch(store, {
+            async deleteOrders() {
+                deleteCount++;
+                return true;
+            },
+        });
+
+        // Kitchen ticket still printing
+        const sending = store.sendOrderInPreparation(order);
+        await tick();
+        expect(await store.onDeleteOrder(order)).toBe(false);
+        expect(deleteCount).toBe(0);
+
+        resolvePrint(true);
+        await sending;
+        expect(await store.onDeleteOrder(order)).toBe(true);
+        expect(deleteCount).toBe(1);
+    });
+
     test("order has no pending line changes after sending", async () => {
         const store = await setupPosEnv();
         const order = store.addNewOrder();
+        const course = store.addCourse();
         const cola = store.models["product.template"].get(5);
-        await store.addLineToOrder({ product_tmpl_id: cola, qty: 1 }, order);
+        const line = await store.addLineToOrder({ product_tmpl_id: cola, qty: 1 }, order);
+        line.course_id = course;
+        course.line_ids = [line];
 
+        // Offline, nothing is sent, so the first course is not fired
+        store.data.network.offline = true;
+        await expect(store.sendOrderInPreparationUpdateLastChange(order)).rejects.toThrow();
+        expect(course.fired).toBe(false);
+        expect(course.fired_date).toBe(undefined);
+        expect(order.preparationChanges.quantity).toBe(1);
+
+        store.data.network.offline = false;
         await store.sendOrderInPreparationUpdateLastChange(order);
-        const changes = order.preparationChanges;
-
-        expect(changes.quantity).toBe(0);
+        expect(course.fired).toBe(true);
+        expect(order.preparationChanges.quantity).toBe(0);
     });
 
     test("firing first course highlights next", async () => {
@@ -658,34 +849,6 @@ describe("restaurant pos_store.js", () => {
         const line2 = await store.addLineToOrder({ product_tmpl_id: product2, qty: 2 }, order2);
         line2.course_id = course2;
         course2.line_ids = [line2];
-        const table1InternalNote = '[{"text":"Table 1 kitchen note","colorIndex":0}]';
-        const table2InternalNote = '[{"text":"Table 2 kitchen note","colorIndex":0}]';
-        order1.pushLastPrints({
-            addedQuantity: [{ product_id: 99, quantity: 1 }],
-            removedQuantity: [],
-            noteUpdate: [],
-            noteChange: false,
-        });
-        order1.pushLastPrints({
-            addedQuantity: [],
-            removedQuantity: [{ product_id: product1.id, quantity: 1 }],
-            noteUpdate: [],
-            noteChange: false,
-            internal_note: table1InternalNote,
-        });
-        order2.pushLastPrints({
-            addedQuantity: [{ product_id: 100, quantity: 1 }],
-            removedQuantity: [],
-            noteUpdate: [],
-            noteChange: false,
-        });
-        order2.pushLastPrints({
-            addedQuantity: [{ product_id: product2.id, quantity: 2 }],
-            removedQuantity: [],
-            noteUpdate: [],
-            noteChange: false,
-            internal_note: table2InternalNote,
-        });
         await store.mergeOrders(order1, order2);
         expect(order2.lines.length).toBe(2);
         expect(order1.lines.length).toBe(0);
@@ -693,13 +856,6 @@ describe("restaurant pos_store.js", () => {
         expect(order2.table_id.id).toBe(table2.id);
         expect(order2.course_ids.length).toBe(1);
         expect(line2.course_id.id).toBe(course2.id);
-        const lastPrint = order2.lastPrints.at(-1);
-        expect(lastPrint).not.toBe(undefined);
-        expect(lastPrint.addedQuantity.length).toBe(1);
-        expect(lastPrint.addedQuantity[0].product_id).toBe(product2.id);
-        expect(lastPrint.removedQuantity.length).toBe(1);
-        expect(lastPrint.removedQuantity[0].product_id).toBe(product1.id);
-        expect(lastPrint.internal_note).toBe(table2InternalNote);
     });
 
     test("mergeOrders sums guest counts", async () => {
@@ -733,6 +889,29 @@ describe("restaurant pos_store.js", () => {
         const changes = destOrder.getChanges();
         expect(changes.addedQuantity.length).toBe(0);
         expect(changes.removedQuantity.length).toBe(0);
+    });
+
+    test("mergeOrders reprices moved lines with the destination pricelist", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const product = models["product.template"].get(5);
+        const destOrder = store.addNewOrder({ table_id: models["restaurant.table"].get(2) });
+        destOrder.setPricelist(models["product.pricelist"].get(3)); // 90% discount
+        const sourceOrder = store.addNewOrder({ table_id: models["restaurant.table"].get(3) });
+        sourceOrder.setPricelist(models["product.pricelist"].get(1)); // no rule
+        await store.addLineToOrder({ product_tmpl_id: product, qty: 1 }, sourceOrder);
+        const manualLine = await store.addLineToOrder(
+            { product_tmpl_id: models["product.template"].get(6), qty: 1 },
+            sourceOrder
+        );
+        manualLine.price_type = "manual";
+        manualLine.setUnitPrice(42);
+        expect(sourceOrder.lines[0].price_unit).toBe(100);
+
+        await store.mergeOrders(sourceOrder, destOrder);
+        const [line, mergedManualLine] = destOrder.lines;
+        expect(line.price_unit).toBe(10);
+        expect(mergedManualLine.price_unit).toBe(42);
     });
 
     test("getCustomerCount", async () => {
@@ -979,6 +1158,26 @@ describe("restaurant pos_store.js", () => {
         expect(order.uiState.guestSetted).toBe(true);
     });
 
+    test("ensureGuestCustomerCount removes split order guests from original order", async () => {
+        const store = await setupPosEnv();
+        const original = store.createNewOrder();
+        original.setCustomerCount(3);
+        const preset = store.models["pos.preset"].get(1);
+        preset.use_guest = true;
+        const splitOrder = store.createNewOrder({ preset_id: preset });
+        splitOrder.uiState.splittedOrderUuid = original.uuid;
+
+        store.setCustomerCount = async (targetOrder) => {
+            targetOrder.setCustomerCount(2);
+            return true;
+        };
+
+        await store.ensureGuestCustomerCount(splitOrder);
+
+        expect(splitOrder.getCustomerCount()).toBe(2);
+        expect(original.getCustomerCount()).toBe(2);
+    });
+
     test("table order validates with default preset", async () => {
         const store = await setupPosEnv();
         const table = store.models["restaurant.table"].get(4);
@@ -1158,6 +1357,20 @@ describe("restaurant pos_store.js", () => {
         });
     });
 
+    test("a popstate keeps the selected course of the current order", async () => {
+        const store = await setupPosEnv();
+        const order = store.addNewOrder({ table_id: store.models["restaurant.table"].get(2) });
+        store.navigate("ProductScreen", { orderUuid: order.uuid });
+        store.addCourse();
+        store.addCourse();
+        expect(order.getSelectedCourse().name).toBe("Course 2");
+
+        // On mobile, closing a popup goes back in the history (popstate)
+        await store.router.popStateCallback();
+
+        expect(order.getSelectedCourse().name).toBe("Course 2");
+    });
+
     test("preparation receipt order_label", async () => {
         const store = await setupPosEnv();
         const pos_categories = store.models["pos.category"].getAll().map((c) => c.id);
@@ -1284,5 +1497,44 @@ describe("restaurant pos_store.js", () => {
         const generator = store.ticketPrinter.getGenerator({ models: store.models, order });
         const orderChange = generator.generatePreparationData(new Set([...pos_categories]), {});
         expect(orderChange[0].extra_data.order_label).toBe("Mitchell");
+    });
+
+    test("order synced from a trusted config updates its session_id to the current session", async () => {
+        const store = await setupPosEnv();
+        const currentSession = store.session;
+        store.config.module_pos_restaurant = false;
+
+        const otherConfigId = MockServer.env["pos.config"].create({});
+        const otherSessionId = MockServer.env["pos.session"].create({
+            config_id: otherConfigId.id,
+        });
+        const otherSession = MockServer.env["pos.session"].browse(otherSessionId);
+
+        // Simulate Config A already knowing about Config B's session
+        // (as happens via notify_synchronisation for trusted configs)
+        store.deviceSync.processStaticRecords({ "pos.session": otherSession });
+
+        const orderId = MockServer.env["pos.order"].create({
+            session_id: otherSessionId,
+            config_id: otherConfigId,
+            lines: [],
+        });
+        await store.deviceSync.readDataFromServer();
+        const order = store.models["pos.order"].get(orderId);
+        expect(order.session_id.id).toBe(currentSession.id);
+    });
+
+    test("setTipOnOrder adds the tip to a course of a non-selected order", async () => {
+        const store = await setupPosEnv();
+        const [table1, table2] = store.models["restaurant.table"].getAll();
+        const order = await getFilledOrder(store, { table_id: table1 });
+        store.addCourse();
+        const course = order.getSelectedCourse();
+        await getFilledOrder(store, { table_id: table2 });
+        expect(store.getOrder().uuid).not.toBe(order.uuid);
+
+        const tipLine = await store.setTipOnOrder(order, 2);
+        expect(tipLine.order_id.uuid).toBe(order.uuid);
+        expect(tipLine.course_id?.uuid).toBe(course.uuid);
     });
 });

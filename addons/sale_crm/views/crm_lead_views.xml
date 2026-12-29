@@ -7,8 +7,11 @@
             <field name="inherit_id" ref="crm.crm_lead_view_form"/>
             <field name="arch" type="xml">
                 <xpath expr="//button[@name='action_set_won_rainbowman']" position="before">
-                    <button string="New Quotation" name="action_sale_quotations_new" type="object" class="oe_highlight" data-hotkey="q"
-                        invisible="type == 'lead' or probability == 0 and not active"/>
+                    <widget
+                        name="new_quotation_button"
+                        action="action_sale_quotations_new"
+                        invisible="type == 'lead' or probability == 0 and not active"
+                    />
                 </xpath>
                 <button name="action_set_won_rainbowman" position="attributes">
                     <attribute name="class" remove="oe_highlight"/>
@@ -23,7 +26,7 @@
                         <div class="o_field_widget o_stat_info">
                             <span class="o_stat_value"><field name="sale_amount_total" widget="monetary" options="{'currency_field': 'company_currency'}"/></span>
                             <span class="o_stat_text"> Orders</span>
-                            <field name="sale_order_count" invisible="1"/>
+                            <field name="sale_order_count" invisible="1"/> <!-- drives invisible of the action_view_sale_order button -->
                         </div>
                     </button>
                 </button>

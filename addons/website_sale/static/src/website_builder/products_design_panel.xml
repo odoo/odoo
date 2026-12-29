@@ -158,8 +158,7 @@
                     <span t-out="style.label"/>
                 </div>
                 <BuilderSelectItem
-                        t-if="style.type == 'catalog' || style.type == 'list' &amp;&amp; this.props.showLists"
-                        id="style.id"
+                        id="style.id + (!showImages ? '_shortcut' : '')"
                         action="'composite'"
                         actionParam="[
                             {
@@ -208,11 +207,9 @@
                 <!-- Presets with images -->
                 <BuilderRow
                     label.translate="Preset"
-                    tooltip.translate="Choose one pre-made preset and customise it as you wish"
+                    tooltip.translate="Choose one pre-made preset and customize it as you wish"
                 >
-                    <t t-call="website_sale.ProductsDesignPanelPresets"
-                        label.translate="Presets"
-                        showImages="true"/>
+                    <t t-call="website_sale.ProductsDesignPanelPresets" showImages="true"/>
                 </BuilderRow>
 
                 <div class="o_wsale_design_panel_section_title ps-2 pt-2 pb-1 fw-bold">General</div>
@@ -662,7 +659,7 @@
                             classAction="'o_wsale_products_opt_actions_promote'">
                             <div class="d-flex align-items-center">
                                 <span class="me-1">Promote</span>
-                                <i class="oi ms-2" data-icon="shopping_cart"/>
+                                <i class="oi ms-2" data-icon="shopping_cart" role="img" aria-hidden="true"/>
                             </div>
                         </BuilderSelectItem>
                         <BuilderSelectItem

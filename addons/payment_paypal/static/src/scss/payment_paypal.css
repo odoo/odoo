@@ -1,0 +1,16 @@
+/*
+    The PayPal SDK renders each card field in an iframe whose height it computes asynchronously.
+    Reserve the height to prevent flickering.
+*/
+.o_paypal_card_input {
+    height: 50px;
+}
+
+.o_paypal_google_pay_button {
+    height: 45px;
+}
+
+apple-pay-button {
+    --apple-pay-button-width: 100%;
+    --apple-pay-button-height: 45px;
+}

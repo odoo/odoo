@@ -1,13 +1,13 @@
 import { registry } from "@web/core/registry";
 import { ListRenderer } from "@web/views/list/list_renderer";
 import { X2ManyField, x2ManyField } from "@web/views/fields/x2many/x2many_field";
-import { ProductNameAndDescriptionListRendererMixin } from "@product/product_name_and_description/product_name_and_description";
 import { user } from "@web/core/user";
-import { patch } from "@web/core/utils/patch";
-import { useOwnedDialogs, useService } from "@web/core/utils/hooks";
-import { onWillStart } from "@odoo/owl";
+import { useOwnedDialogs } from "@web/core/utils/hooks";
+import { onWillStart, usePlugin } from "@odoo/owl";
 import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog";
 import { _t } from "@web/core/l10n/translation";
+import { ORM } from "@web/core/orm_plugin";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class MovesListRenderer extends ListRenderer {
     static createRowTemplate = "stock.AddPackageListRendererRow";
@@ -15,10 +15,8 @@ export class MovesListRenderer extends ListRenderer {
     setup() {
         super.setup();
         this.addDialog = useOwnedDialogs();
-        this.orm = useService("orm");
-        this.actionService = useService("action");
-        this.descriptionColumn = "description_picking";
-        this.productColumns = ["product_id", "product_template_id"];
+        this.orm = usePlugin(ORM);
+        this.actionPlugin = usePlugin(ActionPlugin);
 
         onWillStart(async () => {
             this.hasPackageActive = await user.hasGroup("stock.group_tracking_lot");
@@ -51,7 +49,7 @@ export class MovesListRenderer extends ListRenderer {
                         resIds,
                     ]);
                     if (done) {
-                        await this.actionService.doAction({
+                        await this.actionPlugin.doAction({
                             type: "ir.actions.client",
                             tag: "soft_reload",
                         });
@@ -78,8 +76,6 @@ export class MovesListRenderer extends ListRenderer {
         return result;
     }
 }
-
-patch(MovesListRenderer.prototype, ProductNameAndDescriptionListRendererMixin);
 
 export class StockMoveX2ManyField extends X2ManyField {
     static components = { ...X2ManyField.components, ListRenderer: MovesListRenderer };

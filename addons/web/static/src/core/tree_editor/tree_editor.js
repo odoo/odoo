@@ -43,7 +43,17 @@ export class TreeEditor extends Component {
         this.treeProcessor = useService("tree_processor");
         this.hasTouch = hasTouch();
         onWillStart(() => this.onPropsUpdated(this.props));
-        onWillUpdateProps((nextProps) => this.onPropsUpdated(nextProps));
+        onWillUpdateProps((nextProps) => {
+            if (
+                nextProps.tree !== this.props.tree ||
+                nextProps.resModel !== this.props.resModel ||
+                nextProps.readonly !== this.props.readonly ||
+                nextProps.isDebugMode !== this.props.isDebugMode ||
+                nextProps.defaultConnector !== this.props.defaultConnector
+            ) {
+                return this.onPropsUpdated(nextProps);
+            }
+        });
     }
 
     async onPropsUpdated(props) {
@@ -66,11 +76,12 @@ export class TreeEditor extends Component {
     }
 
     async prepareInfo(props) {
-        const [fieldDefs, getFieldDef] = await Promise.all([
+        const [fieldDefs, getFieldInfo] = await Promise.all([
             this.fieldService.loadFields(props.resModel),
-            this.treeProcessor.makeGetFieldDef(props.resModel, this.tree),
+            this.treeProcessor.makeGetFieldInfo(props.resModel, this.tree),
         ]);
-        this.getFieldDef = getFieldDef;
+        this.getFieldInfo = getFieldInfo;
+        this.getFieldDef = (path) => getFieldInfo(path).fieldDef;
         this.defaultCondition = props.getDefaultCondition(fieldDefs);
 
         if (props.readonly) {
@@ -178,8 +189,8 @@ export class TreeEditor extends Component {
     }
 
     getValueEditorInfo(node) {
-        const fieldDef = this.getFieldDef(node.path);
-        return getValueEditorInfo(fieldDef, node.operator);
+        const { fieldDef, resModel } = this.getFieldInfo(node.path);
+        return getValueEditorInfo(fieldDef, node.operator, { resModel });
     }
 
     async _updatePath(node, path) {
@@ -197,9 +208,12 @@ export class TreeEditor extends Component {
 
     _updateLeafOperator(node, operator, negate) {
         const fieldDef = this.getFieldDef(node.path);
+        // a range is meaningless for any other operator (e.g. "in" would
+        // interpret its bounds as a list of values)
+        const value = node.operator === "between" && operator !== "between" ? null : node.value;
         node.negate = negate;
         node.operator = operator;
-        node.value = getDefaultValue(fieldDef, operator, node.value);
+        node.value = getDefaultValue(fieldDef, operator, value);
     }
 
     updateLeafOperator(node, operator, negate) {

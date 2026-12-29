@@ -201,6 +201,14 @@ class TestHttpStatic(TestHttpStaticCommon):
                 assert_filename='sq5Abt.png',
             )
 
+        earth = self.env.ref('test_http.earth')
+        field = earth._fields['address']
+        with self.subTest("filename field no access fallback"), patch.object(field, 'groups', new='.'):
+            self.assertDownloadGizeh(
+                '/web/content/test_http.earth?field=glyph_inline&filename_field=address',
+                assert_filename=f'test_http_stargate-{earth.id}-glyph_inline.png',
+            )
+
     def test_static11_bad_filenames(self):
         with self.subTest("missing record name"):
             gizeh = self.env.ref('test_http.gizeh_png')
@@ -435,7 +443,7 @@ class TestHttpStatic(TestHttpStaticCommon):
             res = self.url_open(f'/web/image/test_http.stargate/{earth.id}/{field}')
             res.raise_for_status()
             self.assertEqual(res.headers['Content-Type'], 'application/octet-stream')  # Shouldn't be text/html
-            self.assertEqual(res.headers['Content-Security-Policy'], "default-src 'none'")
+            self.assertEqual(res.headers['Content-Security-Policy'], "default-src 'none'; form-action 'none'")
 
     def test_static23_remove_cache_control_wkhmtltopdf(self):
         self.authenticate(None, None)
@@ -466,6 +474,46 @@ class TestHttpStatic(TestHttpStaticCommon):
         # concatenates the values, hence .count(' GMT')
         self.assertEqual(res.headers['Date'].count(' GMT'), 1,
             "There must be only 1 Date header, not 2")
+
+    def test_static26_content_from_db_datas_with_url(self):
+        self.env['ir.config_parameter'].set_str('ir_attachment.location', 'db')
+        attachment = self.env.ref('test_http.gizeh_png')
+        attachment._migrate()
+        self.assertFalse(attachment.store_fname)
+        self.assertTrue(attachment.db_datas)
+        self.assertTrue(attachment.url)
+
+        for url in ('/web/content/test_http.gizeh_png', attachment.url):
+            with self.subTest('content is served, not redirected to its url', url=url):
+                self.assertDownloadGizeh(url)
+
+        with self.subTest('attachment without content is redirected to its url'):
+            res = self.db_url_open('/web/content/test_http.rickroll')
+            self.assertEqual(res.status_code, 301)
+            self.assertURLEqual(
+                res.headers.get('Location'),
+                'https://www.youtube.com/watch?v=dQw4w9WgXcQ')
+
+    def test_static27_web_assets_from_db_datas(self):
+        self.env['ir.config_parameter'].set_str('ir_attachment.location', 'db')
+        attachment = self.env['ir.attachment'].search([
+            ('url', 'like', '%/web.assets_frontend_minimal.min.js'),
+        ], limit=1)
+        attachment._migrate()
+        self.assertFalse(attachment.store_fname)
+        self.assertTrue(attachment.db_datas)
+
+        self.assertDownload(
+            attachment.url,
+            headers={},
+            assert_status_code=200,
+            assert_headers={
+                'Content-Length': str(attachment.file_size),
+                'Content-Type': 'application/javascript; charset=utf-8',
+                'Content-Disposition': 'inline; filename=web.assets_frontend_minimal.min.js',
+            },
+            assert_content=attachment.raw,
+        )
 
 
 @tagged('post_install', '-at_install')

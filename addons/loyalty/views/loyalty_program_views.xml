@@ -6,7 +6,7 @@
         <field name="name">loyalty.program.view.form</field>
         <field name="model">loyalty.program</field>
         <field name="arch" type="xml">
-            <form string="Discount &amp; Loyalty">
+            <form string="Discount &amp; Rewards">
                 <header>
                     <button name="%(loyalty_generate_wizard_action)d" string="Generate Coupons" class="btn-primary" type="action"
                         invisible="program_type != 'coupons'"/>
@@ -24,7 +24,7 @@
                                     <field name="coupon_count"/>
                                 </span>
                                 <span class="o_stat_text" invisible="program_type not in ('coupons', 'next_order_coupons')">Coupons</span>
-                                <span class="o_stat_text" invisible="program_type != 'loyalty'">Loyalty Cards</span>
+                                <span class="o_stat_text" invisible="program_type != 'loyalty'">Reward Cards</span>
                                 <span class="o_stat_text" invisible="program_type not in ('promotion', 'buy_x_get_y')">Promos</span>
                                 <span class="o_stat_text" invisible="program_type != 'promo_code'">Discount</span>
                                 <span class="o_stat_text" invisible="program_type != 'gift_card'">Gift Cards</span>
@@ -32,8 +32,8 @@
                             </div>
                         </button>
                     </div>
-                    <field name="active" invisible="1"/>
-                    <field name="applies_on" invisible="1"/>
+                    <field name="active" invisible="1"/> <!-- drives invisible of the web_ribbon widget -->
+                    <field name="applies_on" invisible="1"/> <!-- drives invisible of the communications page -->
                     <div class="oe_title">
                         <h1>
                             <field name="name" placeholder="e.g. 10% discount on laptops"/>
@@ -102,7 +102,7 @@
                                 />
                             </div>
                             <field name="payment_program_discount_product_id" groups="base.group_no_one" invisible="program_type not in ('gift_card', 'ewallet')"/>
-                            <field name="mail_template_id" invisible="program_type not in ('gift_card', 'ewallet')"/>
+                            <field name="mail_template_id" invisible="program_type not in ('gift_card', 'ewallet')" context="{'default_model': 'loyalty.card'}"/>
                             <label for="limit_usage" invisible="program_type in ('gift_card', 'ewallet')"/>
                             <span invisible="program_type in ('gift_card', 'ewallet')">
                                 <field name="limit_usage" class="oe_inline"/>
@@ -127,9 +127,9 @@
                                 invisible="program_type in ('gift_card', 'ewallet')"
                                 options="{'end_date_field': 'date_to'}"
                             />
-                            <field name="date_to" invisible="1"/>
-                            <field name="currency_id" invisible="1"/>
-                            <field name="currency_symbol" invisible="1"/>
+                            <field name="date_to" invisible="1"/> <!-- end of the date_from daterange widget (end_date_field option) -->
+                            <field name="currency_id" invisible="1"/> <!-- used in the python-declared domain of pricelist_ids -->
+                            <field name="currency_symbol" invisible="1"/> <!-- passed as currency_symbol in the context of rule_ids -->
                         </group>
                         <group>
                             <field
@@ -143,6 +143,14 @@
                                 string="Points Unit"
                                 groups="base.group_no_one"
                             />
+                            <label
+                                for="expire_after"
+                                string="Points Validity"
+                                invisible="program_type != 'loyalty'"
+                            />
+                            <div class="d-flex d-md-block justify-content-between align-items-baseline gap-1" invisible="program_type != 'loyalty'">
+                                <field name="expire_after" class="oe_inline"/> days
+                            </div>
                             <field
                                 name="portal_visible"
                                 groups="base.group_no_one"
@@ -194,7 +202,7 @@
                         <page string="Settings">
                             <group>
                                 <label class="o_form_label" for="available_on" string="Available On" invisible="1"/>
-                                <field name="available_on" invisible="1"/>
+                                <field name="available_on" invisible="1"/> <!-- target of the <label for="available_on"> of this form -->
                                 <div id="o_loyalty_program_availabilities" invisible="1"/>
                                 <field name="company_id" groups="base.group_multi_company" placeholder="Visible to all"/>
                             </group>
@@ -205,11 +213,128 @@
         </field>
     </record>
 
+    <record id="loyalty_program_view_help" model="ir.ui.view">
+        <field name="name">loyalty.program.view.help</field>
+        <field name="model">loyalty.program</field>
+        <field name="arch" type="xml">
+            <help>
+                <div class="container mt-5 my-lg-auto">
+                    <t t-out="action_help"/>
+                    <div class="o_loyalty_templates row g-2 g-md-3 mx-auto mt-2 justify-content-center"
+                         invisible="context.get('menu_type') == 'gift_ewallet'">
+                        <div class="col-12 col-md-4 col-xl-3">
+                            <a name="create_from_template" type="object" args="['promotion']" role="button"
+                               class="loyalty-template o_loyalty_template_promotion card flex-row flex-md-column align-items-center w-100 h-100 gap-4 gap-md-3 p-3 border rounded"
+                               aria-label="Select Promotional Program template">
+                                <img class="o_image_64_contain mx-auto" src="/loyalty/static/img/promotional_program.svg" alt="Promotional Program"/>
+                                <div class="card-body p-0 text-start text-md-center">
+                                    <h3 class="card-title">Promotional Program</h3>
+                                    <p class="card-text">Automatic promo: 10% off on orders higher than $50</p>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-12 col-md-4 col-xl-3">
+                            <a name="create_from_template" type="object" args="['promo_code']" role="button"
+                               class="loyalty-template o_loyalty_template_promo_code card flex-row flex-md-column align-items-center w-100 h-100 gap-4 gap-md-3 p-3 border rounded"
+                               aria-label="Select Promo Code template">
+                                <img class="o_image_64_contain mx-auto" src="/loyalty/static/img/promo_code.svg" alt="Promo Code"/>
+                                <div class="card-body p-0 text-start text-md-center">
+                                    <h3 class="card-title">Promo Code</h3>
+                                    <p class="card-text">Get 10% off on some products, with a code</p>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-12 col-md-4 col-xl-3">
+                            <a name="create_from_template" type="object" args="['buy_x_get_y']" role="button"
+                               class="loyalty-template o_loyalty_template_buy_x_get_y card flex-row flex-md-column align-items-center w-100 h-100 gap-4 gap-md-3 p-3 border rounded"
+                               aria-label="Select Buy X Get Y template">
+                                <img class="o_image_64_contain mx-auto" src="/loyalty/static/img/2_plus_1.svg" alt="Buy X Get Y"/>
+                                <div class="card-body p-0 text-start text-md-center">
+                                    <h3 class="card-title">Buy X Get Y</h3>
+                                    <p class="card-text">Buy 2 products and get a third one for free</p>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-12 col-md-4 col-xl-3">
+                            <a name="create_from_template" type="object" args="['next_order_coupons']" role="button"
+                               class="loyalty-template o_loyalty_template_next_order_coupons card flex-row flex-md-column align-items-center w-100 h-100 gap-4 gap-md-3 p-3 border rounded"
+                               aria-label="Select Next Order Coupon template">
+                                <img class="o_image_64_contain mx-auto" src="/loyalty/static/img/coupons.svg" alt="Next Order Coupon"/>
+                                <div class="card-body p-0 text-start text-md-center">
+                                    <h3 class="card-title">Next Order Coupon</h3>
+                                    <p class="card-text">Send a coupon after an order, valid for next purchase</p>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-12 col-md-4 col-xl-3">
+                            <a name="create_from_template" type="object" args="['loyalty']" role="button"
+                               class="loyalty-template o_loyalty_template_loyalty card flex-row flex-md-column align-items-center w-100 h-100 gap-4 gap-md-3 p-3 border rounded"
+                               aria-label="Select Reward Card template">
+                                <img class="o_image_64_contain mx-auto" src="/loyalty/static/img/loyalty_cards.svg" alt="Reward Card"/>
+                                <div class="card-body p-0 text-start text-md-center">
+                                    <h3 class="card-title">Reward Card</h3>
+                                    <p class="card-text">Win points with each purchase, and claim gifts</p>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-12 col-md-4 col-xl-3">
+                            <a name="create_from_template" type="object" args="['coupons']" role="button"
+                               class="loyalty-template o_loyalty_template_coupons card flex-row flex-md-column align-items-center w-100 h-100 gap-4 gap-md-3 p-3 border rounded"
+                               aria-label="Select Coupon template">
+                                <img class="o_image_64_contain mx-auto" src="/loyalty/static/img/coupons.svg" alt="Coupon"/>
+                                <div class="card-body p-0 text-start text-md-center">
+                                    <h3 class="card-title">Coupon</h3>
+                                    <p class="card-text">Generate and share unique coupons with your customers</p>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-12 col-md-4 col-xl-3">
+                            <a name="create_from_template" type="object" args="['fidelity']" role="button"
+                               class="loyalty-template o_loyalty_template_fidelity card flex-row flex-md-column align-items-center w-100 h-100 gap-4 gap-md-3 p-3 border rounded"
+                               aria-label="Select Reward Card template">
+                                <img class="o_image_64_contain mx-auto" src="/loyalty/static/img/fidelity_cards.svg" alt="Reward Card"/>
+                                <div class="card-body p-0 text-start text-md-center">
+                                    <h3 class="card-title">Reward Card</h3>
+                                    <p class="card-text">Buy 10 products to get 10$ off on the 11th one</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="o_loyalty_templates row g-2 g-md-3 mx-auto mt-2 justify-content-center"
+                         invisible="context.get('menu_type') != 'gift_ewallet'">
+                        <div class="col-12 col-md-4 col-xl-3">
+                            <a name="create_from_template" type="object" args="['gift_card']" role="button"
+                               class="loyalty-template o_loyalty_template_gift_card card flex-row flex-md-column align-items-center w-100 h-100 gap-4 gap-md-3 p-3 border rounded"
+                               aria-label="Select Gift Card template">
+                                <img class="o_image_64_contain mx-auto" src="/loyalty/static/img/gift_card.svg" alt="Gift Card"/>
+                                <div class="card-body p-0 text-start text-md-center">
+                                    <h3 class="card-title">Gift Card</h3>
+                                    <p class="card-text">Sell gift cards that people can use to buy products.</p>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-12 col-md-4 col-xl-3">
+                            <a name="create_from_template" type="object" args="['ewallet']" role="button"
+                               class="loyalty-template o_loyalty_template_ewallet card flex-row flex-md-column align-items-center w-100 h-100 gap-4 gap-md-3 p-3 border rounded"
+                               aria-label="Select eWallet template">
+                                <img class="o_image_64_contain mx-auto" src="/loyalty/static/img/ewallet.svg" alt="eWallet"/>
+                                <div class="card-body p-0 text-start text-md-center">
+                                    <h3 class="card-title">eWallet</h3>
+                                    <p class="card-text">Add money to your eWallet to pay for future orders.</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </help>
+        </field>
+    </record>
+
     <record id="loyalty_program_view_tree" model="ir.ui.view">
         <field name="name">loyalty.program.view.list</field>
         <field name="model">loyalty.program</field>
         <field name="arch" type="xml">
-            <list js_class="loyalty_program_list_view">
+            <list class="o_loyalty_program_list">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="program_type"/>
@@ -232,8 +357,9 @@
     </record>
 
     <record id="loyalty_program_discount_loyalty_action" model="ir.actions.act_window">
-        <field name="name">Discount &amp; Loyalty</field>
+        <field name="name">Discount &amp; Rewards</field>
         <field name="res_model">loyalty.program</field>
+        <field name="help_view_id" ref="loyalty_program_view_help"/>
         <field name="path">discount-loyalty</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('program_type', 'not in', ('gift_card', 'ewallet'))]</field>
@@ -278,6 +404,7 @@
     <record id="loyalty_program_gift_ewallet_action" model="ir.actions.act_window">
         <field name="name">Gift cards &amp; eWallet</field>
         <field name="res_model">loyalty.program</field>
+        <field name="help_view_id" ref="loyalty_program_view_help"/>
         <field name="path">gift-cards-ewallet</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'menu_type': 'gift_ewallet', 'default_program_type': 'gift_card'}</field>

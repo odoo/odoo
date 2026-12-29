@@ -79,10 +79,10 @@ def _verify_headers(headers):
     # or splitting. "A server MAY reject a request that contains both
     # Content-Length and Transfer-Encoding".
     if (
-        any(h == b'transfert-encoding' for h, _ in headers) and
+        any(h == b'transfer-encoding' for h, _ in headers) and
         any(h == b'content-length' for h, _ in headers)
     ):
-        e = "can't use both Content-Length and Transfert-Encoding"
+        e = "can't use both Content-Length and Transfer-Encoding"
         raise h11.RemoteProtocolError(e)
 
 
@@ -148,7 +148,7 @@ class HTTPSocket:
             'REMOTE_ADDR': self.addr[0],
             'REMOTE_PORT': self.addr[1],
             'SERVER_NAME': config['http_interface'],
-            'SERVER_PORT': config['http_port'],
+            'SERVER_PORT': config['gevent_port' if odoo.evented else 'http_port'],
             'SERVER_PROTOCOL': 'HTTP/' + self.h11request.http_version.decode('ascii'),
             'SERVER_SOFTWARE': SERVER_SOFTWARE,
             'wsgi.version': (1, 0),
@@ -160,9 +160,8 @@ class HTTPSocket:
             'wsgi.multiprocess': config['workers'] and not odoo.evented,
             'wsgi.run_once': False,
         }
-        if environ['wsgi.multithread']:
-            # cannot use websocket in multiworker and gevent uses
-            # another http library than this one
+        if environ['wsgi.multithread'] or odoo.evented:
+            # cannot use websocket in prefork HTTP workers
             environ['socket'] = self.sock
             environ['odoo.trailing_data'] = lambda: self.conn.trailing_data
 
@@ -245,7 +244,12 @@ class HTTPSocket:
                     (b'server', SERVER_AGENT),
                 ],
             )
-            self.sock.sendall(self.conn.send(res_continue))
+            try:
+                self.sock.sendall(self.conn.send(res_continue))
+            except ConnectionError:
+                # The client is no longer connected: bail.
+                self.conn.send_failed()
+                return
             self._log(logging.DEBUG, '[100] ', res=res_continue)
 
         # Pass the request into the WSGI application. It'll call our
@@ -254,6 +258,7 @@ class HTTPSocket:
         wsgi_environ = self._make_environ()
         wsgi_response = root(wsgi_environ, self.start_response)
         assert self.h11response
+        head_bytes = self.conn.send(self.h11response)
 
         if self.conn.our_state is h11.SWITCHED_PROTOCOL:
             # The WSGI application called start_response() with
@@ -261,8 +266,14 @@ class HTTPSocket:
             # > Connection: upgrade
             # > Upgrade: websocket
             # HTTP-wise there is nothing left to do.
-            if hasattr(wsgi_response, 'close'):
-                wsgi_response.close()  # werkzeug call_on_close()
+            try:
+                self.sock.sendall(head_bytes)
+            except ConnectionError:
+                # The client is no longer connected. Ignore the exception.
+                self.conn.send_failed()
+            else:
+                if hasattr(wsgi_response, 'close'):
+                    wsgi_response.close()  # werkzeug call_on_close()
             self._log(logging.INFO, '')
             return
 
@@ -271,12 +282,17 @@ class HTTPSocket:
         bytes_sent = 0
         exc_info = None
         try:
-            for chunk in wsgi_response:
-                if data := self.conn.send(h11.Data(chunk)):
-                    self.sock.sendall(data)
+            wsgi_iter = iter(wsgi_response)
+            # PEP-3333: response headers must not be sent until there is
+            # actual body data available
+            chunk = next(filter(None, wsgi_iter), b'')
+            self.sock.sendall(head_bytes)
+            self.sock.sendall(self.conn.send(h11.Data(chunk)))
+            bytes_sent += len(chunk)
+            for chunk in wsgi_iter:
+                self.sock.sendall(self.conn.send(h11.Data(chunk)))
                 bytes_sent += len(chunk)
-            if data := self.conn.send(h11.EndOfMessage()):
-                self.sock.sendall(data)
+            self.sock.sendall(self.conn.send(h11.EndOfMessage()))
         except ConnectionError:
             # The client is no longer connected. Ignore the exception.
             self.conn.send_failed()
@@ -343,7 +359,6 @@ class HTTPSocket:
             reason=reason,
             headers=response_headers,
         )
-        self.sock.sendall(self.conn.send(self.h11response))
         self._log(logging.DEBUG, '[RES] ')  # response line + headers
 
 

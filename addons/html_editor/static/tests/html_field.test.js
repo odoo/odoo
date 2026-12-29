@@ -1,4 +1,5 @@
 import { HtmlField } from "@html_editor/fields/html_field";
+import { FilePlugin } from "@html_editor/main/media/file_plugin";
 import { MediaDialog } from "@html_editor/main/media/media_dialog/media_dialog";
 import { stripHistoryIds } from "@html_editor/others/collaboration/collaboration_odoo_plugin";
 import {
@@ -6,43 +7,60 @@ import {
     getEmbeddedProps,
 } from "@html_editor/others/embedded_component_utils";
 import { READONLY_MAIN_EMBEDDINGS } from "@html_editor/others/embedded_components/embedding_sets";
+import { EmbeddedFilePlugin } from "@html_editor/others/embedded_components/plugins/embedded_file_plugin/embedded_file_plugin";
 import { normalizeHTML, parseHTML } from "@html_editor/utils/html";
 import { canRenderAsHTML } from "@html_editor/utils/sanitize";
 import { Wysiwyg } from "@html_editor/wysiwyg";
-import { beforeEach, describe, expect, microTick, test } from "@odoo/hoot";
 import {
+    advanceTime,
+    after,
+    animationFrame,
+    beforeEach,
     click,
+    describe,
+    expect,
+    hover,
+    manuallyDispatchProgrammaticEvent,
+    microTick,
+    mockSendBeacon,
     press,
     queryAll,
     queryAllTexts,
     queryOne,
+    test,
+    tick,
     waitFor,
-    hover,
-    manuallyDispatchProgrammaticEvent,
-    advanceTime,
-} from "@odoo/hoot-dom";
-import { animationFrame, mockSendBeacon, tick } from "@odoo/hoot-mock";
-import { onWillDestroy, proxy, signal, xml } from "@odoo/owl";
+} from "@odoo/hoot";
+import { onWillDestroy, proxy, signal, useProps, xml } from "@odoo/owl";
 import {
+    clickModalButton,
     clickSave,
     contains,
     defineModels,
     defineParams,
+    destroyApp,
     fields,
+    installLanguages,
     models,
     mountView,
     mountViewInDialog,
     onRpc,
     patchWithCleanup,
     serverState,
+    toggleActionMenu,
+    toggleMenuItem,
 } from "@web/../tests/web_test_helpers";
 import { assets } from "@web/core/assets";
-import { browser } from "@web/core/browser/browser";
-import { patch } from "@web/core/utils/patch";
+import { location } from "@web/core/browser/browser";
 import { delay } from "@web/core/utils/concurrency";
+import { patch } from "@web/core/utils/patch";
 import { FormController } from "@web/views/form/form_controller";
+import { PLUGINS_TO_EXCLUDE } from "./_helpers/editor";
 import { Counter, EmbeddedWrapperMixin } from "./_helpers/embedded_component";
+import { unformat } from "./_helpers/format";
 import { moveSelectionOutsideEditor, setSelection } from "./_helpers/selection";
+import { expandToolbar } from "./_helpers/toolbar";
+import { expectElementCount } from "./_helpers/ui_expectations";
 import {
     ensureDistinctHistoryCommit,
     insertText,
@@ -51,10 +69,6 @@ import {
     pasteText,
     undo,
 } from "./_helpers/user_actions";
-import { unformat } from "./_helpers/format";
-import { expandToolbar } from "./_helpers/toolbar";
-import { expectElementCount } from "./_helpers/ui_expectations";
-import { PLUGINS_TO_EXCLUDE } from "./_helpers/editor";
 
 class Partner extends models.Model {
     txt = fields.Html({ trim: true });
@@ -138,7 +152,7 @@ defineModels([Partner, IrAttachment, User]);
 
 let htmlEditor;
 beforeEach(() => {
-    patchWithCleanup(HtmlField.prototype, {
+    patch(HtmlField.prototype, {
         onEditorLoad(editor) {
             htmlEditor = editor;
             return super.onEditorLoad(...arguments);
@@ -208,19 +222,15 @@ test("html field in readonly updated by onchange", async () => {
 });
 
 test("html field in readonly with embedded components", async () => {
-    patchWithCleanup(Counter, {
+    patch(Counter, {
         template: xml`
-            <span t-ref="this.ref" class="counter" t-on-click="this.increment"><t t-out="this.props.name || ''"/>:<t t-out="this.state.value"/></span>`,
+            <span t-ref="this.ref" class="counter" t-on-click="this.increment"><t t-out="this.name || ''"/>:<t t-out="this.value()"/></span>`,
     });
-    const unpatch = patch(Counter.prototype, {
+    patch(Counter.prototype, {
         setup() {
             super.setup();
-            onWillDestroy(() => {
-                this.testOnWillDestroy?.();
-            });
-        },
-        testOnWillDestroy() {
-            expect.step("destroyed");
+            this.name = useProps.static("name");
+            onWillDestroy(() => expect.step("destroyed"));
         },
     });
     // patchWithCleanup Array => cleanup keeps the last array entry set to undefined,
@@ -232,6 +242,7 @@ test("html field in readonly with embedded components", async () => {
             ...getEmbeddedProps(host),
         }),
     });
+    after(() => READONLY_MAIN_EMBEDDINGS.pop());
     Partner._records = [
         {
             id: 1,
@@ -271,8 +282,32 @@ test("html field in readonly with embedded components", async () => {
     expect(`[name="txt"] .o_readonly`).toHaveInnerHTML(
         `<div><span data-embedded="counter"><span class="counter">:0</span></div>`
     );
-    unpatch();
-    READONLY_MAIN_EMBEDDINGS.pop();
+
+    destroyApp();
+    expect.verifySteps(["destroyed"]);
+});
+
+test("html field in readonly with an embedded YouTube playlist", async () => {
+    const list = "playlistId";
+    Partner._records = [
+        {
+            id: 1,
+            txt: `<div data-embedded="video" data-embedded-props='{"platform":"youtube","videoId":"","params":{"list":"${list}"}}'></div>`,
+        },
+    ];
+    await mountView({
+        type: "form",
+        resId: 1,
+        resModel: "partner",
+        arch: `
+            <form>
+                <field name="txt" widget="html" readonly="1" options="{'embedded_components': True}"/>
+            </form>`,
+    });
+    expect(`[name="txt"] [data-embedded="video"] iframe`).toHaveAttribute(
+        "data-src",
+        `https://www.youtube.com/embed/videoseries?list=${list}`
+    );
 });
 
 test("html field in readonly with embedded components and editable descendants", async () => {
@@ -291,6 +326,10 @@ test("html field in readonly with embedded components and editable descendants",
             Component: Counter,
         }
     );
+    after(() => {
+        READONLY_MAIN_EMBEDDINGS.pop();
+        READONLY_MAIN_EMBEDDINGS.pop();
+    });
     Partner._records = [
         {
             id: 1,
@@ -318,8 +357,6 @@ test("html field in readonly with embedded components and editable descendants",
     expect(`[name="txt"] .o_readonly`).toHaveInnerHTML(
         `<div data-embedded="wrapper"><div class="editable"><div data-embedded-editable="editable"><span data-embedded="counter"><span class="counter">Counter:1</span></span></div></div></div>`
     );
-    READONLY_MAIN_EMBEDDINGS.pop();
-    READONLY_MAIN_EMBEDDINGS.pop();
 });
 
 test("only external links should always open on a new tab in readonly", async () => {
@@ -330,7 +367,7 @@ test("only external links should always open on a new tab in readonly", async ()
             <body>
                 <p>first</p>
                 <a class="internal" href="/contactus">Relative link</a>
-                <a class="internal" href="${browser.location.origin}/contactus">Internal link</a>
+                <a class="internal" href="${location.origin}/contactus">Internal link</a>
                 <a class="external" href="https://google.com">External link</a>
             </body>`,
         },
@@ -340,7 +377,7 @@ test("only external links should always open on a new tab in readonly", async ()
             <body>
                 <p>second</p>
                 <a class="internal" href="/contactus2">Relative link</a>
-                <a class="internal" href="${browser.location.origin}/contactus2">Internal link</a>
+                <a class="internal" href="${location.origin}/contactus2">Internal link</a>
                 <a class="external" href="https://google2.com">External link</a>
             </body>`,
         },
@@ -359,7 +396,7 @@ test("only external links should always open on a new tab in readonly", async ()
     expect("[name='txt'] p").toHaveText("first");
     for (const link of queryAll("a.external")) {
         expect(link.getAttribute("target")).toBe("_blank");
-        expect(link.getAttribute("rel")).toBe("noreferrer");
+        expect(link.getAttribute("rel")).toBe("noreferrer noopener");
     }
     for (const link of queryAll("a.internal")) {
         expect(link.getAttribute("target")).toBe(null);
@@ -370,7 +407,7 @@ test("only external links should always open on a new tab in readonly", async ()
     expect("[name='txt'] p").toHaveText("second");
     for (const link of queryAll("a.external")) {
         expect(link.getAttribute("target")).toBe("_blank");
-        expect(link.getAttribute("rel")).toBe("noreferrer");
+        expect(link.getAttribute("rel")).toBe("noreferrer noopener");
     }
     for (const link of queryAll("a.internal")) {
         expect(link.getAttribute("target")).toBe(null);
@@ -398,7 +435,7 @@ test("XML-like self-closing elements are fixed in readonly mode", async () => {
     expect(".odoo-editor-editable").toHaveCount(0);
     expect(`[name="txt"] .o_readonly`).toHaveCount(1);
     expect(`[name="txt"] .o_readonly`).toHaveInnerHTML(
-        `<a href="#" target="_blank" rel="noreferrer"></a>outside<a href="#" target="_blank" rel="noreferrer">inside</a>`
+        `<a href="#" target="_blank" rel="noreferrer noopener"></a>outside<a href="#" target="_blank" rel="noreferrer noopener">inside</a>`
     );
 });
 
@@ -460,7 +497,7 @@ test("edit and save a html field", async () => {
 });
 
 test("edit and save a html field containing JSON as some attribute values should keep the same wysiwyg", async () => {
-    patchWithCleanup(Wysiwyg.prototype, {
+    patch(Wysiwyg.prototype, {
         setup() {
             super.setup();
             expect.step("Setup Wysiwyg");
@@ -615,13 +652,13 @@ test("create new record and load it correctly", async () => {
 });
 
 test("edit a html field with `o-contenteditable-true` or `o-contenteditable-false` in its content should not reset the editable value when saving", async () => {
-    patchWithCleanup(HtmlField.prototype, {
+    patch(HtmlField.prototype, {
         updateValue() {
             expect.step("update_value");
             super.updateValue(...arguments);
         },
     });
-    patchWithCleanup(Wysiwyg.prototype, {
+    patch(Wysiwyg.prototype, {
         setup() {
             super.setup();
             // This should not be called again after the edit (if it is, it
@@ -677,7 +714,7 @@ test("edit a html field with `o-contenteditable-true` or `o-contenteditable-fals
 });
 
 test("blurring an inner contenteditable field by clicking outside should trigger update_value", async () => {
-    patchWithCleanup(HtmlField.prototype, {
+    patch(HtmlField.prototype, {
         updateValue() {
             expect.step("update_value");
             super.updateValue(...arguments);
@@ -904,7 +941,7 @@ test("undo after discard html field changes in form", async () => {
 });
 
 test("A new MediaDialog after switching record in a Form view should have the correct resId", async () => {
-    patchWithCleanup(MediaDialog.prototype, {
+    patch(MediaDialog.prototype, {
         setup() {
             expect.step(`${this.props.resModel} : ${this.props.resId}`);
             this.size = "xl";
@@ -1051,7 +1088,7 @@ test("isDirty should not be reset to false if onChange fired between getEditorCo
     const { promise: firstStep, resolve: resolveFirst } = Promise.withResolvers();
     const { promise: secondStep, resolve: resolveSecond } = Promise.withResolvers();
     const { promise: thirdStep, resolve: resolveThird } = Promise.withResolvers();
-    patchWithCleanup(HtmlField.prototype, {
+    patch(HtmlField.prototype, {
         setup() {
             super.setup();
             htmlField = this;
@@ -1273,6 +1310,42 @@ test("should display overlay on video hover and handle video replacement and rem
     await expectElementCount('div[data-embedded="video"]', 0);
 });
 
+test.tags("mobile");
+test("video options button available on mobile", async () => {
+    await mountView({
+        type: "form",
+        resId: 1,
+        resModel: "partner",
+        arch: `
+            <form>
+                <field name="txt" widget="html"/>
+            </form>`,
+    });
+    setSelectionInHtmlField();
+
+    // Insert video
+    await insertText(htmlEditor, "/video");
+    await waitFor(".o-we-powerbox");
+    await click(".o-we-powerbox .o-we-command-name:contains('Media')");
+    await contains(".modal-body .nav-link:contains('Videos')").click();
+    await waitFor("textarea[id='o_video_text']");
+
+    const input = queryOne("textarea[id='o_video_text']");
+    input.value = "https://www.youtube.com/embed/nbso3NVz3p8?rel=0&autoplay=0";
+    manuallyDispatchProgrammaticEvent(input, "input", {
+        inputType: "insertText",
+    });
+    await waitFor(".o_video_dialog_options", { timeout: 1500 });
+    await click(queryOne(".modal-footer").firstChild);
+    await waitFor("div[data-embedded='video'] iframe");
+
+    await expectElementCount("div[data-embedded='video'] .video-options-button", 1);
+
+    await click("div[data-embedded='video'] .video-options-button");
+    await waitFor(".o-dropdown-item");
+    expect(queryAllTexts(".o-dropdown-item")).toEqual(["Replace", "Remove"]);
+});
+
 test("should preserve vertical video setting when reopening media dialog", async () => {
     const videoId = "nbso3NVz3p8";
     const videoURL = `https://www.youtube.com/watch?v=${videoId}`;
@@ -1317,10 +1390,10 @@ test("should preserve vertical video setting when reopening media dialog", async
 
     // Hover on VideoBlock shows overlay
     await hover(queryOne("div[data-embedded='video']"));
-    await expectElementCount(".video-overlay", 1);
+    await expectElementCount(".video-options-button", 1);
 
-    // Click on overlay and choose Replace
-    await click(".video-overlay button");
+    // Click on video options button and choose Replace
+    await click(".video-options-button");
     await waitFor(".o-dropdown-item");
     expect(queryAllTexts(".o-dropdown-item")[0]).toBe("Replace");
     await click(".o-dropdown-item [data-icon='swap_horiz']");
@@ -1387,6 +1460,38 @@ test("MediaDialog does not contain 'Videos' tab when sanitize = true and embedde
         _name = "sanitize.partner";
 
         txt = fields.Html({ sanitize: true });
+        _records = [{ id: 1, txt: "<p>first sanitize</p>" }];
+    }
+
+    defineModels([SanitizePartner]);
+    await mountView({
+        type: "form",
+        resId: 1,
+        resModel: "sanitize.partner",
+        arch: `
+            <form>
+                <field name="txt" widget="html" options="{'embedded_components': False}"/>
+            </form>`,
+    });
+    setSelectionInHtmlField();
+    await insertText(htmlEditor, "/media");
+    await waitFor(".o-we-powerbox");
+    expect(queryAllTexts(".o-we-command-name")[0]).toBe("Media");
+
+    await press("Enter");
+    await animationFrame();
+    expect(queryAllTexts(".o_select_media_dialog .nav-tabs .nav-item")).toEqual([
+        "Images",
+        "Documents",
+        "Icons",
+    ]);
+});
+
+test("MediaDialog does not contain 'Videos' tab when sanitize = true and sanitize_tags = false", async () => {
+    class SanitizePartner extends models.Model {
+        _name = "sanitize.partner";
+
+        txt = fields.Html({ sanitize: true, sanitize_tags: false });
         _records = [{ id: 1, txt: "<p>first sanitize</p>" }];
     }
 
@@ -1520,6 +1625,48 @@ test("'Upload a file' command is not available when 'allowFile' = false", async 
     expect(queryAllTexts(".o-we-command-name")).not.toInclude("Upload a file");
 });
 
+test.tags("desktop");
+test("'Table wrapper' is not available when 'allowScrollableTables' = false", async () => {
+    await mountView({
+        type: "form",
+        resId: 1,
+        resModel: "partner",
+        arch: `
+            <form>
+                <field name="txt" widget="html" options="{'allowScrollableTables': False}"/>
+            </form>`,
+    });
+    setSelectionInHtmlField();
+    await insertText(htmlEditor, "/table");
+    await expectElementCount(".o-we-powerbox", 1);
+    await press("Enter");
+    await expectElementCount(".o-we-tablepicker", 1);
+    await press("Enter");
+    await expectElementCount("table", 1);
+    await expectElementCount(".o_table_wrapper", 0);
+});
+
+test.tags("mobile");
+test("'Table wrapper' is not available when 'allowScrollableTables' = false (mobile)", async () => {
+    await mountView({
+        type: "form",
+        resId: 1,
+        resModel: "partner",
+        arch: `
+            <form>
+                <field name="txt" widget="html" options="{'allowScrollableTables': False}"/>
+            </form>`,
+    });
+    setSelectionInHtmlField();
+    await insertText(htmlEditor, "/table");
+    await expectElementCount(".o-we-powerbox", 1);
+    await press("Enter");
+    await expectElementCount(".o-we-tablesizepopover", 1);
+    await press("Enter");
+    await expectElementCount("table", 1);
+    await expectElementCount(".o_table_wrapper", 0);
+});
+
 test("codeview is not available by default", async () => {
     await mountView({
         type: "form",
@@ -1644,7 +1791,7 @@ test("edit and enable/disable codeview with editor toolbar", async () => {
 });
 
 test("edit and save a html field in collaborative should keep the same wysiwyg", async () => {
-    patchWithCleanup(Wysiwyg.prototype, {
+    patch(Wysiwyg.prototype, {
         setup() {
             super.setup();
             expect.step("Setup Wysiwyg");
@@ -1680,6 +1827,28 @@ test("edit and save a html field in collaborative should keep the same wysiwyg",
 
     await clickSave();
     expect.verifySteps(["web_save"]);
+});
+
+test("deleting a record with a collaborative html field should not broadcast without peers", async () => {
+    onRpc("/html_editor/get_ice_servers", () => []);
+    onRpc("/html_editor/bus_broadcast", () => expect.step("bus_broadcast"));
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        resIds: [1, 2],
+        actionMenus: {},
+        arch: `
+            <form>
+                <field name="txt" widget="html" options="{'collaborative': true}"/>
+            </form>`,
+    });
+
+    await toggleActionMenu();
+    await toggleMenuItem("Delete");
+    await clickModalButton({ text: "Delete" });
+    expect.verifySteps([]);
 });
 
 test("'checklist' command is not available when 'allowChecklist' = false", async () => {
@@ -2052,7 +2221,7 @@ describe("sandbox", () => {
                     <div>
                         <p>first</p>
                         <a href="/contactus">Relative link</a>
-                        <a href="${browser.location.origin}/contactus">Internal link</a>
+                        <a href="${location.origin}/contactus">Internal link</a>
                         <a href="https://google.com">External link</a>
                     </div>`),
             },
@@ -2062,7 +2231,7 @@ describe("sandbox", () => {
                     <div>
                         <p>second</p>
                         <a href="/contactus2">Relative link</a>
-                        <a href="${browser.location.origin}/contactus2">Internal link</a>
+                        <a href="${location.origin}/contactus2">Internal link</a>
                         <a href="https://google2.com">External link</a>
                     </div>`),
             },
@@ -2083,7 +2252,7 @@ describe("sandbox", () => {
         expect(readonlyIframe.contentDocument.body.querySelector("p")).toHaveText("first");
         for (const link of readonlyIframe.contentDocument.body.querySelectorAll("a")) {
             expect(link.getAttribute("target")).toBe("_blank");
-            expect(link.getAttribute("rel")).toBe("noreferrer");
+            expect(link.getAttribute("rel")).toBe("noreferrer noopener");
         }
 
         await contains(`.o_pager_next`).click();
@@ -2091,7 +2260,7 @@ describe("sandbox", () => {
         expect(readonlyIframe.contentDocument.body.querySelector("p")).toHaveText("second");
         for (const link of readonlyIframe.contentDocument.body.querySelectorAll("a")) {
             expect(link.getAttribute("target")).toBe("_blank");
-            expect(link.getAttribute("rel")).toBe("noreferrer");
+            expect(link.getAttribute("rel")).toBe("noreferrer noopener");
         }
     });
 
@@ -2131,7 +2300,7 @@ describe("sandbox", () => {
             },
         ];
 
-        patchWithCleanup(assets, {
+        patch(assets, {
             async getBundle(name) {
                 expect.step(name);
                 return {
@@ -2291,7 +2460,7 @@ describe("save image", () => {
 
         let formController;
         // Patch to get the controller instance.
-        patchWithCleanup(FormController.prototype, {
+        patch(FormController.prototype, {
             setup() {
                 super.setup(...arguments);
                 formController = this;
@@ -2694,6 +2863,198 @@ describe("save image", () => {
 
         expect.verifySteps(["add_data-start: partner 1", "add_data-end: partner 1"]);
     });
+
+    test("Hiding an HtmlField while its images are being saved keeps the change", async () => {
+        Partner._fields.hide = fields.Boolean();
+        Partner._records = [{ id: 1, txt: "<p class='test_target'><br></p>" }];
+        const addData = Promise.withResolvers();
+        onRpc("/html_editor/attachment/add_data", async () => {
+            await addData.promise;
+            return { image_src: "/test_image_url.png", access_token: "1234", public: false };
+        });
+        await mountView({
+            type: "form",
+            resId: 1,
+            resModel: "partner",
+            arch: `
+            <form>
+                <field name="hide"/>
+                <field name="txt" widget="html" invisible="hide"/>
+            </form>`,
+        });
+        setSelectionInHtmlField(".test_target");
+        pasteFile(
+            htmlEditor,
+            createBase64ImageFile(
+                "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX///+/v7+jQ3Y5AAAADklEQVQI12P4AIX8EAgALgAD/aNpbtEAAAAASUVORK5CYII"
+            )
+        );
+        await waitFor("img");
+        await contains(".o_field_widget[name='hide'] input").check();
+        await expectElementCount(".o_field_html", 0);
+        addData.resolve();
+        await contains(".o_field_widget[name='hide'] input").uncheck();
+        await expectElementCount(
+            ".odoo-editor-editable img[src='/test_image_url.png?access_token=1234']",
+            1
+        );
+    });
+
+    test("Hiding the HtmlField of a new record while its images are being saved links them", async () => {
+        Partner._fields.hide = fields.Boolean();
+        Partner._fields.txt = fields.Html({ default: "<p class='test_target'><br></p>" });
+        const addData = Promise.withResolvers();
+        onRpc("/html_editor/attachment/add_data", async () => {
+            await addData.promise;
+            return {
+                id: 42,
+                image_src: "/test_image_url.png",
+                access_token: "1234",
+                public: false,
+            };
+        });
+        onRpc("partner", "web_save", ({ kwargs }) => {
+            expect.step(`web_save: ${JSON.stringify(kwargs.context.pending_attachment_ids)}`);
+        });
+        await mountView({
+            type: "form",
+            resModel: "partner",
+            arch: `
+            <form>
+                <field name="hide"/>
+                <field name="txt" widget="html" invisible="hide"/>
+            </form>`,
+        });
+        setSelectionInHtmlField(".test_target");
+        pasteFile(
+            htmlEditor,
+            createBase64ImageFile(
+                "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX///+/v7+jQ3Y5AAAADklEQVQI12P4AIX8EAgALgAD/aNpbtEAAAAASUVORK5CYII"
+            )
+        );
+        await waitFor("img");
+        await contains(".o_field_widget[name='hide'] input").check();
+        await expectElementCount(".o_field_html", 0);
+        addData.resolve();
+        await contains(".o_field_widget[name='hide'] input").uncheck();
+        await expectElementCount(
+            ".odoo-editor-editable img[src='/test_image_url.png?access_token=1234']",
+            1
+        );
+        await contains(".o_form_button_save").click();
+        expect.verifySteps(["web_save: [42]"]);
+    });
+
+    test.tags("desktop");
+    test("Attachments added on a new record are sent on save", async () => {
+        const pngData =
+            "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX///+/v7+jQ3Y5AAAADklEQVQI12P4AIX8EAgALgAD/aNpbtEAAAAASUVORK5CYII";
+        Partner._fields.txt = fields.Html({ default: "<p class='test_target'><br></p>" });
+        // x2many of the same model, to discard another record of the model.
+        Partner._fields.line_ids = fields.One2many({ relation: "partner" });
+        // Attachments listed by the media dialog when it is reopened.
+        IrAttachment._records = [
+            {
+                id: 44,
+                name: "44.png",
+                mimetype: "image/png",
+                type: "binary",
+                res_model: "partner",
+                res_id: 0,
+                image_src: `data:image/png;base64,${pngData}`,
+            },
+            {
+                id: 45,
+                name: "45.png",
+                mimetype: "image/png",
+                type: "binary",
+                res_model: "partner",
+                res_id: 0,
+                image_src: `data:image/png;base64,${pngData}`,
+            },
+        ];
+        onRpc("/html_editor/attachment/add_data", async (request) => {
+            const { params } = await request.json();
+            // The pasted image (42) is returned as webp so it also goes through
+            // `saveModifiedImage`. Uploads are named after their id.
+            const [id, mimetype] =
+                params.name === "test_image.png"
+                    ? [42, "image/webp"]
+                    : [parseInt(params.name), "image/png"];
+            return {
+                id,
+                name: params.name,
+                mimetype,
+                image_src: `/web/image/${id}`,
+                access_token: "1234",
+                public: false,
+            };
+        });
+        // Modified copy of the pasted image.
+        onRpc("/html_editor/modify_image/42", () => ({ original: "/web/image/43", id: 43 }));
+        onRpc("/html_editor/attachment/remove", () => ({}));
+        onRpc("ir.attachment", "unlink", () => expect.step("unlink"));
+        onRpc("partner", "web_save", ({ kwargs }) => {
+            const ids = [...kwargs.context.pending_attachment_ids].sort((a, b) => a - b);
+            expect.step(`web_save: ${JSON.stringify(ids)}`);
+        });
+        await mountView({
+            type: "form",
+            resModel: "partner",
+            arch: `
+            <form>
+                <field name="txt" widget="html"/>
+                <field name="line_ids">
+                    <list><field name="name"/></list>
+                    <form><field name="name"/></form>
+                </field>
+            </form>`,
+        });
+        // Paste an image: queued when saved as attachment (42), and its
+        // modified copy is queued too (43).
+        setSelectionInHtmlField(".test_target");
+        pasteFile(htmlEditor, createBase64ImageFile(pngData));
+        await waitFor("img");
+
+        // Upload two images from the media dialog: queued on upload (44, 45).
+        // A single upload is inserted and closes the dialog.
+        for (const name of ["44.png", "45.png"]) {
+            htmlEditor.shared.media.openMediaDialog();
+            await waitFor(".o_select_media_dialog");
+            const fileInput = queryOne(".o_select_media_dialog input.d-none.o_file_input");
+            Object.defineProperty(fileInput, "files", {
+                value: [new File([], name, { type: "image/png" })],
+            });
+            manuallyDispatchProgrammaticEvent(fileInput, "change");
+            await expectElementCount(".o_select_media_dialog", 0);
+        }
+
+        // Reopen the media dialog: it lists the second upload (45) as a pending
+        // attachment of the record. Deleting it removes it from the queue, so
+        // it is not sent on `web_save`.
+        htmlEditor.shared.media.openMediaDialog();
+        await waitFor(".o_select_media_dialog img[title='45.png']");
+        await click(
+            ".o_existing_attachment_cell:has(img[title='45.png']) .o_existing_attachment_remove"
+        );
+        await contains(".modal-footer .btn-danger").click();
+        // The removal succeeded and the image is no longer listed.
+        await expectElementCount(".o_select_media_dialog img[title='45.png']", 0);
+        await contains(".o_select_media_dialog .btn-close").click();
+
+        // Discard a new x2many line: the model hooks are also called for it,
+        // but the pending attachments of the main record must be kept (no
+        // "unlink" step).
+        await contains(".o_field_x2many_list_row_add button").click();
+        await waitFor(".o_dialog .o_form_view");
+        await contains(".o_dialog .o_form_button_cancel").click();
+        await expectElementCount(".o_dialog", 0);
+
+        // On save, the context holds the pasted image, its modified copy and
+        // the kept upload, but not the deleted one.
+        await contains(".o_form_button_save").click();
+        await expect.waitForSteps(["web_save: [42,43,44]"]);
+    });
 });
 
 describe("translatable", () => {
@@ -2725,6 +3086,41 @@ describe("translatable", () => {
         // Click away to remove focus
         await contains(".o_form_label").click();
         expect(".o_field_html .btn.o_field_translate").not.toBeVisible();
+    });
+
+    test("media uploaded in the translation dialog are linked to the translated record", async () => {
+        installLanguages({ en_US: "English", fr_BE: "French (Belgium)" });
+        serverState.lang = "en_US";
+        Partner._fields.txt = fields.Html({ string: "txt", translate: true });
+        onRpc("/html_editor/attachment/add_data", async (request) => {
+            const { params } = await request.json();
+            expect.step(`add_data: ${params.res_model} ${params.res_id}`);
+            return {
+                image_src: "/web/image/44.png",
+                access_token: "1234",
+                public: false,
+            };
+        });
+
+        await mountView({
+            type: "form",
+            resModel: "partner",
+            resId: 1,
+            arch: `<form><field name="txt" widget="html"/></form>`,
+        });
+        await contains(".odoo-editor-editable").click();
+        await contains(".o_field_html .btn.o_field_translate").click();
+        await waitFor(".o_translation_dialog .odoo-editor-editable");
+
+        htmlEditor.shared.media.openMediaDialog();
+        await waitFor(".o_select_media_dialog");
+        const fileInput = queryOne(".o_select_media_dialog input.d-none.o_file_input");
+        Object.defineProperty(fileInput, "files", {
+            value: [new File([], "44.png", { type: "image/png" })],
+        });
+        manuallyDispatchProgrammaticEvent(fileInput, "change");
+        await expectElementCount(".o_select_media_dialog", 0);
+        expect.verifySteps(["add_data: partner 1"]);
     });
 });
 
@@ -2852,4 +3248,62 @@ test("should not render xml template as html in specific invalid cases", async (
         var isValid = canRenderAsHTML(xmlString);
         expect(isValid).toBe(expected);
     }
+});
+
+test("embedded file name stays editable after toggling its inline preview twice", async () => {
+    patchWithCleanup(HtmlField.prototype, {
+        getConfig() {
+            const config = super.getConfig();
+            config.Plugins = [
+                ...config.Plugins.filter((P) => P !== FilePlugin),
+                EmbeddedFilePlugin,
+            ];
+            return config;
+        },
+    });
+    const fileProps = {
+        fileData: { id: 1, name: "file.txt", filename: "file.txt", mimetype: "text/plain" },
+    };
+    Partner._records = [
+        {
+            id: 1,
+            txt: `<p>first</p><div data-embedded="file" data-embedded-props='${JSON.stringify(
+                fileProps
+            )}'></div><p>last</p>`,
+        },
+    ];
+    await mountView({
+        type: "form",
+        resId: 1,
+        resModel: "partner",
+        arch: `
+            <form>
+                <field name="txt" widget="html" options="{'embedded_components': True}"/>
+            </form>`,
+    });
+    await waitFor('[data-embedded="file"] .o_file_name:contains("file.txt")');
+    setSelectionInHtmlField("p:first-child");
+
+    await click('[data-embedded="file"] .file-options-button');
+    await animationFrame();
+    await click(".file-inline-preview-button");
+    await animationFrame();
+    expect('[data-embedded="file"] iframe.o_file_preview_iframe').toHaveCount(1);
+    // The file box is replaced by the preview: the menu is in an overlay.
+    await hover('[data-embedded="file"]');
+    await animationFrame();
+    await click(".file-overlay .file-options-button");
+    await animationFrame();
+    await click(".file-inline-preview-button");
+    await animationFrame();
+    expect('[data-embedded="file"] iframe.o_file_preview_iframe').toHaveCount(0);
+
+    // The preview was toggled from the overlay, outside of the editable, so
+    // the field still has to commit that change. That commit restores the
+    // editable selection: it must not happen once the name input is focused,
+    // or it would blur it.
+    await click('[data-embedded="file"] .o_file_name_container');
+    await animationFrame();
+    expect('[data-embedded="file"] input').toBeVisible();
+    expect('[data-embedded="file"] input').toBeFocused();
 });

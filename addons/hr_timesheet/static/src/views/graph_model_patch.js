@@ -9,18 +9,21 @@ const FIELDS = [
 export function patchGraphModel(Model) {
     patch(Model.prototype, {
         /**
-        * Override processDataPoints to take into account the analytic line uom.
+        * Override _loadDataPoints to take into account the analytic line uom.
         * @override
         */
-        _getProcessedDataPoints() {
+        async _loadDataPoints() {
+            const [dataPoints, graphCurrencies] = await super._loadDataPoints(...arguments);
             const factor = user.activeCompany.timesheet_uom_factor || 1;
-            if (factor !== 1 && FIELDS.includes(this.metaData.measure)) {
+            if (factor !== 1) {
                 // recalculate the Duration values according to the timesheet_uom_factor
-                for (const dataPt of this.dataPoints) {
-                    dataPt.value *= factor;
+                for (const dataPt of dataPoints) {
+                    if (FIELDS.includes(dataPt.measure)) {
+                        dataPt.value *= factor;
+                    }
                 }
             }
-            return super._getProcessedDataPoints(...arguments);
+            return [dataPoints, graphCurrencies];
         }
     });
 }

@@ -17,6 +17,9 @@ VALID_TAX_CODES = {
     'Z',   # Zero VAT rate (see G1.47) (Taux de TVA égal à 0 (cf. G1.47))
 }
 
+# Distinguish fixed charges from the existing None key for lines without VAT.
+FIXED_CHARGE_SUBTOTAL = 'fixed_charge'
+
 
 class PdpFlow10XMLBuilder(models.AbstractModel):
     """Build Flow 10 XML for a flow"""
@@ -101,7 +104,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
             }
             for tax_subtotal in subtotals:
                 node['Payment']['SubTotals'].append({
-                    'TaxPercent': {'_text': tax_subtotal['tax'].amount},
+                    'TaxPercent': {'_text': tax_subtotal['tax'].amount if tax_subtotal['tax'] else 0},
                     'CurrencyCode': {'_text': currency_code},
                     'Amount': {'_text': float_round(tax_subtotal['tax_amount'], 6)},  # G1.16
                 })
@@ -121,13 +124,15 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
             for transaction, payments in matched_map.items():
                 summary = self._get_payments_summary(transaction, payments)  # {payment: (subtotals, transaction)}
                 for payment, (subtotals, transaction) in summary.items():
+                    # G6.27: amounts are computed from the reconciled balance, in company currency (EUR).
+                    currency_name = payment.company_currency_id.name
                     if transaction_type == 'b2bi':
                         invoices.append(
-                            get_payment_node(payment.date, subtotals, payment.currency_id.name, transaction)
+                            get_payment_node(payment.date, subtotals, currency_name, transaction)
                         )
                     else:
                         for subtotal in subtotals:
-                            date_currency = frozendict({'date': payment.date, 'currency_name': payment.currency_id.name})
+                            date_currency = frozendict({'date': payment.date, 'currency_name': currency_name})
                             payments_aggregates[date_currency][subtotal['tax']] += subtotal['tax_amount']
 
         for payment_info, subtotals in payments_aggregates.items():
@@ -137,7 +142,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                 get_payment_node(date, subtotals, currency_code)
             )
 
-        if invoices or transactions:
+        if invoices or transactions or flow.initial_flow_id:
             document['PaymentsReport'] = {
                 'ReportPeriod': {
                     'StartDate': {'_text': self._format_date(flow.period_start)},
@@ -165,8 +170,9 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
             partial_to_move_ratio = partial_amount / move_amount_total if move_amount_total else 0
             for tax, subtotal in tax_summary['subtotals'].items():
                 subtotals.append({
-                    'tax': tax,
-                    'tax_amount': (subtotal['tax_amount'] + subtotal['taxable_amount']) * partial_to_move_ratio,
+                    'tax': None if isinstance(tax, str) and tax == FIXED_CHARGE_SUBTOTAL else tax,
+                    # The self-assessed reverse charge VAT is not collected with the payment.
+                    'tax_amount': (subtotal['invoiced_tax_amount'] + subtotal['taxable_amount']) * partial_to_move_ratio,
                 })
             summary[payment] = (subtotals, transaction)
 
@@ -197,9 +203,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
     def _get_b2bi_transaction_nodes(self, flow, moves):
         nodes = []
         for move in moves:
-            is_purchase = move.is_purchase_document(include_receipts=False)
-            seller = move.commercial_partner_id if is_purchase else move.company_id.partner_id
-            buyer = move.company_id.partner_id if is_purchase else move.commercial_partner_id
+            seller, buyer = self._get_move_seller_and_buyer(move)
             invoice_node = {
                 'ID': {'_text': move.name},
                 'IssueDate': {'_text': self._format_date(move.date)},
@@ -226,6 +230,12 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
         return nodes
 
     @api.model
+    def _get_move_seller_and_buyer(self, move):
+        if move.is_purchase_document(include_receipts=False):
+            return move.commercial_partner_id, move.company_id.partner_id
+        return move.company_id.partner_id, move.commercial_partner_id
+
+    @api.model
     def _get_b2c_transaction_nodes(self, moves):
         nodes = []
         summary = self._get_tax_summary(
@@ -236,7 +246,20 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                 'tax_due_date_type_code': self._get_move_tax_data(line.move_id)['tax_due_date_type_code'],
                 'category_code': self._get_line_category_code(line),
             }),
+            deduct_credit_notes=True,
         )
+        # _get_tax_summary() preserves the invoice's OSS VAT. Convert each aggregate
+        # to Flow 10 by moving OSS bases to the zero-rate subtotal and excluding their VAT.
+        for taxes in summary.values():
+            # B2C groups fixed charges with other amounts reported at a 0% VAT rate.
+            if fixed_subtotal := taxes['subtotals'].pop(FIXED_CHARGE_SUBTOTAL, None):
+                taxes['subtotals'][None]['taxable_amount'] += fixed_subtotal['taxable_amount']
+            for tax in list(taxes['subtotals']):
+                if not tax or not tax._l10n_fr_pdp_is_oss():
+                    continue
+                oss_subtotal = taxes['subtotals'].pop(tax)
+                taxes['subtotals'][None]['taxable_amount'] += oss_subtotal['taxable_amount']
+                taxes['tax_total'] -= oss_subtotal['tax_amount']
         for agregate, taxes in summary.items():
             nodes.append({
                 'Date': {'_text': self._format_date(agregate['date'])},
@@ -262,7 +285,12 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
     @api.model
     def _get_line_category_code(self, line):
         # TODO: ADD TMA1 Margin scheme when applicable, add field on tax ??
-        if all(float_is_zero(tax.amount, tax.fields_get('amount')['amount']['digits'][1]) for tax in line.tax_ids):
+        has_oss_tax = any(tax._l10n_fr_pdp_is_oss() for tax in line.tax_ids)
+        has_only_zero_rate_taxes = all(
+            float_is_zero(tax.amount, tax.fields_get('amount')['amount']['digits'][1])
+            for tax in line.tax_ids.flatten_taxes_hierarchy() if tax.amount_type != 'fixed'
+        )
+        if has_oss_tax or has_only_zero_rate_taxes:
             return 'TNT1'
         if any(tax.tax_scope == 'service' for tax in line.tax_ids):
             return 'TPS1'
@@ -273,7 +301,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
         if move.narration:
             invoice['IncludedNote'] = {
                 'Subject': {'_text': 'AAB'},
-                'Content':  {'_text': html2plaintext(move.narration).strip()},
+                'Content': {'_text': html2plaintext(move.narration).strip()[:1024]},
             }
 
     @api.model
@@ -326,35 +354,19 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
     def _invoice_add_partner_vals(self, invoice, partner, tag):
         # Country codes for DROM-COM territories are mapped to 'FR' for PPF transmission
         mapped_country_code = drom_com_territories.map_country_code_for_ppf(partner.country_id.code)
-        # Check for specific identifier schemes (RIDET, TAHITI, etc.)
-        specific_scheme = drom_com_territories.get_specific_identifier_scheme(partner.country_id.code)
-
-        # Determine company scheme and ID
-        if specific_scheme and partner.ref:
-            # Use specific identifier for territories like NC (RIDET), PF (TAHITI), WF
-            company_scheme = specific_scheme['qualifier']
-            company_id = partner.ref
-        elif siren := partner._l10n_fr_pdp_get_siren():
-            # Standard French SIREN
-            company_scheme = '0002'
-            company_id = siren
-        elif len(partner.vat) > 1:
-            # VAT scheme
-            company_scheme = '0223'
-            company_id = partner.vat
-        else:
-            company_scheme = False
-            company_id = partner.ref or ''
+        mapped_country_code = mapped_country_code.upper() if mapped_country_code else mapped_country_code
+        company_scheme, company_id = partner._l10n_fr_pdp_get_flow_10_identifier()
+        partner_vat = partner.vat or ''
 
         partner_vals = {
             'CompanyId': {
-                '_text': company_id,
+                '_text': company_id or '',
                 'schemeId': company_scheme,
             }
         }
-        if len(partner.vat) > 1:
+        if len(partner_vat) > 1:
             partner_vals['TaxRegistrationId'] = {
-                '_text': partner.vat,
+                '_text': partner_vat,
                 'qualifyingId': 'VAT',
             }
         if mapped_country_code:
@@ -366,21 +378,42 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
 
     @api.model
     def _invoice_add_invoice_period(self, invoice, move, flow):
-        invoice['InvoicePeriod'] = {
-            'StartDate': {'_text': self._format_date(flow.period_start or move.date)},
-            'EndDate': {'_text': self._format_date(flow.period_end or move.invoice_date_due or move.date)},
+        periods = [
+            self._get_line_invoice_period(line)
+            for line in move.invoice_line_ids if line.display_type == 'product'
+        ]
+        # Only infer a billing period when it covers all invoice lines, not the reporting period.
+        if periods and all(periods):
+            invoice['InvoicePeriod'] = {
+                'StartDate': {'_text': self._format_date(min(period['start_date'] for period in periods))},
+                'EndDate': {'_text': self._format_date(max(period['end_date'] for period in periods))},
+            }
+
+    @api.model
+    def _get_line_invoice_period(self, line):
+        # Deferred dates are only available when the Enterprise accounting module is installed.
+        if 'deferred_start_date' not in line._fields or 'deferred_end_date' not in line._fields:
+            return {}
+        start_date = line.deferred_start_date
+        end_date = line.deferred_end_date
+        if not start_date or not end_date:
+            return {}
+        return {
+            'start_date': start_date,
+            'end_date': end_date,
         }
 
     @api.model
     def _invoice_add_delivery_vals(self, invoice, move):
         if move.partner_shipping_id:
+            country_code = drom_com_territories.map_country_code_for_ppf(move.partner_shipping_id.country_id.code)
             location = {
                 'LineOne': {'_text': move.partner_shipping_id.street},
                 **({'LineTwo': {'_text': move.partner_shipping_id.street2}} if move.partner_shipping_id.street2 else {}),
                 'CityName': {'_text': move.partner_shipping_id.city},
                 'PostalZone': {'_text': move.partner_shipping_id.zip},
-                **({'CountrySubentity': {'_text': move.partner_shipping_id.state_id}} if move.partner_shipping_id.state_id else {}),
-                'CountryId': {'_text': drom_com_territories.map_country_code_for_ppf(move.partner_shipping_id.country_id.code)},
+                **({'CountrySubentity': {'_text': move.partner_shipping_id.state_id.name}} if move.partner_shipping_id.state_id else {}),
+                'CountryId': {'_text': country_code.upper() if country_code else country_code},
             }
             invoice['Delivery'] = {
                 'Date': {'_text': self._format_date(move.date)},
@@ -405,37 +438,63 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
     def _invoice_add_allowance_charges(self, invoice, move, seller, buyer):
         # TODO: This is for disounts (ChargeIndicator = false). What about "Charges ou frais" see TG-21
         invoice['AllowanceCharge'] = []
+        uses_foreign_vat = move._l10n_fr_pdp_uses_foreign_vat()
         for line in move.invoice_line_ids:
             if not all((line.discount, line.price_unit, line.quantity)):
                 continue
             base_amount = line.price_unit * line.quantity
             amount = float_round(abs(base_amount * (line.discount / 100.0)), 2)  # G1.14
-            for tax in line.tax_ids or [False]:
+            vat_taxes = line.tax_ids.flatten_taxes_hierarchy().filtered(lambda tax: tax.amount_type != 'fixed')
+            # A line without a VAT tax still needs a 0% discount entry.
+            for tax in vat_taxes or [False]:
                 tax_code, _exemption_reason_code, _exemption_reason = self._get_tax_codes_and_exemption(buyer, seller, tax)
                 invoice['AllowanceCharge'].append({
                     'Amount': {'_text': amount},
-                    'TaxCategoryCode': {'_text': tax_code},
-                    'TaxPercent': {'_text': tax.amount if tax else 0},
+                    'TaxCategoryCode': {'_text': 'S' if uses_foreign_vat else tax_code},
+                    'TaxPercent': {'_text': tax.amount if tax and not uses_foreign_vat else 0},
                     'ChargeIndicator': 'false',
                 })
 
     @api.model
     def _invoice_add_monetary_total(self, invoice, move):
+        fixed_tax_lines = move.line_ids.filtered(
+            lambda line: line.tax_line_id and line.tax_line_id.amount_type == 'fixed'
+        )
+        # The self-assessed reverse charge VAT is offset by its deductible counterpart in the tax total.
+        reverse_charge_tax_lines = move.line_ids.filtered(
+            lambda line: line.tax_repartition_line_id.factor < 0 and line.tax_line_id.amount_type != 'fixed',
+        )
+        # An 'add_invoice_line' cash rounding only adjusts the amount to pay, it is not a taxable base.
+        cash_rounding_lines = move.line_ids.filtered(
+            lambda line: line.display_type == 'rounding' and not line.tax_repartition_line_id,
+        )
+        tax_amount = 0 if move._l10n_fr_pdp_uses_foreign_vat() else move.direction_sign * (
+            - move.amount_tax_signed
+            - sum(fixed_tax_lines.mapped('balance'))
+            - sum(reverse_charge_tax_lines.mapped('balance'))
+        )
+        untaxed_amount = move.amount_untaxed + move.direction_sign * (
+            sum(fixed_tax_lines.mapped('amount_currency'))
+            - sum(cash_rounding_lines.mapped('amount_currency'))
+        )
         invoice['MonetaryTotal'] = {
-            'TaxExclusiveAmount': {'_text': move.amount_untaxed},  # invoice currency
+            'TaxExclusiveAmount': {
+                '_text': float_round(untaxed_amount, 2),  # G1.14
+            },  # invoice currency, including fixed charges
             'TaxAmount': {
-                '_text': float_round(abs(move.amount_tax_signed), 2),  # G1.14
+                '_text': float_round(tax_amount, 2),  # G1.14: only VAT, in company currency
                 'CurrencyCode': 'EUR',
             },
         }
 
     @api.model
-    def _get_tax_summary(self, move_lines, buyer=None, seller=None, line_validation_function=False, agregation_function=False):
+    def _get_tax_summary(self, move_lines, buyer=None, seller=None, line_validation_function=False, agregation_function=False, deduct_credit_notes=False):
         '''Returns tax summary for given move lines.
         If line_validation_function is given, only lines for which the function returns True
         are included in the summary.
         If agregation_function is given, summary is returned grouped by the value returned
         by the agregation function.
+        If deduct_credit_notes is set, credit note amounts are negative.
         '''
         summaries = defaultdict(lambda: {
             'taxable_amount_total': 0,
@@ -443,6 +502,8 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
             'subtotals': defaultdict(lambda: {
                 'taxable_amount': 0,
                 'tax_amount': 0,
+                # Tax amount charged on the invoice, i.e. without the self-assessed reverse charge VAT.
+                'invoiced_tax_amount': 0,
                 'tax_category_code': None,
                 'exemption_reason': None,
                 'exemption_code': None,
@@ -456,41 +517,75 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                 continue
 
             summary = summaries[agregation_function(line) if agregation_function else None]
+            sign = -1 if deduct_credit_notes and line.move_id.move_type in ('out_refund', 'in_refund') else 1
 
-            if line.move_id.move_type == 'entry':
-                price_unit = abs(line.amount_currency)
-                quantity = 1.0
-            else:
-                price_unit = line.price_unit * (1 - line.discount / 100.0)
-                quantity = line.quantity
-            taxes_res = line.tax_ids.compute_all(
-                price_unit=price_unit,
-                currency=line.currency_id,
-                quantity=quantity,
-                product=line.product_id,
-                partner=line.partner_id,
-                is_refund=line.is_refund,
-            )
+            taxes_res = self._get_line_taxes_result(line)
             tax_items = taxes_res['taxes']
-            for tax_item in tax_items:
-                base_amount = line.currency_id.round(tax_item['base'])
-                tax_amount = tax_item['amount']
-                subtotal = summary['subtotals'][self.env['account.tax'].browse(tax_item['id'])]
-                subtotal['taxable_amount'] += base_amount
-                subtotal['tax_amount'] += tax_amount
+            taxes_by_id = {}
+            vat_tax_ids = set()
+            for tax in self.env['account.tax'].browse([tax_item['id'] for tax_item in tax_items]):
+                taxes_by_id[tax.id] = tax
+                if tax.amount_type != 'fixed':
+                    vat_tax_ids.add(tax.id)
+            if not vat_tax_ids:
+                base_amount = sign * line.currency_id.round(taxes_res['total_excluded'])
+                subtotal_key = FIXED_CHARGE_SUBTOTAL if tax_items else None
+                summary['subtotals'][subtotal_key]['taxable_amount'] += base_amount
                 summary['taxable_amount_total'] += base_amount
+            # compute_all() returns one item per tax repartition line, each one with the full base.
+            reported_base_tax_ids = set()
+            for tax_item in tax_items:
+                tax = taxes_by_id[tax_item['id']]
+                tax_amount = sign * tax_item['amount']
+                if tax.amount_type == 'fixed':
+                    # Odoo has already added this charge to an affected VAT tax's base.
+                    if not vat_tax_ids.intersection(tax_item['tax_ids']):
+                        summary['subtotals'][FIXED_CHARGE_SUBTOTAL]['taxable_amount'] += tax_amount
+                        summary['taxable_amount_total'] += tax_amount
+                    continue
+                subtotal = summary['subtotals'][tax]
+                subtotal['invoiced_tax_amount'] += tax_amount
+                if tax_item['is_reverse_charge']:
+                    # Deductible counterpart of a self-assessed VAT: it is not part of the transaction VAT.
+                    continue
+                if tax.id not in reported_base_tax_ids:
+                    reported_base_tax_ids.add(tax.id)
+                    base_amount = sign * line.currency_id.round(tax_item['base'])
+                    subtotal['taxable_amount'] += base_amount
+                    summary['taxable_amount_total'] += base_amount
+                subtotal['tax_amount'] += tax_amount
                 summary['tax_total'] += tax_amount
             if buyer and seller:
                 for tax, values in summary['subtotals'].items():
-                    tax_code, exemption_code, exemption_reason = self._get_tax_codes_and_exemption(buyer, seller, tax)
+                    if isinstance(tax, str) and tax == FIXED_CHARGE_SUBTOTAL:
+                        values['tax_category_code'] = 'O'
+                        continue
+                    if line.move_id._l10n_fr_pdp_uses_foreign_vat():
+                        tax_code, exemption_code, exemption_reason = 'S', None, None
+                    else:
+                        tax_code, exemption_code, exemption_reason = self._get_tax_codes_and_exemption(buyer, seller, tax)
                     values['tax_category_code'] = tax_code
                     values['exemption_code'] = exemption_code
                     values['exemption_reason'] = exemption_reason
 
-            if not tax_items:
-                summary['subtotals'][None]['tax_category_code'] = 'E'
-
         return summaries if agregation_function else summaries[None]
+
+    @api.model
+    def _get_line_taxes_result(self, line):
+        if line.move_id.move_type == 'entry':
+            price_unit = abs(line.amount_currency)
+            quantity = 1.0
+        else:
+            price_unit = line.price_unit * (1 - line.discount / 100.0)
+            quantity = line.quantity
+        return line.tax_ids.compute_all(
+            price_unit=price_unit,
+            currency=line.currency_id,
+            quantity=quantity,
+            product=line.product_id,
+            partner=line.partner_id,
+            is_refund=line.is_refund,
+        )
 
     @api.model
     def _is_line_for_payment_reporting(self, line):
@@ -500,17 +595,28 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
     def _invoice_add_tax_sub_total(self, invoice, move, seller, buyer):
         invoice['TaxSubTotal'] = []
         tax_summary = self._get_tax_summary(move.line_ids, buyer, seller)
+        # Report the tax amounts of the journal items, as in the tax total: they follow the tax rounding
+        # method and the 'biggest_tax' cash rounding. Reverse charge counterparts are not transaction VAT.
+        tax_amounts = defaultdict(float)
+        for line in move.line_ids.filtered(lambda line: line.tax_repartition_line_id.factor > 0):
+            tax_amounts[line.tax_line_id] += move.direction_sign * line.amount_currency
+        # The non-deductible VAT of a partially deductible bill is moved to a journal item without tax.
+        if not any(line.display_type == 'non_deductible_tax' for line in move.line_ids):
+            for tax, tax_sub_total in tax_summary['subtotals'].items():
+                tax_sub_total['tax_amount'] = tax_amounts.get(tax, 0.0)
+        uses_foreign_vat = move._l10n_fr_pdp_uses_foreign_vat()
         for tax, tax_sub_total in tax_summary['subtotals'].items():
+            tax_amount = 0 if uses_foreign_vat else float_round(tax_sub_total['tax_amount'], 2)
             invoice['TaxSubTotal'].append({
                 'TaxableAmount': {'_text': float_round(tax_sub_total['taxable_amount'], 2)},  # G1.14
-                'TaxAmount': {'_text': float_round(tax_sub_total['tax_amount'], 2)},  # G1.14
+                'TaxAmount': {'_text': tax_amount},  # G1.14
                 'TaxCategory': {
                     'Code': {'_text': tax_sub_total['tax_category_code']},
-                    'Percent': {'_text': tax.amount if tax else 0},
+                    'Percent': {'_text': tax.amount if tax and not isinstance(tax, str) and not uses_foreign_vat else 0},
                     **({
                         'TaxExemptionReason': {'_text': tax_sub_total['exemption_reason']},
                         'TaxExemptionReasonCode': {'_text': tax_sub_total['exemption_code']},
-                    } if tax_sub_total.get('exemption_code') else {}),
+                    } if tax_sub_total.get('exemption_reason') or tax_sub_total.get('exemption_code') else {}),
                 }
             })
 
@@ -521,9 +627,12 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
         for line in move.invoice_line_ids:
             if line.display_type != 'product':
                 continue
+            # G1.16: prices cannot be negative, the sign is carried by the quantity instead.
+            price_unit = abs(line.price_unit)
+            quantity = -line.quantity if line.price_unit < 0 else line.quantity
             res = {
                 'BilledQuantity': {
-                    '_text': line.quantity,
+                    '_text': quantity,
                     'UnitCode': line.product_uom_id._get_unece_code(),
                 },
             }
@@ -541,8 +650,25 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                         'IssueDate': {'_text': self._format_date(ref_date)},
                     }
 
-            allowance_charge = float_round(line.price_unit * line.discount / 100.0, 6)  # G1.16
-            allowance_charge_base = float_round(line.price_unit, 6)  # G1.16
+            if period := self._get_line_invoice_period(line):
+                res['InvoicePeriod'] = {
+                    'StartDate': {'_text': self._format_date(period['start_date'])},
+                    'EndDate': {'_text': self._format_date(period['end_date'])},
+                }
+
+            fixed_tax_ids = {
+                tax.id for tax in line.tax_ids.flatten_taxes_hierarchy() if tax.amount_type == 'fixed'
+            }
+            fixed_charges = [
+                {'Amount': {'_text': abs(tax_item['amount'])}, 'ChargeIndicator': 'true'}
+                for tax_item in self._get_line_taxes_result(line)['taxes']
+                if tax_item['id'] in fixed_tax_ids
+            ]
+            if fixed_charges:
+                res['AllowanceCharge'] = fixed_charges
+
+            allowance_charge = float_round(price_unit * line.discount / 100.0, 6)  # G1.16
+            allowance_charge_base = float_round(price_unit, 6)  # G1.16
             price = float_round(allowance_charge_base - allowance_charge, 6)  # G1.16
             res['Price'] = {
                 'PriceAmount': {'_text': price},
@@ -554,19 +680,24 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                 'AllowanceChargeBaseAmount': {'_text': allowance_charge_base},
             }
             res['Product'] = {
-                'Name': {'_text': line.display_name},
+                'Name': {'_text': line.display_name[:255]},
             }
 
             invoice['Line'].append(res)
 
     @api.model
     def _get_tax_codes_and_exemption(self, buyer, seller, tax):
+        if tax and tax.type_tax_use == 'purchase' and tax.has_negative_factor:
+            # The buyer reports the VAT it self-assesses under the reverse charge as standard VAT.
+            return 'S', None, None
         tax_code = self._get_tax_category_code(buyer, seller, tax or self.env['account.tax'])
         if tax_code not in VALID_TAX_CODES:
             return 'S', None, None  # default to standard rate if tax code is not valid
         res = self._get_tax_exemption_reason(buyer, seller, tax or self.env['account.tax'])
         exemption_reason_code = res.get('tax_exemption_reason_code')
         exemption_reason = res.get('tax_exemption_reason')
+        if tax_code == 'E' and not exemption_reason:
+            exemption_reason = self.env._("Exempt from tax")
         return tax_code, exemption_reason_code, exemption_reason
 
     @api.model
@@ -593,10 +724,10 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
 
     @api.model
     def _get_move_typecode(self, move):
+        is_credit_note = move.is_refund()
         if move.journal_id.is_self_billing:
-            return '389' if move.is_inbound() else '261'
-        else:
-            return '380' if move.is_inbound() else '381'
+            return '261' if is_credit_note else '389'
+        return '381' if is_credit_note else '380'
 
     @api.model
     def _get_payments(self, flow):

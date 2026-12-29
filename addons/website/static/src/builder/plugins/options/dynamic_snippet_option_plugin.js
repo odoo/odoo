@@ -1,4 +1,4 @@
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { Cache } from "@web/core/utils/cache";
@@ -22,24 +22,6 @@ import { ClassAction } from "@html_builder/core/core_builder_action_plugin";
  */
 
 /**
- * @typedef { Object } DynamicSnippetOptionShared
- * @property { DynamicSnippetOptionPlugin['fetchDynamicFilters'] } fetchDynamicFilters
- * @property { DynamicSnippetOptionPlugin['fetchDynamicSnippetTemplates'] } fetchDynamicSnippetTemplates
- * @property { DynamicSnippetOptionPlugin['getDefaultSnippetFilterId'] } getDefaultSnippetFilterId
- * @property { DynamicSnippetOptionPlugin['getDefaultSnippetRecordId'] } getDefaultSnippetRecordId
- * @property { DynamicSnippetOptionPlugin['getDefaultSnippetTemplate'] } getDefaultSnippetTemplate
- * @property { DynamicSnippetOptionPlugin['getSnippetModelName'] } getSnippetModelName
- * @property { DynamicSnippetOptionPlugin['getSnippetTitleClasses'] } getSnippetTitleClasses
- * @property { DynamicSnippetOptionPlugin['getTemplateByKey'] } getTemplateByKey
- * @property { DynamicSnippetOptionPlugin['isModelSnippetTemplate'] } isModelSnippetTemplate
- * @property { DynamicSnippetOptionPlugin['isSingleModeSnippet'] } isSingleModeSnippet
- * @property { DynamicSnippetOptionPlugin['isSingleModeSnippetTemplate'] } isSingleModeSnippetTemplate
- * @property { DynamicSnippetOptionPlugin['setOptionsDefaultValues'] } setOptionsDefaultValues
- * @property { DynamicSnippetOptionPlugin['updateTemplate'] } updateTemplate
- * @property { DynamicSnippetOptionPlugin['getModelNameFilter'] } getModelNameFilter
- */
-
-/**
  * @typedef {((arg: {
  *      el: HTMLElement;
  *      template: Template;
@@ -47,10 +29,11 @@ import { ClassAction } from "@html_builder/core/core_builder_action_plugin";
  */
 
 export const CONTAINER_CLASSES = ["container", "container-fluid", "o_container_small"];
+const DYNAMIC_SNIPPET_UNMOVABLE_SELECTOR = ".s_dynamic_snippet_title, .s_dynamic_snippet_content";
 
 export class DynamicSnippetOptionPlugin extends Plugin {
     static id = "dynamicSnippetOption";
-    static shared = [
+    static shared = shared([
         "fetchDynamicFilters",
         "fetchDynamicSnippetTemplates",
         "getDefaultSnippetFilterId",
@@ -65,7 +48,7 @@ export class DynamicSnippetOptionPlugin extends Plugin {
         "setOptionsDefaultValues",
         "updateTemplate",
         "getModelNameFilter",
-    ];
+    ]);
     modelNameFilter = "";
     fetchedDynamicFilters = [];
     fetchedDynamicFilterTemplates = [];
@@ -82,6 +65,11 @@ export class DynamicSnippetOptionPlugin extends Plugin {
         },
         on_snippet_dropped_handlers: this.onSnippetDropped.bind(this),
         is_unremovable_selectors: ".s_dynamic_snippet_title",
+        is_movable_selectors: {
+            exclude: DYNAMIC_SNIPPET_UNMOVABLE_SELECTOR,
+            direction: "vertical",
+        },
+        has_overlay_options: { hasOption: (el) => el.matches(DYNAMIC_SNIPPET_UNMOVABLE_SELECTOR) },
     };
     setup() {
         this.dynamicFiltersCache = new Cache(this._fetchDynamicFilters, JSON.stringify);
@@ -335,9 +323,11 @@ export class DynamicSnippetTemplateAction extends BuilderAction {
 }
 export class CustomizeTemplateAction extends BuilderAction {
     static id = "customizeTemplate";
-    isApplied({ editingElement: el, params: { mainParam: customDataKey } }) {
+    isApplied({ editingElement: el, params: { mainParam: customDataKey, defaultValue } }) {
         const customData = JSON.parse(el.dataset.customTemplateData);
-        return customData[customDataKey];
+        // Fall back to `defaultValue` when the key is absent, so snippets saved
+        // before the key existed (e.g. older cover option) keep the right state.
+        return customData[customDataKey] ?? defaultValue;
     }
     apply({ editingElement: el, params: { mainParam: customDataKey }, value }) {
         const customData = JSON.parse(el.dataset.customTemplateData);

@@ -6,7 +6,7 @@ export class Youtube extends AbstractThirdPartyVideo {
     static name = "YouTube";
 
     static urlMatcher =
-        /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtu\.be\/|youtube(-nocookie)?\.com\/(?:embed\/|v\/|shorts\/|live\/|watch\?v=|watch\?.+&v=))(?<id>(?:\w|-){11})\S*$/i;
+        /^(?:https?:\/\/)?(?:www\.|m\.)?(?:(?:youtu\.be\/|youtube(-nocookie)?\.com\/(?:embed\/(?!videoseries)|v\/|shorts\/|live\/|watch\?v=|watch\?.+&v=))(?<id>(?:\w|-){11})|youtube(?:-nocookie)?\.com\/(?:playlist|embed\/videoseries)\?(?:\S*&)?list=[\w-]+)\S*$/i;
 
     static optionsConfig = {
         startFrom: { default: 0, type: Number, params: ["start", "t"] },
@@ -18,6 +18,7 @@ export class Youtube extends AbstractThirdPartyVideo {
         isVertical: { default: false, type: Boolean },
         noCookie: { default: false, type: Boolean },
         playlist: { default: "", type: String, linkedParams: ["playlist"] },
+        list: { default: "", type: String, params: ["list"] },
         enableJsApi: { default: false, type: BooleanInt, params: ["enablejsapi"] },
         showRelatedVideos: { default: true, type: BooleanInt, params: ["rel"] },
     };
@@ -34,7 +35,10 @@ export class Youtube extends AbstractThirdPartyVideo {
             options.playlist = videoId;
         }
         const params = encodeOptionsToParams(options, Youtube.optionsConfig);
-        return `https://www.youtube${noCookie}.com/embed/${videoId}${params ? "?" + params : ""}`;
+        // "videoseries" is the embed path of a playlist without a video.
+        return `https://www.youtube${noCookie}.com/embed/${videoId || "videoseries"}${
+            params ? "?" + params : ""
+        }`;
     }
     /**
      * Returns the url for the thumbnail image of the video.
@@ -43,39 +47,31 @@ export class Youtube extends AbstractThirdPartyVideo {
      * @return {string} url
      */
     static getThumbnailUrl(videoId) {
-        return `https://img.youtube.com/vi/${videoId}/0.jpg`;
+        return videoId && `https://img.youtube.com/vi/${videoId}/0.jpg`;
     }
     /**
      * @override
      * @param {URL} url
+     * @param {RegExpExecArray} urlMatch
      */
-    static getCustomUrlOptions(url) {
+    static getCustomUrlOptions(url, urlMatch) {
         return {
             noCookie: url.hostname.includes("youtube-nocookie"),
             enableJsApi: true, // Always enable js api.
             showRelatedVideos: false, // Always disable related videos.
+            // A private or deleted playlist (e.g. "list=WL") makes the video unavailable.
+            ...(urlMatch.groups.id && { list: "" }),
         };
     }
 
     /**
-     * Example urls are used to test that the urlMatcher regular expression
-     * correctly identifies valid video urls and extracts the video ID.
-     * Every urls in this object should be parsable by the urlMatcher.
+     * Returns the oEmbed url of a YouTube video, used to fetch its title.
      *
-     * The `base` Url is also used in media dialog unit tests.
-     *
-     * @see /addons/html_editor/static/tests/media/*.test.js
-     * */
-    static exampleUrls = {
-        base: "https://www.youtube.com/watch?v=jar2eqeMNjc",
-        short: "https://www.youtube.com/shorts/qAgW3oG7Zmc",
-        live: "https://www.youtube.com/live/fmVNEoxr7iU?feature=shared",
-        mobile: "https://m.youtube.com/watch?v=xCvFZrrQq7k",
-        minified: "youtu.be/xCvFZrrQq7k",
-        noCookie: "https://www.youtube-nocookie.com/watch?v=xCvFZrrQq7k",
-        embed: "https://www.youtube.com/embed/xCvFZrrQq7k",
-        params: "https://www.youtube.com/watch?v=xCvFZrrQq7k&t=62&autoplay=1&loop=1&controls=0&fs=0",
-        embedParams:
-            "https://www.youtube.com/embed/xCvFZrrQq7k?start=62&autoplay=1&loop=1&controls=0&fs=0",
-    };
+     * @param {string} videoId
+     * @return {string} url
+     */
+    static getTitleApiUrl(videoId) {
+        const videoUrl = encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`);
+        return `https://www.youtube.com/oembed?format=json&url=${videoUrl}`;
+    }
 }

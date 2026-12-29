@@ -6,7 +6,7 @@ from urllib.parse import unquote, urlencode
 from odoo import http, modules
 from odoo.exceptions import AccessError
 from odoo.http import request
-from odoo.tools import BinaryBytes, file_open, file_path
+from odoo.tools import file_open, file_path
 from odoo.tools.image import image_process
 
 
@@ -74,7 +74,7 @@ class WebManifest(http.Controller):
             }
         return manifest
 
-    @http.route('/web/manifest.webmanifest', type='http', auth='public', methods=['GET'], readonly=True)
+    @http.route('/web/manifest.webmanifest', type='http', auth='public', methods=['GET'], replica=True)
     def webmanifest(self):
         """ Returns a WebManifest describing the metadata associated with a web application.
         Using this metadata, user agents can provide developers with means to create user
@@ -84,7 +84,7 @@ class WebManifest(http.Controller):
             'Content-Type': 'application/manifest+json'
         })
 
-    @http.route('/web/service-worker.js', type='http', auth='public', methods=['GET'], readonly=True)
+    @http.route('/web/service-worker.js', type='http', auth='public', methods=['GET'], replica=True, save_session=False)
     def service_worker(self):
         response = request.make_response(
             self._get_service_worker_content(),
@@ -105,14 +105,10 @@ class WebManifest(http.Controller):
     def _icon_path(self):
         return 'web/static/img/odoo-icon-192x192.png'
 
-    @http.route('/odoo/offline', type='http', auth='public', methods=['GET'], readonly=True)
+    @http.route('/odoo/offline', type='http', auth='public', methods=['GET'], replica=True)
     def offline(self):
         """ Returns the offline page delivered by the service worker """
-        with file_open(self._icon_path(), 'rb') as f:
-            icon = BinaryBytes(f.read())
-        return request.render('web.webclient_offline', {
-            'odoo_icon': icon,
-        })
+        return request.render('web.webclient_offline')
 
     @http.route('/scoped_app', type='http', auth='public', methods=['GET'])
     def scoped_app(self, app_id, path='', app_name=''):

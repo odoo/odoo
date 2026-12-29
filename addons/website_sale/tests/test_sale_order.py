@@ -28,13 +28,13 @@ class TestSaleOrder(WebsiteSaleCommon):
         delivery_1, delivery_2 = self.env["delivery.carrier"].create([
             {
                 "name": "Delivery 1",
-                "delivery_type": "fixed",
+                "delivery_type": "in_house",
                 "product_id": product_delivery_1.id,
                 "is_published": True,
             },
             {
                 "name": "Delivery 2",
-                "delivery_type": "fixed",
+                "delivery_type": "in_house",
                 "product_id": product_delivery_2.id,
                 "is_published": True,
             },
@@ -56,7 +56,7 @@ class TestSaleOrder(WebsiteSaleCommon):
         self.assertEqual(self.cart.website_id, invoice.website_id)
 
     def test_change_company_on_sale_order(self):
-        company = self.env["res.company"].sudo().create({"name": "Test Company"})
+        company = self.env.ref('base.test_company')
         self.env.user.sudo().company_ids |= company
         self.cart.action_confirm()
         with self.assertRaises(UserError):

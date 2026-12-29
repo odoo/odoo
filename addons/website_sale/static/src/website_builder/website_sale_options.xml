@@ -35,18 +35,33 @@
             title="Product Page"
             editableOnly="false"
             groups='["website.group_website_designer"]'/>
+        <address_form_option
+            template="website_sale.AddressFormOptions"
+            selector="#o_wsale_address_form"
+            title="Address Form"
+            editableOnly="false"
+            groups='["website.group_website_designer"]'/>
     </xpath>
 
     <xpath expr="//t[@id='snippet_specific_options']" position="after">
         <add_to_cart_option selector=".s_add_to_cart"/>
+        <button_style_option selector=".s_add_to_cart_btn"/>
         <dynamic_snippet_category_item_options
             template="website_sale.dynamicSnippetCategoryItemOptions"
             selector=".s_dynamic_category_item, .all_products"
             title="Category"
             editableOnly="false"/>
+        <product_attribute_thumbnail_option
+            template="website_sale.ProductAttributeThumbnailOption"
+            selector="#product_detail [data-attribute-can-show-thumbnails] .o_wsale_product_attribute"
+            editableOnly="false"
+            reloadTarget="true"
+            groups='["website.group_website_designer"]'
+        />
         <product_attribute_option
             template="website_sale.ProductAttributeOption"
             selector="#product_detail .o_wsale_product_attribute"
+            exclude="[data-attribute-display-type='multi'] .o_wsale_product_attribute"
             editableOnly="false"
             reloadTarget="true"
             groups='["website.group_website_designer"]'/>
@@ -63,11 +78,6 @@
             title="Shop Header"
             editableOnly="false"
             reloadTarget="true"
-            groups='["website.group_website_designer"]'/>
-        <products_item_option
-            selector="#products_grid .oe_product"
-            title="Product"
-            editableOnly="false"
             groups='["website.group_website_designer"]'/>
         <products_ribbon_option
             t-attf-selector="#products_grid .oe_product, {{productTemplateOptionSelector}}, {{productVariantOptionSelector}}"
@@ -100,7 +110,8 @@
     </xpath>
 
     <xpath expr="//device_visibility_option" position="after">
-        <dynamic_snippet_products_option selector=".s_dynamic_snippet_products"/>
+        <dynamic_snippet_products_option selector=".s_dynamic_snippet_products:not(.s_dynamic_snippet_products_grid)"/>
+        <dynamic_snippet_products_grid_option selector=".s_dynamic_snippet_products_grid"/>
         <dynamic_snippet_category_option
             selector="section.s_dynamic_snippet_category"
             groups='["website.group_website_designer"]'/>

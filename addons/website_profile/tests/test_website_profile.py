@@ -3,6 +3,7 @@
 from unittest.mock import patch
 from datetime import date
 from dateutil.relativedelta import relativedelta
+from lxml import html
 import odoo.tests
 from odoo.addons.gamification.tests.common import HttpCaseGamification
 from odoo.addons.http_routing.tests.common import MockRequest
@@ -45,6 +46,25 @@ class TestWebsiteProfile(HttpCaseGamification):
             'email': 'mitchell.admin@example.com',
         })
         self.start_tour("/profile/users", 'website_profile_description', login="admin")
+
+    def test_profile_page_in_non_default_language(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        website = self.env.ref('base.default_website')
+        website.write({
+            'language_ids': [(6, 0, (self.env.ref('base.lang_en') + self.env.ref('base.lang_fr')).ids)],
+            'default_lang_id': self.env.ref('base.lang_fr').id,
+        })
+        admin = self.env.ref('base.user_admin')
+        admin.lang = 'fr_FR'
+        admin.partner_id.with_context(lang='en_US').website_meta_description = 'Profile EN'
+        admin.partner_id.with_context(lang='fr_FR').website_meta_description = 'Profil FR'
+        self.authenticate('admin', 'admin')
+        for lang_prefix, description in (('', 'Profil FR'), ('/en', 'Profile EN')):
+            response = self.url_open(f'{lang_prefix}/profile/user/{admin.id}')
+            self.assertEqual(response.status_code, 200)
+            root = html.fromstring(response.content)
+            self.assertEqual(root.xpath('//meta[@name="description"]/@content'), [description])
+            self.assertEqual(root.xpath('//meta[@property="og:description"]/@content'), [description])
 
     def test_portal_access(self):
         # Delete demo data, to have a known set of given karma and badges

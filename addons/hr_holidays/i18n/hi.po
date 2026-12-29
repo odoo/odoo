@@ -8,17 +8,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo 9.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-06-20 04:50+0000\n"
+"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"PO-Revision-Date: 2026-08-31 16:46+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Hindi <https://translate.odoo.com/projects/odoo-master/"
+"Language-Team: Hindi <https://translate.odoo.com/projects/odoo-s19-4/"
 "hr_holidays/hi/>\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -269,12 +269,6 @@ msgstr ""
 
 #. module: hr_holidays
 #. odoo-python
-#: code:addons/hr_holidays/models/hr_leave_accrual_plan.py:0
-msgid "%s (copy)"
-msgstr "%s (कॉपी)"
-
-#. module: hr_holidays
-#. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "%s: Time Off"
 msgstr "%s: टाइम ऑफ़"
@@ -439,6 +433,7 @@ msgid ""
 msgstr ""
 
 #. module: hr_holidays
+#: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form_dashboard_manager_new_time_off
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form_manager
 msgid ""
 "<i class=\"oi oi-lg oi-filled align-self-center\" data-icon=\"person\" "
@@ -634,6 +629,14 @@ msgid "A cancelled leave cannot be modified."
 msgstr "रद्द की गई छुट्टी में बदलाव नहीं किया जा सकता।"
 
 #. module: hr_holidays
+#. odoo-python
+#: code:addons/hr_holidays/models/hr_leave.py:0
+msgid ""
+"A duration of %s per day does not fit in the working time of the selected "
+"dates."
+msgstr ""
+
+#. module: hr_holidays
 #: model_terms:ir.actions.act_window,help:hr_holidays.hr_leave_action_holiday_allocation_id
 msgid ""
 "A great way to keep track on employee’s PTOs, sick days, and approval status."
@@ -727,6 +730,11 @@ msgstr "अनुपस्थित कर्मचारी"
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_report_calendar__is_absent
 msgid "Absent Today"
 msgstr "आज अनुपस्थित"
+
+#. module: hr_holidays
+#: model:ir.model,name:hr_holidays.model_res_groups
+msgid "Access Groups"
+msgstr ""
 
 #. module: hr_holidays
 #. odoo-python
@@ -1126,11 +1134,6 @@ msgid "Allowed Work Entry Type"
 msgstr ""
 
 #. module: hr_holidays
-#: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__already_accrued
-msgid "Already Accrued"
-msgstr "पहले ही जमा हुआ"
-
-#. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_allocation_view_tree
 msgid "Amount"
 msgstr "रकम"
@@ -1222,7 +1225,6 @@ msgstr "अप्रैल"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_plan_view_form
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_plan_view_search
-#: model_terms:ir.ui.view,arch_db:hr_holidays.view_holidays_status_filter
 msgid "Archived"
 msgstr "संग्रहीत किया गया"
 
@@ -1466,11 +1468,6 @@ msgid "Carried over"
 msgstr ""
 
 #. module: hr_holidays
-#: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__carried_over_days_expiration_date
-msgid "Carried over days expiration date"
-msgstr "आगे ले जाए गए दिनों की समाप्ति की तारीख"
-
-#. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
 msgid "Carry Over Options"
 msgstr ""
@@ -1634,7 +1631,6 @@ msgstr ""
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_work_entry_type__country_id
-#: model_terms:ir.ui.view,arch_db:hr_holidays.view_holidays_status_filter
 msgid "Country"
 msgstr "देश"
 
@@ -1768,16 +1764,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_generate_multi_wizard__date_from_period
 msgid "Date Period Start"
 msgstr "अवधि शुरू होने की तारीख"
-
-#. module: hr_holidays
-#: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__lastcall
-msgid "Date of the last accrual allocation"
-msgstr "जमा हुई छुट्टी के आखिरी आवंटन की तारीख"
-
-#. module: hr_holidays
-#: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__nextcall
-msgid "Date of the next accrual allocation"
-msgstr "जमा हुई छुट्टी के अगले आवंटन की तारीख"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_generate_multi_wizard_view_form
@@ -1949,6 +1935,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_holidays.field_mail_message_subtype__display_name
 #: model:ir.model.fields,field_description:hr_holidays.field_report_hr_holidays_report_holidayssummary__display_name
 #: model:ir.model.fields,field_description:hr_holidays.field_res_company__display_name
+#: model:ir.model.fields,field_description:hr_holidays.field_res_groups__display_name
 #: model:ir.model.fields,field_description:hr_holidays.field_res_partner__display_name
 #: model:ir.model.fields,field_description:hr_holidays.field_res_users__display_name
 #: model:ir.model.fields,field_description:hr_holidays.field_resource_calendar__display_name
@@ -2031,7 +2018,7 @@ msgid "Duration (days)"
 msgstr "अवधि (दिनों)"
 
 #. module: hr_holidays
-#: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__number_of_hours_display
+#: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__number_of_hours
 msgid "Duration (hours)"
 msgstr "अवधि (घंटे)"
 
@@ -2198,7 +2185,7 @@ msgstr "फ़ॉलोवर (पार्टनर)"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_allocation__number_of_days_display
-#: model:ir.model.fields,help:hr_holidays.field_hr_leave_allocation__number_of_hours_display
+#: model:ir.model.fields,help:hr_holidays.field_hr_leave_allocation__number_of_hours
 msgid ""
 "For an Accrual Allocation, this field contains the theorical amount of time "
 "given to the employee, due to a previous start date, on the first run of the "
@@ -2219,7 +2206,6 @@ msgstr "शुक्रवार"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_holidays_summary_employee__date_from
-#: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_report_calendar__start_datetime
 msgid "From"
 msgstr "के द्वारा"
 
@@ -2422,6 +2408,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_holidays.field_mail_message_subtype__id
 #: model:ir.model.fields,field_description:hr_holidays.field_report_hr_holidays_report_holidayssummary__id
 #: model:ir.model.fields,field_description:hr_holidays.field_res_company__id
+#: model:ir.model.fields,field_description:hr_holidays.field_res_groups__id
 #: model:ir.model.fields,field_description:hr_holidays.field_res_partner__id
 #: model:ir.model.fields,field_description:hr_holidays.field_res_users__id
 #: model:ir.model.fields,field_description:hr_holidays.field_resource_calendar__id
@@ -2950,7 +2937,7 @@ msgstr ""
 
 #. module: hr_holidays
 #. odoo-javascript
-#: code:addons/hr_holidays/static/src/components/time_off_new_dropdown/time_off_new_dropdown.xml:0
+#: code:addons/hr_holidays/static/src/views/calendar/calendar_controller.xml:0
 msgid "New"
 msgstr ""
 
@@ -2974,7 +2961,7 @@ msgstr "नया आवंटन"
 
 #. module: hr_holidays
 #. odoo-javascript
-#: code:addons/hr_holidays/static/src/components/time_off_new_dropdown/time_off_new_dropdown.xml:0
+#: code:addons/hr_holidays/static/src/views/calendar/calendar_controller.xml:0
 msgid "New Allocation Request"
 msgstr ""
 
@@ -3014,8 +3001,8 @@ msgstr ""
 
 #. module: hr_holidays
 #. odoo-javascript
-#: code:addons/hr_holidays/static/src/components/time_off_new_dropdown/time_off_new_dropdown.xml:0
 #: code:addons/hr_holidays/static/src/views/calendar/calendar_controller.js:0
+#: code:addons/hr_holidays/static/src/views/calendar/calendar_controller.xml:0
 #: code:addons/hr_holidays/static/src/webclient/share_target/hr_holiday_share_target_item.js:0
 msgid "New Time Off"
 msgstr "नई छुट्टी"
@@ -3535,11 +3522,13 @@ msgstr "रिपोर्टिंग"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__request_date_hour_from
+#: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_report_calendar__request_date_hour_from
 msgid "Request Date Hour From"
 msgstr ""
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__request_date_hour_to
+#: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_report_calendar__request_date_hour_to
 msgid "Request Date Hour To"
 msgstr ""
 
@@ -3547,6 +3536,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/views/hr_leave_export.js:0
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__request_date_to
+#: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_report_calendar__request_date_to
 msgid "Request End Date"
 msgstr "खत्म होने की तारीख का अनुरोध करें"
 
@@ -3554,6 +3544,7 @@ msgstr "खत्म होने की तारीख का अनुरो�
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/views/hr_leave_export.js:0
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__request_date_from
+#: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_report_calendar__request_date_from
 msgid "Request Start Date"
 msgstr "शुरू होने की तारीख का अनुरोध करें"
 
@@ -3642,11 +3633,6 @@ msgstr "सेव और नया"
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_search_hr_holidays_employee_type_report
 msgid "Search Time Off"
 msgstr "टाइम ऑफ़ खोजें"
-
-#. module: hr_holidays
-#: model_terms:ir.ui.view,arch_db:hr_holidays.view_holidays_status_filter
-msgid "Search Time Type"
-msgstr ""
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_leave_allocation_filter
@@ -3751,7 +3737,7 @@ msgid "Sequence is generated automatically by start time delta."
 msgstr "शुरुआती समय के डेल्टा (अंतर) से अनुक्रम अपने-आप बन जाता है।"
 
 #. module: hr_holidays
-#: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_level__postpone_max_days
+#: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_level__max_carriedover_duration
 msgid "Set a maximum of accruals an allocation keeps at the end of the year."
 msgstr ""
 "तय करें कि साल खत्म होने पर आवंटन में ज़्यादा से ज़्यादा जमा की गई कितनी छुट्टियां रखी "
@@ -4019,15 +4005,6 @@ msgstr ""
 "बजाय नकारात्मक सीमा को बंद करें।"
 
 #. module: hr_holidays
-#: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__expiring_carryover_days
-msgid ""
-"The number of carried over days that will expire on "
-"carried_over_days_expiration_date"
-msgstr ""
-"आगे ले जाए गए दिनों की संख्या जो carried_over_days_expiration_date को समाप्त हो "
-"जाएगी"
-
-#. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
 msgid "The plan will be on hold if the balance reach"
 msgstr ""
@@ -4065,6 +4042,12 @@ msgstr ""
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "The time off has been automatically approved"
 msgstr "छुट्टी (टाइम ऑफ़) अपने-आप मंज़ूर हो गई है"
+
+#. module: hr_holidays
+#. odoo-python
+#: code:addons/hr_holidays/models/hr_leave.py:0
+msgid "The time off is outside the working schedule of the employee"
+msgstr ""
 
 #. module: hr_holidays
 #. odoo-python
@@ -4113,17 +4096,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_plan_view_form
 msgid "They should be lost (reset)."
 msgstr ""
-
-#. module: hr_holidays
-#. odoo-python
-#: code:addons/hr_holidays/models/hr_leave_allocation.py:0
-msgid ""
-"This allocation have already ran once, any modification won't be effective "
-"to the days allocated to the employee. If you need to change the "
-"configuration of the allocation, delete and create a new one."
-msgstr ""
-"यह आवंटन पहले ही एक बार चल चुका है. कोई भी बदलाव कर्मचारी को आवंटित दिनों पर प्रभावी "
-"नहीं होगा. अगर आपको आवंटन की कॉन्फ़िगरेशन बदलनी है, तो इसे हटाकर नया बनाएं।"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave__first_approver_id
@@ -4436,7 +4408,6 @@ msgstr ""
 #. module: hr_holidays
 #: model:ir.actions.act_window,name:hr_holidays.open_view_work_entry_type
 #: model:ir.ui.menu,name:hr_holidays.hr_holidays_status_menu_configuration
-#: model_terms:ir.ui.view,arch_db:hr_holidays.view_holidays_status_filter
 msgid "Time Types"
 msgstr ""
 
@@ -4496,11 +4467,6 @@ msgstr "टाइमज़ोन"
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_leave_allocation_filter
 msgid "Title"
 msgstr "टाइटल"
-
-#. module: hr_holidays
-#: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_report_calendar__stop_datetime
-msgid "To"
-msgstr "से"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -5181,7 +5147,7 @@ msgid ""
 msgstr "आप अधिकतम राशि तय किए बिना सालाना जमा हुए समय की कोई सीमा नहीं रख सकते हैं।"
 
 #. module: hr_holidays
-#: model:ir.model.constraint,message:hr_holidays.constraint_hr_leave_accrual_level_valid_postpone_max_days_value
+#: model:ir.model.constraint,message:hr_holidays.constraint_hr_leave_accrual_level_valid_max_carriedover_duration_value
 msgid "You cannot have a maximum quantity to carryover set to 0."
 msgstr ""
 
@@ -5596,35 +5562,35 @@ msgstr "मान्य"
 msgid "year(s)"
 msgstr ""
 
-#~ msgid "'s summary ("
-#~ msgstr "की पूरी जानकारी ("
+#~ msgid "Already Accrued"
+#~ msgstr "पहले ही जमा हुआ"
 
-#~ msgid "'s summary in this period"
-#~ msgstr "इस अवधि में पूरी जानकारी"
+#~ msgid "Carried over days expiration date"
+#~ msgstr "आगे ले जाए गए दिनों की समाप्ति की तारीख"
 
-#~ msgid "Arrow"
-#~ msgstr "ऐरो"
+#~ msgid "Date of the last accrual allocation"
+#~ msgstr "जमा हुई छुट्टी के आखिरी आवंटन की तारीख"
 
-#~ msgid "Arrow icon"
-#~ msgstr "ऐरो आइकॉन"
+#~ msgid "Date of the next accrual allocation"
+#~ msgstr "जमा हुई छुट्टी के अगले आवंटन की तारीख"
 
-#~ msgid "Font awesome icon e.g. fa-tasks"
-#~ msgstr "फॉन्ट के बेहतरीन आइकॉन जैसे, फा-टॉस्क"
+#~ msgid ""
+#~ "The number of carried over days that will expire on "
+#~ "carried_over_days_expiration_date"
+#~ msgstr ""
+#~ "आगे ले जाए गए दिनों की संख्या जो carried_over_days_expiration_date को समाप्त हो "
+#~ "जाएगी"
 
-#~ msgid "No Public Holidays yet!"
-#~ msgstr "अभी तक कोई सार्वजनिक छुट्टी नहीं!"
+#~ msgid ""
+#~ "This allocation have already ran once, any modification won't be "
+#~ "effective to the days allocated to the employee. If you need to change "
+#~ "the configuration of the allocation, delete and create a new one."
+#~ msgstr ""
+#~ "यह आवंटन पहले ही एक बार चल चुका है. कोई भी बदलाव कर्मचारी को आवंटित दिनों पर "
+#~ "प्रभावी नहीं होगा. अगर आपको आवंटन की कॉन्फ़िगरेशन बदलनी है, तो इसे हटाकर नया बनाएं।"
 
-#~ msgid "Supporting Document"
-#~ msgstr "सहायक दस्तावेज़"
-
-#~ msgid "There is no valid allocation to cover that request."
-#~ msgstr "उस अनुरोध को कवर करने के लिए कोई मान्य आवंटन नहीं है।"
-
-#~ msgid "Require Supporting Document"
-#~ msgstr "सहायक दस्तावेज़ ज़रूरी"
-
-#~ msgid "This modification is not allowed in the current state."
-#~ msgstr "मौजूदा स्थिति में यह बदलाव करने की अनुमति नहीं है।"
+#~ msgid "To"
+#~ msgstr "से"
 
 #~ msgid "Pending Requests"
 #~ msgstr "पेंडिंग अनुरोध"

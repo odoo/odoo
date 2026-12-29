@@ -11,7 +11,6 @@ import { Registry } from "@spreadsheet/o_spreadsheet/o_spreadsheet";
 import { deepEqual } from "@web/core/utils/objects";
 import { formatList } from "@web/core/l10n/utils";
 
-export const globalFieldMatchingRegistry = new Registry();
 export const globalFilterDateRegistry = new Registry();
 
 const { DateTime, Interval } = luxon;
@@ -756,8 +755,8 @@ function getRelativeDateFromTo(now, offset, period) {
         }
         case "last_12_months": {
             const offsetParam = { months: 12 * offset };
-            to = startOfNextDay.minus({ months: 1 }).endOf("month").plus(offsetParam);
-            from = startOfNextDay.minus({ months: 12 }).startOf("month").plus(offsetParam);
+            to = now.minus({ months: 1 }).endOf("month").plus(offsetParam);
+            from = now.minus({ months: 12 }).startOf("month").plus(offsetParam);
             break;
         }
         default:

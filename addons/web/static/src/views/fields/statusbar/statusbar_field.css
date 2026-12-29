@@ -1,0 +1,201 @@
+.o_field_statusbar {
+    > .o_statusbar_status {
+        --o-statusbar-arrow-width: 0.75em;
+        @media screen and (min-width: 768px), print and (min-width: 188mm) {
+            --o-statusbar-border-color: var(--o-bs-border-color);
+            border-radius: calc(var(--o-statusbar-radius) + var(--o-statusbar-padding));
+            border: var(--border-width) solid var(--o-statusbar-border-color);
+            padding: var(--o-statusbar-padding);
+            background: var(--o-view-background-color);
+        }
+
+        /* TODO: replace the following properties with utility classes ? */
+        position: relative;
+        display: flex;
+        align-content: space-around;
+        margin-left: auto;
+        flex-flow: row-reverse wrap-reverse;
+        align-self: stretch;
+        align-items: stretch;
+
+        --o-statusbar-radius: var(--o-bs-btn-border-radius);
+        --o-statusbar-caret-width: var(--o-statusbar-arrow-width);
+        --o-statusbar-caret-gap: 2px;
+        --o-statusbar-border-width: var(--border-width);
+        --o-statusbar-padding: calc(var(--o-bs-border-width) * 2);
+        --o-statusbar-button-padding-x: calc(var(--o-statusbar-caret-width) * 1.25);
+        --o-statusbar-button-padding-y: calc(var(--o-bs-btn-padding-y) - (var(--o-bs-border-width) * 2));
+        --o-statusbar-point-top-left: var(--o-statusbar-caret-gap) 0;
+        --o-statusbar-point-top-right: calc(100% - var(--o-statusbar-caret-width) - var(--o-statusbar-caret-gap)) 0;
+        --o-statusbar-point-middle-left: calc(var(--o-statusbar-caret-width) + var(--o-statusbar-caret-gap)) 50%;
+        --o-statusbar-point-middle-right: calc(100% - var(--o-statusbar-caret-gap)) 50%;
+        --o-statusbar-point-bottom-left: var(--o-statusbar-caret-gap) 100%;
+        --o-statusbar-point-bottom-right:  calc(100% - var(--o-statusbar-caret-width) - var(--o-statusbar-caret-gap)) 100%;
+
+        /* Step shape, shared with the highlighter, which copies the step's o_first / o_last. */
+        @media screen and (min-width: 768px), print and (min-width: 188mm) {
+            > .o_statusbar_highlighter, .o_arrow_button:not(.d-none) {
+                --o-statusbar-step-radius: 0;
+
+                clip-path: polygon(
+                    var(--o-statusbar-point-top-left),
+                    var(--o-statusbar-point-top-right),
+                    var(--o-statusbar-point-middle-right),
+                    var(--o-statusbar-point-bottom-right),
+                    var(--o-statusbar-point-bottom-left),
+                    var(--o-statusbar-point-middle-left)
+                );
+
+                /* Left end of the bar: nothing to point into, so the side goes straight. */
+                &.o_last {
+                    --o-statusbar-point-top-left: 0 0;
+                    --o-statusbar-point-middle-left: 0 50%;
+                    --o-statusbar-point-bottom-left: 0 100%;
+                    --o-statusbar-step-radius: var(--o-statusbar-radius) 0 0 var(--o-statusbar-radius);
+                }
+
+                /* Right end of the bar: no point sticking out past it. */
+                &.o_first {
+                    --o-statusbar-point-top-right: 100% 0;
+                    --o-statusbar-point-middle-right: 100% 50%;
+                    --o-statusbar-point-bottom-right: 100% 100%;
+                    --o-statusbar-step-radius: 0 var(--o-statusbar-radius) var(--o-statusbar-radius) 0;
+                }
+
+                /* A lone step is both ends at once. */
+                &.o_first.o_last {
+                    --o-statusbar-step-radius: var(--o-statusbar-radius);
+                }
+
+                /* The bar reads right to left, so every point and every rounded end swaps. */
+                .o_rtl & {
+                    --o-statusbar-point-top-left: calc(var(--o-statusbar-caret-width) + var(--o-statusbar-caret-gap)) 0;
+                    --o-statusbar-point-top-right: calc(100% - var(--o-statusbar-caret-gap)) 0;
+                    --o-statusbar-point-middle-left: var(--o-statusbar-caret-gap) 50%;
+                    --o-statusbar-point-middle-right: calc(100% - var(--o-statusbar-caret-width) - var(--o-statusbar-caret-gap)) 50%;
+                    --o-statusbar-point-bottom-left: calc(var(--o-statusbar-caret-width) + var(--o-statusbar-caret-gap)) 100%;
+                    --o-statusbar-point-bottom-right: calc(100% - var(--o-statusbar-caret-gap)) 100%;
+
+                    &.o_last {
+                        --o-statusbar-point-top-right: 100% 0;
+                        --o-statusbar-point-middle-right: 100% 50%;
+                        --o-statusbar-point-bottom-right: 100% 100%;
+                        --o-statusbar-step-radius: 0 var(--o-statusbar-radius) var(--o-statusbar-radius) 0;
+                    }
+
+                    &.o_first {
+                        --o-statusbar-point-top-left: 0 0;
+                        --o-statusbar-point-middle-left: 0 50%;
+                        --o-statusbar-point-bottom-left: 0 100%;
+                        --o-statusbar-step-radius: var(--o-statusbar-radius) 0 0 var(--o-statusbar-radius);
+                    }
+
+                    &.o_first.o_last {
+                        --o-statusbar-step-radius: var(--o-statusbar-radius);
+                    }
+                }
+            }
+        }
+
+        /* Travelling background of the current step, placed by the component. */
+        > .o_statusbar_highlighter {
+            position: absolute;
+            top: 0;
+            /*rtl:ignore*/
+            left: 0;
+            z-index: 0;
+            background-color: var(--o-component-active-bg);
+            border-radius: var(--o-statusbar-radius);
+            pointer-events: none;
+
+            @media screen and (min-width: 768px), print and (min-width: 188mm) {
+                border-radius: var(--o-statusbar-step-radius);
+            }
+
+            @media (prefers-reduced-motion: no-preference) {
+                &.o-statusbar-animated {
+                    transition:
+                        translate .2s ease-out,
+                        width .2s ease-out,
+                        height .2s ease-out,
+                        clip-path .2s ease-out,
+                        border-radius .2s ease-out;
+                }
+            }
+        }
+
+        .o_arrow_button:not(.d-none) {
+            --btn-hover-bg: var(--gray-200);
+            --btn-active-bg: var(--gray-300);
+            /*
+             * The current step is painted by the highlighter travelling behind
+             * it, so no button carries a background of its own.
+             */
+            --btn-disabled-bg: transparent;
+            --btn-disabled-border-color: transparent;
+            --btn-disabled-color: var(--btn-active-color);
+            --btn-focus-box-shadow: 0;
+            --gradient: none;
+
+            /* Above the highlighter, which the buttons let show through. */
+            position: relative;
+
+            @media screen and (min-width: 768px), print and (min-width: 188mm) {
+                --btn-bg: transparent;
+                --btn-border-radius: var(--o-statusbar-step-radius);
+
+                margin-left: calc(-1 * var(--o-statusbar-caret-width) - var(--o-statusbar-border-width) * sqrt(3));
+                border: 0;
+                padding: var(--o-statusbar-button-padding-y) calc(var(--o-statusbar-button-padding-x) * 1.375);
+
+                /*
+                 * The overlap only exists where a neighbour points into this
+                 * step, so the two ends of the bar pull their own padding back.
+                 */
+                &.o_last {
+                    margin-left: 0;
+                    padding-inline-start: var(--o-statusbar-button-padding-x);
+                }
+
+                &.o_first {
+                    padding-inline-end: var(--o-statusbar-button-padding-x);
+                }
+
+                &.dropdown-toggle::after {
+                    content: normal;
+                }
+            }
+
+            &:disabled {
+                opacity: 1;
+                cursor: default;
+
+                &:not(.o_arrow_button_current) {
+                    color: var(--o-bs-text-muted);
+                }
+            }
+        }
+    }
+
+    &.o_field_invalid {
+        > .o_statusbar_status {
+            --o-statusbar-border-color: var(--o-input-border-color);
+
+            .o_arrow_button {
+                border-color: var(--o-input-border-color);
+                background-color: var(--o-input-background-color);
+            }
+        }
+    }
+}
+
+.o_cell {
+    .o_field_statusbar {
+        > .o_statusbar_status {
+            justify-content: flex-end;
+            .o_arrow_button:not(.d-none) {
+                flex: 1 1 auto !important;
+            }
+        }
+    }
+}

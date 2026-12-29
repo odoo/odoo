@@ -1,0 +1,11 @@
+.o-mail-ChatWindow-header .o-mail-ActionList {
+    button {
+        &.show {
+            background-color: transparent;
+        }
+
+        &:not(:hover, &:focus-visible, &:active) {
+            --o-mail-ActionList-Button-opacity: 1;
+        }
+    }
+}

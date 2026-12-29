@@ -1,10 +1,11 @@
-import { EventBus, proxy, toRaw, usePlugin } from "@odoo/owl";
+import { computed, EventBus, proxy, signal, toRaw, untrack, usePlugin } from "@odoo/owl";
 import { router } from "@web/core/browser/router";
 import { makeContext } from "@web/core/context";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
 import { Domain } from "@web/core/domain";
 import { getDefaultDomain } from "@web/core/domain_selector/utils";
 import { DomainSelectorDialog } from "@web/core/domain_selector_dialog/domain_selector_dialog";
+import { deserializeDate, deserializeDateTime, serializeDate } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { rpcBus } from "@web/core/network/rpc";
 import { OfflinePlugin } from "@web/core/offline/offline_plugin";
@@ -13,20 +14,24 @@ import { domainFromTree } from "@web/core/tree_editor/domain_from_tree";
 import { user } from "@web/core/user";
 import { sortBy } from "@web/core/utils/arrays";
 import { useService } from "@web/core/utils/hooks";
-import { deepCopy } from "@web/core/utils/objects";
+import { deepCopy, deepEqual } from "@web/core/utils/objects";
 import { hashCode } from "@web/core/utils/strings";
 import { SearchArchParser } from "./search_arch_parser";
 import {
+    constructDateBoundsDomain,
     constructDateDomain,
+    constructRelativeDateDomain,
     DEFAULT_INTERVAL,
+    getDateBoundsLabel,
     getIntervalOptions,
+    getPeriodBounds,
+    getPeriodLabel,
     getPeriodOptions,
+    getRelativeDateLabel,
+    getRelativeFilterOptions,
     INTERVAL_OPTIONS,
     rankInterval,
-    getRelativeFilterOptions,
     yearSelected,
-    constructRelativeDateDomain,
-    getRelativeDateLabel,
 } from "./utils/dates";
 import { FACET_COLORS, FACET_ICONS } from "./utils/misc";
 
@@ -181,8 +186,8 @@ function execute(op, source, target) {
 
     target.searchPanelInfo = searchPanelInfo;
 
-    target.sections = op(sections);
-    for (const [, section] of target.sections) {
+    const targetSections = op(sections);
+    for (const [, section] of targetSections) {
         section.values = op(section.values);
         if (section.groups) {
             section.groups = op(section.groups);
@@ -190,6 +195,14 @@ function execute(op, source, target) {
                 group.values = op(group.values);
             }
         }
+    }
+    if (target.sections) {
+        target.sections.clear();
+        for (const [id, section] of targetSections) {
+            target.sections.set(id, section);
+        }
+    } else {
+        target.sections = targetSections;
     }
 }
 
@@ -212,9 +225,34 @@ const FACET_TYPES = {
     relativeFilter: "relative",
 };
 
+const DATE_SEARCH_ITEM_TYPES = ["dateFilter", "dateGroupBy", "relativeFilter"];
+
 export class SearchModel extends EventBus {
     query = proxy([]);
     searchItems = proxy({});
+
+    /** @type {Map<number, Section>} */
+    sections = proxy(new Map());
+
+    defaultGroupBy = signal(undefined);
+    globalContext = signal.Object({});
+    globalDomain = signal([]);
+    globalGroupBy = signal([]);
+    globalOrderBy = signal([]);
+    orderByCount = signal(false);
+
+    _context = computed(() => makeContext([this.globalContext(), this._getContext()]));
+    _domain = computed(() => this._getDomain());
+    _groupBy = computed(() => (this.searchMenuTypes.has("groupBy") ? this._getGroupBy() : []));
+    _orderBy = computed(() => this._getOrderBy());
+
+    /**
+     * The search params, as last committed. The query and search items change
+     * as soon as the user interacts with the search, whereas this only changes
+     * once the search model is consistent (e.g. after the search panel
+     * reloaded), so the views must read their params from here.
+     */
+    searchParams = signal(null);
 
     constructor(env, services, args) {
         super();
@@ -233,7 +271,6 @@ export class SearchModel extends EventBus {
         this.viewService = view;
         this.treeProcessor = treeProcessor;
         this.dialog = dialog;
-        this.orderByCount = false;
         this.notificationService = useService("notification");
 
         // used to manage search items related to date/datetime fields
@@ -259,6 +296,7 @@ export class SearchModel extends EventBus {
      * @param {Array} [config.dynamicFilters=[]]
      * @param {string[]} [config.groupBy=[]]
      * @param {boolean} [config.loadIrFilters=false]
+     * @param {boolean} [config.hideDateSearchItems=false]
      * @param {boolean} [config.display.searchPanel=true]
      * @param {OrderTerm[]} [config.orderBy=[]]
      * @param {string[]} [config.searchMenuTypes=["filter", "groupBy", "favorite"]]
@@ -271,20 +309,19 @@ export class SearchModel extends EventBus {
         }
         this.resModel = resModel;
 
-        // used to avoid useless recomputations
-        this._reset();
+        const { context, domain, groupBy, hideCustomGroupBy, hideDateSearchItems, orderBy } =
+            config;
 
-        const { context, domain, groupBy, hideCustomGroupBy, orderBy } = config;
-
-        this.globalContext = toRaw(Object.assign({}, context));
-        this.globalDomain = domain || [];
-        this.globalGroupBy = groupBy || [];
-        this.globalOrderBy = orderBy || [];
+        this.globalContext.set(toRaw(Object.assign({}, context)));
+        this.globalDomain.set(domain || []);
+        this.globalGroupBy.set(groupBy || []);
+        this.globalOrderBy.set(orderBy || []);
         this.hideCustomGroupBy = hideCustomGroupBy;
+        this.hideDateSearchItems = hideDateSearchItems || false;
 
         this.searchMenuTypes = new Set(config.searchMenuTypes || ["filter", "groupBy", "favorite"]);
         this.canOrderByCount = config.canOrderByCount;
-        this.defaultGroupBy = config.defaultGroupBy;
+        this.defaultGroupBy.set(config.defaultGroupBy);
 
         let { irFilters, loadIrFilters, searchViewArch, searchViewFields, searchViewId } = config;
         const loadSearchView =
@@ -295,7 +332,7 @@ export class SearchModel extends EventBus {
         if (loadSearchView) {
             const result = await this.viewService.loadViews(
                 {
-                    context: this.globalContext,
+                    context: this.globalContext(),
                     resModel,
                     views: [[searchViewId, "search"]],
                 },
@@ -375,6 +412,8 @@ export class SearchModel extends EventBus {
             this._createGroupOfDynamicFilters(dynamicFilters);
         }
 
+        const defaultFavoriteId = this._createGroupOfFavorites(this.irFilters || []);
+
         // Activate filters if necessary (from url or saved filters)
         const { domain: urlDomain, groupBy: urlGroupBy, orderBy: urlOrderBy } = router.current;
         let useUrl = urlDomain || urlGroupBy || urlOrderBy;
@@ -382,15 +421,16 @@ export class SearchModel extends EventBus {
             useUrl = this._tryApplySharedFilters(urlDomain, urlGroupBy, urlOrderBy); // Returns False if no filters could be activated
         }
         if (!useUrl) {
-            const defaultFavoriteId = this._createGroupOfFavorites(this.irFilters || []);
             const activateFavorite = "activateFavorite" in config ? config.activateFavorite : true;
             this._activateDefaultSearchItems(activateFavorite ? defaultFavoriteId : null);
         }
 
         // prepare search panel sections
 
-        /** @type Map<number,Section> */
-        this.sections = new Map(sections || []);
+        this.sections.clear();
+        for (const [id, section] of sections || []) {
+            this.sections.set(id, section);
+        }
         this.display = this._getDisplay(config.display);
 
         if (this.display.searchPanel) {
@@ -423,14 +463,12 @@ export class SearchModel extends EventBus {
      * @param {OrderTerm[]} [config.orderBy=[]]
      */
     async reload(config = {}) {
-        this._reset();
-
         const { context, domain, groupBy, orderBy } = config;
 
-        this.globalContext = Object.assign({}, context);
-        this.globalDomain = domain || [];
-        this.globalGroupBy = groupBy || [];
-        this.globalOrderBy = orderBy || [];
+        this.globalContext.set(Object.assign({}, context));
+        this.globalDomain.set(domain || []);
+        this.globalGroupBy.set(groupBy || []);
+        this.globalOrderBy.set(orderBy || []);
 
         this._extractSearchDefaultsFromGlobalContext();
 
@@ -452,20 +490,14 @@ export class SearchModel extends EventBus {
      * @returns {Context} should be imported from context.js?
      */
     get context() {
-        if (!this._context) {
-            this._context = makeContext([this.globalContext, this._getContext()]);
-        }
-        return deepCopy(this._context);
+        return deepCopy(this._context());
     }
 
     /**
      * @returns {DomainListRepr}
      */
     get domain() {
-        if (!this._domain) {
-            this._domain = this._getDomain();
-        }
-        return deepCopy(this._domain);
+        return deepCopy(this._domain());
     }
 
     /**
@@ -476,7 +508,7 @@ export class SearchModel extends EventBus {
     }
 
     get domainEvalContext() {
-        return Object.assign({}, this.globalContext, user.context);
+        return Object.assign({}, this.globalContext(), user.context);
     }
 
     get facets() {
@@ -501,23 +533,14 @@ export class SearchModel extends EventBus {
      * @returns {string[]}
      */
     get groupBy() {
-        if (!this.searchMenuTypes.has("groupBy")) {
-            return [];
-        }
-        if (!this._groupBy) {
-            this._groupBy = this._getGroupBy();
-        }
-        return deepCopy(this._groupBy);
+        return deepCopy(this._groupBy());
     }
 
     /**
      * @returns {OrderTerm[]}
      */
     get orderBy() {
-        if (!this._orderBy) {
-            this._orderBy = this._getOrderBy();
-        }
-        return deepCopy(this._orderBy);
+        return deepCopy(this._orderBy());
     }
 
     //--------------------------------------------------------------------------
@@ -591,26 +614,21 @@ export class SearchModel extends EventBus {
     }
 
     /**
-     * Remove all the query elements from query.
+     * Remove all the query elements from query, except the hidden ones.
      */
     clearQuery() {
-        this.query.length = 0;
-        this.orderByCount = false;
+        this.#clearVisibleQuery();
+        this.orderByCount.set(false);
         this._notify();
     }
 
     /**
-     * Removes filter, field and favorite facets but keeps groupBy ones
+     * Publishes the current search params, for the views to reload.
      */
-    clearFilters() {
-        this.blockNotification = true;
-        this.facets.forEach((facet) => {
-            if (facet.type !== "groupBy") {
-                this.deactivateGroup(facet.groupId);
-            }
-        });
-        this.blockNotification = false;
-        this._notify();
+    commit() {
+        const { context, domain, groupBy, orderBy } = this;
+        const display = { ...this.display };
+        this.searchParams.set({ context, domain, groupBy, orderBy, display });
     }
 
     /**
@@ -721,11 +739,14 @@ export class SearchModel extends EventBus {
      */
     deactivateGroup(groupId) {
         if (groupId === DEFAULT_GROUPBY_ID) {
-            delete this.defaultGroupBy;
+            this.defaultGroupBy.set(undefined);
             this._notify();
             return;
         }
-        this._filterQuery((item) => this.searchItems[item.searchItemId].groupId !== groupId);
+        this._filterQuery((item) => {
+            const searchItem = this.searchItems[item.searchItemId];
+            return searchItem.groupId !== groupId || this.#isHidden(searchItem);
+        });
         this._checkOrderByCountStatus();
         this._notify();
     }
@@ -773,6 +794,36 @@ export class SearchModel extends EventBus {
     }
 
     /**
+     * Whether the current search has been obtained by selecting a favorite,
+     * without any other change to the (visible) query nor to the context and
+     * the order provided by the view (e.g. a pivot header expanded or a list
+     * column sorted on top of the favorite).
+     * @returns {boolean}
+     */
+    isCurrentSearchSavedAsFavorite() {
+        const activeItems = this.query
+            .map(({ searchItemId }) => this.searchItems[searchItemId])
+            .filter((searchItem) => !this.#isHidden(searchItem));
+        if (activeItems.length !== 1 || activeItems[0].type !== "favorite") {
+            return false;
+        }
+        if (this.display.searchPanel && this._getSearchPanelDomain().toString() !== "[]") {
+            return false;
+        }
+        const favorite = activeItems[0];
+        // the view (pivot, graph, list, ...) doesn't notify the search model when
+        // its state changes, but its current context and order by are read from
+        // the __getContext__ and __getOrderBy__ callbacks
+        const { context, orderBy } = untrack(() => this._getIrFilterContextAndOrderBy());
+        const toSort = (orderBy) =>
+            orderBy.map(({ name, asc }) => `${name}${asc === false ? " desc" : ""}`);
+        return (
+            deepEqual(context, this._cleanIrFilterContext({ ...favorite.context })) &&
+            deepEqual(toSort(orderBy), toSort(favorite.orderBy))
+        );
+    }
+
+    /**
      * Return an array containing enriched copies of all searchElements or of those
      * satifying the given predicate if any
      * @param {Function} [predicate]
@@ -781,6 +832,9 @@ export class SearchModel extends EventBus {
     getSearchItems(predicate) {
         const searchItems = [];
         for (const searchItem of Object.values(this.searchItems)) {
+            if (this.#isHidden(searchItem)) {
+                continue;
+            }
             const enrichedSearchitem = this._enrichItem(searchItem);
             if (enrichedSearchitem) {
                 const isInvisible =
@@ -815,7 +869,7 @@ export class SearchModel extends EventBus {
     }
 
     search() {
-        this.trigger("update");
+        this._triggerUpdate();
     }
 
     async splitAndAddDomain(domain, groupId) {
@@ -879,11 +933,11 @@ export class SearchModel extends EventBus {
                 let createNewGroupBys = Boolean(activeItemGroupBys.length);
                 if (
                     createNewGroupBys &&
-                    this.defaultGroupBy &&
+                    this.defaultGroupBy() &&
                     this.env.config.viewType === "kanban"
                 ) {
                     const currentGroupBy = this._getGroupBy({ fallbackOnDefault: false });
-                    if (JSON.stringify(currentGroupBy) === JSON.stringify(this.defaultGroupBy)) {
+                    if (JSON.stringify(currentGroupBy) === JSON.stringify(this.defaultGroupBy())) {
                         createNewGroupBys = false;
                     }
                 }
@@ -1048,10 +1102,45 @@ export class SearchModel extends EventBus {
             this._checkOrderByCountStatus();
         } else {
             if (searchItem.type === "favorite") {
-                this.query.length = 0;
+                this.#clearVisibleQuery();
             }
             this.query.push({ searchItemId });
         }
+        this._notify();
+    }
+
+    /**
+     * Toggle several simple filters with a single notification.
+     *
+     * @param {number[]} searchItemIds
+     * @param {Object} [options]
+     * @param {boolean} [options.clear=false] clear the query first
+     */
+    toggleSearchItems(searchItemIds, { clear = false } = {}) {
+        this.blockNotification = true;
+        if (clear) {
+            this.clearQuery();
+        }
+        for (const searchItemId of searchItemIds) {
+            this.toggleSearchItem(searchItemId);
+        }
+        this.blockNotification = false;
+        this._notify();
+    }
+
+    /**
+     * Replace the query by the default favorite, or the default filters of the action.
+     */
+    restoreDefaultSearchItems() {
+        const favorites = Object.values(this.searchItems).filter(
+            (item) => item.type === "favorite" && item.isDefault
+        );
+        const defaultFavorite =
+            favorites.find((item) => item.groupNumber === FAVORITE_PRIVATE_GROUP) || favorites[0];
+        this.blockNotification = true;
+        this.clearQuery();
+        this._activateDefaultSearchItems(defaultFavorite?.id);
+        this.blockNotification = false;
         this._notify();
     }
 
@@ -1065,7 +1154,7 @@ export class SearchModel extends EventBus {
         if (searchItem.type !== "dateFilter" && searchItem.type !== "parentFilter") {
             return;
         }
-        const generatorIds = generatorId ? [generatorId] : searchItem.defaultGeneratorIds;
+        const generatorIds = generatorId ? [generatorId] : searchItem.defaultGeneratorIds || [];
         for (const generatorId of generatorIds) {
             const index = this.query.findIndex(
                 (queryElem) =>
@@ -1142,7 +1231,7 @@ export class SearchModel extends EventBus {
     toggleRelativeFilter(searchItemId, optionId) {
         const { groupId, dateFilterId } = this.searchItems[searchItemId];
         const alreadyActive = this.query.some(
-            (q) => q.searchItemId === searchItemId && q.optionId === optionId
+            (q) => q.searchItemId === searchItemId && q.optionId === optionId && !q.offset
         );
 
         // Deactivate other filter from same group (prevent "This week" + "February" )
@@ -1155,12 +1244,66 @@ export class SearchModel extends EventBus {
     }
 
     shiftRelativeFilter(groupId, delta) {
-        const filter = this.query.find((q) => this.searchItems[q.searchItemId].groupId === groupId);
-        if (!filter) {
-            throw new Error(`shiftRelativeFilter: no active search item in group ${groupId}`);
+        const queryElem = this._getGroupQueryElem(groupId);
+        if (queryElem.range) {
+            const { range } = queryElem;
+            const searchItem = this.searchItems[queryElem.searchItemId];
+            const granularity = this._getRangeGranularity(searchItem, range);
+            const [start, end] = range.map((day) => deserializeDate(day));
+            const days = delta * (end.diff(start, "days").days + 1);
+            const bounds = granularity
+                ? getPeriodBounds(start.plus({ [granularity]: delta }), granularity)
+                : [start.plus({ days }), end.plus({ days })];
+            queryElem.range = bounds.map((date) => serializeDate(date));
+        } else {
+            queryElem.offset = (queryElem.offset || 0) + delta;
         }
-        filter.offset = (filter.offset || 0) + delta;
         this._notify();
+    }
+
+    /**
+     * Sets the current period of an option on the relative filter active in the
+     * given group.
+     * @param {number} groupId
+     * @param {string} optionId
+     */
+    setRelativeFilter(groupId, optionId) {
+        this._setRelativeFilterPeriod(groupId, { optionId, offset: 0 });
+    }
+
+    /**
+     * @param {number} groupId
+     * @returns {Object[]} periods selectable for the group's relative filter; an
+     *  option is active when its current period is set. Empty when the group is
+     *  no longer active: its period menu re-renders on the query change before
+     *  being closed.
+     */
+    getRelativeFilterPeriods(groupId) {
+        const queryElem = this.query.find(
+            (q) => this.searchItems[q.searchItemId].groupId === groupId
+        );
+        if (!queryElem) {
+            return [];
+        }
+        const searchItem = this.searchItems[queryElem.searchItemId];
+        return searchItem.options.map(({ id, description }) => ({
+            id,
+            description,
+            isActive: queryElem.optionId === id && !queryElem.offset,
+        }));
+    }
+
+    /**
+     * Opens the filter domain editor on the current period of the relative filter
+     * active in the given group.
+     * @param {number} groupId
+     */
+    editRelativeFilter(groupId) {
+        const queryElem = this._getGroupQueryElem(groupId);
+        const searchItem = this.searchItems[queryElem.searchItemId];
+        const bounds = this._getRelativeFilterBounds(searchItem, queryElem);
+        const domain = constructDateBoundsDomain(searchItem, ...bounds).toString();
+        this.spawnCustomFilterDialog({ domain, groupId });
     }
 
     /**
@@ -1168,8 +1311,9 @@ export class SearchModel extends EventBus {
      * @param {Object} [options={}]
      * @param {string} [options.domain=false] domain to edit (false to use default domain).
      * @param {number} [options.groupId=false] facet groupId to edit a facet group in place
+     * @param {Function} [options.onConfirm] called after the filter is applied
      * */
-    spawnCustomFilterDialog({ domain = false, groupId = false } = {}) {
+    spawnCustomFilterDialog({ domain = false, groupId = false, onConfirm } = {}) {
         const create = !groupId; // no facet group to replace: we are adding a new filter
         this.dialog.add(DomainSelectorDialog, {
             resModel: this.resModel,
@@ -1178,8 +1322,14 @@ export class SearchModel extends EventBus {
             context: this.domainEvalContext,
             onConfirm: (nextDomain) => {
                 if (nextDomain !== domain || create) {
-                    this.splitAndAddDomain(nextDomain, groupId);
+                    const range = !create && this._getRelativeFilterRange(groupId, nextDomain);
+                    if (range) {
+                        this._setRelativeFilterPeriod(groupId, { range });
+                    } else {
+                        this.splitAndAddDomain(nextDomain, groupId);
+                    }
                 }
+                onConfirm?.();
             },
             disableConfirmButton: (domain) => domain === `[]`,
             title: _t("Custom Filter"),
@@ -1190,11 +1340,7 @@ export class SearchModel extends EventBus {
     }
 
     switchGroupBySort() {
-        if (this.orderByCount === "Desc") {
-            this.orderByCount = "Asc";
-        } else {
-            this.orderByCount = "Desc";
-        }
+        this.orderByCount.set(this.orderByCount() === "Desc" ? "Asc" : "Desc");
         this._notify();
     }
 
@@ -1359,10 +1505,14 @@ export class SearchModel extends EventBus {
      */
     async _fetchPropertiesDefinition(resModel, fieldName) {
         const domain = [];
-        if (this.context.active_id) {
-            // assume the active id is the definition record
-            // and show only its properties
-            domain.push(["id", "=", this.context.active_id]);
+        if (this.context.active_id && this.context.active_model) {
+            // if the active record is the definition record, show only its
+            // properties; otherwise the active id has nothing to do with it
+            const fieldDefs = await this.fieldService.loadFields(resModel);
+            const { definition_record: definitionRecord } = fieldDefs[fieldName];
+            if (fieldDefs[definitionRecord].relation === this.context.active_model) {
+                domain.push(["id", "=", this.context.active_id]);
+            }
         }
 
         const definitions = await this.fieldService.loadPropertyDefinitions(
@@ -1408,8 +1558,9 @@ export class SearchModel extends EventBus {
     }
 
     /**
-     * Creates 1 "Shared" filter from URl encoded domain.
-     * @param {string} urlDomain - Uri encoded domain
+     * Creates 1 "Shared" filter from the URL domain.
+     * The router already decodes the query string: values are used as is.
+     * @param {string} urlDomain - domain from the URL
      * @param {{ anyErrors: boolean, anySuccess: boolean }} urlApplyStatus
      */
     _createUrlFilter(urlDomain, urlApplyStatus) {
@@ -1417,11 +1568,10 @@ export class SearchModel extends EventBus {
             return;
         }
         try {
-            const decodedDomain = decodeURIComponent(urlDomain);
             this.createNewFilters([
                 {
                     description: "Shared",
-                    domain: new Domain(decodedDomain).toString(),
+                    domain: new Domain(urlDomain).toString(),
                     name: "sharedDomainFromUrl",
                 },
             ]);
@@ -1433,12 +1583,12 @@ export class SearchModel extends EventBus {
 
     /**
      * Recreates GroupBys (including sub items and order) filter from encoded parameters
-     * @param {string} urlGroupBy - encoded list of fields to group by
+     * @param {string} urlGroupBy - JSON list of fields to group by
      * @param {{ anyErrors: boolean, anySuccess: boolean }} urlApplyStatus
      */
     _createUrlGroupBy(urlGroupBy, urlApplyStatus) {
         try {
-            const decodedGroupBys = urlGroupBy ? JSON.parse(decodeURIComponent(urlGroupBy)) : [];
+            const decodedGroupBys = urlGroupBy ? JSON.parse(urlGroupBy) : [];
             if (decodedGroupBys.length === 0) {
                 return;
             }
@@ -1451,7 +1601,7 @@ export class SearchModel extends EventBus {
 
     /**
      * Recreates ordering logic (either from fields or groupBy)
-     * @param {Object} urlOrderBy - encoded orderBy (can be multiple)
+     * @param {string} urlOrderBy - JSON orderBy (can be multiple)
      * @param {{ anyErrors: boolean, anySuccess: boolean }} urlApplyStatus
      */
     _createUrlOrderBy(urlOrderBy, urlApplyStatus) {
@@ -1459,36 +1609,16 @@ export class SearchModel extends EventBus {
             return;
         }
         try {
-            this.globalOrderBy = JSON.parse(decodeURIComponent(urlOrderBy));
-            const orderByCount = this.globalOrderBy.find((o) => o.name == "__count");
+            const globalOrderBy = JSON.parse(urlOrderBy);
+            this.globalOrderBy.set(globalOrderBy);
+            const orderByCount = globalOrderBy.find((o) => o.name == "__count");
             if (orderByCount) {
-                this.orderByCount = orderByCount.asc ? "Asc" : "Desc";
+                this.orderByCount.set(orderByCount.asc ? "Asc" : "Desc");
             }
             urlApplyStatus.anySuccess = true;
         } catch {
             urlApplyStatus.anyErrors = true; // Continue trying to parse other search param
         }
-    }
-
-    /**
-     * Encodes search model parameters (domain, groupBys & orderBy) into query string
-     * @return {string} eg. "domain=...,&orderBy=...". Can be empty and never start with "?".
-     */
-    generateQueryString() {
-        const { preFavorite } = this._getIrFilterDescription();
-        const { domain, groupBys, orderBy } = preFavorite; // No need for context, as its only used for groupBys
-
-        const queryParts = [];
-        if (domain !== "[]") {
-            queryParts.push(`domain=${encodeURIComponent(domain)}`);
-        }
-        if (groupBys.length > 0) {
-            queryParts.push(`groupBy=${encodeURIComponent(JSON.stringify(groupBys))}`);
-        }
-        if (orderBy.length > 0) {
-            queryParts.push(`orderBy=${encodeURIComponent(JSON.stringify(orderBy))}`);
-        }
-        return queryParts.join("&");
     }
 
     /**
@@ -1516,17 +1646,25 @@ export class SearchModel extends EventBus {
                         this.toggleSearchItem(f.id);
                     }
                 });
+            const defaultSearchGroupBy = this._getGroupBy({ fallbackOnDefault: false });
+            if (
+                this.env.config.viewType !== "kanban" &&
+                !this.globalGroupBy().length &&
+                JSON.stringify(defaultSearchGroupBy) === JSON.stringify(this.defaultGroupBy())
+            ) {
+                this.defaultGroupBy.set(undefined);
+            }
         }
     }
 
     _checkOrderByCountStatus() {
         if (
-            this.orderByCount &&
+            this.orderByCount() &&
             !this.query.some((item) =>
                 ["dateGroupBy", "groupBy"].includes(this.searchItems[item.searchItemId].type)
             )
         ) {
-            this.orderByCount = false;
+            this.orderByCount.set(false);
         }
     }
 
@@ -1691,6 +1829,8 @@ export class SearchModel extends EventBus {
                 type: "relativeFilter",
                 fieldName: dateFilterItem.fieldName,
                 fieldType: dateFilterItem.fieldType,
+                endFieldName: dateFilterItem.endFieldName,
+                endFieldType: dateFilterItem.endFieldType,
                 description: dateFilterItem.description,
                 options: getRelativeFilterOptions(),
                 groupNumber: dateFilterItem.groupNumber,
@@ -1762,7 +1902,9 @@ export class SearchModel extends EventBus {
             case "relativeFilter":
                 enrichSearchItem.options = _enrichOptions(
                     searchItem.options,
-                    queryElements.map((queryElem) => queryElem.optionId)
+                    queryElements
+                        .filter((queryElem) => !queryElem.offset)
+                        .map((queryElem) => queryElem.optionId)
                 );
                 break;
             case "field":
@@ -1790,20 +1932,21 @@ export class SearchModel extends EventBus {
     _extractSearchDefaultsFromGlobalContext() {
         const searchDefaults = {};
         const searchPanelDefaults = {};
-        for (const key in this.globalContext) {
-            const defaultValue = this.globalContext[key];
+        const globalContext = this.globalContext();
+        for (const key in globalContext) {
+            const defaultValue = globalContext[key];
             const searchDefaultMatch = /^search_default_(.*)$/.exec(key);
             if (searchDefaultMatch) {
                 if (defaultValue) {
                     searchDefaults[searchDefaultMatch[1]] = defaultValue;
                 }
-                delete this.globalContext[key];
+                delete globalContext[key];
                 continue;
             }
             const searchPanelDefaultMatch = /^searchpanel_default_(.*)$/.exec(key);
             if (searchPanelDefaultMatch) {
                 searchPanelDefaults[searchPanelDefaultMatch[1]] = defaultValue;
-                delete this.globalContext[key];
+                delete globalContext[key];
             }
         }
         return { searchDefaults, searchPanelDefaults };
@@ -1830,13 +1973,12 @@ export class SearchModel extends EventBus {
                                 return;
                             }
                             this._createCategoryTree(category.id, result);
-                            this._reset();
-                            this.trigger("update");
+                            this._triggerUpdate();
                         },
                     })
                     .call(this.resModel, "search_panel_select_range", [category.fieldName], {
                         category_domain: this._getCategoryDomain(category.id),
-                        context: this.globalContext,
+                        context: this.globalContext(),
                         enable_counters: category.enableCounters,
                         expand: category.expand,
                         filter_domain: filterDomain,
@@ -1874,14 +2016,13 @@ export class SearchModel extends EventBus {
                                 return;
                             }
                             this._createFilterTree(filter.id, result);
-                            this._reset();
-                            this.trigger("update");
+                            this._triggerUpdate();
                         },
                     })
                     .call(this.resModel, "search_panel_select_multi_range", [filter.fieldName], {
                         category_domain: categoryDomain,
                         comodel_domain: new Domain(filter.domain).toList(evalContext),
-                        context: this.globalContext,
+                        context: this.globalContext(),
                         enable_counters: filter.enableCounters,
                         filter_domain: this._getFilterDomain(filter.id),
                         expand: filter.expand,
@@ -2017,7 +2158,7 @@ export class SearchModel extends EventBus {
         const groups = this._getGroups();
         const domains = [];
         if (withGlobal) {
-            domains.push(this.globalDomain);
+            domains.push(this.globalDomain());
         }
         for (const group of groups) {
             const groupActiveItemDomains = [];
@@ -2070,8 +2211,17 @@ export class SearchModel extends EventBus {
                     )}`,
                 ];
             case "relativeFilter": {
-                const option = this._getRelativeFilterOption(searchItem, activeItem.optionId);
-                const label = getRelativeDateLabel(this.referenceMoment, option, activeItem.offset);
+                let label;
+                if (activeItem.range) {
+                    const bounds = this._getRelativeFilterBounds(searchItem, activeItem);
+                    const granularity = this._getRangeGranularity(searchItem, activeItem.range);
+                    label = granularity
+                        ? getPeriodLabel(bounds[0], granularity)
+                        : getDateBoundsLabel(...bounds);
+                } else {
+                    const option = this._getRelativeFilterOption(searchItem, activeItem.optionId);
+                    label = getRelativeDateLabel(this.referenceMoment, option, activeItem.offset);
+                }
                 return [`${description}: ${label}`];
             }
             case "parentFilter":
@@ -2117,9 +2267,9 @@ export class SearchModel extends EventBus {
             if (type === "field") {
                 facet.title = title;
             } else {
-                if (type === "groupBy" && this.orderByCount) {
+                if (type === "groupBy" && this.orderByCount()) {
                     facet.icon =
-                        FACET_ICONS[this.orderByCount === "Asc" ? "groupByAsc" : "groupByDesc"];
+                        FACET_ICONS[this.orderByCount() === "Asc" ? "groupByAsc" : "groupByDesc"];
                 } else {
                     facet.icon = FACET_ICONS[type];
                 }
@@ -2134,16 +2284,17 @@ export class SearchModel extends EventBus {
             facets.push(facet);
         }
         const hasAGroupByFacet = facets.some((f) => f.type === "groupBy");
+        const defaultGroupBy = this.defaultGroupBy();
         if (
             !hasAGroupByFacet &&
-            !this.globalGroupBy.length &&
-            this.defaultGroupBy &&
+            !this.globalGroupBy().length &&
+            defaultGroupBy &&
             this.env.config.viewType !== "kanban"
         ) {
             facets.unshift({
                 groupId: DEFAULT_GROUPBY_ID,
                 type: "groupBy",
-                values: this.defaultGroupBy.map((gb) => {
+                values: defaultGroupBy.map((gb) => {
                     const [fieldName, interval] = gb.split(":");
                     const { string } = this.searchViewFields[fieldName];
                     if (interval) {
@@ -2240,6 +2391,7 @@ export class SearchModel extends EventBus {
      * find some groupBys in this.globalGroupBy or this.defaultGroupBy.
      * @param {Object} [options={}]
      * @param {boolean} [options.fallbackOnDefault=true]
+     * @param {boolean} [options.forIrFilter=false]
      * @returns {string[]}
      */
     _getGroupBy(options = {}) {
@@ -2248,17 +2400,18 @@ export class SearchModel extends EventBus {
         const groupBys = [];
         for (const group of groups) {
             for (const activeItem of group.activeItems) {
-                const activeItemGroupBys = this._getSearchItemGroupBys(activeItem);
+                const activeItemGroupBys = this._getSearchItemGroupBys(activeItem, options);
                 if (activeItemGroupBys) {
                     groupBys.push(...activeItemGroupBys);
                 }
             }
         }
+        const globalGroupBy = this.globalGroupBy();
         const groupBy = groupBys.length
             ? groupBys
-            : this.globalGroupBy.length
-            ? this.globalGroupBy.slice()
-            : (fallbackOnDefault && this.defaultGroupBy?.slice()) || [];
+            : globalGroupBy.length
+            ? globalGroupBy.slice()
+            : (fallbackOnDefault && this.defaultGroupBy()?.slice()) || [];
         return typeof groupBy === "string" ? [groupBy] : groupBy;
     }
 
@@ -2339,7 +2492,11 @@ export class SearchModel extends EventBus {
         const preGroups = [];
         for (const queryElem of this.query) {
             const { searchItemId } = queryElem;
-            const { groupId } = this.searchItems[searchItemId];
+            const searchItem = this.searchItems[searchItemId];
+            if (this.#isHidden(searchItem)) {
+                continue;
+            }
+            const { groupId } = searchItem;
             let preGroup = preGroups.find((group) => group.id === groupId);
             if (!preGroup) {
                 preGroup = { id: groupId, queryElements: [] };
@@ -2372,10 +2529,10 @@ export class SearchModel extends EventBus {
                         activeItems.push(activeItem);
                     }
                     activeItem.autocompleteValues.push(queryElem.autocompleteValue);
-                } else if ("optionId" in queryElem) {
+                } else if ("optionId" in queryElem || "range" in queryElem) {
                     if (!activeItem) {
-                        const { optionId, offset = 0 } = queryElem;
-                        activeItem = { searchItemId, optionId, offset };
+                        const { optionId, offset = 0, range } = queryElem;
+                        activeItem = { searchItemId, optionId, offset, range };
                         activeItems.push(activeItem);
                     }
                 } else {
@@ -2397,6 +2554,18 @@ export class SearchModel extends EventBus {
         return groups;
     }
 
+    /**
+     * Date search items are kept in the query of views that hide them, so that
+     * they apply again once the user switches to another view.
+     */
+    #isHidden(searchItem) {
+        return this.hideDateSearchItems && DATE_SEARCH_ITEM_TYPES.includes(searchItem.type);
+    }
+
+    #clearVisibleQuery() {
+        this._filterQuery((item) => this.#isHidden(this.searchItems[item.searchItemId]));
+    }
+
     _getIntervalOptions(searchItem) {
         return this.intervalOptions;
     }
@@ -2409,13 +2578,13 @@ export class SearchModel extends EventBus {
         return rankInterval(intervalOptionId);
     }
     /**
-     *
+     * Returns the context and the order by to save in a favorite, including the
+     * ones provided by the view through the __getContext__ and __getOrderBy__
+     * callbacks.
      * @private
-     * @param {Object} [params={}]
-     * @returns {{ preFavorite: Object, irFilter: Object }}
+     * @returns {{ context: Object, orderBy: OrderTerm[] }}
      */
-    _getIrFilterDescription(params = {}) {
-        const { description, isDefault, isShared, embeddedActionId } = params;
+    _getIrFilterContextAndOrderBy() {
         const fns = this.env.__getContext__.callbacks;
         const localContext = Object.assign({}, ...fns.map((fn) => fn()));
         const gs = this.env.__getOrderBy__.callbacks;
@@ -2423,17 +2592,34 @@ export class SearchModel extends EventBus {
         if (gs.length) {
             localOrderBy = gs.flatMap((g) => g());
         }
-        const context = makeContext([this._getContext(), localContext]);
+        const context = this._cleanIrFilterContext(
+            makeContext([this._getContext(), localContext])
+        );
+        const orderBy = localOrderBy || this._getOrderBy();
+        return { context, orderBy };
+    }
+
+    _cleanIrFilterContext(context) {
         const userContext = user.context;
         for (const key in context) {
             if (key in userContext || /^search(panel)?_default_/.test(key)) {
-                // clean search defaults and user context keys
                 delete context[key];
             }
         }
+        return context;
+    }
+
+    /**
+     *
+     * @private
+     * @param {Object} [params={}]
+     * @returns {{ preFavorite: Object, irFilter: Object }}
+     */
+    _getIrFilterDescription(params = {}) {
+        const { description, isDefault, isShared, embeddedActionId } = params;
+        const { context, orderBy } = this._getIrFilterContextAndOrderBy();
         const domain = this._getDomain({ raw: true, withGlobal: false }).toString();
-        const groupBys = this._getGroupBy();
-        const orderBy = localOrderBy || this._getOrderBy();
+        const groupBys = this._getGroupBy({ forIrFilter: true });
         const userIds = isShared ? [] : [user.userId];
 
         const preFavorite = {
@@ -2451,7 +2637,7 @@ export class SearchModel extends EventBus {
             model_id: this.resModel,
             domain,
             embedded_action_id: embeddedActionId,
-            embedded_parent_res_id: this.globalContext.active_id || false,
+            embedded_parent_res_id: this.globalContext().active_id || false,
             is_default: isDefault,
             sort: JSON.stringify(orderBy.map((o) => `${o.name}${o.asc === false ? " desc" : ""}`)),
             user_ids: userIds,
@@ -2467,8 +2653,9 @@ export class SearchModel extends EventBus {
     _getOrderBy() {
         const groups = this._getGroups();
         const orderBy = [];
-        if (this.groupBy.length && this.orderByCount) {
-            orderBy.push({ name: "__count", asc: this.orderByCount === "Asc" });
+        const orderByCount = this.orderByCount();
+        if (this.groupBy.length && orderByCount) {
+            orderBy.push({ name: "__count", asc: orderByCount === "Asc" });
         }
         for (const group of groups) {
             for (const activeItem of group.activeItems) {
@@ -2479,7 +2666,7 @@ export class SearchModel extends EventBus {
                 }
             }
         }
-        return orderBy.length ? orderBy : this.globalOrderBy;
+        return orderBy.length ? orderBy : this.globalOrderBy();
     }
 
     /**
@@ -2545,8 +2732,7 @@ export class SearchModel extends EventBus {
                 return this._getParentFilterDomain(searchItem, activeItem.generatorIds);
             }
             case "relativeFilter": {
-                const { optionId, offset } = activeItem;
-                return this._getRelativeFilterDomain(searchItem, optionId, offset);
+                return this._getRelativeFilterDomain(searchItem, activeItem);
             }
             case "filter":
             case "favorite": {
@@ -2558,9 +2744,97 @@ export class SearchModel extends EventBus {
         }
     }
 
-    _getRelativeFilterDomain(searchItem, optionId, offset) {
-        const option = this._getRelativeFilterOption(searchItem, optionId);
-        return constructRelativeDateDomain(searchItem, option, offset);
+    _getRelativeFilterDomain(searchItem, activeItem) {
+        if (activeItem.range) {
+            const bounds = this._getRelativeFilterBounds(searchItem, activeItem);
+            return constructDateBoundsDomain(searchItem, ...bounds);
+        }
+        const option = this._getRelativeFilterOption(searchItem, activeItem.optionId);
+        return constructRelativeDateDomain(searchItem, option, activeItem.offset);
+    }
+
+    /**
+     * @param {Object} searchItem a search item of type "relativeFilter"
+     * @param {Object} activeItem
+     * @returns {[DateTime, DateTime]}
+     */
+    _getRelativeFilterBounds(searchItem, { optionId, offset = 0, range }) {
+        if (range) {
+            const [start, end] = range.map((day) => deserializeDate(day));
+            return [start, end.endOf("day")];
+        }
+        const { granularity } = this._getRelativeFilterOption(searchItem, optionId);
+        return getPeriodBounds(this.referenceMoment.plus({ [granularity]: offset }), granularity);
+    }
+
+    /**
+     * @param {Object} searchItem a search item of type "relativeFilter"
+     * @param {[string, string]} range first and last days of a fixed period
+     * @returns {string | undefined} the granularity of the option one period of
+     *  which is exactly the given range, by which it is then labelled and shifted
+     */
+    _getRangeGranularity(searchItem, range) {
+        const [start, end] = range.map((day) => deserializeDate(day));
+        return searchItem.options.find(({ granularity }) => {
+            const bounds = getPeriodBounds(start, granularity);
+            return bounds[0].hasSame(start, "day") && bounds[1].hasSame(end, "day");
+        })?.granularity;
+    }
+
+    /**
+     * Replaces the query element of the relative filter active in the given
+     * group by one set to the given period.
+     * @param {number} groupId
+     * @param {{ optionId: string, offset: number } | { range: [string, string] }} period
+     */
+    _setRelativeFilterPeriod(groupId, period) {
+        const queryElem = this._getGroupQueryElem(groupId);
+        const index = this.query.indexOf(queryElem);
+        this.query[index] = { searchItemId: queryElem.searchItemId, ...period };
+        this._notify();
+    }
+
+    _getGroupQueryElem(groupId) {
+        const queryElem = this.query.find(
+            (q) => this.searchItems[q.searchItemId].groupId === groupId
+        );
+        if (!queryElem) {
+            throw new Error(`no active search item in group ${groupId}`);
+        }
+        return queryElem;
+    }
+
+    /**
+     * @param {number} groupId
+     * @param {string} domain
+     * @returns {[string, string] | null} the first and last days of the given
+     *  domain if the group is the one of a relative filter and the domain filters
+     *  its field on whole days
+     */
+    _getRelativeFilterRange(groupId, domain) {
+        const { searchItemId } = this._getGroupQueryElem(groupId);
+        const searchItem = this.searchItems[searchItemId];
+        if (searchItem.type !== "relativeFilter") {
+            return null;
+        }
+        const parsedDomain = new Domain(domain);
+        const conditions = parsedDomain.toList(this.domainEvalContext);
+        const getBound = (operator) =>
+            conditions.find((c) => c[0] === searchItem.fieldName && c[1] === operator)?.[2];
+        const deserialize = searchItem.fieldType === "date" ? deserializeDate : deserializeDateTime;
+        const [start, end] = [getBound(">="), getBound("<=")].map(
+            (bound) => typeof bound === "string" && deserialize(bound)
+        );
+        if (!start?.isValid || !end?.isValid || start > end) {
+            return null;
+        }
+        const bounds = [start.startOf("day"), end.endOf("day")];
+        if (
+            constructDateBoundsDomain(searchItem, ...bounds).toString() !== parsedDomain.toString()
+        ) {
+            return null;
+        }
+        return [serializeDate(start), serializeDate(end)];
     }
 
     /**
@@ -2692,11 +2966,9 @@ export class SearchModel extends EventBus {
             return;
         }
 
-        this._reset();
-
         await this._reloadSections();
 
-        this.trigger("update");
+        this._triggerUpdate();
     }
 
     /**
@@ -2765,13 +3037,6 @@ export class SearchModel extends EventBus {
         this.blockNotification = false;
     }
 
-    _reset() {
-        this._context = null;
-        this._domain = null;
-        this._groupBy = null;
-        this._orderBy = null;
-    }
-
     /**
      * Returns whether the query informations should be considered as ready
      * before or after having (re-)fetched the sections data.
@@ -2790,6 +3055,11 @@ export class SearchModel extends EventBus {
         return [...this.sections.values()].some(
             (section) => !section.expand && searchDomainChanged
         );
+    }
+
+    _triggerUpdate() {
+        this.commit();
+        this.trigger("update");
     }
 
     _toggleGroupBys(groupBys) {

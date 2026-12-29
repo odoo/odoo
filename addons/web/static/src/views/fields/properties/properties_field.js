@@ -9,7 +9,6 @@ import { user } from "@web/core/user";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { useSortable } from "@web/core/utils/sortable_owl";
 import { exprToBoolean, uuid } from "@web/core/utils/strings";
-import { useRecordObserver } from "@web/model/relational_model/utils";
 import { standardFieldProps } from "../standard_field_props";
 import { PropertyDefinition } from "./property_definition";
 import { PropertyValue } from "./property_value";
@@ -23,7 +22,6 @@ import {
     proxy,
     signal,
     t,
-    untrack,
     useEffect,
     useProps,
 } from "@odoo/owl";
@@ -60,11 +58,13 @@ export class PropertiesField extends Component {
         });
         this.propertiesRef = signal.ref();
         this.uiService = useService("ui");
+        // values sent to the record, but not applied yet
+        this.pendingValues = {};
 
         let currentResId;
-        useRecordObserver((record) => {
-            if (currentResId !== record.resId) {
-                currentResId = record.resId;
+        useEffect(() => {
+            if (currentResId !== this.props.record.resId) {
+                currentResId = this.props.record.resId;
                 this._saveInitialPropertiesValues();
             }
         });
@@ -121,21 +121,21 @@ export class PropertiesField extends Component {
         });
 
         useEffect(() => {
-            // subscribe to the definition record changing
+            // subscribe to the definition record changing, and to the edit mode
+            // being turned on after this setup (a subclass may force it)
             void this.props.record.data[this.definitionRecordField];
-            untrack(() => {
-                // when the field has a new definition record:
-                if (this.props.readonly || (!this.state.isInEditMode && !this.props.editMode)) {
-                    return;
-                }
-                this.checkDefinitionWriteAccess().then((canChangeDefinition) => {
-                    this.state.canChangeDefinition = !!canChangeDefinition;
-                    const editable =
-                        canChangeDefinition &&
-                        !this.props.readonly &&
-                        (this.state.isInEditMode || this.props.editMode);
-                    this.setEditMode(editable);
-                });
+            const isEditable =
+                !this.props.readonly && (this.state.isInEditMode || this.props.editMode);
+            if (!isEditable) {
+                return;
+            }
+            this.checkDefinitionWriteAccess().then((canChangeDefinition) => {
+                this.state.canChangeDefinition = !!canChangeDefinition;
+                const editable =
+                    canChangeDefinition &&
+                    !this.props.readonly &&
+                    (this.state.isInEditMode || this.props.editMode);
+                this.setEditMode(editable);
             });
         });
 
@@ -550,9 +550,20 @@ export class PropertiesField extends Component {
      * @param {object} propertyValue
      */
     onPropertyValueChange(propertyName, propertyValue) {
-        const propertiesValues = this.propertiesList;
-        propertiesValues.find((property) => property.name === propertyName).value = propertyValue;
-        this.props.record.update({ [this.props.name]: propertiesValues });
+        // The record applies the updates one after the other, each one once its
+        // onchange returned: build on the values not applied yet, or applying
+        // this update would restore their previous value.
+        this.pendingValues[propertyName] = propertyValue;
+        const propertiesValues = this.propertiesList.map((property) =>
+            property.name in this.pendingValues
+                ? { ...property, value: this.pendingValues[property.name] }
+                : property
+        );
+        this.props.record.update({ [this.props.name]: propertiesValues }).finally(() => {
+            if (this.pendingValues[propertyName] === propertyValue) {
+                delete this.pendingValues[propertyName];
+            }
+        });
     }
 
     /**

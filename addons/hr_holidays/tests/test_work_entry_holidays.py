@@ -8,7 +8,7 @@ from dateutil.relativedelta import relativedelta
 from odoo import SUPERUSER_ID
 from odoo.exceptions import ValidationError
 from odoo.tests.common import tagged
-from odoo.fields import Date
+from odoo.fields import Command, Date
 from odoo.addons.hr_work_entry.tests.common import TestWorkEntryBase
 from odoo.addons.hr_holidays.tests.common import TestHolidayContract
 from odoo.addons.mail.tests.common import mail_new_test_user
@@ -198,9 +198,84 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         self.assertEqual(sum_remote_hours, 35, "It should equal the number of hours richard worked in remote")  # 5 days * 8 hours - 5 hours for leave
         self.assertEqual(sum_leave_hours, 5.0, "It should equal the number of hours richard was on leave")
 
+    def test_generate_multi_overlap_preserves_leave_work_entries(self):
+        training_type, training_on_top_type = self.env['hr.work.entry.type'].create([{
+            'name': 'Training',
+            'code': 'TRAININGTESTTOP' if allow_on_top else 'TRAININGTEST100',
+            'count_as': 'working_time',
+            'requires_allocation': False,
+            'leave_validation_type': 'no_validation',
+            'allow_request_on_top': allow_on_top,
+            'request_unit': 'day',
+            'unit_of_measure': 'day',
+        } for allow_on_top in (False, True)])
+        self.work_entry_type.count_as = 'absence'
+        self.work_entry_type.allow_request_on_top = False
+        self.work_entry_type_remote.leave_validation_type = 'no_validation'
+        leave_type, remote_type = self.work_entry_type, self.work_entry_type_remote
+        scenarios = [
+            (date(2015, 11, 2), leave_type, training_type,
+             [leave_type, leave_type, training_type, training_type, leave_type]),
+            (date(2015, 11, 9), leave_type, remote_type, [leave_type] * 5),
+            (date(2015, 11, 16), remote_type, training_type,
+             [remote_type, remote_type, training_type, training_type, remote_type]),
+            (date(2015, 11, 23), remote_type, training_on_top_type,
+             [remote_type, remote_type, training_on_top_type, training_on_top_type, remote_type]),
+        ]
+        for monday, existing_type, wizard_type, expected_types in scenarios:
+            with self.subTest(existing_type=existing_type, wizard_type=wizard_type):
+                friday = monday + relativedelta(days=4)
+                existing_leave = self.env['hr.leave'].create({
+                    'name': 'Existing Time Off',
+                    'employee_id': self.richard_emp.id,
+                    'work_entry_type_id': existing_type.id,
+                    'request_date_from': monday,
+                    'request_date_to': friday,
+                })
+                if existing_leave.state != 'validate':
+                    existing_leave.action_approve()
+                self.env['hr.leave.generate.multi.wizard'].create({
+                    'name': 'Generated Time Off',
+                    'company_id': self.env.company.id,
+                    'employee_ids': [(6, 0, self.richard_emp.ids)],
+                    'work_entry_type_id': wizard_type.id,
+                    'date_from': monday + relativedelta(days=2),
+                    'date_to': monday + relativedelta(days=3),
+                }).action_generate_time_off()
+
+                leaves = self.env['hr.leave'].search([
+                    ('employee_id', '=', self.richard_emp.id),
+                    ('request_date_from', '<=', friday),
+                    ('request_date_to', '>=', monday),
+                    ('state', '=', 'validate'),
+                ])
+                should_split = not (existing_type.allow_request_on_top or wizard_type.allow_request_on_top)
+                self.assertEqual(len(leaves), 3 if should_split else 2)
+                generated_leave = leaves.filtered(lambda leave: leave.name == 'Generated Time Off')
+                self.assertEqual(len(generated_leave), 1)
+                self.assertEqual(generated_leave.number_of_hours, 16)
+                self.assertEqual(existing_leave.request_date_to, monday + relativedelta(days=1) if should_split else friday)
+                for leave in leaves:
+                    resource_leave = self.env['resource.calendar.leaves'].search([('holiday_id', '=', leave.id)])
+                    self.assertEqual(len(resource_leave), 1)
+                    self.assertEqual(resource_leave.date_from, leave.date_from)
+                    self.assertEqual(resource_leave.date_to, leave.date_to)
+
+                for _ in range(2):
+                    values = self.richard_emp.generate_work_entries(monday, friday)
+                    self.assertEqual(len(values), 5)
+                    self.assertEqual(
+                        {vals['date']: vals['work_entry_type_id'] for vals in values},
+                        {monday + relativedelta(days=i): entry_type for i, entry_type in enumerate(expected_types)},
+                    )
+                    self.assertTrue(all(vals['duration'] == 8 for vals in values))
+                    linked_leaves = self.env['hr.leave'].union(vals.get('leave_ids', self.env['hr.leave']) for vals in values)
+                    contributing_leaves = leaves.filtered(lambda leave: leave.work_entry_type_id in expected_types)
+                    self.assertCountEqual(linked_leaves, contributing_leaves)
+
     def test_work_entries_overlap_half_day_leaves(self):
-        """Test that half-day leaves correctly split work entries across multiple days.
-        When a half-day leave spans two days (AM on day 1, AM on day 2), verify that:
+        """Test that a whole day and a half day of leave correctly split work entries on two days.
+        With a whole day on day 1 and a morning on day 2 (half-day type), verify that:
         - The full-day work entry on day 1 is completely replaced by a leave entry
         - The full-day work entry on day 2 is split into a leave entry and attendance entry
         - All durations are correctly calculated (8h full day, 4h half day)
@@ -216,15 +291,20 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         self.assertEqual(2, len(work_entries_vals))
         self.assertTrue(all(vals['duration'] == 8.0 for vals in work_entries_vals))
         attendance_work_entry_type_id = work_entries_vals[0]['work_entry_type_id']
-        self.env['hr.leave'].create({
+        self.env['hr.leave'].create([{
             'name': 'Half-Day Leave',
             'employee_id': self.richard_emp.id,
             'request_date_from': date(2025, 11, 27),
-            'request_date_from_period': 'am',
-            'request_date_to': date(2025, 11, 28),
-            'request_date_to_period': 'am',
+            'request_date_to': date(2025, 11, 27),
             'work_entry_type_id': self.half_day_work_entry_type.id,
-        })
+        }, {
+            'name': 'Half-Day Leave',
+            'employee_id': self.richard_emp.id,
+            'request_date_from': date(2025, 11, 28),
+            'request_date_to': date(2025, 11, 28),
+            'request_duration': 'am',
+            'work_entry_type_id': self.half_day_work_entry_type.id,
+        }])
         work_entries_vals = self.richard_emp.version_id._generate_work_entries(datetime(2025, 11, 1), datetime(2025, 11, 30))
         work_entries_vals = [
             vals for vals in work_entries_vals
@@ -277,6 +357,39 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         self.assertTrue(leave_work_entry[0]['work_entry_type_id'] == self.hours_work_entry_type)
         self.assertEqual(2.0, leave_work_entry[0]['duration'])
 
+    def test_time_off_keeps_non_working_schedule_period(self):
+        """ Check that a time off over a day whose afternoon is unpaid in the working schedule
+        only replaces the working morning in the work entries. """
+        calendar = self.env['resource.calendar'].create({
+            'name': 'Calendar',
+            'attendance_ids': [
+                Command.create({'dayofweek': '0', 'hour_from': 8, 'hour_to': 12, 'day_period': 'morning'}),
+                Command.create({'dayofweek': '0', 'hour_from': 13, 'hour_to': 17, 'day_period': 'afternoon', 'work_entry_type_id': self.work_entry_type_unpaid.id}),
+            ],
+        })
+        employee = self.env['hr.employee'].create({
+            'name': 'Test',
+            'resource_calendar_id': calendar.id,
+            'tz': 'UTC',
+            'date_version': date(2024, 9, 1),
+            'contract_date_start': date(2024, 9, 1),
+            'contract_date_end': date(2024, 9, 30),
+            'wage': 5000.0,
+        })
+        leave = self.env['hr.leave'].create({
+            'employee_id': employee.id,
+            'work_entry_type_id': self.hours_work_entry_type.id,
+            'request_date_from': date(2024, 9, 2),
+            'request_date_to': date(2024, 9, 2),
+        })
+        leave.action_approve()
+
+        work_entries_vals = employee.version_id._generate_work_entries(datetime(2024, 9, 2), datetime(2024, 9, 2, 23, 59, 59))
+        self.assertDictEqual(
+            {vals['work_entry_type_id']: vals['duration'] for vals in work_entries_vals},
+            {self.hours_work_entry_type: 4.0, self.work_entry_type_unpaid: 4.0},
+        )
+
     def test_create_work_entry_for_flexible_employee_leave(self):
         work_entry_type_paid = self.env['hr.work.entry.type'].create([
             {
@@ -289,10 +402,15 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
             },
         ])
 
-        self.jules_emp.write({
-            'resource_calendar_id': False,
+        calendar_flexible = self.env['resource.calendar'].create({
+            'name': 'Flexible Calendar',
+            'calendar_type': 'undefined',
+            'attendance_ids': [],
             'hours_per_week': 40,
             'hours_per_day': 8,
+        })
+        self.jules_emp.write({
+            'resource_calendar_id': calendar_flexible.id,
             'tz': self.jules_emp.tz
         })
 
@@ -311,6 +429,72 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         self.assertEqual(sum(vals['duration'] for vals in work_entries_vals), 32, "The combined duration of the work entries for flexible employee should "
                                                                         "be number of days * hours per day")
 
+    def test_flexible_employee_hourly_leave_no_virtual_work(self):
+        work_entry_type_paid = self.env['hr.work.entry.type'].create({
+            'name': 'Paid leave',
+            'code': 'PAID',
+            'count_as': 'absence',
+            'requires_allocation': False,
+            'request_unit': 'hour',
+            'unit_of_measure': 'hour',
+        })
+        calendar_flexible = self.env['resource.calendar'].create({
+            'name': 'Flexible Calendar',
+            'calendar_type': 'undefined',
+            'attendance_ids': [],
+            'hours_per_week': 38,
+            'hours_per_day': 38 / 6,
+        })
+        self.jules_emp.resource_calendar_id = calendar_flexible
+        leave = self.env['hr.leave'].create({
+            'name': 'Paid leave',
+            'employee_id': self.jules_emp.id,
+            'work_entry_type_id': work_entry_type_paid.id,
+            'request_date_from': date(2024, 9, 10),
+            'request_date_to': date(2024, 9, 10),
+            'request_hour_from': 6,
+            'request_hour_to': 10,
+        })
+        leave.with_user(SUPERUSER_ID)._action_validate()
+
+        work_entries_vals = self.jules_emp.generate_work_entries(date(2024, 9, 9), date(2024, 9, 11))
+        self.assertEqual(
+            [(vals['date'], vals['work_entry_type_id'], vals['duration']) for vals in work_entries_vals],
+            [(date(2024, 9, 10), work_entry_type_paid, 4)],
+        )
+
+    def test_flexible_employee_leave_in_days_counts_its_hours(self):
+        work_entry_type_day = self.env['hr.work.entry.type'].create({
+            'name': 'Day leave',
+            'code': 'DAYLEAVE',
+            'count_as': 'absence',
+            'requires_allocation': False,
+            'request_unit': 'day',
+        })
+        self.jules_emp.resource_calendar_id = self.env['resource.calendar'].create({
+            'name': 'Flexible 38h',
+            'calendar_type': 'undefined',
+            'hours_per_week': 38,
+            'hours_per_day': 7.6,
+        })
+        leave = self.env['hr.leave'].create({
+            'name': 'Morning off',
+            'employee_id': self.jules_emp.id,
+            'work_entry_type_id': work_entry_type_day.id,
+            'request_date_from': date(2024, 9, 10),
+            'request_date_to': date(2024, 9, 10),
+            'request_duration': 'specific',
+            'request_hour_from': 8.0,
+            'request_hour_to': 12.0,
+        })
+        leave.with_user(SUPERUSER_ID)._action_validate()
+
+        work_entries_vals = self.jules_emp.generate_work_entries(date(2024, 9, 10), date(2024, 9, 10))
+        self.assertEqual(
+            [vals['duration'] for vals in work_entries_vals if vals['work_entry_type_id'] == work_entry_type_day],
+            [4],
+            "On an undefined schedule, a time off of a type requested in days counts the hours taken")
+
     def test_refuse_approved_leave(self):
         start = datetime(2019, 10, 10, 6, 0)
         end = datetime(2019, 10, 10, 18, 0)
@@ -322,6 +506,41 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         leave.action_refuse()
         leave_work_entry_vals = self.richard_emp.version_id.generate_work_entries(start.date(), end.date())
         self.assertFalse(leave_work_entry_vals[:1][0].get('leave_ids'))
+
+    def test_change_type_of_validated_leave(self):
+        """ Changing the type of a validated time off updates its resource leave. """
+        start = datetime(2019, 10, 10, 6, 0)
+        end = datetime(2019, 10, 10, 18, 0)
+        sick_type = self.env['hr.work.entry.type'].create({
+            'name': 'Sick Time Off',
+            'code': 'SICKTEST100',
+            'count_as': 'absence',
+            'requires_allocation': False,
+            'request_unit': 'day',
+            'unit_of_measure': 'day',
+        })
+        leave = self.env['hr.leave'].create({
+            'name': 'Sick',
+            'employee_id': self.richard_emp.id,
+            'work_entry_type_id': sick_type.id,
+            'request_date_from': start,
+            'request_date_to': end,
+        })
+        self.assertEqual(leave.state, 'validate')
+        resource_leave = self.env['resource.calendar.leaves'].search([('holiday_id', '=', leave.id)])
+        self.assertEqual(resource_leave.count_as, 'absence')
+
+        # e.g. hr_payroll replacing the generic types by the country specific ones
+        leave_skip_state_check = leave.with_context(leave_skip_state_check=True)
+        leave_skip_state_check.work_entry_type_id = self.work_entry_type_remote
+        leave_skip_state_check.flush_recordset()
+        resource_leave = self.env['resource.calendar.leaves'].search([('holiday_id', '=', leave.id)])
+        self.assertEqual(resource_leave.work_entry_type_id, self.work_entry_type_remote)
+        self.assertEqual(resource_leave.count_as, 'working_time')
+        leave_work_entry_vals = self.richard_emp.version_id.generate_work_entries(start.date(), end.date())
+        remote_vals = [vals for vals in leave_work_entry_vals if vals['work_entry_type_id'] == self.work_entry_type_remote]
+        self.assertTrue(remote_vals)
+        self.assertTrue(all(vals.get('leave_ids') == leave for vals in remote_vals))
 
     def test_work_entry_generation_company_time_off(self):
         existing_leaves = self.env['hr.leave'].search([])
@@ -404,7 +623,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         self.create_leave(datetime(2015, 11, 8, 8, 0), datetime(2015, 11, 10, 22, 0), name="Doctor Appointment", employee_id=self.jules_emp.id)
 
         work_entries_vals = self.jules_emp.version_ids.generate_work_entries(date(2015, 11, 10), date(2015, 11, 21))
-        work_entry_type_attendance_id = self.env['hr.work.entry.type'].search([('code', '=', 'WORK100'), ('country_id', '=', self.env.company.country_id.id)])
+        work_entry_type_attendance_id = self.env['hr.work.entry.type'].search([('code', '=', '002.00'), ('country_id', '=', self.env.company.country_id.id)])
         work_entries_vals = [vals for vals in work_entries_vals if vals['work_entry_type_id'] == work_entry_type_attendance_id]
         sum_hours = sum(vals['duration'] for vals in work_entries_vals)
         self.assertEqual(sum_hours, 59, 'It should count 59 attendance hours')  # 24h first contract + 35h second contract
@@ -434,7 +653,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         work_entries_vals = self.jules_emp.version_ids._generate_work_entries(start, end_generate)
         work_entries_vals = [vals for vals in work_entries_vals if vals['version_id'] == self.contract_cdi]
 
-        work_entry_type_attendance_id = self.env['hr.work.entry.type'].search([('code', '=', 'WORK100'), ('country_id', '=', self.env.company.country_id.id)])
+        work_entry_type_attendance_id = self.env['hr.work.entry.type'].search([('code', '=', '002.00'), ('country_id', '=', self.env.company.country_id.id)])
         work = [vals for vals in work_entries_vals if vals['work_entry_type_id'] == work_entry_type_attendance_id]
         leave = [vals for vals in work_entries_vals if vals['work_entry_type_id'] != work_entry_type_attendance_id]
         self.assertEqual(sum(vals['duration'] for vals in work), 49, "It should be 49 hours of work this month for this contract")
@@ -490,14 +709,64 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
             'work_entry_type_id': self.work_entry_type.id,
             'request_date_from': datetime(2026, 6, 7),
             'request_date_to': datetime(2026, 6, 7),
-
-        })
-
-        working_leave.write({
             'request_hour_from': 11,
-            'request_hour_to': 17
+            'request_hour_to': 17,
         })
 
         self.assertEqual(working_leave.request_hour_from, 11)
         self.assertEqual(working_leave.request_hour_to, 17)
         self.assertEqual(working_leave.with_context(leave_skip_state_check=True).duration_display, "6:00 hours")
+
+    def test_worked_time_leave_over_public_holiday(self):
+        """Worked-time leaves should not duplicate overlapping public holidays.
+
+        When a worked-time leave spans a public holiday, the public holiday takes precedence
+        on that day and produces its own work entry (with the holiday wet). The worked-time
+        leave entries appear only on the non-holiday days.
+        """
+        self.richard_emp.version_id.tz = 'UTC'
+        worked_time_type = self.env['hr.work.entry.type'].create({
+            'name': 'Worked Time Off',
+            'code': 'WORKEDTIMEOFF',
+            'count_as': 'working_time',
+            'requires_allocation': False,
+        })
+        # resource.calendar.leaves without resource_id auto-computes a public
+        # holiday wet via _compute_work_entry_type_id; capture it for assertions
+        public_holiday_leave = self.env['resource.calendar.leaves'].create({
+            'name': 'Public holiday',
+            'date_from': datetime(2026, 1, 6, 0, 0, 0),
+            'date_to': datetime(2026, 1, 6, 23, 59, 59),
+            'calendar_id': self.richard_emp.resource_calendar_id.id,
+            'count_as': 'absence',
+        })
+        public_holiday_wet = public_holiday_leave.work_entry_type_id
+        leave = self.env['hr.leave'].create({
+            'name': 'Worked time leave',
+            'employee_id': self.richard_emp.id,
+            'work_entry_type_id': worked_time_type.id,
+            'request_date_from': date(2026, 1, 5),
+            'request_date_to': date(2026, 1, 7),
+        })
+        leave.action_approve()
+
+        work_entries_vals = self.richard_emp.version_id.generate_work_entries(date(2026, 1, 5), date(2026, 1, 7))
+        employee_work_entries_vals = [
+            vals for vals in work_entries_vals
+            if vals['employee_id'] == self.richard_emp and date(2026, 1, 5) <= vals['date'] <= date(2026, 1, 7)
+        ]
+        pto_entries_vals = [
+            vals for vals in employee_work_entries_vals
+            if vals['work_entry_type_id'] == worked_time_type
+        ]
+        public_holiday_entries_vals = [
+            vals for vals in employee_work_entries_vals
+            if vals['work_entry_type_id'] != worked_time_type
+        ]
+
+        self.assertEqual(len(employee_work_entries_vals), 3)
+        self.assertEqual(sorted(vals['date'] for vals in pto_entries_vals), [date(2026, 1, 5), date(2026, 1, 7)])
+        self.assertEqual(len(public_holiday_entries_vals), 1)
+        self.assertEqual(public_holiday_entries_vals[0]['date'], date(2026, 1, 6))
+        # the public holiday wet is auto-computed from the resource.calendar.leaves
+        self.assertEqual(public_holiday_entries_vals[0]['work_entry_type_id'], public_holiday_wet)

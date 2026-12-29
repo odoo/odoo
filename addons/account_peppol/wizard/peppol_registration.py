@@ -9,10 +9,12 @@ except ImportError:
 from odoo import _, api, fields, models, tools
 from odoo.exceptions import UserError, ValidationError, RedirectWarning
 from odoo.tools.urls import urljoin
+from odoo.tools import single_email_re
 
 from odoo.addons.account_peppol.tools.demo_utils import handle_demo
 from odoo.addons.account_edi_ubl_cii.tools.partner_identifiers import DEPRECATED_ELECTRONIC_ADDRESS_SCHEMES_CODELIST
 from odoo.addons.account_peppol.tools.peppol_iap_connector import PeppolIAPConnector
+from odoo.addons.account_peppol.tools.peppol_errors import ERROR_MESSAGES
 
 _logger = logging.getLogger(__name__)
 
@@ -158,7 +160,7 @@ class PeppolRegistration(models.TransientModel):
     # COMPUTE METHODS
     # -------------------------------------------------------------------------
 
-    @api.depends('company_id')
+    @api.depends('company_id', 'company_id.peppol_parent_company_id')
     def _compute_parent_company_id(self):
         for wizard in self:
             wizard.parent_company_id = wizard.company_id.peppol_parent_company_id or wizard.company_id
@@ -197,7 +199,7 @@ class PeppolRegistration(models.TransientModel):
         for wizard in self:
             wizard.edi_user_id = wizard.company_id.account_edi_proxy_client_ids.filtered(lambda u: u.proxy_type == 'peppol')[:1]
 
-    @api.depends('selected_company_id', 'peppol_eas', 'peppol_endpoint', 'smp_registration', 'peppol_external_provider', 'use_parent_connection')
+    @api.depends('selected_company_id', 'peppol_eas', 'peppol_endpoint', 'smp_registration', 'peppol_external_provider', 'use_parent_connection', 'peppol_can_connect_data')
     def _compute_peppol_warnings(self):
         for wizard in self:
             peppol_warnings = {}
@@ -209,6 +211,15 @@ class PeppolRegistration(models.TransientModel):
                         'message': pdp_info['warning_message'],
                         'action_text': pdp_info['action_name'],
                         'action': pdp_info['action'],
+                    }
+            if wizard.company_id.country_code == 'SK':
+                sk_module_info = self.env['res.config.settings']._get_sk_peppol_module_info()
+                if not sk_module_info['is_installed']:
+                    peppol_warnings['company_sk_module_warning'] = {
+                        'level': 'warning',
+                        'message': sk_module_info['warning_message'],
+                        'action_text': sk_module_info['action_name'],
+                        'action': sk_module_info['action'],
                     }
             if all((
                 wizard.peppol_eas,
@@ -231,11 +242,30 @@ class PeppolRegistration(models.TransientModel):
                     'message': _("Your company is already registered on an Access Point (%s) for receiving invoices. "
                                  "We will register you on Odoo as a sender only.", wizard.peppol_external_provider)
                 }
+            if wizard.use_parent_connection_selection == 'use_parent':
+                peppol_warnings['use_parent_company'] = {
+                    'level': 'info',
+                    'message': _(
+                        "You are about to register with the main company. Use another %s to register with your company.",
+                        dict(self.env['res.company']._fields['routing_scheme']._description_selection(self.env))[wizard.peppol_eas],
+                    )
+                }
             if wizard.peppol_eas == '9925':
                 peppol_warnings['be_9925_warning'] = {
                     'level': 'warning',
                     'message': _("You are about to register with your VAT number. Make sure you register with your "
                                 "Company Registry (BCE/KBO) first to be compliant with the new regulation."),
+                }
+            if wizard.peppol_eas == '9950':
+                peppol_warnings['sk_9950_warning'] = {
+                    'level': 'warning',
+                    'message': _("You are about to register with your Slovak VAT (IČ DPH). Make sure you register with "
+                                 "your Slovak DIČ (Tax identification number) first to be compliant with the new regulation."),
+                }
+            if wizard.peppol_can_connect_data and wizard.peppol_can_connect_data.get('kyc_error'):
+                peppol_warnings['kyc_initiation_error'] = {
+                    'level': 'warning',
+                    'message': ERROR_MESSAGES['kyc_error'],
                 }
             wizard.peppol_warnings = peppol_warnings or False
 
@@ -286,11 +316,17 @@ class PeppolRegistration(models.TransientModel):
             and self.peppol_identifier == self.parent_company_id.routing_identifier
         )
 
+    # Contact details may already be provided by an external registration flow (e.g. national KYC)
+    def _is_email_required(self):
+        return True
+
     def _ensure_mandatory_fields(self):
         if not self.selected_company_id.account_fiscal_country_id.code:
             raise ValidationError(_("Please select a country for your company."))
-        if not self.contact_email or not self.phone_number:
-            raise ValidationError(_("Contact email and phone number are required."))
+        if self._is_email_required() and not self.contact_email:
+            raise ValidationError(_("Contact email is required."))
+        if self.contact_email and not single_email_re.match(self.contact_email):
+            raise ValidationError(_("Please make sure the Contact email is a valid email address."))
         if not self.peppol_eas or not self.peppol_endpoint:
             raise ValidationError(_("Peppol Address should be provided."))
         if self._branch_with_same_address():
@@ -309,11 +345,26 @@ class PeppolRegistration(models.TransientModel):
             button_text=pdp_info['action_name'],
         )
 
+    def _ensure_sk_peppol_module_is_installed(self):
+        if self.company_id.country_code != 'SK':
+            return
+        sk_module_info = self.env['res.config.settings']._get_sk_peppol_module_info()
+        if sk_module_info['is_installed']:
+            return
+        if not sk_module_info['action']:
+            raise UserError(sk_module_info['warning_message'])
+        raise RedirectWarning(
+            message=sk_module_info['warning_message'],
+            action=sk_module_info['action'],
+            button_text=sk_module_info['action_name'],
+        )
+
     def _action_open_peppol_form(self, reopen=True):
         action_dict = {
             'name': _("Activate Electronic Invoicing (via Peppol)"),
             'type': 'ir.actions.act_window',
             'view_mode': 'form',
+            'views': [(False, 'form')],
             'res_model': 'peppol.registration',
             'target': 'new',
             'context': {
@@ -334,7 +385,7 @@ class PeppolRegistration(models.TransientModel):
             next_action = self.env['account.move'].browse(move_ids).action_send_and_print()
             next_action['views'] = [(False, 'form')]
         else:
-            next_action = {'type': 'ir.actions.act_window_close'}
+            next_action = {'type': 'ir.actions.client', 'tag': 'reload'}
 
         return {
             'type': 'ir.actions.client',
@@ -355,11 +406,9 @@ class PeppolRegistration(models.TransientModel):
             if identifier_invalid.get('code') == 'IDENTIFIER_NOT_ON_PEPPOL':
                 raise UserError(_("Your identifier you entered is invalid for Peppol."))
             if identifier_invalid.get('code') == 'IDENTIFIER_INCORRECT_FORMAT':
-                example = _(" Expected format: %(expected_format)s.", identifier_invalid['example']) if identifier_invalid.get('example') else ""
+                example = _(" Expected format: %(expected_format)s.", expected_format=identifier_invalid['example']) if identifier_invalid.get('example') else ""
                 raise UserError(_("Your identifier does not have a valid format.%s", example))
             raise UserError(_("Your identifier is invalid."))
-        if can_connect_vals.get('db_invalid'):
-            raise UserError(_("The database you are trying to connect to is not suitable for Peppol."))
         if not selected_auth and can_connect_vals.get('auth_required'):
             raise UserError(_("You need to authenticate to continue."))
         if selected_auth and not can_connect_vals.get('available_auths', {}).get(selected_auth):
@@ -439,9 +488,10 @@ class PeppolRegistration(models.TransientModel):
             'private_key_id': private_key_sudo.id,
             'refresh_token': response['refresh_token'],
         })
-        company.write({
+        company.sudo().write({
             'account_peppol_proxy_state': response['peppol_state'],
             'routing_identifier': peppol_identifier,
+            'routing_identifier_override': False,
         })
         if self.env['account.move']._can_commit():
             self.env.cr.commit()
@@ -473,10 +523,17 @@ class PeppolRegistration(models.TransientModel):
         selected_auth = 'generic' if available_auths.get('generic') else 'itsme'
         return self.button_register_peppol_participant(selected_auth=selected_auth)
 
+    def _get_peppol_registration_data(self):
+        return {
+            'account_peppol_contact_email': self.contact_email,
+            'account_peppol_phone_number': self.phone_number,
+        }
+
     def button_register_peppol_participant(self, selected_auth=None):
         self.ensure_one()
         self._ensure_mandatory_fields()
         self._ensure_pdp_not_sent_through_peppol()
+        self._ensure_sk_peppol_module_is_installed()
 
         # Make sure we archive possible existing proxy user when (re-)registering
         old_proxy_users = self.env['account_edi_proxy_client.user'].search([
@@ -494,10 +551,7 @@ class PeppolRegistration(models.TransientModel):
             raise UserError(self.env._("A connection to '%s' already exists.", blocking_proxy_type))
 
         if self.use_parent_connection:
-            self.company_id.write({
-                'account_peppol_contact_email': self.contact_email,
-                'account_peppol_phone_number': self.phone_number,
-            })
+            self.company_id.write({**self._get_peppol_registration_data()})
         self._ensure_can_connect(self.peppol_can_connect_data, selected_auth=selected_auth)
         if self.peppol_can_connect_data.get('auth_required'):
             return {

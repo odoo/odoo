@@ -529,6 +529,8 @@ form: module.record_id""" % (xml_id,)
             record.append(Field(attrib.pop('priority'), name='priority'))
         if 'inherit_id' in attrib:
             record.append(Field(name='inherit_id', ref=attrib.pop('inherit_id')))
+        if 'technical_usage' in attrib:
+            record.append(Field(attrib.pop('technical_usage'), name='technical_usage'))
         if 'website_id' in attrib:
             record.append(Field(name='website_id', ref=attrib.pop('website_id')))
         if 'key' in attrib:
@@ -633,7 +635,7 @@ form: module.record_id""" % (xml_id,)
                     file=rec.getroottree().docinfo.URL,
                     viewline=rec.sourceline,
                     context=pprint.pformat(getattr(err, 'context', None) or '-no context-'),
-                    err=err.args[0],
+                    err=err.args[0] if err.args else err,
                 )
                 _logger.debug(msg, exc_info=True)
                 raise ParseError(msg) from None  # Restart with "--log-handler odoo.tools.convert:DEBUG" for complete traceback

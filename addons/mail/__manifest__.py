@@ -73,6 +73,7 @@ For more specific needs, you may also assign custom-defined actions
         'views/ir_cron_views.xml',
         'views/ir_filters_views.xml',
         'views/ir_mail_server_views.xml',
+        'views/ir_ui_view_views.xml',
         'views/mail_message_subtype_views.xml',
         'views/mail_notification_views.xml',
         'views/mail_message_views.xml',
@@ -119,7 +120,6 @@ For more specific needs, you may also assign custom-defined actions
         'views/res_partner_views.xml',
         'views/mail_blacklist_views.xml',
         'views/mail_menus.xml',
-        'views/discuss/discuss_menus.xml',
         'views/discuss/discuss_call_history_views.xml',
         'views/res_company_views.xml',
         "views/mail_scheduled_message_views.xml",
@@ -156,6 +156,9 @@ For more specific needs, you may also assign custom-defined actions
     # payload to every bundle (bus is cross-tab) and receiving values for
     # undeclared model or field is not supported.
     #
+    # A lazy bundle loaded after the store is made never runs its patch of
+    # `Store.setup`: what it starts on the store (an `onChange`) goes in a service.
+    #
     # Overrides for a specific folder must be declared in all the corresponding
     # bundles. In particular, overrides of common need to be in all 4 bundles.
     #
@@ -178,17 +181,14 @@ For more specific needs, you may also assign custom-defined actions
     # order is what decides which template and which css rule wins, and it matters
     # for js too, even though an import dependency can still change it.
     'assets': {
-        'web._assets_primary_variables': [
-            'mail/static/src/**/primary_variables.scss',
-        ],
         'web.assets_backend': [
-            # depends on BS variables, can't be loaded in assets_primary or assets_secondary
-            'mail/static/src/scss/variables/derived_variables.scss',
-            'mail/static/src/scss/*.scss',
+            'mail/static/src/scss/*.css',
             'mail/static/lib/idb-keyval/idb-keyval.js',
             'mail/static/lib/selfie_segmentation/selfie_segmentation.js',
             'mail/static/src/js/**/*',
             'mail/static/src/model/**/*',
+            # ensure core.css before any other style
+            "mail/static/src/core/common/core.css",
             'mail/static/src/core/common/**/*',
             'mail/static/src/core/public_web/**/*',
             'mail/static/src/core/web_portal_project/**/*',
@@ -197,7 +197,7 @@ For more specific needs, you may also assign custom-defined actions
             'mail/static/src/**/public_web/**/*',
             'mail/static/src/**/web_portal_project/**/*',
             'mail/static/src/**/web/**/*',
-            ('remove', 'mail/static/src/**/*.dark.scss'),
+            ('remove', 'mail/static/src/**/*.dark.css'),
             # discuss (loaded last to fix dependencies)
             ('remove', 'mail/static/src/discuss/**/*'),
             'mail/static/src/discuss/core/common/**/*',
@@ -206,16 +206,21 @@ For more specific needs, you may also assign custom-defined actions
             'mail/static/src/discuss/**/common/**/*',
             'mail/static/src/discuss/**/public_web/**/*',
             'mail/static/src/discuss/**/web/**/*',
-            ('remove', 'mail/static/src/discuss/**/*.dark.scss'),
+            ('remove', 'mail/static/src/discuss/**/*.dark.css'),
             'mail/static/src/views/fields/**/*',
             ('remove', 'mail/static/src/views/web/activity/**'),
             'mail/static/src/convert_inline/**/*',
+            'mail/static/src/editor/**/*',
         ],
         'web.assets_backend_lazy': [
             'mail/static/src/views/web/activity/**',
         ],
         "web.assets_web_dark": [
-            'mail/static/src/**/*.dark.scss',
+            # ensure core.dark.css before any other style
+            'mail/static/src/core/common/core.dark.css',
+            'mail/static/src/**/*.dark.css',
+            # rules that only the light theme needs
+            ('remove', 'mail/static/src/**/*.light.css'),
         ],
         "web.assets_frontend": [
             "mail/static/src/html_editor/common/state_file_model_patch.js",
@@ -223,16 +228,20 @@ For more specific needs, you may also assign custom-defined actions
             "mail/static/src/utils/common/html.js",
         ],
         "web.assets_web_print": [
-            "mail/static/src/scss/discuss_print.scss",
+            "mail/static/src/scss/discuss_print.css",
         ],
         'mail.assets_discuss_public_test_tours': [
             ('include', 'web_tour.assets'),
+            'mail/static/tests/tours/media_capture_elements_tour_patch.js',
             'mail/static/tests/tours/discuss_channel_public_tour.js',
             'mail/static/tests/tours/discuss_channel_as_guest_tour.js',
             'mail/static/tests/tours/discuss_channel_call_action.js',
             'mail/static/tests/tours/discuss_channel_call_public_tour.js',
             'mail/static/tests/tours/discuss_sidebar_in_public_page_tour.js',
             'mail/static/tests/tours/discuss_channel_meeting_view_tour.js',
+            'mail/static/tests/tours/discuss_public_self_menu_mobile_tour.js',
+            'mail/static/tests/tours/discuss_public_self_menu_portal_tour.js',
+            'mail/static/tests/tours/discuss_channel_welcome_page_tour.js',
         ],
         # Unit test files
         'web.assets_unit_tests': [
@@ -249,20 +258,19 @@ For more specific needs, you may also assign custom-defined actions
             'mail/static/lib/lame/lame.js',
         ],
         "mail.assets_message_email": [
-            "web/static/lib/odoo_ui_icons/odoo_ui_icons.css",
+            ("include", "web.icons_fonts"),
         ],
         'mail.assets_public': [
             ('include', 'web._assets_helpers'),
             ('include', 'web._assets_backend_helpers'),
             'web/static/src/scss/pre_variables.scss',
             'web/static/lib/bootstrap/scss/_variables.scss',
-            'web/static/lib/bootstrap/scss/_variables-dark.scss',
             'web/static/lib/bootstrap/scss/_maps.scss',
             ('include', 'web._assets_bootstrap_backend'),
             'web/static/src/scss/bootstrap_overridden.scss',
             ('include', 'web.icons_fonts'),
             'web/static/src/scss/animation.scss',
-            'web/static/src/webclient/webclient.scss',
+            'web/static/src/webclient/webclient.css',
             'web/static/src/scss/mimetypes.scss',
             'web/static/src/scss/ui.scss',
             ('include', 'web._assets_core'),
@@ -277,13 +285,15 @@ For more specific needs, you may also assign custom-defined actions
             ("include", "html_editor.assets_editor"),
 
             'mail/static/src/model/**/*',
+            # ensure core.css before any other style
+            "mail/static/src/core/common/core.css",
             'mail/static/src/core/common/**/*',
             'mail/static/src/core/public_web/**/*',
             'mail/static/src/**/common/**/*',
             'mail/static/src/**/public_web/**/*',
             'mail/static/src/**/public/**/*',
             'mail/static/lib/selfie_segmentation/selfie_segmentation.js',
-            ('remove', 'mail/static/src/**/*.dark.scss'),
+            ('remove', 'mail/static/src/**/*.dark.css'),
             # discuss (loaded last to fix dependencies)
             ('remove', 'mail/static/src/discuss/**/*'),
             'mail/static/src/discuss/core/common/**/*',
@@ -292,44 +302,66 @@ For more specific needs, you may also assign custom-defined actions
             'mail/static/src/discuss/**/common/**/*',
             'mail/static/src/discuss/**/public_web/**/*',
             'mail/static/src/discuss/**/public/**/*',
-            ('remove', 'mail/static/src/discuss/**/*.dark.scss'),
-            ('remove', 'web/static/src/**/*.dark.scss'),
+            ('remove', 'mail/static/src/discuss/**/*.dark.css'),
+        ],
+        'mail.assets_public_dark': [
+            ('include', 'mail.assets_public'),
+            'web/static/src/core/**/*.dark.css',
+            # removed from html_editor.assets_editor, which the composer uses
+            'html_editor/static/src/**/*.dark.css',
+            # ensure core.dark.css before any other style
+            'mail/static/src/core/common/core.dark.css',
+            'mail/static/src/**/common/**/*.dark.css',
+            'mail/static/src/**/public_web/**/*.dark.css',
+            # rules that only the light theme needs
+            ('remove', 'mail/static/src/**/*.light.css'),
         ],
         'mail.assets_markdown': [
-            'mail/static/src/markdown_assets/mail_markdown_assets.scss',
+            'mail/static/src/markdown_assets/mail_markdown_assets.css',
         ],
         'im_livechat.assets_embed_core': [
-            ("include", "html_editor.assets_editor"),
             'mail/static/src/model/**/*',
+            # ensure core.css before any other style
+            "mail/static/src/core/common/core.css",
             "mail/static/src/core/common/**/*",
             "mail/static/src/**/common/**/*",
-            ('remove', 'mail/static/src/**/*.dark.scss'),
+            ('remove', 'mail/static/src/**/*.dark.css'),
+            ('remove', 'mail.assets_composer_helpers'),
+        ],
+        # Composer files depending on html_editor, lazy-loaded by LazyComposer.
+        'mail.assets_composer_helpers': [
+            'mail/static/src/core/common/composer.js',
+            'mail/static/src/core/common/composer_actions.js',
+            'mail/static/src/core/common/plugin/**/*.js',
+            'mail/static/src/**/common/**/composer_patch.js',
+            'mail/static/src/**/common/**/composer_actions_patch.js',
+            'mail/static/src/discuss/core/common/suggestion/*.js',
         ],
         'im_livechat.assets_embed_external': [
             ('include', 'web._assets_helpers'),
             ('include', 'web._assets_backend_helpers'),
             'web/static/src/scss/pre_variables.scss',
             'web/static/lib/bootstrap/scss/_variables.scss',
-            'web/static/lib/bootstrap/scss/_variables-dark.scss',
             'web/static/lib/bootstrap/scss/_maps.scss',
             ('include', 'web._assets_bootstrap_backend'),
             'web/static/src/scss/bootstrap_overridden.scss',
             'web/static/src/scss/ui.scss',
             ('include', 'web.icons_fonts'),
             'web/static/src/scss/animation.scss',
-            'web/static/src/webclient/webclient.scss',
+            'web/static/src/webclient/webclient.css',
             ('include', 'web._assets_core'),
             'web/static/src/views/fields/formatters.js',
             'web/static/src/views/fields/file_handler.*',
             'web/static/src/scss/mimetypes.scss',
-            ('remove', 'web/static/src/**/*.dark.scss'),
             'bus/static/src/*.js',
             'bus/static/src/services/**/*.js',
             'bus/static/src/workers/*.js',
             ('remove', 'bus/static/src/workers/bus_worker_script.js'),
             ('remove', 'bus/static/src/services/assets_watchdog_plugin.js'),
             ('remove', 'bus/static/src/simple_notification_plugin.js'),
+            ('include', 'html_editor.assets_editor'),
             ('include', 'im_livechat.assets_embed_core'),
+            ('include', 'mail.assets_composer_helpers'),
         ],
         'im_livechat.assets_embed_cors': [
             ('include', 'im_livechat.assets_embed_external'),
@@ -340,8 +372,13 @@ For more specific needs, you may also assign custom-defined actions
             ('include', 'web.assets_unit_tests_setup'),
             'web/static/tests/web_test_helpers.js',
             'bus/static/tests/bus_test_helpers.js',
+            'html_editor/static/tests/_helpers/selection.js',
+            'html_editor/static/tests/_helpers/userCommands.js',
+            'html_editor/static/tests/_helpers/user_actions.js',
             'mail/static/tests/mail_test_helpers.js',
+            'mail/static/tests/mail_test_helpers_composer.js',
             'mail/static/tests/mail_test_helpers_contains.js',
+            'mail/static/tests/mail_test_helpers_html.js',
             'bus/static/tests/mock_server/**/*',
             'mail/static/tests/mock_server/**/*',
             'bus/static/tests/mock_*.js',

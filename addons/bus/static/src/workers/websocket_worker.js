@@ -3,7 +3,7 @@ import { BoundedSet, debounce, Logger } from "@bus/workers/bus_worker_utils";
 /**
  * Type of events that can be sent from the worker to its clients.
  *
- * @typedef { 'BUS:CONNECT' | 'BUS:RECONNECT' | 'BUS:DISCONNECT' | 'BUS:RECONNECTING' | 'BUS:NOTIFICATION' | 'BUS:INITIALIZED' | 'BUS:OUTDATED'| BUS:LAST_ID_RESET | 'BUS:WORKER_STATE_UPDATED' | 'BUS:PROVIDE_LOGS' } WorkerEvent
+ * @typedef { 'BUS:CONNECT' | 'BUS:RECONNECT' | 'BUS:DISCONNECT' | 'BUS:RECONNECTING' | 'BUS:NOTIFICATION' | 'BUS:INITIALIZED' | 'BUS:OUTDATED' | 'BUS:SUBSCRIPTION_OUTDATED' | 'BUS:WORKER_UPGRADE' | 'BUS:LEAVE_RESPONSE' | BUS:LAST_ID_RESET | 'BUS:WORKER_STATE_UPDATED' | 'BUS:PROVIDE_LOGS' } WorkerEvent
  */
 
 /**
@@ -37,6 +37,8 @@ export const WORKER_STATE = Object.freeze({
     IDLE: "IDLE",
     CONNECTING: "CONNECTING",
 });
+// Application-level ping/pong payload (browsers don't expose websocket ping/pong).
+const PING_PONG_MESSAGE = new Uint8Array([0x00]);
 const MAXIMUM_RECONNECT_DELAY = 120_000;
 // Don't wait to reconnect: keep-alive shouldn't be noticed, and the closing
 // handshake was aborted because the client explicitly tried to connect while
@@ -60,6 +62,7 @@ export class WebsocketWorker {
     INITIAL_RECONNECT_DELAY = 1000;
     RECONNECT_JITTER = 30000;
     CONNECTION_CHECK_DELAY = 60_000;
+    CONNECTION_CHECK_PONG_TIMEOUT = 15_000;
 
     /**
      * @type {Set<number>} Notifications ids that were already received. Used to
@@ -73,10 +76,11 @@ export class WebsocketWorker {
         this.connectRetryDelay = this.INITIAL_RECONNECT_DELAY;
         this.connectTimeout = null;
         this.currentDB = null;
+        /** @type {number|false|null} null when not known yet. */
         this.currentUID = null;
-        this.firstSubscribeResolver = Promise.withResolvers();
         this.isReconnecting = false;
-        this.isWaitingForNewUID = true;
+        /** Whether the current websocket sent its first subscription. */
+        this.isSubscribed = false;
         this.lastChannelSubscription = null;
         this.lastNotificationId = null;
         /** @type {?{force: boolean, minId: number|null}} */
@@ -86,6 +90,8 @@ export class WebsocketWorker {
         this.name = name;
         this.newestStartTs = undefined;
         this.state = WORKER_STATE.IDLE;
+        /** @type {?string} Version of the worker that replaces this one. */
+        this.upgradeVersion = null;
         this.websocketURL = "";
 
         this._debouncedSendToServer = debounce(
@@ -190,13 +196,13 @@ export class WebsocketWorker {
             case "BUS:STOP":
                 return this._stop();
             case "BUS:LEAVE":
-                return this._unregisterClient(client);
+                return this._leave(client);
             case "BUS:ADD_CHANNEL":
                 return this._addChannel(client, data);
             case "BUS:DELETE_CHANNEL":
                 return this._deleteChannel(client, data);
             case "BUS:FORCE_UPDATE_CHANNELS":
-                return this._scheduleUpdateChannels({ force: true });
+                return this._scheduleUpdateChannels({ force: true, fromId: data?.fromId });
             case "BUS:SET_LOGGING_ENABLED":
                 this.loggingEnabled = data;
                 break;
@@ -233,7 +239,7 @@ export class WebsocketWorker {
     _onServerMessage({ type, payload }) {
         switch (type) {
             case "bus/subscription_outdated":
-                this.broadcast("BUS:OUTDATED", { unregisterMultiTab: false });
+                this.broadcast("BUS:SUBSCRIPTION_OUTDATED");
                 return;
             case "bus/last_id_reset": {
                 const newLastSeenId = payload;
@@ -281,11 +287,16 @@ export class WebsocketWorker {
     /**
      * Remove the given client from this worker client list as well as
      * its channels. If some of its channels are not used anymore,
-     * update the subscription on the server.
+     * update the subscription on the server. The client receives its state
+     * back, for the worker that might replace this one.
      *
      * @param {MessagePort} client
      */
-    _unregisterClient(client) {
+    _leave(client) {
+        this.sendToClient(client, "BUS:LEAVE_RESPONSE", {
+            channels: this.channelsByClient.get(client) ?? [],
+            lastNotificationId: this.lastNotificationId,
+        });
         this.channelsByClient.delete(client);
         this._scheduleUpdateChannels();
     }
@@ -305,32 +316,34 @@ export class WebsocketWorker {
      * @param {Number} param0.startTs Timestamp of start of bus service sender.
      */
     _initializeConnection(client, { db, lastNotificationId, uid, websocketURL, startTs }) {
-        if (this.newestStartTs && this.newestStartTs > startTs) {
+        if (this.upgradeVersion) {
             this.sendToClient(client, "BUS:WORKER_STATE_UPDATED", this.state);
-            this.sendToClient(client, "BUS:INITIALIZED");
+            this.sendToClient(client, "BUS:WORKER_UPGRADE", this.upgradeVersion);
             return;
         }
-        this.newestStartTs = startTs;
-        this.websocketURL = websocketURL;
-        this.lastNotificationId ??= lastNotificationId;
-        const isCurrentUserKnown = uid !== undefined;
-        if (this.isWaitingForNewUID && isCurrentUserKnown) {
-            this.isWaitingForNewUID = false;
-            this.currentUID = uid;
-        }
-        this.currentDB ||= db;
-        if ((this.currentUID !== uid && isCurrentUserKnown) || (db && this.currentDB !== db)) {
-            this.currentUID = uid;
-            this.currentDB = db || this.currentDB;
-            if (this.websocket) {
-                this.websocket.close(WEBSOCKET_CLOSE_CODES.CLEAN);
+        const isStale = this.newestStartTs > startTs;
+        if (!isStale) {
+            this.newestStartTs = startTs;
+            this.websocketURL = websocketURL;
+            this.lastNotificationId ??= lastNotificationId;
+            const uidChanged =
+                uid !== undefined && this.currentUID !== null && this.currentUID !== uid;
+            const dbChanged = Boolean(db && this.currentDB && this.currentDB !== db);
+            if (uid !== undefined || dbChanged) {
+                this.currentUID = uid ?? null;
             }
-            this.channelsByClient.forEach((_, key) => this.channelsByClient.set(key, []));
+            if (db) {
+                this.currentDB = db;
+            }
+            if (uidChanged || dbChanged) {
+                this.websocket?.close(WEBSOCKET_CLOSE_CODES.CLEAN);
+                this.channelsByClient.forEach((_, key) => this.channelsByClient.set(key, []));
+            }
         }
         this.sendToClient(client, "BUS:WORKER_STATE_UPDATED", this.state);
         this.sendToClient(client, "BUS:INITIALIZED");
         if (!this.active) {
-            this.sendToClient(client, "BUS:OUTDATED", { unregisterMultiTab: true });
+            this.sendToClient(client, "BUS:OUTDATED");
         }
     }
 
@@ -347,10 +360,11 @@ export class WebsocketWorker {
      */
     _onWebsocketClose({ code, reason }) {
         clearInterval(this._connectionCheckInterval);
+        clearTimeout(this._connectionCheckPongTimeout);
         this._logDebug("_onWebsocketClose", code, reason);
         this._updateState(WORKER_STATE.DISCONNECTED);
         this.lastChannelSubscription = null;
-        this.firstSubscribeResolver = Promise.withResolvers();
+        this.isSubscribed = false;
         if (IMMEDIATE_RECONNECT_CLOSE_CODES.includes(code)) {
             this.connectRetryDelay = 0;
         }
@@ -370,7 +384,11 @@ export class WebsocketWorker {
             if (reason === "OUTDATED_VERSION") {
                 console.warn("Worker deactivated due to an outdated version.");
                 this.active = false;
-                this.broadcast("BUS:OUTDATED", { unregisterMultiTab: true });
+                this.broadcast("BUS:OUTDATED");
+            } else if (reason.startsWith("WORKER_UPGRADE:")) {
+                this.active = false;
+                this.upgradeVersion = reason.slice("WORKER_UPGRADE:".length);
+                this.broadcast("BUS:WORKER_UPGRADE", this.upgradeVersion);
             }
             // WebSocket was closed on purpose, do not try to reconnect.
             return;
@@ -379,7 +397,8 @@ export class WebsocketWorker {
         this.broadcast("BUS:RECONNECTING", { closeCode: code });
         this.isReconnecting = true;
         if (code === WEBSOCKET_CLOSE_CODES.SESSION_EXPIRED) {
-            this.isWaitingForNewUID = true;
+            // The next known uid is adopted, not seen as a user change.
+            this.currentUID = null;
         }
         this._retryConnectionWithDelay();
     }
@@ -399,6 +418,11 @@ export class WebsocketWorker {
      */
     _onWebsocketMessage(messageEv) {
         this._restartConnectionCheckInterval();
+        clearTimeout(this._connectionCheckPongTimeout);
+        if (typeof messageEv.data !== "string") {
+            this._logDebug("connection_check_pong");
+            return;
+        }
         const messages = JSON.parse(messageEv.data);
         this._logDebug("_onWebsocketMessage", messages);
         const newNotifications = [];
@@ -435,8 +459,8 @@ export class WebsocketWorker {
     }
 
     /**
-     * Triggered on websocket open. Send message that were waiting for
-     * the connection to open.
+     * Triggered on websocket open. Schedule the subscription of the new
+     * connection, which sends the queued messages.
      */
     _onWebsocketOpen() {
         this._logDebug("_onWebsocketOpen");
@@ -446,34 +470,43 @@ export class WebsocketWorker {
         this.connectRetryDelay = this.INITIAL_RECONNECT_DELAY;
         this.connectTimeout = null;
         this.isReconnecting = false;
-        this.firstSubscribeResolver.promise.then(() => {
-            if (!this.websocket) {
-                return;
-            }
-            this.messageWaitQueue.forEach((msg) => this.websocket.send(msg));
-            this.messageWaitQueue = [];
-        });
         this._restartConnectionCheckInterval();
     }
 
     /**
-     * Sends a custom application-level message to perform a connection check
-     * on the WebSocket.
-     *
-     * Browsers rely on the OS's TCP mechanism, which can take minutes or
-     * hours to detect a dead connection. Sending data triggers an immediate
-     * I/O operation, quickly revealing any network-level failure. This must be
-     * implemented at the application level because the browser WebSocket API
-     * does not expose the built-in ping/pong mechanism.
+     * Application-level ping/pong, as the browser does not expose the
+     * websocket one. A dead connection (e.g. after a network change) is
+     * otherwise only detected after the kernel retransmission timeout.
+     * If the server does not answer in time, reconnect.
      */
     _restartConnectionCheckInterval() {
         clearInterval(this._connectionCheckInterval);
         this._connectionCheckInterval = setInterval(() => {
             if (this.websocket?.readyState === WebSocket.OPEN) {
-                this.websocket.send(new Uint8Array([0x00]));
+                this.websocket.send(PING_PONG_MESSAGE);
                 this._logDebug("connection_checked");
+                clearTimeout(this._connectionCheckPongTimeout);
+                this._connectionCheckPongTimeout = setTimeout(
+                    () => this._onConnectionCheckTimeout(),
+                    this.CONNECTION_CHECK_PONG_TIMEOUT
+                );
             }
         }, this.CONNECTION_CHECK_DELAY);
+    }
+
+    /**
+     * The server did not answer the connection check: drop the socket without
+     * waiting for its closing handshake and reconnect.
+     */
+    _onConnectionCheckTimeout() {
+        this._logDebug("connection_check_timeout");
+        this._removeWebsocketListeners();
+        this.websocket?.close();
+        this.websocket = null;
+        this._onWebsocketClose({
+            code: WEBSOCKET_CLOSE_CODES.KEEP_ALIVE_TIMEOUT,
+            reason: "CONNECTION_CHECK_TIMEOUT",
+        });
     }
 
     /**
@@ -490,32 +523,33 @@ export class WebsocketWorker {
     }
 
     /**
-     * Send a message to the server through the websocket connection.
-     * If the websocket is not open, enqueue the message and send it
-     * upon the next reconnection.
+     * Send a message to the server through the websocket connection. Until
+     * the websocket is open and subscribed, enqueue the message: the first
+     * subscription of the next connection sends it. A subscription is never
+     * enqueued, as each new connection subscribes on open.
      *
      * @param {{event_name: string, data: any }} message Message to send to the server.
      */
     _sendToServer(message) {
         this._logDebug("_sendToServer", message);
-        const payload = JSON.stringify(message);
-        if (this.websocket?.readyState !== WebSocket.OPEN) {
-            if (message["event_name"] === "subscribe") {
-                this.messageWaitQueue = this.messageWaitQueue.filter(
-                    (msg) => JSON.parse(msg).event_name !== "subscribe"
-                );
-                this.messageWaitQueue.unshift(payload);
-            } else {
-                this.messageWaitQueue.push(payload);
+        const isOpen = this.websocket?.readyState === WebSocket.OPEN;
+        if (message["event_name"] === "subscribe") {
+            if (!isOpen) {
+                return;
             }
+            this.websocket.send(JSON.stringify(message));
+            this.isSubscribed = true;
+            for (const queuedMessage of this.messageWaitQueue) {
+                this.websocket.send(JSON.stringify(queuedMessage));
+            }
+            this.messageWaitQueue = [];
+        } else if (isOpen && this.isSubscribed) {
+            this.websocket.send(JSON.stringify(message));
         } else {
-            if (message["event_name"] === "subscribe") {
-                this.websocket.send(payload);
-            } else {
-                this.firstSubscribeResolver.promise.then(() => this.websocket.send(payload));
-            }
-            this._restartConnectionCheckInterval();
+            this.messageWaitQueue.push(message);
+            return;
         }
+        this._restartConnectionCheckInterval();
     }
 
     _removeWebsocketListeners() {
@@ -560,8 +594,11 @@ export class WebsocketWorker {
     _stop() {
         this._logDebug("_stop");
         clearTimeout(this.connectTimeout);
+        clearInterval(this._connectionCheckInterval);
+        clearTimeout(this._connectionCheckPongTimeout);
         this.connectRetryDelay = this.INITIAL_RECONNECT_DELAY;
         this.isReconnecting = false;
+        this.isSubscribed = false;
         this.lastChannelSubscription = null;
         const shouldBroadcastClose =
             this.websocket && this.websocket.readyState !== WebSocket.CLOSED;
@@ -580,6 +617,10 @@ export class WebsocketWorker {
     _debouncedUpdateChannels = debounce(() => {
         const { force, minId } = this.nextSubscribeData;
         this.nextSubscribeData = null;
+        if (this.websocket?.readyState !== WebSocket.OPEN) {
+            // The next connection subscribes on open.
+            return;
+        }
         const allTabsChannels = [
             ...new Set([].concat.apply([], [...this.channelsByClient.values()])),
         ].sort();
@@ -597,7 +638,6 @@ export class WebsocketWorker {
                     last: minId,
                 },
             });
-            this.firstSubscribeResolver.resolve();
         }
     }, WebsocketWorker.OUTGOING_BATCH_DELAY);
 
@@ -608,10 +648,15 @@ export class WebsocketWorker {
      *
      * @param {boolean} force If true, ensures a subscription event is sent even if the
      * channel list has not changed.
+     * @param {number} [fromId] Id from which the notifications of the new channels must be
+     * received. The lowest id of the batch is kept.
      */
-    _scheduleUpdateChannels({ force = false } = {}) {
+    _scheduleUpdateChannels({ force = false, fromId } = {}) {
         this.nextSubscribeData ??= { minId: this.lastNotificationId };
         this.nextSubscribeData.force ||= force;
+        if (fromId < this.nextSubscribeData.minId) {
+            this.nextSubscribeData.minId = fromId;
+        }
         this._debouncedUpdateChannels();
     }
 

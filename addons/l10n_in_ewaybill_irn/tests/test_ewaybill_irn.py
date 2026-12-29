@@ -1,6 +1,7 @@
 from freezegun import freeze_time
 from odoo.addons.l10n_in.tests.common import L10nInTestInvoicingCommon
 from odoo.tests import tagged
+from odoo.tools import BinaryBytes
 
 
 @tagged("post_install_l10n", "post_install", "-at_install")
@@ -35,25 +36,13 @@ class TestEwaybillJson(L10nInTestInvoicingCommon):
             'city': "Kutch",
             'zip': "370421",
         })
-        attachment_a = cls.env['ir.attachment'].create({
-            'name': 'einvoice_a.json',
-            'res_model': 'account.move',
-            'res_id': cls.invoice_a.id,
-            'raw': b'{"Irn": "1234567890"}',
-        })
-        attachment_b = cls.env['ir.attachment'].create({
-            'name': 'einvoice_b.json',
-            'res_model': 'account.move',
-            'res_id': cls.invoice_b.id,
-            'raw': b'{"Irn": "1234567890"}',
-        })
         cls.invoice_a.write({
             "l10n_in_edi_status": "sent",
-            "l10n_in_edi_attachment_id": attachment_a.id,
+            "l10n_in_edi_attachment_file": BinaryBytes(b'{"Irn": "1234567890"}', filename='einvoice_a.json'),
         })
         cls.invoice_b.write({
             "l10n_in_edi_status": "sent",
-            "l10n_in_edi_attachment_id": attachment_b.id,
+            "l10n_in_edi_attachment_file": BinaryBytes(b'{"Irn": "1234567890"}', filename='einvoice_b.json'),
         })
         cls.invoice_b.l10n_in_gst_treatment = 'overseas'
 
@@ -85,14 +74,6 @@ class TestEwaybillJson(L10nInTestInvoicingCommon):
                 'TransMode': '1',
                 'VehNo': 'GJ11AA1234',
                 'VehType': 'R',
-                'DispDtls': {
-                    'Addr1': 'Khodiyar Chowk',
-                    'Loc': 'Amreli',
-                    'Pin': 365220,
-                    'Stcd': '24',
-                    'Addr2': 'Sala Number 3',
-                    'Nm': 'Default Company'
-                }
             }
         )
         self.assertDictEqual(
@@ -103,19 +84,31 @@ class TestEwaybillJson(L10nInTestInvoicingCommon):
                 'TransMode': '1',
                 'VehNo': 'GJ11AA1234',
                 'VehType': 'R',
-                'DispDtls': {
-                    'Addr1': 'Khodiyar Chowk',
-                    'Loc': 'Amreli',
-                    'Pin': 365220,
-                    'Stcd': '24',
-                    'Addr2': 'Sala Number 3',
-                    'Nm': 'Default Company'
-                },
                 'ExpShipDtls': {
                     'Addr1': 'Post Box No. 1 Mundra',
                     'Loc': 'Kutch',
                     'Pin': 370421,
                     'Stcd': '24'
+                }
+            }
+        )
+
+        # Different Bill from and Dsipatch From
+        ewaybill_a.partner_ship_from_id = self.partner_b
+        self.assertDictEqual(
+            ewaybill_a._ewaybill_generate_irn_json(),
+            {
+                'Irn': '1234567890',
+                'Distance': '20',
+                'TransMode': '1',
+                'VehNo': 'GJ11AA1234',
+                'VehType': 'R',
+                'DispDtls': {
+                    'Addr1': 'Sangeet Samrat Naushad Ali Rd',
+                    'Loc': 'Mumbai',
+                    'Pin': 400052,
+                    'Stcd': '27',
+                    'Nm': 'partner_b'
                 }
             }
         )
@@ -126,6 +119,7 @@ class TestEwaybillJson(L10nInTestInvoicingCommon):
             'name': 'Atlas'
         })
         ewaybill_a.transporter_id = self.partner_b
+        ewaybill_a.partner_ship_from_id = self.env.company.partner_id
         self.assertDictEqual(
             ewaybill_a._ewaybill_generate_irn_json(),
             {
@@ -135,13 +129,5 @@ class TestEwaybillJson(L10nInTestInvoicingCommon):
                 'TransName': 'Atlas',
                 'VehNo': 'GJ11AA1234',
                 'VehType': 'R',
-                'DispDtls': {
-                    'Addr1': 'Khodiyar Chowk',
-                    'Loc': 'Amreli',
-                    'Pin': 365220,
-                    'Stcd': '24',
-                    'Addr2': 'Sala Number 3',
-                    'Nm': 'Default Company'
-                }
             }
         )

@@ -1,4 +1,5 @@
-import { Component, computed, onWillUpdateProps, proxy, t, useProps } from "@odoo/owl";
+import { Component, computed, onPatched, proxy, t, useOnChange, useProps } from "@odoo/owl";
+import { ActionSwiper } from "@web/core/action_swiper/action_swiper";
 import { _t } from "@web/core/l10n/translation";
 import { MAX_VALID_DATE, MIN_VALID_DATE, clampDate, isInRange, today } from "../l10n/dates";
 import { localization } from "../l10n/localization";
@@ -184,6 +185,7 @@ const PRECISION_LEVELS = new Map()
                 }
 
                 // Generate days of week labels
+                /** @type {(TranslatedString | null)[][]} */
                 const daysOfWeek = weeks[0].days.map((d) => [
                     d.range[0].weekdayShort,
                     d.range[0].weekdayLong,
@@ -274,6 +276,8 @@ const PRECISION_LEVELS = new Map()
 // Other constants
 const GRID_COUNT = 10;
 const GRID_MARGIN = 1;
+const SWIPE_THRESHOLD = 50; // px
+const SWIPE_FLICK_VELOCITY = 0.3; // px/ms
 
 const DAYS_PER_WEEK = 7;
 const WEEKS_PER_MONTH = 6;
@@ -307,7 +311,7 @@ export class DateTimePicker extends Component {
     props = useProps(dateTimePickerProps);
 
     static template = "web.DateTimePicker";
-    static components = { TimePicker };
+    static components = { ActionSwiper, TimePicker };
 
     values = computed(() =>
         ensureArray(this.props.value).map((value) => (value && !value.isValid ? null : value))
@@ -327,15 +331,27 @@ export class DateTimePicker extends Component {
         return minDate;
     });
     title = computed(() => this.activePrecisionLevel.getTitle(this.state.focusDate));
-    items = computed(() =>
-        this.activePrecisionLevel.getItems(this.state.focusDate, {
-            maxDate: this.maxDate(),
-            minDate: this.minDate(),
-            showWeekNumbers: this.props.showWeekNumbers ?? !this.props.range,
-            isDateValid: this.props.isDateValid,
-            dayCellClass: this.props.dayCellClass,
-        })
-    );
+    dateRange = computed(() => {
+        const minDate = this.minDate();
+        const maxDate = this.maxDate();
+        if (maxDate < minDate) {
+            throw new Error(`DateTimePicker error: given "maxDate" comes before "minDate".`);
+        }
+        return { minDate, maxDate };
+    });
+    items = computed(() => this.getItems(this.state.focusDate));
+    /** Dates focused by swiping, null when there is nothing to show (min/max date) */
+    swipeNeighbors = computed(() => {
+        const { focusDate } = this.state;
+        const { getTitle, step } = this.activePrecisionLevel;
+        const title = String(this.title());
+        // a date clamped by min/max date may still be on the current panel
+        const getNeighbor = (date) => (String(getTitle(date)) === title ? null : date);
+        return {
+            previous: getNeighbor(this.clamp(focusDate.minus(step))),
+            next: getNeighbor(this.clamp(focusDate.plus(step))),
+        };
+    });
     selectedRange = computed(() => {
         const values = this.values();
         const selectedRange = [...values];
@@ -348,6 +364,9 @@ export class DateTimePicker extends Component {
         }
         return selectedRange;
     });
+    allowedPrecisionLevels = computed(() =>
+        this.filterPrecisionLevels(this.props.minPrecision, this.props.maxPrecision)
+    );
 
     //-------------------------------------------------------------------------
     // Getters
@@ -359,8 +378,8 @@ export class DateTimePicker extends Component {
 
     get isLastPrecisionLevel() {
         return (
-            this.allowedPrecisionLevels.indexOf(this.state.precision) ===
-            this.allowedPrecisionLevels.length - 1
+            this.allowedPrecisionLevels().indexOf(this.state.precision) ===
+            this.allowedPrecisionLevels().length - 1
         );
     }
 
@@ -368,13 +387,30 @@ export class DateTimePicker extends Component {
         return ensureArray(this.title());
     }
 
+    /**
+     * Swiping left (right in RTL) goes to the next panel, and right to the
+     * previous one. The neighbor panels are rendered in the "next" and
+     * "previous" slots of the swiper.
+     */
+    get swiperProps() {
+        const { previous, next } = this.swipeNeighbors();
+        return {
+            onLeftSwipe: next ? { action: () => this.swipeTo(next), slotName: "next" } : undefined,
+            onRightSwipe: previous
+                ? { action: () => this.swipeTo(previous), slotName: "previous" }
+                : undefined,
+            animationType: "forwards",
+            renderSlotsOnSwipe: true,
+            swipeThreshold: SWIPE_THRESHOLD,
+            flickVelocity: SWIPE_FLICK_VELOCITY,
+        };
+    }
+
     //-------------------------------------------------------------------------
     // Lifecycle
     //-------------------------------------------------------------------------
 
     setup() {
-        /** @type {PrecisionLevel[]} */
-        this.allowedPrecisionLevels = [];
         this.shouldAdjustFocusDate = false;
 
         this.state = proxy({
@@ -388,37 +424,29 @@ export class DateTimePicker extends Component {
             precision: this.props.minPrecision,
         });
 
-        this.onPropsUpdated(this.props);
-        onWillUpdateProps((nextProps) => this.onPropsUpdated(nextProps));
+        useOnChange(
+            () => [
+                this.props.focusedDateIndex,
+                this.props.maxDate,
+                this.props.minDate,
+                this.props.range,
+                this.props.type,
+                this.props.value,
+            ],
+            () => this.onPropsUpdated()
+        );
+
+        onPatched(() => {
+            this.onNextPatch?.();
+            this.onNextPatch = null;
+        });
     }
 
-    /**
-     * @param {DateTimePickerProps} props
-     */
-    onPropsUpdated(props) {
-        /** @type {[NullableDateTime] | NullableDateRange} */
-        const values = ensureArray(props.value).map((value) =>
-            value && !value.isValid ? null : value
-        );
-        this.allowedPrecisionLevels = this.filterPrecisionLevels(
-            props.minPrecision,
-            props.maxPrecision
-        );
-
-        let maxDate = parseLimitDate(props.maxDate, MAX_VALID_DATE);
-        let minDate = parseLimitDate(props.minDate, MIN_VALID_DATE);
-        if (props.type === "date") {
-            maxDate = maxDate.endOf("day");
-            minDate = minDate.startOf("day");
-        }
-
-        if (maxDate < minDate) {
-            throw new Error(`DateTimePicker error: given "maxDate" comes before "minDate".`);
-        }
-
-        this.state.timeValues = this.getTimeValues(props, values);
-        this.shouldAdjustFocusDate = !props.range;
-        this.adjustFocus(values, props.focusedDateIndex, minDate, maxDate);
+    onPropsUpdated() {
+        const values = this.values();
+        this.state.timeValues = this.getTimeValues(values);
+        this.shouldAdjustFocusDate = !this.props.range;
+        this.adjustFocus(values, this.props.focusedDateIndex);
     }
 
     //-------------------------------------------------------------------------
@@ -441,6 +469,20 @@ export class DateTimePicker extends Component {
 
         this.shouldAdjustFocusDate = false;
         this.state.focusDate = this.clamp(dateToFocus.startOf("month"), minDate, maxDate);
+    }
+
+    /**
+     * @param {DateTime} focusDate
+     */
+    getItems(focusDate) {
+        const { minDate, maxDate } = this.dateRange();
+        return this.activePrecisionLevel.getItems(focusDate, {
+            maxDate,
+            minDate,
+            showWeekNumbers: this.props.showWeekNumbers ?? !this.props.range,
+            isDateValid: this.props.isDateValid,
+            dayCellClass: this.props.dayCellClass,
+        });
     }
 
     /**
@@ -498,10 +540,9 @@ export class DateTimePicker extends Component {
     }
 
     /**
-     * @param {DateTimePickerProps} props
      * @param {[NullableDateTime] | NullableDateRange} values
      */
-    getTimeValues(props, values) {
+    getTimeValues(values) {
         const timeValues = values.map(
             (val, index) =>
                 new Time({
@@ -514,20 +555,13 @@ export class DateTimePicker extends Component {
                 })
         );
 
-        if (props.range) {
+        if (this.props.range) {
             return timeValues;
         } else {
             const values = [];
-            values[props.focusedDateIndex] = timeValues[props.focusedDateIndex];
+            values[this.props.focusedDateIndex] = timeValues[this.props.focusedDateIndex];
             return values;
         }
-    }
-
-    /**
-     * @param {DateItem} item
-     */
-    isSelectedDate({ range }) {
-        return this.values().some((value) => isInRange(value, range));
     }
 
     /**
@@ -550,6 +584,16 @@ export class DateTimePicker extends Component {
         ev.preventDefault();
         const { step } = this.activePrecisionLevel;
         this.state.focusDate = this.clamp(this.state.focusDate.minus(step));
+    }
+
+    /**
+     * Resolves once the new panel is rendered, so that the swiper only moves
+     * back to its initial position at that point.
+     * @param {DateTime} focusDate
+     */
+    swipeTo(focusDate) {
+        this.state.focusDate = focusDate;
+        return new Promise((resolve) => (this.onNextPatch = resolve));
     }
 
     /**
@@ -594,10 +638,10 @@ export class DateTimePicker extends Component {
      * @param {DateTime} date
      */
     zoomIn(date) {
-        const index = this.allowedPrecisionLevels.indexOf(this.state.precision) - 1;
-        if (index in this.allowedPrecisionLevels) {
+        const index = this.allowedPrecisionLevels().indexOf(this.state.precision) - 1;
+        if (index in this.allowedPrecisionLevels()) {
             this.state.focusDate = this.clamp(date);
-            this.state.precision = this.allowedPrecisionLevels[index];
+            this.state.precision = this.allowedPrecisionLevels()[index];
             return true;
         }
         return false;
@@ -607,9 +651,9 @@ export class DateTimePicker extends Component {
      * Returns whether the zoom has occurred
      */
     zoomOut() {
-        const index = this.allowedPrecisionLevels.indexOf(this.state.precision) + 1;
-        if (index in this.allowedPrecisionLevels) {
-            this.state.precision = this.allowedPrecisionLevels[index];
+        const index = this.allowedPrecisionLevels().indexOf(this.state.precision) + 1;
+        if (index in this.allowedPrecisionLevels()) {
+            this.state.precision = this.allowedPrecisionLevels()[index];
             return true;
         }
         return false;

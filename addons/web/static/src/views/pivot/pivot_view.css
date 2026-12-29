@@ -1,0 +1,139 @@
+/* ------- Pivot renderer ------- */
+.o_pivot_renderer {
+    --PivotView-gutter: 1rem;
+    --PivotView-background-color: var(--background-color, var(--o-webclient-background-color));
+
+    .o_pivot,
+    .o_pivot_buttons {
+        margin-inline: var(--PivotView-gutter);
+    }
+
+    @media screen and (min-width: 768px) {
+        /* Its scrolling container is the renderer next to a search panel, the view content otherwise */
+        .o_pivot_content {
+            width: max-content;
+            min-width: 100%;
+        }
+
+        .o_pivot_buttons_wrapper {
+            position: sticky;
+            top: 0;
+            z-index: 3;
+            background-color: var(--PivotView-background-color);
+        }
+
+        .o_pivot_buttons {
+            position: sticky;
+            left: var(--PivotView-gutter);
+        }
+    }
+}
+
+.o_pivot table {
+    width: var(--PivotView-width, auto);
+    /* Collapsed borders stay in place instead of following the sticky headers */
+    border-collapse: separate;
+    border-spacing: 0;
+
+    th, td {
+        border-right-width: var(--o-bs-border-width);
+    }
+
+    .o_pivot_header_cell_empty {
+        background-color: var(--PivotView-background-color);
+    }
+
+    @media screen and (min-width: 768px) {
+        > thead {
+            position: sticky;
+            top: var(--PivotView-buttons-height);
+            z-index: 2;
+        }
+
+        > thead > tr:first-child > th:first-child,
+        > tbody > tr > th {
+            position: sticky;
+            left: var(--PivotView-gutter);
+            z-index: 1;
+
+            /* Hide the cells scrolling in the left margin */
+            &::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                bottom: calc(-1 * var(--o-bs-border-width));
+                right: 100%;
+                width: var(--PivotView-gutter);
+                background-color: var(--PivotView-background-color);
+            }
+        }
+
+        > tbody > tr > th::before {
+            margin-right: var(--o-bs-border-width);
+        }
+
+        > thead .o_pivot_header_cell_content {
+            position: sticky;
+            left: calc(
+                var(--PivotView-gutter) + var(--PivotView-row-headers-width) +
+                    var(--o-bs-table-cell-padding-x-sm)
+            );
+        }
+    }
+
+    /* Inform the user that he may click on a cell to be redirected to a list view of the */
+    /* items corresponding to the clicked cell */
+    &.o_enable_linking .o_pivot_cell_value:not(.o_empty) {
+        color: var(--o-bs-body-color);
+
+        &:hover {
+            color: var(--o-main-link-color);
+        }
+    }
+
+    .o_pivot_measure_row,
+    .o_pivot_origin_row,
+    .o_pivot_header_cell_closed,
+    .o_pivot_header_cell_opened {
+        &:hover {
+            background-image: linear-gradient(var(--PivotView__cell-bg--hover, var(--gray-200)) 0 0);
+        }
+    }
+
+    .o_pivot_header_cell_closed,
+    .o_pivot_header_cell_opened {
+        color: var(--o-bs-body-color);
+
+        &:hover {
+            color: var(--o-bs-headings-color);
+        }
+    }
+
+    .o_pivot_cell_value.o_cell_hover {
+        background-color: var(--o-bs-table-hover-bg);
+    }
+
+    .o_pivot_cell_value {
+        /*rtl:ignore*/
+        text-align: right !important;
+        /*rtl:ignore*/
+        direction: ltr;
+    }
+}
+
+.o_pivot_view {
+    .o_cp_bottom_left {
+        display: block;
+    }
+
+    @media print {
+        .bg-100, .text-bg-100 {
+            --background-color: transparent;
+        }
+    }
+}
+
+/* ------- Sample mode ------- */
+.o_pivot_view .o_view_sample_data {
+    overflow: hidden !important;
+}

@@ -36,6 +36,7 @@ class SlideChannel(models.Model):
     _website_track_field = 'slide_channel_id'
     _order = 'sequence, id'
     _partner_unfollow_enabled = True
+    _add_seo_rels = True
 
     _CUSTOMER_HEADERS_LIMIT_COUNT = 0  # never use X-Msg-To headers
 
@@ -198,7 +199,7 @@ class SlideChannel(models.Model):
     prerequisite_channel_ids = fields.Many2many(
         'slide.channel', 'slide_channel_prerequisite_slide_channel_rel', 'channel_id', 'prerequisite_channel_id',
         string='Prerequisites', help='Prerequisite courses to complete before accessing this one.',
-        domain="[('id', '!=', id), ('visibility', '=', visibility), ('website_published', '=', website_published)]")
+        ui_domain="[('id', '!=', id), ('visibility', '=', visibility), ('website_published', '=', website_published)]")
     prerequisite_of_channel_ids = fields.Many2many(
         'slide.channel', 'slide_channel_prerequisite_slide_channel_rel', 'prerequisite_channel_id', 'channel_id',
         string='Prerequisite Of', help='Courses that have this course as prerequisite.')
@@ -509,7 +510,7 @@ class SlideChannel(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             # Ensure creator is member of its channel it is easier for them to manage it (unless it is odoobot)
-            if not vals.get('channel_partner_ids') and not self.env.is_superuser():
+            if not vals.get('channel_partner_ids') and not self.env.su:
                 vals['channel_partner_ids'] = [(0, 0, {
                     'partner_id': self.env.user.partner_id.id
                 })]
@@ -1123,16 +1124,16 @@ class SlideChannel(models.Model):
         description = self.description_short and text_from_html(self.description_short, True)
         if not description and self.description:
             description = text_from_html(self.description, True)
+        course_url = self._get_localized_absolute_url()
         vals = {
             '@type': 'Course',
-            '@id': f'{self.website_absolute_url}/#course',
+            '@id': f'{course_url}/#course',
             'name': self.name,
             'provider': {'@id': f'{base_url}/#organization'},
+            'url': course_url,
         }
         if description:
             vals['description'] = description
-        if self.website_url:
-            vals['url'] = f'{base_url}{self.website_url}'
         if image_url := self.env['website'].image_url(self, 'image_1024'):
             vals['image'] = f'{base_url}{image_url}'
         return vals

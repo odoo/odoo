@@ -1,4 +1,4 @@
-import { openChannelInvitationDialog } from "../common/channel_invitation";
+import { openChannelInvitationDialog } from "@mail/discuss/core/common/channel_invitation";
 import {
     MENU_TABS,
     MessagingMenu,
@@ -55,13 +55,12 @@ const messagingMenuPatch = {
                                       id: "new_chat",
                                       icon: "add",
                                       text: _t("Chat"),
-                                      onClick: () => openChannelInvitationDialog(this.store.env),
+                                      onClick: () => openChannelInvitationDialog(this.store.dialog),
                                   },
                               ]
                             : [],
                 };
             },
-            eager: true,
         });
         this.channelTab = fields.One("MessagingMenuTab", {
             compute() {
@@ -94,23 +93,19 @@ const messagingMenuPatch = {
                         },
                     ],
                     actions:
-                        this.store.self_user?.share === false
+                        this.store.action && this.store.self_user?.share === false
                             ? [
                                   {
                                       id: "new_channel",
                                       text: _t("Channel"),
                                       icon: "add",
                                       title: _t("New channel"),
-                                      onClick: () =>
-                                          this.store.env.services.action.doAction(
-                                              "mail.discuss_channel_action"
-                                          ),
+                                      onClick: () => this.openChannels(),
                                   },
                               ]
                             : [],
                 };
             },
-            eager: true,
         });
         this.meetingTab = fields.One("MessagingMenuTab", {
             compute() {
@@ -177,21 +172,15 @@ const messagingMenuPatch = {
                             : [],
                 };
             },
-            eager: true,
         });
     },
-    /** @override */
-    _computeGlobalCounter() {
-        let counter = super._computeGlobalCounter();
-        // Discuss channel model can be missing when initializing the store (dummy store).
-        if (this.notificationTab && this["discuss.channel"]) {
-            // Needactions are counted in the notification tab, but we discard them for channels
-            // so that there is only +1 per channel.
-            counter -= this["discuss.channel"].records
-                .values()
-                .reduce((acc, channel) => acc + channel.message_needaction_counter, 0);
-        }
-        return counter;
+    async openChannels() {
+        const action = await this.store.action.loadAction("mail.discuss_channel_action");
+        this.store.action.doAction({
+            ...action,
+            context: { ...action.context, dialog_size: "extra-large" },
+            target: "new",
+        });
     },
     /** @override */
     get odooBotNotificationsTab() {
@@ -199,9 +188,7 @@ const messagingMenuPatch = {
     },
     /** @override */
     notificationMatchesExtra(message) {
-        return (
-            super.notificationMatchesExtra(message) && message.thread?.model !== "discuss.channel"
-        );
+        return super.notificationMatchesExtra(message) && !message.thread?.channel;
     },
 };
 patch(MessagingMenu.prototype, messagingMenuPatch);

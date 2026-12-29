@@ -6,12 +6,14 @@ from contextlib import contextmanager
 
 from functools import partial
 from collections import defaultdict
+from unittest.mock import patch
 
 from lxml import etree
 from lxml.builder import E
 from psycopg2 import IntegrityError
 from psycopg2.extras import Json
 
+from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import common, tagged
 from odoo.addons.base.tests.common import TransactionCaseWithUserDemo
@@ -21,7 +23,7 @@ from odoo.addons.base.models import ir_ui_view
 _logger = logging.getLogger(__name__)
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class ViewXMLID(common.TransactionCase):
     def test_model_data_id(self):
         """ Check whether views know their xmlid record. """
@@ -32,9 +34,10 @@ class ViewXMLID(common.TransactionCase):
 
 
 class ViewCase(TransactionCaseWithUserDemo):
-    def setUp(self):
-        super(ViewCase, self).setUp()
-        self.View = self.env['ir.ui.view']
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.View = cls.env['ir.ui.view']
 
     def assertValid(self, arch, name='valid view', inherit_id=False, model='ir.ui.view'):
         return self.View.create({
@@ -75,7 +78,7 @@ class ViewCase(TransactionCaseWithUserDemo):
             self.assertIn(expected_message, message)
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestNodeLocator(common.TransactionCase):
     """
     The node locator returns None when it can not find a node, and the first
@@ -172,7 +175,7 @@ class TestNodeLocator(common.TransactionCase):
         self.assertIsNone(node)
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestViewInheritance(ViewCase):
     def arch_for(self, name, view_type='form', parent=None):
         """ Generates a trivial view of the specified ``view_type``.
@@ -437,7 +440,7 @@ class TestViewInheritance(ViewCase):
             ],
         )
 
-        self.assertEqual(child_primary_no_arch.invalid_locators, False)
+        self.assertEqual(child_primary_no_arch.invalid_locators, [])
 
     def test_invalid_locators_with_valid_xpath(self):
         """ Check ir.ui.view's invalid_locators field is computed correctly."""
@@ -536,7 +539,7 @@ class TestViewInheritance(ViewCase):
         # Assert that accessing invalid_locators does not cause database writes.
         actual_queries = []
         with contextmanager(lambda: self._patchExecute(actual_queries))():
-            self.assertEqual(child_applied.invalid_locators, False)
+            self.assertEqual(child_applied.invalid_locators, [])
         self.assertTrue(len(actual_queries) > 0)
 
         re_sql_update = re.compile(r'\bupdate\b', re.IGNORECASE)
@@ -545,7 +548,7 @@ class TestViewInheritance(ViewCase):
         self.assertEqual(child_view.invalid_locators, [{'tag': 'xpath', 'attrib': {'expr': "//div[hasclass('parasite')]", 'position': 'inside'}, 'sourceline': 8}])
         self.assertEqual(child_view2.invalid_locators, [{'tag': 'field', 'attrib': {'name': 'user_id', 'position': 'after'}, 'sourceline': 5}])
         self.assertEqual(child_view3.invalid_locators, [{'tag': 'xpath', 'attrib': {'expr': "//div[hasclass('parasite')]", 'position': 'inside'}, 'sourceline': 2}])
-        self.assertEqual(child_view4.invalid_locators, False)
+        self.assertEqual(child_view4.invalid_locators, [])
 
     def test_nested_move_invalid_locator(self):
         """ Check ir.ui.view's invalid_locators field is computed correctly."""
@@ -574,7 +577,7 @@ class TestViewInheritance(ViewCase):
             </data>
             """,
         })
-        self.assertEqual(child_view.invalid_locators, False)
+        self.assertEqual(child_view.invalid_locators, [])
 
         child_view.arch = """
             <data>
@@ -623,7 +626,7 @@ class TestViewInheritance(ViewCase):
         self.assertEqual(not_broken.invalid_locators, [{"broken_hierarchy": True}])
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestApplyInheritanceSpecs(ViewCase):
     """ Applies a sequence of inheritance specification nodes to a base
     architecture. IO state parameters (cr, uid, model, context) are used for
@@ -809,7 +812,7 @@ class TestApplyInheritanceSpecs(ViewCase):
             self.View.apply_inheritance_specs(self.base_arch, spec)
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestApplyInheritanceWrapSpecs(ViewCase):
     def setUp(self):
         super(TestApplyInheritanceWrapSpecs, self).setUp()
@@ -832,7 +835,7 @@ class TestApplyInheritanceWrapSpecs(ViewCase):
         )
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestApplyInheritanceMoveSpecs(ViewCase):
     def setUp(self):
         super(TestApplyInheritanceMoveSpecs, self).setUp()
@@ -1035,7 +1038,7 @@ class TestApplyInheritanceMoveSpecs(ViewCase):
         )
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestNoModel(ViewCase):
     def test_create_view_nomodel(self):
         view = self.View.create({
@@ -1087,11 +1090,12 @@ class TestNoModel(ViewCase):
         self.assertEqual(view.arch, ARCH % TEXT_FR)
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestTemplating(ViewCase):
-    def setUp(self):
-        super(TestTemplating, self).setUp()
-        self.patch(self.registry, 'ready', True)
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.classPatch(cls.registry, 'ready', True)
 
     def test_branding_t0(self):
         view1 = self.View.create({
@@ -2259,6 +2263,30 @@ class TestViews(ViewCase):
 
                 self.assertXMLEqual(view[field], original_value)
 
+    def test_xml_editor_creates_view_with_model_id(self):
+        """Check that a new view is validated against the model picked in the form."""
+        view = self.View.create({
+            'name': 'new_model_id_view',
+            'type': 'list',
+            'model_id': self.env['ir.model']._get_id('res.partner.category'),
+            'arch_base': '<list><field name="name"/></list>',
+        })
+        self.assertEqual(view.model, 'res.partner.category')
+
+    def test_xml_editor_changes_model_id_and_arch(self):
+        """Check that changing a view's model and architecture at once uses the new model."""
+        view = self.View.create({
+            'name': 'edited_model_id_view',
+            'type': 'list',
+            'model': 'res.partner.category',
+            'arch_base': '<list><field name="name"/></list>',
+        })
+        view.write({
+            'model_id': self.env['ir.model']._get_id('res.users'),
+            'arch_base': '<list><field name="login"/></list>',
+        })
+        self.assertEqual(view.model, 'res.users')
+
     def test_context_in_view(self):
         arch = """
             <form string="View">
@@ -2668,6 +2696,73 @@ class TestViews(ViewCase):
             '''Invalid domain of <filter name="draft">: “['name', '=', 'dummy']”''',
         )
 
+    def test_date_in_filter(self):
+        arch = """
+            <search string="Search">
+                <field name="name"/>
+                <filter string="Dummy" name="dummy" %s/>
+            </search>
+        """
+        self.assertValid(arch % 'date="create_date" end_date="write_date"')
+        self.assertInvalid(
+            arch % 'end_date="write_date"',
+            'Attribute "end_date" requires a "date" attribute',
+        )
+        self.assertInvalid(
+            arch % 'date="invalid_field"',
+            'Field "invalid_field" does not exist in model "ir.ui.view"',
+        )
+        self.assertInvalid(
+            arch % 'date="name"',
+            'Field "name" in attribute "date" must be a date or datetime field',
+        )
+        self.assertInvalid(
+            arch % 'date="create_date" end_date="invalid_field"',
+            'Field "invalid_field" does not exist in model "ir.ui.view"',
+        )
+        self.assertInvalid(
+            arch % 'date="create_date" end_date="name"',
+            'Field "name" in attribute "end_date" must be a date or datetime field',
+        )
+        # a filter cannot be applied on a field that cannot be searched
+        self.assertInvalid(
+            arch % 'date="create_date" end_date="rate_date"',
+            'Unsearchable field "rate_date" in attribute "end_date"',
+            model='res.currency',
+        )
+
+    def test_date_in_filter_groups_behavior(self):
+        self.patch(self.env.registry['res.partner']._fields['write_date'], 'groups', 'base.group_system')
+        view = self.View.create({
+            'name': 'foo',
+            'model': 'res.partner',
+            'arch': """
+                <search>
+                    <field name="name"/>
+                    <filter name="creation" string="Creation" date="create_date"/>
+                    <filter name="modification" string="Modification" date="write_date"/>
+                    <filter name="period" string="Period" date="create_date" end_date="write_date"/>
+                </search>
+            """,
+        })
+        user_demo = self.user_demo
+        # Make sure demo doesn't have the base.group_system
+        self.assertFalse(user_demo.has_group('base.group_system'))
+        arch = self.env['res.partner'].with_user(user_demo).get_view(view_id=view.id)['arch']
+        tree = etree.fromstring(arch)
+        self.assertTrue(tree.xpath('//filter[@name="creation"]'))
+        self.assertFalse(tree.xpath('//filter[@name="modification"]'))
+        self.assertFalse(tree.xpath('//filter[@name="period"]'))
+
+        user_admin = self.env.ref('base.user_admin')
+        # Make sure admin has the base.group_system
+        self.assertTrue(user_admin.has_group('base.group_system'))
+        arch = self.env['res.partner'].with_user(user_admin).get_view(view_id=view.id)['arch']
+        tree = etree.fromstring(arch)
+        self.assertTrue(tree.xpath('//filter[@name="creation"]'))
+        self.assertTrue(tree.xpath('//filter[@name="modification"]'))
+        self.assertTrue(tree.xpath('//filter[@name="period"]'))
+
     def test_searchpanel(self):
         arch = """
             <search>
@@ -2779,6 +2874,37 @@ class TestViews(ViewCase):
         self.assertTrue(tree.xpath('//field[@name="company_id"]'))
         self.assertTrue(tree.xpath('//div[@id="foo"]'))
         self.assertTrue(tree.xpath('//div[@id="bar"]'))
+
+    def test_pivot_decoration_validation(self):
+        self.assertValid("""
+            <pivot string="View">
+                <field name="priority" type="measure" decoration-danger="priority &lt; 0" decoration-success="priority &gt;= 16"/>
+            </pivot>
+        """)
+        self.assertInvalid(
+            """
+            <pivot string="View">
+                <field name="priority" type="measure" decoration-danger="name == 'foo'"/>
+            </pivot>
+            """,
+            """Decoration decoration-danger=“name == 'foo'” on field “priority” can only reference the field itself, found: name""",
+        )
+        self.assertInvalid(
+            """
+            <pivot string="View">
+                <field name="priority" type="measure" decoration-danger="priority &lt; 0 and unknown_name"/>
+            </pivot>
+            """,
+            """Decoration decoration-danger=“priority < 0 and unknown_name” on field “priority” can only reference the field itself, found: unknown_name""",
+        )
+        self.assertInvalid(
+            """
+            <pivot string="View">
+                <field name="priority" type="row" decoration-danger="priority &lt; 0"/>
+            </pivot>
+            """,
+            """Decoration decoration-danger=“priority < 0” on field “priority” is only supported on measures (type=“measure”)""",
+        )
 
     def test_attrs_groups_validation(self):
         def validate(arch, valid=False, parent=False, field='name', model='ir.ui.view'):
@@ -3321,6 +3447,20 @@ class TestViews(ViewCase):
         self.assertInvalid('<form><button special="dummy"/></form>', "Invalid special 'dummy' in button")
         self.assertInvalid(arch % 'base.partner_root', "base.partner_root is of type res.partner, expected a subclass of ir.actions.actions")
 
+    def test_button_api_model(self):
+        # buttons always pass record ids as first argument, so they can't call
+        # @api.model methods (their first argument would be the ids)
+        self.assertInvalid(
+            '<list><field name="name"/><header><button name="name_create" type="object" args="[\'\']" display="always"/></header></list>',
+            "name_create on res.partner is decorated with @api.model and cannot be called from a button",
+            model='res.partner',
+        )
+        self.assertInvalid(
+            '<help><button name="name_create" type="object" args="[\'\']"/></help>',
+            "name_create on res.partner is decorated with @api.model and cannot be called from a button",
+            model='res.partner',
+        )
+
     def test_tree(self):
         arch = """
             <list>
@@ -3792,6 +3932,114 @@ Forbidden use of `__comp__` in arch."""
             })
         self.assertIn("Element '<e4>' cannot be located in parent view", str(catcher.exception.args[0]))
 
+    def test_check_primary_skip_unloaded_siblings_during_base_update(self):
+        """ During `-u base`, a sibling primary view of a module that is not
+        loaded yet must not be checked when a base view of its tree is updated.
+        """
+        # P: primary, E: extension
+        #
+        #       P1
+        #      /  \
+        #    E1    E2
+        #            \
+        #             P2
+        #
+        # P1 belongs to base, E1, E2 and P2 to a module that is not loaded yet.
+        # P2 targets <e1/>, added by E1, which is left out while base loads.
+        p1 = self.View.create({
+            'name': 'test_view_p1',
+            'type': 'qweb',
+            'arch_db': '<div><p1/></div>',
+        })
+        e1 = self.View.create({
+            'name': 'test_view_e1',
+            'mode': 'extension',
+            'inherit_id': p1.id,
+            'arch_db': '<div position="inside"><e1/></div>',
+        })
+        e2 = self.View.create({
+            'name': 'test_view_e2',
+            'mode': 'extension',
+            'inherit_id': p1.id,
+            'arch_db': '<div position="inside"><e2/></div>',
+        })
+        p2 = self.View.create({
+            'name': 'test_view_p2',
+            'mode': 'primary',
+            'inherit_id': e2.id,
+            'arch_db': '<e1 position="replace"><p2/></e1>',
+        })
+        self.env['ir.model.data'].create([{
+            'module': module,
+            'name': view.name,
+            'model': 'ir.ui.view',
+            'res_id': view.id,
+        } for module, view in [
+            ('base', p1),
+            ('test_not_loaded_yet', e1),
+            ('test_not_loaded_yet', e2),
+            ('test_not_loaded_yet', p2),
+        ]])
+
+        # simulate the registry state while base is being updated: no module is fully loaded yet
+        with (
+            patch.object(self.registry, 'ready', False),
+            patch.object(self.registry, '_init_modules', set()),
+            patch.object(self.registry, 'loaded_xmlids', set(), create=True),
+        ):
+            # base rewrites its own view from the XML file, which triggers the check of P2
+            p1.with_context(install_module='base').arch_db = '<div><p1/></div>'
+
+        # once all modules are loaded, P2 is valid
+        self.assertEqual(p2.get_combined_arch(), '<div><p1/><p2/><e2/></div>')
+
+    def test_check_primary_skip_not_yet_updated_siblings_of_installing_module(self):
+        """ During the update of a module, a sibling primary view of that same
+        module which has not been reloaded yet must not be checked when a view
+        of its tree is updated: its arch is still the old one.
+        """
+        # P: primary
+        #
+        #       P1
+        #        \
+        #         P2
+        #
+        # P1 and P2 belong to the module being updated. The new version of P1
+        # removes <old/>, the new version of P2 (loaded after P1) targets <new/>.
+        p1 = self.View.create({
+            'name': 'test_view_p1',
+            'type': 'qweb',
+            'arch_db': '<div><old/></div>',
+        })
+        p2 = self.View.create({
+            'name': 'test_view_p2',
+            'mode': 'primary',
+            'inherit_id': p1.id,
+            'arch_db': '<old position="replace"><p2/></old>',
+        })
+        self.env['ir.model.data'].create([{
+            'module': 'test_being_updated',
+            'name': view.name,
+            'model': 'ir.ui.view',
+            'res_id': view.id,
+        } for view in (p1, p2)])
+
+        # simulate the registry state while test_being_updated is being updated
+        with (
+            patch.object(self.registry, 'ready', False),
+            patch.object(self.registry, '_init_modules', {'base'}),
+            patch.object(self.registry, 'loaded_xmlids', set(), create=True),
+        ):
+            # P1 is reloaded first, P2 still has its old arch and must be skipped
+            p1.with_context(install_module='test_being_updated').arch_db = '<div><new/></div>'
+            self.registry.loaded_xmlids.add('test_being_updated.test_view_p1')
+
+            # P2 is reloaded afterwards with an arch matching the new P1
+            p2.with_context(install_module='test_being_updated').arch_db = '<new position="replace"><p2/></new>'
+            self.registry.loaded_xmlids.add('test_being_updated.test_view_p2')
+
+        self.assertEqual(p2.get_combined_arch(), '<div><p2/></div>')
+
 
 @tagged('post_install', '-at_install')
 class TestDebugger(common.TransactionCase):
@@ -3801,7 +4049,7 @@ class TestDebugger(common.TransactionCase):
         self.assertEqual([v.xml_id for v in views_with_t_debug], [])
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestViewTranslations(common.TransactionCase):
     # these tests are essentially the same as in test_translate.py, but they use
     # the computed field 'arch' instead of the translated field 'arch_db'
@@ -3967,7 +4215,200 @@ class TestViewTranslations(common.TransactionCase):
             view.write({'mode': 'extension'})
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+class TestBannerViews(ViewCase):
+
+    def _create_view(self, arch, model='res.partner'):
+        return self.View.create({'name': 'test view', 'model': model, 'arch': arch})
+
+    def test_banner_view(self):
+        banner_view = self._create_view("""
+            <banner data_method="name_search">
+                <p>Everyone</p>
+                <p groups="base.group_system">Admins only</p>
+            </banner>
+        """)
+        self.assertEqual(banner_view.type, 'banner')
+        list_view = self._create_view(f'<list banner_id="{banner_view.id}"><field name="name"/></list>')
+        arch = etree.fromstring(self.env['res.partner'].get_view(list_view.id)['arch'])
+        self.assertEqual(arch.find('banner').get('data_method'), 'name_search')
+        self.assertEqual([p.text for p in arch.find('banner')], ['Everyone', 'Admins only'])
+        arch = etree.fromstring(self.env['res.partner'].with_user(self.user_demo).get_view(list_view.id)['arch'])
+        self.assertEqual([p.text for p in arch.find('banner')], ['Everyone'])
+
+    def test_banner_view_invalid_data_method(self):
+        self.assertInvalid(
+            '<banner data_method="write"><p>Hello</p></banner>',
+            "Attribute data_method of banner views must be the name of a public @api.model method of res.partner (write)",
+            model='res.partner',
+        )
+
+    def test_banner_id_invalid(self):
+        form_view = self._create_view('<form><field name="name"/></form>')
+        self.assertInvalid(
+            f'<list banner_id="{form_view.id}"><field name="name"/></list>',
+            "Attribute banner_id must reference a banner view on model res.partner",
+            model='res.partner',
+        )
+
+
+class TestHelpViews(ViewCase):
+
+    def _create_view(self, arch, model='res.partner'):
+        return self.View.create({'name': 'test view', 'model': model, 'arch': arch})
+
+    def test_help_view_type(self):
+        help_view = self._create_view('<help><p>No partner yet</p><t t-out="action_help"/></help>')
+        self.assertEqual(help_view.type, 'help')
+
+    def test_help_id_inlined(self):
+        help_view = self._create_view('<help><p>No partner yet</p><t t-out="action_help"/></help>')
+        list_view = self._create_view(f'<list help_id="{help_view.id}"><field name="name"/></list>')
+        arch = etree.fromstring(self.env['res.partner'].get_view(list_view.id)['arch'])
+        help_nodes = arch.findall('help')
+        self.assertEqual(len(help_nodes), 1)
+        self.assertEqual(help_nodes[0].find('p').text, 'No partner yet')
+        self.assertEqual(help_nodes[0].find('t').get('t-out'), 'action_help')
+
+    def test_help_id_groups(self):
+        help_view = self._create_view("""
+            <help>
+                <p>Everyone</p>
+                <p groups="base.group_system">Admins only</p>
+            </help>
+        """)
+        list_view = self._create_view(f'<list help_id="{help_view.id}"><field name="name"/></list>')
+
+        arch = etree.fromstring(self.env['res.partner'].get_view(list_view.id)['arch'])
+        self.assertEqual([p.text for p in arch.find('help')], ['Everyone', 'Admins only'])
+
+        arch = etree.fromstring(self.env['res.partner'].with_user(self.user_demo).get_view(list_view.id)['arch'])
+        self.assertEqual([p.text for p in arch.find('help')], ['Everyone'])
+
+    def test_help_id_t_groups_text(self):
+        # the text of <t groups> nodes is kept when they are unwrapped
+        help_view = self._create_view("""
+            <help>
+                <p>Hello <t groups="base.group_system">admin, <b>welcome</b> back</t>!</p>
+                <p>Hello <t groups="base.group_system">admin</t>!</p>
+                <p><t groups="base.group_system">Admins only</t></p>
+            </help>
+        """)
+        list_view = self._create_view(f'<list help_id="{help_view.id}"><field name="name"/></list>')
+
+        arch = etree.fromstring(self.env['res.partner'].get_view(list_view.id)['arch'])
+        self.assertEqual(
+            [''.join(p.itertext()) for p in arch.find('help')],
+            ['Hello admin, welcome back!', 'Hello admin!', 'Admins only'],
+        )
+
+        arch = etree.fromstring(self.env['res.partner'].with_user(self.user_demo).get_view(list_view.id)['arch'])
+        self.assertEqual([''.join(p.itertext()) for p in arch.find('help')], ['Hello !', 'Hello !', ''])
+
+    def test_help_view_data(self):
+        # help views are qweb-based, and may use the values returned by their data_method
+        help_view = self._create_view("""
+            <help data_method="name_search">
+                <p>Threshold: <b t-out="data.threshold"/></p>
+                <p t-if="data.get('more')" invisible="not data.get('more')">More</p>
+            </help>
+        """)
+        list_view = self._create_view(f'<list help_id="{help_view.id}"><field name="name"/></list>')
+        arch = etree.fromstring(self.env['res.partner'].get_view(list_view.id)['arch'])
+        self.assertEqual(arch.find('help').get('data_method'), 'name_search')
+        self.assertEqual(arch.find('help/p/b').get('t-out'), 'data.threshold')
+        # but not other views
+        with self.assertRaises(ValidationError), mute_logger('odoo.addons.base.models.ir_ui_view'):
+            self._create_view('<list><field name="name" t-out="data.threshold"/></list>')
+        with self.assertRaises(ValidationError), mute_logger('odoo.addons.base.models.ir_ui_view'):
+            self._create_view('<list><field name="name" invisible="data"/></list>')
+
+    def test_help_view_invalid_data_method(self):
+        # the data_method must be a public @api.model method
+        for method in ('not_a_method', '_get_view', 'write'):
+            with self.subTest(method=method):
+                self.assertInvalid(
+                    f'<help data_method="{method}"><p>No partner yet</p></help>',
+                    f"Attribute data_method of help views must be the name of a public @api.model method of res.partner ({method})",
+                    model='res.partner',
+                )
+
+    def test_help_id_shared_by_view_types(self):
+        help_view = self._create_view('<help><p>No partner yet</p></help>')
+        list_view = self._create_view(f'<list help_id="{help_view.id}"><field name="name"/></list>')
+        kanban_view = self._create_view(f"""
+            <kanban help_id="{help_view.id}">
+                <templates><t t-name="card"><field name="name"/></t></templates>
+            </kanban>
+        """)
+        for view in (list_view, kanban_view):
+            arch = etree.fromstring(self.env['res.partner'].get_view(view.id)['arch'])
+            self.assertEqual(arch.find('help').find('p').text, 'No partner yet')
+
+    def test_help_id_invalid(self):
+        form_view = self._create_view('<form><field name="name"/></form>')
+        self.assertInvalid(
+            f'<list help_id="{form_view.id}"><field name="name"/></list>',
+            "Attribute help_id must reference a help view on model res.partner",
+            model='res.partner',
+        )
+        other_model_help_view = self._create_view('<help><p>No user</p></help>', model='res.users')
+        self.assertInvalid(
+            f'<list help_id="{other_model_help_view.id}"><field name="name"/></list>',
+            "Attribute help_id must reference a help view on model res.partner",
+            model='res.partner',
+        )
+
+    def test_help_buttons(self):
+        # buttons are validated as in any other view
+        self.assertInvalid(
+            '<help><button name="does_not_exist" type="object"/></help>',
+            "does_not_exist is not a valid action on res.partner",
+            model='res.partner',
+        )
+        # methods with parameters can be called if the button provides them
+        self.assertWarning(
+            '<help><button name="write" type="object"/></help>',
+            "write on res.partner has parameters and cannot be called from a button",
+            model='res.partner',
+        )
+        with self.assertNoLogs('odoo.addons.base.models.ir_ui_view', level='WARNING'):
+            self._create_view('<help><button name="write" type="object" args="[{}]"/></help>')
+
+    def test_action_help_view(self):
+        action_help = self._create_view("""
+            <help>
+                <p>Action help</p>
+                <p groups="base.group_system">Admins only</p>
+            </help>
+        """)
+        list_view = self._create_view('<list><field name="name"/></list>')
+        action = self.env['ir.actions.act_window'].create({
+            'name': 'Partners', 'res_model': 'res.partner', 'help_view_id': action_help.id,
+        })
+        other_action = self.env['ir.actions.act_window'].create({'name': 'Partners', 'res_model': 'res.partner'})
+
+        # the postprocessed arch of the help view is sent with the action (groups are applied)
+        self.assertIn('help_view_arch', action._get_action_dict())
+        arch = etree.fromstring(action._get_action_dict()['help_view_arch'])
+        self.assertEqual(arch.tag, 'help')
+        self.assertEqual([p.text for p in arch], ['Action help', 'Admins only'])
+        arch = etree.fromstring(action.with_user(self.user_demo)._get_action_dict()['help_view_arch'])
+        self.assertEqual([p.text for p in arch], ['Action help'])
+        self.assertFalse(other_action._get_action_dict()['help_view_arch'])
+
+        # it isn't inlined in the views (the web client uses it as fallback)
+        arch = etree.fromstring(self.env['res.partner'].get_view(list_view.id, action_id=action.id)['arch'])
+        self.assertIsNone(arch.find('help'))
+
+        # the action's help view must be a help view of the action's model
+        user_help = self._create_view('<help><p>No user</p></help>', model='res.users')
+        with self.assertRaises(ValidationError):
+            action.help_view_id = user_help
+        with self.assertRaises(ValidationError):
+            action.help_view_id = list_view
+
+
+@tagged('at_install', '-post_install')
 class ViewModeField(ViewCase):
     """
     This should probably, eventually, be folded back into other test case
@@ -4084,7 +4525,7 @@ class ViewModeField(ViewCase):
         self.assertEqual(view.mode, 'primary')
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestDefaultView(ViewCase):
     def testDefaultViewBase(self):
         self.View.create({
@@ -4135,7 +4576,7 @@ class TestDefaultView(ViewCase):
         )
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestViewCombined(ViewCase):
     """
     * When asked for a view, instead of looking for the closest parent with
@@ -4145,67 +4586,68 @@ class TestViewCombined(ViewCase):
     * Apply inheriting views on top
     """
 
-    def setUp(self):
-        super(TestViewCombined, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.a1 = self.View.create({
+        cls.a1 = cls.View.create({
             'model': 'a',
             'arch': '<qweb><a1/></qweb>'
         })
-        self.a2 = self.View.create({
+        cls.a2 = cls.View.create({
             'model': 'a',
-            'inherit_id': self.a1.id,
+            'inherit_id': cls.a1.id,
             'priority': 5,
             'arch': '<xpath expr="//a1" position="after"><a2/></xpath>'
         })
-        self.a3 = self.View.create({
+        cls.a3 = cls.View.create({
             'model': 'a',
-            'inherit_id': self.a1.id,
+            'inherit_id': cls.a1.id,
             'arch': '<xpath expr="//a1" position="after"><a3/></xpath>'
         })
         # mode=primary should be an inheritance boundary in both direction,
         # even within a model it should not extend the parent
-        self.a4 = self.View.create({
+        cls.a4 = cls.View.create({
             'model': 'a',
-            'inherit_id': self.a1.id,
+            'inherit_id': cls.a1.id,
             'mode': 'primary',
             'arch': '<xpath expr="//a1" position="after"><a4/></xpath>',
         })
 
-        self.b1 = self.View.create({
+        cls.b1 = cls.View.create({
             'model': 'b',
-            'inherit_id': self.a3.id,
+            'inherit_id': cls.a3.id,
             'mode': 'primary',
             'arch': '<xpath expr="//a1" position="after"><b1/></xpath>'
         })
-        self.b2 = self.View.create({
+        cls.b2 = cls.View.create({
             'model': 'b',
-            'inherit_id': self.b1.id,
+            'inherit_id': cls.b1.id,
             'arch': '<xpath expr="//a1" position="after"><b2/></xpath>'
         })
 
-        self.c1 = self.View.create({
+        cls.c1 = cls.View.create({
             'model': 'c',
-            'inherit_id': self.a1.id,
+            'inherit_id': cls.a1.id,
             'mode': 'primary',
             'arch': '<xpath expr="//a1" position="after"><c1/></xpath>'
         })
-        self.c2 = self.View.create({
+        cls.c2 = cls.View.create({
             'model': 'c',
-            'inherit_id': self.c1.id,
+            'inherit_id': cls.c1.id,
             'priority': 5,
             'arch': '<xpath expr="//a1" position="after"><c2/></xpath>'
         })
-        self.c3 = self.View.create({
+        cls.c3 = cls.View.create({
             'model': 'c',
-            'inherit_id': self.c2.id,
+            'inherit_id': cls.c2.id,
             'priority': 10,
             'arch': '<xpath expr="//a1" position="after"><c3/></xpath>'
         })
 
-        self.d1 = self.View.create({
+        cls.d1 = cls.View.create({
             'model': 'd',
-            'inherit_id': self.b1.id,
+            'inherit_id': cls.b1.id,
             'mode': 'primary',
             'arch': '<xpath expr="//a1" position="after"><d1/></xpath>'
         })
@@ -4571,36 +5013,37 @@ class TestViewCombined(ViewCase):
             {'a4': arch_a4, 'c2': arch_c2})
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestOptionalViews(ViewCase):
     """
     Tests ability to enable/disable inherited views, formerly known as
     inherit_option_id
     """
 
-    def setUp(self):
-        super(TestOptionalViews, self).setUp()
-        self.v0 = self.View.create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.v0 = cls.View.create({
             'model': 'a',
             'arch': '<qweb><base/></qweb>',
         })
-        self.v1 = self.View.create({
+        cls.v1 = cls.View.create({
             'model': 'a',
-            'inherit_id': self.v0.id,
+            'inherit_id': cls.v0.id,
             'active': True,
             'priority': 10,
             'arch': '<xpath expr="//base" position="after"><v1/></xpath>',
         })
-        self.v2 = self.View.create({
+        cls.v2 = cls.View.create({
             'model': 'a',
-            'inherit_id': self.v0.id,
+            'inherit_id': cls.v0.id,
             'active': True,
             'priority': 9,
             'arch': '<xpath expr="//base" position="after"><v2/></xpath>',
         })
-        self.v3 = self.View.create({
+        cls.v3 = cls.View.create({
             'model': 'a',
-            'inherit_id': self.v0.id,
+            'inherit_id': cls.v0.id,
             'active': False,
             'priority': 8,
             'arch': '<xpath expr="//base" position="after"><v3/></xpath>'
@@ -4661,7 +5104,7 @@ class TestOptionalViews(ViewCase):
         )
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestXPathExtentions(common.BaseCase):
     def test_hasclass(self):
         tree = E.node(
@@ -4686,7 +5129,7 @@ class TestXPathExtentions(common.BaseCase):
             1)
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestQWebRender(ViewCase):
 
     def test_render(self):
@@ -4754,7 +5197,7 @@ class TestQWebRender(ViewCase):
         self.assertNotEqual(content1, content3)
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestValidationTools(common.BaseCase):
 
     def test_get_expression_identities(self):
@@ -4780,7 +5223,7 @@ class TestValidationTools(common.BaseCase):
         )
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestAccessRights(TransactionCaseWithUserDemo):
 
     @common.users('demo')
@@ -4835,58 +5278,19 @@ class TestInvisibleField(TransactionCaseWithUserDemo):
     def test_uncommented_invisible_field(self):
         # NEVER add new name in this list ! The new addons must add comment for all always invisible field.
         only_log_modules = (
-            'account',
-            'account_accountant',
-            'account_asset',
-            'account_asset_fleet',
             'account_auto_transfer',
             'account_avatax',
             'account_avatax_geolocalize',
-            'account_base_import',
-            'account_budget',
-            'account_check_printing',
             'account_consolidation',
-            'account_debit_note',
             'account_disallowed_expenses',
-            'account_edi',
             'account_edi_proxy_client',
             'account_external_tax',
-            'account_fleet',
-            'account_followup',
-            'account_intrastat',
-            'account_invoice_extract',
-            'account_online_synchronization',
-            'account_payment',
             'account_peppol',
             'account_qr_code_emv',
-            'account_reports',
             'account_saft_import',
             'account_sepa',
-            'account_sepa_direct_debit',
-            'account_winbooks_import',
-            'analytic',
-            'appointment',
-            'approvals',
-            'approvals_purchase_stock',
-            'auth_totp',
-            'barcodes_gs1_nomenclature',
-            'base_address_extended',
-            'base_automation',
-            'base_geolocalize',
-            'base_import_module',
-            'base_install_request',
-            'base_setup',
-            'calendar',
-            'crm',
-            'crm_helpdesk',
-            'crm_iap_enrich',
-            'crm_iap_mine',
-            'data_cleaning',
-            'data_recycle',
-            'delivery',
             'delivery_dhl',
             'delivery_easypost',
-            'delivery_fedex',
             'delivery_iot',
             'delivery_sendcloud',
             'delivery_shiprocket',
@@ -4894,63 +5298,20 @@ class TestInvisibleField(TransactionCaseWithUserDemo):
             'delivery_ups',
             'delivery_ups_rest',
             'delivery_usps',
-            'digest',
-            'documents',
-            'documents_account',
-            'documents_approvals',
-            'documents_spreadsheet',
-            'event',
-            'event_booth',
-            'event_booth_sale',
-            'event_crm',
-            'event_sale',
-            'fleet',
-            'frontdesk',
-            'gamification',
-            'helpdesk',
-            'helpdesk_account',
             'helpdesk_fsm',
             'helpdesk_fsm_report',
-            'helpdesk_repair',
-            'helpdesk_sale',
             'helpdesk_sale_loyalty',
-            'helpdesk_sale_timesheet',
-            'helpdesk_stock',
-            'helpdesk_stock_account',
-            'helpdesk_timesheet',
-            'hr',
-            'hr_appraisal',
-            'hr_appraisal_survey',
-            'hr_attendance',
             'hr_contract',
             'hr_contract_salary',
-            'hr_expense',
-            'hr_expense_extract',
-            'hr_fleet',
-            'hr_gamification',
-            'hr_holidays',
-            'hr_holidays_attendance',
-            'hr_maintenance',
             'hr_payroll',
             'hr_payroll_account',
             'hr_payroll_expense',
-            'hr_recruitment',
-            'hr_recruitment_extract',
             'hr_recruitment_sign',
-            'hr_recruitment_skills',
             'hr_recruitment_survey',
-            'hr_referral',
-            'hr_sign',
-            'hr_skills',
-            'hr_skills_slides',
-            'hr_timesheet',
-            'hr_work_entry',
-            'im_livechat',
-            'knowledge',
+            'hr_slides',
             'l10n_ae_hr_payroll',
             'l10n_ar',
             'l10n_ar_edi',
-            'l10n_ar_withholding',
             'l10n_au_hr_payroll',
             'l10n_au_hr_payroll_account',
             'l10n_be_codabox',
@@ -5032,7 +5393,6 @@ class TestInvisibleField(TransactionCaseWithUserDemo):
             'l10n_pe_reports',
             'l10n_pe_reports_stock',
             'l10n_ph_check_printing',
-            'l10n_pl_reports',
             'l10n_ro_edi_stock',
             'l10n_ro_edi_stock_batch',
             'l10n_ro_saft',
@@ -5046,86 +5406,14 @@ class TestInvisibleField(TransactionCaseWithUserDemo):
             'l10n_uk_reports_cis',
             'l10n_us_hr_payroll',
             'l10n_uy_edi',
-            'loyalty',
-            'lunch',
-            'mail',
-            'mail_group',
-            'maintenance',
-            'marketing_automation',
-            'mass_mailing',
-            'mass_mailing_crm',
-            'mass_mailing_event',
             'mass_mailing_slides',
-            'mass_mailing_sms',
             'membership',
-            'mrp',
-            'mrp_account',
-            'mrp_account_enterprise',
-            'mrp_landed_costs',
-            'mrp_maintenance',
-            'mrp_mps',
-            'mrp_plm',
-            'mrp_product_expiry',
-            'mrp_subcontracting',
             'mrp_subcontracting_dropshipping',
-            'mrp_workorder',
-            'onboarding',
-            'partner_autocomplete',
-            'payment',
             'payment_adyen',
-            'payment_custom',
-            'planning',
-            'point_of_sale',
-            'portal',
-            'pos_hr',
             'pos_iot',
-            'pos_online_payment',
-            'pos_restaurant',
             'pos_restaurant_appointment',
-            'privacy_lookup',
-            'product',
-            'product_email_template',
-            'product_expiry',
-            'product_margin',
-            'project',
-            'project_enterprise',
-            'project_timesheet_forecast',
-            'project_timesheet_holidays',
-            'project_todo',
-            'purchase',
-            'purchase_product_matrix',
-            'purchase_requisition',
-            'purchase_stock',
-            'quality',
-            'quality_control',
             'quality_control_iot',
-            'quality_mrp',
-            'quality_mrp_workorder',
-            'rating',
-            'repair',
-            'resource',
-            'room',
-            'sale',
             'sale_amazon',
-            'sale_crm',
-            'sale_expense',
-            'sale_loyalty',
-            'sale_management',
-            'sale_margin',
-            'sale_pdf_quote_builder',
-            'sale_planning',
-            'sale_product_matrix',
-            'sale_project',
-            'sale_renting',
-            'sale_renting_crm',
-            'sale_stock_renting',
-            'sale_subscription',
-            'sale_timesheet',
-            'sale_timesheet_enterprise',
-            'sales_team',
-            'sign',
-            'sms',
-            'snailmail',
             'social',
             'social_crm',
             'social_facebook',
@@ -5134,24 +5422,7 @@ class TestInvisibleField(TransactionCaseWithUserDemo):
             'social_push_notifications',
             'social_twitter',
             'social_youtube',
-            'spreadsheet_dashboard_edition',
-            'spreadsheet_dashboard_sale_subscription',
-            'stock',
-            'stock_account',
-            'stock_barcode',
-            'stock_barcode_mrp',
-            'stock_barcode_product_expiry',
-            'stock_delivery',
-            'stock_enterprise',
-            'stock_intrastat',
-            'stock_landed_costs',
-            'survey',
-            'test_tests',
-            'timesheet_grid',
-            'utm',
             'voip',
-            'web',
-            'web_studio',
         )
 
         modules_without_error = set(self.env['ir.module.module'].search([('state', '=', 'installed'), ('name', 'in', only_log_modules)]).mapped('name'))
@@ -5190,7 +5461,7 @@ class TestInvisibleField(TransactionCaseWithUserDemo):
             _logger.error('Please remove this module names from the white list of this current test: %r', sorted(modules_without_error))
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class CompRegexTest(common.TransactionCase):
     def test_comp_regex(self):
         self.assertIsNone(re.search(ir_ui_view.COMP_REGEX, ""))
@@ -6060,3 +6331,24 @@ class ViewModifiers(ViewCase):
                 'inherit_id': parent_view.id,
                 'arch': inherit_arch,
             })
+
+
+@tagged('at_install', '-post_install')
+class TestPropertiesFieldViewValidation(ViewCase):
+
+    def test_properties_field_without_definition_record(self):
+        """A ``properties`` field whose ``definition_record`` is not set
+        (e.g. the module declaring ``definition=`` is absent, as happens
+        during upgrade with custom module fields) must not crash view validation."""
+
+        model_name = 'ir.ui.view.custom'
+        model_class = self.env.registry[model_name]
+        dummy_field = fields.Properties(string="Dummy Properties", name='x_dummy_properties')
+        dummy_field.model_name = model_name
+
+        self.patch(model_class, '_fields', dict(model_class._fields, x_dummy_properties=dummy_field))
+
+        self.assertValid(
+            '<form><field name="x_dummy_properties"/></form>',
+            model=model_name,
+        )

@@ -1,7 +1,5 @@
-from collections import defaultdict
-
 from odoo import Command, _, api, fields, models
-from odoo.tools import float_compare, float_is_zero, split_every
+from odoo.tools import split_every
 from odoo.tools.constants import IN_MAX
 
 
@@ -45,8 +43,8 @@ class PosSession(models.Model):
         pos_data_fields.append('update_stock_at_closing')
         return pos_data_fields
 
-    def close_session_from_ui(self, payment_method_closing={}):
-        result = super().close_session_from_ui(payment_method_closing)
+    def close_session_from_ui(self, payment_method_closing={}, opening_notes=None, closing_notes=None):
+        result = super().close_session_from_ui(payment_method_closing, opening_notes, closing_notes)
         if self.update_stock_at_closing:
             self._create_picking_at_end_of_session()
             self._get_closed_orders().filtered(lambda o: not o.is_total_cost_computed)._compute_total_cost_at_session_closing()
@@ -75,67 +73,6 @@ class PosSession(models.Model):
         for location_dest_id, lines in lines_grouped_by_dest_location.items():
             pickings = self.env['stock.picking']._create_picking_from_pos_order_lines(location_dest_id, lines, picking_type)
             pickings.write({'pos_session_id': self.id, 'origin': self.name})
-
-    def _get_account_move_data(self, bank_payment_method_diffs):
-        data = super()._get_account_move_data(bank_payment_method_diffs)
-        return self._create_stock_valuation_lines(data)
-
-    def _get_rounding_difference_vals(self, amount, amount_converted):
-        if self.config_id.cash_rounding:
-            partial_args = {
-                'name': 'Rounding line',
-                'move_id': self.move_id.id,
-            }
-            if float_compare(0.0, amount, precision_rounding=self.currency_id.rounding) > 0:    # loss
-                partial_args['account_id'] = self.config_id.rounding_method.loss_account_id.id
-                return self._debit_amounts(partial_args, -amount, -amount_converted)
-
-            if float_compare(0.0, amount, precision_rounding=self.currency_id.rounding) < 0:   # profit
-                partial_args['account_id'] = self.config_id.rounding_method.profit_account_id.id
-                return self._credit_amounts(partial_args, amount, amount_converted)
-        return None
-
-    def _create_non_reconciliable_move_lines(self, data):
-        data = super()._create_non_reconciliable_move_lines(data)
-        stock_expense = data.get('stock_expense')
-        rounding_difference = data.get('rounding_difference')
-        MoveLine = data.get('MoveLine')
-        rounding_vals = []
-
-        if not float_is_zero(rounding_difference['amount'], precision_rounding=self.currency_id.rounding) or not float_is_zero(rounding_difference['amount_converted'], precision_rounding=self.currency_id.rounding):
-            rounding_vals = [self._get_rounding_difference_vals(rounding_difference['amount'], rounding_difference['amount_converted'])]
-
-        MoveLine.create(
-            [self._get_stock_expense_vals(key, amounts['amount'], amounts['amount_converted']) for key, amounts in stock_expense.items()]
-            + rounding_vals,
-        )
-
-        return data
-
-    def _create_stock_valuation_lines(self, data):
-        MoveLine = data.get('MoveLine')
-        stock_valuation = data.get('stock_valuation')
-        stock_return = data.get('stock_return')
-
-        stock_valuation_vals = defaultdict(list)
-        stock_valuation_lines = {}
-        for stock_moves in [stock_valuation, stock_return]:
-            for account, amounts in stock_moves.items():
-                stock_valuation_vals[account].append(self._get_stock_valuation_vals(account, amounts['amount'], amounts['amount_converted']))
-
-        for stock_valuation_acc, vals in stock_valuation_vals.items():
-            stock_valuation_lines[stock_valuation_acc] = MoveLine.create(vals)
-
-        data.update({'stock_valuation_lines': stock_valuation_lines})
-        return data
-
-    def _get_stock_expense_vals(self, exp_account, amount, amount_converted):
-        partial_args = {'account_id': exp_account.id, 'move_id': self.move_id.id}
-        return self._debit_amounts(partial_args, amount, amount_converted, force_company_currency=True)
-
-    def _get_stock_valuation_vals(self, stock_val_account, amount, amount_converted):
-        partial_args = {'account_id': stock_val_account.id, 'move_id': self.move_id.id}
-        return self._credit_amounts(partial_args, amount, amount_converted, force_company_currency=True)
 
     def _get_related_account_moves(self):
         related_account_moves = super()._get_related_account_moves()
@@ -183,7 +120,10 @@ class PosSession(models.Model):
                 if move._is_in():
                     signed_product_qty *= -1
 
-                amount = signed_product_qty * move._get_price_unit()
+                if move.state not in ('draft', 'done', 'cancel') and move.location_dest_id.usage == 'customer':
+                    amount = signed_product_qty * move.product_id.standard_price
+                else:
+                    amount = signed_product_qty * move._get_price_unit()
                 lines.append(Command.create({
                     'name': move.product_id.display_name,
                     'account_id': exp_key.id,

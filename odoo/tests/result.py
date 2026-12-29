@@ -55,6 +55,26 @@ $
 """, re.VERBOSE)
 
 
+def test_key(test_id):
+    r = _TEST_ID.match(test_id)
+    return '%(module)s.%(class)s.%(method)s' % r if r else test_id
+
+
+class CallStat:
+    def __init__(self):
+        self.count = 0
+        self.total_time = 0.0
+        self.avoided = 0
+
+    def add_call(self, time: float):
+        self.count += 1
+        self.total_time += time
+
+    def report(self):
+        average_time = self.total_time / self.count if self.count else 0.0
+        return f"""count: {self.count} total_time: {self.total_time:.2f}s average_time: {average_time:.2f}s"""
+
+
 class OdooTestResult(object):
     """
     This class in inspired from TextTestResult and modifies TestResult
@@ -84,6 +104,8 @@ class OdooTestResult(object):
         self._soft_fail = False
         self.had_failure = False
         self.stats = collections.defaultdict(Stat)
+        self.sub_stats = collections.defaultdict(Stat)
+        self.call_stats = collections.defaultdict(CallStat)
         self.global_report = global_report
         self.shouldStop = self.global_report and self.global_report.shouldStop or False
 
@@ -124,10 +146,12 @@ class OdooTestResult(object):
     def stopTest(self, test):
         """Called when the given test has been run"""
         if stats_logger.isEnabledFor(logging.INFO):
-            self.stats[test.id()] = Stat(
+            stat = Stat(
                 time=real_time() - self.time_start,
                 queries=sql_db.sql_counter - self.queries_start,
             )
+            for key, value in test.get_stats_entries(stat).items():
+                self.stats[key] += value
 
     def addError(self, test, err):
         """Called when an error has occurred. 'err' is a tuple of values as
@@ -225,6 +249,8 @@ class OdooTestResult(object):
         self.testsRun += other.testsRun
         self.skipped += other.skipped
         self.stats.update(other.stats)
+        for key, value in other.sub_stats.items():
+            self.sub_stats[key] += value
 
     def log(self, level, msg, *args, test=None, exc_info=None, extra=None, stack_info=False, caller_infos=None):
         """
@@ -252,6 +278,9 @@ class OdooTestResult(object):
         if not stats_logger.isEnabledFor(logging.INFO):
             return
 
+        for key, value in self.call_stats.items():
+            stats_logger.info("%s: %s", key, value.report())
+
         details = stats_logger.isEnabledFor(logging.DEBUG)
         stats_tree = collections.defaultdict(Stat)
         counts = collections.Counter()
@@ -267,9 +296,10 @@ class OdooTestResult(object):
                 stats_tree['%(module)s.%(class)s.%(method)s' % r] += stat
 
         if details:
+            detailed_stats = {**stats_tree, **self.sub_stats}
             stats_logger.debug('Detailed Tests Report:\n%s', ''.join(
                 f'\t{test}: {stats.time:.2f}s {stats.queries} queries\n'
-                for test, stats in sorted(stats_tree.items())
+                for test, stats in sorted(detailed_stats.items())
             ))
         else:
             for module, stat in sorted(stats_tree.items()):

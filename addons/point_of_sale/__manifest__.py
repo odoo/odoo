@@ -6,7 +6,18 @@
     'category': 'Sales/Point of Sale',
     'sequence': 40,
     'summary': 'Handle checkouts and payments for shops and restaurants.',
-    'depends': ['resource', 'product', 'account', 'barcodes_gs1_nomenclature', 'html_editor', 'digest', 'phone_validation', 'google_address_autocomplete', 'base_report_wkhtmltox', 'iot_webserial'],
+    'depends': [
+        'resource',
+        'product',
+        'account',
+        'barcodes_gs1_nomenclature',
+        'html_editor',
+        'digest',
+        'phone_validation',
+        'google_address_autocomplete',
+        'base_report_wkhtmltox',
+        'iot_webserial',
+    ],
     'data': [
         'security/point_of_sale_security.xml',
         'data/default_barcode_patterns.xml',
@@ -91,9 +102,10 @@
 
         # web assets
         'web.assets_backend': [
-            'point_of_sale/static/src/scss/pos_dashboard.scss',
+            'point_of_sale/static/src/scss/pos_dashboard.css',
             'point_of_sale/static/src/backend/tours/point_of_sale.js',
-            'point_of_sale/static/src/backend/pos_kanban_view/*',
+            'point_of_sale/static/src/backend/pos_onboarding_scenarios/*',
+            ('remove', 'point_of_sale/static/src/backend/pos_onboarding_scenarios/*.dark.css'),
             'point_of_sale/static/src/backend/lna_checklist/*',
             'point_of_sale/static/src/backend/pos_payment_provider_cards/*',
             'point_of_sale/static/src/app/hooks/hooks.js',
@@ -104,14 +116,18 @@
             'point_of_sale/static/src/backend/test_epos/*',
             'point_of_sale/static/src/app/utils/init_lna.js',
             'point_of_sale/static/src/backend/pos_open_ui_button/*',
+            'point_of_sale/static/src/backend/print_receipt/*',
+            'point_of_sale/static/src/app/utils/printer/base_printer.js',
+            'point_of_sale/static/src/app/utils/printer/epson_printer.js',
+            'point_of_sale/static/src/backend/pos_product_field/*',
         ],
         'web.assets_backend_lazy': [
             'point_of_sale/static/src/backend/views/pivot/*',
             'point_of_sale/static/src/backend/views/graph/*',
         ],
         "web.assets_web_dark": [
-            'point_of_sale/static/src/scss/pos_dashboard.dark.scss',
-            'point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.dark.scss',
+            'point_of_sale/static/src/scss/pos_dashboard.dark.css',
+            'point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.dark.css',
         ],
         'web.assets_tests': [
             'point_of_sale/static/tests/pos/tours/**/*',
@@ -124,16 +140,17 @@
 
             # Remove CSS files since we're not testing the UI with hoot in PoS
             # CSS files make html_editor tests fail
-            ('remove', 'point_of_sale/static/src/**/*.css'),
+            ('remove', 'point_of_sale/static/src/css/*.css'),
 
             # Adding error handler back since they are removed in the prod bundle
             'web/static/src/core/errors/error_handlers.js',
-            'web/static/src/core/dialog/dialog.scss',
+            'web/static/src/core/dialog/dialog.css',
             'point_of_sale/static/src/backend/views/**/*',
+            'point_of_sale/static/src/backend/print_receipt/**/*',
 
             'point_of_sale/static/src/customer_display/**/*',
             ('remove', 'point_of_sale/static/src/customer_display/root.js'),
-            ('remove', 'point_of_sale/static/src/customer_display/styles.scss'),
+            ('remove', 'point_of_sale/static/src/customer_display/styles.css'),
         ],
         'web.assets_unit_tests': [
             'point_of_sale/static/tests/unit/**/*',
@@ -145,7 +162,6 @@
             ("include", "web._assets_backend_helpers"),
             "web/static/src/scss/pre_variables.scss",
             "web/static/lib/bootstrap/scss/_variables.scss",
-            'web/static/lib/bootstrap/scss/_variables-dark.scss',
             'web/static/lib/bootstrap/scss/_maps.scss',
             ("include", "web._assets_bootstrap_backend"),
             ('include', 'web._assets_core'),
@@ -187,25 +203,24 @@
 
             ('include', 'point_of_sale.base_app'),
 
-            'web/static/src/core/colorlist/colorlist.scss',
-            'web/static/src/webclient/webclient_layout.scss',
+            'web/static/src/core/colorlist/colorlist.css',
+            'web/static/src/webclient/webclient_layout.css',
 
             'web/static/src/webclient/icons.scss',
 
             # scss variables and utilities
-            'point_of_sale/static/src/scss/pos_variables_extra.scss',
             'web/static/src/scss/bootstrap_overridden.scss',
             'web/static/fonts/fonts.scss',
             "web/static/src/scss/ui.scss",
 
             ('remove', 'web/static/src/core/errors/error_handlers.js'),  # error handling in PoS is different from the webclient
-            ('remove', '/web/static/src/core/dialog/dialog.scss'),
+            ('remove', '/web/static/src/core/dialog/dialog.css'),
             'web/static/src/core/currency.js',
             # barcode scanner
-            'barcodes/static/src/barcode_service.js',
+            'barcodes/static/src/barcode_plugin.js',
             'barcodes/static/src/js/barcode_parser.js',
             'barcodes_gs1_nomenclature/static/src/js/barcode_parser.js',
-            'barcodes_gs1_nomenclature/static/src/js/barcode_service.js',
+            'barcodes_gs1_nomenclature/static/src/js/barcode_plugin.js',
             'barcodes_gs1_nomenclature/static/src/js/epc_model.js',
             'barcodes_gs1_nomenclature/static/src/js/epc_utils.js',
             # report download utils
@@ -214,6 +229,7 @@
             'point_of_sale/static/src/**/*',
             ('remove', 'point_of_sale/static/src/backend/**/*'),
             ('remove', 'point_of_sale/static/src/customer_display/**/*'),
+            ('remove', 'point_of_sale/static/src/**/*.dark.css'),
             ('include', 'point_of_sale.payment_terminals'),
             # main.js boots the pos app, it is only included in the prod bundle as tests mount the app themselves
             ('remove', 'point_of_sale/static/src/app/main.js'),
@@ -227,6 +243,7 @@
             "web/static/src/core/debug/**/*",
             'web/static/src/model/**/*',
             'web/static/src/views/**/*',
+            ('remove', 'web/static/src/views/**/*.dark.css'),
             'web/static/src/search/**/*',
             'web/static/src/webclient/actions/**/*',
             ('remove', 'web/static/src/webclient/actions/reports/report_layouts.scss'),
@@ -245,17 +262,17 @@
         ],
         'point_of_sale.assets_prod_dark': [
             ('include', 'point_of_sale.assets_prod'),
+            'point_of_sale/static/src/app/**/*.dark.css',
         ],
         'point_of_sale.customer_display_assets': [
             ('include', 'point_of_sale.base_app'),
             "point_of_sale/static/src/app/components/odoo_logo/*",
             "point_of_sale/static/src/app/utils/use_timed_press.js",
             "point_of_sale/static/src/utils.js",
-            "point_of_sale/static/src/scss/pos_variables_extra.scss",
             "point_of_sale/static/src/customer_display/**/*",
             "point_of_sale/static/src/app/hooks/time_hook.js",
-            "point_of_sale/static/src/app/pos_app.scss",
-            "point_of_sale/static/src/app/screens/login_screen/login_screen.scss",
+            "point_of_sale/static/src/app/pos_app.css",
+            "point_of_sale/static/src/app/screens/login_screen/login_screen.css",
             "point_of_sale/static/src/app/components/price_formatter/**/*",
             "point_of_sale/static/src/app/components/validation_animation/**/*",
             "point_of_sale/static/src/app/components/feedback_payment_summary/**/*",
@@ -268,11 +285,6 @@
             ('include', 'point_of_sale.base_tests'),
             "point_of_sale/static/tests/pos/tours/utils/common.js",
             "point_of_sale/static/tests/generic_helpers/utils.js",
-        ],
-        'point_of_sale.assets_debug': [
-            ('include', 'point_of_sale.base_tests'),
-            'point_of_sale/static/tests/generic_helpers/**/*',
-            'point_of_sale/static/tests/pos/tours/**/*',
         ],
     },
     'author': 'Odoo S.A.',

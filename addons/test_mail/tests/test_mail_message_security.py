@@ -2,6 +2,7 @@ from markupsafe import Markup
 from unittest.mock import patch
 
 from odoo import SUPERUSER_ID
+from odoo.addons.mail.models import mail_message as mail_message_module
 from odoo.addons.mail.tests.common import mail_new_test_user, MailCommon
 from odoo.addons.test_mail.models.mail_test_access import MailTestAccess
 from odoo.addons.test_mail.models.test_mail_models import MailTestSimple
@@ -96,35 +97,35 @@ class TestMailMessageAccess(MessageAccessCommon):
 
         # public user access check
         for allowed in self.record_public:
-            allowed.with_user(self.user_public).read(['name'])
+            allowed.with_user(self.user_public).fetch(['name'])
         for forbidden in self.record_portal + self.record_portal_ro + self.record_followers + self.record_internal + self.record_internal_ro + self.record_admin:
             with self.assertRaises(AccessError):
-                forbidden.with_user(self.user_public).read(['name'])
+                forbidden.with_user(self.user_public).fetch(['name'])
         for forbidden in self.record_public + self.record_portal + self.record_portal_ro + self.record_followers + self.record_internal + self.record_internal_ro + self.record_admin:
             with self.assertRaises(AccessError):
                 forbidden.with_user(self.user_public).write({'name': 'Update'})
 
         # portal user access check
         for allowed in self.record_public + self.record_portal + self.record_portal_ro:
-            allowed.with_user(self.user_portal).read(['name'])
+            allowed.with_user(self.user_portal).fetch(['name'])
         for forbidden in self.record_internal + self.record_internal_ro + self.record_admin:
             with self.assertRaises(AccessError):
-                forbidden.with_user(self.user_portal).read(['name'])
+                forbidden.with_user(self.user_portal).fetch(['name'])
         for allowed in self.record_portal:
             allowed.with_user(self.user_portal).write({'name': 'Update'})
         for forbidden in self.record_public + self.record_portal_ro + self.record_followers + self.record_internal + self.record_internal_ro + self.record_admin:
             with self.assertRaises(AccessError):
                 forbidden.with_user(self.user_portal).write({'name': 'Update'})
         self.record_followers.message_subscribe(self.user_portal.partner_id.ids)
-        self.record_followers.with_user(self.user_portal).read(['name'])
+        self.record_followers.with_user(self.user_portal).fetch(['name'])
         self.record_followers.with_user(self.user_portal).write({'name': 'Update'})
 
         # internal user access check
         for allowed in self.record_public + self.record_portal + self.record_portal_ro + self.record_followers + self.record_internal + self.record_internal_ro:
-            allowed.with_user(self.user_employee).read(['name'])
+            allowed.with_user(self.user_employee).fetch(['name'])
         for forbidden in self.record_admin:
             with self.assertRaises(AccessError):
-                forbidden.with_user(self.user_employee).read(['name'])
+                forbidden.with_user(self.user_employee).fetch(['name'])
         for allowed in self.record_public + self.record_portal + self.record_portal_ro + self.record_followers + self.record_internal:
             allowed.with_user(self.user_employee).write({'name': 'Update'})
         for forbidden in self.record_internal_ro + self.record_admin:
@@ -133,7 +134,7 @@ class TestMailMessageAccess(MessageAccessCommon):
 
         # elevated user access check
         for allowed in self.record_public + self.record_portal + self.record_portal_ro + self.record_followers + self.record_internal + self.record_internal_ro + self.record_admin:
-            allowed.with_user(self.user_admin).read(['name'])
+            allowed.with_user(self.user_admin).fetch(['name'])
 
     # ------------------------------------------------------------
     # CREATE
@@ -178,6 +179,9 @@ class TestMailMessageAccess(MessageAccessCommon):
             (self.record_admin, {
                 'parent_id': admin_msg_cc.id,
             }, False, 'No access on record but reply to notified parent'),
+            (self.record_internal_ro, {
+                'parent_id': admin_msg.id,
+            }, True, 'Notified parent is on another record'),
         ]:
             with self.subTest(record=record, msg_vals=msg_vals, reason=reason):
                 final_vals = dict(
@@ -315,6 +319,9 @@ class TestMailMessageAccess(MessageAccessCommon):
             (self.record_admin, {
                 'parent_id': admin_msg.id,
             }, False, 'No access on record but reply to notified parent'),
+            (self.record_internal, {
+                'parent_id': admin_msg.id,
+            }, True, 'Notified parent is on another record'),
             # internal = forbidden (internal users only)
             (self.record_portal, {'is_internal': True}, True, 'Internal subtype always forbidden'),
             (self.record_portal, {'is_internal': True, 'message_type': 'notification'}, True, 'Automatic log not accepted'),
@@ -394,11 +401,11 @@ class TestMailMessageAccess(MessageAccessCommon):
         )
         # portal user have no rights to read the message
         with self.assertRaises(AccessError):
-            message.with_user(self.user_portal).read(['subject', 'body'])
+            message.with_user(self.user_portal).fetch(['subject', 'body'])
 
         with patch.object(MailTestSimple, '_access_domain', return_value=Domain.TRUE):
             with self.assertRaises(AccessError):
-                message.with_user(self.user_portal).read(['subject', 'body'])
+                message.with_user(self.user_portal).fetch(['subject', 'body'])
 
             # parent message is accessible to references notification mail values
             # for _notify method and portal user have no rights to send the message for this model
@@ -486,9 +493,9 @@ class TestMailMessageAccess(MessageAccessCommon):
                     msg.write(msg_vals)
                 if should_crash:
                     with self.assertRaises(AccessError):
-                        msg.with_user(self.user_employee).read(['body'])
+                        msg.with_user(self.user_employee).fetch(['body'])
                 else:
-                    msg.with_user(self.user_employee).read(['body'])
+                    msg.with_user(self.user_employee).fetch(['body'])
                 if msg_vals:
                     msg.write(original_vals)
 
@@ -505,21 +512,67 @@ class TestMailMessageAccess(MessageAccessCommon):
                 body=f'AnchorForTest / A message from {self.user_admin.name} on {record.name}',
                 subtype_id=self.env.ref('mail.mt_comment').id,
             )
+        # authored message on locked: readable through ACLs (author), not through document access
+        msg_author = records[2].message_post(
+            author_id=self.partner_employee.id, body='Authored', subtype_id=self.env.ref('mail.mt_comment').id,
+        )
+
         # lock -> see '_get_mail_message_access', cannot read locked message
         # without write access, with is not granted for employees
         with self.assertRaises(AccessError):  # write access not granted on locked -> cannot read message
-            messages_all[2].with_user(self.user_employee).read(['subject'])
+            messages_all[2].with_user(self.user_employee).fetch(['subject'])
+        # write access not granted on locked but author -> can read message
+        msg_author.with_user(self.user_employee).fetch(['subject'])
         with self.assertRaises(AccessError):  # also working in case of batch ok / not ok
-            messages_all.with_user(self.user_employee).read(['subject'])
-        messages_all[0].with_user(self.user_employee).read(['subject'])
-        messages_all[1].with_user(self.user_employee).read(['subject'])  # can read message of readonly
+            messages_all.with_user(self.user_employee).fetch(['subject'])
+        messages_all[0].with_user(self.user_employee).fetch(['subject'])
+        messages_all[1].with_user(self.user_employee).fetch(['subject'])  # can read message of readonly
+
+        # '_get_with_access' (controllers, on sudo-ed messages) applies the same rules, also in batch
+        messages_su = (messages_all + msg_author).with_user(self.user_employee).sudo()
+        self.assertFalse(messages_su[2]._get_with_access(), 'Write access not granted on locked')
+        self.assertEqual(messages_su[3]._get_with_access(), msg_author, 'Write access not granted on locked, but author')
+        valid = self.env['mail.message'].sudo()
+        for msg_su in messages_su:
+            if msg_su._get_with_access():
+                valid += msg_su
+        # batch mixes messages granted by ACLs and by document access: an inaccessible message
+        # in the batch should not drop messages granted by ACLs only (here: authored one)
+        self.assertEqual(valid, messages_all[:2] + msg_author)
+        messages_su_with_access = messages_su._get_with_access()
+        self.assertEqual(messages_su_with_access, valid, 'Batch version = concatenation of singleton version')
+        self.assertTrue(messages_su_with_access.env.su, 'Result keeps caller env, used as sudo by controllers')
 
         with self.assertRaises(AccessError):  # fetch should be symmetric to read
             _message = messages_all[2].with_user(self.user_employee).copy_data()
 
         with self.assertRaises(AccessError):  # no write access at all
-            messages_all.with_user(self.user_portal).read(['subject'])
-        messages_all.with_user(self.user_admin).read(['subject'])
+            messages_all.with_user(self.user_portal).fetch(['subject'])
+        messages_all.with_user(self.user_admin).fetch(['subject'])
+
+    def test_access_read_params_invalid(self):
+        """ Access parameters are limited and enforced (document-specific), including
+        when access is granted without them (admin, author). """
+        message_su = self.record_portal.message_ids[0].sudo()
+        message_su.author_id = self.partner_employee
+        for user in self.user_admin + self.user_employee + self.user_portal:
+            with self.subTest(user=user.name), self.assertRaises(ValueError):
+                message_su.with_user(user)._get_with_access(invalid_param=True)
+
+    def test_access_read_orphan(self):
+        """ Message of a removed document is not accessible, and does not crash
+        access check of other messages checked in batch. """
+        record, removed = self.env['mail.test.access.custo'].create([{'name': 'Open'}, {'name': 'Removed'}])
+        removed_id = removed.id
+        removed.unlink()
+        message = record.message_post(body='Valid', subtype_id=self.env.ref('mail.mt_comment').id)
+        orphan = self.env['mail.message'].create({
+            'body': 'Orphan', 'model': 'mail.test.access.custo', 'res_id': removed_id,
+        })
+        messages_su = (message + orphan).with_user(self.user_employee).sudo()
+        self.assertFalse(messages_su[1]._get_with_access())
+        self.assertEqual(messages_su[0]._get_with_access(), message)
+        self.assertEqual(messages_su._get_with_access(), message)
 
     def test_access_read_portal(self):
         """ Read access check for portal users """
@@ -598,21 +651,21 @@ class TestMailMessageAccess(MessageAccessCommon):
         """ Read access check for public users """
         for msg, msg_vals, should_crash, reason in [
             # document based
-            (self.record_public.message_ids[0], {}, False, 'Access on record'),
+            (self.record_public.message_ids[0], {}, True, 'Public NoRead > Access on record'),
             (self.record_portal.message_ids[0], {}, True, 'No access on record'),
             (self.record_admin.message_ids[0], {}, True, 'No access on record'),
             # author
             (self.record_internal.message_ids[0], {
                 'author_id': self.user_public.partner_id.id,
-            }, False, 'Author > no access on record'),
+            }, True, 'Public NoRead > Author > no access on record'),
             # Recipient To
             (self.record_admin.message_ids[0], {
                 'partner_ids': [(4, self.user_public.partner_id.id)],
-            }, False, 'Recipients To > no access on record'),
+            }, True, 'Public NoRead > Recipients To > no access on record'),
             # Recipients Cc
             (self.record_admin.message_ids[0], {
                 'partner_cc_ids': [(4, self.user_public.partner_id.id)],
-            }, False, 'Recipients Cc > no access on record'),
+            }, True, 'Public NoRead > Recipients Cc > no access on record'),
             # forbidden
             (self.record_public.message_ids[0], {
                 'subtype_id': self.env.ref('mail.mt_note').id,
@@ -625,7 +678,7 @@ class TestMailMessageAccess(MessageAccessCommon):
                 'notification_ids': [(0, 0, {
                     'res_partner_id': self.user_public.partner_id.id,
                 })],
-            }, False, 'Notified > no access on record'),
+            }, True, 'Public NoRead > Notified > no access on record'),
         ]:
             original_vals = {
                 'author_id': msg.author_id.id,
@@ -642,12 +695,25 @@ class TestMailMessageAccess(MessageAccessCommon):
                 self.env.invalidate_all()
                 if should_crash:
                     with self.assertRaises(AccessError):
-                        msg.with_user(self.user_public).read(['body'])
+                        msg.with_user(self.user_public).fetch(['body'])
                 else:
-                    msg.with_user(self.user_public).read(['body'])
+                    msg.with_user(self.user_public).fetch(['body'])
                 if msg_vals:
                     msg.write(original_vals)
                     self.env.invalidate_all()
+
+        # quick check on controller fetch shared messages of readable documents
+        self.authenticate(None, None)
+        res = self.make_jsonrpc_request(
+            "/mail/store",
+            {
+                "fetch_params": [["/mail/thread/messages", {
+                    "thread_model": self.record_public._name,
+                    "thread_id": self.record_public.id,
+                }]],
+            }
+        )
+        self.assertEqual({m["id"] for m in res["mail.message"]}, set(self.record_public.message_ids[:2].ids))  # not creation note
 
     # ------------------------------------------------------------
     # UNLINK
@@ -663,7 +729,7 @@ class TestMailMessageAccess(MessageAccessCommon):
             # notified
             (self.record_admin.message_ids[0], {
                 'notification_ids': [(0, 0, {
-                    'res_partner_id': self.user_portal.partner_id.id,
+                    'res_partner_id': self.user_employee.partner_id.id,
                 })],
             }, True, 'Even notified, cannot remove'),
         ]:
@@ -672,9 +738,9 @@ class TestMailMessageAccess(MessageAccessCommon):
                     msg.write(msg_vals)
                 if should_crash:
                     with self.assertRaises(AccessError):
-                        msg.with_user(self.user_portal).unlink()
+                        msg.with_user(self.user_employee).unlink()
                 else:
-                    msg.with_user(self.user_portal).unlink()
+                    msg.with_user(self.user_employee).unlink()
 
     def test_access_unlink_portal(self):
         """ Unlink access check for portal users. """
@@ -759,23 +825,34 @@ class TestMailMessageAccess(MessageAccessCommon):
         message.write({'partner_ids': [(4, self.user_portal_2.partner_id.id)]})
         with self.assertRaises(AccessError):
             message.write({'res_id': self.record_public.id})
+        with self.assertRaises(AccessError):
+            message.message_type = 'notification'
         # To change in 18+
         message.write({'notification_ids': [
             (0, 0, {'res_partner_id': self.user_portal_2.partner_id.id})
         ]})
+
+        user_notification = self.env['mail.thread'].with_user(self.user_employee).message_notify(
+            body='Test',
+            model=self.record_admin._name,
+            partner_ids=self.user_employee.partner_id.ids,
+            res_id=self.record_admin.id,
+        )
+        with self.assertRaises(AccessError):
+            user_notification.message_type = 'comment'
 
     @mute_logger('odoo.addons.base.models.ir_access')
     def test_access_write_portal_notification(self):
         """ Test updating message notification content as portal user """
         self.record_followers.message_subscribe(self.user_portal.partner_id.ids)
         test_record = self.record_followers.with_user(self.user_portal)
-        test_record.read(['name'])
+        test_record.fetch(['name'])
         with self.assertRaises(AccessError):
-            test_record.with_user(self.user_portal_2).read(['name'])
+            test_record.with_user(self.user_portal_2).fetch(['name'])
         message = test_record.message_ids[0].with_user(self.user_portal)
         message.write({'body': 'Updated'})
         with self.assertRaises(AccessError):
-            message.with_user(self.user_portal_2).read(['subject'])
+            message.with_user(self.user_portal_2).fetch(['subject'])
 
     # ------------------------------------------------------------
     # SEARCH
@@ -875,7 +952,7 @@ class TestMailMessageAccess(MessageAccessCommon):
             (self.user_admin, []),
         ], [
             # public: record with access but no tracking
-            msg_record_public,
+            None,
             # portal: mentionned + record with access, if published
             msgs[0] + msgs[3] + msg_record_portal + msg_record_public,
             # employee
@@ -885,8 +962,16 @@ class TestMailMessageAccess(MessageAccessCommon):
         ]):
             with self.subTest(test_user=test_user.name, add_domain=add_domain):
                 self.env.invalidate_all()
-                domain = [('subject', 'like', '_ZTest')] + add_domain
-                self.assertEqual(self.env['mail.message'].with_user(test_user).search(domain), exp_messages)
+                domain = [
+                    ("model", "in", [False, "mail.test.access"]),
+                    ("subject", "like", "_ZTest"),
+                    *add_domain,
+                ]
+                if exp_messages is None:
+                    with self.assertRaises(AccessError):
+                        self.env['mail.message'].with_user(test_user).search(domain)
+                else:
+                    self.assertEqual(self.env['mail.message'].with_user(test_user).search(domain), exp_messages)
 
     def test_search_customized(self):
         """ Test '_mail_get_operation_for_mail_message_operation' support in search """
@@ -905,11 +990,13 @@ class TestMailMessageAccess(MessageAccessCommon):
                 messages_all += new.sudo()
 
         found_emp = self.env['mail.message'].with_user(self.user_employee).search([
-            ('body', 'ilike', 'AnchorForSearch')
+            ('model', '=', 'mail.test.access.custo'),
+            ('body', 'ilike', 'AnchorForSearch'),
         ])
         self.assertEqual(found_emp, messages_all)
         found_por = self.env['mail.message'].with_user(self.user_portal).search([
-            ('body', 'ilike', 'AnchorForSearch')
+            ('model', '=', 'mail.test.access.custo'),
+            ('body', 'ilike', 'AnchorForSearch'),
         ])
         self.assertEqual(found_por, messages_all)
 
@@ -919,15 +1006,28 @@ class TestMailMessageAccess(MessageAccessCommon):
         records[2].flush_recordset()
         self.env.transaction.invalidate_access_cache()
         found_emp = self.env['mail.message'].with_user(self.user_employee).search([
-            ('body', 'ilike', 'AnchorForSearch')
+            ('model', '=', 'mail.test.access.custo'),
+            ('body', 'ilike', 'AnchorForSearch'),
         ])
         self.assertEqual(found_emp, messages_all.filtered(lambda m: m.res_id != records[2].id), 'Should filter like read')
         found_emp.read(['subject'])
         found_por = self.env['mail.message'].with_user(self.user_portal).search([
-            ('body', 'ilike', 'AnchorForSearch')
+            ('model', '=', 'mail.test.access.custo'),
+            ('body', 'ilike', 'AnchorForSearch'),
         ])
         self.assertEqual(found_por, messages_all.filtered(lambda m: m.res_id != records[2].id), 'Should filter like read')
         found_por.read(['subject'])
+
+    def test_search_needaction(self):
+        message = self.record_internal.message_post(
+            body="Test Notified",
+            message_type="comment",
+            partner_ids=self.user_employee.partner_id.ids,
+            subtype_id=self.env.ref("mail.mt_comment").id,
+        )
+        self.patch(mail_message_module, "MAX_SEARCH_LIMIT", 2)
+        messages = self.env["mail.message"].with_user(self.user_employee)
+        self.assertEqual(messages.search([("needaction", "=", True)]), message)
 
 
 @tagged('mail_message', 'security', 'post_install', '-at_install')
@@ -945,7 +1045,7 @@ class TestMessageSubModelAccess(MessageAccessCommon):
         message.write({'partner_ids': [(4, self.user_employee.partner_id.id)]})
         message.with_user(self.user_employee).read()
         # Test: Employee has access to attachment, ok because they can read message
-        attachment.with_user(self.user_employee).read(['name', 'raw'])
+        attachment.with_user(self.user_employee).fetch(['name', 'raw'])
 
     @mute_logger('odoo.addons.base.models.ir_access')
     def test_mail_follower(self):
@@ -961,7 +1061,7 @@ class TestMessageSubModelAccess(MessageAccessCommon):
         )
         self.assertTrue(follower)
         with self.assertRaises(AccessError):
-            follower.with_user(self.user_portal).read(['partner_id'])
+            follower.with_user(self.user_portal).fetch(['partner_id'])
 
         # employee cannot update
         with self.assertRaises(AccessError):
@@ -980,14 +1080,14 @@ class TestMessageSubModelAccess(MessageAccessCommon):
         )
         notifications = message.with_user(self.user_employee).notification_ids
         self.assertEqual(len(notifications), 2)
-        self.assertTrue(bool(notifications.read(['is_read'])), 'Internal can read')
+        self.assertTrue(bool(notifications.read(['read_date'])), 'Internal can read')
 
         notif_other = notifications.filtered(lambda n: n.res_partner_id == self.user_portal.partner_id)
         with self.assertRaises(AccessError):
-            notif_other.write({'is_read': True})
+            notif_other.write({'read_date': self.env.cr.now()})
 
         notif_own = notifications.filtered(lambda n: n.res_partner_id == self.user_employee.partner_id)
-        notif_own.write({'is_read': True})
+        notif_own.write({'read_date': self.env.cr.now()})
         # with self.assertRaises(AccessError):
         #     notif_own.write({'author_id': self.user_portal.partner_id.id})
         with self.assertRaises(AccessError):
@@ -1009,7 +1109,7 @@ class TestMessageSubModelAccess(MessageAccessCommon):
         )
         notifications = message.notification_ids
         self.assertEqual(len(notifications), 2)
-        self.assertTrue(bool(notifications.read(['is_read'])), 'Portal can read')
+        self.assertTrue(bool(notifications.read(['read_date'])), 'Portal can read')
         self.assertEqual(notifications.res_partner_id, self.user_portal_2.partner_id + self.user_employee.partner_id)
 
         internal_record = self.record_internal.with_user(self.user_admin)
@@ -1024,4 +1124,77 @@ class TestMessageSubModelAccess(MessageAccessCommon):
             AccessError,
             msg="Portal cannot read notifications unless they are the recipient or the author"
         ):
-            notifications.read(['is_read'])
+            notifications.fetch(['read_date'])
+
+    def test_many2one_convert_to_read(self):
+        test_partner = self.env['res.partner'].create({
+            'name': 'Test Customer',
+        })
+
+        self.record_portal.customer_id = test_partner
+        customer = test_partner.with_user(self.user_portal)
+        with self.assertRaises(AccessError):
+            customer.read(['display_name'])
+        carrier = self.record_portal.with_user(self.user_portal)
+
+        res = carrier.read(['customer_id'])
+        self.assertEqual(res[0]['customer_id'], (customer.id, 'Restricted record'))
+
+        self.record_internal.customer_id = test_partner
+        customer = test_partner.with_user(self.user_employee)
+        customer.read(['display_name'])
+        carrier = self.record_internal.with_user(self.user_employee)
+
+        res = carrier.read(['customer_id'])
+        self.assertEqual(res[0]['customer_id'], (customer.id, 'Test Customer'))
+
+    def test_many2many_convert_to_read(self):
+        test_partner = self.env['res.partner'].create({
+            'name': 'Test Customer',
+        })
+
+        self.record_portal.related_partner_ids = test_partner
+        customer = test_partner.with_user(self.user_portal)
+        with self.assertRaises(AccessError):
+            customer.read(['display_name'])
+        carrier = self.record_portal.with_user(self.user_portal)
+
+        res = carrier.read(['related_partner_ids'])
+        self.assertEqual(res[0]['related_partner_ids'], [])
+
+        self.record_internal.related_partner_ids = test_partner
+        customer = test_partner.with_user(self.user_employee)
+        customer.read(['display_name'])
+        carrier = self.record_internal.with_user(self.user_employee)
+
+        res = carrier.read(['related_partner_ids'])
+        self.assertEqual(res[0]['related_partner_ids'], [customer.id])
+
+    def test_many2one_web_read(self):
+        test_partner = self.env['res.partner'].create({
+            'name': 'Test Customer',
+        })
+
+        self.record_portal.customer_id = test_partner
+        customer = test_partner.with_user(self.user_portal)
+        with self.assertRaises(AccessError):
+            customer.read(['display_name'])
+        carrier = self.record_portal.with_user(self.user_portal)
+
+        read_spec = {
+            'customer_id': {
+                'fields': {
+                    'display_name': {},
+                },
+            },
+        }
+        res = carrier.web_read(read_spec)
+        self.assertEqual(res[0]['customer_id']['display_name'], 'Restricted record')
+
+        self.record_internal.customer_id = test_partner
+        customer = test_partner.with_user(self.user_employee)
+        customer.read(['display_name'])
+        carrier = self.record_internal.with_user(self.user_employee)
+
+        res = carrier.web_read(read_spec)
+        self.assertEqual(res[0]['customer_id']['display_name'], 'Test Customer')

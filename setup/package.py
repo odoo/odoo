@@ -13,9 +13,6 @@ import traceback
 from datetime import datetime
 from glob import glob
 from pathlib import Path
-from xmlrpc import client as xmlrpclib
-
-import pexpect
 
 #----------------------------------------------------------
 # Utils
@@ -31,10 +28,9 @@ version_info = ...
 nt_service_name = ...
 exec(open(os.path.join(ROOTDIR, 'odoo', 'release.py'), 'rb').read())
 VERSION = version.split('-')[0].replace('saas~', '')
-GPGPASSPHRASE = os.getenv('GPGPASSPHRASE')
+GPGPASSPHRASE = os.environ.pop('GPGPASSPHRASE', None)  # not inherited by subprocesses
 GPGID = os.getenv('GPGID')
 DOCKERVERSION = VERSION.replace('+', '')
-INSTALL_TIMEOUT = 600
 
 DOCKERUSER = """
 RUN mkdir /var/lib/odoo && \
@@ -45,39 +41,25 @@ RUN mkdir /var/lib/odoo && \
 USER odoo
 """ % {'group_id': os.getgid(), 'user_id': os.getuid()}
 
+_logger = logging.getLogger(__name__)
 
-class OdooTestTimeoutError(Exception):
+
+class SigningError(Exception):
     pass
 
 
-class OdooTestError(Exception):
-    pass
+def gpg_sign(path, file_name, sign_opts, signed_file):
+    """Sign file_name located in path into signed_file, using the GPGID key"""
+    # --local-user fails if the key is missing, --default-key would silently use another key
+    res = subprocess.run(['gpg', '--batch', '--pinentry-mode', 'loopback', '--passphrase-fd', '0', '--local-user', GPGID, '--yes', '--no-tty', *sign_opts, '-o', signed_file, file_name],
+                         input=GPGPASSPHRASE, cwd=path, capture_output=True, text=True, check=False)
+    if res.returncode:
+        raise SigningError(f"gpg failed to generate {signed_file}: {res.stderr.strip()}")
 
 
 def run_cmd(cmd, chdir=None, timeout=None):
-    logging.info("Running command: '%s'", ' '.join(cmd))
+    _logger.info("Running command: '%s'", ' '.join(cmd))
     return subprocess.run(cmd, cwd=chdir, timeout=timeout)
-
-
-def _rpc_count_modules(addr='http://127.0.0.1', port=8069, dbname='mycompany'):
-    uid = xmlrpclib.ServerProxy('%s:%s/xmlrpc/2/common' % (addr, port)).authenticate(
-        dbname, 'admin', 'admin', {}
-    )
-    modules = xmlrpclib.ServerProxy('%s:%s/xmlrpc/2/object' % (addr, port)).execute(
-        dbname, uid, 'admin', 'ir.module.module', 'search', [('state', '=', 'installed')]
-    )
-    if len(modules) > 1:
-        toinstallmodules = xmlrpclib.ServerProxy('%s:%s/xmlrpc/2/object' % (addr, port)).execute(
-            dbname, uid, 'admin', 'ir.module.module', 'search', [('state', '=', 'to install')]
-        )
-        if toinstallmodules:
-            logging.error("Package test: FAILED. Not able to install dependencies of base.")
-            raise OdooTestError("Installation of package failed")
-        else:
-            logging.info("Package test: successfuly installed %s modules" % len(modules))
-    else:
-        logging.error("Package test: FAILED. Not able to install base.")
-        raise OdooTestError("Package test: FAILED. Not able to install base.")
 
 
 def publish(args, pub_type, extensions):
@@ -92,13 +74,14 @@ def publish(args, pub_type, extensions):
         filename = release.split(os.path.sep)[-1]
         release_dir = os.path.join(args.pub, pub_type)
         release_path = os.path.join(release_dir, filename)
-        os.renames(build_path, release_path)
+        os.makedirs(release_dir, exist_ok=True)
+        shutil.move(build_path, release_path)
 
         # Latest/symlink handler
         release_abspath = os.path.abspath(release_path)
-        latest_abspath = release_abspath.replace(TSTAMP, 'latest')
+        latest_abspath = os.path.join(os.path.dirname(release_abspath), filename.replace(TSTAMP, 'latest'))
 
-        if os.path.islink(latest_abspath):
+        if os.path.lexists(latest_abspath):
             os.unlink(latest_abspath)
         os.symlink(release_abspath, latest_abspath)
 
@@ -115,19 +98,17 @@ def publish(args, pub_type, extensions):
 # ---------------------------------------------------------
 # Generates Packages, Sources and Release files of debian package
 # ---------------------------------------------------------
-def gen_deb_package(args, published_files):
-    # Executes command to produce file_name in path, and moves it to args.pub/deb
+def gen_deb_package(args, package_files, temp_path):
+    # Executes command to produce file_name in path
     def _gen_file(args, command, file_name, path):
         cur_tmp_file_path = os.path.join(path, file_name)
         with open(cur_tmp_file_path, 'w') as out:
-            subprocess.call(command, stdout=out, cwd=path)
-        shutil.copy(cur_tmp_file_path, os.path.join(args.pub, 'deb', file_name))
+            subprocess.run(command, stdout=out, cwd=path, check=True)
 
     # Copy files to a temp directory (required because the working directory must contain only the
     # files of the last release)
-    temp_path = tempfile.mkdtemp(suffix='debPackages')
-    for pub_file_path in published_files:
-        shutil.copy(pub_file_path, temp_path)
+    for package_file in package_files:
+        shutil.copy(package_file, temp_path)
 
     commands = [
         (['dpkg-scanpackages', '--multiversion', '.'], "Packages"),  # Generate Packages file
@@ -137,30 +118,39 @@ def gen_deb_package(args, published_files):
     # Generate files
     for command in commands:
         _gen_file(args, command[0], command[-1], temp_path)
-    # Remove temp directory
-    shutil.rmtree(temp_path)
+    repo_files = [command[-1] for command in commands]
 
     if args.sign:
-        # Generate Release.gpg (= signed Release)
-        # Options -abs: -a (Create ASCII armored output), -b (Make a detach signature), -s (Make a signature)
-        subprocess.call(['gpg', '--default-key', GPGID, '--passphrase', GPGPASSPHRASE, '--yes', '-abs', '--no-tty', '-o', 'Release.gpg', 'Release'], cwd=os.path.join(args.pub, 'deb'))
+        # InRelease (inline signature) is required by recent apt, Release.gpg (detached) is kept for older clients
+        for sign_opts, signed_file in ((['--clearsign'], 'InRelease'), (['--armor', '--detach-sign'], 'Release.gpg')):
+            gpg_sign(temp_path, 'Release', sign_opts, signed_file)
+            repo_files.append(signed_file)
+    return repo_files
 
 
 # ---------------------------------------------------------
 # Generates an RPM repo
 # ---------------------------------------------------------
-def rpm_sign(args, file_name):
-    """Genereate a rpm repo in publish directory"""
-    # Sign the RPM
-    rpmsign = pexpect.spawn('/bin/bash', ['-c', 'rpm --resign %s' % file_name], cwd=os.path.join(args.pub, 'rpm'))
-    rpmsign.expect_exact('Enter passphrase: ')
-    rpmsign.send(GPGPASSPHRASE + '\r\n')
-    rpmsign.expect(pexpect.EOF)
+def rpm_sign(file_name):
+    """Sign the rpm package and check that it is signed"""
+    with tempfile.NamedTemporaryFile('w', encoding='utf-8') as passphrase_file:
+        passphrase_file.write(GPGPASSPHRASE)
+        passphrase_file.flush()
+        # _openpgp_sign_id for rpm >= 6, _gpg_name (legacy) for rpm 4.x
+        res = subprocess.run(['rpmsign', '--addsign', '--define', f'_openpgp_sign_id {GPGID}', '--define', f'_gpg_name {GPGID}',
+                              '--define', f'_gpg_sign_cmd_extra_args --batch --pinentry-mode loopback --passphrase-file {passphrase_file.name}',
+                              file_name], capture_output=True, text=True, check=False)
+    if res.returncode:
+        raise SigningError(f"rpmsign failed: {res.stderr.strip()}")
+    res = subprocess.run(['rpm', '-qp', '--qf', '%|DSAHEADER?{%{DSAHEADER:pgpsig}}:{%|RSAHEADER?{%{RSAHEADER:pgpsig}}:{(none)}|}|', file_name],
+                         capture_output=True, text=True, check=False)
+    if res.returncode or res.stdout.strip() in ('', '(none)'):
+        raise SigningError(f"{file_name} is not signed after rpmsign: {res.stderr.strip() or res.stdout.strip()}")
 
 
 def _prepare_build_dir(args, win32=False, move_addons=True):
     """Copy files to the build directory"""
-    logging.info('Preparing build dir "%s"', args.build_dir)
+    _logger.info('Preparing build dir "%s"', args.build_dir)
     cmd = ['rsync', '-a', '--delete', '--exclude', '.git', '--exclude', '*.pyc', '--exclude', '*.pyo']
     if win32 is False:
         cmd += ['--exclude', 'setup/win32']
@@ -173,13 +163,13 @@ def _prepare_build_dir(args, win32=False, move_addons=True):
             try:
                 shutil.move(addon_path, os.path.join(args.build_dir, 'odoo/addons'))
             except shutil.Error as e:
-                logging.warning("Warning '%s' while moving addon '%s", e, addon_path)
+                _logger.warning("Warning '%s' while moving addon '%s", e, addon_path)
                 if addon_path.startswith(args.build_dir) and os.path.isdir(addon_path):
-                    logging.info("Removing '{}'".format(addon_path))
+                    _logger.info("Removing '%s'", addon_path)
                     try:
                         shutil.rmtree(addon_path)
                     except shutil.Error as rm_error:
-                        logging.warning("Cannot remove '{}': {}".format(addon_path, rm_error))
+                        _logger.warning("Cannot remove '%s': %s", addon_path, rm_error)
 
 
 #  Docker stuffs
@@ -243,29 +233,6 @@ class Docker():
         ])
         run_cmd(docker_cmd, timeout=timeout).check_returncode()
 
-    def is_running(self):
-        dinspect = subprocess.run(['docker', 'container', 'inspect', self.container_name], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
-        return True if dinspect.returncode == 0 else False
-
-    def stop(self):
-        run_cmd(["docker", "stop", self.container_name]).check_returncode()
-
-    def test_odoo(self):
-        logging.info('Starting to test Odoo install test')
-        start_time = time.time()
-        while self.is_running() and (time.time() - start_time) < INSTALL_TIMEOUT:
-            time.sleep(5)  # give some time for odoo to install and start
-            if os.path.exists(os.path.join(args.build_dir, 'odoo.pid')):
-                try:
-                    _rpc_count_modules(port=self.exposed_port)
-                    return
-                finally:
-                    self.stop()
-        if self.is_running():
-            self.stop()
-            raise OdooTestTimeoutError('Odoo pid file never appeared after %s sec' % INSTALL_TIMEOUT)
-        raise OdooTestError('Error while installing/starting Odoo after %s sec.\nSee testlogs.txt in build dir' % int(time.time() - start_time))
-
     def build(self):
         """To be overriden by specific builder"""
         pass
@@ -281,30 +248,28 @@ class DockerTgz(Docker):
     arch = 'tgz'
 
     def build(self):
-        logging.info('Start building python tgz package')
+        _logger.info('Start building python tgz package')
         self.run('python3 setup.py sdist --quiet --formats=gztar,zip', self.args.build_dir, 'odoo-src-build-%s' % TSTAMP)
         os.rename(glob('%s/dist/odoo-*.tar.gz' % self.args.build_dir)[0], '%s/odoo_%s.%s.tar.gz' % (self.args.build_dir, VERSION, TSTAMP))
         os.rename(glob('%s/dist/odoo-*.zip' % self.args.build_dir)[0], '%s/odoo_%s.%s.zip' % (self.args.build_dir, VERSION, TSTAMP))
-        logging.info('Finished building python tgz package')
+        _logger.info('Finished building python tgz package')
 
     def start_test(self):
         if not self.args.test:
             return
-        logging.info('Start testing python tgz package')
+        _logger.info('Start testing python tgz package')
         cmds = [
             'service postgresql start',
-            'su postgres -s /bin/bash -c "createuser -s odoo"',
+            'su postgres -s /bin/bash -c "createuser -d odoo"',
             'su odoo -s /bin/bash -c "python3 -m venv /var/lib/odoo/odoovenv"',
             'su odoo -s /bin/bash -c "/var/lib/odoo/odoovenv/bin/python3 -m pip install --upgrade pip"',
             'su odoo -s /bin/bash -c "/var/lib/odoo/odoovenv/bin/python3 -m pip install -r /opt/release/requirements.txt"',
             f'su odoo -s /bin/bash -c "/var/lib/odoo/odoovenv/bin/python3 -m pip install /data/src/odoo_{VERSION}.{TSTAMP}.tar.gz"',
             'su odoo -s /bin/bash -c "createdb mycompany"',
-            'su odoo -s /bin/bash -c "/var/lib/odoo/odoovenv/bin/odoo -d mycompany -i base --stop-after-init"',
-            'su odoo -s /bin/bash -c "/var/lib/odoo/odoovenv/bin/odoo -d mycompany --pidfile=/data/src/odoo.pid --http-interface 0.0.0.0"',
+            'su odoo -s /bin/bash -c "/var/lib/odoo/odoovenv/bin/odoo -d mycompany -i base --stop-after-init --test-tags packaging"',
         ]
-        self.run(' && '.join(cmds), self.args.build_dir, 'odoo-src-test-%s' % TSTAMP, user='root', detach=True, exposed_port=8069, timeout=300)
-        self.test_odoo()
-        logging.info('Finished testing tgz package')
+        self.run(' && '.join(cmds), self.args.build_dir, 'odoo-src-test-%s' % TSTAMP, user='root', timeout=300)
+        _logger.info('Finished testing tgz package')
 
 
 class DockerDeb(Docker):
@@ -313,7 +278,7 @@ class DockerDeb(Docker):
     arch = 'deb'
 
     def build(self):
-        logging.info('Start building debian package')
+        _logger.info('Start building debian package')
         # Generate new debian/changelog
         # - Append timestamp to version for the .dsc to refer the right .tar.gz
         # - Write the date into the email line so SOURCE_DATE_EPOCH is set correctly from it
@@ -323,21 +288,20 @@ class DockerDeb(Docker):
         # As the packages are built in the parent of the buildir, we move them back to build_dir
         cmds.append('mv ../odoo_* ./')
         self.run(' && '.join(cmds), self.args.build_dir, 'odoo-deb-build-%s' % TSTAMP)
-        logging.info('Finished building debian package')
+        _logger.info('Finished building debian package')
 
     def start_test(self):
         if not self.args.test:
             return
-        logging.info('Start testing debian package')
+        _logger.info('Start testing debian package')
         cmds = [
             'service postgresql start',
             '/usr/bin/apt-get update -y',
             f'/usr/bin/apt-get install -y /data/src/odoo_{VERSION}.{TSTAMP}_all.deb',
-            'su odoo -s /bin/bash -c "odoo -d mycompany -i base --pidfile=/data/src/odoo.pid --http-interface 0.0.0.0"',
+            'su odoo -s /bin/bash -c "odoo -d mycompany -i base --stop-after-init --test-tags packaging"',
         ]
-        self.run(' && '.join(cmds), self.args.build_dir, 'odoo-deb-test-%s' % TSTAMP, user='root', detach=True, exposed_port=8069, timeout=300)
-        self.test_odoo()
-        logging.info('Finished testing debian package')
+        self.run(' && '.join(cmds), self.args.build_dir, 'odoo-deb-test-%s' % TSTAMP, user='root', timeout=300)
+        _logger.info('Finished testing debian package')
 
 
 class DockerRpm(Docker):
@@ -346,7 +310,7 @@ class DockerRpm(Docker):
     arch = 'rpm'
 
     def build(self):
-        logging.info('Start building fedora rpm package')
+        _logger.info('Start building fedora rpm package')
         rpmbuild_dir = '/var/lib/odoo/rpmbuild'
         build_date = datetime.now().strftime('%a %b %d %Y')
         cmds = [
@@ -355,47 +319,39 @@ class DockerRpm(Docker):
             'rpmdev-setuptree -d',
             f'cp -a /data/src/setup/rpm/odoo.spec {rpmbuild_dir}/SPECS/',
             f'tar --transform "s/^\\./odoo-{VERSION}/" -c -z -f {rpmbuild_dir}/SOURCES/odoo-{VERSION}.tar.gz .',
-            f'rpmbuild -bb --define="%version {VERSION}" --define "%release {TSTAMP}" --define "%build_date {build_date}" /data/src/setup/rpm/odoo.spec',
+            # v4 format: installable and verifiable on rpm 4.x targets, whatever the rpm version of the builder
+            f'rpmbuild -bb --define="%version {VERSION}" --define "%release {TSTAMP}" --define "%build_date {build_date}" --define="_rpmformat 4" /data/src/setup/rpm/odoo.spec',
             f'mv {rpmbuild_dir}/RPMS/noarch/odoo*.rpm /data/src/dist/'
         ]
         self.run(' && '.join(cmds), self.args.build_dir, f'odoo-rpm-build-{TSTAMP}')
         os.rename(glob('%s/dist/odoo-*.noarch.rpm' % self.args.build_dir)[0], '%s/odoo_%s.%s.rpm' % (self.args.build_dir, VERSION, TSTAMP))
-        logging.info('Finished building fedora rpm package')
+        _logger.info('Finished building fedora rpm package')
 
     def start_test(self):
         if not self.args.test:
             return
-        logging.info('Start testing rpm package')
+        _logger.info('Start testing rpm package')
         cmds = [
             'su postgres -c "/usr/bin/pg_ctl -D /var/lib/postgres/data start"',
             'sleep 5',
-            'su postgres -c "createuser -s odoo"',
-            'su odoo -c "createdb mycompany"',
+            # the package is tested before being signed, don't enforce signature checking (rpm >= 6)
+            "echo '%_pkgverify_level digest' > /etc/rpm/macros.verify",
             'dnf install -q /data/src/odoo_%s.%s.rpm -y' % (VERSION, TSTAMP),
-            'su odoo -s /bin/bash -c "odoo -c /etc/odoo/odoo.conf -d mycompany -i base --stop-after-init"',
-            'su odoo -s /bin/bash -c "odoo -c /etc/odoo/odoo.conf -d mycompany --pidfile=/data/src/odoo.pid --http-interface 0.0.0.0"',
+            'su odoo -s /bin/bash -c "odoo -c /etc/odoo/odoo.conf -d mycompany -i base --stop-after-init --test-tags packaging"',
         ]
-        self.run(' && '.join(cmds), args.build_dir, 'odoo-rpm-test-%s' % TSTAMP, user='root', detach=True, exposed_port=8069, timeout=300)
-        self.test_odoo()
-        logging.info('Finished testing rpm package')
+        self.run(' && '.join(cmds), self.args.build_dir, 'odoo-rpm-test-%s' % TSTAMP, user='root', timeout=300)
+        _logger.info('Finished testing rpm package')
 
-    def gen_rpm_repo(self, args, rpm_filepath):
-        pub_repodata_path = os.path.join(args.pub, 'rpm', 'repodata')
-        # Removes the old repodata
-        if os.path.isdir(pub_repodata_path):
-            shutil.rmtree(pub_repodata_path)
-
+    def gen_rpm_repo(self, rpm_filepath, temp_path):
+        """Generate the signed repodata of rpm_filepath in temp_path"""
         # Copy files to a temp directory (required because the working directory must contain only the
         # files of the last release)
-        temp_path = tempfile.mkdtemp(suffix='rpmPackages')
         shutil.copy(rpm_filepath, temp_path)
 
-        logging.info('Start creating rpm repo')
+        _logger.info('Start creating rpm repo')
         self.run('createrepo /data/src/', temp_path, 'odoo-rpm-createrepo-%s' % TSTAMP)
-        shutil.copytree(os.path.join(temp_path, "repodata"), pub_repodata_path)
-
-        # Remove temp directory
-        shutil.rmtree(temp_path)
+        # repomd.xml.asc allows clients to check the repository metadata (repo_gpgcheck)
+        gpg_sign(os.path.join(temp_path, 'repodata'), 'repomd.xml', ['--armor', '--detach-sign'], 'repomd.xml.asc')
 
 
 class DockerWine(Docker):
@@ -411,7 +367,7 @@ class DockerWine(Docker):
         self.bundle_po_files = True
 
     def build(self):
-        logging.info('Start building %s package', self.package_name)
+        _logger.info('Start building %s package', self.package_name)
         winver = "%s.%s" % (VERSION.replace('~', '_').replace('+', ''), TSTAMP)
         container_python = '/var/lib/odoo/.wine/drive_c/odoobuild/WinPy64/python-3.12.3.amd64/python.exe'
         nsis_args = f'/DVERSION={winver} /DMAJOR_VERSION={version_info[0]} /DMINOR_VERSION={version_info[1]} /DSERVICENAME={self.nt_service_name} /DPYTHONVERSION=3.12.3'
@@ -435,7 +391,7 @@ class DockerWine(Docker):
             cmds = [bundle_po_files_cmd, *cmds]
 
         self.run(' && '.join(cmds), self.args.build_dir, 'odoo-win-build-%s' % TSTAMP)
-        logging.info('Finished building %s package', self.package_name)
+        _logger.info('Finished building %s package', self.package_name)
 
 
 class DockerIot(DockerWine):
@@ -457,10 +413,10 @@ class DockerIot(DockerWine):
 def parse_args():
     ap = argparse.ArgumentParser()
     build_dir = "%s-%s-%s" % (ROOTDIR, TSEC, TSTAMP)
-    log_levels = {"debug": logging.DEBUG, "info": logging.INFO, "warning": logging.WARN, "error": logging.ERROR, "critical": logging.CRITICAL}
+    log_levels = {"debug": logging.DEBUG, "info": logging.INFO, "warning": logging.WARNING, "error": logging.ERROR, "critical": logging.CRITICAL}
 
     ap.add_argument("-b", "--build-dir", default=build_dir, help="build directory (%(default)s)", metavar="DIR")
-    ap.add_argument("-p", "--pub", default=None, help="pub directory %(default)s", metavar="DIR")
+    ap.add_argument("-p", "--pub", default=None, metavar="DIR", help="publish directory; if omitted, packages are only built (use --no-remove to keep the artifacts)")
     ap.add_argument("--logging", action="store", choices=list(log_levels.keys()), default="info", help="Logging level")
     ap.add_argument("--build-deb", action="store_true")
     ap.add_argument("--build-rpm", action="store_true")
@@ -474,12 +430,17 @@ def parse_args():
     ap.add_argument("--blacklist", nargs="*", help="Modules to blacklist in package")
 
     parsed_args = ap.parse_args()
+    if parsed_args.sign and not parsed_args.pub:
+        ap.error("--sign requires --pub")
+    if parsed_args.sign and not (GPGID and GPGPASSPHRASE):
+        ap.error("--sign requires the GPGID and GPGPASSPHRASE environment variables")
     logging.basicConfig(format='%(asctime)s %(levelname)s: %(message)s', datefmt='%Y-%m-%d %I:%M:%S', level=log_levels[parsed_args.logging])
     parsed_args.odoo_dir = ROOTDIR
     return parsed_args
 
 
 def main(args):
+    exit_code = 0
     try:
         if args.build_tgz:
             _prepare_build_dir(args)
@@ -487,64 +448,92 @@ def main(args):
             docker_tgz.build()
             try:
                 docker_tgz.start_test()
-                published_files = publish(args, 'tgz', ['tar.gz', 'zip'])
+                if args.pub:
+                    publish(args, 'tgz', ['tar.gz', 'zip'])
             except Exception as e:
-                logging.error("Won't publish the tgz release.\n Exception: %s" % str(e))
+                exit_code = 1
+                _logger.error("Won't publish the tgz release.\n Exception: %s", e)
         if args.build_rpm:
             _prepare_build_dir(args)
             docker_rpm = DockerRpm(args)
             docker_rpm.build()
             try:
                 docker_rpm.start_test()
-                published_files = publish(args, 'rpm', ['rpm'])
-                if args.sign:
-                    logging.info('Signing rpm package')
-                    rpm_sign(args, published_files[0])
-                    logging.info('Generate rpm repo')
-                    docker_rpm.gen_rpm_repo(args, published_files[0])
+                if args.pub:
+                    with tempfile.TemporaryDirectory(suffix='rpmPackages') as temp_path:
+                        if args.sign:
+                            rpm_file = glob('%s/odoo_*.rpm' % args.build_dir)[0]
+                            _logger.info('Signing rpm package')
+                            rpm_sign(rpm_file)
+                            _logger.info('Generate rpm repo')
+                            docker_rpm.gen_rpm_repo(rpm_file, temp_path)
+                        publish(args, 'rpm', ['rpm'])
+                        if args.sign:
+                            pub_repodata_path = os.path.join(args.pub, 'rpm', 'repodata')
+                            shutil.rmtree(pub_repodata_path, ignore_errors=True)
+                            shutil.copytree(os.path.join(temp_path, 'repodata'), pub_repodata_path)
+            except SigningError as e:
+                exit_code = 1
+                _logger.error("Signing of the rpm release failed, nothing was published.\n Exception: %s", e)
             except Exception as e:
-                logging.error("Won't publish the rpm release.\n Exception: %s" % str(e))
+                exit_code = 1
+                _logger.error("Won't publish the rpm release.\n Exception: %s", e)
         if args.build_deb:
             _prepare_build_dir(args, move_addons=False)
             docker_deb = DockerDeb(args)
             docker_deb.build()
             try:
                 docker_deb.start_test()
-                published_files = publish(args, 'deb', ['deb', 'dsc', 'changes', 'tar.xz'])
-                gen_deb_package(args, published_files)
+                if args.pub:
+                    extensions = ['deb', 'dsc', 'changes', 'tar.xz']
+                    with tempfile.TemporaryDirectory(suffix='debPackages') as temp_path:
+                        repo_files = gen_deb_package(args, [f for ext in extensions for f in glob('%s/odoo_*.%s' % (args.build_dir, ext))], temp_path)
+                        publish(args, 'deb', extensions)
+                        for repo_file in repo_files:
+                            shutil.copy(os.path.join(temp_path, repo_file), os.path.join(args.pub, 'deb', repo_file))
+            except SigningError as e:
+                exit_code = 1
+                _logger.error("Signing of the deb release failed, nothing was published.\n Exception: %s", e)
             except Exception as e:
-                logging.error("Won't publish the deb release.\n Exception: %s" % str(e))
+                exit_code = 1
+                _logger.error("Won't publish the deb release.\n Exception: %s", e)
         if args.build_win:
             _prepare_build_dir(args, win32=True)
             docker_wine = DockerWine(args)
             docker_wine.build()
             try:
-                published_files = publish(args, 'windows', ['exe'])
+                if args.pub:
+                    publish(args, 'windows', ['exe'])
             except Exception as e:
-                logging.error("Won't publish the exe release.\n Exception: %s" % str(e))
+                exit_code = 1
+                _logger.error("Won't publish the exe release.\n Exception: %s", e)
         if args.build_iot:
             _prepare_build_dir(args, win32=True)
             docker_iot = DockerIot(args)
             docker_iot.build()
             try:
-                published_files = publish(args, 'iot', ['exe'])
+                if args.pub:
+                    publish(args, 'iot', ['exe'])
             except Exception as e:
-                logging.error("Won't publish the iot release.\n Exception: %s" % str(e))
+                exit_code = 1
+                _logger.error("Won't publish the iot release.\n Exception: %s", e)
     except Exception as e:
-        logging.error('Something bad happened ! : {}'.format(e))
+        exit_code = 1
+        _logger.error('Something bad happened (build failure) ! : %s', e)
         traceback.print_exc()
     finally:
         if args.no_remove:
-            logging.info('Build dir "{}" not removed'.format(args.build_dir))
+            _logger.info('Build dir "%s" not removed', args.build_dir)
         else:
             if os.path.exists(args.build_dir):
                 shutil.rmtree(args.build_dir)
-                logging.info('Build dir %s removed' % args.build_dir)
+                _logger.info('Build dir %s removed', args.build_dir)
+    return exit_code
 
 
 if __name__ == '__main__':
     args = parse_args()
     if os.path.exists(args.build_dir):
-        logging.error('Build dir "%s" already exists.', args.build_dir)
+        _logger.error('Build dir "%s" already exists.', args.build_dir)
         sys.exit(1)
-    main(args)
+    sys.exit(main(args))

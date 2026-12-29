@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates>
     <t
+        t-name="sale.SaleOrderLineListRenderer"
+        t-inherit="account.SectionAndNoteListRenderer"
+        t-inherit-mode="primary"
+    >
+        <tbody position="attributes">
+            <attribute name="t-attf-style">
+                --LineNumber-offset: {{this.lineNumberOffset}}
+            </attribute>
+        </tbody>
+    </t>
+
+    <t
         t-name="sale.ListRenderer.RecordRow"
         t-inherit="account.SectionAndNoteListRenderer.RecordRow"
         t-inherit-mode="primary"
@@ -20,7 +32,7 @@
         <xpath expr="//td[hasclass('o_list_section_options')]" position="before">
             <td t-elif="this.isCombo(record)" class="o_list_section_options w-print-0 p-print-0 text-center">
                 <Dropdown position="'bottom-end'" t-if="!this.props.readonly">
-                    <button class="btn d-table-cell border-0 py-0 px-1 cursor-pointer">
+                    <button aria-label="More options" class="btn d-table-cell border-0 py-0 px-1 cursor-pointer">
                         <i class="oi" data-icon="more_vert"/>
                     </button>
                     <t t-set-slot="content">
@@ -50,6 +62,19 @@
                     </t>
                 </Dropdown>
             </td>
+        </xpath>
+    </t>
+
+    <t
+        t-name="sale.SaleOrderLineOne2Many"
+        t-inherit="web.X2ManyField"
+        t-inherit-mode="primary"
+    >
+        <KanbanRenderer position="after">
+            <xpath expr="//t[@t-if='this.displayControlPanelButtons']" position="move"/>
+        </KanbanRenderer>
+        <xpath expr="//div[hasclass('o_cp_buttons')]" position="attributes">
+            <attribute name="class" add="d-flex mt-1" separator=" "/>
         </xpath>
     </t>
 </templates>

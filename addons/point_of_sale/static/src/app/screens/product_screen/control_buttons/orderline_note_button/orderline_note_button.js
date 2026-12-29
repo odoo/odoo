@@ -2,7 +2,7 @@ import { _t } from "@web/core/l10n/translation";
 import { Component, useProps, t } from "@odoo/owl";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { TextInputPopup } from "@point_of_sale/app/components/popups/text_input_popup/text_input_popup";
-import { useService } from "@web/core/utils/hooks";
+import { hasTouch } from "@web/core/browser/feature_detection";
 import { makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
 
 export class NoteButton extends Component {
@@ -16,8 +16,8 @@ export class NoteButton extends Component {
 
     setup() {
         this.pos = usePos();
-        this.ui = useService("ui");
-        this.dialog = useService("dialog");
+        this.ui = this.pos.ui;
+        this.dialog = this.pos.dialog;
     }
 
     async onClick() {
@@ -45,7 +45,7 @@ export class NoteButton extends Component {
             await this.pos.addLineToCurrentOrder({
                 product_tmpl_id: selectedOrderline.product_id.product_tmpl_id,
                 qty: qtyToAdd,
-                note: payload,
+                [this.type === "internal" ? "note" : "customer_note"]: payload,
             });
             selectedOrderline.qty = savedQuantity;
             for (const line of selectedOrderline.combo_line_ids) {
@@ -62,7 +62,7 @@ export class NoteButton extends Component {
         if (this.type === "internal" || !selectedLine) {
             buttons = this.pos.models["pos.note"].readAll().map((note) => ({
                 label: note.name,
-                class: note.color ? `o_colorlist_item_color_${note.color}` : "",
+                class: note.color ? `o_colorlist_color o_colorlist_color_${note.color}` : "",
             }));
         }
 
@@ -74,6 +74,8 @@ export class NoteButton extends Component {
             buttons,
             rows: 4,
             startingValue: selectedNote,
+            // avoid opening the virtual keyboard on tablets, it hides the note buttons
+            autofocus: !hasTouch(),
         });
     }
 

@@ -13,7 +13,7 @@ patch(MessagingMenuCallParticipants.prototype, {
     participantClass(session) {
         return {
             ...super.participantClass(session),
-            "o-active cursor-pointer rounded-4": Boolean(session.persona?.main_user_id),
+            "o-active cursor-pointer rounded-3": Boolean(session.persona?.main_user_id),
         };
     },
     /**
@@ -24,7 +24,7 @@ patch(MessagingMenuCallParticipants.prototype, {
         if (!session.persona?.main_user_id) {
             return;
         }
-        if (!this.avatarCard.isOpen) {
+        if (!this.avatarCard.isOpen()) {
             this.avatarCard.open(ev.currentTarget, {
                 id: session.persona.main_user_id.id,
                 model: "res.users",
@@ -32,4 +32,3 @@ patch(MessagingMenuCallParticipants.prototype, {
         }
     },
 });
-Object.assign(MessagingMenuCallParticipants.components, { AvatarCard });

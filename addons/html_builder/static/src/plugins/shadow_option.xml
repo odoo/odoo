@@ -6,16 +6,13 @@
         <BuilderSelect action="this.props.setShadowClassAction">
             <BuilderSelectItem actionParam="''">None</BuilderSelectItem>
             <BuilderSelectItem actionParam="'shadow-sm'">
-                <t t-set="onClick" t-value="this.getOnClick('shadow-sm')"/>
-                <t t-call="html_builder.ShadowOptionItem">Small</t>
+                <t t-call="html_builder.BuilderSelectItemWithEdit" editAction="this.getEditAction('shadow-sm')">Small</t>
             </BuilderSelectItem>
             <BuilderSelectItem actionParam="'shadow'">
-                <t t-set="onClick" t-value="this.getOnClick('shadow')"/>
-                <t t-call="html_builder.ShadowOptionItem">Normal</t>
+                <t t-call="html_builder.BuilderSelectItemWithEdit" editAction="this.getEditAction('shadow')">Normal</t>
             </BuilderSelectItem>
             <BuilderSelectItem actionParam="'shadow-lg'">
-                <t t-set="onClick" t-value="this.getOnClick('shadow-lg')"/>
-                <t t-call="html_builder.ShadowOptionItem">Large</t>
+                <t t-call="html_builder.BuilderSelectItemWithEdit" editAction="this.getEditAction('shadow-lg')">Large</t>
             </BuilderSelectItem>
             <BuilderSelectItem id="'custom_shadow'" actionParam="'o-shadow-custom'">Custom</BuilderSelectItem>
         </BuilderSelect>
@@ -32,9 +29,9 @@
                 <BuilderColorPicker actionParam="'color'" enabledTabs="['solid', 'custom']"/>
             </BuilderRow>
 
-            <BuilderRow label.translate="Offset" tooltip.translate="Horizontal and Vertical offset" level="1">
-                <BuilderNumberInput actionParam="'offsetX'" unit="'px'" prefixIcon="'arrow_range'"/>
-                <BuilderNumberInput actionParam="'offsetY'" unit="'px'" prefixIcon="'height'"/>
+            <BuilderRow label.translate="Offset" tooltip.translate="Vertical and Horizontal offset" level="1">
+                <BuilderNumberInput actionParam="'offsetY'" unit="'px'" tooltip.translate="Vertical offset" prefixIcon="'height'"/>
+                <BuilderNumberInput actionParam="'offsetX'" unit="'px'" tooltip.translate="Horizontal offset" prefixIcon="'arrow_range'"/>
             </BuilderRow>
 
             <BuilderRow label.translate="Blur" level="1">
@@ -46,18 +43,6 @@
             </BuilderRow>
         </BuilderContext>
     </t>
-</t>
-
-<t t-name="html_builder.ShadowOptionItem">
-    <div class="d-flex">
-        <div class="flex-grow-1">
-            <t t-out="0"/>
-        </div>
-        <a class="oi oi-filled btn o-hb-theme-tab-link"
-                data-icon="edit"
-                title="Edit in Theme Tab"
-                t-on-click="onClick"/>
-    </div>
 </t>
 
 </templates>

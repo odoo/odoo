@@ -4,14 +4,14 @@ import json
 
 import babel.dates
 
-from odoo.addons.test_orm.tests.test_properties import TestPropertiesMixin
+from odoo.addons.test_base.tests.test_orm.test_properties import TestPropertiesMixin
 from odoo.exceptions import UserError
 from odoo.fields import Domain, Command
 from odoo.tests import tagged, Form
 from odoo.tools import get_lang, mute_logger
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class PropertiesCase(TestPropertiesMixin):
     def test_properties_web_read(self):
         """Test the web_read method when reading properties field."""
@@ -314,7 +314,7 @@ class PropertiesCase(TestPropertiesMixin):
             {'new_property': 'test value'})
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class PropertiesGroupByCase(TestPropertiesMixin):
     @classmethod
     def setUpClass(cls):
@@ -464,6 +464,48 @@ class PropertiesGroupByCase(TestPropertiesMixin):
             ['&', ('attributes.myinteger', '=', False), ('name', '=', self.message_1.name)],
         )
         self._check_domains_count(result)
+
+    def test_properties_field_read_group_selection_order(self):
+        """ The order of a selection property follows its options, like a selection field. """
+        Model = self.env['test_orm.message']
+        for state in ('done', 'progress', 'draft'):
+            Model.create({
+                'discussion': self.discussion_2.id,
+                'author': self.user.id,
+                'attributes': {'state': state},
+            })
+        domain = [('discussion', '=', self.discussion_2.id)]
+
+        for order, expected in (
+            (None, ['draft', 'progress', 'done']),
+            ('attributes.state DESC', ['done', 'progress', 'draft']),
+        ):
+            with self.subTest(order=order):
+                result = Model.formatted_read_group(
+                    domain=domain + [('attributes.state', '!=', False)],
+                    aggregates=['__count'],
+                    groupby=['attributes.state'],
+                    order=order,
+                )
+                self.assertEqual([group['attributes.state'] for group in result], expected)
+
+    def test_properties_field_search_selection_order(self):
+        """ The search order of a selection property follows its options, like a selection field. """
+        Model = self.env['test_orm.message']
+        messages = Model.create([{
+            'discussion': self.discussion_2.id,
+            'author': self.user.id,
+            'attributes': {'state': state},
+        } for state in ('done', 'progress', 'draft')])
+        domain = [('id', 'in', messages.ids)]
+
+        for order, expected in (
+            ('attributes.state', ['draft', 'progress', 'done']),
+            ('attributes.state DESC', ['done', 'progress', 'draft']),
+        ):
+            with self.subTest(order=order):
+                result = Model.search(domain, order=order)
+                self.assertEqual([message.attributes['state'] for message in result], expected)
 
     def test_properties_field_web_read_group(self):
         self.messages.discussion = self.discussion_1
@@ -867,7 +909,7 @@ class PropertiesGroupByCase(TestPropertiesMixin):
 
         (partners[4] | partners[7] | partners[9]).unlink()
 
-        with self.assertQueryCount(4):
+        with self.assertQueryCount(3):
             result = Model.formatted_read_group(
                 domain=[('discussion', '!=', self.wrong_discussion_id)],
                 aggregates=['__count'],
@@ -894,7 +936,7 @@ class PropertiesGroupByCase(TestPropertiesMixin):
 
         # now message 1 and 2 will also be in the falsy group
         partners[:8].unlink()
-        with self.assertQueryCount(4):
+        with self.assertQueryCount(3):
             result = Model.formatted_read_group(
                 domain=[('discussion', '!=', self.wrong_discussion_id)],
                 aggregates=['__count'],

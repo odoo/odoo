@@ -18,18 +18,39 @@ class TestCasInvoiceReport(TestPhCommon):
         cls.tax_withholding = chart_template.ref('l10n_ph_tax_sale_10_wi011')
         cls.tax_percentage = chart_template.ref('l10n_ph_tax_sale_3_pt010')
 
-    def _render(self, invoice, report='account.report_invoice'):
-        html, _ = self.env['ir.actions.report']._render_qweb_html(report, invoice.ids)
-        return html.decode()
+    def assertTitle(self, html, title):
+        self.assertRegex(html, rf'<span name="document_title" class="text-uppercase fs-1">\s*{title}\s*</span>')
 
     def test_commercial_invoice_uses_the_standard_document(self):
         invoice = self._create_invoice(
             partner_id=self.partner_a,
+            post=True,
             invoice_line_ids=[self._prepare_invoice_line(product_id=self.product_a, tax_ids=self.tax_vatable)],
         )
+        self._register_payment(invoice)
         html = self._render(invoice, report='l10n_ph.report_commercial_invoice')
+        self.assertIn('Paid on', html)
+        self.assertNotIn('Sold To:', html)
         self.assertNotIn('Total Amount Due', html)
         self.assertNotIn('VATable Sales', html)
+
+    def test_pdf_without_payment_uses_the_standard_document(self):
+        invoice = self._create_invoice(
+            partner_id=self.partner_a,
+            post=True,
+            invoice_line_ids=[self._prepare_invoice_line(product_id=self.product_a, tax_ids=self.tax_vatable)],
+        )
+        self._register_payment(invoice)
+        credit_note = self._reverse_invoice(invoice, post=True)
+        for move in invoice + credit_note:
+            with self.subTest(move_type=move.move_type):
+                self.assertIn('Total Amount Due', self._render(move))
+                html = self._render(move, report='account.report_invoice')
+                self.assertNotIn('Paid on', html)
+                self.assertNotIn('Sold To:', html)
+                self.assertNotIn('Billed To:', html)
+                self.assertNotIn('Total Amount Due', html)
+                self.assertNotIn('text-uppercase fs-1', html)
 
     def test_invoice_report_selection(self):
         invoice = self._create_invoice(
@@ -42,7 +63,13 @@ class TestCasInvoiceReport(TestPhCommon):
             partner_id=self.partner_a,
             invoice_line_ids=[self._prepare_invoice_line(product_id=self.product_a, tax_ids=self.tax_vatable)],
         )
-        self.assertEqual(credit_note._get_name_invoice_report(), 'account.report_invoice_document')
+        self.assertEqual(credit_note._get_name_invoice_report(), 'l10n_ph.report_invoice_document')
+        vendor_credit_note = self._create_invoice(
+            move_type='in_refund',
+            partner_id=self.partner_a,
+            invoice_line_ids=[self._prepare_invoice_line(product_id=self.product_a)],
+        )
+        self.assertEqual(vendor_credit_note._get_name_invoice_report(), 'account.report_invoice_document')
 
     def test_company_vat_registration_label(self):
         invoice = self._create_invoice(
@@ -51,6 +78,8 @@ class TestCasInvoiceReport(TestPhCommon):
             invoice_line_ids=[self._prepare_invoice_line(product_id=self.product_a, tax_ids=self.tax_vatable)],
         )
         html = self._render(invoice)
+        self.assertIn('Sold To:', html)
+        self.assertNotIn('Billed To:', html)
         self.assertIn('VAT REG TIN', html)
         self.assertNotIn('NON VAT REG TIN', html)
 
@@ -70,8 +99,9 @@ class TestCasInvoiceReport(TestPhCommon):
         self.assertEqual(invoice._l10n_ph_cas_get_invoice_report_values()['category'], 'mixed')
         html = self._render(invoice)
         self.assertIn('VATable Sales', html)
-        self.assertIn('Total Sales (VAT-Inclusive)', html)
+        self.assertIn('Gross Sales', html)
         self.assertIn('Add: VAT', html)
+        self.assertNotIn('VAT-Inclusive', html)
 
     def test_vat_exempt_invoice(self):
         invoice = self._create_invoice(
@@ -86,9 +116,18 @@ class TestCasInvoiceReport(TestPhCommon):
         html = self._render(invoice)
         self.assertIn('VAT-EXEMPT SALES', html)
         self.assertIn('NOT VALID FOR CLAIM', html)
+        self.assertIn('Gross Sales', html)
         self.assertIn('Less: Withholding Tax', html)
-        self.assertNotIn('VAT-Inclusive', html)
-        self.assertNotIn('Net of VAT', html)
+        self.assertNotIn('Add: VAT', html)
+
+        credit_note = self._reverse_invoice(invoice, post=True)
+        self.assertEqual(credit_note._l10n_ph_cas_get_invoice_report_values()['category'], 'vat_exempt')
+        html = self._render(credit_note)
+        self.assertIn('VAT-EXEMPT SALES', html)
+        self.assertIn('NOT VALID FOR CLAIM', html)
+        self.assertIn('Gross Sales', html)
+        self.assertIn('Less: Withholding Tax', html)
+        self.assertNotIn('Add: VAT', html)
 
     def test_zero_rated_invoice(self):
         invoice = self._create_invoice(
@@ -101,9 +140,8 @@ class TestCasInvoiceReport(TestPhCommon):
         self.assertIn('ZERO-RATED SALES', html)
         self.assertNotIn('NOT VALID FOR CLAIM', html)
         # No 12% on the invoice: the VAT rows are reserved for mixed and pure VAT sales
-        self.assertNotIn('Amount: Net of VAT', html)
+        self.assertIn('Gross Sales', html)
         self.assertNotIn('Add: VAT', html)
-        self.assertNotIn('VAT-Inclusive', html)
 
     def test_non_vat_invoice(self):
         self.company_data['company'].l10n_ph_is_vat_registered = False
@@ -119,9 +157,7 @@ class TestCasInvoiceReport(TestPhCommon):
         html = self._render(invoice)
         self.assertIn('Sales Subject to Percentage Tax', html)
         self.assertIn('NOT VALID FOR CLAIM', html)
-        self.assertIn('Total Sales', html)
-        self.assertNotIn('VAT-Inclusive', html)
-        self.assertNotIn('Net of VAT', html)
+        self.assertIn('Gross Sales', html)
         self.assertNotIn('Add: VAT', html)
         self.assertNotIn('name="th_taxes"', html)
 
@@ -150,3 +186,37 @@ class TestCasInvoiceReport(TestPhCommon):
             invoice.withholding_net_residual_amount_currency, {'display_currency': invoice.currency_id},
         )
         self.assertIn(expected_total_due, html)
+
+        # The total due is the invoiced amount: it is left untouched by a credit note or a payment
+        self._reverse_invoice(invoice, post=True)
+        self.assertIn(expected_total_due, self._render(invoice))
+
+    def test_credit_note_layout(self):
+        invoice = self._create_invoice(
+            partner_id=self.partner_a,
+            post=True,
+            invoice_line_ids=[self._prepare_invoice_line(
+                product_id=self.product_a, tax_ids=self.tax_vatable + self.tax_withholding, price_unit=100.0,
+            )],
+        )
+        self.assertNotIn('NOT VALID FOR CLAIM', self._render(invoice))
+        credit_note = self._reverse_invoice(invoice)
+        self.assertTitle(self._render(credit_note), 'Draft Credit Note')
+
+        credit_note.action_post()
+        html = self._render(credit_note)
+        self.assertTitle(html, 'Credit Note')
+        # Shown on every credit note, even with VAT
+        self.assertIn('NOT VALID FOR CLAIM', html)
+        self.assertIn('Billed To:', html)
+        self.assertNotIn('Sold To:', html)
+        self.assertIn('Gross Sales', html)
+        self.assertIn('Add: VAT', html)
+        self.assertIn('Less: Withholding Tax', html)
+        self.assertIn('Total Amount Due', html)
+        expected_total_due = self.env['ir.qweb.field.monetary'].value_to_html(
+            invoice.amount_total - invoice.withholding_total_amount_currency, {'display_currency': invoice.currency_id},
+        )
+        self.assertIn(expected_total_due, html)
+        self.assertNotIn('REPRINT', html)
+        self.assertIn('REPRINT', self._render(credit_note, report='l10n_ph.report_invoice_reprint'))

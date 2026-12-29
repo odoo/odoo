@@ -2,7 +2,7 @@ import { render } from "@web/owl2/utils";
 import { beforeEach, expect, test } from "@odoo/hoot";
 import { click, edit, press, queryAllTexts, queryOne } from "@odoo/hoot-dom";
 import { animationFrame, mockDate } from "@odoo/hoot-mock";
-import { Component, useProps, xml } from "@odoo/owl";
+import { Component, xml } from "@odoo/owl";
 import {
     addNewRule,
     clearNotSupported,
@@ -67,7 +67,6 @@ async function makeExpressionEditor(params = {}) {
     class Parent extends Component {
         static components = { ExpressionEditor };
         static template = xml`<ExpressionEditor t-props="this.expressionEditorProps"/>`;
-        props = useProps();
         setup() {
             this.expressionEditorProps = {
                 expression: "1",
@@ -432,7 +431,7 @@ test("no special fields in fields", async () => {
 
 test("between operator", async () => {
     await makeExpressionEditor({
-        expression: `id == 1`,
+        expression: `int == 1`,
         update(expression) {
             expect.step(expression);
         },
@@ -446,7 +445,7 @@ test("between operator", async () => {
     ]);
     expect.verifySteps([]);
     await selectOperator("between");
-    expect.verifySteps([`id >= 1 and id <= 1`]);
+    expect.verifySteps([`int >= 1 and int <= 1`]);
 });
 
 test(`"in range" operator`, async () => {

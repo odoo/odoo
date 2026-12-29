@@ -1,5 +1,4 @@
-import { patch } from "@web/core/utils/patch";
-import { hootPosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
+import { registerPosModel } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import { models } from "@web/../tests/web_test_helpers";
 
 const { DateTime } = luxon;
@@ -19,6 +18,7 @@ export class LoyaltyProgram extends models.ServerModel {
             "date_to",
             "limit_usage",
             "max_usage",
+            "total_order_count",
             "is_nominative",
             "portal_visible",
             "portal_point_name",
@@ -211,4 +211,4 @@ export class LoyaltyProgram extends models.ServerModel {
     ];
 }
 
-patch(hootPosModels, [...hootPosModels, LoyaltyProgram]);
+registerPosModel(LoyaltyProgram);

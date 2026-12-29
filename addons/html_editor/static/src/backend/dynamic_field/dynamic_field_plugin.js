@@ -1,4 +1,3 @@
-import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
 import { isContentEditable } from "@html_editor/utils/dom_info";
 import { closestElement, traverseNode } from "@html_editor/utils/dom_traversal";
 import { withSequence } from "@html_editor/utils/resource";
@@ -13,25 +12,18 @@ const DUMMY_CONTENT_ATTRS = ["data-oe-demo", "data-oe-expression-readable"];
 
 export class DynamicFieldPlugin extends Plugin {
     static id = "dynamicField";
-    static dependencies = [
-        "selection",
-        "domObserver",
-        "history",
-        "overlay",
-        "dom",
-        "toolbar",
-        QWebPlugin.id,
-    ];
+    static dependencies = ["selection", "history", "overlay", "dom", "toolbar", QWebPlugin.id];
 
     /** @type {import("plugins").EditorResources} */
     resources = {
-        toolbar_groups: withSequence(9, { id: "dynamic_field" }),
+        toolbar_groups: withSequence(9, { id: "dynamic_field", description: _t("Dynamic field") }),
         toolbar_items: [
             {
                 id: "editDynamicField",
                 groupId: "dynamic_field",
                 namespaces: ["compact", "expanded"],
                 commandId: "editDynamicField",
+                opensUi: true,
             },
         ],
         user_commands: [
@@ -41,7 +33,7 @@ export class DynamicFieldPlugin extends Plugin {
                 description: _t("Insert a field"),
                 icon: "database",
                 run: this.insertField.bind(this),
-                isAvailable: (selection) => isHtmlContentSupported(selection),
+                isAvailable: this.dependencies.dom.supportsHtmlContent,
             },
             {
                 id: "editDynamicField",
@@ -68,6 +60,10 @@ export class DynamicFieldPlugin extends Plugin {
         normalize_processors: withSequence(11, this.normalizeQwebPlaceholders.bind(this)),
         clipboard_content_processors: withSequence(11, this.cleanQwebExpressionsForCopy.bind(this)),
         clean_for_save_processors: withSequence(11, this.cleanQwebExpressionsForSave.bind(this)),
+
+        /** Properties */
+        // Select dynamic field elements on click.
+        properties: { predicate: this.isSelectable.bind(this), selectableOnClick: true },
     };
 
     fieldTagName = "T";
@@ -81,26 +77,6 @@ export class DynamicFieldPlugin extends Plugin {
             editable: this.editable,
             className: "bg-light rounded border shadow",
         });
-
-        this.addDomListener(
-            this.editable,
-            "click",
-            (ev) => {
-                if (ev.detail === 1 && this.isSelectable(ev.target)) {
-                    this.dependencies.selection.selectElement(ev.target);
-                }
-            },
-            true
-        );
-    }
-
-    isValidTargetForDomListener(ev) {
-        return (
-            (ev.type === "click" &&
-                ev.target &&
-                closestElement(ev.target, `[${this.fieldAttribute}]`)) ||
-            super.isValidTargetForDomListener(ev)
-        );
     }
 
     updateDynamicModel(resModel) {
@@ -132,14 +108,17 @@ export class DynamicFieldPlugin extends Plugin {
 
     async editField() {
         if (!this.resModel) {
-            return this.services.notification.add(
+            this.services.notification.add(
                 _t("Oops! Select a model for this template before editing fields."),
                 { type: "danger" }
             );
+            this.dependencies.selection.focusEditable();
+            return;
         }
 
         const target = this.getPopoverTarget(true);
         if (!target) {
+            this.dependencies.selection.focusEditable();
             return;
         }
 
@@ -165,7 +144,10 @@ export class DynamicFieldPlugin extends Plugin {
                 label: initialLabel,
                 filter: this.filter.bind(this),
                 followRelation: this.followRelation.bind(this),
-                close: () => this.fieldPopover.close(),
+                close: () => {
+                    this.fieldPopover.close();
+                    this.dependencies.selection.focusEditable();
+                },
                 validate: async ({ path, label, fieldInfo }) => {
                     if (path !== initialPath) {
                         const fullPath = this.getFieldPath(target, path);
@@ -182,15 +164,13 @@ export class DynamicFieldPlugin extends Plugin {
                     if (label !== initialLabel) {
                         target.setAttribute("data-oe-demo", label);
                         const prevText = target.textContent;
-                        this.dependencies.domObserver.applyCustomMutation({
+                        this.dependencies.history.stageCustomOperation({
                             apply: () => {
                                 target.textContent = "";
                                 this.normalizeQwebPlaceholders(target);
                                 this.trigger("on_dynamic_field_edit_applied_handlers", target);
                             },
-                            revert: () => {
-                                target.textContent = prevText;
-                            },
+                            revert: () => (target.textContent = prevText),
                         });
                     }
 
@@ -223,7 +203,10 @@ export class DynamicFieldPlugin extends Plugin {
                 resModel,
                 filter: this.filter.bind(this),
                 followRelation: this.followRelation.bind(this),
-                close: () => this.fieldPopover.close(),
+                close: () => {
+                    this.fieldPopover.close();
+                    this.dependencies.selection.focusEditable();
+                },
                 validate: async ({ path, label, fieldInfo }) => {
                     const doc = this.document;
                     doc.defaultView.focus();
@@ -307,6 +290,7 @@ export class DynamicFieldPlugin extends Plugin {
 
     isSelectable(element) {
         return (
+            element.hasAttribute(this.fieldAttribute) &&
             element.getAttribute("data-oe-expression-readable") &&
             !isContentEditable(element) &&
             this.editable.contains(element)

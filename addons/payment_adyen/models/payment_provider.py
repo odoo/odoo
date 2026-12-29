@@ -6,7 +6,6 @@ import re
 from odoo import api, fields, models
 from odoo.tools.urls import urljoin
 
-from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_adyen import const
 
@@ -92,6 +91,18 @@ class PaymentProvider(models.Model):
 
     # === BUSINESS METHODS === #
 
+    def _get_currency_decimals(self, currency):
+        """Override of `payment` to apply Adyen's exceptions to the ISO 4217 decimals.
+
+        :param res.currency currency: The given currency.
+        :return: The number of decimals.
+        :rtype: int
+        """
+        decimals = super()._get_currency_decimals(currency)
+        if self.code == "adyen":
+            decimals = const.CURRENCY_DECIMALS.get(currency.name, decimals)
+        return decimals
+
     def _adyen_get_inline_form_values(self, pm_code, amount=None, currency=None):
         """Return a serialized JSON of the required values to render the inline form.
 
@@ -124,11 +135,7 @@ class PaymentProvider(models.Model):
         """
         currency_code = currency and currency.name
         converted_amount = (
-            amount
-            and currency_code
-            and payment_utils.to_minor_currency_units(
-                amount, currency, const.CURRENCY_DECIMALS.get(currency_code)
-            )
+            amount and currency_code and self._to_minor_currency_units(amount, currency)
         )
         return {"value": converted_amount, "currency": currency_code}
 

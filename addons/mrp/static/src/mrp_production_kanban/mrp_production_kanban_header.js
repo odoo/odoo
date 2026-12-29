@@ -14,4 +14,14 @@ export class MrpProductionKanbanHeader extends KanbanHeader {
         );
         return { value, title: _t("Total Remaining Time")};
     }
+
+    canQuickCreate() {
+        const allowedGroupByFields = ["product_id"];
+        const currentGroupBy = this.props.list.groupBy[0];
+        if (currentGroupBy === "date_start:day") {
+            return true;
+        }
+
+        return allowedGroupByFields.includes(this.props.list.groupByField?.name)
+    }
 }

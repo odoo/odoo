@@ -11,7 +11,7 @@ class HrExpense(models.Model):
         else:
             analytic_distribution = self.env['project.project'].browse(project_id)._get_analytic_distribution()
             for expense in self:
-                expense.analytic_distribution = expense.analytic_distribution or analytic_distribution
+                expense.analytic_distribution = expense.analytic_distribution or analytic_distribution or None
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -22,6 +22,3 @@ class HrExpense(models.Model):
                 for vals in vals_list:
                     vals['analytic_distribution'] = vals.get('analytic_distribution', analytic_distribution)
         return super().create(vals_list)
-
-    def _create_company_paid_moves(self):
-        return super(HrExpense, self.with_context(project_id=False))._create_company_paid_moves()

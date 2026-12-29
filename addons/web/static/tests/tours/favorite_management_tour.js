@@ -14,7 +14,7 @@ registry.category("web_tour.tours").add("test_favorite_management", {
             trigger: ".o_kanban_renderer:has(.o_kanban_record:contains(France - Localizations))",
         },
         {
-            trigger: ".o_searchview_dropdown_toggler",
+            trigger: ".o_searchview_input",
             run: "click",
         },
         {
@@ -40,6 +40,10 @@ registry.category("web_tour.tours").add("test_favorite_management", {
             trigger: ".o_kanban_header:contains(Account Charts)",
         },
         {
+            trigger: ".o_favorite_menu .o_add_favorite",
+            run: "click",
+        },
+        {
             trigger: ".o_favorite_menu .o_accordion_values .o_input",
             run: "edit Apps2",
         },
@@ -63,8 +67,21 @@ registry.category("web_tour.tours").add("test_favorite_management", {
             run: "click",
         },
         {
-            trigger: '.o_model_field_selector_popover_item[data-name="id"] .o_model_field_selector_popover_item_name',
+            trigger:
+                '.o_model_field_selector_popover_item[data-name="id"] .o_model_field_selector_popover_item_name',
             run: "click",
+        },
+        {
+            // "id" is edited with a record selector: pick a single record
+            trigger: ".o_field_domain .o_multi_record_selector input",
+            run: "edit Base",
+        },
+        {
+            trigger: ".o-autocomplete--dropdown-item:contains(Base):first",
+            run: "click",
+        },
+        {
+            trigger: ".o_field_domain .o_multi_record_selector .o_tag",
         },
         {
             trigger: ".o_form_button_save",
@@ -81,7 +98,7 @@ registry.category("web_tour.tours").add("test_favorite_management", {
             trigger: ".o_kanban_header:contains(Account Charts)",
         },
         {
-            trigger: ".o_searchview_dropdown_toggler",
+            trigger: ".o_searchview_input",
             run: "click",
         },
         {
@@ -108,7 +125,7 @@ registry.category("web_tour.tours").add("test_favorite_management", {
             run: "click",
         },
         {
-            trigger: ".o_searchview_dropdown_toggler",
+            trigger: ".o_searchview_input",
             run: "click",
         },
         {

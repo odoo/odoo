@@ -8,7 +8,37 @@
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
                 <app data-string="Attendances" string="Attendances" name="hr_attendance" groups="hr_attendance.group_hr_attendance_manager">
-                    <block title="Attendance Rules &amp; Enforcement">
+                    <block title="Attendance Rules &amp; Enforcement" name="attendance_settings">
+                        <setting string="Attendance Validation" company_dependent="1" help="Exceptions are attendances modified by hand (not from the kiosk or the systray), late check-ins, early check-outs, overtime, undertime, missing check-outs and conflicts with time off.">
+                            <field name="attendance_validation" widget="radio"/>
+                            <div invisible="attendance_validation != 'exception_validation'" class="mt-2">
+                                <label for="attendance_validation_tolerance" string="Exception Tolerance" class="me-2 o_light_label"/>
+                                <field name="attendance_validation_tolerance" class="text-center w-25"/>
+                                <span class="ms-2">Minutes</span>
+                                <div class="text-muted">Late check-ins, early check-outs, overtime and undertime within this margin are not exceptions. The recorded times are not changed.</div>
+                            </div>
+                        </setting>
+                        <setting string="Attendance Rounding" company_dependent="1" help="When registering time from the kiosk or the systray, a check-in or a check-out within these margins is recorded at the planned time: the planning shift if any, else the working schedule. It changes the recorded times, unlike the exception tolerance.">
+                            <field name="attendance_tolerance"/>
+                            <div invisible="not attendance_tolerance" class="mt-2">
+                                <div class="row">
+                                    <label for="attendance_tolerance_early_check_in" string="Early Arrivals" class="col-lg-5 o_light_label"/>
+                                    <div class="col-lg-7"><field name="attendance_tolerance_early_check_in" class="text-center w-25"/> <span>minutes</span></div>
+                                </div>
+                                <div class="row">
+                                    <label for="attendance_tolerance_late_check_in" string="Late Arrivals" class="col-lg-5 o_light_label"/>
+                                    <div class="col-lg-7"><field name="attendance_tolerance_late_check_in" class="text-center w-25"/> <span>minutes</span></div>
+                                </div>
+                                <div class="row">
+                                    <label for="attendance_tolerance_early_check_out" string="Early Departures" class="col-lg-5 o_light_label"/>
+                                    <div class="col-lg-7"><field name="attendance_tolerance_early_check_out" class="text-center w-25"/> <span>minutes</span></div>
+                                </div>
+                                <div class="row">
+                                    <label for="attendance_tolerance_late_check_out" string="Late Departures" class="col-lg-5 o_light_label"/>
+                                    <div class="col-lg-7"><field name="attendance_tolerance_late_check_out" class="text-center w-25"/> <span>minutes</span></div>
+                                </div>
+                            </div>
+                        </setting>
                         <setting string="Automatic Check-Out" company_dependent="1" help="Automatically check out employees based on their working schedule with an additional tolerance, or at a specific time each day. Does not apply to employees with a flexible working schedule.">
                             <field name="auto_check_out"/>
                             <group invisible="not auto_check_out">
@@ -34,13 +64,10 @@
                                 </div>
                             </div>
                         </setting>
-                        <setting string="Absence Management" company_dependent="1" help="If checked, days not covered by an attendance will be visible in the Report. Does not apply to employees with a flexible working schedule.">
-                            <field name="absence_management"/>
-                        </setting>
                         <setting string="Attendances from Backend" company_dependent="1" help="Allow Users to Check in/out from Odoo.">
                             <field name="attendance_from_systray" required="1"/>
                         </setting>
-                        <setting string="Device &amp; Location Tracking" company_dependent="1" help="Allow the collection of GPS location, IP address, and browser/device details used to track employee access and attendance">
+                        <setting string="Precise Location Tracking" company_dependent="1" help="Ask the device for its precise position. The IP address, browser and approximate location are recorded either way.">
                             <field name="attendance_device_tracking"/>
                         </setting>
                         <setting string="Take Pictures on Check-In" company_dependent="1" help="Capture a photo at the time of check-in using the device camera (if available). Images are automatically optimized for performance and storage.">
@@ -55,8 +82,15 @@
                         <setting string="Kiosk Mode" company_dependent="1" help="Define the way the user will be identified by the application.">
                             <field name="attendance_kiosk_mode" widget="radio" options="{'horizontal': True}"/>
                             <div>
-                                <a href="https://www.odoo.com/documentation/latest/applications/hr/attendances/hardware.html"
-                                    target="_blank"><i class="oi oi-fw" data-icon="arrow_forward"/>Installation Manual</a>
+                                <a
+                                    href="/web/documentation/applications/hr/attendances/hardware.html"
+                                    class="o_doc_link"
+                                    target="_blank"
+                                    aria-label="Installation Manual"
+                                >
+                                    Installation Manual
+                                    <i class="oi ps-1" data-icon="arrow_forward" aria-hidden="true" />
+                                </a>
                             </div>
                         </setting>
                         <setting string="Display Time" company_dependent="1" help="Choose how long the greeting message will be displayed.">
@@ -65,41 +99,12 @@
                         <setting invisible="attendance_kiosk_mode == 'manual'" company_dependent="1" help="Define the camera used for the barcode scan.">
                             <field name="attendance_barcode_source" required="1"/>
                         </setting>
-                        <setting title="Kiosk Mode Adress" help="Use this url to access your kiosk mode from any device.">
+                        <setting title="Kiosk Mode Address" help="Use this url to access your kiosk mode from any device.">
                             <field name="attendance_kiosk_url" class="o_hr_kiosk_url_media w-100" style="width:100% !important;" widget="CopyClipboardURL"/>
                             <button name="regenerate_kiosk_key" type="object" string="Generate new URL" class="btn-link" icon="refresh"/>
                         </setting>
                         <setting title="Set PIN codes in the employee detail form (in HR Settings tab)." invisible="attendance_kiosk_mode == 'barcode'" help="Use PIN codes (defined on the Employee's profile) to check-in.">
                             <field name="attendance_kiosk_use_pin"/>
-                        </setting>
-                    </block>
-                    <block title="Overtime Options" name="overtime_settings">
-                        <!-- TODO: Remove the tolerance settings in master -->
-                        <setting company_dependent="1" invisible="1">
-                            <div class="mt16">
-                                <label for="overtime_company_threshold" class="o_form_label">
-                                    Tolerance Time In Favor Of Company
-                                </label>
-                                <div class="text-muted">
-                                    Allow a period of time (around working hours) where extra time will not be counted, in benefit of the company
-                                </div>
-                                <span class="me-2">Time Period</span><field name="overtime_company_threshold" class="text-center" style="width: 5ch;"/><span class="ms-2">Minutes</span>
-                                <br/>
-                                <br/>
-                                <label for="overtime_employee_threshold" class="o_form_label">
-                                    Tolerance Time In Favor Of Employee
-                                </label>
-                                <div class="text-muted">
-                                    Allow a period of time (around working hours) where extra time will not be deducted, in benefit of the employee
-                                </div>
-                                <span class="me-2">Time Period </span><field name="overtime_employee_threshold" class="text-center" style="width: 5ch;"/><span> Minutes</span>
-                            </div>
-                        </setting>
-                        <setting title="Display Overtime" string="Display Overtime" company_dependent="1" help="Display Overtime in Kiosk mode and on User profile.">
-                            <field name="hr_attendance_display_overtime"/>
-                        </setting>
-                        <setting title="Overtime Validation" string="Overtime Validation" company_dependent="1" help="Can be converted as Time Off (cfr Time Off configuration).">
-                            <field name="attendance_overtime_validation" widget="radio"/>
                         </setting>
                     </block>
                 </app>
@@ -114,5 +119,5 @@
         <field name="context">{'module' : 'hr_attendance'}</field>
     </record>
 
-    <menuitem id="menu_hr_attendance_settings" name="Settings" parent="menu_hr_attendance_configuration" sequence="10" action="action_hr_attendance_settings" groups="hr_attendance.group_hr_attendance_manager"/>
+    <menuitem id="menu_hr_attendance_settings" name="Settings" parent="menu_hr_attendance_configuration" sequence="0" action="action_hr_attendance_settings" groups="hr_attendance.group_hr_attendance_manager"/>
 </odoo>

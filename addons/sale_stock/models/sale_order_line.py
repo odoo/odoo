@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from collections import defaultdict
 
 from odoo import api, fields, models, _
@@ -58,8 +58,9 @@ class SaleOrderLine(models.Model):
             else:
                 line.display_qty_widget = False
 
-    def _read_qties(self, date, wh):
-        return self.mapped('product_id').with_context(to_date=date, warehouse_id=wh).read([
+    def _read_qties(self, date, wh_id):
+        # sudo needed in case cross company warehouse
+        return self.mapped('product_id').with_context(to_date=date, warehouse_id=wh_id).sudo().read([
             'qty_available',
             'free_qty',
             'virtual_available',
@@ -117,10 +118,10 @@ class SaleOrderLine(models.Model):
         for line in self.filtered(lambda l: l.state in ('draft', 'sent')):
             if not (line.product_id and line.display_qty_widget):
                 continue
-            grouped_lines[(line.warehouse_id.id, line.order_id.commitment_date or line._expected_date())] |= line
+            grouped_lines[line.warehouse_id, line.order_id.commitment_date or line._expected_date()] |= line
 
         for (warehouse, scheduled_date), lines in grouped_lines.items():
-            product_qties = lines._read_qties(scheduled_date, warehouse)
+            product_qties = lines._read_qties(scheduled_date, warehouse.id)
             qties_per_product = {
                 product['id']: (product['qty_available'], product['free_qty'], product['virtual_available'])
                 for product in product_qties
@@ -160,8 +161,8 @@ class SaleOrderLine(models.Model):
             product = line.product_id
             product_routes = line.route_ids or (product.route_ids + product.categ_id.total_route_ids)
 
-            # Check MTO
-            mto_route = line.warehouse_id.mto_pull_id.route_id
+            # Check MTO. sudo needed in case cross-company warehouse
+            mto_route = line.warehouse_id.sudo().mto_pull_id.route_id
             if not mto_route:
                 try:
                     mto_route = self.env['stock.warehouse']._find_or_create_global_route('stock.route_warehouse0_mto', _('Replenish on Order (MTO)'), create=False)
@@ -185,7 +186,10 @@ class SaleOrderLine(models.Model):
         delivered_qties = super()._prepare_qty_delivered()
         for line in self:  # TODO: maybe one day, this should be done in SQL for performance sake
             if line.qty_delivered_method == 'stock_move':
-                qty = 0.0
+                qty = 0.
+                if line.order_id.sudo().warehouse_id.company_id != self.order_id.company_id:
+                    # If the selected warehouse belongs to another company, need to fetch their moves regardless.
+                    line = line.sudo()
                 outgoing_moves, incoming_moves = line._get_outgoing_incoming_moves()
                 for move in outgoing_moves:
                     if move.state != 'done':
@@ -251,12 +255,52 @@ class SaleOrderLine(models.Model):
             lines._action_launch_stock_rule(previous_product_uom_qty=previous_product_uom_qty)
         return res
 
+    @api.depends('move_ids', 'move_ids.value', 'move_ids.picking_id.state')
+    def _compute_purchase_price(self):
+        line_ids_to_pass = set()
+        for line in self:
+            line = line.with_company(line.company_id)
+            product = line.product_id
+            if not line.has_valued_move_ids():
+                line_ids_to_pass.add(line.id)
+            elif line.product_id and line.product_id.categ_id and line.product_id.categ_id.property_cost_method != 'standard':
+                # don't overwrite any existing value unless non-standard cost method
+                qty_from_delivery = line.qty_delivered
+                price_unit_from_delivery = line.move_ids.filtered(lambda m: m.state == 'done')._get_price_unit_delivery(product=product) if qty_from_delivery > 0 else 0
+                price_unit_from_delivery = line.product_id.uom_id._compute_price(price_unit_from_delivery, product.uom_id)
+                if qty_from_delivery <= 0:
+                    purch_price = product.standard_price
+                else:
+                    qty_from_std_price = max(line.product_uom_qty - qty_from_delivery, 0)
+                    purch_price = (qty_from_delivery * price_unit_from_delivery + qty_from_std_price * product.standard_price) / (qty_from_delivery + qty_from_std_price)
+                purch_price_uom = line.product_id.uom_id._compute_price(purch_price, line.product_uom_id)
+                line.purchase_price = line._convert_to_sol_currency(
+                    purch_price_uom,
+                    product.cost_currency_id,
+                )
+            elif not line.product_uom_qty and line.qty_delivered:
+                # if line added from delivery and standard price, pass to super
+                line_ids_to_pass.add(line.id)
+        return super(SaleOrderLine, self.browse(line_ids_to_pass))._compute_purchase_price()
+
     @api.depends('move_ids')
     def _compute_product_updatable(self):
         super()._compute_product_updatable()
         for line in self:
             if line.move_ids.filtered(lambda m: m.state != 'cancel'):
                 line.product_updatable = False
+
+    @api.onchange('product_uom_qty', 'product_uom_id')
+    def _onchange_product_uom_qty_warning(self):
+        if whole_qty := self.product_id._get_whole_serial_quantity(self.product_uom_qty, self.product_uom_id):
+            self.product_uom_qty = whole_qty
+            return {
+                'warning': {
+                    'title': self.env._("Fractional quantity"),
+                    'message': self.env._("Products tracked by serial numbers cannot be sold in fractional amounts."
+                                          " The quantity has been rounded up."),
+                }
+            }
 
     def _inverse_customer_lead(self):
         for line in self:
@@ -273,6 +317,8 @@ class SaleOrderLine(models.Model):
         self.ensure_one()
         # Use the delivery date if there is else use date_order and lead time
         date_deadline = self.order_id.commitment_date or self._expected_date()
+        if not self.order_id.commitment_date and self.order_id.picking_policy == 'one':
+            date_deadline = self.order_id.expected_date
         date_planned = date_deadline - timedelta(days=self.order_id.company_id.security_lead)
         values.update({
             'origin': self.order_id.name,
@@ -281,11 +327,11 @@ class SaleOrderLine(models.Model):
             'date_planned': date_planned,
             'date_deadline': date_deadline,
             'route_ids': self.route_ids,
-            'warehouse_id': self.warehouse_id,
+            'warehouse_id': self.sudo().warehouse_id,  # sudo() in case cross-company warehouse
             'partner_id': self.order_id.partner_shipping_id.id,
             'forecasted_location_id': self._get_location_final(),
             'product_description_variants': self.with_context(lang=self.order_id.partner_id.lang)._get_sale_order_line_multiline_description_variants().strip(),
-            'company_id': self.order_id.company_id,
+            'company_id': self.sudo().warehouse_id.company_id or self.order_id.company_id,  # sudo() in case cross-company warehouse
             'sequence': self.sequence,
             'never_product_template_attribute_value_ids': self.product_no_variant_attribute_value_ids,
             'packaging_uom_id': self.product_uom_id,
@@ -318,7 +364,7 @@ class SaleOrderLine(models.Model):
         outgoing_moves_ids = set()
         incoming_moves_ids = set()
 
-        moves = self.move_ids.filtered(lambda m: m.location_dest_usage != 'inventory' and self.product_id == m.product_id and m.company_id == self.company_id)
+        moves = self.move_ids.filtered(lambda m: m.location_dest_usage != 'inventory' and self.product_id == m.product_id)
         if moves and not strict:
             # The first move created was the one created from the intial rule that started it all.
             # Look at every move ever created for this line, including cancelled ones: if the
@@ -328,7 +374,8 @@ class SaleOrderLine(models.Model):
             triggering_rule_ids = []
             seen_wh_ids = set()
             for move in sorted_moves:
-                if move.warehouse_id.id not in seen_wh_ids and move.rule_id:
+                # A move without warehouse (created by a rule without warehouse) does not start a new chain
+                if move.warehouse_id.id not in seen_wh_ids and move.rule_id and (move.warehouse_id or not triggering_rule_ids):
                     triggering_rule_ids.append(move.rule_id.id)
                     seen_wh_ids.add(move.warehouse_id.id)
         moves = moves.filtered(lambda m: m.state != 'cancel')
@@ -337,7 +384,8 @@ class SaleOrderLine(models.Model):
             moves = moves.filtered(lambda r: fields.Date.context_today(r, r.date) <= accrual_date)
 
         for move in moves:
-            if not move._is_dropshipped_returned() and (
+            # Interco transit to interco transit is both a dropship and a dropship return
+            if (not move._is_dropshipped_returned() or (move._is_dropshipped() and not move._is_return())) and (
                 (strict and move.location_dest_id._is_outgoing()) or (
                 not strict and move.rule_id.id in triggering_rule_ids and
                 (move.forecasted_location_id or move.location_dest_id)._is_outgoing()
@@ -361,9 +409,12 @@ class SaleOrderLine(models.Model):
 
     def _create_procurements(self, product_qty, procurement_uom, values):
         self.ensure_one()
+        origin = self.order_id.name
+        if self.order_id.company_id != self.sudo().warehouse_id.company_id:
+            origin += f" ({self.order_id.company_id.name})"
         return [self.env['stock.rule'].Procurement(
             self.product_id, product_qty, procurement_uom, self._get_location_final(),
-            self.product_id.display_name, self.order_id.name, self.order_id.company_id, values)]
+            self.product_id.display_name, origin, self.order_id.company_id, values)]
 
     def _action_launch_stock_rule(self, *, previous_product_uom_qty=False):
         """
@@ -440,3 +491,18 @@ class SaleOrderLine(models.Model):
 
     def has_valued_move_ids(self):
         return any(move.state not in ('cancel', 'draft') for move in self.move_ids)
+
+    def _get_accrual_domain(self, date=False):
+        """ Override of `sale` to also match lines whose delivery (stock moves) settled after
+        `date`: nothing left to accrue today, but there was a delivery-side mismatch back then.
+        """
+        domain = super()._get_accrual_domain(date)
+        if date:
+            # `self._get_accrual_domain()` (no date) gives the same eligibility restrictions
+            # `domain` was built with, without the OR'd candidate-matching; ANDing the stock
+            # move check onto it, then OR'ing that onto `domain`, extends the OR'd candidates
+            # with a delivery-side one without duplicating the eligibility restrictions here.
+            domain |= self._get_accrual_domain() & Domain([
+                ("move_ids.date", ">", datetime.combine(date, time.max)),
+            ])
+        return domain

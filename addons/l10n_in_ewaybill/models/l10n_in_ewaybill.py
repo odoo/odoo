@@ -30,6 +30,7 @@ class L10nInEwaybill(models.Model):
     state = fields.Selection(string='Status', selection=[
         ('pending', 'Pending'),
         ('generated', 'Generated'),
+        ('extended', 'Extended'),
         ('cancel', 'Cancelled'),
     ], required=True, readonly=True, copy=False, tracking=True, default='pending')
 
@@ -94,7 +95,8 @@ class L10nInEwaybill(models.Model):
         ('1', "By Road"),
         ('2', "Rail"),
         ('3', "Air"),
-        ('4', "Ship or Ship Cum Road/Rail")
+        ('4', "Ship or Ship Cum Road/Rail"),
+        ('6', "Metro Rail"),
     ], string="Transportation Mode", copy=False, tracking=True, default='1')
 
     # Vehicle Number and Type required when transportation mode is By Road.
@@ -108,6 +110,17 @@ class L10nInEwaybill(models.Model):
         copy=False,
         tracking=True,
         readonly=False
+    )
+
+    transaction_type = fields.Selection(
+        selection=[
+            ("1", "Regular"),
+            ("2", "Bill To - Ship To"),
+            ("3", "Bill From - Dispatch From"),
+            ("4", "Combination of 2 and 3"),
+        ],
+        string="Transaction Type",
+        compute='_compute_transaction_type',
     )
 
     # Document number and date required in case of transportation mode is Rail, Air or Ship.
@@ -125,6 +138,10 @@ class L10nInEwaybill(models.Model):
     transporter_id = fields.Many2one('res.partner', "Transporter", copy=False, tracking=True)
 
     error_message = fields.Html(readonly=True)
+    warning = fields.Json(
+        string="Warning",
+        compute='_compute_warning',
+    )
     blocking_level = fields.Selection([
         ("warning", "Warning"),
         ("error", "Error")],
@@ -139,15 +156,23 @@ class L10nInEwaybill(models.Model):
     ], string="Cancel reason", copy=False, tracking=True)
     cancel_remarks = fields.Char("Cancel remarks", copy=False, tracking=True)
 
+    consignment_status = fields.Selection([
+        ('T', 'In Transit'),
+        ('M', 'In Movement'),
+    ], string="Consignment is", copy=False, tracking=True)
+    transit_type = fields.Selection([
+        ('R', 'Road'),
+        ('W', 'Warehouse'),
+        ('O', 'Others'),
+    ], string="Transit Type", copy=False, tracking=True)
+
     # Attachment
-    attachment_id = fields.Many2one(
-        'ir.attachment',
-        compute=lambda self: self._compute_linked_attachment_id('attachment_id', 'attachment_file'),
-        depends=['attachment_file'],
-    )
     attachment_file = fields.Binary(copy=False, attachment=True)
 
     # ------------Generic compute methods to be overriden in l10n_in_ewaybill_stock module---------------
+
+    def _compute_warning(self):
+        self.warning = {}
 
     def _get_ewaybill_dependencies(self):
         return ['account_move_id']
@@ -189,20 +214,6 @@ class L10nInEwaybill(models.Model):
         return self.account_move_id.is_outbound()
 
     # -------------- Compute Methods ----------------
-
-    def _compute_linked_attachment_id(self, attachment_field, binary_field):
-        """Helper to retreive Attachment from Binary fields
-        This is needed because fields.Many2one('ir.attachment') makes all
-        attachments available to the user.
-        """
-        attachments = self.env['ir.attachment'].search([
-            ('res_model', '=', self._name),
-            ('res_id', 'in', self.ids),
-            ('res_field', '=', binary_field)
-        ])
-        ewb_vals = {att.res_id: att for att in attachments}
-        for ewb in self:
-            ewb[attachment_field] = ewb_vals.get(ewb._origin.id, False)
 
     @api.depends(lambda self: self._get_ewaybill_dependencies())
     def _compute_ewaybill_document_details(self):
@@ -254,7 +265,7 @@ class L10nInEwaybill(models.Model):
         dependent_fields = self._get_ewaybill_dependencies()
         for ewaybill in self:
             if any(ewaybill[d_field] for d_field in dependent_fields):
-                ewaybill_json = ewaybill._ewaybill_generate_direct_json()
+                ewaybill_json = ewaybill._get_ewaybill_request_json()
             else:
                 ewaybill_json = {}
             ewaybill.content = BinaryBytes(json.dumps(ewaybill_json).encode())
@@ -263,6 +274,23 @@ class L10nInEwaybill(models.Model):
     def _compute_display_name(self):
         for ewaybill in self:
             ewaybill.display_name = ewaybill.state == 'pending' and _('Pending') or ewaybill.name
+
+    @api.depends(
+        'partner_bill_from_id',
+        'partner_ship_from_id',
+        'partner_bill_to_id',
+        'partner_ship_to_id',
+    )
+    def _compute_transaction_type(self):
+        for ewaybill in self:
+            if ewaybill.partner_bill_from_id != ewaybill.partner_ship_from_id and ewaybill.partner_bill_to_id != ewaybill.partner_ship_to_id:
+                ewaybill.transaction_type = "4"
+            elif ewaybill.partner_bill_from_id != ewaybill.partner_ship_from_id:
+                ewaybill.transaction_type = "3"
+            elif ewaybill.partner_bill_to_id != ewaybill.partner_ship_to_id:
+                ewaybill.transaction_type = "2"
+            else:
+                ewaybill.transaction_type = "1"
 
     @api.depends('mode')
     def _compute_vehicle_type(self):
@@ -289,6 +317,12 @@ class L10nInEwaybill(models.Model):
             default_l10n_in_ewaybill_id=self.id
         )._get_records_action(name=_("Cancel Ewaybill"), target='new')
 
+    def action_extend_ewaybill(self):
+        self.ensure_one()
+        return self.env['l10n.in.ewaybill.extend'].with_context(
+            default_l10n_in_ewaybill_id=self.id,
+        )._get_records_action(name=_("Extend Ewaybill"), target='new')
+
     def action_reset_to_pending(self):
         self.ensure_one()
         if self.state != 'cancel':
@@ -305,7 +339,9 @@ class L10nInEwaybill(models.Model):
         if self.state in ['pending', 'cancel']:
             raise UserError(_("Please generate the E-Waybill to print it."))
 
-        return self._generate_and_attach_pdf(_("Ewaybill"))
+        return self._generate_and_attach_pdf(
+            _("Extended Ewaybill") if self.state == 'extended' else _("Ewaybill"),
+        )
 
     @api.model
     def _get_default_help_message(self, status):
@@ -406,6 +442,7 @@ class L10nInEwaybill(models.Model):
         for line in invoice_lines:
             if (
                 line.display_type == 'product'
+                and line.l10n_in_hsn_code
                 and not AccountMove._l10n_in_is_service_hsn(line.l10n_in_hsn_code)
                 and (hsn_error_message := line._l10n_in_check_invalid_hsn_code())
             ):
@@ -472,7 +509,10 @@ class L10nInEwaybill(models.Model):
             blocking_level = 'warning'
         self._write_error(error_message, blocking_level)
 
-    def _create_and_post_response_attachment(self, ewb_name, response, is_cancel=False):
+    def _get_ewaybill_request_json(self):
+        return self._ewaybill_generate_direct_json()
+
+    def _create_and_post_response_attachment(self, ewb_name, response, ewb_extend_payload=None, is_cancel=False):
         def _create_attachment_vals(name, raw_data, res_field=False):
             vals = {
                 'name': name,
@@ -486,8 +526,19 @@ class L10nInEwaybill(models.Model):
             return vals
 
         attachment_vals_list = []
-        request_json = self._get_cancellation_request_vals() if is_cancel else self._ewaybill_generate_direct_json()
-        request_type = 'cancel_request' if is_cancel else 'request'
+        if ewb_extend_payload:
+            request_json = ewb_extend_payload
+            request_type = 'extend_request'
+            action_msg = self.env._("E-waybill has been successfully extended.")
+        elif is_cancel:
+            request_json = self._get_cancellation_request_vals()
+            request_type = 'cancel_request'
+            action_msg = self.env._("E-waybill has been successfully cancelled.")
+        else:
+            request_json = self._get_ewaybill_request_json()
+            request_type = 'request'
+            action_msg = self.env._("E-waybill has been successfully sent.")
+
         request_name = f'ewaybill_{ewb_name}_{request_type}.json'
         attachment_vals_list.append(_create_attachment_vals(request_name, request_json))
         name = f'ewaybill_{ewb_name}_cancel.json' if is_cancel else f'ewaybill_{ewb_name}.json'
@@ -496,7 +547,7 @@ class L10nInEwaybill(models.Model):
         self.message_post(
             author_id=self.env.ref('base.partner_root').id,
             attachment_ids=attachments.ids,
-            body=self.env._("E-waybill has been successfully %s.", 'cancelled' if is_cancel else 'sent')
+            body=action_msg,
         )
 
     def _get_cancellation_request_vals(self):
@@ -529,6 +580,37 @@ class L10nInEwaybill(models.Model):
         )
         self._write_successfully_response({'state': 'cancel'})
         self.env.cr.commit()
+
+    def _ewaybill_extend(self, payload):
+        ewb_api = EWayBillApi(self.company_id)
+        self._lock_ewaybill()
+        try:
+            response = ewb_api._ewaybill_extend_validity(payload)
+        except EWayBillError as error:
+            self._handle_error(error)
+            return False
+        self._handle_internal_warning_if_present(response)
+        self._create_and_post_response_attachment(
+            ewb_name=self.name,
+            ewb_extend_payload=payload,
+            response=response,
+        )
+        updated_vals = {
+            'ewaybill_expiry_date': self._convert_str_datetime_to_date(response['data']['validUpto']),
+            'state': 'extended',
+            'distance': payload.get('remainingDistance'),
+            'consignment_status': payload.get('consignmentStatus'),
+            'transit_type': payload.get('transitType') or False,
+            'vehicle_no': payload.get('vehicleNo') or False,
+            'transportation_doc_no': payload.get('transDocNo') or False,
+            'transportation_doc_date': self._convert_str_datetime_to_date(payload.get('transDocDate')),
+        }
+        if 'transMode' in payload and payload['transMode'] != '5':
+            updated_vals['mode'] = payload['transMode']
+        self._write_successfully_response(updated_vals)
+        self.env.cr.commit()
+        self._generate_and_attach_pdf(_("Extended Ewaybill"))
+        return True
 
     def _log_retry_message_on_generate(self):
         if self.error_message and self.blocking_level == 'error':
@@ -615,23 +697,6 @@ class L10nInEwaybill(models.Model):
         return line_details
 
     def _prepare_ewaybill_base_json_payload(self):
-
-        def get_transaction_type(seller_details, dispatch_details, buyer_details, ship_to_details):
-            """
-                1 - Regular
-                2 - Bill To - Ship To
-                3 - Bill From - Dispatch From
-                4 - Combination of 2 and 3
-            """
-            if seller_details != dispatch_details and buyer_details != ship_to_details:
-                return 4
-            elif seller_details != dispatch_details:
-                return 3
-            elif buyer_details != ship_to_details:
-                return 2
-            else:
-                return 1
-
         def prepare_details(key_paired_function, partner_detail):
             return {
                 f"{place}{key}": fun(partner, place) if key == "StateCode" else fun(partner)
@@ -643,12 +708,7 @@ class L10nInEwaybill(models.Model):
                 "supplyType": self.supply_type,
                 "subSupplyType": self.type_id.sub_type_code,
                 "docType": self.type_id.code,
-                "transactionType": get_transaction_type(
-                    self.partner_bill_from_id,
-                    self.partner_ship_from_id,
-                    self.partner_bill_to_id,
-                    self.partner_ship_to_id
-                ),
+                "transactionType": int(self.transaction_type),
                 "transDistance": str(self.distance),
                 "docNo": self.document_number,
                 "docDate": fields.Date.context_today(self.with_context(tz='Asia/Kolkata'), self.document_date).strftime("%d/%m/%Y"),
@@ -700,7 +760,13 @@ class L10nInEwaybill(models.Model):
         tax_details = self.account_move_id._l10n_in_prepare_tax_details()
         tax_details_by_code = self.env['account.move']._get_l10n_in_tax_details_by_line_code(tax_details.get("tax_details", {}))
         invoice_line_tax_details = tax_details.get("tax_details_per_record")
+        filtered_invoice_line_tax_details = {
+            line: line_tax_details
+            for line, line_tax_details in invoice_line_tax_details.items()
+            if line.l10n_in_hsn_code and line.tax_ids
+        }
         sign = self.account_move_id.is_inbound() and -1 or 1
+        other_base_values = sum(line.balance for line in invoice_line_tax_details if not (line.l10n_in_hsn_code and line.tax_ids)) * sign
         rounding_amount = sum(line.balance for line in self.account_move_id.line_ids if line.display_type == 'rounding') * sign
         total_invoice_value = tax_details.get("base_amount", 0.00) + tax_details.get("tax_amount", 0.00) + rounding_amount
         if self.account_move_id.l10n_in_gst_treatment == 'overseas' and self.partner_ship_to_id.country_id.code != 'IN':
@@ -712,15 +778,15 @@ class L10nInEwaybill(models.Model):
             )
             total_invoice_value -= adjusting_rc_amount
         return {
-            "itemList": list(starmap(self._get_l10n_in_ewaybill_line_details, invoice_line_tax_details.items())),
+            "itemList": list(starmap(self._get_l10n_in_ewaybill_line_details, filtered_invoice_line_tax_details.items())),
             "totalValue": round_value(tax_details.get("base_amount", 0.00)),
             **{
                 f'{tax_type}Value': round_value(tax_details_by_code.get(f'{tax_type}_amount', 0.00))
                 for tax_type in ['cgst', 'sgst', 'igst', 'cess']
             },
             "cessNonAdvolValue": round_value(tax_details_by_code.get("cess_non_advol_amount", 0.00)),
-            "otherValue": round_value(tax_details_by_code.get("other_amount", 0.00) + rounding_amount),
-            "totInvValue": round_value(total_invoice_value),
+            "otherValue": round_value(tax_details_by_code.get("other_amount", 0.00) + rounding_amount + other_base_values),
+            "totInvValue": round_value(total_invoice_value + other_base_values),
         }
 
     def _ewaybill_generate_direct_json(self):
@@ -737,9 +803,9 @@ class L10nInEwaybill(models.Model):
         see https://github.com/odoo/upgrade/pull/6624 for futher information
         """
         self.ensure_one()
-        if self.attachment_id:
+        if self.attachment_file:
             try:
-                res_json = json.loads(self.attachment_id.raw.content)
+                res_json = json.loads(self.attachment_file.content)
             except ValueError:
                 return False
             ewb_name = res_json.get("ewayBillNo") or res_json.get("EwbNo")

@@ -130,7 +130,8 @@
           <!-- WZ: The number of the WZ (release) warehouse document related to the invoice TO-CHECK -->
 
         <!-- P_6: Date of supply or completion of service (if different from issue date). -->
-        <P_6 t-if="invoice.delivery_date and invoice.delivery_date != invoice.invoice_date" t-out="invoice.delivery_date"/>
+        <t t-set="p6_date" t-value="invoice.taxable_supply_date or invoice.delivery_date"/>
+        <P_6 t-if="p6_date and p6_date != invoice.invoice_date" t-out="p6_date"/>
 
           <!-- OkresFa: Element containing the period to which the invoice relates contains P_6_Od and P_6_Do. TO-CHECK -->
         <!--
@@ -175,18 +176,18 @@
         <!-- Net amount for domestic supply exempt from tax (based on JPK tag K_10). -->
         <P_13_7 t-if="not float_is_zero(get_amounts_from_tag('K_10'), 2)"  t-out="float_repr(get_amounts_from_tag('K_10'), 2)"/>
         <!-- P_13_8: Total value of sales for the supply of goods and provision of services outside the country. TO-CHECK -->
-          <P_13_8 t-if="not float_is_zero(get_base_amounts_from_tag('K_11'), 2)" t-out="float_repr(get_base_amounts_from_tag('K_11'), 2)"/>
+          <P_13_8 t-if="not float_is_zero(get_base_amount_outside_country(), 2)" t-out="float_repr(get_base_amount_outside_country(), 2)"/>
           <!-- P_13_9: Total value of the provision of services referred to in Article 100 sec. 1 item 4 and Article 100 sec. -->
           <P_13_9 t-if="not float_is_zero(get_base_amounts_from_tag('K_12'), 2)" t-out="float_repr(get_base_amounts_from_tag('K_12'), 2)"/>
-          <!-- P_13_10: Total value of sales under the reverse-charge procedure for which the purchaser is the taxpayer in accordance with the repealed Article 17 sec. 1.-->
-          <P_13_10 t-if="reverse_charge" t-out="float_repr(get_base_amount_reverse_charge(), 2)"/>
+          <!-- P_13_10: Total value of sales under the reverse-charge (domestic trade) procedure for which the purchaser is the taxpayer in accordance with the repealed Article 17 sec. 1.-->
+          <P_13_10 t-if="not float_is_zero(get_base_amount_reverse_charge(), 2)" t-out="float_repr(get_base_amount_reverse_charge(), 2)"/>
           <!-- P_13_11: Total value of sales under the margin scheme referred to in Article 119 and Article 120 TO-CHECK -->
 
           <!-- P_15: Total gross amount of the invoice (including all taxes). -->
         <P_15 t-out="float_repr(invoice.amount_total_in_currency_signed, 2)"/>
 
-          <!-- KursWalutyZ: Exchange rate of the currency to PLN on the invoice date. -->
-          <KursWalutyZ t-if="invoice.currency_id.name != 'PLN'" t-out="float_repr(1 / (invoice.invoice_currency_rate or 1), 5)"/>
+          <!-- KursWalutyZ: Exchange rate of the currency to PLN on the advance invoice date. -->
+          <KursWalutyZ t-if="invoice.currency_id.name != 'PLN' and invoice_type in ('ZAL', 'KOR_ZAL')" t-out="float_repr(1 / (invoice.invoice_currency_rate or 1), 5)"/>
         <!--
           ======================================================================
           Adnotacje (Annotations)
@@ -206,7 +207,7 @@
             <!-- P_18: Reverse charge mechanism. 1=Yes, 2=No. -->
             <P_18 t-out="'1' if reverse_charge else '2'"/>
             <!-- P_18A: Split payment mechanism. 1=Yes, 2=No. -->
-            <P_18A t-out="2"/>
+            <P_18A t-out="'1' if invoice.l10n_pl_mpp == 'mpp' else '2'"/>
             <!-- Zwolnienie: Tax exemption details. -->
             <Zwolnienie>
                 <!-- P_19N: Flag indicating if the invoice contains tax-exempt items. 1=No -->
@@ -247,7 +248,13 @@
             <DaneFaKorygowanej>
                 <DataWystFaKorygowanej t-out="correction_info['DataWystFaKorygowanej']"/>
                 <NrFaKorygowanej t-out="correction_info['NrFaKorygowanej']"/>
-                <NrKSeFN>1</NrKSeFN>
+                <t t-if="correction_info['NrKSeFFaKorygowanej']">
+                    <NrKSeF>1</NrKSeF>
+                    <NrKSeFFaKorygowanej t-out="correction_info['NrKSeFFaKorygowanej']"/>
+                </t>
+                <t t-else="">
+                    <NrKSeFN>1</NrKSeFN>
+                </t>
             </DaneFaKorygowanej>
         </t>
 
@@ -321,9 +328,9 @@
                 </t>
             </TerminPlatnosci>
             </t>
-            <t t-if="invoice.partner_bank_id">
+            <t t-if="invoice.partner_bank_id and 10 &lt;= len(invoice.partner_bank_id.account_number.replace(' ', '')) &lt;= 34">
                 <RachunekBankowy>
-                    <NrRB t-out="invoice.partner_bank_id.account_number.replace(' ', '')"/>
+                    <NrRB t-out="invoice.partner_bank_id.sanitized_account_number"/>
                     <NazwaBanku t-out="invoice.partner_bank_id.bank_name"/>
                     <OpisRachunku t-out="invoice.currency_id.name"/>
                 </RachunekBankowy>

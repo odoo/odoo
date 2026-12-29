@@ -93,6 +93,28 @@ class PaymentTransaction(models.Model):
                 return prefix
         return super()._compute_reference_prefix(separator, **values)
 
+    def _get_line_items(self):
+        """ Override of `payment` to return the items of the linked invoices. """
+        self.ensure_one()
+        if not self.invoice_ids:
+            return super()._get_line_items()
+
+        line_items = {}
+        product_lines = self.invoice_ids.invoice_line_ids.filtered(
+            lambda line: line.display_type == 'product'
+        )
+        for line in product_lines:
+            product = line.product_id.with_context(display_default_code=False)
+            line_items[line] = {
+                'name': product.display_name or line.name or '',
+                'description': line.name or '',
+                'sku': product.default_code,
+                'barcode': product.barcode,
+                'quantity': line.quantity,
+                'total': line.price_total,
+            }
+        return line_items
+
     # === LIFECYCLE METHODS - POST-PROCESSING === #
 
     def _post_process(self):
@@ -105,13 +127,26 @@ class PaymentTransaction(models.Model):
         super()._post_process()
         for tx in self.filtered(lambda t: t.state == 'done'):
             # Validate invoices automatically once the transaction is confirmed.
-            self.invoice_ids.filtered(lambda inv: inv.state == 'draft').action_post()
+            tx.invoice_ids.filtered(lambda inv: inv.state == 'draft').action_post()
 
             # Create and post missing payments.
             if tx._should_create_payment():
                 tx.with_company(tx.company_id)._create_payment()
 
             if tx.payment_id:
+                # The memo is also updated, since the payment was being created without the provider reference,
+                # which differed from Odoo's native process when the payment is made through a payment link.
+                if tx.provider_reference and tx.provider_reference not in (tx.payment_id.memo or ""):
+                    reference = f"{tx.reference} - {tx.provider_reference}"
+                    tx.payment_id.memo = reference
+                    liquidity_lines, counterpart_lines, _writeoff_lines = (
+                        tx.payment_id._seek_for_lines()
+                    )
+                    name = f"{tx.payment_id.payment_method_line_id.name}: {reference}"
+
+                    (liquidity_lines + counterpart_lines).write({
+                        "name": name,
+                    })
                 message = _(
                     "The payment related to transaction %(ref)s has been posted: %(link)s",
                     ref=tx._get_html_link(),
@@ -185,8 +220,7 @@ class PaymentTransaction(models.Model):
                 open_balance = next_payment_values['epd_discount_amount']
                 early_payment_values = self.env['account.move']._get_invoice_counterpart_amls_for_early_payment_discount(epd_aml_values_list, open_balance)
                 for aml_values_list in early_payment_values.values():
-                    if (aml_values_list):
-                        aml_vl = aml_values_list[0]
+                    for aml_vl in aml_values_list:
                         aml_vl['partner_id'] = invoice.partner_id.id
                         payment_values['write_off_line_vals'] += [aml_vl]
                 break

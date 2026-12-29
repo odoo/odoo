@@ -1,13 +1,14 @@
 import { test, expect, mockUserAgent } from "@odoo/hoot";
-import { animationFrame } from "@odoo/hoot-dom";
+import { animationFrame, queryAllTexts } from "@odoo/hoot-dom";
 import { contains, mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { CartPage } from "@pos_self_order/app/pages/cart_page/cart_page";
 import { EatingLocationPage } from "@pos_self_order/app/pages/eating_location_page/eating_location_page";
-import { setupSelfPosEnv, getFilledSelfOrder, addComboProduct } from "../utils";
+import { setupSelfPosEnv, getFilledSelfOrder, addComboProduct, setServiceFee } from "../utils";
 import { definePosSelfModels } from "../data/generate_model_definitions";
 import { ChooseComboPopup } from "@pos_self_order/app/components/choose_combo_popup/choose_combo_popup";
 import { NumberPopup } from "@pos_self_order/app/components/number_popup/number_popup";
 import * as Utils from "@pos_self_order/../tests/unit/ui_utils";
+import { createTestProduct } from "@point_of_sale/../tests/unit/utils";
 
 definePosSelfModels();
 
@@ -46,6 +47,64 @@ test("pay", async () => {
     expect(order.id).toBeOfType("number");
     expect(order.lines).toHaveLength(2);
     expect(order.lines[0].id).toBeOfType("number");
+});
+
+test("pay blocked when cannot proceed", async () => {
+    const store = await setupSelfPosEnv();
+    await getFilledSelfOrder(store);
+    const comp = await mountWithCleanup(CartPage, {});
+
+    patchWithCleanup(store, {
+        async canProceedToPay() {
+            return false;
+        },
+        async confirmOrder() {
+            expect.step("confirmOrder");
+        },
+    });
+
+    await comp.pay();
+    expect.verifySteps([]);
+    expect(store.rpcLoading).toBe(false);
+});
+
+test("pay with a scanned table keeps the name typed by the customer", async () => {
+    const store = await setupSelfPosEnv("mobile", "table", "each");
+    store.config.use_presets = true;
+    const order = await getFilledSelfOrder(store);
+    const table = store.models["restaurant.table"].getFirst();
+    table.identifier = "test-table-identifier";
+    store.router.addTableIdentifier(table);
+    const comp = await mountWithCleanup(CartPage, {});
+
+    order.preset_id = store.models["pos.preset"].get(21); // identification "name"
+    order.floating_order_name = "Samuel";
+    await comp.pay();
+    expect(order.id).toBeOfType("number");
+    expect(order.floating_order_name).toBe("Samuel");
+});
+
+test("selectTableDependingOnMode only generates a name when the customer gave none", async () => {
+    const store = await setupSelfPosEnv("mobile", "table", "each");
+    const order = await getFilledSelfOrder(store);
+    const table = store.models["restaurant.table"].getFirst();
+    const generatedName = `Self-Order T ${table.table_number}`;
+    const comp = await mountWithCleanup(CartPage, {});
+    const getNameAfterSelection = (presetId, name) => {
+        order.preset_id = store.models["pos.preset"].get(presetId);
+        order.floating_order_name = name;
+        comp.selectTableDependingOnMode(table);
+        return order.floating_order_name;
+    };
+
+    // Name or address required: the typed name is kept
+    expect(getNameAfterSelection(21, "Samuel")).toBe("Samuel");
+    expect(getNameAfterSelection(24, "Delivery - Samuel")).toBe("Delivery - Samuel");
+    expect(getNameAfterSelection(21, false)).toBe(generatedName);
+
+    // No identification: the name follows the selected table
+    expect(getNameAfterSelection(20, false)).toBe(generatedName);
+    expect(getNameAfterSelection(20, "Self-Order T 999")).toBe(generatedName);
 });
 
 test("canChangeQuantity", async () => {
@@ -87,7 +146,8 @@ test.tags("mobile");
 test("cart page is not affected by mobile dialog navigation", async () => {
     const store = await setupSelfPosEnv("mobile", "table", "meal");
     mockUserAgent("android");
-    await getFilledSelfOrder(store);
+    const order = await getFilledSelfOrder(store);
+    order.general_customer_note = "First note";
     await store.sendDraftOrderToServer();
 
     // Simulating navigated from Landing page
@@ -102,6 +162,7 @@ test("cart page is not affected by mobile dialog navigation", async () => {
     await contains(".modal-footer button:contains(Apply)").click();
     expect(".order-price").toHaveText("Total: $ 595.00");
     expect(".product-cart-item").toBeDisplayed();
+    expect(".order-note .text-muted").toHaveText("Cart Page Never Dies!!");
 });
 
 test("totalPriceAndTax", async () => {
@@ -146,12 +207,12 @@ test("add note button is not shown in kiosk mode", async () => {
     Utils.checkNoOrderNote();
 });
 
-test("pay opens combo suggestion popup and applies a direct combo", async () => {
+test("opens combo suggestion popup and applies a direct combo", async () => {
     const store = await setupSelfPosEnv();
     const combo1 = store.models["product.combo"].get(1);
 
     combo1.is_upsell = false;
-    combo1.qty_free = combo1.qty_max = 1;
+    combo1.included_qty = combo1.qty_max = 1;
 
     await store.addToCart(store.models["product.template"].get(8), 1);
     await store.addToCart(store.models["product.template"].get(10), 1);
@@ -181,12 +242,12 @@ test("pay opens combo suggestion popup and applies a direct combo", async () => 
     expect(store.pendingComboConversion).toBe(null);
 });
 
-test("pay opens combo suggestion popup and applies repeated single-free combos", async () => {
+test("opens combo suggestion popup and applies repeated single-free combos", async () => {
     const store = await setupSelfPosEnv();
     const combo1 = store.models["product.combo"].get(1);
 
     combo1.is_upsell = false;
-    combo1.qty_free = combo1.qty_max = 1;
+    combo1.included_qty = combo1.qty_max = 1;
 
     await store.addToCart(store.models["product.template"].get(8), 2);
     await store.addToCart(store.models["product.template"].get(10), 2);
@@ -217,7 +278,7 @@ test("pay opens combo suggestion popup and applies repeated single-free combos",
     expect(store.pendingComboConversion).toBe(null);
 });
 
-test("pay opens combo suggestion popup and redirects upsell combos to combo selection", async () => {
+test("opens combo suggestion popup and redirects upsell combos to combo selection", async () => {
     const store = await setupSelfPosEnv();
     await store.addToCart(store.models["product.template"].get(8), 1);
     await store.addToCart(store.models["product.template"].get(10), 1);
@@ -507,4 +568,59 @@ test("sendDraftOrderToServer syncs tip even when order.changes is empty (extra s
     expect(tipLine.id).toBeOfType("number"); // synced to server
     expect(order.lines.some((l) => l.isTipLine())).toBe(true);
     expect(store.models["pos.order"].length).toBe(1);
+});
+
+test("group by category: cart is sorted by category", async () => {
+    const store = await setupSelfPosEnv();
+    store.config.iface_group_by_categ = true;
+    // Drinks comes first despite its higher id
+    const food = store.models["pos.category"].get(1);
+    const drinks = store.models["pos.category"].get(2);
+    food.sequence = 3;
+    const { template: napkins } = createTestProduct(store, { name: "Napkins", categoryId: false });
+    const { template: fries } = createTestProduct(store, { name: "Fries", categoryId: food.id });
+    const { template: cola } = createTestProduct(store, { name: "Cola", categoryId: drinks.id });
+
+    await store.addToCart(napkins, 1);
+    await store.addToCart(fries, 1);
+    await store.addToCart(cola, 1);
+    await mountWithCleanup(CartPage, {});
+
+    // Uncategorized products come last
+    expect(queryAllTexts(".product-cart-item .text-break.fs-4")).toEqual([
+        "Cola",
+        "Fries",
+        "Napkins",
+    ]);
+});
+
+test("service fee split over several tax rates shows once above the total", async () => {
+    const store = await setupSelfPosEnv();
+    // TEST (15%) and TEST 2 (25%): the fee is stored as one line per tax rate
+    const order = await getFilledSelfOrder(store);
+    setServiceFee(store);
+    await mountWithCleanup(CartPage, {});
+
+    expect(order.serviceFeeLines).toHaveLength(2);
+    expect(".product-cart-item").toHaveCount(2);
+    expect(".o_self_service_fee").toHaveText("Service fee: $ 0.70");
+});
+
+test("service fee on a single tax rate shows above the total", async () => {
+    const store = await setupSelfPosEnv();
+    await store.addToCart(store.models["product.template"].get(5), 1);
+    setServiceFee(store);
+    await mountWithCleanup(CartPage, {});
+
+    expect(store.currentOrder.serviceFeeLines).toHaveLength(1);
+    expect(".product-cart-item").toHaveCount(1);
+    expect(".o_self_service_fee").toHaveText("Service fee: $ 0.70");
+});
+
+test("no service fee row without a service fee", async () => {
+    const store = await setupSelfPosEnv();
+    await getFilledSelfOrder(store);
+    await mountWithCleanup(CartPage, {});
+
+    expect(".o_self_service_fee").toHaveCount(0);
 });

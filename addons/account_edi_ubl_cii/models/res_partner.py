@@ -1,9 +1,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+import re
+
 from odoo import models, fields, api
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.partner_identifiers import validation_error_message
 
-from odoo.addons.account.models.company import PEPPOL_DEFAULT_COUNTRIES
+from odoo.addons.account.models.res_company import PEPPOL_DEFAULT_COUNTRIES
 from odoo.addons.account_edi_ubl_cii.tools.partner_identifiers import (
     CORNER_CASE_IDENTIFIERS_METADATA,
     DEPRECATED_ELECTRONIC_ADDRESS_SCHEMES_CODELIST,
@@ -58,7 +60,6 @@ class ResPartner(models.Model):
             ('0009', "France SIRET"),
             ('9957', "France VAT"),
             ('0225', "France FRCTC Electronic Address"),
-            ('0240', "France Register of legal persons"),
             ('0246', "German Electronic Business Address"),
             ('0204', "Germany Leitweg-ID"),
             ('9930', "Germany VAT"),
@@ -76,6 +77,7 @@ class ResPartner(models.Model):
             ('0200', "Lithuania JAK"),
             ('9937', "Lithuania VAT"),
             ('9938', "Luxembourg VAT"),
+            ('0240', "Luxembourg Register of legal persons"),
             ('9942', "Macedonia VAT"),
             ('0230', "Malaysia"),
             ('9943', "Malta VAT"),
@@ -86,13 +88,14 @@ class ResPartner(models.Model):
             ('9944', "Netherlands VAT"),
             ('0244', "Nigeria Tax Identification"),
             ('0192', "Norway Org.nr."),
+            ('0248', "Oman VAT Identification Number (VATIN)"),
             ('9945', "Poland VAT"),
             ('9946', "Portugal VAT"),
             ('9947', "Romania VAT"),
             ('9948', "Serbia VAT"),
             ('0195', "Singapore UEN"),
-            ('0245', "SK Tax identification number (DIČ)"),
             ('9949', "Slovenia VAT"),
+            ('0245', "Slovakia DIČ (Tax identification number)"),
             ('9950', "Slovakia VAT"),
             ('9920', "Spain VAT"),
             ('0007', "Sweden Org.nr."),
@@ -138,6 +141,11 @@ class ResPartner(models.Model):
         compute='_compute_routing_identifier',
         inverse='_inverse_routing_identifier',
     )
+    routing_identifier_override = fields.Char(
+        string="Peppol Endpoint Override",
+        help="Manually override the routing scheme and endpoint.",
+        tracking=True,
+    )
     available_routing_schemes = fields.Json(compute='_compute_available_routing_schemes')
 
     @api.depends_context('company')
@@ -146,12 +154,17 @@ class ResPartner(models.Model):
         for partner in self:
             partner.is_ubl_format = partner.invoice_edi_format in self._get_ubl_cii_formats()
 
-    @api.depends('vat', 'additional_identifiers', 'country_id')
+    @api.depends('vat', 'additional_identifiers', 'country_id', 'routing_identifier_override')
     def _compute_routing_scheme_endpoint(self):
         for partner in self:
-            identifier_vals = partner._get_preferred_routing_identifier_vals(force_recompute=True)
-            partner.routing_scheme = identifier_vals.get('scheme') or False
-            partner.routing_endpoint = identifier_vals.get('value') or False
+            if override := partner.routing_identifier_override:
+                partner.routing_scheme, partner.routing_endpoint = partner._split_routing_identifier(override, raise_error=False)
+            elif partner.vat or partner.additional_identifiers:
+                identifier_vals = partner._get_preferred_routing_identifier_vals(force_recompute=True)
+                partner.routing_scheme = identifier_vals.get('scheme') or False
+                partner.routing_endpoint = identifier_vals.get('value') or False
+            else:
+                partner.routing_scheme = partner.routing_endpoint = False
 
     @api.depends('routing_scheme', 'routing_endpoint')
     def _compute_routing_identifier(self):
@@ -164,10 +177,7 @@ class ResPartner(models.Model):
 
     def _inverse_routing_identifier(self):
         for partner in self:
-            routing_identifier = partner.routing_identifier or ''
-            scheme, sep, endpoint = routing_identifier.partition(':')
-            if routing_identifier and not sep:
-                raise UserError(self.env._("Routing identifier should be in the format 'SCHEME:ENDPOINT'."))
+            scheme, endpoint = partner._split_routing_identifier(partner.routing_identifier)
             if scheme and endpoint:  # validated through '_clean_routing_endpoint'.
                 partner.write({'routing_scheme': scheme, 'routing_endpoint': endpoint})
             else:
@@ -193,6 +203,27 @@ class ResPartner(models.Model):
         self._clean_routing_endpoint(vals, partners=self)
         return super().write(vals)
 
+    def _split_routing_identifier(self, identifier, raise_error=True):
+        if not identifier:
+            return False, False
+        scheme, _separator, endpoint = identifier.partition(':')
+        allowed_schemes = self.available_routing_schemes or [
+            scheme_code
+            for scheme_code, _label in self._fields['routing_scheme'].selection
+            if scheme_code not in DEPRECATED_ELECTRONIC_ADDRESS_SCHEMES_CODELIST
+        ]
+        error_message = None
+        if not scheme or not endpoint:
+            error_message = self.env._("Routing identifier should be in the format 'SCHEME:ENDPOINT'.")
+        elif scheme not in allowed_schemes:
+            error_message = self.env._("Unsupported Routing Scheme '%s'. Please enter a valid EAS code.", scheme)
+        if error_message:
+            if raise_error:
+                raise UserError(error_message)
+            return False, False
+
+        return scheme, endpoint
+
     def _get_all_identifiers_metadata(self):
         # EXTENDS 'base' - add corner case metadata
         metadata = super()._get_all_identifiers_metadata()
@@ -207,6 +238,10 @@ class ResPartner(models.Model):
         if (scheme := vals.get('routing_scheme')) and (endpoint := vals.get('routing_endpoint')):
             result = self.env['res.partner']._validate_identifier_by_scheme(scheme, endpoint, validation='error')
             vals['routing_endpoint'] = result['value']
+        if override := vals.get('routing_identifier_override'):
+            scheme, endpoint = self._split_routing_identifier(override, raise_error=True)
+            result = self._validate_identifier_by_scheme(scheme, endpoint, validation='error')
+            vals['routing_identifier_override'] = f"{scheme}:{result['value']}"
 
     def _validate_identifier_by_scheme(self, scheme, value, validation=False):
         # EXTENDS 'base' - add basic Peppol validation for EAS schemes
@@ -214,7 +249,12 @@ class ResPartner(models.Model):
         if validation_vals['value'] and scheme in ELECTRONIC_ADDRESS_SCHEMES_CODELIST:
             value = ELECTRONIC_ADDRESS_SCHEME_INVALID_CHARS_RE.sub('', validation_vals['value'])
             validation_vals['value'] = value
-            if ELECTRONIC_ADDRESS_SCHEME_INVALID_CHARS_RE.search(value) or not 1 <= len(value) <= 50:
+            if (
+                ELECTRONIC_ADDRESS_SCHEME_INVALID_CHARS_RE.search(value)
+                or not 1 <= len(value) <= 50
+                # [IBR-113] (PINT 1.1.4) / [PEPPOL-COMMON-R043]: a Belgian enterprise number starts with 0 or 1.
+                or (scheme == '0208' and not re.fullmatch(r'[01]\d{9}', value))
+            ):
                 if validation == 'error':
                     identifier_label = self.env['res.partner']._get_identifier_label(validation_vals['key'])
                     raise ValidationError(validation_error_message(self.env, identifier_label, validation_vals['value'], example=validation_vals['example']))

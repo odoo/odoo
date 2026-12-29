@@ -10,7 +10,7 @@ export class ResCurrency extends numbers.AbstractNumbers {
     }
 
     get defaultCurrency() {
-        return this.config.company_id.currency_id;
+        return this.config.currency_id;
     }
 
     get precision() {
@@ -22,23 +22,29 @@ export class ResCurrency extends numbers.AbstractNumbers {
     }
 
     rawConvert(amount) {
-        return this.isDefaultCurrency ? amount : amount * this.rate;
+        return this.isDefaultCurrency ? amount : (amount * this.rate) / this.defaultCurrency.rate;
     }
 
     rawConvertToDefaultCurrency(amount) {
-        return this.isDefaultCurrency ? amount : amount / this.rate;
+        return this.isDefaultCurrency ? amount : (amount * this.defaultCurrency.rate) / this.rate;
     }
 
-    convert(amount) {
-        return this.round(this.rawConvert(amount));
+    convert(amount, from = this.defaultCurrency) {
+        if (from.id === this.id) {
+            return this.round(amount);
+        }
+        const amountInDefaultCurrency = from.isDefaultCurrency
+            ? amount
+            : from.rawConvertToDefaultCurrency(amount);
+        return this.round(this.rawConvert(amountInDefaultCurrency));
     }
 
     convertToDefaultCurrency(amount) {
         return this.defaultCurrency.round(this.rawConvertToDefaultCurrency(amount));
     }
 
-    convertFormatted(amount) {
-        return formatCurrency(this.convert(amount), this.id);
+    convertFormatted(amount, from = this.defaultCurrency) {
+        return formatCurrency(this.convert(amount, from), this.id);
     }
 }
 

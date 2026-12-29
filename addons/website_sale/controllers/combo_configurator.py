@@ -13,10 +13,10 @@ class WebsiteSaleComboConfiguratorController(SaleComboConfiguratorController, We
         type="jsonrpc",
         auth="public",
         website=True,
-        readonly=True,
+        replica=True,
     )
     def website_sale_combo_configurator_get_data(self, *args, **kwargs):
-        self._populate_currency_and_pricelist(kwargs)
+        self._populate_currency(kwargs)
         request.update_context(display_default_code=False)  # Hide internal product reference
         return super().sale_combo_configurator_get_data(*args, **kwargs)
 
@@ -25,11 +25,16 @@ class WebsiteSaleComboConfiguratorController(SaleComboConfiguratorController, We
         type="jsonrpc",
         auth="public",
         website=True,
-        readonly=True,
+        replica=True,
     )
     def website_sale_combo_configurator_get_price(self, *args, **kwargs):
-        self._populate_currency_and_pricelist(kwargs)
+        self._populate_currency(kwargs)
         return super().sale_combo_configurator_get_price(*args, **kwargs)
+
+    def _get_pricelist(self, pricelist_id):
+        if request.is_frontend:
+            return request.pricelist.with_context(self.env.context)
+        return super()._get_pricelist(pricelist_id)
 
     def _get_combo_item_data(
         self, combo, combo_item, selected_combo_item, date, currency, pricelist, **kwargs
@@ -45,4 +50,10 @@ class WebsiteSaleComboConfiguratorController(SaleComboConfiguratorController, We
             combo_item_image := combo_item.product_id.image_256
         ):
             data["product"]["image_src"] = image_data_uri(combo_item_image)
+
+        if website := self.env.website:
+            data["extra_price"] = combo_item.product_id._apply_taxes_to_price(
+                data["extra_price"], currency, website=website
+            )
+
         return data

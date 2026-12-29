@@ -1,4 +1,4 @@
-import { AWAY_DELAY } from "@mail/core/common/im_status_service";
+import { AWAY_DELAY } from "@mail/core/common/im_status_plugin";
 import { fields } from "@mail/model/misc";
 import { Record } from "@mail/model/record";
 
@@ -29,8 +29,7 @@ export class ImStatusMixin extends Record {
                 if (this.notEq(this.store.self_user) && this.notEq(this.store.self_guest)) {
                     return [false];
                 }
-                const isOnline =
-                    this.store.env.services.presence.getInactivityPeriod() < AWAY_DELAY;
+                const isOnline = this.store.presence.getInactivityPeriod() < AWAY_DELAY;
                 return [
                     (this.presence_status === "away" && isOnline) ||
                         this.presence_status === "offline",
@@ -38,21 +37,40 @@ export class ImStatusMixin extends Record {
             },
             function updateBusPresence(isPresenceOutdated) {
                 if (isPresenceOutdated) {
-                    this.store.env.services.im_status.updateBusPresence();
+                    this.store.imStatus.updateBusPresence();
                 }
             }
         );
         this.onChange(
-            () => [
-                this.monitorPresence ? this.presenceChannel : undefined,
-                this.store.env.services.bus_service,
-            ],
-            function subscribeToPresenceChannel(presenceChannel, busService) {
+            () => [this.monitorPresence ? this.presenceChannel : undefined],
+            function subscribeToPresenceChannel(presenceChannel) {
                 if (presenceChannel) {
-                    busService.addChannel(presenceChannel);
-                    return () => busService.deleteChannel(presenceChannel);
+                    this.store.bus.addChannel(presenceChannel);
+                    return () => this.store.bus.deleteChannel(presenceChannel);
                 }
             }
+        );
+        this.onChange(
+            () => [this.im_status],
+            function onChangeImStatus(imStatus) {
+                // Flickering occurs during im_status correction when switching from
+                // away/offline to online. If we don't know the status, or if the status is
+                // already "online", flickering cannot occur, so it's better to update the
+                // field immediately.
+                if (this.imStatusUI === undefined || imStatus === "online") {
+                    this.forceImStatus(imStatus);
+                } else {
+                    this.setImStatusDebounced(imStatus);
+                }
+            },
+            { immediate: true }
+        );
+        this.onChange(
+            () => [this.imStatusUI === "offline"],
+            function onChangeImStatusUI(isOffline) {
+                this.offline_since = isOffline ? DateTime.now() : null;
+            },
+            { immediate: true }
         );
     }
     /** @type {(status) => void} */
@@ -60,29 +78,13 @@ export class ImStatusMixin extends Record {
     /** @type {() => void} */
     cancelSetImStatusDebounced;
     /** @type {ImStatus} */
-    im_status = fields.Attr(undefined, {
-        onUpdate() {
-            // Flickering occurs during im_status correction when switching from
-            // away/offline to online. If we don't know the status, or if the status is
-            // already "online", flickering cannot occur, so it's better to update the
-            // field immediately.
-            if (this.imStatusUI === undefined || this.im_status === "online") {
-                this.forceImStatus(this.im_status);
-            } else {
-                this.setImStatusDebounced(this.im_status);
-            }
-        },
-    });
+    im_status;
     /**
      * Debounced im_status, to avoid flickering. Should be used whenever the im_status has
      * an impact on the UI.
      * @type {ImStatus}
      */
-    imStatusUI = fields.Attr(undefined, {
-        onUpdate() {
-            this.offline_since = this.imStatusUI === "offline" ? DateTime.now() : null;
-        },
-    });
+    imStatusUI;
     /** @type {string|undefined} */
     im_status_access_token;
     monitorPresence = this.computed(() => this._computeMonitorPresence());
@@ -98,7 +100,7 @@ export class ImStatusMixin extends Record {
     });
 
     _computeMonitorPresence() {
-        return this.store.env.services.bus_service.isActive && this.id > 0;
+        return this.store.bus.isActive() && this.id > 0;
     }
 
     forceImStatus(status) {

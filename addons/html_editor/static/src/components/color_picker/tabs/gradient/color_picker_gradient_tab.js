@@ -1,11 +1,14 @@
-import { useLayoutEffect } from "@web/owl2/utils";
-import { Component, proxy, signal } from "@odoo/owl";
+import { Component, onPatched, signal, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
-import { applyOpacityToGradient, isColorGradient } from "@web/core/utils/colors";
+import {
+    applyOpacityToGradient,
+    isColorGradient,
+    standardizeGradient,
+} from "@web/core/utils/colors";
 import { GradientPicker } from "../../gradient_picker/gradient_picker";
 
-const DEFAULT_GRADIENT_COLORS = [
+export const DEFAULT_GRADIENT_COLORS = [
     "linear-gradient(135deg, rgb(255, 204, 51) 0%, rgb(226, 51, 255) 100%)",
     "linear-gradient(135deg, rgb(102, 153, 255) 0%, rgb(255, 51, 102) 100%)",
     "linear-gradient(135deg, rgb(47, 128, 237) 0%, rgb(178, 255, 218) 100%)",
@@ -16,42 +19,75 @@ const DEFAULT_GRADIENT_COLORS = [
     "linear-gradient(135deg, rgb(255, 222, 202) 0%, rgb(202, 115, 69) 100%)",
 ];
 
+const MAX_USED_GRADIENTS_TO_SHOW = 4;
+
 export class ColorPickerGradientTab extends Component {
     static template = "html_editor.ColorPickerGradientTab";
     static components = { GradientPicker };
-    static props = {
-        applyColor: Function,
-        onColorClick: Function,
-        onColorPreview: Function,
-        onColorPointerOver: Function,
-        onColorPointerOut: Function,
-        onFocusin: Function,
-        onFocusout: Function,
-        setOnCloseCallback: { type: Function, optional: true },
-        setOperationCallbacks: { type: Function, optional: true },
-        defaultOpacity: { type: Number, optional: true },
-        noTransparency: { type: Boolean, optional: true },
-        selectedColor: { type: String, optional: true },
-        currentColorPreview: { type: String, optional: true },
-        "*": { optional: true },
-    };
+    props = useProps({
+        applyColor: t.function(),
+        onColorClick: t.function(),
+        onColorPreview: t.function(),
+        onColorPointerOver: t.function(),
+        onColorPointerOut: t.function(),
+        onFocusin: t.function(),
+        onFocusout: t.function(),
+        setOnCloseCallback: t.function().optional(),
+        setOperationCallbacks: t.function().optional(),
+        defaultOpacity: t.number().optional(),
+        noTransparency: t.boolean().optional(),
+        selectedColor: t.string().optional(),
+        currentColorPreview: t.string().optional(),
+        currentCustomColor: t.string().optional(),
+        getUsedCustomColors: t.function().optional(),
+    });
 
     customGradientButton = signal.ref();
+    showGradientPicker = signal(false);
 
     setup() {
-        this.state = proxy({
-            showGradientPicker: false,
-        });
-        this.applyOpacityToGradient = applyOpacityToGradient;
-        this.DEFAULT_GRADIENT_COLORS = DEFAULT_GRADIENT_COLORS;
-        useLayoutEffect(
-            () => {
-                if (this.state.showGradientPicker) {
-                    this.customGradientButton()?.focus();
-                }
-            },
-            () => [this.state.showGradientPicker]
+        this.isColorGradient = isColorGradient;
+        this.DEFAULT_GRADIENTS_WITH_OPACITY = DEFAULT_GRADIENT_COLORS.map((gradient) =>
+            applyOpacityToGradient(gradient, this.props.defaultOpacity)
         );
+        let wasOpen = false;
+        onPatched(() => {
+            const isOpen = this.showGradientPicker();
+            if (isOpen && !wasOpen) {
+                this.customGradientButton()?.focus();
+            }
+            wasOpen = isOpen;
+        });
+        this.allUsedCustomGradients = Array.from(this.props.getUsedCustomColors()).filter(
+            (gradient) =>
+                isColorGradient(gradient) && !this.DEFAULT_GRADIENTS_WITH_OPACITY.includes(gradient)
+        );
+    }
+
+    get usedGradients() {
+        const { currentCustomColor, currentColorPreview } = this.props;
+        const currentSelectedGradient =
+            isColorGradient(currentCustomColor) && standardizeGradient(currentCustomColor);
+        const previewGradient =
+            isColorGradient(currentColorPreview) && standardizeGradient(currentColorPreview);
+
+        const gradients = this.allUsedCustomGradients.filter(
+            (gradient) => gradient !== currentSelectedGradient && gradient !== previewGradient
+        );
+        const additionalGradients = [];
+        if (
+            currentSelectedGradient &&
+            !this.DEFAULT_GRADIENTS_WITH_OPACITY.includes(currentSelectedGradient)
+        ) {
+            additionalGradients.push(currentSelectedGradient);
+        }
+        if (previewGradient && previewGradient !== additionalGradients[0]) {
+            additionalGradients.push(previewGradient);
+        }
+        // Keep one slot free for the gradient to be previewed.
+        const freeSlot = previewGradient ? 0 : 1;
+        const availableSlots = MAX_USED_GRADIENTS_TO_SHOW - additionalGradients.length - freeSlot;
+        return [...gradients.slice(0, Math.max(0, availableSlots)), ...additionalGradients];
     }
 
     getCurrentGradientColor() {
@@ -64,9 +100,9 @@ export class ColorPickerGradientTab extends Component {
     }
 
     toggleGradientPicker() {
-        this.state.showGradientPicker = !this.state.showGradientPicker;
+        this.showGradientPicker.set(!this.showGradientPicker());
         if (
-            !this.state.showGradientPicker &&
+            !this.showGradientPicker() &&
             this.props.currentColorPreview &&
             this.props.currentColorPreview !== this.props.selectedColor
         ) {

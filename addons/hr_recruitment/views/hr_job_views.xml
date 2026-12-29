@@ -7,18 +7,52 @@
         <field name="context">{'search_default_job_id': [active_id], 'default_job_id': active_id}</field>
     </record>
 
+    <record id="action_load_demo_data" model="ir.actions.server">
+        <field name="name">Load demo data</field>
+        <field name="model_id" ref="hr_recruitment.model_hr_job"/>
+        <field name="state">code</field>
+        <field name="code">action = model._action_load_recruitment_scenario()</field>
+    </record>
+
+    <record id="hr_job_view_help" model="ir.ui.view">
+        <field name="name">hr.job.help</field>
+        <field name="model">hr.job</field>
+        <field name="arch" type="xml">
+            <help>
+                <p class="o_view_nocontent_smiling_face">
+                    Ready to recruit more efficiently?
+                </p>
+                <p>
+                    <a name="%(hr.action_create_job_position)d" type="action" class="btn btn-link mt-3" role="button">
+                        Let's create a job position.
+                    </a>
+                </p>
+                <div groups="hr_recruitment.group_hr_recruitment_user">
+                    <div class="d-flex gap-3 align-items-center or-separator">
+                        <hr class="flex-grow-1"/> or <hr class="flex-grow-1"/>
+                    </div>
+                    <button name="%(hr_recruitment.action_load_demo_data)d" type="action" class="btn-secondary mt-3"
+                            confirm="Sample job positions, applicants and interviews will be created. Continue?">
+                        Load sample data
+                    </button>
+                </div>
+            </help>
+        </field>
+    </record>
+
     <record id="view_hr_job_kanban" model="ir.ui.view">
         <field name="name">hr.job.kanban</field>
         <field name="model">hr.job</field>
         <field name="arch" type="xml">
             <kanban highlight_color="color"
-                class="o_hr_recruitment_kanban"
+                class="o_hr_recruitment_kanban o_kanban_list"
                 on_create="hr.action_create_job_position"
                 sample="1"
                 limit="40"
                 action="%(action_hr_job_applications)d"
                 type="action"
                 js_class="recruitment_kanban_view"
+                help_id="%(hr_recruitment.hr_job_view_help)d"
                 >
                 <field name="active"/>
                 <field name="alias_email"/>
@@ -31,6 +65,9 @@
                                     <h5 role="menuitem" class="o_kanban_card_manage_title">
                                         <span>View</span>
                                     </h5>
+                                    <div role="menuitem" name="menu_view_matching_applicants">
+                                        <a name="action_job_add_applicants" type="object" context="{'default_job_id': id}">Matching Talents</a>
+                                    </div>
                                     <div role="menuitem" name="menu_view_job_posts">
                                         <a name="%(action_hr_job_sources)d" type="action" context="{'default_job_id': id}">Trackers</a>
                                     </div>
@@ -58,7 +95,7 @@
                                 </div>
                                 <div class="col-6" role="menuitem" name="kanban_job_more_options">
                                     <a class="dropdown-item" t-if="widget.editable" name="edit_job" type="open">Configuration</a>
-                                    <a class="dropdown-item" t-if="record.active.raw_value" type="archive" >Archive</a>
+                                    <a class="dropdown-item" t-if="record.active.raw_value" name="action_archive" type="object">Archive</a>
                                     <a class="dropdown-item" t-if="!record.active.raw_value" name="action_unarchive" type="object">Unarchive</a>
                                 </div>
                             </div>
@@ -276,6 +313,16 @@
         <field name="model">hr.job</field>
         <field name="inherit_id" ref="hr.view_hr_job_form"/>
         <field name="arch" type="xml">
+            <header position="inside">
+                <button string="Matching Talents"
+                        name="action_job_add_applicants"
+                        type="object"
+                        groups="hr_recruitment.group_hr_recruitment_user"
+                />
+            </header>
+            <xpath expr="//group[@id='job_skills']/field[@name='current_job_skill_ids']" position="attributes">
+                <attribute name="groups">!hr.group_hr_user,!hr_recruitment.group_hr_recruitment_interviewer</attribute>
+            </xpath>
             <xpath expr="//h1" position="attributes">
                 <attribute name="class" add="d-flex align-items-center gap-2" separator=" "/>
             </xpath>
@@ -322,7 +369,7 @@
             <group name="job" position="inside">
                 <label for="salary_min" string="Salary Range" groups="hr.group_hr_user,hr_recruitment.group_hr_recruitment_user"/>
                 <div class="d-flex gap-2 align-items-baseline" groups="hr.group_hr_user,hr_recruitment.group_hr_recruitment_user">
-                    <field name="currency_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/> <!-- currency of the salary_min/salary_max monetary widgets below -->
                     <field name="salary_min" class="oe_inline" widget="monetary"/> -
                     <field name="salary_max" class="oe_inline" widget="monetary"/> /
                     <field name="payment_interval" class="oe_inline"/>
@@ -335,10 +382,24 @@
                     <span invisible="address_id" class="oe_read_only">Remote</span>
                     <field name="address_id" context="{'show_address': 1, 'default_parent_id': company_partner_id, 'default_type': 'other'}" placeholder="Remote"/>
                 </div>
-                <field name="expected_degree" groups="hr_recruitment.group_hr_recruitment_interviewer"/>
             </group>
 
-            <xpath expr="//group" position="after">
+            <group name="contract" position="after">
+                <!-- The criteria of the matching score of the applicants: a criterion left empty is not used -->
+                <group name="matching_criteria" string="Matching Criteria">
+                    <field name="expected_degree" groups="hr_recruitment.group_hr_recruitment_interviewer"/>
+                    <label for="expected_experience" groups="hr_recruitment.group_hr_recruitment_interviewer"/>
+                    <div class="o_row" groups="hr_recruitment.group_hr_recruitment_interviewer">
+                        <field name="expected_experience" class="oe_inline"/> Years minimum
+                    </div>
+                </group>
+            </group>
+
+            <xpath expr="//group[@name='matching_criteria']/field[@name='expected_degree']" position="before">
+                <xpath expr="//group[@name='job']/field[@name='current_job_skill_ids']" position="move"/>
+            </xpath>
+
+            <xpath expr="//page[@name='recruitment_page']/group" position="after">
                 <field name="job_properties" columns="2" groups="hr_recruitment.group_hr_recruitment_interviewer"/>
             </xpath>
             <div name="button_box" position="inside">
@@ -410,7 +471,7 @@
         <field name="priority">20</field>
         <field name="arch" type="xml">
             <xpath expr="//filter[@name='my_favorite_jobs']" position="after">
-                <searchpanel class="w-auto">
+                <searchpanel>
                     <field name="company_id" groups="base.group_multi_company" icon="business" icon_class="oi-filled" enable_counters="1"/>
                     <field name="department_id" icon="group" icon_class="oi-filled" enable_counters="1"/>
                 </searchpanel>
@@ -426,6 +487,12 @@
             <field name="name" position="after">
                 <field name="department_id" optional="hide"/>
                 <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}" optional="show"/>
+                <field name="applicant_matching_score" string="Matching" widget="progressbar" options="{'overflow_class': 'bg-success'}"
+                    column_invisible="not context.get('active_applicant_id') and not context.get('active_applicant_skill_ids')"/>
+                <field name="matching_applicant_skill_ids" widget="many2many_tags" options="{'color_field': 'color'}"
+                    column_invisible="not context.get('active_applicant_skill_ids')"/>
+                <field name="missing_applicant_skill_ids" widget="many2many_tags" options="{'color_field': 'color'}"
+                    column_invisible="not context.get('active_applicant_skill_ids')"/>
                 <field name="open_application_count" string="Open Applications" groups="hr_recruitment.group_hr_recruitment_interviewer" optional="hide"/>
                 <field name="no_of_recruitment"/>
             </field>
@@ -434,10 +501,9 @@
                     groups="hr_recruitment.group_hr_recruitment_interviewer,hr.group_hr_user"/>
                 <field name="no_of_hired_employee" optional="hide"
                     groups="hr_recruitment.group_hr_recruitment_interviewer"/>
-                <field name="message_needaction" column_invisible="True"/>
                 <field name="company_id" groups="base.group_multi_company" readonly="1" optional="hide"/>
-                <field name="company_id" column_invisible="True"/>
-                <field name="alias_name" column_invisible="True"/>
+                <field name="company_id" column_invisible="True"/> <!-- needed by the company-dependent domain of the check_company fields of this list; the one above is only for multi-company users -->
+                <field name="alias_name" column_invisible="True"/> <!-- drives invisible of the alias_id column -->
                 <field name="alias_id" invisible="not alias_name" optional="hide"
                     groups="hr_recruitment.group_hr_recruitment_interviewer"/>
                 <field name="recruiter_id" widget="many2one_avatar_employee" optional="show"
@@ -445,17 +511,11 @@
             </field>
             <list position="attributes">
                 <attribute name="js_class">recruitment_list_view</attribute>
+                <attribute name="help_id">%(hr_recruitment.hr_job_view_help)d</attribute>
             </list>
         </field>
     </record>
 
-    <!-- hr related job position menu action -->
-    <record id="action_load_demo_data" model="ir.actions.server">
-        <field name="name">Load demo data</field>
-        <field name="model_id" ref="hr_recruitment.model_hr_job"/>
-        <field name="state">code</field>
-        <field name="code">action = model._action_load_recruitment_scenario()</field>
-    </record>
 
     <record model="ir.actions.act_window" id="action_hr_job">
         <field name="name">Job Positions</field>
@@ -492,7 +552,7 @@
                 <sheet>
                     <group col="2">
                         <group>
-                            <field name="name" placeholder="e.g. Linkedin"/>
+                            <field name="name" placeholder="e.g. LinkedIn"/>
                             <field name="regex" placeholder="e.g. ^New application:.*from (.*)"/>
                         </group>
                         <group>

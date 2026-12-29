@@ -126,6 +126,13 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
 
         relations = self._get_fk_on(self.env[model]._table)
 
+        tables = {table for table, _column in relations}
+        cached_models = {
+            model_cls._table: self.env[model_name]
+            for model_name, model_cls in self.env.registry.items()
+            if model_cls._table in tables and model_cls._clear_cache_name
+        }
+
         # this guarantees cache consistency
         self.env.invalidate_all()
 
@@ -193,6 +200,9 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
                         column=column_sql,
                         src_record_ids=src_records.ids,
                     ))
+
+            if (cached_model := cached_models.get(table)) is not None and column in cached_model._clear_cache_on_fields:
+                self.env.transaction.invalidate_ormcache(cached_model._clear_cache_name)
 
     @api.model
     def _update_reference_fields_generic(self, referenced_model, src_records, dst_record, additional_update_records=None):
@@ -372,6 +382,8 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
         values_by_company = defaultdict(dict)   # {company: vals}
         for column in model_fields:
             field = dst_partner._fields[column]
+            if not field.copy:
+                continue
             if field.type not in ('many2many', 'one2many') and field.compute is None:
                 for item in itertools.chain(src_partners, [dst_partner]):
                     if item[column]:
@@ -428,16 +440,20 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
             :param src_partners: merge source res.partner recordset (does not include destination one)
             :param dst_partner: record of destination res.partner
         """
-        all_src_accounts = src_partners.bank_ids
+        all_src_accounts = src_partners.with_context(active_test=False).bank_ids
+        dst_accounts = dst_partner.with_context(active_test=False).bank_ids
 
         for src_account in all_src_accounts:
-            duplicate_account = dst_partner.bank_ids.filtered(lambda a: a.sanitized_account_number == src_account.sanitized_account_number)
+            duplicate_account = dst_accounts.filtered(lambda a: a.sanitized_account_number == src_account.sanitized_account_number)
             if duplicate_account:
+                if src_account.active and not duplicate_account.active:
+                    duplicate_account.active = True
                 self._update_foreign_keys_generic('res.partner.bank', src_account, duplicate_account)
                 self._update_reference_fields_generic('res.partner.bank', src_account, duplicate_account)
                 src_account.sudo().unlink()
             else:
                 src_account.sudo().write({'partner_id': dst_partner.id})
+                dst_accounts |= src_account
 
     def _merge(self, partner_ids, dst_partner=None, extra_checks=True):
         """ private implementation of merge partner
@@ -446,7 +462,7 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
             :param extra_checks: pass False to bypass extra sanity check (e.g. email address)
         """
         # super-admin can be used to bypass extra checks
-        if self.env.is_admin():
+        if self.env.su or self.env.user._is_admin():
             extra_checks = False
 
         Partner = self.env['res.partner']
@@ -465,7 +481,7 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
             raise UserError(self.env._("You cannot merge a contact with one of his parent."))
 
         # check if the list of partners to merge are linked to more than one user
-        if len(partner_ids.with_context(active_test=False).user_ids) > 1:
+        if len(partner_ids.sudo().with_context(active_test=False).user_ids) > 1:
             raise UserError(self.env._("You cannot merge contacts linked to more than one user even if only one is active."))
 
         if extra_checks and len(set(partner.email for partner in partner_ids)) > 1:
@@ -495,7 +511,7 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
         self._update_reference_fields(src_partners, dst_partner)
         self._update_values(src_partners, dst_partner)
 
-        self.env.add_to_compute(dst_partner._fields['partner_share'], dst_partner)
+        dst_partner.mark_to_compute(['partner_share'])
 
         self._log_merge_operation(src_partners, dst_partner)
 

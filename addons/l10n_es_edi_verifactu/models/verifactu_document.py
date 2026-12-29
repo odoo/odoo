@@ -3,15 +3,17 @@ import json
 import logging
 import math
 from datetime import datetime, timedelta
+from urllib.parse import quote_plus
 from zoneinfo import ZoneInfo
 
 import requests.exceptions
 from lxml import etree
 from psycopg2 import OperationalError
-from werkzeug.urls import url_quote_plus, url_encode
+from werkzeug.urls import url_encode
 
 from odoo import _, api, fields, models
 from odoo.addons.certificate.tools import CertificateAdapter
+from odoo.addons.l10n_es_edi_verifactu.const import VERIFACTU_REGIME_CODES_IGIC, VERIFACTU_REGIME_CODES_IVA
 from odoo.exceptions import UserError
 from odoo.tools import float_repr, float_round, frozendict, zeep, BinaryBytes
 
@@ -26,6 +28,14 @@ EUSKADI_CIPHERS = "DEFAULT:!DH"
 VERIFACTU_VERSION = "1.0"
 
 BATCH_LIMIT = 1000
+
+
+def _verifactu_valid_clave_regimen(applicability):
+    """Valid ClaveRegimen values for a given tax applicability, stripped of their disambiguation
+    suffix. IPSI/unset fall back to the IVA list -- AEAT doesn't define a separate one.
+    """
+    codes = VERIFACTU_REGIME_CODES_IGIC if applicability == '03' else VERIFACTU_REGIME_CODES_IVA
+    return {code.split('_', 1)[0] for code in codes}
 
 
 def _sha256(string):
@@ -162,13 +172,15 @@ class L10nEsEdiVerifactuDocument(models.Model):
     state = fields.Selection(
         string="Status",
         selection=[
+            ('invalid', "Invalid"),
             ('rejected', "Rejected"),
             ('registered_with_errors', "Registered with Errors"),
             ('accepted', "Accepted"),
         ],
         copy=False,
         readonly=True,
-        help="""- Rejected: Successfully sent to the AEAT, but it was rejected during validation
+        help="""- Invalid: The document could not be generated; nothing was sent to the AEAT
+                - Rejected: Successfully sent to the AEAT, but it was rejected during validation
                 - Registered with Errors: Registered at the AEAT, but the AEAT has some issues with the sent record
                 - Accepted: Registered by the AEAT without errors""",
     )
@@ -301,9 +313,11 @@ class L10nEsEdiVerifactuDocument(models.Model):
             cancellation = last_registered_document.document_type == 'cancellation'
             return 'cancelled' if cancellation else last_registered_document.state
 
-        rejected_document = self.filtered(lambda doc: doc.state == 'rejected')[:1]
-        if rejected_document:
+        if self.filtered(lambda doc: doc.state == 'rejected'):
             return 'rejected'
+
+        if self.filtered(lambda doc: doc.state == 'invalid'):
+            return 'invalid'
 
         return False
 
@@ -324,7 +338,7 @@ class L10nEsEdiVerifactuDocument(models.Model):
             'fecha': record_identifier['FechaExpedicionFactura'],
             'importe': record_identifier['ImporteTotal'],
         })
-        url = url_quote_plus(f"{endpoint_url}?{url_params}")
+        url = quote_plus(f"{endpoint_url}?{url_params}")
         return f'/report/barcode/?barcode_type=QR&value={url}&barLevel=M&width=180&height=180'
 
     @api.model
@@ -368,23 +382,20 @@ class L10nEsEdiVerifactuDocument(models.Model):
             errors.append(_("There is no Veri*Factu document for the refunded record."))
 
         need_refund_reason = vals['verifactu_move_type'] in ('correction_incremental', 'correction_substitution')
-        if need_refund_reason and not vals['refund_reason']:
+        if need_refund_reason and not vals['invoice_type']:
             errors.append(_("The refund reason is not specified."))
 
         simplified_partner = self.env.ref('l10n_es.partner_simplified', raise_if_not_found=False)
         partner_specified = vals['partner'] and vals['partner'] != simplified_partner
-        if need_refund_reason and vals['refund_reason'] != 'R5' and vals['is_simplified']:
+        if need_refund_reason and vals['invoice_type'] != 'R5' and vals['is_simplified']:
             errors.append(_("A refund with Refund Reason %(refund_reason)s is not simplified (it needs a partner).",
-                            refund_reason=vals['refund_reason']))
+                            refund_reason=vals['invoice_type']))
 
         if vals['verifactu_move_type'] == 'invoice' and not partner_specified and not vals['is_simplified']:
             errors.append(_("A non-simplified invoice needs a partner."))
 
         if not vals['l10n_es_applicability']:
             errors.append(_("Missing Veri*Factu Tax Applicability (Impuesto)."))
-
-        if vals['l10n_es_applicability'] in ('01', '03') and not vals['clave_regimen']:
-            errors.append(_("Missing Veri*Factu Regime Key (ClaveRegimen)."))
 
         sujeto_tax_types = self.env['account.tax']._l10n_es_get_sujeto_tax_types()
         ignored_tax_types = ['ignore', 'retencion']
@@ -407,6 +418,12 @@ class L10nEsEdiVerifactuDocument(models.Model):
                     errors.append(_("No Sujeto VAT taxes must have 0 amount."))
             if len(key['recargo_taxes']) > 1:
                 errors.append(_("Only a single recargo tax may be used per \"main\" tax."))
+            # ClaveRegimen is checked per DetalleDesglose group (not once for the whole
+            # invoice): each group's own regime key must exist (when applicable) and be valid.
+            if vals['l10n_es_applicability'] in ('01', '03') and not key['clave_regimen']:
+                errors.append(_("Missing Veri*Factu Regime Key (ClaveRegimen)."))
+            elif key['clave_regimen'] and key['clave_regimen'] not in _verifactu_valid_clave_regimen(vals['l10n_es_applicability']):
+                errors.append(_("'%s' is not a valid Veri*Factu Regime Key (ClaveRegimen).", key['clave_regimen']))
 
         main_tax_types = self.env['account.tax']._l10n_es_get_main_tax_types()
         tax_applicabilities = {
@@ -508,6 +525,9 @@ class L10nEsEdiVerifactuDocument(models.Model):
                     errors = [_("Error while chaining the document: %s", e)]
                     document_vals['errors'] = self._format_errors(error_title, errors)
                     _logger.error("%s\n%s\n%s", error_title, errors[0], json.dumps(batch_dict, indent=4))
+
+        if document_vals.get('errors'):
+            document_vals['state'] = 'invalid'
 
         document = self.sudo().create(document_vals)
 
@@ -625,27 +645,29 @@ class L10nEsEdiVerifactuDocument(models.Model):
         rectified_document = vals['refunded_document'] or vals['substituted_document']
         if vals['verifactu_move_type'] == 'invoice':
             tipo_rectificativa = None
-            tipo_factura = 'F2' if vals['is_simplified'] else 'F3' if vals.get('was_simplified_invoice') else 'F1'
+            tipo_factura = vals['invoice_type']
             delivery_date = self._format_date_type(vals['delivery_date'])
             fecha_operacion = delivery_date if delivery_date and delivery_date != invoice_date else None
         elif vals['verifactu_move_type'] == 'reversal_for_substitution':
+            # The AEAT requires this intermediate cancellation step to always be reported as a
+            # regular invoice (F1/F2), regardless of the (refund-reason) 'invoice_type'.
             tipo_rectificativa = None
             tipo_factura = 'F2' if vals['is_simplified'] else 'F1'
             fecha_operacion = None
         elif vals['verifactu_move_type'] == 'correction_substitution':
             tipo_rectificativa = 'S'
-            tipo_factura = vals['refund_reason']
+            tipo_factura = vals['invoice_type']
             rectified = rectified_document._get_record_identifier()
             fecha_operacion = rectified['FechaOperacion'] or rectified['FechaExpedicionFactura']
         else:
             # vals['verifactu_move_type'] == 'correction_incremental':
             tipo_rectificativa = 'I'
-            tipo_factura = vals['refund_reason']
+            tipo_factura = vals['invoice_type']
             rectified = rectified_document._get_record_identifier()
             fecha_operacion = rectified['FechaOperacion'] or rectified['FechaExpedicionFactura']
 
         # Note: Error [1189]
-        # Si TipoFactura es F1 o F3 o R1 o R2 o R3 o R4 el bloque Destinatarios tiene que estar cumplimentado.
+        # If TipoFactura in [F1, F3, R1, R2, R3, R4] block Destinatarios must be filled.
 
         if not vals['is_simplified']:
             if not vals.get('is_self_billing'):
@@ -729,8 +751,8 @@ class L10nEsEdiVerifactuDocument(models.Model):
 
     @api.model
     def _render_vals_monetary_amounts(self, vals):
-        # Note: We only support a single verifactu tax applicabilty, clave regimen pair per record.
-        # For moves the clave regime is stored on each move in field `l10n_es_edi_verifactu_clave_regimen`
+        # One tax applicability per record, but NOT one clave regimen: DetalleDesglose groups by
+        # rate + ClaveRegimen + surcharge, so each group reads its own key from `key['clave_regimen']`.
         if vals['cancellation']:
             return {}
 
@@ -816,7 +838,7 @@ class L10nEsEdiVerifactuDocument(models.Model):
 
             detalle = {
                 'Impuesto': vals['l10n_es_applicability'],
-                'ClaveRegimen': vals['clave_regimen'],
+                'ClaveRegimen': key['clave_regimen'],
                 'CalificacionOperacion': calificacion_operacion,
                 'OperacionExenta': exempt_reason,
                 'TipoImpositivo': self._round_format_number_2(tax_percentage),
@@ -1288,8 +1310,8 @@ class L10nEsEdiVerifactuDocument(models.Model):
                 try:
                     invoice.button_cancel()
                 except UserError as error:
-                    _logger.error("Error while canceling journal entry %(name)s (id %(record_id)s) after Veri*Factu cancellation:\n%(error)s",
-                                  record_id=invoice.id, name=invoice.name, error=error)
+                    _logger.error("Error while canceling journal entry %s (id %s) after Veri*Factu cancellation:\n%s",
+                                  invoice.name, invoice.id, error)
 
     @api.depends('json_attachment_id', 'chain_index', 'document_type')
     def _compute_xml_attachment(self):

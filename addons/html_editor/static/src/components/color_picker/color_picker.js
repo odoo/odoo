@@ -1,15 +1,26 @@
 import { CustomColorPicker } from "@html_editor/components/color_picker/custom_color_picker/custom_color_picker";
-import { Component, useProps, proxy, signal, t, useListener } from "@odoo/owl";
+import {
+    Component,
+    providePlugins,
+    useProps,
+    proxy,
+    signal,
+    t,
+    useListener,
+    computed,
+} from "@odoo/owl";
 import { cookie } from "@web/core/browser/cookie";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
+import { useTabsKeyboardNavigation } from "@web/core/navigation/navigation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { POSITION_BUS } from "@web/core/position/position_hook";
 import { registry } from "@web/core/registry";
+import { TextTruncateTooltipPlugin } from "@web/core/tooltip/text_truncate_tooltip_plugin";
 import { isCSSColor, isColorGradient, normalizeCSSColor } from "@web/core/utils/colors";
-import { onWillRender, useLayoutEffect } from "@web/owl2/utils";
+import { useLayoutEffect } from "@web/owl2/utils";
 
 // These colors are already normalized as per normalizeCSSColor in @web/legacy/js/widgets/colorpicker
 export const DEFAULT_COLORS = [
@@ -52,7 +63,6 @@ export class ColorPicker extends Component {
         applyColor: t.function(),
         applyColorPreview: t.function().optional(() => () => {}),
         applyColorResetPreview: t.function().optional(() => () => {}),
-        editColorCombination: t.function().optional(),
         setOnCloseCallback: t.function().optional(() => () => {}),
         setOperationCallbacks: t.function().optional(),
         enabledTabs: t.array().optional(["solid", "custom"]),
@@ -67,8 +77,11 @@ export class ColorPicker extends Component {
         onEscape: t.function().optional(() => () => {}),
     });
     rootRef = signal.ref();
+    tabListRef = signal.ref();
+    defaultColorSet = computed(() => this.getDefaultColorSet());
 
     setup() {
+        providePlugins([TextTruncateTooltipPlugin], { rootRef: this.rootRef });
         this.tabs = registry
             .category("color_picker_tabs")
             .getAll()
@@ -79,8 +92,9 @@ export class ColorPicker extends Component {
         this.DEFAULT_THEME_COLOR_VARS = this.props.useDefaultThemeColors
             ? DEFAULT_THEME_COLOR_VARS
             : [];
-        onWillRender(() => {
-            this.defaultColorSet = this.getDefaultColorSet();
+        useTabsKeyboardNavigation({
+            ref: this.tabListRef,
+            isTabActive: (el) => el.classList.contains(`${this.state.activeTab}-tab`),
         });
         this.defaultColor = this.props.state.selectedColor;
         this.focusedBtn = null;
@@ -93,6 +107,7 @@ export class ColorPicker extends Component {
             activeTab: this.props.state.selectedTab || this.getDefaultTab(),
             currentCustomColor: this.props.state.selectedColor,
             currentColorPreview: undefined,
+            isHoverPreviewActive: false,
         });
         this.usedCustomColors = this.props.getUsedCustomColors();
         useLayoutEffect(
@@ -187,6 +202,7 @@ export class ColorPicker extends Component {
     }
 
     applyColorResetPreview() {
+        this.state.isHoverPreviewActive = false;
         this.props.applyColorResetPreview();
         this.state.currentColorPreview = undefined;
         this.onPreviewRevertCallback();
@@ -203,6 +219,7 @@ export class ColorPicker extends Component {
         if (!this.isColorButton(target) || target.contains(ev.relatedTarget)) {
             return;
         }
+        this.state.isHoverPreviewActive = true;
         this.onColorPreview(ev);
     }
 
@@ -251,9 +268,10 @@ export class ColorPicker extends Component {
     }
 
     getDefaultColorSet() {
-        const colorToMatch = this.state.currentColorPreview
-            ? this.state.currentCustomColor
-            : this.props.state.selectedColor;
+        const colorToMatch =
+            this.state.currentColorPreview || this.state.isHoverPreviewActive
+                ? this.state.currentCustomColor
+                : this.props.state.selectedColor;
         if (!colorToMatch) {
             return;
         }
@@ -380,7 +398,7 @@ export function useColorPicker(ref, props, options = {}) {
     const colorPicker = usePopover(ColorPicker, options);
 
     function onClick() {
-        if (colorPicker.isOpen) {
+        if (colorPicker.isOpen()) {
             colorPicker.close();
         } else {
             colorPicker.open(ref(), props);

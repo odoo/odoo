@@ -1,10 +1,9 @@
 import { PosOrderline } from "@point_of_sale/app/models/pos_order_line";
 import { STORE_SYMBOL } from "@point_of_sale/app/models/related_models/utils";
-import { computeComboItems } from "@point_of_sale/app/models/utils/compute_combo_items";
 
 export function computeTotalComboPrice(selfOrder, productTemplate, comboValues, qty) {
     if (!comboValues || !comboValues.length) {
-        return selfOrder.getProductDisplayPrice(productTemplate);
+        return selfOrder.getProductDisplayPrice(productTemplate) * qty;
     }
 
     const baseLineValues = getOrderLineValues(
@@ -34,15 +33,21 @@ export function computeTotalComboPrice(selfOrder, productTemplate, comboValues, 
     return selfOrder.isTaxesIncludedInPrice() ? taxDetails.total_amount : taxDetails.base_amount;
 }
 
-export function getProductVariantByAttributes(models, productTemplate, selectedAttributes) {
-    return models["product.product"].find(
-        (prd) =>
-            prd.product_tmpl_id.id === productTemplate.id &&
-            prd.product_template_variant_value_ids.length &&
-            prd.product_template_variant_value_ids.every((ptav) =>
-                Object.values(selectedAttributes).some((value) => ptav.id == value)
-            )
+export function getBestMatchingVariant(models, productTemplate, selectedAttributes) {
+    const selectedValues = getAttributeValues(selectedAttributes, models);
+    const productVariant = productTemplate.getVariantForCombination(selectedValues);
+    const isFullySelected = productVariant?.product_template_variant_value_ids.every((value) =>
+        selectedValues.includes(value)
     );
+    if (isFullySelected) {
+        return productVariant;
+    }
+    const hasSingleCombination = productTemplate.attribute_line_ids.every(
+        (line) =>
+            line.attribute_id.create_variant === "no_variant" ||
+            line.product_template_value_ids.length === 1
+    );
+    return hasSingleCombination && productTemplate.product_variant_ids[0];
 }
 
 export function getAttributeValues(selectedValues, models) {
@@ -77,14 +82,16 @@ export function getOrderLineValues(
     customValues = {},
     comboValues = {}
 ) {
-    const product = productTemplate.product_variant_ids[0];
-    const productPrice = selfOrder.getProductPriceInfo(productTemplate, product);
     const { models, currentOrder } = selfOrder;
+    const product =
+        getBestMatchingVariant(models, productTemplate, selectedValues) ||
+        productTemplate.product_variant_ids[0];
+    const productPrice = selfOrder.getProductPriceInfo(productTemplate, product);
 
     const values = {
         order_id: currentOrder,
         product_id: product,
-        tax_ids: [...productTemplate.taxes_id],
+        tax_ids: [...product.taxes_id],
         qty: qty,
         note: customer_note || "",
         price_unit: productPrice.pricelist_price,
@@ -93,25 +100,6 @@ export function getOrderLineValues(
     };
 
     if (Object.entries(selectedValues).length > 0) {
-        const productVariant = getProductVariantByAttributes(
-            models,
-            productTemplate,
-            selectedValues
-        );
-
-        if (productVariant) {
-            const productVariantPrice = selfOrder.getProductPriceInfo(
-                productTemplate,
-                productVariant
-            );
-
-            Object.assign(values, {
-                product_id: productVariant,
-                price_unit: productVariantPrice.pricelist_price,
-                tax_ids: [...productVariant.taxes_id],
-            });
-        }
-
         values.attribute_value_ids = getAttributeValues(selectedValues, models);
         values.price_extra += getAttributeValuesExtraPrice(values.attribute_value_ids);
 
@@ -139,7 +127,7 @@ export function getOrderLineValues(
         }
 
         for (const [combo, items] of groupedByCombo) {
-            const maxFree = combo.qty_free;
+            const maxFree = combo.included_qty;
             // Split items between free items and extra items.
             let freeCount = 0;
             for (const item of items) {
@@ -158,16 +146,7 @@ export function getOrderLineValues(
             }
         }
 
-        const comboPrices = computeComboItems(
-            product,
-            freeItems,
-            order.pricelist_id,
-            models["decimal.precision"].getAll(),
-            models["product.template.attribute.value"].getAllBy("id"),
-            extraItems,
-            selfOrder.currency
-        );
-
+        const comboPrices = product.getComboPrice(freeItems, extraItems, order.pricelist_id);
         values.price_unit = 0;
         values.combo_id = product.combo_id;
         values.combo_line_ids = comboPrices.map((comboItem) => [

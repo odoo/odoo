@@ -1,7 +1,6 @@
 import {
     animationFrame,
     click,
-    edit,
     expect,
     mockDate,
     mockTimeZone,
@@ -13,11 +12,7 @@ import {
     test,
     waitFor,
 } from "@odoo/hoot";
-import {
-    assertDateTimePicker,
-    getPickerCell,
-    zoomOut,
-} from "@web/../tests/core/datetime/datetime_test_helpers";
+import { getPickerCell, zoomOut } from "@web/../tests/core/datetime/datetime_test_helpers";
 import {
     clickSave,
     contains,
@@ -129,50 +124,19 @@ test("Ensure only one datepicker is open", async () => {
 });
 
 test.tags("desktop");
-test("open datepicker on Control+Enter", async () => {
-    defineParams({
-        lang_parameters: {
-            date_format: "%d/%m/%Y",
-            time_format: "%H:%M:%S",
-        },
-    });
-    await mountView({
-        resModel: "res.partner",
-        type: "form",
-        arch: `
-            <form>
-                <field name="date"/>
-            </form>
-        `,
-    });
+test("pressing Escape discards the edited value", async () => {
+    await mountView({ type: "form", resModel: "res.partner", resId: 1 });
 
-    expect(".o_field_date input").toHaveCount(1);
+    await contains(".o_field_widget[name='date'] button").click();
+    expect(".o_field_widget[name='date'] input").toHaveValue("02/03/2017");
 
-    await press(["ctrl", "enter"]);
+    await fieldInput("date").edit("09/01/1997", { confirm: false });
+    await press("Escape");
     await animationFrame();
-    expect(".o_datetime_picker").toHaveCount(1);
 
-    //edit the input and open the datepicker again with ctrl+enter
-    await contains(".o_field_date .o_input").click();
-    await edit("09/01/1997");
-    await press(["ctrl", "enter"]);
-    await animationFrame();
-    assertDateTimePicker({
-        title: "Jan 1997",
-        date: [
-            {
-                cells: [
-                    [29, 30, 31, 1, 2, 3, 4],
-                    [5, 6, 7, 8, [9], 10, 11],
-                    [12, 13, 14, 15, 16, 17, 18],
-                    [19, 20, 21, 22, 23, 24, 25],
-                    [26, 27, 28, 29, 30, 31, 1],
-                    [2, 3, 4, 5, 6, 7, 8],
-                ],
-                daysOfWeek: ["", "S", "M", "T", "W", "T", "F", "S"],
-                weekNumbers: [1, 2, 3, 4, 5, 6],
-            },
-        ],
+    expect(".o_datetime_picker").toHaveCount(0);
+    expect(".o_field_date button").toHaveText("Feb 3, 2017", {
+        message: "Should have discarded the edited value",
     });
 });
 
@@ -338,7 +302,7 @@ test("date field with warning option: future date", async () => {
     await contains(getPickerCell("22")).click();
     expect(".o_field_date button").toHaveClass("text-danger");
     await contains(".o_field_date button").click();
-    expect(".o_field_date input").toHaveAttribute("title", "This date is in the future");
+    expect(".o_field_date input").toHaveAttribute("data-tooltip", "This date is in the future");
     await fieldInput("date").clear();
     expect(".o_field_date input").not.toHaveClass("text-danger");
 });
@@ -355,8 +319,84 @@ test("date field with warning option: past date", async () => {
     });
 
     expect(".o_field_date button").toHaveClass("text-danger");
+    expect(".o_field_date button").toHaveAttribute(
+        "data-tooltip",
+        "02/03/2017: This date is in the past"
+    );
     await contains(".o_field_date button").click();
-    expect(".o_field_date input").toHaveAttribute("title", "This date is in the past");
+    expect(".o_field_date input").toHaveAttribute("data-tooltip", "This date is in the past");
+});
+
+test("date field with warning option in readonly list view", async () => {
+    onRpc("has_group", () => true);
+    Partner._records.push({ id: 2, date: "2999-01-01" });
+    await mountView({
+        type: "list",
+        resModel: "res.partner",
+        arch: `<list><field name="date" options="{'warning': 'past'}"/></list>`,
+    });
+
+    expect(".o_data_row:eq(0) .o_data_cell > .text-danger").toHaveCount(1);
+    expect(".o_data_row:eq(0) .o_data_cell > .text-danger").toHaveAttribute(
+        "data-tooltip",
+        "02/03/2017: This date is in the past"
+    );
+    expect(".o_data_row:eq(1) .o_data_cell > .text-danger").toHaveCount(0);
+});
+
+test("date field with warning option in kanban view", async () => {
+    onRpc("has_group", () => true);
+    Partner._records.push({ id: 2, date: "2999-01-01" });
+    await mountView({
+        type: "kanban",
+        resModel: "res.partner",
+        arch: `
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <div class="o_test_formatted">
+                            <field name="date" options="{'warning': 'past'}"/>
+                        </div>
+                        <field name="date" widget="date" options="{'warning': 'past'}"/>
+                    </t>
+                </templates>
+            </kanban>`,
+    });
+
+    expect(".o_kanban_record:eq(0) .o_test_formatted .text-danger").toHaveCount(1);
+    expect(".o_kanban_record:eq(0) .o_test_formatted .text-danger").toHaveAttribute(
+        "data-tooltip",
+        "02/03/2017: This date is in the past"
+    );
+    expect(".o_kanban_record:eq(1) .o_test_formatted .text-danger").toHaveCount(0);
+    expect(".o_kanban_record:eq(0) .o_field_date span").toHaveClass("text-danger");
+    expect(".o_kanban_record:eq(0) .o_field_date span").toHaveAttribute(
+        "data-tooltip",
+        "02/03/2017: This date is in the past"
+    );
+    expect(".o_kanban_record:eq(1) .o_field_date span").toHaveAttribute(
+        "data-tooltip",
+        "01/01/2999"
+    );
+    expect(".o_kanban_record:eq(1) .o_field_date span").not.toHaveClass("text-danger");
+});
+
+test("date field with warning option in readonly form view", async () => {
+    await mountView({
+        type: "form",
+        resModel: "res.partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="date" readonly="1" options="{'warning': 'past'}"/>
+            </form>`,
+    });
+
+    expect(".o_field_date span").toHaveClass("text-danger");
+    expect(".o_field_date span").toHaveAttribute(
+        "data-tooltip",
+        "02/03/2017: This date is in the past"
+    );
 });
 
 test("date field with warning option: do not overwrite datepicker option", async () => {
@@ -410,7 +450,7 @@ test("date field in editable list view", async () => {
     expect(".o_datetime_picker").toHaveCount(0);
     expect(".o_field_date button").toHaveText("Feb 22, 2017");
 
-    await contains(".o_list_button_save").click();
+    await contains(".o_form_button_save").click();
     expect("tr.o_data_row td:not(.o_list_record_selector)").toHaveText("Feb 22, 2017");
 });
 

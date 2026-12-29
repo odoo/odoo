@@ -291,45 +291,6 @@ class TestActivityMixin(TestActivityCommon):
             self.assertEqual(attachment.res_id, activity_message.id)
             self.assertEqual(attachment.res_model, activity_message._name)
 
-    def test_mail_activity_state(self):
-        """Create 3 activity for 2 different users in 2 different timezones.
-
-        User UTC (+0h)
-        User Australia (+11h)
-        Today datetime: 1/1/2020 16h
-
-        Activity 1 & User UTC
-            1/1/2020 - 16h UTC       -> The state is today
-
-        Activity 2 & User Australia
-            1/1/2020 - 16h UTC
-            2/1/2020 -  1h Australia -> State is overdue
-
-        Activity 3 & User UTC
-            1/1/2020 - 23h UTC       -> The state is today
-        """
-        record = self.env['mail.test.activity'].create({'name': 'Record'})
-
-        with freeze_time(datetime(2020, 1, 1, 16)):
-            today_utc = datetime.today()
-            activity_1 = self.env['mail.activity'].create({
-                'summary': 'Test',
-                'activity_type_id': self.activity_type.id,
-                'res_model_id': self.env.ref('test_mail.model_mail_test_activity').id,
-                'res_id': record.id,
-                'date_deadline': today_utc,
-                'user_id': self.user_utc.id,
-            })
-
-            activity_2 = activity_1.copy()
-            activity_2.user_id = self.user_australia
-            activity_3 = activity_1.copy()
-            activity_3.date_deadline += relativedelta(hours=7)
-
-            self.assertEqual(activity_1.state, 'today')
-            self.assertEqual(activity_2.state, 'overdue')
-            self.assertEqual(activity_3.state, 'today')
-
     @users('employee')
     def test_mail_activity_mixin_search_activity_user_id_false(self):
         """Test the search method on the "activity_user_id" when searching for non-set user"""
@@ -720,6 +681,60 @@ class TestActivityMixin(TestActivityCommon):
         self.assertEqual(create_vals[0]['user_id'], self.user_employee.id)
 
     @users('employee')
+    def test_record_rename(self):
+        records = (self.test_record + self.test_record_2).with_user(self.env.user)
+        activities = records.activity_schedule(user_id=self.env.uid)
+        activities += records.activity_schedule(active=False, user_id=self.env.uid)
+        self.assertEqual(activities.mapped('res_name'), ['Test', 'Test_2', 'Test', 'Test_2'])
+
+        self.env.flush_all()
+        # record write + activity search + activity write (+ autosubscribe) with only test_mail installed
+        with self.assertQueryCount(employee=5):
+            records.write({'name': 'Renamed'})
+            self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertEqual(activities.mapped('res_name'), ['Renamed'] * 4)
+        self.assertEqual(self.env['mail.activity'].with_context(active_test=False).search([
+            ('id', 'in', activities.ids), ('res_name', '=', 'Renamed'),
+        ]), activities)
+
+    @users('employee')
+    def test_record_rename_computed_name(self):
+        """ Check activities follow renames of their record when its name is
+        computed from other fields of the record, directly, transitively or
+        through an inverse method. """
+        container = self.env['mail.test.container'].sudo().create({'name': 'Container'})
+        record = self.env['mail.test.activity.computed.name'].create({'code': 'A'})
+        activities = record.activity_schedule(user_id=self.env.uid)
+        # archived activities still need to be updated
+        activities += record.activity_schedule(active=False, user_id=self.env.uid)
+        self.assertEqual(activities.mapped('res_name'), ['No Container / MACN-REF-A'] * 2)
+
+        # code -> reference -> name
+        record.code = 'B'
+        self.assertEqual(activities.mapped('res_name'), ['No Container / MACN-REF-B'] * 2)
+
+        # code_short -> write on code via inverse: code -> reference -> name
+        record.code_short = 'C'
+        self.assertEqual(activities.mapped('res_name'), ['No Container / MACN-REF-code_C'] * 2)
+
+        # container -> name
+        record.container_id = container
+        self.assertEqual(activities.mapped('res_name'), ['Container / MACN-REF-code_C'] * 2)
+
+        # Updating the container is not easily detected from the mixin -> activities keep their name
+        container.name = 'Renamed Container'
+        self.assertEqual(record.name, 'Renamed Container / MACN-REF-code_C')
+        self.assertEqual(activities.mapped('res_name'), ['Container / MACN-REF-code_C'] * 2)
+
+        self.env.flush_all()
+        with patch.object(MailActivity, '_compute_res_name') as mock_compute, \
+             self.assertQueryCount(employee=1):  # should be a simple single-row update = 1 query
+            record.move_date = date(2024, 1, 1)
+            self.env.flush_all()
+        mock_compute.assert_not_called()
+
+    @users('employee')
     def test_record_unlink(self):
         test_record = self.test_record.with_user(self.env.user)
         act1 = test_record.activity_schedule(summary='Active', user_id=self.env.uid)
@@ -734,7 +749,7 @@ class TestActivityMixin(TestActivityCommon):
         act = test_record.activity_schedule("test_mail.mail_act_test_todo", summary='Orphan activity')
         act.action_done()
         # Delete the record while preventing the cascade deletion of the activity to simulate a corrupted database
-        with patch.object(MailActivity, 'unlink', lambda self: None):
+        with patch.object(MailActivity, 'search', lambda *agrs, **kwargs: self.env['mail.activity'].browse()):
             test_record.unlink()
         self.assertTrue(act.exists())
         self.assertFalse(act.sudo().active)
@@ -743,7 +758,7 @@ class TestActivityMixin(TestActivityCommon):
         self.env.invalidate_all()
         self.assertFalse(
             self.env['mail.activity'].with_user(self.user_admin).with_context(active_test=False).search(
-                [('active', '=', False)]),
+                [('id', '=', act.id)]),
             'Should consider unassigned activity on removed record = no access'
         )
         self.env.invalidate_all()

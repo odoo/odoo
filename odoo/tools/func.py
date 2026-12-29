@@ -45,13 +45,16 @@ def filter_kwargs(func: Callable, kwargs: dict[str, typing.Any]) -> dict[str, ty
     """ Filter the given keyword arguments to only return the kwargs
         that binds to the function's signature.
     """
+    parameters = signature(func).parameters
     leftovers = set(kwargs)
-    for p in signature(func).parameters.values():
+    for p in parameters.values():
         if p.kind in (Parameter.POSITIONAL_OR_KEYWORD, Parameter.KEYWORD_ONLY):
             leftovers.discard(p.name)
         elif p.kind == Parameter.VAR_KEYWORD:  # **kwargs
             leftovers.clear()
             break
+    if 'self' in kwargs and next(iter(parameters), None) == 'self':
+        leftovers.add('self')
 
     if not leftovers:
         return kwargs
@@ -105,9 +108,14 @@ class classproperty[T]:
 
 class lazy_classproperty[T](classproperty[T]):
     SENTINEL = object()
+    cache_name = ''
+
+    def __set_name__(self, owner, name):
+        # key the cache on the attribute, two lambdas share the name '<lambda>'
+        self.cache_name = f'__lazy_classproperty__{name}'
 
     def __get__(self, instance, owner: type | None = None, /) -> T:
-        cache_name = f'__lazy_classproperty__{self.fget.__name__}'
+        cache_name = self.cache_name or f'__lazy_classproperty__{self.fget.__name__}'
         value = vars(owner).get(cache_name, self.SENTINEL)
         if value is self.SENTINEL:
             value = super().__get__(instance, owner)

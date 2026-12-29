@@ -9,9 +9,10 @@ from .. import uninstall_hook
 
 
 class TestCloudStorageGoogleCommon(TransactionCase):
-    def setUp(self):
-        super().setUp()
-        self.DUMMY_GOOGLE_ACCOUNT_INFO = r'''
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.DUMMY_GOOGLE_ACCOUNT_INFO = r'''
 {
     "type": "service_account",
     "project_id": "project_id",
@@ -26,11 +27,11 @@ class TestCloudStorageGoogleCommon(TransactionCase):
     "universe_domain": "googleapis.com"
 }
 '''
-        self.bucket_name = 'bucket_name'
-        ICP = self.env['ir.config_parameter']
+        cls.bucket_name = 'bucket_name'
+        ICP = cls.env['ir.config_parameter']
         ICP.set_str('cloud_storage_provider', 'google')
-        ICP.set_str('cloud_storage_google_bucket_name', self.bucket_name)
-        ICP.set_str('cloud_storage_google_account_info', self.DUMMY_GOOGLE_ACCOUNT_INFO)
+        ICP.set_str('cloud_storage_google_bucket_name', cls.bucket_name)
+        ICP.set_str('cloud_storage_google_account_info', cls.DUMMY_GOOGLE_ACCOUNT_INFO)
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install

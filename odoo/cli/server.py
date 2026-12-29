@@ -11,15 +11,19 @@ GNU Public Licence.
 """
 
 import atexit
+import gc
 import logging
 import os
 import sys
+from contextlib import closing
 
+import psycopg2
 from psycopg2.errors import InsufficientPrivilege
 
 from odoo.release import author as __author__  # noqa: F401
 from odoo.release import version as __version__  # noqa: F401
 from odoo.service import server
+from odoo.sql_db import db_connect
 from odoo.tools import config
 
 from . import Command
@@ -35,13 +39,32 @@ def check_root_user():
 
 
 def check_postgres_user():
-    """ Exit if the configured database user is 'postgres'.
-
-    This function assumes the configuration has been initialized.
-    """
+    """ Exit if the connected PostgreSQL role has superuser privileges. """
     if (config['db_user'] or os.environ.get('PGUSER')) == 'postgres':
-        sys.stderr.write("Using the database user 'postgres' is a security risk, aborting.")
-        sys.exit(1)
+        sys.exit("Using the database user 'postgres' is a security risk, aborting.")
+
+    for dbname in (config['db_system'], 'postgres'):
+        try:
+            with closing(db_connect(dbname).cursor()) as cr:
+                cr.execute("SELECT rolname, rolsuper FROM pg_roles WHERE rolname = CURRENT_USER")
+                rolname, rolsuper = cr.fetchone()
+            break
+        except psycopg2.Error as e:
+            _logger.info("Could not check role privileges on %r: %s", dbname, e)
+    else:
+        _logger.warning("Could not verify the database role privileges: no system database is reachable")
+        return
+
+    if rolsuper:
+        sys.exit(
+            f"Odoo cannot run with superuser role {rolname!r}: PostgreSQL superusers "
+            "can execute OS commands and read/write files as the PostgreSQL system "
+            "user, risking host privilege escalation and sandbox escape.\n"
+            "Fix it as a database administrator, then restart Odoo.\n"
+            "Suggested fix:\n"
+            f'sudo -u postgres psql -d postgres -c \'ALTER ROLE "{rolname}" WITH NOSUPERUSER CREATEDB\'\n'
+        )
+
 
 def report_configuration():
     """ Log the server version and some configuration values.
@@ -62,10 +85,8 @@ def report_configuration():
     port = config['db_port'] or os.environ.get('PGPORT', 'default')
     user = config['db_user'] or os.environ.get('PGUSER', 'default')
     _logger.info('database: %s@%s:%s', user, host, port)
-    replica_host = config['db_replica_host']
-    replica_port = config['db_replica_port']
-    if replica_host or replica_port or 'replica' in config['dev_mode']:
-        _logger.info('replica database: %s@%s:%s', user, replica_host or 'default', replica_port or 'default')
+    if config.has_db_replica:
+        _logger.info('replica database: %s@%s:%s', user, config['db_replica_host'] or 'default', config['db_replica_port'] or 'default')
     if sys.version_info[:2] > odoo.release.MAX_PY_VERSION:
         _logger.warning("Python %s is not officially supported, please use Python %s instead",
             '.'.join(map(str, sys.version_info[:2])),
@@ -116,6 +137,9 @@ def main(args):
 
     setup_pid_file()
     rc = server.start(preload=config['db_name'], stop=stop)
+    if stop:
+        # the garbage collection of the whole heap at exit is slow with a big registry
+        gc.freeze()
     sys.exit(rc)
 
 

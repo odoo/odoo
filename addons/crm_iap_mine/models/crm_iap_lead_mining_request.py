@@ -6,7 +6,6 @@ import logging
 from odoo import api, fields, models, _, release
 from odoo.addons.iap.tools import iap_tools
 from odoo.exceptions import UserError
-from odoo.tools import is_html_empty
 
 _logger = logging.getLogger(__name__)
 
@@ -46,7 +45,7 @@ class CrmIapLeadMiningRequest(models.Model):
     lead_type = fields.Selection([('lead', 'Leads'), ('opportunity', 'Opportunities')], string='Type', required=True, default=_default_lead_type)
     team_id = fields.Many2one(
         'crm.team', string='Sales Team', ondelete="set null",
-        domain="[('use_opportunities', '=', True)]", readonly=False, compute='_compute_team_id', store=True)
+        ui_domain="[('use_opportunities', '=', True)]", readonly=False, compute='_compute_team_id', store=True)
     user_id = fields.Many2one('res.users', string='Salesperson', default=lambda self: self.env.user)
     tag_ids = fields.Many2many('crm.tag', string='Tags')
     lead_ids = fields.One2many('crm.lead', 'lead_mining_request_id', string='Generated Lead / Opportunity')
@@ -152,17 +151,6 @@ class CrmIapLeadMiningRequest(models.Model):
     def _onchange_company_size_max(self):
         if self.company_size_max < self.company_size_min:
             self.company_size_max = self.company_size_min
-
-    @api.model
-    def get_empty_list_help(self, help_message):
-        if not is_html_empty(help_message):
-            return help_message
-
-        help_title = _('Create a Lead Mining Request')
-        sub_title = _('Generate new leads based on their country, industry, size, etc.')
-        return super().get_empty_list_help(
-            f'<p class="o_view_nocontent_smiling_face">{help_title}</p><p class="oe_view_nocontent_alias">{sub_title}</p>'
-        )
 
     def _prepare_iap_payload(self):
         """

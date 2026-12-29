@@ -35,4 +35,13 @@
             <field name="encoding">ean13</field>
             <field name="pattern">23.....{NNNDD}</field>
         </record>
+
+        <record id="barcode_rule_order" model="barcode.rule">
+            <field name="name">Order QR Codes</field>
+            <field name="barcode_nomenclature_id" ref="barcodes.default_barcode_nomenclature"/>
+            <field name="sequence">10</field>
+            <field name="type">order</field>
+            <field name="encoding">any</field>
+            <field name="pattern">https?://[^/?#]+/(pos/ticket)?\?order_uuid=[\w-]+&amp;oscan_order=true$</field>
+        </record>
 </odoo>

@@ -167,6 +167,9 @@ class SaleOrderDiscount(models.TransientModel):
         self.ensure_one()
         self = self.with_company(self.company_id)
         if self.discount_type == "sol_discount":
-            self._get_discountable_order_lines().write({"discount": self.discount_percentage * 100})
+            # Down payment, delivery, discount and reward lines keep their own amount.
+            self._get_discountable_order_lines().filtered(
+                lambda line: not line.is_downpayment and line._can_be_invoiced_alone()
+            ).write({"discount": self.discount_percentage * 100})
         else:
             self._create_discount_lines()

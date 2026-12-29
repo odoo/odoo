@@ -1,26 +1,12 @@
 import { _t } from "@web/core/l10n/translation";
 import { Plugin } from "@html_editor/plugin";
 import { closestBlock } from "@html_editor/utils/blocks";
-import { unwrapContents } from "@html_editor/utils/dom";
 import { closestElement, firstLeaf } from "@html_editor/utils/dom_traversal";
 import { baseContainerGlobalSelector } from "@html_editor/utils/base_container";
-import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
+import { isEmptyBlock } from "@html_editor/utils/dom_info";
+import { nodeSize } from "@html_editor/utils/position";
 
 const REGEX_BOOTSTRAP_COLUMN = /(^| )col(-[a-zA-Z]+)?(-\d+)?(?= |$)/;
-
-function isUnremovableColumn(node, root) {
-    const isColumnInnerStructure =
-        node.nodeName === "DIV" && [...node.classList].some((cls) => /^row$|^col$|^col-/.test(cls));
-
-    if (!isColumnInnerStructure) {
-        return false;
-    }
-    if (!root) {
-        return true;
-    }
-    const closestColumnContainer = closestElement(node, "div.o_text_columns");
-    return !root.contains(closestColumnContainer);
-}
 
 function columnIsAvailable(numberOfColumns) {
     return (selection) => {
@@ -46,7 +32,7 @@ export class ColumnPlugin extends Plugin {
                 description: _t("Convert into columns"),
                 icon: "view_column",
                 run: this.columnize.bind(this),
-                isAvailable: isHtmlContentSupported,
+                isAvailable: this.dependencies.dom.supportsHtmlContent,
             },
         ],
         powerbox_items: [
@@ -75,20 +61,13 @@ export class ColumnPlugin extends Plugin {
                 commandParams: 4,
             },
             {
-                title: _t("Remove columns"),
-                description: _t("Back to one column"),
+                title: _t("Remove column layout"),
+                description: _t("Convert columns to regular content"),
                 categoryId: "structure",
                 isAvailable: (selection) =>
                     !!closestElement(selection.anchorNode, ".o_text_columns .row"),
                 commandId: "columnize",
                 commandParams: 0,
-            },
-        ],
-        hints: [
-            {
-                selector: `.odoo-editor-editable .o_text_columns div[class*='col-'],
-                            .odoo-editor-editable .o_text_columns div[class*='col-']>${baseContainerGlobalSelector}:first-child`,
-                text: _t("Empty column"),
             },
         ],
         /** Resizing Parameters */
@@ -103,18 +82,23 @@ export class ColumnPlugin extends Plugin {
                 },
             ],
         }),
-        is_node_removable_predicates: (node, root) => {
-            if (isUnremovableColumn(node, root)) {
-                return false;
-            }
-        },
-        should_show_power_buttons_predicates: ({ anchorNode }) => {
-            if (closestElement(anchorNode, ".o_text_columns")) {
-                return false;
-            }
-        },
+        properties: [
+            { predicate: (node) => closestElement(node, ".o_text_columns"), powerButtons: false },
+            { predicate: ".o_text_columns *", movable: false },
+            {
+                predicate: `.odoo-editor-editable .o_text_columns div[class*='col-'],
+                            .odoo-editor-editable .o_text_columns div[class*='col-']>${baseContainerGlobalSelector}:first-child`,
+                hint: _t("Empty column"),
+            },
+            {
+                // A column inner structure (row/col) is unremovable on its own,
+                // but removable along with its parent (`"cascade"`); otherwise
+                // removing it would leave a broken column layout.
+                predicate: 'div.row, div.col, div[class^="col-"], div[class*=" col-"]',
+                removable: "cascade",
+            },
+        ],
         move_node_whitelist_selectors: ".o_text_columns",
-        move_node_blacklist_selectors: ".o_text_columns *",
         hint_targets_providers: (selectionData) => {
             if (!selectionData.documentSelection) {
                 return [];
@@ -135,15 +119,29 @@ export class ColumnPlugin extends Plugin {
         },
     };
 
+    /**
+     * Returns whether the column has valid content (i.e. not just empty blocks).
+     *
+     * @param {HTMLElement} column
+     * @returns {boolean}
+     */
+    hasValidContent(column) {
+        return ![...column.children].every((node) => isEmptyBlock(node));
+    }
+
     columnize(numberOfColumns) {
-        const selectionToRestore = this.dependencies.selection.getEditableSelection();
-        const anchor = selectionToRestore.anchorNode;
+        const cursors = this.dependencies.selection.preserveSelection();
+        const anchor = cursors.anchor.node;
         const hasColumns = !!closestElement(anchor, ".o_text_columns");
+        let cursorFallbackNode;
+
         if (hasColumns) {
             if (numberOfColumns) {
-                this.changeColumnsNumber(anchor, numberOfColumns);
+                const column = this.changeColumnsNumber(anchor, numberOfColumns);
+                cursorFallbackNode = column?.lastChild;
             } else {
-                this.removeColumns(anchor);
+                const remainingContent = this.removeColumns(anchor);
+                cursorFallbackNode = remainingContent.at(-1);
             }
         } else if (numberOfColumns) {
             const li = closestElement(anchor, "li");
@@ -154,7 +152,12 @@ export class ColumnPlugin extends Plugin {
             this.createColumns(anchor, numberOfColumns);
         }
 
-        this.dependencies.selection.setSelection(selectionToRestore);
+        if (!anchor.isConnected) {
+            cursors.remapNode(anchor, cursorFallbackNode);
+            cursors.setOffset(cursorFallbackNode, nodeSize(cursorFallbackNode));
+        }
+
+        cursors.restore();
         this.dependencies.history.commit();
     }
 
@@ -190,19 +193,27 @@ export class ColumnPlugin extends Plugin {
         this.dependencies.history.commit();
     }
 
+    /**
+     * @param {HTMLElement} anchor
+     * @returns {HTMLElement[]}
+     */
     removeColumns(anchor) {
         const container = closestElement(anchor, ".o_text_columns");
-        const rows = unwrapContents(container);
-        for (const row of rows) {
-            const columns = unwrapContents(row);
-            for (const column of columns) {
-                unwrapContents(column);
-                // const columnContents = unwrapContents(column);
-                // for (const node of columnContents) {
-                //     resetOuids(node);
-                // }
+        const contents = [];
+
+        for (const row of [...container.childNodes]) {
+            for (const column of [...row.childNodes]) {
+                if (this.hasValidContent(column)) {
+                    contents.push(...column.children);
+                }
             }
         }
+
+        if (!contents.length) {
+            contents.push(this.createEmptyParagraph());
+        }
+        container.replaceWith(...contents);
+        return contents;
     }
 
     createColumns(anchor, numberOfColumns, addParagraphAfter) {
@@ -240,6 +251,11 @@ export class ColumnPlugin extends Plugin {
         return baseContainer;
     }
 
+    /**
+     * @param {HTMLElement} anchor
+     * @param {number} numberOfColumns
+     * @returns {HTMLElement | undefined} If the column is getting removed, undefined if not.
+     */
     changeColumnsNumber(anchor, numberOfColumns) {
         const row = closestElement(anchor, ".row");
         const columns = [...row.children];
@@ -260,8 +276,7 @@ export class ColumnPlugin extends Plugin {
             for (let i = 0; i < diff; i++) {
                 const column = this.document.createElement("div");
                 column.classList.add(`col-${columnSize}`, "o-contenteditable-true");
-                const baseContainer = this.dependencies.baseContainer.createBaseContainer();
-                column.append(baseContainer);
+                column.append(this.createEmptyParagraph());
                 lastColumn.after(column);
                 lastColumn = column;
             }
@@ -270,13 +285,14 @@ export class ColumnPlugin extends Plugin {
             const contents = [];
             for (let i = diff; i < 0; i++) {
                 const column = columns.pop();
-                const columnContents = unwrapContents(column);
-                // for (const node of columnContents) {
-                //     resetOuids(node);
-                // }
-                contents.unshift(...columnContents);
+                if (this.hasValidContent(column)) {
+                    contents.unshift(...column.children);
+                }
+                column.remove();
             }
-            columns[columns.length - 1].append(...contents);
+            const targetColumn = columns[columns.length - 1];
+            targetColumn.append(...contents);
+            return targetColumn;
         }
     }
 }

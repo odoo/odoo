@@ -1,8 +1,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from typing import Literal
+
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
-from odoo.tools import float_round, format_amount, format_datetime, formatLang
+from odoo.fields import Domain
+from odoo.tools import float_round, format_amount, format_datetime, formatLang, get_lang
 
 
 class ProductPricelistItem(models.Model):
@@ -56,16 +59,9 @@ class ProductPricelistItem(models.Model):
             ('3_global', "All Products"),
         ],
         string="Apply On",
-        default='3_global',
-        required=True,
-        help="Pricelist Item applicable on selected option")
-
-    display_applied_on = fields.Selection(
-        selection=[
-            ('1_product', "Product"),
-            ('2_product_category', "Category"),
-        ],
-        default='1_product',
+        compute='_compute_applied_on',
+        store=True,
+        precompute=True,
         required=True,
         help="Pricelist Item applicable on selected option")
 
@@ -87,7 +83,7 @@ class ProductPricelistItem(models.Model):
         comodel_name='product.product',
         string="Variant",
         ondelete='cascade', check_company=True, index='btree_not_null',
-        domain="[('product_tmpl_id', '=', product_tmpl_id)]",
+        ui_domain="[('product_tmpl_id', '=', product_tmpl_id)]",
         help="Specify a product if this rule only applies to one product. Keep empty otherwise.")
     product_uom_name = fields.Char(related='product_tmpl_id.uom_name')
     product_variant_count = fields.Integer(related='product_tmpl_id.product_variant_count')
@@ -112,24 +108,27 @@ class ProductPricelistItem(models.Model):
 
     compute_price = fields.Selection(
         selection=[
-            ('percentage', "Discount"),
-            ('formula', "Formula"),
+            ('discount', "Discount"),
+            ('markup', "Surcharge"),
             ('fixed', "Fixed Price"),
         ],
-        help="Use the discount rules and activate the discount settings"
-             " in order to show discount to customer.",
-        index=True, default='fixed', required=True)
+        help="How the price is derived from the base price.\n"
+             "Discount: a percentage taken off it.\n"
+             "Surcharge: a percentage added on top of it.\n"
+             "Fixed Price: a set amount, ignoring the base price entirely.\n"
+             "Activate the discount settings to show the discount to the customer.",
+        index=True,
+        default='fixed',
+        required=True,
+    )
 
     fixed_price = fields.Float(string="Fixed Price", min_display_digits='Product Price')
-    percent_price = fields.Float(
-        string="Percentage Price",
-        help="You can apply a mark-up by setting a negative discount.")
 
     price_discount = fields.Float(
         string="Price Discount",
         default=0,
         digits=(16, 2),
-        help="You can apply a mark-up by setting a negative discount.")
+    )
     price_round = fields.Float(
         string="Price Rounding",
         min_display_digits='Product Price',
@@ -142,12 +141,11 @@ class ProductPricelistItem(models.Model):
         help="Specify the fixed amount to add or subtract (if negative) to the amount calculated with the discount.")
 
     price_markup = fields.Float(
-        string="Markup",
+        string="Surcharge",
         digits=(16, 2),
         compute='_compute_price_markup',
         inverse='_inverse_price_markup',
-        store=True,
-        help="You can apply a mark-up on the cost")
+    )
 
     price_min_margin = fields.Float(
         string="Min. Price Margin",
@@ -164,10 +162,15 @@ class ProductPricelistItem(models.Model):
         compute='_compute_name',
         help="Explicit rule name for this pricelist line.")
     price = fields.Char(
-        string="Unit Price",
+        string="Price",
         compute='_compute_price_label',
         help="Explicit rule name for this pricelist line.")
     rule_tip = fields.Char(compute='_compute_rule_tip')
+    is_plain_discount = fields.Boolean(
+        string="Plain Discount",
+        compute='_compute_is_plain_discount',
+        search='_search_is_plain_discount',
+        help="Whether the rule lowers the price by exactly its discount percentage.")
 
     #=== COMPUTE METHODS ===#
 
@@ -193,19 +196,28 @@ class ProductPricelistItem(models.Model):
         for item in self:
             item.allowed_uom_ids = item.product_tmpl_id.uom_id | item.product_tmpl_id.uom_ids
 
+    @api.depends('categ_id', 'product_id', 'product_tmpl_id')
+    def _compute_applied_on(self):
+        for item in self:
+            if item.categ_id:
+                item.applied_on = '2_product_category'
+            elif item.product_tmpl_id:
+                item.applied_on = '0_product_variant' if item.product_id else '1_product'
+            else:
+                item.applied_on = '3_global'
+
     @api.depends('applied_on', 'categ_id', 'product_tmpl_id', 'product_id')
     def _compute_name(self):
         for item in self:
-            if item.categ_id and item.applied_on == '2_product_category':
-                item.name = item.categ_id.display_name
-            elif item.product_tmpl_id and item.applied_on == '1_product':
-                item.name = item.product_tmpl_id.display_name
-            elif item.product_id and item.applied_on == '0_product_variant':
-                item.name = item.product_id.display_name
-            elif item.display_applied_on == '2_product_category':
-                item.name = item.env._("All Categories")
+            if record := item._get_applicable_record():
+                item.name = record.display_name
             else:
                 item.name = item.env._("All Products")
+
+    @api.depends('name', 'price')
+    def _compute_display_name(self):
+        for item in self:
+            item.display_name = f"{item.price} - {item.name}"
 
     def _get_price_label_base_str(self):
         """This method allows you to extend it to other modules with other
@@ -222,27 +234,20 @@ class ProductPricelistItem(models.Model):
         return base_str
 
     @api.depends(
-        'compute_price', 'fixed_price', 'pricelist_id', 'percent_price', 'price_discount',
-        'price_markup', 'price_surcharge', 'base', 'base_pricelist_id',
+        "compute_price",
+        "fixed_price",
+        "pricelist_id",
+        "price_discount",
+        "price_markup",
+        "price_surcharge",
+        "base",
+        "base_pricelist_id",
     )
     def _compute_price_label(self):
         for item in self:
             if item.compute_price == 'fixed':
                 item.price = formatLang(
                     item.env, item.fixed_price, dp="Product Price", currency_obj=item.currency_id)
-            elif item.compute_price == 'percentage':
-                percentage = self._get_integer(item.percent_price)
-                if item.base_pricelist_id:
-                    item.price = item.env._(
-                        "%(percentage)s %% discount on %(pricelist)s",
-                        percentage=percentage,
-                        pricelist=item.base_pricelist_id.display_name
-                    )
-                else:
-                    item.price = item.env._(
-                        "%(percentage)s %% discount on sales price",
-                        percentage=percentage
-                    )
             else:
                 base_str = item._get_price_label_base_str()
 
@@ -273,6 +278,14 @@ class ProductPricelistItem(models.Model):
                     extra=extra_fee_str,
                 )
 
+    def _get_displayed_discount(self, item):
+        if item.compute_price == 'markup':
+            return self.env._("surcharge"), self._get_integer(item.price_markup)
+        return self.env._("discount"), self._get_integer(item.price_discount)
+
+    def _get_integer(self, percentage):
+        return int(percentage) if percentage == int(percentage) else percentage
+
     @api.depends('price_discount')
     def _compute_price_markup(self):
         for item in self:
@@ -283,45 +296,54 @@ class ProductPricelistItem(models.Model):
             item.price_discount = -item.price_markup
 
     @api.depends_context('lang')
-    @api.depends(
-        'base', 'compute_price', 'price_discount', 'price_markup', 'price_round', 'price_surcharge',
-    )
+    @api.depends('base', 'compute_price', 'price_discount', 'price_round', 'price_surcharge')
     def _compute_rule_tip(self):
-        base_selection_vals = dict(self._fields['base']._description_selection(self.env))
         self.rule_tip = False
+        lang = self.env['res.lang'].browse(get_lang(self.env).id)
         for item in self:
-            if item.compute_price != 'formula' or not item.base:
+            if item.compute_price == 'fixed' or not item.base:
                 continue
             base_amount = 100
-            discount = item.price_discount if item.base != 'standard_price' else -item.price_markup
-            discount_factor = (100 - discount) / 100
+            discount_factor = (100 - item.price_discount) / 100
             discounted_price = base_amount * discount_factor
             if item.price_round:
-                discounted_price = float_round(discounted_price, precision_rounding=item.price_round)
-            surcharge = format_amount(item.env, item.price_surcharge, item.currency_id)
-            discount_type, discount = self._get_displayed_discount(item)
+                discounted_price = float_round(
+                    discounted_price, precision_rounding=item.price_round
+                )
 
-            item.rule_tip = item.env._(
-                "%(base)s with a %(discount)s %% %(discount_type)s and %(surcharge)s extra fee\n"
-                "Example: %(amount)s * %(discount_charge)s + %(price_surcharge)s → %(total_amount)s",
-                base=base_selection_vals[item.base],
-                discount=discount,
-                discount_type=discount_type,
-                surcharge=surcharge,
-                amount=format_amount(item.env, 100, item.currency_id),
-                discount_charge=discount_factor,
-                price_surcharge=surcharge,
-                total_amount=format_amount(
-                    item.env, discounted_price + item.price_surcharge, item.currency_id),
+            amount = format_amount(item.env, base_amount, item.currency_id)
+            # %g keeps only the decimals the factor uses and rounds the float noise off.
+            factor = lang.format('%g', discount_factor, grouping=True)
+            surcharge = format_amount(item.env, item.price_surcharge, item.currency_id)
+            total = format_amount(
+                item.env, discounted_price + item.price_surcharge, item.currency_id
+            )
+            item.rule_tip = f"{amount} × {factor} + {surcharge} = {total}"
+
+    @api.depends(
+        'compute_price', 'price_discount', 'price_round', 'price_surcharge',
+        'price_min_margin', 'price_max_margin',
+    )
+    def _compute_is_plain_discount(self):
+        for item in self:
+            item.is_plain_discount = item._is_discount_rule() and not (
+                item.price_round
+                or item.price_surcharge
+                or item.price_min_margin
+                or item.price_max_margin
             )
 
-    def _get_integer(self, percentage):
-        return int(percentage) if percentage == int(percentage) else percentage
-
-    def _get_displayed_discount(self, item):
-        if item.base == 'standard_price':
-            return self.env._("markup"), self._get_integer(item.price_markup)
-        return self.env._("discount"), self._get_integer(item.price_discount)
+    def _search_is_plain_discount(self, operator, value):  # noqa: ARG002
+        # Mirrors `_compute_is_plain_discount`, keep both in sync.
+        plain_discount = Domain.AND([
+            Domain('compute_price', '=', 'discount'),
+            Domain('price_discount', '>', 0),
+            Domain('price_round', '=', 0),
+            Domain('price_surcharge', '=', 0),
+            Domain('price_min_margin', '=', 0),
+            Domain('price_max_margin', '=', 0),
+        ])
+        return plain_discount if operator == 'in' else ~plain_discount
 
     #=== CONSTRAINT METHODS ===#
 
@@ -377,7 +399,7 @@ class ProductPricelistItem(models.Model):
 
     @api.constrains('price_min_margin', 'price_max_margin')
     def _check_margin(self):
-        if any(item.price_min_margin > item.price_max_margin for item in self):
+        if any(item.price_max_margin and item.price_min_margin > item.price_max_margin for item in self):
             raise ValidationError(self.env._('The minimum margin should be lower than the maximum margin.'))
 
     @api.constrains('product_id', 'product_tmpl_id', 'categ_id')
@@ -392,90 +414,52 @@ class ProductPricelistItem(models.Model):
 
     #=== ONCHANGE METHODS ===#
 
-    @api.onchange('base')
-    def _onchange_base(self):
-        for item in self:
-            item.update({
-                'price_discount': 0.0,
-                'price_markup': 0.0,
-            })
-
     @api.onchange('base_pricelist_id')
     def _onchange_base_pricelist_id(self):
-        for item in self:
-            if item.compute_price == 'percentage':
-                item.base = (bool(item.base_pricelist_id) and 'pricelist') or 'list_price'
+        if self.compute_price == 'discount':
+            self.base = 'pricelist' if self.base_pricelist_id else 'list_price'
 
     @api.onchange('compute_price')
     def _onchange_compute_price(self):
-        self.base_pricelist_id = False
         if self.compute_price != 'fixed':
             self.fixed_price = 0.0
-        if self.compute_price != 'percentage':
-            self.percent_price = 0.0
-        if self.compute_price != 'formula':
+        if self.compute_price == 'fixed':
             self.update({
                 'base': 'list_price',
-                'price_discount': 0.0,
+                'base_pricelist_id': False,
                 'price_surcharge': 0.0,
-                'price_markup': 0.0,
                 'price_round': 0.0,
                 'price_min_margin': 0.0,
                 'price_max_margin': 0.0,
             })
-
-    @api.onchange('display_applied_on')
-    def _onchange_display_applied_on(self):
-        for item in self:
-            if not (item.product_tmpl_id or item.categ_id):
-                item.update({'applied_on': '3_global'})
-            elif item.display_applied_on == '1_product':
-                item.update({
-                    'applied_on': '0_product_variant' if self.env.context.get('default_product_id') else '1_product',
-                    'categ_id': None,
-                })
-            elif item.display_applied_on == '2_product_category':
-                item.update({
-                    'product_id': None,
-                    'product_tmpl_id': None,
-                    'applied_on': '2_product_category',
-                    'product_uom_name': None,
-                })
+        elif self.compute_price == 'discount' and self.base == 'standard_price':
+            # A discount offers no base selector, only the pricelist it is taken from.
+            # A cost carried over from a surcharge would be neither visible nor editable.
+            self.base = 'list_price'
+        self.price_discount = 0.0
 
     @api.onchange('product_id')
     def _onchange_product_id(self):
-        has_product_id = self.filtered('product_id')
-        for item in has_product_id:
+        for item in self.filtered('product_id'):
             item.product_tmpl_id = item.product_id.product_tmpl_id
-        if self.env.context.get('default_applied_on', False) == '1_product':
-            # If a product variant is specified, apply on variants instead
-            # Reset if product variant is removed
-            has_product_id.update({'applied_on': '0_product_variant'})
-            (self - has_product_id).update({'applied_on': '1_product'})
 
     @api.onchange('product_tmpl_id')
     def _onchange_product_tmpl_id(self):
-        has_tmpl_id = self.filtered('product_tmpl_id')
-        for item in has_tmpl_id:
-            if item.product_id and item.product_id.product_tmpl_id != item.product_tmpl_id:
-                item.product_id = None
+        if self.product_id and self.product_id.product_tmpl_id != self.product_tmpl_id:
+            self.product_id = False
+        if self.product_tmpl_id:
+            self.categ_id = False
 
-    @api.onchange('product_id', 'product_tmpl_id', 'categ_id')
-    def _onchange_rule_content(self):
-        if not self.env.context.get('default_applied_on', False):
-            # If we aren't coming from a specific product template/variant.
-            variants_rules = self.filtered(
-                lambda r: bool(r.product_id) and bool(r.product_tmpl_id)
-            )
-            template_rules = (self-variants_rules).filtered('product_tmpl_id')
-            category_rules = self.filtered(
-                lambda cat: bool(cat.categ_id) and cat.categ_id.name != 'All'
-            )
-            variants_rules.update({'applied_on': '0_product_variant'})
-            template_rules.update({'applied_on': '1_product'})
-            category_rules.update({'applied_on': '2_product_category'})
-            global_rules = self - variants_rules - template_rules - category_rules
-            global_rules.update({'applied_on': '3_global'})
+    @api.onchange('categ_id')
+    def _onchange_categ_id(self):
+        if self.categ_id:
+            self.product_id = False
+            self.product_tmpl_id = False
+
+    @api.onchange('price_markup')
+    def _onchange_price_markup(self):
+        # The inverse only runs on write, and everything else reads the discount.
+        self.price_discount = -self.price_markup
 
     @api.onchange('price_round')
     def _onchange_price_round(self):
@@ -498,44 +482,28 @@ class ProductPricelistItem(models.Model):
                 values['product_tmpl_id'] = self.env['product.product'].browse(
                     values.get('product_id')
                 ).product_tmpl_id.id
-
-            if not values.get('applied_on'):
-                values['applied_on'] = (
-                    '0_product_variant' if values.get('product_id') else
-                    '1_product' if values.get('product_tmpl_id') else
-                    '2_product_category' if values.get('categ_id') else
-                    '3_global'
-                )
-
-            # Ensure item consistency for later searches.
-            applied_on = values['applied_on']
-            if applied_on == '3_global':
-                values.update({'product_id': None, 'product_tmpl_id': None, 'categ_id': None})
-            elif applied_on == '2_product_category':
-                values.update({'product_id': None, 'product_tmpl_id': None, 'uom_id': False})
-            elif applied_on == '1_product':
-                values.update({'product_id': None, 'categ_id': None})
-            elif applied_on == '0_product_variant':
-                values.update({'categ_id': None})
         return super().create(vals_list)
-
-    def write(self, vals):
-        if vals.get('applied_on', False):
-            # Ensure item consistency for later searches.
-            applied_on = vals['applied_on']
-            if applied_on == '3_global':
-                vals.update({'product_id': None, 'product_tmpl_id': None, 'categ_id': None})
-            elif applied_on == '2_product_category':
-                vals.update({'product_id': None, 'product_tmpl_id': None, 'uom_id': False})
-            elif applied_on == '1_product':
-                vals.update({'product_id': None, 'categ_id': None})
-            elif applied_on == '0_product_variant':
-                vals.update({'categ_id': None})
-        return super().write(vals)
 
     #=== BUSINESS METHODS ===#
 
-    def _is_applicable_for(self, product, quantity, *, uom=None, **kwargs):
+    def _is_discount_rule(self) -> bool:
+        """Whether the rule lowers the price it is based on."""
+        self.ensure_one()
+        return self.compute_price == 'discount' and self.price_discount > 0
+
+    def _get_applicable_record(self):
+        self.ensure_one()
+
+        if self.applied_on == "0_product_variant":
+            return self.product_id
+        if self.applied_on == "1_product":
+            return self.product_tmpl_id
+        if self.applied_on == "2_product_category":
+            return self.categ_id
+
+        return None
+
+    def _is_applicable_for(self, product, quantity, *, uom=None, **kwargs) -> bool:  # noqa: ARG002
         """Check whether the current rule is valid for the given product, qty and uom.
 
         Note: self.ensure_one()
@@ -544,14 +512,11 @@ class ProductPricelistItem(models.Model):
         :param float quantity: quantity of products requested (in given uom)
         :param uom: Selected unit of measure (uom.uom record)
 
-        :returns: Whether rules is valid or not
-        :rtype: bool
+        :returns: Whether the rule is valid for the given configuration.
         """
         self.ensure_one()
         product.ensure_one()
-        res = True
 
-        is_product_template = product._name == 'product.template'
         product_uom = product.uom_id
         uom = uom or product_uom
 
@@ -566,34 +531,92 @@ class ProductPricelistItem(models.Model):
             qty_to_consider = uom._compute_quantity(quantity, product_uom)
 
         if self.min_quantity and qty_to_consider < self.min_quantity:
-            res = False
-        elif self.applied_on == "2_product_category":
-            if not product.categ_id or (
-                product.categ_id != self.categ_id
-                and not product.categ_id.parent_path.startswith(self.categ_id.parent_path)
-            ):
-                res = False
-        # Applied on a specific product template/variant
-        elif is_product_template:
-            if self.applied_on == "1_product" and product.id != self.product_tmpl_id.id:
-                res = False
-            elif self.applied_on == "0_product_variant" and not (
-                product.product_variant_count == 1
-                and product.product_variant_id.id == self.product_id.id
-            ):
-                # product self acceptable on template if has only one variant
-                res = False
-        elif (
-            self.applied_on == "1_product"
-            and product.product_tmpl_id.id != self.product_tmpl_id.id
-        ) or (
-            self.applied_on == "0_product_variant" and product.id != self.product_id.id
-        ):
-            res = False
+            return False
 
-        return res
+        # Applied on a specific product variant/template/category
+        key = self._get_applicability_key()
+        return not key or key in self._get_applicability_keys(product, (key[0],))
 
-    def _compute_price(self, product, quantity, uom, **kwargs):
+    def _get_applicability_key(self) -> tuple[str, int] | Literal[False]:
+        """Return the key of the products the rule may apply to, if it is restricted to some.
+
+        A rule restricted to a variant, a product or a category only applies to the products
+        whose `_get_applicability_keys` contain its key. Override both methods to apply a rule
+        to other products.
+
+        Note: self.ensure_one()
+
+        :returns: a `(model name, record id)` pair, or `False` if the rule may apply to any
+            product
+        """
+        if record := self._get_applicable_record():
+            return record._name, record.id
+        return False
+
+    @api.model
+    def _get_applicability_keys(self, product, key_models) -> list[tuple[str, int]]:
+        """Return the keys of the restricted rules that may apply to the given product.
+
+        See `_get_applicability_key`.
+
+        :param product: product record (product.product/product.template)
+        :param Collection[str] key_models: the models of the keys of the candidate rules, to only
+            read the fields needed for them
+        :returns: the `(model name, record id)` keys
+        :rtype: list[tuple[str, int]]
+        """
+        keys = []
+        is_product_template = product._name == "product.template"
+        if "product.product" in key_models:
+            if not is_product_template:
+                variant = product
+            elif product.product_variant_count == 1:
+                # A variant rule applies to the template of a single variant
+                variant = product.product_variant_id
+            else:
+                variant = self.env["product.product"]
+            if variant:
+                keys.append(("product.product", variant.id))
+        if "product.template" in key_models:
+            template = product if is_product_template else product.product_tmpl_id
+            keys.append(("product.template", template.id))
+        if "product.category" in key_models and product.categ_id:
+            # A category rule applies to the products of the category and of its children
+            category_path_ids = map(int, product.categ_id.parent_path.split("/")[:-1])
+            keys.extend(("product.category", categ_id) for categ_id in category_path_ids)
+        return keys
+
+    def _compute_prices(
+        self, products, quantity, uom, *, currency=None, depth=0, **kwargs
+    ) -> dict[int, tuple[float, list]]:
+        base_prices_and_rules = {}
+        if self.base == 'pricelist' and self.base_pricelist_id:
+            base_prices_and_rules = self.base_pricelist_id._compute_price_rule(
+                # Do not forward currency here, as base prices are expected to be in the base
+                # pricelist currency.
+                products, quantity, uom=uom, depth=depth + 1, **kwargs
+            )
+
+        results = {}
+        for product in products:
+            base_price, base_rule_ids = base_prices_and_rules.get(product.id, (None, []))
+            price = self._compute_price(
+                product,
+                quantity,
+                uom,
+                currency=currency,
+                base_price=base_price,
+                depth=depth,
+                **kwargs,
+            )
+
+            results[product.id] = (price, [*self.ids, *base_rule_ids])
+
+        return results
+
+    def _compute_price(
+        self, product, quantity, uom, *, currency=None, date=False, **kwargs
+    ) -> float:
         """Compute the unit price of a product in the context of a pricelist application.
 
         Note: self and self.ensure_one()
@@ -601,13 +624,12 @@ class ProductPricelistItem(models.Model):
         :param product: recordset of product (product.product/product.template)
         :param float quantity: quantity of products requested (in given uom)
         :param uom: unit of measure (uom.uom record)
-        :param datetime date: date to use for price computation and currency conversions
         :param currency: currency (for the case where self is empty)
+        :param datetime date: date to use for price computation and currency conversions
         :param dict kwargs: unused parameters available for overrides
 
         :returns: price according to pricelist rule or the product price, expressed in the param
                   currency, the pricelist currency or the company currency
-        :rtype: float
         """
         self and self.ensure_one()  # self is at most one record
         product.ensure_one()
@@ -615,16 +637,34 @@ class ProductPricelistItem(models.Model):
         uom = uom or product._get_main_uom()
         uom.ensure_one()
 
-        if self.compute_price == 'fixed':
-            return product.uom_id._compute_price(self.fixed_price, uom)
+        currency = currency or self.currency_id or self.env.company.currency_id
 
-        base_price = self._compute_base_price(product, quantity, uom, **kwargs)
-        if self.compute_price == 'percentage':
-            price = (base_price - (base_price * (self.percent_price / 100))) or 0.0
-        elif self.compute_price == 'formula':
+        if self.compute_price == 'fixed':
+            price = product.uom_id._compute_price(self.fixed_price, uom)
+            price = self.currency_id._convert(price, currency, date=date, round=False)
+
+            if self.applied_on == '0_product_variant':
+                # If a fixed price was defined for a specific variant, only extra prices from
+                # no variant attributes have to be considered.
+                extra_price = self.env.context.get('no_variant_attributes_price_extra', 0)
+            else:
+                # Variant -> add variant extra price + no_variant attributes extra price
+                # Template -> add extra prices from selected combination (if any)
+                extra_price = product._get_attributes_extra_price()
+            extra_price = product.uom_id._compute_price(extra_price, uom)
+            extra_price = product.currency_id._convert(
+                extra_price, currency, date=date, round=False
+            )
+
+            return price + extra_price
+
+        base_currency = self.currency_id or currency
+        base_price = self._compute_base_price(
+            product, quantity, uom, currency=base_currency, date=date, **kwargs
+        )
+        if self.compute_price in ('discount', 'markup'):
             product_uom = product.uom_id
-            discount = self.price_discount if self.base != 'standard_price' else -self.price_markup
-            price = base_price - (base_price * (discount / 100))
+            price = base_price - (base_price * (self.price_discount / 100))
             if self.price_round:
                 price = float_round(price, precision_rounding=self.price_round)
 
@@ -643,11 +683,20 @@ class ProductPricelistItem(models.Model):
         else:  # empty self, or extended pricelist price computation logic
             price = base_price
 
-        return price
+        return base_currency._convert(price, currency, date=date, round=False)
 
     def _compute_base_price(
-        self, product, quantity, uom, *, currency=None, date=False, depth=0, base_prices=None, **kwargs
-    ):
+        self,
+        product,
+        quantity,
+        uom,
+        *,
+        currency=None,
+        date=False,
+        depth=0,
+        base_price=None,
+        **kwargs,
+    ) -> float:
         """Compute the base price for a given rule.
 
         :param product: recordset of product (product.product/product.template)
@@ -658,14 +707,13 @@ class ProductPricelistItem(models.Model):
         :param int depth: Technical flag tracking the current recursion depth
 
         :returns: base price, expressed in provided pricelist currency
-        :rtype: float
         """
         rule_base = self.base or 'list_price'
         if rule_base == 'pricelist' and self.base_pricelist_id:
-            if base_prices:
-                price = base_prices[product.id]
-            else:
-                price = self.base_pricelist_id._get_product_price(
+            price = (
+                base_price
+                if base_price is not None
+                else self.base_pricelist_id._get_product_price(
                     product,
                     quantity,
                     currency=self.base_pricelist_id.currency_id,
@@ -674,6 +722,7 @@ class ProductPricelistItem(models.Model):
                     depth=depth + 1,
                     **kwargs,
                 )
+            )
             src_currency = self.base_pricelist_id.currency_id
         elif rule_base == "standard_price":
             src_currency = product.cost_currency_id
@@ -682,14 +731,10 @@ class ProductPricelistItem(models.Model):
             src_currency = product.currency_id
             price = product._price_compute(rule_base, uom=uom)[product.id]
 
-        currency = currency or self.currency_id or self.env.company.currency_id
-        currency.ensure_one()
-        if src_currency != currency:
-            price = src_currency._convert(price, currency, date=date, round=False)
+        target_currency = currency or self.currency_id or self.env.company.currency_id
+        return src_currency._convert(price, target_currency, date=date, round=False)
 
-        return price
-
-    def _compute_price_before_discount(self, *args, **kwargs):
+    def _compute_price_before_discount(self, *args, **kwargs) -> float:
         """Compute the base price of the given rule, considering chained pricelists.
 
         :param product: recordset of product (product.product/product.template)
@@ -699,7 +744,6 @@ class ProductPricelistItem(models.Model):
         :param currency: currency in which the returned price must be expressed
 
         :returns: base price, expressed in provided pricelist currency
-        :rtype: float
         """
         pricelist_item = self
         # Find the lowest pricelist rule whose pricelist is configured to show the discount to the
@@ -707,7 +751,7 @@ class ProductPricelistItem(models.Model):
         while pricelist_item.base == 'pricelist':
             rule_id = pricelist_item.base_pricelist_id._get_product_rule(*args, **kwargs)
             rule_pricelist_item = self.env['product.pricelist.item'].browse(rule_id)
-            if rule_pricelist_item and rule_pricelist_item.compute_price == 'percentage':
+            if rule_pricelist_item.is_plain_discount:
                 pricelist_item = rule_pricelist_item
             else:
                 break

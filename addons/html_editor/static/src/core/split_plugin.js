@@ -1,14 +1,11 @@
 import { isListItem } from "@html_editor/main/list/utils";
 import { callbacksForCursorUpdate } from "@html_editor/utils/selection";
-import { Plugin } from "../plugin";
+import { Plugin, shared } from "../plugin";
 import { isBlock, closestBlock } from "../utils/blocks";
 import { fillEmpty, splitTextNode } from "../utils/dom";
 import {
     allowsParagraphRelatedElements,
-    isContentEditable,
-    isContentEditableAncestor,
     isPhrasingContent,
-    isElement,
     isTextNode,
     isVisible,
 } from "../utils/dom_info";
@@ -20,7 +17,6 @@ import {
     lastLeaf,
     ancestors,
     createDOMPathGenerator,
-    descendants,
     findUpTo,
 } from "../utils/dom_traversal";
 import { DIRECTIONS, childNodeIndex, nodeSize } from "../utils/position";
@@ -41,91 +37,61 @@ const [getPreviousLeavesInBlock, getNextLeavesInBlock] = [DIRECTIONS.LEFT, DIREC
     .map((path) => (node, offset) => [...path(node, offset)]);
 
 /**
- * @typedef { Object } SplitShared
- * @property { SplitPlugin['isUnsplittable'] } isUnsplittable
- * @property { SplitPlugin['splitAroundUntil'] } splitAroundUntil
- * @property { SplitPlugin['splitBlock'] } splitBlock
- * @property { SplitPlugin['splitBlockNode'] } splitBlockNode
- * @property { SplitPlugin['splitElement'] } splitElement
- * @property { SplitPlugin['splitElementBlock'] } splitElementBlock
- * @property { SplitPlugin['splitSelection'] } splitSelection
- * @property { SplitPlugin['splitBlockSegments'] } splitBlockSegments
+ * @template { SplitOperationType } T
+ * @typedef { T extends "block"
+ *    ? { type: T, before: HTMLElement, after: HTMLElement }
+ *    : T extends "line"
+ *        ? { type: T, lineBreaks: HTMLBRElement[] }
+ *        : { type: T }
+ * } SplitOperationResult
  */
 
 /**
  * @typedef {(({element: HTMLElement, secondPart: HTMLElement}) => void)[]} on_element_split_handlers
  * @typedef {(() => void)[]} on_will_split_block_handlers
  *
- * @typedef {((params: { targetNode: Node, targetOffset: number, blockToSplit: HTMLElement | null }) => void | true)[]} split_element_block_overrides
- *
- * @typedef {((node: Node) => boolean | undefined)[]} is_node_splittable_predicates
+ * @typedef {((params: { targetNode: Node, targetOffset: number, blockToSplit: HTMLElement | null }) => void | boolean | SplitOperationResult)[]} split_element_block_overrides
  */
 
 export class SplitPlugin extends Plugin {
-    static dependencies = ["baseContainer", "selection", "history", "input", "delete", "lineBreak"];
+    static dependencies = [
+        "baseContainer",
+        "selection",
+        "history",
+        "input",
+        "delete",
+        "lineBreak",
+        "properties",
+    ];
     static id = "split";
-    static shared = [
+    static shared = shared([
         "splitBlock",
         "splitBlockNode",
         "splitElementBlock",
         "splitElement",
         "splitAroundUntil",
+        "splitElementUntil",
         "splitSelection",
         "isUnsplittable",
         "splitBlockSegments",
-    ];
+    ]);
     /** @type {import("plugins").EditorResources} */
     resources = {
         on_beforeinput_handlers: this.onBeforeInput.bind(this),
 
-        is_node_splittable_predicates: [
-            // An unremovable element is also unmergeable (as merging two
-            // elements results in removing one of them).
-            // An unmergeable element is unsplittable and vice-versa (as
-            // split and merge are reverse operations from one another).
-            // Therefore, unremovable nodes are also unsplittable.
-            (node) => {
-                if (this.dependencies.delete.isUnremovable(node)) {
-                    return false;
-                }
+        // "Unbreakable" is a legacy term that means unsplittable and
+        // unmergeable. SECTION is likewise never split/merged.
+        properties: [
+            { predicate: ".oe_unbreakable, SECTION", splittable: false },
+            // An unremovable element is also unmergeable (merging removes one of
+            // them); split and merge being reverse operations, it is unsplittable
+            // too.
+            {
+                predicate: (node) => this.dependencies.delete.isUnremovable(node),
+                splittable: false,
             },
-            // "Unbreakable" is a legacy term that means unsplittable and
-            // unmergeable.
-            (node) => {
-                if (node.classList?.contains("oe_unbreakable")) {
-                    return false;
-                }
-            },
-            (node) => {
-                const isExplicitlyNotContentEditable = (node) =>
-                    // In the `contenteditable` attribute consideration,
-                    // disconnected nodes can be unsplittable only if they are
-                    // explicitly set under a contenteditable="false" element.
-                    !isContentEditable(node) &&
-                    (node.isConnected || closestElement(node, "[contenteditable]"));
-                if (
-                    isExplicitlyNotContentEditable(node) ||
-                    // If node sets contenteditable='true' and is inside a non-editable
-                    // context, it has to be unsplittable since splitting it would modify
-                    // the non-editable parent content.
-                    (node.parentElement &&
-                        isContentEditableAncestor(node) &&
-                        isExplicitlyNotContentEditable(node.parentElement))
-                ) {
-                    return false;
-                }
-            },
-            (node) => {
-                if (node.nodeName === "SECTION") {
-                    return false;
-                }
-            },
+            { predicate: (node) => this.isUnsplittable(node), selectionBlocker: true },
         ],
-        is_selection_blocker_predicates: (blocker) => {
-            if (this.isUnsplittable(blocker)) {
-                return true;
-            }
-        },
     };
 
     setup() {
@@ -150,19 +116,15 @@ export class SplitPlugin extends Plugin {
             selection = this.dependencies.selection.getEditableSelection();
         }
 
-        return this.splitBlockNode({
-            targetNode: selection.anchorNode,
-            targetOffset: selection.anchorOffset,
-        });
+        return this.splitBlockNode(selection.anchorNode, selection.anchorOffset);
     }
 
     /**
-     * @param {Object} param0
-     * @param {Node} param0.targetNode
-     * @param {number} param0.targetOffset
-     * @returns {[HTMLElement|undefined, HTMLElement|undefined]}
+     * @param {Node} targetNode
+     * @param {number} targetOffset
+     * @returns {SplitOperationResult<SplitOperationType>}
      */
-    splitBlockNode({ targetNode, targetOffset }) {
+    splitBlockNode(targetNode, targetOffset) {
         if (targetNode.nodeType === Node.TEXT_NODE) {
             targetOffset = splitTextNode(targetNode, targetOffset);
             targetNode = targetNode.parentElement;
@@ -170,8 +132,11 @@ export class SplitPlugin extends Plugin {
         const blockToSplit = closestElement(targetNode, isBlock);
         const params = { targetNode, targetOffset, blockToSplit };
 
-        if (this.delegateTo("split_element_block_overrides", params)) {
-            return [undefined, undefined];
+        for (const override of this.getResource("split_element_block_overrides")) {
+            const result = override(params);
+            if (result) {
+                return result === true ? {} : result;
+            }
         }
 
         return this.splitElementBlock(params);
@@ -181,7 +146,7 @@ export class SplitPlugin extends Plugin {
      * @param {HTMLElement} param0.targetNode
      * @param {number} param0.targetOffset
      * @param {HTMLElement} param0.blockToSplit
-     * @returns {[HTMLElement|undefined, HTMLElement|undefined]}
+     * @returns {SplitOperationResult<"block" | "line">}
      */
     splitElementBlock({ targetNode, targetOffset, blockToSplit }) {
         // If the block is unsplittable or the targetNode is within an
@@ -194,8 +159,11 @@ export class SplitPlugin extends Plugin {
             // unsplittable.  The check must be done from the targetNode up to
             // the block for unsplittables. There are apparently no tests for
             // this.
-            this.dependencies.lineBreak.insertLineBreakElement({ targetNode, targetOffset });
-            return [undefined, undefined];
+            const lineBreaks = this.dependencies.lineBreak.insertLineBreakElement({
+                targetNode,
+                targetOffset,
+            });
+            return { lineBreaks };
         }
         const restore = prepareUpdate(targetNode, targetOffset);
 
@@ -209,7 +177,11 @@ export class SplitPlugin extends Plugin {
             if (isProtecting(node) || isProtected(node)) {
                 // TODO ABD: add test
                 return;
-            } else if (node.nodeType === Node.TEXT_NODE && !isVisible(node)) {
+            } else if (
+                node.nodeType === Node.TEXT_NODE &&
+                !isVisible(node) &&
+                !this.dependencies.delete.isUnremovable(node)
+            ) {
                 const parent = node.parentElement;
                 node.remove();
                 fillEmptyElement(parent);
@@ -225,7 +197,7 @@ export class SplitPlugin extends Plugin {
 
         this.dependencies.selection.setCursorStart(afterElement);
 
-        return [beforeElement, afterElement];
+        return { before: beforeElement, after: afterElement };
     }
 
     /**
@@ -233,7 +205,7 @@ export class SplitPlugin extends Plugin {
      * @returns {boolean}
      */
     isUnsplittable(node) {
-        return !(this.checkPredicates("is_node_splittable_predicates", node) ?? true);
+        return !this.dependencies.properties.get(node, "splittable", true);
     }
 
     /**
@@ -256,6 +228,7 @@ export class SplitPlugin extends Plugin {
         cursor.update(callbacksForCursorUpdate.after(element, secondPart));
         element.after(secondPart);
         this.trigger("on_element_split_handlers", { element, secondPart });
+        cursor.restore();
         return [element, secondPart];
     }
 
@@ -338,29 +311,6 @@ export class SplitPlugin extends Plugin {
             beforeSplit = this.splitElement(limitAncestor, childNodeIndex(before) + 1)[1];
         }
         return beforeSplit || afterSplit || limitAncestor;
-    }
-
-    /**
-     * Fix for stable to remove empty nodes created by `splitAroundUntil`
-     * and properly manage the cursor.
-     * @param {Node} node
-     * @param {HTMLElement} limitAncestor
-     * @returns { Node }
-     */
-    fixSplitAroundUntilEmptyNodes(node, cursors) {
-        node &&
-            descendants(node)
-                .filter(
-                    (node) =>
-                        isElement(node) &&
-                        node.childNodes.length &&
-                        [...node.childNodes].every((n) => isTextNode(n)) &&
-                        !node.textContent.replaceAll("\ufeff", "")
-                )
-                .forEach((node) => {
-                    cursors?.update(callbacksForCursorUpdate.remove(node));
-                    node.remove();
-                });
     }
 
     splitSelection() {

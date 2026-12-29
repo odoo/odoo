@@ -1,9 +1,7 @@
 # ruff: noqa: PLC0415 (import in function not at top-level)
 from __future__ import annotations
 
-import contextlib
 import operator
-import os
 import re
 import sys
 import typing as t
@@ -18,7 +16,6 @@ from werkzeug.datastructures import (
     iter_multi_items,
 )
 from werkzeug.routing import Rule
-from werkzeug.urls import _decode_idna
 from werkzeug.wrappers import Request, Response
 
 Rule_get_func_code = hasattr(Rule, '_get_func_code') and Rule._get_func_code
@@ -67,9 +64,6 @@ def _to_str(
     return x.decode(charset, errors)  # type: ignore
 
 
-if t.TYPE_CHECKING:
-    from werkzeug import datastructures as ds
-
 # A regular expression for what a valid schema looks like
 _scheme_re = re.compile(r"^[a-zA-Z0-9+-.]+$")
 
@@ -82,384 +76,7 @@ _always_safe_chars = (
 )
 _always_safe = frozenset(_always_safe_chars.encode("ascii"))
 
-_hexdigits = "0123456789ABCDEFabcdef"
-_hextobyte = {
-    f"{a}{b}".encode("ascii"): int(f"{a}{b}", 16)
-    for a in _hexdigits
-    for b in _hexdigits
-}
 _bytetohex = [f"%{char:02X}".encode("ascii") for char in range(256)]
-
-
-class _URLTuple(t.NamedTuple):
-    scheme: str
-    netloc: str
-    path: str
-    query: str
-    fragment: str
-
-
-class BaseURL(_URLTuple):
-    """Superclass of :py:class:`URL` and :py:class:`BytesURL`.
-
-    .. deprecated:: 2.3
-        Will be removed in Werkzeug 2.4. Use the ``urllib.parse`` library instead.
-    """
-
-    __slots__ = ()
-    _at: str
-    _colon: str
-    _lbracket: str
-    _rbracket: str
-
-    def __new__(cls, *args: t.Any, **kwargs: t.Any) -> BaseURL:  # noqa: PYI034
-        return super().__new__(cls, *args, **kwargs)
-
-    def __str__(self) -> str:
-        return self.to_url()
-
-    def replace(self, **kwargs: t.Any) -> BaseURL:
-        """Return an URL with the same values, except for those parameters
-        given new values by whichever keyword arguments are specified."""
-        return self._replace(**kwargs)
-
-    @property
-    def host(self) -> str | None:
-        """The host part of the URL if available, otherwise `None`.  The
-        host is either the hostname or the IP address mentioned in the
-        URL.  It will not contain the port.
-        """
-        return self._split_host()[0]
-
-    @property
-    def ascii_host(self) -> str | None:
-        """Works exactly like :attr:`host` but will return a result that
-        is restricted to ASCII.  If it finds a netloc that is not ASCII
-        it will attempt to idna decode it.  This is useful for socket
-        operations when the URL might include internationalized characters.
-        """
-        rv = self.host
-        if rv is not None and isinstance(rv, str):
-            with contextlib.suppress(UnicodeError):
-                rv = rv.encode("idna").decode("ascii")
-        return rv
-
-    @property
-    def port(self) -> int | None:
-        """The port in the URL as an integer if it was present, `None`
-        otherwise.  This does not fill in default ports.
-        """
-        try:
-            rv = int(_to_str(self._split_host()[1]))
-            if 0 <= rv <= 65535:
-                return rv
-        except (ValueError, TypeError):
-            pass
-        return None
-
-    @property
-    def auth(self) -> str | None:
-        """The authentication part in the URL if available, `None`
-        otherwise.
-        """
-        return self._split_netloc()[0]
-
-    @property
-    def username(self) -> str | None:
-        """The username if it was part of the URL, `None` otherwise.
-        This undergoes URL decoding and will always be a string.
-        """
-        rv = self._split_auth()[0]
-        if rv is not None:
-            return _url_unquote_legacy(rv)
-        return None
-
-    @property
-    def raw_username(self) -> str | None:
-        """The username if it was part of the URL, `None` otherwise.
-        Unlike :attr:`username` this one is not being decoded.
-        """
-        return self._split_auth()[0]
-
-    @property
-    def password(self) -> str | None:
-        """The password if it was part of the URL, `None` otherwise.
-        This undergoes URL decoding and will always be a string.
-        """
-        rv = self._split_auth()[1]
-        if rv is not None:
-            return _url_unquote_legacy(rv)
-        return None
-
-    @property
-    def raw_password(self) -> str | None:
-        """The password if it was part of the URL, `None` otherwise.
-        Unlike :attr:`password` this one is not being decoded.
-        """
-        return self._split_auth()[1]
-
-    def decode_query(self, *args: t.Any, **kwargs: t.Any) -> ds.MultiDict[str, str]:
-        """Decodes the query part of the URL.  Ths is a shortcut for
-        calling :func:`url_decode` on the query argument.  The arguments and
-        keyword arguments are forwarded to :func:`url_decode` unchanged.
-        """
-        return url_decode(self.query, *args, **kwargs)
-
-    def join(self, *args: t.Any, **kwargs: t.Any) -> BaseURL:
-        """Joins this URL with another one.  This is just a convenience
-        function for calling into :meth:`url_join` and then parsing the
-        return value again.
-        """
-        return url_parse(url_join(self, *args, **kwargs))
-
-    def to_url(self) -> str:
-        """Returns a URL string or bytes depending on the type of the
-        information stored.  This is just a convenience function
-        for calling :meth:`url_unparse` for this URL.
-        """
-        return url_unparse(self)
-
-    def encode_netloc(self) -> str:
-        """Encodes the netloc part to an ASCII safe URL as bytes."""
-        rv = self.ascii_host or ""
-        if ":" in rv:
-            rv = f"[{rv}]"
-        port = self.port
-        if port is not None:
-            rv = f"{rv}:{port}"
-        auth = ":".join(
-            filter(
-                None,
-                [
-                    url_quote(self.raw_username or "", "utf-8", "strict", "/:%"),
-                    url_quote(self.raw_password or "", "utf-8", "strict", "/:%"),
-                ],
-            )
-        )
-        if auth:
-            rv = f"{auth}@{rv}"
-        return rv
-
-    def decode_netloc(self) -> str:
-        """Decodes the netloc part into a string."""
-        host = self.host or ""
-
-        if isinstance(host, bytes):
-            host = host.decode()
-
-        rv = _decode_idna(host)
-
-        if ":" in rv:
-            rv = f"[{rv}]"
-        port = self.port
-        if port is not None:
-            rv = f"{rv}:{port}"
-        auth = ":".join(
-            filter(
-                None,
-                [
-                    _url_unquote_legacy(self.raw_username or "", "/:%@"),
-                    _url_unquote_legacy(self.raw_password or "", "/:%@"),
-                ],
-            )
-        )
-        if auth:
-            rv = f"{auth}@{rv}"
-        return rv
-
-    def get_file_location(
-        self, pathformat: str | None = None
-    ) -> tuple[str | None, str | None]:
-        """Returns a tuple with the location of the file in the form
-        ``(server, location)``.  If the netloc is empty in the URL or
-        points to localhost, it's represented as ``None``.
-
-        The `pathformat` by default is autodetection but needs to be set
-        when working with URLs of a specific system.  The supported values
-        are ``'windows'`` when working with Windows or DOS paths and
-        ``'posix'`` when working with posix paths.
-
-        If the URL does not point to a local file, the server and location
-        are both represented as ``None``.
-
-        :param pathformat: The expected format of the path component.
-                           Currently ``'windows'`` and ``'posix'`` are
-                           supported.  Defaults to ``None`` which is
-                           autodetect.
-        """
-        if self.scheme != "file":
-            return None, None
-
-        path = url_unquote(self.path)
-        host = self.netloc or None
-
-        if pathformat is None:
-            if os.name == "nt":
-                pathformat = "windows"
-            else:
-                pathformat = "posix"
-
-        if pathformat == "windows":
-            if path[:1] == "/" and path[1:2].isalpha() and path[2:3] in "|:":
-                path = f"{path[1:2]}:{path[3:]}"
-            windows_share = path[:3] in ("\\" * 3, "/" * 3)
-            import ntpath
-
-            path = ntpath.normpath(path)
-            # Windows shared drives are represented as ``\\host\\directory``.
-            # That results in a URL like ``file://///host/directory``, and a
-            # path like ``///host/directory``. We need to special-case this
-            # because the path contains the hostname.
-            if windows_share and host is None:
-                parts = path.lstrip("\\").split("\\", 1)
-                if len(parts) == 2:
-                    host, path = parts
-                else:
-                    host = parts[0]
-                    path = ""
-        elif pathformat == "posix":
-            import posixpath
-
-            path = posixpath.normpath(path)
-        else:
-            raise TypeError(f"Invalid path format {pathformat!r}")
-
-        if host in ("127.0.0.1", "::1", "localhost"):
-            host = None
-
-        return host, path
-
-    def _split_netloc(self) -> tuple[str | None, str]:
-        if self._at in self.netloc:
-            auth, _, netloc = self.netloc.partition(self._at)
-            return auth, netloc
-        return None, self.netloc
-
-    def _split_auth(self) -> tuple[str | None, str | None]:
-        auth = self._split_netloc()[0]
-        if not auth:
-            return None, None
-        if self._colon not in auth:
-            return auth, None
-
-        username, _, password = auth.partition(self._colon)
-        return username, password
-
-    def _split_host(self) -> tuple[str | None, str | None]:
-        rv = self._split_netloc()[1]
-        if not rv:
-            return None, None
-
-        if not rv.startswith(self._lbracket):
-            if self._colon in rv:
-                host, _, port = rv.partition(self._colon)
-                return host, port
-            return rv, None
-
-        idx = rv.find(self._rbracket)
-        if idx < 0:
-            return rv, None
-
-        host = rv[1:idx]
-        rest = rv[idx + 1 :]
-        if rest.startswith(self._colon):
-            return host, rest[1:]
-        return host, None
-
-
-class URL(BaseURL):
-    """Represents a parsed URL.  This behaves like a regular tuple but
-    also has some extra attributes that give further insight into the
-    URL.
-
-    .. deprecated:: 2.3
-        Will be removed in Werkzeug 2.4. Use the ``urllib.parse`` library instead.
-    """
-
-    __slots__ = ()
-    _at = "@"
-    _colon = ":"
-    _lbracket = "["
-    _rbracket = "]"
-
-    def encode(self, charset: str = "utf-8", errors: str = "replace") -> BytesURL:
-        """Encodes the URL to a tuple made out of bytes.  The charset is
-        only being used for the path, query and fragment.
-        """
-        return BytesURL(
-            self.scheme.encode("ascii"),
-            self.encode_netloc(),
-            self.path.encode(charset, errors),
-            self.query.encode(charset, errors),
-            self.fragment.encode(charset, errors),
-        )
-
-
-class BytesURL(BaseURL):
-    """Represents a parsed URL in bytes.
-
-    .. deprecated:: 2.3
-        Will be removed in Werkzeug 2.4. Use the ``urllib.parse`` library instead.
-    """
-
-    __slots__ = ()
-    _at = b"@"  # type: ignore
-    _colon = b":"  # type: ignore
-    _lbracket = b"["  # type: ignore
-    _rbracket = b"]"  # type: ignore
-
-    def __str__(self) -> str:
-        return self.to_url().decode("utf-8", "replace")  # type: ignore
-
-    def encode_netloc(self) -> bytes:  # type: ignore
-        """Returns the netloc unchanged as bytes."""
-        return self.netloc  # type: ignore
-
-    def decode(self, charset: str = "utf-8", errors: str = "replace") -> URL:
-        """Decodes the URL to a tuple made out of strings.  The charset is
-        only being used for the path, query and fragment.
-        """
-        return URL(
-            self.scheme.decode("ascii"),  # type: ignore
-            self.decode_netloc(),
-            self.path.decode(charset, errors),  # type: ignore
-            self.query.decode(charset, errors),  # type: ignore
-            self.fragment.decode(charset, errors),  # type: ignore
-        )
-
-
-_unquote_maps: dict[frozenset[int], dict[bytes, int]] = {frozenset(): _hextobyte}
-
-
-def _unquote_to_bytes(string: str | bytes, unsafe: str | bytes = "") -> bytes:
-    if isinstance(string, str):
-        string = string.encode("utf-8")
-
-    if isinstance(unsafe, str):
-        unsafe = unsafe.encode("utf-8")
-
-    unsafe = frozenset(bytearray(unsafe))
-    groups = iter(string.split(b"%"))
-    result = bytearray(next(groups, b""))
-
-    try:
-        hex_to_byte = _unquote_maps[unsafe]
-    except KeyError:
-        hex_to_byte = _unquote_maps[unsafe] = {
-            h: b for h, b in _hextobyte.items() if b not in unsafe
-        }
-
-    for group in groups:
-        code = group[:2]
-
-        if code in hex_to_byte:
-            result.append(hex_to_byte[code])
-            result.extend(group[2:])
-        else:
-            result.append(37)  # %
-            result.extend(group)
-
-    return bytes(result)
 
 
 def _url_encode_impl(
@@ -490,22 +107,15 @@ def _url_encode_impl(
         yield f"{_fast_url_quote_plus(key_bytes)}={_fast_url_quote_plus(value_bytes)}"
 
 
-def _url_unquote_legacy(value: str, unsafe: str = "") -> str:
-    try:
-        return url_unquote(value, charset="utf-8", errors="strict", unsafe=unsafe)
-    except UnicodeError:
-        return url_unquote(value, charset="latin1", unsafe=unsafe)
-
-
-def url_parse(
+def _url_parse(
     url: str, scheme: str | None = None, allow_fragments: bool = True
-) -> BaseURL:
-    """Parses a URL from a string into a :class:`URL` tuple.  If the URL
+) -> tuple[str, str, str, str, str]:
+    """Parses a URL from a string into a 5-tuple.  If the URL
     is lacking a scheme it can be provided as second argument. Otherwise,
     it is ignored.  Optionally fragments can be stripped from the URL
     by setting `allow_fragments` to `False`.
 
-    The inverse of this function is :func:`url_unparse`.
+    The inverse of this function is :func:`_url_unparse`.
 
     :param url: the URL to parse.
     :param scheme: the default schema to use if the URL is schemaless.
@@ -516,7 +126,6 @@ def url_parse(
         Will be removed in Werkzeug 2.4. Use ``urllib.parse.urlsplit`` instead.
     """
     s = _make_encode_wrapper(url)
-    is_text_based = isinstance(url, str)
 
     if scheme is None:
         scheme = s("")
@@ -547,9 +156,7 @@ def url_parse(
     if s("?") in url:
         url, query = url.split(s("?"), 1)
 
-    result_type = URL if is_text_based else BytesURL
-
-    return result_type(scheme, netloc, url, query, fragment)
+    return scheme, netloc, url, query, fragment
 
 
 def _make_fast_url_quote(
@@ -583,7 +190,6 @@ def _make_fast_url_quote(
     return quote
 
 
-_fast_url_quote = _make_fast_url_quote()
 _fast_quote_plus = _make_fast_url_quote(safe=" ", unsafe="+")
 
 
@@ -630,25 +236,8 @@ def url_quote(
     return bytes(rv).decode(charset)
 
 
-def url_quote_plus(
-    string: str, charset: str = "utf-8", errors: str = "strict", safe: str = ""
-) -> str:
-    """URL encode a single string with the given encoding and convert
-    whitespace to "+".
-
-    :param s: The string to quote.
-    :param charset: The charset to be used.
-    :param safe: An optional sequence of safe characters.
-
-    .. deprecated:: 2.3
-        Will be removed in Werkzeug 2.4. Use ``urllib.parse.quote_plus`` instead.
-    """
-
-    return url_quote(string, charset, errors, safe + " ", "+").replace(" ", "+")
-
-
-def url_unparse(components: tuple[str, str, str, str, str]) -> str:
-    """The reverse operation to :meth:`url_parse`.  This accepts arbitrary
+def _url_unparse(components: tuple[str, str, str, str, str]) -> str:
+    """The reverse operation to :func:`_url_parse`.  This accepts arbitrary
     as well as :class:`URL` tuples and returns a URL as a string.
 
     :param components: the parsed URL as tuple which should be converted
@@ -682,205 +271,6 @@ def url_unparse(components: tuple[str, str, str, str, str]) -> str:
     return url
 
 
-def url_unquote(
-    s: str | bytes,
-    charset: str = "utf-8",
-    errors: str = "replace",
-    unsafe: str = "",
-) -> str:
-    """URL decode a single string with a given encoding.  If the charset
-    is set to `None` no decoding is performed and raw bytes are
-    returned.
-
-    :param s: the string to unquote.
-    :param charset: the charset of the query string.  If set to `None`
-        no decoding will take place.
-    :param errors: the error handling for the charset decoding.
-
-    .. deprecated:: 2.3
-        Will be removed in Werkzeug 2.4. Use ``urllib.parse.unquote`` instead.
-    """
-    rv = _unquote_to_bytes(s, unsafe)
-    if charset is None:
-        return rv
-    return rv.decode(charset, errors)
-
-
-def url_unquote_plus(
-    s: str | bytes, charset: str = "utf-8", errors: str = "replace"
-) -> str:
-    """URL decode a single string with the given `charset` and decode "+" to
-    whitespace.
-
-    Per default encoding errors are ignored.  If you want a different behavior
-    you can set `errors` to ``'replace'`` or ``'strict'``.
-
-    :param s: The string to unquote.
-    :param charset: the charset of the query string.  If set to `None`
-        no decoding will take place.
-    :param errors: The error handling for the `charset` decoding.
-
-    .. deprecated:: 2.3
-        Will be removed in Werkzeug 2.4. Use ``urllib.parse.unquote_plus`` instead.
-    """
-    if isinstance(s, str):
-        s = s.replace("+", " ")
-    else:
-        s = s.replace(b"+", b" ")
-
-    return url_unquote(s, charset, errors)
-
-
-def url_fix(s: str, charset: str = "utf-8") -> str:
-    r"""Sometimes you get an URL by a user that just isn't a real URL because
-    it contains unsafe characters like ' ' and so on. This function can fix
-    some of the problems in a similar way browsers handle data entered by the
-    user:
-
-    >>> url_fix('http://de.wikipedia.org/wiki/Elf (Begriffskl\xe4rung)')
-    'http://de.wikipedia.org/wiki/Elf%20(Begriffskl%C3%A4rung)'
-
-    :param s: the string with the URL to fix.
-    :param charset: The target charset for the URL if the url was given
-        as a string.
-
-    .. deprecated:: 2.3
-        Will be removed in Werkzeug 2.4.
-    """
-    # First step is to switch to text processing and to convert
-    # backslashes (which are invalid in URLs anyways) to slashes.  This is
-    # consistent with what Chrome does.
-    s = _to_str(s, charset, "replace").replace("\\", "/")
-
-    # For the specific case that we look like a malformed windows URL
-    # we want to fix this up manually:
-    if s.startswith("file://") and s[7:8].isalpha() and s[8:10] in (":/", "|/"):
-        s = f"file:///{s[7:]}"
-
-    url = url_parse(s)
-    path = url_quote(url.path, charset, safe="/%+$!*'(),")
-    qs = url_quote_plus(url.query, charset, safe=":&%=+$!*'(),")
-    anchor = url_quote_plus(url.fragment, charset, safe=":&%=+$!*'(),")
-    return url_unparse((url.scheme, url.encode_netloc(), path, qs, anchor))
-
-
-def url_decode(
-    s: t.AnyStr,
-    charset: str = "utf-8",
-    include_empty: bool = True,
-    errors: str = "replace",
-    separator: str = "&",
-    cls: type[ds.MultiDict] | None = None,
-) -> ds.MultiDict[str, str]:
-    """Parse a query string and return it as a :class:`MultiDict`.
-
-    :param s: The query string to parse.
-    :param charset: Decode bytes to string with this charset. If not
-        given, bytes are returned as-is.
-    :param include_empty: Include keys with empty values in the dict.
-    :param errors: Error handling behavior when decoding bytes.
-    :param separator: Separator character between pairs.
-    :param cls: Container to hold result instead of :class:`MultiDict`.
-
-    .. deprecated:: 2.3
-        Will be removed in Werkzeug 2.4. Use ``urllib.parse.parse_qs`` instead.
-
-    .. versionchanged:: 2.1
-        The ``decode_keys`` parameter was removed.
-
-    .. versionchanged:: 0.5
-        In previous versions ";" and "&" could be used for url decoding.
-        Now only "&" is supported. If you want to use ";", a different
-        ``separator`` can be provided.
-
-    .. versionchanged:: 0.5
-        The ``cls`` parameter was added.
-    """
-    if cls is None:
-        from werkzeug.datastructures import MultiDict  # noqa: F811
-
-        cls = MultiDict
-    if isinstance(s, str) and not isinstance(separator, str):
-        separator = separator.decode(charset or "ascii")
-    elif isinstance(s, bytes) and not isinstance(separator, bytes):
-        separator = separator.encode(charset or "ascii")  # type: ignore
-    return cls(
-        _url_decode_impl(
-            s.split(separator), charset, include_empty, errors  # type: ignore
-        )
-    )
-
-
-def url_decode_stream(
-    stream: t.IO[bytes],
-    charset: str = "utf-8",
-    include_empty: bool = True,
-    errors: str = "replace",
-    separator: bytes = b"&",
-    cls: type[ds.MultiDict] | None = None,
-    limit: int | None = None,
-) -> ds.MultiDict[str, str]:
-    """Works like :func:`url_decode` but decodes a stream.  The behavior
-    of stream and limit follows functions like
-    :func:`~werkzeug.wsgi.make_line_iter`.  The generator of pairs is
-    directly fed to the `cls` so you can consume the data while it's
-    parsed.
-
-    :param stream: a stream with the encoded querystring
-    :param charset: the charset of the query string.  If set to `None`
-        no decoding will take place.
-    :param include_empty: Set to `False` if you don't want empty values to
-                          appear in the dict.
-    :param errors: the decoding error behavior.
-    :param separator: the pair separator to be used, defaults to ``&``
-    :param cls: an optional dict class to use.  If this is not specified
-                       or `None` the default :class:`MultiDict` is used.
-    :param limit: the content length of the URL data.  Not necessary if
-                  a limited stream is provided.
-
-    .. deprecated:: 2.3
-        Will be removed in Werkzeug 2.4. Use ``urllib.parse.parse_qs`` instead.
-
-    .. versionchanged:: 2.1
-        The ``decode_keys`` and ``return_iterator`` parameters were removed.
-
-    .. versionadded:: 0.8
-    """
-
-    from werkzeug.wsgi import make_chunk_iter
-
-    pair_iter = make_chunk_iter(stream, separator, limit)
-    decoder = _url_decode_impl(pair_iter, charset, include_empty, errors)
-
-    if cls is None:
-        from werkzeug.datastructures import MultiDict  # noqa: F811
-
-        cls = MultiDict
-
-    return cls(decoder)
-
-
-def _url_decode_impl(
-    pair_iter: t.Iterable[t.AnyStr], charset: str, include_empty: bool, errors: str
-) -> t.Iterator[tuple[str, str]]:
-    for pair in pair_iter:
-        if not pair:
-            continue
-        s = _make_encode_wrapper(pair)
-        equal = s("=")
-        if equal in pair:
-            key, value = pair.split(equal, 1)
-        else:
-            if not include_empty:
-                continue
-            key = pair
-            value = s("")
-        yield (
-            url_unquote_plus(key, charset, errors),
-            url_unquote_plus(value, charset, errors),
-        )
-
-
 def url_encode(
     obj: t.Mapping[str, str] | t.Iterable[tuple[str, str]],
     charset: str = "utf-8",
@@ -912,47 +302,6 @@ def url_encode(
     return separator.join(_url_encode_impl(obj, charset, sort, key))
 
 
-def url_encode_stream(
-    obj: t.Mapping[str, str] | t.Iterable[tuple[str, str]],
-    stream: t.IO[str] | None = None,
-    charset: str = "utf-8",
-    sort: bool = False,
-    key: t.Callable[[tuple[str, str]], t.Any] | None = None,
-    separator: str = "&",
-) -> None:
-    """Like :meth:`url_encode` but writes the results to a stream
-    object.  If the stream is `None` a generator over all encoded
-    pairs is returned.
-
-    :param obj: the object to encode into a query string.
-    :param stream: a stream to write the encoded object into or `None` if
-                   an iterator over the encoded pairs should be returned.  In
-                   that case the separator argument is ignored.
-    :param charset: the charset of the query string.
-    :param sort: set to `True` if you want parameters to be sorted by `key`.
-    :param separator: the separator to be used for the pairs.
-    :param key: an optional function to be used for sorting.  For more details
-                check out the :func:`sorted` documentation.
-
-    .. deprecated:: 2.3
-        Will be removed in Werkzeug 2.4. Use ``urllib.parse.urlencode`` instead.
-
-    .. versionchanged:: 2.1
-        The ``encode_keys`` parameter was removed.
-
-    .. versionadded:: 0.8
-    """
-    separator = _to_str(separator, "ascii")
-    gen = _url_encode_impl(obj, charset, sort, key)
-    if stream is None:
-        return gen  # type: ignore
-    for idx, chunk in enumerate(gen):
-        if idx:
-            stream.write(separator)
-        stream.write(chunk)
-    return None
-
-
 def url_join(
     base: str | tuple[str, str, str, str, str],
     url: str | tuple[str, str, str, str, str],
@@ -969,9 +318,9 @@ def url_join(
         Will be removed in Werkzeug 2.4. Use ``urllib.parse.urljoin`` instead.
     """
     if isinstance(base, tuple):
-        base = url_unparse(base)
+        base = _url_unparse(base)
     if isinstance(url, tuple):
-        url = url_unparse(url)
+        url = _url_unparse(url)
 
     _check_str_tuple((base, url))
     s = _make_encode_wrapper(base)
@@ -981,14 +330,14 @@ def url_join(
     if not url:
         return base
 
-    bscheme, bnetloc, bpath, bquery, _bfragment = url_parse(
+    bscheme, bnetloc, bpath, bquery, _bfragment = _url_parse(
         base, allow_fragments=allow_fragments
     )
-    scheme, netloc, path, query, fragment = url_parse(url, bscheme, allow_fragments)
+    scheme, netloc, path, query, fragment = _url_parse(url, bscheme, allow_fragments)
     if scheme != bscheme:
         return url
     if netloc:
-        return url_unparse((scheme, netloc, path, query, fragment))
+        return _url_unparse((scheme, netloc, path, query, fragment))
     netloc = bnetloc
 
     if path[:1] == s("/"):
@@ -1024,7 +373,7 @@ def url_join(
         del segments[1]
 
     path = s("/").join(segments)
-    return url_unparse((scheme, netloc, path, query, fragment))
+    return _url_unparse((scheme, netloc, path, query, fragment))
 
 
 def patch_module():
@@ -1057,13 +406,6 @@ def patch_module():
         return
     # see https://github.com/pallets/werkzeug/compare/2.3.0..3.0.0
     # see https://github.com/pallets/werkzeug/blob/2.3.0/src/werkzeug/urls.py for replacement
-    urls.url_decode = url_decode
     urls.url_encode = url_encode
     urls.url_join = url_join
-    urls.url_parse = url_parse
     urls.url_quote = url_quote
-    urls.url_unquote = url_unquote
-    urls.url_quote_plus = url_quote_plus
-    urls.url_unquote_plus = url_unquote_plus
-    urls.url_unparse = url_unparse
-    urls.URL = URL

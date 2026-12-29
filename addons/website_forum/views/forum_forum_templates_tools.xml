@@ -7,10 +7,10 @@
 
 <template id="show_flag_validator">
     <a href="#" t-att-data-post-id="object.id" t-attf-data-action="validate" t-attf-class="o_wforum_flag_validator flag_validator btn btn-success #{'' if object.state == 'flagged' else 'd-none'} my-2 me-2" title="Validate" data-bs-toggle="tooltip" data-bs-placement="top">
-        <i class="oi" data-icon="check"/> Accept
+        <i class="oi" data-icon="check" role="img" aria-hidden="true"/> Accept
     </a>
     <a href="#" t-attf-data-action="/forum/#{object.id}/ask_for_mark_as_offensive" t-attf-class="o_wforum_flag_mark_as_offensive flag_validator #{'' if object.state == 'flagged' else 'd-none'} btn btn-danger my-2 me-2" title="Mark as Offensive"  data-bs-toggle="tooltip" data-bs-placement="top">
-        <i class="oi" data-icon="close"/> Reject
+        <i class="oi" data-icon="close" role="img" aria-hidden="true"/> Reject
     </a>
 </template>
 
@@ -18,7 +18,7 @@
     <form t-attf-method="#{form_method or 'POST'}" t-att-action="url" t-attf-class="#{form_classes}">
         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
         <button t-if="label" t-attf-class="#{('oi ' + icon + icon_class) if icon and not label else ''} #{ 'dropdown-item ps-3' if inDropdown else 'btn'} #{classes}#{ ' karma_required text-muted' if karma > 0 else ''}" t-attf-data-karma="#{karma}" t-att-title="title">
-            <i t-if="icon and label" t-attf-class="oi oi-fw #{icon_class} #{ 'me-1' if inDropdown else ''}" t-attf-data-icon="#{icon}"/>
+            <i t-if="icon and label" t-attf-class="oi oi-fw #{icon_class} #{ 'me-1' if inDropdown else ''}" t-attf-data-icon="#{icon}" role="img" aria-hidden="true"/>
             <t t-out="label"/>
         </button>
         <t t-if="flag_validator" t-call="website_forum.show_flag_validator"/>
@@ -110,7 +110,7 @@
             t-att-data-karma="forum.karma_upvote"
             t-att-data-can-upvote="can_upvote"
             aria-label="Upvote" title="Upvote">
-            <i class="oi" data-icon="arrow_drop_up" data-bs-toggle="tooltip" data-bs-placement="top" title="Upvote"/>
+            <i class="oi" data-icon="arrow_drop_up" role="img" aria-label="Upvote" data-bs-toggle="tooltip" data-bs-placement="top" title="Upvote"/>
         </button>
         <small t-attf-class="vote_count #{ 'text-success' if own_vote == 1 else 'text-danger' if own_vote == -1 else ('text-muted opacity-75' if post.vote_count == 0 and not own_vote else '') }"
             t-out="post.vote_count"/>
@@ -120,7 +120,7 @@
             t-att-data-karma="forum.karma_downvote"
             t-att-data-can-downvote="can_downvote"
             aria-label="Downvote" title="Downvote">
-            <i class="oi" data-icon="arrow_drop_down" data-bs-toggle="tooltip" data-bs-placement="top" title="Downvote"/>
+            <i class="oi" data-icon="arrow_drop_down" role="img" aria-label="Downvote" data-bs-toggle="tooltip" data-bs-placement="top" title="Downvote"/>
         </button>
         <t t-out="0"/>
     </div>
@@ -128,21 +128,21 @@
 
 <template id="author_box">
     <t t-set="display_info" t-value="show_name or show_date or show_karma"/>
-    <t t-if="allow_biography and object.can_display_biography and env.user.karma >= website.karma_profile_min" t-set="bio_popover_data">
-        <div class="o_wforum_bio_popover_wrap d-flex transition-fade">
-            <div class="d-flex flex-column">
-                <img class="o_wforum_avatar flex-shrink-0 rounded me-3" t-att-src="website.image_url(object.create_uid, 'avatar_128', '128x128')" alt="Avatar"/>
-            </div>
-            <div>
-                <h5 class="o_wforum_bio_popover_name mb-0" t-field="object.create_uid" t-options='{"widget": "contact", "country_image": True, "fields": ["name"]}'/>
-                <span class="o_wforum_bio_popover_info" t-field="object.create_uid" t-options='{"widget": "contact", "UserBio": True, "badges": True, "fields": ["karma"]}'/>
-                <div class="o_wforum_bio_popover_bio mt-1 mb-0" t-field="object.create_uid" t-options='{"widget": "contact", "website_description": True, "fields": ["partner_id"]}'/>
-            </div>
-        </div>
-    </t>
-    <div t-attf-class="o_wforum_author_box d-inline-flex #{ 'o_show_info ' if display_info else '' }#{ 'o_compact align-items-center ' if compact else '' }#{ 'o_wforum_bio_popover ' if bio_popover_data else ''}#{_box_classes}"
-         t-att-data-bs-content="bio_popover_data"
+    <t t-set="show_bio" t-value="allow_biography and object.can_display_biography and env.user.karma >= website.karma_profile_min"/>
+    <div t-attf-class="o_wforum_author_box d-inline-flex #{ 'o_show_info ' if display_info else '' }#{ 'o_compact align-items-center ' if compact else '' }#{ 'o_wforum_bio_popover ' if show_bio else ''}#{_box_classes}"
          data-bs-placement="top">
+        <template t-if="show_bio" class="o_wforum_bio_template">
+            <div class="o_wforum_bio_popover_wrap d-flex transition-fade">
+                <div class="d-flex flex-column">
+                    <img class="o_wforum_avatar flex-shrink-0 rounded me-3" t-att-src="website.image_url(object.create_uid, 'avatar_128', '128x128')" alt="Avatar"/>
+                </div>
+                <div>
+                    <h5 class="o_wforum_bio_popover_name mb-0" t-field="object.create_uid" t-options='{"widget": "contact", "country_image": True, "fields": ["name"]}'/>
+                    <span class="o_wforum_bio_popover_info" t-field="object.create_uid" t-options='{"widget": "contact", "UserBio": True, "badges": True, "fields": ["karma"]}'/>
+                    <div class="o_wforum_bio_popover_bio mt-1 mb-0" t-field="object.create_uid" t-options='{"widget": "contact", "website_description": True, "fields": ["partner_id"]}'/>
+                </div>
+            </div>
+        </template>
         <t t-set="user_profile_url" t-value="False"/>
         <t t-if="'forum_id' in object and (object.create_uid.id == request.session.uid or object.create_uid.sudo().website_published)">
             <t t-set="user_profile_url" t-valuef="/profile/user/#{ object.create_uid.id }?forum_id=#{ object.forum_id.id }"/>

@@ -1,4 +1,4 @@
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 import { PRODUCT_PAGE_OPTION_SELECTOR } from "./product_page_option";
 import { rpc } from "@web/core/network/rpc";
@@ -14,7 +14,7 @@ import { getDataURLFromFile } from "@web/core/utils/urls";
 export class ProductPageOptionPlugin extends Plugin {
     static id = "productPageOption";
     static dependencies = ["builderActions", "media", "customizeWebsite"];
-    static shared = ["forceCarouselRedraw"];
+    static shared = shared(["forceCarouselRedraw"]);
     resources = {
         builder_actions: {
             ProductPageContainerWidthAction,
@@ -100,9 +100,9 @@ export class ProductPageOptionPlugin extends Plugin {
     setup() {
         const mainEl = this.document.querySelector(PRODUCT_PAGE_OPTION_SELECTOR);
         if (mainEl) {
-            const productProduct = mainEl.querySelector('[data-oe-model="product.product"]');
+            const productProduct = mainEl.querySelector('.js_product [data-product-id]');
             const productTemplate = mainEl.querySelector('[data-oe-model="product.template"]');
-            this.productProductID = productProduct ? productProduct.dataset.oeId : null;
+            this.productProductID = productProduct ? productProduct.dataset.productId : null;
             this.productTemplateID = productTemplate ? productTemplate.dataset.oeId : null;
             this.model = "product.template";
             if (this.productProductID) {
@@ -163,11 +163,30 @@ export class ProductPageContainerOrderAction extends BasePreviewableProductPageA
 export class ProductPageImageRatioAction extends BasePreviewableProductPageAction {
     static id = "productPageImageRatio";
     static rpcParameterName = "product_page_image_ratio";
+
+    apply(context) {
+        const { editingElement, value } = context;
+        editingElement.style.setProperty("--o-wsale-image-ratio", value.replace("_", "/"));
+        return super.apply(context);
+    }
 }
 
 export class ProductPageImageRatioMobileAction extends BasePreviewableProductPageAction {
     static id = "productPageImageRatioMobile";
     static rpcParameterName = "product_page_image_ratio_mobile";
+
+    apply(context) {
+        const { editingElement, value } = context;
+        if (value === "auto") {
+            editingElement.style.removeProperty("--o-wsale-image-ratio-mobile");
+        } else {
+            editingElement.style.setProperty(
+                "--o-wsale-image-ratio-mobile",
+                value.replace("_", "/")
+            );
+        }
+        return super.apply(context);
+    }
 }
 
 export class ProductPageImageWidthAction extends BasePreviewableProductPageAction {
@@ -183,6 +202,11 @@ export class ProductPageImageGridSpacingAction extends BasePreviewableProductPag
 export class ProductPageImageRoundnessAction extends BasePreviewableProductPageAction {
     static id = "productPageRoundness";
     static rpcParameterName = "product_page_image_roundness";
+
+    apply(context) {
+        context.editingElement.style.setProperty("--o-wsale-product-image-radius", context.params.radius);
+        return super.apply(context);
+    }
 }
 
 export class ProductPageImageLayoutAction extends WebsiteConfigAction {
@@ -205,9 +229,9 @@ export class BaseProductPageAction extends BuilderAction {
         this.reload = {};
         const mainEl = this.document.querySelector(PRODUCT_PAGE_OPTION_SELECTOR);
         if (mainEl) {
-            const productProduct = mainEl.querySelector('[data-oe-model="product.product"]');
+            const productProduct = mainEl.querySelector('.js_product [data-product-id]');
             const productTemplate = mainEl.querySelector('[data-oe-model="product.template"]');
-            this.productProductID = productProduct ? productProduct.dataset.oeId : null;
+            this.productProductID = productProduct ? productProduct.dataset.productId : null;
             this.productTemplateID = productTemplate ? productTemplate.dataset.oeId : null;
             this.model = "product.template";
             if (this.productProductID) {
@@ -273,6 +297,7 @@ export class BaseProductPageAction extends BuilderAction {
         const variants = await generateImageVariants({
             source: { url: imageEl.src },
             name: attachment.name,
+            smoothing: "high",
         });
         const attachmentIds = await this.services.orm.call("ir.attachment", "web_create_image_variants", [
             variants,

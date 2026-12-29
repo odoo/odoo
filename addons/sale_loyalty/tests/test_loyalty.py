@@ -51,8 +51,8 @@ class TestLoyalty(TestSaleCouponCommon):
         cls.ewallet = cls.env["loyalty.card"].create({
             "program_id": cls.ewallet_program.id,
             "partner_id": cls.partner.id,
-            "points": 10,
         })
+        cls.ewallet._adjust_points({cls.ewallet: 10}, "Initial balance")
         cls.ewallet_program.coupon_ids = [Command.set(cls.ewallet.ids)]
 
         cls.user_salemanager = new_test_user(
@@ -108,9 +108,9 @@ class TestLoyalty(TestSaleCouponCommon):
         loyalty_card = self.env["loyalty.card"].create({
             "program_id": loyalty_program.id,
             "partner_id": self.partner.id,
-            "points": 10,
         })
-        self.ewallet.points = 0
+        loyalty_card._adjust_points({loyalty_card: 10}, "Initial balance")
+        self.ewallet._adjust_points({self.ewallet: -self.ewallet.points}, description="test reset")
 
         order.write({
             "order_line": [Command.create({"product_id": self.product_a.id, "product_uom_qty": 1})]
@@ -129,7 +129,9 @@ class TestLoyalty(TestSaleCouponCommon):
             "Can only use a whole number of required points",
         )
         self.assertEqual(vals[0]["points_cost"], 9, "Use maximum available points for the reward")
-        self.ewallet.points = 50
+        self.ewallet._adjust_points(
+            {self.ewallet: 50 - self.ewallet.points}, description="test top up"
+        )
         order._update_programs_and_rewards()
         claimable_rewards = order._get_claimable_rewards()
         self.assertEqual(
@@ -211,8 +213,8 @@ class TestLoyalty(TestSaleCouponCommon):
         card = self.env["loyalty.card"].create({
             "program_id": program.id,
             "partner_id": self.partner.id,
-            "points": 100,
         })
+        card._adjust_points({card: 100}, "Initial balance")
         # Two draft quotations and claim the reward on each quotation
         order_1, order_2 = self.env["sale.order"].create([
             {
@@ -272,6 +274,36 @@ class TestLoyalty(TestSaleCouponCommon):
         order._action_cancel()
         self.assertFalse(order.coupon_point_ids)
 
+    def test_salesperson_can_archive_card_used_in_draft_order(self):
+        """Archiving a card drops its points from draft orders, also for a salesperson."""
+        user_salesman = new_test_user(
+            self.env, login="user_salesman", groups="sales_team.group_sale_salesman"
+        )
+        program = self.env["loyalty.program"].create({
+            "name": "Loyalty Points",
+            "program_type": "loyalty",
+            "trigger": "auto",
+            "rule_ids": [Command.create({"reward_point_mode": "money", "reward_point_amount": 1})],
+            "reward_ids": [
+                Command.create({"reward_type": "discount", "discount": 10, "required_points": 100})
+            ],
+        })
+        order = (
+            self
+            .env["sale.order"]
+            .with_user(user_salesman)
+            .create({
+                "partner_id": self.partner.id,
+                "order_line": [Command.create({"product_id": self.product_a.id})],
+            })
+        )
+        order._update_programs_and_rewards()
+        card = order.coupon_point_ids.coupon_id.filtered(lambda c: c.program_id == program)
+        self.assertTrue(card)
+        card.with_user(user_salesman).action_archive()
+        self.assertFalse(card.active)
+        self.assertFalse(order.coupon_point_ids.filtered(lambda p: p.coupon_id == card))
+
     def test_distribution_amount_payment_programs(self):
         """Check how the amount of a payment reward is distributed.
 
@@ -326,15 +358,12 @@ class TestLoyalty(TestSaleCouponCommon):
             },
         ])
 
-        coupon_partner, _ = self.env["loyalty.card"].create([
-            {
-                "program_id": coupon_program.id,
-                "partner_id": self.partner.id,
-                "points": 1,
-                "code": "5555",
-            },
-            {"program_id": ewallet_program.id, "partner_id": self.partner.id, "points": 115},
+        coupon_partner, ewallet_card = self.env["loyalty.card"].create([
+            {"program_id": coupon_program.id, "partner_id": self.partner.id, "code": "5555"},
+            {"program_id": ewallet_program.id, "partner_id": self.partner.id},
         ])
+        coupon_partner._adjust_points({coupon_partner: 1}, "Initial balance")
+        ewallet_card._adjust_points({ewallet_card: 115}, "Initial balance")
 
         # Create the order
         order = (
@@ -450,7 +479,6 @@ class TestLoyalty(TestSaleCouponCommon):
         loyalty_card = self.env["loyalty.card"].create({
             "program_id": loyalty_program.id,
             "partner_id": self.partner.id,
-            "points": 0,
         })
 
         order = (
@@ -557,7 +585,6 @@ class TestLoyalty(TestSaleCouponCommon):
         loyalty_card = self.env["loyalty.card"].create({
             "program_id": loyalty_program.id,
             "partner_id": self.partner.id,
-            "points": 0,
         })
 
         order = (
@@ -584,7 +611,6 @@ class TestLoyalty(TestSaleCouponCommon):
         loyalty_card = self.env["loyalty.card"].create({
             "program_id": loyalty_program.id,
             "partner_id": self.partner.id,
-            "points": 0,
         })
 
         order = (
@@ -628,7 +654,6 @@ class TestLoyalty(TestSaleCouponCommon):
         loyalty_card = self.env["loyalty.card"].create({
             "program_id": loyalty_program.id,
             "partner_id": self.partner.id,
-            "points": 0,
         })
 
         order = (
@@ -669,7 +694,6 @@ class TestLoyalty(TestSaleCouponCommon):
         loyalty_card = self.env["loyalty.card"].create({
             "program_id": loyalty_program.id,
             "partner_id": self.partner.id,
-            "points": 0,
         })
 
         self.promotion_code_10pc.rule_ids.product_category_id = product_category_food.id
@@ -707,7 +731,6 @@ class TestLoyalty(TestSaleCouponCommon):
         loyalty_card = self.env["loyalty.card"].create({
             "program_id": loyalty_program.id,
             "partner_id": self.partner.id,
-            "points": 0,
         })
         order = (
             self
@@ -733,7 +756,6 @@ class TestLoyalty(TestSaleCouponCommon):
         loyalty_card = self.env["loyalty.card"].create({
             "program_id": loyalty_program.id,
             "partner_id": self.partner.id,
-            "points": 0,
         })
 
         program_gift_card = self.env["loyalty.program"].create({
@@ -1095,11 +1117,11 @@ class TestLoyalty(TestSaleCouponCommon):
                 ],
             }
         ])
-        self.env["loyalty.card"].create({
+        card = self.env["loyalty.card"].create({
             "program_id": loyalty_program.id,
             "partner_id": self.partner.id,
-            "points": 2,
         })
+        card._adjust_points({card: 2}, "Initial balance")
         order = self.env["sale.order"].create({
             "partner_id": self.partner.id,
             "order_line": [
@@ -1144,11 +1166,11 @@ class TestLoyalty(TestSaleCouponCommon):
                 ],
             }
         ])
-        self.env["loyalty.card"].create({
+        card = self.env["loyalty.card"].create({
             "program_id": loyalty_program.id,
             "partner_id": self.partner.id,
-            "points": 2,
         })
+        card._adjust_points({card: 2}, "Initial balance")
         order = self.env["sale.order"].create({
             "partner_id": self.partner.id,
             "order_line": [Command.create({"product_id": self.product_D.id, "product_uom_qty": 1})],
@@ -1161,7 +1183,9 @@ class TestLoyalty(TestSaleCouponCommon):
 
     def test_ewallet_program_without_trigger_product(self):
         self.ewallet_program.trigger_product_ids = [Command.clear()]
-        self.ewallet.points = 1000
+        self.ewallet._adjust_points(
+            {self.ewallet: 1000 - self.ewallet.points}, description="test top up"
+        )
 
         order = self.env["sale.order"].create({
             "partner_id": self.partner.id,
@@ -1180,20 +1204,23 @@ class TestLoyalty(TestSaleCouponCommon):
         self.assertEqual(self.ewallet.points, 900)
 
     def test_ewallet_applied_ewallet_topup_in_order(self):
-        self.ewallet.points = 10
+        self.ewallet._adjust_points(
+            {self.ewallet: 10 - self.ewallet.points}, description="test setup"
+        )
         ewallet_top_up = Command.create({
-            'product_id': self.env.ref('loyalty.ewallet_product_50').id,
-            'product_uom_qty': 1,
-            'price_unit': 50,
+            "product_id": self.env.ref("loyalty.ewallet_product_50").id,
+            "product_uom_qty": 1,
         })
-        order = self.env['sale.order'].create({
-            'partner_id': self.partner.id,
-            'order_line': [Command.create({
-                'product_id': self.product_a.id,
-                'points_cost': 100,
-                'product_uom_qty': 1,
-            }),
-                ewallet_top_up
+
+        order = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "order_line": [
+                Command.create({
+                    "product_id": self.product_a.id,
+                    "points_cost": 100,
+                    "product_uom_qty": 1,
+                }),
+                ewallet_top_up,
             ],
         })
         order._update_programs_and_rewards()
@@ -1202,10 +1229,11 @@ class TestLoyalty(TestSaleCouponCommon):
 
         self.assertEqual(self.ewallet.points, 50)
 
-        # Case 2: eWallet top-up should be excluded from the discountable amount when paying with an eWallet
-        order = self.env['sale.order'].create({
-            'partner_id': self.partner.id,
-            'order_line': [ewallet_top_up],
+        # Case 2: eWallet top-up should be excluded from the discountable amount
+        #         when paying with an eWallet
+        order = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "order_line": [ewallet_top_up],
         })
         order._update_programs_and_rewards()
         with self.assertRaisesRegex(UserError, "There is nothing to discount"):
@@ -1236,11 +1264,8 @@ class TestLoyalty(TestSaleCouponCommon):
             ],
         })
 
-        coupon = self.env["loyalty.card"].create({
-            "program_id": program.id,
-            "points": 20,
-            "code": "GIFT_CARD",
-        })
+        coupon = self.env["loyalty.card"].create({"program_id": program.id, "code": "GIFT_CARD"})
+        coupon._adjust_points({coupon: 20}, "Initial balance")
 
         order = self.env["sale.order"].create({
             "partner_id": self.partner.id,
@@ -1261,10 +1286,14 @@ class TestLoyalty(TestSaleCouponCommon):
         at least one reward is  active.
         """
         LoyaltyProgram = self.env["loyalty.program"]
-        loyalty_program = LoyaltyProgram.create(LoyaltyProgram._get_template_values()["loyalty"])
-        loyalty_program_tag = LoyaltyProgram.create(
-            LoyaltyProgram._get_template_values()["loyalty"]
-        )
+        loyalty_program = LoyaltyProgram.create({
+            **LoyaltyProgram._get_template_values()["loyalty"],
+            "applies_on": "both",
+        })
+        loyalty_program_tag = LoyaltyProgram.create({
+            **LoyaltyProgram._get_template_values()["loyalty"],
+            "applies_on": "both",
+        })
 
         free_product_tag = self.env["product.tag"].create({"name": "Free Product"})
         self.product_b.write({"product_tag_ids": [(4, free_product_tag.id)]})
@@ -1398,7 +1427,6 @@ class TestLoyalty(TestSaleCouponCommon):
         loyalty_card = self.env["loyalty.card"].create({
             "program_id": loyalty_program.id,
             "partner_id": self.partner.id,
-            "points": 0,
         })
         sale_order = self._create_so(order_line=[Command.create({"product_id": self.product_a.id})])
         sale_order._update_programs_and_rewards()
@@ -1409,7 +1437,6 @@ class TestLoyalty(TestSaleCouponCommon):
         self.assertFalse(claimable_rewards.get(loyalty_card))
 
     def test_free_product_sol_is_zero_price(self):
-        self.env["res.config.settings"].create({"group_discount_per_so_line": True}).execute()
         loyalty_program = self.env["loyalty.program"].create({
             "name": "Loyalty Program",
             "program_type": "promotion",
@@ -1466,6 +1493,34 @@ class TestLoyalty(TestSaleCouponCommon):
         sale_order._update_programs_and_rewards()
         claimable_rewards = sale_order._get_claimable_rewards()
         self.assertFalse(claimable_rewards.get(self.ewallet))
+
+    def test_once_per_user_code_freed_on_cancel(self):
+        """Cancelling the order that used a once per user code must let the customer use it
+        again, starting with the cancelled order itself once it is reset to quotation."""
+        program = self.env["loyalty.program"].create({
+            "name": "Welcome code",
+            "program_type": "promo_code",
+            "once_per_user": True,
+            "rule_ids": [Command.create({"mode": "with_code", "code": "WELCOME"})],
+            "reward_ids": [Command.create({"discount": 10, "discount_mode": "percent"})],
+        })
+        order = self._create_so(order_line=[Command.create({"product_id": self.product_a.id})])
+        self._apply_promo_code(order, "WELCOME")
+        order.action_confirm()
+        self.assertEqual(program.partner_ids, self.partner)
+
+        order.action_cancel()
+        order.action_draft()
+        self._apply_promo_code(order, "WELCOME")
+        order.action_confirm()
+        self.assertEqual(order.state, "sale")
+        self.assertEqual(program.partner_ids, self.partner)
+
+        other_order = self._create_so(
+            order_line=[Command.create({"product_id": self.product_a.id})],
+        )
+        with self.assertRaises(ValidationError):
+            self._apply_promo_code(other_order, "WELCOME")
 
     @staticmethod
     def _get_reward_amount_tax_included(order):

@@ -35,7 +35,7 @@
                         target="_blank"
                         aria-label="Download"
                     >
-                        <i class="oi me-2" data-icon="download"/>Download
+                        <i class="oi me-2" data-icon="download" role="img" aria-hidden="true"/>Download
                     </a>
                 </div>
                 <div t-else="">
@@ -48,7 +48,7 @@
                             aria-expanded="false"
                             aria-label="Download"
                         >
-                            <i class="oi me-2" data-icon="download"/>Download
+                            <i class="oi me-2" data-icon="download" role="img" aria-hidden="true"/>Download
                         </button>
                         <ul class="dropdown-menu" aria-labelledby="downloadDropdown">
                             <li>
@@ -59,7 +59,7 @@
                                     title="Download Sale Order"
                                     aria-label="Download Sale Order"
                                 >
-                                    <i class="oi me-2" data-icon="shopping_cart_checkout"/>Order
+                                    <i class="oi me-2" data-icon="shopping_cart_checkout" role="img" aria-hidden="true"/>Order
                                 </a>
                             </li>
                             <li>
@@ -70,7 +70,7 @@
                                     title="Download Invoice"
                                     aria-label="Download Invoice"
                                 >
-                                    <i class="oi me-2" data-icon="article"/>Invoice
+                                    <i class="oi me-2" data-icon="article" role="img" aria-hidden="true"/>Invoice
                                 </a>
                             </li>
                         </ul>
@@ -85,20 +85,22 @@
             </div>
             <t t-if="signup_url">
                 <p class="alert alert-info mt-3" role="status">
-                    <a role="button" t-att-href="signup_url" class="btn btn-primary o_translate_inline">Sign Up</a>
+                    <a role="button" t-att-href="signup_url" class="btn btn-primary">Sign Up</a>
+                    <span class="align-middle">or</span>
+                    <a href="/web/login?redirect=/shop/confirmation/link_order" class="align-middle">Sign In</a>
                     <span class="align-middle">to follow your order.</span>
                 </p>
             </t>
             <div class="oe_structure clearfix mt-3" id="oe_structure_website_sale_confirmation_1"/>
             <t t-call="website_sale.payment_confirmation_status"/>
-            <div class="mt-3">
+            <div class="mt-3" id="oe_website_sale_address">
                 <t t-call="website_sale.address_on_checkout"/>
             </div>
             <div class="oe_structure mt-3" id="oe_structure_website_sale_confirmation_2"/>
             <input t-if='website.plausible_shared_key' type='hidden' class='js_plausible_push' data-event-name='Shop' t-attf-data-event-params='{"CTA": "Order Confirmed", "amount": "#{"%3s-%3s" % (max(0, round(website_sale_order.amount_total/100)*100 - 50), round(website_sale_order.amount_total/100)*100 + 50)}"}' />
             <div class="d-lg-none">
-                <t t-call="website_sale.cart_summary_content"/>
-                <t t-call="website_sale.total" _cart_total_classes.f="border-top pt-2"/>
+                <t t-call="website_sale.cart_summary_content" confirmation_page="True"/>
+                <t t-call="website_sale.total" _cart_total_classes.f="pt-2" confirmation_page="True"/>
             </div>
         </t>
     </template>
@@ -116,9 +118,8 @@
                 t-set="alert_class"
                 t-value="
                     (tx_sudo.state == 'pending' and 'alert-info') or
-                    (tx_sudo.state == 'done' and order.amount_total == tx_sudo.amount and 'alert-success') or
-                    (tx_sudo.state == 'done' and order.amount_total != tx_sudo.amount and 'alert-warning') or
-                    (tx_sudo.state == 'authorized' and 'alert-success') or
+                    (tx_sudo.state in {'authorized', 'done'} and order._is_paid() and 'alert-success') or
+                    (tx_sudo.state in {'authorized', 'done'} and 'alert-warning') or
                     'alert-danger'"
             />
             <div

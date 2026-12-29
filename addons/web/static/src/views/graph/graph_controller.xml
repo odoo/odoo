@@ -5,9 +5,9 @@
         <div class="btn-group" role="toolbar" aria-label="Main actions">
             <ReportViewMeasures
                 measures="this.model.metaData.measures"
-                activeMeasures="[this.model.metaData.measure]"
+                activeMeasures="this.displayedMeasures"
+                multiSelect="this.model.metaData.mode === 'pie'"
                 onMeasureSelected.bind="this.onMeasureSelected"
-                multiSelect="false"
             />
         </div>
 
@@ -17,23 +17,39 @@
                      class="form-check form-switch align-self-center me-2 mb-0"
                      data-tooltip="Cumulative"
                 >
-                    <label class="form-check-label small" for="switchCumulated">Cumulative</label>
+                    <label class="form-check-label small" t-att-for="this.buttonTemplateSwitchesIds.switchCumulated">Cumulative</label>
                     <input class="form-check-input"
                            type="checkbox"
                            role="switch"
-                           id="switchCumulated"
+                           name="switchCumulated"
+                           t-att-id="this.buttonTemplateSwitchesIds.switchCumulated"
                            t-on-change="this.toggleCumulated"
                            t-att-checked="this.model.metaData.cumulated"
+                    />
+                </div>
+                <div t-if="this.model.metaData.mode === 'bar' and this.model.hasDateXAxis()"
+                     class="form-check form-switch align-self-center me-2 mb-0 text-nowrap"
+                     data-tooltip="Display all dates of the range, including the empty ones"
+                >
+                    <label class="form-check-label small" t-att-for="this.buttonTemplateSwitchesIds.switchAllDates">All dates</label>
+                    <input class="form-check-input"
+                           type="checkbox"
+                           role="switch"
+                           name="switchAllDates"
+                           t-att-id="this.buttonTemplateSwitchesIds.switchAllDates"
+                           t-on-change="this.toggleAllDates"
+                           t-att-checked="this.model.metaData.allDates"
                     />
                 </div>
                 <div class="form-check form-switch align-self-center mb-0"
                      data-tooltip="Stacked"
                 >
-                    <label class="form-check-label small" for="switchStacked">Stacked</label>
+                    <label class="form-check-label small" t-att-for="this.buttonTemplateSwitchesIds.switchStacked">Stacked</label>
                     <input class="form-check-input"
                            type="checkbox"
                            role="switch"
-                           id="switchStacked"
+                           name="switchStacked"
+                           t-att-id="this.buttonTemplateSwitchesIds.switchStacked"
                            t-on-change="this.toggleStacked"
                            t-att-checked="this.model.metaData.stacked"
                     />
@@ -83,7 +99,7 @@
                     <t t-component="this.searchBarToggler.component" t-props="this.searchBarToggler.props"/>
                 </t>
                 <t t-if="this.model.isReady() and this.model.data">
-                    <t t-if="!this.model.hasData() or this.model.useSampleModel and this.props.info.noContentHelp">
+                    <t t-if="!this.model.hasData() or this.model.useSampleModel and (this.props.info.noContentHelp or this.env.config.noContentHelpArchInfo)">
                         <ActionHelper noContentHelp="this.props.info.noContentHelp" />
                     </t>
                     <t t-component="this.props.Renderer" model="this.model" buttonTemplate="this.props.buttonTemplate" />

@@ -11,12 +11,13 @@ real applications. """,
     'depends': [
         'mail',
         'mail_bot',
-        'portal',
-        'rating',
-        # 'snailmail',
+        'mail_tracking_mass_mailing',
         'mass_mailing',
         'mass_mailing_sms',  # adds portal
         'phone_validation',
+        'portal',
+        'rating',
+        # 'snailmail',
         'sms',
         'test_mail',
         'test_mail_sms',
@@ -28,6 +29,9 @@ real applications. """,
         'security/ir.access.csv',
     ],
     'assets': {
+        'mail.assets_discuss_public_test_tours': [
+            'test_mail_full/static/tests/tours/portal_message_link_tour.js',
+        ],
         'web.assets_unit_tests': [
             'test_mail_full/static/tests/**/*',
             ('remove', 'test_mail_full/static/tests/tours/**/*'),

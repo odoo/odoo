@@ -2,7 +2,9 @@
 
 import json
 
-from werkzeug.urls import url_encode, url_parse
+from urllib.parse import urlsplit
+
+from werkzeug.urls import url_encode
 
 from odoo import api, fields, models
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
@@ -252,7 +254,7 @@ class PaymentProvider(models.Model):
         """
         self.ensure_one()
 
-        web_domain = url_parse(self.get_base_url()).netloc
+        web_domain = urlsplit(self.get_base_url()).netloc
         response_content = self._send_api_request(
             "POST", "apple_pay/domains", data={"domain_name": web_domain}
         )
@@ -274,6 +276,43 @@ class PaymentProvider(models.Model):
         return url_join(self.get_base_url(), StripeController._webhook_url)
 
     # === BUSINESS METHODS - PAYMENT FLOW === #
+
+    def _get_currency_decimals(self, currency):
+        """Override of `payment` to apply Stripe's exceptions to the ISO 4217 decimals.
+
+        :param res.currency currency: The given currency.
+        :return: The number of decimals.
+        :rtype: int
+        """
+        decimals = super()._get_currency_decimals(currency)
+        if self.code == "stripe":
+            decimals = const.CURRENCY_DECIMALS.get(currency.name, decimals)
+        return decimals
+
+    def _stripe_acss_get_client_secret(self, values):
+        """Return the `client_secret` of a Intent, created solely to satisfy ACSS's need for
+        one upfront.
+
+        Our Stripe integration follows Stripe's deferred flow: the Payment Element is shown
+        before any Intent exists. ACSS doesn't support this flow and requires a `client_secret`
+        upfront, which itself requires the Intent to already be created on Stripe's side with the
+        transaction's values (amount, currency, partner). We derive those values from a virtual,
+        non-persisted transaction, just to create the Intent on Stripe's side.
+
+        Note: self.ensure_one()
+
+        :param dict values: The transaction values used to determine the Intent's parameters.
+        :return: The client secret of the Intent, if any.
+        :rtype: str
+        """
+        self.ensure_one()
+        transaction = self.env["payment.transaction"].new({
+            "provider_id": self.id,
+            **values,
+            "operation": "validation",
+        })
+        intent = transaction._stripe_create_intent()
+        return intent["client_secret"] if intent else ""
 
     def _stripe_get_publishable_key(self):
         """Return the publishable key of the provider.
@@ -322,14 +361,7 @@ class PaymentProvider(models.Model):
         inline_form_values = {
             "publishable_key": self._stripe_get_publishable_key(),
             "currency_name": currency_name,
-            "minor_amount": (
-                amount
-                and payment_utils.to_minor_currency_units(
-                    amount,
-                    currency,
-                    arbitrary_decimal_number=const.CURRENCY_DECIMALS.get(currency.name),
-                )
-            ),
+            "minor_amount": amount and self._to_minor_currency_units(amount, currency),
             "capture_method": "manual" if self.capture_manually else "automatic",
             "billing_details": {
                 "name": partner.name or "",
@@ -351,6 +383,10 @@ class PaymentProvider(models.Model):
             ),
             "payment_methods_mapping": const.PAYMENT_METHODS_MAPPING,
         }
+        if payment_method_sudo.code == "acss_direct_debit":
+            inline_form_values["access_token"] = payment_utils.generate_access_token(
+                partner_id, amount, currency.id
+            )
         return json.dumps(inline_form_values)
 
     def _stripe_get_country(self, country_code):
@@ -364,6 +400,18 @@ class PaymentProvider(models.Model):
         :rtype: str
         """
         return const.COUNTRY_MAPPING.get(country_code, country_code)
+
+    def _is_apple_pay_enabled(self):
+        """Override of `payment` to enable Apple Pay through express checkout."""
+        if self.code != "stripe":
+            return super()._is_apple_pay_enabled()
+        return bool(self.stripe_publishable_key and self.allow_express_checkout)
+
+    def _get_apple_pay_domain_association_file_path(self):
+        """Override of `payment` to return Stripe's Apple Pay domain association file path."""
+        if self.code != "stripe":
+            return super()._get_apple_pay_domain_association_file_path()
+        return "payment_stripe/static/files/apple-developer-merchantid-domain-association"
 
     # === BUSINESS METHODS - STRIPE CONNECT ONBOARDING === #
 
@@ -429,7 +477,7 @@ class PaymentProvider(models.Model):
         base_url = self.company_id.get_base_url()
         return_url = OnboardingController._onboarding_return_url
         refresh_url = OnboardingController._onboarding_refresh_url
-        return_params = dict(provider_id=self.id, menu_id=menu_id)
+        return_params = {"provider_id": self.id, "menu_id": menu_id}
         refresh_params = dict(**return_params, account_id=connected_account_id)
 
         payload = {

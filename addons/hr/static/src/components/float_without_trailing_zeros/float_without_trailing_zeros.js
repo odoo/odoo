@@ -4,8 +4,8 @@ import { floatField, FloatField } from "@web/views/fields/float/float_field";
 const fieldRegistry = registry.category("fields");
 
 export class FloatWithoutTrailingZeros extends FloatField {
-    get formattedValue() {
-        return super.formattedValue.replace(/(\.\d*?[1-9])0+$/ , "$1").replace(/\.0+$/, "");
+    getFormatOptions() {
+        return { ...super.getFormatOptions(), trailingZeros: false };
     }
 }
 

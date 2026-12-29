@@ -26,12 +26,11 @@ import {
     findFurthest,
     selectElements,
 } from "@html_editor/utils/dom_traversal";
-import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
 import { getDeepestEditablePosition, isTextNode } from "@html_editor/utils/dom_info";
 
 export class TextEffectPlugin extends Plugin {
     static id = "textEffect";
-    static dependencies = ["selection", "split", "history", "format"];
+    static dependencies = ["dom", "selection", "split", "history", "format"];
     /** @type {import("plugins").EditorResources} */
     resources = {
         builder_actions: {
@@ -51,13 +50,15 @@ export class TextEffectPlugin extends Plugin {
                     previewTextEffect: this.previewTextEffect.bind(this),
                     revertTextEffect: this.revertTextEffect.bind(this),
                     getState: () => this.toolbarIconState,
+                    setTransparentSelection: (isTransparent) =>
+                        this.editable.classList.toggle("o_transparent_selection", isTransparent),
                     updateState: () => {
                         this.toolbarIconState.isActive = this.isTextEffectActive();
                         this.toolbarIconState.isDisabled = this.isTextEffectDisabled();
                     },
                 },
                 isAvailable: (selection) =>
-                    isHtmlContentSupported(selection) && !selection.isCollapsed,
+                    this.dependencies.dom.supportsHtmlContent(selection) && !selection.isCollapsed,
             }),
         ],
         can_remove_format_predicates: (editableTargetedNodes) => {
@@ -70,11 +71,7 @@ export class TextEffectPlugin extends Plugin {
                 return true;
             }
         },
-        is_node_splittable_predicates: (node) => {
-            if (node.matches?.("[data-text-effect]")) {
-                return false;
-            }
-        },
+        properties: { predicate: "[data-text-effect]", splittable: false },
         clean_for_save_processors: this.removeEmptyTextEffects.bind(this),
         on_all_formats_removed_handlers: () => {
             for (const node of this.dependencies.selection.getTargetedNodes()) {

@@ -9,7 +9,6 @@ import threading
 import time
 import typing
 import warnings
-from contextlib import contextmanager
 from urllib.parse import urlsplit
 
 import babel.core
@@ -19,10 +18,11 @@ from werkzeug.datastructures import (
     MultiDict,
 )
 from werkzeug.exceptions import NotFound
-from werkzeug.urls import URL, url_encode, url_parse
+from werkzeug.urls import url_encode
 from werkzeug.utils import redirect
 
 from odoo.tools import consteq, json_default
+from odoo.tools.api_key import is_readonly_api_key
 
 from . import request
 from ._facade import (  # noqa: F401
@@ -54,19 +54,6 @@ _logger = logging.getLogger('odoo.http')
 
 CSRF_TOKEN_SALT = 60 * 60 * 24 * 365  # 1 year
 """ The default csrf token lifetime, a salt against BREACH. """
-
-
-@contextmanager
-def borrow_request():
-    """ Get the current request and unexpose it from the local stack. """
-    warnings.warn("Use Context().run() to reset the context", DeprecationWarning, stacklevel=2)
-    from . import request_var  # noqa: PLC0415
-    req = request_var.get()
-    token = request_var.set(None)
-    try:
-        yield req
-    finally:
-        request_var.reset(token)
 
 
 def fragment_to_query_string(func=None, /, *, ignore: AbstractSet = frozenset()):
@@ -194,6 +181,17 @@ class Request:
         raise ValueError()
 
     _cr = cr
+
+    @property
+    def bearer_readonly(self):
+        if auth_header := self.httprequest.headers.get("Authorization"):
+            auth_scheme, *auth_params = auth_header.split(maxsplit=1)
+            return (
+                auth_scheme.lower() == 'bearer'
+                and auth_params
+                and is_readonly_api_key(auth_params[0])
+            )
+        return False
 
     @functools.cached_property
     def best_lang(self) -> str | None:
@@ -355,13 +353,9 @@ class Request:
         """
         return NotFound(description)
 
-    def redirect(self, location: URL | str, code: int = 303, local: bool = True) -> Response:
-        # compatibility, Werkzeug support URL as location
-        if isinstance(location, URL):
-            location = location.to_url()
+    def redirect(self, location: str, code: int = 303, local: bool = True) -> Response:
         if local:
-            location = url_parse(location).replace(scheme='', netloc='').to_url().lstrip('/\\')
-            location = '/' + urlsplit(location).geturl().lstrip('/\\')
+            location = '/' + urlsplit(location)._replace(scheme='', netloc='').geturl().lstrip('/\\')
         if self.db:
             return self.env['ir.http']._redirect(location, code)
         return redirect(location, code, Response=Response)

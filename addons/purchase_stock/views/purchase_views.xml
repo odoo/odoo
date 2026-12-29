@@ -21,13 +21,11 @@
                 </button>
             </xpath>
             <xpath expr="//field[@name='currency_id']" position="after">
-                <field name="is_shipped" invisible="1"/>
             </xpath>
             <xpath expr="//field[@name='order_line']/list//field[@name='date_planned']" position="after">
-                <field name="move_dest_ids" column_invisible="True"/>
+                <field name="move_dest_ids" column_invisible="True"/> <!-- loaded on the line record for downstream move tracking used in create/write logic -->
             </xpath>
             <xpath expr="//page/field[@name='order_line']/list/field[@name='product_qty']" position="after">
-                <field name="forecasted_issue" column_invisible="True"/>
                 <button type="object" name="action_product_forecast_report" title="Forecast Report" icon="area_chart" invisible="not id or not forecasted_issue or not is_storable" class="text-danger"/>
                 <button type="object" name="action_product_forecast_report" title="Forecast Report" icon="area_chart" invisible="not id or forecasted_issue or not is_storable"/>
             </xpath>
@@ -37,7 +35,7 @@
                 </button>
             </xpath>
             <xpath expr="//field[@name='order_line']/list/field[@name='date_planned']" position="after">
-                <field name="date_promised" optional="hide" column_invisible="parent.state not in ('purchase', 'cancel')"/>
+                <field name="date_promised" optional="hide" column_invisible="parent.state not in ('purchase', 'cancel')" readonly="parent.locked"/>
             </xpath>
             <xpath expr="//div[@name='reminder']" position="attributes">
                 <attribute name="invisible" add="effective_date" separator=" or "/>
@@ -49,24 +47,21 @@
                 <field name="move_ids"/>
             </xpath>
             <xpath expr="//field[@name='order_line']/form//field[@name='analytic_distribution']" position="before">
-                <field name="propagate_cancel" groups="base.group_no_one"/>
+                <field name="propagate_cancel" groups="base.group_no_one" readonly="parent.locked"/>
             </xpath>
             <xpath expr="//field[@name='order_line']/list//field[@name='analytic_distribution']" position="before">
-                <field name="propagate_cancel" groups="base.group_no_one" optional="hide"/>
-            </xpath>
-            <xpath expr="//field[@name='order_line']/list//field[@name='qty_received']" position="attributes">
-                <attribute name="column_invisible">parent.state != 'purchase'</attribute>
-                <attribute name="readonly">product_type == 'consu'</attribute>
+                <field name="propagate_cancel" groups="base.group_no_one" optional="hide" readonly="parent.locked"/>
             </xpath>
             <xpath expr="//field[@name='fiscal_position_id']" position="after">
-                <field name="default_location_dest_id_usage" invisible="1"/>
             </xpath>
             <xpath expr="//group[@name='purchase_info']/field[@name='date_approve']" position="after">
                 <field name="date_promised" invisible="state not in ('purchase', 'cancel')"/>
             </xpath>
             <xpath expr="//div[@name='reminder']" position="after">
-                <field name="picking_type_id" domain="[('code','=','incoming'), '|', ('warehouse_id', '=', False), ('warehouse_id.company_id', '=', company_id)]" options="{'no_create': True}" readonly="state in ['cancel', 'purchase']"/>
-                <field name="dest_address_id" invisible="default_location_dest_id_usage != 'customer'" readonly="locked" required="default_location_dest_id_usage == 'customer'"/>
+                <field name="picking_type_id" options="{'no_create': True}" readonly="state in ['cancel', 'purchase']"/>
+                <field name="dest_address_id" readonly="locked" placeholder="Customer address"
+                       invisible="default_location_dest_id_usage != 'customer'"
+                       required="default_location_dest_id_usage == 'customer'"/>
             </xpath>
             <xpath expr="//div[@name='receipt_status_on_form']" position="after">
                 <span class="text-muted" invisible="not effective_date">
@@ -98,6 +93,29 @@
             </xpath>
             <xpath expr="//field[@name='date_planned']" position="attributes">
                 <attribute name="decoration-danger">date_planned and (date_planned &lt; effective_date or date_planned &lt; datetime.datetime.combine(datetime.date.today(), datetime.time(0,0,0)).to_utc().strftime('%Y-%m-%d %H:%M:%S') and receipt_status!='full' and effective_date &lt;= date_planned)</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_view_banner_inherit_purchase_stock" model="ir.ui.view">
+        <field name="name">purchase.order.banner.inherit.purchase.stock</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_banner"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='left_grid_top']" position="replace">
+                <div class="g-col-6 p-0" title="OTD">
+                    <div class="purchase-dashboard-card o_no_hover p-1 p-lg-2 bg-200 text-center text-truncate text-wrap"
+                         t-attf-class="o_purchase_dashboard_card_{{ data.multiuser ? 'top' : 'sole' }}">
+                        <div class="fs-2" t-out="data['global']['otd']"/>OTD
+                    </div>
+                </div>
+            </xpath>
+            <xpath expr="//div[@id='left_grid_bottom']" position="replace">
+                <div t-if="data.multiuser" class="g-col-6 p-0" title="OTD">
+                    <div class="o_purchase_dashboard_card_bottom purchase-dashboard-card o_no_hover p-1 p-lg-2 bg-200 text-center text-truncate text-wrap">
+                        <div t-out="data['my']['otd']"/>
+                    </div>
+                </div>
             </xpath>
         </field>
     </record>

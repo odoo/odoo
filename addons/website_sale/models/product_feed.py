@@ -5,7 +5,6 @@ import uuid
 from datetime import UTC
 
 from dateutil.relativedelta import relativedelta
-from werkzeug.urls import url_encode, url_parse
 
 from odoo import SUPERUSER_ID, api, fields, models
 from odoo.exceptions import ValidationError
@@ -30,7 +29,7 @@ class ProductFeed(models.Model):
         help="Specify a pricelist to localize the feed with a specific currency."
         " If not set, the default website pricelist will be used."
         "\nNote that the pricelist must be selectable on the website.",
-        domain="[('website_id', 'in', (False, website_id)), ('selectable', '=', True)]",
+        ui_domain="[('website_id', 'in', (False, website_id)), ('selectable', '=', True)]",
     )
     lang_id = fields.Many2one(
         "res.lang",
@@ -42,7 +41,7 @@ class ProductFeed(models.Model):
         store=True,
         readonly=False,
         required=True,
-        domain="[('id', 'in', website_lang_ids)]",
+        ui_domain="[('id', 'in', website_lang_ids)]",
     )
     website_lang_ids = fields.Many2many(related="website_id.language_ids")
     product_category_ids = fields.Many2many("product.public.category", string="Categories")
@@ -185,10 +184,7 @@ class ProductFeed(models.Model):
 
         def format_product_link(url_):
             if self.pricelist_id:
-                parsed_url = url_parse(url_)
-                query = parsed_url.decode_query()
-                query["pricelist"] = self.pricelist_id.id
-                url_ = parsed_url._replace(query=url_encode(query)).to_url()
+                url_ = urls.query_update(url_, {"pricelist": self.pricelist_id.id})
             return urls.urljoin(
                 base_url, self.env["ir.http"]._url_lang(url_, lang_code=self.lang_id.code)
             )

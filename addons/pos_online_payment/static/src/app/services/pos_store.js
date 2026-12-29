@@ -3,24 +3,6 @@ import { CONSOLE_COLOR, PosStore } from "@point_of_sale/app/services/pos_store";
 import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
 
 patch(PosStore.prototype, {
-    async setup() {
-        await super.setup(...arguments);
-        this.data.connectWebSocket("ONLINE_PAYMENTS_NOTIFICATION", async ({ id }) => {
-            // The bus communication is only protected by the name of the channel.
-            // Therefore, no sensitive information is sent through it, only a
-            // notification to invite the local browser to do a safe RPC to
-            // the server to check the new state of the order.
-            const order = this.models["pos.order"].find((o) => o.id == id);
-            const orders = await this.data.loadServerOrders([["id", "=", id]]);
-            const updatedOrder = orders[0];
-            if (updatedOrder) {
-                order.state = updatedOrder.state;
-            }
-            if (this.getOrder()?.id === id) {
-                this.updateOnlinePaymentsDataWithServer(this.getOrder(), false);
-            }
-        });
-    },
     async updateOnlinePaymentsDataWithServer(order, next_online_payment_amount) {
         if (!order.id) {
             return false;
@@ -54,10 +36,23 @@ patch(PosStore.prototype, {
                 CONSOLE_COLOR
             );
         }
+
+        const isPaid = "paid_order" in opData;
+        const resolvers = order.payment_ids
+            .map((line) => line.onlinePaymentResolver)
+            .filter(Boolean);
+        if (isPaid || (opData.online_payments && opData.online_payments.length > 0)) {
+            const placeholders = order.payment_ids.filter(
+                (p) => !p.isSynced && p.payment_method_id.type === "online"
+            );
+            for (const p of placeholders) {
+                p.delete();
+            }
+        }
+
         if ("paid_order" in opData) {
             opData.isPaid = true;
-            // only one line will have the `online_payment_resolver` method
-            order.payment_ids.forEach((line) => line.onlinePaymentResolver?.(true));
+            resolvers.forEach((resolve) => resolve(true));
             return opData;
         } else {
             opData.isPaid = false;
@@ -118,8 +113,7 @@ patch(PosStore.prototype, {
             }
         }
         if (newDoneOnlinePayment || opData["modified_payment_lines"]) {
-            // only one line will have the `online_payment_resolver` method
-            order.payment_ids.forEach((line) => line.onlinePaymentResolver?.());
+            resolvers.forEach((resolve) => resolve());
         }
 
         return opData;

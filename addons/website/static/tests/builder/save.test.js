@@ -6,9 +6,9 @@ import {
     contains,
     defineActions,
     defineModels,
+    getService,
     models,
     onRpc,
-    patchWithCleanup,
     makeServerError,
 } from "@web/../tests/web_test_helpers";
 import { WebsiteBuilderClientAction } from "@website/client_actions/website_preview/website_builder_action";
@@ -28,10 +28,11 @@ import {
     waitForEndOfOperation,
     wrapExample,
 } from "@html_builder/../tests/helpers";
-import { Component, xml, useProps } from "@odoo/owl";
+import { Component, xml } from "@odoo/owl";
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { Plugin } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
+import { patch } from "@web/core/utils/patch";
 import { WebsiteBuilder } from "@website/builder/website_builder";
 import { selectElements } from "@html_editor/utils/dom_traversal";
 import { withSequence } from "@html_editor/utils/resource";
@@ -44,7 +45,7 @@ test("basic save", async () => {
     expect(":iframe #wrap").not.toHaveClass("o_dirty");
     await modifyText(getEditor(), getEditableContent());
 
-    await contains(".o-snippets-top-actions button:contains(Save)").click();
+    await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
     expect(resultSave.length).toBe(1);
     expect(resultSave[0]).toBe(
         '<div id="wrap" class="oe_structure oe_empty" data-oe-model="ir.ui.view" data-oe-id="539" data-oe-field="arch" data-editor-message-default="true" data-editor-message="Drag blocks here"><h1 class="title">H1ello</h1></div>'
@@ -59,8 +60,8 @@ test("nothing to save", async () => {
     const { getEditor, getEditableContent } = await setupWebsiteBuilder(exampleContent);
     await modifyText(getEditor(), getEditableContent());
     await animationFrame();
-    await contains(".o-snippets-menu button[data-icon='undo']").click();
-    await contains(".o-snippets-top-actions button:contains(Save)").click();
+    await contains(".o_hb_snippets_menu button[data-icon='undo']").click();
+    await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
     expect(resultSave.length).toBe(0);
     expect(":iframe #wrap").not.toHaveClass("o_dirty");
     expect(":iframe #wrap").not.toHaveClass("o_savable");
@@ -74,30 +75,30 @@ test("failure to save does not block the builder", async () => {
     const { getEditor, getEditableContent } = await setupWebsiteBuilder(exampleContent);
     await modifyText(getEditor(), getEditableContent());
 
-    await contains(".o-snippets-top-actions button:contains(Save)").click();
-    expect(".o-snippets-top-actions button:contains(Save)").toHaveClass("o_btn_loading");
-    expect(".o-snippets-top-actions button:contains(Discard)").toHaveAttribute("disabled");
+    await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
+    expect(".o_hb_snippets_top_actions button:contains(Save)").toHaveClass("o_btn_loading");
+    expect(".o_hb_snippets_top_actions button:contains(Discard)").toHaveAttribute("disabled");
     deferred.reject(new Error("Message"));
     await animationFrame();
     expect.verifyErrors(["Message"]);
     await animationFrame();
-    expect(".o-snippets-top-actions button:contains(Save)").not.toHaveClass("o_btn_loading");
-    expect(".o-snippets-top-actions button:contains(Discard)").not.toHaveAttribute("disabled");
+    expect(".o_hb_snippets_top_actions button:contains(Save)").not.toHaveClass("o_btn_loading");
+    expect(".o_hb_snippets_top_actions button:contains(Discard)").not.toHaveAttribute("disabled");
 
     deferred = Promise.withResolvers();
-    await contains(".o-snippets-top-actions button:contains(Save)").click();
-    expect(".o-snippets-top-actions button:contains(Save)").toHaveClass("o_btn_loading");
-    expect(".o-snippets-top-actions button:contains(Discard)").toHaveAttribute("disabled");
+    await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
+    expect(".o_hb_snippets_top_actions button:contains(Save)").toHaveClass("o_btn_loading");
+    expect(".o_hb_snippets_top_actions button:contains(Discard)").toHaveAttribute("disabled");
     deferred.resolve(true);
     await animationFrame();
-    expect(".o-snippets-top-actions").toHaveCount(0);
+    expect(".o_hb_snippets_top_actions").toHaveCount(0);
 });
 
 test("discard modified elements", async () => {
     setupSaveAndReloadIframe();
     const { getEditor, getEditableContent } = await setupWebsiteBuilder(exampleContent);
     await modifyText(getEditor(), getEditableContent());
-    await contains(".o-snippets-top-actions button[data-action='cancel']").click();
+    await contains(".o_hb_snippets_top_actions button[data-action='cancel']").click();
     await contains(".modal-content button.btn-primary").click();
     expect(":iframe #wrap").not.toHaveClass("o_dirty");
     expect(":iframe #wrap").not.toHaveClass("o_savable");
@@ -105,13 +106,13 @@ test("discard modified elements", async () => {
 });
 
 test("discard without any modifications", async () => {
-    patchWithCleanup(WebsiteBuilderClientAction.prototype, {
+    patch(WebsiteBuilderClientAction.prototype, {
         async closeEditor() {
             this.websiteContent().contentDocument.body.innerHTML = wrapExample;
         },
     });
     await setupWebsiteBuilder(exampleContent);
-    await contains(".o-snippets-top-actions button[data-action='cancel']").click();
+    await contains(".o_hb_snippets_top_actions button[data-action='cancel']").click();
     expect(":iframe #wrap").not.toHaveClass("o_dirty");
     expect(":iframe #wrap").not.toHaveClass("o_savable");
     expect(":iframe #wrap .title:contains('Hello')").toHaveCount(1);
@@ -119,8 +120,8 @@ test("discard without any modifications", async () => {
 
 test("disable discard button when clicking on save", async () => {
     await setupWebsiteBuilder();
-    await click(".o-snippets-top-actions button[data-action='save']");
-    expect(".o-snippets-top-actions button[data-action='cancel']").toHaveAttribute("disabled", "");
+    await click(".o_hb_snippets_top_actions button[data-action='save']");
+    expect(".o_hb_snippets_top_actions button[data-action='cancel']").toHaveAttribute("disabled", "");
 });
 
 test("content is escaped twice", async () => {
@@ -138,7 +139,7 @@ test("content is escaped twice", async () => {
         );
         return true;
     });
-    await contains(".o-snippets-top-actions button:contains(Save)").click();
+    await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
 });
 
 test("content is not escaped twice inside data-oe-model nodes which are not ir.ui.view", async () => {
@@ -158,7 +159,7 @@ test("content is not escaped twice inside data-oe-model nodes which are not ir.u
         );
         return true;
     });
-    await contains(".o-snippets-top-actions button:contains(Save)").click();
+    await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
 });
 
 test("content is not escaped twice inside root data-oe-model node which is not ir.ui.view", async () => {
@@ -178,7 +179,7 @@ test("content is not escaped twice inside root data-oe-model node which is not i
         );
         return true;
     });
-    await contains(".o-snippets-top-actions button:contains(Save)").click();
+    await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
 });
 
 test("reload save with target, then discard and edit again should not reselect the target", async () => {
@@ -215,11 +216,11 @@ test("reload save with target, then discard and edit again should not reselect t
     // nothing to save anything and the reload (mocked in `setupWebsiteBuilder`)
     // resets to initial content
     expect(":iframe .test-option").not.toHaveAttribute("data-applied");
-    expect(".o-website-builder_sidebar button[data-name=customize]").toHaveClass("active");
+    expect(".o_website_builder_sidebar button[data-name=customize]").toHaveClass("active");
 
-    await contains(".o-snippets-top-actions button[data-action='cancel']").click();
+    await contains(".o_hb_snippets_top_actions button[data-action='cancel']").click();
     await contains(".o_edit_website_container button").click();
-    expect(".o-website-builder_sidebar button[data-name=blocks]").toHaveClass("active");
+    expect(".o_website_builder_sidebar button[data-name=blocks]").toHaveClass("active");
 });
 
 test("reload should reopen the builder with the reloadable target, and the same unfolded groups", async () => {
@@ -250,13 +251,13 @@ test("reload should reopen the builder with the reloadable target, and the same 
         delayReload: async () => await deferred.promise,
     });
     await contains(":iframe .test-option").click();
-    expect(".options-container-header:has(i[data-icon='arrow_right'])").toHaveCount(1);
-    expect(".options-container-header:has(i[data-icon='arrow_drop_down'])").toHaveCount(1);
+    expect(".o_hb_options_container_header:has(i[data-icon='arrow_right'])").toHaveCount(1);
+    expect(".o_hb_options_container_header:has(i[data-icon='arrow_drop_down'])").toHaveCount(1);
     await unfoldAllOptionsGroups();
     await contains("[data-action-id=testAction]").click();
     expect(":iframe .test-option").toHaveAttribute("data-applied");
-    expect(".options-container-header:has(i[data-icon='arrow_right'])").toHaveCount(0);
-    expect(".options-container-header:has(i[data-icon='arrow_drop_down'])").toHaveCount(2);
+    expect(".o_hb_options_container_header:has(i[data-icon='arrow_right'])").toHaveCount(0);
+    expect(".o_hb_options_container_header:has(i[data-icon='arrow_drop_down'])").toHaveCount(2);
     deferred.resolve();
     expect.verifySteps(["save"]);
     await animationFrame();
@@ -266,8 +267,8 @@ test("reload should reopen the builder with the reloadable target, and the same 
     // resets to initial content
     expect(":iframe .test-option").not.toHaveAttribute("data-applied");
 
-    expect(".options-container-header:has(i[data-icon='arrow_right'])").toHaveCount(0);
-    expect(".options-container-header:has(i[data-icon='arrow_drop_down'])").toHaveCount(2);
+    expect(".o_hb_options_container_header:has(i[data-icon='arrow_right'])").toHaveCount(0);
+    expect(".o_hb_options_container_header:has(i[data-icon='arrow_drop_down'])").toHaveCount(2);
 });
 
 test("preview shouldn't let o_dirty", async () => {
@@ -283,13 +284,12 @@ test("preview shouldn't let o_dirty", async () => {
     class TestPlugin extends Plugin {
         static id = "TestPlugin";
         resources = {
-            normalize_processors: (root) => {
-                const el = root.querySelector(".test-option");
+            on_history_commit_restored_handlers: () => {
+                const el = this.editable.querySelector(".test-option");
                 if (editorIsStart && el.dataset.applied !== "true") {
                     // apply a mutation when we remove the preview
                     el.classList.add("test");
                 }
-                return root;
             },
         };
     }
@@ -326,7 +326,7 @@ test("Drag and drop from sidebar should only mark the concerned elements as dirt
 
     // Dragging in outer view then in inner view should only apply dirty on the
     // inner one.
-    let dragUtils = await contains(".o-snippets-menu #snippet_content .o_snippet_thumbnail").drag();
+    let dragUtils = await contains(".o_hb_snippets_menu #snippet_content .o_snippet_thumbnail").drag();
     expect(":iframe .oe_drop_zone").toHaveCount(4);
     await dragUtils.moveTo(":iframe .s_dummy_snippet_1 .oe_drop_zone");
     await dragUtils.moveTo(":iframe .s_dummy_snippet_2 .oe_drop_zone");
@@ -337,12 +337,12 @@ test("Drag and drop from sidebar should only mark the concerned elements as dirt
     expect(":iframe #wrap").not.toHaveClass("o_dirty");
     expect(":iframe .o_dirty").toHaveCount(1);
     // Undo
-    await contains(".o-website-builder_sidebar [data-icon='undo']").click();
+    await contains(".o_website_builder_sidebar [data-icon='undo']").click();
     expect(":iframe .o_dirty").toHaveCount(0);
 
     // Dragging in inner view then in outer view should only apply dirty on the
     // outer one.
-    dragUtils = await contains(".o-snippets-menu #snippet_content .o_snippet_thumbnail").drag();
+    dragUtils = await contains(".o_hb_snippets_menu #snippet_content .o_snippet_thumbnail").drag();
     expect(":iframe .oe_drop_zone").toHaveCount(4);
     await dragUtils.moveTo(":iframe .s_dummy_snippet_2 .oe_drop_zone");
     await dragUtils.moveTo(":iframe .s_dummy_snippet_1 .oe_drop_zone");
@@ -353,12 +353,12 @@ test("Drag and drop from sidebar should only mark the concerned elements as dirt
     expect(":iframe #wrap").toHaveClass("o_dirty");
     expect(":iframe .o_dirty").toHaveCount(1);
     // Undo
-    await contains(".o-website-builder_sidebar [data-icon='undo']").click();
+    await contains(".o_website_builder_sidebar [data-icon='undo']").click();
     expect(":iframe .o_dirty").toHaveCount(0);
 
     // Dragging over the views then dropping in the sidebar to cancel should not
     // apply dirty at all.
-    dragUtils = await contains(".o-snippets-menu #snippet_content .o_snippet_thumbnail").drag();
+    dragUtils = await contains(".o_hb_snippets_menu #snippet_content .o_snippet_thumbnail").drag();
     expect(":iframe .oe_drop_zone").toHaveCount(4);
     await dragUtils.moveTo(":iframe .s_dummy_snippet_1 .oe_drop_zone");
     await dragUtils.moveTo(":iframe .s_dummy_snippet_2 .oe_drop_zone");
@@ -401,7 +401,7 @@ test("Drag and drop from the page should only mark the concerned elements as dir
     await dragUtils.moveTo(":iframe .s_dummy_snippet_1 .oe_drop_zone:nth-child(3)");
     await dragUtils.drop(getDragMoveHelper());
     await waitForEndOfOperation();
-    expect(".o-website-builder_sidebar [data-icon='undo']").toHaveAttribute("disabled");
+    expect(".o_website_builder_sidebar [data-icon='undo']").toHaveAttribute("disabled");
     expect(":iframe .o_dirty").toHaveCount(0);
 
     // Dragging across views and dropping in the original one should only apply
@@ -419,7 +419,7 @@ test("Drag and drop from the page should only mark the concerned elements as dir
     expect(":iframe .view_2.o_savable").not.toHaveClass("o_dirty");
     expect(":iframe .o_dirty").toHaveCount(1);
     // Undo
-    await contains(".o-website-builder_sidebar [data-icon='undo']").click();
+    await contains(".o_website_builder_sidebar [data-icon='undo']").click();
     expect(":iframe .o_dirty").toHaveCount(0);
 
     // Dragging across views and dropping in another one should only apply dirty
@@ -436,22 +436,49 @@ test("Drag and drop from the page should only mark the concerned elements as dir
     expect(":iframe .view_2.o_savable").toHaveClass("o_dirty");
     expect(":iframe .o_dirty").toHaveCount(2);
     // Undo
-    await contains(".o-website-builder_sidebar [data-icon='undo']").click();
+    await contains(".o_website_builder_sidebar [data-icon='undo']").click();
     expect(":iframe .o_dirty").toHaveCount(0);
 });
 
-test("empty links with o_translate_inline are removed on save", async () => {
+test("empty links are removed on save", async () => {
     setupSaveAndReloadIframe();
-    await setupWebsiteBuilder(
-        `<section><a href="http://test.test" class="o_translate_inline">x</a></section>`
-    );
+    await setupWebsiteBuilder(`<section><a href="http://test.test">x</a></section>`);
     const link = queryOne(":iframe a");
     link.replaceChildren("");
     expect(":iframe a").toHaveCount(1);
     expect(":iframe a").toHaveText("");
-    await contains(".o-snippets-top-actions button:contains(Save)").click();
+    await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
     await animationFrame();
     expect(":iframe a").toHaveCount(0);
+});
+
+test("Embed Code comments are kept in its template", async () => {
+    const resultSave = setupSaveAndReloadIframe();
+    await setupWebsiteBuilder(`
+        <section class="s_embed_code" data-snippet="s_embed_code" data-name="Embed Code">
+            <template class="s_embed_code_saved"><!--saved--><div>x</div></template>
+            <div class="s_embed_code_embedded container o_not_editable"><div>x</div></div>
+        </section>
+    `);
+    patch(getService("dialog"), {
+        add(_, { confirm }, { onClose }) {
+            confirm("<!--saved--><div>x<!--new--></div>");
+            onClose();
+        },
+    });
+    await contains(":iframe .s_embed_code").click();
+    await contains("[data-action-id='editCode']").click();
+
+    await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
+    const savedEl = document.createElement("div");
+    savedEl.innerHTML = resultSave[0];
+    expect(savedEl.querySelector("template").innerHTML).toBe(
+        `<o-comment data-comment="saved"></o-comment>` +
+            `<div>x<o-comment data-comment="new"></o-comment></div>`
+    );
+    expect(savedEl.querySelector(".s_embed_code_embedded").innerHTML).toBe(
+        "<div>x<!--new--></div>"
+    );
 });
 
 function setupSaveAndReloadIframe() {
@@ -460,7 +487,7 @@ function setupSaveAndReloadIframe() {
         resultSave.push(args[1]);
         return true;
     });
-    patchWithCleanup(WebsiteBuilderClientAction.prototype, {
+    patch(WebsiteBuilderClientAction.prototype, {
         async closeEditor() {
             this.websiteContent().contentDocument.body.innerHTML = resultSave.at(-1) || wrapExample;
         },
@@ -471,7 +498,6 @@ function setupSaveAndReloadIframe() {
 test("'Switch Theme' after a mutation should only ask one confirmation", async () => {
     class MockSwitchThemeAction extends Component {
         static template = xml`<div class="mock-switch-theme"></div>`;
-        props = useProps();
     }
     defineActions([
         {
@@ -485,9 +511,9 @@ test("'Switch Theme' after a mutation should only ask one confirmation", async (
     setupSaveAndReloadIframe();
     const { getEditor, getEditableContent } = await setupWebsiteBuilder(exampleContent);
     await modifyText(getEditor(), getEditableContent());
-    await contains(`.o-snippets-tabs button[data-name="theme"]`).click();
+    await contains(`.o_hb_snippets_tabs button[data-name="theme"]`).click();
     await contains(`.o_theme_tab button[data-action-id="switchTheme"]`).click();
-    expect(".modal main").toHaveText(/Changing theme/);
+    expect(".modal main").toHaveText(/Changing the theme/);
     await contains(`.modal button:contains(Ok)`).click();
     expect(".modal").toHaveCount(0, {
         message: "There should not be the modal telling changes will be lost",
@@ -514,15 +540,15 @@ describe("Add Language", () => {
 
     test("should hide the sidebar, and should return to editor if cancelled", async () => {
         await setupWebsiteBuilder();
-        await contains(`.o-snippets-tabs button[data-name="theme"]`).click();
+        await contains(`.o_hb_snippets_tabs button[data-name="theme"]`).click();
         await contains(`.o_theme_tab button[data-action-id="addLanguage"]`).click();
         expect(".modal main").toHaveText(/Adding a language/);
         await contains(`.modal button:contains(Ok)`).click();
         expect(".modal").not.toHaveText(/Adding a language/); // The modal mocking the add lang action
-        expect(".o-website-builder_sidebar").not.toBeVisible();
+        expect(".o_website_builder_sidebar").not.toBeVisible();
         expect("button[data-action=save]").not.toBeEnabled();
         await contains(".o_form_button_cancel").click();
-        expect(".o-website-builder_sidebar").toBeVisible();
+        expect(".o_website_builder_sidebar").toBeVisible();
         expect("button[data-action=save]").toBeEnabled();
     });
 
@@ -541,22 +567,22 @@ describe("Add Language", () => {
             }
         );
         await setupWebsiteBuilder();
-        await contains(`.o-snippets-tabs button[data-name="theme"]`).click();
+        await contains(`.o_hb_snippets_tabs button[data-name="theme"]`).click();
         await contains(`.o_theme_tab button[data-action-id="addLanguage"]`).click();
         expect(".modal main").toHaveText(/Adding a language/);
         await contains(`.modal button:contains(Ok)`).click();
-        expect(".o-website-builder_sidebar").not.toBeVisible();
+        expect(".o_website_builder_sidebar").not.toBeVisible();
         expect("button[data-action=save]").not.toBeEnabled();
         deferSave.resolve();
         await expect.waitForErrors(["save fails for the test"]);
         await waitFor(".o_builder_sidebar_open");
-        expect(".o-website-builder_sidebar").toBeVisible();
+        expect(".o_website_builder_sidebar").toBeVisible();
         expect("button[data-action=save]").toBeEnabled();
     });
 });
 
 test("attempt to prevent closing window with unsaved changes", async () => {
-    patchWithCleanup(WebsiteBuilder.prototype, {
+    patch(WebsiteBuilder.prototype, {
         setup() {
             expect.step("setup WebsiteBuilder - start");
             super.setup();
@@ -575,7 +601,7 @@ test("attempt to prevent closing window with unsaved changes", async () => {
     });
     function dispatchBeforeUnloadEvent(tag) {
         const event = new Event("beforeunload", { cancelable: true });
-        patchWithCleanup(event, {
+        patch(event, {
             preventDefault() {
                 expect.step(`preventDefault ${tag}`);
                 super.preventDefault();
@@ -667,7 +693,7 @@ test("Validation errors are caught on save", async () => {
     const el = queryOne(":iframe .test-target");
     setSelection({ anchorNode: el.childNodes[0], anchorOffset: 1 });
     await insertText(getEditor(), "x");
-    await contains(".o-snippets-top-actions button:contains(Save)").click();
+    await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
     expect(
         ".o_notification_manager .o_notification_content:contains('One or more fields were not valid.')"
     ).toHaveCount(1);
@@ -689,7 +715,7 @@ test("Errors different than validation errors are not caught on save", async () 
     const el = queryOne(":iframe .test-target");
     setSelection({ anchorNode: el.childNodes[0], anchorOffset: 1 });
     await insertText(getEditor(), "x");
-    await contains(".o-snippets-top-actions button:contains(Save)").click();
+    await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
     expect.verifyErrors(["RPC_ERROR: Not A Validation Error"]);
 });
 

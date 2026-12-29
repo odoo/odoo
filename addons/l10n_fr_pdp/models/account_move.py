@@ -7,15 +7,17 @@ from markupsafe import Markup
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import frozendict, html2plaintext
+from odoo.tools.misc import formatLang
 
 from odoo.addons.l10n_fr_pdp.models.account_edi_proxy_user import STATUS_TO_PROCESS_CONDITION_CODE_PDP
-from odoo.addons.l10n_fr_pdp.models.account_edi_xml_ubl_21_fr import PDP_CUSTOMIZATION_ID, CPRO_CUSTOMIZATION_ID
+from odoo.addons.l10n_fr_pdp.models.account_edi_xml_ubl_21_fr import CPRO_CUSTOMIZATION_ID, EN16931_CUSTOMIZATION_ID
 from odoo.addons.l10n_fr_pdp.models.account_peppol_response import NEW_STATUSES
 from odoo.addons.l10n_fr_pdp.models.pdp_flow import FLOW_OPEN_STATES_SELECTION, FLOW_SENT_STATES, FLOW_SENT_STATES_SELECTION
 from odoo.addons.l10n_fr_pdp.utils import drom_com_territories
 
 PAID_CODES = frozenset({'ESC', 'RAB', 'REM', 'MPA', 'MEN'})
 G1_05_RE = re.compile(r'^(?! )(?!.*  )[A-Za-z0-9+\-_/ ]{1,20}(?<! )$')  # can't start with space, can't have 2 consecutive spaces, max 20 chars, allowed chars are alphanumeric, space, -, _, /, can't end with space
+VALID_PDP_TAX_RATES = {0, 0.9, 1.05, 1.75, 2.1, 5.5, 7, 8.5, 9.2, 9.6, 10, 13, 19.6, 20, 20.6}
 PDP_TRACKED_FIELDS = {
     'l10n_fr_pdp_last_flow_id',
     'l10n_fr_pdp_status',
@@ -68,7 +70,7 @@ class AccountMove(models.Model):
     pdp_uses_pdp = fields.Boolean(compute='_compute_pdp_uses_pdp')
     l10n_fr_pdp_sent_in_flow_ids = fields.Many2many(
         comodel_name='l10n.fr.pdp.reports.flow',
-        string="Sent in PDP Flows",
+        string="Sent in French E-Reporting Flows",
         relation='sent_account_move__pdp_flow',
         column1='move_id',
         column2='flow_id',
@@ -76,7 +78,7 @@ class AccountMove(models.Model):
     )
     l10n_fr_pdp_last_flow_id = fields.Many2one(
         comodel_name='l10n.fr.pdp.reports.flow',
-        string="Last PDP Flow",
+        string="Last French E-Reporting Flow",
         compute='_compute_l10n_fr_pdp_last_flow_id',
         store=True,
         copy=False,
@@ -120,10 +122,28 @@ class AccountMove(models.Model):
         copy=False,
     )
 
+    l10n_fr_pdp_late_payment_penalties_rate = fields.Float(
+        string="Late Payment Penalties Rate",
+        default=10.0,
+        digits=(16, 2),
+        copy=False,
+        readonly=True,
+        help="Late payment penalties rate that applied when the invoice was posted.",
+    )
+
+    @api.depends('pdp_is_sent')
+    def _compute_show_reset_to_draft_button(self):
+        # EXTEND 'account' to hide the reset to draft button for sent PDP invoices
+        super()._compute_show_reset_to_draft_button()
+        relevant_moves = self.filtered(
+            lambda move: move.pdp_is_sent and move.is_sale_document(include_receipts=True)
+        )
+        relevant_moves.show_reset_to_draft_button = False
+
     # TODO: remove in master
     @api.model
     def fields_get(self, allfields=None, attributes=None):
-        self.env['res.config.settings']._pdp_ensure_selection_value('account.move', 'peppol_move_state', 'completed')
+        self.env['res.config.settings']._pdp_ensure_selection_value('account.move', 'peppol_move_state', 'endorsed')
         return super().fields_get(allfields, attributes)
 
     @api.depends(
@@ -146,6 +166,8 @@ class AccountMove(models.Model):
             amount = 0
             if is_relevant:
                 amount = move._pdp_get_paid_amount() - already_sent
+                if move.currency_id.is_zero(amount):
+                    amount = 0
             move.pdp_lifecycle_residual = amount
 
     @api.depends('peppol_response_ids', 'peppol_response_ids.peppol_state')
@@ -169,7 +191,7 @@ class AccountMove(models.Model):
             move.pdp_can_send_response = (
                 bool(move.peppol_message_uuid)
                 and move.peppol_is_sent
-                and move.partner_id.with_company(move.company_id).l10n_fr_is_pdp
+                and move.partner_id.commercial_partner_id.with_company(move.company_id).l10n_fr_is_pdp
             )
 
     @api.depends('pdp_can_send_response')
@@ -192,22 +214,43 @@ class AccountMove(models.Model):
         for move in self:
             move.pdp_is_sent = move.peppol_is_sent and move.pdp_uses_pdp
 
-    def _pdp_get_paid_amount(self):
+    def _pdp_get_reconciled_amls(self):
         self.ensure_one()
         counterpart_move_type = 'out_invoice' if self.move_type == 'out_refund' else 'out_refund'
-        reconciled_amls = self._get_reconciled_amls().filtered(lambda l: l.move_id.move_type != counterpart_move_type)
+        return self._get_reconciled_amls().filtered(lambda l: l.move_id.move_type != counterpart_move_type)
+
+    def _pdp_get_payment_date(self):
+        reconciled_amls = self._pdp_get_reconciled_amls()
+        if not reconciled_amls:
+            return None
+        return max(aml.date for aml in reconciled_amls)
+
+    def _pdp_get_paid_amount(self):
+        reconciled_amls = self._pdp_get_reconciled_amls()
         return self.direction_sign * sum(reconciled_amls.mapped('balance'))
 
     def _pdp_get_paid_lifecycle_total_amount(self):
         self.ensure_one()
+        collected_amounts = self._pdp_get_paid_lifecycle_amounts()
+        return -self.direction_sign * sum(amount for _percent, amount in collected_amounts.items())
+
+    def _pdp_get_paid_lifecycle_amounts(self):
+        self.ensure_one()
         paid_responses = self.peppol_response_ids.filtered(
             lambda r: r.response_code == 'PD' and r.pdp_flow_number == '2' and r.pdp_ppf_state != 'error'
         )
-        payment_infos = [
-            payment_info for response in paid_responses for payment_info in (response.pdp_payment_info or [])
-            if payment_info.get('type_code') in PAID_CODES and payment_info.get('currency', '').upper() == 'EUR'
-        ]
-        return sum(float(info.get('amount', '0')) for info in payment_infos)
+        collected_amounts = {}
+        for response in paid_responses:
+            for payment_info in (response.pdp_payment_info or []):
+                percent_string = payment_info.get('tax_percent')
+                if percent_string and payment_info.get('type_code') in PAID_CODES and payment_info.get('currency', '').upper() == 'EUR':
+                    percent = float(percent_string)
+                    collected_amounts[percent] = float(collected_amounts.get(percent, 0)) + float(payment_info.get('amount', 0))
+        return collected_amounts
+
+    def _get_peppol_move_state_responses(self):
+        # EXTENDS account_peppol: only keep the regular Peppol responses, see `_pdp_get_response_status` for flow 2
+        return super()._get_peppol_move_state_responses().filtered(lambda r: not r.pdp_flow_number)
 
     def _pdp_get_response_status(self):
         """Return the PDP response status of the message"""
@@ -225,10 +268,10 @@ class AccountMove(models.Model):
 
     def _pdp_get_tax_extract_state(self):
         self.ensure_one()
-        if not self.peppol_message_uuid or not self.peppol_is_sent:
+        if not self.peppol_message_uuid or not self.pdp_is_sent:
             return False
         tax_extract_responses = self.peppol_response_ids.filtered(lambda l: l.pdp_flow_number == '1' and l.peppol_state == 'done')
-        if not tax_extract_responses:
+        if not tax_extract_responses and self.partner_id.commercial_partner_id.routing_scheme == '0225':
             return 'in_progress'
         states = set(tax_extract_responses.mapped('response_code'))
         if {'refused', 'RE'} & states:
@@ -262,7 +305,7 @@ class AccountMove(models.Model):
         payment_term = self.invoice_payment_term_id
         return {
             'PMT': self.env._("In the event of late payment, a flat-rate fee of €40 for collection costs will be charged (Articles L.441-10 and D.441-5 of the Code de commerce)."),
-            'PMD': self.env._("Late payment penalties at an annual rate of 10% are applied if the payment is made after the due date."),
+            'PMD': self._l10n_fr_pdp_get_late_payment_penalty_note(),
             'AAB': html2plaintext(payment_term.note) if payment_term.early_discount else self.env._("No discount for early payment."),
         }
 
@@ -270,14 +313,13 @@ class AccountMove(models.Model):
     def _get_ubl_cii_builder_from_xml_tree(self, tree):
         # Extends account_edi_ubl_cii
         customization_id = tree.findtext('{*}CustomizationID')
-        # Note: The CustomizationID alone is not enough because e.g. SuperPDP just sends `urn:cen.eu:en16931:2017`
-        #       but still expects the full French validation.
         if customization_id == CPRO_CUSTOMIZATION_ID:
             return self.env['account.edi.xml.ubl_21_fr']
-        if customization_id == PDP_CUSTOMIZATION_ID:
-            receiver_endpoint_node = tree.find('./{*}AccountingCustomerParty/{*}Party/{*}EndpointID')
-            if receiver_endpoint_node is not None and receiver_endpoint_node.get('schemeID') == '0225':
-                return self.env['account.edi.xml.ubl_21_fr']
+        # Note: The CustomizationID alone is not enough because e.g. SuperPDP just sends `urn:cen.eu:en16931:2017`
+        #       but still expects the full French validation.
+        company = self.company_id or self.env.company
+        if customization_id == EN16931_CUSTOMIZATION_ID and company._get_peppol_proxy_type() == 'pdp':
+            return self.env['account.edi.xml.ubl_21_fr']
         return super()._get_ubl_cii_builder_from_xml_tree(tree)
 
     def action_pdp_open_response_wizard(self, **wizard_kwargs):
@@ -299,7 +341,61 @@ class AccountMove(models.Model):
         pdp_moves._compute_l10n_fr_pdp_status()
         for company, moves in self.filtered('pdp_can_send_response').grouped('company_id').items():
             company.account_peppol_edi_user._pdp_send_response(moves, 'AP')
+        res._l10n_fr_pdp_set_late_payment_penalties_rate()
         return res
+
+    def _l10n_fr_pdp_is_late_payment_penalties_applicable(self):
+        self.ensure_one()
+        return (
+            self.state == 'posted'
+            and self.is_sale_document(include_receipts=False)
+            and self.company_id.l10n_fr_pdp_late_payment_penalties_applicable
+        )
+
+    def _l10n_fr_pdp_set_late_payment_penalties_rate(self):
+        moves_by_company_and_period = {}
+        periods_by_company = {}
+        for move in self:
+            if not move._l10n_fr_pdp_is_late_payment_penalties_applicable():
+                continue
+            period_start = move.company_id._l10n_fr_pdp_get_semester_start(move.invoice_date)
+            key = (move.company_id, period_start)
+            moves_by_company_and_period.setdefault(key, self.env['account.move'])
+            moves_by_company_and_period[key] |= move
+            periods_by_company.setdefault(move.company_id, set()).add(period_start)
+
+        rates_by_company = {
+            company: company._l10n_fr_pdp_get_late_payment_penalties_rates(period_starts)
+            for company, period_starts in periods_by_company.items()
+        }
+
+        for (company, period_start), moves in moves_by_company_and_period.items():
+            rate = rates_by_company[company].get(period_start)
+            if rate is None:
+                rate = company.l10n_fr_pdp_manual_late_payment_penalties_rate
+                moves.l10n_fr_pdp_late_payment_penalties_rate = rate
+                formatted_rate = formatLang(self.env, rate, digits=0 if rate.is_integer() else 2)
+                warning = self.env._(
+                    "The late payment penalty rate could not be updated. "
+                    "The current rate of %(rate)s%% was used. If necessary, reset "
+                    "the invoice to draft and adjust the rate manually in the Accounting "
+                    "settings, or contact Odoo Support.",
+                    rate=formatted_rate,
+                )
+                for move in moves:
+                    move._message_log(body=warning)
+            else:
+                moves.l10n_fr_pdp_late_payment_penalties_rate = rate
+
+    def _l10n_fr_pdp_get_late_payment_penalty_note(self):
+        self.ensure_one()
+        rate = self.l10n_fr_pdp_late_payment_penalties_rate
+        formatted_rate = formatLang(self.env, rate, digits=0 if rate.is_integer() else 2)
+        return self.env._(
+            "Late payment penalties at an annual rate of %(rate)s%% are applied "
+            "if the payment is made after the due date.",
+            rate=formatted_rate,
+        )
 
     def _track_execute(self, track_init_values, trackings, track_records=None):
         filtered_trackings = {}
@@ -354,7 +450,9 @@ class AccountMove(models.Model):
                 + Markup('</span><ul>') + error_lines + Markup('</ul></li>')
             )
         body += Markup('</ul>')
-        self._message_log(body=body)
+        # Avoid logging a message with a "random" user
+        author_id = self.env.ref('base.partner_root').id if self.env.user.share else None
+        self._message_log(body=body, author_id=author_id)
 
     def button_cancel(self):
         res = super().button_cancel()
@@ -398,7 +496,10 @@ class AccountMove(models.Model):
                 order='id desc',
                 limit=1,
             )
-            if not last_flow or (last_flow.state in FLOW_SENT_STATES and not move.l10n_fr_pdp_sent_in_flow_ids):
+            if not last_flow or (
+                last_flow.state in FLOW_SENT_STATES
+                and any(not scope_move.l10n_fr_pdp_sent_in_flow_ids for scope_move in moves)
+            ):
                 last_flow = Flow._get_open_flow_and_create_if_needed(moves[0])
             moves.l10n_fr_pdp_last_flow_id = last_flow
 
@@ -463,7 +564,7 @@ class AccountMove(models.Model):
             tagret_move = matched[0] if matched else move
             if tagret_move._l10n_fr_pdp_is_purchase():
                 move.l10n_fr_pdp_flow_10_operation_type = 'purchase'
-            elif tagret_move._l10n_fr_pdp_is_sale():
+            elif tagret_move.is_sale_document(include_receipts=True):
                 move.l10n_fr_pdp_flow_10_operation_type = 'sale'
             else:
                 move.l10n_fr_pdp_flow_10_operation_type = None
@@ -474,30 +575,40 @@ class AccountMove(models.Model):
         'commercial_partner_id',
         'l10n_fr_pdp_flow_10_operation_type',
         'line_ids.matched_credit_ids.credit_move_id',
+        'line_ids.matched_credit_ids.credit_move_id.move_id.pdp_is_sent',
         'line_ids.matched_debit_ids.debit_move_id',
+        'line_ids.matched_debit_ids.debit_move_id.move_id.pdp_is_sent',
         'move_type',
+        'pdp_is_sent',
         'state',
     )
     def _compute_l10n_fr_pdp_flow_10_report_type(self):
         for move in self:
+            if move.state != 'draft' and move.pdp_is_sent:
+                if move.l10n_fr_pdp_sent_in_flow_ids and move.l10n_fr_pdp_flow_10_report_type:
+                    # The previous e-report must be rectified before clearing its scope.
+                    self.env['l10n.fr.pdp.reports.flow']._get_open_flow_and_create_if_needed(move)
+                move.l10n_fr_pdp_flow_10_report_type = None
+                continue
             if (
                 move.state == 'draft'
                 or not move.company_id.l10n_fr_f10_enable_reporting
                 or not move.company_id._pdp_get_flow_10_start_date()
                 or move.date < move.company_id._pdp_get_flow_10_start_date()
                 or not move._l10n_fr_pdp_get_transaction_type()  # is b2bi or b2c
+                or move._l10n_fr_pdp_is_exempt_from_reporting()
             ):
                 move.l10n_fr_pdp_flow_10_report_type = None
                 continue
             is_purchase = move._l10n_fr_pdp_is_purchase()
-            is_sale = not is_purchase and move._l10n_fr_pdp_is_sale()
+            is_sale = not is_purchase and move.is_sale_document(include_receipts=True)
             if is_purchase or is_sale:
                 move.l10n_fr_pdp_flow_10_report_type = 'transaction'
             elif move.move_type == 'entry':
                 if move._l10n_fr_pdp_get_matched_transactions():
                     move.l10n_fr_pdp_flow_10_report_type = 'payment'
                 else:
-                    if move.l10n_fr_pdp_sent_in_flow_ids:
+                    if move.l10n_fr_pdp_sent_in_flow_ids and move.l10n_fr_pdp_flow_10_report_type:
                         # payment was sent but is not linked to an invoice anymore, must create rectificative flow
                         self.env['l10n.fr.pdp.reports.flow']._get_open_flow_and_create_if_needed(move)
                     move.l10n_fr_pdp_flow_10_report_type = None
@@ -524,19 +635,31 @@ class AccountMove(models.Model):
             return
 
         return self._get_reconciled_amls().move_id.filtered(
-            lambda move: move.l10n_fr_pdp_flow_10_report_type == 'transaction' and (
+            lambda move: not move.pdp_is_sent and move.l10n_fr_pdp_flow_10_report_type == 'transaction' and (
                 move._is_downpayment()
                 or any(tax.tax_exigibility == 'on_payment' for tax in move.invoice_line_ids.tax_ids)
             )
         )
 
-    def _l10n_fr_pdp_is_sale(self):
-        self.ensure_one()
-        return self.is_sale_document(include_receipts=True)
-
     def _l10n_fr_pdp_is_purchase(self):
         self.ensure_one()
         return self.is_purchase_document(include_receipts=False)  # Purchase receipts are not in Flow10 scope as they do not have VAT to report.
+
+    def _l10n_fr_pdp_is_exempt_from_reporting(self):
+        # CGI art. 290 I: operations exempt under art. 261 to 261 E are not reported.
+        self.ensure_one()
+        lines = self.invoice_line_ids.filtered(lambda line: line.display_type == 'product')
+        return bool(lines) and all(
+            line.tax_ids and all(
+                tax.country_code == 'FR'
+                and tax.ubl_cii_tax_category_code == 'E'
+                and (tax.ubl_cii_tax_exemption_reason_code or '').startswith(
+                    ('VATEX-FR-CGI261', 'VATEX-EU-132', 'VATEX-EU-135')
+                )
+                for tax in line.tax_ids.flatten_taxes_hierarchy()
+            )
+            for line in lines
+        )
 
     def _get_l10n_fr_pdp_errors(self, lazy=False):
         """Return the list of validation errors for this move in the context of PDP reporting."""
@@ -545,11 +668,28 @@ class AccountMove(models.Model):
             return []
 
         def check():
+            if not self.company_id.partner_id._l10n_fr_pdp_get_siren():
+                yield self.env._("The company SIREN is missing or invalid.")
+
             if transaction_type == 'b2bi':
+                partner_identifier = self.commercial_partner_id._l10n_fr_pdp_get_flow_10_identifier()[1]
+                if not partner_identifier:
+                    if self.commercial_partner_id.country_id in self.env.ref('base.europe').country_ids:
+                        yield self.env._("The partner VAT number is required for EU e-reporting.")
+                    else:
+                        yield self.env._("The partner identifier required for Flow 10 is missing.")
                 try:
                     self.commercial_partner_id._check_vat()
                 except ValidationError:
                     yield self.env._("Invalid partner VAT (%(vat)s).", vat=self.commercial_partner_id.vat)
+                # G2.19 limits Flow 10 VAT identifiers to 18 characters.
+                for partner in (self.company_id.partner_id, self.commercial_partner_id):
+                    if len(partner.vat or '') > 18:
+                        yield self.env._(
+                            "VAT number for %s must not exceed 18 characters.",
+                            partner.display_name,
+                        )
+                yield from self._l10n_fr_pdp_get_missing_exemption_code_errors()
 
             for move in (self + self._l10n_fr_pdp_get_referenced_documents()):
                 if not move or move.move_type == 'entry':
@@ -557,15 +697,43 @@ class AccountMove(models.Model):
                 ref_move = self.env._(" in referenced move %s", move.name) if move != self else ""
                 if not move.name or not G1_05_RE.match(move.name):
                     yield self.env._("Move name is not valid%s.", ref_move)
+                for tax in move.invoice_line_ids.tax_ids.flatten_taxes_hierarchy():
+                    if tax.amount_type == 'fixed' and tax.amount >= 0 and not tax.price_include:
+                        continue  # An additional fixed charge is an amount, not a VAT percentage.
+                    is_valid_foreign_rate = (
+                        tax.amount_type == 'percent'
+                        and 0 <= tax.amount <= 100
+                        and (
+                            tax._l10n_fr_pdp_is_oss()
+                            or move._l10n_fr_pdp_uses_foreign_vat()
+                        )
+                    )
+                    # Reject other fixed taxes even if their amount matches an allowed VAT rate.
+                    if tax.amount_type == 'fixed' or (tax.amount not in VALID_PDP_TAX_RATES and not is_valid_foreign_rate):
+                        yield self.env._(
+                            "Tax %(tax)s is not supported by French e-reporting%(ref_move)s.",
+                            tax=tax.display_name,
+                            ref_move=ref_move,
+                        )
                 if transaction_type == 'b2bi':
+                    partner_country_code = move.commercial_partner_id.country_id.code
+                    if not partner_country_code or len(partner_country_code) != 2 or not partner_country_code.isalpha():
+                        yield self.env._("Partner country code must contain two letters%s.", ref_move)
+
                     if not move.partner_shipping_id.street:
                         yield self.env._("Missing address street (line 1)%s.", ref_move)
                     if not move.partner_shipping_id.city:
                         yield self.env._("Missing address city%s.", ref_move)
                     if not move.partner_shipping_id.zip:
                         yield self.env._("Missing address zip code%s.", ref_move)
+                    elif len(move.partner_shipping_id.zip) > 10:
+                        yield self.env._("Address zip code must not exceed 10 characters%s.", ref_move)
                     if not move.partner_shipping_id.country_id:
                         yield self.env._("Missing address country%s.", ref_move)
+                    else:
+                        country_code = move.partner_shipping_id.country_id.code
+                        if not country_code or len(country_code) != 2 or not country_code.isalpha():
+                            yield self.env._("Address country code must contain two letters%s.", ref_move)
 
         transaction_type = self._l10n_fr_pdp_get_transaction_type()
         if lazy:
@@ -573,12 +741,46 @@ class AccountMove(models.Model):
             return [error] if error else []
         return list(check())
 
+    def _l10n_fr_pdp_get_missing_exemption_code_errors(self):
+        """G1.40: a VAT breakdown reported as exempt (E) requires an exemption reason code."""
+        self.ensure_one()
+        if self._l10n_fr_pdp_uses_foreign_vat():
+            return  # Reported with category S, see _get_tax_summary().
+        builder = self.env['pdp.flow.10.xml.builder']
+        seller, buyer = builder._get_move_seller_and_buyer(self)
+        product_lines = self.invoice_line_ids.filtered(lambda line: line.display_type == 'product')
+        vat_taxes = product_lines.tax_ids.flatten_taxes_hierarchy().filtered(lambda tax: tax.amount_type != 'fixed')
+        for tax in vat_taxes:
+            tax_code, exemption_code, _exemption_reason = builder._get_tax_codes_and_exemption(buyer, seller, tax)
+            if tax_code == 'E' and not exemption_code:
+                yield self.env._(
+                    "Tax %s is reported as exempt in French e-reporting and requires a Tax Exemption Reason Code.",
+                    tax.display_name,
+                )
+        # Lines without any tax have their own VAT breakdown, see _get_tax_summary().
+        if any(not line.tax_ids for line in product_lines):
+            tax_code, exemption_code, _exemption_reason = builder._get_tax_codes_and_exemption(buyer, seller, False)
+            if tax_code == 'E' and not exemption_code:
+                yield self.env._(
+                    "Lines without tax are reported as exempt in French e-reporting: "
+                    "set a tax with a Tax Exemption Reason Code on them.",
+                )
+
     def _l10n_fr_pdp_get_referenced_documents(self):
         self.ensure_one()
         referenced = self.reversed_entry_id
         if 'debit_origin_id' in self._fields:
             referenced += self.debit_origin_id
         return referenced
+
+    def _l10n_fr_pdp_uses_foreign_vat(self):
+        """Return whether this move uses the company's foreign tax registration."""
+        self.ensure_one()
+        return (
+            self.is_sale_document(include_receipts=True)
+            and bool(self.fiscal_position_id.foreign_vat)
+            and self.tax_country_id != self.company_id.account_fiscal_country_id
+        )
 
     def _l10n_fr_pdp_get_transaction_type(self):
         """Classify invoice for PDP reporting: b2c, b2bi, or False (domestic B2B)."""
@@ -626,7 +828,7 @@ class AccountMove(models.Model):
     def _need_ubl_cii_xml(self, invoice_edi_format):
         self.ensure_one()
         builder = self.partner_id.commercial_partner_id._get_edi_builder(invoice_edi_format)
-        if 'email' not in self.env.context.get('sending_method', []) or not invoice_edi_format or not builder:
+        if 'email' not in self.env.context.get('sending_method', []) or invoice_edi_format != 'ubl_21_fr' or builder is None:
             return super()._need_ubl_cii_xml(invoice_edi_format)
 
         _xml_content, errors = builder._export_invoice(self)
@@ -636,13 +838,36 @@ class AccountMove(models.Model):
 
     def button_draft(self):
         for move in self:
-            if move.l10n_fr_pdp_sent_in_flow_ids and move.state == 'posted':
+            # Keep the sent moves of a rejected flow so it can be corrected and resent.
+            if (
+                move.l10n_fr_pdp_sent_in_flow_ids
+                and move.state == 'posted'
+                and move.l10n_fr_pdp_last_flow_id.state != 'error'
+            ):
+                # Ensure the RE flow exists for the move period. This must happen before clearing
+                # l10n_fr_pdp_sent_in_flow_ids: a move that left the Flow 10 scope gets its RE scope
+                # from the last flow it was sent in.
+                self.env['l10n.fr.pdp.reports.flow']._get_open_flow_and_create_if_needed(move)
+                # A move out of the Flow 10 scope won't be part of the RE, even if posted again.
+                # Keep it in the sent moves of the previous flow, so the RE differs from it and
+                # its removal is transmitted.
+                if not move.l10n_fr_pdp_flow_10_report_type:
+                    continue
                 # When a flow is sent it compares the moves it sends vs the moves of the previous
                 # flow to avoid sending the data twice if it's strictly the same.
                 # Setting "l10n_fr_pdp_sent_in_flow_ids" to None will ensure the move is not already
                 # considered as sent in previous flow, and allow the current flow to be sent even if
                 # it's the only diffrence between the 2 flows.
                 move.l10n_fr_pdp_sent_in_flow_ids = False
-                # ensure RE flow exist for current move period (if move is never posted again)
-                self.env['l10n.fr.pdp.reports.flow']._get_open_flow_and_create_if_needed(move)
         return super().button_draft()
+
+    def _get_import_file_type(self, file_data):
+        """ Identify UBL files. """
+        # EXTENDS 'account'
+        if (tree := file_data['xml_tree']) is not None:
+            customization_id = tree.findtext('{*}CustomizationID')
+            if customization_id == CPRO_CUSTOMIZATION_ID:
+                return 'account.edi.xml.ubl_21_fr'
+            if self.env.company._get_peppol_proxy_type() == 'pdp' and customization_id == EN16931_CUSTOMIZATION_ID:
+                return 'account.edi.xml.ubl_21_fr'
+        return super()._get_import_file_type(file_data)

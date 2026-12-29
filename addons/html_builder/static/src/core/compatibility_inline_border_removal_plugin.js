@@ -2,6 +2,7 @@ import { Plugin } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 import { withSequence } from "@html_editor/utils/resource";
 import { CSS_SHORTHANDS } from "@html_builder/utils/utils_css";
+import { setStyle } from "@html_builder/core/core_builder_action_plugin";
 
 /**
  * Compatibility plugin to handle border-width and border-radius inline style
@@ -12,6 +13,7 @@ import { CSS_SHORTHANDS } from "@html_builder/utils/utils_css";
 
 const NEW_STYLES = ["--box-border-width", "--box-border-radius"];
 const OLD_STYLES = ["border-width", "border-radius"];
+const EXTRA_CLASSES = { "border-width": "border", "border-radius": "rounded" };
 
 export class CompatibilityInlineBorderRemovalPlugin extends Plugin {
     static id = "compatibilityInlineBorderRemoval";
@@ -21,6 +23,7 @@ export class CompatibilityInlineBorderRemovalPlugin extends Plugin {
             20,
             this.removeInlineBorderIfNecessary.bind(this)
         ),
+        on_will_apply_style_class_handlers: this.removeInlineBorderIfNecessary.bind(this),
     };
 
     // The border-width/radius calculation using --box-border-width/radius
@@ -31,11 +34,19 @@ export class CompatibilityInlineBorderRemovalPlugin extends Plugin {
         const newStyleBeingEdited = NEW_STYLES.find(
             (style) => styleName === style || CSS_SHORTHANDS[style].includes(styleName)
         );
+        const relatedOldStyle = newStyleBeingEdited?.replace("--box-", "");
         if (newStyleBeingEdited && OLD_STYLES.some((style) => editingElement.style[style])) {
-            // Remove all old inline styles related to border-width/radius as
+            // Replace all old inline styles related to border-width/radius as
             // the new CSS rules + variables rely on both being right, i.e. not
             // messed up by any inline style...
             for (const oldStyle of OLD_STYLES) {
+                // Convert non-edited legacy style to new CSS variable.
+                const inlineValue = editingElement.style.getPropertyValue(oldStyle);
+                if (inlineValue && oldStyle !== relatedOldStyle) {
+                    setStyle(editingElement, `--box-${oldStyle}`, inlineValue, {
+                        extraClass: EXTRA_CLASSES[oldStyle],
+                    });
+                }
                 // TODO even though the part about inner layers below is pure
                 // compatibility, this here should actually be done as the
                 // main feature: editing a CSS variable which controls an unique

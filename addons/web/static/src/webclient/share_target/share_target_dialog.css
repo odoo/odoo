@@ -1,0 +1,31 @@
+.o_share_target_dialog {
+    .o_share_target_preview img {
+        max-height: 40vh;
+        object-fit: contain;
+    }
+
+    /* Filter chips of the M3 style: outlined, the selected one filled with a check mark */
+    .o_share_target_app {
+        --btn-padding-x: calc(1.5 * var(--o-bs-spacer-2));
+        --btn-padding-y: calc(.5 * var(--o-bs-spacer-2));
+        --btn-border-radius: var(--o-bs-spacer-2);
+        --btn-color: var(--body-color);
+        --btn-border-color: var(--o-bs-border-color);
+        --btn-hover-color: var(--body-color);
+        --btn-hover-bg: color-mix(in srgb, var(--body-color) 8%, transparent);
+        --btn-hover-border-color: var(--o-bs-border-color);
+        --btn-active-color: var(--body-color);
+        --btn-active-bg: color-mix(in srgb, var(--o-action) 16%, transparent);
+        --btn-active-border-color: transparent;
+
+        font-weight: var(--o-bs-font-weight-normal);
+    }
+
+    /* As in the form views, the label takes the focus color of its field. */
+    /* Each field sits alone with its label in a child of the item. */
+    @media screen and (max-width: 767.98px), print and (max-width: 187.98mm) {
+        .o_share_target_item > :focus-within > .o_form_label {
+            color: var(--o-action);
+        }
+    }
+}

@@ -2,10 +2,13 @@ import {
     defineLivechatModels,
     loadDefaultEmbedConfig,
 } from "@im_livechat/../tests/livechat_test_helpers";
-import { SuggestionService } from "@mail/core/common/suggestion_service";
-import { click, contains, insertText, start } from "@mail/../tests/mail_test_helpers";
+import { click, contains, start } from "@mail/../tests/mail_test_helpers";
+import {
+    insertTextInComposer,
+    waitForComposerEditor,
+} from "@mail/../tests/mail_test_helpers_composer";
 import { describe, expect, test } from "@odoo/hoot";
-import { patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { waitForNone } from "@odoo/hoot-dom";
 
 describe.current.tags("desktop");
 defineLivechatModels();
@@ -15,14 +18,13 @@ test("Visitor cannot use @ mentions in livechat", async () => {
     await start({ authenticateAs: false, waitUntilSubscribe: false });
     await click(".o-livechat-LivechatButton");
     await contains(".o-mail-Message", { text: "Hello, how may I help you?" });
-    patchWithCleanup(SuggestionService.prototype, {
-        getSupportedDelimiters() {
-            const delimiters = super.getSupportedDelimiters(...arguments);
-            expect.step(delimiters.map((d) => d[0]).join(","));
-            return delimiters;
-        },
-    });
-    await insertText(".o-mail-Composer-input", "@");
-    await expect.waitForSteps(["::,:,/"]);
-    await contains(".o-mail-Composer-suggestion", { count: 0 });
+    const editor = await waitForComposerEditor(".o-mail-Composer");
+    expect(
+        editor.shared.suggestion
+            .getSources()
+            .map(({ delimiter }) => delimiter)
+            .sort()
+    ).toEqual(["/", "::"]);
+    await insertTextInComposer(".o-mail-Composer", "@");
+    await waitForNone(".o-mail-Composer-suggestion");
 });

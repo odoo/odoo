@@ -38,21 +38,21 @@ class TestPricelist(ProductVariantsCommon):
             'name': 'Sale pricelist',
             'item_ids': [
                 Command.create({
-                    'compute_price': 'formula',
+                    'compute_price': 'discount',
                     'base': 'list_price',  # based on public price
                     'price_discount': 10,
                     'product_id': cls.usb_adapter.id,
                     'applied_on': '0_product_variant',
                 }),
                 Command.create({
-                    'compute_price': 'formula',
+                    'compute_price': 'discount',
                     'base': 'list_price',  # based on public price
                     'price_surcharge': -0.5,
                     'product_id': cls.datacard.id,
                     'applied_on': '0_product_variant',
                 }),
                 Command.create({
-                    'compute_price': 'formula',
+                    'compute_price': 'discount',
                     'base': 'standard_price',  # based on cost
                     'price_markup': 99.99,
                     'applied_on': '3_global',
@@ -66,6 +66,43 @@ class TestPricelist(ProductVariantsCommon):
         # Enable pricelist feature
         cls.env.user.group_ids += cls.env.ref('product.group_product_pricelist')
         cls.uom_ton = cls.env.ref('uom.product_uom_ton')
+
+    def test_pricelist_item_ids_hides_archived_products(self):
+        archived_variant = self.env['product.product'].create({'name': 'Archived variant'})
+        archived_template = self.env['product.template'].create({'name': 'Archived template'})
+        pricelist = self.env['product.pricelist'].create({
+            'name': 'Visibility pricelist',
+            'item_ids': [
+                Command.create({'applied_on': '3_global', 'fixed_price': 1}),
+                Command.create({
+                    'applied_on': '0_product_variant',
+                    'product_id': self.usb_adapter.id,
+                    'fixed_price': 2,
+                }),
+                Command.create({
+                    'applied_on': '0_product_variant',
+                    'product_id': archived_variant.id,
+                    'fixed_price': 3,
+                }),
+                Command.create({
+                    'applied_on': '1_product',
+                    'product_tmpl_id': self.usb_adapter.product_tmpl_id.id,
+                    'fixed_price': 4,
+                }),
+                Command.create({
+                    'applied_on': '1_product',
+                    'product_tmpl_id': archived_template.id,
+                    'fixed_price': 5,
+                }),
+            ],
+        })
+        archived_variant.active = False
+        archived_template.active = False
+        pricelist.invalidate_recordset(['item_ids'])
+        self.assertEqual(
+            sorted(pricelist.item_ids.mapped('fixed_price')),
+            [1, 2, 4],
+        )
 
     def test_10_discount(self):
         # Make sure the price using a pricelist is the same than without after
@@ -118,7 +155,7 @@ class TestPricelist(ProductVariantsCommon):
         self.env['product.pricelist.item'].create({
             'pricelist_id': self.pricelist.id,
             'applied_on': '0_product_variant',
-            'compute_price': 'formula',
+            'compute_price': 'discount',
             'base': 'list_price',  # based on public price
             'min_quantity': 3,  # min = 3 tonnes
             'price_surcharge': -10,  # -10 EUR / tonne
@@ -215,7 +252,7 @@ class TestPricelist(ProductVariantsCommon):
 
     def test_pricelists_multi_comp_checks(self):
         first_company = self.env.company
-        second_company = self.env['res.company'].sudo().create({'name': 'Test Company'})
+        second_company = self.env.ref('base.test_company')
         self.env.user.company_ids += second_company
 
         shared_pricelist = self.env['product.pricelist'].create({
@@ -233,7 +270,7 @@ class TestPricelist(ProductVariantsCommon):
         with self.assertRaises(UserError):
             shared_pricelist.item_ids = [
                 Command.create({
-                    'compute_price': 'formula',
+                    'compute_price': 'discount',
                     'base': 'pricelist',
                     'base_pricelist_id': self.pricelist.id,
                 })
@@ -241,12 +278,12 @@ class TestPricelist(ProductVariantsCommon):
 
         self.pricelist.item_ids = [
             Command.create({
-                'compute_price': 'formula',
+                'compute_price': 'discount',
                 'base': 'pricelist',
                 'base_pricelist_id': shared_pricelist.id,
             }),
             Command.create({
-                'compute_price': 'formula',
+                'compute_price': 'discount',
                 'base': 'pricelist',
                 'base_pricelist_id': second_pricelist.id,
             })
@@ -276,24 +313,35 @@ class TestPricelist(ProductVariantsCommon):
         with Form(partner) as partner_form:
             self.assertEqual(partner_form.property_product_pricelist, self.sale_pricelist_id)
 
-    def test_pricelist_change_to_formula_and_back(self):
-        pricelist_2 = self.env['product.pricelist'].create({
+    def _create_pricelist_based_rule(self):
+        return self.env['product.pricelist'].create({
             'name': 'Sale pricelist 2',
             'item_ids': [
                 Command.create({
-                    'compute_price': 'percentage',
-                    'percent_price': 20,
+                    'compute_price': 'discount',
+                    'price_discount': 20,
                     'base': 'pricelist',
                     'base_pricelist_id': self.sale_pricelist_id.id,
                     'applied_on': '3_global',
                 }),
             ],
         })
+
+    def test_pricelist_change_to_fixed_and_back(self):
+        pricelist_2 = self._create_pricelist_based_rule()
         with Form(pricelist_2.item_ids) as item_form:
-            item_form.compute_price = 'formula'
-            item_form.compute_price = 'percentage'
-            item_form.percent_price = 20
+            item_form.compute_price = 'fixed'
+            item_form.compute_price = 'discount'
+            item_form.price_discount = 20
         self.assertFalse(pricelist_2.item_ids.base_pricelist_id.id)
+
+    def test_pricelist_change_between_discount_and_surcharge(self):
+        """The base pricelist is kept when switching between the two methods using it."""
+        pricelist_2 = self._create_pricelist_based_rule()
+        with Form(pricelist_2.item_ids) as item_form:
+            item_form.compute_price = 'markup'
+            item_form.price_markup = 20
+        self.assertEqual(pricelist_2.item_ids.base_pricelist_id, self.sale_pricelist_id)
 
     def test_sync_parent_pricelist(self):
         """Check that adding a parent to a partner updates the partner's pricelist."""
@@ -345,7 +393,7 @@ class TestPricelist(ProductVariantsCommon):
         def create_item_vals(pl_from, pl_to):
             return {
                 'pricelist_id': pl_from.id,
-                'compute_price': 'formula',
+                'compute_price': 'discount',
                 'base': 'pricelist',
                 'base_pricelist_id': pl_to.id,
                 'applied_on': '3_global',
@@ -721,3 +769,154 @@ class TestPricelist(ProductVariantsCommon):
         self.assertEqual(item.applied_on, "0_product_variant")
         self.assertEqual(item.product_id, sofa_1)
         self.assertEqual(item.product_tmpl_id, self.product_template_sofa)
+
+    def test_fixed_price_with_attribute_extra_price(self):
+        """A fixed pricelist price should still be topped up with the attribute
+        extra price of the selected variant, instead of ignoring it."""
+        self.product_sofa_red.product_template_attribute_value_ids.price_extra = 15
+
+        pricelist = self.env['product.pricelist'].create({
+            'name': "Fixed Price Pricelist",
+            'item_ids': [Command.create({
+                'applied_on': '1_product',
+                'product_tmpl_id': self.product_template_sofa.id,
+                'compute_price': 'fixed',
+                'fixed_price': 100,
+            })],
+        })
+
+        self.assertEqual(pricelist._get_product_price(self.product_sofa_red, 1.0), 115)
+        self.assertEqual(pricelist._get_product_price(self.product_sofa_blue, 1.0), 100)
+
+    def test_fixed_price_keeps_template_vs_variant_price_ratio(self):
+        self.product_template_sofa.list_price = 100
+        self.product_sofa_red.product_template_attribute_value_ids.price_extra = 15
+        self.product_sofa_red.lst_price = 120
+
+        pricelist = self.env['product.pricelist'].create({
+            'name': "Fixed Price Pricelist",
+            'item_ids': [Command.create({
+                'applied_on': '1_product',
+                'product_tmpl_id': self.product_template_sofa.id,
+                'compute_price': 'fixed',
+                'fixed_price': 100,
+            })],
+        })
+
+        self.assertEqual(pricelist._get_product_price(self.product_sofa_red, 1.0), 120)
+        self.assertEqual(pricelist._get_product_price(self.product_sofa_blue, 1.0), 100)
+
+        pricelist.item_ids = [Command.create({
+            'applied_on': '0_product_variant',
+            'product_tmpl_id': self.product_template_sofa.id,
+            'product_id': self.product_sofa_red.id,
+            'compute_price': 'fixed',
+            'fixed_price': 125,
+        })]
+
+        self.assertEqual(pricelist._get_product_price(self.product_sofa_red, 1.0), 125)
+        self.assertEqual(pricelist._get_product_price(self.product_sofa_blue, 1.0), 100)
+
+    def test_fixed_price_rule_conversion(self):
+        pricelist = self.env["product.pricelist"].create({
+            "name": "Fixed Price Pricelist",
+            "item_ids": [
+                Command.create({
+                    "applied_on": "1_product",
+                    "product_tmpl_id": self.product_template_sofa.id,
+                    "compute_price": "fixed",
+                    "fixed_price": 100,
+                })
+            ],
+        })
+        self.assertEqual(pricelist._get_product_price(self.product_sofa_blue, 1.0), 100)
+
+        rule = pricelist.item_ids
+        self.assertEqual(rule._compute_price(self.product_sofa_blue, 1.0, self.uom_unit), 100)
+
+        main_curr = pricelist.currency_id
+        other_curr = self._enable_currency("CHF")
+        other_curr.rate_ids = (
+            [Command.create({"rate": 10, "company_id": self.env.company.id})]
+        )
+        other_pricelist = self.env["product.pricelist"].create({
+            "name": "CHF PL",
+            "currency_id": other_curr.id,
+            "item_ids": [
+                Command.create({
+                    "applied_on": "1_product",
+                    "product_tmpl_id": self.product_template_sofa.id,
+                    "compute_price": "discount",
+                    # no discount
+                    "base": "pricelist",
+                    "base_pricelist_id": pricelist.id,
+                })
+            ],
+        })
+        expected_chf_price = main_curr._convert(
+            from_amount=100, to_currency=other_curr, round=False
+        )
+        self.assertNotEqual(expected_chf_price, 100, "if the rate is 0, the test is meaningless")
+
+        self.assertEqual(other_pricelist._get_product_price(self.product_sofa_blue, 1.0), expected_chf_price)
+
+        # Make sure that when called with a specific currency, `_compute_price` does convert the
+        # returned amount.
+        chf_price = rule._compute_price(
+            self.product_sofa_blue, 1.0, self.uom_unit, currency=other_curr
+        )
+        self.assertEqual(chf_price, expected_chf_price)
+
+    def test_discount_price_rule_conversion(self):
+        self.product_template_sofa.list_price = 100.0
+        pricelist = self.env["product.pricelist"].create({
+            "name": "Fixed Price Pricelist",
+            "item_ids": [
+                Command.create({
+                    "applied_on": "1_product",
+                    "product_tmpl_id": self.product_template_sofa.id,
+                    "compute_price": "discount",
+                    "price_discount": 5.5,
+                    "price_round": 1.0,
+                    "price_surcharge": 0.55,
+                })
+            ],
+        })
+        self.assertEqual(pricelist._get_product_price(self.product_sofa_blue, 1.0), 95.55)
+
+        rule = pricelist.item_ids
+        self.assertEqual(rule._compute_price(self.product_sofa_blue, 1.0, self.uom_unit), 95.55)
+
+        main_curr = pricelist.currency_id
+        other_curr = self._enable_currency("CHF")
+        other_curr.rate_ids = (
+            [Command.create({"rate": 10, "company_id": self.env.company.id})]
+        )
+
+        other_pricelist = self.env["product.pricelist"].create({
+            "name": "CHF PL",
+            "currency_id": other_curr.id,
+            "item_ids": [
+                Command.create({
+                    "applied_on": "1_product",
+                    "product_tmpl_id": self.product_template_sofa.id,
+                    "compute_price": "discount",
+                    # no discount
+                    "base": "pricelist",
+                    "base_pricelist_id": pricelist.id,
+                })
+            ],
+        })
+        expected_chf_price = main_curr._convert(
+            from_amount=95.55, to_currency=other_curr, round=False
+        )
+        self.assertNotEqual(expected_chf_price, 95.55, "if the rate is 0, the test is meaningless")
+
+        self.assertEqual(other_pricelist._get_product_price(self.product_sofa_blue, 1.0), expected_chf_price)
+
+        # Make sure that when called with a specific currency, `_compute_price` does convert the
+        # returned amount.
+        chf_price = rule._compute_price(
+            self.product_sofa_blue, 1.0, self.uom_unit, currency=other_curr
+        )
+        self.assertEqual(chf_price, expected_chf_price)

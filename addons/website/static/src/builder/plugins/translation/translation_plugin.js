@@ -1,10 +1,7 @@
-import { Plugin } from "@html_editor/plugin";
-import { _t } from "@web/core/l10n/translation";
+import { Plugin, shared } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
-import { shouldEditableMediaBeEditable } from "@html_builder/utils/utils_css";
 import { withSequence } from "@html_editor/utils/resource";
 import { makeContentsInline, unwrapContents } from "@html_editor/utils/dom";
-import { DISABLED_NAMESPACE } from "@html_editor/main/toolbar/toolbar_plugin";
 import { closestElement } from "@html_editor/utils/dom_traversal";
 
 /**
@@ -22,13 +19,6 @@ import { closestElement } from "@html_editor/utils/dom_traversal";
  */
 
 /**
- * @typedef {Object} TranslationShared
- * @property {TranslationPlugin["getTranslationInfo"]} getTranslationInfo
- * @property {TranslationPlugin["updateTranslationMap"]} updateTranslationMap
- */
-
-/**
- * @typedef {((translateEl: HTMLElement, spanEl: HTMLElement, attr: string) => void)[]} on_get_dirty_translations_handlers
  * @typedef {((editableEls: HTMLElement[]) => void)[]} on_nodes_marked_translatable_handlers
  */
 
@@ -36,7 +26,9 @@ const TRANSLATED_ATTRS = [
     "placeholder",
     "title",
     "alt",
+    "aria-label",
     "value",
+    "data-video-description",
     "data-oe-translate-src",
     "data-oe-translate-srcset",
 ];
@@ -77,12 +69,12 @@ function findOEditable(containerEl) {
 
 export class TranslationPlugin extends Plugin {
     static id = "translation";
-    static shared = ["getTranslationInfo", "updateTranslationMap"];
+    static dependencies = ["builderActions"];
+    static shared = shared(["hasTranslatedAttribute", "getDirtyAttributeTranslationsInfo"]);
 
     /** @type {import("plugins").WebsiteResources} */
     resources = {
-        clean_for_save_processors: this.cleanForSave.bind(this),
-        dirty_els_providers: this.getDirtyTranslations.bind(this),
+        force_background_translation_state_selectors: "a.nav-link",
         on_replicated_handlers: ({ sourceEl, targetEl }) => {
             targetEl.classList.toggle("o_dirty", sourceEl.classList.contains("o_dirty"));
         },
@@ -110,26 +102,21 @@ export class TranslationPlugin extends Plugin {
             this.prepareTranslation();
         }),
         system_classes: ["o_savable_attribute"],
-        before_insert_processors: withSequence(20, (container) => {
-            makeContentsInline(container);
-            for (const el of container.querySelectorAll(this.nonTranslatedSelector)) {
+        fragment_to_insert_processors: withSequence(20, (fragment) => {
+            makeContentsInline(fragment);
+            for (const el of fragment.querySelectorAll(this.nonTranslatedSelector)) {
                 unwrapContents(el);
             }
-            return container;
+            return fragment;
         }),
-        toolbar_namespace_providers: [
-            (targetedNodes, editableSelection) =>
-                closestElement(editableSelection.anchorNode, ".o_translation_select") &&
-                DISABLED_NAMESPACE,
-        ],
+        properties: {
+            predicate: (node) => closestElement(node, ".o_translation_select"),
+            plaintext: true,
+        },
     };
 
     setup() {
-        this.websiteService = this.services.website;
-        this.notificationService = this.services.notification;
-        this.dialogService = this.services.dialog;
-        this.nonTranslatedSelector =
-            `:not(${this.config.translatedElements.join(", ")})` + `:not(.o_translate_inline)`;
+        this.nonTranslatedSelector = `:not(${this.config.translatedElementsSelector}), .o_not_translate_inline`;
     }
 
     prepareTranslation() {
@@ -141,61 +128,6 @@ export class TranslationPlugin extends Plugin {
             if (translatedEl.matches("input[type=hidden].o_translatable_input_hidden")) {
                 translatedEl.setAttribute("type", "text");
             }
-        }
-
-        // We don't want the BS dropdown to close when clicking in a element to
-        // translate.
-        const menuEls = this.websiteService.pageDocument.querySelectorAll(".dropdown-menu");
-        for (const menuEl of menuEls) {
-            this.addDomListener(menuEl, "click", (ev) => {
-                const editableEl = ev.target.closest(".o_savable");
-                if (editableEl && menuEl.contains(editableEl)) {
-                    ev.stopPropagation();
-                    ev.preventDefault();
-                }
-            });
-        }
-
-        const showNotification = (ev) => {
-            // Prevent duplicate notifications for the same click but allow the
-            // event to bubble (i.e. for carousel sliding)
-            if (ev.__shownNotification) {
-                return;
-            }
-            ev.__shownNotification = true;
-            let message = _t("This translation is not editable.");
-            if (ev.target.closest(".s_table_of_content_navbar_wrap")) {
-                message = _t("Translate header in the text. Menu is generated automatically.");
-            }
-            if (ev.target.closest(".o_carousel_controllers")) {
-                return;
-            }
-            this.notificationService.add(message, {
-                type: "info",
-                sticky: false,
-            });
-        };
-        const savableInsideNotEditableEls = this.editable.querySelectorAll(
-            ".o_not_editable .o_savable, .o_not_editable .o_savable_attribute"
-        );
-        for (const savableInsideNotEditableEl of savableInsideNotEditableEls) {
-            if (
-                savableInsideNotEditableEl.matches(".o_editable_media") &&
-                shouldEditableMediaBeEditable(savableInsideNotEditableEl)
-            ) {
-                continue;
-            }
-            this.addDomListener(savableInsideNotEditableEl, "click", showNotification);
-        }
-        // Keep the original values of elToTranslationInfoMap so that we know
-        // which translations have been updated.
-        /** @type {ElToTranslationInfoMap} */
-        this.originalElToTranslationInfoMap = new Map();
-        for (const [translateEl, translationInfo] of this.elToTranslationInfoMap) {
-            this.originalElToTranslationInfoMap.set(
-                translateEl,
-                JSON.parse(JSON.stringify(translationInfo))
-            );
         }
     }
     /**
@@ -221,9 +153,9 @@ export class TranslationPlugin extends Plugin {
         /** @type {ElToTranslationInfoMap} */
         this.elToTranslationInfoMap = new Map();
         const translationRegex =
-            /<span [^>]*data-oe-translation-source-sha="([^"]+)"[^>]*>([\s\S]*?)<\/span>/;
+            /^\s*<span [^>]*data-oe-translation-source-sha="([^"]+)"[^>]*>([\s\S]*?)<\/span>\s*$/;
         const isEmpty = (el) => !el.hasChildNodes() || el.innerHTML.trim() === "";
-        const matchTag = (el) => el.matches("input, select, textarea, img");
+        const matchTag = (el) => el.matches("input, select, textarea, img, div.media_iframe_video");
 
         // Placeholder attributes on non-form elements (i.e. not input, select,
         // textarea) are intended for content editors, not visible text
@@ -300,22 +232,14 @@ export class TranslationPlugin extends Plugin {
      */
     handleSelectTranslation(containerEl) {
         const selectEls = containerEl.querySelectorAll(
-            "select:has(> option[data-oe-translation-span-wrapper])"
+            "select:has(> option > [data-oe-translation-source-sha])"
         );
         for (const selectEl of selectEls) {
             const selectTranslationEl = document.createElement("div");
             selectTranslationEl.className = "o_translation_select form-control";
             for (const optionEl of selectEl.options) {
-                if (!optionEl.dataset.oeTranslationSpanWrapper) {
-                    continue;
-                }
                 const optionTranslationEl = document.createElement("div");
-                const translationSpanEl = this.parseTranslationEl(
-                    optionEl.dataset.oeTranslationSpanWrapper
-                );
-                translationSpanEl.classList.add("o_savable");
-                translationSpanEl.setAttribute("contenteditable", "true");
-                optionTranslationEl.appendChild(translationSpanEl);
+                optionTranslationEl.replaceChildren(...optionEl.childNodes);
                 selectTranslationEl.appendChild(optionTranslationEl);
             }
             selectEl.before(selectTranslationEl);
@@ -347,11 +271,12 @@ export class TranslationPlugin extends Plugin {
     }
     /**
      * @param {HTMLElement} translateEl - the element whose attribute
-     * translations we want to get.
-     * @returns {ElementTranslationInfo} translationInfo
+     * translations we want to check.
+     * @param {string} attrName - attribute to translate
+     * @returns {boolean} whether the given attribute is in the translation map
      */
-    getTranslationInfo(translateEl) {
-        return this.elToTranslationInfoMap.get(translateEl);
+    hasTranslatedAttribute(translateEl, attrName) {
+        return attrName in this.elToTranslationInfoMap.get(translateEl);
     }
     /**
      * @param {HTMLElement} translateEl - element on which the translatable
@@ -368,53 +293,24 @@ export class TranslationPlugin extends Plugin {
         this.elToTranslationInfoMap.get(translateEl)[attrName].translation =
             translationEl.innerHTML;
     }
-    /**
-     * @param {HTMLElement} translateEl - element on which the translatable
-     * attribute is
-     * @param {string} translation - new translation
-     * @param {string} attrName - attribute to translate
-     */
-    updateTranslationMap(translateEl, translation, attrName) {
-        if (!this.elToTranslationInfoMap.get(translateEl)) {
-            throw new Error(
-                `Translation map was not set up: cannot update ${attrName} on ${translateEl.nodeName}`
-            );
-        }
-        this.elToTranslationInfoMap.get(translateEl)[attrName].translation = translation;
-    }
 
     /**
-     * Gets the modified translations
-     * @returns {HTMLElement[]}
+     * Gets the modified translations info
+     * @returns {AttributeTranslationInfo[]}
      */
-    getDirtyTranslations() {
-        const dirtyEls = [];
+    getDirtyAttributeTranslationsInfo() {
+        const dirtyInfo = [];
         for (const [translateEl, translationInfo] of this.elToTranslationInfoMap) {
             for (const [attr, data] of Object.entries(translationInfo)) {
-                if (
-                    this.originalElToTranslationInfoMap.get(translateEl)[attr].translation !==
-                    data.translation
-                ) {
-                    const spanEl = document.createElement("span");
-                    for (const [name, value] of Object.entries(data)) {
-                        spanEl.dataset[name] = value;
-                    }
-                    const translation = spanEl.dataset.translation;
-                    delete spanEl.dataset.translation;
-                    spanEl.innerHTML = translation;
-                    this.trigger("on_get_dirty_translations_handlers", translateEl, spanEl, attr);
-                    dirtyEls.push(spanEl);
+                const translation = this.dependencies.builderActions
+                    .getAction("translateAttribute")
+                    .getValue({ editingElement: translateEl, params: { mainParam: attr } });
+                if (data.translation !== translation) {
+                    dirtyInfo.push({ ...data, translation });
                 }
             }
         }
-        return dirtyEls;
-    }
-
-    cleanForSave(root) {
-        root.querySelectorAll(".o_savable_attribute").forEach((el) => {
-            el.classList.remove("o_savable_attribute");
-        });
-        return root;
+        return dirtyInfo;
     }
 }
 

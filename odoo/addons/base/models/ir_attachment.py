@@ -13,7 +13,6 @@ import stat
 import tempfile
 import typing
 import uuid
-import warnings
 from collections import defaultdict
 from datetime import datetime
 
@@ -21,6 +20,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.http.stream import Stream
+from odoo.models import MAGIC_COLUMNS
 from odoo.tools import (
     OrderedSet,
     SQL,
@@ -40,10 +40,12 @@ if typing.TYPE_CHECKING:
 
 _logger = logging.getLogger(__name__)
 SECURITY_FIELDS = ('res_model', 'res_id', 'create_uid', 'public', 'res_field')
+# fields of an attachment determining the value of the binary field it stores
+BINARY_FIELD_VALUE_FIELDS = frozenset(('res_model', 'res_id', 'res_field', 'raw', 'checksum'))
 MAX_COMODELS_FOR_DOMAIN = 5
 MAX_SEARCH_LIMIT = IN_MAX * 10
 CREATE_FROM_STREAM_FLAG = object()  # sentinel that cannot be given over RPC
-DIRECTORY_MODE = 0o751
+DIRECTORY_MODE = 0o775
 GC_FILE_SUFFIX = '.__gc'
 GC_GRACE_PERIOD = 1800  # 30 minutes
 GC_GRACE_PERIOD_MAX = 604800  # 1 week
@@ -65,6 +67,20 @@ def condition_values(model, field_name, domain):
     return None
 
 
+def allow_sudo_search(model, field_expr_or_order):
+    if not field_expr_or_order:
+        return True
+    for part in field_expr_or_order.split(','):
+        field_expr, _, _ = part.lstrip().partition(' ')
+        field_name, _, _ = field_expr.partition('.')
+        if (
+            field_name not in MAGIC_COLUMNS
+            and not getattr(model._fields[field_name], 'allow_sudo_search', False)
+        ):
+            return False
+    return True
+
+
 class IrAttachment(models.Model):
     """Attachments are used to link binary files or url to any openerp document.
 
@@ -84,13 +100,16 @@ class IrAttachment(models.Model):
     _order = 'id desc'
     _access_domain_heavy = True
 
+    def _valid_field_parameter(self, field, name):
+        return super()._valid_field_parameter(field, name) or name == 'allow_sudo_search'
+
     def _compute_res_name(self):
-        for attachment in self:
-            if attachment.res_model and attachment.res_id:
-                record = self.env[attachment.res_model].browse(attachment.res_id)
-                attachment.res_name = record.display_name
-            else:
-                attachment.res_name = False
+        linked = self.filtered(lambda attachment: attachment.res_model and attachment.res_id)
+        for res_model, attachments in linked.grouped('res_model').items():
+            names = {record.id: record.display_name for record in self.env[res_model].browse(attachments.mapped('res_id'))}
+            for attachment in attachments:
+                attachment.res_name = names[attachment.res_id]
+        (self - linked).res_name = False
 
     @api.model
     def _storage(self):
@@ -111,7 +130,7 @@ class IrAttachment(models.Model):
     @api.model
     def force_storage(self):
         """Force all attachments to be stored in the currently configured storage"""
-        if not self.env.is_admin():
+        if not (self.env.su or self.env.user._is_admin()):
             raise AccessError(_('Only administrators can execute this action.'))
 
         # Migrate only binary attachments and bypass the res_field automatic
@@ -193,12 +212,14 @@ class IrAttachment(models.Model):
                     with open(tmp_path, 'wb') as tmp_file:
                         shutil.copyfileobj(bin_value, tmp_file)
                         tmp_file.flush()
-                        if hasattr(os, 'fchmod'):
-                            os.fchmod(tmp_file.fileno(), 0o444)  # r--r--r--
-                        else:
-                            os.chmod(tmp_path, 0o444)  # r--r--r--
+                        with contextlib.suppress(PermissionError):
+                            if hasattr(os, 'fchmod'):
+                                os.fchmod(tmp_file.fileno(), 0o444)  # r--r--r--
+                            else:
+                                os.chmod(tmp_path, 0o444)  # r--r--r--
                 else:
-                    os.chmod(tmp_path, 0o444)  # r--r--r--
+                    with contextlib.suppress(PermissionError):
+                        os.chmod(tmp_path, 0o444)  # r--r--r--
 
                 # "commit" the file by moving it to its right place
                 try:
@@ -282,6 +303,7 @@ class IrAttachment(models.Model):
                     if check_file.endswith(GC_FILE_SUFFIX):
                         # leftover from a previous GC
                         # move the file back if it exists
+                        fname = fname.removesuffix(GC_FILE_SUFFIX)
                         try:
                             full_path = self._full_path(fname)
                             os.replace(full_path + GC_FILE_SUFFIX, full_path)
@@ -291,11 +313,14 @@ class IrAttachment(models.Model):
                             _logger.info("filestore gc was interrupted, moved back %s", filename)
                         # move the check file back, ignore if file already exists
                         original_check_file = check_file.removesuffix(GC_FILE_SUFFIX)
-                        try:
-                            if not os.path.exists(original_check_file):
-                                os.rename(check_file, original_check_file)
-                        except OSError:
+                        if os.path.exists(original_check_file):
                             os.unlink(check_file)
+                        else:
+                            try:
+                                os.rename(check_file, original_check_file)
+                            except OSError:
+                                _logger.info("filestore gc failed to add back %s", original_check_file)
+                                os.unlink(check_file)
                     elif os.path.getmtime(check_file) < limit_time:
                         # we can collect the file
                         yield (fname, check_file)
@@ -375,7 +400,7 @@ class IrAttachment(models.Model):
 
         _logger.info("filestore gc %d checked, %d removed", checked, removed)
 
-    @api.depends('store_fname', 'db_datas', 'name')
+    @api.depends('store_fname', 'db_datas')
     def _compute_raw(self):
         for attach in self:
             if attach.store_fname:
@@ -530,14 +555,12 @@ class IrAttachment(models.Model):
 
     @api.model
     def _check_contents(self, values):
-        # get raw and remove db_datas
-        if 'datas' in values:
-            warnings.warn("Use raw, datas has beeen removed")
-            values.pop('datas')  # ignoring
         raw = values.pop('db_datas', None)
         raw = values.get('raw', raw) or b''
         # make sure we have a BinaryValue in raw (if we have data)
         raw = self._fields['raw'].convert_to_cache(raw, self) or EMPTY_BINARY
+        if hasattr(raw, 'attachment_id'):
+            raw = BinaryBytes(raw.content, filename=raw.filename)
         if raw or 'raw' in values:
             values['raw'] = raw
 
@@ -589,16 +612,24 @@ class IrAttachment(models.Model):
     name = fields.Char('Name', required=True, copy=True)
     description = fields.Text('Description')
     res_name = fields.Char('Resource Name', compute='_compute_res_name')
-    res_model = fields.Char('Resource Model')
-    res_field = fields.Char('Resource Field')
-    res_id = fields.Many2oneReference('Resource ID', model_field='res_model')
-    company_id = fields.Many2one('res.company', string='Company', change_default=True,
-                                 default=lambda self: self.env.company)
-    type = fields.Selection([('url', 'URL'), ('binary', 'File')],
-                            string='Type', required=True, default='binary', change_default=True,
-                            help="You can either upload a file from your computer or copy/paste an internet link to your file.")
+    res_model = fields.Char('Resource Model', allow_sudo_search=True)
+    res_field = fields.Char('Resource Field', allow_sudo_search=True)
+    res_id = fields.Many2oneReference('Resource ID', model_field='res_model', ondelete='cascade', allow_sudo_search=True)
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        change_default=True,
+        allow_sudo_search=True,
+        default=lambda self: self.env.company,
+    )
+    type = fields.Selection(
+        [('url', 'URL'), ('binary', 'File')],
+        string='Type', required=True, default='binary',
+        change_default=True,
+        allow_sudo_search=True,
+        help="You can either upload a file from your computer or copy/paste an internet link to your file.")
     url = fields.Char('Url', index='btree_not_null', size=1024)
-    public = fields.Boolean('Is public document')
+    public = fields.Boolean('Is public document', allow_sudo_search=True)
     res_access_read = fields.Boolean(
         groups=fields.NO_ACCESS,
         compute=lambda self: self._compute_res_access('read'),
@@ -617,14 +648,14 @@ class IrAttachment(models.Model):
     db_datas = fields.Binary('Database Data', attachment=False)
     store_fname = fields.Char('Stored Filename', index=True)
     file_size = fields.Integer('File Size', readonly=True)
-    checksum = fields.Char("Checksum/SHA1", size=40, readonly=True)
-    mimetype = fields.Char('Mime Type', readonly=True)
+    checksum = fields.Char("Checksum/SHA1", size=40, readonly=True, allow_sudo_search=True)
+    mimetype = fields.Char('Mime Type', readonly=True, allow_sudo_search=True)
     index_content = fields.Text('Indexed Content', readonly=True, prefetch=False)
 
     _res_idx = models.Index("(res_model, res_id)")
 
     def _check_serving_attachments(self):
-        if self.env.is_admin():
+        if self.env.su or self.env.user._is_admin():
             return
         for attachment in self:
             # restrict writing on attachments that could be served by the
@@ -643,17 +674,6 @@ class IrAttachment(models.Model):
                     "You cannot attach an attachment to itself.\n"
                     "Attachment %(record)s cannot have res_id: %(res_id)s",
                     record=record, res_id=record))
-
-    @api.model
-    def check(self, mode, values=None):
-        """ Restricts the access to an ir.attachment, according to referred mode """
-        warnings.warn("Since 19.0, use check_access", DeprecationWarning, stacklevel=2)
-        # Always require an internal user (aka, employee) to access to a attachment
-        if not (self.env.is_admin() or self.env.user._is_internal()):
-            raise AccessError(_("Sorry, you are not allowed to access this document."))
-        self.check_access(mode)
-        if values and any(self._inaccessible_comodel_records({values.get('res_model'): [values.get('res_id')]}, mode)):
-            raise AccessError(_("Sorry, you are not allowed to access this document."))
 
     def _make_access_error_message(self, operation, domain):
         if not domain.is_false():
@@ -689,10 +709,11 @@ class IrAttachment(models.Model):
         self.fetch(SECURITY_FIELDS)  # fetch only these fields
         user_model = self.sudo(False)
         forbidden_ids = set()
+        is_system = user_model.env.user._is_system()
         for attachment in self:
             att_id = attachment.id
             res_model, res_id = attachment.res_model, attachment.res_id
-            if not user_model.env.is_system():
+            if not is_system:
                 if not res_id and attachment.create_uid.id != self.env.uid:
                     forbidden_ids.add(att_id)
                     continue
@@ -713,6 +734,16 @@ class IrAttachment(models.Model):
 
         if forbidden_ids:
             forbidden = self.browse(forbidden_ids)
+            if 'ir.attachment' in model_ids:
+                # access depends on another attachment in self
+                while allowed := forbidden.filtered(
+                    lambda att: att.res_model == 'ir.attachment'
+                    and att.res_id in self._ids  # another attachment in self
+                    and att.res_id not in forbidden._ids  # that attachment is allowed
+                    and att.res_id in model_ids['ir.attachment']  # the attachment access depends on res_model
+                ):
+                    forbidden -= allowed
+                forbidden_ids = set(forbidden._ids)
             forbidden.invalidate_recordset(SECURITY_FIELDS)  # avoid cache pollution
             for attachment in self:
                 attachment[field_name] = attachment.id not in forbidden_ids
@@ -723,16 +754,18 @@ class IrAttachment(models.Model):
         assert operation in ('read', 'write') and self.env.su
         if domain_operator != 'in':
             return NotImplemented
+        env = self.sudo(False).with_context(active_test=False).env
         domain = self.env.context.get('search_domain')
         if not isinstance(domain, Domain):
             domain = Domain.TRUE
+        else:
+            domain = domain.optimize_dynamic(self.with_env(env)).map_conditions(lambda c: c if allow_sudo_search(self, c.field_expr) else Domain.TRUE)
         sec_domain = Domain.FALSE
-        self = self.sudo(False)  # noqa: PLW0642
 
         # - res_id == False needs to be system user or creator
         res_ids = condition_values(self, 'res_id', domain)
         if not res_ids or False in res_ids:
-            if self.env.is_system():
+            if self.env.user._is_system():
                 sec_domain |= Domain('res_id', '=', False)
             else:
                 sec_domain |= Domain('res_id', '=', False) & Domain('create_uid', '=', self.env.uid)
@@ -742,8 +775,10 @@ class IrAttachment(models.Model):
         # - res_field != False needs to check field access on the res_model
         res_model_names = condition_values(self, 'res_model', domain)
         if 0 < len(res_model_names or ()) <= MAX_COMODELS_FOR_DOMAIN:
-            env = self.with_context(active_test=False).env
-            check_res_fields = not self.env.is_system() and tuple(condition_values(self, 'res_field', domain) or ()) != (False,)
+            check_res_fields = not self.env.user._is_system() and tuple(condition_values(self, 'res_field', domain) or ()) != (False,)
+            inverse_field = self.env.context.get('search_from_field')
+            if not self._fields['res_id'] in self.env.registry.field_inverses.get(inverse_field, ()):
+                inverse_field = None
             for res_model_name in res_model_names:
                 comodel = env.get(res_model_name)
                 if comodel is None:
@@ -755,6 +790,9 @@ class IrAttachment(models.Model):
                 comodel_domain = Domain('id', 'in', comodel_res_ids) if comodel_res_ids else Domain.TRUE
                 if operation != 'read':
                     comodel_domain &= comodel._access_domain(operation).optimize_full(comodel.sudo())
+                elif inverse_field and inverse_field.model_name == res_model_name:
+                    # reading from an inverse, access rights already checked
+                    comodel = comodel.sudo()
                 query = comodel._search(comodel_domain)
                 if query.is_empty():
                     continue
@@ -775,10 +813,16 @@ class IrAttachment(models.Model):
 
         # We do not have a small restriction on res_model. We still need to
         # support other queries such as: `('id', 'in' ...)`.
-        records = self.sudo().with_context(active_test=False).search_fetch(
-            domain & Domain('res_model', '!=', False) & ~sec_domain, SECURITY_FIELDS, order='id', limit=MAX_SEARCH_LIMIT).sudo(False)
+        query = self.with_env(env)._search(
+            domain & Domain('res_model', '!=', False) & ~sec_domain,
+            order='id',
+            limit=MAX_SEARCH_LIMIT,
+            bypass_access=True,
+        )
+        fields_to_fetch = [self._fields[name] for name in SECURITY_FIELDS]
+        records = self._fetch_query(query, fields_to_fetch).with_env(env)
         if len(records) == MAX_SEARCH_LIMIT:  # avoid out of memory
-            raise ValueError(self.env._("Cannot search, too many attachments"))
+            raise UserError(self.env._("Cannot search, too many attachments"))
         records = records._filtered_access(operation)
         # [('id', 'any!', query_with_ids)] is optimized in sec_domain
         return sec_domain | Domain('id', 'any!', records._as_query(ordered=False))
@@ -813,7 +857,7 @@ class IrAttachment(models.Model):
                 yield res_model, res_id
 
     @api.model
-    def _search(self, domain, offset=0, limit=None, order=None, *, active_test=True, bypass_access=False):
+    def _search(self, domain, offset=0, limit=None, order=None, *, bypass_access=False, **kw):
         assert not self._active_name, "active name not supported on ir.attachment"
         domain = Domain(domain)
         if (
@@ -825,18 +869,53 @@ class IrAttachment(models.Model):
 
         domain = domain.optimize_full(self)
         if self.env.su or bypass_access or domain.is_false():
-            return super()._search(domain, offset, limit, order, active_test=active_test, bypass_access=bypass_access)
+            return super()._search(domain, offset, limit, order, bypass_access=bypass_access, **kw)
         if self.env.context.get('_generating_sql_for_fields'):
             raise ValueError("Cannot generate SQL for whole ir.attachment")
         if 0 < len(condition_values(self, 'res_model', domain) or ()) <= MAX_COMODELS_FOR_DOMAIN:
-            return super()._search(domain, offset, limit, order, active_test=active_test, bypass_access=bypass_access)
+            return super()._search(domain, offset, limit, order, **kw)
 
-        self_sudo = self.sudo().with_context(active_test=False)
+        # Filter in SQL with the read access domain, where res_access_* keep
+        # the attachments they may accept and conditions SQL cannot express
+        # keep every attachment. The check in Python drops the rest.
+        def to_sql(cond):
+            if cond.field_expr in ('res_access_read', 'res_access_write'):
+                if cond.operator == 'in' and set(cond.value) == {True} and not self.env.user._is_system():
+                    # a linked record, or no record and created by the user
+                    return Domain('res_id', '!=', False) | Domain('create_uid', '=', self.env.uid)
+                return Domain.TRUE
+            if not cond._field(self)._description_searchable:
+                return Domain.TRUE
+            return cond
+
         ordered = bool(order)
+        fields_to_fetch = [self._fields[name] for name in SECURITY_FIELDS]
+        base_domain = domain.map_conditions(lambda c: c if allow_sudo_search(self, c.field_expr) else Domain.TRUE)
+        if base_domain == domain:
+            domain = Domain.TRUE
+        base_domain &= self._access_domain('read').optimize(self).map_conditions(to_sql)
+        if not allow_sudo_search(self, order):
+            query = super()._search(
+                base_domain,
+                order='res_model nulls first, res_id, id',
+                limit=MAX_SEARCH_LIMIT,
+                active_test=False,
+                bypass_access=True,
+            )
+            records = self._fetch_query(query, fields_to_fetch)
+            if len(records) == MAX_SEARCH_LIMIT:  # avoid out of memory
+                raise UserError(self.env._("Cannot search, too many attachments"))
+            until = None if limit is None else offset + limit
+            return records._filtered_access('read').filtered(domain).sorted(order)[offset:until]._as_query(ordered)
         if limit is None:
-            records = self_sudo.search_fetch(
-                domain, SECURITY_FIELDS, order=order).sudo(False)
-            return records._filtered_access('read')[offset:]._as_query(ordered)
+            query = super()._search(
+                base_domain,
+                order=order,
+                active_test=False,
+                bypass_access=True,
+            )
+            records = self._fetch_query(query, fields_to_fetch)
+            return records._filtered_access('read').filtered(domain)[offset:]._as_query(ordered)
         # Fetch by small batches
         sub_offset = 0
         limit += offset
@@ -845,14 +924,16 @@ class IrAttachment(models.Model):
             # By default, order by model to batch access checks.
             order = 'res_model nulls first, id'
         while len(result) < limit:
-            records = self_sudo.search_fetch(
-                domain,
-                SECURITY_FIELDS,
+            query = super()._search(
+                base_domain,
                 offset=sub_offset,
                 limit=IN_MAX,
                 order=order,
-            ).sudo(False)
-            result.extend(records._filtered_access('read')._ids)
+                active_test=False,
+                bypass_access=True,
+            )
+            records = self._fetch_query(query, fields_to_fetch)
+            result.extend(records._filtered_access('read').filtered(domain)._ids)
             if len(records) < IN_MAX:
                 # There are no more records
                 break
@@ -875,7 +956,14 @@ class IrAttachment(models.Model):
             vals.pop(field, False)
         if 'mimetype' in vals or 'raw' in vals:
             vals = self._check_contents(vals)
+        binary_fields_changed = not BINARY_FIELD_VALUE_FIELDS.isdisjoint(vals)
+        if binary_fields_changed:
+            self._invalidate_binary_fields()
         res = super().write(vals)
+        if 'name' in vals and 'raw' not in vals:
+            self.invalidate_recordset(['raw'])
+        if binary_fields_changed:
+            self._invalidate_binary_fields()
         if 'url' in vals or 'type' in vals:
             self._check_serving_attachments()
         return res
@@ -889,17 +977,33 @@ class IrAttachment(models.Model):
                 vals['raw'] = attachment.raw
         return vals_list
 
-    def unlink(self):
+    @api.ondelete(at_uninstall=True)
+    def _invalidate_binary_fields(self):
+        """ Invalidate the binary fields whose values are stored in ``self``,
+        as their cache is not updated when modifying the attachments directly.
+        """
+        res_ids_per_field = defaultdict(OrderedSet)
+        for attachment in self.sudo():
+            if attachment.res_field and attachment.res_id and attachment.res_model in self.env:
+                res_ids_per_field[attachment.res_model, attachment.res_field].add(attachment.res_id)
+        for (res_model, res_field), res_ids in res_ids_per_field.items():
+            field = self.env[res_model]._fields.get(res_field)
+            if field and field.type == 'binary' and field.attachment:
+                self.env[res_model].browse(res_ids).invalidate_recordset([res_field], flush=False)
+
+    @api.ondelete(at_uninstall=True)
+    def _delete_file_hook(self):
         # First delete in the database, *then* in the filesystem if the
         # database allowed it. Helps avoid errors when concurrent transactions
         # are deleting the same file, and some of the transactions are
         # rolled back by PostgreSQL (due to concurrent updates detection).
         to_delete = OrderedSet(attach.store_fname for attach in self if attach.store_fname)
-        res = super().unlink()
-        for file_path in to_delete:
-            self._file_delete(file_path)
 
-        return res
+        def _post_hook():
+            for file_path in to_delete:
+                self._file_delete(file_path)
+
+        return _post_hook
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -908,10 +1012,10 @@ class IrAttachment(models.Model):
         if self.env.context.get('ir_attachment_from_stream') is not CREATE_FROM_STREAM_FLAG:
             # remove computed field depending of raw
             vals_list = [{
-                key: value
-                for key, value
-                in vals.items()
-                if key not in ('file_size', 'checksum', 'store_fname')
+                **vals,
+                'file_size': 0,
+                'checksum': False,
+                'store_fname': False,
             } for vals in vals_list]
         raw_map = {}
 
@@ -939,6 +1043,7 @@ class IrAttachment(models.Model):
             with raw.open() as f:
                 self._file_write(fname, f)
         records._check_serving_attachments()
+        records._invalidate_binary_fields()
         return records
 
     def _post_add_create(self, **kwargs):
@@ -975,11 +1080,14 @@ class IrAttachment(models.Model):
                 raise UserError(_("Attachment is not encoded in base64."))
             checksum = self._compute_checksum(vals['raw'] or b'')
             # Create only if record does not already exist for checksum and mimetype
-            result += self.sudo().search([
+            # only reuse the attachments the current user can write, as callers may
+            # link new attachments to them (e.g. the resized variants of an image).
+            existing = self.sudo().search([
                 ['id', '!=', False],  # No implicit condition on res_field.
                 ['checksum', '=', checksum],
                 ['mimetype', '=', vals['mimetype']],
-            ], limit=1) or self.create(vals)
+            ], limit=100, order='res_field nulls first, id').with_env(self.env)._filtered_access('write')[:1]
+            result += existing or self.create(vals)
         return result
 
     def _generate_access_token(self):
@@ -1076,9 +1184,8 @@ class IrAttachment(models.Model):
                     file_upload.write(chunk)
             if file_upload:
                 file_upload.flush()
-            else:
-                # reset the position to the beginning to save the data
-                file.seek(0)
+            # reset the position to the beginning to save the data
+            (file_upload or file).seek(0)
             computed_fields['checksum'] = sha.hexdigest()
             computed_fields['store_fname'] = self._file_fname(computed_fields['checksum'])
             if 'mimetype' not in create_vals:
@@ -1105,7 +1212,7 @@ class IrAttachment(models.Model):
             mimetype=self.mimetype,
             download_name=self.name,
             etag=self.checksum,
-            public=self.public,
+            public=self.public or self.env.user._is_public(),
         )
 
         if self.store_fname and (path := self._full_path(self.store_fname)):
@@ -1122,7 +1229,7 @@ class IrAttachment(models.Model):
             except OSError:
                 pass
 
-        elif self.url:
+        elif self.url and not self.db_datas:
             return Stream(type='url', url=self.url, **kw)
 
         data = self.raw.content
@@ -1158,6 +1265,9 @@ class IrAttachment(models.Model):
             return
         if self.type == 'url':
             raise ValidationError(_("URL attachment (%s) shouldn't be migrated to local.", self.id))
+
+
+IrAttachment._inverse_raw.__override__ = False  # whitelist super()
 
 
 class LocalBinaryFile(BinaryValue):

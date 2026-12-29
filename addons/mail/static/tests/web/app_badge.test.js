@@ -1,15 +1,23 @@
-import { defineMailModels, start } from "@mail/../tests/mail_test_helpers";
-import { describe, expect, test } from "@odoo/hoot";
+import {
+    click,
+    defineMailModels,
+    openMessagingMenu,
+    start,
+    startServer,
+    triggerEvents,
+} from "@mail/../tests/mail_test_helpers";
+import { describe, expect, test, waitUntil } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
-import { getService, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { Command, getService, serverState } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 
 describe.current.tags("desktop");
 defineMailModels();
 
-/** Replace idbKeyval by an in-memory database. */
+/** Replace idbKeyval by an in-memory database, returned as a map. */
 function mockIdbKeyval() {
     const values = new Map();
-    patchWithCleanup(window.idbKeyval, {
+    patch(window.idbKeyval, {
         Store: class {},
         async get(key) {
             return values.get(key);
@@ -18,6 +26,7 @@ function mockIdbKeyval() {
             values.set(key, value);
         },
     });
+    return values;
 }
 
 /** Value saved for the app badge, read from a new connection. */
@@ -32,7 +41,7 @@ test("Retries when closed", async () => {
     await start();
     const store = getService("mail.store");
     let open = false;
-    patchWithCleanup(window.idbKeyval, {
+    patch(window.idbKeyval, {
         set() {
             if (!open) {
                 expect.step("set:closed");
@@ -47,7 +56,7 @@ test("Retries when closed", async () => {
     });
     store.updateAppBadge();
     await expect.waitForSteps(["set:closed", "set:open"]);
-    expect(await unreadCounter()).toBe(store.globalCounter);
+    expect(await unreadCounter()).toBe(0);
 });
 
 test("Retries only once (ignored if failed again)", async () => {
@@ -55,7 +64,7 @@ test("Retries only once (ignored if failed again)", async () => {
     await start();
     const store = getService("mail.store");
     let open = false;
-    patchWithCleanup(window.idbKeyval, {
+    patch(window.idbKeyval, {
         set() {
             if (!open) {
                 expect.step("set:closed");
@@ -72,14 +81,14 @@ test("Retries only once (ignored if failed again)", async () => {
     open = true;
     store.updateAppBadge();
     await expect.waitForSteps(["set:open"]);
-    expect(await unreadCounter()).toBe(store.globalCounter);
+    expect(await unreadCounter()).toBe(0);
 });
 
 test("No crash on idb unavailable", async () => {
     mockIdbKeyval();
     await start();
     const store = getService("mail.store");
-    patchWithCleanup(window.idbKeyval, {
+    patch(window.idbKeyval, {
         set() {
             expect.step("set");
             return Promise.reject(new Error("IDBDatabase.transaction: Can't start a transaction"));
@@ -89,7 +98,7 @@ test("No crash on idb unavailable", async () => {
     await animationFrame();
     await expect.waitForSteps(["set", "set"]);
     // Simulate unavailable idb (e.g. private mode, blocked storage).
-    patchWithCleanup(window.idbKeyval, {
+    patch(window.idbKeyval, {
         Store: class {
             constructor() {
                 expect.step("store:init");
@@ -99,4 +108,30 @@ test("No crash on idb unavailable", async () => {
     });
     store.updateAppBadge();
     await expect.waitForSteps(["store:init"]);
+});
+
+test("Saves the unread counter of the messaging menu each time it changes", async () => {
+    const savedValues = mockIdbKeyval();
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ message_unread_counter: 1, partner_id: serverState.partnerId }),
+            Command.create({ partner_id: partnerId }),
+        ],
+        channel_type: "chat",
+    });
+    pyEnv["mail.message"].create({
+        author_id: partnerId,
+        body: "Hello",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    await start();
+    await waitUntil(() => savedValues.get("unread") === 1);
+    await openMessagingMenu();
+    await triggerEvents(".o-mail-NotificationItem.o-interest", ["mouseenter"]);
+    await click(".o-mail-MessagingMenu-actions button");
+    await click(".o-dropdown-item:text('Mark Read')");
+    await waitUntil(() => savedValues.get("unread") === 0);
 });

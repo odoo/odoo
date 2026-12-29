@@ -27,7 +27,7 @@ class TestAccountPayment(AccountPaymentCommon):
     def test_no_amount_available_for_refund_when_not_supported(self):
         self.provider.support_refund = 'none'
         tx = self._create_transaction('redirect', state='done')
-        self._run_post_processing(tx)  # Create the payment
+        self._run_post_processing()  # Create the payment
         self.assertEqual(
             tx.payment_id.amount_available_for_refund,
             0,
@@ -36,9 +36,9 @@ class TestAccountPayment(AccountPaymentCommon):
         )
 
     def test_full_amount_available_for_refund_when_not_yet_refunded(self):
-        self.provider.support_refund = 'full_only'  # Should simply not be False
+        self._patch_provider_feature_support(support_refund='full_only')  # Must not be 'none'
         tx = self._create_transaction('redirect', state='done')
-        self._run_post_processing(tx)  # Create the payment
+        self._run_post_processing()  # Create the payment
         self.assertAlmostEqual(
             tx.payment_id.amount_available_for_refund,
             tx.amount,
@@ -48,12 +48,12 @@ class TestAccountPayment(AccountPaymentCommon):
         )
 
     def test_full_amount_available_for_refund_when_refunds_are_pending(self):
-        self.provider.write({
-            'support_refund': 'full_only',  # Should simply not be False
-            'support_manual_capture': 'partial',  # To create transaction in the 'authorized' state
-        })
+        self._patch_provider_feature_support(
+            support_refund='full_only',  # Must not be 'none'
+            support_manual_capture='partial',  # To create transactions in the 'authorized' state
+        )
         tx = self._create_transaction('redirect', state='done')
-        self._run_post_processing(tx)  # Create the payment
+        self._run_post_processing()  # Create the payment
         for reference_index, state in enumerate(('draft', 'pending', 'authorized')):
             self._create_transaction(
                 'dummy',
@@ -72,10 +72,10 @@ class TestAccountPayment(AccountPaymentCommon):
         )
 
     def test_no_amount_available_for_refund_when_fully_refunded(self):
-        self.provider.support_refund = 'full_only'  # Should simply not be False
+        self._patch_provider_feature_support(support_refund='full_only')  # Must not be 'none'
         tx = self._create_transaction('redirect', state='done')
-        self._run_post_processing(tx)  # Create the payment
-        refund_tx = self._create_transaction(
+        self._run_post_processing()  # Create the payment
+        self._create_transaction(
             'dummy',
             amount=-tx.amount,
             reference=f'R-{tx.reference}',
@@ -83,7 +83,7 @@ class TestAccountPayment(AccountPaymentCommon):
             operation='refund',  # Override the computed flow
             source_transaction_id=tx.id,
         )
-        self._run_post_processing(refund_tx)
+        self._run_post_processing()
         self.assertEqual(
             tx.payment_id.amount_available_for_refund,
             0,
@@ -92,10 +92,10 @@ class TestAccountPayment(AccountPaymentCommon):
         )
 
     def test_no_full_amount_available_for_refund_when_partially_refunded(self):
-        self.provider.support_refund = 'partial'
+        self._patch_provider_feature_support(support_refund='partial')
         tx = self._create_transaction('redirect', state='done')
-        self._run_post_processing(tx)  # Create the payment
-        refund_tx = self._create_transaction(
+        self._run_post_processing()  # Create the payment
+        self._create_transaction(
             'dummy',
             amount=-(tx.amount / 10),
             reference=f'R-{tx.reference}',
@@ -103,7 +103,7 @@ class TestAccountPayment(AccountPaymentCommon):
             operation='refund',  # Override the computed flow
             source_transaction_id=tx.id,
         )
-        self._run_post_processing(refund_tx)
+        self._run_post_processing()
         self.assertAlmostEqual(
             tx.payment_id.amount_available_for_refund,
             tx.payment_id.amount - (tx.amount / 10),
@@ -114,20 +114,20 @@ class TestAccountPayment(AccountPaymentCommon):
         )
 
     def test_refunds_count(self):
-        self.provider.support_refund = 'full_only'  # Should simply not be False
+        self._patch_provider_feature_support(support_refund='full_only')  # Must not be 'none'
         tx = self._create_transaction('redirect', state='done')
-        self._run_post_processing(tx)  # Create the payment
+        self._run_post_processing()  # Create the payment
         for reference_index, operation in enumerate(
             ('online_redirect', 'online_direct', 'online_token', 'validation', 'refund')
         ):
-            self._run_post_processing(self._create_transaction(
+            self._create_transaction(
                 'dummy',
                 reference=f'R-{tx.reference}-{reference_index + 1}',
                 state='done',
                 operation=operation,  # Override the computed flow
                 source_transaction_id=tx.id,
-            ))
-
+            )
+        self._run_post_processing()
         self.assertEqual(
             tx.payment_id.refunds_count,
             1,
@@ -136,10 +136,10 @@ class TestAccountPayment(AccountPaymentCommon):
 
     def test_refund_message_author_is_logged_in_user(self):
         """Ensure that the chatter message author is the user processing the refund."""
-        self.provider.support_refund = 'full_only'
+        self._patch_provider_feature_support(support_refund='full_only')
 
         tx = self._create_transaction('redirect', state='done')
-        self._run_post_processing(tx)
+        self._run_post_processing()
 
         with patch.object(
             self.env.registry['account.payment'], 'message_post', autospec=True
@@ -196,9 +196,23 @@ class TestAccountPayment(AccountPaymentCommon):
             payment_with_token.with_context(payment_safe_write=True).action_post()
             patched.assert_called_once()
 
+    def test_duplicate_payment_does_not_copy_transaction_nor_token(self):
+        token = self._create_token()
+        tx = self._create_transaction('token', token_id=token.id, state='done')
+        self._run_post_processing()
+        payment = tx.payment_id
+        self.assertEqual(payment.payment_token_id, token)
+
+        payment_copy = payment.copy()
+
+        self.assertFalse(payment_copy.payment_transaction_id)
+        # Posting the copy must not charge the token again
+        self.assertFalse(payment_copy.payment_token_id)
+        self.assertEqual(payment.payment_transaction_id, tx)
+
     def test_no_payment_for_validations(self):
         tx = self._create_transaction(flow='dummy', operation='validation')  # Overwrite the flow
-        self._run_post_processing(tx)
+        self._run_post_processing()
         payment_count = self.env['account.payment'].search_count(
             [('payment_transaction_id', '=', tx.id)]
         )
@@ -223,9 +237,8 @@ class TestAccountPayment(AccountPaymentCommon):
             msg="The source transaction should be done when the total processed amount of its"
                 " children is equal to the source amount.",
         )
-        self._run_post_processing(child_tx_1)
+        self._run_post_processing()
         self.assertTrue(child_tx_1.payment_id, msg="Child transactions should create payments.")
-        self._run_post_processing(source_tx)
         self.assertFalse(
             source_tx.payment_id,
             msg="source transactions with done or cancel children should not create payments.",
@@ -337,6 +350,49 @@ class TestAccountPayment(AccountPaymentCommon):
         self.assertNotEqual(self.partner.property_account_receivable_id, payment.destination_account_id)
         self.assertEqual(payment.destination_account_id, invoice.line_ids[-1].account_id)
 
+    def test_epd_payment_with_mixed_taxes_fully_pays_invoice(self):
+        """ Paying an invoice with an early payment discount must write off the discount on every
+        base line, not only the first one, when invoice lines have different taxes. """
+        payment_term = self.env['account.payment.term'].create({
+            'name': "early_payment_term",
+            'company_id': self.company_data['company'].id,
+            'discount_percentage': 10,
+            'discount_days': 10,
+            'early_discount': True,
+            'early_pay_discount_computation': 'included',
+        })
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner.id,
+            'currency_id': self.currency.id,
+            'invoice_payment_term_id': payment_term.id,
+            'invoice_line_ids': [
+                Command.create({
+                    'name': 'taxed line',
+                    'price_unit': 100.0,
+                    'tax_ids': [Command.set(self.company_data['default_tax_sale'].ids)],
+                }),
+                Command.create({
+                    'name': 'untaxed line',
+                    'price_unit': 100.0,
+                    'tax_ids': [Command.clear()],
+                }),
+            ],
+        })
+        invoice.action_post()
+
+        self._create_transaction(
+            reference='payment_epd_mixed_taxes',
+            flow='direct',
+            state='done',
+            amount=invoice._get_invoice_next_payment_values()['amount_due'],
+            invoice_ids=[invoice.id],
+            partner_id=self.partner.id,
+        ).with_context(payment_safe_write=True)._create_payment()
+
+        self.assertTrue(invoice.currency_id.is_zero(invoice.amount_residual))
+        self.assertEqual(invoice.payment_state, invoice._get_invoice_in_payment_state())
+
     def test_vendor_payment_name_remains_same_after_repost(self):
         """
         Test that modifying and reposting a vendor payment does not change its name, except when the journal is changed.
@@ -415,8 +471,44 @@ class TestAccountPayment(AccountPaymentCommon):
         invoice.button_cancel()
         self._update_transaction(tx, state='done')
         # _post_process() shouldn't raise an error even though the invoice is cancelled
-        self._run_post_processing(tx)
+        self._run_post_processing()
         self.assertEqual(tx.payment_id.state, 'paid')
+
+    def test_post_process_only_posts_invoices_of_done_transactions(self):
+        """ When several transactions are post-processed together, only the draft invoices of the
+            confirmed transactions must be posted.
+        """
+        invoice_done, invoice_error = self.env['account.move'].create([{
+            'move_type': 'out_invoice',
+            'partner_id': self.partner.id,
+            'invoice_line_ids': [
+                Command.create({
+                    'name': 'test line',
+                    'price_unit': 100.0,
+                }),
+            ],
+        } for _i in range(2)])
+        tx_done = self._create_transaction(
+            flow='direct',
+            state='pending',
+            reference='tx_done',
+            invoice_ids=[invoice_done.id],
+        )
+        tx_error = self._create_transaction(
+            flow='direct',
+            state='pending',
+            reference='tx_error',
+            invoice_ids=[invoice_error.id],
+        )
+        self._update_transaction(tx_done, state='done')
+        self._update_transaction(tx_error, state='error')
+        (tx_done | tx_error).with_context(payment_safe_write=True)._post_process()
+        self.assertEqual(invoice_done.state, 'posted')
+        self.assertEqual(
+            invoice_error.state,
+            'draft',
+            msg="The invoice of a failed transaction should not be posted.",
+        )
 
     def test_payment_token_for_invoice_partner_is_available(self):
         """Test that the payment token of the invoice partner is available"""
@@ -464,9 +556,9 @@ class TestAccountPayment(AccountPaymentCommon):
         wizard = payment_register_wizard(invoice_1 + invoice_2)
         self.assertEqual(wizard.suitable_payment_token_ids, parent_token)
 
-    def test_generate_and_send_invoice_with_qr_code(self):
-        """Test generating & sending invoices with QR codes enabled."""
-        self.env.company.link_qr_code = True
+    def test_generate_and_send_invoice_with_payment_link(self):
+        """Test generating & sending invoices with the payment link enabled."""
+        self.env.company.display_payment_link = True
         move = self.env['account.move'].create({
             'move_type': 'out_invoice',
             'partner_id': self.partner.id,
@@ -475,58 +567,73 @@ class TestAccountPayment(AccountPaymentCommon):
         move.action_post()
 
         with patch.object(
-            move.__class__, '_generate_portal_payment_qr', wraps=move._generate_portal_payment_qr,
-        ) as payment_qr_mock:
+            move.__class__, '_get_portal_payment_link', wraps=move._get_portal_payment_link,
+        ) as payment_link_mock:
             self._assert_does_not_raise(
                 QWebError,
                 self.env['account.move.send']._generate_and_send_invoices(move),
             )
-            self.assertTrue(payment_qr_mock.called)
+            self.assertTrue(payment_link_mock.called)
 
-    def test_partial_reconcile_with_payments_coming_from_provider(self):
-        """ Test that we not allow partial reconcile on payments coming from
-            payment provider.
-        """
-        provider = self.env['payment.provider'].create({
-            'name': 'Test',
-            'journal_id': self.company_data['default_journal_bank'].id,
-        })
-        payment_method = self.env["payment.method"].create({
-            "name": "Payment method",
-            "code": "unknown",
-            "provider_id": provider.id,
-        })
-        invoice = self.env['account.move'].create({
+    def test_no_payment_link_without_online_payment(self):
+        """The PDF payment link must not be displayed when invoices can't be paid online."""
+        self.env.company.display_payment_link = True
+        self.env['ir.config_parameter'].sudo().set_bool('account_payment.enable_portal_payment', False)
+        move = self.env['account.move'].create({
             'move_type': 'out_invoice',
-            'partner_id': self.partner_a.id,
-            'journal_id': self.company_data['default_journal_sale'].id,
-            'invoice_line_ids': [
-                Command.create({
-                    'account_id': self.company_data['default_account_revenue'].id,
-                    'product_id': self.product_a.id,
-                    'quantity': 1,
-                    'price_unit': 100,
-                })
-            ]
+            'partner_id': self.partner.id,
+            'invoice_line_ids': [Command.create({'name': "$100", 'price_unit': 100.0})],
         })
-        payment_transaction = self.env['payment.transaction'].create({
-            'provider_id': provider.id,
-            'payment_method_id': payment_method.id,
-            'invoice_ids': [invoice.id],
-            'partner_id': self.partner_a.id,
-            'amount': 200,
-            'currency_id': invoice.currency_id.id,
+        move.action_post()
+        self.assertFalse(move.display_payment_link)
+
+    def test_post_process_existing_payment_provider_reference(self):
+        """Provider reference should propagate to a pre-existing payment."""
+        tx = self._create_transaction(
+            "direct",
+            provider_reference="provider_ref",
+            state="done",
+        )
+
+        payment_method_line = tx.provider_id.journal_id.inbound_payment_method_line_ids.filtered(
+            lambda line: line.payment_provider_id == tx.provider_id
+        )
+
+        payment = self.env["account.payment"].create({
+            "amount": tx.amount,
+            "payment_type": "inbound",
+            "currency_id": tx.currency_id.id,
+            "partner_id": tx.partner_id.id,
+            "partner_type": "customer",
+            "journal_id": tx.provider_id.journal_id.id,
+            "company_id": tx.company_id.id,
+            "payment_method_line_id": payment_method_line.id,
+            "memo": tx.reference,
         })
-        payment_transaction.with_context(payment_safe_write=True)._create_payment(payment_method_line_id=self.company_data['default_journal_bank'].inbound_payment_method_line_ids[0].id)
-        self._run_post_processing(payment_transaction)
-        payment = payment_transaction.payment_id
-        invoice.action_post()
         payment.action_post()
-        statement_line = self.env['account.bank.statement.line'].create({
-            'journal_id': self.company_data['default_journal_bank'].id,
-            'date': '2026-01-01',
-            'partner_id': self.partner_a.id,
-            'amount': 100.0,
-        })
-        inv_line = payment.move_id.line_ids.filtered(lambda l: l.balance == 200)
-        self.assertFalse(statement_line._get_partial_amounts(-200, inv_line, -100, -100))
+
+        tx.with_context(payment_safe_write=True).payment_id = payment
+
+        with patch.object(
+                self.env.registry["payment.transaction"],
+                "_create_payment",
+                autospec=True,
+        ) as create_payment_mock:
+            self._run_post_processing()
+
+        create_payment_mock.assert_not_called()
+
+        expected_reference = f"{tx.reference} - {tx.provider_reference}"
+        self.assertEqual(payment.memo, expected_reference)
+
+        liquidity_lines, counterpart_lines, _writeoff_lines = payment._seek_for_lines()
+        expected_line_name = f"{payment.payment_method_line_id.name}: {expected_reference}"
+
+        self.assertEqual(
+            liquidity_lines.mapped("name"),
+            [expected_line_name],
+        )
+        self.assertEqual(
+            counterpart_lines.mapped("name"),
+            [expected_line_name],
+        )

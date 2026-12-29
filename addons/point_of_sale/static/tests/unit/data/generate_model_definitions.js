@@ -110,3 +110,10 @@ export const definePosModels = () => {
     onRpc("/pos/ping", () => {});
     defineModels([...modelsFromMail, ...hootPosModels]);
 };
+
+/**
+ * @param {typeof import("@web/../tests/web_test_helpers").models.Model} ModelClass
+ */
+export function registerPosModel(ModelClass) {
+    hootPosModels.push(ModelClass);
+}

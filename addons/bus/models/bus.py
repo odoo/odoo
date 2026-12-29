@@ -8,7 +8,7 @@ from odoo import api, fields, models
 from odoo.tools import SQL, config
 from odoo.tools.misc import OrderedSet
 
-from ..tools.notifications import fetch_bus_notifications, json_dump
+from ..tools.notifications import json_dump
 
 _logger = logging.getLogger(__name__)
 
@@ -168,16 +168,6 @@ class BusBus(models.Model):
                                 payload,
                             )
                         )
-
-    @api.model
-    def _poll(self, channels, last=0, ignore_ids=None):
-        notifications_by_channel = fetch_bus_notifications(
-            self.env.cr, {last: list(channels)}, ignore_ids
-        )
-        return sorted(
-            (notif for notifs in notifications_by_channel.values() for notif in notifs),
-            key=lambda notif: notif["id"],
-        )
 
     def _bus_last_id(self):
         last = self.env['bus.bus'].search([], order='id desc', limit=1)

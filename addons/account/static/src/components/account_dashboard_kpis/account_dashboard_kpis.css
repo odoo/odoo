@@ -1,0 +1,208 @@
+.o_account_dashboard_kpis_wrapper {
+    display: grid;
+    gap: var(--o-bs-spacer-2);
+    align-items: start;
+    container-type: inline-size;
+    margin: 0 var(--o-kanban-group-padding) var(--o-kanban-record-margin);
+
+    @media screen and (max-width: 767.98px), print and (max-width: 187.98mm) {
+        margin: 0 0 calc(1px + var(--o-bs-border-width)); /* 1px offsets .o_kanban_record:first-of-type's hardcoded margin-top */
+    }
+}
+
+.o_account_dashboard_kpis {
+    --o-account-dashboard-kpi-card-min-width: 13rem;
+    --o-account-dashboard-kpi-card-gap: calc(var(--o-kanban-record-margin) * 2);
+
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(var(--o-account-dashboard-kpi-card-min-width), 1fr)
+    );
+    grid-auto-rows: 1fr;
+    gap: var(--o-account-dashboard-kpi-card-gap);
+    width: 100%;
+    min-width: 0;
+    overflow: scroll hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+
+    > .o_widget {
+        display: contents;
+    }
+
+    .o_account_dashboard_kpi_card {
+        display: none;
+    }
+
+    [data-kpi-id="invoice_layout"],
+    &.o_account_dashboard_kpis_without_invoice_layout .o_account_dashboard_kpi_card[data-kpi-id="invoices"] {
+        display: flex;
+    }
+}
+
+/* Keep the highest-priority cards that fit on one row: N cards of the minimum
+   width and the N - 1 gaps between them, written as values since container
+   conditions cannot read custom properties. */
+@container (min-width: calc(26rem + 16px)) {
+    .o_account_dashboard_kpis {
+        [data-kpi-id="invoices"] {
+            display: flex;
+        }
+
+        &.o_account_dashboard_kpis_without_invoice_layout .o_account_dashboard_kpi_card[data-kpi-id="expenses"] {
+            display: flex;
+        }
+    }
+}
+
+@container (min-width: calc(39rem + 32px)) {
+    .o_account_dashboard_kpis {
+        [data-kpi-id="expenses"] {
+            display: flex;
+        }
+
+        &.o_account_dashboard_kpis_without_invoice_layout .o_account_dashboard_kpi_card[data-kpi-id="receivable"] {
+            display: flex;
+        }
+    }
+}
+
+@container (min-width: calc(52rem + 48px)) {
+    .o_account_dashboard_kpis {
+        [data-kpi-id="receivable"] {
+            display: flex;
+        }
+
+        &.o_account_dashboard_kpis_without_invoice_layout .o_account_dashboard_kpi_card[data-kpi-id="payable"] {
+            display: flex;
+        }
+    }
+}
+
+@container (min-width: calc(65rem + 64px)) {
+    .o_account_dashboard_kpis {
+        [data-kpi-id="payable"] {
+            display: flex;
+        }
+
+        &.o_account_dashboard_kpis_without_invoice_layout .o_account_dashboard_kpi_card[data-kpi-id="cash"] {
+            display: flex;
+        }
+    }
+}
+
+@container (min-width: calc(78rem + 80px)) {
+    .o_account_dashboard_kpis {
+        [data-kpi-id="cash"] {
+            display: flex;
+        }
+    }
+}
+
+@media screen and (max-width: 575.98px), print and (max-width: 99.98mm) {
+    .o_account_dashboard_kpis {
+        --o-account-dashboard-kpi-card-min-width: 12rem;
+
+        [data-kpi-id="invoice_layout"] {
+            display: none;
+        }
+    }
+
+    /* Shift priorities because Invoice Layout is unavailable on mobile. */
+    @container (min-width: 12rem) {
+        .o_account_dashboard_kpis [data-kpi-id="invoices"] {
+            display: flex;
+        }
+    }
+
+    @container (min-width: calc(24rem + 16px)) {
+        .o_account_dashboard_kpis [data-kpi-id="expenses"] {
+            display: flex;
+        }
+    }
+
+    @container (min-width: calc(36rem + 32px)) {
+        .o_account_dashboard_kpis [data-kpi-id="receivable"] {
+            display: flex;
+        }
+    }
+
+    @container (min-width: calc(48rem + 48px)) {
+        .o_account_dashboard_kpis [data-kpi-id="payable"] {
+            display: flex;
+        }
+    }
+
+    @container (min-width: calc(60rem + 64px)) {
+        .o_account_dashboard_kpis [data-kpi-id="cash"] {
+            display: flex;
+        }
+    }
+}
+
+.o_account_dashboard_kpi_card {
+    display: flex;
+    flex-direction: column;
+    min-height: 4.5rem;
+    padding: var(--o-bs-spacer-2) var(--o-bs-spacer-3);
+    border: var(--border-width) solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    background-color: var(--o-view-background-color);
+    scroll-snap-align: start;
+
+    &:not(:disabled):hover {
+        border-color: var(--o-brand-primary);
+        background-color: color-mix(in srgb, var(--o-brand-primary) 5%, var(--o-view-background-color));
+    }
+
+    &:disabled {
+        opacity: .65;
+        cursor: default;
+    }
+}
+
+.o_account_dashboard_kpi_invoice_layout_card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--o-bs-spacer-3);
+    border: 2px dashed #8C96A0;
+    background-color: #EAECEE;
+    .o_account_dashboard_kpi_header {
+        color: #2C3E50;
+    }
+}
+
+.o_account_dashboard_kpi_content {
+    display: flex;
+    flex-direction: column;
+}
+
+.o_account_dashboard_kpi_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--o-bs-spacer-2);
+    font-size: 1.125rem;
+    font-weight: var(--o-bs-font-weight-semibold);
+    color: var(--o-bs-text-muted);
+}
+
+.o_account_dashboard_kpi_image {
+    width: 2rem;
+    height: 2rem;
+    object-fit: contain;
+}
+
+.o_account_dashboard_kpi_name {
+    min-width: 0;
+}
+
+.o_account_dashboard_kpi_value {
+    margin-top: var(--o-bs-spacer-1);
+    font-size: var(--o-bs-h4-font-size);
+    font-weight: var(--o-bs-font-weight-semibold);
+    line-height: 1.15;
+    color: var(--o-bs-headings-color);
+}

@@ -8,19 +8,11 @@
             <form string="Payment Transactions" create="false" edit="false">
                 <header>
                     <button
-                        string="Capture Transaction"
+                        string="Capture"
                         type="object"
                         name="action_capture"
                         invisible="state != 'authorized'"
                         class="oe_highlight"
-                    />
-                    <button
-                        string="Void Transaction"
-                        type="object"
-                        name="action_void"
-                        confirm="Are you sure you want to void the authorized transaction? This
-                                 action can't be undone."
-                        invisible="state != 'authorized'"
                     />
                     <button
                         string="Post-process"
@@ -33,13 +25,13 @@
                     <field
                         name="state"
                         widget="statusbar"
-                        statusbar_visible="draft,pending,done,cancel,error"
+                        statusbar_visible="draft,pending,done"
                         invisible="capture_manually"
                     />
                     <field
                         name="state"
                         widget="statusbar"
-                        statusbar_visible="draft,pending,authorized,done,cancel,error"
+                        statusbar_visible="draft,pending,authorized,done"
                         invisible="not capture_manually"
                     />
                 </header>
@@ -100,14 +92,14 @@
                         <h1><field name="reference" class="text-break"/></h1>
                     </div>
                     <group name="transaction_details">
-                        <field name="currency_id" invisible="1"/>
+                        <field name="currency_id" invisible="1"/> <!-- currency_field for the amount Monetary widget -->
                         <field name="amount"/>
                         <field name="partner_id" widget="res_partner_many2one"/>
                         <field name="company_id" groups="base.group_multi_company"/>
                         <field name="create_date"/>
                     </group>
                     <notebook>
-                        <page string="Payment">
+                        <page string="Payment" name="payment">
                             <group name="payment_details">
                                 <field name="provider_id"/>
                                 <field name="payment_method_id"/>
@@ -115,10 +107,10 @@
                                 <field name="token_id" invisible="not token_id"/>
                             </group>
                         </page>
+                        <page string="Message" name="message" invisible="not state_message">
+                            <field name="state_message" nolabel="1"/>
+                        </page>
                     </notebook>
-                    <group string="Message" invisible="not state_message">
-                        <field name="state_message" colspan="2" nolabel="1"/>
-                    </group>
                 </sheet>
             </form>
         </field>
@@ -142,7 +134,7 @@
                 <field name="provider_id"/>
                 <field name="partner_id"/>
                 <!-- Needed to display the currency of the amounts -->
-                <field name="currency_id" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/> <!-- currency_field for the amount Monetary widget in this list -->
                 <field name="amount"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <field name="is_live" optional="hide"/>

@@ -1,5 +1,5 @@
-import { proxy } from "@odoo/owl";
-import { onWillRender, useEnv, useSubEnv } from "@web/owl2/utils";
+import { Pager } from "@web/core/pager/pager";
+import { useEnv, useSubEnv } from "@web/owl2/utils";
 
 /**
  * @typedef PagerUpdateParams
@@ -20,17 +20,13 @@ import { onWillRender, useEnv, useSubEnv } from "@web/owl2/utils";
 /**
  * @param {() => PagerProps} getProps
  */
-export function usePager(getProps) {
+export function usePager(getProps, component = Pager) {
     const env = useEnv();
-    const pagerState = proxy({});
 
     useSubEnv({
         config: {
             ...env.config,
-            pagerProps: pagerState,
+            getPagerProps: () => ({ component, props: getProps() || { total: 0 } }),
         },
-    });
-    onWillRender(() => {
-        Object.assign(pagerState, getProps() || { total: 0 });
     });
 }

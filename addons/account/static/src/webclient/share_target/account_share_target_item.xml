@@ -2,10 +2,12 @@
 <templates xml:space="preserve">
     <t t-name="account.ShareTargetItem" t-inherit="web.ShareTargetItem" t-inherit-mode="primary">
         <xpath expr="//div[@t-if='this.hasMultiCompanies']" position="after">
-            <div t-if="this.hasMultiJournals" class="d-flex flex-column p-2">
+            <div t-if="this.hasMultiJournals" class="d-flex flex-column">
                 <Record t-props="this.journalRecordProps" t-slot-scope="data">
-                    <h3>In Journal</h3>
-                    <Field id="'journal'" name="'journal'" record="data.record" context="this.context" canOpen="false"/>
+                    <label class="o_form_label" for="journal">Journal</label>
+                    <div class="o_outlined">
+                        <Field class="'w-100'" id="'journal'" name="'journal'" record="data.record" context="this.context" canOpen="false"/>
+                    </div>
                 </Record>
             </div>
         </xpath>

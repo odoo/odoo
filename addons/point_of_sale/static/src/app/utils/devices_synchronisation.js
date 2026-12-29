@@ -1,5 +1,7 @@
 import { Domain } from "@web/core/domain";
 import { logPosMessage } from "./pretty_console_log";
+import { debounce } from "@web/core/utils/timing";
+import { location } from "@web/core/browser/browser";
 
 const CONSOLE_COLOR = "#b56be3";
 /**
@@ -21,11 +23,64 @@ export default class DevicesSynchronisation {
     setup(dynamicModels, staticModels, posStore) {
         this.dynamicModels = new Set(dynamicModels);
         this.staticModels = new Set(staticModels);
+        this.orderNotifications = new Map();
+        this.activeSound = null;
+
         this.pos = posStore;
+        this.sound = posStore.soundEffects;
+        this.notification = posStore.notification;
         this.models = posStore.models;
+        this.inSync = false;
+        this.nextSync = null;
+        this.debounceReadDataFromServer = debounce(this.readDataFromServer.bind(this), 300);
 
         // Connect websocket to receive synchronisation notification
         this.pos.data.connectWebSocket("SYNCHRONISATION", this.collect.bind(this));
+        this.pos.data.connectWebSocket("SNOOZE_NOTIFICATION", (orderId) =>
+            this.snoozeNotification(orderId)
+        );
+    }
+
+    /**
+     * When an order is received from another device, display a notification to the user.
+     * @param {Object} order - The order object received from another device.
+     */
+    displayNotification(order, { message, name, onClick }, sound = "order-receive-tone") {
+        if (this.orderNotifications.has(order.id)) {
+            return;
+        }
+        if (!this.activeSound) {
+            this.activeSound = sound;
+            this.sound.play(sound, { loop: true, volume: 1 });
+        }
+        const closeNotification = this.notification.add(message, {
+            type: "success",
+            sticky: true,
+            buttons: [{ name, onClick }],
+            onClose: () => this.snoozeNotification(order.id, true),
+        });
+        this.orderNotifications.set(order.id, closeNotification);
+    }
+
+    /**
+     * When another device snoozes a notification for an order.
+     * @param {Number} orderId - The ID of the order for which the notification was snoozed.
+     */
+    snoozeNotification(orderId, notify = false) {
+        const closeNotification = this.orderNotifications.get(orderId);
+        if (!closeNotification) {
+            return;
+        }
+        if (this.activeSound) {
+            this.sound.stop(this.activeSound);
+            this.activeSound = null;
+        }
+        // Delete before closing: onClose calls back into this method.
+        this.orderNotifications.delete(orderId);
+        closeNotification();
+        if (notify) {
+            this.pos.data.call("pos.order", "snooze_notification", [orderId]);
+        }
     }
 
     /**
@@ -63,6 +118,14 @@ export default class DevicesSynchronisation {
      */
     async collect(data) {
         const { static_records, deleted_record_ids, session_id, device_identifier } = data;
+        // Another device already opened the next session, it is safe to reload on it.
+        if (
+            this.pos.session.state === "closed" &&
+            session_id &&
+            session_id != odoo.pos_session_id
+        ) {
+            return location.reload();
+        }
         const isSameDevice = isSamePosDevice(session_id, device_identifier, this.pos);
 
         logPosMessage(
@@ -83,7 +146,7 @@ export default class DevicesSynchronisation {
             this.processDeletedRecords(deleted_record_ids);
         }
 
-        return await this.readDataFromServer();
+        return this.debounceReadDataFromServer();
     }
 
     /**
@@ -95,12 +158,24 @@ export default class DevicesSynchronisation {
         const serverOpenOrders = this.pos.getOpenOrders().filter((o) => o.isSynced);
         const { domain, recordIds } = this.constructOrdersDomain(serverOpenOrders);
         let response = {};
+        if (this.inSync) {
+            // The running read may miss the latest changes, so re-read to be sure
+            this.nextSync ||= this.inSync
+                .catch(() => {})
+                .then(() => {
+                    this.nextSync = null;
+                    return this.readDataFromServer();
+                });
+            return this.nextSync;
+        }
+
         try {
-            response = await this.pos.data.call("pos.config", "read_config_open_orders", [
+            this.inSync = this.pos.data.call("pos.config", "read_config_open_orders", [
                 odoo.pos_config_id,
                 domain,
                 recordIds,
             ]);
+            response = await this.inSync;
         } catch (error) {
             logPosMessage(
                 "Synchronisation",
@@ -109,9 +184,25 @@ export default class DevicesSynchronisation {
                 CONSOLE_COLOR
             );
             return;
+        } finally {
+            this.inSync = false;
         }
 
         if (Object.keys(response.dynamic_records).length) {
+            // A paid order not yet received by the server must not be reopened by its draft version
+            const serverPaymentUuids = new Set(
+                (response.dynamic_records["pos.payment"] || []).map((p) => p.uuid)
+            );
+            for (const vals of response.dynamic_records["pos.order"] || []) {
+                const order = this.models["pos.order"].get(vals.id);
+                if (
+                    order?.isUnsyncedPaid &&
+                    vals.state === "draft" &&
+                    order.payment_ids.some((p) => !p.isSynced && !serverPaymentUuids.has(p.uuid))
+                ) {
+                    vals.state = order.state;
+                }
+            }
             const missing = await this.pos.data.missingRecursive(response.dynamic_records);
             const { dynamicR, staticR } = Object.entries(missing).reduce(
                 (acc, [model, records]) => {
@@ -127,7 +218,7 @@ export default class DevicesSynchronisation {
 
             this.processStaticRecords(staticR);
             const res = await this.processDynamicRecords(dynamicR);
-            if (res && res["pos.order"].length > 0) {
+            if (res && res["pos.order"]?.length > 0) {
                 const config = this.pos.config;
                 const session = this.pos.session;
 

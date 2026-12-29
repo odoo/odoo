@@ -43,6 +43,7 @@ from . import test_taxes_downpayment
 from . import test_taxes_dispatching_base_lines
 from . import test_invoice_taxes
 from . import test_account_move_send
+from . import test_account_move_qr_code
 from . import test_partner_matching
 from . import test_portal_attachment
 from . import test_portal_invoice
@@ -74,3 +75,6 @@ from . import test_account_bill_deductibility
 from . import test_dict_to_xml
 from . import test_account_move_import_template
 from . import test_account_move_tax_mode
+from . import test_portal_additional_identifiers
+from . import test_document_title
+from . import test_account_move_line_mapping

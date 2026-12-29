@@ -86,8 +86,42 @@ export class ProductTemplate extends ProductTemplateAccounting {
 
     getImageUrl() {
         return this.image_128
-            ? `/web/image?model=product.template&field=image_128&id=${this.id}&unique=${this.write_date}`
+            ? `/web/image?model=product.template&field=image_256&id=${this.id}&unique=${this.write_date}`
             : false;
+    }
+
+    hasDynamicAttributes() {
+        return this.attribute_line_ids.some(
+            (line) => line.attribute_id.create_variant === "dynamic"
+        );
+    }
+
+    getVariantForCombination(attributeValues) {
+        const valueIds = attributeValues
+            .filter((value) => value.attribute_id.create_variant !== "no_variant")
+            .map(({ id }) => id);
+        if (!valueIds.length) {
+            return null;
+        }
+
+        return (
+            this.product_variant_ids.find((variant) => {
+                // Not product_template_variant_value_ids: its domain drops values from
+                // single-value attribute lines, which are part of the combination.
+                const variantValueIds = variant.product_template_attribute_value_ids.map(
+                    ({ id }) => id
+                );
+                return valueIds.every((id) => variantValueIds.includes(id));
+            }) || null
+        );
+    }
+
+    isDeletedCombination(attributeValues) {
+        return (
+            !this.hasDynamicAttributes() &&
+            attributeValues.some((value) => value.attribute_id.create_variant !== "no_variant") &&
+            !this.getVariantForCombination(attributeValues)
+        );
     }
 
     _isArchivedCombination(attributeValueIds) {
@@ -169,6 +203,10 @@ export class ProductTemplate extends ProductTemplateAccounting {
 
     onUpdate() {
         this.cachedValues = {};
+    }
+
+    getActiveSnooze(now) {
+        return this.config.getActiveSnooze("product", { productTemplate: this, now });
     }
 }
 registry.category("pos_available_models").add(ProductTemplate.pythonModel, ProductTemplate);

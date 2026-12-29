@@ -31,14 +31,15 @@ class MockVisitor(common.BaseCase):
 @tagged('-at_install', 'post_install', 'website_visitor', 'is_query_count')
 class WebsiteVisitorTestsCommon(MockVisitor, HttpCaseWithUserDemo):
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.website = self.env['website'].search([
-            ('company_id', '=', self.env.user.company_id.id)
+        cls.website = cls.env['website'].search([
+            ('company_id', '=', cls.env.user.company_id.id)
         ], limit=1)
 
-        untracked_view = self.env['ir.ui.view'].create({
+        untracked_view = cls.env['ir.ui.view'].create({
             'name': 'UntackedView',
             'type': 'qweb',
             'arch': '''<t name="Homepage" t-name="test.untracked_page">
@@ -50,7 +51,7 @@ class WebsiteVisitorTestsCommon(MockVisitor, HttpCaseWithUserDemo):
             'key': 'test.untracked_page',
             'track': False,
         })
-        tracked_view = self.env['ir.ui.view'].create({
+        tracked_view = cls.env['ir.ui.view'].create({
             'name': 'TrackedView',
             'type': 'qweb',
             'arch': '''<t name="Homepage" t-name="test.tracked_page">
@@ -61,7 +62,7 @@ class WebsiteVisitorTestsCommon(MockVisitor, HttpCaseWithUserDemo):
             'key': 'test.tracked_page',
             'track': True,
         })
-        tracked_view_2 = self.env['ir.ui.view'].create({
+        tracked_view_2 = cls.env['ir.ui.view'].create({
             'name': 'TrackedView2',
             'type': 'qweb',
             'arch': '''<t name="OtherPage" t-name="test.tracked_page_2">
@@ -72,7 +73,7 @@ class WebsiteVisitorTestsCommon(MockVisitor, HttpCaseWithUserDemo):
             'key': 'test.tracked_page_2',
             'track': True,
         })
-        [self.untracked_page, self.tracked_page, self.tracked_page_2] = self.env['website.page'].create([
+        [cls.untracked_page, cls.tracked_page, cls.tracked_page_2] = cls.env['website.page'].create([
             {
                 'view_id': untracked_view.id,
                 'url': '/untracked_view',
@@ -90,22 +91,22 @@ class WebsiteVisitorTestsCommon(MockVisitor, HttpCaseWithUserDemo):
             },
         ])
 
-        self.user_portal = self.env['res.users'].search([('login', '=', 'portal')])
-        self.partner_portal = self.user_portal.partner_id
-        if not self.user_portal:
-            self.env['ir.config_parameter'].sudo().set_int('auth_password_policy.minlength', 4)
-            self.partner_portal = self.env['res.partner'].create({
+        cls.user_portal = cls.env['res.users'].search([('login', '=', 'portal')])
+        cls.partner_portal = cls.user_portal.partner_id
+        if not cls.user_portal:
+            cls.env['ir.config_parameter'].sudo().set_int('auth_password_policy.minlength', 4)
+            cls.partner_portal = cls.env['res.partner'].create({
                 'name': 'Joel Willis',
                 'email': 'joel.willis63@example.com',
             })
-            self.user_portal = self.env['res.users'].create({
+            cls.user_portal = cls.env['res.users'].create({
                 'login': 'portal',
                 'password': 'portal',
-                'partner_id': self.partner_portal.id,
-                'group_ids': [(6, 0, [self.env.ref('base.group_portal').id])],
+                'partner_id': cls.partner_portal.id,
+                'group_ids': [(6, 0, [cls.env.ref('base.group_portal').id])],
             })
         # Partner with no user associated, to test partner merge that forbids merging partners with more than 1 user
-        self.partner_admin_duplicate = self.env['res.partner'].create({'name': 'Mitchell'})
+        cls.partner_admin_duplicate = cls.env['res.partner'].create({'name': 'Mitchell'})
 
     def _get_last_visitor(self):
         return self.env['website.visitor'].search([], limit=1, order="id DESC")

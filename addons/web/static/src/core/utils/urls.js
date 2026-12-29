@@ -1,6 +1,7 @@
-import { session } from "@web/session";
-import { browser } from "../browser/browser";
+import { location } from "@web/core/browser/browser";
 import { shallowEqual } from "@web/core/utils/objects";
+import { session } from "@web/session";
+
 const { DateTime } = luxon;
 
 export class RedirectionError extends Error {}
@@ -29,7 +30,7 @@ export function getOrigin(origin) {
         // remove trailing slashes
         origin = origin.replace(/\/+$/, "");
     } else {
-        const { host, protocol } = browser.location;
+        const { host, protocol } = location;
         origin = `${protocol}//${host}`;
     }
     return origin;
@@ -139,12 +140,12 @@ export function getDataURLFromFile(file) {
  * @throws {RedirectionError} if the given url has a different origin
  */
 export function redirect(url) {
-    const { origin, pathname } = browser.location;
+    const { origin, pathname } = location;
     const _url = new URL(url, `${origin}${pathname}`);
     if (_url.origin !== origin) {
         throw new RedirectionError("Can't redirect to another origin");
     }
-    browser.location.assign(_url.href);
+    location.assign(_url.href);
 }
 
 /**
@@ -166,11 +167,4 @@ export function compareUrls(_url1, _url2) {
         ) &&
         url1.hash === url2.hash
     );
-}
-
-export function documentationUrl(path) {
-    const serverVersion = session.server_version_info.includes("final")
-        ? `${session.server_version_info[0]}.${session.server_version_info[1]}`.replace("~", "-")
-        : "master";
-    return "https://www.odoo.com/documentation/" + serverVersion + path;
 }

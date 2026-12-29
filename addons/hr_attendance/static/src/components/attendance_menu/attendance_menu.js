@@ -1,4 +1,4 @@
-import { Component, onWillStart, proxy } from "@odoo/owl";
+import { Component, onWillStart, proxy, signal, usePlugin } from "@odoo/owl";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
@@ -6,24 +6,38 @@ import { deserializeDateTime } from "@web/core/l10n/dates";
 import { rpc, ConnectionLostError } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { formatFloatTime, formatDateTime } from "@web/views/fields/formatters";
-import { useService } from "@web/core/utils/hooks";
+import { getPropertyFieldInfo } from "@web/views/fields/field";
+import { useBus, useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { Record } from "@web/model/record";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { useSubEnv } from "@web/owl2/utils";
+import { useReminder } from "@hr/components/reminder/reminder_hook";
 import { AttendanceInlineForm } from "@hr_attendance/components/attendance_inline_form/attendance_inline_form";
 import { AttendanceVideoStream } from "@hr_attendance/components/attendance_video_stream/attendance_video_stream";
+import { LazySessionPlugin } from "@web/webclient/lazy_session_plugin";
+import { GlobalBusPlugin } from "@web/core/global_bus_plugin";
 
 const { DateTime } = luxon;
 
+const ATTENDANCE_FIELD_NAMES = [
+    "id",
+    "check_in",
+    "check_out",
+    "break_duration",
+    "can_edit",
+    "in_location",
+    "out_location",
+];
+
 export class ActivityMenu extends Component {
     static components = { Dropdown, Record, AttendanceInlineForm, AttendanceVideoStream };
-    static props = [];
     static template = "hr_attendance.attendance_menu";
 
     setup() {
         this.ui = useService("ui");
-        this.lazySession = useService("lazy_session");
+        this.action = useService("action");
+        this.lazySession = usePlugin(LazySessionPlugin);
         this.notification = useService("notification");
         this.dialogService = useService("dialog");
         const { services } = this.env;
@@ -49,15 +63,29 @@ export class ActivityMenu extends Component {
             breakManagementEnabled: false,
             streamAvailable: null,
             activeAttendance: null,
-            attendanceReviewExpanded: true,
+            attendanceReviewExpanded: false,
             editingAttendanceId: null,
+            gettingPosition: false,
         });
 
         this.cameraCapture = null;
         this.attendanceRecord = null;
-        this.dropdown = useDropdownState();
+        this.dropdown = useDropdownState({ onOpen: () => this.reminder.close() });
+        // opened by the Attendances app of the users who do not manage attendances
+        useBus(this.env.bus, "HR_ATTENDANCE:OPEN_SYSTRAY", () => this.dropdown.open());
+
+        this.reminderButtonRef = signal.ref();
+        this.reminder = useReminder({
+            target: this.reminderButtonRef,
+            isEligible: () => this.isReminderEligible(),
+            message: _t("Looks like you're working. Don't forget to check in."),
+            dropdown: this.dropdown,
+        });
 
         onWillStart(() => {
+            this.lazySession.getValue("attendance_based", (value) => {
+                this.attendanceBased = value;
+            });
             this.lazySession.getValue("attendance_check_in_ability", (hasAbility) => {
                 this.state.isDisplayed = hasAbility;
             });
@@ -76,6 +104,10 @@ export class ActivityMenu extends Component {
         });
     }
 
+    isReminderEligible() {
+        return this.state.isDisplayed && !this.state.checkedIn && this.attendanceBased;
+    }
+
     async searchReadEmployee() {
         const employee = await rpc("/hr_attendance/attendance_user_data");
         this._searchReadEmployeeFill(employee);
@@ -83,14 +115,20 @@ export class ActivityMenu extends Component {
 
     _searchReadEmployeeFill(employee) {
         this.state.employee = employee || null;
-        if (!employee?.id) {
+        if (!employee?.id && !employee?.name) {
             this.state.isDisplayed = false;
             this.state.attendances = [];
             this.state.activeAttendance = null;
             return;
         }
 
+        const wasCheckedIn = this.state.checkedIn;
         this.state.checkedIn = employee.attendance_state === "checked_in";
+        if (!wasCheckedIn && this.state.checkedIn) {
+            this.reminder.dismiss();
+        } else if (wasCheckedIn && !this.state.checkedIn) {
+            this.reminder.reset();
+        }
 
         const activeAttendanceId = this.state.activeAttendance?.id;
         this.state.attendances = [...(employee.today_attendance_ids || [])].sort(
@@ -115,6 +153,7 @@ export class ActivityMenu extends Component {
             return null;
         }
         let totalDisplayMinutes = 0;
+        let totalBreakMinutes = 0;
         const sessions = this.state.attendances.map((att) => {
             const checkInDate = deserializeDateTime(att.check_in);
             const checkOutDate = att.check_out ? deserializeDateTime(att.check_out) : null;
@@ -123,6 +162,7 @@ export class ActivityMenu extends Component {
                 : this.state.employee.last_attendance_worked_hours;
             const displayMinutes = Math.round(duration * 60);
             totalDisplayMinutes += displayMinutes;
+            totalBreakMinutes += Math.round((att.break_duration || 0) * 60);
             return {
                 id: att.id,
                 selected:
@@ -147,13 +187,20 @@ export class ActivityMenu extends Component {
             breakDurationLabel: attendance.break_duration
                 ? formatFloatTime(attendance.break_duration, { numeric: true })
                 : false,
-            breakDisplay: formatFloatTime(this.state.employee.break_today, { numeric: true }),
+            breakDisplay:
+                totalBreakMinutes > 0 &&
+                formatFloatTime(totalBreakMinutes, { numeric: true, unit: "minutes" }),
             totalDisplay: formatFloatTime(totalDisplayMinutes, {
                 numeric: true,
                 unit: "minutes",
             }),
             sessions,
         };
+    }
+
+    async openMyAttendances() {
+        this.dropdown.close();
+        await this.action.doAction("hr_attendance.hr_attendance_my_action", { clearBreadcrumbs: true });
     }
 
     get todayDateLabel() {
@@ -204,11 +251,13 @@ export class ActivityMenu extends Component {
         const latestAttendance = this.state.attendances.at(-1);
         if (latestAttendance) {
             this.state.activeAttendance = latestAttendance;
-            this.state.attendanceReviewExpanded = true;
-            if (latestAttendance.can_edit) {
-                this.startInlineEdit(latestAttendance);
-            }
         }
+        this._foldAttendanceReview();
+    }
+
+    _foldAttendanceReview() {
+        this._stopInlineEdit();
+        this.state.attendanceReviewExpanded = false;
     }
 
     _formatAttendanceTime(dateTime) {
@@ -224,8 +273,7 @@ export class ActivityMenu extends Component {
             return;
         }
         if (attendance.id === this.state.activeAttendance?.id && this.state.attendanceReviewExpanded) {
-            this._stopInlineEdit();
-            this.state.attendanceReviewExpanded = false;
+            this._foldAttendanceReview();
             return;
         }
         if (attendance.can_edit) {
@@ -253,17 +301,22 @@ export class ActivityMenu extends Component {
     }
 
     get attendanceRecordProps() {
+        const activeFields = Object.fromEntries(
+            ATTENDANCE_FIELD_NAMES.map((fieldName) => [fieldName, {}])
+        );
+        activeFields.check_in = {
+            ...getPropertyFieldInfo({
+                name: "check_in",
+                string: _t("Check In"),
+                type: "datetime",
+            }),
+            options: { show_seconds: false, rounding: 1 },
+            required: "1",
+        };
         return {
             resModel: "hr.attendance",
-            fieldNames: [
-                "id",
-                "check_in",
-                "check_out",
-                "break_duration",
-                "can_edit",
-                "in_location",
-                "out_location",
-            ],
+            fieldNames: ATTENDANCE_FIELD_NAMES,
+            activeFields,
             resId: this.state.editingAttendanceId,
             mode: "edit",
             values: this.attendanceRecord
@@ -296,7 +349,6 @@ export class ActivityMenu extends Component {
             await this.searchReadEmployee();
         } catch {
             this.notification.add(_t("Attendance saved, but the display could not be refreshed."), {
-                title: _t("Attendance Error"),
                 type: "warning",
             });
         }
@@ -309,6 +361,17 @@ export class ActivityMenu extends Component {
         }
     }
 
+    async saveReviewedAttendance(record) {
+        if (await this.saveAttendanceRecord(record)) {
+            this._foldAttendanceReview();
+        }
+    }
+
+    async discardReviewedAttendance(record) {
+        await this.discardAttendanceRecord(record);
+        this._foldAttendanceReview();
+    }
+
     onFormKeydown(ev) {
         if (ev.key === "Tab") {
             ev.stopPropagation();
@@ -318,10 +381,7 @@ export class ActivityMenu extends Component {
     _notifyAttendanceError(error) {
         this.notification.add(
             error?.data?.message || error?.message || _t("Could not update this attendance."),
-            {
-                title: _t("Attendance Error"),
-                type: "danger",
-            }
+            { type: "danger" }
         );
     }
 
@@ -333,11 +393,7 @@ export class ActivityMenu extends Component {
                 check_in_image: checkInImage,
             });
             this._searchReadEmployeeFill(employee);
-            this._stopInlineEdit();
-            const latestAttendance = this.state.attendances.at(-1);
-            if (this.dropdown.isOpen && latestAttendance?.can_edit) {
-                this.startInlineEdit(latestAttendance);
-            }
+            this._foldAttendanceReview();
             if (employee?.notification?.message) {
                 this.notification.add(employee.notification.message, {
                     type: employee.notification.type,
@@ -354,7 +410,7 @@ export class ActivityMenu extends Component {
                 throw error;
             }
         } finally {
-            this._attendanceInProgress = false;
+            this.state.gettingPosition = false;
         }
     }
 
@@ -365,7 +421,7 @@ export class ActivityMenu extends Component {
             ),
             confirmLabel: _t("Proceed Anyway"),
             confirm: async () => await this.checking({ checkInImage }),
-            cancel: () => { this._attendanceInProgress = false; },
+            cancel: () => { this.state.gettingPosition = false; },
         });
     }
 
@@ -374,20 +430,20 @@ export class ActivityMenu extends Component {
     }
 
     async signInOut() {
-        if (this._attendanceInProgress) {
+        if (this.state.gettingPosition) {
             return;
         }
-        this._attendanceInProgress = true;
+        this.state.gettingPosition = true;
         const attendanceWasCheckedIn = this.state.checkedIn;
         if (this.attendanceRecord?.dirty) {
             if (!(await this.saveAttendanceRecord())) {
-                this._attendanceInProgress = false;
+                this.state.gettingPosition = false;
                 return;
             }
             if (attendanceWasCheckedIn && !this.state.checkedIn) {
                 this._stopInlineEdit();
                 this.dropdown.close();
-                this._attendanceInProgress = false;
+                this.state.gettingPosition = false;
                 return;
             }
         }
@@ -417,6 +473,27 @@ export class ActivityMenu extends Component {
         }
     }
 }
+
+/**
+ * Home of the Attendances app for the users who do not manage attendances: their attendances
+ * on desktop, where the systray stays at hand in the top bar; on small screens, the check
+ * in/out panel of the systray over the current screen (a bottom sheet on touch devices).
+ */
+function openAttendanceHome() {
+    const action = useService("action");
+    const ui = useService("ui");
+    const bus = usePlugin(GlobalBusPlugin).bus;
+    if (!ui.isSmall) {
+        return "hr_attendance.hr_attendance_my_action";
+    }
+    bus.trigger("HR_ATTENDANCE:OPEN_SYSTRAY");
+    if (!action.currentController) {
+        // nothing on screen yet (the app was opened at loading): show the attendances below the panel
+        return "hr_attendance.hr_attendance_my_action";
+    }
+}
+
+registry.category("actions").add("hr_attendance_my_attendance", openAttendanceHome);
 
 export const systrayAttendance = {
     Component: ActivityMenu,

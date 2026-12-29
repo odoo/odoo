@@ -95,7 +95,7 @@ test("undo and comeback to a custom overTheContent color", async () => {
     await contains("[data-label='Header Position'] .dropdown").click();
     await contains(".o-overlay-container [data-action-value='overTheContent']").click();
     await contains(
-        "[data-label='Header Position'] ~ [data-label='Background'].hb-row-sublevel-1 .o_we_color_preview"
+        "[data-label='Header Position'] ~ [data-label='Background'].o_hb_row_sublevel_1 .o_we_color_preview"
     ).click();
     await contains("[data-color='600']").click();
     const precedentWrapwrap = queryOne(":iframe #wrapwrap").outerHTML;
@@ -149,7 +149,7 @@ test("regular -> hidden -> regular", async () => {
     expect(modifiedWrapwrap).toHaveOuterHTML(precedentWrapwrap);
 });
 
-test("'Show Disclaimer' option should toggle dislaimer template", async () => {
+test("'Add Banner' option should toggle the banner template", async () => {
     await setupWebsiteBuilder("", {
         openEditor: true,
         headerContent: `
@@ -164,8 +164,8 @@ test("'Show Disclaimer' option should toggle dislaimer template", async () => {
         expect(params.disable).toEqual([]);
     });
     await contains(":iframe #wrapwrap > header").click();
-    await waitFor("[data-label='Show Disclaimer']");
-    expect("[data-label='Show Disclaimer']").toBeVisible();
-    await contains("[data-label='Show Disclaimer'] input").click();
+    await waitFor("[data-label='Add Banner']");
+    expect("[data-label='Add Banner']").toBeVisible();
+    await contains("[data-label='Add Banner'] input").click();
     expect.verifySteps(["theme_customize_data"]);
 });

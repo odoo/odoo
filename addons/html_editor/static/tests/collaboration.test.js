@@ -14,9 +14,15 @@ import {
     StateChangeManager,
 } from "@html_editor/others/embedded_component_utils";
 import { parseHTML } from "@html_editor/utils/html";
-import { beforeEach, describe, expect, test } from "@odoo/hoot";
-import { click, manuallyDispatchProgrammaticEvent } from "@odoo/hoot-dom";
-import { animationFrame } from "@odoo/hoot-mock";
+import {
+    animationFrame,
+    beforeEach,
+    click,
+    describe,
+    expect,
+    manuallyDispatchProgrammaticEvent,
+    test,
+} from "@odoo/hoot";
 import { onMounted, onWillDestroy, xml } from "@odoo/owl";
 import { patchWithCleanup } from "@web/../tests/web_test_helpers";
 import {
@@ -30,7 +36,7 @@ import {
 } from "./_helpers/collaboration";
 import { cleanHints } from "./_helpers/dispatch";
 import { unformat } from "./_helpers/format";
-import { getContent } from "./_helpers/selection";
+import { getContent, setSelection } from "./_helpers/selection";
 import {
     commit,
     deleteBackward,
@@ -240,14 +246,16 @@ describe("history insertRemoteCommit", () => {
             peerIds: ["c1", "c2"],
             contentBefore: `<p>i[c1}{c1][c2}{c2]</p>`,
         });
-        peerInfos.c1.editor.shared.dom.insert("b");
-        insert(peerInfos.c2.editor, "a");
+        peerInfos.c1.editor.shared.dom.insert("a");
+        expect(getContent(peerInfos.c1.editor.editable)).toBe(`<p>ia[]</p>`);
+        insert(peerInfos.c2.editor, "b");
+        expect(getContent(peerInfos.c2.editor.editable)).toBe(`<p>ib[]</p>`);
         mergePeersCommits(peerInfos);
         peerInfos.c1.editor.shared.history.commit();
         mergePeersCommits(peerInfos);
         cleanHints(peerInfos.c1.editor);
         cleanHints(peerInfos.c2.editor);
-        // TODO @phoenix c1 editable should be `<p>iab[]</p>`, but its selection
+        // TODO @phoenix c2 editable should be `<p>iab[]</p>`, but its selection
         // was not adjusted properly when receiving the remote commit
         expect(getContent(peerInfos.c1.editor.editable)).toBe(`<p>ia[]b</p>`);
         expect(getContent(peerInfos.c2.editor.editable)).toBe(`<p>ia[]b</p>`);
@@ -821,11 +829,15 @@ describe("Collaboration with embedded components", () => {
         );
         validateSameHistory(peerInfos);
         cleanHints(e2);
+        // The selection placeholder was added when we committed, but the
+        // selection is not yet updated because it requires us to wait for the
+        // `selectionchange` event to resolve.
         expect(getContent(e2.editable, { sortAttrs: true })).toBe(
-            `<p data-selection-placeholder=""><br></p><div contenteditable="false" data-embedded="counter" data-oe-protected="true"></div><p>[]<br></p>`
+            `<p data-selection-placeholder=""><br></p><div contenteditable="false" data-embedded="counter" data-oe-protected="true"></div>[]<p data-selection-placeholder=""><br></p>`
         );
         await animationFrame();
         cleanHints(e1);
+        await animationFrame();
         cleanHints(e2);
         expect(getContent(e1.editable, { sortAttrs: true })).toBe(
             unformat(`
@@ -1095,7 +1107,7 @@ describe("Collaboration with embedded components", () => {
         const deep1 = e1.editable.querySelector("[data-embedded-editable='deep'] > p");
         const deep2 = e2.editable.querySelector("[data-embedded-editable='deep'] > p");
         // change state for c1
-        wrappers[0].state.switch = true;
+        wrappers[0].switch.set(true);
         deep1.append(e1.document.createTextNode("1"));
         e1.shared.history.commit();
         // wait for patch for c1
@@ -1170,6 +1182,8 @@ describe("Collaboration with embedded components", () => {
         await ensureDistinctHistoryCommit();
         mergePeersCommits(peerInfos);
         await animationFrame();
+        // Move the selection to <p>[]a</p> to delete the embedding backward.
+        setSelection({ anchorNode: e1.editable.lastChild, anchorOffset: 0 });
         deleteBackward(e1);
         mergePeersCommits(peerInfos);
         expect(getContent(e1.editable, { sortAttrs: true })).toBe(`<p>[]a</p>`);
@@ -1521,14 +1535,14 @@ describe("Collaboration with embedded components", () => {
             expect(getContent(e1.editable, { sortAttrs: true })).toBe(`<p>abc[]</p>`);
             mergePeersCommits(peerInfos);
             await animationFrame();
-            // TODO @phoenix: selection should be at the end of the span for e2,
-            // but it was not correctly updated after remote commits. To update
-            // when the selection is properly handled in collaboration.
             expect(getContent(e2.editable, { sortAttrs: true })).toBe(
-                `<p>abc[]<span contenteditable="false" data-embedded="counter" data-embedded-props='{"value":3}' data-embedded-state='{"stateChangeId":1,"previous":{"value":1},"next":{"value":3}}' data-oe-protected="true"><span class="counter">Counter:3</span></span></p>`
+                `<p>a<span contenteditable="false" data-embedded="counter" data-embedded-props='{"value":3}' data-embedded-state='{"stateChangeId":1,"previous":{"value":1},"next":{"value":3}}' data-oe-protected="true"><span class="counter">Counter:3</span></span>[]bc</p>`
             );
+            // TODO: e1 inserted "bc", yet ends up before "bc" after merging the
+            // commits. The selection should never end up before the content
+            // inserted by the user.
             expect(getContent(e1.editable, { sortAttrs: true })).toBe(
-                `<p>abc[]<span contenteditable="false" data-embedded="counter" data-embedded-props='{"value":3}' data-embedded-state='{"stateChangeId":1,"previous":{"value":1},"next":{"value":3}}' data-oe-protected="true"><span class="counter">Counter:3</span></span></p>`
+                `<p>a<span contenteditable="false" data-embedded="counter" data-embedded-props='{"value":3}' data-embedded-state='{"stateChangeId":1,"previous":{"value":1},"next":{"value":3}}' data-oe-protected="true"><span class="counter">Counter:3</span></span>[]bc</p>`
             );
         });
 
@@ -1644,7 +1658,7 @@ describe("Collaboration with embedded components", () => {
         test("A pending change applied after collaborative changes only update modified properties of that change (other properties are left untouched)", async () => {
             class NamedCounter extends SavedCounter {
                 static template = xml`
-                    <span class="counter" t-on-click="this.increment"><t t-out="this.embeddedState.name"/>:<t t-out="this.counterValue"/></span>`;
+                    <span class="counter" t-on-click="this.increment"><t t-out="this.embeddedState.name"/>:<t t-out="this.counterValue()"/></span>`;
             }
             const namedCounter = {
                 ...savedCounter,

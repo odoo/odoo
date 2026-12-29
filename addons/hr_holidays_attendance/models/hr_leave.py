@@ -1,80 +1,74 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from collections import defaultdict
-from datetime import timedelta
+from odoo import api, fields, models
+from odoo.fields import Domain
 
-from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
-from odoo.tools import float_round
+from odoo.addons.resource.models.utils import HOURS_PER_DAY
 
 
 class HrLeave(models.Model):
     _inherit = 'hr.leave'
 
-    employee_overtime = fields.Float(compute='_compute_employee_overtime', groups='base.group_user')
-    overtime_deductible = fields.Boolean(compute='_compute_overtime_deductible')
+    attendance_id = fields.Many2one(
+        'hr.attendance', string="Attendance", index='btree_not_null', readonly=True,
+        help="Validated attendance this time off is generated from: its copy for the attendance "
+             "based employees with a flexible schedule, or a time rule output for the others.")
 
-    @api.depends('work_entry_type_id')
-    def _compute_overtime_deductible(self):
-        for leave in self:
-            leave.overtime_deductible = leave.work_entry_type_id.overtime_deductible and not leave.work_entry_type_id.requires_allocation
+    def _compute_date_from_to(self):
+        """The time off of attendances keep the dates they are created with, seconds included."""
+        attendance_leaves = self.filtered('attendance_id')
+        super(HrLeave, self - attendance_leaves)._compute_date_from_to()
+        for leave in attendance_leaves:
+            leave.date_from = leave._origin.date_from
+            leave.date_to = leave._origin.date_to
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        res = super().create(vals_list)
-        self._check_overtime_deductible(res)
-        return res
+    def _get_generated_leave_domain(self):
+        """Also the working time leaves of attendances."""
+        return super()._get_generated_leave_domain() | Domain('attendance_id', '!=', False)
 
-    def write(self, vals):
-        res = super().write(vals)
-        fields_to_check = {'number_of_days', 'request_date_from', 'request_date_to', 'state', 'employee_id', 'work_entry_type_id'}
-        if not any(field for field in fields_to_check if field in vals):
-            return res
-        self._check_overtime_deductible(self)
-        return res
+    def _get_source_extra_fields_domain(self):
+        """The leaves covering the difference between the attendances and a fixed schedule are
+        not time rule sources: only those of flexible schedules are split."""
+        return super()._get_source_extra_fields_domain() + [
+            '|', ('attendance_id', '=', False), ('resource_calendar_id.calendar_type', '=', 'undefined'),
+        ]
 
-    @api.depends('number_of_hours', 'employee_id', 'work_entry_type_id')
-    def _compute_employee_overtime(self):
-        diff_by_employee = self.employee_id._get_deductible_employee_overtime()
-        for leave in self:
-            leave.employee_overtime = diff_by_employee[leave.employee_id]
+    def _get_time_rule_output_vals(self, rule, df, dt, pp):
+        """The outputs of the working time of an attendance belong to the attendance."""
+        return {**super()._get_time_rule_output_vals(rule, df, dt, pp), 'attendance_id': self.attendance_id.id}
 
-    def _check_overtime_deductible(self, leaves):
-        # If the type of leave is overtime deductible, we have to check that the employee has enough extra hours
-        hours = leaves.employee_id._get_deductible_employee_overtime()
-        for leave in leaves.filtered('overtime_deductible'):
-            remaining_overtime = hours[leave.employee_id]
-            leave_type = leave.work_entry_type_id
+    def _get_time_rule_remainder_vals(self, df, dt):
+        """The remainders of the working time of an attendance belong to the attendance."""
+        return {**super()._get_time_rule_remainder_vals(df, dt), 'attendance_id': self.attendance_id.id}
 
-            excess_limit = leave_type.max_allowed_negative if leave_type.allows_negative else 0
-            if leave_type.unit_of_measure == 'day':
-                excess_limit *= leave.employee_id._get_hours_per_day(leave.date_from)
+    def _get_durations(self, check_work_entry_type=True, resource_calendar=None, additional_domain=None):
+        """The time rule outputs of an attendance last the hours of the attendance they cover,
+        whatever the schedule."""
+        outputs = self.filtered(lambda leave: leave.attendance_id and leave.time_rule_id and leave.date_from and leave.date_to)
+        result = super(HrLeave, self - outputs)._get_durations(check_work_entry_type, resource_calendar, additional_domain)
+        for leave in outputs:
+            hours = (leave.date_to - leave.date_from).total_seconds() / 3600
+            calendar = resource_calendar or leave.resource_calendar_id
+            result[leave.id] = (hours / (calendar.hours_per_day or HOURS_PER_DAY), hours)
+        return result
 
-            if remaining_overtime < -excess_limit:
-                if leave_type.allows_negative:
-                    raise ValidationError(_('This leave request exceeds the allowed negative leave balance cap'))
-                if leave.employee_id.user_id == self.env.user:
-                    raise ValidationError(_('You do not have enough extra hours to request this leave'))
-                raise ValidationError(_('The employee does not have enough extra hours to request this leave.'))
+    @api.ondelete(at_uninstall=False)
+    def _unlink_if_correct_states(self):
+        """The working time of attendances and its time rule outputs follow the attendance,
+        whatever the user rights."""
+        return super(HrLeave, self.filtered(
+            lambda leave: not leave.attendance_id and not leave.source_leave_id.attendance_id,
+        ))._unlink_if_correct_states()
 
-    def action_reset_confirm(self):
-        self._check_overtime_deductible(self)
-        res = super().action_reset_confirm()
-        return res
-
-    def action_approve(self, check_state=True):
-        res = super().action_approve(check_state)
-        self._check_overtime_deductible(self)
-        return res
-
-    def _update_leaves_overtime(self):  # TODO: Remove in master, since its no longer used.
-        date_from, date_to = self.mapped('date_from'), self.mapped('date_to')
-        if date_from and date_to:
-            self.env['hr.attendance'].sudo().search([
-                ('check_in', '<=', max(date_to)),
-                ('check_out', '>=', min(date_from)),
-                ('employee_id', 'in', self.employee_id.ids),
-            ])._update_overtime()
-
-    def _force_cancel(self, *args, **kwargs):
-        super()._force_cancel(*args, **kwargs)
+    def _compute_display_name(self):
+        """Name the time off produced by a time rule ``<type> <duration>``, e.g.
+        ``Overtime 1h30``."""
+        super()._compute_display_name()
+        for leave in self.filtered('time_rule_id'):
+            if not (leave.date_from and leave.date_to):
+                continue
+            total_seconds = (leave.date_to - leave.date_from).total_seconds()
+            h, rem = divmod(int(total_seconds), 3600)
+            m = rem // 60
+            duration = f'{h}h{m:02d}' if m else f'{h}h'
+            leave.display_name = f'{leave.work_entry_type_id.name} {duration}'.strip()

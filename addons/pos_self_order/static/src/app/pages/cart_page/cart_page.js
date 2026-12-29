@@ -15,8 +15,7 @@ import { PillsSelectionPopup } from "@pos_self_order/app/components/pills_select
 import { ChooseComboPopup } from "@pos_self_order/app/components/choose_combo_popup/choose_combo_popup";
 import { getOrderLineValues } from "@pos_self_order/app/services/card_utils";
 import { formatCurrency } from "@web/core/currency";
-
-const { DateTime } = luxon;
+import { deserializeDateTime } from "@web/core/l10n/dates";
 
 export class CartPage extends Component {
     static template = "pos_self_order.CartPage";
@@ -119,29 +118,35 @@ export class CartPage extends Component {
     }
 
     get orderNote() {
-        return this.selfOrder?.currentOrder?.general_customer_note || this.state?.orderNoteValue;
+        return this.state.orderNoteValue || this.selfOrder.currentOrder?.general_customer_note;
     }
 
     get lines() {
+        // Do not display service fee lines in the cart lines (see `serviceFeePrice`)
+        return this.cartLines.filter((line) => !line.isServiceFeeLine());
+    }
+
+    get cartLines() {
         const order = this.selfOrder.currentOrder;
         const payAfter = this.selfOrder.config.self_ordering_pay_after;
         let lines = [];
         if (this.isCheckout) {
-            const sourceLines = payAfter === "each" ? order.lines : order.unsentLines;
+            const sourceLines = payAfter === "each" ? order.getOrderlines() : order.unsentLines;
             lines = sourceLines.filter((line) => !line.combo_parent_id && !line.isTipLine());
         } else {
-            lines = order.lines.filter(
-                (l) => order.uiState.lineChanges[l.uuid] && !l.combo_parent_id && !l.isTipLine()
-            );
+            lines = order
+                .getOrderlines()
+                .filter(
+                    (l) => order.uiState.lineChanges[l.uuid] && !l.combo_parent_id && !l.isTipLine()
+                );
         }
+        return lines;
+    }
 
-        const regularLines = [];
-        const serviceFeeLines = [];
-        for (const line of lines) {
-            (line.isServiceFeeLine() ? serviceFeeLines : regularLines).push(line);
-        }
-
-        return [...regularLines, ...serviceFeeLines];
+    get serviceFeePrice() {
+        return this.cartLines
+            .filter((line) => line.isServiceFeeLine())
+            .reduce((sum, line) => sum + this.getPrice(line), 0);
     }
 
     getLineDisplayQty(line) {
@@ -423,9 +428,8 @@ export class CartPage extends Component {
     }
 
     getLineChangeQty(line) {
-        const currentQty = line.qty;
         const lastChange = this.selfOrder.currentOrder.uiState.lineChanges[line.uuid];
-        return !lastChange ? currentQty : currentQty - lastChange.qty;
+        return !lastChange ? line.qty : line.getPendingQtyDelta();
     }
 
     async pay() {
@@ -436,12 +440,18 @@ export class CartPage extends Component {
             config.use_presets && presets.length > 1
                 ? this.selfOrder.currentOrder.preset_id?.service_at
                 : config.self_ordering_service_mode;
+        const isTableService = orderingMode === "table" || orderingMode === "dynamic_qr";
         const useTiming =
             config.use_presets &&
             presets.length > 0 &&
             this.selfOrder.currentOrder.preset_id?.use_timing;
 
         if (this.selfOrder.rpcLoading || !this.selfOrder.verifyCart()) {
+            return;
+        }
+
+        const canProceed = await this.selfOrder.canProceedToPay();
+        if (!canProceed) {
             return;
         }
 
@@ -467,11 +477,12 @@ export class CartPage extends Component {
             zip: partner.zip,
         });
 
-        if (!isValidRequiredInfo && orderingMode !== "table") {
+        if (!isValidRequiredInfo && !isTableService) {
             let result = null;
 
             // Show timing selection popup only if preset uses timing
             if (useTiming) {
+                await this.selfOrder.syncPresetSlotAvaibility(order.preset_id);
                 result = await makeAwaitable(this.dialog, PillsSelectionPopup, {
                     options: this.presetTimingOptions,
                     title: _t("Select a hour"),
@@ -481,7 +492,7 @@ export class CartPage extends Component {
                 if (!result) {
                     return;
                 }
-                this.selfOrder.currentOrder.preset_time = DateTime.fromSQL(result);
+                this.selfOrder.currentOrder.preset_time = deserializeDateTime(result);
             }
 
             // Always show preset info popup when requirements aren't filled
@@ -561,13 +572,15 @@ export class CartPage extends Component {
     }
 
     selectTableDependingOnMode(table) {
+        const order = this.selfOrder.currentOrder;
         if (this.selfOrder.config.self_ordering_pay_after === "each") {
-            this.selfOrder.currentOrder.floating_order_name = _t(
-                "Self-Order T %s",
-                table.table_number
-            );
+            // Keep the name typed by the customer when the preset asks for one
+            const preset = order.preset_id;
+            if (!order.floating_order_name || !(preset?.needsName || preset?.needsPartner)) {
+                order.floating_order_name = _t("Self-Order T %s", table.table_number);
+            }
         } else {
-            this.selfOrder.currentOrder.self_ordering_table_id = table;
+            order.self_ordering_table_id = table;
         }
     }
 

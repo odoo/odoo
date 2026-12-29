@@ -1,14 +1,14 @@
 /** @odoo-module */
 
 import { EventBus } from "@odoo/owl";
-import { getCurrentDimensions, getDocument, getWindow } from "@web/../lib/hoot-dom/helpers/dom";
+import { _getCurrentDimensions, _getDocument, _getWindow } from "@web/../lib/hoot-dom/helpers/dom";
 import {
-    mockedCancelAnimationFrame,
-    mockedClearInterval,
-    mockedClearTimeout,
-    mockedRequestAnimationFrame,
-    mockedSetInterval,
-    mockedSetTimeout,
+    _mockedCancelAnimationFrame,
+    _mockedClearInterval,
+    _mockedClearTimeout,
+    _mockedRequestAnimationFrame,
+    _mockedSetInterval,
+    _mockedSetTimeout,
 } from "@web/../lib/hoot-dom/helpers/time";
 import { interactor } from "../../hoot-dom/hoot_dom_utils";
 import { MockEventTarget, strictEqual, waitForDocument } from "../hoot_utils";
@@ -27,6 +27,7 @@ import {
 import { MockConsole } from "./console";
 import { mockCrypto } from "./crypto";
 import { MockDate, MockIntl } from "./date";
+import { MockIDBFactory, cleanupIndexedDB } from "./indexed_db";
 import { MockClipboardItem, mockNavigator } from "./navigator";
 import {
     MockBlob,
@@ -47,6 +48,7 @@ import {
     mockedFetch,
 } from "./network";
 import { MockNotification } from "./notification";
+import { cleanupResources, getDisposableDescriptors } from "./resources";
 import { MockStorage } from "./storage";
 
 //-----------------------------------------------------------------------------
@@ -54,8 +56,10 @@ import { MockStorage } from "./storage";
 //-----------------------------------------------------------------------------
 
 const {
+    AbortSignal,
     EventTarget,
     HTMLAnchorElement,
+    HTMLMediaElement,
     MutationObserver,
     Number: { isNaN: $isNaN, parseFloat: $parseFloat },
     Object: {
@@ -250,23 +254,23 @@ function matchesQueryPart(mediaQueryString) {
     } else if (key) {
         switch (key) {
             case "max-height": {
-                match = getCurrentDimensions().height <= $parseFloat(value);
+                match = _getCurrentDimensions().height <= $parseFloat(value);
                 break;
             }
             case "max-width": {
-                match = getCurrentDimensions().width <= $parseFloat(value);
+                match = _getCurrentDimensions().width <= $parseFloat(value);
                 break;
             }
             case "min-height": {
-                match = getCurrentDimensions().height >= $parseFloat(value);
+                match = _getCurrentDimensions().height >= $parseFloat(value);
                 break;
             }
             case "min-width": {
-                match = getCurrentDimensions().width >= $parseFloat(value);
+                match = _getCurrentDimensions().width >= $parseFloat(value);
                 break;
             }
             case "orientation": {
-                const { width, height } = getCurrentDimensions();
+                const { width, height } = _getCurrentDimensions();
                 match = value === "landscape" ? width > height : width < height;
                 break;
             }
@@ -275,18 +279,24 @@ function matchesQueryPart(mediaQueryString) {
     return mediaQueryString.startsWith("not") ? !match : match;
 }
 
-/** @type {addEventListener} */
-function mockedAddEventListener(...args) {
+/** @type {typeof addEventListener} */
+function mockedAddEventListener(type, listener, options) {
     const runner = mainRunner();
-    if (runner.dry || !runner.suiteStack.length) {
+    const { test, suite } = runner.getCurrent();
+    if (runner.dry || !suite) {
         // Ignore listeners during dry run or outside of a test suite
         return;
     }
-    if (!R_OWL_SYNTHETIC_LISTENER.test(String(args[1]))) {
+    if (R_OWL_SYNTHETIC_LISTENER.test(String(listener))) {
         // Ignore cleanup for Owl synthetic listeners
-        runner.after(removeEventListener.bind(this, ...args));
+        return addEventListener.call(this, type, listener, options);
     }
-    return addEventListener.call(this, ...args);
+    const jobSignal = (test || suite).abortSignal;
+    const nextOptions = typeof options === "object" ? { ...options } : { capture: !!options };
+    nextOptions.signal = nextOptions.signal
+        ? AbortSignal.any([nextOptions.signal, jobSignal])
+        : jobSignal;
+    return addEventListener.call(this, type, listener, nextOptions);
 }
 
 /** @type {Document["elementFromPoint"]} */
@@ -361,6 +371,20 @@ function mockedRemoveEventListener(...args) {
 }
 
 /**
+ * Media elements playing a live source (e.g. a `MediaStream`) are kept alive by
+ * the browser, along with everything they reference, until their source is removed,
+ * even once detached from the DOM: they are tracked to remove it after the job.
+ *
+ * @param {MediaProvider | null} value
+ */
+function mockedSetSrcObject(value) {
+    if (value && mainRunner()?.getCurrent().suite) {
+        mediaElements.add(this);
+    }
+    srcObjectDescriptor.set.call(this, value);
+}
+
+/**
  * @param {MutationRecord[]} mutations
  */
 function observeAddedNodes(mutations) {
@@ -396,7 +420,7 @@ function onAnchorHrefClick(ev) {
     const [, hash] = href.split("#");
     if (hash) {
         // Scroll to the target element if the href is/has a hash
-        getDocument().getElementById(hash)?.scrollIntoView();
+        _getDocument().getElementById(hash)?.scrollIntoView();
     }
 }
 
@@ -461,18 +485,6 @@ class MockMediaQueryList extends MockEventTarget {
     }
 }
 
-class MockMutationObserver extends MutationObserver {
-    disconnect() {
-        activeMutationObservers.delete(this);
-        return super.disconnect(...arguments);
-    }
-
-    observe() {
-        activeMutationObservers.add(this);
-        return super.observe(...arguments);
-    }
-}
-
 const DEFAULT_MEDIA_VALUES = {
     "display-mode": "browser",
     pointer: "fine",
@@ -491,25 +503,22 @@ const R_OWL_SYNTHETIC_LISTENER = /\bnativeToSyntheticEvent\b/;
 const originalDescriptors = new WeakMap();
 const originalTouchFunctions = getTouchTargets(globalThis).map(getTouchDescriptors);
 
-/** @type {Set<MockMutationObserver>} */
-const activeMutationObservers = new Set();
+const hrefDescriptor = $getOwnPropertyDescriptor(HTMLAnchorElement.prototype, "href");
+/** @type {Set<HTMLMediaElement>} */
+const mediaElements = new Set();
 /** @type {Set<MockMediaQueryList>} */
 const mediaQueryLists = new Set();
 const mockConsole = new MockConsole();
+const mockIndexedDB = new MockIDBFactory();
 const mockLocalStorage = new MockStorage();
 const mockMediaValues = { ...DEFAULT_MEDIA_VALUES };
 const mockSessionStorage = new MockStorage();
 /** @type {WeakSet<Event>} */
 const preventedEvents = new WeakSet();
+const srcObjectDescriptor = $getOwnPropertyDescriptor(HTMLMediaElement.prototype, "srcObject");
 let mockTitle = "";
 
 // Mock descriptors
-const ANCHOR_MOCK_DESCRIPTORS = {
-    href: {
-        ...$getOwnPropertyDescriptor(HTMLAnchorElement.prototype, "href"),
-        get: mockedHref,
-    },
-};
 const DOCUMENT_MOCK_DESCRIPTORS = {
     cookie: {
         get: () => mockCookie.get(),
@@ -522,49 +531,63 @@ const DOCUMENT_MOCK_DESCRIPTORS = {
         set: (value) => (mockTitle = value),
     },
 };
-const ELEMENT_MOCK_DESCRIPTORS = {
-    animate: { value: mockedAnimate },
-    scroll: { value: mockedScroll },
-    scrollBy: { value: mockedScrollBy },
-    scrollIntoView: { value: mockedScrollIntoView },
-    scrollTo: { value: mockedScrollTo },
+/**
+ * Descriptors applied on the prototypes of the native classes they are mapped to.
+ *
+ * @type {Record<string, Record<string, PropertyDescriptor>>}
+ */
+const PROTOTYPE_MOCK_DESCRIPTORS = {
+    Element: {
+        animate: { value: mockedAnimate },
+        scroll: { value: mockedScroll },
+        scrollBy: { value: mockedScrollBy },
+        scrollIntoView: { value: mockedScrollIntoView },
+        scrollTo: { value: mockedScrollTo },
+    },
+    HTMLAnchorElement: {
+        href: { ...hrefDescriptor, get: mockedHref },
+    },
+    HTMLMediaElement: {
+        srcObject: { ...srcObjectDescriptor, set: mockedSetSrcObject },
+    },
 };
 const WINDOW_MOCK_DESCRIPTORS = {
+    ...getDisposableDescriptors(globalThis),
     Animation: { value: MockAnimation },
     Blob: { value: MockBlob },
     BroadcastChannel: { value: MockBroadcastChannel },
-    cancelAnimationFrame: { value: mockedCancelAnimationFrame, writable: false },
-    clearInterval: { value: mockedClearInterval, writable: false },
-    clearTimeout: { value: mockedClearTimeout, writable: false },
+    cancelAnimationFrame: { value: _mockedCancelAnimationFrame, writable: false },
+    clearInterval: { value: _mockedClearInterval, writable: false },
+    clearTimeout: { value: _mockedClearTimeout, writable: false },
     ClipboardItem: { value: MockClipboardItem },
     console: { value: mockConsole, writable: false },
     crypto: { value: mockCrypto, writable: false },
     Date: { value: MockDate, writable: false },
     fetch: { value: interactor("server", mockedFetch).as("fetch"), writable: false },
     history: { value: mockHistory },
-    innerHeight: { get: () => getCurrentDimensions().height },
-    innerWidth: { get: () => getCurrentDimensions().width },
+    indexedDB: { value: mockIndexedDB },
+    innerHeight: { get: () => _getCurrentDimensions().height },
+    innerWidth: { get: () => _getCurrentDimensions().width },
     isSecureContext: { value: true, writable: false },
     Intl: { value: MockIntl },
     localStorage: { value: mockLocalStorage, writable: false },
     matchMedia: { value: mockedMatchMedia },
     MessageChannel: { value: MockMessageChannel },
     MessagePort: { value: MockMessagePort },
-    MutationObserver: { value: MockMutationObserver },
     navigator: { value: mockNavigator },
     Notification: { value: MockNotification },
     open: { value: mockedOpen },
-    outerHeight: { get: () => getCurrentDimensions().height },
-    outerWidth: { get: () => getCurrentDimensions().width },
+    outerHeight: { get: () => _getCurrentDimensions().height },
+    outerWidth: { get: () => _getCurrentDimensions().width },
     Request: { value: MockRequest, writable: false },
-    requestAnimationFrame: { value: mockedRequestAnimationFrame, writable: false },
+    requestAnimationFrame: { value: _mockedRequestAnimationFrame, writable: false },
     Response: { value: MockResponse, writable: false },
     scroll: { value: mockedWindowScroll },
     scrollBy: { value: mockedWindowScrollBy },
     scrollTo: { value: mockedWindowScrollTo },
     sessionStorage: { value: mockSessionStorage, writable: false },
-    setInterval: { value: mockedSetInterval, writable: false },
-    setTimeout: { value: mockedSetTimeout, writable: false },
+    setInterval: { value: _mockedSetInterval, writable: false },
+    setTimeout: { value: _mockedSetTimeout, writable: false },
     SharedWorker: { value: MockSharedWorker },
     URL: { value: MockURL },
     WebSocket: { value: MockWebSocket },
@@ -578,13 +601,20 @@ const WINDOW_MOCK_DESCRIPTORS = {
 //-----------------------------------------------------------------------------
 
 export function cleanupWindow() {
-    const view = getWindow();
+    const view = _getWindow();
 
     // Storages
     mockLocalStorage.clear();
     mockSessionStorage.clear();
 
+    // IndexedDB
+    cleanupIndexedDB();
+
     // Media
+    for (const element of mediaElements) {
+        srcObjectDescriptor.set.call(element, null);
+    }
+    mediaElements.clear();
     mediaQueryLists.clear();
     $assign(mockMediaValues, DEFAULT_MEDIA_VALUES);
 
@@ -607,14 +637,12 @@ export function cleanupWindow() {
     // Touch
     restoreTouch(view);
 
-    // Mutation observers
-    for (const observer of activeMutationObservers) {
-        observer.disconnect();
-    }
+    // Disposable resources (e.g. observers)
+    cleanupResources();
 }
 
 export function getTitle() {
-    const doc = getDocument();
+    const doc = _getDocument();
     const titleDescriptor = findOriginalDescriptor(doc, "title");
     if (titleDescriptor) {
         return titleDescriptor.get.call(doc);
@@ -624,7 +652,7 @@ export function getTitle() {
 }
 
 export function getViewPortHeight() {
-    const view = getWindow();
+    const view = _getWindow();
     const heightDescriptor = findOriginalDescriptor(view, "innerHeight");
     if (heightDescriptor) {
         return heightDescriptor.get.call(view);
@@ -634,7 +662,7 @@ export function getViewPortHeight() {
 }
 
 export function getViewPortWidth() {
-    const view = getWindow();
+    const view = _getWindow();
     const titleDescriptor = findOriginalDescriptor(view, "innerWidth");
     if (titleDescriptor) {
         return titleDescriptor.get.call(view);
@@ -674,7 +702,7 @@ export function mockPreventDefault(event) {
  */
 export function mockTouch(setTouch) {
     ensureTest("mockTouch");
-    const objects = getTouchTargets(getWindow());
+    const objects = getTouchTargets(_getWindow());
     if (setTouch) {
         for (const object of objects) {
             const descriptors = {};
@@ -698,9 +726,9 @@ export function mockTouch(setTouch) {
 }
 
 /**
- * @param {typeof globalThis} [view=getWindow()]
+ * @param {typeof globalThis} [view=_getWindow()]
  */
-export function patchWindow(view = getWindow()) {
+export function patchWindow(view = _getWindow()) {
     // Window (doesn't need to be ready)
     applyPropertyDescriptors(view, WINDOW_MOCK_DESCRIPTORS);
 
@@ -708,9 +736,10 @@ export function patchWindow(view = getWindow()) {
         // Document
         applyPropertyDescriptors(view.document, DOCUMENT_MOCK_DESCRIPTORS);
 
-        // Element prototypes
-        applyPropertyDescriptors(view.Element.prototype, ELEMENT_MOCK_DESCRIPTORS);
-        applyPropertyDescriptors(view.HTMLAnchorElement.prototype, ANCHOR_MOCK_DESCRIPTORS);
+        // Prototypes
+        for (const [name, descriptors] of $entries(PROTOTYPE_MOCK_DESCRIPTORS)) {
+            applyPropertyDescriptors(view[name].prototype, descriptors);
+        }
     });
 }
 
@@ -718,7 +747,7 @@ export function patchWindow(view = getWindow()) {
  * @param {string} value
  */
 export function setTitle(value) {
-    const doc = getDocument();
+    const doc = _getDocument();
     const titleDescriptor = findOriginalDescriptor(doc, "title");
     if (titleDescriptor) {
         titleDescriptor.set.call(doc, value);
@@ -728,7 +757,7 @@ export function setTitle(value) {
 }
 
 export function setupWindow() {
-    const view = getWindow();
+    const view = _getWindow();
 
     // Listeners
     view.addEventListener("click", onAnchorHrefClick);
@@ -744,9 +773,9 @@ export function setupWindow() {
  * elements and their 'src'/'href' attributes. Also, since scripts are executed
  * immediatly, it is no use removing them afterwards.
  *
- * @param {typeof globalThis} [view=getWindow()]
+ * @param {typeof globalThis} [view=_getWindow()]
  */
-export function watchAddedNodes(view = getWindow()) {
+export function watchAddedNodes(view = _getWindow()) {
     const observer = new MutationObserver(observeAddedNodes);
     observer.observe(view.document.head, { childList: true });
 
@@ -756,9 +785,9 @@ export function watchAddedNodes(view = getWindow()) {
 }
 
 /**
- * @param {typeof globalThis} [view=getWindow()]
+ * @param {typeof globalThis} [view=_getWindow()]
  */
-export function watchListeners(view = getWindow()) {
+export function watchListeners(view = _getWindow()) {
     const targets = getWatchedEventTargets(view);
     for (const target of targets) {
         target.addEventListener = mockedAddEventListener;

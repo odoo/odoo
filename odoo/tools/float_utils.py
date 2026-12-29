@@ -1,13 +1,18 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from numbers import Number
 from typing import Literal, overload
 
 import builtins
 import math
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+
+SIGNIFICANT_DIGITS = 15  # float precision; digits beyond are binary noise
 
 RoundingMethod = Literal['UP', 'DOWN', 'HALF-UP', 'HALF-DOWN', 'HALF-EVEN']
 
 __all__ = [
+    "convert_to_decimal",
     "float_compare",
     "float_div",
     "float_is_zero",
@@ -19,15 +24,10 @@ __all__ = [
 
 
 def round(f: float) -> float:
-    # P3's builtin round differs from P2 in the following manner:
-    # * it rounds half to even rather than up (away from 0)
-    # * round(-0.) loses the sign (it returns -0 rather than 0)
-    # * round(x) returns an int rather than a float
-    #
-    # this compatibility shim implements Python 2's round in terms of
-    # Python 3's so that important rounding error under P3 can be
-    # trivially fixed, assuming the P2 behaviour to be debugged and
-    # correct.
+    # Round half away from zero, which float_round relies on. Unlike the builtin round, it:
+    # * rounds half away from zero rather than to even
+    # * keeps the sign of zero (the builtin returns 0 rather than -0.)
+    # * returns a float rather than an int
     roundf = builtins.round(f)
     if builtins.round(f + 1) - roundf != 1:
         return f + math.copysign(0.5, f)
@@ -43,8 +43,7 @@ def _float_check_precision(
         assert precision_rounding > 0,\
             f"precision_rounding must be positive, got {precision_rounding}"
     elif precision_digits is not None and precision_rounding is None:
-        # TODO: `int`s will also get the `is_integer` method starting from python 3.12
-        assert float(precision_digits).is_integer() and precision_digits >= 0,\
+        assert precision_digits.is_integer() and precision_digits >= 0,\
             f"precision_digits must be a non-negative integer, got {precision_digits}"
         precision_rounding = 10 ** -precision_digits
     else:
@@ -105,35 +104,29 @@ def float_round(
     # In order to easily support rounding to arbitrary 'steps' (e.g. coin values),
     # we normalize the value before rounding it as an integer, and de-normalize
     # after rounding: e.g. float_round(1.3, precision_rounding=.5) == 1.5
-    def normalize(val):
-        return val / rounding_factor
-
-    def denormalize(val):
-        return val * rounding_factor
-
-    # inverting small rounding factors reduces rounding errors
-    if rounding_factor < 1:
-        rounding_factor = float_invert(rounding_factor)
-        normalize, denormalize = denormalize, normalize
-
-    normalized_value = normalize(value)
+    # small rounding factors are inverted and multiplied, which reduces rounding errors
+    inverted_factor = float_invert(rounding_factor) if rounding_factor < 1 else None
+    if inverted_factor:
+        normalized_value = value * inverted_factor
+    else:
+        normalized_value = value / rounding_factor
 
     # Due to IEEE-754 float/double representation limits, the approximation of the
     # real value may be slightly below the tie limit, resulting in an error of
     # 1 unit in the last place (ulp) after rounding.
     # For example 2.675 == 2.6749999999999998.
-    # To correct this, we add a very small epsilon value, scaled to the
+    # To correct this, we add a very small epsilon value, scaled to
     # the order of magnitude of the value, to tip the tie-break in the right
     # direction.
     # Credit: discussion with OpenERP community members on bug 882036
-    epsilon_magnitude = math.log2(abs(normalized_value))
-    # `2**(epsilon_magnitude - 52)` would be the minimal size, but we increase it to be
-    # more tolerant of inaccuracies accumulated after multiple floating point operations
-    epsilon = 2**(epsilon_magnitude - 50)
+    # |value| * 2**-52 would be the minimal size, 2**-50 is more tolerant of
+    # inaccuracies accumulated after multiple floating point operations
+    signed_epsilon = normalized_value * 2**-50
+    epsilon = abs(signed_epsilon)
 
     match rounding_method:
         case 'HALF-UP':  # 0.5 rounds away from 0
-            result = round(normalized_value + math.copysign(epsilon, normalized_value))
+            result = round(normalized_value + signed_epsilon)
         case 'HALF-EVEN':  # 0.5 rounds towards closest even number
             integral = math.floor(normalized_value)
             remainder = abs(normalized_value - integral)
@@ -141,16 +134,45 @@ def float_round(
             # if is_half & integral is odd, add odd bit to make it even
             result = integral + (integral & 1) if is_half else round(normalized_value)
         case 'HALF-DOWN':  # 0.5 rounds towards 0
-            result = round(normalized_value - math.copysign(epsilon, normalized_value))
+            result = round(normalized_value - signed_epsilon)
         case 'UP':  # round to number furthest from zero
             result = math.trunc(normalized_value + math.copysign(1 - epsilon, normalized_value))
         case 'DOWN':  # round to number closest to zero
-            result = math.trunc(normalized_value + math.copysign(epsilon, normalized_value))
+            result = math.trunc(normalized_value + signed_epsilon)
         case _:
             msg = f"unknown rounding method: {rounding_method}"
             raise ValueError(msg)
 
-    return denormalize(result)
+    return result / inverted_factor if inverted_factor else result * rounding_factor
+
+
+def convert_to_decimal(value: Number | str | None, digits: int | None = None) -> Decimal:
+    """Return ``value`` as a :class:`~decimal.Decimal`, rounded half-up to
+    ``digits`` decimal places if given.
+
+    :param value: the value to convert; falsy values give ``Decimal(0)``
+    :param digits: number of decimal places to round to, or ``None`` to keep
+        all significant digits
+    :return: the converted value
+    """
+    if isinstance(value, str) and value:
+        # same error type as float() so callers handle ValueError
+        try:
+            value = Decimal(value)
+        except InvalidOperation:
+            # from None: the chained InvalidOperation adds no information
+            raise ValueError(f"Invalid number: {value!r}") from None
+    if digits is None:
+        if isinstance(value, float):
+            return Decimal(repr(value))
+        return value if isinstance(value, Decimal) else Decimal(value or 0)
+    if not value:
+        return Decimal(0).scaleb(-digits)
+    if isinstance(value, float):
+        value = Decimal(value)
+        noise_exp = min(value.adjusted() - SIGNIFICANT_DIGITS + 1, -digits)
+        value = value.quantize(Decimal(1).scaleb(noise_exp), ROUND_HALF_UP)
+    return Decimal(value).quantize(Decimal(1).scaleb(-digits), ROUND_HALF_UP)
 
 
 @overload
@@ -282,13 +304,14 @@ def float_div(
     precision_digits: int | None = None,
     precision_rounding: float | None = None,
 ) -> tuple[int, float]:
-    """Return the euclidean division of ``value1`` by ``value2`` as the tuple
+    """Return the floored division of ``value1`` by ``value2`` as the tuple
        ``(quotient, remainder)``, computed at the given precision so that the
        result is free of the IEEE-754 representation errors that affect the
        native ``int(value1 / value2)`` and ``value1 % value2`` operations.
        Both operands are rounded onto the precision grid and scaled to integers
        before dividing, so that ``value1`` rounds to ``quotient * value2 +
        remainder`` at the given precision, with ``quotient`` an integer.
+       The quotient is floored, so the remainder takes the sign of ``value2``.
        Precision must be given by ``precision_digits`` or ``precision_rounding``,
        not both!
 
@@ -303,7 +326,7 @@ def float_div(
     rounding = _float_check_precision(precision_digits=precision_digits,
                                       precision_rounding=precision_rounding)
     # snap both operands onto the precision grid and scale them to exact
-    # integers, so the euclidean division carries no representation error
+    # integers, so the division carries no representation error
     scaled_value1 = builtins.round(float_round(value1, precision_rounding=rounding) / rounding)
     scaled_value2 = builtins.round(float_round(value2, precision_rounding=rounding) / rounding)
     quotient, remainder = divmod(scaled_value1, scaled_value2)
@@ -321,9 +344,8 @@ def float_repr(value: float, precision_digits: int) -> str:
        :param precision_digits: number of fractional digits to include in the output
        :return: the string representation of the value
     """
-    # Can't use str() here because it seems to have an intrinsic
-    # rounding to 12 significant digits, which causes a loss of
-    # precision. e.g. str(123456789.1234) == str(123456789.123)!!
+    # str() can't produce a fixed number of decimals (str(0.1) == '0.1', not '0.10')
+    # and switches to exponent notation for large or small values
     if float_is_zero(value, precision_digits=precision_digits):
         value = 0.0
     return "%.*f" % (precision_digits, value)
@@ -380,10 +402,8 @@ def json_float_round(
     nor any custom types, everything is serialized from the basic JSON types.
 
     :param precision_digits: number of fractional digits to round to.
-    :param rounding_method: the rounding method used: 'HALF-UP', 'UP' or 'DOWN',
-           the first one rounding up to the closest number with the rule that
-           number>=0.5 is rounded up to 1, the second always rounding up and the
-           latest one always rounding down.
+    :param rounding_method: the rounding method used, as in :func:`float_round`:
+           'HALF-UP', 'HALF-DOWN', 'HALF-EVEN', 'UP' or 'DOWN'.
     :return: a rounded float value that must not be used for calculations, but
              is ready to be serialized in JSON with minimal chances of
              representation errors.
@@ -422,40 +442,3 @@ def float_invert(value: float) -> float:
         # invert exponent by changing sign, and coefficient by dividing by its square
         result = float(f'{coefficient}e{-int(exponent)}') / float(coefficient)**2
     return result
-
-
-if __name__ == "__main__":
-
-    import time
-    start = time.time()
-    count = 0
-
-    def try_round(amount, expected, precision_digits=3):
-        result = float_repr(float_round(amount, precision_digits=precision_digits),
-                            precision_digits=precision_digits)
-        if result != expected:
-            print('###!!! Rounding error: got %s , expected %s' % (result, expected))
-            return complex(1, 1)
-        return 1
-
-    # Extended float range test, inspired by Cloves Almeida's test on bug #882036.
-    fractions = [.0, .015, .01499, .675, .67499, .4555, .4555, .45555]
-    expecteds = ['.00', '.02', '.01', '.68', '.67', '.46', '.456', '.4556']
-    precisions = [2, 2, 2, 2, 2, 2, 3, 4]
-    for magnitude in range(7):
-        for frac, exp, prec in zip(fractions, expecteds, precisions):
-            for sign in [-1, 1]:
-                for x in range(0, 10000, 97):
-                    n = x * 10**magnitude
-                    f = sign * (n + frac)
-                    f_exp = ('-' if f != 0 and sign == -1 else '') + str(n) + exp
-                    count += try_round(f, f_exp, precision_digits=prec)
-
-    stop = time.time()
-    count, errors = int(count.real), int(count.imag)
-
-    # Micro-bench results:
-    # 47130 round calls in 0.422306060791 secs, with Python 2.6.7 on Core i3 x64
-    # with decimal:
-    # 47130 round calls in 6.612248100021 secs, with Python 2.6.7 on Core i3 x64
-    print(count, " round calls, ", errors, "errors, done in ", (stop-start), 'secs')

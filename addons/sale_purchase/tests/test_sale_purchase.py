@@ -134,6 +134,12 @@ class TestSalePurchase(TestCommonSalePurchaseNoChart):
         with self.assertRaises(UserError):
             self.sale_order_1.action_confirm()
 
+    def test_copy_service_tracking_subcontract(self):
+        """ Duplicating a 'Subcontracting RFQ' service must not raise, as its vendors are not copied """
+        template_copy = self.service_purchase_1.product_tmpl_id.copy()
+        self.assertFalse(template_copy.seller_ids)
+        self.assertEqual(template_copy.service_tracking, 'no')
+
     def test_reconfirm_sale_order(self):
         """ Confirm SO, cancel it, then re-confirm it should not regenerate a purchase line """
         self.sale_order_1.action_confirm()
@@ -277,7 +283,7 @@ class TestSalePurchase(TestCommonSalePurchaseNoChart):
         so.action_confirm()
 
         po = self.env['purchase.order'].search([('partner_id', '=', self.partner_vendor_service.id)], order='id desc', limit=1)
-        self.assertEqual(po.order_line.name, "[C01] Name01")
+        self.assertEqual(po.order_line.label, "[C01] Name01")
 
     def test_pol_custom_attribute(self):
         """
@@ -309,7 +315,6 @@ class TestSalePurchase(TestCommonSalePurchaseNoChart):
             'partner_id': self.partner_a.id,
             'order_line': [
                 Command.create({
-                    'name': self.service_purchase_1.name,
                     'product_id': self.service_purchase_1.id,
                     'product_uom_qty': 1,
                     'product_custom_attribute_value_ids': [
@@ -323,7 +328,7 @@ class TestSalePurchase(TestCommonSalePurchaseNoChart):
         })
         sale_order.action_confirm()
         pol = sale_order._get_purchase_orders().order_line
-        self.assertEqual(pol.name, f"{self.service_purchase_1.display_name}\n{product_attribute.name}: {product_attribute_value.name}: {custom_value}")
+        self.assertEqual(pol.name, f"{product_attribute.name}: {product_attribute_value.name}: {custom_value}")
 
     def test_service_tracking_subcontract_multi_company_validation(self):
         """ Test the service tracking 'subcontract' in a multi-company environment.
@@ -470,6 +475,7 @@ class TestSalePurchase(TestCommonSalePurchaseNoChart):
         self.assertEqual(sale_order_2.order_line[0].qty_available_today, 0.0)  # 25 on_hand - 30 reserved, min 0
 
         sale_order_1.deliver_sold_quantity()
+        sale_order_1._create_invoices().action_post()
         self.env.invalidate_all()
         self.assertEqual(self.product.qty_available, 15.0)  # 25 on_hand - 10 sold
         self.assertEqual(self.product.outgoing_qty, 20.0)  # 30 outgoing - 10 sold
@@ -477,6 +483,9 @@ class TestSalePurchase(TestCommonSalePurchaseNoChart):
         self.assertEqual(sale_order_2.order_line[0].virtual_available_at_date, 45.0)
 
         po.action_receive()
+        po.action_create_invoice()
+        po.invoice_ids.invoice_date = fields.Date.today()
+        po.invoice_ids.action_post()
         self.env.invalidate_all()
         self.assertEqual(self.product.qty_available, 65.0)  # 15 on_hand + 50 received
         self.assertEqual(self.product.incoming_qty, 0)
@@ -484,6 +493,7 @@ class TestSalePurchase(TestCommonSalePurchaseNoChart):
         self.assertEqual(sale_order_2.order_line[0].virtual_available_at_date, 45.0)
 
         sale_order_2.deliver_sold_quantity()
+        sale_order_2._create_invoices().action_post()
         self.env.invalidate_all()
         self.assertEqual(self.product.qty_available, 45.0)  # 65 on_hand - 20 sold
         self.assertEqual(self.product.outgoing_qty, 0.0)
@@ -520,3 +530,28 @@ class TestSalePurchase(TestCommonSalePurchaseNoChart):
         so.order_line.product_uom_qty = 2
         po_2 = so._get_purchase_orders() - po_1
         self.assertEqual(po_2.order_line.product_qty, 12, "The quantity on the SO line should be converted to the purchase UoM.")
+
+    def test_purchase_service_qty_second_increase_on_draft_po(self):
+        """ Increasing the SO line qty twice after the first PO is confirmed
+        should only add the increase to the draft PO line, not the full SO qty.
+        """
+        so = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({
+                'product_id': self.service_purchase_1.id,
+                'product_uom_qty': 5,
+            })],
+        })
+        so.action_confirm()
+        po_1 = so._get_purchase_orders()
+        self.assertEqual(po_1.order_line.product_qty, 5)
+        po_1.button_confirm()
+
+        so.order_line.product_uom_qty = 8
+        po_2 = so._get_purchase_orders() - po_1
+        self.assertEqual(po_2.order_line.product_qty, 3)
+
+        so.order_line.product_uom_qty = 10
+        self.assertEqual(so._get_purchase_orders(), po_1 | po_2, "No new PO should be created while the last one is still a draft")
+        self.assertEqual(po_2.order_line.product_qty, 5, "Only the increase should be added on the draft PO line")
+        self.assertEqual(sum(so.order_line.purchase_line_ids.mapped('product_qty')), 10, "The purchased qty should match the sold qty")

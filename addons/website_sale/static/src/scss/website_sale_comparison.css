@@ -1,0 +1,141 @@
+.oe_website_sale {
+    .o_add_compare_dyn.btn-lg {
+        aspect-ratio: 1/1;
+        height: calc(var(--o-bs-btn-padding-y-lg) * 2 + var(--o-bs-btn-font-size-lg) * var(--o-bs-btn-line-height) + var(--btn-border-width) * 2);
+    }
+}
+
+:where(main:has(.oe_website_sale.container-fluid)) {
+    .o_wsale_comparison_bottom_bar > .container {
+        max-width: unset;
+
+        ul {
+            @media screen and (min-width: 1920px) {
+                max-width: 75%;
+            }
+        }
+    }
+}
+
+.o_wsale_comparison_page {
+    --o-website-sale-comparison-table-column-padding-x: var(--o-bs-spacer-2);
+
+    .oe_website_sale > .overflow-x-auto {
+        margin: 0 calc(var(--o-website-sale-comparison-table-column-padding-x) * -1);
+
+        @media (max-width: 991.98px) {
+            margin: 0 calc(var(--gutter-x, 30px) / -2);
+        }
+    }
+
+    .o_wsale_compare_table_column {
+        --o-website-sale-comparison-table-column-width: calc(var(--o-bs-container-max-width-sm) * .5);
+
+        @media (min-width: 1200px) {
+            --o-website-sale-comparison-table-column-width: 25%;
+        }
+
+        width: var(--o-website-sale-comparison-table-column-width);
+        padding: 0 var(--o-website-sale-comparison-table-column-padding-x);
+
+        img {
+            aspect-ratio: var(--o-wsale-shop-thumb-aspect-ratio, 1);
+        }
+    }
+
+    #o_comparelist_table {
+        @media (max-width: 1199.98px) {
+            min-width: max-content;
+        }
+
+        @media (max-width: 991.98px) {
+            padding: 0 calc(var(--o-website-sale-comparison-table-column-padding-x));
+        }
+    }
+
+
+    /* Mini sticky comparison overview */
+    .o_wsale_comparison_mini_sticky {
+        transform: translateY(-100%);
+        transition: transform .4s ease-in-out;
+        box-shadow: 0px 3px 3px color-mix(in srgb, var(--o-bs-black) 10%, transparent);
+        z-index: calc(var(--o-bs-zindex-fixed) - 1);
+
+        &.show {
+            transform: translateY(0);
+        }
+
+        .o_mini_product_img_container {
+            width: 2.5rem;
+        }
+
+        .o_wsale_comparison_scroll_container {
+            margin: 0 calc(var(--o-website-sale-comparison-table-column-padding-x) * -1);
+        }
+
+        &::after {
+            position: absolute;
+            inset: -50vh 0 0;
+            content: "";
+            background-color: inherit;
+            height: 50vh;
+            width: 100%;
+        }
+    }
+}
+
+/* Specifications */
+#product_full_spec {
+    border-top: 1px solid var(--gray-400);
+
+    .o_add_compare_dyn {
+        font-size: 1.1rem;
+    }
+}
+
+.o_wsale_comparison_bottom_bar {
+    z-index: var(--o-bs-zindex-modal);
+
+    box-shadow: 0px -12px 32px color-mix(in srgb, var(--o-bs-black) 17.5%, transparent);
+
+    .btn[data-bs-toggle="collapse"] {
+        [data-icon="keyboard_arrow_up"] {
+            transition: transform 0.2s ease-in-out;
+        }
+        &[aria-expanded="true"] [data-icon="keyboard_arrow_up"] {
+            transform: rotate(180deg);
+        }
+    }
+
+    .o_wsale_comparison_offcanvas_image {
+        width: 5rem;
+    }
+
+    a.o_wsale_compare_btn .badge {
+        --badge-color: var(--btn-hover-bg);
+        --badge-bg: var(--btn-color);
+    }
+
+    div[name="product_comparison_bottom_bar_row"]:where(:has(button[aria-label="Remove product from comparison"]:hover)) {
+        background: var(--light);
+    }
+
+    .o_wsale_comparison_bottom_bar_image {
+        width: 2.5rem;
+        height: fit-content;
+        aspect-ratio: var(--o-wsale-shop-thumb-aspect-ratio, 1);
+    }
+}
+
+/* Style the <main> element when comparison bar is present */
+:where(main:has(.o_wsale_comparison_bottom_bar)) {
+    --o-wsale-comparison-bottom-bar-height: 80px;
+
+    position: relative;
+    padding-bottom: var(--o-wsale-comparison-bottom-bar-height);
+
+    /* Offset floating bar when comparison bar is visible */
+    #o_wsale_floating_bar {
+        bottom: calc(var(--_container-gap) + var(--o-wsale-comparison-bottom-bar-height)) !important;
+    }
+}

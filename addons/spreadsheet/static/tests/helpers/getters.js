@@ -1,7 +1,7 @@
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { helpers } from "@odoo/o-spreadsheet";
 import { range } from "@web/core/utils/numbers";
 
-const { toCartesian, toZone, toXC } = spreadsheet.helpers;
+const { toCartesian, toZone, toXC } = helpers;
 
 /**
  * Get the value of the given cell
@@ -18,6 +18,16 @@ export function getCellValue(model, xc, sheetId = model.getters.getActiveSheetId
 export function getCell(model, xc, sheetId = model.getters.getActiveSheetId()) {
     const { col, row } = toCartesian(xc);
     return model.getters.getCell({ sheetId, col, row });
+}
+
+export function getComputedBorder(model, xc, sheetId = model.getters.getActiveSheetId()) {
+    const { col, row } = toCartesian(xc);
+    return model.getters.getCellComputedBorder({ sheetId, col, row });
+}
+
+export function getComputedStyle(model, xc, sheetId = model.getters.getActiveSheetId()) {
+    const { col, row } = toCartesian(xc);
+    return model.getters.getCellComputedStyle({ sheetId, col, row });
 }
 
 export function getEvaluatedCell(model, xc, sheetId = model.getters.getActiveSheetId()) {

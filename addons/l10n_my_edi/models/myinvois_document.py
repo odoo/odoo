@@ -13,7 +13,7 @@ from lxml import etree
 from odoo import SUPERUSER_ID, api, fields, models, modules
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
 from odoo.fields import Domain
-from odoo.tools import SQL, config, date_utils, split_every
+from odoo.tools import BinaryBytes, SQL, config, date_utils, split_every
 from odoo.tools.image import image_data_uri
 
 from odoo.addons.account.tools import dict_to_xml
@@ -71,13 +71,6 @@ class MyInvoisDocument(models.Model):
         copy=False,
     )
     # File fields
-    myinvois_file_id = fields.Many2one(
-        comodel_name='ir.attachment',
-        compute=lambda self: self._compute_linked_attachment_id('myinvois_file_id', 'myinvois_file'),
-        depends=['myinvois_file'],
-        copy=False,
-        export_string_translation=False,
-    )
     myinvois_file = fields.Binary(
         string='MyInvois XML File',
         copy=False,
@@ -98,6 +91,13 @@ class MyInvoisDocument(models.Model):
         copy=False,
         readonly=True,
         tracking=True,
+    )
+    is_superseded = fields.Boolean(
+        help="Whether the linked invoice was reset to draft after this document reached a terminal state on the "
+             "platform. Superseded documents are excluded when computing the invoice's current MyInvois status.",
+        copy=False,
+        readonly=True,
+        export_string_translation=False,
     )
     myinvois_error_document_hash = fields.Char(
         string="Document Hash",
@@ -215,21 +215,6 @@ class MyInvoisDocument(models.Model):
                 document._set_next_sequence()
 
         self.filtered(lambda m: not m.name).name = '/'
-
-    def _compute_linked_attachment_id(self, attachment_field, binary_field):
-        """
-        Helper to retrieve Attachment from Binary fields
-        This is needed because fields.Many2one('ir.attachment') makes all
-        attachments available to the user.
-        """
-        attachments = self.env['ir.attachment'].search([
-            ('res_model', '=', self._name),
-            ('res_id', 'in', self.ids),
-            ('res_field', '=', binary_field),
-        ])
-        attachments_per_res_id = attachments.grouped('res_id')
-        for document in self:
-            document[attachment_field] = attachments_per_res_id.get(document._origin.id, False)
 
     @api.depends('name')
     def _compute_display_name(self):
@@ -350,6 +335,9 @@ class MyInvoisDocument(models.Model):
 
         # Required for the file, this is the exact date at which the consolidated invoice was sent to MyInvois.
         documents.filtered(lambda d: not d.myinvois_issuance_date).myinvois_issuance_date = fields.Date.context_today(documents)
+        # Submitting a document puts it back in play, whether the submission succeeds or not; it is the current
+        # document of its invoice again.
+        documents.is_superseded = False
         documents._submit_to_myinvois(allow_raising=allow_raising)
 
     def action_update_submission_status(self):
@@ -367,12 +355,11 @@ class MyInvoisDocument(models.Model):
         Generate a xml file for each of the MyInvois documents in self.
         If the document already as a file, the previous file's name is updated to include an (old) tag to avoid confusion in the attachment list.
         """
-        new_documents_data = []
         errored_doc_messages = {}
         for document in self:
-            if document.myinvois_file_id:
-                document.myinvois_file_id.write({
-                    'name': f"{document.myinvois_file_id.name} (old)",
+            if myinvois_file := document.myinvois_file:
+                self.env['ir.attachment'].browse(myinvois_file.attachment_id).write({
+                    'name': f"{myinvois_file.filename} (old)",
                     'res_field': False,  # Remove the link between the old attachment and the record's field
                 })
 
@@ -390,14 +377,10 @@ class MyInvoisDocument(models.Model):
                 errored_doc_messages[document.id] = list(errors)
                 continue
 
-            new_documents_data.append({
-                "name": f'{document.name.replace("/", "_")}_myinvois.xml' if document.name != "/" else "myinvois.xml",
-                "raw": xml_data,
-                "mimetype": "application/xml",
-                "res_model": document._name,
-                "res_id": document.id,
-                "res_field": "myinvois_file",
-            })
+            document.sudo().myinvois_file = BinaryBytes(
+                xml_data,
+                filename=f'{document.name.replace("/", "_")}_myinvois.xml' if document.name != "/" else "myinvois.xml",
+            )
 
         errored_docs = self.env['myinvois.document'].browse(errored_doc_messages)
         if errored_docs and allow_raising:
@@ -406,7 +389,7 @@ class MyInvoisDocument(models.Model):
             # raised error.
             invoice_bodies = {
                 invoice.id: self.env['account.move.send']._format_error_html({
-                    'error_title': self.env._("Error when generating the file."),
+                    'error_title': self.env._("Error when processing E-Invoice."),
                     'errors': errored_doc_messages[doc.id],
                 })
                 for doc in errored_docs
@@ -418,7 +401,7 @@ class MyInvoisDocument(models.Model):
                     log_env['account.move'].browse(invoice_bodies)._message_log_batch(bodies=invoice_bodies)
             if len(self) == 1:
                 raise UserError(self.env['account.move.send']._format_error_text({
-                    'error_title': self.env._("Error when generating the file."),
+                    'error_title': self.env._("Error when processing E-Invoice."),
                     'errors': errored_doc_messages[errored_docs.id],
                 }))
             errored_invoices = errored_docs.invoice_ids
@@ -433,9 +416,6 @@ class MyInvoisDocument(models.Model):
                 action=errored_invoices._get_records_action(name=self.env._("Invoices Requiring Attention")),
                 button_text=self.env._("View Invoices"),
             )
-
-        self.env["ir.attachment"].with_user(SUPERUSER_ID).create(new_documents_data)
-        self.invalidate_recordset(fnames=['myinvois_file_id', 'myinvois_file'])
 
     def action_cancel_submission(self):
         """ Cancel the document on the platform. """
@@ -630,6 +610,15 @@ class MyInvoisDocument(models.Model):
             'document_not_found': self.env._('The document provided in the request does not exist.'),  # Should never happen
             'submission_too_large': self.env._('The submission is too large, try to send fewer invoices at once.'),
             'action_forbidden': self.env._('Permission to do this action has not been granted. Please ensure that Odoo has sufficient permissions on the MyInvois platform.'),
+            # The signed document exceeds the size accepted by MyInvois. Data contains its size and the maximum size, in KB.
+            'document_too_large': self.env._(
+                'This document is too large to be sent to MyInvois (%(size)s KB, the maximum is %(max_size)s KB). Please reduce its number of lines.',
+                size=error_data.get('size'),
+                max_size=error_data.get('max_size'),
+            ),
+            'multiple_tin_found': self.env._("For the given ID Number and ID Type, multiple TINs were found.\nPlease check the identification information."),
+            'invalid_search_parameters': self.env._("Either ID Number or ID Type is missing.\nPlease check the identification information and try again."),
+            'tin_not_found': self.env._("No TIN found for the ID Number and ID Type.\nPlease check the identification information."),
         }
 
         if error.get('target'):
@@ -658,8 +647,10 @@ class MyInvoisDocument(models.Model):
 
     def _get_mail_thread_data_attachments(self):
         res = super()._get_mail_thread_data_attachments()
-        # else, attachments with 'res_field' get excluded
-        return res | self.myinvois_file_id
+        if myinvois_file := self.myinvois_file:
+            # else, attachments with 'res_field' get excluded
+            res |= self.env['ir.attachment'].browse(myinvois_file.attachment_id)
+        return res
 
     def _get_active_myinvois_document(self, including_in_progress=False):
         """

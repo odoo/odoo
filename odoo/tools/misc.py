@@ -25,7 +25,7 @@ import unicodedata
 import warnings
 import zlib
 from collections import defaultdict
-from collections.abc import Iterable, Iterator, Mapping, MutableMapping, MutableSet, Reversible
+from collections.abc import Collection, Iterable, Iterator, Mapping, MutableMapping, MutableSet, Reversible, Set as AbstractSet
 from contextlib import ContextDecorator, contextmanager
 from difflib import HtmlDiff
 from functools import lru_cache, reduce, wraps
@@ -45,7 +45,7 @@ from .float_utils import float_round
 from .which import which
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Callable, Collection, Sequence
+    from collections.abc import Callable, Sequence
     from odoo.api import Environment
     from odoo.addons.base.models.res_lang import LangData
 
@@ -59,7 +59,6 @@ __all__ = [
     'DotDict',
     'LastOrderedSet',
     'OrderedSet',
-    'Reverse',
     'babel_locale_parse',
     'clean_context',
     'consteq',
@@ -77,6 +76,7 @@ __all__ = [
     'format_time',
     'frozendict',
     'get_lang',
+    'get_object_size',
     'groupby',
     'hash_sign',
     'hmac',
@@ -472,7 +472,7 @@ def human_size(sz: float | str) -> str | typing.Literal[False]:
     if isinstance(sz, str):
         sz=len(sz)
     s, i = float(sz), 0
-    while s >= 1024 and i < len(units)-1:
+    while round(s, 2) >= 1024 and i < len(units) - 1:
         s /= 1024
         i += 1
     return "%0.2f %s" % (s, units[i])
@@ -764,6 +764,11 @@ class lower_logging(logging.Handler):
 
 class MungedTracebackLogRecord(logging.LogRecord):
     def getMessage(self):
+        if self.exc_info:
+            self.exc_text = logging.Formatter.formatException(None, self.exc_info).replace(
+                'Traceback (most recent call last):',
+                '_Traceback_ (most recent call last):',
+            )
         return super().getMessage().replace(
             'Traceback (most recent call last):',
             '_Traceback_ (most recent call last):',
@@ -837,11 +842,13 @@ def dumpstacks(sig=None, frame=None, thread_idents=None, log_level=logging.INFO)
             self = frame.f_locals.get('self')
             if not self:
                 continue
-            if not hasattr(self, 'env'):
+            try:
+                env = self.env
+            except (AttributeError, RuntimeError):
                 continue
-            if not isinstance(self.env, Environment):
+            if not isinstance(env, Environment):
                 continue
-            return self.env
+            return env
         return None
 
     # code from http://stackoverflow.com/questions/132058/getting-stack-trace-from-a-running-python-application#answer-2569696
@@ -995,6 +1002,18 @@ class StackMap[K, T](MutableMapping[K, T]):
         return self._maps.pop()
 
 
+class LazyDict[K, T](dict[K, T]):
+    """A kind of `defaultdict` where the function accepts the key."""
+    def __init__(self, func: Callable[[K], T]):
+        super().__init__()
+        self._func = func
+
+    def __missing__(self, k: K) -> T:
+        v = self._func(k)
+        self[k] = v
+        return v
+
+
 class OrderedSet[T](MutableSet[T]):
     """ A set collection that remembers the elements first insertion order. """
     __slots__ = ['_map']
@@ -1014,12 +1033,30 @@ class OrderedSet[T](MutableSet[T]):
     def __len__(self):
         return len(self._map)
 
+    def __eq__(self, other):
+        # faster than Set.__eq__, which checks elements one by one
+        if isinstance(other, OrderedSet):
+            return self._map.keys() == other._map.keys()
+        return self._map.keys() == other
+
+    __hash__ = None  # mutable, like set
+
     def __and__(self, other):
         # preserve order of this set
         if not isinstance(other, Iterable):
             return NotImplemented
         other = set(other)
         return self._from_iterable(value for value in self if value in other)
+
+    def __sub__(self, other):
+        # preserve order of this set
+        if isinstance(other, OrderedSet):
+            other = other._map
+        elif not isinstance(other, AbstractSet):
+            if not isinstance(other, Iterable):
+                return NotImplemented
+            other = set(other)
+        return self._from_iterable(value for value in self if value not in other)
 
     def add(self, elem):
         self._map[elem] = None
@@ -1188,25 +1225,6 @@ def submap[K, T](mapping: Mapping[K, T], keys: Iterable[K]) -> Mapping[K, T]:
     keys = frozenset(keys)
     return {key: mapping[key] for key in mapping if key in keys}
 
-
-class Reverse(object):
-    """ Wraps a value and reverses its ordering, useful in key functions when
-    mixing ascending and descending sort on non-numeric data as the
-    ``reverse`` parameter can not do piecemeal reordering.
-    """
-    __slots__ = ['val']
-
-    def __init__(self, val):
-        warnings.warn("Deprecated since 20.0, unused")
-        self.val = val
-
-    def __eq__(self, other): return self.val == other.val
-    def __ne__(self, other): return self.val != other.val
-
-    def __ge__(self, other): return self.val <= other.val
-    def __gt__(self, other): return self.val < other.val
-    def __le__(self, other): return self.val >= other.val
-    def __lt__(self, other): return self.val > other.val
 
 class replace_exceptions(ContextDecorator):
     """
@@ -1507,10 +1525,9 @@ def format_time(
             from odoo.fields import Datetime  # noqa: PLC0415
             value = Datetime.from_string(value)
         assert isinstance(value, datetime.datetime)
-        tz_name = tz or env.user.tz or 'UTC'
         utc_datetime = value.replace(tzinfo=datetime.UTC)
         try:
-            context_tz = ZoneInfo(tz_name)
+            context_tz = ZoneInfo(tz) if tz else env.tz
             localized_time = utc_datetime.astimezone(context_tz).timetz()
         except Exception:
             localized_time = utc_datetime.timetz()
@@ -1595,7 +1612,7 @@ def format_amount(env: Environment, amount: float, currency, lang_code: str | No
     formatted_amount = lang.format(fmt, currency.round(amount), grouping=True)\
         .replace(r' ', u'\N{NO-BREAK SPACE}').replace(r'-', u'-\N{ZERO WIDTH NO-BREAK SPACE}')
 
-    if not trailing_zeroes:
+    if not trailing_zeroes and currency.decimal_places:
         formatted_amount = re.sub(fr'{re.escape(lang.decimal_point)}?0+$', '', formatted_amount)
 
     pre = post = u''
@@ -1647,15 +1664,6 @@ class frozendict[K, V]:
 
     def __subclasscheck__(self, subclass):
         assert False, "cannot subclass frozendict"  # not a real class
-
-
-def ReadonlyDict(mapping=(), /, **kw) -> MappingProxyType:
-    warnings.warn(
-        "ReadonlyDict is deprecated starting Odoo 20, use frozendict",
-        category=DeprecationWarning,
-        stacklevel=2,
-    )
-    return frozendict(mapping, **kw)
 
 
 class DotDict[T](dict[str, T]):
@@ -1921,7 +1929,7 @@ def verify_limited_field_access_token(record, field_name, access_token, *, scope
     ) and datetime.datetime.now() < datetime.datetime.fromtimestamp(int(timestamp, 16))
 
 
-def is_list_of(values, type_: type) -> bool:
+def is_list_of(values, type_: type | tuple[type, ...]) -> bool:
     """Return True if the given values is a list / tuple of the given type.
 
     :param values: The values to check
@@ -1939,8 +1947,62 @@ def has_list_types(values, types: tuple[type, ...]) -> bool:
     """
     return (
         isinstance(values, (list, tuple)) and len(values) == len(types)
-        and all(itertools.starmap(isinstance, zip(values, types)))
+        and all(map(isinstance, values, types))
     )
+
+
+def get_object_size(
+        obj,
+        *,
+        cache_info: str = '',
+        seen_ids: set[int] | None = None,
+        class_slots: dict[int, Iterable[str]] | None = None
+    ) -> int:
+    """ A non-thread-safe recursive object size estimator """
+    from odoo.api import Environment  # noqa: PLC0415
+    from odoo.models import BaseModel  # noqa: PLC0415
+
+    if seen_ids is None:
+        # count internal constants as 0 bytes
+        # just adding some immortal objects (PEP-0683: immortal objects)
+        seen_ids = set(map(id, (None, False, True, (), b'', '', -1, 0, 1, 2, 3, 4, 5)))
+    if class_slots is None:
+        class_slots = {}  # {class_id: combined_slots}
+    total_size = 0
+    objects = [obj]
+
+    while objects:
+        cur_obj = objects.pop()
+        if id(cur_obj) in seen_ids:
+            continue
+
+        if cache_info and isinstance(cur_obj, (BaseModel, Environment)):
+            _logger.error('%s is cached by %s', cur_obj, cache_info)
+            continue
+
+        seen_ids.add(id(cur_obj))
+        total_size += sys.getsizeof(cur_obj)
+
+        if hasattr(cur_obj, '__slots__'):
+            cur_obj_cls = type(cur_obj)
+            attributes = class_slots.get(id(cur_obj_cls))
+            if attributes is None:
+                class_slots[id(cur_obj_cls)] = attributes = tuple({
+                    f'_{cls.__name__}{attr}' if attr.startswith('__') else attr
+                    for cls in cur_obj_cls.__mro__
+                    for attr in getattr(cls, '__slots__', ())
+                })
+            objects.extend(getattr(cur_obj, attr, None) for attr in attributes)
+        if hasattr(cur_obj, '__dict__'):
+            objects.append(cur_obj.__dict__)
+
+        if isinstance(cur_obj, Mapping):
+            objects.extend(cur_obj.values())
+            objects.extend(cur_obj.keys())
+        elif isinstance(cur_obj, Collection) and not isinstance(cur_obj, (str, bytes, bytearray)):
+            objects.extend(cur_obj)
+
+    return total_size
 
 
 def named_to_positional_printf(string: str, args: Mapping) -> tuple[str, tuple]:

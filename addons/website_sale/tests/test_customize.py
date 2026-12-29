@@ -69,9 +69,7 @@ class TestCustomize(
         cls.env["product.pricelist"].action_archive()
 
     def test_01_admin_shop_custom_attribute_value_tour(self):
-        self.env.user.write({
-            "group_ids": [Command.link(self.env.ref("product.group_product_pricelist").id)]
-        })
+        self.group_user.sudo()._apply_group(self.quick_ref("product.group_product_pricelist"))
         self.env["product.pricelist"].sudo().create({
             "name": "Custom pricelist (TEST)",
             "sequence": 4,
@@ -85,7 +83,7 @@ class TestCustomize(
                         "product_tmpl_id": self.product_product_custo_desk.id,
                         "price_discount": 20,
                         "min_quantity": 2,
-                        "compute_price": "formula",
+                        "compute_price": "discount",
                     },
                 )
             ],
@@ -107,7 +105,7 @@ class TestCustomize(
                     "product_tmpl_id": self.product_product_custo_desk.id,
                     "price_discount": 20,
                     "min_quantity": 2,
-                    "compute_price": "formula",
+                    "compute_price": "discount",
                 })
             ],
         })
@@ -246,9 +244,7 @@ class TestCustomize(
         )
 
     def test_07_editor_shop(self):
-        self.env.user.write({
-            "group_ids": [Command.link(self.env.ref("product.group_product_pricelist").id)]
-        })
+        self.group_user.sudo()._apply_group(self.quick_ref("product.group_product_pricelist"))
         self.env["product.pricelist"].sudo().create([
             {"name": "Base Pricelist", "selectable": True},
             {"name": "Other Pricelist", "selectable": True},
@@ -429,8 +425,11 @@ class TestCustomize(
             "is_published": True,
             "alternative_product_ids": product_no_alternative.ids,
         })
-        product_no_alternative.set_sequence_top()
-        product_with_alternative.set_sequence_top()
+        first_sequence = self.env["product.template"].search(
+            [], order="website_sequence ASC", limit=1
+        ).website_sequence
+        product_with_alternative.website_sequence = first_sequence - 10
+        product_no_alternative.website_sequence = first_sequence - 5
         self.start_tour(
             self.env["website"].get_client_action_url("/shop", False),
             "shop_editor_no_alternative_products_visibility_tour",

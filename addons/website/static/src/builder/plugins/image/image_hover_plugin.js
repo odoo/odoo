@@ -1,19 +1,13 @@
 import { BuilderAction } from "@html_builder/core/builder_action";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 import { convertCSSColorToRgba } from "@web/core/utils/colors";
 import { isImageCorsProtected } from "@html_editor/utils/image";
 import { loadImageInfo } from "@html_editor/utils/image_processing";
 
-/**
- * @typedef { Object } ImageHoverShared
- * @property { ImageHoverPlugin['setHoverEffect'] } setHoverEffect
- * @property { ImageHoverPlugin['removeHoverEffect'] } removeHoverEffect
- */
-
 export class ImageHoverPlugin extends Plugin {
     static id = "imageHover";
-    static shared = ["setHoverEffect", "removeHoverEffect"];
+    static shared = shared(["setHoverEffect", "getHoverEffectUpdate", "removeHoverEffect"]);
     static dependencies = ["imagePostProcess", "imageShapeOption", "imageToolOption"];
 
     /** @type {import("plugins").WebsiteResources} */
@@ -152,11 +146,15 @@ export class ImageHoverPlugin extends Plugin {
 
     defaultHoverEffectIntensity = 20;
 
-    async setHoverEffect(imgEl, hoverEffectId = "overlay") {
-        const updateAttributes = await this.dependencies.imagePostProcess.processImage({
+    async getHoverEffectUpdate(imgEl, hoverEffectId = "overlay") {
+        return this.dependencies.imagePostProcess.processImage({
             img: imgEl,
             newDataset: this.getDefaultValue(hoverEffectId),
         });
+    }
+
+    async setHoverEffect(imgEl, hoverEffectId = "overlay") {
+        const updateAttributes = await this.getHoverEffectUpdate(imgEl, hoverEffectId);
         updateAttributes();
     }
 
@@ -227,8 +225,11 @@ export class SetHoverEffectAction extends BuilderAction {
     isApplied({ editingElement, value: hoverEffectId }) {
         return editingElement.dataset.hoverEffect === hoverEffectId;
     }
-    async apply({ editingElement, value: hoverEffectId, isPreviewing }) {
-        await this.dependencies.imageHover.setHoverEffect(editingElement, hoverEffectId);
+    async load({ editingElement, value: hoverEffectId }) {
+        return this.dependencies.imageHover.getHoverEffectUpdate(editingElement, hoverEffectId);
+    }
+    apply({ editingElement, loadResult: updateAttributes, isPreviewing }) {
+        updateAttributes();
         if (isPreviewing) {
             // Wait a tick to ensure the interactions are restarted.
             // Simulate a mouseenter event to trigger the hover effect. (See

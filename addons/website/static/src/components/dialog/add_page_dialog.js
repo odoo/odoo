@@ -7,13 +7,13 @@ import {
     useProps,
     proxy,
     signal,
-    status,
     t,
     useListener,
+    useScope,
 } from "@odoo/owl";
 import { isBrowserFirefox } from "@web/core/browser/feature_detection";
-import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
 import { _t } from "@web/core/l10n/translation";
+import { useTabsKeyboardNavigation } from "@web/core/navigation/navigation";
 import { rpc } from "@web/core/network/rpc";
 import { SIZES, utils as uiUtils } from "@web/core/ui/ui_utils";
 import { useAutofocus, useService } from "@web/core/utils/hooks";
@@ -87,6 +87,8 @@ class AddPageTemplatePreview extends Component {
     previewRef = signal.ref();
     holderRef = signal.ref();
 
+    scope = useScope();
+
     setup() {
         super.setup();
         this.resizeObserver = new ResizeObserver((entries) => {
@@ -117,7 +119,7 @@ class AddPageTemplatePreview extends Component {
             }
             // Apply styles.
             const cssLinkEls = await this.env.getCssLinkEls();
-            if (status(this) === "destroyed") {
+            if (this.scope.isDestroyed()) {
                 return;
             }
             const cssLoadPromises = [];
@@ -213,7 +215,7 @@ class AddPageTemplatePreview extends Component {
                     .s_floating_blocks_block:nth-child(3) {
                         z-index: 3;
                         margin-top: -45% !important;
-                    } 
+                    }
                 }
             `;
             const cssText = document.createTextNode(css);
@@ -372,10 +374,16 @@ class AddPageTemplates extends Component {
     autofocusRef = signal.ref();
     inactiveTabRef = signal.ref();
 
+    scope = useScope();
+
     setup() {
         super.setup();
         this.website = useService("website");
         useAutofocus({ ref: this.autofocusRef });
+        useTabsKeyboardNavigation({
+            ref: this.tabsRef,
+            isTabActive: (el) => el.dataset.id === this.state.activePageId,
+        });
 
         const isMobile = isMobileView();
         this.state = proxy({
@@ -439,7 +447,7 @@ class AddPageTemplates extends Component {
         // Displaying the correct images in the previews also relies on the
         // website id having been forced.
         await this.env.getCssLinkEls();
-        if (status(this) === "destroyed") {
+        if (this.scope.isDestroyed()) {
             return new Promise(() => {});
         }
 
@@ -477,19 +485,6 @@ class AddPageTemplates extends Component {
 
     onMobileBackClick() {
         this.state.activePageId = null;
-    }
-
-    onTabListBtnKeydown(ev) {
-        const hotkey = getActiveHotkey(ev);
-        if (!["arrowleft", "arrowright", "arrowdown", "arrowup"].includes(hotkey)) {
-            return;
-        }
-        const currentTabEl = this.tabsRef().querySelector(`[data-id=${ev.target.dataset.id}]`);
-        if (["arrowleft", "arrowup"].includes(hotkey)) {
-            currentTabEl.previousElementSibling?.focus();
-        } else {
-            currentTabEl.nextElementSibling?.focus();
-        }
     }
 }
 
@@ -578,6 +573,7 @@ export class AddPageDialog extends Component {
                 path: data.url,
                 edition: true,
                 websiteId: this.props.websiteId,
+                lang: "default",
             });
         }
         this.props.onAddPage({ createdUrl: data.url });

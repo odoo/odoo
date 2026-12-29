@@ -97,11 +97,11 @@ const TOOLBAR = (language) =>
     unformat(
         `<div class="o_code_toolbar">
         <div data-prevent-closing-overlay="true">
-            <button class="btn o-dropdown dropdown-toggle dropdown" name="language" title="${language}" aria-expanded="false">
+            <button class="btn o-dropdown dropdown-toggle dropdown" name="language" title="${language}" aria-expanded="false" aria-haspopup="menu">
                 <span class="px-1">${language}</span>
                 <i class="oi" data-icon="arrow_drop_down"></i>
             </button>
-            <button type="button" class="text-nowrap btn o_clipboard_button">
+            <button type="button" class="text-nowrap btn o_clipboard_button" aria-label="Copy">
                 <span class="oi mx-1" data-icon="assignment"></span>
                 <span>Copy</span>
             </button>
@@ -109,7 +109,7 @@ const TOOLBAR = (language) =>
                 <span class="mx-1 oi oi-rotate-90" data-icon="subdirectory_arrow_right"></span>
                 <span>Wrap</span>
             </button>
-            <button class="text-nowrap btn"><span class="oi mx-1" data-icon="format_paragraph" title="Convert to paragraph"></span></button>
+            <button aria-label="Convert to paragraph" class="text-nowrap btn"><span class="oi mx-1" data-icon="format_paragraph" title="Convert to paragraph"></span></button>
         </div>
     </div>`
     );

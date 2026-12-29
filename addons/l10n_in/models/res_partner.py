@@ -13,6 +13,13 @@ _logger = logging.getLogger(__name__)
 
 TEST_GST_NUMBER = "36AABCT1332L011"
 TEST_GST_NUMBER_BVM = "29AAGCB1286Q000"
+B2B_TREATMENTS = {
+    "regular",
+    "composition",
+    "deemed_export",
+    "special_economic_zone",
+    "uin_holders",
+}
 
 
 class ResPartner(models.Model):
@@ -39,7 +46,6 @@ class ResPartner(models.Model):
              " specified transactions, correspondence, and so on.\n"
              "Thus, PAN acts as an identifier for the person with the tax department."
     )
-    l10n_in_tan = fields.Char("TAN")
 
     display_pan_warning = fields.Boolean(string="Display pan warning", compute="_compute_display_pan_warning")
     l10n_in_gst_state_warning = fields.Char(compute="_compute_l10n_in_gst_state_warning")
@@ -77,12 +83,18 @@ class ResPartner(models.Model):
         for partner in self:
             partner.display_pan_warning = partner.vat and partner.l10n_in_pan_entity_id and partner.l10n_in_pan_entity_id.name != partner.vat[2:12]
 
-    @api.depends('company_id.l10n_in_is_gst_registered', 'company_id.l10n_in_gstin_status_feature')
+    @api.depends('company_id.l10n_in_gst_registration_type', 'company_id.l10n_in_gstin_status_feature')
     def _compute_l10n_in_gst_registered_and_status(self):
         for record in self:
             company = record.company_id or self.env.company
-            record.l10n_in_is_gst_registered_enabled = company.l10n_in_is_gst_registered
+            record.l10n_in_is_gst_registered_enabled = bool(company.l10n_in_gst_registration_type)
             record.l10n_in_gstin_status_feature_enabled = company.l10n_in_gstin_status_feature
+
+    def _inverse_vat(self):
+        super()._inverse_vat()
+        for partner in self:
+            if partner.country_code == 'IN':
+                partner.ref_company_ids._update_l10n_in_gst_registration_type()
 
     @api.onchange('vat')
     def _onchange_l10n_in_gst_status(self):
@@ -93,6 +105,22 @@ class ResPartner(models.Model):
             if partner.country_code == 'IN' and (partner.l10n_in_gstin_verified_status or partner.l10n_in_gstin_verified_date):
                 partner.l10n_in_gstin_verified_status = False
                 partner.l10n_in_gstin_verified_date = False
+
+    @api.constrains("vat", "l10n_in_gst_treatment")
+    def _check_vat_and_l10n_in_gst_treatment(self):
+        for partner in self:
+            if (
+                partner.country_code == "IN"
+                and partner.l10n_in_gst_treatment in B2B_TREATMENTS
+                and not partner.has_vat
+            ):
+                raise ValidationError(
+                    partner._build_vat_error_message(
+                        partner.country_code,
+                        partner.vat,
+                        _("partner%s", f" [{partner.name}]" if partner.name else ""),
+                    )
+                )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -118,7 +146,7 @@ class ResPartner(models.Model):
         if pan.is_valid(identifier):
             self.l10n_in_pan_entity_id = self._l10n_in_search_create_pan_entity_from_vat(self.vat).id
         elif re.match(r'^[A-Z]{4}[0-9]{5}[A-Z]{1}$', identifier):
-            self.l10n_in_tan = identifier
+            self._set_additional_identifier('IN_TAN', identifier)
 
     def _l10n_in_search_create_pan_entity_from_vat(self, vat):
         pan_number = vat[2:12].upper()
@@ -229,7 +257,7 @@ class ResPartner(models.Model):
 
     @api.model
     def _commercial_fields(self):
-        return super()._commercial_fields() + ['l10n_in_gst_treatment', 'l10n_in_pan_entity_id', 'l10n_in_tan']
+        return super()._commercial_fields() + ['l10n_in_gst_treatment', 'l10n_in_pan_entity_id']
 
     def check_vat_in(self, vat):
         """
@@ -243,7 +271,12 @@ class ResPartner(models.Model):
 
     @api.model
     def _l10n_in_get_partner_vals_by_vat(self, vat):
+        # partner_autocomplete is auto installed but is not a dependency
+        if not hasattr(self, 'enrich_by_gst'):
+            return {}
         partner_data = self.enrich_by_gst(vat)
+        if not partner_data.get('name'):
+            return {}
         for fname in list(partner_data.keys()):
             if fname not in self.env['res.partner']._fields:
                 partner_data.pop(fname, None)

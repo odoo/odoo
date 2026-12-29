@@ -30,10 +30,18 @@ test("selectProduct", async () => {
     expect(store.currentOrder.lines).toHaveLength(3);
 });
 
+test("kiosk without any available category", async () => {
+    const store = await setupSelfPosEnv("kiosk", "counter", "each", {}, true);
+    store.models["product.template"].getAll().forEach((p) => (p.self_order_available = false));
+    const comp = await mountWithCleanup(ProductListPage, {});
+    expect(comp.topCategories).toHaveLength(0);
+    expect(comp.productCategories).toHaveLength(0);
+});
+
 test("getSubCategories and selectCategory", async () => {
     const store = await setupSelfPosEnv("kiosk", "counter", "each", {}, true);
     const models = store.models;
-    expect(store.currentCategory).toBeEmpty();
+    expect(store.currentCategory.id).toBe(1);
     const comp = await mountWithCleanup(ProductListPage, {});
 
     expect(store.currentCategory.id).toBe(1);
@@ -53,6 +61,13 @@ test("getSubCategories and selectCategory", async () => {
     expect(comp.state.selectedCategory.id).toBe(5);
     expect(comp.getSubCategories()).toHaveLength(2);
     expect(comp.getSubCategories().map((c) => c.id)).toEqual([4, 5]);
+
+    // Child category without any self order available product is hidden
+    // Burger (id=4) only contains the "Bacon burger"
+    models["product.template"].get(12).self_order_available = false;
+    store.computeAvailableCategories();
+    comp.selectCategory(foodCatg);
+    expect(comp.getSubCategories().map((c) => c.id)).toEqual([5]);
 
     // for mobile mode
     store.config.self_ordering_mode = "mobile";
@@ -142,4 +157,19 @@ test("OrderWidget renders the Back button when there are no pending changes", as
 
     expect(".btn-back").toHaveCount(1);
     expect(".btn-cancel").toHaveCount(0);
+});
+
+test("getProducts follows favorite, pos_sequence then name", async () => {
+    const store = await setupSelfPosEnv();
+    const models = store.models;
+    const comp = await mountWithCleanup(ProductListPage, {});
+    models["product.template"].get(13).pos_sequence = 1;
+    models["product.template"].get(12).pos_sequence = 2;
+    models["product.template"].get(14).pos_sequence = 2;
+
+    const foodCatg = models["pos.category"].get(3);
+    expect(comp.getProducts(foodCatg).map((p) => p.id)).toEqual([13, 12, 14]);
+
+    models["product.template"].get(14).is_favorite = true;
+    expect(comp.getProducts(foodCatg).map((p) => p.id)).toEqual([14, 13, 12]);
 });

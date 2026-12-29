@@ -7,37 +7,39 @@ from odoo.tests import Form
 from odoo.tests.common import tagged, TransactionCase
 from odoo import fields
 from datetime import timedelta
+from odoo.exceptions import ValidationError
 
 
 class TestEquipmentCommon(TransactionCase):
 
-    def setUp(self):
-        super().setUp()
-        self.equipment = self.env['maintenance.equipment']
-        self.maintenance_request = self.env['maintenance.request']
-        self.res_users = self.env['res.users']
-        self.maintenance_team = self.env['maintenance.team']
-        self.main_company = self.env.ref('base.main_company')
-        res_user = self.env.ref('base.group_user')
-        res_manager = self.env.ref('maintenance.group_equipment_manager')
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.equipment = cls.env['maintenance.equipment']
+        cls.maintenance_request = cls.env['maintenance.request']
+        cls.res_users = cls.env['res.users']
+        cls.maintenance_team = cls.env['maintenance.team']
+        cls.main_company = cls.env.ref('base.main_company')
+        res_user = cls.env.ref('base.group_user')
+        res_manager = cls.env.ref('maintenance.group_equipment_manager')
 
-        self.user = self.res_users.create(dict(
+        cls.user = cls.res_users.create(dict(
             name="Normal User/Employee",
-            company_id=self.main_company.id,
+            company_id=cls.main_company.id,
             login="emp",
             email="empuser@yourcompany.example.com",
             group_ids=[(6, 0, [res_user.id])]
         ))
 
-        self.manager = self.res_users.create(dict(
+        cls.manager = cls.res_users.create(dict(
             name="Equipment Manager",
-            company_id=self.main_company.id,
+            company_id=cls.main_company.id,
             login="hm",
             email="eqmanager@yourcompany.example.com",
             group_ids=[(6, 0, [res_manager.id])]
         ))
 
-        self.equipment_monitor = self.env['maintenance.equipment.category'].create({
+        cls.equipment_monitor = cls.env['maintenance.equipment.category'].create({
             'name': 'Monitors - Test',
         })
 
@@ -190,3 +192,33 @@ class TestEquipmentPostInstall(TestEquipmentCommon):
         self.assertGreaterEqual(maintenance.schedule_date, before)
         self.assertLessEqual(maintenance.schedule_date, after)
         self.assertEqual(maintenance.schedule_end, maintenance.schedule_date + timedelta(hours=1))
+
+    def test_schedule_date_and_end_must_be_set_together(self):
+        request = self.maintenance_request.create({
+            'name': 'Valid maintenance request',
+            'user_ids': [self.user.id],
+            'owner_user_id': self.user.id,
+            'maintenance_team_id': self.ref('maintenance.equipment_team_maintenance'),
+            'equipment_id': self.env['maintenance.equipment'].create({
+                'name': 'Samsung Monitor "17',
+                'category_id': self.equipment_monitor.id,
+            }).id,
+            'schedule_date': fields.Datetime.now(),
+        })
+
+        with self.assertRaises(ValidationError):
+            self.maintenance_request.create({
+                'name': 'Invalid maintenance request',
+                'user_ids': [self.user.id],
+                'owner_user_id': self.user.id,
+                'maintenance_team_id': self.ref('maintenance.equipment_team_maintenance'),
+                'equipment_id': request.equipment_id.id,
+                'schedule_date': False,
+                'schedule_end': fields.Datetime.now(),
+            })
+
+        with self.assertRaises(ValidationError):
+            request.write({
+                'schedule_date': False,
+                'schedule_end': fields.Datetime.now(),
+            })

@@ -6,7 +6,7 @@ from markupsafe import Markup
 from odoo import Command, fields
 from odoo.exceptions import AccessError
 from odoo.tests.common import users
-from odoo.addons.bus.tests.common import BusResult
+from odoo.addons.bus.tests.common import BusResult, pop_store_version
 from odoo.addons.mail.tests.common import MailCommon
 from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.im_livechat.tests.chatbot_common import ChatbotCase
@@ -18,15 +18,13 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
         super().setUpClass()
         cls._create_portal_user()
 
-    def setUp(self):
-        super().setUp()
-        self.password = 'Pl1bhD@2!kXZ'
-        self.users = self.env['res.users'].create([
+        cls.password = 'Pl1bhD@2!kXZ'
+        cls.users = cls.env['res.users'].create([
             {
                 'email': 'e.e@example.com',
-                'group_ids': [Command.link(self.env.ref('base.group_user').id)],
+                'group_ids': [Command.link(cls.env.ref('base.group_user').id)],
                 'login': 'emp',
-                'password': self.password,
+                'password': cls.password,
                 'name': 'Ernest Employee',
                 'notification_type': 'inbox',
                 'odoobot_state': 'disabled',
@@ -36,12 +34,12 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
                 "email": "test1@example.com",
                 "login": "test1",
                 "name": "test1",
-                "password": self.password,
+                "password": cls.password,
             },
         ])
-        settings = self.env["res.users.settings"]._find_or_create_for_user(self.users[1])
+        settings = cls.env["res.users.settings"]._find_or_create_for_user(cls.users[1])
         settings.livechat_username = "chuck"
-        self.maxDiff = None
+        cls.maxDiff = None
 
     def test_update_username(self):
         user = self.env['res.users'].create({
@@ -74,8 +72,10 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
         )
         chatbot_message = discuss_channel.chatbot_message_ids.mail_message_id[:1]
         store = Store().add(chatbot_message, "_store_message_fields")
+        data = store._build_result()
+        pop_store_version(data)
         self.assertEqual(
-            store._build_result()["mail.message"],
+            data["mail.message"],
             self._filter_messages_fields(
                 {
                     "attachment_ids": [],
@@ -85,7 +85,6 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
                     "chatbotStep": {
                         "message": chatbot_message.id,
                         "operatorFound": False,
-                        "rawAnswer": False,
                         "scriptStep": self.step_email.id,
                         "selectedAnswer": False,
                     },
@@ -143,8 +142,10 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
                 "<img src='/rating/static/src/img/rating_5.png' alt='5' style='width:18px;height:18px;float:left;margin-right: 5px;'/>Amazing services"
             ),
         )
+        data = Store().add(message, "_store_message_fields")._build_result()
+        pop_store_version(data)
         self.assertEqual(
-            Store().add(message, "_store_message_fields")._build_result(),
+            data,
             {
                 "mail.message": self._filter_messages_fields(
                     {
@@ -187,7 +188,7 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
                 "mail.thread": self._filter_threads_fields(
                     {
                         "display_name": "test1 Ernest Employee",
-                        "has_mail_thread": True,
+                        "has_mail_thread": False,
                         "id": channel_livechat_1.id,
                         "model": "discuss.channel",
                     },
@@ -280,7 +281,7 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
                             "mail.thread": self._filter_threads_fields(
                                 {
                                     "display_name": "Chell Gladys Ernest Employee",
-                                    "has_mail_thread": True,
+                                    "has_mail_thread": False,
                                     "id": channel.id,
                                     "model": "discuss.channel",
                                     "rating_id": False,

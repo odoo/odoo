@@ -18,9 +18,10 @@ import { omit } from "@web/core/utils/objects";
 import { useModelWithSampleData } from "@web/model/model";
 import { DynamicRecordList } from "@web/model/relational_model/dynamic_record_list";
 import { extractFieldsFromArchInfo } from "@web/model/relational_model/utils";
-import { onWillRender, render, useLayoutEffect, useSubEnv } from "@web/owl2/utils";
+import { onWillRender, render, useLayoutEffect } from "@web/owl2/utils";
 import { useSetupAction } from "@web/search/action_hook";
 import { ActionMenus, STATIC_ACTIONS_GROUP_NUMBER } from "@web/search/action_menus/action_menus";
+import { CogMenu } from "@web/search/cog_menu/cog_menu";
 import { Layout } from "@web/search/layout";
 import { usePager } from "@web/search/pager_hook";
 import { OfflineSearchBar } from "@web/search/search_bar/offline_search_bar";
@@ -34,8 +35,11 @@ import { ViewButton } from "@web/views/view_button/view_button";
 import { executeButtonCallback, useViewButtons } from "@web/views/view_button/view_button_hook";
 import { SelectionBox } from "@web/views/view_components/selection_box";
 import { useDeleteRecords, useExportRecords } from "@web/views/view_hook";
-import { ListCogMenu } from "./list_cog_menu";
 import { ListConfirmationDialog } from "./list_confirmation_dialog";
+import {
+    FormStatusIndicator,
+    useStatusIndicator,
+} from "@web/views/form/form_status_indicator/form_status_indicator";
 
 // -----------------------------------------------------------------------------
 
@@ -49,9 +53,10 @@ export class ListController extends Component {
         MultiRecordViewButton,
         SearchBar,
         OfflineSearchBar,
-        CogMenu: ListCogMenu,
+        CogMenu,
         DropdownItem,
         SelectionBox,
+        FormStatusIndicator,
     };
     props = useProps({
         ...standardViewProps,
@@ -112,7 +117,6 @@ export class ListController extends Component {
                 : "x_active" in this.props.fields
                 ? !this.props.fields.x_active.readonly
                 : false;
-        useSubEnv({ model: this.model }); // do this in useModelWithSampleData?
         useViewButtons(this.rootRef, {
             beforeExecuteAction: this.beforeExecuteActionButton.bind(this),
             afterExecuteAction: this.afterExecuteActionButton.bind(this),
@@ -200,6 +204,12 @@ export class ListController extends Component {
             this.getExportableFields()
         );
         this.deleteRecordsWithConfirmation = useDeleteRecords(this.model);
+
+        this.statusIndicator = useStatusIndicator(this.model, {
+            save: () => this.onClickSave(),
+            discard: () => this.onClickDiscard(),
+            getRecord: () => this.model.root.editedRecord,
+        });
     }
 
     get modelParams() {
@@ -241,15 +251,6 @@ export class ListController extends Component {
                 onWillSetInvalidField: this.onWillSetInvalidField.bind(this),
             },
             useSendBeaconToSaveUrgently: true,
-        };
-    }
-
-    get modelOptions() {
-        return {
-            lazy:
-                !this.env.config.isReloadingController &&
-                !this.env.inDialog &&
-                !!this.props.display.controlPanel,
         };
     }
 
@@ -354,24 +355,36 @@ export class ListController extends Component {
      */
     async onWillSaveRecord(record) {}
 
-    async createRecord({ group } = {}) {
+    async createRecord({ group, newWindow } = {}) {
+        const { onCreate } = this.archInfo;
+        if (onCreate) {
+            return this.actionService.doAction(onCreate, {
+                additionalContext: this.model.root.context,
+                onClose: async ({ noReload } = {}) => {
+                    if (!noReload) {
+                        await this.model.load();
+                    }
+                },
+                newWindow,
+            });
+        }
         if (!this.model.isReady() && !this.model.config.groupBy.length && this.editable) {
             // If the view isn't grouped and the list is editable, a new record row will be added,
             // in edition. In this situation, we must wait for the model to be ready.
             await this.model.whenReady.promise;
         }
         const list = (group && group.list) || this.model.root;
-        if (this.editable && !list.isGrouped) {
+        if (this.editable && !list.isGrouped && !newWindow) {
             if (!(list instanceof DynamicRecordList)) {
                 throw new Error("List should be a DynamicRecordList");
             }
-            await list.leaveEditMode();
+            await list.leaveEditMode({ canAbandon: false });
             if (!list.editedRecord) {
                 await (group || list).addNewRecord(this.editable === "top");
             }
             render(this);
         } else {
-            await this.props.createRecord();
+            await this.props.createRecord(newWindow);
         }
     }
 
@@ -390,7 +403,7 @@ export class ListController extends Component {
                     resIds: record.resIds,
                     context: record.context,
                     onClose: async () => {
-                        await record.model.root.load();
+                        await record.model.load();
                     },
                 },
                 {
@@ -403,8 +416,8 @@ export class ListController extends Component {
         }
     }
 
-    async onClickCreate() {
-        return executeButtonCallback(this.rootRef(), () => this.createRecord());
+    async onClickCreate(_ev, newWindow) {
+        return executeButtonCallback(this.rootRef(), () => this.createRecord({ newWindow }));
     }
 
     async onClickDiscard() {
@@ -454,7 +467,7 @@ export class ListController extends Component {
             export: {
                 isAvailable: () => this.isExportEnable,
                 sequence: 10,
-                icon: "upload",
+                icon: "download",
                 description: _t("Export"),
                 callback: () => this.exportRecords(),
             },
@@ -498,8 +511,8 @@ export class ListController extends Component {
     get actionMenuItems() {
         const { actionMenus } = this.props.info;
         const staticActionItems = Object.entries(this.getStaticActionMenuItems())
-            .filter(([key, item]) => item.isAvailable === undefined || item.isAvailable())
-            .sort(([k1, item1], [k2, item2]) => (item1.sequence || 0) - (item2.sequence || 0))
+            .filter(([, item]) => item.isAvailable === undefined || item.isAvailable())
+            .sort(([, item1], [, item2]) => (item1.sequence || 0) - (item2.sequence || 0))
             .map(([key, item]) =>
                 Object.assign(
                     { key, groupNumber: STATIC_ACTIONS_GROUP_NUMBER },
@@ -551,7 +564,7 @@ export class ListController extends Component {
 
     async beforeExecuteActionButton(clickParams) {
         if (clickParams.special !== "cancel" && this.editedRecord) {
-            return this.editedRecord.save();
+            return this.editedRecord.save({ canSaveOffline: false });
         }
     }
 

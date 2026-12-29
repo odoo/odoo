@@ -19,7 +19,6 @@ class TestPhCommon(AccountTestInvoicingCommon):
         super().setUpClass()
 
         cls.company_data['company'].write({
-            'name': 'Test Company',
             'street': '8 Super Street',
             'city': 'Super City',
             'zip': '8888',
@@ -60,6 +59,10 @@ class TestPhCommon(AccountTestInvoicingCommon):
             'company_id': False,
             'parent_id': cls.partner_b.id,
         })
+
+    def _render(self, invoice, report='account.report_invoice_with_payments'):
+        html, _ = self.env['ir.actions.report']._render_qweb_html(report, invoice.ids)
+        return html.decode()
 
     def _test_xlsx_file(self, file_content, expected_values):
         """ Takes in the binary content of a xlsx file and a dict of expected values.

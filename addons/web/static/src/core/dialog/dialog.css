@@ -1,0 +1,176 @@
+.modal.o_technical_modal {
+    --o-control-panel-breadcrumbs-display: none;
+    --formView-sheetBg-padding-x: var(--modal-padding);
+
+    .modal-content {
+        .modal-header .modal-title {
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+    }
+
+    &.o_modal_no_body_padding .modal-body {
+        padding: 0;
+    }
+
+    .modal-footer {
+        text-align: left;
+
+        button {
+            margin: 0; /* Reset boostrap. */
+        }
+
+        button.o-default-button:not(:only-child) {
+            display: none;
+        }
+
+        @media screen and (max-width: 767.98px), print and (max-width: 187.98mm) {
+            .btn, .o_file_input {
+                width: 100%;
+            }
+
+            .btn {
+                text-overflow: ellipsis;
+                white-space: inherit;
+            }
+        }
+
+        @media screen and (max-width: 575.98px), print and (max-width: 99.98mm) {
+            --btn-padding-y: var(--o-bs-spacer-2);
+        }
+    }
+
+    &.o_modal_design_minimal {
+        --modal-header-border-width: 0;
+        --modal-footer-border-width: 0;
+
+        --modal-padding: var(--Dialog-padding, var(--o-bs-spacer-3));
+        --Dialog-halfPadding: calc(var(--modal-padding) * 0.5);
+        --modal-header-padding-x: var(--modal-padding);
+        --modal-header-padding-y: var(--modal-padding);
+        --modal-header-padding: var(--modal-padding) var(--modal-padding) var(--Dialog-halfPadding);
+        
+        &.o_modal_no_body_padding .modal-body {
+            padding: 0;
+
+            .o_form_sheet_bg {
+                --formView-sheetBg-padding-x: var(--modal-padding);
+            }
+        }
+
+        &.o_modal_body_padding {
+            .modal-body {
+                padding: var(--Dialog-halfPadding) var(--modal-padding);
+            }
+
+            @media screen and (min-width: 576px), print and (min-width: 100mm) {
+                --Dialog-padding: var(--o-bs-spacer-4);
+            }
+        }
+
+        @media screen and (max-width: 575.98px), print and (max-width: 99.98mm) {
+            .modal-dialog {
+                --modal-margin: calc(var(--o-bs-modal-dialog-margin) * 4) calc(var(--o-bs-modal-dialog-margin) * 2);
+
+                display: flex;
+                margin: 0;
+                padding: var(--modal-margin);
+                height: 100vh;
+            }
+
+            .modal-content {
+                max-height: calc(100vh - (var(--o-bs-modal-dialog-margin) * 8));
+            }
+        }
+
+        @media screen and (min-width: 576px), print and (min-width: 100mm) {
+            .btn-close.position-sm-absolute {
+                margin: var(--o-bs-spacer-2);
+            }
+        }
+    }
+
+    @media screen and (max-width: 575.98px), print and (max-width: 99.98mm) {
+        &.o_modal_full {
+            --modal-margin: 0;
+            --modal-border-width: 0;
+            --modal-border-radius: 0;
+            --modal-box-shadow: calc(var(--o-bs-border-width) * -1) 0 0 var(--o-border-color, var(--o-bs-border-color));
+
+            overflow: visible;
+
+            .modal-dialog, .modal-content, .modal-body {
+                height: 100%;
+            }
+
+            .modal-header {
+                button[data-icon="arrow_back"], .o_expand_button {
+                    /* Use BS default btn-close padding logic */
+                    padding: calc(var(--modal-header-padding-y) * .5) calc(var(--modal-header-padding-x) * .5);
+                }
+
+                .o_expand_button {
+                    /* Use BS default btn-close margin logic */
+                    margin: calc(-.5 * var(--modal-header-padding-y)) calc(-.5 * var(--modal-header-padding-x)) calc(-.5 * var(--modal-header-padding-y)) auto;
+                }
+
+                button[data-icon="arrow_back"] {
+                    /* Invert BS default btn-close margin logic */
+                    margin: calc(-.5 * var(--modal-header-padding-y)) auto calc(-.5 * var(--modal-header-padding-y)) calc(-.5 * var(--modal-header-padding-x));
+                }
+            }
+
+            .modal-body {
+                overflow-y: auto;
+            }
+
+            @media (prefers-reduced-motion: no-preference) {
+                .modal-content {
+                    --o-modal-animation-duration: .4s;
+
+                    animation: modal-in-sm var(--o-modal-animation-duration) var(--o-easing-enter);
+                }
+            }
+        }
+    }
+}
+
+.o_modal_backdrop_filter {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    backdrop-filter: grayscale(50%);
+}
+
+.modal.o_inactive_modal {
+    z-index: calc(var(--o-bs-zindex-modal-backdrop) - 1);
+}
+
+.o_dialog > .modal {
+    display: block;
+    overflow: hidden;
+}
+
+.modal-body:focus-visible {
+    outline: none;
+}
+
+@media screen and (min-width: 576px), print and (min-width: 100mm) {
+    .modal-content {
+        .modal-header {
+            cursor: grab;
+        }
+    }
+
+    .modal-fs {
+        width: calc(100% - (2 * var(--o-bs-modal-dialog-margin-y-sm-up)));
+        max-width: none;
+    }
+}
+
+@keyframes modal-in-sm {
+    from {
+        transform: translateX(100%);
+    }
+}

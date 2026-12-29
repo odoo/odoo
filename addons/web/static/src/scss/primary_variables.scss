@@ -6,9 +6,6 @@
 // Contrast ratio
 $o-frontend-min-contrast-ratio: 2.9 !default;
 
-// Media
-$o-webclient-media: screen !default;
-
 // Color-scheme
 $o-webclient-color-scheme: bright !default;
 
@@ -18,7 +15,6 @@ $o-enable-backdrop-blur: false !default;
 // Font sizes
 $o-root-font-size: 1rem !default;
 $o-font-size-base: o-to-rem(14px) !default;
-$o-font-size-base-touch: o-to-rem(16px) !default;
 $o-font-size-base-small: o-to-rem(13px) !default;
 $o-font-size-base-smaller: o-to-rem(12px) !default;
 $o-line-height-base: 1.5 !default; // This is BS default
@@ -75,6 +71,24 @@ $o-grays: (
 $o-colors: #a2a2a2, #ee2d2d, #dc8534, #e8bb1d, #5794dd, #9f628f, #db8865,
            #41a9a2, #304be0, #ee2f8a, #61c36e, #9872e6 !default;
 
+// Tag and badge palette (o_tag_color_N, o_badge_color_N) Generated from OKLCH.
+// To change a color, edit its OKLCH value and convert it back to hex.
+$o-colors-border:
+    #8f8f8f, #d76a58, #cc7724, #c09910,
+    #179dc5, #b271c6, #af8563, #17a49d,
+    #5d8ee4, #d06792, #4ca65a, #8f7ede
+    !default;
+$o-colors-bg-subtle:
+    #d7d7d7, #fedbd5, #fedec5, #f4dc9d,
+    #c2ecfe, #ebcaf6, #f2e1d4, #aef4ee,
+    #c3d9fe, #fec5d9, #bae5bd, #e4e1fe
+    !default;
+$o-colors-text-emphasis:
+    #3d3d3d, #6b1f15, #5c3003, #4c3b04,
+    #044457, #542662, #4d3827, #034744,
+    #193a76, #671d3f, #044b18, #3e2f72
+    !default;
+
 $o-colors-ui: () !default;
 @for $index from 1 through length($o-colors) {
     $_color-name: "color-#{$index}";
@@ -90,7 +104,6 @@ $o-enterprise-action-color: #017e84 !default;
 $o-brand-odoo: $o-community-color !default;
 $o-brand-primary: $o-community-color !default;
 
-$o-brand-secondary: #8f8f8f !default;
 $o-brand-lightsecondary: $o-gray-100 !default;
 
 $o-action: $o-brand-primary !default;
@@ -110,9 +123,7 @@ $o-theme-text-colors: (
 )!default;
 
 // Gradients
-$o-gradient:    null !default;
 $o-gradient-sm: null !default;
-$o-gradient-lg: null !default;
 $o-gradient-btn:  null !default;
 
 // Opacities
@@ -155,11 +166,10 @@ $o-component-active-border: $o-action !default;
 $o-border-color: $o-gray-300 !default;
 
 $o-view-background-color: #FFFFFF !default;
-$o-shadow-color: #303030 !default;
+$o-control-panel-background-color: $o-view-background-color !default;
 
 $o-form-lightsecondary: #ccc !default;
 
-$o-list-footer-bg-color: transparent !default;
 $o-list-footer-font-weight: bold !default;
 
 // Custom colors generation maps
@@ -189,34 +199,19 @@ $o-input-padding-y: 2px !default;
 $o-input-padding-x: 4px !default;
 
 $o-input-bg: transparent !default;
-$o-input-invalid-bg: mix($o-danger, $o-input-bg, 10%) !default;
 $o-input-border-required: $o-brand-primary !default;
 
 // Layout
 //
 $o-spacer: 16px !default; // = 1rem
-$o-form-spacing-unit: 5px !default;
 $o-horizontal-padding: $o-spacer !default;
 $o-dropdown-hpadding: 20px !default;
 $o-dropdown-vpadding: 3px !default;
 $o-dropdown-max-height: 70vh !default;
 
-$o-statbutton-height: 44px !default;
-$o-statbutton-spacing: 6px !default;
-
 $o-modal-lg: 980px !default;
 $o-modal-md: 620px !default;
 $o-modal-sm: 460px !default;
-
-$o-modal-animation-duration: .4s !default;
-
-// Needed for having no spacing between sheet and mail body in mass_mailing:
-// Different required cancel paddings between web and web_enterprise
-$o-sheet-cancel-tpadding: 0px !default;
-
-$o-statusbar-height: 33px !default;
-
-$o-label-font-size-factor: 0.8 !default;
 
 
 // == List group
@@ -233,8 +228,6 @@ $o-breadcrumb-item-padding-x: .25rem !default;
 
 // Define a minimum width. This value is arbitrary and strictly font-related.
 $o-badge-min-width: 3ch !default;
-
-$o-base-settings-mobile-tabs-height: 40px !default;
 
 $o-card-body-bg-opacity: 0.9 !default;
 
@@ -325,11 +318,3 @@ $o-btns-bs-outline-override: map-merge((
         disabled-color: $o-gray-900,
     ),
 ), $o-btns-bs-outline-override);
-
-
-// == Easings
-
-// Entering easing
-$o-easing-enter: cubic-bezier(0.05, 0.7, 0.1, 1.0) !default;
-// Exit easing
-$o-easing-exit: cubic-bezier(0.3, 0.0, 0.8, 0.15) !default;

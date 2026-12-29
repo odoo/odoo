@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from datetime import timedelta
+from unittest.mock import patch
 
 from odoo import fields, http
 from odoo.exceptions import ValidationError
@@ -8,6 +9,7 @@ from odoo.fields import Command
 from odoo.tests import HttpCase, tagged
 from odoo.tools import SQL
 
+from odoo.addons.payment.tests.common import PaymentCommon
 from odoo.addons.sale.tests.common import TestSaleCommon
 from odoo.addons.website_sale.tests.common import MockRequest, WebsiteSaleCommon
 from odoo.addons.website_sale_loyalty.controllers.cart import Cart
@@ -134,14 +136,14 @@ class WebsiteSaleLoyaltyTestUi(TestSaleCommon, HttpCase):
             ],
         })
 
-        self.env["loyalty.card"].create({
+        vip_card = self.env["loyalty.card"].create({
             "partner_id": self.env.ref("base.partner_admin").id,
             "program_id": vip_program.id,
             "point_name": "Points",
-            "points": 371.03,
         })
+        vip_card._adjust_points({vip_card: 371.03}, "Initial balance")
 
-        self.env.ref("website_sale.reduction_code").write({"active": True})
+        self.env.ref("website_sale.promo_code").write({"active": True})
         self.start_tour(large_cabinet.website_url, "website_sale_loyalty.promotions", login="admin")
 
     def test_02_admin_shop_gift_card_tour(self):
@@ -207,13 +209,13 @@ class WebsiteSaleLoyaltyTestUi(TestSaleCommon, HttpCase):
             ],
         })
         # Create a gift card to be used
-        self.env["loyalty.card"].create({
+        gift_card = self.env["loyalty.card"].create({
             "program_id": gift_card_program.id,
-            "points": 50,
             "code": "GIFT_CARD",
         })
+        gift_card._adjust_points({gift_card: 50}, "Initial balance")
 
-        self.env.ref("website_sale.reduction_code").write({"active": True})
+        self.env.ref("website_sale.promo_code").write({"active": True})
         self.start_tour("/shop", "website_sale_loyalty.gift_card", login="admin")
 
         self.assertEqual(
@@ -256,26 +258,24 @@ class WebsiteSaleLoyaltyTestUi(TestSaleCommon, HttpCase):
             }
             for ecommerce_ok in (True, False)
         ])
-        self.env["loyalty.card"].create([
-            {
-                "partner_id": self.env.ref("base.partner_admin").id,
-                "program_id": program_id,
-                "points": 1000,
-            }
+        cards = self.env["loyalty.card"].create([
+            {"partner_id": self.env.ref("base.partner_admin").id, "program_id": program_id}
             for program_id in ewallet_programs.ids
         ])
+        for card in cards:
+            card._adjust_points({card: 1000}, "Initial balance")
         self.start_tour("/shop", "website_sale_loyalty.ewallet", login="admin")
 
 
 @tagged("post_install", "-at_install")
-class TestWebsiteSaleCoupon(HttpCase, WebsiteSaleCommon):
+class TestWebsiteSaleCoupon(HttpCase, WebsiteSaleCommon, PaymentCommon):
     _test_user_groups = (
-        'base.group_user',
-        'product.group_product_manager',
-        'sales_team.group_sale_manager',  # FIXME: use sales_team.group_sale_salesman
+        "base.group_user",
+        "product.group_product_manager",
+        "sales_team.group_sale_manager",  # FIXME: use sales_team.group_sale_salesman
     )
 
-    _test_user_name = 'Test Sales & Product Manager'
+    _test_user_name = "Test Sales & Product Manager"
 
     @classmethod
     def setUpClass(cls):
@@ -455,6 +455,7 @@ class TestWebsiteSaleCoupon(HttpCase, WebsiteSaleCommon):
             "list_price": 100,
             "sale_ok": True,
             "taxes_id": [],
+            "is_published": True,
         })
 
         order = self._create_so(order_line=[Command.create({"product_id": product.id})])
@@ -467,26 +468,50 @@ class TestWebsiteSaleCoupon(HttpCase, WebsiteSaleCommon):
         for __ in http.routing_map._generate_routing_rules(installed_modules, nodb_only=False):
             pass
 
-        with self.mock_request(path="/shop/cart", sale_order_id=order.id) as request:
+        with self.mock_request(path="/shop/cart", sale_order_id=order.id):
             # Check the base cart value
             self.assertEqual(order.amount_total, 100.0, "The base cart value is incorrect.")
 
             # Apply coupon for the first time
-            WebsiteSaleController.pricelist(promo=self.coupon.code)
+            WebsiteSaleController.apply_code(code=self.coupon.code)
 
             # Check that the coupon has been applied
             self.assertEqual(order.amount_total, 90.0, "The coupon is not applied.")
 
             # Apply the coupon again
-            WebsiteSaleController.pricelist(promo=self.coupon.code)
+            result = WebsiteSaleController.apply_code(code=self.coupon.code)
             Cart().cart()
-            error_msg = request.session.get("error_promo_code")
 
             # Check that the coupon stay applied
-            self.assertEqual(
-                bool(error_msg), True, "Apply a coupon twice should display an error message"
+            self.assertFalse(result["success"], "Apply a coupon twice should fail")
+            self.assertTrue(
+                result.get("message"), "Apply a coupon twice should display an error message"
             )
             self.assertEqual(order.amount_total, 90.0, "Apply a coupon twice shouldn't delete it")
+
+    def test_05_apply_coupon_code_reward_failure(self):
+        """Ensure that a reward failing to apply is reported as such, with its error message."""
+        product = self.env["product.product"].create({
+            "name": "Product",
+            "list_price": 100,
+            "sale_ok": True,
+            "taxes_id": [],
+            "is_published": True,
+        })
+        order = self._create_so(order_line=[Command.create({"product_id": product.id})])
+
+        with (
+            self.mock_request(path="/shop/cart", sale_order_id=order.id),
+            patch.object(
+                self.env.registry["sale.order"],
+                "_apply_program_reward",
+                return_value={"error": "Reward error"},
+            ),
+        ):
+            result = WebsiteSale().apply_code(code=self.coupon.code)
+
+        self.assertEqual(result, {"success": False, "message": "Reward error"})
+        self.assertEqual(order.amount_total, 100.0, "The coupon shouldn't be applied.")
 
     def test_03_remove_coupon_with_different_taxes_on_products(self):
         """Test the removal of a coupon from an order containing products with various tax rates,
@@ -514,12 +539,17 @@ class TestWebsiteSaleCoupon(HttpCase, WebsiteSaleCommon):
                 that no coupons remain applied.
         """
         # Create 2 Taxes
-        tax_a = self.env["account.tax"].sudo().create({
-            "name": "Tax A",
-            "type_tax_use": "sale",
-            "amount_type": "percent",
-            "amount": 15,
-        })
+        tax_a = (
+            self
+            .env["account.tax"]
+            .sudo()
+            .create({
+                "name": "Tax A",
+                "type_tax_use": "sale",
+                "amount_type": "percent",
+                "amount": 15,
+            })
+        )
         tax_b = tax_a.copy({"name": "Tax B"})
 
         # Create 4 products subject to different tax
@@ -602,9 +632,83 @@ class TestWebsiteSaleCoupon(HttpCase, WebsiteSaleCommon):
         loyalty_card = self.env["loyalty.card"].create({
             "program_id": loyalty_program.id,
             "partner_id": test_partner.id,
-            "points": 0,
         })
         public_user = self.env.ref("base.public_user")
         order.action_quotation_send()
         order.with_context(access_token=order.access_token, user=public_user).action_confirm()
         self.assertEqual(loyalty_card.points, 1)
+
+    def test_confirm_order_with_gift_card_after_failed_tx(self):
+        """ Tests workflow: submitting a failed payment, and then paying for
+            order in full with gift card(s) from website. Sale order should be confirmed
+        """
+        test_product, gift_card = self.env["product.product"].create([
+            {
+            "name": "test service",
+            "list_price": 50,
+            "type": "service",
+            "taxes_id": [],
+            "is_published": True,
+            }, {
+            "name": "TEST - Gift Card",
+            "list_price": 50,
+            "type": "service",
+            }
+        ])
+
+        gift_card_program = self.env["loyalty.program"].create({
+            "name": "Gift Cards",
+            "program_type": "gift_card",
+            "applies_on": "future",
+            "trigger": "auto",
+            "rule_ids": [(0, 0, {
+                "reward_point_amount": 1,
+                "reward_point_mode": "money",
+                "reward_point_split": True,
+                "product_ids": gift_card,
+            })],
+            'reward_ids': [(0, 0, {
+                "reward_type": "discount",
+                "discount_mode": "per_point",
+                "discount": 1,
+                "discount_applicability": "order",
+                "required_points": 1,
+                "description": "PAY WITH GIFT CARD",
+            })],
+        })
+
+        # Create a gift card to be used
+        self.env['loyalty.card'].create({
+            "program_id": gift_card_program.id,
+            "points": 50,
+            "code": "GIFT_CARD",
+        })
+
+        admin_partner = self.env.ref("base.user_admin").partner_id
+        admin_partner.sudo().write(self.dummy_partner_address_values)
+        sale_order = self.env["sale.order"].create({
+            "partner_id": admin_partner.id,
+            "order_line": [
+                (0, 0, {
+                    "product_id": test_product.id,
+                    "product_uom_qty": 1,
+                })
+            ]
+        })
+
+        # Failed payment transaction to attach to sale order
+        self._create_transaction("direct", state="error", partner_id=admin_partner.id, sale_order_ids=[sale_order.id])
+
+        # Apply the gift card to the order
+        self._apply_promo_code(sale_order, "GIFT_CARD")
+        self.assertEqual(sale_order.amount_total, 0)
+
+        self.authenticate("admin", "admin")
+        with MockRequest(self.env, website=self.env.ref("base.default_website")) as request:
+            request.session["sale_order_id"] = sale_order.id
+            request.session["sale_last_order_id"] = sale_order.id
+
+            WebsiteSale().shop_payment_validate()
+
+        # the sale order should be confirmed since order was paid in full
+        self.assertEqual(sale_order.state, "sale")

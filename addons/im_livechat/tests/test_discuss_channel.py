@@ -5,7 +5,7 @@ from markupsafe import Markup
 from unittest.mock import patch
 
 from odoo import Command, fields
-from odoo.tests import new_test_user, users
+from odoo.tests import JsonRpcException, new_test_user, users
 from odoo.addons.im_livechat.tests.common import TestImLivechatCommon, TestGetOperatorCommon
 from odoo.addons.bus.tests.common import BusResult
 from odoo.addons.mail.tests.common import MailCase
@@ -190,6 +190,7 @@ class TestDiscussChannel(TestImLivechatCommon, TestGetOperatorCommon, MailCase):
             {"channel_id": self.livechat_channel.id},
         )
         channel = self.env["discuss.channel"].browse(data["channel_id"])
+        message = channel.message_post(body="I need help", message_type="comment")
         group = self.env.ref("im_livechat.im_livechat_group_user")
 
         with self.assertBus(
@@ -205,10 +206,11 @@ class TestDiscussChannel(TestImLivechatCommon, TestGetOperatorCommon, MailCase):
                 BusResult(
                     (group, "LOOKING_FOR_HELP"),
                     "mail.record/insert",
-                    Store(bus_channel=group, bus_subchannel="LOOKING_FOR_HELP").add(
-                        channel,
-                        "_store_channel_fields",
-                    )._build_result(),
+                    Store(bus_channel=group, bus_subchannel="LOOKING_FOR_HELP")
+                    .add(channel, "_store_channel_fields")
+                    .add(message, "_store_message_fields")
+                    .add(channel, lambda res: res.attr("last_message_fetched", True, version=False))
+                    ._build_result(),
                 ),
             ],
         ):
@@ -304,7 +306,7 @@ class TestDiscussChannel(TestImLivechatCommon, TestGetOperatorCommon, MailCase):
         self.assertEqual(
             channel_history,
             "<strong>Michel Operator:</strong><br/>Operator Here<br/>%(attachment_1)s<br/>"
-            "<br/><strong>Rajesh:</strong><br/>Visitor Here<br/>%(attachment_2)s<br/>"
+            "<br/><strong>Rajesh:</strong><br/>Visitor Here<br/>%(attachment_2)s"
             % {
                 "attachment_1": _convert_attachment_to_html(attachment1),
                 "attachment_2": _convert_attachment_to_html(attachment2),
@@ -319,20 +321,43 @@ class TestDiscussChannel(TestImLivechatCommon, TestGetOperatorCommon, MailCase):
             "message": "Hello joey, how you doing?",
             "step_type": "text",
         })
-        data = self.make_jsonrpc_request(
-            "/im_livechat/get_session",
-            {
-                "anonymous_name": "Thomas",
-                "chatbot_script_id": chatbot_script.id,
-                "channel_id": self.livechat_channel.id,
-            },
-        )
+        # Simulate a day of inactivity over the end of DST in Europe/Brussels.
+        with freeze_time("2026-10-24 21:00:00"):
+            data = self.make_jsonrpc_request(
+                "/im_livechat/get_session",
+                {
+                    "anonymous_name": "Thomas",
+                    "chatbot_script_id": chatbot_script.id,
+                    "channel_id": self.livechat_channel.id,
+                },
+            )
         channel = self.env["discuss.channel"].browse(data["channel_id"])
-        with freeze_time(fields.Datetime.to_string(fields.Datetime.now() + timedelta(hours=23))):
+        with freeze_time("2026-10-25 20:00:00"):
+            channel.with_context(tz="Europe/Brussels")._gc_bot_only_ongoing_sessions()
             self.assertFalse(channel.livechat_end_dt)
-        with freeze_time(fields.Datetime.to_string(fields.Datetime.now() + timedelta(days=1))):
-            channel._gc_bot_only_ongoing_sessions()
+        with freeze_time("2026-10-25 21:00:00"):
+            channel.with_context(tz="Europe/Brussels")._gc_bot_only_ongoing_sessions()
         self.assertTrue(channel.livechat_end_dt)
+
+    def test_gc_empty_livechat_sessions(self):
+        with self.mock_datetime_and_now(self.env.cr.now() - timedelta(hours=2)):
+            empty_session, session = self.env["discuss.channel"].create([
+                {
+                    "channel_type": "livechat",
+                    "livechat_channel_id": self.livechat_channel.id,
+                    "name": "Empty",
+                },
+                {
+                    "channel_type": "livechat",
+                    "livechat_channel_id": self.livechat_channel.id,
+                    "name": "Not empty",
+                },
+            ])
+            session.message_post(body="Hello", message_type="comment")
+            self.env.flush_all()
+        self.env["discuss.channel"]._gc_empty_livechat_sessions()
+        self.assertFalse(empty_session.exists())
+        self.assertTrue(session.exists())
 
     def test_expertises_added_from_discuss_are_kept(self):
         bob = self._create_operator()
@@ -383,7 +408,7 @@ class TestDiscussChannel(TestImLivechatCommon, TestGetOperatorCommon, MailCase):
         channel._add_members(users=bob)
         self.assertEqual(channel.livechat_expertise_ids, operator_expertise_ids | cat_expertise)
 
-    def test_update_looking_for_help_dt(self):
+    def test_update_session_status_and_lang(self):
         bob = self._create_operator()
         self.livechat_channel.user_ids = bob
         data = self.make_jsonrpc_request(
@@ -410,3 +435,132 @@ class TestDiscussChannel(TestImLivechatCommon, TestGetOperatorCommon, MailCase):
         self.assertTrue(channel.livechat_looking_for_help_since_dt)
         channel.livechat_end_dt = fields.Datetime.now()
         self.assertFalse(channel.livechat_looking_for_help_since_dt)
+        fr_lang = self.env.ref("base.lang_fr")
+        self.assertFalse(fr_lang.active)
+        self.make_jsonrpc_request(
+            "/im_livechat/session/update_lang",
+            {"channel_id": channel.id, "lang_code": "fr_FR"},
+        )
+        self.assertEqual(channel.livechat_lang_id, fr_lang)
+        bob.group_ids -= self.env.ref("im_livechat.im_livechat_group_user")
+        with self.assertRaises(JsonRpcException) as error_catcher:
+            self.make_jsonrpc_request(
+                "/im_livechat/session/update_lang",
+                {"channel_id": channel.id, "lang_code": "en_US"},
+            )
+        self.assertEqual(error_catcher.exception.args[0], "werkzeug.exceptions.NotFound")
+        self.assertEqual(channel.livechat_lang_id, fr_lang)
+
+    def test_search_returns_livechat_last_message(self):
+        channel = self._create_conversation(self.livechat_channel, self.operators[0])
+        self.authenticate(self.operators[0].login, self.password)
+        data = self.make_jsonrpc_request("/discuss/search", {"term": channel.name})
+        found_message_ids = [m["id"] for m in data.get("mail.message", [])]
+        self.assertEqual(found_message_ids, [channel.message_ids[0].id])
+
+    @freeze_time("2026-07-06 06:07:00")
+    def test_store_recent_channels(self):
+        now = fields.Datetime.now()
+        (
+            ongoing_older_interest,
+            ongoing_same_interest_older_id,
+            ongoing_same_interest_newer_id,
+            closed_newer_end,
+            closed_older_end,
+            _outside_window,
+            partner_source,
+        ) = self.env["discuss.channel"].create([
+            {
+                "name": "Partner Conversation",
+                "channel_type": "livechat",
+                "last_interest_dt": last_interest_dt,
+                "livechat_end_dt": livechat_end_dt,
+                "livechat_channel_member_history_ids": [
+                    Command.create({"livechat_member_type": "visitor", "partner_id": self.visitor_user.partner_id.id}),
+                ],
+            }
+            for last_interest_dt, livechat_end_dt in [
+                (now - timedelta(hours=2), False),
+                (now - timedelta(hours=1), False),
+                (now - timedelta(hours=1), False),
+                (now - timedelta(hours=3), now - timedelta(hours=1)),
+                (now - timedelta(hours=2), now - timedelta(hours=1, minutes=30)),
+                (now - timedelta(days=8), False),
+                (now, False),
+            ]
+        ])
+        guest = self.env["mail.guest"].create({"name": "Guest Visitor"})
+        guest_channels = self.env["discuss.channel"].create([
+            {
+                "name": f"Guest Conversation {index}",
+                "channel_type": "livechat",
+                "livechat_channel_member_history_ids": [
+                    Command.create({"guest_id": guest.id, "livechat_member_type": "visitor"}),
+                ],
+            }
+            for index in range(7)
+        ])
+        guest_source = guest_channels[0]
+        self.authenticate(self.operators[0].login, self.password)
+        data = self.make_jsonrpc_request(
+            "/mail/store",
+            {"fetch_params": [["/im_livechat/recent_channels", {"channel_id": partner_source.id}]]},
+        )
+        partner_source_data = next(channel for channel in data["discuss.channel"] if channel["id"] == partner_source.id)
+        self.assertEqual(
+            partner_source_data["recent_channel_ids"],
+            [
+                ongoing_same_interest_newer_id.id,
+                ongoing_same_interest_older_id.id,
+                ongoing_older_interest.id,
+                closed_newer_end.id,
+                closed_older_end.id,
+            ],
+        )
+        self.assertFalse(partner_source_data["has_more_recent_channels"])
+        data = self.make_jsonrpc_request(
+            "/mail/store",
+            {"fetch_params": [["/im_livechat/recent_channels", {"channel_id": guest_source.id}]]},
+        )
+        guest_source_data = next(channel for channel in data["discuss.channel"] if channel["id"] == guest_source.id)
+        self.assertEqual(guest_source_data["recent_channel_ids"], list(reversed(guest_channels[-5:].ids)))
+        self.assertTrue(guest_source_data["has_more_recent_channels"])
+        self.assertEqual(
+            self.env["discuss.channel"].search(guest_source.action_recent_channels()["domain"]),
+            guest_channels[1:],
+        )
+
+    def test_store_recent_channels_non_livechat_user(self):
+        partner = self.env["res.partner"].create({"name": "Partner Visitor"})
+        guest = self.env["mail.guest"].create({"name": "Guest Visitor"})
+        source, partner_channel, guest_channel, unreadable_channel = self.env["discuss.channel"].create([
+            {
+                "name": name,
+                "channel_type": "livechat",
+                "livechat_channel_member_history_ids": [
+                    Command.create({"livechat_member_type": "visitor", **visitor_vals})
+                    for visitor_vals in visitors
+                ],
+            }
+            for name, visitors in [
+                ("Source", [{"partner_id": partner.id}, {"guest_id": guest.id}]),
+                ("Partner Conversation", [{"partner_id": partner.id}]),
+                ("Guest Conversation", [{"guest_id": guest.id}]),
+                ("Unreadable Conversation", [{"guest_id": guest.id}]),
+            ]
+        ])
+        user = new_test_user(self.env, "internal_not_livechat", groups="base.group_user")
+        (source | partner_channel | guest_channel)._add_members(users=user)
+        self.authenticate(user.login, user.login)
+        data = self.make_jsonrpc_request(
+            "/mail/store",
+            {"fetch_params": [["/im_livechat/recent_channels", {"channel_id": source.id}]]},
+        )
+        source_data = next(channel for channel in data["discuss.channel"] if channel["id"] == source.id)
+        self.assertEqual(source_data["recent_channel_ids"], (guest_channel | partner_channel).ids)
+        source = source.with_user(user)
+        self.assertEqual(
+            source.env["discuss.channel"].search(source.action_recent_channels()["domain"]),
+            partner_channel | guest_channel,
+        )
+        self.assertFalse(unreadable_channel.with_user(user).has_access("read"))

@@ -2,68 +2,11 @@
 <odoo>
     <data>
         <template id="report_invoice_document">
-            <t t-set="layout_document_title">
-                <t t-if="not proforma">
-                    <span t-if="o.move_type == 'out_invoice' and o.state == 'posted'">
-                        <t name="invoice_title">Invoice</t>
-                    </span>
-                    <span t-elif="o.move_type == 'out_invoice' and o.state == 'draft'">
-                        <t name="draft_invoice_title">Draft Invoice</t>
-                    </span>
-                    <span t-elif="o.move_type == 'out_invoice' and o.state == 'cancel'">
-                        <t name="cancelled_invoice_title">Cancelled Invoice</t>
-                    </span>
-                    <span t-elif="o.move_type == 'out_refund' and o.state == 'posted'">
-                        <t name="credit_note_title">Credit Note</t>
-                    </span>
-                    <span t-elif="o.move_type == 'out_refund' and o.state == 'draft'">
-                        <t name="draft_credit_note_title">Draft Credit Note</t>
-                    </span>
-                    <span t-elif="o.move_type == 'out_refund' and o.state == 'cancel'">
-                        <t name="cancelled_credit_note_title">Cancelled Credit Note</t>
-                    </span>
-                    <span t-elif="o.move_type == 'in_refund' and not o.journal_id.is_self_billing">
-                        <t name="vendor_credit_note_title">Vendor Credit Note</t>
-                    </span>
-                    <span t-elif="o.move_type == 'in_refund' and o.journal_id.is_self_billing">
-                        <t name="self_billing_credit_note_title">Self Billing Credit Note</t>
-                    </span>
-                    <span t-elif="o.move_type == 'in_invoice' and not o.journal_id.is_self_billing">
-                        <t name="vendor_bill_title">Vendor Bill</t>
-                    </span>
-                    <span t-elif="o.move_type == 'in_invoice' and o.journal_id.is_self_billing">
-                        <t name="self_billing_invoice_title">Self Billing</t>
-                    </span>
-                </t>
-                <t t-else="">
-                    <span t-if="o.move_type == 'out_invoice' and o.state == 'posted'">
-                        <t name="proforma_invoice_title">Proforma Invoice</t>
-                    </span>
-                    <span t-elif="o.move_type == 'out_invoice' and o.state == 'draft'">
-                        <t name="draft_proforma_invoice_title">Draft Proforma Invoice</t>
-                    </span>
-                    <span t-elif="o.move_type == 'out_invoice' and o.state == 'cancel'">
-                        <t name="cancelled_proforma_invoice_title">Cancelled Proforma Invoice</t>
-                    </span>
-                    <span t-elif="o.move_type == 'out_refund' and o.state == 'posted'">
-                        <t name="proforma_credit_note_title">Proforma Credit Note</t>
-                    </span>
-                    <span t-elif="o.move_type == 'out_refund' and o.state == 'draft'">
-                        <t name="draft_proforma_credit_note_title">Draft Proforma Credit Note</t>
-                    </span>
-                    <span t-elif="o.move_type == 'out_refund' and o.state == 'cancel'">
-                        <t name="cancelled_proforma_credit_note_title">Cancelled Proforma Credit Note</t>
-                    </span>
-                    <span t-elif="o.move_type == 'in_refund'">
-                        <t name="proforma_vendor_credit_note_title">Proforma Vendor Credit Note</t>
-                    </span>
-                    <span t-elif="o.move_type == 'in_invoice'">
-                        <t name="proforma_vendor_bill_title">Proforma Vendor Bill</t>
-                    </span>
-                </t>
-                <span t-if="o.name and o.name != '/'" t-field="o.name">INV/2023/0001</span>
-            </t>
             <t t-set="o" t-value="o.with_context(lang=lang)" />
+            <t t-set="layout_document_title">
+                <span name="document_title" t-out="o._get_document_title()"/>
+                <span t-if="o.has_name" t-field="o.name">INV/2023/0001</span>
+            </t>
             <t t-set="information_block" t-if="o.partner_shipping_id and (o.partner_shipping_id != o.partner_id)" groups="account.group_delivery_invoice_address">
                 <div name="shipping_address_block">
                     <strong class="d-block mt-3">Shipping Address</strong>
@@ -74,44 +17,30 @@
                 <t t-if="o.partner_shipping_id and (o.partner_shipping_id != o.partner_id)">
                     <t name="address_not_same_as_shipping">
                         <address class="mb-0" t-field="o.partner_id" t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": True}'/>
-                        <div t-if="o.partner_id.vat" id="partner_vat_address_not_same_as_shipping">
-                            <t t-if="o.company_id.account_fiscal_country_id.vat_label" t-out="o.company_id.account_fiscal_country_id.vat_label" id="inv_tax_id_label"/>
-                            <t t-else="">Tax ID</t>: <span t-field="o.partner_id.vat"/>
-                        </div>
-                        <t t-set="partner_ice" t-value="o.partner_id.country_code == 'MA' and o.partner_id._get_additional_identifier('MA_ICE')"/>
-                        <div t-if="partner_ice">
-                            ICE: <span t-out="partner_ice"/>
+                        <div id="partner_vat_address_not_same_as_shipping" class="fw-bold">
+                            <t t-out="o._get_document_partner_ident_line()" id='inv_tax_id_label'/>
                         </div>
                     </t>
                 </t>
                 <t t-elif="o.partner_shipping_id and (o.partner_shipping_id == o.partner_id)">
                     <t name="address_same_as_shipping">
                         <address class="mb-0" t-field="o.partner_id" t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": True}'/>
-                        <div t-if="o.partner_id.vat" id="partner_vat_address_same_as_shipping">
-                            <t t-if="o.company_id.account_fiscal_country_id.vat_label" t-out="o.company_id.account_fiscal_country_id.vat_label" id="inv_tax_id_label"/>
-                            <t t-else="">Tax ID</t>: <span t-field="o.partner_id.vat"/>
-                        </div>
-                        <t t-set="partner_ice" t-value="o.partner_id.country_code == 'MA' and o.partner_id._get_additional_identifier('MA_ICE')"/>
-                        <div t-if="partner_ice">
-                            ICE: <span t-out="partner_ice"/>
+                        <div id="partner_vat_address_same_as_shipping" class="fw-bold">
+                            <t t-out="o._get_document_partner_ident_line()" id='inv_tax_id_label'/>
                         </div>
                     </t>
                 </t>
                 <t t-else="">
                     <t name="no_shipping">
                         <address class="mb-0" t-field="o.partner_id" t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": True}'/>
-                        <div t-if="o.partner_id.vat" id="partner_vat_no_shipping">
-                            <t t-if="o.company_id.account_fiscal_country_id.vat_label" t-out="o.company_id.account_fiscal_country_id.vat_label" id="inv_tax_id_label"/>
-                            <t t-else="">Tax ID</t>: <span t-field="o.partner_id.vat"/>
-                        </div>
-                        <t t-set="partner_ice" t-value="o.partner_id.country_code == 'MA' and o.partner_id._get_additional_identifier('MA_ICE')"/>
-                        <div t-if="partner_ice">
-                            ICE: <span t-out="partner_ice"/>
+                        <div id="partner_vat_no_shipping" class="fw-bold">
+                            <t t-out="o._get_document_partner_ident_line()" id='inv_tax_id_label'/>
                         </div>
                     </t>
                 </t>
             </t>
             <t t-call="web.external_layout"
+                company="o.company_id.sudo()"
                 forced_vat="o.fiscal_position_id.foreign_vat"
                 layout_document_title="layout_document_title"
                 information_block="information_block"
@@ -150,7 +79,7 @@
                                 <strong>Customer Code</strong>
                                 <div t-field="o.partner_id.ref"/>
                             </div>
-                            <div class="col" t-if="o.ref" name="reference">
+                            <div class="col" t-if="o.ref and o.ref != o.invoice_origin" name="reference">
                                 <strong>Reference</strong>
                                 <div t-field="o.ref">INV/2023/00001</div>
                             </div>
@@ -222,16 +151,11 @@
                                                 <t t-set="line_colspan" t-value="3 + (1 if display_discount else 0) + (1 if display_taxes and not line.tax_ids else 0)"/>
                                                 <t t-if="is_product" name="account_invoice_line_accountable">
                                                     <td class="w-100" name="account_invoice_line_name" t-att-style="padding_style">
-                                                        <span t-if="line.name" t-field="line.name" t-options="{'widget': 'text'}" class="d-inline-block w-100 lh-sm">Bacon Burger</span>
+                                                        <span t-if="line.label" t-field="line.label" t-options="{'widget': 'text'}" class="d-inline-block w-100 lh-sm">Bacon Burger</span>
                                                     </td>
                                                     <td name="td_quantity" class="o_td_quantity text-end">
                                                         <span t-field="line.quantity" class="text-nowrap">3.00</span>
                                                         <span t-field="line.product_uom_id"  groups="uom.group_uom">units</span>
-                                                        <span t-if="line.product_uom_id != line.product_id.uom_id" groups="uom.group_uom" class="text-muted small">
-                                                            <br/>
-                                                            <t t-set="product_uom_qty" t-value="line.product_uom_id._compute_quantity(line.quantity, line.product_id.uom_id)"/>
-                                                            <span t-out="product_uom_qty" t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}" data-oe-demo="3.00"/> <span t-field="line.product_id.uom_id" data-oe-demo="units"/>
-                                                        </span>
                                                     </td>
                                                     <td name="td_price_unit" t-attf-class="text-end {{ 'd-none d-md-table-cell' if report_type == 'html' else '' }}">
                                                         <span t-if="not hide_prices" class="text-nowrap" t-field="line.price_unit">9.00</span>
@@ -249,16 +173,16 @@
                                                     </td>
                                                 </t>
                                                 <t t-elif="line.display_type in ('line_section', 'line_subsection')" name="account_invoice_line_section">
-                                                    <t t-set="section_subtotal" t-value="line.get_section_subtotal() if o.company_price_include == 'tax_excluded' else line.get_section_total()"/>
+                                                    <t t-set="section_subtotal" t-value="line.get_section_subtotal() if o.document_tax_mode == 'tax_excluded' else line.get_section_total()"/>
                                                     <!-- For desktop -->
                                                     <td name="line_name_td"
                                                         t-att-colspan="(1 if is_product else line_colspan)"
                                                         t-attf-class="{{'d-none d-md-table-cell' if report_type == 'html' else ''}} border-end-0" t-att-style="padding_style">
-                                                        <span t-if="line.name" t-field="line.name" t-options="{'widget': 'text'}">A section title</span>
+                                                        <span t-if="line.label" t-field="line.label" t-options="{'widget': 'text'}">A section title</span>
                                                     </td>
                                                     <!-- For mobile -->
                                                     <td colspan="2" t-attf-class="{{'d-md-none d-table-cell' if report_type == 'html' else 'd-none'}} border-end-0" t-att-style="padding_style">
-                                                        <span t-if="line.name" t-field="line.name" t-options="{'widget': 'text'}">A section title</span>
+                                                        <span t-if="line.label" t-field="line.label" t-options="{'widget': 'text'}">A section title</span>
                                                     </td>
                                                     <td colspan="1" class="text-end o_price_total">
                                                         <span t-out="section_subtotal" class="text-nowrap" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
@@ -266,7 +190,7 @@
                                                 </t>
                                                 <t t-elif="is_note">
                                                     <td colspan="99">
-                                                        <span t-if="line.name" t-field="line.name" t-options="{'widget': 'text'}">A note, whose content usually applies to the section or product above.</span>
+                                                        <span t-if="line.label" t-field="line.label" t-options="{'widget': 'text'}">A note, whose content usually applies to the section or product above.</span>
                                                     </td>
                                                 </t>
                                             </tr>
@@ -288,44 +212,48 @@
                                                     <t t-if="grouped_line['display_type'] == 'line_subsection'">
                                                         <t t-set="current_subsection" t-value="grouped_line"/>
                                                     </t>
+                                                    <t t-set="line_padding" t-value="
+                                                        1 if grouped_line['display_type'] == 'line_section' else
+                                                        3 if grouped_line['display_type'] == 'line_subsection' else
+                                                        0 if grouped_line['display_type'] == 'line_note' else
+                                                        4 if current_subsection else
+                                                        3 if current_section else
+                                                        0"/>
+                                                    <t t-set="padding_style" t-value="line_padding and ('padding-left:' + str(line_padding * 8) + 'px') or ''"/>
                                                 </t>
                                                 <tr t-att-class="
                                                     'fw-bolder o_line_section' if grouped_line.get('display_type') == 'line_section' and not hide_details else
                                                     'fw-bold o_line_subsection' if grouped_line.get('display_type') == 'line_subsection' and not hide_details else
+                                                    'fst-italic o_line_note' if grouped_line.get('display_type') == 'line_note' else
                                                     ''">
                                                     <!-- For desktop -->
                                                     <td name="account_invoice_line_name_grouped_desktop"
                                                         t-att-colspan="line_colspan"
                                                         t-attf-class="{{'d-none d-md-table-cell' if report_type == 'html' else ''}}"
                                                         t-att-style="padding_style">
-                                                        <span t-out="grouped_line['name']" t-options="{'widget': 'text'}">Group 1</span>
+                                                        <span t-out="grouped_line['label']" t-options="{'widget': 'text'}">Group 1</span>
                                                     </td>
                                                     <!-- For mobile -->
                                                     <td name="account_invoice_line_name_grouped"
                                                         t-att-colspan="2 if grouped_line['display_type'] != 'product' else 1"
                                                         t-attf-class="{{'d-md-none d-table-cell' if report_type == 'html' else 'd-none'}}"
                                                         t-att-style="padding_style">
-                                                        <span t-out="grouped_line['name']" t-options="{'widget': 'text'}">Group 1</span>
+                                                        <span t-out="grouped_line['label']" t-options="{'widget': 'text'}">Group 1</span>
                                                     </td>
                                                     <td name="td_quantity_grouped"
                                                         colspan="1"
                                                         t-if="hide_details or (hide_prices and grouped_line['display_type'] not in ('line_section', 'line_subsection'))"
                                                         class="o_td_quantity text-end">
                                                         <!-- Show the line quantity -->
-                                                        <div t-if="hide_prices and grouped_line['display_type'] not in ('line_section', 'line_subsection')">
+                                                        <div t-if="hide_prices and grouped_line['display_type'] not in ('line_section', 'line_subsection', 'line_note')">
                                                             <span t-out="grouped_line['quantity']" t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}">1.00</span>
                                                             <t t-if="grouped_line.get('line_uom')">
                                                                 <span t-out="grouped_line['line_uom'].display_name" groups="uom.group_uom">Unit</span>
-                                                                <span t-if="grouped_line.get('product_uom') != grouped_line['line_uom']" groups="uom.group_uom" class="text-muted small">
-                                                                    <br/>
-                                                                    <t t-set="product_uom_qty" t-value="grouped_line['line_uom']._compute_quantity(grouped_line['quantity'], grouped_line['product_uom'])"/>
-                                                                    <span t-out="product_uom_qty" t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}" data-oe-demo="3.00"/> <span t-out="grouped_line['product_uom'].display_name" data-oe-demo="units"/>
-                                                                </span>
                                                             </t>
                                                         </div>
                                                     </td>
                                                     <td name="td_price_unit_grouped"
-                                                        t-if="hide_details or grouped_line['display_type'] not in ('line_section', 'line_subsection')"
+                                                        t-if="hide_details or grouped_line['display_type'] not in ('line_section', 'line_subsection', 'line_note')"
                                                         colspan="1"
                                                         t-attf-class="text-end {{ 'd-none d-md-table-cell' if report_type == 'html' else '' }}">
                                                         <span t-if="not hide_prices" t-out="grouped_line['price_subtotal']" t-options="{'widget': 'float', 'decimal_precision': 'Product Price'}" class="text-nowrap">9.00</span>
@@ -340,7 +268,7 @@
                                                         t-attf-class="text-end {{'d-none d-md-table-cell' if report_type == 'html' else ''}}">
                                                         <span t-if="grouped_line.get('taxes')" t-out="','.join(grouped_line['taxes'])" id="grouped_line_tax_ids">Tax 15%</span>
                                                     </td>
-                                                    <td name="td_subtotal_grouped" colspan="1" class="text-end o_price_total">
+                                                    <td name="td_subtotal_grouped" colspan="1" class="text-end o_price_total" t-if="grouped_line['display_type'] != 'line_note'">
                                                         <span t-if="(grouped_line.get('display_type') == 'line_section' or (not hide_prices and grouped_line.get('display_type') == 'line_subsection') or hide_details) and o.document_tax_mode == 'tax_excluded'" class="text-nowrap" t-out="grouped_line['price_subtotal']" t-options='{"widget": "monetary", "display_currency": o.currency_id}'>27.00</span>
                                                         <span t-if="(grouped_line.get('display_type') == 'line_section' or (not hide_prices and grouped_line.get('display_type') == 'line_subsection') or hide_details) and o.document_tax_mode == 'tax_included'" class="text-nowrap" t-out="grouped_line['price_total']" t-options='{"widget": "monetary", "display_currency": o.currency_id}'>31.05</span>
                                                     </td>
@@ -420,11 +348,13 @@
                                     </p>
                                 </div>
                                 <t t-set="payment_term_details" t-value="o.payment_term_details"/>
-                                <div class="mb-3">
-                                    <span id="payment_terms_note_id"
-                                          t-if="o.invoice_payment_term_id.note"
-                                          t-field="o.invoice_payment_term_id.note"
-                                          name="payment_term">Payment within 30 calendar day</span><br/>
+                                <div class="mb-3"
+                                     t-if="not is_html_empty(o.invoice_payment_term_id.note) or
+                                        (o.invoice_payment_term_id.display_on_invoice and o.show_payment_term_details)">
+                                    <t t-if="not is_html_empty(o.invoice_payment_term_id.note)">
+                                        <span id="payment_terms_note_id" t-field="o.invoice_payment_term_id.note"
+                                              name="payment_term">Payment within 30 calendar day</span><br/>
+                                    </t>
                                     <t t-if="o.invoice_payment_term_id.display_on_invoice and payment_term_details">
                                         <div t-if='o.show_payment_term_details' id="total_payment_term_details_table" class="row">
                                             <div t-attf-class="#{'col-10' if report_type != 'html' else 'col-sm-10 col-md-9'}">
@@ -447,13 +377,17 @@
                                         </div>
                                     </t>
                                 </div>
-                                <div class="mb-3" t-if="o.move_type in ('out_invoice', 'in_refund') and o.payment_reference">
-                                    <p name="payment_communication">
-                                        Payment Communication: <span class="fw-bold" t-field="o.payment_reference">INV/2023/00001</span>
+                                <t t-set="payment_link" t-value="o.display_payment_link and o.amount_residual and o._get_portal_payment_link()"/>
+                                <div t-att-class="'' if payment_link else 'mb-3'" t-if="o.move_type in ('out_invoice', 'in_refund') and o.payment_reference">
+                                    <p name="payment_communication" class="mb-0">
+                                        Payment Reference: <span class="fw-bold" t-field="o.payment_reference">INV/2023/00001</span>
                                         <t t-if="o.partner_bank_id">
                                             <br/> on this account: <span t-field="o.partner_bank_id" class="fw-bold"/>
                                         </t>
                                     </p>
+                                </div>
+                                <div t-if="payment_link" id="payment_link" class="mb-4">
+                                    <a t-att-href="payment_link" target="_blank" class="fw-bold text-decoration-underline">Pay online</a>
                                 </div>
                                 <t t-set="show_qr" t-value="o.display_qr_code and o.amount_residual"/>
                                 <div t-if="not show_qr" name="qr_code_placeholder" class="oe_structure"></div>
@@ -470,24 +404,6 @@
                                     </div>
                                     <div class="d-inline text-muted lh-sm fst-italic" id="qrcode_info" t-if="qr_code_url">
                                         <p>Scan this QR Code with<br/>your banking application</p>
-                                    </div>
-                                </div>
-                                <t t-set="show_link_qr" t-value="o.display_link_qr_code and o.amount_residual"/>
-                                <div t-if="show_link_qr" id="payment_link_qrcode" class="d-flex mb-3 avoid-page-break-inside">
-                                    <t t-set="portal_qr_code" t-value="o._generate_portal_payment_qr()"/>
-                                    <div class="qrcode me-3 position-relative" id="qrcode_image">
-                                        <a t-att-href="o._get_portal_payment_link()" target="_blank" class="top-0 start-0 position-absolute w-100 h-100 z-1" />
-                                        <p class="position-relative mb-0">
-                                            <img t-att-src="portal_qr_code"/>
-                                            <img src="/account/static/src/img/Odoo_logo_O.svg"
-                                                 id="qrcode_odoo_logo"
-                                                 class="top-50 start-50 position-absolute bg-white border border-3 rounded-circle"
-                                            />
-                                        </p>
-                                    </div>
-                                    <div class="d-inline lh-sm" id="qrcode_info" t-if="portal_qr_code">
-                                        <p class="fw-bold mb-0">PAY IN A FLASH!</p>
-                                        <p class="text-muted fst-italic">Scan the QR code<br/>or click to pay online</p>
                                     </div>
                                 </div>
                                 <!--terms and conditions-->

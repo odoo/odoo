@@ -1,5 +1,5 @@
 import { beforeEach, delay, describe, expect, test } from "@odoo/hoot";
-import { advanceTime, animationFrame, queryOne, waitFor } from "@odoo/hoot-dom";
+import { advanceTime, queryAll, queryOne, waitFor } from "@odoo/hoot-dom";
 import { contains, onRpc } from "@web/../tests/web_test_helpers";
 import {
     addPlugin,
@@ -38,20 +38,54 @@ async function expectToTriggerEvent(target, type, callback) {
 }
 
 describe("Popup options: empty page before edit", () => {
+    let builder;
     // Note: for some reason, `before()` doesn't work.
     // Done in `beforeEach` because frontend JS takes too much time to load.
     beforeEach(async () => {
-        await setupWebsiteBuilder("", {
+        builder = await setupWebsiteBuilder("", {
             loadIframeBundles: true,
             loadAssetsFrontendJS: true,
         });
     });
-    test("dropping the popup snippet automatically displays it", async () => {
-        await insertCategorySnippet({ group: "content", snippet: "s_popup" });
-        expect(".o_add_snippet_dialog").toHaveCount(0);
-        // Check if the popup is visible.
+
+    const expectVisiblePopup = () => {
+        expect(":iframe .s_popup").toHaveCount(1);
         expect(":iframe .s_popup .modal").toHaveClass("show");
         expect(":iframe .s_popup .modal").toHaveStyle({ display: "block" });
+    };
+    const expectNoPopup = () => expect(":iframe .s_popup").toHaveCount(0);
+
+    test("dropping the popup snippet automatically displays it", async () => {
+        await insertCategorySnippet({ group: "content", snippet: "s_popup" });
+        const editor = builder.getEditor();
+        expect(".o_add_snippet_dialog").toHaveCount(0);
+        expectVisiblePopup();
+
+        undo(editor);
+        await builder.waitSidebarUpdated();
+        expectNoPopup();
+
+        redo(editor);
+        await builder.waitSidebarUpdated();
+        expectVisiblePopup();
+    });
+
+    test("deleting a popup restores its visibility on undo", async () => {
+        await insertCategorySnippet({ group: "content", snippet: "s_popup" });
+        const editor = builder.getEditor();
+        await contains(":iframe .s_popup .modal").click();
+        await contains(
+            ".o_hb_options_container[data-container-title='Popup'] button[data-icon='delete']"
+        ).click();
+        expectNoPopup();
+
+        undo(editor);
+        await builder.waitSidebarUpdated();
+        expectVisiblePopup();
+
+        redo(editor);
+        await builder.waitSidebarUpdated();
+        expectNoPopup();
     });
 
     test("dropping the popup snippet then previewing background colors keep it visible", async () => {
@@ -71,7 +105,6 @@ describe("Popup options: empty page before edit", () => {
             "background-color": "rgb(255, 0, 0)",
         });
     });
-
     test("saving a visible popup hides it in the saved document", async () => {
         await insertCategorySnippet({ group: "content", snippet: "s_popup" });
         expect(".o_add_snippet_dialog").toHaveCount(0);
@@ -91,6 +124,49 @@ describe("Popup options: empty page before edit", () => {
         await contains("button[data-action=save]").click();
         await expect.waitForSteps(["save"]);
     });
+
+    test("selecting a theme backdrop color keeps the backdrop enabled", async () => {
+        await insertCategorySnippet({ group: "content", snippet: "s_popup" });
+        await contains(":iframe .s_popup .modal").click();
+        await contains("[data-label=Backdrop] button.o_we_color_preview").click();
+        await contains(".o-overlay-item [data-color='o-color-1']").click();
+
+        expect(":iframe .s_popup .modal").toHaveClass("bg-o-color-1");
+        expect("[data-action-id='setBackdrop'] .o-checkbox .form-check-input:checked").toHaveCount(
+            1
+        );
+    });
+
+    test("clearing the backdrop color keeps the backdrop enabled", async () => {
+        await insertCategorySnippet({ group: "content", snippet: "s_popup" });
+        await contains(":iframe .s_popup .modal").click();
+        await contains("[data-label=Backdrop] button.o_we_color_preview").click();
+        await contains("button[title='Reset']").click();
+
+        expect(queryOne(":iframe .s_popup .modal").style.backgroundColor).toBe("");
+        expect("[data-action-id='setBackdrop'] .o-checkbox .form-check-input:checked").toHaveCount(
+            1
+        );
+    });
+
+    test("closing a duplicated popup hides it", async () => {
+        await insertCategorySnippet({ group: "content", snippet: "s_popup" });
+        await contains(":iframe .s_popup .modal section").click();
+        // Bootstrap ignores a close until the cloned popup is fully shown.
+        await expectToTriggerEvent(":iframe body", "shown.bs.modal", () =>
+            contains("[data-container-title='Popup'] .oe_snippet_clone").click()
+        );
+        expect(":iframe .s_popup").toHaveCount(2);
+        const [originalPopupEl, clonedPopupEl] = queryAll(":iframe .s_popup");
+        await expectToTriggerEvent(clonedPopupEl.querySelector(".modal"), "hidden.bs.modal", () =>
+            contains(clonedPopupEl.querySelector(".js_close_popup")).click()
+        );
+        expect(clonedPopupEl.querySelector(".modal")).not.toBeVisible();
+        await expectToTriggerEvent(originalPopupEl.querySelector(".modal"), "hidden.bs.modal", () =>
+            contains(originalPopupEl.querySelector(".js_close_popup")).click()
+        );
+        expect(originalPopupEl.querySelector(".modal")).not.toBeVisible();
+    });
 });
 
 test("dropping the popup snippet appends it to the end of the container", async () => {
@@ -99,7 +175,7 @@ test("dropping the popup snippet appends it to the end of the container", async 
         loadAssetsFrontendJS: true,
     });
     const { moveTo, drop } = await contains(
-        ".o-website-builder_sidebar [data-snippet-group='content'] .o_snippet_thumbnail"
+        ".o_website_builder_sidebar [data-snippet-group='content'] .o_snippet_thumbnail"
     ).drag();
     // Drop the snippet in the first dropzone.
     await moveTo(":iframe .oe_drop_zone:first");
@@ -253,8 +329,7 @@ describe("Popup options: popup in page before edit", () => {
         expect(".o_we_invisible_entry .oi").toHaveAttribute("data-icon", "visibility_off");
     });
 
-    test("emptied s_popup are removed and the options are updated correctly", async () => {
-        const editor = builder.getEditor();
+    test("deleting the inner content of a popup does not delete the popup", async () => {
         await expectToTriggerEvent(":iframe .s_popup .modal", "shown.bs.modal", () =>
             contains(".o_we_invisible_entry [data-icon='visibility_off']").click()
         );
@@ -266,45 +341,32 @@ describe("Popup options: popup in page before edit", () => {
         await contains(
             "div[data-container-title='Block'] button[data-icon='delete'].oi-filled"
         ).click();
-        expect(":iframe .s_popup").toHaveCount(0);
-        expect("div[data-container-title='Block']").toHaveCount(0);
-
-        expect(editor.shared.history.canUndo()).toBe(true);
-        undo(editor);
-        await animationFrame();
         expect(":iframe .s_popup").toHaveCount(1);
-        expect("div[data-container-title='Block']").toHaveCount(1);
+        expect(":iframe .s_popup .modal-content").toHaveClass("oe_structure_empty_message");
 
-        expect(editor.shared.history.canRedo()).toBe(true);
-        redo(editor);
-        await animationFrame();
-        expect(":iframe .s_popup").toHaveCount(0);
-        expect("div[data-container-title='Block']").toHaveCount(0);
+        // Expect the empty message to be removed if the popup is no longer empty
+        await contains(".o_hb_snippets_tabs [data-name='blocks']").click();
+        await insertCategorySnippet({ group: "text", snippet: "s_title" });
+        expect(":iframe .s_popup .modal-content").not.toHaveClass("oe_structure_empty_message");
+    });
 
-        // Undo -> Hide popup -> Redo -> Undo -> Popup expected to be visible
-
-        expect(editor.shared.history.canUndo()).toBe(true);
-        undo(editor);
-        await animationFrame();
-        expect(":iframe .s_popup").toHaveCount(1);
-        expect("div[data-container-title='Block']").toHaveCount(1);
-
-        contains(".o_we_invisible_entry [data-icon='visibility']").click();
-        await animationFrame();
-        expect(".o_we_invisible_entry .oi").toHaveAttribute("data-icon", "visibility_off");
-
-        expect(editor.shared.history.canRedo()).toBe(true);
-        redo(editor);
-        await animationFrame();
-        expect(":iframe .s_popup").toHaveCount(0);
-        expect("div[data-container-title='Block']").toHaveCount(0);
-
-        expect(editor.shared.history.canUndo()).toBe(true);
-        undo(editor);
-        await animationFrame();
-        expect(":iframe .s_popup").toHaveCount(1);
-        expect("div[data-container-title='Block']").toHaveCount(1);
+    test("saving an empty popup deletes the popup", async () => {
+        onRpc("ir.ui.view", "save", ({ args }) => {
+            expect.step("save");
+            expect(args[1]).not.toInclude("s_popup");
+            return true;
+        });
+        await expectToTriggerEvent(":iframe .s_popup .modal", "shown.bs.modal", () =>
+            contains(".o_we_invisible_entry [data-icon='visibility_off']").click()
+        );
+        await waitFor(":iframe .s_popup .modal", { visible: true });
         expect(".o_we_invisible_entry .oi").toHaveAttribute("data-icon", "visibility");
+        expect(":iframe .s_popup .modal").toBeVisible();
+
+        await contains(":iframe section p:contains('Popup content')").click();
+        await contains(".overlay .oe_snippet_remove").click();
+        await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
+        expect.verifySteps(["save"]);
     });
 });
 
@@ -344,5 +406,58 @@ describe("Popup visibility", () => {
         expect(":iframe .s_popup").not.toHaveAttribute("data-invisible");
         expect(":iframe .s_popup > .modal").toHaveStyle("display: block");
         expect(":iframe .s_popup > .modal").toHaveClass("show");
+    });
+});
+
+describe("Popup options: shadow and border", () => {
+    const popupOptionsSelector = "[data-container-title='Popup']";
+    const modalContentSelector = ":iframe .s_popup .modal-content";
+
+    beforeEach(async () => {
+        await setupWebsiteBuilder("", {
+            loadIframeBundles: true,
+            loadAssetsFrontendJS: true,
+        });
+        await insertCategorySnippet({ group: "content", snippet: "s_popup" });
+        await contains(":iframe .s_popup .modal").click();
+        await waitFor(popupOptionsSelector);
+    });
+
+    test("shadow option is applied on the modal content", async () => {
+        const shadowToggleSelector = `${popupOptionsSelector} [data-label='Shadow'] .o_hb_select_toggle`;
+        expect(modalContentSelector).toHaveClass("shadow");
+
+        await contains(shadowToggleSelector).click();
+        await contains("div.o_hb_select_dropdown_item:contains(Large)").click();
+        expect(modalContentSelector).toHaveClass("shadow-lg");
+        expect(modalContentSelector).not.toHaveClass("shadow");
+        expect(":iframe .s_popup .modal").not.toHaveClass("shadow-lg");
+
+        await contains(shadowToggleSelector).click();
+        await contains("div.o_hb_select_dropdown_item:contains(None)").click();
+        expect(modalContentSelector).not.toHaveClass("shadow-lg");
+        expect(modalContentSelector).not.toHaveClass("shadow");
+    });
+
+    test("border option is applied on the modal content", async () => {
+        await contains(`${popupOptionsSelector} [data-label='Border'] .o_hb_input_number`).edit(
+            "2"
+        );
+        expect(modalContentSelector).toHaveClass("border");
+        expect(modalContentSelector).toHaveStyle({ "border-top-width": "2px" });
+    });
+
+    test("round corners make the close button round and are removed at 0", async () => {
+        const radiusInputSelector = `${popupOptionsSelector} [data-label='Round Corners'] .o_hb_input_number`;
+        const closeSelector = ":iframe .s_popup .s_popup_close";
+
+        await contains(radiusInputSelector).edit("16");
+        expect(modalContentSelector).toHaveClass("rounded");
+        expect(modalContentSelector).toHaveStyle({ "border-radius": "16px" });
+        expect(closeSelector).toHaveStyle({ "border-radius": "50%" });
+
+        await contains(radiusInputSelector).edit("0");
+        expect(modalContentSelector).not.toHaveClass("rounded");
+        expect(closeSelector).not.toHaveStyle({ "border-radius": "50%" });
     });
 });

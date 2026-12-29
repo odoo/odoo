@@ -1,7 +1,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import ast
+import json
 
 from odoo import api, fields, models
+from odoo.fields import Domain
+from odoo.exceptions import ValidationError
+from odoo.tools.misc import clean_context
 
 
 class IrFilters(models.Model):
@@ -39,6 +43,33 @@ class IrFilters(models.Model):
         "Invalid sort definition",
     )
 
+    @api.constrains('sort', 'model_id')
+    def _check_sort(self):
+        for ir_filter in self:
+            if ir_filter.model_id not in self.env:
+                continue
+            try:
+                sort = json.loads(ir_filter.sort)
+            except (TypeError, ValueError):
+                continue  # invalid JSON is rejected by _check_sort_json
+            Model = self.env[ir_filter.model_id].sudo()
+            for term in sort:
+                try:
+                    Model._order_to_sql(Model._as_query(ordered=False).table, term)
+                except ValueError:
+                    raise ValidationError(self.env._(
+                        "The filter %(filter_name)s cannot be sorted by \"%(sort_term)s\": this field does not exist or cannot be used for sorting (e.g. One2many and Many2many fields).",
+                        filter_name=ir_filter.name, sort_term=term,
+                    )) from None
+
+    def _sanitize_shared_context(self):
+        for shared_filter in self.filtered(lambda f: f.user_ids != self.env.user and f.context.strip()):
+            context = ast.literal_eval(shared_filter.context.strip())
+            cleaned = clean_context(context)
+            defaults = context.keys() - cleaned.keys()
+            if defaults:
+                shared_filter.context = repr(cleaned)
+
     @api.model
     def _list_all_models(self):
         lang = self.env.lang or 'en_US'
@@ -57,26 +88,35 @@ class IrFilters(models.Model):
                 del vals['embedded_parent_res_id']
         return vals_list
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        filters = super().create(vals_list)
+        filters._sanitize_shared_context()
+        return filters
+
     def write(self, vals):
+        shared_filters = self.sudo().filtered(lambda f: f.user_ids - self.env.user)
         new_filter = super().write(vals)
-        self.check_access('write')
+        (self - shared_filters.filtered('user_ids')).check_access('write')
+        if 'context' in vals or 'user_ids' in vals:
+            self._sanitize_shared_context()
         return new_filter
 
-    def _get_eval_domain(self):
+    def _get_eval_domain(self) -> Domain:
         try:
-            return ast.literal_eval(self.domain)
+            return Domain(ast.literal_eval(self.domain))
         except ValueError as e:
             raise ValueError(f"Invalid domain: {self.domain}") from e
 
     @api.model
-    def _get_action_domain(self, action_id=None, embedded_action_id=None, embedded_parent_res_id=None):
+    def _get_action_domain(self, action_id=None, embedded_action_id=None, embedded_parent_res_id=None) -> Domain:
         """Return a domain component for matching filters that are visible in the
            same context (menu/view) as the given action."""
-        action_condition = ('action_id', 'in', [action_id, False]) if action_id else ('action_id', '=', False)
-        embedded_condition = ('embedded_action_id', '=', embedded_action_id) if embedded_action_id else ('embedded_action_id', '=', False)
-        embedded_parent_res_id_condition = ('embedded_parent_res_id', '=', embedded_parent_res_id) if embedded_action_id and embedded_parent_res_id else ('embedded_parent_res_id', 'in', [0, False])
+        action_condition = Domain('action_id', 'in', [action_id or False, False])
+        embedded_condition = Domain('embedded_action_id', '=', embedded_action_id or False)
+        embedded_parent_res_id_condition = Domain('embedded_parent_res_id', '=', embedded_parent_res_id if embedded_action_id and embedded_parent_res_id else False)
 
-        return [action_condition, embedded_condition, embedded_parent_res_id_condition]
+        return action_condition & embedded_condition & embedded_parent_res_id_condition
 
     @api.model
     def get_filters(self, model, action_id=None, embedded_action_id=None, embedded_parent_res_id=None):
@@ -97,7 +137,7 @@ class IrFilters(models.Model):
         user_context = self.env['res.users'].context_get()
         action_domain = self._get_action_domain(action_id, embedded_action_id, embedded_parent_res_id)
         return self.with_context(user_context).search_read(
-            action_domain + [('model_id', '=', model), ('user_ids', 'in', [self.env.uid, False])],
+            action_domain & Domain('model_id', '=', model) & Domain('user_ids', 'in', [self.env.uid, False]),
             ['name', 'is_default', 'domain', 'context', 'user_ids', 'sort', 'embedded_action_id', 'embedded_parent_res_id'],
         )
 

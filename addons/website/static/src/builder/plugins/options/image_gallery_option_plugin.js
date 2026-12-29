@@ -1,5 +1,5 @@
 import { registry } from "@web/core/registry";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { loadImageInfo } from "@html_editor/utils/image_processing";
 import { updateCarouselIndicators } from "../carousel_option_plugin";
 import { BuilderAction } from "@html_builder/core/builder_action";
@@ -7,18 +7,22 @@ import { hasMediaOnly, isMediaElement } from "@html_editor/utils/dom_info";
 import { selectElements } from "@html_editor/utils/dom_traversal";
 import { forwardToThumbnail } from "@html_builder/utils/utils_css";
 import { ClassAction } from "@html_builder/core/core_builder_action_plugin";
-import { _t } from "@web/core/l10n/translation";
-import { renderToElement } from "@web/core/utils/render";
 import { uuid } from "@web/core/utils/strings";
+import { _t } from "@web/core/l10n/translation";
 
-/**
- * @typedef { Object } ImageGalleryOptionShared
- * @property { ImageGalleryOptionPlugin['getColumns'] } getColumns
- * @property { ImageGalleryOptionPlugin['getMode'] } getMode
- * @property { ImageGalleryOptionPlugin['processImage'] } processImage
- * @property { ImageGalleryOptionPlugin['restoreSelection'] } restoreSelection
- * @property { ImageGalleryOptionPlugin['setImages'] } setImages
- */
+const galleryMediaSelector =
+    ":is(img, a.o_link_readonly, span.oi.object-fit-cover, div.media_iframe_video):not(.o_carousel_controllers *)";
+
+// Protect the last media and the columns containing all media (grid or float
+// mode), so that the gallery cannot be emptied.
+function containsAllGalleryMedia(node) {
+    const galleryEl = node.closest?.(".s_image_gallery");
+    if (!galleryEl || node === galleryEl) {
+        return false;
+    }
+    const mediaEls = [...galleryEl.querySelectorAll(galleryMediaSelector)];
+    return mediaEls.length > 0 && mediaEls.every((mediaEl) => node.contains(mediaEl));
+}
 
 export class ImageGalleryOptionPlugin extends Plugin {
     static id = "imageGalleryOption";
@@ -30,18 +34,31 @@ export class ImageGalleryOptionPlugin extends Plugin {
         "selection",
         "builderOptions",
         "imagePostProcess",
+        "websiteBridge",
     ];
-    static shared = ["processImages", "getMode", "setImages", "restoreSelection", "getColumns"];
+    static shared = shared([
+        "processImages",
+        "getMode",
+        "setImages",
+        "restoreSelection",
+        "getColumns",
+    ]);
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         builder_actions: {
             AddImageAction,
-            RemoveAllImagesAction,
             SetImageGalleryLayoutAction,
             SetImageGalleryColumnsAction,
             IndicatorsStyleClassAction,
         },
-        system_classes: ["o_empty_gallery_alert"],
+        remove_disabled_reason_providers: (el) => {
+            if (containsAllGalleryMedia(el)) {
+                return _t("You cannot remove the last element. Replace it instead.");
+            }
+        },
+        // Also blocks the keyboard (Delete, Backspace, cut), while letting the
+        // media go with the whole gallery.
+        properties: { predicate: containsAllGalleryMedia, removable: "cascade" },
         gallery_items_providers: this.getGalleryItems.bind(this),
         reorder_items_processors: this.reorderGalleryItems.bind(this),
         on_will_remove_handlers: this.onWillRemove.bind(this),
@@ -283,18 +300,24 @@ export class ImageGalleryOptionPlugin extends Plugin {
         });
 
         const images = imagesData.map((data) => data.imgEl);
-        const slideshowEl = renderToElement("website.s_image_gallery_slideshow", {
-            images: images,
-            index: 0,
-            interval: currentInterval || 0,
-            ride: !currentInterval ? "false" : "carousel",
-            id: "slideshow_" + new Date().getTime(),
-            colorContrast,
-            copyAttributes: true,
-            getIndicatorLabel: (itemPosition, total) =>
-                _t("Slide %(itemPosition)s of %(total)s", { itemPosition, total }),
-            hasPauseBtn: carouselEl.classList.contains("o_carousel_pause_btn_hidden"),
-        });
+        const slideshowEl = this.dependencies.websiteBridge.renderToElement(
+            "website.s_image_gallery_slideshow",
+            {
+                images: images,
+                index: 0,
+                interval: currentInterval || 0,
+                ride: !currentInterval ? "false" : "carousel",
+                id: "slideshow_" + new Date().getTime(),
+                colorContrast,
+                copyAttributes: true,
+                getIndicatorLabel: (itemPosition, total) =>
+                    this.dependencies.websiteBridge._t("Slide %(itemPosition)s of %(total)s", {
+                        itemPosition,
+                        total,
+                    }),
+                hasPauseBtn: carouselEl.classList.contains("o_carousel_pause_btn_hidden"),
+            }
+        );
         if (carouselEl) {
             carouselEl.removeEventListener("slid.bs.carousel", this.onCarouselSlid);
         }
@@ -328,15 +351,18 @@ export class ImageGalleryOptionPlugin extends Plugin {
         this.dependencies.builderOptions.updateContainers(activeImageEl);
     }
 
-    async processImages(editingElement, newImages = []) {
+    async processImages(editingElement, newImages = [], { replaceAll = false } = {}) {
         await this.transformImagesToWebp(newImages);
-        this.setImageProperties(editingElement, newImages);
+        this.setImageProperties(editingElement, newImages, { replaceAll });
+        if (replaceAll) {
+            return { images: newImages };
+        }
         const { clonedImgs, imageToSelect } = await this.cloneContainerImages(editingElement);
         return { images: [...clonedImgs, ...newImages], imageToSelect };
     }
 
-    setImageProperties(imageGalleryElement, images) {
-        const lastImage = this.getImages(imageGalleryElement).at(-1);
+    setImageProperties(imageGalleryElement, images, { replaceAll = false } = {}) {
+        const lastImage = !replaceAll && this.getImages(imageGalleryElement).at(-1);
         let lastIndex = lastImage ? this.getIndex(lastImage) : -1;
         for (const image of images) {
             image.classList.add(
@@ -462,12 +488,10 @@ export class ImageGalleryOptionPlugin extends Plugin {
     }
 
     cleanForSave(rootEl) {
-        // A gallery emptied through "Remove all" is kept during edition (to let
-        // the user add media back) but must not be saved as an empty snippet.
-        const mediaSelector =
-            "img, a.o_link_readonly, span.oi.object-fit-cover, div.media_iframe_video";
+        // A gallery can still become empty in other ways (e.g. changing the
+        // layout of a gallery with only videos), so it must not be saved.
         for (const galleryEl of rootEl.querySelectorAll(".s_image_gallery")) {
-            if (!galleryEl.querySelector(mediaSelector)) {
+            if (!galleryEl.querySelector(galleryMediaSelector)) {
                 galleryEl.remove();
             }
         }
@@ -504,11 +528,11 @@ export class ImageGalleryOptionPlugin extends Plugin {
 
 export class AddImageAction extends BuilderAction {
     static id = "addImage";
-    static dependencies = ["media", "imageGalleryOption"];
+    static dependencies = ["media", "imageGalleryOption", "builderOptions"];
     setup() {
         this.canTimeout = false;
     }
-    async apply({ editingElement }) {
+    async apply({ editingElement, params: { replaceAll = false } = {} }) {
         await this.dependencies.media.openMediaDialog({
             onlyImages: true,
             multiImages: true,
@@ -516,26 +540,22 @@ export class AddImageAction extends BuilderAction {
                 const { images: processedImages } =
                     await this.dependencies.imageGalleryOption.processImages(
                         editingElement,
-                        images
+                        images,
+                        { replaceAll }
                     );
-                if (processedImages && processedImages.length) {
+                if (processedImages.length) {
                     const mode = this.dependencies.imageGalleryOption.getMode(editingElement);
                     this.dependencies.imageGalleryOption.setImages(
                         editingElement,
                         mode,
                         processedImages
                     );
+                    if (replaceAll) {
+                        this.dependencies.builderOptions.setNextTarget(editingElement);
+                    }
                 }
             },
         });
-    }
-}
-export class RemoveAllImagesAction extends BuilderAction {
-    static id = "removeAllImages";
-    static dependencies = ["imageGalleryOption"];
-    apply({ editingElement: el }) {
-        const mode = this.dependencies.imageGalleryOption.getMode(el);
-        this.dependencies.imageGalleryOption.setImages(el, mode, []);
     }
 }
 export class SetImageGalleryLayoutAction extends BuilderAction {

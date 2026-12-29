@@ -8,8 +8,9 @@ from psycopg2.errorcodes import SERIALIZATION_FAILURE
 from psycopg2.errors import SerializationFailure
 
 from odoo import http
-from odoo.exceptions import AccessError, ConcurrencyError, UserError
+from odoo.exceptions import AccessDenied, AccessError, ConcurrencyError, UserError
 from odoo.http import request
+from odoo.http.dispatcher import conceal_debug_traceback
 from odoo.http.requestlib import fragment_to_query_string
 from odoo.http.session import touch
 from odoo.tools import replace_exceptions, str2bool
@@ -43,25 +44,58 @@ class TestHttp(http.Controller):
     def greeting_none(self):
         return "Tek'ma'te"
 
-    @http.route('/test_http/greeting-public', type='http', auth='public', readonly=_readonly)
+    @http.route('/test_http/greeting-stream', type='http', auth='none')
+    def greeting_stream(self):
+        def stream():
+            yield b''
+            yield b"Tek'"
+            yield b"ma'te"
+        return http.Response(stream())
+
+    @http.route('/test_http/greeting-call-on-close', type='http', auth='none')
+    def greeting_call_on_close(self):
+        def stream():
+            yield b"Tek'"
+            yield b"ma'te"
+        response = http.Response(stream())
+        response.call_on_close(lambda: _logger.info("call_on_close"))
+        return response
+
+    @http.route('/test_http/greeting-iter-not-body', type='http', auth='none')
+    def greeting_iter_not_body(self):
+        class Body:
+            # iter(body) is a new generator object, not body itself
+            def __iter__(self):
+                yield b"Tek'"
+                yield b"ma'te"
+
+            def close(self):
+                _logger.info("close")
+
+        return http.Response(
+            Body(),
+            direct_passthrough=True,  # skip werkzeug wrapping which has its own close() logic
+        )
+
+    @http.route('/test_http/greeting-public', type='http', auth='public', replica=_readonly)
     def greeting_public(self, readonly=True):
         assert self.env.user, "ORM should be initialized"
         assert self.env.cr.readonly == str2bool(readonly)
         return "Tek'ma'te"
 
-    @http.route('/test_http/greeting-user', type='http', auth='user', readonly=_readonly)
+    @http.route('/test_http/greeting-user', type='http', auth='user', replica=_readonly)
     def greeting_user(self, readonly=True):
         assert self.env.user, "ORM should be initialized"
         assert self.env.cr.readonly == str2bool(readonly)
         return "Tek'ma'te"
 
-    @http.route('/test_http/greeting-bearer', type='http', auth='bearer', bearer_scope='rpc', readonly=_readonly)
+    @http.route('/test_http/greeting-bearer', type='http', auth='bearer', bearer_scope='rpc', replica=_readonly)
     def greeting_bearer(self, readonly=True):
         assert self.env.user, "ORM should be initialized"
         assert self.env.cr.readonly == str2bool(readonly)
         return f"Tek'ma'te; user={self.env.user.login}"
 
-    @http.route('/test_http/greeting-bearer-other-scope', type='http', auth='bearer', bearer_scope='other_scope', readonly=True)
+    @http.route('/test_http/greeting-bearer-other-scope', type='http', auth='bearer', bearer_scope='other_scope', replica=True)
     def greeting_bearer_other_scope(self):
         return f"Tek'ma'te; user={self.env.user.login}"
 
@@ -88,6 +122,20 @@ class TestHttp(http.Controller):
         sf.__setstate__({'pgcode': SERIALIZATION_FAILURE})
         raise sf
 
+    @http.route('/test_http/suppress-traceback/<exception>', type='json2', auth='public')
+    @conceal_debug_traceback(ValueError)
+    def suppress_traceback(self, exception):
+        e = "error message"
+        exc = {
+            'ValueError': ValueError,
+            'UserError': UserError,
+            'AccessDenied': AccessDenied,
+        }[exception](e)
+        # Always log as ERROR and with a traceback.
+        exc.loglevel = logging.ERROR
+        exc.exc_info = True
+        raise exc
+
     # =====================================================
     # Echo-Reply
     # =====================================================
@@ -111,7 +159,7 @@ class TestHttp(http.Controller):
     def echo_json(self, **kwargs):
         return kwargs
 
-    @http.route('/test_http/echo-json-context', type='jsonrpc', auth='user', methods=['POST'], csrf=False, readonly=True)
+    @http.route('/test_http/echo-json-context', type='jsonrpc', auth='user', methods=['POST'], csrf=False, replica=True)
     def echo_json_context(self, **kwargs):
         return self.env.context
 
@@ -124,14 +172,14 @@ class TestHttp(http.Controller):
             raise werkzeug.exceptions.BadRequest(e) from exc
         return request.make_json_response(data)
 
-    @http.route('/test_http/echo-json-null', type='jsonrpc', auth='none', readonly=True)
+    @http.route('/test_http/echo-json-null', type='jsonrpc', auth='none', replica=True)
     def echo_json_null(self):
         return
 
     # =====================================================
     # Models
     # =====================================================
-    @http.route('/test_http/<model("test_http.galaxy"):galaxy>', auth='public', readonly=True)
+    @http.route('/test_http/<model("test_http.galaxy"):galaxy>', auth='public', replica=True)
     def galaxy(self, galaxy):
         if not galaxy.exists():
             e = "The Ancients did not settle there."
@@ -145,13 +193,13 @@ class TestHttp(http.Controller):
         })
 
     @http.route('/test_http/<model("test_http.galaxy"):galaxy>/setname',
-                methods=['GET', 'POST'], type='http', auth='user', readonly=_readonly,
+                methods=['GET', 'POST'], type='http', auth='user', replica=_readonly,
                 max_content_length=_max_content_length_1kiB)
     def galaxy_set_name(self, galaxy, name, readonly=True):
         galaxy.name = name
         return galaxy.name
 
-    @http.route('/test_http/<model("test_http.galaxy"):galaxy>/<model("test_http.stargate"):gate>', auth='user', readonly=True)
+    @http.route('/test_http/<model("test_http.galaxy"):galaxy>/<model("test_http.stargate"):gate>', auth='user', replica=True)
     def stargate(self, galaxy, gate):
         if not gate.exists():
             e = "The goauld destroyed the gate"

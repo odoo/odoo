@@ -9,13 +9,17 @@
             (3, ref('hr_holidays.group_hr_holidays_manager'))]"/>
     </record>
 
-    <record id="base.default_user_regular_group" model="res.groups">
+    <record id="base.user_light" model="res.users">
+        <field name="group_ids" eval="[(4, ref('hr_holidays.group_hr_holidays_employee'))]"/>
+    </record>
+
+    <record id="base.default_user_group" model="res.groups">
         <field name="implied_ids" eval="[(4, ref('hr_holidays.group_hr_holidays_manager'))]"/>
     </record>
 
     <!--Time Type-->
     <record id="hr_work_entry.hr_work_entry_type_dv" model="hr.work.entry.type">
-        <field name="requires_allocation">yes</field>
+        <field name="requires_allocation" eval="True"/>
         <field name="employee_requests">False</field>
         <field name="leave_validation_type">both</field>
         <field name="allocation_validation_type">hr</field>
@@ -24,7 +28,7 @@
     </record>
 
     <record id="hr_work_entry.work_entry_type_training" model="hr.work.entry.type">
-        <field name="requires_allocation">yes</field>
+        <field name="requires_allocation" eval="True"/>
         <field name="employee_requests">False</field>
         <field name="leave_validation_type">both</field>
         <field name="allocation_validation_type">hr</field>
@@ -34,65 +38,15 @@
         <field name="max_allowed_negative" eval="20"/>
     </record>
 
-    <!-- Accrual Plan -->
-    <record id="hr_accrual_plan_1" model="hr.leave.accrual.plan">
-        <field name="name">Seniority Plan</field>
-        <field name="can_be_carryover">True</field>
-    </record>
-
-    <record id="hr_accrual_level_1" model="hr.leave.accrual.level">
-        <field name="accrual_plan_id" ref="hr_accrual_plan_1" />
-        <field name="milestone_date">after</field>
-        <field name="start_count">1</field>
-        <field name="start_type">day</field>
-        <field name="added_value">1</field>
-        <field name="frequency">yearly</field>
-        <field name="cap_accrued_time">True</field>
-        <field name="action_with_unused_accruals">all</field>
-        <field name="maximum_leave">100</field>
-    </record>
-    <record id="hr_accrual_level_2" model="hr.leave.accrual.level">
-        <field name="accrual_plan_id" ref="hr_accrual_plan_1" />
-        <field name="milestone_date">after</field>
-        <field name="start_count">4</field>
-        <field name="start_type">year</field>
-        <field name="added_value">2</field>
-        <field name="frequency">yearly</field>
-        <field name="cap_accrued_time">True</field>
-        <field name="action_with_unused_accruals">all</field>
-        <field name="maximum_leave">100</field>
-    </record>
-    <record id="hr_accrual_level_3" model="hr.leave.accrual.level">
-        <field name="accrual_plan_id" ref="hr_accrual_plan_1" />
-        <field name="milestone_date">after</field>
-        <field name="start_count">8</field>
-        <field name="start_type">year</field>
-        <field name="added_value">3</field>
-        <field name="frequency">yearly</field>
-        <field name="cap_accrued_time">True</field>
-        <field name="action_with_unused_accruals">all</field>
-        <field name="maximum_leave">100</field>
-    </record>
-
     <!-- ++++++++++++++++++++++  Mitchell Admin  ++++++++++++++++++++++ -->
 
     <record id="hr_holidays_allocation_cl" model="hr.leave.allocation">
         <field name="name">Paid Time Off for Mitchell Admin</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_legal_leave"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_legal_leave"/>
         <field name="number_of_days">20</field>
         <field name="employee_id" ref="hr.employee_admin"/>
         <field name="state">confirm</field>
-        <field name="date_from" eval="time.strftime('%Y-01-01')"/>
-        <field name="date_to" eval="time.strftime('%Y-12-31')"/>
-    </record>
-
-    <record id="hr_holidays_int_tour" model="hr.leave.allocation">
-        <field name="name">International Tour</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_compensatory"/>
-        <field name="number_of_days">7</field>
-        <field name="employee_id" ref="hr.employee_admin"/>
-        <field name="state">confirm</field>
-        <field name="date_from" eval="time.strftime('%Y-01-01')"/>
+        <field name="date_from" eval="(datetime.today() - relativedelta(months=1)).strftime('%Y-01-01')"/>
         <field name="date_to" eval="time.strftime('%Y-12-31')"/>
     </record>
 
@@ -106,33 +60,24 @@
         <field name="date_to" eval="time.strftime('%Y-12-31')"/>
     </record>
 
-    <record id='hr_holidays_cl_allocation' model="hr.leave.allocation">
-        <field name="name">Compensation</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_compensatory"/>
-        <field name="number_of_days">12</field>
-        <field name="employee_id" ref="hr.employee_admin"/>
-        <field name="state">confirm</field>
-        <field name="date_from" eval="time.strftime('%Y-01-01')"/>
-        <field name="date_to" eval="time.strftime('%Y-12-31')"/>
-    </record>
     <function model="hr.leave.allocation" name="action_approve">
-        <value eval="[ref('hr_holidays_allocation_cl'), ref('hr_holidays_int_tour'), ref('hr_holidays_cl_allocation')]"/>
+        <value eval="ref('hr_holidays_allocation_cl')"/>
     </function>
 
     <!-- leave request -->
     <record id="hr_holidays_cl" model="hr.leave">
         <field name="name">Trip with Family</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_compensatory"/>
-        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(day=1, weekday=0))"/>
-        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(day=1, weekday=0) + relativedelta(weekday=2))"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_legal_leave"/>
+        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(days=-12, weekday=0))"/>
+        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(days=-12, weekday=0) + relativedelta(days=+2))"/>
         <field name="employee_id" ref="hr.employee_admin"/>
     </record>
 
     <record id="hr_holidays_sl" model="hr.leave">
         <field name="name">Doctor Appointment</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_sick_leave"/>
-        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(day=20, weekday=0))"/>
-        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(day=20, weekday=0) + relativedelta(weekday=2))"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_sick_leave"/>
+        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(days=+2, weekday=0))"/>
+        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(days=+2, weekday=0) + relativedelta(days=+2))"/>
         <field name="employee_id" ref="hr.employee_admin"/>
         <field name="state">confirm</field>
     </record>
@@ -164,12 +109,12 @@
 
     <record id="hr_holidays_allocation_cl_al" model="hr.leave.allocation">
         <field name="name">Paid Time Off for Ronnie Hart</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_legal_leave"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_legal_leave"/>
         <field name="number_of_days">20</field>
         <field name="employee_id" ref="hr.employee_al"/>
         <field name="state">confirm</field>
         <field name="date_from" eval="time.strftime('%Y-01-01')"/>
-        <field name="date_to" eval="time.strftime('%Y-12-31')"/>
+        <field name="date_to" eval="(datetime.today() + relativedelta(months=1)).strftime('%Y-12-31')"/>
     </record>
 
     <record id="hr_holidays_allocation_pl_al" model="hr.leave.allocation">
@@ -198,9 +143,9 @@
     <!-- leave request -->
     <record id="hr_holidays_cl_al" model="hr.leave">
         <field name="name">Trip with Friends</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_legal_leave"/>
-        <field name="request_date_from" eval="time.strftime('%Y-%m-14')"/>
-        <field name="request_date_to" eval="time.strftime('%Y-%m-20')"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_legal_leave"/>
+        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(days=+4, weekday=2))"/>
+        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(days=+4, weekday=2) + relativedelta(days=+2))"/>
         <field name="employee_id" ref="hr.employee_al"/>
     </record>
     <function model="hr.leave" name="action_approve">
@@ -209,9 +154,9 @@
 
     <record id="hr_holidays_sl_al" model="hr.leave">
         <field name="name">Dentist appointment</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_sick_leave"/>
-        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(months=1, day=17, weekday=0))"/>
-        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(months=1, day=17, weekday=0) + relativedelta(weekday=2))"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_sick_leave"/>
+        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(days=-8, weekday=4))"/>
+        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(days=-8, weekday=4))"/>
         <field name="employee_id" ref="hr.employee_al"/>
         <field name="state">confirm</field>
     </record>
@@ -223,12 +168,12 @@
 
     <record id="hr_holidays_allocation_cl_mit" model="hr.leave.allocation">
         <field name="name">Paid Time Off for Anita Oliver</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_legal_leave"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_legal_leave"/>
         <field name="number_of_days">20</field>
         <field name="employee_id" ref="hr.employee_mit"/>
         <field name="state">confirm</field>
-        <field name="date_from" eval="time.strftime('%Y-01-01')"/>
-        <field name="date_to" eval="time.strftime('%Y-12-31')"/>
+        <field name="date_from" eval="(datetime.today() - relativedelta(months=1)).strftime('%Y-01-01')"/>
+        <field name="date_to" eval="(datetime.today() + relativedelta(months=1)).strftime('%Y-12-31')"/>
     </record>
     <function model="hr.leave.allocation" name="action_approve">
         <value eval="[ref('hr_holidays_allocation_cl_mit')]"/>
@@ -247,9 +192,9 @@
     <!-- leave request -->
     <record id="hr_holidays_cl_mit" model="hr.leave">
         <field name="name">Trip to Paris</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_legal_leave"/>
-        <field name="request_date_from" eval="time.strftime('%Y-%m-22')"/>
-        <field name="request_date_to" eval="time.strftime('%Y-%m-28')"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_legal_leave"/>
+        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(days=-12, weekday=0))"/>
+        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(days=-12, weekday=0) + relativedelta(days=+3))"/>
         <field name="employee_id" ref="hr.employee_mit"/>
     </record>
     <function model="hr.leave" name="action_approve">
@@ -258,9 +203,9 @@
 
     <record id="hr_holidays_cl_mit_2" model="hr.leave">
         <field name="name">Trip</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_legal_leave"/>
-        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(day=5, weekday=0))"/>
-        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(day=5, weekday=0) + relativedelta(weekday=2))"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_legal_leave"/>
+        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(days=+9, weekday=0))"/>
+        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(days=+9, weekday=0) + relativedelta(days=+7))"/>
         <field name="employee_id" ref="hr.employee_mit"/>
         <field name="state">confirm</field>
     </record>
@@ -270,9 +215,9 @@
 
     <record id="hr_holidays_cl_mit_1" model="hr.leave">
         <field name="name">Trip</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_legal_leave"/>
-        <field name="request_date_from" eval="time.strftime('%Y-01-15')"/>
-        <field name="request_date_to" eval="time.strftime('%Y-01-15')"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_legal_leave"/>
+        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(days=+4, weekday=2))"/>
+        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(days=+4, weekday=2))"/>
         <field name="employee_id" ref="hr.employee_mit"/>
         <field name="state">confirm</field>
     </record>
@@ -280,7 +225,7 @@
 
     <record id="hr_holidays_allocation_cl_qdp" model="hr.leave.allocation">
         <field name="name">Paid Time Off for Marc Demo</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_legal_leave"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_legal_leave"/>
         <field name="number_of_days">20</field>
         <field name="employee_id" ref="hr.employee_qdp"/>
         <field name="state">confirm</field>
@@ -304,9 +249,9 @@
     <!-- leave request -->
     <record id="hr_holidays_cl_qdp" model="hr.leave">
         <field name="name">Sick day</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_sick_leave"/>
-        <field name="request_date_from" eval="(datetime.today().date()+relativedelta(months=1, day=3, weekday=0))"/>
-        <field name="request_date_to" eval="(datetime.today().date()+relativedelta(months=1, day=3, weekday=0) + relativedelta(weekday=2))"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_sick_leave"/>
+        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(days=-11, weekday=1))"/>
+        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(days=-11, weekday=1))"/>
         <field name="employee_id" ref="hr.employee_qdp"/>
         <field name="state">confirm</field>
     </record>
@@ -316,9 +261,9 @@
 
     <record id="hr_holidays_sl_qdp" model="hr.leave">
         <field name="name">Sick day</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_sick_leave"/>
-        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(day=1, weekday=0))"/>
-        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(day=1, weekday=0) + relativedelta(days=2))"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_sick_leave"/>
+        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(days=-10, weekday=2))"/>
+        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(days=-10, weekday=2) + relativedelta(days=+1))"/>
         <field name="employee_id" ref="hr.employee_qdp"/>
         <field name="state">confirm</field>
     </record>
@@ -330,7 +275,7 @@
 
     <record id="hr_holidays_allocation_cl_fpi" model="hr.leave.allocation">
         <field name="name">Paid Time Off for Audrey Peterson</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_legal_leave"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_legal_leave"/>
         <field name="number_of_days">20</field>
         <field name="employee_id" ref="hr.employee_fpi"/>
         <field name="state">confirm</field>
@@ -355,11 +300,11 @@
 
     <record id="hr_holidays_allocation_cl_vad" model="hr.leave.allocation">
         <field name="name">Paid Time Off for Olivia</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_legal_leave"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_legal_leave"/>
         <field name="number_of_days">20</field>
         <field name="employee_id" ref="hr.employee_niv"/>
         <field name="state">confirm</field>
-        <field name="date_from" eval="time.strftime('%Y-01-01')"/>
+        <field name="date_from" eval="(datetime.today() - relativedelta(months=1)).strftime('%Y-01-01')"/>
         <field name="date_to" eval="time.strftime('%Y-12-31')"/>
     </record>
 
@@ -378,9 +323,9 @@
 
     <record id="hr_holidays_cl_vad" model="hr.leave">
         <field name="name">Trip to London</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_legal_leave"/>
-        <field name="request_date_from" eval="time.strftime('%Y-%m-09')"/>
-        <field name="request_date_to" eval="time.strftime('%Y-%m-16')"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_legal_leave"/>
+        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(days=-19, weekday=0))"/>
+        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(days=-19, weekday=0) + relativedelta(days=+5))"/>
         <field name="employee_id" ref="hr.employee_niv"/>
         <field name="state">confirm</field>
     </record>
@@ -390,9 +335,9 @@
 
     <record id="hr_holidays_sl_vad" model="hr.leave">
         <field name="name">Doctor Appointment</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_sick_leave"/>
-        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(day=25, weekday=0))"/>
-        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(day=25, weekday=0) + relativedelta(weekday=2))"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_sick_leave"/>
+        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(days=-12, weekday=0))"/>
+        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(days=-12, weekday=0))"/>
         <field name="employee_id" ref="hr.employee_niv"/>
         <field name="state">confirm</field>
     </record>
@@ -404,7 +349,7 @@
 
     <record id="hr_holidays_allocation_cl_kim" model="hr.leave.allocation">
         <field name="name">Paid Time Off for Kim</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_legal_leave"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_legal_leave"/>
         <field name="number_of_days">20</field>
         <field name="employee_id" ref="hr.employee_jve"/>
         <field name="state">confirm</field>
@@ -425,9 +370,9 @@
     <!-- leave request -->
     <record id="hr_holidays_sl_kim" model="hr.leave">
         <field name="name">Dentist appointment</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_sick_leave"/>
-        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(months=1, day=1, weekday=0))"/>
-        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(months=1, day=1, weekday=0))"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_sick_leave"/>
+        <field name="request_date_from" eval="(datetime.today().date() + relativedelta(days=+9, weekday=0))"/>
+        <field name="request_date_to" eval="(datetime.today().date() + relativedelta(days=+9, weekday=0))"/>
         <field name="employee_id" ref="hr.employee_jve"/>
         <field name="state">confirm</field>
     </record>
@@ -437,14 +382,28 @@
 
     <record id="hr_holidays_sl_kim_2" model="hr.leave">
         <field name="name">Second dentist appointment</field>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_sick_leave"/>
-        <field name="request_date_from" eval="(datetime.today().date()+relativedelta(months=4, day=1, weekday=2))"/>
-        <field name="request_date_to" eval="(datetime.today().date()+relativedelta(months=4, day=1, weekday=2))"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_sick_leave"/>
+        <field name="request_date_from" eval="(datetime.today().date()+relativedelta(days=+11, weekday=2))"/>
+        <field name="request_date_to" eval="(datetime.today().date()+relativedelta(days=+11, weekday=2))"/>
         <field name="employee_id" ref="hr.employee_jve"/>
         <field name="state">confirm</field>
     </record>
     <function model="hr.leave" name="action_approve">
         <value eval="ref('hr_holidays.hr_holidays_sl_kim_2')"/>
+    </function>
+
+    <!-- ++++++++++++++++++++++  Monica Light  ++++++++++++++++++++++ -->
+
+    <record id="hr_holidays_sl_light" model="hr.leave">
+        <field name="name">Sick leave</field>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_sick_leave"/>
+        <field name="request_date_from" eval="datetime.today().date() - relativedelta(days=1)"/>
+        <field name="request_date_to" eval="datetime.today().date() + relativedelta(days=6)"/>
+        <field name="employee_id" ref="hr.employee_light"/>
+        <field name="state">confirm</field>
+    </record>
+    <function model="hr.leave" name="action_approve">
+        <value eval="ref('hr_holidays.hr_holidays_sl_light')"/>
     </function>
 
     <!-- Public time off -->
@@ -454,7 +413,7 @@
         <field name="calendar_id" ref="resource.resource_calendar_std"/>
         <field name="date_from" eval="time.strftime('%Y-02-13 05:00:00')"/>
         <field name="date_to" eval="time.strftime('%Y-02-13 17:00:00')"/>
-        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_leave"></field>
+        <field name="work_entry_type_id" ref="hr_work_entry.us_work_entry_type_public_holiday"></field>
     </record>
 
     <!-- Mandatory day -->

@@ -12,6 +12,7 @@ export class TextInputPopup extends Component {
         placeholder: t.string().optional(""),
         rows: t.number().optional(1),
         removeNewLines: t.boolean().optional(),
+        autofocus: t.boolean().optional(true),
         getPayload: t.function(),
         close: t.function(),
     });
@@ -22,6 +23,9 @@ export class TextInputPopup extends Component {
         onMounted(this.onMounted);
     }
     onMounted() {
+        if (!this.props.autofocus) {
+            return;
+        }
         this.inputRef()?.focus();
         this.inputRef()?.select();
     }

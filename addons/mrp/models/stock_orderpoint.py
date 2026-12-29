@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from collections import defaultdict
 from datetime import datetime, time
 
 from odoo import _, api, fields, models
@@ -12,7 +13,7 @@ class StockWarehouseOrderpoint(models.Model):
     show_bom = fields.Boolean('Show BoM column', compute='_compute_show_bom')
     bom_id = fields.Many2one(
         'mrp.bom', string='Bill of Materials', check_company=True,
-        domain="[('type', '=', 'normal'), '&', '|', ('company_id', '=', company_id), ('company_id', '=', False), '|', ('product_id', '=', product_id), '&', ('product_id', '=', False), ('product_tmpl_id', '=', product_tmpl_id)]",
+        ui_domain="[('type', '=', 'normal'), '&', '|', ('company_id', '=', company_id), ('company_id', '=', False), '|', ('product_id', '=', product_id), '&', ('product_id', '=', False), ('product_tmpl_id', '=', product_tmpl_id)]",
         inverse='_inverse_bom_id',
     )
     bom_id_placeholder = fields.Char(compute='_compute_bom_id_placeholder')
@@ -65,11 +66,31 @@ class StockWarehouseOrderpoint(models.Model):
         """ Extend to add more depends values """
         super()._compute_qty_to_order_computed()
 
+    def _get_matching_boms(self):
+        matching_boms = defaultdict(lambda: self.env['mrp.bom'])
+        orderpoints_by_company = defaultdict(lambda: self.env['stock.warehouse.orderpoint'])
+        for orderpoint in self.filtered('product_id'):
+            orderpoints_by_company[orderpoint.company_id.id] |= orderpoint
+
+        for company_id, orderpoints in orderpoints_by_company.items():
+            orderpoints_without_bom = orderpoints.filtered(lambda orderpoint: not orderpoint.bom_id)
+            boms = self.env['mrp.bom']._bom_find(
+                orderpoints_without_bom.product_id,
+                bom_type='normal',
+                company_id=company_id,
+            ) if orderpoints_without_bom else {}
+            for orderpoint in orderpoints:
+                matching_boms[orderpoint.id] = orderpoint.bom_id or boms[orderpoint.product_id]
+        return matching_boms
+
     def _compute_allowed_replenishment_uom_ids(self):
         super()._compute_allowed_replenishment_uom_ids()
-        for orderpoint in self:
-            if 'manufacture' in orderpoint.rule_ids.mapped('action'):
-                orderpoint.allowed_replenishment_uom_ids += orderpoint.product_id.bom_ids.uom_id
+        manufacture_orderpoints = self.filtered(lambda orderpoint: 'manufacture' in orderpoint.rule_ids.mapped('action'))
+        matching_boms = manufacture_orderpoints._get_matching_boms()
+        for orderpoint in manufacture_orderpoints:
+            bom = matching_boms[orderpoint.id]
+            if bom:
+                orderpoint.allowed_replenishment_uom_ids += bom.uom_id
 
     def _compute_show_supply_warning(self):
         for orderpoint in self:
@@ -81,8 +102,8 @@ class StockWarehouseOrderpoint(models.Model):
     @api.depends('effective_route_id')
     def _compute_show_bom(self):
         manufacture_route = []
-        for res in self.env['stock.rule'].search_read([('action', '=', 'manufacture')], ['route_id']):
-            manufacture_route.append(res['route_id'][0])
+        for res in self.env['stock.rule'].search_fetch([('action', '=', 'manufacture')], ['route_id']):
+            manufacture_route.append(res.route_id.id)
         for orderpoint in self:
             orderpoint.show_bom = orderpoint.effective_route_id.id in manufacture_route
 
@@ -226,10 +247,12 @@ class StockWarehouseOrderpoint(models.Model):
         """ Confirm the productions only after all the orderpoints have run their
         procurement and when auto_confirm_production is enabled,
         to avoid the new procurement created from the production conflict with them.
+        The productions being confirmed are confirmed again, as new needs can have
+        been merged into them.
         """
         self.env['mrp.production'].sudo().search([
             ('orderpoint_id', 'in', self.ids),
             ('picking_type_id.auto_confirm_production', '=', True),
-            ('state', '=', 'draft'),
+            '|', ('state', '=', 'draft'), ('id', 'in', self.env.context.get('ignore_mo_ids', [])),
         ]).action_confirm()
         return super()._post_process_scheduler()

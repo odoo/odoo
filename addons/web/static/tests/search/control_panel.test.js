@@ -17,6 +17,7 @@ import { ControlPanel } from "@web/search/control_panel/control_panel";
 import { WebClient } from "@web/webclient/webclient";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
+import { Pager } from "@web/core/pager/pager";
 import { listView } from "@web/views/list/list_view";
 import { registry } from "@web/core/registry";
 
@@ -178,7 +179,11 @@ test("pager", async () => {
         onUpdate: () => {},
     });
 
-    await mountWithSearch(ControlPanel, { resModel: "foo" }, { pagerProps });
+    await mountWithSearch(
+        ControlPanel,
+        { resModel: "foo" },
+        { getPagerProps: () => ({ component: Pager, props: pagerProps }) }
+    );
     expect(`.o_pager`).toHaveCount(1);
 
     pagerProps.total = 0;
@@ -236,6 +241,34 @@ test("hotkey overlay not overlapped by active view button", async () => {
 
     await keyUp("alt");
     expect(`.o_cp_switch_buttons .o_web_hotkey_overlay`).toHaveCount(0);
+});
+
+test.tags("desktop");
+test("breadcrumbs are not hidden by a wide search bar", async () => {
+    const filterIds = [...Array(8).keys()].map((i) => `filter_${i}`);
+    const filters = filterIds.map(
+        (id) => '<filter name="' + id + '" string="A long filter name" domain="[]"/><separator/>'
+    );
+    Foo._views.search = "<search>" + filters.join("") + "</search>";
+    onRpc("has_group", () => true);
+
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction({
+        name: "Foos",
+        res_model: "foo",
+        type: "ir.actions.act_window",
+        views: [[false, "list"]],
+        context: Object.fromEntries(filterIds.map((id) => [`search_default_${id}`, 1])),
+    });
+    expect(`.o_searchview_facet`).toHaveCount(8);
+
+    const name = queryFirst(`.o_last_breadcrumb_item span`);
+    expect(name).toHaveText("Foos");
+    expect(name.clientWidth).toBeGreaterThan(0);
+    expect(name.scrollWidth).toBe(name.clientWidth);
+    expect(queryFirst(`.o_list_button_add`).getBoundingClientRect().right).toBeLessThan(
+        queryFirst(`.o_control_panel_actions`).getBoundingClientRect().left
+    );
 });
 
 test.tags("desktop");
@@ -310,7 +343,6 @@ test("dropdown: focus dropdown items on keyboard navigation after hotkey trigger
 
     class SimpleDropdownWithHotkey extends Component {
         static components = { Dropdown, DropdownItem };
-        static props = ["*"];
         static template = xml`
             <Dropdown>
                 <button class="btn btn-primary dropdown-toggle" data-hotkey="c" accesskey="c">Dropdown</button>

@@ -20,8 +20,9 @@
             <field name="arch" type="xml">
                 <list string="Planning" sample="1">
                     <field name="name"/>
+                    <field name="user_ids" widget="many2many_avatar_user" optional="show"/>
                     <field name="res_model_id" optional="hide"/>
-                    <field name="steps_count"/>
+                    <field name="steps_count" string="Activities"/>
                     <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 </list>
             </field>
@@ -46,8 +47,8 @@
             <field name="priority">20</field>
             <field name="arch" type="xml">
                 <form string="Planning">
-                    <field name="company_id" invisible="1"/>
-                    <field name="active" invisible="1"/>
+                    <field name="company_id" invisible="1"/> <!-- needed client-side for check_company on responsible_id in template_ids list -->
+                    <field name="active" invisible="1"/> <!-- drives invisible on the Archived web_ribbon widget -->
                     <sheet>
                         <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                         <div class="oe_title">
@@ -59,9 +60,11 @@
                         <group name="group_plan_fields">
                             <group>
                                 <field name="res_model"/>
+                                <field name="company_id" placeholder="Visible to all"/>
                             </group>
-                            <group name="company_id" groups="base.group_multi_company">
-                                <field name="company_id" domain="[('id', 'in', allowed_company_ids)]" placeholder="Visible to all"/>
+                            <group>
+                                <field name="user_ids" widget="many2many_avatar_user" placeholder="Everyone"
+                                       readonly="context.get('default_user_ids')"/>
                             </group>
                         </group>
                         <notebook>
@@ -69,8 +72,8 @@
                                 <!-- Pass on the model to ensure the correct dynamic selection (in e.g. hr) on unsaved plans -->
                                 <field name="template_ids" nolabel="1" context="{'default_res_model': res_model}">
                                     <list>
-                                        <field name="company_id" column_invisible="1"/>
-                                        <field name="note" column_invisible="1"/>
+                                        <field name="company_id" column_invisible="1"/> <!-- needed client-side for check_company on responsible_id column -->
+                                        <field name="note" column_invisible="1"/> <!-- loaded so it stays in sync via _compute_note when activity_type_id changes -->
                                         <field name="sequence" widget="handle"/>
                                         <field name="activity_type_id"
                                                options="{'no_quick_create': True}"/>

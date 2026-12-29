@@ -4,6 +4,7 @@ import {
     contains,
     defineModels,
     fields,
+    findComponent,
     getService,
     models,
     mockService,
@@ -19,6 +20,7 @@ import {
     mountWithCleanup,
 } from "@web/../tests/web_test_helpers";
 import { SearchBar } from "@web/search/search_bar/search_bar";
+import { SearchBarMenu } from "@web/search/search_bar_menu/search_bar_menu";
 import { Domain } from "@web/core/domain";
 import { redirect } from "@web/core/utils/urls";
 import { browser } from "@web/core/browser/browser";
@@ -72,6 +74,20 @@ test("URL with single filter creates filter with domain", async () => {
     // Removing the "Shared" filter should reset domain
     await contains(".o_facet_remove").click();
     expect(searchBar.env.searchModel.domain).toEqual([]);
+});
+
+test("URL with a percent sign in the domain applies it unchanged", async () => {
+    // the router already decodes the query string: "%" must not be decoded again
+    const domain = '["|", ["state", "=", "100%"], ["state", "=", "a%20b"]]';
+    redirect("?domain=" + encodeURIComponent(domain));
+    const searchBar = await mountWithSearch(SearchBar, { resModel: "mock.purchase.order" });
+
+    expect(`.o_searchview .o_searchview_facet`).toHaveCount(1);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "|",
+        ["state", "=", "100%"],
+        ["state", "=", "a%20b"],
+    ]);
 });
 
 test("URL with multiple filters creates shared filter", async () => {
@@ -161,7 +177,8 @@ test("URL with filter + groupBy + orderBy activates filters", async () => {
     expect(searchBar.env.searchModel.orderBy).toEqual([{ asc: true, name: "__count" }]);
 
     // Regenerating the url should give the same result as before, without the "?"
-    expect(searchBar.env.searchModel.generateQueryString()).toEqual(url.slice(1));
+    const searchBarMenu = findComponent(searchBar, (c) => c instanceof SearchBarMenu);
+    expect(searchBarMenu.generateQueryString()).toEqual(url.slice(1));
 });
 
 test("Bad URL with 1 faulty part still gets applied", async () => {
@@ -240,8 +257,8 @@ test("Good URL does not apply default filters", async () => {
     expect(searchBar.env.searchModel.domain).toEqual([["state", "=", "sent"]]);
 });
 
-// TODO JESC Fix this after owl refactor
-test.todo("hotkey sharing available after dialog", async () => {
+test.tags("desktop");
+test("hotkey sharing available after dialog", async () => {
     defineActions([
         {
             id: 1,
@@ -489,4 +506,32 @@ test("hotkey sharing keeps a relative date filter relative in the URL", async ()
     expect(decodeURIComponent(clipboardWrites[0].split("?domain=")[1].split("&")[0])).toBe(
         `["&", ("date_order", ">=", "today =week_start"), ("date_order", "<", "today =week_start +1w")]`
     );
+});
+
+test("URL with filter keeps the saved favorites available", async () => {
+    redirect("?domain=" + encodeURIComponent('[["state", "=", "sent"]]'));
+    await mountWithSearch(SearchBar, {
+        resModel: "mock.purchase.order",
+        searchMenuTypes: ["filter", "favorite"],
+        searchViewId: false,
+        searchViewArch: `<search/>`,
+        irFilters: [
+            {
+                context: "{}",
+                domain: "[('state', '=', 'draft')]",
+                id: 7,
+                is_default: true,
+                name: "My favorite",
+                sort: "[]",
+                user_ids: [2],
+            },
+        ],
+    });
+    // the shared filter is applied instead of the default favorite...
+    expect(queryAllTexts(".o_searchview_facet")).toEqual(["Shared"]);
+    // ...but the favorite can still be selected
+    await toggleSearchBarMenu();
+    expect(queryAllTexts(".o_favorite_menu .o_menu_item")).toEqual(["My favorite", "Save search"]);
+    await toggleMenuItem("My favorite");
+    expect(queryAllTexts(".o_searchview_facet")).toEqual(["My favorite"]);
 });

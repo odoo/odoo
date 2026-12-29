@@ -36,13 +36,13 @@ class TestMultistepManufacturingWarehouse(TestMrpCommon):
             {
                 'name': 'Stick',
                 'uom_id': cls.uom_unit.id,
-                'tracking': 'none',
+                'is_storable': True,
                 'route_ids': [Command.set(cls.route_mto.ids)],
             },
             {
                 'name': 'Raw Stick',
                 'uom_id': cls.uom_unit.id,
-                'tracking': 'none',
+                'is_storable': True,
             },
         ])
         # Create bom for manufactured product
@@ -135,6 +135,36 @@ class TestMultistepManufacturingWarehouse(TestMrpCommon):
         pick = production.picking_ids
         self.assertEqual(pick.location_id, self.stock_location)
         self.assertEqual(pick.location_dest_id, pre_2)
+
+    def test_scrap_component_unreserves_correct_mo(self):
+        """
+        Ensure scrapping raw material from one MO, prioritise this mo to unreserve.
+
+        Two MOs each reserve 2 units of the same component, with nothing left in
+        stock beyond what both need. Scrapping those 2 units from the first MO
+        should unreserve that first MO, while the second MO's reservation must
+        remain untouched.
+        """
+        self.warehouse_1.manufacture_steps = 'pbm'
+        self.env['stock.quant']._update_available_quantity(self.raw_product, self.warehouse_1.lot_stock_id, 4)
+
+        mos = self.env['mrp.production'].create([{
+            'picking_type_id': self.warehouse_1.manu_type_id.id,
+            'bom_id': self.bom.id,
+            'product_qty': 1,
+        } for __ in range(2)])
+        mos.action_confirm()
+        mos.picking_ids.button_validate()
+        self.assertRecordValues(mos.move_raw_ids, [{'state': 'assigned'}, {'state': 'assigned'}])
+
+        scrap_form = Form.from_action(self.env, mos[0].action_scrap())
+        scrap_form.product_id = self.raw_product
+        scrap_form.quantity = 2.0
+        scrap_form.save().action_scrap()
+
+        self.assertRecordValues(mos.move_raw_ids, [{'state': 'confirmed'}, {'state': 'assigned'}])
+        self.assertFalse(mos[0].move_raw_ids.move_line_ids)
+        self.assertRecordValues(mos[1].move_raw_ids.move_line_ids, [{'quantity': 2.0}])
 
     def test_manufacturing_3_steps(self):
         """ Test MO/picking before manufacturing/picking after manufacturing
@@ -430,7 +460,7 @@ class TestMultistepManufacturingWarehouse(TestMrpCommon):
         # Create an additional BoM for component
         product_form = Form(self.env['product.product'])
         product_form.name = 'Wood'
-        product_form.tracking = 'none'
+        product_form.store_by = 'quantity'
         product_form.uom_id = self.uom_unit
         self.wood_product = product_form.save()
 
@@ -900,7 +930,9 @@ class TestMultistepManufacturingWarehouse(TestMrpCommon):
 
     def test_update_mo_from_bom_forecast(self):
         self.warehouse_1.manufacture_steps = 'pbm_sam'
-        self.env['stock.quant']._update_available_quantity(self.product_2, self.warehouse_1.lot_stock_id, 10)
+        # product_2 is in Units, its BoM line in Dozens
+        self.bom_1.bom_line_ids[0].uom_id = self.uom_dozen
+        self.env['stock.quant']._update_available_quantity(self.product_2, self.warehouse_1.lot_stock_id, 48)
         self.env['stock.quant']._update_available_quantity(self.product_3, self.warehouse_1.lot_stock_id, 20)
         mo = self.env['mrp.production'].create({
             'bom_id': self.bom_1.id,
@@ -908,7 +940,7 @@ class TestMultistepManufacturingWarehouse(TestMrpCommon):
         })
         mo.action_confirm()
         self.assertEqual(self.product_1.virtual_available, -4)
-        self.assertEqual(self.product_2.virtual_available, 8)
+        self.assertEqual(self.product_2.virtual_available, 24)
         rr = self.env['stock.warehouse.orderpoint'].create({
             'name': 'John Cutter RR',
             'product_id': self.product_1.id,
@@ -926,11 +958,11 @@ class TestMultistepManufacturingWarehouse(TestMrpCommon):
         mo.action_update_bom()
         self.assertEqual(rr.qty_forecast, 0)
         self.assertEqual(self.product_1.virtual_available, 0)
-        self.assertEqual(self.product_2.virtual_available, 7)
+        self.assertEqual(self.product_2.virtual_available, 12)
         self.assertEqual(self.product_3.virtual_available, 15)
         pre_prod_pick = mo.picking_ids.filtered(lambda p: p.picking_type_id == mo.warehouse_id.pbm_type_id)
         self.assertRecordValues(pre_prod_pick.move_ids, [
-            {'product_id': self.product_2.id, 'product_uom_qty': 3, 'product_qty_available': 10},
+            {'product_id': self.product_2.id, 'product_uom_qty': 3, 'product_qty_available': 48},
             {'product_id': self.product_1.id, 'product_uom_qty': 0, 'product_qty_available': 0},
             {'product_id': self.product_3.id, 'product_uom_qty': 5, 'product_qty_available': 20},
         ])

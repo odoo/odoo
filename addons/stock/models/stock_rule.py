@@ -67,7 +67,7 @@ class StockRule(models.Model):
     sequence = fields.Integer('Sequence', default=20)
     company_id = fields.Many2one('res.company', 'Company',
         default=lambda self: self.env.company,
-        domain="[('id', '=?', route_company_id)]", index=True)
+        ui_domain="[('id', '=?', route_company_id)]", index=True)
     location_dest_id = fields.Many2one('stock.location', 'Destination Location', required=True, check_company=True, index=True)
     location_src_id = fields.Many2one('stock.location', 'Source Location', check_company=True, index=True)
     location_dest_from_rule = fields.Boolean(
@@ -88,7 +88,7 @@ class StockRule(models.Model):
     picking_type_id = fields.Many2one(
         'stock.picking.type', 'Operation Type',
         required=True, check_company=True,
-        domain="[('code', 'in', picking_type_code_domain)] if picking_type_code_domain else []")
+        ui_domain="[('code', 'in', picking_type_code_domain)] if picking_type_code_domain else []")
     picking_type_code_domain = fields.Json(compute='_compute_picking_type_code_domain')
     delay = fields.Integer('Lead Time', default=0, help="The expected date of the created transfer will be computed based on this lead time.")
     partner_address_id = fields.Many2one(
@@ -115,7 +115,7 @@ class StockRule(models.Model):
     def _check_company_consistency(self):
         for rule in self:
             route = rule.route_id
-            if route.company_id and rule.company_id.id != route.company_id.id:
+            if route.company_id and route.company_id not in rule.company_id.parent_ids:
                 raise ValidationError(_(
                     "Rule %(rule)s belongs to %(rule_company)s while the route belongs to %(route_company)s.",
                     rule=rule.display_name,
@@ -202,6 +202,17 @@ class StockRule(models.Model):
     def _compute_picking_type_code_domain(self):
         self.picking_type_code_domain = []
 
+    def _create_mto_rule_if_not_exist(self, vals):
+        route_exists = self.env['stock.rule'].search_count([
+            ('route_id', '=', vals.get('route_id', False)),
+            ('location_src_id', '=', vals.get('location_src_id', False)),
+            ('location_dest_id', '=', vals.get('location_dest_id', False)),
+            ('picking_type_id', '=', vals.get('picking_type_id', False)),
+            ('procure_method', '=', vals.get('procure_method', False)),
+        ], limit=1)
+        if not route_exists:
+            self.env['stock.rule'].create(vals)
+
     def _get_push_new_date(self, move):
         """ Get the new date for a push rule.
 
@@ -217,7 +228,10 @@ class StockRule(models.Model):
         if not company_id:
             company_id = self.sudo().warehouse_id and self.sudo().warehouse_id.company_id.id or self.sudo().picking_type_id.warehouse_id.company_id.id
         final_location_id = False
+        location_id = self.location_src_id.id
         location_dest_id = self.location_dest_id.id
+        if move_to_copy.location_dest_id and move_to_copy.location_dest_id._child_of(self.location_src_id):
+            location_id = move_to_copy.location_dest_id.id
         if move_to_copy.forecasted_location_id and not move_to_copy.location_dest_id._child_of(move_to_copy.forecasted_location_id):
             final_location_id = move_to_copy.forecasted_location_id.id
         if move_to_copy.forecasted_location_id and move_to_copy.forecasted_location_id._child_of(self.location_dest_id):
@@ -226,7 +240,7 @@ class StockRule(models.Model):
             location_dest_id = move_to_copy.partner_id.property_stock_customer.id
         new_move_vals = {
             'origin': move_to_copy.origin or move_to_copy.picking_id.name or "/",
-            'location_id': move_to_copy.location_dest_id.id,
+            'location_id': location_id,
             'location_dest_id': location_dest_id,
             'forecasted_location_id': final_location_id,
             'rule_id': self.id,
@@ -240,6 +254,7 @@ class StockRule(models.Model):
             'procure_method': 'make_to_order',
             'move_orig_ids': [Command.link(move_to_copy.id)],
             'move_dest_ids': [Command.link(move_dest.id) for move_dest in move_to_copy.move_dest_ids],
+            'partner_id': self.partner_address_id.id or move_to_copy.partner_id.id,
         }
         return new_move_vals
 
@@ -308,6 +323,9 @@ class StockRule(models.Model):
                         partner = partners.id
                 move_dest.partner_id = self.location_src_id.warehouse_id.partner_id or self.company_id.partner_id
 
+        # Set partner as `values` to avoid being overwritten in _get_custom_move_fields
+        values['partner_id'] = partner
+
         # If the quantity is negative the move should be considered as a refund
         if uom_id.compare(product_qty, 0.0) < 0:
             values['to_refund'] = True
@@ -374,7 +392,7 @@ class StockRule(models.Model):
         :param product: the product of the procurement
         :type product: :class:`~odoo.addons.product.models.product.ProductProduct`
         :return: the cumulative delay and cumulative delay's description
-        :rtype: tuple[defaultdict(float), list[str, str]]
+        :rtype: tuple[defaultdict(float), list[tuple[str, str | int]]]
         """
         # FIXME : ensure one product or make the method work with multiple products
         _ = self.env._
@@ -393,11 +411,13 @@ class StockRule(models.Model):
         bypass_global_horizon_days = self.env.context.get('bypass_global_horizon_days')
         if bypass_global_horizon_days:
             return delays, delay_description
-        global_horizon_days = self.env['stock.warehouse.orderpoint'].get_horizon_days()
+        orderpoint = values.get('orderpoint_id') or self.env['stock.warehouse.orderpoint']
+        # keep the rules' context: mrp sets global_horizon_days=0 on pre-production rules
+        global_horizon_days = orderpoint.company_id.with_context(self.env.context).get_horizon_days()
         if global_horizon_days:
             delays['horizon_time'] += global_horizon_days
             if not bypass_delay_description:
-                delay_description.append((_('Time Horizon'), _('+ %d days', global_horizon_days)))
+                delay_description.insert(0, (_('Time Horizon'), _('+ %d days', global_horizon_days)))
         return delays, delay_description
 
     @api.model
@@ -461,7 +481,7 @@ class StockRule(models.Model):
         return True
 
     @api.model
-    def _search_rule_for_warehouses(self, route_ids, packaging_uom_id, product_id, warehouse_ids, domain):
+    def _search_rule_for_warehouses(self, route_ids, packaging_uom_id, product_id, warehouse_ids, company_id, domain):
         domain = Domain(domain)
         if warehouse_ids:
             domain &= Domain('warehouse_id', 'in', [False, *warehouse_ids.ids])
@@ -477,7 +497,7 @@ class StockRule(models.Model):
             valid_route_ids |= set(warehouse_ids.route_ids.filtered(filter_function).ids)
         if valid_route_ids:
             domain &= Domain('route_id', 'in', list(valid_route_ids))
-        res = self.env["stock.rule"]._read_group(
+        res = self.env["stock.rule"].sudo()._read_group(  # sudo() needed for cross company warehouse usage
             domain,
             groupby=["location_dest_id", "warehouse_id", "route_id"],
             aggregates=["id:recordset"],
@@ -485,7 +505,11 @@ class StockRule(models.Model):
         )
         rule_dict = defaultdict(OrderedDict)
         for group in res:
-            rule_dict[group[0].id, group[2].id][group[1].id] = group[3].sorted(lambda rule: (rule.route_sequence, rule.sequence))[0]
+            rules = group[3]
+            if filtered_rules := rules.filtered(lambda r: company_id and r.company_id == company_id):
+                rules = filtered_rules
+
+            rule_dict[group[0].id, group[2].id][group[1].id] = rules.sorted(lambda rule: (rule.route_sequence, rule.sequence))[0]
         return rule_dict
 
     def _filter_warehouse_routes(self, product, warehouses, route):
@@ -516,6 +540,8 @@ class StockRule(models.Model):
             warehouse_routes = warehouse_id.route_ids
             if warehouse_routes:
                 res = Rule.search(Domain('route_id', 'in', warehouse_routes.ids) & domain, order='route_sequence, sequence', limit=1)
+        elif not res and not warehouse_id:
+            res = Rule.search(domain, order='route_sequence, sequence', limit=1)
         return res
 
     @api.model
@@ -532,19 +558,21 @@ class StockRule(models.Model):
             locations |= locations[-1].location_id
         domain = self._get_rule_domain(locations, values)
         routes_with_no_warehouse = self.env['stock.route']._get_routes_with_no_warehouse()
-        routes = (values.get('route_ids') or self.env['stock.route']) | routes_with_no_warehouse
+        explicit_routes = values.get('route_ids') or self.env['stock.route']
+        routes = explicit_routes | routes_with_no_warehouse
         # Get a mapping (location_id, route_id) -> warehouse_id -> rule_id
         rule_dict = self._search_rule_for_warehouses(
             routes,
             values.get("packaging_uom_id", False),
             product_id,
             values.get("warehouse_id", locations.warehouse_id),
+            values.get("company_id", False),
             domain,
         )
 
         def extract_rule(rule_dict, route_ids, warehouse_id, location_dest_id):
             rule = self.env['stock.rule']
-            for route_id in sorted(route_ids, key=lambda r: (r not in product_id.route_ids, r.sequence)):
+            for route_id in sorted(route_ids, key=lambda r: (r not in explicit_routes, r not in product_id.route_ids, r.sequence)):
                 sub_dict = rule_dict.get((location_dest_id.id, route_id.id))
                 if not sub_dict:
                     continue

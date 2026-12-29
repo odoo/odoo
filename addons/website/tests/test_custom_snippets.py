@@ -1,7 +1,13 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import datetime, timezone
+
 from odoo import Command
+from odoo.addons.http_routing.tests.common import MockRequest
 from odoo.tests import HttpCase, TransactionCase, tagged
+
+VISIBILITY_TIMESTAMP = int(datetime(2020, 1, 1, tzinfo=timezone.utc).timestamp())
+EXPIRED = f'data-visibility-until="{VISIBILITY_TIMESTAMP - 3600}"'
 
 
 @tagged('post_install', '-at_install')
@@ -104,8 +110,8 @@ class TestCustomSnippet(TransactionCase):
             'key': 'test.specific_view_test_translation_2',
             'website_id': website.id,
         })
-        view2.save(f"<div>{snippet_arch}</div>", xpath='/body[1]/div[1]')
-        view2.save(f"<div>{snippet_arch2}</div>", xpath='/body[1]/div[2]')
+        view2.with_context(website_id=website.id).save(f"<div>{snippet_arch}</div>", xpath='/body[1]/div[1]')
+        view2.with_context(website_id=website.id).save(f"<div>{snippet_arch2}</div>", xpath='/body[1]/div[2]')
         self.assertIn(
             'Titre Francais',
             view2.with_context(lang=parseltongue.code).arch)
@@ -119,7 +125,7 @@ class TestCustomSnippet(TransactionCase):
             'name': 'Meaga Menu Test Translation 1',
             'mega_menu_content': '<body><div/></body>',
         })
-        view2.save(f'''
+        view2.with_context(website_id=website.id).save(f'''
             <div data-oe-xpath="/body[1]/div[1]" data-oe-model="website.menu"
                  data-oe-id="{mega_menu.id}" data-oe-field="mega_menu_content" data-oe-type="html"
                  data-oe-expression="submenu.mega_menu_content">
@@ -186,10 +192,26 @@ class TestCustomSnippet(TransactionCase):
             'Parseltongue Text',
             view.with_context(lang=parseltongue.code).arch)
 
-        view.save(f'<div>{snippet_arch}</div>', xpath='/body[1]/div[1]')
+        view.with_context(website_id=website.id).save(f'<div>{snippet_arch}</div>', xpath='/body[1]/div[1]')
         self.assertIn(
             'Parseltongue Text',
             view.with_context(lang=parseltongue.code).arch)
+
+        # Simulate snippet being dropped in generic page/view and ensure the
+        # specialized cow view is translated
+        key_view3 = 'test.generic_view_test_translation_3'
+        view3 = View.create({
+            'name': 'Generic View Test Translation 3',
+            'type': 'qweb',
+            'arch': '<body><div/><div/></body>',
+            'key': key_view3,
+        })
+        self.assertFalse(View.search([('key', '=', key_view3), ('website_id', '!=', False)], limit=1).exists())
+        view3.with_context(website_id=website.id).save(f"<div>{snippet_arch}</div>", xpath='/body[1]/div[1]')
+        cow_view3 = View.search([('key', '=', key_view3), ('website_id', '!=', False)], limit=1)
+        self.assertIn(
+            'Texte Francais',
+            cow_view3.with_context(lang=parseltongue.code).arch)
 
     def prepare_view_and_translated_custom_snippet(self):
         ResLang = self.env['res.lang']
@@ -256,10 +278,10 @@ class TestCustomSnippet(TransactionCase):
         return website, snippet_arch, view1, parseltongue
 
     def test_delayed_translations_with_custom_snippet(self):
-        _, _, view1, parseltongue = self.prepare_view_and_translated_custom_snippet()
+        website, _, view1, parseltongue = self.prepare_view_and_translated_custom_snippet()
         # 4. Simulate edition of page with delayed translation, and ensure the
         #    translated version is the last confirmed one
-        view1.with_context(delay_translations=True).save("<h1>Some New Text</h1>", xpath='/body[1]/h1[1]')
+        view1.with_context(delay_translations=True, website_id=website.id).save("<h1>Some New Text</h1>", xpath='/body[1]/h1[1]')
 
         self.assertNotIn(
             'Some New Text',
@@ -282,11 +304,95 @@ class TestCustomSnippet(TransactionCase):
 
         # 5. Simulate edition of page (with delayed translation), and the
         #    copied translations directly goes to a new confirmed version
-        view2.with_context(delay_translations=True).save(f"<div>{snippet_arch}</div>", xpath='/body[1]/div[1]')
+        view2.with_context(delay_translations=True, website_id=website.id).save(f"<div>{snippet_arch}</div>", xpath='/body[1]/div[1]')
 
         self.assertEqual(list(view2._get_stored_translations('arch_db').keys()), ['en_US', '_pa_GB', 'pa_GB'])
         self.assertNotIn('Texte Francais', view2.with_context(lang=parseltongue.code).arch)
         self.assertIn('Texte Francais', view2.with_context(lang=parseltongue.code, check_translations=True).arch)
+
+    def test_custom_snippet_visibility_datetime_range(self):
+        self.env['ir.ui.view'].save_snippet(
+            name='Custom Snippet Test Visibility',
+            arch=f'''
+                <section class="s_text_block s_custom_snippet" data-name="Custom Snippet Test Visibility">
+                    <div class="out_of_range_element" data-visibility="conditional" {EXPIRED}>Expired</div>
+                </section>
+            ''',
+            thumbnail_url='/website/static/src/img/snippets_thumbs/thumb_snippets_text.svg',
+            snippet_key='s_text_block',
+            template_key='website.snippets',
+        )
+        with self.mock_datetime_and_now(datetime.fromtimestamp(VISIBILITY_TIMESTAMP, timezone.utc).replace(tzinfo=None)), \
+                MockRequest(self.env, website=self.env.ref('base.default_website')) as request:
+            rendered = request.env['ir.ui.view'].with_context(rendering_bundle=True).render_public_asset('website.snippets')
+        # Out-of-range elements should survive when their block is saved, and
+        # should be inserted on the page when the custom snippet is dropped
+        self.assertIn('class="out_of_range_element"', rendered)
+
+    def test_translations_custom_snippet_html_to_xml_terms(self):
+        ResLang = self.env['res.lang']
+        View = self.env['ir.ui.view']
+
+        parseltongue = ResLang.create({
+            'name': 'Parseltongue',
+            'code': 'pa_GB',
+            'iso_code': 'pa_GB',
+            'url_code': 'pa_GB',
+        })
+        ResLang._activate_lang(parseltongue.code)
+        website = self.env.ref('base.default_website')
+        website.language_ids = [Command.link(parseltongue.id)]
+        data_name_attr = "Custom Snippet Br Translations"
+        snippet_arch = f"""
+            <section class="s_text_block s_custom_snippet" data-name="{data_name_attr}">
+                <h2>English<br>Title</h2>
+                <p>English Text<img src="/web/image/123" alt="Salt &amp; Pepper"></p>
+            </section>
+        """
+
+        # Save a custom snippet from an HTML field, where the term contains
+        # `<br>` whereas the same term in the view arch contains `<br/>`, and
+        # where the attribute term contains `&`, which must not be escaped
+        mega_menu = self.env['website.menu'].create({
+            'name': 'Mega Menu Br Translations',
+            'mega_menu_content': f'<div>{snippet_arch}</div>',
+        })
+        mega_menu.update_field_translations('mega_menu_content', {
+            parseltongue.code: {
+                'English<br>Title': 'Parseltongue<br>Title',
+                'English Text': 'Parseltongue Text',
+                'Salt & Pepper': 'Parseltongue & Pepper',
+            }
+        })
+        self.env['ir.ui.view'].with_context(
+            website_id=website.id,
+            model=mega_menu._name,
+            field='mega_menu_content',
+            resId=mega_menu.id,
+        ).save_snippet(
+            name=data_name_attr,
+            arch=snippet_arch,
+            thumbnail_url='/website/static/src/img/snippets_thumbs/s_text_block.svg',
+            snippet_key='s_text_block',
+            template_key='website.snippets'
+        )
+        custom_snippet_view = View.search([('name', '=', data_name_attr)], limit=1)
+        custom_snippet_arch = custom_snippet_view.with_context(lang=parseltongue.code).arch
+        self.assertIn('Parseltongue<br/>Title', custom_snippet_arch)
+        self.assertIn('Parseltongue Text', custom_snippet_arch)
+        self.assertIn('alt="Parseltongue &amp; Pepper"', custom_snippet_arch)
+
+        # Drop the custom snippet in another HTML field
+        mega_menu2 = self.env['website.menu'].create({
+            'name': 'Mega Menu Br Translations 2',
+            'mega_menu_content': '<div></div>',
+        })
+        mega_menu2.mega_menu_content = f'<div>{snippet_arch}</div>'
+        View._copy_custom_snippet_translations(mega_menu2, 'mega_menu_content')
+        mega_menu2_content = mega_menu2.with_context(lang=parseltongue.code).mega_menu_content
+        self.assertIn('Parseltongue<br>Title', mega_menu2_content)
+        self.assertIn('Parseltongue Text', mega_menu2_content)
+        self.assertIn('alt="Parseltongue &amp; Pepper"', mega_menu2_content)
 
 
 @tagged('post_install', '-at_install')

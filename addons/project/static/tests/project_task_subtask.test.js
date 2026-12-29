@@ -5,6 +5,7 @@ import {
     describe,
     edit,
     expect,
+    press,
     queryOne,
     test,
 } from "@odoo/hoot";
@@ -93,7 +94,7 @@ beforeEach(() => {
             subtask_count: 0,
             child_ids: [],
             state: "01_in_progress",
-            user_ids: [7],
+            user_ids: [7, 8],
         },
         {
             id: 8,
@@ -178,6 +179,11 @@ test("project.task (kanban): check subtask list", async () => {
         message:
             "Each of the list's rows should display the subtask's name, thus we are looking for 3 in total",
     });
+    expect(
+        ".subtask_list_row:has(.subtask_name_col:contains('Task 7 (Project 1)')) .subtask_user_widget_col img.o_m2m_avatar"
+    ).toHaveCount(2, {
+        message: "All inherited assignees should be displayed on the subtask kanban row",
+    });
 
     await click(".subtask_list_button");
     await animationFrame();
@@ -206,7 +212,7 @@ test("project.task (kanban): check closed subtask count update", async () => {
     const inProgressStatesSelector = `
         .subtask_list
         .o_field_widget.o_field_project_task_state_selection.subtask_state_widget_col
-        .o_status:not(.o_status_green,.o_status_bubble)
+        [title="In Progress"] .o_status:not(.o_status_green,.o_status_bubble)
     `;
     expect(inProgressStatesSelector).toHaveCount(1, {
         message: "The state of the subtask should be in progress",
@@ -220,6 +226,36 @@ test("project.task (kanban): check closed subtask count update", async () => {
         message: "The state of the subtask should no longer be in progress",
     });
     expect.verifySteps(["project.task/web_read", "project.task/onchange", "project.task/web_save"]);
+});
+
+test("project.task (kanban): closed subtask stays visible until the parent task is reloaded", async () => {
+    await mountView({
+        resModel: "project.task",
+        type: "kanban",
+    });
+    await click(".subtask_list_button");
+    await animationFrame();
+    expect(".subtask_list_row").toHaveCount(3);
+
+    await click(".subtask_list_row:contains('Task 7 (Project 1)') .o_field_project_task_state_selection button");
+    await animationFrame();
+    await click(".project_task_state_selection_menu [data-icon='check_circle']");
+    await animationFrame();
+    expect(".subtask_list_row").toHaveCount(3, {
+        message: "The subtask closed from the card should stay in the list",
+    });
+    expect(".subtask_list_row:contains('Task 7 (Project 1)') .subtask_name_col").toHaveClass("opacity-50", {
+        message: "The closed subtask should be greyed out",
+    });
+
+    // folding and unfolding reloads the parent task
+    await click(".subtask_list_button");
+    await animationFrame();
+    await click(".subtask_list_button");
+    await animationFrame();
+    expect(".subtask_list_row").toHaveCount(2, {
+        message: "Once the parent task is reloaded, the closed subtask should be hidden",
+    });
 });
 
 test("project.task (kanban): check subtask creation", async () => {
@@ -277,7 +313,7 @@ test("project.task (form): check that the subtask of another project can be adde
     await animationFrame();
     await click(".o_field_project input");
     await animationFrame();
-    await click(".o_field_project li");
+    await click(".o-autocomplete--dropdown-menu li");
     await animationFrame();
     await click(".o_field_project input");
     await edit("aaa");
@@ -320,6 +356,33 @@ test("project.task (kanban): check subtask creation when input is empty", async 
     });
     expect(".o_notification_bar").toHaveClass("bg-danger", {
         message: "The notification bar should have type 'danger'.",
+    });
+});
+
+test("project.task (kanban): subtask creation input closes on Escape or when left empty", async () => {
+    await mountView({
+        resModel: "project.task",
+        type: "kanban",
+    });
+    await click(".subtask_list_button");
+    await animationFrame();
+
+    await click(".subtask_create");
+    await animationFrame();
+    expect(".subtask_create_input input").toBeFocused();
+    await press("Escape");
+    await animationFrame();
+    expect(".subtask_create_input").toHaveCount(0, {
+        message: "Pressing Escape should close the subtask creation input",
+    });
+    expect(".subtask_create").toHaveCount(1);
+
+    await click(".subtask_create");
+    await animationFrame();
+    await click(".o_kanban_renderer");
+    await animationFrame();
+    expect(".subtask_create_input").toHaveCount(0, {
+        message: "Leaving the input while empty should close it",
     });
 });
 

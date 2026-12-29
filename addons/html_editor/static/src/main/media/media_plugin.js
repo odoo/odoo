@@ -1,4 +1,4 @@
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import {
     ICON_SELECTOR,
     MEDIA_SELECTOR,
@@ -12,20 +12,11 @@ import {
 import { _t } from "@web/core/l10n/translation";
 import { MediaDialog } from "./media_dialog/media_dialog";
 import { TABS } from "./media_dialog/media_dialog_utils";
-import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
 import { boundariesOut, rightPos } from "@html_editor/utils/position";
 import { withSequence } from "@html_editor/utils/resource";
 import { closestElement } from "@html_editor/utils/dom_traversal";
 import { fuzzyLookup } from "@web/core/utils/search";
 import { FORMATTABLE_TAGS } from "@html_editor/utils/formatting";
-
-export const ATTACHMENT_PENDING_RECORD_ID = "o_attachment_pending_record_id";
-
-/**
- * @typedef { Object } MediaShared
- * @property { MediaPlugin['openMediaDialog'] } openMediaDialog
- * @property { MediaPlugin['extractUnmappedAttachmentsIds'] } extractUnmappedAttachmentsIds
- */
 
 /**
  * @typedef {((mediaEl: HTMLElement) => void)[]} on_media_dialog_saved_handlers
@@ -41,14 +32,10 @@ export const ATTACHMENT_PENDING_RECORD_ID = "o_attachment_pending_record_id";
  *  }[]} media_dialog_extra_tabs
  */
 
-function isMediaSupported(selection) {
-    return isHtmlContentSupported(selection) && !closestElement(selection.anchorNode, "label");
-}
-
 export class MediaPlugin extends Plugin {
     static id = "media";
     static dependencies = ["selection", "history", "dom", "dialog"];
-    static shared = ["openMediaDialog", "extractUnmappedAttachmentsIds"];
+    static shared = shared(["openMediaDialog"]);
     static defaultConfig = {
         allowImage: true,
         allowMediaDocuments: true,
@@ -61,7 +48,6 @@ export class MediaPlugin extends Plugin {
                 description: _t("Replace media"),
                 icon: "image",
                 run: this.replaceImage.bind(this),
-                isAvailable: isHtmlContentSupported,
             },
             {
                 id: "insertMedia",
@@ -74,15 +60,22 @@ export class MediaPlugin extends Plugin {
                     this.openMediaDialog({
                         activeTab: this.getActiveDialogTab(context.searchTerm),
                     }),
-                isAvailable: isMediaSupported,
+                isAvailable: (selection) =>
+                    this.dependencies.dom.supportsHtmlContent(selection) &&
+                    !closestElement(selection.anchorNode, "label"),
             },
         ],
-        toolbar_groups: withSequence(31, { id: "image_replace", namespaces: ["image"] }),
+        toolbar_groups: withSequence(31, {
+            id: "image_replace",
+            description: _t("Image replacement"),
+            namespaces: ["image"],
+        }),
         toolbar_items: [
             {
                 id: "replace_image",
                 groupId: "image_replace",
                 commandId: "replaceImage",
+                opensUi: true,
             },
         ],
         powerbox_categories: withSequence(40, { id: "media", name: _t("Media") }),
@@ -101,19 +94,19 @@ export class MediaPlugin extends Plugin {
         clipboard_content_processors: this.clean.bind(this),
         clipboard_text_processors: (text) => text.replace(/\u200B/g, ""),
 
-        /** Predicates */
-        is_node_splittable_predicates: (node) => {
-            // avoid merge
-            if (isIconElement(node)) {
-                return false;
-            }
-        },
-        is_node_editable_predicates: this.isEditableMediaElement.bind(this),
-        is_functional_empty_node_predicates: (node) => {
-            if (isMediaElement(node)) {
-                return true;
-            }
-        },
+        /** Properties */
+        properties: [
+            { predicate: this.isEditableMediaElement.bind(this), editable: true },
+            { predicate: isMediaElement, functionalEmpty: true },
+            {
+                predicate: isIconElement,
+                // avoid merge
+                splittable: false,
+                // Clicking an icon puts the cursor inside of it, where there is
+                // nothing to edit: select the icon itself instead.
+                selectableOnClick: true,
+            },
+        ],
 
         selectors_for_feff_providers: () =>
             `:is(${paragraphRelatedElementsSelector}, ${FORMATTABLE_TAGS.join(
@@ -205,9 +198,6 @@ export class MediaPlugin extends Plugin {
             throw new Error("Element is required: onSaveMediaDialog");
             // return;
         }
-        if (element.dataset?.attachmentId) {
-            element.classList.add(ATTACHMENT_PENDING_RECORD_ID);
-        }
         if (node) {
             const changedIcon = isIconElement(node) && isIconElement(element);
             if (changedIcon) {
@@ -236,16 +226,6 @@ export class MediaPlugin extends Plugin {
         this.trigger("on_media_added_handlers", { newMediaEl: element });
     }
 
-    extractUnmappedAttachmentsIds(content = this.editable) {
-        return [...content.getElementsByClassName(ATTACHMENT_PENDING_RECORD_ID)]
-            .map((attachment) => {
-                attachment.classList.remove(ATTACHMENT_PENDING_RECORD_ID);
-                return attachment.dataset?.attachmentId;
-            })
-            .filter(Boolean)
-            .map((id) => parseInt(id));
-    }
-
     openMediaDialog(params = {}, editableEl = null) {
         const oldSave =
             params.save ||
@@ -267,7 +247,8 @@ export class MediaPlugin extends Plugin {
             });
             return oldSave(...args);
         };
-        const { resModel, resId, field, type } = this.getRecordInfo(editableEl);
+        const recordInfo = this.getRecordInfo(editableEl);
+        const { resModel, resId, field, type } = recordInfo;
         const mediaDialogClosedPromise = this.dependencies.dialog.addDialog(MediaDialog, {
             resModel,
             resId,
@@ -278,7 +259,20 @@ export class MediaPlugin extends Plugin {
                 ((resModel === "ir.ui.view" && field === "arch") || type === "html")
             ), // @todo @phoenix: should be removed and moved to config.mediaModalParams
             media: params.node,
-            onAttachmentChange: this.config.onAttachmentChange || (() => {}),
+            onAttachmentChange: (attachment) => {
+                this.config.pendingAttachmentPlugin?.addPendingAttachments(
+                    recordInfo.id,
+                    [attachment.id],
+                    !recordInfo.resId,
+                    recordInfo.fieldName
+                );
+                this.config.onAttachmentChange?.(attachment);
+            },
+            onAttachmentRemoved: (attachmentId) =>
+                this.config.pendingAttachmentPlugin?.removePendingAttachments(
+                    recordInfo.id,
+                    attachmentId
+                ),
             noImages: !this.config.allowImage,
             extraTabs: this.getResource("media_dialog_extra_tabs"),
             pendingAttachments: this.config.getPendingAttachmentsIds

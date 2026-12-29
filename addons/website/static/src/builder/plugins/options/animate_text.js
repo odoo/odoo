@@ -1,5 +1,6 @@
 import { BaseOptionComponent } from "@html_builder/core/base_option_component";
 import { DependencyManager } from "@html_builder/core/dependency_manager";
+import { usePopupAriaLink } from "@html_editor/toolbar_dropdown_hook";
 import { Component, onMounted, onWillDestroy, proxy, signal, useProps, t } from "@odoo/owl";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { POSITION_BUS } from "@web/core/position/position_hook";
@@ -46,15 +47,16 @@ export class AnimateText extends Component {
     });
 
     root = signal.ref();
+    popoverRef = signal.ref();
 
     setup() {
-        this.state = proxy({});
+        this.state = proxy({ isOpen: false });
         this.updateState();
 
         useSubEnv({
             dependencyManager: new DependencyManager(),
-            getEditingElement: () => this.activeElement,
-            getEditingElements: () => (this.activeElement ? [this.activeElement] : []),
+            getEditingElement: () => this.activeElements?.[0],
+            getEditingElements: () => this.activeElements || [],
             weContext: {},
             editor: this.props.config.editor,
             editorBus: this.props.config.editorBus,
@@ -62,32 +64,37 @@ export class AnimateText extends Component {
         });
         this.popover = usePopover(AnimateTextPopover, {
             onClose: () => {
+                this.state.isOpen = false;
                 if (!this.props.config.editor.isDestroyed) {
                     this.updateState();
                 }
             },
+            ref: this.popoverRef,
+            role: "dialog",
             withScope: true,
         });
+        this.popoverId = usePopupAriaLink(this.root, this.popoverRef, "o_animate_text_popover_");
     }
 
     onClick() {
-        if (this.popover.isOpen) {
+        if (this.popover.isOpen()) {
             return;
         }
-        const { element, onReset } = this.props.getAnimatedTextOrCreateDefault();
-        if (!element) {
+        const { elements, onReset } = this.props.getAnimatedTextOrCreateDefault();
+        if (!elements?.length) {
             return;
         }
-        this.activeElement = element;
+        this.activeElements = elements;
 
         this.updateState();
         this.popover.open(this.root(), {
             animateOptionProps: this.props.animateOptionProps,
             onReset: () => {
-                onReset(this.activeElement);
+                onReset(this.activeElements);
                 this.popover.close();
             },
         });
+        this.state.isOpen = true;
     }
 
     updateState() {

@@ -1,3 +1,4 @@
+import { closestBlock } from "@html_editor/utils/blocks";
 import {
     Component,
     onWillDestroy,
@@ -16,6 +17,7 @@ import { useActiveElement } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
 import { useSubEnv } from "@web/owl2/utils";
 import { useCrossDocumentListener } from "../utils/hooks";
+import { getSelection } from "../utils/selection";
 
 export class EditorOverlay extends Component {
     static template = xml`
@@ -24,22 +26,22 @@ export class EditorOverlay extends Component {
         </div>`;
 
     props = useProps({
-        target: t.customValidator(t.any(), (el) => el.nodeType === Node.ELEMENT_NODE).optional(),
-        initialSelection: t.object().optional(),
-        Component: t.function(),
-        props: t.object().optional(),
-        editable: t.customValidator(t.any(), (el) => el.nodeType === Node.ELEMENT_NODE),
         bus: t.object(),
-        shared: t.object(),
         close: t.function(),
-        isOverlayOpen: t.function(),
+        Component: t.function(),
+        editable: t.customValidator(t.object(), (el) => el.nodeType === Node.ELEMENT_NODE),
         getCustomRect: t.function().optional(),
+        initialSelection: t.object().optional(),
+        isOverlayOpen: t.function(),
+        props: t.object().optional(),
+        shared: t.object(),
+        target: t.customValidator(t.object(), (el) => el.nodeType === Node.ELEMENT_NODE).optional(),
 
         // Props from createOverlay
-        positionOptions: t.object().optional(),
         className: t.string().optional(""),
         closeOnPointerdown: t.boolean().optional(true),
         hasAutofocus: t.boolean().optional(false),
+        positionOptions: t.object().optional(),
     });
 
     rootRef = signal.ref();
@@ -67,7 +69,11 @@ export class EditorOverlay extends Component {
 
         if (this.props.positionOptions?.updatePositionOnResize ?? true) {
             const resizeObserver = new ResizeObserver(() => {
-                position.unlock();
+                // A preview resizes the content without the user moving the
+                // selection. Skip repositioning so it doesn't jump.
+                if (!this.props.shared.getIsPreviewing()) {
+                    position.unlock();
+                }
             });
             useOnChange(
                 () => [this.rootRef()],
@@ -105,7 +111,7 @@ export class EditorOverlay extends Component {
             // rangeElement is a sibling of the editable, so position_hook's scroll
             // listener won't detect editable.contains(rangeElement) as true. Listen
             // directly so scrolling within the editable still triggers repositioning.
-            useListener(editable, "scroll", () => position.unlock());
+            useListener(editable, "scroll", () => position.unlock(), { passive: true });
         }
         const positionOptions = {
             position: "bottom-start",
@@ -116,15 +122,24 @@ export class EditorOverlay extends Component {
                 this.updateVisibility(el, solution, scrollContainer);
             },
         };
-        position = usePosition(this.rootRef, getTarget, positionOptions);
+        position = usePosition(
+            this.rootRef,
+            // Dropdown updates can trigger repositioning during a preview.
+            // Skip these updates to keep the overlay stable.
+            () => {
+                if (!this.props.shared.getIsPreviewing()) {
+                    return getTarget();
+                }
+            },
+            positionOptions
+        );
 
         this.overlayState = proxy({ isOverlayVisible: true });
         useSubEnv({ overlayState: this.overlayState });
     }
 
     getSelectionTarget() {
-        const doc = this.props.editable.ownerDocument;
-        const selection = doc.getSelection();
+        const selection = getSelection(this.props.editable);
         const selectionData = this.props.shared.getSelectionData();
         if (!selection || !selection.rangeCount || !this.props.isOverlayOpen()) {
             return null;
@@ -147,24 +162,41 @@ export class EditorOverlay extends Component {
             this.lastSelection.rect ||
             range.getBoundingClientRect();
         if (rect.x === 0 && rect.width === 0 && rect.height === 0) {
-            // Attention, ignoring DOM mutations is always dangerous (when we add or remove nodes)
-            // because if another mutation uses the target that is not observed, that mutation can never be applied
-            // again (when undo/redo and in collaboration).
-            this.props.shared.ignoreDomMutations(() => {
-                const clonedRange = range.cloneRange();
-                const shadowCaret = doc.createTextNode("|");
-                clonedRange.insertNode(shadowCaret);
-                clonedRange.selectNode(shadowCaret);
-                rect = clonedRange.getBoundingClientRect();
-                shadowCaret.remove();
-                clonedRange.detach();
-            });
+            rect = this.getRectForCollapsedRange(range);
         }
         // Html element with a patched getBoundingClientRect method. It
         // represents the range as a (HTMLElement) target for the usePosition
         // hook.
         this.rangeElement.getBoundingClientRect = () => rect;
         return this.rangeElement;
+    }
+
+    getRectForCollapsedRange(range) {
+        let rect;
+        const clonedRange = range.cloneRange();
+        const isLtr = this.props.editable.getAttribute("dir") != "rtl";
+        let targetRect;
+        // At this point in execution, the range is collapsed to a single point "between" nodes, and its coordinates are nullified.
+        // We seek the most accurate rect for overlay positionning calculations.
+        if (clonedRange.startOffset > 0) {
+            // If the selected point has a previous sibling, we extend the range to it and correct the resulting rect
+            clonedRange.setStart(clonedRange.startContainer, clonedRange.startOffset - 1);
+            targetRect = clonedRange.getBoundingClientRect();
+            const coordX = isLtr ? targetRect.right : targetRect.left;
+            rect = new DOMRect(coordX, targetRect.y, 0, targetRect.height);
+        } else {
+            // If the selected point is before the first child or has no siblings
+            // we use the rect of the closest block, corrected by padding and border width.
+            // Having a closest block outside of the editable area is possible and should not throw
+            const closestEl = closestBlock(range.startContainer);
+            targetRect = closestEl.getBoundingClientRect();
+            const style = getComputedStyle(closestEl);
+            const coordX = isLtr
+                ? targetRect.left + parseFloat(style.paddingLeft) + closestEl.clientLeft
+                : targetRect.right - parseFloat(style.paddingRight) - closestEl.clientRight;
+            rect = new DOMRect(coordX, targetRect.y, 0, targetRect.height);
+        }
+        return rect;
     }
 
     updateVisibility(overlayElement, solution, scrollContainer) {

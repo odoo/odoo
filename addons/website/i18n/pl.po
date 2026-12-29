@@ -43,10 +43,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-06-20 06:19+0000\n"
+"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"PO-Revision-Date: 2026-08-31 18:47+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Polish <https://translate.odoo.com/projects/odoo-master/"
+"Language-Team: Polish <https://translate.odoo.com/projects/odoo-s19-4/"
 "website/pl/>\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
@@ -55,7 +55,7 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && "
 "(n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && "
 "n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_quotes_carousel_compact
@@ -430,12 +430,6 @@ msgid "+ Field"
 msgstr ""
 
 #. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
-msgid "+ New"
-msgstr ""
-
-#. module: website
 #: model_terms:ir.ui.view,arch_db:website.res_config_settings_view_form
 msgid "+ New Website"
 msgstr "+ Nowa strona internetowa"
@@ -806,6 +800,7 @@ msgstr "5x"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_numbers_charts
+#: model_terms:ir.ui.view,arch_db:website.s_text_chart
 msgid ""
 "75% of clients have been using the service for over a decade consistently."
 msgstr "75% klientów korzysta z naszych usług nieprzerwanie od ponad dekady."
@@ -949,8 +944,10 @@ msgstr ""
 "<a href=\"#\" class=\"btn btn-secondary o_translate_inline\">Dokumentacja</a>"
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_chart_text
 #: model_terms:ir.ui.view,arch_db:website.s_image_text
 #: model_terms:ir.ui.view,arch_db:website.s_image_text_overlap
+#: model_terms:ir.ui.view,arch_db:website.s_text_chart
 #: model_terms:ir.ui.view,arch_db:website.s_text_image
 msgid ""
 "<a href=\"#\" class=\"btn btn-secondary o_translate_inline\">Learn more</a>"
@@ -981,6 +978,34 @@ msgid ""
 msgstr ""
 "<a href=\"#\" role=\"button\" class=\"btn btn-secondary "
 "o_translate_inline\">Zobacz wszystkie</a>"
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_table_of_content
+msgid ""
+"<a href=\"#table_of_content_heading_1_1\" class=\"o_translate_inline "
+"table_of_content_link list-group-item list-group-item-action py-2 border-0 "
+"rounded-0 table_of_content_link_depth_0 active\">Intuitive system</a>\n"
+"                        <a href=\"#table_of_content_heading_1_2\" "
+"class=\"o_translate_inline table_of_content_link list-group-item list-group-"
+"item-action py-2 border-0 rounded-0 table_of_content_link_depth_1\">What you "
+"see is what you get</a>\n"
+"                        <a href=\"#table_of_content_heading_1_3\" "
+"class=\"o_translate_inline table_of_content_link list-group-item list-group-"
+"item-action py-2 border-0 rounded-0 "
+"table_of_content_link_depth_1\">Customization tool</a>\n"
+"                        <a href=\"#table_of_content_heading_1_4\" "
+"class=\"o_translate_inline table_of_content_link list-group-item list-group-"
+"item-action py-2 border-0 rounded-0 table_of_content_link_depth_0\">Design "
+"features</a>\n"
+"                        <a href=\"#table_of_content_heading_1_5\" "
+"class=\"o_translate_inline table_of_content_link list-group-item list-group-"
+"item-action py-2 border-0 rounded-0 table_of_content_link_depth_1\">Building "
+"blocks system</a>\n"
+"                        <a href=\"#table_of_content_heading_1_6\" "
+"class=\"o_translate_inline table_of_content_link list-group-item list-group-"
+"item-action py-2 border-0 rounded-0 "
+"table_of_content_link_depth_1\">Bootstrap-Based Templates</a>"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_carousel
@@ -1424,12 +1449,6 @@ msgstr ""
 msgid ""
 "<i class=\"oi text-success\" data-icon=\"check\" role=\"img\"/>  Unlimited "
 "customization"
-msgstr ""
-
-#. module: website
-#: model_terms:ir.ui.view,arch_db:website.s_countdown_inline_default_template
-#: model_terms:ir.ui.view,arch_db:website.s_countdown_inline_text_template
-msgid "<i class=\"oi\" data-icon=\"schedule\"/> Sale ends in"
 msgstr ""
 
 #. module: website
@@ -2036,6 +2055,20 @@ msgid "<span class=\"me-1\">On:</span>"
 msgstr "<span class=\"me-1\">W:</span>"
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_dynamic_snippet_carousel_preview_data
+msgid ""
+"<span class=\"o_carousel_arrow oi p-3\" data-icon=\"chevron_backward\"/>\n"
+"                    <span class=\"visually-hidden\">Previous</span>"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_dynamic_snippet_carousel_preview_data
+msgid ""
+"<span class=\"o_carousel_arrow oi p-3\" data-icon=\"chevron_forward\"/>\n"
+"                    <span class=\"visually-hidden\">Next</span>"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_carousel_cards
 #: model_terms:ir.ui.view,arch_db:website.s_carousel_intro
 #: model_terms:ir.ui.view,arch_db:website.s_image_gallery
@@ -2054,6 +2087,35 @@ msgid ""
 "<span class=\"o_carousel_pause_icon oi oi-filled\" data-icon=\"pause\" aria-"
 "hidden=\"true\"/>\n"
 "                <span class=\"visually-hidden\">Pause slides</span>"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_bordered_text_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_text_template
+msgid "<span class=\"o_count_item_nbs d-inline-flex fw-bold\">00</span>"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_big_numbers_template
+msgid "<span class=\"o_count_item_nbs fs-3 fw-bold\">00</span>"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_wrapped_numbers_template
+msgid ""
+"<span class=\"o_count_item_nbs o_colored_item d-flex justify-content-center "
+"align-items-center rounded p-2\">00</span>"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_dominoes_template
+msgid ""
+"<span class=\"o_count_item_nbs o_count_item_nbs_split d-inline-flex\">\n"
+"                            <span class=\"o_count_item_nb o_colored_item "
+"position-relative rounded py-1 px-2 fs-4 fw-bold\">0</span>\n"
+"                            <span class=\"o_count_item_nb o_colored_item "
+"position-relative rounded py-1 px-2 fs-4 fw-bold\">0</span>\n"
+"                        </span>"
 msgstr ""
 
 #. module: website
@@ -2639,6 +2701,15 @@ msgid ""
 "                            <font class=\"bg-o-color-1\">A PUNCHY</font> "
 "HEADLINE\n"
 "                        </span>"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_bordered_text_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_text_template
+msgid ""
+"<span>\n"
+"                <i class=\"oi\" data-icon=\"schedule\"/> Sale ends in\n"
+"            </span>"
 msgstr ""
 
 #. module: website
@@ -3285,6 +3356,11 @@ msgid "Access Denied"
 msgstr "Odmowa dostępu"
 
 #. module: website
+#: model:ir.model,name:website.model_res_groups
+msgid "Access Groups"
+msgstr ""
+
+#. module: website
 #: model:ir.model.fields,field_description:website.field_website_visitor__access_token
 msgid "Access Token"
 msgstr "Token dostępu"
@@ -3585,6 +3661,12 @@ msgstr "Dodaj nową kartę"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/form/form_option_plugin.js:0
+msgid "Add a new field after this one"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/form/form_option_plugin.js:0
 msgid "Add a new field at the end"
 msgstr "Dodaj nowe pole na końcu"
 
@@ -3670,12 +3752,6 @@ msgstr "Dodaj inne domeny tutaj"
 #: code:addons/website/static/src/components/dialog/add_page_dialog.xml:0
 msgid "Add page template"
 msgstr "Dodaj szablon strony"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/form/form_option_plugin.js:0
-msgid "Add some content after this field"
-msgstr ""
 
 #. module: website
 #: model:ir.model.fields,help:website.field_website_page__is_new_page_template
@@ -4397,6 +4473,12 @@ msgid "At The End"
 msgstr "Na końcu"
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/form/form_field_option.js:0
+msgid "At least one of these words should match"
+msgstr ""
+
+#. module: website
 #: model:ir.model,name:website.model_ir_attachment
 msgid "Attachment"
 msgstr "Załącznik"
@@ -4453,12 +4535,6 @@ msgstr "Grupy upoważnione"
 #: code:addons/website/static/src/builder/plugins/theme/theme_font_weight_option.xml:0
 msgid "Auto"
 msgstr "Automatycznie"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/theme/theme_font_weight_option.xml:0
-msgid "Auto means it will inherit the parent value"
-msgstr ""
 
 #. module: website
 #: model:ir.model.fields,field_description:website.field_res_partner__publish_on
@@ -4570,6 +4646,7 @@ msgstr "Tło"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/base_visibility_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/chart_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/cover_properties_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/footer_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/header/header_icon_background_option.xml:0
@@ -4989,6 +5066,12 @@ msgstr "Mały promień graniczny"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
+msgid "Bordered Text"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/timeline_option.xml:0
 msgid "Both"
 msgstr ""
@@ -5040,12 +5123,6 @@ msgstr "Wezwanie do działania"
 #: code:addons/website/static/src/builder/plugins/theme/theme_tab.xml:0
 msgid "Boxed"
 msgstr "Boxed"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
-msgid "Boxes"
-msgstr "Kwadraty"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_services_pack
@@ -5597,13 +5674,10 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/customize_website_plugin.js:0
 msgid ""
-"Changing theme requires to leave the editor. This will save all your "
-"changes, are you sure you want to proceed? Be careful that changing the "
-"theme will reset all your color customizations."
+"Changing the theme requires leaving the editor. This will save all your "
+"changes. Are you sure you want to proceed? Be aware that changing the theme "
+"will reset some layout, color, and style customizations."
 msgstr ""
-"Zmiana motywu wymaga zamknięcia edytora. To zapisze wszystkie zmiany, czy "
-"chcesz kontynuować? Pamiętaj że zmiana motywu zresetuje wszystkie kolory "
-"własne."
 
 #. module: website
 #. odoo-javascript
@@ -5617,6 +5691,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.snippets
 msgid "Chart"
 msgstr "Wykres"
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.snippets
+msgid "Chart - Text"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -5851,12 +5930,6 @@ msgid "Clay"
 msgstr ""
 
 #. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
-msgid "Clean"
-msgstr "Wyczyść"
-
-#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_bento_features
 msgid "Clear objectives"
 msgstr ""
@@ -5924,7 +5997,7 @@ msgstr "Kliknij, aby wybrać więcej obrazów"
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.xml:0
 msgid "Click to select"
-msgstr "Kliknij by wybrać"
+msgstr "Kliknij, aby wybrać"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_bento_features
@@ -6426,6 +6499,12 @@ msgstr "Strona kontrolera"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/theme/theme_font_weight_option.xml:0
+msgid "Controls the text's font weight. \"Auto\" inherits the parent value"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/xml/website.cookies_bar.xml:0
 #: model_terms:ir.ui.view,arch_db:website.cookie_policy
 msgid "Cookie Policy"
@@ -6811,7 +6890,7 @@ msgstr "Niestandardowe proporcje"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/form/form_option_plugin.js:0
 msgid "Custom Text"
-msgstr "Niestandardowy tekst"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -6915,21 +6994,9 @@ msgid "D - H - M - S"
 msgstr "D - H - M - S"
 
 #. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
-msgid "Danger"
-msgstr "Niebezpieczeństwo"
-
-#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_company_team_detail
 msgid "Daniel ensures efficient daily operations and process optimization."
 msgstr "Daniel zapewnia sprawną codzienną pracę i optymalizację procesów."
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
-msgid "Dark"
-msgstr "Ciemny"
 
 #. module: website
 #. odoo-javascript
@@ -6980,7 +7047,12 @@ msgstr "Data i czas"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/snippets/s_countdown/countdown.js:0
-#: model_terms:ir.ui.view,arch_db:website.s_countdown
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_big_numbers_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_bordered_text_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_circle_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_dominoes_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_text_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_wrapped_numbers_template
 msgid "Days"
 msgstr "Dni"
 
@@ -7477,6 +7549,7 @@ msgid "Discover more <i class=\"oi align-middle ms-1\" data-icon=\"east\"/>"
 msgstr ""
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_chart_text
 #: model_terms:ir.ui.view,arch_db:website.s_image_text
 msgid "Discover new opportunities"
 msgstr ""
@@ -7669,6 +7742,7 @@ msgstr "Wyświetl wewnątrz"
 #: model:ir.model.fields,field_description:website.field_portal_wizard_user__display_name
 #: model:ir.model.fields,field_description:website.field_res_company__display_name
 #: model:ir.model.fields,field_description:website.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:website.field_res_groups__display_name
 #: model:ir.model.fields,field_description:website.field_res_lang__display_name
 #: model:ir.model.fields,field_description:website.field_res_partner__display_name
 #: model:ir.model.fields,field_description:website.field_res_users__display_name
@@ -7705,6 +7779,7 @@ msgstr "Wyświetl wewnątrz"
 #: model:ir.model.fields,field_description:website.field_website_structured_data_mixin__display_name
 #: model:ir.model.fields,field_description:website.field_website_technical_page__display_name
 #: model:ir.model.fields,field_description:website.field_website_track__display_name
+#: model:ir.model.fields,field_description:website.field_website_trackable_mixin__display_name
 #: model:ir.model.fields,field_description:website.field_website_visitor__display_name
 msgid "Display Name"
 msgstr "Nazwa wyświetlana"
@@ -8076,7 +8151,6 @@ msgstr "Ekologiczne rozwiązania"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/blockquote_option.xml:0
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 msgid "Edge Spacing"
 msgstr "Odstępy między krawędziami"
 
@@ -8383,6 +8457,7 @@ msgid "Enhance contrast and brightness"
 msgstr ""
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_text_chart
 #: model_terms:ir.ui.view,arch_db:website.s_text_image
 #: model_terms:ir.ui.view,arch_db:website.s_text_image_full
 msgid "Enhance your experience"
@@ -8664,8 +8739,8 @@ msgid ""
 msgstr ""
 
 #. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/searchbar_option.xml:0
+#. odoo-python
+#: code:addons/website/models/website.py:0
 msgid "Everything"
 msgstr ""
 
@@ -10100,6 +10175,21 @@ msgid "Header Position"
 msgstr "Pozycja nagłówka"
 
 #. module: website
+#: model:ir.model.fields,field_description:website.field_website__header_search_type
+msgid "Header Search Scope"
+msgstr ""
+
+#. module: website
+#: model:ir.model.fields,field_description:website.field_website__header_search_order_by
+msgid "Header Search Sort"
+msgstr ""
+
+#. module: website
+#: model:ir.model.fields,field_description:website.field_website__header_search_limit
+msgid "Header Search Suggestions"
+msgstr ""
+
+#. module: website
 #: model:ir.model.fields,field_description:website.field_theme_website_page__header_text_color
 #: model:ir.model.fields,field_description:website.field_website_page__header_text_color
 #: model:ir.model.fields,field_description:website.field_website_page_options_mixin__header_text_color
@@ -10490,7 +10580,12 @@ msgstr ""
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/snippets/s_countdown/countdown.js:0
-#: model_terms:ir.ui.view,arch_db:website.s_countdown
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_big_numbers_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_bordered_text_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_circle_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_dominoes_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_text_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_wrapped_numbers_template
 msgid "Hours"
 msgstr "Godziny"
 
@@ -10594,6 +10689,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:website.field_portal_wizard_user__id
 #: model:ir.model.fields,field_description:website.field_res_company__id
 #: model:ir.model.fields,field_description:website.field_res_config_settings__id
+#: model:ir.model.fields,field_description:website.field_res_groups__id
 #: model:ir.model.fields,field_description:website.field_res_lang__id
 #: model:ir.model.fields,field_description:website.field_res_partner__id
 #: model:ir.model.fields,field_description:website.field_res_users__id
@@ -10630,6 +10726,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:website.field_website_structured_data_mixin__id
 #: model:ir.model.fields,field_description:website.field_website_technical_page__id
 #: model:ir.model.fields,field_description:website.field_website_track__id
+#: model:ir.model.fields,field_description:website.field_website_trackable_mixin__id
 #: model:ir.model.fields,field_description:website.field_website_visitor__id
 msgid "ID"
 msgstr "ID"
@@ -11082,7 +11179,6 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
 msgid "Info"
 msgstr "Informacja"
@@ -12246,18 +12342,6 @@ msgid "Layout"
 msgstr "Układ"
 
 #. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
-msgid "Layout Background"
-msgstr "Tło szablonu"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
-msgid "Layout Background Color"
-msgstr "Kolor tła szablonu"
-
-#. module: website
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
 msgid "Lead text"
 msgstr "Tekst wiodący"
@@ -12389,7 +12473,6 @@ msgstr "Biblioteka"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/searchbar_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_font_weight_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_tab_plugin.js:0
@@ -13164,7 +13247,12 @@ msgstr ""
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/snippets/s_countdown/countdown.js:0
-#: model_terms:ir.ui.view,arch_db:website.s_countdown
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_big_numbers_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_bordered_text_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_circle_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_dominoes_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_text_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_wrapped_numbers_template
 msgid "Minutes"
 msgstr "Minuty"
 
@@ -13641,6 +13729,7 @@ msgstr "Powiadomienia SMS newslettera"
 #. odoo-javascript
 #: code:addons/website/static/src/snippets/s_dynamic_snippet_carousel/000.xml:0
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
+#: model_terms:ir.ui.view,arch_db:website.s_dynamic_snippet_carousel_preview_data
 msgid "Next"
 msgstr "Następny"
 
@@ -13724,7 +13813,7 @@ msgstr "Bez warunku"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/components/dialog/page_properties.xml:0
-msgid "No links found, you are safe to delete."
+msgid "No links referring to this page have been found. You may delete it."
 msgstr ""
 
 #. module: website
@@ -13900,6 +13989,13 @@ msgstr "Nic"
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
 msgid "Number"
 msgstr "Numer"
+
+#. module: website
+#: model:ir.model.fields,help:website.field_website__header_search_limit
+msgid ""
+"Number of autocomplete suggestions of the header search bar, 0 to disable "
+"them."
+msgstr ""
 
 #. module: website
 #: model:ir.model.fields,field_description:website.field_res_config_settings__website_language_count
@@ -14462,6 +14558,11 @@ msgid "Order by"
 msgstr "Uporządkuj według"
 
 #. module: website
+#: model:ir.model.fields,help:website.field_website__header_search_order_by
+msgid "Order in which the header search bar sorts its results."
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_achievements_list
 msgid "Organization Certification"
 msgstr ""
@@ -14975,8 +15076,8 @@ msgstr "Strona używa mojej kopii"
 #. module: website
 #. odoo-javascript
 #. odoo-python
+#: code:addons/website/models/website.py:0
 #: code:addons/website/models/website_page.py:0
-#: code:addons/website/static/src/builder/plugins/options/searchbar_option.xml:0
 #: code:addons/website/static/src/client_actions/configurator/configurator.xml:0
 #: model:ir.ui.menu,name:website.menu_website_pages_list
 #: model_terms:ir.ui.view,arch_db:website.list_website_public_pages
@@ -15470,6 +15571,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/snippets/s_dynamic_snippet_carousel/000.xml:0
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
+#: model_terms:ir.ui.view,arch_db:website.s_dynamic_snippet_carousel_preview_data
 msgid "Previous"
 msgstr "Poprzedni"
 
@@ -15521,7 +15623,6 @@ msgstr "Plan cenowy"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/header/header_font_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
 msgid "Primary"
@@ -15597,6 +15698,11 @@ msgid "Products Carousel"
 msgstr "Karuzela produktów"
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.external_snippets
+msgid "Products Grid"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
 msgid "Professional"
@@ -15617,20 +15723,8 @@ msgstr "Pasek postępu"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
-msgid "Progress Bar Color"
-msgstr "Kolor paska postępu"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 msgid "Progress Bar Style"
 msgstr "Styl paska postępu"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
-msgid "Progress Bar Weight"
-msgstr "Grubość paska postępu"
 
 #. module: website
 #. odoo-javascript
@@ -16682,7 +16776,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 #: model_terms:ir.ui.view,arch_db:website.s_countdown
-msgid "Sales begins in:"
+msgid "Sale begins in:"
 msgstr ""
 
 #. module: website
@@ -16928,6 +17022,11 @@ msgid "Search within"
 msgstr "Wyszukaj pośród"
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.website_search_box_input
+msgid "Search..."
+msgstr ""
+
+#. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.js:0
 msgid "Searching your images..."
@@ -16976,7 +17075,6 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/header/header_font_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
 msgid "Secondary"
@@ -17002,7 +17100,12 @@ msgstr "Styl dodatkowy"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/snippets/s_countdown/countdown.js:0
-#: model_terms:ir.ui.view,arch_db:website.s_countdown
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_big_numbers_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_bordered_text_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_circle_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_dominoes_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_text_template
+#: model_terms:ir.ui.view,arch_db:website.s_countdown_wrapped_numbers_template
 msgid "Seconds"
 msgstr "Sekundy"
 
@@ -18100,12 +18203,14 @@ msgid "Start saving  <span class=\"oi\" data-icon=\"east\" role=\"img\"/>"
 msgstr ""
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_chart_text
 #: model_terms:ir.ui.view,arch_db:website.s_image_hexagonal
 #: model_terms:ir.ui.view,arch_db:website.s_image_text
 #: model_terms:ir.ui.view,arch_db:website.s_image_text_box
 #: model_terms:ir.ui.view,arch_db:website.s_image_text_overlap
 #: model_terms:ir.ui.view,arch_db:website.s_mockup_image
 #: model_terms:ir.ui.view,arch_db:website.s_tabs
+#: model_terms:ir.ui.view,arch_db:website.s_text_chart
 #: model_terms:ir.ui.view,arch_db:website.s_text_image
 msgid "Start with the customer – find out what they want and give it to them."
 msgstr "Zacznij od klienta - dowiedz się, czego chce i daj mu to."
@@ -18124,6 +18229,11 @@ msgid ""
 msgstr ""
 "Bądź na bieżąco z naszymi najnowszymi wiadomościami i dowiedz się, co "
 "wydarzy się w najbliższych tygodniach."
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_chart_text
+msgid "Steady year-over-year growth driven by continuous product improvements."
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -18280,13 +18390,6 @@ msgstr "Subtelny"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
-msgid "Subtle colors"
-msgstr "Subtelne kolory"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
 #: code:addons/website/static/src/xml/website_form.xml:0
 #: code:addons/website/static/src/xml/website_form_editor.xml:0
@@ -18520,7 +18623,6 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/dynamic_snippet_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/footer_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/header/header_template_option.xml:0
@@ -18596,6 +18698,11 @@ msgstr "Tekst"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
+msgid "Text - Chart"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.snippets
 msgid "Text - Image"
 msgstr "Tekst - Obraz"
 
@@ -18640,12 +18747,6 @@ msgstr "Elementy tekstowe (np. numer telefonu)"
 #: model_terms:ir.ui.view,arch_db:website.snippets
 msgid "Text Highlight"
 msgstr "Podświetlenie tekstu"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
-msgid "Text Inline"
-msgstr "Tekst w linii"
 
 #. module: website
 #. odoo-javascript
@@ -19099,6 +19200,7 @@ msgstr "Gruby"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/highlight/highlight_configurator.xml:0
+#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 msgid "Thickness"
 msgstr "Grubość"
 
@@ -19950,6 +20052,11 @@ msgstr ""
 "potwierdzić."
 
 #. module: website
+#: model:ir.model.fields,help:website.field_website__header_search_type
+msgid "Type of records the header search bar searches within."
+msgstr ""
+
+#. module: website
 #: model:ir.model.fields,help:website.field_website_rewrite__redirect_type
 msgid ""
 "Type of redirect/Rewrite:\n"
@@ -20755,7 +20862,6 @@ msgstr "Chcesz dodać kod na tej stronie? Użyj modułu „Osadzanie kodu”."
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
 msgid "Warning"
 msgstr "Ostrzeżenie"
@@ -21414,6 +21520,11 @@ msgid "Website Theme Page"
 msgstr "Strona motywu witryny"
 
 #. module: website
+#: model:ir.model,name:website.model_website_trackable_mixin
+msgid "Website Trackable Mixin"
+msgstr ""
+
+#. module: website
 #: model:ir.model.fields,field_description:website.field_res_partner__website_url
 #: model:ir.model.fields,field_description:website.field_res_users__website_url
 #: model:ir.model.fields,field_description:website.field_website_controller_page__website_url
@@ -21540,6 +21651,22 @@ msgstr "Strony internetowe"
 #: model:ir.model.fields,field_description:website.field_base_language_install__website_ids
 msgid "Websites to translate"
 msgstr "Strony do przetłumaczenia"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/theme/theme_font_weight_option.js:0
+msgid ""
+"Weight for \"Bold\" in the text toolbar. Unless Font Weight is \"Auto\", "
+"only equal or heavier values are available."
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/theme/theme_font_weight_option.xml:0
+msgid ""
+"Weight for \"Light\" in the text toolbar. Unless Font Weight is \"Auto\", "
+"only equal or lighter values are available."
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -21713,6 +21840,7 @@ msgstr "Napisz jeden lub dwa akapity opisujące Twój produkt lub usługi."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_card_offset
+#: model_terms:ir.ui.view,arch_db:website.s_chart_text
 #: model_terms:ir.ui.view,arch_db:website.s_features_image
 #: model_terms:ir.ui.view,arch_db:website.s_features_wall
 #: model_terms:ir.ui.view,arch_db:website.s_image_features
@@ -21721,6 +21849,7 @@ msgstr "Napisz jeden lub dwa akapity opisujące Twój produkt lub usługi."
 #: model_terms:ir.ui.view,arch_db:website.s_image_text_box
 #: model_terms:ir.ui.view,arch_db:website.s_image_text_overlap
 #: model_terms:ir.ui.view,arch_db:website.s_mockup_image
+#: model_terms:ir.ui.view,arch_db:website.s_text_chart
 #: model_terms:ir.ui.view,arch_db:website.s_text_image
 #: model_terms:ir.ui.view,arch_db:website.s_text_image_full
 msgid ""
@@ -21885,6 +22014,12 @@ msgstr ""
 #: code:addons/website/static/src/builder/plugins/form/form_option_plugin.js:0
 msgid "You cannot duplicate this field."
 msgstr "Nie można powielić tego pola."
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/card_image_option_plugin.js:0
+msgid "You cannot duplicate this image."
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -22456,6 +22591,22 @@ msgid ""
 "contacts, collect, submission, input, fields, questionnaire, survey, "
 "registration, request, images, pictures, photos, illustration, media, "
 "visual, get-in-touch"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.snippets
+msgid ""
+"content, articles, story, stories, combination, graphs, tables, diagrams, "
+"line, plot, bars, metrics, figures, data-visualization, statistics, stats, "
+"analytics, infographic, report"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.snippets
+msgid ""
+"content, articles, story, stories, combination, graphs, tables, diagrams, "
+"pie, doughnut, plot, bars, metrics, figures, data-visualization, statistics, "
+"stats, analytics, infographic, report"
 msgstr ""
 
 #. module: website
@@ -23688,793 +23839,11 @@ msgstr "✽  Pizze"
 msgid "✽  What We Offer"
 msgstr "✽  Co oferujemy"
 
-#~ msgid "Accounts are usable across all your multiple websites"
-#~ msgstr "Konta mogą być używane na wielu stronach internetowych"
-
-#~ msgid "CTA, button, btn, action, engagement, link, offer, appeal"
-#~ msgstr "CTA, przycisk, btn, akcja, zaangażowanie, link, oferta, appeal"
-
 #~ msgid ""
-#~ "CTA, button, btn, action, engagement, link, offer, appeal, call to "
-#~ "action, prompt, interact, trigger"
+#~ "Changing theme requires to leave the editor. This will save all your "
+#~ "changes, are you sure you want to proceed? Be careful that changing the "
+#~ "theme will reset all your color customizations."
 #~ msgstr ""
-#~ "CTA, przycisk, btn, akcja, zaangażowanie, link, oferta, appeal, wezwanie "
-#~ "do działania, prompt, interakcja, trigger"
-
-#~ msgid ""
-#~ "CTA, button, btn, action, engagement, link, offer, appeal, call to "
-#~ "action, prompt, interact, trigger, items, checklists, entries, sequences, "
-#~ "bullets, points, list, group, benefits, features, advantages"
-#~ msgstr ""
-#~ "CTA, przycisk, btn, akcja, zaangażowanie, link, oferta, odwołanie, "
-#~ "wezwanie do działania, prompt, interakcja, trigger, elementy, checklisty, "
-#~ "wpisy, sekwencje, punkty, lista, grupa, korzyści, funkcje, atuty"
-
-#~ msgid ""
-#~ "CTA, button, btn, action, engagement, link, offer, appeal, call to "
-#~ "action, prompt, interact, trigger, mockup"
-#~ msgstr ""
-#~ "CTA, przycisk, btn, akcja, zaangażowanie, link, oferta, odwołanie, "
-#~ "wezwanie do działania, prompt, interakcja, trigger, atrapa"
-
-#~ msgid ""
-#~ "CTA, button, btn, action, engagement, link, offer, appeal, call to "
-#~ "action, prompt, interact, trigger, mockups"
-#~ msgstr ""
-#~ "CTA, przycisk, btn, akcja, zaangazowanie, link, oferta, odwołanie, "
-#~ "wezwanie do działania, prompt, interakcja, trigger, atrapy"
-
-#~ msgid "Catalog"
-#~ msgstr "Katalog"
-
-#~ msgid "Description Text"
-#~ msgstr "Tekst opisu"
-
-#~ msgid ""
-#~ "Elevate your living space with furniture that blends modern aesthetics "
-#~ "and classic charm, crafted to bring both comfort and style to your home.\n"
-#~ "                        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/"
-#~ "><br/><br/><br/><br/><br/>"
-#~ msgstr ""
-#~ "Podnieś standard swojego mieszkania dzięki meblom, które łączą w sobie "
-#~ "nowoczesną estetykę i klasyczny urok, stworzonym z myślą o komforcie i "
-#~ "stylu Twojego domu.\n"
-#~ "                        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/"
-#~ "><br/><br/><br/><br/><br/>"
-
-#~ msgid "Full-Width"
-#~ msgstr "Pełna szerokość"
-
-#~ msgid "Mega menu item"
-#~ msgstr "Element mega menu"
-
-#~ msgid "Narrow"
-#~ msgstr "Wąski"
-
-#~ msgid "Places API"
-#~ msgstr "API miejsc"
-
-#~ msgid "TIP:"
-#~ msgstr "WSKAZÓWKA:"
-
-#~ msgid "This is a small title related to the current image"
-#~ msgstr "To jest mały tytuł powiązany z aktualnym obrazem"
-
-#~ msgid "Use Google’s servers for fonts. It may impact GDPR compliance"
-#~ msgstr ""
-#~ "Korzystaj z serwerów Google do obsługi czcionek. Może to mieć wpływ na "
-#~ "zgodność z RODO."
-
-#~ msgid "Why Our Product is the Future of Innovation"
-#~ msgstr "Dlaczego nasz produkt jest przyszłością innowacji"
-
-#~ msgid ""
-#~ "banner, announcement, scrolling text, trust indicators, info bar, site-"
-#~ "wide banner, minimal design, trendy, bold, presentation"
-#~ msgstr ""
-#~ "baner, ogłoszenie, przewijany tekst, wskaźniki zaufania, pasek "
-#~ "informacyjny, baner na całą witrynę, minimalistyczny projekt, modny, "
-#~ "odważny, prezentacja"
-
-#~ msgid "block, blog, post, catalog, feed, items, entries, entry, collection"
-#~ msgstr "blok, blog, post, katalog, kanał, elementy, wpisy, wpis, kolekcja"
-
-#~ msgid ""
-#~ "cards, shop, grid, avatars, column, cart, product, ecommerce, categories, "
-#~ "highlights, pictures, photos, illustration, media, visuals, intro, home, "
-#~ "coupon, code, description, rounded, card, call to action, cta, marketing, "
-#~ "showcase, mosaic, collage, arrangement, collection, visual-grid"
-#~ msgstr ""
-#~ "karty, sklep, siatka, awatary, kolumna, koszyk, produkt, e-commerce, "
-#~ "kategorie, najważniejsze informacje, zdjęcia, ilustracje, media, elementy "
-#~ "wizualne, intro, strona główna, kupon, kod, opis, zaokrąglona karta, "
-#~ "wezwanie do działania, CTA, marketing, prezentacja, mozaika, kolaż, "
-#~ "aranżacja, kolekcja, siatka wizualna"
-
-#~ msgid ""
-#~ "cards, shop, grid, column, cart, product, ecommerce, categories, "
-#~ "highlights, pictures, photos, illustration, media, visuals, intro, home, "
-#~ "coupon, code, description, rounded, card, call to action, cta, marketing, "
-#~ "showcase, mosaic, collage, arrangement, collection, visual-grid"
-#~ msgstr ""
-#~ "karty, sklep, siatka, kolumna, koszyk, produkt, e-commerce, kategorie, "
-#~ "najważniejsze informacje, zdjęcia, ilustracje, media, elementy wizualne, "
-#~ "intro, strona główna, kupon, kod, opis, zaokrąglenie, karta, wezwanie do "
-#~ "działania, cta, marketing, prezentacja, mozaika, kolaż, aranżacja, "
-#~ "kolekcja, siatka wizualna"
-
-#~ msgid ""
-#~ "cite, slogan, tagline, mantra, catchphrase, statements, sayings, "
-#~ "comments, mission, citations, maxim, quotes, principle, ethos, values"
-#~ msgstr ""
-#~ "cytat, slogan, tagline, mantra, motto, wypowiedzi, powiedzenia, "
-#~ "komentarze, misja, cytaty, maksyma, cytowanie, zasada, etos, wartości"
-
-#~ msgid ""
-#~ "cite, testimonials, endorsements, reviews, feedback, statements, "
-#~ "references, sayings, comments, appreciations, citations, carousel"
-#~ msgstr ""
-#~ "cytaty, opinie, rekomendacje, recenzje, feedback, wypowiedzi, referencje, "
-#~ "powiedzenia, komentarze, wyrazy uznania, cytowanie, karuzela"
-
-#~ msgid ""
-#~ "columns, gallery, pictures, photos, media, text, content, album, "
-#~ "showcase, visuals, portfolio, arrangement, collection, visual-grid, "
-#~ "split, alignment, added value"
-#~ msgstr ""
-#~ "kolumny, galeria, obrazki, zdjęcia, media, tekst, treści, album, "
-#~ "prezentacja, wizualizacje, portfolio, aranżacja, kolekcja, wizualna "
-#~ "siatka, podział, wyrównanie, wartość dodana"
-
-#~ msgid ""
-#~ "common answers, common questions, faq, QA, collapse, expandable, toggle, "
-#~ "collapsible, hide-show, movement, information, image, picture, photo, "
-#~ "illustration, media, visual"
-#~ msgstr ""
-#~ "częste odpowiedzi, częste pytania, faq, QA, zwiń, rozszerz, przełącz, "
-#~ "składane, pokaż-ukryj, ruch, informacje, obraz, obrazek, zdjęcie, "
-#~ "fotografia, ilustracja, media, wizualizacja"
-
-#~ msgid ""
-#~ "comparison, price, pricing, engage, call to action, cta, box, shop, "
-#~ "table, cart, product, cost, charges, fees, tariffs, prices, expenses"
-#~ msgstr ""
-#~ "porównanie, cena, cennik, interakcje, wezwanie do działania, cta, box, "
-#~ "sklep, tabela, koszyk, produkt, koszt, obciążenia, opłaty, taryfy, ceny, "
-#~ "wydatki"
-
-#~ msgid ""
-#~ "contact, collect, submission, input, fields, questionnaire, survey, "
-#~ "registration, request"
-#~ msgstr ""
-#~ "kontakt, pozyskiwanie, przesyłanie, wkład, pola, kwestionariusz, ankieta, "
-#~ "rejestracja, żądanie"
-
-#~ msgid ""
-#~ "contact, collect, submission, input, fields, questionnaire, survey, "
-#~ "registration, request, image, picture, photo, illustration, media, visual"
-#~ msgstr ""
-#~ "kontakt, pozyskiwanie, przesyłanie, wkład, pola, kwestionariusz, ankieta, "
-#~ "rejestracja, żądanie, obraz, zdjęcie, ilustracja, media, wizualne media"
-
-#~ msgid ""
-#~ "contact, collect, submission, input, fields, questionnaire, survey, "
-#~ "registration, request, image, picture, photo, illustration, media, "
-#~ "visual, company, organization, address, phone, email, location, get-in-"
-#~ "touch"
-#~ msgstr ""
-#~ "kontakt, pozyskiwanie, przesyłanie, wkład, pola, kwestionariusz, ankieta, "
-#~ "rejestracja, żądanie, obraz, zdjęcie, ilustracja, media, wizualne media, "
-#~ "firma, organizacja, adres, telefon, email, lokacja"
-
-#~ msgid ""
-#~ "contact, collect, submission, input, fields, questionnaire, survey, "
-#~ "registration, request, image, picture, photo, illustration, media, "
-#~ "visual, get-in-touch"
-#~ msgstr ""
-#~ "kontakt, pozyskiwanie, przesyłanie, wkład, pola, kwestionariusz, ankieta, "
-#~ "rejestracja, żądanie, obraz, zdjęcie, ilustracja, media, wizualne media, "
-#~ "kontaktowanie"
-
-#~ msgid "content, paragraph, article, body, description, information"
-#~ msgstr "treść, paragraf, artykuł, body, opis, informacja"
-
-#~ msgid ""
-#~ "content, picture, photo, connection, cover, shape, background, image, "
-#~ "headings, hero, light, experience, parallax"
-#~ msgstr ""
-#~ "treść, obrazek, zdjęcie, powiązanie, okładka, kształt, tło, obraz, "
-#~ "nagłówki, bohater, light, doświadczenie, paralaksa"
-
-#~ msgid ""
-#~ "content, picture, photo, illustration, media, visual, article, story, "
-#~ "combination"
-#~ msgstr ""
-#~ "treść, obraz, zdjęcie, ilustracja, media, wizualizacja, artykuł, "
-#~ "historia, kombinacja"
-
-#~ msgid ""
-#~ "content, picture, photo, illustration, media, visual, article, story, "
-#~ "combination, engage, call to action, cta, box, showcase"
-#~ msgstr ""
-#~ "treść, obraz, zdjęcie, ilustracja, media, wizualizacja, artykuł, "
-#~ "historia, kombinacja, angażowanie, wezwanie do działania, cta, box, "
-#~ "prezentacja"
-
-#~ msgid ""
-#~ "content, picture, photo, illustration, media, visual, article, story, "
-#~ "combination, heading, headline"
-#~ msgstr ""
-#~ "treść, obraz, zdjęcie, ilustracja, media, wizualizacja, artykuł, "
-#~ "historia, kombinacja, nagłówek, nagłówki"
-
-#~ msgid ""
-#~ "content, picture, photo, illustration, media, visual, article, story, "
-#~ "combination, more, hexagon, geometric"
-#~ msgstr ""
-#~ "treść, obraz, zdjęcie, ilustracja, media, wizualizacja, artykuł, "
-#~ "historia, kombinacja, więcej, heksagon, geometryczny"
-
-#~ msgid ""
-#~ "content, picture, photo, illustration, media, visual, article, story, "
-#~ "combination, network, relationships, interactions, connectivity, "
-#~ "collaborations"
-#~ msgstr ""
-#~ "treść, obraz, zdjęcie, ilustracja, media, wizualizacja, artykuł, "
-#~ "historia, kombinacja, sieć, relacje, interakcje, łączność, współpraca"
-
-#~ msgid ""
-#~ "content, picture, photo, illustration, media, visual, article, story, "
-#~ "combination, trendy, pattern, design"
-#~ msgstr ""
-#~ "treść, obraz, zdjęcie, ilustracja, media, wizualizacja, artykuł, "
-#~ "historia, kombinacja, trendy, wzór, projekt"
-
-#~ msgid ""
-#~ "content, picture, photo, illustration, media, visual, article, story, "
-#~ "combination, trendy, pattern, design, shape, geometric, patterned"
-#~ msgstr ""
-#~ "treść, obraz, zdjęcie, ilustracja, media, wizualizacja, artykuł, "
-#~ "historia, kombinacja, trendy, wzór, projekt, kształt, geometryczny, "
-#~ "wzorzysty"
-
-#~ msgid ""
-#~ "content, picture, photo, illustration, media, visual, article, story, "
-#~ "combination, trendy, pattern, design, shape, geometric, patterned, "
-#~ "contrast"
-#~ msgstr ""
-#~ "treść, obraz, zdjęcie, ilustracja, media, wizualizacja, artykuł, "
-#~ "historia, kombinacja, trendy, wzór, projekt, kształt, geometryczny, "
-#~ "wzorzysty, kontrast"
-
-#~ msgid ""
-#~ "content, picture, photo, illustration, media, visual, article, story, "
-#~ "combination, trendy, pattern, design, shape, geometric, patterned, "
-#~ "contrast, collage, arrangement, gallery, creative, mosaic"
-#~ msgstr ""
-#~ "treść, obraz, zdjęcie, ilustracja, media, wizualizacja, artykuł, "
-#~ "historia, kombinacja, trendy, wzór, projekt, kształt, geometryczny, "
-#~ "wzorzysty, kontrast, kolaż, aranżacja, galeria, kreatywny, mozaika"
-
-#~ msgid ""
-#~ "content, picture, photo, illustration, media, visual, focus, in-depth, "
-#~ "analysis, more, contact, detailed, mockup, explore, insight"
-#~ msgstr ""
-#~ "treść, obraz, zdjęcie, ilustracja, media, wizualizacja, fokus, dogłębny, "
-#~ "analiza, więcej, kontakt, szczegółowy, makieta, odkryj, spostrzeżenia"
-
-#~ msgid ""
-#~ "description, containers, layouts, structures, multi-columns, modules, "
-#~ "boxes"
-#~ msgstr "opis, kontenery, układy, struktury, wiele kolumn, moduły, boxy"
-
-#~ msgid ""
-#~ "description, containers, layouts, structures, multi-columns, modules, "
-#~ "boxes, content, picture, photo, illustration, media, visual, article, "
-#~ "story, combination, showcase, announcement, reveal"
-#~ msgstr ""
-#~ "opis, kontenery, układy, struktury, wiele kolumn, moduły, boksy, treść, "
-#~ "obraz, zdjęcie, ilustracja, media, wizualizacja, artykuł, historia, "
-#~ "kombinacja, prezentacja, ogłoszenie, odsłona"
-
-#~ msgid ""
-#~ "description, containers, layouts, structures, multi-columns, modules, "
-#~ "boxes, content, picture, photo, illustration, media, visual, article, "
-#~ "story, combination, showcase, announcement, reveal, trendy, design, "
-#~ "shape, geometric, engage, call to action, cta, button"
-#~ msgstr ""
-#~ "opis, kontenery, układy, struktury, wiele kolumn, moduły, boksy, treść, "
-#~ "obraz, zdjęcie, ilustracja, media, wizualizacja, artykuł, historia, "
-#~ "kombinacja, prezentacja, ogłoszenie, odsłona, trendy, projekt, kształt, "
-#~ "geometryczny, zaangażowanie, wezwanie do działania, cta, przycisk"
-
-#~ msgid ""
-#~ "four sections, column, grid, division, split, segments, pictures, "
-#~ "illustration, media, photos, tiles, arrangement, gallery, images-grid, "
-#~ "mixed, collection, stacking, visual-grid, showcase, visuals, portfolio, "
-#~ "thumbnails, engage, call to action, cta, showcase"
-#~ msgstr ""
-#~ "cztery sekcje, kolumna, siatka, podział, rozdzielenie, segmenty, obrazy, "
-#~ "ilustracje, media, zdjęcia, kafelki, aranżacja, galeria, siatka obrazów, "
-#~ "miks, kolekcja, stosy, wizualna siatka, prezentacja, wizualizacja, "
-#~ "portfolio, miniatury, zaangażowanie, wezwanie do działania, cta, "
-#~ "prezentacja"
-
-#~ msgid ""
-#~ "gallery, carousel, pictures, photos, album, showcase, visuals, portfolio, "
-#~ "thumbnails, slideshow"
-#~ msgstr ""
-#~ "galeria, karuzela, obrazy, zdjęcia, album, prezentacja, wizualizacja, "
-#~ "portfolio, miniatury, pokaz slajdów"
-
-#~ msgid ""
-#~ "gallery, carousel, slider, slideshow, picture, photo, image-slider, "
-#~ "rotating, swipe, transition, media-carousel, movement"
-#~ msgstr ""
-#~ "galeria, karuzela, suwak, pokaz slajdów, obraz, zdjęcie, suwak obrazów, "
-#~ "obracanie, przesuwanie, przejście, karuzela mediów, ruch"
-
-#~ msgid ""
-#~ "gallery, carousel, slider, slideshow, picture, photo, image-slider, "
-#~ "rotating, swipe, transition, media-carousel, movement, cta, engagement, "
-#~ "call to action"
-#~ msgstr ""
-#~ "galeria, karuzela, suwak, pokaz slajdów, obraz, zdjęcie, suwak obrazów, "
-#~ "obracanie, przesuwanie, przejście, karuzela mediów, ruch, cta, "
-#~ "zaangażowanie, wezwanie do działania"
-
-#~ msgid ""
-#~ "graph, table, diagram, pie, plot, bar, metrics, figures, data-"
-#~ "visualization, statistics, stats, analytics, infographic, skills, report"
-#~ msgstr ""
-#~ "graf, tabela, diagram, wykres kołowy, wykres liniowy, wykres słupkowy, "
-#~ "wskaźniki, wizualizacja danych, statystyki, analityka, infografika, "
-#~ "umiejętności, raport"
-
-#~ msgid ""
-#~ "grid, gallery, pictures, photos, album, showcase, visuals, portfolio, "
-#~ "mosaic, collage, arrangement, collection, visual-grid"
-#~ msgstr ""
-#~ "siatka, galeria, obrazy, zdjęcia, album, prezentacja, wizualizacja, "
-#~ "portfolio, mozaika, kolaż, aranżacja, kolekcja, wizualna siatka"
-
-#~ msgid ""
-#~ "grid, gallery, pictures, photos, media, text, content, album, showcase, "
-#~ "visuals, portfolio, mosaic, collage, arrangement, collection, visual-"
-#~ "grid, split, alignment"
-#~ msgstr ""
-#~ "siatka, galeria, obrazy, zdjęcia, media, tekst, treść, album, "
-#~ "prezentacja, wizualizacja, portfolio, mozaika, kolaż, aranżacja, "
-#~ "kolekcja, wizualna siatka, podział, wyrównanie"
-
-#~ msgid ""
-#~ "header, introduction, home, content, introduction, overview, spotlight, "
-#~ "presentation, welcome, context, description, primary, highlight, lead"
-#~ msgstr ""
-#~ "nagłówek, wstęp, strona główna, treść, wprowadzenie, przegląd, spotlight, "
-#~ "prezentacja, powitanie, kontekst, opis, podstawowy, podkreślenie, lead"
-
-#~ msgid ""
-#~ "heading, h1, headline, header, main, top, caption, introductory, "
-#~ "principal, key"
-#~ msgstr ""
-#~ "nagłówek, h1, header, main, góra, tytuł, wprowadzenie, podstawowy, klucz"
-
-#~ msgid ""
-#~ "headline, header, content, picture, photo, illustration, media, visual, "
-#~ "article, combination, trendy, pattern, design, bold, impactful, vibrant, "
-#~ "standout"
-#~ msgstr ""
-#~ "nagłówek, header, treść, obraz, zdjęcie, ilustracja, media, wizualny, "
-#~ "artykuł, kombinacja, trendy, wzór, projekt, pogrubiony, wpływowy, barwny, "
-#~ "wyjątkowy"
-
-#~ msgid ""
-#~ "headline, header, content, picture, photo, illustration, media, visual, "
-#~ "combination"
-#~ msgstr ""
-#~ "nagłówek, header, treść, obraz, zdjęcie, ilustracja, media, wizualizacja, "
-#~ "kombinacja"
-
-#~ msgid ""
-#~ "hero, animation, animated, cards, float, stacked, promo, categories, "
-#~ "ecommerce, shop"
-#~ msgstr ""
-#~ "bohater, animacja, animowane, karty, pływające, stos, promocje, "
-#~ "kategorie, ecommerce, sklep"
-
-#~ msgid ""
-#~ "hero, categories, ecommerce, shop, illustration, buy, photos, shop, "
-#~ "product, grid, pictures"
-#~ msgstr ""
-#~ "bohater, kategorie, e-commerce, sklep, ilustracja, kup, zdjęcia, sklep, "
-#~ "produkt, siatka, zdjęcia"
-
-#~ msgid ""
-#~ "hero, jumbotron, headline, header, branding, intro, home, showcase, "
-#~ "spotlight, lead, welcome, announcement, splash, top, main"
-#~ msgstr ""
-#~ "hero, jumbotron, nagłówek, header, branding, intro, strona główna, "
-#~ "prezentacja, spotlight, lead, powitanie, ogłoszenie, splash, góra, main"
-
-#~ msgid ""
-#~ "hero, jumbotron, headline, header, branding, intro, home, showcase, "
-#~ "spotlight, main, landing, presentation, top, splash, parallax"
-#~ msgstr ""
-#~ "hero, jumbotron, nagłówek, header, branding, intro, strona główna, "
-#~ "prezentacja, spotlight, main, strona docelowa, prezentacja, góra, "
-#~ "rozbryzg, paralaksa"
-
-#~ msgid ""
-#~ "hero, jumbotron, headline, header, intro, home, content, description, "
-#~ "primary, highlight, lead"
-#~ msgstr ""
-#~ "hero, jumbotron, nagłówek, header, branding, intro, content, opis, "
-#~ "podstawowy, podkreślenie, lead"
-
-#~ msgid ""
-#~ "hero, jumbotron, headline, header, introduction, banner, call to action, "
-#~ "cta, button, highlight, showcase, spotlight, sober, trendy, design, "
-#~ "picture, photo, illustration, visual, description, containers, layouts, "
-#~ "product, buy"
-#~ msgstr ""
-#~ "bohater, jumbotron, nagłówek, intro, baner, wezwanie do działania, cta, "
-#~ "przycisk, wyróżnienie, prezentacja, reflektor, trzeźwy, modny, projekt, "
-#~ "obraz, zdjęcie, ilustracja, wizualizacja, opis, kontenery, układy, "
-#~ "produkt, kup"
-
-#~ msgid ""
-#~ "hero, jumbotron, headline, header, introduction, home, content, "
-#~ "introduction, overview, spotlight, presentation, welcome, context, "
-#~ "description, primary, highlight, lead"
-#~ msgstr ""
-#~ "hero, jumbotron, header, nagłówek, wstęp, strona główna, treść, "
-#~ "wprowadzenie, przegląd, spotlight, prezentacja, powitanie, kontekst, "
-#~ "opis, podstawowy, podkreślenie, lead"
-
-#~ msgid ""
-#~ "hero, jumbotron, headline, header, introduction, home, content, "
-#~ "introduction, overview, spotlight, presentation, welcome, context, "
-#~ "description, primary, highlight, lead, CTA, promote, promotion"
-#~ msgstr ""
-#~ "hero, jumbotron, header, nagłówek, wstęp, strona główna, treść, "
-#~ "wprowadzenie, przegląd, spotlight, prezentacja, powitanie, kontekst, "
-#~ "opis, podstawowy, podkreślenie, lead, cta, promowanie, promocja"
-
-#~ msgid ""
-#~ "hero, jumbotron, headline, header, introduction, home, content, "
-#~ "introduction, overview, spotlight, presentation, welcome, context, "
-#~ "description, primary, highlight, lead, discover, exploration, reveal"
-#~ msgstr ""
-#~ "hero, jumbotron, header, nagłówek, wstęp, strona główna, treść, "
-#~ "wprowadzenie, przegląd, spotlight, prezentacja, powitanie, kontekst, "
-#~ "opis, podstawowy, podkreślenie, lead, odkryj, eksploracja, odsłona"
-
-#~ msgid ""
-#~ "hero, jumbotron, headline, header, introduction, home, content, "
-#~ "introduction, overview, spotlight, presentation, welcome, context, "
-#~ "description, primary, highlight, lead, journey, skills, expertises, "
-#~ "experts, accomplishments, knowledge"
-#~ msgstr ""
-#~ "hero, jumbotron, header, nagłówek, wstęp, strona główna, treść, "
-#~ "wprowadzenie, przegląd, spotlight, prezentacja, powitanie, kontekst, "
-#~ "opis, podstawowy, podkreślenie, lead, podróż, umiejętności, ekspertyza, "
-#~ "eksperci, osiągnięcia, wiedza"
-
-#~ msgid ""
-#~ "hero, jumbotron, headline, header, introduction, home, content, picture, "
-#~ "photo, illustration, media, visual, article, combination, trendy, "
-#~ "pattern, design"
-#~ msgstr ""
-#~ "hero, jumbotron, nagłówek, header, wprowadzenie, strona główna, treść, "
-#~ "obraz, zdjęcie, ilustracja, media, wizualizacja, artykuł, historia, "
-#~ "kombinacja, trendy, wzór, projekt"
-
-#~ msgid ""
-#~ "hero, jumbotron, headline, header, introduction, home, content, picture, "
-#~ "photo, illustration, media, visual, article, combination, trendy, "
-#~ "pattern, design, centered"
-#~ msgstr ""
-#~ "hero, jumbotron, nagłówek, header, wprowadzenie, strona główna, treść, "
-#~ "obraz, zdjęcie, ilustracja, media, wizualny, artykuł, kombinacja, trendy, "
-#~ "wzór, projekt, scentralizowany"
-
-#~ msgid ""
-#~ "hero, jumbotron, headline, header, shop, cart, product, ecommerce, "
-#~ "picture, photo, illustration, media, visual, intro, home, content, "
-#~ "description, call to action, cta, minimalist, marketing"
-#~ msgstr ""
-#~ "bohater, jumbotron, nagłówek, sklep, koszyk, produkt, e-commerce, "
-#~ "zdjęcie, ilustracja, media, wizualizacja, intro, strona główna, treść, "
-#~ "opis, wezwanie do działania, cta, minimalistyczny, marketing"
-
-#~ msgid ""
-#~ "hero, jumbotron, headline, header, shop, cart, product, ecommerce, "
-#~ "picture, photo, illustration, media, visual, intro, home, content, "
-#~ "description, rounded, card, call to action, cta, minimalist, marketing"
-#~ msgstr ""
-#~ "bohater, jumbotron, nagłówek, sklep, koszyk, produkt, e-commerce, "
-#~ "zdjęcie, ilustracja, media, wizualizacja, intro, strona główna, treść, "
-#~ "opis, zaokrąglony, karta, wezwanie do działania, cta, minimalistyczny, "
-#~ "marketing"
-
-#~ msgid ""
-#~ "history, story, events, milestones, chronology, sequence, progression, "
-#~ "achievements"
-#~ msgstr ""
-#~ "historia, historia, wydarzenia, kamienie milowe, chronologia, sekwencja, "
-#~ "postęp, osiągnięcia"
-
-#~ msgid ""
-#~ "history, story, events, milestones, chronology, sequence, progression, "
-#~ "achievements, changelog, updates, announcements, recent, latest"
-#~ msgstr ""
-#~ "historia, historia, wydarzenia, kamienie milowe, chronologia, sekwencja, "
-#~ "postęp, osiągnięcia, dziennik zmian, aktualizacje, ogłoszenia, ostatnie, "
-#~ "niedawne"
-
-#~ msgid ""
-#~ "history, story, events, milestones, chronology, sequence, progression, "
-#~ "achievements, changelog, updates, announcements, recent, latest, picture, "
-#~ "photo, illustration, media, visual"
-#~ msgstr ""
-#~ "historia, wydarzenia, kamienie milowe, chronologia, sekwencja, postęp, "
-#~ "osiągnięcia, dziennik zmian, aktualizacje, ogłoszenia, ostatnie, "
-#~ "niedawne, obraz, zdjęcie, ilustracja, media, wizualne media"
-
-#~ msgid ""
-#~ "journey, exploration, travel, outdoor, excitement, quest, start, "
-#~ "onboarding, discovery, thrill"
-#~ msgstr ""
-#~ "podróż, eksploracja, podróże, outdoor, ekscytacja, wyprawa, start, "
-#~ "onboarding, odkrycie, dreszczyk emocji"
-
-#~ msgid ""
-#~ "masonry, grid, column, pictures, photos, album, showcase, visuals, "
-#~ "portfolio, mosaic, collage, arrangement, collection, visual-grid"
-#~ msgstr ""
-#~ "kafelki, siatka, kolumna, obrazy, zdjęcia, album, prezentacja, "
-#~ "wizualizacja, portfolio, mozaika, kolaż, aranżacja, kolekcja, wizualna "
-#~ "siatka"
-
-#~ msgid ""
-#~ "menu, pricing, shop, table, cart, product, cost, charges, fees, rates, "
-#~ "prices, expenses"
-#~ msgstr ""
-#~ "menu, cennik, sklep, stół, koszyk, produkt, koszt, obciążenia, opłaty, "
-#~ "stawki, ceny, wydatki"
-
-#~ msgid ""
-#~ "menu, pricing, shop, table, cart, product, cost, charges, fees, rates, "
-#~ "prices, expenses, columns"
-#~ msgstr ""
-#~ "menu, cennik, sklep, stół, koszyk, produkt, koszt, obciążenia, opłaty, "
-#~ "stawki, ceny, wydatki, kolumny"
-
-#~ msgid "navigation, index, outline, chapters, sections, overview, menu, tab"
-#~ msgstr ""
-#~ "nawigacja, indeks, zarys, rozdziały, sekcje, przegląd, menu, zakładka"
-
-#~ msgid ""
-#~ "organization, company, people, column, members, staffs, profiles, bios, "
-#~ "roles, personnel, crew"
-#~ msgstr ""
-#~ "organizacja, firma, ludzie, kolumna, członkowie, personel, profile, "
-#~ "biografie, role, załoga, kadry"
-
-#~ msgid ""
-#~ "organization, company, people, members, staffs, profiles, bios, roles, "
-#~ "personnel, crew, patterned"
-#~ msgstr ""
-#~ "organizacja, firma, ludzie, członkowie, personel, profile, biografie, "
-#~ "role, załoga, kadry, wzorzysty"
-
-#~ msgid ""
-#~ "organization, company, people, members, staffs, profiles, bios, roles, "
-#~ "personnel, crew, patterned, trendy"
-#~ msgstr ""
-#~ "organizacja, firma, ludzie, członkowie, personel, profile, biografie, "
-#~ "role, załoga, kadry, wzorzysty, trendy"
-
-#~ msgid ""
-#~ "organization, company, people, members, staffs, profiles, bios, roles, "
-#~ "personnel, crew, patterned, trendy, social"
-#~ msgstr ""
-#~ "organizacja, firma, ludzie, członkowie, personel, profile, biografie, "
-#~ "role, załoga, kadry, wzorzysty, trendy, społeczność"
-
-#~ msgid ""
-#~ "organization, structure, people, team, name, role, position, image, "
-#~ "portrait, photo, employees, shapes"
-#~ msgstr ""
-#~ "organizacja, struktura, ludzie, zespół, nazwa, rola, pozycja, obraz, "
-#~ "portret, zdjęcie, pracownicy, kształty"
-
-#~ msgid ""
-#~ "picture, photo, illustration, media, visual, start, launch, commencement, "
-#~ "initiation, opening, kick-off, kickoff, beginning, events, parallax"
-#~ msgstr ""
-#~ "obraz, zdjęcie, ilustracja, media, wizualizacja, start, początek, "
-#~ "rozpoczęcie, inicjacja, otwarcie, inauguracja, zapoczątkowanie, początek, "
-#~ "wydarzenia, paralaksa"
-
-#~ msgid ""
-#~ "pricing, promotion, price, feature-comparison, side-by-side, evaluation, "
-#~ "competitive, overview"
-#~ msgstr ""
-#~ "cennik, promocja, cena, porównanie funkcji, jedna po drugiej, ocena, "
-#~ "konkurencyjne, podgląd"
-
-#~ msgid ""
-#~ "process, progression, guide, workflow, sequence, instructions, stages, "
-#~ "procedure, roadmap"
-#~ msgstr ""
-#~ "proces, postęp, przewodnik, workflow, sekwencja, instrukcje, fazy, "
-#~ "procedura, plan działania"
-
-#~ msgid ""
-#~ "promotion, characteristic, quality, highlights, specs, advantages, "
-#~ "functionalities, exhibit, details, capabilities, attributes, promotion"
-#~ msgstr ""
-#~ "promocja, charakterystyka, jakość, wyróżnienie, specyfikacja, zalety, "
-#~ "funkcjonalności, eksponat, szczegóły, możliwości, atrybuty, promocja"
-
-#~ msgid ""
-#~ "promotion, characteristic, quality, highlights, specs, advantages, "
-#~ "functionalities, exhibit, details, capabilities, attributes, promotion, "
-#~ "headline, content, overview, spotlight"
-#~ msgstr ""
-#~ "promocja, charakterystyka, jakość, wyróżnienie, specyfikacja, zalety, "
-#~ "funkcjonalności, eksponat, szczegóły, możliwości, atrybuty, promocja, "
-#~ "nagłówek, treść, przegląd, wzmocnienie"
-
-#~ msgid ""
-#~ "promotion, characteristic, quality, highlights, specs, advantages, "
-#~ "functionalities, exhibit, details, capabilities, attributes, promotion, "
-#~ "presentation, demo, feature"
-#~ msgstr ""
-#~ "promocja, charakterystyka, jakość, wyróżnienie, specyfikacja, zalety, "
-#~ "funkcjonalności, eksponat, szczegóły, możliwości, atrybuty, promocja, "
-#~ "prezentacja, demo, funkcja"
-
-#~ msgid ""
-#~ "promotion, characteristic, quality, highlights, specs, advantages, "
-#~ "functionalities, features, exhibit, details, capabilities, attributes, "
-#~ "promotion, headline, content, overview, spotlight"
-#~ msgstr ""
-#~ "promocja, charakterystyka, jakość, wyróżnienie, specyfikacja, zalety, "
-#~ "funkcjonalności, funkcje, ekspozycja, szczegóły, możliwości, atrybuty, "
-#~ "promocja, nagłówek, treść, przegląd, wzmocnienie"
-
-#~ msgid ""
-#~ "questions, answers, common answers, common questions, faq, help, support, "
-#~ "information, knowledge, guide, troubleshooting, assistance, QA, terms of "
-#~ "services"
-#~ msgstr ""
-#~ "pytania, odpowiedzi, częste pytania, częste odpowiedzi, faq, pomoc, "
-#~ "wsparcie, informacje, wiedza, przewodnik, rozwiązywanie problemów, "
-#~ "asysta, QA, warunki korzystania z serwisu"
-
-#~ msgid ""
-#~ "questions, answers, common answers, common questions, faq, help, support, "
-#~ "information, knowledge, guide, troubleshooting, assistance, columns, QA"
-#~ msgstr ""
-#~ "pytania, odpowiedzi, częste pytania, częste odpowiedzi, faq, pomoc, "
-#~ "wsparcie, informacje, wiedza, przewodnik, rozwiązywanie problemów, "
-#~ "asysta, kolumny, QA"
-
-#~ msgid ""
-#~ "reveal, showcase, launch, presentation, announcement, content, picture, "
-#~ "photo, illustration, media, visual, article, combination"
-#~ msgstr ""
-#~ "odsłona, prezentacja, start, prezentowanie, ogłoszenie, treść, obraz, "
-#~ "zdjęcie, ilustracja, media, wizualizacja, artykuł, kombinacja"
-
-#~ msgid ""
-#~ "reveal, showcase, launch, presentation, announcement, content, picture, "
-#~ "photo, illustration, media, visual, combination"
-#~ msgstr ""
-#~ "odsłona, prezentacja, start, prezentowanie, ogłoszenie, treść, obraz, "
-#~ "zdjęcie, ilustracja, media, wizualizacja, kombinacja"
-
-#~ msgid ""
-#~ "scrolling, depth, effect, background, layer, visual, movement, parallax"
-#~ msgstr ""
-#~ "przewijanie, głębia, efekt, tło, warstwa, wizualizacja, ruch, paralaksa"
-
-#~ msgid ""
-#~ "services, icons, features, characteristic, specs, advantages, "
-#~ "functionalities, exhibit, details, capabilities, attributes, promotion, "
-#~ "overview, specifications"
-#~ msgstr ""
-#~ "usługi, ikony, funkcje, charakterystyka, specyfikacja, zalety, "
-#~ "funkcjonalności, przykład, szczegóły, możliwości, atrybuty, promocja, "
-#~ "przegląd"
-
-#~ msgid ""
-#~ "shop, cart, product, categories, ecommerce, e-commerce, cards, trendy, "
-#~ "column, layouts, picture, photo, illustration, media, visual"
-#~ msgstr ""
-#~ "sklep, koszyk, produkt, kategorie, e-commerce, karty, trendy, kolumna, "
-#~ "układy, zdjęcie, ilustracja, media, wizualne"
-
-#~ msgid ""
-#~ "shop, group, list, card, cart, products, inventory, catalog, merchandise, "
-#~ "goods"
-#~ msgstr ""
-#~ "zakupy, grupa, lista, karta, koszyk, produkty, zapasy, katalog, towary, "
-#~ "dobra"
-
-#~ msgid ""
-#~ "statistics, stats, KPI, metrics, dashboard, analytics, highlights, "
-#~ "figures, performance, achievements, benchmarks, milestones, indicators, "
-#~ "data, measurements, reports, trends, results"
-#~ msgstr ""
-#~ "statystyki, statystyka, KPI, wskaźnik, konsola, analityka, wyróżnienia, "
-#~ "figury, wydajność, osiągnięcia, benchmark, kamienie milowe, indykatory, "
-#~ "dane, pomiary, raporty, trendy, wyniki"
-
-#~ msgid ""
-#~ "statistics, stats, KPI, metrics, dashboard, analytics, highlights, "
-#~ "figures, performance, achievements, benchmarks, milestones, indicators, "
-#~ "data, measurements, reports, trends, results, analytics, summaries, "
-#~ "summary"
-#~ msgstr ""
-#~ "statystyki, statystyka, KPI, wskaźnik, konsola, analityka, wyróżnienia, "
-#~ "figury, wydajność, osiągnięcia, benchmark, kamienie milowe, indykatory, "
-#~ "dane, pomiary, raporty, trendy, wyniki, analityka, podsumowania, "
-#~ "podsumowanie"
-
-#~ msgid ""
-#~ "statistics, stats, KPI, metrics, dashboard, analytics, highlights, "
-#~ "figures, skills, achievements, benchmarks, milestones, indicators, data, "
-#~ "measurements, reports, trends, results"
-#~ msgstr ""
-#~ "statystyki, statystyka, KPI, wskaźnik, konsola, analityka, wyróżnienia, "
-#~ "figury, umiejętności, osiągnięcia, benchmark, kamienie milowe, "
-#~ "indykatory, dane, pomiary, raporty, trendy, wyniki"
-
-#~ msgid ""
-#~ "statistics, stats, KPI, metrics, dashboard, analytics, highlights, "
-#~ "figures, skills, achievements, benchmarks, milestones, indicators, data, "
-#~ "measurements, reports, trends, results, analytics, cta, call to action, "
-#~ "button"
-#~ msgstr ""
-#~ "statystyki, statystyka, KPI, wskaźnik, konsola, analityka, wyróżnienia, "
-#~ "figury, umiejętności, osiągnięcia, benchmark, kamienie milowe, "
-#~ "indykatory, dane, pomiary, raporty, trendy, wyniki, analityka, cta, "
-#~ "wezwanie do działania, przycisk"
-
-#~ msgid ""
-#~ "statistics, stats, KPI, metrics, dashboard, analytics, highlights, "
-#~ "figures, skills, achievements, benchmarks, milestones, indicators, data, "
-#~ "measurements, reports, trends, results, analytics, summaries, summary"
-#~ msgstr ""
-#~ "statystyki, statystyka, KPI, wskaźnik, konsola, analityka, wyróżnienia, "
-#~ "figury, umiejętności, osiągnięcia, benchmark, kamienie milowe, "
-#~ "indykatory, dane, pomiary, raporty, trendy, wyniki, analityka, "
-#~ "podsumowania, podsumowanie"
-
-#~ msgid ""
-#~ "statistics, stats, KPI, metrics, dashboard, analytics, highlights, "
-#~ "figures, skills, achievements, benchmarks, milestones, indicators, data, "
-#~ "measurements, reports, trends, results, analytics, summaries, summary, "
-#~ "large-figures, prominent, standout"
-#~ msgstr ""
-#~ "statystyki, statystyka, KPI, wskaźnik, konsola, analityka, wyróżnienia, "
-#~ "figury, umiejętności, osiągnięcia, benchmark, kamienie milowe, "
-#~ "indykatory, dane, pomiary, raporty, trendy, wyniki, analityka, "
-#~ "podsumowania, podsumowanie, duże liczby, wybitne, wyróżniające się"
-
-#~ msgid ""
-#~ "stores, button, engagement, appeal, mockup, text, content, picture, "
-#~ "photo, illustration, media, visual, article, story"
-#~ msgstr ""
-#~ "sklepy, przyciski, zaangażowanie, atrakcyjność, makieta, tekst, treść, "
-#~ "obraz, zdjęcie, ilustracja, media, wizualizacja, artykuł, historia"
-
-#~ msgid "• Free Shipping • Secure payment • Easy Return"
-#~ msgstr "• Bezpłatna wysyłka • Bezpieczna płatność • Łatwy zwrot"
-
-#~ msgid "⌙ Style"
-#~ msgstr "⌙ Styl"
+#~ "Zmiana motywu wymaga zamknięcia edytora. To zapisze wszystkie zmiany, czy "
+#~ "chcesz kontynuować? Pamiętaj że zmiana motywu zresetuje wszystkie kolory "
+#~ "własne."

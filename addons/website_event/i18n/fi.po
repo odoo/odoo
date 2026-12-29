@@ -22,9 +22,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-06-20 01:24+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"PO-Revision-Date: 2026-09-11 07:50+0000\n"
+"Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-master/"
 "website_event/fi/>\n"
 "Language: fi\n"
@@ -32,7 +32,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #. module: website_event
 #: model:ir.model.fields,field_description:website_event.field_website_visitor__event_registration_count
@@ -570,7 +570,7 @@ msgstr "Liiketoiminnan workshopit"
 #. odoo-javascript
 #: code:addons/website_event/static/src/website_builder/event_page_option.xml:0
 msgid "Calendar links"
-msgstr "Kalenterin linkit"
+msgstr "Kalenterilinkit"
 
 #. module: website_event
 #: model:ir.model.fields,field_description:website_event.field_event_event__can_publish
@@ -740,6 +740,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:website_event.field_website_event_menu__display_name
 #: model:ir.model.fields,field_description:website_event.field_website_menu__display_name
 #: model:ir.model.fields,field_description:website_event.field_website_snippet_filter__display_name
+#: model:ir.model.fields,field_description:website_event.field_website_track__display_name
 #: model:ir.model.fields,field_description:website_event.field_website_visitor__display_name
 msgid "Display Name"
 msgstr "Näyttönimi"
@@ -784,6 +785,11 @@ msgid "Drag blocks here to add them on all events"
 msgstr ""
 
 #. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.snippets
+msgid "Dynamic Carousel"
+msgstr ""
+
+#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_event_upcoming_snippet_card_preview_data
 msgid "Enhance your architectural business and improve professional skills."
 msgstr "Paranna arkkitehtitoimintaasi ja ammattitaitoa."
@@ -791,6 +797,7 @@ msgstr "Paranna arkkitehtitoimintaasi ja ammattitaitoa."
 #. module: website_event
 #: model:ir.model,name:website_event.model_event_event
 #: model:ir.model.fields,field_description:website_event.field_website_event_menu__event_id
+#: model:ir.model.fields,field_description:website_event.field_website_track__event_id
 #: model_terms:ir.ui.view,arch_db:website_event.snippets
 msgid "Event"
 msgstr "Tapahtuma"
@@ -849,7 +856,7 @@ msgstr "Tapahtuman ilmoittautumiset"
 #. module: website_event
 #: model:ir.model,name:website_event.model_event_slot
 msgid "Event Slot"
-msgstr ""
+msgstr "Tapahtuma-ajankohta"
 
 #. module: website_event
 #: model:ir.model.fields,field_description:website_event.field_event_event__subtitle
@@ -870,7 +877,7 @@ msgstr "Tapahtuman tunnisteen kategoria"
 
 #. module: website_event
 #. odoo-javascript
-#: code:addons/website_event/static/src/website_builder/dynamic_snippet_events_option.xml:0
+#: code:addons/website_event/static/src/website_builder/dynamic_snippet_events_shared_option.xml:0
 msgid "Event Tags"
 msgstr "Tapahtuman tunnisteet"
 
@@ -883,6 +890,17 @@ msgstr "Tapahtuman mallipohja"
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_full
 msgid "Event Title"
 msgstr "Tapahtuman otsikko"
+
+#. module: website_event
+#: model:ir.model.fields,field_description:website_event.field_website_visitor__visitor_event_count
+#: model_terms:ir.ui.view,arch_db:website_event.website_visitor_view_form
+msgid "Event Views"
+msgstr ""
+
+#. module: website_event
+#: model:ir.actions.act_window,name:website_event.website_event_visitor_event_action
+msgid "Event Views History"
+msgstr ""
 
 #. module: website_event
 #: model:mail.message.subtype,description:website_event.mt_event_published
@@ -915,12 +933,13 @@ msgstr ""
 #: code:addons/website_event/models/event_event.py:0
 #: code:addons/website_event/models/website.py:0
 #: code:addons/website_event/static/src/website_builder/dynamic_snippet_events_option.xml:0
-#: code:addons/website_event/static/src/website_builder/event_searchbar_option.xml:0
+#: model:ir.model.fields,field_description:website_event.field_website_visitor__event_ids
 #: model:ir.module.module,shortdesc:base.module_website_event
 #: model:ir.ui.menu,name:website_event.menu_event_pages
 #: model:website.menu,name:website_event.menu_events
 #: model_terms:ir.ui.view,arch_db:website_event.index_topbar
 #: model_terms:ir.ui.view,arch_db:website_event.snippets
+#: model_terms:ir.ui.view,arch_db:website_event.website_event_visitor_page_view_search
 msgid "Events"
 msgstr "Tapahtumat"
 
@@ -939,7 +958,7 @@ msgstr "Vanhentunut"
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_location
 msgid "Filter by Country"
-msgstr "Suodata maan mukaan"
+msgstr "Suodata maittain"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_time
@@ -954,7 +973,7 @@ msgstr "Suodata kategorian mukaan"
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_location
 msgid "Filter by country"
-msgstr "Suodata maan mukaan"
+msgstr "Suodata maittain"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_time
@@ -1084,6 +1103,7 @@ msgstr "Mitä kautta kuulit tästä tapahtumasta?"
 #: model:ir.model.fields,field_description:website_event.field_website_event_menu__id
 #: model:ir.model.fields,field_description:website_event.field_website_menu__id
 #: model:ir.model.fields,field_description:website_event.field_website_snippet_filter__id
+#: model:ir.model.fields,field_description:website_event.field_website_track__id
 #: model:ir.model.fields,field_description:website_event.field_website_visitor__id
 msgid "ID"
 msgstr "Tunnus"
@@ -1293,6 +1313,11 @@ msgid "No event matching your search criteria could be found."
 msgstr "Hakukriteerejäsi vastaavia tapahtumia ei löytynyt."
 
 #. module: website_event
+#: model_terms:ir.actions.act_window,help:website_event.website_event_visitor_event_action
+msgid "No event views yet for this visitor"
+msgstr ""
+
+#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.events_list
 msgid "No events scheduled yet"
 msgstr "Ei vielä suunniteltuja tapahtumia"
@@ -1464,6 +1489,146 @@ msgid ""
 "\n"
 "Create a great \"About us\" page by presenting your team efficiently.\n"
 msgstr ""
+"Tapahtumien, koulutusten ja webinaarien järjestäminen\n"
+"-------------------------------------\n"
+"\n"
+"### Aikatauluta, mainosta, myy, järjestä\n"
+"\n"
+"Järjestä, mainosta ja myy tapahtumia verkossa. Järjestitpä sitten kokouksia, "
+"konferensseja, koulutuksia tai webinaareja, Odoo tarjoaa sinulle kaikki "
+"tarvittavat ominaisuudet tapahtumiesi hallintaan.\n"
+"\n"
+"Luo mahtavia tapahtumasivuja\n"
+"--------------------------\n"
+"\n"
+"### Pääset eroon vanhoista WYSIWYG-editoreista\n"
+"\n"
+"Luo kauniita tapahtumasivuja raahaamalla ja pudottamalla hyvin suunniteltuja "
+"*'rakennuspalikoita'*. Julkaise tapahtumakuvia, esiintyjia, ohjelma jne.\n"
+"\n"
+"Odoon ainutlaatuinen *'suoramuokkaus'* -lähestymistapa tekee verkkosivujen "
+"luomisesta yllättävän helppoa. \"Haluatko esitellä esiintyjän? Muuttaa lipun "
+"hintaa? Päivittää bannerin? Mainostaa sponsoreita?\" klikkaat vain "
+"muuttaaksesi.\n"
+"\n"
+"Myy lippuja verkossa\n"
+"-------------------\n"
+"\n"
+"### Automatisoi rekisteröinti- ja maksuprosessi\n"
+"\n"
+"Myy rekisteröintejä tapahtumaasi monilipputoiminnolla. Tapahtumat voivat "
+"olla ilmaisia tai maksullisia. Osallistujat voivat maksaa määrityksesi "
+"mukaisesti verkossa luottokortilla tai laskulla.\n"
+"\n"
+"Tehosta myyntiäsi early bird -hinnoilla, jäsenille suunnatuilla "
+"erityisehdoilla tai useampien lippujen lisäpalveluilla.\n"
+"\n"
+"Siisti Google Analytics -integraatio\n"
+"------------------------------------\n"
+"\n"
+"### Hallitse myyntiputkeasi Google Analyticsin avulla\n"
+"\n"
+"Saat selkeän näkyvyyden myyntiputkestasi. Odoon Google Analytics "
+"-seurantatyökalut on määritetty oletuksena seuraamaan kaikenlaisia "
+"ostoskoriin, toimintakehotteisiin, jne. liittyviä tapahtumia.\n"
+"\n"
+"Koska Odoon markkinointityökalut (joukkopostitus, kampanjat, jne.) on myös "
+"yhdistetty Google Analyticsiin, saat kokonaiskuvan liiketoiminnastasi.\n"
+"\n"
+"Mainosta tapahtumia tehokkaasti\n"
+"--------------------------\n"
+"\n"
+"### Joukkopostitus ja sosiaalinen media\n"
+"\n"
+"Käytä segmentointia, sosiaalisten medioiden integraatiota sekä "
+"joukkopostitusominaisuuksia mainostaaksesi tapahtumiasi oikealle yleisölle. "
+"Määritä automaattiset sähköpostit osallistujille lähettääksesi heille viime "
+"hetken yksityiskohtia.\n"
+"\n"
+"Suunnittelijaystävälliset teemat\n"
+"------------------------\n"
+"\n"
+"### Suunnittelijat rakastavat Odoon käyttöä\n"
+"\n"
+"Teemat ovat mahtavia ja helppoja suunnitella. Et tarvitse koodaamista "
+"luodaksesi uusia sivuja, teemoja tai rakennuspalikoita. Käytämme selkeää "
+"HTML-rakennetta [bootstrap](http://getbootstrap.com/) ja CSS:aa. "
+"Modulaarisuutemme mahdollistaa teemojen helpon jakamisen.\n"
+"\n"
+"Rakennuspalikkojen ansiosta sivusto pysyy siistinä senkin jälkeen, kun "
+"loppukäyttäjät alkavat luomaan uutta sisältöä.\n"
+"\n"
+"Tuo näkyvyyttä tapahtumallesi\n"
+"----------------------------\n"
+"\n"
+"### Hakukoneoptimoinnin (SEO) työkalut kätesi ulottuvilla\n"
+"\n"
+"Hakukoneoptimoinnin työkalut ovat käyttövalmiita, eikä niitä tarvitse "
+"konfiguroida. Odoo ehdottaa avainsanoja Googlen eniten haettujen termien "
+"perusteella, Google Analytics seuraa ostoskorisi tapahtumia ja sivukartta "
+"luodaan automaattisesti.\n"
+"\n"
+"Luomme jopa automaattisesti strukturoitua sisältöä tapahtumiesi sekä "
+"tuotteidesi mainostamiseksi tehokkaasti Googlessa.\n"
+"\n"
+"Hyödynnä sosiaalista mediaa\n"
+"---------------------\n"
+"\n"
+"### Optimoi: mainoksista konversioihin\n"
+"\n"
+"Luo uusia laskeutumissivuja helposti Odoon suoramuokkaustoiminnolla. Lähetä "
+"eri markkinointikampanjoiden kävijät tapahtumien laskeutumissivuille "
+"konversioiden optimoimiseksi.\n"
+"\n"
+"Ja paljon muuta...\n"
+"----------------\n"
+"\n"
+"### Aikataulu\n"
+"\n"
+"-   Tapahtumakalenteri\n"
+"-   Julkaise aiheeseen liittyviä asiakirjoja\n"
+"-   Resurssien jakaminen\n"
+"-   Automaattiset hankinnat (catering...)\n"
+"-   Useita paikkoja ja järjestäjiä\n"
+"-   Mobiilikäyttöliittymä\n"
+"\n"
+"### Myy\n"
+"\n"
+"-   Online- tai offline-myynti\n"
+"-   Automatisoitu laskutus\n"
+"-   Peruutusehdot\n"
+"-   Jäsenten erityishinnastot\n"
+"-   Koontinäytöt ja raportointi\n"
+"\n"
+"### Järjestä\n"
+"\n"
+"-   Kehittynyt suunnittelu\n"
+"-   Tulosta kulkuluvat\n"
+"-   Automatisoi seurantasähköpostit\n"
+"-   Vähimmäis-/enimmäiskapasiteetit\n"
+"-   Hallitse luokkia ja resursseja\n"
+"-   Luo osallistujaryhmä\n"
+"-   Automatisoi tyytyväisyyskyselyt\n"
+"\n"
+"Täysin integroitu muiden sovellusten kanssa\n"
+"---------------------------------\n"
+"\n"
+"### Hanki satoja avoimen lähdekoodin sovelluksia ilmaiseksi\n"
+"\n"
+"\n"
+"### Verkkokauppa\n"
+"\n"
+"Mainosta tuotteita, myy verkossa, optimoi kävijöiden ostokokemukset.\n"
+"\n"
+"\n"
+"### Blogi\n"
+"\n"
+"Kirjoita uutisia, houkuttele uusia kävijöitä, rakenna asiakasuskollisuutta.\n"
+"\n"
+"\n"
+"### Tiimimme\n"
+"\n"
+"Luo loistava \"Tietoa meistä\" -sivu esittelemällä tiimisi tehokkaasti.\n"
 
 #. module: website_event
 #. odoo-javascript
@@ -1804,7 +1969,7 @@ msgstr ""
 
 #. module: website_event
 #. odoo-javascript
-#: code:addons/website_event/static/src/website_builder/dynamic_snippet_events_option.xml:0
+#: code:addons/website_event/static/src/website_builder/dynamic_snippet_events_shared_option.xml:0
 msgid "Show location"
 msgstr "Näytä sijainti"
 
@@ -1816,7 +1981,7 @@ msgstr "Näytä verkkosivulla"
 
 #. module: website_event
 #. odoo-javascript
-#: code:addons/website_event/static/src/website_builder/dynamic_snippet_events_option.xml:0
+#: code:addons/website_event/static/src/website_builder/dynamic_snippet_events_shared_option.xml:0
 msgid "Show time"
 msgstr "Alkamisaika"
 
@@ -1955,6 +2120,11 @@ msgid "Top Bar Filter"
 msgstr "Yläpalkin suodatin"
 
 #. module: website_event
+#: model:ir.model.fields,help:website_event.field_website_visitor__visitor_event_count
+msgid "Total number of views on events"
+msgstr ""
+
+#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_event_view_form
 msgid "Unschedule"
 msgstr ""
@@ -2037,9 +2207,19 @@ msgid "Visible on current website"
 msgstr "Näkyy nykysellä verkkosivulla"
 
 #. module: website_event
+#: model:ir.model,name:website_event.model_website_track
+msgid "Visited Page"
+msgstr ""
+
+#. module: website_event
 #: model:ir.model.fields,field_description:website_event.field_event_registration__visitor_id
 msgid "Visitor"
 msgstr "Vierailija"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.website_event_visitor_page_view_tree
+msgid "Visitor Event Views History"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.events_list

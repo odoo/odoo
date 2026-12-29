@@ -1,19 +1,14 @@
 import { usePlugin } from "@odoo/owl";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
+import { selectElements } from "@html_editor/utils/dom_traversal";
 import { BootstrapInstance } from "@web/core/utils/bootstrap_plugin";
 import { registry } from "@web/core/registry";
 import { patch } from "@web/core/utils/patch";
 
-/**
- * @typedef { Object } PopupVisibilityShared
- * @property { PopupVisibilityPlugin['onTargetHide'] } onTargetHide
- * @property { PopupVisibilityPlugin['onTargetShow'] } onTargetShow
- */
-
 export class PopupVisibilityPlugin extends Plugin {
     static id = "popupVisibilityPlugin";
     static dependencies = ["visibility", "domObserver", "domReferenceMap"];
-    static shared = ["onTargetShow", "onTargetHide"];
+    static shared = shared(["onTargetShow", "onTargetHide"]);
 
     /** @type {import("plugins").WebsiteResources} */
     resources = {
@@ -42,6 +37,13 @@ export class PopupVisibilityPlugin extends Plugin {
                 }
             }
             return value;
+        },
+        on_cloned_handlers: ({ cloneEl }) => {
+            // The clone of an open popup is displayed but has no Bootstrap
+            // instance backing it: create one in the shown state.
+            if (cloneEl.matches(".s_popup") && cloneEl.querySelector(".modal.show")) {
+                this.onTargetShow(cloneEl);
+            }
         },
     };
 
@@ -108,16 +110,28 @@ export class PopupVisibilityPlugin extends Plugin {
         }
     }
 
-    cleanForSave(rootEl) {
+    cleanForSave(rootEl, { saveSnippet } = {}) {
         // Hide the popups manually, as we cannot rely on the `onTargetHide`
         // flow since the cleaned popup is a clone and is not in the DOM.
         for (const modalEl of rootEl.querySelectorAll(".s_popup .modal.show")) {
+            if (saveSnippet && rootEl === modalEl.closest(".s_popup")) {
+                continue;
+            }
             modalEl.parentElement.dataset.invisible = "1";
             // Do not call `.hide()`, because it is queued (parts of its effects
             // happens asynchronously and delayed).
             modalEl.classList.remove("show");
             this.bootstrap.getOrCreateInstance(this.window.Modal, modalEl)._hideModal();
         }
+
+        // Delete all empty popups upon save
+        for (const popupEl of selectElements(rootEl, ".s_popup")) {
+            const isPopupEmpty = !popupEl.querySelector(".oe_structure > *:not(.s_popup_close)");
+            if (isPopupEmpty) {
+                popupEl.remove();
+            }
+        }
+
         return rootEl;
     }
 

@@ -28,7 +28,7 @@ class AccountAutomaticEntryWizard(models.TransientModel):
     total_amount = fields.Monetary(compute='_compute_total_amount', store=True, readonly=False, currency_field='company_currency_id', help="Total amount impacted by the automatic entry.")
     journal_id = fields.Many2one('account.journal', required=True, readonly=False, string="Journal",
         check_company=True,
-        domain="[('type', '=', 'general')]",
+        ui_domain="[('type', '=', 'general')]",
         compute="_compute_journal_id",
         inverse="_inverse_journal_id",
         help="Journal where to create the entry.")
@@ -37,13 +37,13 @@ class AccountAutomaticEntryWizard(models.TransientModel):
     account_type = fields.Selection([('income', 'Revenue'), ('expense', 'Expense')], compute='_compute_account_type', store=True)
     expense_accrual_account = fields.Many2one('account.account', readonly=False,
         check_company=True,
-        domain="[('account_type', 'not in', ('asset_receivable', 'liability_payable', 'off_balance'))]",
+        ui_domain="[('account_type', 'not in', ('asset_receivable', 'liability_payable', 'off_balance'))]",
         compute="_compute_expense_accrual_account",
         inverse="_inverse_expense_accrual_account",
     )
     revenue_accrual_account = fields.Many2one('account.account', readonly=False,
         check_company=True,
-        domain="[('account_type', 'not in', ('asset_receivable', 'liability_payable', 'off_balance'))]",
+        ui_domain="[('account_type', 'not in', ('asset_receivable', 'liability_payable', 'off_balance'))]",
         compute="_compute_revenue_accrual_account",
         inverse="_inverse_revenue_accrual_account",
     )
@@ -112,9 +112,13 @@ class AccountAutomaticEntryWizard(models.TransientModel):
             record.lock_date_message = False
             if record.action == 'change_period':
                 for aml in record.move_line_ids:
-                    lock_date_message = aml.move_id._get_lock_date_message(aml.date, False)
-                    if lock_date_message:
-                        record.lock_date_message = lock_date_message
+                    if lock_dates := aml.move_id._get_violated_lock_dates(aml.date, False):
+                        record.lock_date_message = _(
+                            "The date is being set prior to: %(lock_date_info)s. "
+                            "The Journal Entry will be accounted on %(invoice_date)s upon posting.",
+                            lock_date_info=self.env['res.company']._format_lock_dates(lock_dates),
+                            invoice_date=format_date(self.env, aml.move_id._get_accounting_date(aml.date, False, lock_dates=lock_dates)),
+                        )
                         break
 
     @api.depends('destination_account_id')
@@ -410,20 +414,20 @@ class AccountAutomaticEntryWizard(models.TransientModel):
         created_moves._post()
 
         destination_move = created_moves[0]
-        destination_move_offset = 0
         destination_messages = []
         accrual_move_messages = defaultdict(lambda: [])
-        accrual_move_offsets = defaultdict(int)
+
+        # Reconcile lines that are exact mirrors of each other: same name, same reconcilable account.
+        # _get_move_dict_vals_change_period names each line after its source move (e.g. "Cut-off inv/001"),
+        # so grouping by (name, account) naturally pairs each destination line with its reversal
+        lines_by_key = created_moves.line_ids.filtered(
+            lambda line: (line.account_id == accrual_account or line.account_id.reconcile) and not line.currency_id.is_zero(line.balance)
+        ).grouped(lambda line: (line.name, line.account_id, line.partner_id, line.currency_id, frozendict(line.analytic_distribution or {})))
+        self.env['account.move.line'].with_context(no_exchange_difference=True, no_cash_basis=True)._reconcile_plan(list(lines_by_key.values()))
+
         for move in self.move_line_ids.move_id:
             amount = sum((self.move_line_ids._origin & move.line_ids).mapped('balance'))
             accrual_move = created_moves[1:].filtered(lambda m: m.date == self._get_lock_safe_date(move.date))
-
-            if accrual_move.state == 'posted' and destination_move.state == 'posted':
-                destination_move_lines = destination_move.mapped('line_ids').filtered(lambda line: line.account_id == accrual_account)[destination_move_offset:destination_move_offset+2]
-                destination_move_offset += 2
-                accrual_move_lines = accrual_move.mapped('line_ids').filtered(lambda line: line.account_id == accrual_account)[accrual_move_offsets[accrual_move]:accrual_move_offsets[accrual_move]+2]
-                accrual_move_offsets[accrual_move] += 2
-                (accrual_move_lines + destination_move_lines).filtered(lambda line: not line.currency_id.is_zero(line.balance)).reconcile()
             body = Markup("%(title)s<ul><li>%(link1)s %(second)s</li><li>%(link2)s %(third)s</li></ul>") % {
                 'title': _("Adjusting Entries have been created for this invoice:"),
                 'link1': self._format_move_link(accrual_move),

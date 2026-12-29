@@ -18,19 +18,42 @@ class DiscussMessagingMenuController(WebclientController):
                     "discuss.channel",
                 )
             case "chat":
+                # sudo: discuss.channel.member - only the user's own members, for performance:
+                # the channels are then searched with their access rules.
+                pinned_channel_ids = self.env["discuss.channel.member"].sudo().search_fetch(
+                    [("is_self", "=", True), ("is_pinned", "=", True)],
+                ).channel_id.ids
                 return Domain(
                     [
                         ("channel_type", "in", ["chat", "group"]),
                         ("default_display_mode", "!=", "video_full_screen"),
-                        ("self_member_id.is_pinned", "=", True),
+                        ("id", "in", pinned_channel_ids),
                     ],
                 )
             case "channel":
-                channel_domain = Domain("self_member_id.is_pinned", "=", True)
+                # sudo: discuss.channel.member - only the user's own members, for performance:
+                # the channels are then searched with their access rules.
+                channel_ids = self.env["discuss.channel.member"].sudo().search_fetch(
+                    [("is_self", "=", True), ("is_pinned", "=", True)],
+                ).channel_id.ids
                 if self.env.user._is_internal():
-                    channel_domain |= Domain("message_needaction", "=", True)
-                return Domain("channel_type", "=", "channel") & channel_domain
+                    # sudo: mail.message - only the user's own unread notifications (needaction = True)
+                    groups = self.env["mail.message"].sudo()._read_group(
+                        [
+                            ("model", "=", "discuss.channel"),
+                            ("message_type", "!=", "user_notification"),
+                            ("needaction", "=", True),
+                        ],
+                        ["res_id"],
+                    )
+                    channel_ids += [res_id for [res_id] in groups]
+                return Domain("channel_type", "=", "channel") & Domain("id", "in", channel_ids)
             case "meeting":
+                # sudo: discuss.channel.member - only the user's own members, for performance:
+                # the channels are then searched with their access rules.
+                pinned_channel_ids = self.env["discuss.channel.member"].sudo().search_fetch(
+                    [("is_self", "=", True), ("is_pinned", "=", True)],
+                ).channel_id.ids
                 is_video_full_screen = Domain(
                     "default_display_mode",
                     "=",
@@ -38,7 +61,7 @@ class DiscussMessagingMenuController(WebclientController):
                 ) | Domain("parent_channel_id.default_display_mode", "=", "video_full_screen")
                 return (
                     Domain("channel_type", "=", "group")
-                    & Domain("self_member_id.is_pinned", "=", True)
+                    & Domain("id", "in", pinned_channel_ids)
                     & is_video_full_screen
                 )
             case _:
@@ -81,18 +104,28 @@ class DiscussMessagingMenuController(WebclientController):
         filter_id_by_tab_id = filter_id_by_tab_id_by_record_type.get("discuss.channel")
         if not filter_id_by_tab_id:
             return
-        important_domain = Domain(
-            "channel_member_ids",
-            "any",
+        # sudo: discuss.channel.member - only the user's own members, for performance: the
+        # channels are then searched with their access rules.
+        unread_channel_ids = self.env["discuss.channel.member"].sudo().search_fetch(
             [
-                ("is_pinned", "=", True),
                 ("is_self", "=", True),
+                ("is_pinned", "=", True),
                 ("is_unread", "=", True),
                 ("mute_until_dt", "=", False),
             ],
-        )
+        ).channel_id.ids
+        important_domain = Domain("id", "in", unread_channel_ids)
         if self.env.user._is_internal():
-            important_domain |= Domain("message_needaction", "=", True)
+            # sudo: mail.message - only the user's own unread notifications (needaction = True)
+            groups = self.env["mail.message"].sudo()._read_group(
+                [
+                    ("model", "=", "discuss.channel"),
+                    ("message_type", "!=", "user_notification"),
+                    ("needaction", "=", True),
+                ],
+                ["res_id"],
+            )
+            important_domain |= Domain("id", "in", [res_id for [res_id] in groups])
         important_channels = self.env["discuss.channel"].search_fetch(
             Domain("active", "=", True) & important_domain,
         )
@@ -105,28 +138,31 @@ class DiscussMessagingMenuController(WebclientController):
         store: Store,
         tab_id,
         limit,
-        filter_id=None,
+        filter_ids=None,
         exclude_ids=None,
         search_term=None,
+        draft_ids=None,
     ):
-        domain = self._get_menu_load_more_domain(tab_id, filter_id, exclude_ids)
+        domain = self._get_menu_load_more_domain(tab_id, filter_ids, exclude_ids)
         if search_term:
             domain &= Domain("name", "ilike", search_term)
-        # Favorites first, plus any tab specific priority.
+        # Favorites and drafts first, plus any tab specific priority.
         priority_domain = Domain("self_member_id.is_favorite", "=", True)
+        if draft_ids:
+            priority_domain |= Domain("id", "in", draft_ids)
         if priority_extra_domain := self._get_menu_tab_priority_domain(tab_id):
             priority_domain |= priority_extra_domain
         channels = self.env["discuss.channel"].search_fetch(
             domain & priority_domain,
             limit=limit,
-            order="last_interest_dt DESC, id DESC",
+            order="last_interest_dt DESC NULLS LAST, id DESC",
         )
         remaining = limit - len(channels)
         if remaining > 0:
             channels |= self.env["discuss.channel"].search_fetch(
                 domain & Domain("id", "not in", channels.ids),
                 limit=remaining,
-                order="last_interest_dt DESC, id DESC",
+                order="last_interest_dt DESC NULLS LAST, id DESC",
             )
         request.update_context(
             channels=self.env.context["channels"] | channels,
@@ -134,7 +170,7 @@ class DiscussMessagingMenuController(WebclientController):
             add_channels_last_needaction=True,
         )
         store.resolve_data_request(
-            lambda res: res.attr("is_fully_loaded", len(channels) < limit),
+            lambda res: res.many("channels", [], value=channels),
         )
 
     @store_handler("/mail/messaging_menu/get_most_popular_channels", audience="everyone")

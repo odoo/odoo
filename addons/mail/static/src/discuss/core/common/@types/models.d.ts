@@ -38,21 +38,22 @@ declare module "models" {
         "discuss.channel": StaticMailRecord<DiscussChannel, typeof DiscussChannelClass>;
         "discuss.channel.member": StaticMailRecord<ChannelMember, typeof ChannelMemberClass>;
         "discuss.voice.metadata": StaticMailRecord<VoiceMetadata, typeof VoiceMetadataClass>;
+        displayedChannels: DiscussChannel[];
         favoriteChannels: DiscussChannel[];
         fetchChannel: (channelId: number, param0: { with_last_message: boolean }) => Promise<void>;
         fetchChannelPromiseByChannelId: Map<number, Promise<DiscussChannel|void>>;
         getRecentChatPartnerIds: () => number[];
         has_hidden_channels: boolean|undefined;
+        invitation_email_token: string|undefined;
         is_welcome_page_displayed: boolean|undefined;
         isChannelTokenSecret: boolean|undefined;
         sortMembers: (m1: ChannelMember, m2: ChannelMember) => number;
-        startChat: (partnerIds: number[]) => Promise<void>;
-        updateBusSubscription: (() => unknown) & { cancel: () => void };
+        startChat: (partnerIds: number[]) => Promise<DiscussChannel>;
     }
     export interface Thread {
         channel: DiscussChannel;
         firstUnreadMessage: Message;
-        handleMarkAsRead: (newestPersistentMessage: Message, wasMarkedAsUnread: boolean) => Promise<undefined|unknown>;
+        handleMarkAsRead: (newestPersistentMessage: Message) => Promise<undefined|unknown>;
         isReadBySelf: (message: Message) => boolean;
         markAsReadRpc: (newestPersistentMessage: Message) => unknown;
         markingAsRead: boolean;

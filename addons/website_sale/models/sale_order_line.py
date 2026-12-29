@@ -2,6 +2,8 @@
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import float_is_zero
+from odoo.tools.image import image_data_uri
 
 
 class SaleOrderLine(models.Model):
@@ -18,21 +20,24 @@ class SaleOrderLine(models.Model):
 
     # === COMPUTE METHODS ===#
 
-    @api.depends("product_id.display_name")
+    @api.depends("name", "product_id.display_name")
     def _compute_name_short(self):
         """Compute a short name for this sale order line, to be used on the website where we don't
         have much space. To keep it short, instead of using the first line of the description,
         we take the product name without the internal reference.
         """
         for record in self:
-            record.name_short = record.product_id.with_context(
-                display_default_code=False
-            ).display_name
+            if record.product_id:
+                record.name_short = record.product_id.with_context(
+                    display_default_code=False
+                ).display_name
+            else:
+                record.name_short = record.name.splitlines()[0]
 
     # === BUSINESS METHODS ===#
 
     def get_description_following_lines(self):
-        return self.name.splitlines()[1:]
+        return self.name.splitlines()
 
     def _get_combination_name(self):
         return self.product_id.product_template_attribute_value_ids._get_combination_name()
@@ -52,14 +57,12 @@ class SaleOrderLine(models.Model):
         return super()._get_order_date()
 
     def _get_displayed_unit_price(self):
-        show_tax = self.order_id.website_id.show_line_subtotals_tax_selection
-        tax_display = "total_excluded" if show_tax == "tax_excluded" else "total_included"
-        is_combo = self.product_type == "combo"
-        unit_price = self._get_display_price_ignore_combo() if is_combo else self.price_unit
-
-        return self.tax_ids.compute_all(
-            unit_price, self.currency_id, 1, self.product_id, self.order_partner_id
-        )[tax_display]
+        # The displayed "unit" price is the price for a single unit of the product, before applying
+        # any discounts. The displayed "cart" price is the price for the SOL's quantity of the
+        # product, after applying any discounts. Both prices rely on the same computation, but we
+        # need to force the discount to 0, and the quantity to 1 in order to compute the "unit"
+        # price from the "cart" price.
+        return self._get_cart_display_price(discount=0.0, quantity=1.0)
 
     def _get_selected_combo_items(self):
         if self.product_id.type == "combo":
@@ -93,16 +96,35 @@ class SaleOrderLine(models.Model):
             and self.product_id._is_add_to_cart_allowed()
             and self._is_product_line()
             and not self.combo_item_id
+            and not self._is_custom_cart_line()
         )
 
-    def _get_cart_display_price(self):
+    def _get_cart_display_price(self, **kwargs):
+        """Return the price to display in the cart for this line, depending on the tax display mode.
+
+        :param kwargs: Additional parameters to pass to the tax computation methods. They should
+            match the kwargs of `account.tax._prepare_base_line_for_taxes_computation()`.
+        :return: The price to display in the cart for this line.
+        """
         self.ensure_one()
-        price_type = (
-            "price_subtotal"
-            if self.order_id.website_id.show_line_subtotals_tax_selection == "tax_excluded"
-            else "price_total"
+
+        AccountTax = self.env["account.tax"]
+        lines_with_price = self._get_lines_with_price()
+        base_lines = [
+            line._prepare_base_line_for_taxes_computation(**kwargs) for line in lines_with_price
+        ]
+        AccountTax._add_tax_details_in_base_lines(base_lines, self.company_id)
+        AccountTax._round_base_lines_tax_details(base_lines, self.company_id)
+        tax_totals = AccountTax._get_tax_totals_summary(
+            base_lines=base_lines,
+            currency=self.currency_id or self.company_id.currency_id,
+            company=self.company_id,
         )
-        return sum(self._get_lines_with_price().mapped(price_type))
+        return (
+            tax_totals["base_amount_currency"]
+            if self.order_id.website_id.tax_display == "tax_excluded"
+            else tax_totals["total_amount_currency"]
+        )
 
     def _check_validity(self):
         website = self.order_id.website_id
@@ -111,7 +133,7 @@ class SaleOrderLine(models.Model):
             and website.prevent_sale
             and website._prevent_product_sale(
                 self.product_template_id,
-                sum(self._get_lines_with_price().mapped("price_unit")) == 0,
+                self.currency_id.is_zero(sum(self._get_lines_with_price().mapped("price_unit"))),
             )
             # Only allow zero-price exemption for zero_price mode, not for category-based prevention
             and not (
@@ -126,16 +148,20 @@ class SaleOrderLine(models.Model):
                 )
             )
 
-    def _should_show_strikethrough_price(self):
+    def _should_show_strikethrough_price(self) -> bool:
         """Compute whether the strikethrough price should be shown.
 
         The strikethrough price should be shown if there is a discount on a sellable line for
         which a price unit is non-zero.
 
         :return: Whether the strikethrough price should be shown.
-        :rtype: bool
         """
-        return self.discount and self._is_sellable() and self._get_displayed_unit_price()
+        precision = self.env["decimal.precision"].precision_get("Product Unit")
+        return (
+            bool(self.discount)
+            and self._is_sellable()
+            and not float_is_zero(self._get_displayed_unit_price(), precision_digits=precision)
+        )
 
     def _is_sellable(self):
         """Check if a line is sellable or not, i.e the link is clickable in the cart or not.
@@ -145,7 +171,12 @@ class SaleOrderLine(models.Model):
         :return: Whether the line is sellable or not.
         :rtype: bool
         """
-        return self.product_id._is_published() and not self.is_delivery
+        return (
+            bool(self.product_id)
+            and self.product_id._is_published()
+            and not self._is_custom_cart_line()
+            and not self.is_delivery
+        )
 
     @api.depends("product_id")
     def _compute_is_donation(self):
@@ -171,18 +202,11 @@ class SaleOrderLine(models.Model):
         product in the cart.
         """
         self.ensure_one()
+        if not self.product_id.minimum_quantity:
+            return 0
+
         return self.order_id._get_remaining_minimum_qty(
             self.product_id, exclude_line=self, uom=self.product_uom_id
-        )
-
-    def _get_minimum_qty_reached_message(self):
-        """Return the message to display when the minimum quantity required to purchase the product
-        is not reached.
-        """
-        self.ensure_one()
-        return self.env._(
-            "The minimum quantity to purchase for this product is %(min_qty)s.",
-            min_qty=self.product_id.minimum_quantity,
         )
 
     def _get_max_line_qty(self):
@@ -260,3 +284,124 @@ class SaleOrderLine(models.Model):
     def _show_line_in_cart(self):
         self.ensure_one()
         return self._is_product_line() and not self.combo_item_id
+
+    def _is_invalid_line(self):
+        """Whether the line must be removed when verifying the cart content.
+
+        Only lines holding a product bought through the shop are dropped, once that product can
+        no longer be bought. Combo choices and the lines of custom flows (donations, event
+        tickets, appointments, rewards, ...) rely on products deliberately not sold on the shop.
+
+        :rtype: bool
+        """
+        self.ensure_one()
+        if (
+            not self.product_id
+            or not self._is_product_line()
+            or self.combo_item_id  # Checks are handled through the combo product line
+            or self._is_custom_cart_line()
+        ):
+            return False
+        return not self.product_id._is_add_to_cart_allowed()
+
+    def _is_custom_cart_line(self):
+        """Allow defining special lines that shouldn't be updated by standard checkout flows."""
+        if self.linked_line_id:
+            return self.linked_line_id._is_custom_cart_line()
+        return False
+
+    def _get_cart_line_data(self) -> dict:
+        product_sudo = self.product_id
+        cart_display_price = self._get_cart_display_price()
+
+        line_data = {
+            "id": self.id,
+            "name_short": self.name_short,
+            "header_name": self._get_line_header(),
+            "displayed_quantity": self._get_displayed_quantity(),
+            "displayed_unit_price": self._get_displayed_unit_price(),
+            "product_price": cart_display_price,
+            "base_unit_price": product_sudo.base_unit_price,
+            "product_uom_qty": self.product_uom_qty,
+            "max_quantity": self._get_max_line_qty(),
+            "min_quantity": self._get_minimum_line_quantity(),
+            "is_sellable": (is_sellable := self._is_sellable()),
+            "combination_name": self._get_combination_name(),
+            "should_show_strikethrough_price": self._should_show_strikethrough_price(),
+            "description_lines": list(self.get_description_following_lines()),
+            "alert_message": self._join_alert_messages(),
+            "alert_level": self._get_max_alert_level(),
+            # Additional details shown under the product name in the cart summary, e.g. the
+            # event slot. Other modules can append to this list.
+            "short_summary": [],
+        }
+
+        if not product_sudo:  # e.g. a line added from the backend with a description only
+            line_data["image_url"] = "/web/static/img/placeholder.png"
+            return line_data
+
+        line_data.update({
+            "product_id": product_sudo.id,
+            "website_url": product_sudo.website_url,
+            # Its `unique` URL, which the browser caches
+            "image_url": self.order_id.website_id.image_url(product_sudo, "image_128"),
+            "product_base_unit_price": product_sudo._get_base_unit_price(
+                cart_display_price / self.product_uom_qty
+            )
+            if self.product_uom_qty
+            else 0.0,
+            "base_unit_name": product_sudo.base_unit_name,
+        })
+
+        if not is_sellable and product_sudo.image_128:
+            # Unsellable products can't be accessed through `/web/image` by the customer.
+            line_data["image_uri"] = image_data_uri(product_sudo.image_128)
+
+        if self.product_id._has_multiple_uoms():
+            line_data["uom_name"] = self.product_uom_id.name
+
+        if self.product_type == "combo":
+            line_data["is_combo"] = True
+            line_data["combo_item_lines"] = [
+                combo_item_line._get_combo_item_line_data()
+                for combo_item_line in self.linked_line_ids.filtered("combo_item_id")
+            ]
+
+        return line_data
+
+    def _get_combo_item_line_data(self) -> dict:
+        line_data = {
+            "id": self.id,
+            "displayed_quantity": self._get_displayed_quantity(),
+            "name_short": self.name_short,
+            "description_lines": list(self.get_description_following_lines()),
+        }
+        # Only the sellable items link to their product page.
+        if self._is_sellable():
+            line_data["website_url"] = self.product_id.website_url
+
+        return line_data
+
+    def _get_order_history_line_data(self) -> dict:
+        history_line = {
+            "id": self.id,
+            "name_short": self.name_short,
+            "product_id": self.product_id.id,
+            "product_tmpl_id": self.product_id.product_tmpl_id.id,
+            # Its `unique` URL, which the browser caches
+            "image_url": self.order_id.website_id.image_url(self.product_id, "image_128"),
+            "combination_info_variant": self.product_id._get_combination_info_variant(),
+            "product_uom_qty": self.product_uom_qty,
+        }
+        if self.product_id._has_multiple_uoms():
+            history_line["uom_name"] = self.product_uom_id.name
+
+        if self.product_type == "combo":
+            history_line["is_combo"] = True
+            history_line["combo_item_lines"] = [
+                combo_item_line._get_combo_item_line_data()
+                for combo_item_line in self.linked_line_ids.filtered("combo_item_id")
+            ]
+            history_line["selected_combo_items"] = self._get_selected_combo_items()
+
+        return history_line

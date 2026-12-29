@@ -65,7 +65,7 @@ class AccountEdiXmlPint_Sg(models.AbstractModel):
         super()._ubl_add_customization_id_node(vals)
         vals['document_node']['cbc:CustomizationID']['_text'] = 'urn:peppol:pint:billing-1@sg-1'
 
-    def _export_invoice_constraints_new(self, invoice, vals):
+    def _export_invoice_constraints(self, invoice, vals):
         # EXTENDS account_edi_ubl_cii
         constraints = super()._export_invoice_constraints(invoice, vals)
 

@@ -4,9 +4,10 @@
             <BuilderRow label.translate="Colors">
                 <BuilderSlidingPanel
                     label.translate="Colors"
-                    extraClasses="'btn-secondary p-0 d-flex o-hb-theme-color-slider-btn'"
+                    extraClasses="'btn-secondary p-0 d-flex o_hb_theme_color_slider_btn o_forced_colors_preserve'"
                     darkBackground="true"
-                    openByDefault="!!this.colorPresetToShow">
+                    openByDefault="!!this.highlightThemeRow.colorPresetToShow()"
+                    onClose="() => this.closeThemeColorsPreviewDialog?.()">
                     <div class="d-flex w-100">
                         <t t-foreach="[1,2,3,4,5]" t-as="i" t-key="i">
                             <span class="flex-grow-1 o_preview_alpha_background"
@@ -14,6 +15,12 @@
                             </span>
                         </t>
                     </div>
+                    <t t-set-slot="sliding_panel_top_options">
+                        <button class="o_hb_btn btn btn-primary ms-auto oi oi-fw" t-on-click="this.toggleThemeColorsPreview"
+                            t-att-data-icon="this.isThemeColorsPreviewOpen() ? 'visibility_off' : 'visibility'"
+                            title="Colors preview" aria-label="Colors preview" type="button">
+                        </button>
+                    </t>
                     <t t-set-slot="content">
                         <BuilderContext preview="false">
                             <!-- TODO
@@ -25,7 +32,7 @@
                             </we-alert>-->
                             <BuilderOptionsSection>
                                 <BuilderRow>
-                                    <div class="d-flex flex-row gap-3 w-100 justify-content-between ps-2" style="height: 50px">
+                                    <div class="d-flex flex-row gap-3 w-100 justify-content-between ps-2 mt-1" style="height: 50px">
                                         <div class="d-flex flex-column h-100 justify-content-between min-w-0">
                                             <span class="fst-italic" data-text-truncate-tooltip="">Main</span>
                                             <div class="d-flex flex-row gap-1">
@@ -65,13 +72,13 @@
                                         </div>
                                         <div class="d-flex flex-column h-100">
                                             <div class="d-flex flex-column h-100 justify-content-center">
-                                                <BuilderSelect action="'changeColorPalette'" actionParam="'color-palettes-name'" dropdownContainerClass="'o-color-palette-dropdown'">
+                                                <BuilderSelect action="'changeColorPalette'" actionParam="'color-palettes-name'" dropdownContainerClass="'o_hb_color_palette_dropdown'">
                                                     <t t-set-slot="fixedButton">
-                                                        <i class="oi oi-filled fs-4" data-icon="palette"/>
+                                                        <i class="oi oi-filled fs-4" data-icon="palette" role="img" aria-label="Color Palette"/>
                                                     </t>
                                                     <t t-foreach="this.palettes" t-as="palette" t-key="palette.name">
                                                         <BuilderSelectItem actionValue="`'${palette.name}'`">
-                                                            <div class="o-color-palette-card d-flex flex-row border rounded overflow-hidden p-2 align-items-center"
+                                                            <div class="o_hb_color_palette_card o_forced_colors_preserve d-flex flex-row border rounded overflow-hidden p-2 align-items-center"
                                                                 t-attf-style="background-color: {{palette.backgroundColor}};">
                                                                 <span class="w-100 me-1" t-attf-style="color: {{palette.textColor}};">Text</span>
                                                                 <span class="w-100 h-100 rounded" t-attf-style="background-color: {{palette.swatchColors[0]}};"></span>
@@ -87,10 +94,12 @@
                             </BuilderOptionsSection>
                             <BuilderOptionsSection title.translate="Color Presets">
                                 <t t-foreach="this.state.presets" t-as="preset" t-key="preset.id">
-                                    <BuilderRow t-slot-scope="row" initialExpandAnim="this.colorPresetToShow === preset.id">
+                                    <BuilderRow t-slot-scope="row"
+                                        initialExpandAnim="this.highlightThemeRow.colorPresetToShow() === preset.id"
+                                        highlightId="`o_cc${preset.id}`">
                                         <div class="o_cc_preview_wrapper w-100" t-on-click="row.toggleCollapseContent">
                                             <div inert="" t-att-class="`o_cc${preset.id}`"
-                                                class="p-2 d-flex justify-content-between align-items-center ms-3">
+                                                class="o_preview_alpha_background o_cc_preview o_forced_colors_preserve p-2 d-flex justify-content-between align-items-center ms-3">
                                                 <h1 class="m-0 fs-4">
                                                     Title
                                                 </h1>
@@ -141,7 +150,8 @@
                                                     actionParam="`o-cc${preset.id}-link`"
                                                     enabledTabs="['solid', 'custom']"/>
                                             </BuilderRow>
-                                            <BuilderRow label.translate="Primary Buttons">
+                                            <BuilderRow label.translate="Primary Buttons"
+                                                highlightId="'btn-primary'">
                                                 <BuilderColorPicker
                                                     action="'customizeWebsiteColor'"
                                                     actionParam="`o-cc${preset.id}-btn-primary`"
@@ -153,7 +163,8 @@
                                                     enabledTabs="['solid', 'custom']"
                                                     tooltip.translate="Border Color"/>
                                             </BuilderRow>
-                                            <BuilderRow label.translate="Secondary Buttons">
+                                            <BuilderRow label.translate="Secondary Buttons"
+                                                highlightId="'btn-secondary'">
                                                 <BuilderColorPicker
                                                     action="'customizeWebsiteColor'"
                                                     actionParam="`o-cc${preset.id}-btn-secondary`"
@@ -197,7 +208,7 @@
                                     />
                                 </BuilderRow>
                                 <BuilderRow label.translate="Grays" fullRowToggler="true">
-                                    <div class="o_we_gray_preview d-flex w-100">
+                                    <div class="o_we_gray_preview o_forced_colors_preserve d-flex w-100">
                                         <t t-foreach="[0,1,2,3,4,5,6,7,8]" t-as="i" t-key="i">
                                             <t t-set="grayCode" t-value="(9 - i) * 100"/>
                                             <span t-att-title="this.getGrayTitle(grayCode)"
@@ -211,6 +222,7 @@
                                         <BuilderRow label.translate="Hue" level="1">
                                             <div class="o_we_slider_tint">
                                                 <BuilderRange action="'customizeGray'" actionParam="'gray-hue'"
+                                                    rangeClass="'o_forced_colors_preserve'"
                                                     min="0" max="359.9" step="0.1"
                                                 />
                                             </div>

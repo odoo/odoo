@@ -139,7 +139,7 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
             self.assertEqual(len(consolidated_invoice), 1)  # One consolidated invoice holds up to 100 lines
             # Get the XML File, and assert the amount of lines
             consolidated_invoice.action_generate_xml_file()
-            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file_id.raw.content)
+            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file.content)
             self.assertEqual(len(xml_tree.xpath("cac:InvoiceLine", namespaces=NS_MAP)), 1)  # Both orders are continuous, so they are merged in a single line.
             # Finally, assert a few nodes to make sure the file make sense (line amount, customer tin (general one), ...
             self._assert_node_values(xml_tree, "cac:InvoiceLine/cbc:LineExtensionAmount", '600.00')
@@ -164,12 +164,182 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
             consolidated_invoice = (first_order | third_order).consolidated_invoice_ids
             # Get the XML File, and assert the amount of lines
             consolidated_invoice.action_generate_xml_file()
-            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file_id.raw.content)
+            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file.content)
             # There is an invoiced order between both consolidated orders, so there is two lines
             self.assertEqual(len(xml_tree.xpath("cac:InvoiceLine", namespaces=NS_MAP)), 2)
             # Finally, ensure that the line values are correct.
             self._assert_node_values(xml_tree, "cac:InvoiceLine[1]/cbc:LineExtensionAmount", '100.00')
             self._assert_node_values(xml_tree, "cac:InvoiceLine[2]/cbc:LineExtensionAmount", '500.00')
+
+    @mute_logger('odoo.addons.point_of_sale.models.pos_order')
+    def test_consolidate_invoices_split_on_different_devices(self):
+        """ Two receipts taken on different devices are never reported on the same line, even when their order
+        sequence numbers follow each other: each device numbers its own receipts. """
+        with freeze_time("2025-01-01"):
+            with self.with_pos_session():
+                first_order = self._create_order({'pos_order_lines_ui_args': [(self.product_one, 1.0)]})
+                second_order = self._create_order({'pos_order_lines_ui_args': [(self.product_two, 1.0)]})
+                first_order.pos_reference = f'251-{self.config.id}-000001'
+                second_order.pos_reference = f'252-{self.config.id}-000002'
+
+            self.env['myinvois.consolidate.invoice.wizard'].create({
+                'date_from': '2025-01-01',
+                'date_to': '2025-01-31',
+                'consolidation_type': 'pos',
+            }).button_consolidate()
+
+            consolidated_invoice = (first_order | second_order).consolidated_invoice_ids
+            consolidated_invoice.action_generate_xml_file()
+            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file.content)
+            self.assertEqual(len(xml_tree.xpath("cac:InvoiceLine", namespaces=NS_MAP)), 2)
+            self._assert_node_values(xml_tree, "cac:InvoiceLine[1]/cbc:LineExtensionAmount", '100.00')
+            self._assert_node_values(xml_tree, "cac:InvoiceLine[2]/cbc:LineExtensionAmount", '500.00')
+
+    @mute_logger('odoo.addons.point_of_sale.models.pos_order')
+    def test_consolidate_invoices_split_on_interleaved_devices(self):
+        """ `sequence_number` counts for the whole config while each device numbers its own receipts, so a receipt
+        taken on another device in between gaps the two receipts around it: they are reported on two lines although
+        they do follow each other on their own device. We voluntarily accept these extra lines, `sequence_number`
+        being the only one of the two counters the server assigns itself. """
+        with freeze_time("2025-01-01"):
+            with self.with_pos_session():
+                first_order = self._create_order({'pos_order_lines_ui_args': [(self.product_one, 1.0)]})
+                second_order = self._create_order({'pos_order_lines_ui_args': [(self.product_two, 1.0)]})
+                third_order = self._create_order({'pos_order_lines_ui_args': [(self.product_one, 1.0)]})
+                # Receipts 1 and 2 of device 1, with the first receipt of device 2 rung up in between: their
+                # `sequence_number`, counted by the config, runs 1-2-3 over the three of them.
+                first_order.pos_reference = f'251-{self.config.id}-000001'
+                second_order.pos_reference = f'252-{self.config.id}-000001'
+                third_order.pos_reference = f'251-{self.config.id}-000002'
+
+            self.env['myinvois.consolidate.invoice.wizard'].create({
+                'date_from': '2025-01-01',
+                'date_to': '2025-01-31',
+                'consolidation_type': 'pos',
+            }).button_consolidate()
+
+            consolidated_invoice = (first_order | second_order | third_order).consolidated_invoice_ids
+            consolidated_invoice.action_generate_xml_file()
+            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file.content)
+            self.assertEqual(len(xml_tree.xpath("cac:InvoiceLine", namespaces=NS_MAP)), 3)
+            self._assert_node_values(xml_tree, "cac:InvoiceLine[1]/cac:Item/cbc:Name", first_order.name)
+            self._assert_node_values(xml_tree, "cac:InvoiceLine[2]/cac:Item/cbc:Name", second_order.name)
+            self._assert_node_values(xml_tree, "cac:InvoiceLine[3]/cac:Item/cbc:Name", third_order.name)
+
+    @mute_logger('odoo.addons.point_of_sale.models.pos_order')
+    def test_consolidate_invoices_split_on_receipt_number_gap(self):
+        """ An order can be recorded, and thus get its sequence number, later than its receipt was opened - it was
+        held while later customers were served - so following sequence numbers alone don't make two receipts
+        consecutive. """
+        with freeze_time("2025-01-01"):
+            with self.with_pos_session():
+                first_order = self._create_order({'pos_order_lines_ui_args': [(self.product_one, 1.0)]})
+                second_order = self._create_order({'pos_order_lines_ui_args': [(self.product_two, 1.0)]})
+                first_order.pos_reference = f'250-{self.config.id}-000001'
+                second_order.pos_reference = f'250-{self.config.id}-000003'
+
+            self.env['myinvois.consolidate.invoice.wizard'].create({
+                'date_from': '2025-01-01',
+                'date_to': '2025-01-31',
+                'consolidation_type': 'pos',
+            }).button_consolidate()
+
+            consolidated_invoice = (first_order | second_order).consolidated_invoice_ids
+            consolidated_invoice.action_generate_xml_file()
+            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file.content)
+            self.assertEqual(len(xml_tree.xpath("cac:InvoiceLine", namespaces=NS_MAP)), 2)
+            self._assert_node_values(xml_tree, "cac:InvoiceLine[1]/cac:Item/cbc:Name", first_order.name)
+            self._assert_node_values(xml_tree, "cac:InvoiceLine[2]/cac:Item/cbc:Name", second_order.name)
+
+    @mute_logger('odoo.addons.point_of_sale.models.pos_order')
+    def test_consolidate_invoices_keeps_continuous_orders_on_one_line(self):
+        """ Receipts that follow each other on both counters are reported as a single "first-last" range. """
+        with freeze_time("2025-01-01"):
+            with self.with_pos_session():
+                orders = self.env['pos.order']
+                for _ in range(3):
+                    orders |= self._create_order({'pos_order_lines_ui_args': [(self.product_one, 1.0)]})
+
+            self.env['myinvois.consolidate.invoice.wizard'].create({
+                'date_from': '2025-01-01',
+                'date_to': '2025-01-31',
+                'consolidation_type': 'pos',
+            }).button_consolidate()
+
+            consolidated_invoice = orders.consolidated_invoice_ids
+            consolidated_invoice.action_generate_xml_file()
+            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file.content)
+            self.assertEqual(len(xml_tree.xpath("cac:InvoiceLine", namespaces=NS_MAP)), 1)
+            self._assert_node_values(
+                xml_tree,
+                "cac:InvoiceLine[1]/cac:Item/cbc:Name",
+                f'{orders[0].name}-{orders[-1].name}',
+            )
+            self._assert_node_values(xml_tree, "cac:InvoiceLine[1]/cbc:LineExtensionAmount", '300.00')
+
+    @mute_logger('odoo.addons.point_of_sale.models.pos_order')
+    def test_linked_orders_are_listed_in_reporting_order(self):
+        """ The linked orders are listed in the order in which they are reported on the consolidated invoice,
+        instead of the reverse chronological order used by default for PoS orders. """
+        with freeze_time("2025-01-01"):
+            with self.with_pos_session():
+                first_order = self._create_order({'pos_order_lines_ui_args': [(self.product_one, 1.0)]})
+                second_order = self._create_order({'pos_order_lines_ui_args': [(self.product_two, 1.0)]})
+            self.env['myinvois.consolidate.invoice.wizard'].create({
+                'date_from': '2025-01-01',
+                'date_to': '2025-01-31',
+                'consolidation_type': 'pos',
+            }).button_consolidate()
+
+            action = first_order.consolidated_invoice_ids.action_view_linked_orders()
+            list_view = self.env.ref('l10n_my_edi_pos.view_pos_order_tree_consolidated')
+            self.assertEqual(action['views'][0], (list_view.id, 'list'))
+            self.assertIn(
+                'default_order="sequence_number asc"',
+                self.env['pos.order'].get_view(list_view.id, 'list')['arch'],
+            )
+            self.assertEqual(
+                self.env['pos.order'].search(action['domain'], order='sequence_number asc').ids,
+                (first_order | second_order).ids,
+            )
+
+    @mute_logger('odoo.addons.point_of_sale.models.pos_order')
+    def test_consolidate_invoices_split_refunds_from_sales(self):
+        """ Refund receipts are never merged into the line of the sales they follow, even when they are the very
+        next receipts: the sales would otherwise be hidden inside a total that nets them out. """
+        with freeze_time("2025-01-01"):
+            with self.with_pos_session():
+                first_order = self._create_order({'pos_order_lines_ui_args': [(self.product_one, 1.0)]})
+                second_order = self._create_order({'pos_order_lines_ui_args': [(self.product_two, 1.0)]})
+            with self.with_pos_session():
+                self._create_order({'pos_order_lines_ui_args': [
+                    {'product': self.product_one, 'quantity': -1.0, 'refunded_orderline_id': first_order.lines[0].id},
+                ]})
+                self._create_order({'pos_order_lines_ui_args': [
+                    {'product': self.product_two, 'quantity': -1.0, 'refunded_orderline_id': second_order.lines[0].id},
+                ]})
+            first_refund = first_order.lines.refund_orderline_ids.order_id
+            second_refund = second_order.lines.refund_orderline_ids.order_id
+
+            self.env['myinvois.consolidate.invoice.wizard'].create({
+                'date_from': '2025-01-01',
+                'date_to': '2025-01-31',
+                'consolidation_type': 'pos',
+            }).button_consolidate()
+
+            consolidated_invoice = first_order.consolidated_invoice_ids
+            consolidated_invoice.action_generate_xml_file()
+            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file.content)
+            # All four receipts follow each other, but the sales and the refunds are reported apart.
+            self.assertEqual(len(xml_tree.xpath("cac:InvoiceLine", namespaces=NS_MAP)), 2)
+            self._assert_node_values(
+                xml_tree, "cac:InvoiceLine[1]/cac:Item/cbc:Name", f'{first_order.name}-{second_order.name}',
+            )
+            self._assert_node_values(xml_tree, "cac:InvoiceLine[1]/cbc:LineExtensionAmount", '600.00')
+            self._assert_node_values(
+                xml_tree, "cac:InvoiceLine[2]/cac:Item/cbc:Name", f'{first_refund.name}-{second_refund.name}',
+            )
+            self._assert_node_values(xml_tree, "cac:InvoiceLine[2]/cbc:LineExtensionAmount", '-600.00')
 
     @mute_logger('odoo.addons.point_of_sale.models.pos_order')
     def test_consolidate_invoices_from_multiple_configs(self):
@@ -243,7 +413,7 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
             self.assertEqual(len(consolidated_invoice), 1)
 
             consolidated_invoice.action_generate_xml_file()
-            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file_id.raw.content)
+            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file.content)
             tax_inclusive_node = xml_tree.xpath("cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount", namespaces=NS_MAP)
             self.assertTrue(tax_inclusive_node, "TaxInclusiveAmount node is missing from the XML.")
             expected_total = tax_inclusive_node[0].text
@@ -260,7 +430,7 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
                 order = self._create_order({'pos_order_lines_ui_args': [(self.product_two, 1.0)], 'customer': self.invoicing_customer, 'is_invoiced': True})
 
             invoice = order.account_move
-            xml_tree = etree.fromstring(invoice._get_active_myinvois_document().myinvois_file_id.raw.content)
+            xml_tree = etree.fromstring(invoice._get_active_myinvois_document().myinvois_file.content)
             tax_inclusive_node = xml_tree.xpath("cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount", namespaces=NS_MAP)
             self.assertTrue(tax_inclusive_node, "TaxInclusiveAmount node is missing from the XML.")
             expected_total = tax_inclusive_node[0].text
@@ -463,7 +633,7 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
             self.assertEqual(len(consolidated_invoice), 1)  # One consolidated invoice holds up to 100 lines
             # Get the XML File, and assert the amount of lines
             consolidated_invoice.action_generate_xml_file()
-            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file_id.raw.content)
+            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file.content)
             self.assertEqual(len(xml_tree.xpath("cac:InvoiceLine", namespaces=NS_MAP)), 1)  # Both orders are continuous, so they are merged in a single line.
             # Finally, assert a few nodes to make sure the file make sense (line amount, customer tin (general one), ...
             self._assert_node_values(xml_tree, "cac:InvoiceLine/cbc:LineExtensionAmount", '1200.00')
@@ -492,7 +662,7 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
             self.assertEqual(len(consolidated_invoice), 1)  # One consolidated invoice holds up to 100 lines
             # Get the XML File, and assert the amount of lines
             consolidated_invoice.action_generate_xml_file()
-            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file_id.raw.content)
+            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file.content)
             self.assertEqual(len(xml_tree.xpath("cac:InvoiceLine", namespaces=NS_MAP)), 1)
             # product 1 price is 100 and we applied a 25% discount => subtotal should be 75, 25 of discount
             # product 2 price is 500 and we applied a 15% discount => subtotal should be 425, 75 of discount
@@ -521,7 +691,9 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
         """
         def _make_accounting_conso_invoice():
             self.init_invoice('out_invoice', taxes=self.company_data['default_tax_sale'], products=self.product_a, post=True, invoice_date=fields.Date.today())
-            myinvois_document_action = self.env['myinvois.consolidate.invoice.wizard'].create({
+            myinvois_document_action = self.env['myinvois.consolidate.invoice.wizard'].with_context(
+                journal_id=self.company_data['default_journal_sale'].id,
+            ).create({
                 'date_from': '2025-01-01',
                 'date_to': '2025-01-31',
                 'consolidation_type': 'invoice',
@@ -597,7 +769,7 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
             })
             wizard.button_consolidate()
             order.consolidated_invoice_ids.action_generate_xml_file()
-            root = etree.fromstring(order.consolidated_invoice_ids.myinvois_file_id.raw.content)
+            root = etree.fromstring(order.consolidated_invoice_ids.myinvois_file.content)
             with file_open('l10n_my_edi_pos/tests/expected_xmls/consolidated_invoice_tax_included.xml', 'rb') as f:
                 expected_xml = etree.fromstring(f.read())
             self.assertXmlTreeEqual(root, expected_xml)
@@ -624,7 +796,7 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
             })
             wizard.button_consolidate()
             order.consolidated_invoice_ids.action_generate_xml_file()
-            root = etree.fromstring(order.consolidated_invoice_ids.myinvois_file_id.raw.content)
+            root = etree.fromstring(order.consolidated_invoice_ids.myinvois_file.content)
             with file_open('l10n_my_edi_pos/tests/expected_xmls/consolidated_invoice_tax_included_with_discount.xml', 'rb') as f:
                 expected_xml = etree.fromstring(f.read())
             self.assertXmlTreeEqual(root, expected_xml)
@@ -661,11 +833,12 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
             wizard.button_consolidate()
             consolidated_invoice = self.env['myinvois.document'].search([])
             consolidated_invoice.action_generate_xml_file()
-            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file_id.raw.content)
-            self.assertEqual(len(xml_tree.xpath("cac:InvoiceLine", namespaces=NS_MAP)), 1)
-            # The refunded order and its refund has been excluded from the line.
-            self._assert_node_values(xml_tree, "cac:InvoiceLine/cbc:LineExtensionAmount", '500.00')
-            self._assert_node_values(xml_tree, "cac:InvoiceLine/cac:Price/cbc:PriceAmount", '500.0')
+            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file.content)
+            self.assertEqual(len(xml_tree.xpath("cac:InvoiceLine", namespaces=NS_MAP)), 2)
+            # Both sales are reported together, and the refund on a line of its own.
+            self._assert_node_values(xml_tree, "cac:InvoiceLine[1]/cbc:LineExtensionAmount", '600.00')
+            self._assert_node_values(xml_tree, "cac:InvoiceLine[1]/cac:Price/cbc:PriceAmount", '600.0')
+            self._assert_node_values(xml_tree, "cac:InvoiceLine[2]/cbc:LineExtensionAmount", '-100.00')
 
     @mute_logger('odoo.addons.point_of_sale.models.pos_order')
     def test_refund_order_partially(self):
@@ -695,10 +868,11 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
             wizard.button_consolidate()
             consolidated_invoice = self.env['myinvois.document'].search([])
             consolidated_invoice.action_generate_xml_file()
-            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file_id.raw.content)
-            self.assertEqual(len(xml_tree.xpath("cac:InvoiceLine", namespaces=NS_MAP)), 1)
-            # The refunded amount is removed from the line
-            self._assert_node_values(xml_tree, "cac:InvoiceLine/cbc:LineExtensionAmount", '600.00')
+            xml_tree = etree.fromstring(consolidated_invoice.myinvois_file.content)
+            self.assertEqual(len(xml_tree.xpath("cac:InvoiceLine", namespaces=NS_MAP)), 2)
+            # The refunded amount is reported on its own line instead of being deducted from the sales.
+            self._assert_node_values(xml_tree, "cac:InvoiceLine[1]/cbc:LineExtensionAmount", '700.00')
+            self._assert_node_values(xml_tree, "cac:InvoiceLine[2]/cbc:LineExtensionAmount", '-100.00')
 
     @mute_logger('odoo.addons.point_of_sale.models.pos_order', 'odoo.addons.point_of_sale.models.pos_session')
     def test_refund_constrains_consolidated_invoice(self):
@@ -853,7 +1027,7 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
 
             refund = self.env['account.move'].search([('move_type', '=', 'out_refund')], limit=1, order='id desc')
             self.assertEqual(refund.partner_id, self.invoicing_customer)  # We have the correct customer on the refund.
-            xml_tree = etree.fromstring(refund._get_active_myinvois_document().myinvois_file_id.raw.content)
+            xml_tree = etree.fromstring(refund._get_active_myinvois_document().myinvois_file.content)
             # But in the xml, we have the general public.
             self._assert_node_values(xml_tree, "cac:AccountingCustomerParty//cac:PartyIdentification/cbc:ID", 'EI00000000010')
 
@@ -907,7 +1081,7 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
             consolidated_invoice.myinvois_custom_form_reference = '123456789'
             # Get the XML File, and assert the amount of lines
             consolidated_invoice.action_generate_xml_file()
-            root = etree.fromstring(consolidated_invoice.myinvois_file_id.raw.content)
+            root = etree.fromstring(consolidated_invoice.myinvois_file.content)
             with file_open('l10n_my_edi_pos/tests/expected_xmls/consolidated_invoice.xml', 'rb') as f:
                 expected_xml = etree.fromstring(f.read())
             self.assertXmlTreeEqual(root, expected_xml)
@@ -978,7 +1152,7 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
                 })
 
             refund = self.env['account.move'].search([('move_type', '=', 'out_refund')], limit=1, order='id desc')
-            root = etree.fromstring(refund._get_active_myinvois_document().myinvois_file_id.raw.content)
+            root = etree.fromstring(refund._get_active_myinvois_document().myinvois_file.content)
             with file_open('l10n_my_edi_pos/tests/expected_xmls/consolidated_invoice_refund.xml', 'rb') as f:
                 expected_xml = etree.fromstring(f.read())
             self.assertXmlTreeEqual(root, expected_xml)
@@ -1051,7 +1225,7 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
             consolidated_invoice.name = "POS/2025-2026/000001"
             with patch(CONTACT_PROXY_METHOD, new=self._mock_successful_submission):
                 consolidated_invoice.action_submit_to_myinvois()
-            self.assertTrue(consolidated_invoice.myinvois_file_id)
+            self.assertTrue(consolidated_invoice.myinvois_file)
 
     #################
     # Patched methods

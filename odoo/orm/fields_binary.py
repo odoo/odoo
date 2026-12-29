@@ -3,7 +3,6 @@ from __future__ import annotations
 import base64
 import functools
 import typing
-import warnings
 from operator import attrgetter
 
 import psycopg2
@@ -13,7 +12,7 @@ from odoo.tools import SQL
 from odoo.tools.binary import EMPTY_BINARY, BinaryBytes, BinaryValue
 
 from .fields import Field
-from .utils import parse_field_expr
+from .utils import parse_field_expr, setup_warning
 
 if typing.TYPE_CHECKING:
     from .environments import Environment
@@ -24,7 +23,7 @@ if typing.TYPE_CHECKING:
 # Received data is returned as `memoryview`.
 
 
-class Binary(Field[BinaryValue]):
+class Binary(Field[BinaryValue, BinaryValue]):
     """Encapsulates a binary content (e.g. a file).
 
     :param bool attachment: whether the field should be stored as `ir_attachment`
@@ -68,7 +67,7 @@ class Binary(Field[BinaryValue]):
             return
         model.search([(self.name, '=', False)]).write({self.name: value})
 
-    def convert_to_column(self, value, record, values=None, validate=True):
+    def convert_to_column(self, value, record, values=None, validate=True) -> psycopg2.Binary | None:
         data = self.convert_to_cache(value, record, validate) or EMPTY_BINARY
         value = data.content
         if not value:
@@ -78,11 +77,11 @@ class Binary(Field[BinaryValue]):
         if validate and value[:1] == b'<':
             # Full mimetype detection
             if (data.mimetype.startswith('image/svg') and
-                    not record.env.is_system()):
+                    not (record.env.su or record.env.user._is_system())):
                 raise UserError(record.env._("Only admins can upload SVG files."))
         return psycopg2.Binary(value)
 
-    def convert_to_cache(self, value, records, validate=True) -> BinaryValue | None:
+    def convert_to_cache(self, value, records, validate=True):
         if not value:
             return None
         if isinstance(value, BinaryValue):
@@ -122,13 +121,16 @@ class Binary(Field[BinaryValue]):
             cache_value.size  # check if exists and raise if we have issues
         return super()._update_cache(records, cache_value, dirty)
 
+    def convert_to_export(self, value, record):
+        return value.to_base64()
+
     def convert_to_record(self, value, record):
         return value or EMPTY_BINARY
 
-    def convert_to_write(self, value, record):
+    def convert_to_write(self, value, record) -> BinaryValue | typing.Literal[False]:
         return self.convert_to_cache(value, record, validate=False) or False
 
-    def convert_to_read(self, value, record, use_display_name=True):
+    def convert_to_read(self, value, record, use_display_name=True) -> dict | typing.Literal[False]:
         if not value:
             return False
         value = self.convert_to_cache(value, record, validate=False)
@@ -162,7 +164,8 @@ class Binary(Field[BinaryValue]):
             return
         # create the attachments that store the values
         env = record_values[0][0].env
-        env['ir.attachment'].sudo().create([
+        record_values = [(record, value) for record, value in record_values if value]
+        atts = env['ir.attachment'].sudo().create([
             {
                 'res_model': self.model_name,
                 'res_field': self.name,
@@ -171,8 +174,9 @@ class Binary(Field[BinaryValue]):
                 'raw': value,
             }
             for record, value in record_values
-            if value
         ])
+        for (record, _value), att in zip(record_values, atts):
+            self._update_cache(record, BinaryValueAttachment(att))
 
     def write(self, records, value):
         if not self.attachment:
@@ -210,7 +214,7 @@ class Binary(Field[BinaryValue]):
                 # create the missing attachments
                 missing = (real_records - atts_records)
                 if missing:
-                    atts.create([{
+                    atts += atts.create([{
                             'res_model': record._name,
                             'res_field': self.name,
                             'res_id': record.id,
@@ -219,6 +223,9 @@ class Binary(Field[BinaryValue]):
                         }
                         for record in missing
                     ])
+                # cache the value as read from the attachments
+                for att in atts:
+                    self._update_cache(records.browse(att.res_id), BinaryValueAttachment(att))
             else:
                 atts.unlink()
 
@@ -294,22 +301,23 @@ class Image(Binary):
     max_height = 0
     verify_resolution = True
 
-    def setup(self, model):
-        super().setup(model)
-        if not self._setup_done and not model._abstract and not model._log_access:
-            warnings.warn(f"Image field {self} requires the model to have _log_access = True", stacklevel=1)
+    def _setup(self, model):
+        super()._setup(model)
+        if not model._abstract and not model._log_access:
+            setup_warning(self, "image requires the model to have _log_access = True")
 
     def create(self, record_values):
-        new_record_values = []
-        for record, value in record_values:
-            new_value = self._image_process(value, record.env)
-            new_record_values.append((record, new_value))
+        new_record_values = [
+            (record, self._image_process(value, record.env))
+            for record, value in record_values
+        ]
+        super().create(new_record_values)
+        if self.related:
             # when setting related image field, keep the unprocessed image in
             # cache to let the inverse method use the original image; the image
             # will be resized once the inverse has been applied
-            cache_value = self.convert_to_cache(value if self.related else new_value, record)
-            self._update_cache(record, cache_value)
-        super().create(new_record_values)
+            for record, value in record_values:
+                self._update_cache(record, self.convert_to_cache(value, record))
 
     def write(self, records, value):
         try:
@@ -325,13 +333,19 @@ class Image(Binary):
             raise
 
         super().write(records, new_value)
-        cache_value = self.convert_to_cache(value if self.related else new_value, records)
-        self._update_cache(records, cache_value, dirty=True)
+        if self.related:
+            # keep the unprocessed image in cache for the inverse, see create()
+            self._update_cache(records, self.convert_to_cache(value, records), dirty=True)
 
     def _inverse_related(self, records):
         super()._inverse_related(records)
         if not (self.max_width and self.max_height):
             return
+        if self.store and self.attachment:
+            # the attachments already hold the resized images
+            real_records = records.filtered('id')
+            real_records.invalidate_recordset([self.name], flush=False)
+            records -= real_records
         # the inverse has been applied with the original image; now we fix the
         # cache with the resized value
         for record in records:
@@ -437,6 +451,12 @@ class BinaryValueAttachment(BinaryValue):
     @property
     def checksum(self):
         return self.__checksum
+
+    @property
+    def attachment_id(self) -> int:
+        """ Id of the ``ir.attachment`` holding the contents. """
+        self._check_concurrent_modification()
+        return self.__attachment.id
 
     def open(self):
         self._check_concurrent_modification()

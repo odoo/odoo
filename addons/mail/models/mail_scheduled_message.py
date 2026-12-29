@@ -9,7 +9,6 @@ from markupsafe import Markup
 from odoo import _, api, fields, models, modules
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
-from odoo.tools.func import deprecated
 from odoo.tools.misc import clean_context
 
 from .mail_message import MAX_SEARCH_LIMIT, _find_allowed_doc_ids
@@ -34,6 +33,7 @@ class MailScheduledMessage(models.Model):
     """
     _name = 'mail.scheduled.message'
     _description = 'Scheduled Message'
+    _access_domain_heavy = True
 
     # content
     subject = fields.Char('Subject')
@@ -48,7 +48,9 @@ class MailScheduledMessage(models.Model):
         string='Comment Options')  # mainly used for view in specific comment modes
     # related document
     model = fields.Char('Related Document Model', required=True)
-    res_id = fields.Many2oneReference('Related Document Id', model_field='model', required=True)
+    res_id = fields.Many2oneReference('Related Document Id', model_field='model', required=True,
+        ondelete=lambda self, model: 'cascade' if self._is_mail_thread(model) else 'ignore',
+    )
     # origin
     author_id = fields.Many2one('res.partner', 'Author', required=True)
     # recipients
@@ -69,8 +71,11 @@ class MailScheduledMessage(models.Model):
 
     @api.constrains('model')
     def _check_model(self):
-        if not all(model in self.pool and issubclass(self.pool[model], self.pool['mail.thread']) for model in self.mapped("model")):
+        if not all(self._is_mail_thread(model) for msg in self if (model := self.env.get(msg.model)) is not None):
             raise ValidationError(_("A message cannot be scheduled on a model that does not have a mail thread."))
+
+    def _is_mail_thread(self, model):
+        return isinstance(model, model.env.registry['mail.thread'])
 
     @api.constrains('scheduled_date')
     def _check_scheduled_date(self):
@@ -129,7 +134,7 @@ class MailScheduledMessage(models.Model):
         records = self.with_context(active_test=False).search_fetch(
             domain, ['model', 'res_id'], order='id', limit=MAX_SEARCH_LIMIT)
         if len(records) == MAX_SEARCH_LIMIT:  # avoid out of memory
-            raise ValueError(self.env._("Cannot search, too many scheduled messages"))
+            raise UserError(self.env._("Cannot search, too many scheduled messages"))
         records = records.sudo(False)._filtered_access('read')
         # [('id', 'any!', query_with_ids)] is optimized in sec_domain
         return Domain('id', 'any!', records._as_query(ordered=False))
@@ -163,13 +168,13 @@ class MailScheduledMessage(models.Model):
             'target': 'new',
             'res_id': self.id,
             'context': {
-                'is_thread_composer': True,
+                'sync_attachments_to_thread_composer': True,
             }
         }
 
     def post_message(self):
         self.ensure_one()
-        if self.env.is_admin() or self.create_uid.id == self.env.uid:
+        if self.env.su or self.env.user._is_admin() or self.create_uid.id == self.env.uid:
             self._post_message()
         else:
             raise UserError(_("You are not allowed to send this scheduled message"))
@@ -187,24 +192,13 @@ class MailScheduledMessage(models.Model):
             instead of raising an error, and send a notification to the author about the failure.
             This is useful when scheduled messages are sent from the _post_messages_cron.
         """
-        notification_parameters_whitelist = self._notification_parameters_whitelist()
         auto_commit = not modules.module.current_test
         for scheduled_message in self:
             message_creator = scheduled_message.create_uid
+            record = scheduled_message.env[scheduled_message.model].browse(scheduled_message.res_id).with_user(message_creator)
             try:
                 scheduled_message.with_user(message_creator).check_access('write')
-                message = self.env[scheduled_message.model].browse(scheduled_message.res_id).with_context(
-                        clean_context(scheduled_message.send_context or {})
-                    ).with_user(message_creator).message_post(
-                    attachment_ids=list(scheduled_message.attachment_ids.ids),
-                    author_id=scheduled_message.author_id.id,
-                    subject=scheduled_message.subject,
-                    body=scheduled_message.body,
-                    partner_ids=list(scheduled_message.partner_ids.ids),
-                    partner_cc_ids=list(scheduled_message.partner_cc_ids.ids),
-                    subtype_xmlid='mail.mt_note' if scheduled_message.is_note else 'mail.mt_comment',
-                    **{k: v for k, v in json.loads(scheduled_message.notification_parameters or '{}').items() if k in notification_parameters_whitelist},
-                )
+                message = scheduled_message._post_message_send(record)
                 scheduled_message._message_created_hook(message)
                 if auto_commit:
                     self.env.cr.commit()
@@ -235,18 +229,24 @@ class MailScheduledMessage(models.Model):
                         self.env.cr.rollback()
         self.unlink()
 
+    def _post_message_send(self, record):
+        self.ensure_one()
+        return record.with_context(
+            clean_context(self.send_context or {})
+        ).message_post(
+            attachment_ids=list(self.attachment_ids.ids),
+            author_id=self.author_id.id,
+            subject=self.subject,
+            body=self.body,
+            partner_ids=list(self.partner_ids.ids),
+            partner_cc_ids=list(self.partner_cc_ids.ids),
+            subtype_xmlid='mail.mt_note' if self.is_note else 'mail.mt_comment',
+            **{k: v for k, v in json.loads(self.notification_parameters or '{}').items() if k in self._notification_parameters_whitelist()},
+        )
+
     # ------------------------------------------------------
     # Business Methods
     # ------------------------------------------------------
-
-    @api.model
-    @deprecated("Since 20.0, use check_access() directly")
-    def _check(self, values=None):
-        """ Restrict the access to a scheduled message.
-            Access is based on the record on which the scheduled message will be posted to.
-            :param values: dict with model and res_id on which to perform the check
-        """
-        self.check_access('write')
 
     @api.model
     def _notification_parameters_whitelist(self):

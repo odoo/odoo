@@ -207,7 +207,7 @@ class TestAccountJournalDashboard(TestAccountJournalDashboardCommon):
         self.assertEqual(format_amount(self.env, 55, company_currency), dashboard_data['sum_late'])
 
     @freeze_time("2026-07-15")
-    def test_sale_purchase_graph_monthly_paid_unpaid_values(self):
+    def test_sale_purchase_graph_monthly_total_values(self):
         sale_journal = self.company_data['default_journal_sale']
         purchase_journal = self.company_data['default_journal_purchase']
 
@@ -281,20 +281,20 @@ class TestAccountJournalDashboard(TestAccountJournalDashboardCommon):
             ('account_id', '=', self.company_data['default_account_payable'].id),
         ]).reconcile()
 
-        self.env['account.move'].flush_model(['amount_total_signed', 'amount_residual_signed'])
+        self.env['account.move'].flush_model(['amount_total', 'amount_total_signed'])
         graph_data = (sale_journal + purchase_journal)._get_sale_purchase_graph_data()
         sale_graph = graph_data[sale_journal.id][0]
         purchase_graph = graph_data[purchase_journal.id][0]
 
-        self.assertEqual(sale_graph['type'], 'monthly_paid_unpaid')
-        self.assertEqual(purchase_graph['type'], 'monthly_paid_unpaid')
+        self.assertEqual(sale_graph['type'], 'monthly_total')
+        self.assertEqual(purchase_graph['type'], 'monthly_total')
         self.assertNotIn('is_sample_data', sale_graph)
         self.assertNotIn('is_sample_data', purchase_graph)
 
-        self.assertEqual(sale_graph['paid_values'][-1], 25)
-        self.assertEqual(sale_graph['unpaid_values'][-1], 75)
-        self.assertEqual(purchase_graph['paid_values'][-1], 50)
-        self.assertEqual(purchase_graph['unpaid_values'][-1], 150)
+        self.assertEqual(sale_graph['key'], 'Total')
+        self.assertEqual(purchase_graph['key'], 'Total')
+        self.assertEqual(sale_graph['values'][-1], 100)
+        self.assertEqual(purchase_graph['values'][-1], 200)
 
     def test_disable_dashboard_graph_skips_sale_purchase_graph(self):
         sale_journal = self.company_data['default_journal_sale']
@@ -308,7 +308,7 @@ class TestAccountJournalDashboard(TestAccountJournalDashboardCommon):
         sale_journal._kanban_dashboard_graph()
 
         graph_data = json.loads(sale_journal.kanban_dashboard_graph)
-        self.assertEqual(graph_data[0]['type'], 'monthly_paid_unpaid')
+        self.assertEqual(graph_data[0]['type'], 'monthly_total')
 
     @freeze_time("2023-03-15")
     def test_purchase_journal_numbers_and_sums(self):
@@ -430,6 +430,20 @@ class TestAccountJournalDashboard(TestAccountJournalDashboardCommon):
 
         self.assertEqual(dashboard_data.get('misc_operations_balance', 0), None)
         self.assertEqual(dashboard_data.get('misc_class', ''), 'text-warning')
+
+    def test_current_statement_balance_allowed_companies(self):
+        branch = self.env['res.company'].create({'name': 'Branch', 'parent_id': self.env.company.id})
+        self.env.user.company_ids |= branch
+        bank_journal = self.company_data['default_journal_bank']
+        self.env['account.bank.statement.line'].create({
+            'journal_id': bank_journal.id,
+            'amount': 100,
+            'payment_ref': 'test',
+        })
+        self.env.flush_all()
+        branch_journal = bank_journal.with_context(allowed_company_ids=branch.ids)
+        self.assertEqual(branch_journal.current_statement_balance, 0)
+        self.assertEqual(branch_journal.with_company(self.env.company).current_statement_balance, 100)
 
     def test_to_check_posted(self):
         """We want to only have the information on posted moves"""
@@ -576,58 +590,102 @@ class TestAccountJournalDashboard(TestAccountJournalDashboardCommon):
             ],
         }])
 
-        profit_and_loss_action = self.env.ref('account_reports.action_account_report_pl')
-        partner_ledger_action = self.env.ref('account_reports.action_account_report_partner_ledger')
+        invoice_analysis_action = self.env.ref('account.action_account_invoice_report_all')
+        profit_and_loss_action = self.env.ref('account_reports.action_account_report_pl', raise_if_not_found=False)
+        aged_receivable_action = self.env.ref('account_reports.action_account_report_ar', raise_if_not_found=False)
+        aged_payable_action = self.env.ref('account_reports.action_account_report_ap', raise_if_not_found=False)
         cashflow_analysis_action = self.env.ref('account.action_account_cashflow_analysis')
         invoice_layout_action = self.env.ref('account.action_base_document_layout_configurator')
         kpis = self.env['account.journal'].get_account_dashboard_kpis()
         self.assertEqual(kpis, [{
-            'action_id': profit_and_loss_action.id,
-            'has_total': True,
-            'id': 'gross_margin',
-            'name': 'Gross Margin',
-            'value': '$\xa0-675.00',
-        }, {
-            'action_id': profit_and_loss_action.id,
-            'has_total': True,
-            'id': 'revenue',
-            'name': 'Revenue',
+            'action_id': invoice_analysis_action.id,
+            'id': 'invoices',
+            'name': 'Invoices',
             'value': '$\xa075.00',
         }, {
-            'action_id': profit_and_loss_action.id,
-            'has_total': True,
-            'id': 'net_margin',
-            'name': 'Net Margin',
-            'value': '$\xa0-675.00',
-        }, {
-            'action_id': profit_and_loss_action.id,
-            'has_total': True,
+            'action_id': profit_and_loss_action.id if profit_and_loss_action else False,
             'id': 'expenses',
             'name': 'Expenses',
             'value': '$\xa0750.00',
         }, {
-            'action_id': partner_ledger_action.id,
-            'has_total': False,
-            'id': 'unpaid',
-            'name': 'Unpaid',
-            'values': [
-                {'label': 'Customers', 'value': '$\xa075.00'},
-                {'label': 'Suppliers', 'value': '$\xa0750.00'},
-            ],
-        }, {
             'action_id': cashflow_analysis_action.id,
-            'has_total': False,
-            'id': 'cashflow',
-            'name': 'Cash Flow',
-            'values': [
-                {'label': 'Cash In', 'value': '$\xa010,000.00'},
-                {'label': 'Cash Out', 'value': '$\xa00.00'},
-            ],
+            'id': 'cash',
+            'name': 'Cash',
+            'value': '$\xa010,000.00',
+        }, {
+            'action_id': aged_receivable_action.id if aged_receivable_action else False,
+            'id': 'receivable',
+            'name': 'Receivable',
+            'value': '$\xa075.00',
+        }, {
+            'action_id': aged_payable_action.id if aged_payable_action else False,
+            'id': 'payable',
+            'name': 'Payable',
+            'value': '$\xa0750.00',
         }, {
             'action_id': invoice_layout_action.id,
-            'has_total': False,
             'id': 'invoice_layout',
             'image': '/web/static/img/mimetypes/document.svg',
             'is_invoice_layout_card': True,
-            'name': 'Invoice Layout',
+            'name': 'Setup Your Invoice Layout',
         }])
+
+    @freeze_time("2025-01-22")
+    def test_cashflow_kpi_liquidity_lines_only(self):
+        """ Test that counterpart lines on payable accounts (such as lines from a
+        bill and a partial vendor credit note reconciled on the same bank transaction)
+        are not included in the cashflow KPI calculation.
+        """
+        bank_journal = self.company_data['default_journal_bank']
+        payable_account = self.company_data['default_account_payable']
+
+        self.env['account.bank.statement.line'].create({
+            'journal_id': bank_journal.id,
+            'amount': -800.0,
+            'date': '2025-01-15',
+            'line_ids': [
+                Command.create({
+                    'name': 'Bank line',
+                    'account_id': bank_journal.default_account_id.id,
+                    'balance': -800.0,
+                }),
+                Command.create({
+                    'name': 'Bill counterpart',
+                    'account_id': payable_account.id,
+                    'balance': 1000.0,
+                }),
+                Command.create({
+                    'name': 'Credit note counterpart',
+                    'account_id': payable_account.id,
+                    'balance': -200.0,
+                }),
+            ],
+        })
+
+        kpi_amount = self.env['account.journal']._get_cashflow_kpi_amount()
+        self.assertEqual(kpi_amount, -800.0)
+
+    def test_to_check_purchase_journal(self):
+        """Vendor bills marked To Review must appear as positive on the dashboard, like To Pay and Late."""
+        journal = self.company_data['default_journal_purchase']
+        currency = journal.currency_id or self.env.company.currency_id
+        bill = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'journal_id': journal.id,
+            'partner_id': self.partner_a.id,
+            'invoice_date': '2026-01-01',
+            'invoice_line_ids': [
+                Command.create({
+                    'product_id': self.product_a.id,
+                    'quantity': 1,
+                    'price_unit': 800,
+                    'tax_ids': [],
+                }),
+            ],
+        })
+        bill.action_post()
+        bill.review_state = 'todo'
+
+        dashboard_data = journal._get_journal_dashboard_data_batched()[journal.id]
+        self.assertEqual(dashboard_data['number_to_check'], 1)
+        self.assertEqual(dashboard_data['to_check_balance'], currency.format(800))

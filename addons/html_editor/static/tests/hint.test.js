@@ -1,6 +1,6 @@
 import { expect, test } from "@odoo/hoot";
-import { animationFrame, tick } from "@odoo/hoot-mock";
-import { waitFor } from "@odoo/hoot-dom";
+import { advanceTime, animationFrame, tick } from "@odoo/hoot-mock";
+import { pointerDown, waitFor } from "@odoo/hoot-dom";
 import { setupEditor } from "./_helpers/editor";
 import { unformat } from "./_helpers/format";
 import {
@@ -97,9 +97,7 @@ test("should not display hint in paragraph with tab", async () => {
 });
 
 test("should display hint in paragraph with strong (bold)", async () => {
-    const { el } = await setupEditor(
-        `<p><strong data-oe-zws-empty-inline="">[]\u200B</strong></p>`
-    );
+    const { el } = await setupEditor(`<p><strong data-oe-zws-empty-inline="">[]</strong></p>`);
     // hint should be visible
     expect(getContent(el)).toBe(
         `<p o-we-hint-text='Type "/" for commands' class="o-we-hint"><strong data-oe-zws-empty-inline="">[]\u200B</strong></p>`
@@ -107,7 +105,7 @@ test("should display hint in paragraph with strong (bold)", async () => {
 });
 
 test("should display hint in paragraph with em (italic)", async () => {
-    const { el } = await setupEditor(`<p><em data-oe-zws-empty-inline="">[]\u200B</em></p>`);
+    const { el } = await setupEditor(`<p><em data-oe-zws-empty-inline="">[]</em></p>`);
     // hint should be visible
     expect(getContent(el)).toBe(
         `<p o-we-hint-text='Type "/" for commands' class="o-we-hint"><em data-oe-zws-empty-inline="">[]\u200B</em></p>`
@@ -115,7 +113,7 @@ test("should display hint in paragraph with em (italic)", async () => {
 });
 
 test("should display hint in paragraph with u (underline)", async () => {
-    const { el } = await setupEditor(`<p><u data-oe-zws-empty-inline="">[]\u200B</u></p>`);
+    const { el } = await setupEditor(`<p><u data-oe-zws-empty-inline="">[]</u></p>`);
     // hint should be visible
     expect(getContent(el)).toBe(
         `<p o-we-hint-text='Type "/" for commands' class="o-we-hint"><u data-oe-zws-empty-inline="">[]\u200B</u></p>`
@@ -123,7 +121,7 @@ test("should display hint in paragraph with u (underline)", async () => {
 });
 
 test("should display hint in paragraph with s (strikethrough)", async () => {
-    const { el } = await setupEditor(`<p><s data-oe-zws-empty-inline="">[]\u200B</s></p>`);
+    const { el } = await setupEditor(`<p><s data-oe-zws-empty-inline="">[]</s></p>`);
     // hint should be visible
     expect(getContent(el)).toBe(
         `<p o-we-hint-text='Type "/" for commands' class="o-we-hint"><s data-oe-zws-empty-inline="">[]\u200B</s></p>`
@@ -257,5 +255,37 @@ test("should debounce hint on selection change", async () => {
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(getContent(el)).toBe(
         `<p><br></p><p><br></p><p><br></p><p><br></p><p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]<br></p>`
+    );
+});
+
+test("should keep the hint of the selected block until the debounced update", async () => {
+    const { el, editor } = await setupEditor("<p></p>", {
+        config: { debounceHints: true, placeholder: "test" },
+    });
+    expect(getContent(el)).toBe(`<p o-we-hint-text="test" class="o-we-hint"></p>`);
+
+    editor.editable.focus();
+    setContent(el, "<p>[]</p>");
+    await tick();
+    // Removing it until the debounced update would make it blink.
+    expect(el.firstElementChild).toHaveClass("o-we-hint");
+
+    await advanceTime(30);
+    expect(getContent(el)).toBe(
+        `<p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]</p>`
+    );
+});
+
+test("hint is shown again when the focus comes back to the editable", async () => {
+    const { el, editor } = await setupEditor("<p>[]<br></p>", { props: { iframe: true } });
+    expect(getContent(el)).toBe(
+        `<p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]<br></p>`
+    );
+    await pointerDown(document.body);
+    editor.shared.hint.updateHints();
+    expect(getContent(el)).toBe("<p>[]<br></p>");
+    await pointerDown(el);
+    expect(getContent(el)).toBe(
+        `<p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]<br></p>`
     );
 });

@@ -1,9 +1,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+from datetime import timedelta
 
 from markupsafe import Markup
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 
 from odoo.addons.stock.models.stock_move import PROCUREMENT_PRIORITIES
 
@@ -25,7 +27,7 @@ class StockPickingBatch(models.Model):
         index=True, default=lambda self: self.env.company)
     picking_ids = fields.One2many(
         'stock.picking', 'batch_id', string='Transfers',
-        domain="[('id', 'in', allowed_picking_ids)]", check_company=True,
+        ui_domain="[('id', 'in', allowed_picking_ids)]", check_company=True,
         help='List of transfers associated to this batch')
     show_check_availability = fields.Boolean(
         compute='_compute_show_check_availability',
@@ -60,12 +62,13 @@ class StockPickingBatch(models.Model):
               - If manually set then scheduled date for all transfers in batch will automatically update to this date.
               - If not manually changed and transfers are added/removed/updated then this will be their earliest scheduled date
                 but this scheduled date will not be set for all transfers in batch.""")
+    end_date = fields.Datetime('End Date', compute='_compute_end_date', store=True)
     is_wave = fields.Boolean('This batch is a wave')
     show_lots_text = fields.Boolean(compute='_compute_show_lots_text')
     estimated_shipping_weight = fields.Float(
-        "shipping_weight", compute='_compute_estimated_shipping_capacity', digits='Product Unit')
+        "shipping_weight", compute='_compute_shipping_weight', digits='Product Unit')
     estimated_shipping_volume = fields.Float(
-        "shipping_volume", compute='_compute_estimated_shipping_capacity', digits='Product Unit')
+        "shipping_volume", compute='_compute_shipping_volume', digits='Product Unit')
     properties = fields.Properties('Properties', definition='picking_type_id.batch_properties_definition', copy=True)
 
     @api.depends('description')
@@ -76,34 +79,61 @@ class StockPickingBatch(models.Model):
         for batch in self:
             batch.display_name = f"{batch.name}: {batch.description}" if batch.description else batch.name
 
+    @api.depends('scheduled_date')
+    def _compute_end_date(self):
+        for batch in self:
+            if not batch.end_date or (batch.scheduled_date and batch.end_date < batch.scheduled_date):
+                batch.end_date = batch.scheduled_date + timedelta(hours=1) if batch.scheduled_date else False
+
     @api.depends('picking_type_id')
     def _compute_show_lots_text(self):
         for batch in self:
             batch.show_lots_text = batch.picking_ids and batch.picking_ids[0].show_lots_text
 
-    def _compute_estimated_shipping_capacity(self):
+    def _get_outermost_packages(self):
+        """ Outermost packages of the pickings in self: from the package history for done pickings, from move lines otherwise. """
+        done_pickings = self.picking_ids.filtered(lambda p: p.state == 'done')
+        return (self.picking_ids - done_pickings).move_line_ids.result_package_id.outermost_package_id | done_pickings.package_history_ids.outermost_dest_id
+
+    def _compute_shipping_weight(self):
+        done_pickings = self.picking_ids.filtered(lambda p: p.state == 'done')
+
+        ongoing_outermost_packages = (self.picking_ids - done_pickings).move_line_ids.result_package_id.outermost_package_id
+
+        __, all_ongoing_pack_ids = ongoing_outermost_packages._get_all_children_package_dest_ids()
+        direct_done_children_by_pack, all_done_pack_ids = done_pickings.package_history_ids._get_all_history_children_package_dest_ids()
+
+        in_scope_ongoing_pack_ids = set(self.env['stock.package'].search_fetch([('id', 'in', all_ongoing_pack_ids), ('picking_ids', 'in', self.picking_ids.ids)]).ids)
+        in_scope_pack_ids = in_scope_ongoing_pack_ids | all_done_pack_ids
+
+        defined_weights_per_pack = self.env['stock.package']._get_defined_weights_per_package(in_scope_pack_ids)
+        content_weight_per_picking = self.picking_ids._get_content_weight_per_pickings(in_scope_pack_ids)
+
         for batch in self:
-            estimated_shipping_weight = 0
-            estimated_shipping_volume = 0
-            done_package_ids = set()
-            # packs
-            for pack in batch.move_line_ids.result_package_id:
-                p_type = pack.package_type_id
-                if pack.shipping_weight:
-                    # shipping_weight was computed, so base_weight should be included.
-                    estimated_shipping_weight += pack.shipping_weight
-                    done_package_ids.add(pack.id)
-                elif p_type:
-                    estimated_shipping_weight += p_type.base_weight or 0
-                    estimated_shipping_volume += (p_type.packaging_length * p_type.width * p_type.height) / 1000.0**3
-            # move without packs
-            for move_line in batch.picking_ids.move_ids.move_line_ids:
-                if move_line.result_package_id.id in done_package_ids:
-                    continue
-                estimated_shipping_weight += move_line.product_id.weight * move_line.quantity_product_uom
-                estimated_shipping_volume += move_line.product_id.volume * move_line.quantity_product_uom
-            batch.estimated_shipping_weight = estimated_shipping_weight
-            batch.estimated_shipping_volume = estimated_shipping_volume
+            weight = sum(picking.weight_bulk for picking in batch.picking_ids)
+            for package in batch._get_outermost_packages():
+                weight += package._get_effective_weight_in_pickings(batch.picking_ids, defined_weights_per_pack, content_weight_per_picking, in_scope_ongoing_pack_ids, direct_done_children_by_pack)
+            batch.estimated_shipping_weight = weight
+
+    def _compute_shipping_volume(self):
+        done_pickings = self.picking_ids.filtered(lambda p: p.state == 'done')
+
+        ongoing_outermost_packages = (self.picking_ids - done_pickings).move_line_ids.result_package_id.outermost_package_id
+
+        __, all_ongoing_pack_ids = ongoing_outermost_packages._get_all_children_package_dest_ids()
+        direct_done_children_by_pack, all_done_pack_ids = done_pickings.package_history_ids._get_all_history_children_package_dest_ids()
+
+        in_scope_ongoing_pack_ids = set(self.env['stock.package'].search_fetch([('id', 'in', all_ongoing_pack_ids), ('picking_ids', 'in', self.picking_ids.ids)]).ids)
+        in_scope_pack_ids = in_scope_ongoing_pack_ids | all_done_pack_ids
+
+        defined_volumes_per_pack = self.env['stock.package']._get_defined_volume_per_package(in_scope_pack_ids)
+        content_volume_per_picking = self.picking_ids._get_content_volume_per_pickings(in_scope_pack_ids)
+
+        for batch in self:
+            volume = sum(picking.bulk_volume for picking in batch.picking_ids)
+            for package in batch._get_outermost_packages():
+                volume += package._get_effective_volume_in_pickings(batch.picking_ids, defined_volumes_per_pack, content_volume_per_picking, in_scope_ongoing_pack_ids, direct_done_children_by_pack)
+            batch.estimated_shipping_volume = volume
 
     @api.depends('company_id', 'picking_type_id', 'state')
     def _compute_allowed_picking_ids(self):
@@ -138,7 +168,12 @@ class StockPickingBatch(models.Model):
             batch.move_line_ids = batch.picking_ids.move_line_ids
 
     def _search_move_line_ids(self, operator, value):
-        return [('picking_ids.move_line_ids', operator, value)]
+        if operator in Domain.NEGATIVE_OPERATORS:
+            return NotImplemented
+        domain = Domain('picking_ids.move_line_ids', operator, value)
+        if operator == 'in' and False in value:  # relation may be falsy
+            domain |= Domain('picking_ids', '=', False)
+        return domain
 
     @api.depends('state', 'move_ids', 'picking_type_id')
     def _compute_show_allocation(self):
@@ -189,8 +224,7 @@ class StockPickingBatch(models.Model):
                 company_id = vals.get('company_id', self.env.company.id)
                 picking_type = self.env['stock.picking.type'].browse(vals.get('picking_type_id'))
                 if picking_type:
-                    sequence_code = 'picking.wave' if vals.get('is_wave') else 'picking.batch'
-                    vals['name'] = self._prepare_name(picking_type, sequence_code, company_id)
+                    vals['name'] = self._prepare_name(picking_type, company_id)
         return super().create(vals_list)
 
     def write(self, vals):
@@ -204,8 +238,7 @@ class StockPickingBatch(models.Model):
         if vals.get('picking_type_id'):
             self._sanity_check()
             for batch in batches_to_rename:
-                sequence_code = 'picking.wave' if batch.is_wave else 'picking.batch'
-                batch.name = self._prepare_name(picking_type, sequence_code, batch.company_id)
+                batch.name = self._prepare_name(picking_type, batch.company_id)
         if vals.get('picking_ids'):
             batch_without_picking_type = self.filtered(lambda batch: not batch.picking_type_id)
             if batch_without_picking_type:
@@ -330,21 +363,22 @@ class StockPickingBatch(models.Model):
 
         target_batch = self[:1]
         other_batches = self[1:]
-        earliest_batch = self.filtered(lambda b: b.scheduled_date).sorted(key=lambda b: b.scheduled_date)[0]
-        merged_batch_vals = earliest_batch._get_merged_batch_vals()
+        earliest_batch = self.filtered(lambda b: b.scheduled_date).sorted(key=lambda b: b.scheduled_date)[:1]
+        merged_batch_vals = earliest_batch._get_merged_batch_vals() if earliest_batch else {}
         target_batch.move_line_ids |= other_batches.move_line_ids
         target_batch.picking_ids |= other_batches.picking_ids
-        target_batch.write(merged_batch_vals)
+        if merged_batch_vals:
+            target_batch.write(merged_batch_vals)
         other_batches.unlink()
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
-                'title': _('Batch/Wave transfers have been merged into the following transfer'),
+                'title': _('Batch transfers have been merged into the following transfer'),
                 'message': '%s',
                 'links': [{
                     'label': target_batch.name,
-                    'url': f"/odoo/action-stock.{'action_picking_tree_wave' if target_batch.is_wave else 'stock_picking_batch_action'}/{target_batch.id}",
+                    'url': f"/odoo/action-stock.stock_picking_batch_action/{target_batch.id}",
                 }],
                 'sticky': False,
                 'next': {'type': 'ir.actions.act_window_close'},
@@ -405,21 +439,27 @@ class StockPickingBatch(models.Model):
     # Miscellaneous
     # -------------------------------------------------------------------------
     @api.model
-    def _prepare_name(self, picking_type, sequence_code, company_id):
-        sequence = self.env['ir.sequence'].with_company(company_id).next_by_code(sequence_code) or '/'
+    def _prepare_name(self, picking_type, company_id):
+        sequence = self.env['ir.sequence'].with_company(company_id).next_by_code("picking.batch") or '/'
         split = sequence.rsplit('/', 1)
         if len(split) != 2:
             if self:
                 self.message_post(
                     body=_(
-                        "The sequence '%(sequence)s' is misconfigured. "
+                        "The sequence 'picking.batch' is misconfigured. "
                         "Its prefix should end with a '/' separator.",
-                        sequence=sequence_code,
                     ),
                 )
             return f"{picking_type.sequence_code}{sequence}"
         sequence_prefix, sequence_number = split
         return f"{sequence_prefix}/{picking_type.sequence_code}{sequence_number}"
+
+    @api.model
+    def fields_get(self, allfields=None, attributes=None):
+        res = super().fields_get(allfields, attributes)
+        if "is_wave" in res:
+            res["is_wave"]["searchable"] = False
+        return res
 
     def _sanity_check(self):
         for batch in self:
@@ -440,6 +480,9 @@ class StockPickingBatch(models.Model):
     def _is_picking_auto_mergeable(self, picking):
         """ Verifies if a picking can be safely inserted into the batch without violating auto_batch_constrains.
         """
+        # A picking done through `_action_done` (e.g. PoS closing) stays in its batch, `_sanity_check` rejects it
+        if any(p.state == 'done' for p in self.picking_ids) and picking.state != 'done':
+            return False
         res = True
         if self.picking_type_id.batch_max_lines:
             res = res and (len(self.move_ids) + len(picking.move_ids) <= self.picking_type_id.batch_max_lines)
@@ -479,3 +522,18 @@ class StockPickingBatch(models.Model):
             'description': self.description,
             'scheduled_date': self.scheduled_date,
         }
+
+    @api.model
+    def _get_picking_operations(self, move_lines):
+        return [{
+            'product_name': move_line.product_id.display_name,
+            'quantity': move_line.quantity_product_uom,
+            'uom': move_line.product_id.uom_id.name,
+            'packaging_uom_qty': move_line.packaging_uom_qty,
+            'packaging_uom_name': move_line.packaging_uom_id.name,
+            'picking_name': move_line.picking_id.name,
+            'lot_name': move_line.lot_id.name or move_line.lot_name,
+            'product_barcode': move_line.product_id.barcode,
+            'package': move_line.package_id.display_name,
+            'result_package': move_line.result_package_id.display_name,
+        } for move_line in move_lines]

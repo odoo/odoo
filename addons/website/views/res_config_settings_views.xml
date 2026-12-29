@@ -22,7 +22,7 @@
                 <app data-string="Website" string="Website" name="website" groups="website.group_website_designer">
                     <setting
                         id="website_creation_settings"
-                        class="bg-secondary"
+                        class="bg-warning"
                         type="header"
                     >
                         <field name="website_id" options="{'no_open': True, 'no_create': True}" title="Settings on this page will apply to this website"/>
@@ -127,13 +127,15 @@
                                 />
                             </div>
                             <div invisible="not has_plausible_shared_key">
-                                <widget
-                                    class="oe_link"
-                                    name="documentation_link"
-                                    path="/applications/websites/website/reporting/analytics.html#analytics-plausible"
-                                    label=" How to create my Plausible Shared Link"
-                                    icon="east"
-                                />
+                                <a
+                                    href="/web/documentation/applications/websites/website/reporting/analytics.html#analytics-plausible"
+                                    class="o_doc_link"
+                                    target="_blank"
+                                    aria-label="How to create my Plausible Shared Link"
+                                >
+                                    <span>How to create my Plausible Shared Link</span>
+                                    <i class="oi ps-1" data-icon="east" aria-hidden="true"/>
+                                </a>
                             </div>
                         </setting>
                         <setting
@@ -150,13 +152,15 @@
                                 </div>
                             </div>
                             <div invisible="not has_google_analytics">
-                                <widget
-                                    class="oe_link"
-                                    name="documentation_link"
-                                    path="/applications/websites/website/reporting/analytics.html#google-tag-manager"
-                                    label=" How does GTM work?"
-                                    icon="east"
-                                />
+                                <a
+                                    href="/web/documentation/applications/websites/website/reporting/analytics.html#google-tag-manager"
+                                    class="o_doc_link"
+                                    target="_blank"
+                                    aria-label="How does GTM work?"
+                                >
+                                    <span>How does GTM work?</span>
+                                    <i class="oi ps-1" data-icon="help" aria-hidden="true"/>
+                                </a>
                             </div>
                         </setting>
                         <setting
@@ -186,7 +190,6 @@
                             id="robots_setting"
                             string="Robots.txt"
                             help="Robots.txt: This file tells to search engine crawlers which pages or files they can or can't request from your site."
-                            groups="base.group_no_one"
                         >
                             <div class="mt4">
                                 <button type="object" name="action_open_robots" string="Edit robots.txt" class="btn-link" icon="oi_android" noSaveDialog="true"/>
@@ -216,7 +219,7 @@
                                 options="{'accepted_file_extensions': '.png,.jpg,.jpeg,.gif,.webp'}"
                             />
                             <div class="text-muted mt-2">
-                                <i class="oi oi-filled me-1" data-icon="info"/>
+                                <i class="oi oi-filled me-1" data-icon="info" role="img" aria-hidden="true"/>
                                 Supported formats for social share images are PNG, JPG, WEBP, or GIF.
                             </div>
                         </setting>
@@ -234,13 +237,15 @@
                                 </div>
                             </div>
                             <div invisible="not has_google_search_console">
-                                <widget
-                                    class="oe_link"
-                                    name="documentation_link"
-                                    path="/applications/websites/website/configuration/google_search_console.html"
-                                    label=" How to?"
-                                    icon="east"
-                                />
+                                <a
+                                    href="/web/documentation/applications/websites/website/configuration/google_search_console.html"
+                                    class="o_doc_link"
+                                    target="_blank"
+                                    aria-label="How to?"
+                                >
+                                    <span>How to?</span>
+                                    <i class="oi ps-1" data-icon="help" aria-hidden="true"/>
+                                </a>
                             </div>
                         </setting>
                         <setting
@@ -316,4 +321,13 @@
         sequence="45"
         groups="base.group_no_one"/>
 
+    <menuitem name="Store Locator"
+        id="res_partner_menu_store_locator"
+        parent="menu_website_global_configuration"
+        sequence="46">
+        <menuitem name="Locations"
+            id="res_partner_menu_location"
+            action="res_partner_action_location"
+        />
+    </menuitem>
 </odoo>

@@ -1,4 +1,5 @@
 import { url } from "@web/core/utils/urls";
+import { session } from "@web/session";
 
 async function loadFont(name, url, targetDocument) {
     await targetDocument.fonts.ready;
@@ -55,6 +56,10 @@ export function makeRoot(target) {
     root.style.zIndex = "calc(9e999)";
     root.style.position = "relative";
     root.style.display = "block";
+    const options = session.livechatData?.options ?? {};
+    // The other colors derive from these two in CSS (livechat_theme_colors.css).
+    root.style.setProperty("--o-livechat-primary", options.primary_color);
+    root.style.setProperty("--o-livechat-secondary", options.secondary_color);
     target.appendChild(root);
     return root;
 }

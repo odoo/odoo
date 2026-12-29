@@ -1,8 +1,8 @@
 import { __debug__ } from "@odoo/hoot";
-import { stores } from "@odoo/o-spreadsheet";
+import { owlPlugins } from "@odoo/o-spreadsheet";
 import { patch } from "@web/core/utils/patch";
 
-const { RendererStore } = stores;
+const { RendererPlugin } = owlPlugins;
 
 /**
  * When rendering a spreadsheet, drawing the grid in a canvas is a costly operation,
@@ -12,9 +12,9 @@ const { RendererStore } = stores;
  * For debugging urpose, the patch is ineffective when running tests in debug mode
  * and the grid is drawn as usual.
  */
-patch(RendererStore.prototype, {
+export const unPatchRenderer = patch(RendererPlugin.prototype, {
     drawLayer(ctx, layer) {
-        if (__debug__.debug) {
+        if (__debug__().debug) {
             return super.drawLayer(ctx, layer);
         }
     },

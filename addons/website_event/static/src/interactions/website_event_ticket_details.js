@@ -81,9 +81,13 @@ export class TicketDetails extends Interaction {
      */
     async onSubmitClick(ev) {
         const formEl = ev.currentTarget.closest("form");
+        const eventId = parseInt(formEl.getAttribute("action").match(/\/event\/[^/]*?(\d+)\//)?.[1]);
+        if (!eventId) {
+            return;
+        }
         this.buttonDisabled = true;
         const modal = await this.waitFor(rpc(
-            formEl.action,
+            `/event/${eventId}/registration/new`,
             Object.fromEntries(new FormData(formEl)),
         ));
 

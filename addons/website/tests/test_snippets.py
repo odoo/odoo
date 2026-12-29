@@ -1,12 +1,15 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+import base64
 import logging
 
 from lxml import html
 from werkzeug.urls import url_encode
 
+import requests
 from odoo.tests import HttpCase, tagged
 from odoo.addons.http_routing.tests.common import MockRequest
 from odoo.addons.website.tools import create_image_attachment
+from odoo.tools.misc import file_open
 
 _logger = logging.getLogger(__name__)
 
@@ -59,9 +62,6 @@ class TestSnippets(HttpCase):
             })
         self.start_tour(f"/odoo/action-website.website_preview?{path}", "snippets_all_drag_and_drop", login='admin', timeout=600)
 
-    def test_04_countdown_preview(self):
-        self.start_tour(self.env['website'].get_client_action_url('/', True), 'snippet_countdown', login='admin')
-
     def test_05_social_media(self):
         self.env.ref('base.default_website').company_id.write({
             'social_facebook': "https://www.facebook.com/Odoo",
@@ -89,9 +89,6 @@ class TestSnippets(HttpCase):
         create_image_attachment(self.env, '/web/image/website.landscape_md_1', 's_default_image.jpg')
         create_image_attachment(self.env, '/web/image/website.portrait_lg_3', 's_default_image2.webp')
         self.start_tour(self.env['website'].get_client_action_url('/', True), "snippet_image_gallery_remove", login='admin')
-
-    def test_10_parallax(self):
-        self.start_tour(self.env['website'].get_client_action_url('/', True), 'test_parallax', login='admin')
 
     def test_11_snippet_popup_display_on_click(self):
         # To make the tour reliable we need to wait a field using data-fill-with
@@ -205,3 +202,41 @@ class TestSnippets(HttpCase):
 
     def test_shape_color_sync_with_theme_color(self):
         self.start_tour(self.env['website'].get_client_action_url('/', True), 'shape_color_sync_with_theme_color', login='admin')
+
+
+@tagged('post_install', '-at_install', 'external', '-standard')
+class TestSnippetsExternal(HttpCase):
+    def fetch_proxy(self, url):
+        if 'openstreetmap' in url:
+            _logger.info('External chrome request during tests: Sending dummy page for %s', url)
+            with file_open('base/tests/odoo.jpg', 'rb') as f:
+                content = f.read()
+            return self.make_fetch_proxy_response(content)
+        if 'unpkg' in url:
+            _logger.info('External request to unpkg during tests: %s', url)
+            response = requests.get(url, timeout=30)
+            return self.make_fetch_proxy_response(response.content)
+        return super().fetch_proxy(url)
+
+    def test_store_locator_snippet(self):
+        with file_open('base/tests/odoo.jpg', 'rb') as f:
+            partner_image = base64.b64encode(f.read()).decode()
+        self.env['res.partner'].create({
+            'name': 'AAAAA',
+            'display_name': "AAAAA",
+            'is_company': True,
+            'street': 'Rue des Bourlottes 9',
+            'city': 'Ramillies',
+            'zip': '1367',
+            'partner_latitude': '50.6299867',
+            'partner_longitude': '4.8620372',
+            'phone': '+32123123123',
+            'email': 'email@example.com',
+            'image_1920': partner_image,
+            'type': 'contact',
+            'country_code': self.env.ref('base.be').code,
+            'country_id': self.env.ref('base.be').id,
+            'vat': "BE0477472701",
+            'vat_label': "TIN",
+        })
+        self.start_tour(self.env['website'].get_client_action_url('/', True), 'snippet_store_locator', login='admin')

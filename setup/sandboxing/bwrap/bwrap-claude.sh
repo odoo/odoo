@@ -21,7 +21,8 @@
 #   - Odoo filestore (~/.local/share/Odoo)
 #
 # USAGE
-#   bwrap-claude.sh [--add-dir <path> ...] [--openrouter] [claude args...]
+#   bwrap-claude.sh [--add-dir <path> ...] [--bind <src> <dest> ...]
+#                   [--ro-bind <src> <dest> ...] [--openrouter] [claude args...]
 #
 # OPTIONS
 #   --add-dir <path>
@@ -29,6 +30,16 @@
 #       pre-configured Odoo directories. Also passed to Claude as --add-dir
 #       so its internal tool access matches the sandbox. All other arguments
 #       are forwarded to Claude.
+#
+#   --bind <src> <dest>
+#   --ro-bind <src> <dest>
+#       Bind-mount <src> at <dest> inside the sandbox, read-write or
+#       read-only. These mounts come after all the others, so they replace a
+#       pre-configured mount on the same <dest>. For example, to use another
+#       PostgreSQL server than the host's, mount its socket directory over
+#       the default one:
+#         bwrap-claude.sh --bind ~/sandbox/postgresql /var/run/postgresql
+#       Not forwarded to Claude.
 #
 #   --openrouter
 #       Configure Claude to use OpenRouter as a proxy for Anthropic API calls.
@@ -80,6 +91,9 @@
 #     /dev                      Device nodes (via --dev)
 #     /proc                     Process info (via --proc)
 #     /tmp                      Temporary files (tmpfs, cleared on exit)
+#
+#   Caller mounts (last, over any of the above on the same destination):
+#     <--bind, --ro-bind>       Extra mounts passed by the caller
 #
 # NAMESPACE ISOLATION
 #   Unshared: IPC, UTS, cgroup
@@ -144,8 +158,10 @@ done
 # For example: $HOME/src/odoo/odoo and $HOME/src/odoo/enterprise
 ODOO_BASE="${ODOO_BASE:-$HOME/src/odoo}"
 
-# Collect allowed dirs from args; intercept --add-dir from args for bwrap binding
+# Collect allowed dirs and extra mounts from args; intercept --add-dir, --bind and
+# --ro-bind from args for bwrap binding
 ALLOW_DIRS=("$ODOO_BASE")
+EXTRA_BINDS=()
 CLAUDE_ARGS=()
 USE_OPENROUTER=false
 while [[ $# -gt 0 ]]; do
@@ -153,6 +169,13 @@ while [[ $# -gt 0 ]]; do
     shift
     ALLOW_DIRS+=("$(cd "$1" && pwd)")
     shift
+  elif [[ "$1" == "--bind" || "$1" == "--ro-bind" ]]; then
+    if [[ $# -lt 3 ]]; then
+      echo "$1 requires <src> <dest>" >&2
+      exit 1
+    fi
+    EXTRA_BINDS+=("$1" "$(realpath "$2")" "$3")
+    shift 3
   elif [[ "$1" == "--openrouter" ]]; then
     USE_OPENROUTER=true
     shift
@@ -261,6 +284,10 @@ if [[ "$USE_OPENROUTER" == true ]]; then
     --setenv ANTHROPIC_DEFAULT_OPUS_MODEL "${ANTHROPIC_DEFAULT_OPUS_MODEL:-z-ai/glm-5}"
   )
 fi
+
+# Caller mounts last: bwrap applies mounts in order, so they replace any mount above on
+# the same destination.
+BWRAP+=("${EXTRA_BINDS[@]}")
 
 echo "Running: bwrap ${BWRAP[@]} ${BWRAP_ENV[@]} -- $CLAUDE_BIN ${CLAUDE_CMD[@]}" >&2
 

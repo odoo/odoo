@@ -43,10 +43,12 @@ class TestAnalyticPlanOperations(TransactionCase):
         parent = self.env['account.analytic.plan'].create({'name': 'Parent Plan'})
         plan = self.env['account.analytic.plan'].create({'name': 'Test Plan', 'parent_id': parent.id})
         self.assertFalse(plan._find_plan_column('account.analytic.line'))
-        self.assertTrue(plan._find_related_field('account.analytic.line'))
+        plan_field = plan._find_related_field('account.analytic.line')
+        self.assertTrue(plan_field)
         plan.parent_id = False
         self.assertTrue(plan._find_plan_column('account.analytic.line'))
         self.assertFalse(plan._find_related_field('account.analytic.line'))
+        self.assertFalse(plan_field.exists())
 
     def test_demote_plan(self):
         parent = self.env['account.analytic.plan'].create({'name': 'Parent Plan'})
@@ -106,7 +108,7 @@ class TestAnalyticPlanOperations(TransactionCase):
         distribution_model._validate_distribution()
 
     def test_validate_company_plans(self):
-        company_2 = self.env['res.company'].create({
+        company_2 = self.add_company('base.test_company', {
             'name': 'company_2',
         })
         plan, other_plan = self.env['account.analytic.plan'].create([{

@@ -27,7 +27,7 @@
             <xpath expr="//div[hasclass('o_outlined')][.//field[@name='note']]" position="before">
                 <div invisible="activity_category != 'meeting'" class="o_outlined d-flex align-items-baseline mb-2 gap-2">
                     <i class="oi oi-filled" data-icon="calendar_today" title="Calendar"/>
-                    <span class="text-muted">Pick a date and time</span>
+                    <span class="text-muted">You will be redirected to your calendar</span>
                 </div>
             </xpath>
             <xpath expr="//button[@name='action_schedule_activities']" position="before">
@@ -36,9 +36,6 @@
                         name="action_create_calendar_event"
                         type="object"
                         class="btn-primary"/>
-            </xpath>
-            <xpath expr="//button[@name='action_schedule_activities_done']" position="attributes">
-                <attribute name="invisible" add="activity_category == 'meeting'" separator="or"/>
             </xpath>
         </field>
     </record>

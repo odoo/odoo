@@ -3,9 +3,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
 from odoo.tools import frozendict, groupby, html2plaintext, is_html_empty, split_every, SQL
 from odoo.tools.float_utils import float_is_zero, float_repr, float_round, float_compare
-from odoo.tools.misc import clean_context, formatLang
 from odoo.tools.translate import html_translate, adapt_translated_field_value
-
 from collections import defaultdict
 from collections.abc import Iterable
 from markupsafe import Markup
@@ -32,23 +30,6 @@ class AccountTaxGroup(models.Model):
     name = fields.Char(required=True, translate=True)
     sequence = fields.Integer(default=10)
     company_id = fields.Many2one('res.company', required=True, default=lambda self: self.env.company)
-    tax_payable_account_id = fields.Many2one(
-        comodel_name='account.account',
-        check_company=True,
-        domain="[('account_type', '=', 'liability_payable'), ('non_trade', '=', True)]",
-        string='Tax Payable Account',
-        help="Tax current account used as a counterpart to the Tax Closing Entry when in favor of the authorities.")
-    tax_receivable_account_id = fields.Many2one(
-        comodel_name='account.account',
-        check_company=True,
-        domain="[('account_type', '=', 'asset_receivable'), ('non_trade', '=', True)]",
-        string='Tax Receivable Account',
-        help="Tax current account used as a counterpart to the Tax Closing Entry when in favor of the company.")
-    advance_tax_payment_account_id = fields.Many2one(
-        comodel_name='account.account',
-        check_company=True,
-        string='Tax Advance Account',
-        help="Downpayments posted on this account will be considered by the Tax Closing Entry.")
     country_id = fields.Many2one(
         string="Country",
         comodel_name='res.country',
@@ -63,19 +44,6 @@ class AccountTaxGroup(models.Model):
         translate=True,
     )
     pos_receipt_label = fields.Char(string='PoS receipt label')
-
-    @api.constrains('tax_payable_account_id', 'tax_receivable_account_id')
-    def _constrains_payable_receivable_account(self):
-        for tax_group in self:
-            if tax_group.tax_payable_account_id and tax_group.tax_payable_account_id.account_type != 'liability_payable':
-                raise UserError(self.env._("You must select a payable account for 'Tax Payable Account'."))
-            if tax_group.tax_receivable_account_id and tax_group.tax_receivable_account_id.account_type != 'asset_receivable':
-                raise UserError(self.env._("You must select a receivable account for 'Tax Receivable Account'."))
-            if (
-                (tax_group.tax_payable_account_id and not tax_group.tax_payable_account_id.non_trade)
-                or (tax_group.tax_receivable_account_id and not tax_group.tax_receivable_account_id.non_trade)
-            ):
-                raise UserError(self.env._("You must use non-trade accounts for tax groups."))
 
     @api.depends('company_id')
     def _compute_country_id(self):
@@ -120,7 +88,8 @@ class AccountTax(models.Model):
         column1='dest_tax_id',  # This Replacement tax
         column2='src_tax_id',  # Domestic Tax to replace
         string="Replaces",
-        domain="""[
+        copy=False,
+        ui_domain="""[
             ('type_tax_use', '=', type_tax_use),
             ('is_domestic', '=', True),
         ]""",
@@ -171,9 +140,11 @@ class AccountTax(models.Model):
     tax_group_id = fields.Many2one(
         comodel_name='account.tax.group',
         string="Tax Group",
-        compute='_compute_tax_group_id', readonly=False, store=True,
+        compute='_compute_tax_group_id',
+        inverse='_inverse_tax_group_id',
+        readonly=False, store=True,
         required=True, precompute=True,
-        domain="[('country_id', 'in', (country_id, False))]")
+        ui_domain="[('country_id', 'in', (country_id, False))]")
     # Technical field to make the 'tax_exigibility' field invisible if the same named field is set to false in 'res.company' model
     hide_tax_exigibility = fields.Boolean(string='Hide Use Cash Basis Option', related='company_id.tax_exigibility', readonly=True)
     tax_exigibility = fields.Selection(
@@ -184,7 +155,7 @@ class AccountTax(models.Model):
         "Based on Payment: the tax is due as soon as the payment of the invoice is received.")
     cash_basis_transition_account_id = fields.Many2one(string="Cash Basis Transition Account",
         check_company=True,
-        domain="[('account_type', 'not in', ('asset_receivable', 'liability_payable'))]",
+        ui_domain="[('account_type', 'not in', ('asset_receivable', 'liability_payable'))]",
         comodel_name='account.account',
         help="Account used to transition the tax amount for cash basis taxes. It will contain the tax amount as long as the original invoice has not been reconciled ; at reconciliation, this amount cancelled on this account and put on the regular tax account.")
     invoice_repartition_line_ids = fields.One2many(
@@ -222,7 +193,7 @@ class AccountTax(models.Model):
         string="Fiscal Country Code of the Company",
     )
     is_used = fields.Boolean(string="Tax used", compute='_compute_is_used')
-    repartition_lines_str = fields.Char(string="Repartition Lines", tracking=True, compute='_compute_repartition_lines_str')
+    repartition_lines_str = fields.Char(string="Distribution Lines", tracking=True, compute='_compute_repartition_lines_str')
     invoice_legal_notes = fields.Html(string="Legal Notes", translate=True, help="Legal mentions that have to be printed on the invoices.")
     # Technical field depicting if the tax has at least one repartition line with a percentage below 0.
     # Used for the taxes computation to manage the reverse charge taxes having a repartition +100 -100.
@@ -280,6 +251,14 @@ class AccountTax(models.Model):
             if record.tax_group_id.country_id and record.tax_group_id.country_id != record.country_id:
                 raise ValidationError(_("The tax group must have the same country_id as the tax using it."))
 
+    @api.constrains('type_tax_use', 'company_id')
+    def _check_default_taxes(self):
+        for tax in self:
+            if tax.company_id.account_sale_tax_id == tax and tax.type_tax_use != 'sale':
+                raise ValidationError(_("Default Sale Tax must be a tax with 'Sales' type."))
+            if tax.company_id.account_purchase_tax_id == tax and tax.type_tax_use != 'purchase':
+                raise ValidationError(_("Default Purchase Tax must be a tax with 'Purchases' type."))
+
     @api.model
     @api.readonly
     def name_search(self, name='', domain=None, operator='ilike', limit=100):
@@ -304,18 +283,19 @@ class AccountTax(models.Model):
     @api.depends('company_id')
     def _compute_country_id(self):
         for tax in self:
-            tax.country_id = tax.company_id.account_fiscal_country_id or tax.company_id.country_id or tax.country_id
+            tax.country_id = tax.tax_group_id.country_id or tax.company_id.account_fiscal_country_id or tax.company_id.country_id or tax.country_id
 
     @api.depends('company_id', 'country_id')
     def _compute_tax_group_id(self):
         by_country_company = defaultdict(self.browse)
         for tax in self:
+            country = tax.country_id or tax.company_id.account_fiscal_country_id or tax.company_id.country_id
             if (
                 not tax.tax_group_id
-                or tax.tax_group_id.country_id != tax.country_id
+                or tax.tax_group_id.country_id != country
                 or tax.tax_group_id.company_id != tax.company_id
             ):
-                by_country_company[(tax.country_id, tax.company_id)] += tax
+                by_country_company[country, tax.company_id] += tax
         for (country, company), taxes in by_country_company.items():
             taxes.tax_group_id = self.env['account.tax.group'].search([
                 *self.env['account.tax.group']._check_company_domain(company),
@@ -324,6 +304,11 @@ class AccountTax(models.Model):
                 *self.env['account.tax.group']._check_company_domain(company),
                 ('country_id', '=', False),
             ], limit=1)
+
+    def _inverse_tax_group_id(self):
+        for tax in self:
+            if tax.tax_group_id.country_id:
+                tax.country_id = tax.tax_group_id.country_id
 
     @api.depends('price_include_override')
     def _compute_price_include(self):
@@ -348,7 +333,7 @@ class AccountTax(models.Model):
     @api.depends('company_id', 'company_id.domestic_fiscal_position_id', 'fiscal_position_ids')
     def _compute_is_domestic(self):
         for tax in self:
-            tax.is_domestic = not tax.fiscal_position_ids or tax.company_id.domestic_fiscal_position_id in tax.fiscal_position_ids
+            tax.is_domestic = not tax.fiscal_position_ids or tax.company_id.domestic_fiscal_position_id in tax.fiscal_position_ids._origin
 
     @api.depends('fiscal_position_ids')
     def _compute_display_alternative_taxes_field(self):
@@ -363,14 +348,18 @@ class AccountTax(models.Model):
 
     @api.depends('account_move_line_ids', 'account_reconcile_model_line_ids')
     def _compute_is_used(self):
-        used_taxes = set(self.sudo().search([
-            ('id', 'in', self.ids),
-            '|',
+        TaxesSudo = self.env['account.tax'].sudo()
+        used_taxes = TaxesSudo.search([
+            ('id', 'in', self._origin.ids),
             ('account_move_line_ids', '!=', False),
-            ('account_reconcile_model_line_ids', '!=', False),
-        ]))
+        ])
+        if taxes_to_check := self._origin - used_taxes:
+            used_taxes |= TaxesSudo.search([
+                ('id', 'in', taxes_to_check.ids),
+                ('account_reconcile_model_line_ids', '!=', False),
+            ])
         for tax in self:
-            tax.is_used = tax in used_taxes
+            tax.is_used = tax._origin in used_taxes
 
     @api.depends('is_used', 'repartition_line_ids.account_id', 'repartition_line_ids.sequence', 'repartition_line_ids.factor_percent', 'repartition_line_ids.use_in_tax_closing', 'repartition_line_ids.tag_ids')
     def _compute_repartition_lines_str(self):
@@ -643,7 +632,12 @@ class AccountTax(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         self.env.cr.cache.pop('retrieved_tax_map', None)
-        context = clean_context(self.env.context)
+        # Remove all 'default_*' keys from the context except 'default_type_tax_use'
+        # so that taxes quick-created from views retain the expected tax type.
+        context = {
+            k: v for k, v in self.env.context.items()
+            if not k.startswith('default_') or k == 'default_type_tax_use'
+        }
         context.update({
             'mail_create_nosubscribe': True,  # At create or message_post, do not subscribe the current user to the record thread
             'mail_auto_subscribe_no_notify': True,  # Do no notify users set as followers of the mail thread
@@ -1458,7 +1452,7 @@ class AccountTax(models.Model):
         sorted_taxes = base_line['tax_ids']._flatten_taxes_and_sort_them()[0]
         if (
             extra_tax_data
-            and extra_tax_data.get('manual_tax_amounts')
+            and extra_tax_data.get('currency_id')
             and base_line['currency_id'].id == extra_tax_data['currency_id']
             and base_line['currency_id'].compare_amounts(base_line['price_unit'], extra_tax_data['price_unit']) == 0
             and base_line['currency_id'].compare_amounts(base_line['discount'], extra_tax_data['discount']) == 0
@@ -1493,7 +1487,8 @@ class AccountTax(models.Model):
     def _reverse_quantity_base_line_extra_tax_data(self, extra_tax_data):
         """ Reverse all sign in extra_tax_data using the quantity.
 
-        [!] Only added python-side.
+        [!] Mirror of the same method in account_tax.js.
+        PLZ KEEP BOTH METHODS CONSISTENT WITH EACH OTHERS.
 
         :param extra_tax_data: The manual taxes data stored on records.
         :return: The extra_tax_data but reversed.
@@ -2106,9 +2101,6 @@ class AccountTax(models.Model):
                 if current_mode == 'excluded':
                     # Price-excluded rounding.
                     raw_total_excluded = values[f'target_total_excluded{delta_currency_indicator}']
-                    if not raw_total_excluded:
-                        continue
-
                     rounded_raw_total_excluded = delta_currency.round(raw_total_excluded)
                     total_excluded = values[f'total_excluded{delta_currency_indicator}']
                     delta_total_excluded = rounded_raw_total_excluded - total_excluded
@@ -2125,9 +2117,6 @@ class AccountTax(models.Model):
                         values[f'target_total_excluded{delta_currency_indicator}']
                         + values[f'target_tax_amount{delta_currency_indicator}']
                     )
-                    if not raw_total_included:
-                        continue
-
                     rounded_raw_total_included = delta_currency.round(raw_total_included)
                     total_included = (
                         values[f'total_excluded{delta_currency_indicator}']
@@ -2806,6 +2795,9 @@ class AccountTax(models.Model):
                                                     If there is no amount added, the key is not in the result.
             cash_rounding_base_amount:              The delta added by 'cash_rounding' expressed in local currency.
                                                     If there is no amount added, the key is not in the result.
+            has_biggest_tax_cash_rounding:          Flag indicating the delta added by 'cash_rounding' has been added to the
+                                                    tax group having the biggest tax amount.
+                                                    If there is no amount added, the key is not in the result.
             subtotals:                              A list of subtotal (like "Untaxed Amount"), each one being a python dictionary
                                                     containing:
                 base_amount_currency:                   The base amount expressed in foreign currency.
@@ -2994,6 +2986,7 @@ class AccountTax(models.Model):
                         (subtotal, tax_group)
                         for subtotal in tax_totals_summary['subtotals']
                         for tax_group in subtotal['tax_groups']
+                        if not currency.is_zero(tax_group['tax_amount_currency'])
                     ]
 
                     if all_subtotal_tax_group:
@@ -3007,6 +3000,7 @@ class AccountTax(models.Model):
                         max_subtotal['tax_amount'] += cash_rounding_base_amount
                         tax_totals_summary['tax_amount_currency'] += cash_rounding_base_amount_currency
                         tax_totals_summary['tax_amount'] += cash_rounding_base_amount
+                        tax_totals_summary['has_biggest_tax_cash_rounding'] = True
                     else:
                         # Failed to apply the cash rounding since there is no tax.
                         cash_rounding_base_amount_currency = 0.0
@@ -3279,8 +3273,6 @@ class AccountTax(models.Model):
         for base_line in base_lines:
             tax_details = base_line['tax_details']
             taxes_data = tax_details['taxes_data']
-            if not taxes_data:
-                continue
 
             base_line['manual_total_excluded_currency'] = (
                 tax_details['total_excluded_currency']
@@ -3291,6 +3283,7 @@ class AccountTax(models.Model):
                 + tax_details['delta_total_excluded']
             )
             base_line['manual_tax_amounts'] = {}
+
             for tax_data in taxes_data:
                 if tax_data['is_reverse_charge']:
                     continue
@@ -3326,17 +3319,17 @@ class AccountTax(models.Model):
 
         factors = self._normalize_target_factors(target_factors)['plus_factors']
 
-        new_taxes_data = []
+        new_taxes_data = [None] * len(factors)
 
         # Distribution of raw amounts.
-        for _index, factor in factors:
-            new_taxes_data.append({
+        for index, factor in factors:
+            new_taxes_data[index] = {
                 **tax_data,
                 'raw_tax_amount_currency': factor * tax_data['raw_tax_amount_currency'],
                 'raw_tax_amount': factor * tax_data['raw_tax_amount'],
                 'raw_base_amount_currency': factor * tax_data['raw_base_amount_currency'],
                 'raw_base_amount': factor * tax_data['raw_base_amount'],
-            })
+            }
 
         # Distribution of rounded amounts.
         new_target_factors = [
@@ -3382,11 +3375,11 @@ class AccountTax(models.Model):
 
         factors = self._normalize_target_factors(target_factors)['plus_factors']
 
-        new_tax_details_list = []
+        new_tax_details_list = [None] * len(factors)
 
         # Distribution of raw amounts.
-        for _index, factor in factors:
-            new_tax_details_list.append({
+        for index, factor in factors:
+            new_tax_details_list[index] = {
                 'raw_total_excluded_currency': factor * tax_details['raw_total_excluded_currency'],
                 'raw_total_excluded': factor * tax_details['raw_total_excluded'],
                 'raw_total_included_currency': factor * tax_details['raw_total_included_currency'],
@@ -3394,7 +3387,7 @@ class AccountTax(models.Model):
                 'delta_total_excluded_currency': 0.0,
                 'delta_total_excluded': 0.0,
                 'taxes_data': [],
-            })
+            }
 
         # Manage 'taxes_data'.
         for tax_data in tax_details['taxes_data']:
@@ -3461,7 +3454,8 @@ class AccountTax(models.Model):
 
         # Split 'base_line'.
         new_base_lines = [None] * len(factors)
-        for (index, factor), new_tax_details, target_factor in zip(factors, new_tax_details_list, target_factors):
+        for index, factor in factors:
+            new_tax_details, target_factor = new_tax_details_list[index], target_factors[index]
             kwargs = {
                 'price_unit': factor * base_line['price_unit'],
                 'tax_details': new_tax_details,
@@ -3472,7 +3466,14 @@ class AccountTax(models.Model):
         return new_base_lines
 
     @api.model
-    def _reduce_base_lines_with_grouping_function(self, base_lines, grouping_function=None, aggregate_function=None, computation_key=None):
+    def _reduce_base_lines_with_grouping_function(
+        self,
+        base_lines,
+        grouping_function=None,
+        aggregate_function=None,
+        filter_function=None,
+        computation_key=None,
+    ):
         """ Create the new base lines that will get the discount.
         Since they no longer contain fixed taxes, we can remove the quantity and aggregate them depending on
         the grouping_function passed as parameter.
@@ -3485,29 +3486,32 @@ class AccountTax(models.Model):
                                     being the way the base lines will be aggregated all together.
                                     By default, the base lines will be aggregated by taxes.
         :param aggregate_function:  An optional function taking the 2 base lines as parameter to be aggregated together.
+        :param filter_function:     An optional function taking the base line as parameter.
+                                    If the method returns True, then the base line will be grouped.
         :param computation_key:     The computation_key to be set on the aggregated base_lines.
         :return:                    The base lines aggregated.
         """
-        aggregated_base_lines = {}
-        base_line_map = {}
+        aggregated_base_lines_mapping = {}
+        order_base_lines_mapping = []
         for base_line in base_lines:
+            has_to_be_grouped = filter_function is None or filter_function(base_line)
+            if not has_to_be_grouped:
+                order_base_lines_mapping.append(('line_without_group', base_line))
+                continue
+
             price_unit_after_discount = base_line['price_unit'] * (1 - (base_line['discount'] / 100.0))
-            new_base_line = self._prepare_base_line_for_taxes_computation(
-                base_line,
-                price_unit=base_line['quantity'] * price_unit_after_discount,
-                quantity=1.0,
-                discount=0.0,
-            )
+            new_base_line = {
+                **base_line,
+                'price_unit': base_line['quantity'] * price_unit_after_discount,
+                'quantity': 1.0,
+                'discount': 0.0,
+            }
             grouping_key = {'tax_ids': new_base_line['tax_ids']}
             if grouping_function:
-                grouping_key.update(grouping_function(new_base_line))
+                grouping_key.update(grouping_function(base_line))
             grouping_key = frozendict(grouping_key)
 
-            if base_line['analytic_distribution']:
-                for account_id, distribution in base_line['analytic_distribution'].items():
-                    aggregated_base_lines.setdefault(account_id, []).append(distribution)
-
-            target_base_line = base_line_map.get(grouping_key)
+            target_base_line, aggregated_base_lines = aggregated_base_lines_mapping.get(grouping_key, (None, None))
             if target_base_line:
                 target_base_line['price_unit'] += new_base_line['price_unit']
                 target_base_line['tax_details'] = self._merge_tax_details(
@@ -3516,6 +3520,7 @@ class AccountTax(models.Model):
                 )
                 if aggregate_function:
                     aggregate_function(target_base_line, base_line)
+                aggregated_base_lines_mapping[grouping_key][1].append(base_line)
             else:
                 target_base_line = self._prepare_base_line_for_taxes_computation(
                     new_base_line,
@@ -3526,42 +3531,47 @@ class AccountTax(models.Model):
                         'taxes_data': [dict(tax_data) for tax_data in base_line['tax_details']['taxes_data']],
                     },
                 )
-                base_line_map[grouping_key] = target_base_line
+                aggregated_base_lines_mapping[grouping_key] = (target_base_line, [base_line])
+                order_base_lines_mapping.append(('group', grouping_key))
                 if aggregate_function:
                     aggregate_function(target_base_line, base_line)
-            aggregated_base_lines.setdefault(grouping_key, []).append(base_line)
 
-        # Remove zero lines.
-        base_line_map = {
-            grouping_key: base_line
-            for grouping_key, base_line in base_line_map.items()
-            if not base_line['currency_id'].is_zero(base_line['price_unit'])
-        }
+        new_base_lines = []
+        for quid, item in order_base_lines_mapping:
+            if quid == 'line_without_group':
+                new_base_lines.append(item)
+            else:
+                target_base_line, aggregated_base_lines = aggregated_base_lines_mapping[item]
 
-        # Compute the analytic distribution for the new base line.
-        # To do so, we have to aggregate the analytic distribution of each line that has been aggregated.
-        # We need to take care about the negative lines but also of the negative distribution.
-        # Suppose:
-        # - line1 of 1000 having an analytic distribution of 100%
-        # - line2 of -100 having an analytic distribution of 50%
-        # After the aggregation, the result will be an analytic distribution of
-        # ((1000 * 1) + (-100 * 0.5)) / (1000 - 100) = 1.055555556
-        # In the special case the aggregated line total is 0, set analytic distribution to 100% by default
-        # (could be anything since 100% of 0 or 50% of 0 is the same)
-        for grouping_key, base_line in base_line_map.items():
-            total_factor = 0.0
-            analytic_distribution_to_aggregate = defaultdict(float)
-            for aggregated_base_line in aggregated_base_lines[grouping_key]:
-                amount = aggregated_base_line['tax_details']['raw_total_excluded_currency']
-                total_factor += amount
-                for account_id, distribution in (aggregated_base_line['analytic_distribution'] or {}).items():
-                    analytic_distribution_to_aggregate[account_id] += distribution * amount / 100.0
-            analytic_distribution = {}
-            for account_id, amount in analytic_distribution_to_aggregate.items():
-                analytic_distribution[account_id] = (amount * 100 / total_factor) if total_factor else 100.0
-            base_line['analytic_distribution'] = analytic_distribution
+                # Remove zero lines.
+                if target_base_line['currency_id'].is_zero(target_base_line['price_unit']):
+                    continue
 
-        return list(base_line_map.values())
+                # Compute the analytic distribution for the new base line.
+                # To do so, we have to aggregate the analytic distribution of each line that has been aggregated.
+                # We need to take care about the negative lines but also of the negative distribution.
+                # Suppose:
+                # - line1 of 1000 having an analytic distribution of 100%
+                # - line2 of -100 having an analytic distribution of 50%
+                # After the aggregation, the result will be an analytic distribution of
+                # ((1000 * 1) + (-100 * 0.5)) / (1000 - 100) = 1.055555556
+                # In the special case the aggregated line total is 0, set analytic distribution to 100% by default
+                # (could be anything since 100% of 0 or 50% of 0 is the same)
+                total_factor = 0.0
+                analytic_distribution_to_aggregate = defaultdict(float)
+                for aggregated_base_line in aggregated_base_lines:
+                    amount = aggregated_base_line['tax_details']['raw_total_excluded_currency']
+                    total_factor += amount
+                    for account_id, distribution in (aggregated_base_line['analytic_distribution'] or {}).items():
+                        analytic_distribution_to_aggregate[account_id] += distribution * amount / 100.0
+                analytic_distribution = {}
+                for account_id, amount in analytic_distribution_to_aggregate.items():
+                    analytic_distribution[account_id] = (amount * 100 / total_factor) if total_factor else 100.0
+                target_base_line['analytic_distribution'] = analytic_distribution
+
+                new_base_lines.append(target_base_line)
+
+        return new_base_lines
 
     @api.model
     def _reduce_base_lines_to_target_amount(
@@ -3789,8 +3799,9 @@ class AccountTax(models.Model):
                 base_line = target_factor['base_line']
                 tax_details = base_line['tax_details']
                 tax_details[f'delta_total_excluded{delta_suffix}'] += amount_to_distribute
-                if delta_suffix == '_currency':
-                    base_line['price_unit'] += amount_to_distribute
+
+        for base_line in new_base_lines:
+            base_line['price_unit'] += base_line['tax_details']['delta_total_excluded_currency']
 
         return new_base_lines
 
@@ -4079,12 +4090,24 @@ class AccountTax(models.Model):
                 first_tax_details['total_included'] += first_tax_data['tax_amount']
 
             # Split 'base_line'.
+            # The price-included part of the removed taxes has to be removed from the price of the first base line.
+            first_price_unit = base_line['price_unit']
+            removed_included_amount = sum(
+                tax_data['raw_tax_amount_currency']
+                for tax_data in [tax_data_to_remove] + second_tax_details['taxes_data']
+                if tax_data['price_include']
+            )
+            quantity_after_discount = base_line['quantity'] * (1 - base_line['discount'] / 100.0)
+            if removed_included_amount and quantity_after_discount:
+                first_price_unit -= removed_included_amount / quantity_after_discount
+
             first_taxes = self.env['account.tax']
             for tax_data in first_tax_details['taxes_data']:
                 first_taxes += tax_data['tax']
             first_base_line = self._prepare_base_line_for_taxes_computation(
                 base_line,
                 tax_ids=first_taxes,
+                price_unit=first_price_unit,
                 tax_details=first_tax_details,
             )
 
@@ -4102,6 +4125,7 @@ class AccountTax(models.Model):
                         if sub_tax_data['tax']._is_price_included(base_line['document_tax_mode'])
                     )
                 ) / (base_line['quantity'] or 1.0),
+                discount=0.0,
                 tax_details=second_tax_details,
                 _removed_tax_data=tax_data_to_remove,
             )
@@ -4361,6 +4385,7 @@ class AccountTax(models.Model):
         target_currency,
         raw_current_amount,
         raw_current_amount_precision_digits,
+        target_amount_precision_digits=None,
     ):
         """ Get the minimum missing amount having 'raw_current_amount_precision_digits' as precision
         to be added to 'raw_current_amount' to give 'target_amount' after rounding using 'target_currency'.
@@ -4376,13 +4401,17 @@ class AccountTax(models.Model):
         """
         target_amount_sign = -1 if target_amount < 0.0 else 1
         raw_current_amount_rounding = math.pow(10, -raw_current_amount_precision_digits)
+        if target_currency:
+            target_amount_rounding = target_currency.rounding
+        else:
+            target_amount_rounding = math.pow(10, -target_amount_precision_digits)
         tolerance_bounds = (
             float_round(
-                abs(target_amount) + (target_currency.rounding / 2) - raw_current_amount_rounding,
+                abs(target_amount) + (target_amount_rounding / 2) - raw_current_amount_rounding,
                 precision_digits=raw_current_amount_precision_digits,
             ),
             float_round(
-                abs(target_amount) - (target_currency.rounding / 2),
+                abs(target_amount) - (target_amount_rounding / 2),
                 precision_digits=raw_current_amount_precision_digits,
             ),
         )
@@ -4395,7 +4424,7 @@ class AccountTax(models.Model):
         else:
             return 0.0
 
-        return target_amount_sign * delta_raw_amount
+        return float_round(target_amount_sign * delta_raw_amount, precision_digits=raw_current_amount_precision_digits)
 
     @api.model
     def _round_raw_total_excluded(
@@ -4487,6 +4516,14 @@ class AccountTax(models.Model):
         tax_details = base_line['tax_details']
         raw_total_excluded = tax_details[f'raw_total_excluded{suffix}']
 
+        # The distributed global discount is part of 'raw_total_excluded' but is not affected by the line discount.
+        # It has to be removed before reverting the line discount.
+        if account_discount_base_lines:
+            raw_total_excluded -= sum(
+                discount_base_line['tax_details'][f'raw_total_excluded{suffix}']
+                for discount_base_line in base_line.get('discount_base_lines', [])
+            )
+
         discount_factor = 1 - (base_line['discount'] / 100.0)
         if discount_factor:
             raw_gross_total_excluded = raw_total_excluded / discount_factor
@@ -4496,11 +4533,6 @@ class AccountTax(models.Model):
             raw_gross_total_excluded = base_line['price_unit'] * base_line['quantity'] / base_line['rate']
         else:
             raw_gross_total_excluded = 0.0
-        if account_discount_base_lines:
-            raw_gross_total_excluded -= sum(
-                discount_base_line['tax_details'][f'raw_total_excluded{suffix}']
-                for discount_base_line in base_line.get('discount_base_lines', [])
-            )
 
         if precision_digits is not None:
             raw_gross_total_excluded = float_round(raw_gross_total_excluded, precision_digits=precision_digits)
@@ -4693,6 +4725,25 @@ class AccountTax(models.Model):
         suffix_currency = base_lines[0]['currency_id'] if in_foreign_currency else company.currency_id
         suffix = '_currency' if in_foreign_currency else ''
 
+        def distribute_delta_on_rounding_residuals(field, delta_amount):
+            # Give each cent to the line whose rounding moved it the farthest from its raw amount in the opposite direction.
+            # That way, each rounded amount stays within one cent of its raw amount and the rounding of 'gross_total_excluded'
+            # and 'discount_amount' can't accumulate in opposite directions on the same line (PEPPOL-EN16931-R040).
+            nb_of_errors = round(abs(delta_amount) / suffix_currency.rounding)
+            if not nb_of_errors:
+                return
+            sign = -1 if delta_amount < 0.0 else 1
+            sorted_base_lines = sorted(
+                base_lines,
+                key=lambda base_line: float_round(
+                    sign * (base_line['tax_details'][f'raw_{field}{suffix}'] - base_line['tax_details'][f'{field}{suffix}']),
+                    precision_digits=6,
+                ),
+                reverse=True,
+            )
+            for i in range(nb_of_errors):
+                sorted_base_lines[i % len(sorted_base_lines)]['tax_details'][f'{field}{suffix}'] += sign * suffix_currency.rounding
+
         # Raw rounding.
         current_gross_total_excluded = 0.0
         current_discount_amount = 0.0
@@ -4731,33 +4782,11 @@ class AccountTax(models.Model):
             value=current_raw_discount_amount,
             precision_rounding=suffix_currency.rounding,
         )
-
-        target_factors = [
-            {
-                'factor': 1.0,  # By default, we avoid to have more than one cent as a difference per line.
-                'base_line': base_line,
-            }
-            for base_line in base_lines
-        ]
-        amounts_to_distribute = self._distribute_delta_amount_smoothly(
-            precision_digits=suffix_currency.decimal_places,
-            delta_amount=expected_gross_total_excluded - current_gross_total_excluded,
-            target_factors=target_factors,
-        )
-        for target_factor, amount_to_distribute in zip(target_factors, amounts_to_distribute):
-            base_line = target_factor['base_line']
-            base_line['tax_details'][f'gross_total_excluded{suffix}'] += amount_to_distribute
+        distribute_delta_on_rounding_residuals('gross_total_excluded', expected_gross_total_excluded - current_gross_total_excluded)
 
         # Fix rounding issues for 'discount_amount'.
         expected_discount_amount = expected_gross_total_excluded - expected_total_excluded
-        amounts_to_distribute = self._distribute_delta_amount_smoothly(
-            precision_digits=suffix_currency.decimal_places,
-            delta_amount=expected_discount_amount - current_discount_amount,
-            target_factors=target_factors,
-        )
-        for target_factor, amount_to_distribute in zip(target_factors, amounts_to_distribute):
-            base_line = target_factor['base_line']
-            base_line['tax_details'][f'discount_amount{suffix}'] += amount_to_distribute
+        distribute_delta_on_rounding_residuals('discount_amount', expected_discount_amount - current_discount_amount)
 
     @api.model
     def _round_raw_tax_amounts(
@@ -5018,8 +5047,8 @@ class AccountTax(models.Model):
     def _fix_tax_included_price_company(self, price, prod_taxes, line_taxes, company_id, document_tax_mode=None):
         if company_id:
             #To keep the same behavior as in _compute_tax_id
-            prod_taxes = prod_taxes.filtered(lambda tax: tax.company_id == company_id)
-            line_taxes = line_taxes.filtered(lambda tax: tax.company_id == company_id)
+            prod_taxes = prod_taxes._filter_taxes_by_company(company_id)
+            line_taxes = line_taxes._filter_taxes_by_company(company_id)
         return self._fix_tax_included_price(price, prod_taxes, line_taxes, document_tax_mode)
 
     def _get_description_plaintext(self):
@@ -5081,6 +5110,53 @@ class AccountTax(models.Model):
         return {'criteria': criteria}
 
     @api.model
+    def _import_retrieve_tax_from_fixed_allowance_charge(self, tax_values):
+        if tax_values.get('amount_type') != 'fixed':
+            return
+
+        invoice = tax_values.get('invoice_predictive', {}).get('invoice')
+        company_id = invoice.company_id.id if invoice else self.env.company.id
+        calculated_amount = tax_values.get('amount', 0.0)
+        reason = (tax_values.get('name') or '').strip().lower()
+        type_tax_use = tax_values.get('type_tax_use')
+
+        # ignore values param as it has a flawed static_domain, but we have to use it in the function signature
+        def search_fixed_tax_fuzzy(values):
+            candidate_taxes = self.search([
+                ('company_id', 'in', [company_id, False]),
+                ('amount_type', '=', 'fixed'),
+                ('type_tax_use', '=', type_tax_use),
+                ('amount', '>=', calculated_amount - 0.01),
+                ('amount', '<=', calculated_amount + 0.01),
+            ])
+
+            if not candidate_taxes:
+                return self
+
+            if len(candidate_taxes) == 1:
+                return candidate_taxes[0]
+
+            for tax in candidate_taxes:
+                tax_name = tax.name.strip().lower()
+                if reason in tax_name or tax_name in reason:
+                    return tax
+            return self
+
+        cache_key = (
+            company_id,
+            type_tax_use,
+            calculated_amount,
+            reason,
+        )
+
+        return {
+            'criteria': [{
+                'search_method': search_fixed_tax_fuzzy,
+                'cache_key': cache_key,
+            }],
+        }
+
+    @api.model
     def _import_retrieve_tax(self, search_plan, company, tax_values_list):
         cache = self.env.cr.cache.setdefault('retrieved_tax_map', {}).setdefault(company.id, {})
 
@@ -5091,19 +5167,34 @@ class AccountTax(models.Model):
             tax_domain = (
                Domain('amount_type', '=', tax_values['amount_type'])
                & Domain('type_tax_use', '=', tax_values['type_tax_use'])
-               & Domain('amount', '=', tax_values['amount'])
             )
+            ubl_cii_tax_category_code = 'ubl_cii_tax_category_code' in self._fields and tax_values.get('ubl_cii_tax_category_code')
+            if tax_values['amount'] or ubl_cii_tax_category_code != 'AE':
+                tax_domain &= Domain('amount', '=', tax_values['amount'])
+            else:
+                # Reverse charge taxes can be reported as 0% in the document even though the
+                # tax itself isn't, so ignore the amount and rely on the category code instead.
+                tax_domain &= Domain('ubl_cii_tax_category_code', '=', 'AE')
             orders = ['sequence', 'id']
+            if invoice_predictive := tax_values.get('invoice_predictive'):
+                fiscal_position = tax_values.get('fiscal_position')
+                if fiscal_position and fiscal_position.foreign_vat:
+                    country = fiscal_position.country_id
+                else:
+                    country = invoice_predictive['invoice'].tax_country_id
+                tax_domain &= Domain('country_id', '=', country.id)
             if name := tax_values.get('name'):
                 tax_domain &= Domain('name', '=', name)
             if tax_exigibility := tax_values.get('tax_exigibility'):
                 tax_domain &= Domain('tax_exigibility', '=', tax_exigibility)
-            if (
-                (ubl_cii_tax_category_code := tax_values.get('ubl_cii_tax_category_code'))
-                and 'ubl_cii_tax_category_code' in self._fields
-            ):
-                tax_domain &= Domain('ubl_cii_tax_category_code', 'in', (ubl_cii_tax_category_code, False))
+            if ubl_cii_tax_category_code:
+                allowed_tax_category_codes = [ubl_cii_tax_category_code, False]
+                if company.vat_disabled and ubl_cii_tax_category_code != 'O':
+                    allowed_tax_category_codes.append('O')
+                tax_domain &= Domain('ubl_cii_tax_category_code', 'in', allowed_tax_category_codes)
                 orders.insert(0, 'ubl_cii_tax_category_code')
+            if extra_domain := tax_values.get("extra_domain"):
+                tax_domain &= Domain(extra_domain)
 
             for plan in search_plan:
                 tax = None
@@ -5168,7 +5259,7 @@ class AccountTaxRepartitionLine(models.Model):
     document_type = fields.Selection(string="Related to", selection=[('invoice', 'Invoice'), ('refund', 'Refund')], required=True)
     account_id = fields.Many2one(string="Account",
         comodel_name='account.account',
-        domain="[('account_type', 'not in', ('asset_receivable', 'liability_payable', 'off_balance'))]",
+        ui_domain="[('account_type', 'not in', ('asset_receivable', 'liability_payable', 'off_balance'))]",
         check_company=True,
         index='btree_not_null',
         help="Account on which to post the tax amount")

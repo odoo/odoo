@@ -1,22 +1,21 @@
 import { BuilderAction } from "@html_builder/core/builder_action";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
-import { renderToElement } from "@web/core/utils/render";
 
-/**
- * @typedef { Object } CookiesBarOptionShared
- * @property { CookiesBarOptionPlugin['getSavedSelectors'] } getSavedSelectors
- */
+const SHADOW_CLASSES = ["shadow", "shadow-sm", "shadow-lg", "o-shadow-custom"];
 
 export class CookiesBarOptionPlugin extends Plugin {
     static id = "CookiesBarOptionPlugin";
-    static shared = ["getSavedSelectors"];
+    static shared = shared(["getSavedSelectors"]);
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         builder_actions: {
             SelectLayoutAction,
         },
-        immutable_link_selectors: [".o_cookies_bar_text_policy", ".o_cookies_bar_toggle"],
+        properties: {
+            predicate: ".o_cookies_bar_text_policy, .o_cookies_bar_toggle",
+            immutableLink: true,
+        },
     };
 
     setup() {
@@ -30,12 +29,13 @@ export class CookiesBarOptionPlugin extends Plugin {
 
 export class SelectLayoutAction extends BuilderAction {
     static id = "selectLayout";
-    static dependencies = ["CookiesBarOptionPlugin"];
+    static dependencies = ["CookiesBarOptionPlugin", "websiteBridge"];
     apply({ editingElement, value: layout }) {
         const savedSelectors = this.dependencies.CookiesBarOptionPlugin.getSavedSelectors();
-        const templateEl = renderToElement(`website.cookies_bar.${layout}`, {
-            websiteId: this.services.website.currentWebsite.id,
-        });
+        const templateEl = this.dependencies.websiteBridge.renderToElement(
+            `website.cookies_bar.${layout}`,
+            { websiteId: this.services.website.currentWebsite.id }
+        );
         const contentEl = editingElement.querySelector(".modal-content");
 
         // The selectors' order is significant since some selectors
@@ -78,15 +78,26 @@ export class SelectLayoutAction extends BuilderAction {
             case "classic":
                 editingElement.classList.add("s_popup_bottom");
                 this.getDialogEl(editingElement).classList.add("s_popup_size_full");
+                contentEl.classList.remove("rounded", "border", ...SHADOW_CLASSES);
+                contentEl.style.removeProperty("box-shadow");
                 break;
             case "popup":
                 editingElement.classList.add("s_popup_middle");
+                if (!SHADOW_CLASSES.some((cls) => contentEl.classList.contains(cls))) {
+                    contentEl.classList.add("shadow");
+                }
                 break;
         }
     }
     clean({ editingElement }) {
         // See popup_option.xml > Position option
-        const positionClasses = ["s_popup_top", "s_popup_middle", "s_popup_bottom"];
+        const positionClasses = [
+            "s_popup_top",
+            "s_popup_top_left",
+            "s_popup_middle",
+            "s_popup_bottom",
+            "s_popup_bottom_left",
+        ];
         // See popup_option.xml > Size option
         const sizeClasses = ["modal-sm", "modal-lg", "modal-xl", "s_popup_size_full"];
         editingElement.classList.remove(...positionClasses);

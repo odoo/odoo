@@ -1,11 +1,13 @@
-import { computed, signal, Component, onWillStart } from "@odoo/owl";
+import { Component, computed, onWillStart, signal, useProps, usePlugin } from "@odoo/owl";
 import { CheckBox } from "@web/core/checkbox/checkbox";
 import { registry } from "@web/core/registry";
 import { Mutex } from "@web/core/utils/concurrency";
-import { useBus, useService } from "@web/core/utils/hooks";
-import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { useBus } from "@web/core/utils/hooks";
+import { ActionPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 import { ProductLine } from "./product_line/product_line";
+import { ORM } from "@web/core/orm_plugin";
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 
 export class AllocationReport extends Component {
     static template = "stock.AllocationReport";
@@ -13,7 +15,7 @@ export class AllocationReport extends Component {
         CheckBox,
         ProductLine,
     }
-    static props = { ...standardActionServiceProps }
+    props = useProps(standardActionServiceProps);
 
     canPrintLabels = computed(() => {
         for (const productLine of this.productLines || []) {
@@ -24,15 +26,22 @@ export class AllocationReport extends Component {
         return false;
     })
 
-    canAssignAll = computed(
-        () => this.hasContent && this.productLines.some((line) => line.freeQty() > 0)
-    )
+    canAssignAll = computed(() => {
+        if (!this.hasContent) {
+            return false;
+        }
+        return this.productLines.some((line) =>
+            line.freeQty() > 0 && line.needs && line.needs.some((need) => need.quantityToAllocate())
+        );
+    })
 
     setup() {
-        this.actionService = useService("action");
-        this.ormService = useService("orm");
+        this.actionPlugin = usePlugin(ActionPlugin);
+        this.ormPlugin = usePlugin(ORM);
+        this.ui = usePlugin(UIPlugin);
         this.context = this.props.action.context;
         this.mutex = new Mutex();
+        this._onGoingJob = false;
 
         useBus(this.env.bus, "print_labels", (ev) => this.onPrintLabels(ev.detail));
         useBus(this.env.bus, "open_record", (ev) => this.openRecord(ev.detail));
@@ -73,7 +82,7 @@ export class AllocationReport extends Component {
             const key = this._getOperationKey(outMove);
             if (!needsByOperations[key]) {
                 needsByOperations[key] = {
-                    allocateQuantity: signal(0),
+                    quantityToAllocate: signal(0),
                     availableQuantity: 0,
                     isReserved: signal(false),
                     moves: [outMove],
@@ -122,10 +131,16 @@ export class AllocationReport extends Component {
     }
 
     async updateMoveReservation(toReserve, productId, outLine) {
+        if (this._onGoingJob) {
+            return; // Prevent concurrency errors.
+        }
         const productLine = this.productLinesById[productId];
-        this.mutex.exec(
+        this._onGoingJob = this.mutex.exec(
             async () => await this._updateMoveReservation(toReserve, productLine, outLine)
         );
+        this._onGoingJob.then(() => {
+            this._onGoingJob = false;
+        });
     }
 
     async _updateMoveReservation(toReserve, productLine, outLine) {
@@ -135,12 +150,15 @@ export class AllocationReport extends Component {
             // Do the allocation.
             const notAssignedMoves = outLine.moves
                 .filter(move => !move.is_reserved && !move.move_orig_ids.length);
-            const outDemandQty = notAssignedMoves.reduce((qty, move) => qty += move.quantity, 0);
+            const outDemandQty = notAssignedMoves.reduce(
+                (qty, move) => (qty += move.quantity - move.reserved_quantity),
+                0
+            );
             const quantityToReserve = Math.min(productLine.freeQty(), outDemandQty);
             if (!quantityToReserve) {
                 return; // Avoid useless RPC if nothing to reserve.
             }
-            const updatedData = await this.ormService.call(
+            const updatedData = await this.ormPlugin.call(
                 "stock.allocation.report",
                 "action_assign",
                 [productLine.sourceIds, outIds, quantityToReserve],
@@ -150,10 +168,10 @@ export class AllocationReport extends Component {
             productLine.freeQty.set(productLine.freeQty() - quantityToReserve);
         } else {
             // Free allocated quantity.
-            const quantityToFree = outLine.allocateQuantity() || outLine.moves.reduce(
+            const quantityToFree = outLine.quantityToAllocate() || outLine.moves.reduce(
                 (qtySum, move) => qtySum + (move.is_reserved ? move.quantity : 0), 0
             );
-            const updatedData = await this.ormService.call(
+            const updatedData = await this.ormPlugin.call(
                 "stock.allocation.report",
                 "action_unassign",
                 [productLine.sourceIds, outIds, quantityToFree],
@@ -170,33 +188,33 @@ export class AllocationReport extends Component {
      * Share available quantity between all needs.
      */
     shareQuantity(productLine) {
-        let quantityToAllocate = productLine.freeQty();
+        let freeQuantity = productLine.freeQty();
         for (const outLine of productLine.needs) {
-            outLine.allocateQuantity = outLine.allocateQuantity || signal(0);
+            outLine.quantityToAllocate = outLine.quantityToAllocate || signal(0);
             outLine.isReserved = outLine.isReserved || signal(false);
-            outLine.reservedQuantity = outLine.reservedQuantity || signal(0);
+            outLine.allocatedQuantity = outLine.allocatedQuantity || signal(0);
 
-            let allocateQuantity = 0;
-            let reservedQuantity = 0;
+            let quantityToAllocate = 0;
+            let allocatedQuantity = 0;
             let isReserved = false;
             for (const outMove of outLine.moves) {
                 const hasOriginMoves = Boolean(outMove.move_orig_ids.length);
                 isReserved = isReserved || outMove.is_reserved || hasOriginMoves;
-                if (!outMove.is_reserved && quantityToAllocate > 0) {
-                    const qtyForThisNeed = Math.min(quantityToAllocate, outMove.quantity);
-                    allocateQuantity += qtyForThisNeed;
-                    quantityToAllocate -= qtyForThisNeed;
+                if (!outMove.is_reserved && freeQuantity > 0) {
+                    const qtyForThisNeed = Math.min(freeQuantity, outMove.quantity - outMove.reserved_quantity);
+                    quantityToAllocate += qtyForThisNeed;
+                    freeQuantity -= qtyForThisNeed;
                 } else if (outMove.is_reserved) {
-                    reservedQuantity += outMove.quantity;
+                    allocatedQuantity += outMove.quantity;
                 }
             }
-            outLine.allocateQuantity.set(allocateQuantity);
+            outLine.quantityToAllocate.set(quantityToAllocate);
             if (outLine.hidden === undefined) {
                 // Set `hidden` only once to not override it when `shareQuantity` is called again.
-                outLine.hidden = signal(!(allocateQuantity || reservedQuantity));
+                outLine.hidden = signal(!(quantityToAllocate || allocatedQuantity));
             }
             outLine.isReserved.set(isReserved);
-            outLine.reservedQuantity.set(reservedQuantity);
+            outLine.allocatedQuantity.set(allocatedQuantity);
         }
     }
 
@@ -231,7 +249,7 @@ export class AllocationReport extends Component {
                 context.active_model = idAndModel[1];
             }
         }
-        return this.ormService.call(
+        return this.ormPlugin.call(
             "stock.allocation.report",
             "get_report_data",
             args,
@@ -260,7 +278,7 @@ export class AllocationReport extends Component {
     }
 
     openRecord(record) {
-        return this.actionService.doAction({
+        return this.actionPlugin.doAction({
             type: "ir.actions.act_window",
             res_model: record.res_model,
             res_id: record.id,
@@ -282,19 +300,22 @@ export class AllocationReport extends Component {
         const context = { active_ids: docids };
         if (!this.reportAction) {
             // Fetch report data only once and only if needed.
-            this.reportAction = (await this.ormService.searchRead("ir.actions.report", [
+            this.reportAction = (await this.ormPlugin.searchRead("ir.actions.report", [
                 ["report_name", "=", "stock.report_reception_report_label"],
             ]))[0];
         }
-        return this.actionService.doAction({ ...this.reportAction, context, data });
+        return this.actionPlugin.doAction({ ...this.reportAction, context, data });
     }
 
     onClickAssignAll() {
+        if (this._onGoingJob) {
+            return; // Prevent concurrency errors.
+        }
         const allocationsData = [];
         for (const productLine of this.productLines) {
             const allocionData = [productLine.sourceIds, []];
             for (const need of productLine.needs) {
-                const possibleAllocationQty = need.allocateQuantity();
+                const possibleAllocationQty = need.quantityToAllocate();
                 if (possibleAllocationQty) {
                     const moveIds = need.moves.map((move) => move.id);
                     allocionData[1].push([moveIds, possibleAllocationQty]);
@@ -302,8 +323,8 @@ export class AllocationReport extends Component {
             }
             allocationsData.push(allocionData);
         }
-        this.mutex.exec(async () => {
-            const updatedData = await this.ormService.call(
+        this._onGoingJob = this.mutex.exec(async () => {
+            const updatedData = await this.ormPlugin.call(
                 "stock.allocation.report",
                 "action_assign_all",
                 [allocationsData],
@@ -323,22 +344,32 @@ export class AllocationReport extends Component {
                 this.shareQuantity(productLine);
             }
         });
+        this._onGoingJob.then(() => {
+            this._onGoingJob = false;
+        });
     }
 
     async onClickPrint() {
         const { res_model, id } = this.doc;
-        const printAction = await this.ormService.call(res_model, "do_print_picking", [id]);
-        return this.actionService.doAction(printAction);
+        const printAction = await this.ormPlugin.call(res_model, "do_print_picking", [id]);
+        return this.actionPlugin.doAction(printAction);
     }
 
     async onClickPrintLabels() {
         const docids = [];
         const movesQty = [];
-        for (const productLine of this.data.product_lines) {
-            for (const need of productLine.needs) {
-                if (need.state === "is_waiting" || need.is_reserved) {
-                    docids.push(need.id);
-                    movesQty.push(need.reserved_quantity || need.quantity);
+        for (const productLine of this.productLines) {
+            const needMoves = productLine.needs.reduce(
+                (list, need) => {
+                    list.push(...need.moves);
+                    return list;
+                },
+                []
+            );
+            for (const move of needMoves) {
+                if (move.state === "waiting" || move.is_reserved) {
+                    docids.push(move.id);
+                    movesQty.push(move.reserved_quantity || move.quantity);
                 }
             }
         }

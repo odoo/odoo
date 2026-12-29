@@ -2,17 +2,17 @@
 <odoo>
     <data>
         <!-- Discuss utility templates for notifications -->
-        <template id="message_user_assigned">
+        <template id="message_user_assigned" technical_usage="mail_post_source">
     <span>Dear <t t-out="object.user_id.sudo().name"/>,</span>
     <br/><br/>
     <span style="margin-top: 8px;">You have been assigned to the <t t-out="model_description or 'document'"/> <t t-out="object.display_name"/>.</span>
     <br/>
         </template>
 
-        <template id="message_activity_done">
+        <template id="message_activity_done" technical_usage="mail_post_source">
 <div>
     <p class="o_mail_activity_title mb-1">
-        <span t-attf-class="oi oi-fw oi-filled" t-att-data-icon="activity.activity_type_id.icon"/>
+        <span class="oi oi-fw" t-att-data-icon="activity.activity_type_id.icon"/>
         <span t-if="activity.summary" t-field="activity.summary"/>
         <t t-if="display_assignee"> (originally assigned to <span t-field="activity.user_id.name"/>)</t>
     </p>
@@ -28,7 +28,7 @@
 </div>
         </template>
 
-        <template id="message_activity_assigned">
+        <template id="message_activity_assigned" technical_usage="mail_post_source">
 <div style="margin: 0px; padding: 0px; font-size: 13px;">
     <!-- All activities must be assigned to the same user (activities.user_id). -->
     Dear <span t-field="activities.user_id.name"/>,
@@ -49,14 +49,18 @@
 </div>
         </template>
 
-        <template id="message_origin_link">
+        <template id="message_origin_link" technical_usage="mail_post_source">
             <p>
                 <t t-if="edit">This <t t-out="self.env['ir.model']._get(self._name).name.lower()"/> has been modified from:</t>
                 <t t-else="">This <t t-out="self.env['ir.model']._get(self._name).name.lower()"/> has been created from:</t>
                 <t t-foreach="origin" t-as="o">
-                    <a href="#" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id"> <t t-out="o.display_name"/></a><span t-if="origin.ids[-1:] != o.ids">, </span>
+                    <t t-out="o._get_html_link()"/><span t-if="origin.ids[-1:] != o.ids">, </span>
                 </t>
             </p>
+        </template>
+
+        <template id="message_pin_notification" technical_usage="mail_post_source">
+            <div class="o_mail_notification" data-oe-type="pin" t-att-data-oe-id="pinned_message_id"><t t-out="user_name"/> pinned a message to this channel.</div>
         </template>
 
         <template id="discuss_channel_invitation_template">
@@ -90,7 +94,7 @@
         <span>Added groups:</span>
         <ul>
             <t t-foreach="added" t-as="group">
-                <li><a href="#" data-oe-model="res.groups" t-att-data-oe-id="group.id" t-out="group.display_name"/></li>
+                <li><t t-out="group._get_html_link()"/></li>
             </t>
         </ul>
     </t>
@@ -98,7 +102,7 @@
         <span>Removed groups:</span>
         <ul>
             <t t-foreach="removed" t-as="group">
-                <li><a href="#" data-oe-model="res.groups" t-att-data-oe-id="group.id" t-out="group.display_name"/></li>
+                <li><t t-out="group._get_html_link()"/></li>
             </t>
         </ul>
     </t>

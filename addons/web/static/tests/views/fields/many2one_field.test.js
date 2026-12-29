@@ -19,7 +19,6 @@ import {
     defineModels,
     editSearch,
     fields,
-    getDropdownMenu,
     getFacetTexts,
     getService,
     makeServerError,
@@ -342,8 +341,8 @@ test("do not send context in unity spec if field is invisible", async () => {
 });
 
 test("[Offline] many2one", async () => {
-    const setOffline = mockOffline();
-    onRpc("web_save", () => expect.step(`web_save`));
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
+    onRpc("web_save_offline", () => expect.step(`web_save_offline`));
 
     Partner._views = {
         form: '<form> <field name="trululu"/> </form>',
@@ -358,7 +357,7 @@ test("[Offline] many2one", async () => {
     });
 
     await contains(".o_field_many2one input").click();
-    expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual([
+    expect(queryAllTexts(`.o-autocomplete--dropdown-menu li`)).toEqual([
         "first record",
         "second record",
         "aaa",
@@ -379,7 +378,7 @@ test("[Offline] many2one", async () => {
 
     await setOffline(true);
     await contains(".o_field_many2one input").click();
-    expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual([
+    expect(queryAllTexts(`.o-autocomplete--dropdown-menu li`)).toEqual([
         "first record",
         "second record",
         "aaa",
@@ -391,10 +390,13 @@ test("[Offline] many2one", async () => {
     // search Offline
     await contains(".o_field_widget input").edit("record", { confirm: false });
     await runAllTimers();
-    expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual(["first record", "second record"]);
+    expect(queryAllTexts(`.o-autocomplete--dropdown-menu li`)).toEqual([
+        "first record",
+        "second record",
+    ]);
 
     // select the first one
-    await contains(`.dropdown .dropdown-item:contains(first record)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(first record)`).click();
     expect(`.o_field_many2one input`).toHaveValue("first record");
 
     // save the record (should do the write RPC with the correct commands)
@@ -413,11 +415,16 @@ test("[Offline] many2one", async () => {
     await setOffline(false);
 
     expect(getService(OfflinePlugin).isOffline()).toBe(false);
-    await expect.waitForSteps(["web_save"]); // We sync when the connection returns
+    await expect.waitForSteps([
+        "offline: /web/dataset/call_kw/partner/web_name_search",
+        "offline: /web/dataset/call_kw/partner/web_name_search",
+        "offline: /web/dataset/call_kw/partner/web_save",
+        "web_save_offline", // We sync when the connection returns
+    ]);
 });
 
 test("[Offline] many2one autopopulated", async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
 
     await mountView({
         resModel: "partner",
@@ -436,7 +443,8 @@ test("[Offline] many2one autopopulated", async () => {
     await setOffline(true);
 
     await contains(".o_field_many2one input").click();
-    expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual(["first record", "aaa"]);
+    expect(queryAllTexts(`.o-autocomplete--dropdown-menu li`)).toEqual(["first record", "aaa"]);
+    expect.verifySteps(["offline: /web/dataset/call_kw/partner/web_name_search"]);
 });
 
 test("many2ones in form views with show_address", async () => {
@@ -470,6 +478,9 @@ test("many2ones in form views with show_address", async () => {
         { type: "html" }
     );
     expect("button.o_external_button").toHaveCount(1);
+
+    await contains(".o_field_many2one_extra").click();
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
 });
 
 test("many2one show_address in edit", async () => {
@@ -803,7 +814,7 @@ test("many2one doesn't trigger field_change when being emptied", async () => {
     await runAllTimers();
     expect(".modal").toHaveCount(0);
 
-    await contains(".o_field_widget[name=trululu] .ui-menu-item").click();
+    await contains(".o-autocomplete--dropdown-menu .ui-menu-item").click();
     expect(".modal").toHaveCount(1);
 });
 
@@ -832,7 +843,7 @@ test("..._view_ref keys are removed from many2one context on create and edit", a
     expect.verifySteps(['["get_views",null,"test_form_view"]']);
     await contains(".o_field_widget[name=trululu] input").edit("ABC", { confirm: false });
     await runAllTimers();
-    await contains(".o_field_widget[name=trululu] .o_m2o_dropdown_option_create_edit").click();
+    await contains(".o_m2o_dropdown_option_create_edit").click();
     expect.verifySteps(['["get_views",null,null]']);
 });
 
@@ -882,7 +893,7 @@ test("focus tracking on a many2one in a list", async () => {
 
     await contains(".o_field_widget[name=trululu] input").edit("ABC", { confirm: false });
     await runAllTimers();
-    await contains(".o_field_widget[name=trululu] .o_m2o_dropdown_option_create_edit").click();
+    await contains(".o_m2o_dropdown_option_create_edit").click();
 
     // At this point, if the focus is correctly registered by the m2o, there
     // should be only one modal (the "Create" one) and none for saving changes.
@@ -1042,12 +1053,10 @@ test("empty many2one field with node options", async () => {
     });
 
     await contains(".o_field_many2one[name='trululu'] input").click();
-    expect(".o_field_many2one[name='trululu'] .dropdown-menu li.o_m2o_start_typing").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu li.o_m2o_start_typing").toHaveCount(0);
 
     await contains(".o_field_many2one[name='product_id'] input").click();
-    expect(".o_field_many2one[name='product_id'] .dropdown-menu li.o_m2o_start_typing").toHaveCount(
-        0
-    );
+    expect(".o-autocomplete--dropdown-menu li.o_m2o_start_typing").toHaveCount(0);
 });
 
 test("many2one with no_create_edit and no_quick_create options should show no records when no result match", async () => {
@@ -1067,12 +1076,12 @@ test("many2one with no_create_edit and no_quick_create options should show no re
     });
 
     await contains(".o_field_many2one[name='product_id'] input").click();
-    expect(".o_field_many2one[name='product_id'] .dropdown-menu li.o_m2o_no_result").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu li.o_m2o_no_result").toHaveCount(0);
     await contains(".o_field_many2one[name='product_id'] input").edit("aze", {
         confirm: false,
     });
     await runAllTimers();
-    expect(".o_field_many2one[name='product_id'] .dropdown-menu li.o_m2o_no_result").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu li.o_m2o_no_result").toHaveCount(1);
 });
 
 test("many2one in edit mode", async () => {
@@ -1114,29 +1123,23 @@ test("many2one in edit mode", async () => {
     });
 
     await clickFieldDropdown("trululu");
-    expect(".o_field_many2one[name='trululu'] .dropdown-menu").toBeVisible();
-    expect(
-        ".o_field_many2one[name='trululu'] .dropdown-menu li:not(.o_m2o_dropdown_option)"
-    ).toHaveCount(8);
-    expect(".o_field_many2one[name='trululu'] .dropdown-menu li.o_m2o_dropdown_option").toHaveCount(
-        1
-    );
-    expect(".o_field_many2one[name='trululu'] .dropdown-menu li.o_m2o_start_typing").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toBeVisible();
+    expect(".o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(8);
+    expect(".o-autocomplete--dropdown-menu li.o_m2o_dropdown_option").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu li.o_m2o_start_typing").toHaveCount(0);
 
     await contains(".o_field_many2one[name='trululu'] input").click();
-    expect(".o_field_many2one[name='trululu'] .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
 
     // change the value of the m2o with a suggestion of the dropdown
     await selectFieldDropdownItem("trululu", "first record");
-    expect(".o_field_many2one[name='trululu'] .dropdown-menu").not.toHaveCount();
+    expect(".o-autocomplete--dropdown-menu").not.toHaveCount();
     expect(".o_field_many2one input").toHaveValue("first record");
 
     // change the value of the m2o with a record in the 'Search more' modal
     await clickFieldDropdown("trululu");
     // click on 'Search more' (mouseenter required by ui-autocomplete)
-    await contains(
-        ".o_field_many2one[name='trululu'] .dropdown-menu .o_m2o_dropdown_option_search_more"
-    ).click();
+    await contains(".o-autocomplete--dropdown-menu .o_m2o_dropdown_option_search_more").click();
     expect(".modal .o_list_view").toHaveCount(1);
     expect(".modal .o_list_view .o_list_record_selector").toHaveCount(0);
     expect(".modal .modal-footer .o_select_button").toHaveCount(0);
@@ -1151,7 +1154,7 @@ test("many2one in edit mode", async () => {
     // choose a record
     await contains(".modal .o_data_cell:text('Partner 20')").click();
     expect(".modal").toHaveCount(0);
-    expect(".o_field_many2one[name='trululu'] .dropdown-menu").not.toHaveCount();
+    expect(".o-autocomplete--dropdown-menu").not.toHaveCount();
     expect(".o_field_many2one input").toHaveValue("Partner 20");
 
     // save
@@ -1226,13 +1229,13 @@ test("many2one with co-model whose name field is a many2one", async () => {
 
     await contains("div[name=product_id] input").edit("ABC", { confirm: false });
     await runAllTimers();
-    await contains("div[name=product_id] .o_m2o_dropdown_option_create_edit").click();
+    await contains(".o_m2o_dropdown_option_create_edit").click();
     expect(".modal .o_form_view").toHaveCount(1);
 
     // quick create 'new value'
     await contains(".modal div[name=name] input").edit("new value", { confirm: false });
     await runAllTimers();
-    await contains(".modal div[name=name] .o_m2o_dropdown_option").click();
+    await contains(".o_m2o_dropdown_option").click();
     expect(".modal div[name=name] input").toHaveValue("new value");
 
     await contains(".modal .o_form_button_save").click();
@@ -1258,23 +1261,23 @@ test("no additional searches for the same request", async () => {
 
     expect(".o_field_many2one input").toHaveValue("aaa");
     await contains(".o_field_many2one input").click();
-    expect(".o_many2one .dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(3);
+    expect(".o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(3);
     expect.verifySteps(["search: "]);
     await contains(".o_field_many2one input").clear({ confirm: false });
     await runAllTimers();
     // no web_name_search because the previous request was the same
-    expect(".o_many2one .dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(3);
+    expect(".o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(3);
     await contains(".o_field_many2one input").edit(" ", { confirm: false });
     await runAllTimers();
     // no web_name_search because the previous request also was the same (leading spaces are trimmed)
-    expect(".o_many2one .dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(3);
+    expect(".o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(3);
     await contains(".o_field_many2one input").edit("f", { confirm: false });
     await runAllTimers();
     expect.verifySteps(["search: f"]);
-    expect(".o_many2one .dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(1);
     await contains(".o_field_many2one input").edit("f", { confirm: false });
     await runAllTimers();
-    expect(".o_many2one .dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(1);
     // no web_name_search because the previous request was already for f
 });
 
@@ -1302,7 +1305,7 @@ test("no additional searches after no result is found", async () => {
     await contains(".o_field_many2one input").edit("p", { confirm: false });
     await runAllTimers();
     expect.verifySteps(["search: p"]);
-    expect(".o_many2one .dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(0, {
+    expect(".o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(0, {
         message: "no result is found",
     });
     await contains(".o_field_many2one input").edit("pe", { confirm: false });
@@ -1344,7 +1347,7 @@ test("do not prevent previously empty searches once domain is changed", async ()
     await contains(".o_field_many2one input").edit("p", { confirm: false });
     await runAllTimers();
     expect.verifySteps(["search: p"]);
-    expect(".o_many2one .dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(0, {
+    expect(".o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(0, {
         message: "no result is found",
     });
     await contains(".o_field_many2one input").edit("pe");
@@ -1386,7 +1389,7 @@ test("do not prevent previously empty searches once context is changed", async (
     await contains(".o_field_many2one input").edit("p", { confirm: false });
     await runAllTimers();
     expect.verifySteps(["search: p"]);
-    expect(".o_many2one .dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(0, {
+    expect(".o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(0, {
         message: "no result is found",
     });
     await contains(".o_field_many2one input").edit("pe");
@@ -1415,31 +1418,23 @@ test("many2one search with trailing and leading spaces", async () => {
     const input = ".o_field_many2one[name='trululu'] input";
     await contains(input).click();
 
-    expect(".o_field_many2one[name='trululu'] .dropdown-menu").toBeVisible();
-    expect(
-        ".o_field_many2one[name='trululu'] .dropdown-menu li:not(.o_m2o_dropdown_option)"
-    ).toHaveCount(3);
+    expect(".o-autocomplete--dropdown-menu").toBeVisible();
+    expect(".o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(3);
 
     // search with leading spaces
     await contains(input).edit("   first", { confirm: false });
     await runAllTimers();
-    expect(
-        ".o_field_many2one[name='trululu'] .dropdown-menu li:not(.o_m2o_dropdown_option)"
-    ).toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(1);
 
     // search with trailing spaces
     await contains(input).edit("first  ", { confirm: false });
     await runAllTimers();
-    expect(
-        ".o_field_many2one[name='trululu'] .dropdown-menu li:not(.o_m2o_dropdown_option)"
-    ).toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(1);
 
     // search with leading and trailing spaces
     await contains(input).edit("   first   ", { confirm: false });
     await runAllTimers();
-    expect(
-        ".o_field_many2one[name='trululu'] .dropdown-menu li:not(.o_m2o_dropdown_option)"
-    ).toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(1);
 
     expect.verifySteps(["search: ", "search: first"], {
         message:
@@ -1504,7 +1499,6 @@ test("standalone many2one field", async () => {
                 <Field name="'partner_id'" record="scope.record" canOpen="false" />
             </Record>
         `;
-        props = useProps();
         setup() {
             this.fields = {
                 partner_id: {
@@ -1527,7 +1521,7 @@ test("standalone many2one field", async () => {
 
     await contains(".o_field_widget input").edit("xyzzrot", { confirm: false });
     await runAllTimers();
-    await contains(".o_field_widget .o_m2o_dropdown_option_create").click();
+    await contains(".o_m2o_dropdown_option_create").click();
     expect(".o_field_widget .o_external_button").toHaveCount(0);
     expect.verifySteps(["web_name_search", "name_create"]);
 });
@@ -1620,7 +1614,7 @@ test("list: quick create then save directly", async () => {
     await runAllTimers();
     await contains(".o_m2o_dropdown_option_create").click();
 
-    await contains(".o_list_button_save").click();
+    await contains(".o_form_button_save").click();
 
     // should wait for the name_create before creating the record
     expect.verifySteps(["name_create"]);
@@ -1709,7 +1703,7 @@ test("name_create in form dialog", async () => {
         confirm: false,
     });
     await runAllTimers();
-    await contains(".modal .o_field_widget[name=product_id] .o_m2o_dropdown_option_create").click();
+    await contains(".o_m2o_dropdown_option_create").click();
 
     expect.verifySteps(["name_create"]);
 });
@@ -2527,7 +2521,7 @@ test("selecting a many2one, then discarding", async () => {
     expect(".o_field_widget[name='product_id'] input").toHaveValue("");
 
     await contains(".o_field_widget[name='product_id'] input").click();
-    await contains(".o_field_widget[name='product_id'] .dropdown-item").click();
+    await contains(".o-autocomplete--dropdown-menu .dropdown-item").click();
     expect(".o_field_widget[name='product_id'] input").toHaveValue("xphone");
 
     await contains(".o_form_button_cancel").click();
@@ -2622,7 +2616,7 @@ test("failing quick create on a many2one because ValidationError", async () => {
 
     await contains(".o_field_widget[name='product_id'] input").edit("abcd", { confirm: false });
     await runAllTimers();
-    await contains(".o_field_widget[name='product_id'] .o_m2o_dropdown_option_create").click();
+    await contains(".o_m2o_dropdown_option_create").click();
     await animationFrame(); // wait for the error service to ensure that there's no error dialog
     expect(".o_error_dialog").toHaveCount(0);
     expect(".modal .o_form_view").toHaveCount(1);
@@ -2651,7 +2645,7 @@ test("failing quick create on a many2one", async () => {
 
     await contains(".o_field_widget[name='product_id'] input").edit("abcd", { confirm: false });
     await runAllTimers();
-    await contains(".o_field_widget[name='product_id'] .o_m2o_dropdown_option_create").click();
+    await contains(".o_m2o_dropdown_option_create").click();
     await animationFrame(); // wait for the error service
     expect.verifyErrors(["RPC_ERROR"]);
     expect(".o_error_dialog").toHaveCount(1);
@@ -2687,7 +2681,7 @@ test("failing quick create on a many2one inside a one2many because ValidationErr
     await contains(".o_field_x2many_list_row_add button").click();
     await contains(".o_field_widget[name='product_id'] input").edit("abcd", { confirm: false });
     await runAllTimers();
-    await contains(".o_field_widget[name='product_id'] .o_m2o_dropdown_option_create").click();
+    await contains(".o_m2o_dropdown_option_create").click();
 
     expect(".modal .o_form_view").toHaveCount(1);
     expect(".modal .o_field_widget[name='name'] input").toHaveValue("abcd");
@@ -2946,7 +2940,7 @@ test("propagate can_create onto the search popup", async () => {
 
     await contains(".o_field_widget[name=product_id] input").click();
 
-    expect(".o-autocomplete a:contains(Start typing...)").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu a:contains(Start typing...)").toHaveCount(0);
 
     await contains(".o_field_widget[name=product_id] input").edit("a", { confirm: false });
     await runAllTimers();
@@ -2977,10 +2971,10 @@ test("many2one with can_create=false shows no result item when searched somethin
     await contains(".o_field_many2one input").click();
     await contains(".o_field_many2one[name=product_id] input").edit("abc", { confirm: false });
     await runAllTimers();
-    expect(".o_field_many2one[name=product_id] .o_m2o_dropdown_option_create").toHaveCount(0);
-    expect(".o_field_many2one[name=product_id] .o_m2o_no_result").toHaveCount(1);
+    expect(".o_m2o_dropdown_option_create").toHaveCount(0);
+    expect(".o_m2o_no_result").toHaveCount(1);
     await contains(getFixture()).click();
-    expect(".o_field_many2one[name=product_id] .o_m2o_no_result").toHaveCount(0);
+    expect(".o_m2o_no_result").toHaveCount(0);
 });
 
 test("pressing enter in a m2o in an editable list", async () => {
@@ -3000,16 +2994,14 @@ test("pressing enter in a m2o in an editable list", async () => {
     // working, and prevent the navigation
     await contains("[name=product_id] input").edit("a", { confirm: false });
     await runAllTimers();
-    expect("[name=product_id] .o-autocomplete--dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
 
     // we now trigger ENTER to select first choice
     await press("Enter");
     await animationFrame();
 
     expect("tr.o_data_row:nth-child(1) [name=product_id] input").toBeFocused();
-    expect(
-        "tr.o_data_row:nth-child(1) [name=product_id] .o-autocomplete--dropdown-menu"
-    ).toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
 
     // we now trigger again ENTER to make sure we can move to next line
     await press("Enter");
@@ -3022,17 +3014,16 @@ test("pressing enter in a m2o in an editable list", async () => {
     // test with the tab key
     await contains("[name=product_id] input").edit("a", { confirm: false });
     await runAllTimers();
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
     expect(
-        "tr.o_data_row:nth-child(2) [name=product_id] .o-autocomplete--dropdown-menu"
+        "tr.o_data_row:nth-child(2) [name=product_id] .o-autocomplete--input[aria-expanded=true]"
     ).toHaveCount(1);
 
     await press("Tab");
     await animationFrame();
 
     expect("tr.o_data_row:nth-child(2) [name=product_id] input").toBeFocused();
-    expect(
-        "tr.o_data_row:nth-child(2) [name=product_id] .o-autocomplete--dropdown-menu"
-    ).toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
 
     await press("Enter");
     await animationFrame();
@@ -3104,6 +3095,45 @@ test("select a value by pressing TAB on a many2one with onchange", async () => {
 
     expect(".o_field_many2one input").toHaveValue("first record");
     expect(".modal").toHaveCount(0);
+});
+
+test("clear a many2one after selecting a value with the keyboard", async () => {
+    Partner._onChanges = {
+        trululu: () => {},
+    };
+    onRpc("onchange", ({ args }) => {
+        expect.step(`onchange: ${args[1].trululu}`);
+    });
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="trululu" />
+                <field name="name" readonly="trululu" />
+            </form>`,
+    });
+    expect(".o_field_widget[name=name] input").toHaveCount(0);
+
+    await contains(".o_field_many2one input").clear({ confirm: "blur" });
+    expect.verifySteps(["onchange: false"]);
+    expect(".o_field_widget[name=name] input").toHaveCount(1);
+
+    await contains(".o_field_many2one input").edit("first", { confirm: false });
+    await runAllTimers();
+    await press("Enter");
+    await animationFrame();
+    expect(".o_field_many2one input").toHaveValue("first record");
+    expect.verifySteps(["onchange: 1"]);
+    expect(".o_field_widget[name=name] input").toHaveCount(0);
+
+    // clear it again without leaving the input in between
+    await contains(".o_field_many2one input").clear({ confirm: "blur" });
+    expect(".o_field_many2one input").toHaveValue("");
+    expect.verifySteps(["onchange: false"]);
+    expect(".o_field_widget[name=name] input").toHaveCount(1);
 });
 
 test("leaving a many2one by pressing tab", async () => {
@@ -3292,7 +3322,7 @@ test("many2one: dynamic domain set in the field's definition", async () => {
     await contains(".o_data_cell:eq(0)").click();
     await contains(".o_field_many2one input").click();
 
-    expect(".o_field_many2one .o-autocomplete--dropdown-item").toHaveCount(2);
+    expect(".o-autocomplete--dropdown-item").toHaveCount(2);
 });
 
 test("many2one: domain set in view and on field", async () => {
@@ -3320,7 +3350,7 @@ test("many2one: domain set in view and on field", async () => {
     await contains(".o_data_cell:eq(0)").click();
     await contains(".o_field_many2one input").click();
 
-    expect(".o_field_many2one .o-autocomplete--dropdown-item").toHaveCount(2);
+    expect(".o-autocomplete--dropdown-item").toHaveCount(2);
 });
 
 test("search more in many2one: no text in input", async () => {
@@ -3362,7 +3392,7 @@ test("search more in many2one: no text in input", async () => {
     expect.verifySteps(["web_name_search"]);
 
     await contains(`.o_field_widget[name="trululu"] input`).click();
-    await contains(`.o_field_widget[name="trululu"] .o_m2o_dropdown_option_search_more`).click();
+    await contains(`.o_m2o_dropdown_option_search_more`).click();
     expect.verifySteps([
         "get_views", // list view in dialog
         "has_group",
@@ -3405,7 +3435,7 @@ test("search more in many2one: text in input", async () => {
 
     await contains(".o_field_widget[name='trululu'] input").edit("test", { confirm: false });
     await runAllTimers();
-    await contains(`.o_field_widget[name="trululu"] .o_m2o_dropdown_option_search_more`).click();
+    await contains(`.o_m2o_dropdown_option_search_more`).click();
 
     expect(".modal .o_list_view").toHaveCount(1);
     expect(".modal .o_cp_searchview .o_facet_values").toHaveCount(1);
@@ -3425,6 +3455,47 @@ test("search more in many2one: text in input", async () => {
         "web_search_read", // to display results in the dialog
         "web_search_read", // after removal of dynamic filter
     ]);
+});
+
+test("search more in many2one: dialog uses the 'dialog_size' attribute of the list view arch", async () => {
+    Partner._views = {
+        list: `
+            <list dialog_size="sm">
+                <field name="name" />
+            </list>`,
+    };
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        arch: '<form><field name="trululu" /></form>',
+    });
+
+    await contains(`.o_field_widget[name="trululu"] input`).click();
+    await contains(`.o_m2o_dropdown_option_search_more`).click();
+
+    expect(".modal-dialog").toHaveClass("modal-sm");
+});
+
+test("many2one 'create and edit' dialog uses the 'dialog_size' attribute of the form view arch", async () => {
+    Partner._views = {
+        form: `
+            <form dialog_size="sm">
+                <field name="name" />
+            </form>`,
+    };
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        arch: '<form><field name="trululu" /></form>',
+    });
+
+    await contains(".o_field_widget[name=trululu] input").edit("ABC", { confirm: false });
+    await runAllTimers();
+    await clickFieldDropdownItem("trululu", "Create and edit...");
+
+    expect(".modal-dialog").toHaveClass("modal-sm");
 });
 
 test("search more in many2one: dropdown click", async () => {
@@ -3448,13 +3519,10 @@ test("search more in many2one: dropdown click", async () => {
 
     await contains(".o_field_widget[name='trululu'] input").edit("test", { confirm: false });
     await runAllTimers();
-    await contains(`.o_field_widget[name="trululu"] .o_m2o_dropdown_option_search_more`).click();
+    await contains(`.o_m2o_dropdown_option_search_more`).click();
 
-    // dropdown selector
-    const searchDropdown = ".o_control_panel_actions .o-dropdown";
-    await contains(searchDropdown).click();
-    expect(searchDropdown).toHaveClass("show");
-    expect(getDropdownMenu(searchDropdown)).toBeVisible();
+    await contains(".modal .o_searchview_input").click();
+    expect(".o_search_bar_menu").toBeVisible();
 });
 
 test("updating a many2one from a many2many", async () => {
@@ -3535,7 +3603,7 @@ test("search more in many2one: cannot resequence inside dialog", async () => {
 
     await contains(".o_field_widget[name='trululu'] input").click();
     await runAllTimers();
-    await contains(`.o_field_widget[name="trululu"] .o_m2o_dropdown_option_search_more`).click();
+    await contains(`.o_m2o_dropdown_option_search_more`).click();
 
     expect(".modal").toHaveCount(1);
     expect(".modal .o_row_handle.o_disabled").toHaveCount(11);
@@ -3550,7 +3618,7 @@ test("search more in many2one: cannot resequence inside dialog", async () => {
     ]);
 });
 
-test("many2one dropdown disappears on scroll", async () => {
+test("many2one dropdown stays open on scroll", async () => {
     await mountView({
         type: "form",
         resModel: "partner",
@@ -3564,20 +3632,21 @@ test("many2one dropdown disappears on scroll", async () => {
     });
 
     await contains(".o_field_many2one input").click();
-    expect(".o_field_many2one .dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
 
-    const dropdown = queryOne(".o_field_many2one .dropdown-menu");
-    dropdown.style = "max-height: 40px;";
+    const dropdown = queryOne(".o-autocomplete--dropdown-menu");
+    dropdown.style.maxHeight = "40px";
 
     await scroll(dropdown, { top: 50 });
 
     expect(dropdown).toHaveProperty("scrollTop", 50);
-    expect(".o_field_many2one .dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
 
     await scroll(".o_content", { top: 50 });
     await animationFrame();
 
-    expect(".o_field_many2one .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
+    expect(".o_field_many2one .o-autocomplete--input[aria-expanded=true]").toHaveCount(1);
 });
 
 test("search more in many2one: group and use the pager", async () => {
@@ -3682,6 +3751,86 @@ test("focus when closing many2one modal in many2one modal", async () => {
     // Close first modal
     await contains(".o_dialog:eq(1) button[class='btn-close']").click();
     expect(".o_dialog").toHaveCount(1);
+});
+
+test("closing the many2one modal does not focus the field if it becomes readonly", async () => {
+    onRpc("get_formview_id", () => false);
+
+    await mountViewInDialog({
+        type: "form",
+        resModel: "partner",
+        arch: `<form><field name="trululu" readonly="id"/></form>`,
+    });
+    expect(".modal").toHaveCount(1);
+
+    // Select many2one record
+    await selectFieldDropdownItem("trululu", "first record");
+    expect(".o_field_widget[name=trululu] input").toHaveCount(1);
+
+    // Open many2one modal
+    await contains(".o_field_widget[name=trululu] .o_external_button", { visible: false }).click();
+    expect(".modal").toHaveCount(2);
+
+    // Close modal without focusing readonly field
+    await contains(".o_dialog:not(.o_inactive_modal) .btn-close").click();
+    expect(".o_field_widget[name=trululu]").toHaveClass("o_readonly_modifier");
+});
+
+test("saving many2one dialog does not discard pending changes on child line dialog", async () => {
+    Turtle._records[1].turtle_trululu = 1;
+    Partner._views = {
+        form: `<form><field name="name"/></form>`,
+    };
+
+    onRpc("get_formview_id", () => false);
+    onRpc("web_read", ({ model }) => {
+        expect.step(`web_read ${model}`);
+    });
+    onRpc("web_save", ({ model }) => {
+        expect.step(`web_save ${model}`);
+    });
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="turtles">
+                    <list>
+                        <field name="name"/>
+                        <field name="turtle_trululu"/>
+                    </list>
+                    <form>
+                        <field name="name"/>
+                        <field name="turtle_trululu"/>
+                    </form>
+                </field>
+            </form>`,
+    });
+
+    expect.verifySteps(["web_read partner"]);
+    await contains(".o_data_row:eq(0) .o_data_cell[name=name]").click();
+    expect(".o_dialog").toHaveCount(1);
+    expect(".o_dialog .o_field_widget[name=turtle_trululu] input").toHaveValue("first record");
+    expect.verifySteps(["web_read turtle"]);
+
+    await contains(".o_dialog .o_field_widget[name=name] input").edit("modified line name");
+
+    await contains(".o_dialog .o_field_widget[name=turtle_trululu] .o_external_button", {
+        visible: false,
+    }).click();
+    expect(".o_dialog").toHaveCount(2);
+
+    await contains(".o_dialog:eq(1) .o_field_widget[name=name] input").edit("updated related name");
+    await contains(".o_dialog:eq(1) footer .o_form_button_save").click();
+    expect(".o_dialog").toHaveCount(1);
+    expect.verifySteps(["web_read partner", "web_save partner", "web_read turtle"]);
+
+    expect(".o_dialog .o_field_widget[name=name] input").toHaveValue("modified line name");
+    expect(".o_dialog .o_field_widget[name=turtle_trululu] input").toHaveValue(
+        "updated related name"
+    );
 });
 
 test("search more pager is reset when doing a new search", async () => {
@@ -3822,7 +3971,7 @@ test("external_button performs a doAction by default", async () => {
     });
 
     await selectFieldDropdownItem("trululu", "first record");
-    expect(".o_field_widget .o_external_button [data-icon='east']").toHaveCount(1);
+    expect(".o_field_widget .o_external_button [data-icon='arrow_forward']").toHaveCount(1);
     await contains(".o_field_widget .o_external_button", { visible: false }).click();
 
     expect.verifySteps(["get_record_default_action"]);
@@ -4003,9 +4152,7 @@ test("many2one search with false as name", async () => {
     });
 
     await contains(".o_field_many2one input").click();
-    expect(".o_field_many2one[name='trululu'] .dropdown-menu a.dropdown-item:eq(0)").toHaveText(
-        "Unnamed"
-    );
+    expect(".o-autocomplete--dropdown-menu a.dropdown-item:eq(0)").toHaveText("Unnamed");
 });
 
 test("many2one search with formatted name", async () => {
@@ -4027,14 +4174,10 @@ test("many2one search with formatted name", async () => {
     });
 
     await contains(".o_field_many2one input").click();
-    expect(
-        ".o_field_many2one[name='trululu'] .dropdown-menu a.dropdown-item:eq(0)"
-    ).toHaveInnerHTML(
+    expect(".o-autocomplete--dropdown-menu a.dropdown-item:eq(0)").toHaveInnerHTML(
         `Research & Development Test: <b>Paul</b> <span class="text-muted">Eric</span> <span class="o_tag position-relative d-inline-flex align-items-center align-baseline mw-100 o_badge badge rounded-pill lh-1 o_tag_color_0">good guy</span><br/><span style="margin-left: 2em"></span>More text`
     );
-    await contains(
-        ".o_field_many2one[name='trululu'] .dropdown-menu a.dropdown-item:eq(0)"
-    ).click();
+    await contains(".o-autocomplete--dropdown-menu a.dropdown-item:eq(0)").click();
     expect(".o_field_many2one input").toHaveValue("Paul Eric");
 });
 
@@ -4050,7 +4193,7 @@ test("search typeahead", async () => {
     await contains(".o_field_widget[name=trululu] input").click();
     await runAllTimers();
     expect.verifySteps([]);
-    expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual([
+    expect(queryAllTexts(`.o-autocomplete--dropdown-menu li`)).toEqual([
         "Start typing 3 characters",
         "Search more...",
     ]);
@@ -4058,7 +4201,7 @@ test("search typeahead", async () => {
     await contains(".o_field_widget[name=trululu] input").edit("r", { confirm: false });
     await runAllTimers();
     expect.verifySteps([]);
-    expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual([
+    expect(queryAllTexts(`.o-autocomplete--dropdown-menu li`)).toEqual([
         "Start typing 3 characters",
         'Create "r"',
         "Create and edit...",
@@ -4068,7 +4211,7 @@ test("search typeahead", async () => {
     await contains(".o_field_widget[name=trululu] input").edit("re", { confirm: false });
     await runAllTimers();
     expect.verifySteps([]);
-    expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual([
+    expect(queryAllTexts(`.o-autocomplete--dropdown-menu li`)).toEqual([
         "Start typing 3 characters",
         'Create "re"',
         "Create and edit...",
@@ -4078,7 +4221,7 @@ test("search typeahead", async () => {
     await contains(".o_field_widget[name=trululu] input").edit("rec", { confirm: false });
     await runAllTimers();
     expect.verifySteps(["web_name_search"]);
-    expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual([
+    expect(queryAllTexts(`.o-autocomplete--dropdown-menu li`)).toEqual([
         "first record",
         "second record",
         'Create "rec"',
@@ -4100,7 +4243,6 @@ test("skip name search optimization", async () => {
             preventMemoization="true"
         />`;
         static components = { Many2XAutocomplete };
-        props = useProps();
         getDomain() {
             return [];
         }
@@ -4111,9 +4253,9 @@ test("skip name search optimization", async () => {
     await contains(".o_input_dropdown input").edit("wxy", { confirm: false });
     await runAllTimers();
     expect.verifySteps(["web_name_search"]);
-    expect(`.o-autocomplete.dropdown li:not(.o_m2o_dropdown_option) a`).toHaveCount(0);
+    expect(`.o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option) a`).toHaveCount(0);
     await contains(".o_input_dropdown input").edit("wxyz", { confirm: false });
-    expect(`.o-autocomplete.dropdown li:not(.o_m2o_dropdown_option) a`).toHaveCount(0);
+    expect(`.o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option) a`).toHaveCount(0);
     await runAllTimers();
     expect.verifySteps(["web_name_search"]);
 });
@@ -4126,15 +4268,15 @@ test("highlight search in many2one", async () => {
     });
     await contains(".o_field_widget[name=trululu] input").edit("rec", { confirm: false });
     await runAllTimers();
-    expect(`.o-autocomplete.dropdown li:not(.o_m2o_dropdown_option) a`).toHaveCount(2);
-    expect(`.o-autocomplete.dropdown li:eq(0) a`).toHaveInnerHTML(`
+    expect(`.o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option) a`).toHaveCount(2);
+    expect(`.o-autocomplete--dropdown-menu li:eq(0) a`).toHaveInnerHTML(`
         first
         <span class="text-primary fw-bold">
             rec
         </span>
         ord
     `);
-    expect(`.o-autocomplete.dropdown li:eq(1) a`).toHaveInnerHTML(`
+    expect(`.o-autocomplete--dropdown-menu li:eq(1) a`).toHaveInnerHTML(`
         second
         <span class="text-primary fw-bold">
             rec

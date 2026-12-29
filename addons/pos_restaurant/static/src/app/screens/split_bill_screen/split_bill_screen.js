@@ -7,7 +7,6 @@ import { useRouterParamsChecker } from "@point_of_sale/app/hooks/pos_router_hook
 import { _t } from "@web/core/l10n/translation";
 import { localeCompare } from "@web/core/l10n/utils";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
 
 export class SplitBillScreen extends Component {
     static template = "pos_restaurant.SplitBillScreen";
@@ -20,7 +19,7 @@ export class SplitBillScreen extends Component {
 
     setup() {
         this.pos = usePos();
-        this.ui = useService("ui");
+        this.ui = this.pos.ui;
         this.qtyTracker = proxy({});
         this.priceTracker = proxy({});
         this.isTransferred = false;
@@ -153,6 +152,9 @@ export class SplitBillScreen extends Component {
         }
     }
 
+    // Used to override inside `pos_restaurant_deposit`
+    linkSplitLines(_newLines) {}
+
     async createSplittedOrder() {
         const curOrderUuid = this.currentOrder.uuid;
         const originalOrder = this.pos.models["pos.order"].find((o) => o.uuid === curOrderUuid);
@@ -176,6 +178,7 @@ export class SplitBillScreen extends Component {
 
         // Create lines for the new order
         const comboMap = new Map();
+        const newLines = new Map();
         const lineToDel = [];
         const newCourses = new Map();
         const prepLinePairs = [];
@@ -215,6 +218,7 @@ export class SplitBillScreen extends Component {
                 );
 
                 newLine.setHasChange(false);
+                newLines.set(line, newLine);
 
                 if (line.combo_line_ids.length > 0) {
                     for (const comboLine of line.combo_line_ids) {
@@ -258,14 +262,15 @@ export class SplitBillScreen extends Component {
             }
         }
 
+        this.linkSplitLines(newLines);
         for (const line of lineToDel) {
             line.delete();
         }
         await this.handleDiscountLines(originalOrder, newOrder);
         await this.handleServiceFeeLines(originalOrder, newOrder);
+        originalOrder.setCustomerCount(originalOrder.getCustomerCount() - 1);
         await this.pos.syncAllOrders({ orders: [originalOrder, newOrder] });
         await this.pos.onPrepLinesSynced(prepLinePairs);
-        originalOrder.customer_count -= 1;
         originalOrder.setScreenData({ name: "ProductScreen" });
         this.pos.selectedOrderUuid = null;
         this.pos.setOrder(newOrder);

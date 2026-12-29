@@ -13,5 +13,11 @@ This bridge module allows to manage subcontracting with valuation.
     'license': 'LGPL-3',
     'data': [
         'security/ir.access.csv',
+        'report/mrp_report_mo_overview.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'mrp_subcontracting_account/static/src/**/*',
+        ],
+    },
 }

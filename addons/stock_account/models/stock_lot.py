@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+from collections import defaultdict
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class StockLot(models.Model):
@@ -19,30 +20,45 @@ class StockLot(models.Model):
     )
 
     @api.depends('product_id.lot_valuated', 'product_id.product_tmpl_id.lot_valuated', 'product_id.stock_move_ids.value', 'standard_price')
-    @api.depends_context('to_date', 'company', 'warehouse_id')
+    @api.depends_context('to_date', 'company', 'warehouse_id', 'allowed_company_ids')
     def _compute_value(self):
         """Compute totals of multiple svl related values"""
         company_id = self.env.company
         self.company_currency_id = company_id.currency_id
         at_date = fields.Datetime.to_datetime(self.env.context.get('to_date'))
+        total_value_by_lot_id = defaultdict(float)
+        valued_quantity_by_lot_id = defaultdict(float)
+
+        for company in self.env.companies:
+            lots = self.with_company(company.id).with_context(allowed_company_ids=company.ids)
+            lots = lots._with_valuation_context()
+            for lot in lots:
+                if not lot.lot_valuated:
+                    continue
+                valuated_product = lot.product_id.with_context(at_date=at_date, lot_id=lot.id)
+                qty_valued = lot.product_qty
+                qty_available = lot.with_context(warehouse_id=False).product_qty
+                if valuated_product.uom_id.is_zero(qty_valued):
+                    continue
+                elif valuated_product.cost_method == 'standard' or valuated_product.uom_id.is_zero(qty_available):
+                    total_value = lot.standard_price * qty_valued
+                    total_value_by_lot_id[lot.id] += company.currency_id._convert(total_value, self.env.company.currency_id)
+                    valued_quantity_by_lot_id[lot.id] += qty_valued
+                elif valuated_product.cost_method == 'average':
+                    avco_result = valuated_product.with_context(warehouse_id=False)._run_avco(at_date=at_date, lot=lot.with_context(warehouse_id=False), force_recompute=True)
+                    total_value = avco_result[1][valuated_product.id] * qty_valued / qty_available
+                    total_value_by_lot_id[lot.id] += company.currency_id._convert(total_value, self.env.company.currency_id)
+                    valued_quantity_by_lot_id[lot.id] += qty_valued
+                else:
+                    fifo_value = valuated_product.with_context(warehouse_id=False)._run_fifo(at_date=at_date, lot=lot.with_context(warehouse_id=False))
+                    total_value = fifo_value[1].get(valuated_product.id, 0) * qty_valued / qty_available
+                    total_value_by_lot_id[lot.id] += company.currency_id._convert(total_value, self.env.company.currency_id)
+                    valued_quantity_by_lot_id[lot.id] += qty_valued
+
         for lot in self:
-            if not lot.lot_valuated:
-                lot.total_value = 0.0
-                lot.avg_cost = 0.0
-                continue
-            valuated_product = lot.product_id.with_context(at_date=at_date, lot_id=lot.id)
-            qty_valued = lot.product_qty
-            qty_available = lot.with_context(warehouse_id=False).product_qty
-            if valuated_product.uom_id.is_zero(qty_valued):
-                lot.total_value = 0
-                lot.avg_cost = 0.0
-            elif valuated_product.cost_method == 'standard' or valuated_product.uom_id.is_zero(qty_available):
-                lot.total_value = lot.standard_price * qty_valued
-            elif valuated_product.cost_method == 'average':
-                lot.total_value = valuated_product.with_context(warehouse_id=False)._run_avco(at_date=at_date, lot=lot.with_context(warehouse_id=False), force_recompute=True)[1][valuated_product.id] * qty_valued / qty_available
-            else:
-                lot.total_value = valuated_product.with_context(warehouse_id=False)._run_fifo(at_date=at_date, lot=lot.with_context(warehouse_id=False))[1].get(valuated_product.id, 0) * qty_valued / qty_available
-            lot.avg_cost = lot.total_value / qty_valued if qty_valued else 0.0
+            lot.total_value = total_value_by_lot_id[lot.id]
+            quantity = valued_quantity_by_lot_id[lot.id]
+            lot.avg_cost = total_value_by_lot_id[lot.id] / quantity if quantity else 0
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -65,7 +81,8 @@ class StockLot(models.Model):
 
     def _update_standard_price(self):
         # TODO: Add extra value and extra quantity kwargs to avoid total recomputation
-        for lot in self:
+        lots = self.with_context(allowed_company_ids=self.env.company.ids)._with_valuation_context()
+        for lot in lots:
             lot = lot.with_context(disable_auto_revaluation=True)
             if not lot.product_id.lot_valuated:
                 continue
@@ -85,17 +102,29 @@ class StockLot(models.Model):
         :param new_price: new standard price
         """
         product_values = []
+        now = fields.Datetime.now()
         for lot in self:
-            if lot.product_id.cost_method != 'average' or lot.standard_price == old_price:
-                continue
             product = lot.product_id
+            old_value = old_price.get(lot)
+            value = lot.standard_price
+            if product.cost_method != 'average' or value == old_value:
+                continue
+            quantity = lot.product_qty
             product_values.append({
                 'product_id': product.id,
                 'lot_id': lot.id,
-                'value': lot.standard_price,
+                'quantity': quantity,
+                'old_cost': old_value,
+                'new_cost': value,
+                'old_value': old_value * quantity,
+                'new_value': value * quantity,
+                'value': value,
                 'company_id': product.company_id.id or self.env.company.id,
-                'date': fields.Datetime.now(),
-                'description': _('%(lot)s price update from %(old_price)s to %(new_price)s by %(user)s',
-                    lot=lot.name, old_price=old_price, new_price=lot.standard_price, user=self.env.user.name)
+                'date': now,
+                'description': self.env._('%(lot)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by %(user)s',
+                    lot=lot.name, old_value=old_value, new_value=value, quantity=quantity, user=self.env.user.name)
             })
         self.env['product.value'].sudo().create(product_values)
+
+    def _with_valuation_context(self):
+        return self.with_context(self.env['product.product']._with_valuation_context().env.context)

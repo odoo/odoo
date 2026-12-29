@@ -2,8 +2,8 @@ import { Plugin } from "@html_editor/plugin";
 import { _t } from "@web/core/l10n/translation";
 import { closestBlock, isBlock } from "@html_editor/utils/blocks";
 import { renderToElement } from "@web/core/utils/render";
-import { unwrapContents } from "@html_editor/utils/dom";
-import { closestElement } from "@html_editor/utils/dom_traversal";
+import { removeStyle, unwrapContents } from "@html_editor/utils/dom";
+import { closestElement, selectElements } from "@html_editor/utils/dom_traversal";
 import {
     EDITABLE_MEDIA_CLASS,
     isParagraphRelatedElement,
@@ -11,7 +11,6 @@ import {
 } from "@html_editor/utils/dom_info";
 import { boundariesOut, rightPos } from "@html_editor/utils/position";
 import { findInSelection } from "@html_editor/utils/selection";
-import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
 import { withSequence } from "@html_editor/utils/resource";
 import { DISABLED_NAMESPACE } from "@html_editor/main/toolbar/toolbar_plugin";
 
@@ -28,7 +27,6 @@ export class CaptionPlugin extends Plugin {
                 title: _t("Add/remove a caption"),
                 icon: "text_ad",
                 run: this.toggleImageCaption.bind(this),
-                isAvailable: isHtmlContentSupported,
             },
         ],
         toolbar_items: [
@@ -46,7 +44,6 @@ export class CaptionPlugin extends Plugin {
         on_will_drag_handlers: this.expandSelectionToCaption.bind(this),
         delete_image_overrides: this.handleDeleteImage.bind(this),
         on_media_dialog_saved_handlers: this.onImageReplaced.bind(this),
-        hints: [{ selector: "FIGCAPTION > .o_caption_editable", text: _t("Write a caption...") }],
         hint_targets_providers: (selectionData) => {
             const captionSpan = closestElement(
                 selectionData.editableSelection.anchorNode,
@@ -57,49 +54,40 @@ export class CaptionPlugin extends Plugin {
             }
             return [];
         },
-        is_formattable_node_predicates: (node) => {
-            if (closestElement(node, CAPTION_SPAN_SELECTOR)) {
-                return false;
-            }
-        },
-        is_node_splittable_predicates: [
-            (node) => {
-                // avoid merge
-                if (["FIGURE", "FIGCAPTION"].includes(node.nodeName)) {
-                    return false;
-                }
+        properties: [
+            {
+                predicate: (node) => closestElement(node, CAPTION_SPAN_SELECTOR),
+                formattable: false,
+                powerbox: false,
+                toolbar: DISABLED_NAMESPACE,
             },
+            { predicate: "FIGCAPTION > .o_caption_editable", hint: _t("Write a caption...") },
+            // avoid merge
+            { predicate: "FIGURE, FIGCAPTION", splittable: false },
         ],
         is_link_allowed_on_selection_predicates: () => {
             if (this.isLinkAllowedOnSelection()) {
                 return true;
             }
         },
-        toolbar_namespace_providers: withSequence(70, (targetedNodes) => {
-            if (
-                targetedNodes.length &&
-                targetedNodes.every((node) => closestElement(node, CAPTION_SPAN_SELECTOR))
-            ) {
-                return DISABLED_NAMESPACE;
-            }
-        }),
         html_drop_overrides: this.onDrop.bind(this),
         paste_text_overrides: this.onPaste.bind(this),
         paste_html_overrides: this.onPaste.bind(this),
         paste_odoo_editor_html_overrides: this.onPaste.bind(this),
         normalize_processors: (root) => {
-            let figures = [];
-            if (root.matches(CAPTION_SPAN_SELECTOR)) {
-                figures = [closestElement(root, "figure")];
-            } else {
-                figures = [...root.querySelectorAll("figure")]
-                    .filter(figure => figure.querySelectorAll("img").length === 1);
-            }
+            const figures = this.getSingleImageFigures(closestElement(root, "figure") || root);
             figures.forEach((figure) => {
                 const captionSpan = figure.querySelector(CAPTION_SPAN_SELECTOR);
                 const image = figure.querySelector("IMG");
                 if (image && image.getAttribute("data-caption") !== captionSpan.textContent) {
                     image.setAttribute("data-caption", captionSpan.textContent);
+                }
+                // Float the figure like its image, so the caption gets the image width.
+                figure.classList.toggle("float-start", image.classList.contains("float-start"));
+                if (figure.classList.contains("float-start") && image.style.width) {
+                    figure.style.width = image.style.width;
+                } else {
+                    removeStyle(figure, "width");
                 }
                 if (captionSpan.textContent) {
                     const figcaption = figure.querySelector("figcaption");
@@ -113,7 +101,6 @@ export class CaptionPlugin extends Plugin {
                 return true;
             }
         },
-        powerbox_blacklist_selectors: CAPTION_SPAN_SELECTOR,
         // Consider a <figure> element as empty if it only contains a
         // <figcaption> element (e.g. when its image has just been
         // removed).
@@ -134,8 +121,7 @@ export class CaptionPlugin extends Plugin {
     };
 
     setup() {
-        const figures = [...this.editable.querySelectorAll("figure")]
-            .filter(figure => figure.querySelectorAll("img").length === 1);
+        const figures = this.getSingleImageFigures(this.editable);
         for (const figure of figures) {
             const image = figure.querySelector("img");
             figure.before(image);
@@ -162,8 +148,7 @@ export class CaptionPlugin extends Plugin {
     }
 
     cleanForSave(root) {
-        const figures = [...root.querySelectorAll("figure")]
-            .filter(figure => figure.querySelectorAll("img").length === 1);
+        const figures = this.getSingleImageFigures(root);
         for (const figure of figures) {
             figure.removeAttribute("contenteditable");
             const image = figure.querySelector("img");
@@ -182,6 +167,14 @@ export class CaptionPlugin extends Plugin {
 
     getCaptionId() {
         return "" + Math.floor(Math.random() * Date.now());
+    }
+
+    getSingleImageFigures(root) {
+        return selectElements(root, "figure").filter(
+            (figure) =>
+                figure.querySelectorAll("img").length === 1 &&
+                figure.querySelectorAll("figure:has(img)").length == 0
+        );
     }
 
     hasImageCaption(image) {

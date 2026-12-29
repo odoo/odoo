@@ -10,21 +10,19 @@ export class PaymentMollie extends PaymentInterface {
         this.paymentLineResolvers = {};
 
         this.connectWebSocket("MOLLIE_PAYMENT_STATUS", (payload) => {
-            if (payload.session_id === this.pos.session.id) {
-                const paymentLine = this.pos.models["pos.payment"].find(
-                    (line) => line.transaction_id === payload.payment_id
-                );
+            const paymentLine = this.pos.models["pos.payment"].find(
+                (line) => line.transaction_id === payload.payment_id
+            );
 
-                if (
-                    paymentLine &&
-                    !paymentLine.isDone() &&
-                    paymentLine.getPaymentStatus() !== "retry"
-                ) {
-                    paymentLine.payment_method_id.payment_interface.handleMollieStatusResponse(
-                        paymentLine,
-                        payload
-                    );
-                }
+            if (
+                paymentLine &&
+                !paymentLine.isDone() &&
+                paymentLine.getPaymentStatus() !== "retry"
+            ) {
+                paymentLine.payment_method_id.payment_interface.handleMollieStatusResponse(
+                    paymentLine,
+                    payload
+                );
             }
         });
     }
@@ -50,10 +48,27 @@ export class PaymentMollie extends PaymentInterface {
             await this.callPaymentMethod("mollie_cancel_payment", [
                 this.payment_method_id.id,
                 line.transaction_id,
+                this.pos.session.id,
             ]);
             return true;
         } catch (error) {
+            // If terminal payments can't be cancelled check the status
+            const status = await this.callPaymentMethod("mollie_get_payment", [
+                this.payment_method_id.id,
+                line.transaction_id,
+            ]).then(
+                (result) => result.status,
+                () => null
+            );
+            if (["canceled", "failed", "expired"].includes(status)) {
+                return true;
+            }
             this._showMollieError(error);
+            if (status && !this.paymentLineResolvers[line.uuid]) {
+                this._waitForPaymentConfirmation(line).then((isSuccessful) =>
+                    line.handlePaymentResponse(isSuccessful)
+                );
+            }
             return false;
         }
     }
@@ -72,11 +87,11 @@ export class PaymentMollie extends PaymentInterface {
             }
 
             // In test mode, the terminal is simulated using a popup
-            if (data._links.changePaymentState) {
-                browser.open(data._links.changePaymentState.href, "_blank");
+            if (data.test_terminal_url) {
+                browser.open(data.test_terminal_url, "_blank");
             }
 
-            paymentLine.transaction_id = data.id;
+            paymentLine.transaction_id = data.payment_id;
             await this.pos.data.synchronizeLocalDataInIndexedDB();
             return this._waitForPaymentConfirmation(paymentLine);
         } catch (error) {
@@ -100,7 +115,7 @@ export class PaymentMollie extends PaymentInterface {
                 return false;
             }
 
-            refundPaymentLine.transaction_id = data.id;
+            refundPaymentLine.transaction_id = data.payment_id;
             return true;
         } catch (error) {
             this._showMollieError(error);
@@ -143,16 +158,23 @@ export class PaymentMollie extends PaymentInterface {
                 const result = await this.callPaymentMethod("mollie_get_payment", [
                     this.payment_method_id.id,
                     transactionId,
+                    this.pos.session.id,
                 ]);
                 connectionLost = false;
                 if (!["open", "pending"].includes(result.status) && isPaymentStillValid()) {
                     clearInterval(intervalId);
-                    this.handleMollieStatusResponse(paymentLine, result);
+                    this.handleMollieStatusResponse(paymentLine, {
+                        status: result.status,
+                        card_no: result.details?.cardNumber,
+                        card_type: result.details?.cardFunding,
+                        card_brand: result.details?.cardLabel,
+                        status_reason: result.statusReason,
+                    });
                 }
             } catch {
                 if (!connectionLost) {
                     connectionLost = true;
-                    this.env.services.notification.add(
+                    this.notification.add(
                         _t(
                             "No internet connection. Waiting for recovery to confirm the payment..."
                         ),
@@ -204,7 +226,7 @@ export class PaymentMollie extends PaymentInterface {
     }
 
     _showMollieError(error) {
-        this.env.services.dialog.add(AlertDialog, {
+        this.dialog.add(AlertDialog, {
             title: _t("Mollie Error"),
             body: this._extractErrorMessage(error),
         });

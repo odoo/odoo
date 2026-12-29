@@ -1,14 +1,19 @@
 import { formatFloat } from "@web/views/fields/formatters";
-import { useService } from "@web/core/utils/hooks";
-import { Component } from "@odoo/owl";
+import { Component, t, useProps, usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
+import { ORM } from "@web/core/orm_plugin";
 
 export class ForecastedDetails extends Component {
     static template = "stock.ForecastedDetails";
-    static props = { docs: Object, openView: Function, reloadReport: Function };
+
+    props = useProps({
+        docs: t.object(),
+        openView: t.function(),
+        reloadReport: t.function(),
+    });
 
     setup() {
-        this.orm = useService("orm");
+        this.orm = usePlugin(ORM);
         this._groupLines();
         this._prepareLines();
         this._prepareData();
@@ -44,10 +49,6 @@ export class ForecastedDetails extends Component {
 
     _onHandCondition(line){
         return !line.document_in && !line.in_transit && line.replenishment_filled && line.document_out;
-    }
-
-    _reconciledCondition(line){
-        return line.document_in && !line.in_transit && line.replenishment_filled && line.document_out;
     }
 
     _freeStockCondition(line){
@@ -179,6 +180,32 @@ export class ForecastedDetails extends Component {
         );
     }
 
+    displayAllocation(line) {
+        return Boolean(line.move_in && line.move_out);
+    }
+
+    displayUnassign(line) {
+        return Boolean(line.move_out && line.move_out.move_orig_ids.length);
+    }
+
+    async _allocate(line) {
+        await this.orm.call(
+            "stock.allocation.report",
+            "action_assign",
+            [[line.move_in.id], [line.move_out.id], line.quantity],
+        );
+        this.props.reloadReport();
+    }
+
+    async _unallocate(line) {
+        await this.orm.call(
+            "stock.allocation.report",
+            "action_unassign",
+            [[line.move_in.id], [line.move_out.id], line.quantity],
+        );
+        this.props.reloadReport();
+    }
+
     displayReserve(line, line_index){
         let splittedLine = true;
         if(line_index - 1 >= 0){
@@ -228,7 +255,7 @@ export class ForecastedDetails extends Component {
     }
 
     get freeStockLabel() {
-        return _t('Free Stock');
+        return _t('Available Inventory');
     }
 
     get lines() {

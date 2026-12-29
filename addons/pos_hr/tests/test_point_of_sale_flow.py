@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 import odoo
 from odoo.addons.point_of_sale.tests.common import CommonPosTest
+from odoo.fields import Command
 
 
 @odoo.tests.tagged('post_install', '-at_install')
@@ -37,3 +38,58 @@ class TestPointOfSaleFlow(CommonPosTest):
             "The work contact of an employee allowed on the config must always be loaded, "
             "regardless of the limited partner loading count",
         )
+
+    def test_cash_in_out_has_no_partner(self):
+        employee = self.env['hr.employee'].sudo().create({
+            'name': 'Test Employee',
+            'company_id': self.company.id,
+        })
+        self.pos_config_usd.write({'module_pos_hr': True})
+        self.pos_config_usd.open_ui()
+        session = self.pos_config_usd.current_session_id
+        session.set_opening_control(0, False)
+        session.try_cash_in_out('out', 10, 'Deposit', employee.work_contact_id.id, employee_id=employee.id)
+
+        cash_move = session.bank_statement_line_ids
+        self.assertFalse(cash_move.partner_id)
+        self.assertFalse(cash_move.move_id.line_ids.partner_id)
+        self.assertEqual(session.get_cash_in_out_list()[0]['cashier_name'], 'Test Employee')
+
+    def test_employee_pos_config_cleanup(self):
+        """ Test that archiving an employee or changing their company removes them from POS configurations. """
+        company_b = self.env['res.company'].sudo().create({'name': 'Company B'})
+        employee = self.env['hr.employee'].sudo().create({
+            'name': 'Test Cleanup Employee',
+            'company_id': self.pos_config_usd.company_id.id,
+        })
+        self.pos_config_usd.sudo().write({
+            'module_pos_hr': True,
+            'manager_employee_ids': [Command.set(employee.ids)],
+        })
+        self.assertIn(employee, self.pos_config_usd.manager_employee_ids)
+        employee.sudo().write({'active': False})
+        self.assertNotIn(employee, self.pos_config_usd.manager_employee_ids)
+        employee.sudo().write({'active': True})
+        self.pos_config_usd.sudo().write({
+            'manager_employee_ids': [Command.set(employee.ids)],
+        })
+        self.assertIn(employee, self.pos_config_usd.manager_employee_ids)
+        employee.sudo().write({'company_id': company_b.id})
+        self.assertNotIn(employee, self.pos_config_usd.manager_employee_ids)
+
+    def test_closing_cash_per_employee_after_daily_closing(self):
+        self.pos_config_usd.write({'module_pos_hr': True})
+        self.pos_config_usd.open_ui()
+        session = self.pos_config_usd.current_session_id
+        session.set_opening_control(0, False)
+        order_data = {
+            'line_data': [{'product_id': self.ten_dollars_no_tax.product_variant_id.id}],
+            'payment_data': [{'payment_method_id': self.cash_payment_method.id, 'amount': 10}],
+        }
+        self.create_backend_pos_order(order_data)
+        self.env['pos.session']._launch_cron_generate_invoice_period([('id', '=', session.id)])
+        self.create_backend_pos_order(order_data)
+
+        cash_details = session.get_closing_control_data()['default_cash_details']
+        self.assertEqual(cash_details['payment_amount'], 10)
+        self.assertEqual(sum(e['amount'] for e in cash_details['amount_per_employee']), 10)

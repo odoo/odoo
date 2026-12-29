@@ -18,6 +18,8 @@ export class ResPartner extends Record {
     country_id = fields.One("res.country");
     /** @type {string} */
     email;
+    /** @type {string} */
+    email_normalized;
     /**
      * function = job position (Frenchism)
      *
@@ -61,7 +63,7 @@ export class ResPartner extends Record {
     phone;
     /** @type {string} */
     tz;
-    /** @type {luxon.DateTime} */
+    /** @type {import("luxon").DateTime} */
     offline_since = this.computed(() => {
         const dts = this.user_ids.map((u) => u.offline_since).filter((dt) => dt);
         return dts.length ? DateTime.max(...dts) : undefined;
@@ -94,6 +96,11 @@ export class ResPartner extends Record {
         return this.name || this.display_name;
     }
 
+    /** The cleaned email to display, falling back to the raw email when there is no normalized form. */
+    get displayEmail() {
+        return this.email_normalized || this.email;
+    }
+
     searchChat() {
         return this.store["discuss.channel"].records
             .values()
@@ -105,6 +112,17 @@ export class ResPartner extends Record {
 
     get isBot() {
         return this.eq(this.store.odoobot);
+    }
+
+    statusSubtitle() {
+        return this.statusSubtitleParts()
+            .map((part) => part.text)
+            .join(" · ");
+    }
+
+    statusSubtitleParts() {
+        const statusMessage = this.main_user_id?.status_message;
+        return statusMessage ? [{ class: "text-muted", text: statusMessage }] : [];
     }
 }
 

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.5a1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 18:19+0000\n"
-"PO-Revision-Date: 2026-08-28 18:19+0000\n"
+"POT-Creation-Date: 2026-09-11 18:11+0000\n"
+"PO-Revision-Date: 2026-09-11 18:11+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -56,6 +56,13 @@ msgid "Additional Refund Information"
 msgstr ""
 
 #. module: l10n_es_edi_verifactu_pos
+#: model:ir.model.fields,help:l10n_es_edi_verifactu_pos.field_pos_order__l10n_es_invoice_type
+msgid ""
+"BOE-A-1992-28740. Law 37/1992, of 28 December, on Value Added Tax. Article "
+"80. Modification of the taxable base."
+msgstr ""
+
+#. module: l10n_es_edi_verifactu_pos
 #: model:ir.model.fields.selection,name:l10n_es_edi_verifactu_pos.selection__pos_order__l10n_es_edi_verifactu_state__cancelled
 msgid "Cancelled"
 msgstr ""
@@ -83,6 +90,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_es_edi_verifactu_pos.field_pos_order_receipt__id
 #: model:ir.model.fields,field_description:l10n_es_edi_verifactu_pos.field_res_company__id
 msgid "ID"
+msgstr ""
+
+#. module: l10n_es_edi_verifactu_pos
+#: model_terms:ir.ui.view,arch_db:l10n_es_edi_verifactu_pos.view_pos_order_form_inherit_l10n_es_pos_verifactu
+msgid "Invoice Type"
 msgstr ""
 
 #. module: l10n_es_edi_verifactu_pos
@@ -129,31 +141,6 @@ msgstr ""
 #. module: l10n_es_edi_verifactu_pos
 #: model_terms:ir.ui.view,arch_db:l10n_es_edi_verifactu_pos.pos_order_receipt
 msgid "QR tributario:"
-msgstr ""
-
-#. module: l10n_es_edi_verifactu_pos
-#: model:ir.model.fields.selection,name:l10n_es_edi_verifactu_pos.selection__pos_order__l10n_es_edi_verifactu_refund_reason__r1
-msgid "R1: Art 80.1 and 80.2 and error of law"
-msgstr ""
-
-#. module: l10n_es_edi_verifactu_pos
-#: model:ir.model.fields.selection,name:l10n_es_edi_verifactu_pos.selection__pos_order__l10n_es_edi_verifactu_refund_reason__r2
-msgid "R2: Art. 80.3"
-msgstr ""
-
-#. module: l10n_es_edi_verifactu_pos
-#: model:ir.model.fields.selection,name:l10n_es_edi_verifactu_pos.selection__pos_order__l10n_es_edi_verifactu_refund_reason__r3
-msgid "R3: Art. 80.4"
-msgstr ""
-
-#. module: l10n_es_edi_verifactu_pos
-#: model:ir.model.fields.selection,name:l10n_es_edi_verifactu_pos.selection__pos_order__l10n_es_edi_verifactu_refund_reason__r4
-msgid "R4: Rest"
-msgstr ""
-
-#. module: l10n_es_edi_verifactu_pos
-#: model:ir.model.fields.selection,name:l10n_es_edi_verifactu_pos.selection__pos_order__l10n_es_edi_verifactu_refund_reason__r5
-msgid "R5: Corrective invoices concerning simplified invoices"
 msgstr ""
 
 #. module: l10n_es_edi_verifactu_pos
@@ -227,7 +214,7 @@ msgid "Veri*Factu QR Code"
 msgstr ""
 
 #. module: l10n_es_edi_verifactu_pos
-#: model:ir.model.fields,field_description:l10n_es_edi_verifactu_pos.field_pos_order__l10n_es_edi_verifactu_refund_reason
+#: model:ir.model.fields,field_description:l10n_es_edi_verifactu_pos.field_pos_order__l10n_es_invoice_type
 msgid "Veri*Factu Refund Reason"
 msgstr ""
 

@@ -1,8 +1,9 @@
 import {
     click,
-    contains,
+    contains as mailContains,
     defineMailModels,
     focus,
+    hover,
     openDiscuss,
     patchUiSize,
     scroll,
@@ -11,9 +12,16 @@ import {
     startServer,
 } from "@mail/../tests/mail_test_helpers";
 import { describe, expect, test } from "@odoo/hoot";
-import { waitUntil } from "@odoo/hoot-dom";
+import { waitFor, waitForNone, waitUntil } from "@odoo/hoot-dom";
 import { mockUserAgent, tick } from "@odoo/hoot-mock";
-import { Command, getService, onRpc, serverState, withUser } from "@web/../tests/web_test_helpers";
+import {
+    Command,
+    contains,
+    getService,
+    onRpc,
+    serverState,
+    withUser,
+} from "@web/../tests/web_test_helpers";
 import { rpc } from "@web/core/network/rpc";
 
 describe.current.tags("desktop");
@@ -33,8 +41,8 @@ test("show unread messages banner when there are unread messages", async () => {
     }
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message", { count: 30 });
-    await contains("span:text('30 new messages Mark as Read')");
+    await waitFor(".o-mail-Message:count(30)");
+    await waitFor("span:text('30 new messages Mark as Read'):count(1)");
 });
 
 test("mark thread as read from unread messages banner", async () => {
@@ -51,7 +59,7 @@ test("mark thread as read from unread messages banner", async () => {
     }
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message", { count: 30 });
+    await waitFor(".o-mail-Message:count(30)");
     await click("span:text('Mark as Read')", {
         parent: ["span:text('30 new messages Mark as Read')"],
     });
@@ -75,12 +83,12 @@ test("reset new message separator from unread messages banner", async () => {
     ]);
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message", { count: 30 });
-    await contains(".o-mail-Message:has(:text('message 0'))");
+    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:has(:text('message 0')):count(1)");
     await click("span:text('Mark as Read')", {
         parent: ["span:text('30 new messages Mark as Read')"],
     });
-    await contains("span:text('30 new messages Mark as Read')", { count: 0 });
+    await waitForNone("span:text('30 new messages Mark as Read')");
 });
 
 test("remove banner when scrolling to bottom", async () => {
@@ -98,18 +106,18 @@ test("remove banner when scrolling to bottom", async () => {
     onRpc("/discuss/channel/mark_as_read", () => expect.step("mark_as_read"));
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message", { count: 30 });
-    await contains(".o-mail-Composer.o-focused");
+    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Composer.o-focused:count(1)");
     await focus(".o-mail-Thread");
-    await contains(".o-mail-Thread-banner:has(:text('50 new messages'))");
+    await waitFor(".o-mail-Thread-banner:has(:text('50 new messages')):count(1)");
     await tick(); // wait for the scroll to first unread to complete
     await scroll(".o-mail-Thread", "bottom");
-    await contains(".o-mail-Message", { count: 50 });
+    await waitFor(".o-mail-Message:count(50)");
     // Banner is still present as there are more messages to load so we did not
     // reach the actual bottom.
-    await contains(".o-mail-Thread-banner:has(:text('50 new messages'))");
+    await waitFor(".o-mail-Thread-banner:has(:text('50 new messages')):count(1)");
     await scroll(".o-mail-Thread", "bottom");
-    await contains(".o-mail-Thread-banner:has(:text('50 new messages'))", { count: 0 });
+    await waitForNone(".o-mail-Thread-banner:has(:text('50 new messages'))");
     await expect.waitForSteps(["mark_as_read"]);
 });
 
@@ -131,20 +139,28 @@ test("remove banner when opening thread at the bottom", async () => {
     pyEnv["discuss.channel.member"].write([selfMemberId], { new_message_separator: messageId + 1 });
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message:has(:text('Hello World'))");
     await click("[title='Expand']", { parent: [".o-mail-Message:has(:text('Hello World'))"] });
-    await click(".o-dropdown-item:contains('Mark as Unread')");
-    await contains(".o-mail-Thread-banner:has(:text('1 new message'))");
-    await click(".o-mail-NotificationItem:has(:text('sales'))");
-    await contains(".o-mail-DiscussContent-threadName[title='sales']");
-    await click(".o-mail-NotificationItem:has(:text('general'))");
-    await contains(".o-mail-DiscussContent-threadName[title='general']");
-    await contains(".o-mail-Thread-banner:has(:text('1 new message'))", { count: 0 });
+    await contains(".o-dropdown-item:contains('Mark as Unread'):count(1)").click();
+    await waitFor(".o-mail-Thread-banner:has(:text('1 new message')):count(1)");
+    await contains(".o-mail-NotificationItem:has(:text('sales')):count(1)").click();
+    await waitFor(".o-mail-DiscussContent-threadName[title='sales']:count(1)");
+    await contains(".o-mail-NotificationItem:has(:text('general')):count(1)").click();
+    await waitFor(".o-mail-DiscussContent-threadName[title='general']:count(1)");
+    await waitForNone(".o-mail-Thread-banner:has(:text('1 new message'))");
 });
 
 test("keep banner after mark as unread when scrolling to bottom", async () => {
     const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     const bobPartnerId = pyEnv["res.partner"].create({ name: "Bob" });
+    const bobUserId = pyEnv["res.users"].create({ name: "Bob", partner_id: bobPartnerId });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: bobPartnerId }),
+        ],
+        name: "general",
+    });
     for (let i = 0; i < 30; ++i) {
         pyEnv["mail.message"].create({
             author_id: bobPartnerId,
@@ -155,10 +171,31 @@ test("keep banner after mark as unread when scrolling to bottom", async () => {
     }
     await start();
     await openDiscuss(channelId);
+    await hover(".o-mail-Message:has(:text('message 29'))");
     await click("[title='Expand']", { parent: [".o-mail-Message:has(:text('message 29'))"] });
-    await click(".o-dropdown-item:text('Mark as Unread')");
+    await contains(".o-dropdown-item:text('Mark as Unread'):count(1)").click();
+    await waitFor(".o-mail-Thread-banner:has(:text('1 new message')):count(1)");
+    await focus(".o-mail-Thread");
+    const channel = getService("mail.store")["discuss.channel"].get(channelId);
     await scroll(".o-mail-Thread", "bottom");
-    await contains(".o-mail-Thread-banner:has(:text('30 new messages'))");
+    await waitUntil(() => !channel.loadNewer);
+    // The browser dispatches no scroll event when scrollTop does not change.
+    await scroll(".o-mail-Thread", "top");
+    await scroll(".o-mail-Thread", "bottom");
+    await waitUntil(() => channel.scrollTop === "bottom");
+    await withUser(bobUserId, () =>
+        rpc("/mail/message/post", {
+            post_data: {
+                body: "message 30",
+                message_type: "comment",
+                subtype_xmlid: "mail.mt_comment",
+            },
+            thread_id: channelId,
+            thread_model: "discuss.channel",
+        })
+    );
+    await waitFor(".o-mail-Message:has(:text('message 30')):count(1)");
+    await waitFor(".o-mail-Thread-banner:has(:text('2 new messages')):count(1)");
 });
 
 test("sidebar and banner counters display same value", async () => {
@@ -182,12 +219,12 @@ test("sidebar and banner counters display same value", async () => {
     }
     await start();
     await openDiscuss();
-    await contains(".o-discuss-badge:text('30')", {
+    await mailContains(".o-discuss-badge:text('30')", {
         parent: [".o-mail-MessagingMenuItem:has(:text('Bob'))"],
     });
-    await click(".o-mail-NotificationItem:has(:text('Bob'))");
-    await contains(".o-mail-Thread-banner:has(:text('30 new messages'))");
-    await contains(".o-discuss-badge:text('30')");
+    await contains(".o-mail-NotificationItem:has(:text('Bob')):count(1)").click();
+    await waitFor(".o-mail-Thread-banner:has(:text('30 new messages')):count(1)");
+    await waitFor(".o-discuss-badge:text('30'):count(1)");
     await withUser(bobUserId, () =>
         rpc("/mail/message/post", {
             post_data: {
@@ -199,8 +236,8 @@ test("sidebar and banner counters display same value", async () => {
             thread_model: "discuss.channel",
         })
     );
-    await contains(".o-mail-Thread-banner:has(:text('31 new messages'))");
-    await contains(".o-discuss-badge:text('31')", {
+    await waitFor(".o-mail-Thread-banner:has(:text('31 new messages')):count(1)");
+    await mailContains(".o-discuss-badge:text('31')", {
         parent: [".o-mail-MessagingMenuItem:has(:text('Bob'))"],
     });
 });
@@ -225,17 +262,15 @@ test("mobile: mark as read when opening chat", async () => {
     patchUiSize({ size: SIZES.SM });
     await start();
     await openDiscuss();
-    await contains(".o-mail-MessagingMenu-tab.active:has(:text('Chats')) .badge:text(1)");
-    await click("button:has(.badge:contains('1')):has(:text('Chats'))");
-    await contains(".o-mail-NotificationItem:has(.badge:contains(1)):has(:text('bob'))");
-    await click(".o-mail-NotificationItem:has(:text('bob'))");
-    await contains(".o-mail-Message");
-    await contains(".o-mail-Thread.o-focused");
-    await contains(".o-mail-Composer:not(.o-focused)");
-    await click(".o-mail-ChatWindow-header [title*='Close Chat Window']");
-    await contains(".o-mail-NotificationItem:has(.badge:contains(1)):has(:text('bob'))", {
-        count: 0,
-    });
+    await waitFor(".o-mail-MessagingMenu-tab.active:has(:text('Chats')) .badge:text(1):count(1)");
+    await contains("button:has(.badge:contains('1')):has(:text('Chats')):count(1)").click();
+    await waitFor(".o-mail-NotificationItem:has(.badge:contains(1)):has(:text('bob')):count(1)");
+    await contains(".o-mail-NotificationItem:has(:text('bob')):count(1)").click();
+    await waitFor(".o-mail-Message:count(1)");
+    await waitFor(".o-mail-Thread[data-focused]:count(1)");
+    await waitFor(".o-mail-Composer:not(.o-focused):count(1)");
+    await contains(".o-mail-ChatWindow-header [title*='Close Chat Window']:count(1)").click();
+    await waitForNone(".o-mail-NotificationItem:has(.badge:contains(1)):has(:text('bob'))");
 });
 
 test("show banner for new message after thread was read from another device", async () => {
@@ -260,11 +295,11 @@ test("show banner for new message after thread was read from another device", as
     }
     await start();
     await openDiscuss();
-    await click(".o-mail-MessagingMenu-tab[data-id='channel']");
-    await click(".o-mail-NotificationItem:has(:text('General'))");
-    await contains(".o-mail-Thread-banner:has(:text('20 new messages'))");
-    await click(".o-mail-Thread-banner span:text('Mark as Read')");
-    await contains(".o-mail-Thread-banner", { count: 0 });
+    await contains(".o-mail-MessagingMenu-tab[data-id='channel']:count(1)").click();
+    await contains(".o-mail-NotificationItem:has(:text('General')):count(1)").click();
+    await waitFor(".o-mail-Thread-banner:has(:text('20 new messages')):count(1)");
+    await contains(".o-mail-Thread-banner span:text('Mark as Read'):count(1)").click();
+    await waitForNone(".o-mail-Thread-banner");
     // Simulate mark as read from another device.
     await rpc("/discuss/channel/mark_as_read", {
         channel_id: channelId,
@@ -281,7 +316,7 @@ test("show banner for new message after thread was read from another device", as
             thread_model: "discuss.channel",
         })
     );
-    await contains(".o-mail-Thread-banner:has(:text('1 new message'))");
+    await waitFor(".o-mail-Thread-banner:has(:text('1 new message')):count(1)");
 });
 
 test.tags("focus required");
@@ -314,9 +349,9 @@ test("keep banner for messages received while scrolled up", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-Message", { count: 20 });
-    await contains(".o-mail-Composer.o-focused");
-    await contains(".o-mail-Thread", { scroll: "bottom" });
+    await waitFor(".o-mail-Message:count(20)");
+    await waitFor(".o-mail-Composer.o-focused:count(1)");
+    await mailContains(".o-mail-Thread", { scroll: "bottom" });
     await scroll(".o-mail-Thread", 0);
     const store = getService("mail.store");
     const channel = store["discuss.channel"].get(channelId);
@@ -332,7 +367,7 @@ test("keep banner for messages received while scrolled up", async () => {
             thread_model: "discuss.channel",
         })
     );
-    await contains(".o-mail-Thread-banner:has(:text('1 new message'))");
+    await waitFor(".o-mail-Thread-banner:has(:text('1 new message')):count(1)");
     await withUser(bobUserId, () =>
         rpc("/mail/message/post", {
             post_data: {
@@ -344,5 +379,5 @@ test("keep banner for messages received while scrolled up", async () => {
             thread_model: "discuss.channel",
         })
     );
-    await contains(".o-mail-Thread-banner:has(:text('2 new messages'))");
+    await waitFor(".o-mail-Thread-banner:has(:text('2 new messages')):count(1)");
 });

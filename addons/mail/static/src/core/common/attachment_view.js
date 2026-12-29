@@ -1,9 +1,14 @@
-import { propSignal } from "@mail/utils/common/hooks";
+import { MailPopoutPlugin } from "@mail/core/common/mail_popout_plugin";
+import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
-import { Component, onWillUnmount, signal, t, useOnChange } from "@odoo/owl";
+import { Component, onMounted, onWillUnmount, signal, t, useOnChange, usePlugin } from "@odoo/owl";
 
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
 import { hidePDFJSButtons } from "@web/core/utils/pdfjs";
+import { isMobileOS } from "@web/core/browser/feature_detection";
+import { _t } from "@web/core/l10n/translation";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 
 class AbstractAttachmentView extends Component {
     static template = "mail.AttachmentView";
@@ -14,8 +19,11 @@ class AbstractAttachmentView extends Component {
     setup() {
         super.setup();
         this.store = useService("mail.store");
-        this.thread = propSignal("thread", t.instanceOf(this.store["mail.thread"]));
-        this.uiService = useService("ui");
+        this.props = usePropsPlus({
+            thread: propStatic(t.signal(t.instanceOf(this.store["mail.thread"]))),
+        });
+        this.uiService = usePlugin(UIPlugin);
+        this.isMobileOS = isMobileOS();
         useOnChange(
             () => [this.iframeViewerPdfRef()],
             (el) => {
@@ -27,25 +35,31 @@ class AbstractAttachmentView extends Component {
     }
 
     onClickNext() {
-        const index = this.thread().attachmentsInWebClientView.findIndex((attachment) =>
-            attachment.eq(this.thread().message_main_attachment_id)
+        const thread = this.props.thread();
+        const index = thread.attachmentsInWebClientView.findIndex((attachment) =>
+            attachment.eq(thread.message_main_attachment_id)
         );
-        this.thread().setMainAttachmentFromIndex(
-            index >= this.thread().attachmentsInWebClientView.length - 1 ? 0 : index + 1
+        thread.setMainAttachmentFromIndex(
+            index >= thread.attachmentsInWebClientView.length - 1 ? 0 : index + 1
         );
     }
 
     onClickPrevious() {
-        const index = this.thread().attachmentsInWebClientView.findIndex((attachment) =>
-            attachment.eq(this.thread().message_main_attachment_id)
+        const thread = this.props.thread();
+        const index = thread.attachmentsInWebClientView.findIndex((attachment) =>
+            attachment.eq(thread.message_main_attachment_id)
         );
-        this.thread().setMainAttachmentFromIndex(
-            index <= 0 ? this.thread().attachmentsInWebClientView.length - 1 : index - 1
+        thread.setMainAttachmentFromIndex(
+            index <= 0 ? thread.attachmentsInWebClientView.length - 1 : index - 1
         );
     }
 
     get displayName() {
-        return this.thread().message_main_attachment_id.name;
+        return this.props.thread().message_main_attachment_id.name;
+    }
+
+    get showsPopoutControl() {
+        return !this.isMobileOS;
     }
 
     onClickPopout() {}
@@ -67,8 +81,9 @@ export class PopoutAttachmentView extends AbstractAttachmentView {
  * @param {import("@odoo/owl").Signal<import("models").Thread>} signals.thread
  */
 export function usePopoutAttachment({ thread }) {
-    const uiService = useService("ui");
-    const mailPopoutService = useService("mail.popout");
+    const uiService = usePlugin(UIPlugin);
+    const mailPopout = usePlugin(MailPopoutPlugin);
+    const notification = usePlugin(NotificationPlugin);
 
     function attachmentViewParentElementClassList() {
         const attachmentViewEl = document.querySelector(".o-mail-Attachment");
@@ -96,7 +111,10 @@ export function usePopoutAttachment({ thread }) {
     }
 
     function popout() {
-        mailPopoutService.addHooks(
+        if (isMobileOS()) {
+            return notification.add(_t("Pop out is not supported on mobile."), { type: "warning" });
+        }
+        mailPopout.addHooks(
             () => {
                 hideAttachmentView();
                 uiService.bus.trigger("resize");
@@ -106,13 +124,21 @@ export function usePopoutAttachment({ thread }) {
                 uiService.bus.trigger("resize");
             }
         );
-        mailPopoutService.popout(PopoutAttachmentView, { thread });
+        mailPopout.popout(PopoutAttachmentView, { thread });
+    }
+
+    function updatePopout() {
+        if (mailPopout.externalWindow) {
+            hideAttachmentView();
+            mailPopout.popout(PopoutAttachmentView, { thread });
+        }
     }
 
     function resetPopout() {
-        mailPopoutService.reset();
+        mailPopout.reset();
     }
 
+    onMounted(() => updatePopout());
     onWillUnmount(resetPopout);
     return { popout };
 }
@@ -120,7 +146,7 @@ export function usePopoutAttachment({ thread }) {
 export class AttachmentView extends AbstractAttachmentView {
     setup() {
         super.setup();
-        this.attachmentPopout = usePopoutAttachment({ thread: this.thread });
+        this.attachmentPopout = usePopoutAttachment({ thread: this.props.thread });
     }
 
     onClickPopout() {

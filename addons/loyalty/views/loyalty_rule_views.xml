@@ -5,8 +5,8 @@
         <field name="model">loyalty.rule</field>
         <field name="arch" type="xml">
             <form class="loyalty-rule-form">
-                <field name="program_type" invisible="1"/>
-                <field name="user_has_debug" invisible="1"/>
+                <field name="program_type" invisible="1"/> <!-- drives invisible of the group, the label and 5 more and required of code -->
+                <field name="user_has_debug" invisible="1"/> <!-- drives invisible of the rule_points_group group -->
                 <sheet>
                     <group invisible="program_type != 'promo_code'">
                         <group>
@@ -17,7 +17,7 @@
                         <group>
                             <separator string="Conditions" colspan="2"/>
                             <field name="minimum_qty"/>
-                            <label for="minimum_amount" invisible="program_type == 'buy_x_get_y'"/>
+                            <label for="minimum_amount"/>
                             <div class="d-flex flex-row">
                                 <field name="minimum_amount" class="oe_inline me-1"/>
                                 <field name="minimum_amount_tax_mode" class="ms-1"/>

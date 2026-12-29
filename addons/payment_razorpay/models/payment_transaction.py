@@ -12,7 +12,6 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.urls import urljoin as url_join
 
-from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_razorpay import const
 from odoo.addons.payment_razorpay.controllers.main import RazorpayController
@@ -126,18 +125,19 @@ class PaymentTransaction(models.Model):
         :return: The request payload.
         :rtype: dict
         """
-        converted_amount = payment_utils.to_minor_currency_units(self.amount, self.currency_id)
+        converted_amount = self.provider_id._to_minor_currency_units(self.amount, self.currency_id)
         pm_code = (self.payment_method_id.primary_payment_method_id or self.payment_method_id).code
         payload = {
             "amount": converted_amount,
             "currency": self.currency_id.name,
+            "notes": {"reference": self.reference},
             **({"method": pm_code} if pm_code not in const.FALLBACK_PAYMENT_METHOD_CODES else {}),
         }
         if self.operation in ["online_direct", "validation"]:
             payload["customer_id"] = customer_id  # Required for only non-subsequent payments.
             if self.tokenize:
                 payload["token"] = {
-                    "max_amount": payment_utils.to_minor_currency_units(
+                    "max_amount": self.provider_id._to_minor_currency_units(
                         self._razorpay_get_mandate_max_amount(), self.currency_id
                     ),
                     "expire_at": time.mktime(
@@ -231,6 +231,8 @@ class PaymentTransaction(models.Model):
             return
 
         order_data = self._razorpay_create_order()
+        if not order_data:  # The order creation failed and the transaction was set in error.
+            return
         phone = self._validate_phone_number(self.partner_phone)
         customer_id, token_id = self.token_id.provider_ref.split(",")
         payload = {
@@ -255,7 +257,7 @@ class PaymentTransaction(models.Model):
             return super()._send_refund_request()
 
         # Send the refund request to Razorpay.
-        converted_amount = payment_utils.to_minor_currency_units(
+        converted_amount = self.provider_id._to_minor_currency_units(
             -self.amount, self.currency_id
         )  # The amount is negative for refund transactions.
         payload = {
@@ -275,7 +277,7 @@ class PaymentTransaction(models.Model):
         if self.provider_code != "razorpay":
             return super()._send_capture_request()
 
-        converted_amount = payment_utils.to_minor_currency_units(self.amount, self.currency_id)
+        converted_amount = self.provider_id._to_minor_currency_units(self.amount, self.currency_id)
         payload = {"amount": converted_amount, "currency": self.currency_id.name}
         response_content = self._send_api_request(
             "POST", f"payments/{self.source_transaction_id.provider_reference}/capture", json=payload
@@ -350,7 +352,7 @@ class PaymentTransaction(models.Model):
         if not refund_provider_reference or not amount_to_refund:
             raise ValidationError(self.env._("Received incomplete refund data."))
 
-        converted_amount = payment_utils.to_major_currency_units(
+        converted_amount = source_tx.provider_id._to_major_currency_units(
             amount_to_refund, source_tx.currency_id
         )
         return source_tx._create_child_transaction(
@@ -375,8 +377,11 @@ class PaymentTransaction(models.Model):
                 self._set_error(str(e))
                 return
 
-        reference = entity_data.get("description") or entity_data["notes"]["reference"]
-        if self.reference != reference:
+        notes = entity_data.get("notes")
+        reference = isinstance(notes, dict) and notes.get("reference")
+        tx_reference = self.source_transaction_id.reference or self.reference
+        # Skip refunds: only received from the API or the signed webhook
+        if entity_data.get("entity_type") != "refund" and reference != tx_reference:
             _logger.warning("Received payment data with incorrect reference")
             raise Forbidden()
 
@@ -421,11 +426,6 @@ class PaymentTransaction(models.Model):
                 # In case the tokenization was requested on provider side not from odoo form.
                 self.tokenize = True
             self._set_done()
-
-            # Immediately post-process the transaction if it is a refund, as the post-processing
-            # will not be triggered by a customer browsing the transaction from the portal.
-            if self.operation == "refund":
-                self.env.ref("payment.cron_post_process_payment_tx")._trigger()
         elif entity_status in const.PAYMENT_STATUS_MAPPING["error"]:
             _logger.warning(
                 "The transaction %s underwent an error. Reason: %s",
@@ -448,7 +448,11 @@ class PaymentTransaction(models.Model):
         if self.provider_code != "razorpay":
             return super()._extract_amount_data(payment_data)
 
-        amount = payment_utils.to_major_currency_units(payment_data["amount"], self.currency_id)
+        # Amount and currency are not sent in the payment data when redirecting to the return route.
+        if "amount" not in payment_data or "currency" not in payment_data:
+            return None
+
+        amount = self.provider_id._to_major_currency_units(payment_data["amount"], self.currency_id)
         return {"amount": amount, "currency_code": payment_data["currency"]}
 
     def _extract_token_values(self, payment_data):

@@ -1,13 +1,12 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import datetime
+from collections import defaultdict
 from datetime import time
 from zoneinfo import ZoneInfo
 
 from dateutil.relativedelta import relativedelta
-from collections import defaultdict
 from odoo.tools.intervals import Intervals
-from odoo import SUPERUSER_ID, models, fields, api, exceptions, _
-from odoo.fields import Domain
+from odoo import SUPERUSER_ID, models, fields, api, exceptions
 from odoo.tools import BinaryBytes
 from odoo.tools.date_utils import sum_intervals
 
@@ -15,15 +14,13 @@ from odoo.tools.date_utils import sum_intervals
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
 
-    def _get_attendance_manager_domain(self):
-        return "[('share', '=', False), ('company_ids', 'in', company_id), ('role', 'in', ['group_user_regular', 'group_system']), ('all_group_ids', 'in', %s)]" % self.env.ref('hr_attendance.group_hr_attendance_own').id
     attendance_manager_id = fields.Many2one(
-        'res.users', store=True, readonly=False,
-        string="Attendance Approver",
-        compute='_compute_attendance_manager',
-        domain=_get_attendance_manager_domain,
+        readonly=False,
+        related='version_id.attendance_manager_id',
+        inherited=True,
+        ui_domain="[('share', '=', False), ('company_ids', 'in', company_id)]",
         groups="hr_attendance.group_hr_attendance_own,hr_attendance.group_hr_attendance_officer",
-        help="The user set in Attendance will access the attendance of the employee through the dedicated app and will be able to edit them.")
+    )
     attendance_ids = fields.One2many(
         'hr.attendance', 'employee_id', groups="hr_attendance.group_hr_attendance_own,hr_attendance.group_hr_attendance_officer,hr.group_hr_user")
     last_attendance_id = fields.Many2one(
@@ -54,57 +51,78 @@ class HrEmployee(models.Model):
         compute='_compute_hours_today',
         groups="hr_attendance.group_hr_attendance_own,hr_attendance.group_hr_attendance_officer,hr.group_hr_user")
     hours_last_month_display = fields.Char(
-        compute='_compute_hours_last_month', groups="hr.group_hr_user")
-    overtime_ids = fields.One2many(
-        'hr.attendance.overtime.line', 'employee_id', groups="hr_attendance.group_hr_attendance_own,hr_attendance.group_hr_attendance_officer,hr.group_hr_user")
+        compute='_compute_hours_last_month',
+        groups="hr.group_hr_user,hr_attendance.group_hr_attendance_officer")
     total_overtime = fields.Float(compute='_compute_total_overtime')
-    display_extra_hours = fields.Boolean(related='company_id.hr_attendance_display_overtime')
     display_attendances = fields.Boolean(compute="_compute_display_attendances")
 
-    ruleset_id = fields.Many2one(readonly=False, related="version_id.ruleset_id", inherited=True, groups="hr.group_hr_manager")
+    def _has_attendance_check_in_ability(self):
+        """Return whether the employee may check in and out from the systray
+        (company's ``attendance_from_systray``).
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        officer_group = self.env.ref('hr_attendance.group_hr_attendance_officer', raise_if_not_found=False)
-        group_updates = []
-        for vals in vals_list:
-            if officer_group and vals.get('attendance_manager_id'):
-                group_updates.append((4, vals['attendance_manager_id']))
-        if group_updates:
-            officer_group.sudo().write({'user_ids': group_updates})
-        return super().create(vals_list)
+        :rtype: bool
+        """
+        self.ensure_one()
+        return self.company_id.attendance_from_systray
+
+    def get_attendance_data_by_employee(self, date_start, date_stop):
+        """Return the hours of the attendances overlapping a period, per employee.
+
+        Hours are the full ``worked_hours`` of the overlapping attendances (not clipped to the
+        period).
+
+        :param datetime date_start: naive UTC
+        :param datetime date_stop: naive UTC
+        :return: ``{employee_id: {'worked_hours': float, 'overtime_hours': float,
+            'entries': [{'name': str, 'worked_hours': float}]}}``, one entry with the worked
+            hours for the overview card
+        :rtype: dict
+        """
+        attendance_data = {
+            employee_id: {
+                'worked_hours': 0,
+                'overtime_hours': 0,
+                'entries': [],
+            }
+            for employee_id in self.ids
+        }
+        all_attendances = self.env['hr.attendance']._read_group(
+            domain=[
+                ('employee_id', 'in', self.ids),
+                ('check_in', '<', date_stop),
+                ('check_out', '>', date_start),
+            ],
+            groupby=['employee_id'],
+            aggregates=['worked_hours:sum', 'overtime_hours:sum'],
+        )
+        for employee, worked_hours, overtime_hours in all_attendances:
+            attendance_data[employee.id]['worked_hours'] += worked_hours
+            attendance_data[employee.id]['overtime_hours'] += overtime_hours
+            attendance_data[employee.id]['entries'].append({
+                'name': self.env._('Attendance'),
+                'worked_hours': worked_hours,
+            })
+
+        return attendance_data
 
     def write(self, vals):
+        """Write ``vals``; the previous ``attendance_manager_id`` lose the attendance officer
+        group when they approve no other employee (the new ones get it from
+        :meth:`_grant_approver_groups`)."""
         old_officers = self.env['res.users']
         if 'attendance_manager_id' in vals:
             old_officers = self.attendance_manager_id
-            # Officer was added
-            if vals['attendance_manager_id']:
-                officer = self.env['res.users'].browse(vals['attendance_manager_id'])
-                officers_group = self.env.ref('hr_attendance.group_hr_attendance_officer', raise_if_not_found=False)
-                if officers_group and not officer.has_group('hr_attendance.group_hr_attendance_officer'):
-                    officer.sudo().write({'group_ids': [(4, officers_group.id)]})
 
         res = super().write(vals)
         old_officers.sudo()._clean_attendance_officers()
 
         return res
 
-    def _has_attendance_check_in_ability(self):
-        self.ensure_one()
-        return self.company_id.attendance_from_systray
-
-    @api.depends('parent_id')
-    def _compute_attendance_manager(self):
-        for employee in self:
-            previous_manager = employee._origin.parent_id.user_id
-            new_manager = employee.parent_id.user_id
-            if new_manager and employee.attendance_manager_id and employee.attendance_manager_id == previous_manager:
-                employee.attendance_manager_id = new_manager
-            elif not employee.attendance_manager_id:
-                employee.attendance_manager_id = False
+    def _get_user_m2o_to_empty_on_archived_employees(self):
+        return super()._get_user_m2o_to_empty_on_archived_employees() + ['attendance_manager_id']
 
     def action_archive(self):
+        """Archive the employees and check out their open attendances (now)."""
         res = super().action_archive()
         open_attendances = self.env['hr.attendance'].sudo().search([
             ('employee_id', 'in', self.ids),
@@ -115,6 +133,9 @@ class HrEmployee(models.Model):
                 'check_out': fields.Datetime.now(),
             })
         return res
+
+    def _get_approver_fields(self):
+        return super()._get_approver_fields() | {'attendance_manager_id': 'hr_attendance.group_hr_attendance_officer'}
 
     @api.depends_context('uid')
     @api.depends('user_id', 'user_id.group_ids')
@@ -129,29 +150,30 @@ class HrEmployee(models.Model):
         has_attendance_own_reader_group = current_user.has_group('hr_attendance.group_hr_attendance_own_reader')
 
         for employee in self:
-            is_approver = is_attendance_officer and employee.attendance_manager_id and employee.attendance_manager_id == current_user
+            is_approver = is_attendance_officer and employee._is_acting_approver('attendance_manager_id')
             is_users_employee = has_attendance_own_reader_group and employee in current_user.employee_ids
             employee.display_attendances = has_attendance_user_group or is_approver or is_users_employee
 
-    @api.depends('overtime_ids.manual_duration', 'overtime_ids', 'overtime_ids.status')
+    @api.depends('attendance_ids.overtime_hours', 'attendance_ids.state')
     def _compute_total_overtime(self):
-        mapped_validated_overtimes = dict(
-            self.env['hr.attendance.overtime.line']._read_group(
+        overtime_by_employee = dict(self.env['hr.attendance']._read_group(
             domain=[
-                ('status', '=', 'approved'),
                 ('employee_id', 'in', self.ids),
+                ('state', '=', 'validated'),
             ],
             groupby=['employee_id'],
-            aggregates=['manual_duration:sum']
+            aggregates=['overtime_hours:sum'],
         ))
-
         for employee in self:
-            employee.total_overtime = mapped_validated_overtimes.get(employee, 0)
+            employee.total_overtime = overtime_by_employee.get(employee, 0.0)
 
-    @api.depends('attendance_ids', 'attendance_ids.check_in', 'attendance_ids.check_out', 'attendance_ids.worked_hours', 'attendance_ids.validated_overtime_hours')
+    @api.depends('attendance_ids', 'attendance_ids.check_in', 'attendance_ids.check_out', 'attendance_ids.worked_hours', 'attendance_ids.overtime_hours')
     def _compute_hours_last_month(self):
-        """
-        Compute hours and overtime hours in the current month, if we are the 15th of october, will compute from 1 oct to 15 oct
+        """Compute the hours of the **current** month (despite the field names), in the
+        employee's timezone.
+
+        Only the closed attendances within the month count: ``hours_last_month`` sums their
+        worked hours, ``hours_last_month_overtime`` their overtime hours.
         """
         now = fields.Datetime.now()
         now_utc = now.replace(tzinfo=datetime.UTC)
@@ -167,17 +189,20 @@ class HrEmployee(models.Model):
                 current_month_attendances = employee.attendance_ids.filtered(
                     lambda att: att.check_in >= start_naive and att.check_out and att.check_out <= end_naive
                 )
-                hours = 0
-                overtime_hours = 0
-                for att in current_month_attendances:
-                    hours += att.worked_hours or 0
-                    overtime_hours += att.validated_overtime_hours or 0
+                hours = sum(current_month_attendances.mapped('worked_hours'))
+                overtime_hours = sum(current_month_attendances.mapped('overtime_hours'))
                 employee.hours_last_month = round(hours, 2)
-                employee.hours_last_month_display = "%g" % employee.hours_last_month
+                employee.hours_last_month_display = self.env._("%(hours)g h in %(month)s") % {'hours': employee.hours_last_month, 'month': now_tz.strftime('%b')}
                 employee.hours_last_month_overtime = round(overtime_hours, 2)
 
     @api.depends('attendance_ids', 'attendance_ids.check_in', 'attendance_ids.check_out', 'attendance_ids.break_duration')
     def _compute_hours_today(self):
+        """Compute the hours worked today (employee's timezone) until now, breaks deducted.
+
+        ``hours_today`` is the total, ``last_attendance_worked_hours`` the part of the last
+        attendance, ``hours_previously_today`` the rest; ``today_attendance_ids`` are the
+        attendances overlapping today.
+        """
         now = fields.Datetime.now()
         now_utc = now.replace(tzinfo=datetime.UTC)
         for timezone, employees in self.grouped('tz').items():
@@ -236,6 +261,7 @@ class HrEmployee(models.Model):
             employee.attendance_state = att and not att.check_out and 'checked_in' or 'checked_out'
 
     def _notify_employee_presence_status(self):
+        """Send the presence state of the employee on the bus (``hr.employee/presence``)."""
         self.ensure_one()
         payload = {
             "hr_presence_state": self.hr_presence_state,
@@ -244,10 +270,73 @@ class HrEmployee(models.Model):
         }
         self._bus_send("hr.employee/presence", payload)
 
+    def _get_attendance_tolerance_intervals(self, date_from, date_to):
+        """Return the planned work of the employee between two datetimes, the reference of the
+        check-in/out tolerance: the working schedule, unless it is flexible. Overridden to use
+        the planning shifts of the employee.
+
+        :param datetime.datetime date_from: timezone-aware start
+        :param datetime.datetime date_to: timezone-aware end
+        :return: the planned work as ``(start, stop)`` timezone-aware datetimes
+        :rtype: list[tuple]
+        """
+        self.ensure_one()
+        version = self.sudo()._get_version((date_from + (date_to - date_from) / 2).date())
+        if not version or version._is_flexible():
+            return []
+        return [(start, stop) for start, stop, _attendance in self._get_expected_attendances(date_from, date_to)]
+
+    def _get_attendance_tolerance_time(self, action_date, check):
+        """Return the time to record for a check-in or a check-out of the employee.
+
+        With the check-in/out tolerance of the company, a time close enough to the start (check-in)
+        or the end (check-out) of the planned work is recorded at that planned time, see
+        :meth:`_get_attendance_tolerance_intervals`. Otherwise the time is kept as it is.
+
+        :param datetime.datetime action_date: naive UTC time of the check-in or the check-out
+        :param str check: ``'in'`` or ``'out'``
+        :return: naive UTC time to record
+        :rtype: datetime.datetime
+        """
+        self.ensure_one()
+        company = self.company_id
+        if not company.attendance_tolerance:
+            return action_date
+        if check == 'in':
+            before, after = company.attendance_tolerance_early_check_in, company.attendance_tolerance_late_check_in
+        else:
+            before, after = company.attendance_tolerance_early_check_out, company.attendance_tolerance_late_check_out
+        if before <= 0 and after <= 0:
+            return action_date
+        moment = action_date.replace(tzinfo=datetime.UTC)
+        intervals = self._get_attendance_tolerance_intervals(
+            moment - datetime.timedelta(days=1), moment + datetime.timedelta(days=1))
+        planned_times = [start if check == 'in' else stop for start, stop in intervals]
+        candidates = [
+            planned for planned in planned_times
+            if planned - datetime.timedelta(minutes=max(before, 0)) <= moment <= planned + datetime.timedelta(minutes=max(after, 0))
+        ]
+        if not candidates:
+            return action_date
+        planned = min(candidates, key=lambda planned: abs(planned - moment))
+        return planned.astimezone(datetime.UTC).replace(tzinfo=None)
+
     def _attendance_action_change(self, geo_information=None, check_in_image_data=None):
-        """ Check In/Check Out action
-            Check In: create a new attendance record and attach check-in image to it, if available
-            Check Out: modify check_out field of appropriate attendance record
+        """Check the employee in or out, now.
+
+        If the employee is not checked in, create an attendance; otherwise set ``check_out`` on
+        the open attendance, unless the company uses ``single_check_in`` and the employee's
+        schedule is not flexible (then nothing is done). The presence state is sent on the bus.
+
+        :param dict geo_information: values written with an ``in_`` (check-in) or ``out_``
+            (check-out) prefix, e.g. ``{'mode': 'kiosk', 'latitude': ..., 'longitude': ...,
+            'location': ..., 'ip_address': ..., 'browser': ...}``
+        :param dict check_in_image_data: ``{'image': bytes, 'type': str}``, stored in
+            ``in_image`` and posted on the attendance at check-in
+        :return: ``False``, or a notification ``{'type': 'warning', 'message': str}`` when the
+            company requires a check-in picture and none was given
+        :raise UserError: if no open attendance is found to check out, or on a check-out from
+            the systray (context ``is_from_systray_check_in_out``) with ``single_check_in``
         """
         self.ensure_one()
         action_date = fields.Datetime.now()
@@ -258,6 +347,10 @@ class HrEmployee(models.Model):
                 'employee_id': self.id,
                 'check_in': action_date,
             }
+            check_in = self._get_attendance_tolerance_time(action_date, 'in')
+            # An early arrival is only moved to the planned time at the check-out: the attendance is open until then
+            if check_in < action_date:
+                vals['check_in'] = check_in
             if geo_information:
                 vals.update({'in_%s' % key: geo_information[key] for key in geo_information})
 
@@ -288,22 +381,27 @@ class HrEmployee(models.Model):
 
         attendance = self.env['hr.attendance'].search([('employee_id', '=', self.id), ('check_out', '=', False)], limit=1)
         if attendance:
-            if not self.version_id.is_flexible and self.company_id.single_check_in:
+            if not self.version_id._is_flexible() and self.company_id.single_check_in:
                 if self.env.context.get('is_from_systray_check_in_out', False):  # throw user error if user tries to checkout from systray.
                     raise exceptions.UserError(self.env._("You've already checked in."))
                 return notification  # no need to checkout the user if single checkin enabled.
+            out_vals = {'check_out': action_date}
+            check_in = attendance.check_in
+            # An early arrival, recorded at the planned time once the attendance is closed
+            planned_check_in = self._get_attendance_tolerance_time(check_in, 'in')
+            if check_in < planned_check_in < action_date:
+                out_vals['check_in'] = check_in = planned_check_in
+            check_out = self._get_attendance_tolerance_time(action_date, 'out')
+            if check_out != action_date and check_out > check_in:
+                out_vals['check_out'] = check_out
             if geo_information:
-                attendance.write({
-                    'check_out': action_date,
-                    **{'out_%s' % key: geo_information[key] for key in geo_information}
-                })
-            else:
-                attendance.write({
-                    'check_out': action_date
-                })
+                out_vals.update({'out_%s' % key: geo_information[key] for key in geo_information})
+            attendance.write(out_vals)
+            if geo_information:
+                attendance._message_log(body=attendance._get_check_in_out_log('out'))
             self._notify_employee_presence_status()
         else:
-            raise exceptions.UserError(_(
+            raise exceptions.UserError(self.env._(
                 'Cannot perform check out on %(empl_name)s, could not find corresponding check in. '
                 'Your attendances have probably been modified manually by human resources.',
                 empl_name=self.sudo().name))
@@ -311,23 +409,38 @@ class HrEmployee(models.Model):
 
     def action_open_last_month_attendances(self):
         self.ensure_one()
+        now = fields.Datetime.now()
+        tz = ZoneInfo(self.tz or 'UTC')
+        now_tz = now.replace(tzinfo=datetime.UTC).astimezone(tz)
+        month_start = now_tz.replace(day=1, hour=0, minute=0, second=0, microsecond=0).astimezone(datetime.UTC).replace(tzinfo=None)
+        month_end = (now_tz + relativedelta(months=1)).replace(day=1, hour=0, minute=0, second=0, microsecond=0).astimezone(datetime.UTC).replace(tzinfo=None)
+        # Same rights as hr.attendance._compute_can_edit and the access rules: the own attendances can be created and
+        # edited with the "Self Attendance Edit" right, but only deleted by their attendance manager or an officer
+        user = self.env.user
+        can_manage = user.has_group('hr_attendance.group_hr_attendance_user') \
+            or (user.has_group('hr_attendance.group_hr_attendance_officer') and self._is_acting_approver('attendance_manager_id'))
+        can_edit = can_manage or (user.has_group('hr_attendance.group_hr_attendance_own') and self.user_id == user)
         return {
             "type": "ir.actions.act_window",
-            "name": _("Attendances This Month"),
+            "name": self.env._("Attendances This Month"),
             "res_model": "hr.attendance",
-            "views": [[self.env.ref('hr_attendance.hr_attendance_employee_calendar_view').id, "calendar"]],
+            "views": [[False, "list"], [False, "kanban"], [False, "form"], [False, "calendar"]],
+            "domain": [('employee_id', '=', self.id), ('check_in', '>=', month_start), ('check_in', '<', month_end)],
             "context": {
                 "default_employee_id": self.id,
-                "display_extra_hours": self.display_extra_hours,
+                "create": can_edit,
+                "edit": can_edit,
+                "delete": can_manage,
             },
-            "domain": [('employee_id', '=', self.id)]
         }
 
     @api.depends("user_id.im_status", "attendance_state")
     def _compute_presence_state(self):
-        """
-        Override to include checkin/checkout in the presence state
-        Attendance has the second highest priority after login
+        """Use the attendance state in the presence state, after the login.
+
+        A checked in employee (or an employee without user) is ``present``, unless the
+        employee has no user and is out of contract; a checked out employee within working hours
+        and in contract is ``absent``.
         """
         super()._compute_presence_state()
         employees = self.filtered(lambda e: e.hr_presence_state != "present")
@@ -335,11 +448,8 @@ class HrEmployee(models.Model):
                                                             and e.hr_presence_state == "out_of_working_hour")
         working_now_list = employee_to_check_working._get_employee_working_now()
         for employee in employees:
-            if employee.sudo().attendance_state == "checked_in" or not employee.user_id:
-                if not employee.user_id and not employee.sudo().is_in_contract:
-                    employee.hr_presence_state = "out_of_working_hour"
-                else:
-                    employee.hr_presence_state = "present"
+            if employee.sudo().attendance_state == "checked_in":
+                employee.hr_presence_state = "present"
             elif employee.sudo().attendance_state == "checked_out" and \
                  employee.hr_presence_state == "out_of_working_hour" and \
                  employee.id in working_now_list and \
@@ -347,6 +457,8 @@ class HrEmployee(models.Model):
                 employee.hr_presence_state = "absent"
 
     def _compute_presence_icon(self):
+        """Show the presence icon of every employee when the company controls presence with
+        attendances (``hr_presence_control_attendance``)."""
         res = super()._compute_presence_icon()
         # All employee must chek in or check out. Everybody must have an icon
         for employee in self:
@@ -360,114 +472,119 @@ class HrEmployee(models.Model):
             "name": "Badge Scanner"
         }
 
-    def _get_calendar_attendance_domain(self):
-        """Return the domain to filter attendances when computing calendar attendance intervals.
+    def _get_default_attendance_slot(self, day):
+        """Return the default ``(check_in, check_out)`` of an attendance on ``day``, as naive UTC.
 
-        This method can be overridden to customize which attendances are considered
-        for calendar scheduling calculations.
+        This is the first slot planned that day in the employee's schedule, at its real hours (a
+        night shift lasts until its end on the next day). Without a planned slot, the average
+        hours per day are centered on noon; without them, the slot is empty and starts at 07:00.
+        The day, noon and 07:00 are in the employee's timezone on that day.
 
-        Returns:
-            Domain: The domain expression to filter hr.attendance records.
+        :param datetime.date day: the day, in the employee's timezone
+        :rtype: tuple[datetime.datetime, datetime.datetime]
         """
-        return Domain.TRUE
+        self.ensure_one()
 
-    def _get_schedules_by_employee_by_work_type(self, start, stop, version_periods_by_employee):
-        employees_by_calendar = defaultdict(lambda: self.env['hr.employee'])
-        leave_intervals_by_cal_by_resource = defaultdict(lambda: defaultdict(Intervals))
-        public_leave_intervals_by_cal_by_resource = defaultdict(lambda: defaultdict(Intervals))
-        attendance_intervals_by_employee = defaultdict(Intervals)
+        def to_utc(value):
+            # a slot ending at midnight stops at 23:59:59.999999
+            value = value.astimezone(datetime.UTC).replace(tzinfo=None)
+            return value + datetime.timedelta(microseconds=1) if value.microsecond == 999999 else value
 
-        for employee, intervals in version_periods_by_employee.items():
-            for (_start, _stop, version) in intervals:
-                employees_by_calendar[version.resource_calendar_id] |= employee
-
-        for cal, employees in employees_by_calendar.items():
-            if not cal:  # employees are flex or fully flex
-                employees = employees.filtered(lambda e: not e.is_fully_flexible)
-                if not employees:
-                    continue
-            resources_per_tz = employees._get_resources_per_tz()
-            cal_leave_intervals_by_resource = cal._leave_intervals_batch(
-                start,
-                stop,
-                resources_per_tz=resources_per_tz,
+        version = self.sudo()._get_version(day)
+        calendar = version.resource_calendar_id
+        tz = ZoneInfo(version.tz or 'UTC')
+        day_start = datetime.datetime.combine(day, time.min, tz)
+        day_stop = datetime.datetime.combine(day + datetime.timedelta(days=1), time.min, tz)
+        if calendar and not calendar._is_fully_flexible():
+            # from the day before to the day after, to merge the night shifts split at midnight
+            intervals = self._get_expected_attendances(
+                date_from=datetime.datetime.combine(day - datetime.timedelta(days=1), time.min, tz),
+                date_to=datetime.datetime.combine(day + datetime.timedelta(days=2), time.min, tz),
             )
-            cal_public_leave_intervals_by_resource = cal._leave_intervals_batch(
-                start,
-                stop,
-                resources_per_tz=resources_per_tz,
-                domain=[('resource_id', '=', False)]
+            slots = []
+            for start, stop, _attendance in intervals:
+                if slots and start - slots[-1][1] <= datetime.timedelta(seconds=1):
+                    slots[-1][1] = stop
+                else:
+                    slots.append([start, stop])
+            for start, stop in slots:
+                if day_start <= start < day_stop:
+                    return to_utc(start), to_utc(stop)
+
+        noon = datetime.datetime.combine(day, time(12), tz)
+        half_day = datetime.timedelta(hours=calendar.hours_per_day / 2)
+        if half_day:
+            return to_utc(noon - half_day), to_utc(noon + half_day)
+        start = datetime.datetime.combine(day, time(7), tz)
+        return to_utc(start), to_utc(start)
+
+    def _get_expected_attendances_by_day(self, days):
+        """Return the shifts the employee is expected to work on each of the given days.
+
+        A shift belongs to the day it starts on, in the employee's timezone, like an attendance. So a night shift from
+        Monday 22:00 to Tuesday 06:00 belongs to Monday. A day off is in the result with no shift. A day with a flexible
+        schedule is not in the result, because no hours are expected.
+
+        :param days: dates
+        :return: ``{day: [(start, stop, resource.calendar.attendance)]}``, the shifts sorted by start
+        :rtype: dict
+        """
+        # one employee because hr.employee._get_expected_attendances is for one employee
+        self.ensure_one()
+        days_by_tz_and_contract = defaultdict(list)
+        for day in days:
+            if self._get_version(day)._is_flexible():
+                continue
+            in_contract = bool(self._get_versions_with_contract_overlap_with_period(day, day))
+            days_by_tz_and_contract[self._get_tz(day), in_contract].append(day)
+
+        expected_by_day = {}
+        for (tz_name, in_contract), group_days in days_by_tz_and_contract.items():
+            tz = ZoneInfo(tz_name)
+            first_day, last_day = min(group_days), max(group_days)
+            # When a period overlaps a contract, _get_expected_attendances gives no shift outside of the contract. So
+            # the days out of contract with a contract between them are computed one by one. The others are computed
+            # together, with a single call.
+            has_contract_between = not in_contract and self._get_versions_with_contract_overlap_with_period(
+                first_day, last_day,
             )
-            for resource, leave_intervals in cal_leave_intervals_by_resource.items():
-                naive_leave_intervals = Intervals([(
-                    i_start.replace(tzinfo=None),
-                    i_stop.replace(tzinfo=None),
-                    i_model
-                ) for (i_start, i_stop, i_model) in leave_intervals])
-                leave_intervals_by_cal_by_resource[cal][resource] = naive_leave_intervals
+            periods = [(day, day) for day in group_days] if has_contract_between else [(first_day, last_day)]
+            for period_start, period_end in periods:
+                # until the end of the next day, where the night shifts of the last day end. Unless the next day is in
+                # contract and the period is not: the period would overlap the contract and get no shift.
+                # shortcut: a night shift on the day before a contract is cut at midnight, fix it if anyone needs it
+                period_stop = period_end + datetime.timedelta(days=1)
+                if not in_contract and self._get_versions_with_contract_overlap_with_period(period_stop, period_stop):
+                    period_stop = period_end
+                expected = self._get_expected_attendances(
+                    datetime.datetime.combine(period_start, time.min, tz),
+                    datetime.datetime.combine(period_stop, time.max, tz),
+                )
+                # The schedule ends a day at 23:59:59.999999. Move that end to midnight, so that Intervals joins it to
+                # the next day's shift starting at midnight, i.e. the rest of the night shift.
+                # shortcut: a round-the-clock schedule becomes one shift on its first day, split it if one is needed
+                shifts = Intervals([
+                    (start, stop + datetime.timedelta(microseconds=1) if stop.astimezone(tz).time() == time.max else stop,
+                     calendar_attendance)
+                    for start, stop, calendar_attendance in expected
+                ])
+                shifts_by_day = defaultdict(list)
+                for shift in shifts:
+                    shifts_by_day[shift[0].astimezone(tz).date()].append(shift)
+                for day in group_days:
+                    if period_start <= day <= period_end:
+                        expected_by_day[day] = shifts_by_day[day]
+        return expected_by_day
 
-            for resource, public_leave_intervals in cal_public_leave_intervals_by_resource.items():
-                naive_public_leave_intervals = Intervals([(
-                    i_start.replace(tzinfo=None),
-                    i_stop.replace(tzinfo=None),
-                    i_model
-                ) for (i_start, i_stop, i_model) in public_leave_intervals])
-                public_leave_intervals_by_cal_by_resource[cal][resource] = naive_public_leave_intervals
+    def _filter_attendance_managed_by_current_user(self):
+        """Return the employees whose attendances the current user manages. An attendance manager manages all of them.
+        An attendance officer only manages the employees they are the attendance approver of.
 
-            cal_attendance_intervals_by_resource = cal._attendance_intervals_batch(
-                start,
-                stop,
-                resources_per_tz=resources_per_tz,
-                domain=self._get_calendar_attendance_domain() if cal else None,
-            )
-            for employee in employees:
-                attendance_intervals_by_employee[employee] = Intervals([(
-                    i_start.replace(tzinfo=None),
-                    i_stop.replace(tzinfo=None),
-                    i_model
-                ) for (i_start, i_stop, i_model) in cal_attendance_intervals_by_resource[employee.resource_id.id]])
-
-        full_schedule_by_employee = {
-            'leave': defaultdict(Intervals),
-            'schedule': defaultdict(Intervals),
-            'fully_flexible': defaultdict(Intervals),
-            'public_leave': defaultdict(Intervals),
-        }
-        for employee, intervals in version_periods_by_employee.items():
-            employee_attendances = attendance_intervals_by_employee[employee]
-            for (p_start, p_stop, version) in intervals:
-                interval = Intervals([(p_start.replace(tzinfo=None), p_stop.replace(tzinfo=None), self.env['resource.calendar'])])
-                if version.is_fully_flexible:
-                    full_schedule_by_employee['fully_flexible'][employee] |= interval
-                    continue
-                calendar = version.resource_calendar_id
-                employee_leaves = leave_intervals_by_cal_by_resource[calendar][employee.resource_id.id]
-                employee_public_leaves = public_leave_intervals_by_cal_by_resource[calendar][employee.resource_id.id]
-                full_schedule_by_employee['public_leave'][employee] |= employee_public_leaves & interval
-                full_schedule_by_employee['leave'][employee] |= employee_leaves & interval
-                full_schedule_by_employee['schedule'][employee] |= employee_attendances & interval
-
-        return full_schedule_by_employee
-
-    def get_attendace_data_by_employee(self, date_start, date_stop):
-        attendance_data = {
-            employee_id: {
-                'worked_hours': 0,
-                'overtime_hours': 0,
-            }
-            for employee_id in self.ids
-        }
-        all_attendances = self.env['hr.attendance']._read_group(
-            domain=[
-                ('employee_id', 'in', self.ids),
-                ('check_in', '<', date_stop),
-                ('check_out', '>', date_start),
-            ],
-            groupby=['employee_id'],
-            aggregates=['worked_hours:sum', 'overtime_hours:sum'],
-        )
-        for employee, worked_hours, overtime_hours in all_attendances:
-            attendance_data[employee.id]['worked_hours'] += worked_hours
-            attendance_data[employee.id]['overtime_hours'] += overtime_hours
-
-        return attendance_data
+        :rtype: hr.employee
+        """
+        user = self.env.user
+        if user.has_group('hr_attendance.group_hr_attendance_user'):
+            return self
+        if user.has_group('hr_attendance.group_hr_attendance_officer'):
+            return self.filtered(lambda employee: employee._is_acting_approver('attendance_manager_id'))
+        return self.browse()

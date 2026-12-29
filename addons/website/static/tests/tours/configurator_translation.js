@@ -21,7 +21,7 @@ function runConfiguratorFlow(industrySearchText) {
         },
         {
             content: "Select a website industry from the autocomplete",
-            trigger: `.o_configurator_industry_wrapper ul li a:contains(${industrySearchText})`,
+            trigger: `.o-autocomplete--dropdown-menu li a:contains(${industrySearchText})`,
             run: "click",
         },
         {
@@ -50,11 +50,17 @@ function runConfiguratorFlow(industrySearchText) {
             id: "loader",
             content: "Loader should be shown",
             trigger: ".o_website_loader_container",
+        },
+        {
+            content: "Wait for the website to be built",
+            trigger: ".o_website_loader_container:not(:has([data-icon='autorenew']))",
+            timeout: 60000,
             expectUnloadPage: true,
         },
         {
             content: "Wait for the editor to load after redirect",
             trigger: ":iframe [data-view-xmlid='website.homepage']",
+            timeout: 30000,
         },
         {
             content: "Check that the editor, not translation mode, is opened",
@@ -91,7 +97,7 @@ registry.category("web_tour.tours").add("configurator_translation", {
             // Parseltongue. (The editor should be in the website's default language,
             // which should be parseltongue in this test.)
             content: "exit edit mode",
-            trigger: ".o-snippets-top-actions button.btn-success:contains('Save_Parseltongue')",
+            trigger: ".o_hb_snippets_top_actions button.btn-success:contains('Save_Parseltongue')",
             run: "click",
         },
         {

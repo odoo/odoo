@@ -71,13 +71,11 @@ Master Data:
     'category': 'Accounting/Localizations/Account Charts',
     'depends': [
         'l10n_latam_invoice_document',
-        'l10n_latam_base',
         'account',
     ],
     'auto_install': ['account'],
     'data': [
         'data/account.account.tag.csv',
-        'data/l10n_latam_identification_type_data.xml',
         'data/l10n_ar_afip_responsibility_type_data.xml',
         'data/l10n_ar.arca.activity.csv',
         'data/account_chart_template_data2.xml',
@@ -109,8 +107,8 @@ Master Data:
     'demo': [
         'demo/exento_demo.xml',
         'demo/mono_demo.xml',
-        'demo/respinsc_demo.xml',
         'demo/res_partner_demo.xml',
+        'demo/respinsc_demo.xml',
         'demo/product_product_demo.xml',
         'demo/account_tax_demo.xml',
         'demo/account_customer_invoice_demo.xml',

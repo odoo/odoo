@@ -1,6 +1,6 @@
 import { expect, test } from "@odoo/hoot";
 import { queryAll } from "@odoo/hoot-dom";
-import { contains, defineModels, fields, models, mountView } from "@web/../tests/web_test_helpers";
+import { contains, defineModels, fields, models, mountView, onRpc } from "@web/../tests/web_test_helpers";
 
 class Partner extends models.Model {
     _name = "res.partner";
@@ -46,12 +46,12 @@ defineModels([Partner, User]);
 
 test("No chosen color is a red line with a white background (color 0)", async () => {
     await mountView({ type: "form", resModel: "res.partner", resId: 1 });
-    expect(".o_field_color_picker button.o_colorlist_item_color_0").toHaveCount(1);
+    expect(".o_field_color_picker button.o_colorlist_color_0").toHaveCount(1);
     await contains(".o_field_color_picker button").click();
-    expect(".o_colorlist button.o_colorlist_item_color_0").toHaveCount(1);
-    await contains(".o_colorlist .o_colorlist_item_color_3").click();
+    expect(".o_colorlist button.o_colorlist_color_0").toHaveCount(1);
+    await contains(".o_colorlist button.o_colorlist_color_3").click();
     await contains(".o_field_color_picker button").click();
-    expect(".o_colorlist button.o_colorlist_item_color_0").toHaveCount(1);
+    expect(".o_colorlist button.o_colorlist_color_0").toHaveCount(1);
 });
 
 test("closes when color selected or outside click", async () => {
@@ -69,11 +69,33 @@ test("closes when color selected or outside click", async () => {
     });
     await contains(".o_field_color_picker button").click();
     expect(queryAll(".o_colorlist button").length).toBeGreaterThan(1);
-    await contains(".o_colorlist .o_colorlist_item_color_3").click();
+    await contains(".o_colorlist button.o_colorlist_color_3").click();
     expect(".o_field_color_picker button").toHaveCount(1);
     await contains(".o_field_color_picker button").click();
     await contains(".o_field_widget[name='name'] input").click();
     expect(".o_field_color_picker button").toHaveCount(1);
+});
+
+test("Saves when color selected", async () => {
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        expect(args).toEqual([[1], { int_field: 3 }]);
+    });
+
+    await mountView({
+        type: "list",
+        resModel: "res.partner",
+        arch: `
+        <list>
+            <field name="int_field" widget="color_picker"/>
+            <field name="display_name" />
+        </list>`,
+    });
+
+    // Open color picker dropdown on the first row and select color index 3
+    await contains(".o_field_color_picker button").click();
+    await contains(".o_colorlist button.o_colorlist_color_3").click();
+    expect.verifySteps(["web_save"]);
 });
 
 test("color picker on list view", async () => {
@@ -107,9 +129,7 @@ test("color picker in editable list view", async () => {
     await contains(".o_data_row:nth-child(1) .o_field_color_picker button").click();
     expect(".o_data_row:nth-child(1).o_selected_row").toHaveCount(0);
     expect(".o_colorlist button").toHaveCount(12);
-    await contains(
-        ".o_colorlist .o_colorlist_item_color_6"
-    ).click();
+    await contains(".o_colorlist button.o_colorlist_color_6").click();
     expect(".o_colorlist").toHaveCount(0);
 });
 
@@ -159,6 +179,6 @@ test("ColorPicker opens a BottomSheet on mobile", async () => {
     });
     await contains(".o_field_color_picker button").click();
     expect(".o_bottom_sheet").toHaveCount(1);
-    await contains(".o_colorlist .o_colorlist_item_color_3").click();
+    await contains(".o_colorlist button.o_colorlist_color_3").click();
     expect(".o_bottom_sheet").toHaveCount(0);
 });

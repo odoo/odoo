@@ -1,15 +1,14 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from ast import literal_eval
 from contextlib import closing
 from datetime import datetime, timedelta
-from unittest.mock import patch
 
 from odoo import Command, fields
 from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.addons.stock.tests.common import TestStockCommon
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged, Form
+from odoo.tools import float_round
 
 
 class TestStockQuant(TestStockCommon):
@@ -796,7 +795,7 @@ class TestStockQuant(TestStockCommon):
         move._action_done()
 
         tomorrow = fields.Datetime.now() + timedelta(days=1)
-        with patch.object(fields.Datetime, 'now', lambda: tomorrow):
+        with self.mock_datetime_and_now(tomorrow):
             move = self.env['stock.move'].create({
                 'product_id': self.productA.id,
                 'product_uom_qty': 1,
@@ -1111,6 +1110,38 @@ class TestStockQuant(TestStockCommon):
         with self.assertRaises(UserError):
             _get_relocate_wizard(quants_bab_AB)
 
+    def test_relocate_reserved_entire_package(self):
+        """Ensure that a package reserved for a move can still be relocated.
+            - The package is used by a confirmed delivery.
+            - The package is relocated to 'WH/stock/shelf 1'.
+        """
+        package = self.env['stock.package'].create({'name': 'PACKX'})
+        self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 10, package_id=package)
+        quant = self.env['stock.quant'].search([('product_id', '=', self.productA.id)])
+
+        delivery = self.env['stock.picking'].create({
+            'picking_type_id': self.picking_type_out.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.ref('stock.stock_location_customers'),
+            'move_ids': [Command.create({
+                'product_id': self.productA.id,
+                'location_id': self.stock_location.id,
+                'location_dest_id': self.ref('stock.stock_location_customers'),
+                'product_uom_qty': 10,
+            })],
+        })
+        delivery.action_confirm()
+        self.assertEqual(delivery.move_ids.state, 'assigned')
+        self.assertEqual(delivery.move_line_ids.result_package_id, package)
+
+        relocate_wizard = Form.from_action(self.env, quant.action_stock_quant_relocate())
+        relocate_wizard.dest_location_id = self.shelf_1
+        relocate_wizard.save().with_user(self.user_stock_manager).action_relocate_quants()
+
+        relocated_quant = self.env['stock.quant'].search([('product_id', '=', self.productA.id)])
+        self.assertEqual(relocated_quant.location_id, self.shelf_1)
+        self.assertEqual(package.picking_ids, delivery)
+
     def test_inventory_adjustment_package(self):
         """ With the changes implemented in _get_inventory_move_values(), we want to make sure that it correctly
         writes the package and destination package for inventory adjustments in _apply_inventory(). """
@@ -1402,24 +1433,97 @@ class TestStockQuant(TestStockCommon):
         self.assertEqual(quant.inventory_diff_quantity, 0)
 
     def test_reserve_fractional_qty(self):
-        lot1 = self.env['stock.lot'].create({'name': 'lot1', 'product_id': self.product_serial.id})
-        lot2 = self.env['stock.lot'].create({'name': 'lot2', 'product_id': self.product_serial.id})
-        for lot in (lot1, lot2):
-            self.env['stock.quant']._update_available_quantity(
-                product_id=self.product_serial,
-                location_id=self.stock_location,
-                quantity=1,
-                lot_id=lot,
-            )
-        move = self.env['stock.move'].create({
-            'location_id': self.stock_location.id,
-            'location_dest_id': self.shelf_2.id,
-            'product_id': self.product_serial.id,
-            'product_uom_qty': 1.1,
-        })
-        move._action_confirm()
-        move._action_assign()
-        self.assertFalse(move.quantity)
+        """Test the reservation of products tracked with a serial
+        number with different quantity vs demand inequalities."""
+
+        # (stock, demand, supply)
+        cases = [
+            # demand > stock | floor(demand) = floor(stock)
+            # => supply = floor(stock)
+            (1.3, 1.4, 1.0),
+            # demand > stock | floor(demand) ≠ floor(stock)
+            # => supply = floor(stock)
+            (1.3, 2.1, 1.0),
+            # demand > stock + 1
+            # => supply = floor(stock)
+            (1.3, 5.4, 1.0),
+            # stock > demand | floor(demand) = floor(stock)
+            # => supply = floor(demand)
+            (1.4, 1.3, 1.0),
+            # stock > demand | floor(demand) ≠ floor(stock)
+            # => supply = ceiling(demand)
+            (2.1, 1.4, 2.0),
+            # stock > demand + 1
+            # => supply = ceiling(demand)
+            (5.4, 1.3, 2.0),
+        ]
+
+        # Since serial numbers can only be assigned to 1 product each, we cannot reserve products tracked with a
+        # serial number in fractional quantities. If we have enough stock, we always round up to make sure we provide
+        # enough to adequately cover the demand. (eg 3,1 becomes 4,0) If we don't have enough stock, we just reserve
+        # whatever whole number we can. (eg if stock is 3,9 and demand is 3,7, then 3,0 gets reserved instead of 4,0)
+        for stock, demand, supply in cases:
+            with self.subTest(stock=stock, demand=demand):
+                self.env['stock.quant']._update_available_quantity(
+                    product_id=self.product_serial,
+                    location_id=self.stock_location,
+                    quantity=stock,
+                )
+                move = self.env['stock.move'].create({
+                    'location_id': self.stock_location.id,
+                    'location_dest_id': self.shelf_2.id,
+                    'product_id': self.product_serial.id,
+                    'product_uom_qty': demand,
+                })
+                move._action_confirm()
+                move._action_assign()
+                self.assertEqual(move.quantity, supply)
+
+                # Reset state
+                move._do_unreserve()
+                move._action_cancel()
+                self.env['stock.quant']._update_available_quantity(
+                    product_id=self.product_serial,
+                    location_id=self.stock_location,
+                    quantity=-stock,
+                )
+
+        # (factor, demand, rounded)
+        uom_cases = [
+            # Trivial case: product's own UoM. Demanding 0,5 units simply yields 1 unit.
+            (1, 0.5, 1.0),
+            # 0,13 six-packs is 0,78 units, which gets rounded up to 1 unit, which is 0,166... six-packs.
+            (6, 0.13, 0.16),
+            # 2,2 six-packs is 13,2 units, which gets rounded up to 14, which is 2,33... six-packs.
+            (6, 2.2, 2.33),
+            # 1,04 dozens is 12,48 units, which should round up to 13 units, which is 1,0833... dozens.
+            (12, 1.04, 1.08),
+            # 1,5 dozens is evenly divisible as 18 units. No correction needed.
+            (12, 1.5, 1.5),
+        ]
+
+        # A whole number of SNs can't always be accurately expressed in coarser UoMs. eg 1 unit is 0,1666... six-packs.
+        # This is why the demand needs to be rounded down to the nearest usable value, because the usual rounding up
+        # technique would overshoot the demand and ask for one unit too many, which triggers backorders or consumption
+        # warnings.
+        for factor, demand, rounded in uom_cases:
+            with self.subTest(factor=factor, demand=demand):
+                uom = self.product_serial.uom_id if factor == 1 else self.env['uom.uom'].create({
+                    'name': f'{factor} units',
+                    'relative_factor': factor,
+                    'relative_uom_id': self.product_serial.uom_id.id,
+                })
+                wanted = float_round(uom._compute_quantity(demand, self.product_serial.uom_id), precision_digits=0, rounding_method='UP')
+                supply = uom._compute_quantity(rounded, self.product_serial.uom_id)
+
+                correction = self.product_serial._get_whole_serial_quantity(demand, uom)
+                if demand == rounded:  # No correction
+                    self.assertFalse(correction)
+                else:
+                    self.assertEqual(correction, rounded, "UoM conversion and rounding for demand failed.")
+                self.assertEqual(float_round(supply, precision_digits=0, rounding_method='UP'),
+                                 wanted, "UoM correction for demand failed.")
+                self.assertLessEqual(supply, wanted, "UoM correction for supply failed.")
 
     def test_lot_of_product_different_from_quant(self):
         """
@@ -1561,6 +1665,90 @@ class TestStockQuant(TestStockCommon):
             'location_id': self.shelf_1.id,
             'product_id': self.productA.id,
         }])
+
+    def test_request_quant_relocation(self):
+        """ Requesting a relocation creates one internal transfer per source
+        location instead of moving the quants directly. Setting only a
+        destination package keeps the quants in their current location.
+        """
+        different_location = self.env['stock.location'].create({
+            'name': 'Different Location',
+            'usage': 'internal',
+            'location_id': self.stock_location.warehouse_id.view_location_id.id,
+        })
+        package_1 = self.env['stock.package'].create({'name': 'PACK001'})
+        package_2 = self.env['stock.package'].create({'name': 'PACK002'})
+        lot_1 = self.env['stock.lot'].create({'name': 'SN001', 'product_id': self.productA.id, 'company_id': self.env.company.id})
+        lot_2 = self.env['stock.lot'].create({'name': 'SN002', 'product_id': self.productA.id, 'company_id': self.env.company.id})
+        quant_1 = self.env['stock.quant'].create({
+            'location_id': self.stock_location.id,
+            'product_id': self.productA.id,
+            'quantity': 1,
+            'lot_id': lot_1.id,
+            'package_id': package_1.id,
+        })
+
+        quant_2 = self.env['stock.quant'].create({
+            'location_id': different_location.id,
+            'product_id': self.productA.id,
+            'quantity': 1,
+            'lot_id': lot_2.id,
+            'package_id': package_2.id,
+        })
+
+        wizard_single = self.env['stock.quant.relocate'].create({
+            'quant_ids': quant_1,
+            'message': "Single Location Transfer",
+            'dest_location_id': self.shelf_2.id,
+        })
+        wizard_single.action_request_quants_relocation()
+        picking_single = self.env['stock.picking'].search([('origin', '=', 'Relocation Request: Single Location Transfer')])
+        self.assertEqual(len(picking_single), 1)
+        self.assertEqual(picking_single.location_id, self.stock_location)
+        self.assertEqual(len(picking_single.move_line_ids), 1)
+        self.assertEqual(picking_single.move_line_ids.lot_id, lot_1)
+        self.assertEqual(picking_single.move_line_ids.package_id, package_1)
+
+        wizard_multi = self.env['stock.quant.relocate'].create({
+            'quant_ids': quant_1 + quant_2,
+            'message': "Multi Location Transfer",
+            'dest_location_id': self.shelf_2.id,
+        })
+        wizard_multi.action_request_quants_relocation()
+        pickings_multi = self.env['stock.picking'].search([('origin', '=', 'Relocation Request: Multi Location Transfer')])
+        self.assertEqual(len(pickings_multi), 2)
+
+        picking_1 = pickings_multi.filtered(lambda p: p.location_id == self.stock_location)
+        self.assertTrue(picking_1)
+        self.assertEqual(picking_1.move_line_ids.lot_id, lot_1)
+        self.assertEqual(picking_1.move_line_ids.package_id, package_1)
+
+        picking_2 = pickings_multi.filtered(lambda p: p.location_id == different_location)
+        self.assertTrue(picking_2)
+        self.assertEqual(picking_2.move_line_ids.lot_id, lot_2)
+        self.assertEqual(picking_2.move_line_ids.package_id, package_2)
+
+        dest_package = self.env['stock.package'].create({'name': 'PACK003'})
+        wizard_package = self.env['stock.quant.relocate'].create({
+            'quant_ids': quant_2,
+            'message': "Package Only Transfer",
+            'dest_package_id': dest_package.id,
+        })
+        wizard_package.action_request_quants_relocation()
+        picking_package = self.env['stock.picking'].search([('origin', '=', 'Relocation Request: Package Only Transfer')])
+        self.assertEqual(len(picking_package), 1)
+        self.assertEqual(picking_package.location_id, different_location)
+        self.assertEqual(picking_package.location_dest_id, different_location)
+        self.assertEqual(picking_package.move_line_ids.package_id, package_2)
+        self.assertEqual(picking_package.move_line_ids.result_package_id, dest_package)
+
+        wizard_same_place = self.env['stock.quant.relocate'].create({
+            'quant_ids': quant_1,
+            'dest_location_id': quant_1.location_id.id,
+            'dest_package_id': quant_1.package_id.id,
+        })
+        with self.assertRaises(UserError):
+            wizard_same_place.action_request_quants_relocation()
 
 
 class TestStockQuantRemovalStrategy(TestStockCommon):
@@ -1774,6 +1962,62 @@ class TestStockQuantRemovalStrategy(TestStockCommon):
             ('package_id', '=', package.id),
             ('location_id', '=', self.stock_location.id),
         ]))
+
+    def test_action_done_quants_cache_scope(self):
+        """ The quants cache built by '_action_done' holds the lots, packages
+        and owners of the validated move lines and nothing else. The strict
+        gathers of the loop match those exactly, so the other quants of the
+        product at the same locations are never read from the cache.
+        """
+        customer_location = self.env.ref('stock.stock_location_customers')
+        owner = self.env['res.partner'].sudo().create({'name': 'Owner'})
+        packages = self.env['stock.package'].create([{'name': 'PACK-%s' % i} for i in range(3)])
+        for package in packages:
+            self.env['stock.quant']._update_available_quantity(self.product, customer_location, 1.0, package_id=package)
+        self.env['stock.quant']._update_available_quantity(self.product, customer_location, 1.0, owner_id=owner)
+        self.env['stock.quant']._update_available_quantity(self.product, customer_location, 1.0)
+        self.env['stock.quant']._update_available_quantity(self.product, self.stock_location, 3.0)
+
+        move = self.env['stock.move'].create({
+            'product_id': self.product.id,
+            'product_uom_qty': 1,
+            'uom_id': self.product.uom_id.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': customer_location.id,
+        })
+        move._action_confirm()
+        move._action_assign()
+        move.move_line_ids.write({'result_package_id': packages[0].id, 'quantity': 1})
+        move.picked = True
+
+        Quant = self.env.registry['stock.quant']
+        original = Quant._get_quants_by_products_locations
+        caches = []
+
+        def spy(quants, *args, **kwargs):
+            cache = original(quants, *args, **kwargs)
+            # '_action_assign' builds an empty cache for moves without origin
+            if cache:
+                caches.append(cache)
+            return cache
+
+        self.patch(Quant, '_get_quants_by_products_locations', spy)
+        move._action_done()
+
+        self.assertEqual(len(caches), 1)
+        self.assertEqual({key[3] for key in caches[0]}, {False, packages[0].id})
+        self.assertEqual({key[4] for key in caches[0]}, {False})
+        customer_quants = self.env['stock.quant'].search([
+            ('product_id', '=', self.product.id),
+            ('location_id', '=', customer_location.id),
+        ]).sorted('id')
+        self.assertRecordValues(customer_quants, [
+            {'package_id': packages[0].id, 'owner_id': False, 'quantity': 2.0},
+            {'package_id': packages[1].id, 'owner_id': False, 'quantity': 1.0},
+            {'package_id': packages[2].id, 'owner_id': False, 'quantity': 1.0},
+            {'package_id': False, 'owner_id': owner.id, 'quantity': 1.0},
+            {'package_id': False, 'owner_id': False, 'quantity': 1.0},
+        ])
 
     def test_quant_cache_for_packages(self):
         """

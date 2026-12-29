@@ -2,7 +2,7 @@ from odoo.tests.common import TransactionCase, tagged
 from odoo.exceptions import ValidationError
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestVatNumbers(TransactionCase):
     def test_peru_ruc_format(self):
         """Only values that has the length of 11 will be checked as RUC, that's what we are proving. The second part
@@ -122,6 +122,25 @@ class TestVatNumbers(TransactionCase):
         test_partner_1 = self.env['res.partner'].create({'name': 'Roman', 'country_id': gr_country, 'vat': 'EL123456783'})
         self.assertEqual(test_partner_1.vat, 'EL123456783')
 
+    def test_vat_me(self):
+        """ A Montenegrin VAT number is the 8-digit PIB, alone or prefixed with ME. """
+        me_country = self.env.ref('base.me')
+        partner = self.env['res.partner'].create({'name': 'ME partner', 'country_id': me_country.id})
+
+        for vat in ('ME02655284', '02655284', 'me02655284', 'ME 0265 5284'):
+            with self.subTest(vat=vat):
+                partner.vat = vat
+                self.assertTrue(partner.vat)
+
+        partner.vat = 'ME02655284'
+        self.assertEqual(partner.vat, 'ME02655284', "The ME prefix is kept as entered.")
+        partner.vat = '02655284'
+        self.assertEqual(partner.vat, '02655284', "The PIB alone is accepted and not prefixed.")
+
+        for vat in ('ME02655283', '02655283', 'ME0265528', 'ME026552840', 'MEME02655284', 'RS02655284'):
+            with self.subTest(vat=vat), self.assertRaises(ValidationError):
+                partner.vat = vat
+
     def test_weird_roro_input(self):
         be_country = self.env.ref('base.be').id
         with self.assertRaises(ValidationError):
@@ -237,3 +256,27 @@ class TestVatNumbers(TransactionCase):
         self.assertEqual(test_partner.vat, '12ABC34501DE35')
         test_partner.write({'vat': '51.494.569/0131-70'})
         self.assertEqual(test_partner.vat, '51494569013170')
+
+    def test_missing_eu_prefix_auto_appended(self):
+        """Test that EU VAT numbers entered without a country prefix are
+        automatically prefixed to ensure consistency for Peppol exports."""
+        # validation=False is used by the onchanges on res.partner.vat and account.fiscal.position.foreign_vat
+        # we should only append the prefix when saving
+        vat, _ = self.env['res.partner']._run_vat_checks(self.env.ref('base.be'), '0477472701', validation=False)
+        self.assertEqual(vat, '0477472701', "The BE prefix should not be appended during the onchange.")
+
+        be_country = self.env.ref('base.be').id
+        partner_be = self.env['res.partner'].create({'name': 'Test Peppol BE', 'country_id': be_country, 'vat': '0477472701'})
+        self.assertEqual(partner_be.vat, 'BE0477472701', "The BE prefix should be automatically appended.")
+
+        gr_country = self.env.ref('base.gr').id
+        partner_gr = self.env['res.partner'].create({'name': 'Test Peppol GR', 'country_id': gr_country, 'vat': '123456783'})
+        self.assertEqual(partner_gr.vat, 'EL123456783', "The GR country code should resolve to the EL prefix.")
+
+        ro_country = self.env.ref('base.ro').id
+        partner_ro = self.env['res.partner'].create({'name': 'Test Peppol RO', 'country_id': ro_country, 'vat': '1234567897'})
+        self.assertEqual(partner_ro.vat, '1234567897', "The RO prefix should not be appended for Romania (CUI exception).")
+
+        si_country = self.env.ref('base.si').id
+        partner_si = self.env['res.partner'].create({'name': 'SI Tax Number', 'country_id': si_country, 'vat': '12345679'})
+        self.assertEqual(partner_si.vat, '12345679', "The SI prefix should not be appended to a Slovenian tax number.")

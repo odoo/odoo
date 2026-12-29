@@ -1,6 +1,6 @@
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { renderToElement } from "@web/core/utils/render";
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { uniqueId } from "@web/core/utils/functions";
@@ -24,7 +24,7 @@ export const DEFAULT_HIDDEN_LINKS = ["social_github", "social_discord"];
 
 export class MassMailingSocialMediaOptionPlugin extends Plugin {
     static id = "massMailingSocialMediaOptionPlugin";
-    static shared = [
+    static shared = shared([
         "addMedia",
         "fetchRecordedSocialMedia",
         "getMedias",
@@ -33,7 +33,7 @@ export class MassMailingSocialMediaOptionPlugin extends Plugin {
         "renderSocialMediaLink",
         "renderTitleEl",
         "reorderSocialMediaLinks",
-    ];
+    ]);
     static dependencies = ["builderActions", "history", "overlayButtons"];
 
     resources = {
@@ -140,6 +140,17 @@ export class MassMailingSocialMediaOptionPlugin extends Plugin {
         const medias = await this.fetchRecordedSocialMedia(companyId);
         if (!Object.values(medias).length) {
             return this.handleNoSocialLinks(snippetEl, companyId);
+        }
+
+        // snippet was rendered with company links from when the snippets were loaded and may be out of date
+        for (const linkEl of snippetEl.querySelectorAll("[data-platform*='social_']")) {
+            const platform = linkEl.dataset.platform.replace("customLink-", "");
+            if (medias[platform]) {
+                linkEl.dataset.platform = platform;
+                linkEl.setAttribute("href", medias[platform]);
+            } else {
+                linkEl.dataset.platform = `customLink-${platform}`;
+            }
         }
 
         let currentIndex = snippetEl.querySelectorAll("[data-platform]").length;
@@ -395,10 +406,10 @@ export class ToggleSocialMediaLinkAction extends BuilderAction {
                 })
             );
             const icon = newLinkElement.querySelector(".oi");
-            if (backgroundColor) {
+            if (referenceIcon.style.backgroundColor) {
                 icon.style.backgroundColor = backgroundColor;
             }
-            if (color) {
+            if (referenceIcon.style.color) {
                 icon.style.color = color;
             }
             icon.classList.remove("oi-stack");
@@ -451,5 +462,5 @@ export class AddSocialMediaLinkAction extends BuilderAction {
 }
 
 registry
-    .category("mass_mailing-plugins")
+    .category("mass_mailing-builder-plugins")
     .add(MassMailingSocialMediaOptionPlugin.id, MassMailingSocialMediaOptionPlugin);

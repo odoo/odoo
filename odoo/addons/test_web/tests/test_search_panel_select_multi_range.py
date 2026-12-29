@@ -8,11 +8,12 @@ SEARCH_PANEL_ERROR = {'error_msg': "Too many items to display."}
 @odoo.tests.tagged('post_install', '-at_install')
 class TestSelectRangeMulti(odoo.tests.TransactionCase):
 
-    def setUp(self):
-        super().setUp()
-        self.SourceModel = self.env['test_search_panel.source_model']
-        self.TargetModel = self.env['test_search_panel.filter_target_model']
-        self.GroupByModel = self.env['test_search_panel.category_target_model']
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.SourceModel = cls.env['test_search_panel.source_model']
+        cls.TargetModel = cls.env['test_search_panel.filter_target_model']
+        cls.GroupByModel = cls.env['test_search_panel.category_target_model']
 
     # Many2one
 
@@ -587,6 +588,40 @@ class TestSelectRangeMulti(odoo.tests.TransactionCase):
             [
                 {'display_name': 'Tag 3', 'id': t3_id},
             ],
+        )
+
+    def test_many2many_hidden_values(self):
+        tags = self.TargetModel.create([
+            {'name': 'Tag 1'},
+            {'name': 'Tag 2'},
+        ])
+
+        t1_id, t2_id = tags.ids
+
+        self.SourceModel.create([
+            {'name': 'Rec 1', 'tag_ids': [t1_id]},
+            {'name': 'Rec 2', 'tag_ids': [t1_id, t2_id]},
+            {'name': 'Rec 3', 'tag_ids': [t2_id]},
+        ])
+
+        self.env['ir.access'].create({
+            'name': 'Hide Tag 2',
+            'model_id': self.env['ir.model']._get_id(self.TargetModel._name),
+            'operation': 'r',
+            'domain': [('id', '!=', t2_id)],
+        })
+
+        SourceModel = self.SourceModel.with_user(self.env.ref('base.user_admin'))
+
+        result = SourceModel.search_panel_select_multi_range(
+            'tag_ids',
+            enable_counters=True,
+        )
+        self.assertEqual(
+            result['values'],
+            [
+                {'__count': 2, 'display_name': 'Tag 1', 'id': t1_id},
+            ]
         )
 
     # Selection case

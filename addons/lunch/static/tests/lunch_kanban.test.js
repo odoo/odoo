@@ -29,6 +29,12 @@ async function mountLunchView() {
     return mountView({
         type: "kanban",
         resModel: "lunch.product",
+        searchViewArch: `
+            <search>
+                <searchpanel>
+                    <field name="location_id" select="multi" enable_counters="1"/>
+                </searchpanel>
+            </search>`,
         arch: `
             <kanban js_class="lunch_kanban">
                 <templates>
@@ -46,12 +52,13 @@ class Product extends models.Model {
 
     name = fields.Char();
     is_available_at = fields.Integer({ string: "Available" });
+    location_id = fields.Many2one({ relation: "lunch.location" });
     price = fields.Float();
 
     _records = [
-        { id: 1, name: "Big Plate", is_available_at: 1, price: 4.95 },
-        { id: 2, name: "Small Plate", is_available_at: 2, price: 6.99 },
-        { id: 3, name: "Just One Plate", is_available_at: 2, price: 5.87 },
+        { id: 1, name: "Big Plate", is_available_at: 1, location_id: 1, price: 4.95 },
+        { id: 2, name: "Small Plate", is_available_at: 2, location_id: 2, price: 6.99 },
+        { id: 3, name: "Just One Plate", is_available_at: 2, location_id: 2, price: 5.87 },
     ];
 }
 
@@ -102,7 +109,9 @@ test("Basic rendering", async () => {
 
     expect(".o_lunch_banner").toHaveCount(1);
     expect(".o_lunch_content .alert").toHaveCount(0);
-    expect(".o_kanban_record:not(.o_kanban_ghost)").toHaveCount(1);
+    expect(".o_kanban_record:not(.o_kanban_ghost)").toHaveText("Big Plate\n4.95", {
+        message: "only the product available at the location of the user is shown",
+    });
     expect(".o_lunch_banner .lunch_user span").toHaveText("Johnny Hache");
 });
 
@@ -158,10 +167,10 @@ test("Location change", async () => {
 
     await contains(".lunch_location input").click();
 
-    expect(".lunch_location .dropdown-item:contains(New Office)").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu .dropdown-item:contains(New Office)").toHaveCount(1);
 
     await contains(
-        ".lunch_location li:not(.o_m2o_dropdown_option) .dropdown-item:not(.ui-state-active)"
+        ".o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option) .dropdown-item:not(.focus)"
     ).click();
 
     expect("article.o_kanban_record").toHaveCount(2);
@@ -200,11 +209,11 @@ test("Manager: user change", async () => {
     expect(".lunch_user input").toHaveCount(1);
     await contains(".lunch_user input").click();
 
-    expect(".lunch_user .dropdown-item:contains(David Elora)").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu .dropdown-item:contains(David Elora)").toHaveCount(1);
 
     expectedUserId = 2;
     await contains(
-        ".lunch_user li:not(.o_m2o_dropdown_option) .dropdown-item:contains('David Elora')"
+        ".o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option) .dropdown-item:contains('David Elora')"
     ).click();
 
     expect(".o_lunch_banner span[name='o_lunch_balance']").toHaveText("Available Balance\n-10000.00€", {
@@ -212,7 +221,9 @@ test("Manager: user change", async () => {
     });
 
     await contains(".lunch_location input").click();
-    await contains(".lunch_location li:not(.o_m2o_dropdown_option) .dropdown-item:eq(1)").click();
+    await contains(
+        ".o-autocomplete--dropdown-menu li:not(.o_m2o_dropdown_option) .dropdown-item:eq(1)"
+    ).click();
     expect(".lunch_user input").toHaveValue("David Elora", {
         message: "changing location should not reset user",
     });

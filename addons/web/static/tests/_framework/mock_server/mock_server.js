@@ -7,7 +7,7 @@ import {
     mockFetch,
     mockLocation,
     mockWebSocket,
-    registerDebugInfo,
+    trackObject,
 } from "@odoo/hoot";
 import { makeErrorFromResponse, rpc, RPCError } from "@web/core/network/rpc";
 import { RPCCache } from "@web/core/network/rpc_cache";
@@ -16,7 +16,11 @@ import { isObject } from "@web/core/utils/objects";
 import { hashCode } from "@web/core/utils/strings";
 import { serverState } from "../mock_server_state.hoot";
 import { fetchModelDefinitions, globalCachedFetch, registerModelToFetch } from "../module_set.hoot";
-import { DEFAULT_FIELD_PROPERTIES, getFieldDisplayName, S_SERVER_FIELD } from "./mock_fields";
+import {
+    DEFAULT_FIELD_PROPERTIES,
+    getFieldDisplayName,
+    validateAndCleanupField,
+} from "./mock_fields";
 import {
     getRecordQualifier,
     makeKwArgs,
@@ -71,7 +75,6 @@ const { DateTime } = luxon;
  * @typedef {[RegExp, Record<string, string>]} RouteMatcher
  *
  * @typedef {{
- *  final?: boolean;
  *  pure?: boolean;
  * }} RouteOptions
  *
@@ -416,7 +419,7 @@ export class MockServer {
         decimal_point: ".",
         direction: "ltr",
         grouping: [3, 0],
-        time_format: "%H:%M:%S",
+        time_format: "%I:%M:%S %p",
         thousands_sep: ",",
         week_start: 7,
     };
@@ -535,7 +538,8 @@ export class MockServer {
         }
         this._started = true;
 
-        registerDebugInfo("mock server", this);
+        // Retained servers also retain all their models and records
+        trackObject("mock server", this);
 
         // Add RPC cache
         rpc.setCache(new RPCCache("mockRpc", 1, "23aeb0ff5d46cfa8aa44163720d871ac"));
@@ -556,8 +560,7 @@ export class MockServer {
                 "/web/dataset/call_button",
                 "/web/dataset/call_button/<path:path>",
             ],
-            this.callKw,
-            { final: true }
+            this.callKw
         );
         this._onRoute(["/web/dataset/resequence"], this.resequence);
         this._onRoute(["/web/image/<string:model>/<int:id>/<string:field>"], this.loadImage);
@@ -802,10 +805,10 @@ export class MockServer {
                 );
             }
         } else {
-            for (const [callback, routeParams, { final, pure }] of listeners) {
+            for (const [callback, routeParams, { pure }] of listeners) {
                 try {
                     const callbackResult = await callback.call(this, request, routeParams);
-                    if (result instanceof Error) {
+                    if (callbackResult instanceof Error) {
                         error = callbackResult;
                     } else {
                         result = callbackResult;
@@ -813,13 +816,15 @@ export class MockServer {
                 } catch (err) {
                     error = err instanceof Error ? err : new Error(err);
                 }
-                if (final || error || (result !== null && result !== undefined)) {
+                if (error || result !== undefined) {
                     if (pure || result instanceof Response) {
                         jsonRpcParams = null;
                     }
                     break;
                 }
             }
+            // A request no handler answered gets the server's `None`
+            result ??= null;
         }
 
         // We have several scenarios at this point:
@@ -872,8 +877,10 @@ export class MockServer {
      */
     async _loadModels() {
         const models = this._modelSpecs;
-        const serverModelInheritances = new Set();
         this._modelSpecs = [];
+
+        const allServerFields = new Set();
+        const serverModelInheritances = new Set();
 
         let serverModels = {};
         if (this._modelNamesToFetch.size) {
@@ -920,16 +927,21 @@ export class MockServer {
                 }
 
                 // Fields (lowest priority): server fields definitions
-                for (const [fieldName, serverField] of Object.entries(fields)) {
-                    model._fields[fieldName] = {
-                        ...DEFAULT_FIELD_PROPERTIES,
-                        ...serverField,
-                        ...model._fields[fieldName],
-                        [S_SERVER_FIELD]: true,
-                    };
+                for (const [fieldName, serverFieldDefinition] of Object.entries(fields)) {
+                    const serverField = validateAndCleanupField({
+                        ...DEFAULT_FIELD_PROPERTIES, // 1. common default field properties
+                        ...serverFieldDefinition, // 2. server field properties
+                        ...model._fields[fieldName], // 3. custom properties on local model
+                    });
+                    allServerFields.add(serverField);
+                    model._fields[fieldName] = serverField;
                 }
 
                 Object.assign(model, otherProperties);
+            } else {
+                for (const field of Object.values(model._fields)) {
+                    validateAndCleanupField(field);
+                }
             }
 
             // Validate _rec_name
@@ -990,7 +1002,8 @@ export class MockServer {
             for (const [fieldName, field] of Object.entries(model._fields)) {
                 // Check missing models
                 if (field.relation && !this._models[field.relation]) {
-                    if (field[S_SERVER_FIELD]) {
+                    if (allServerFields.has(field)) {
+                        // Delete server fields that are not loaded
                         delete model._fields[fieldName];
                         continue;
                     } else {
@@ -1226,7 +1239,7 @@ export class MockServer {
         const ormListeners = this._findOrmListeners(params);
         while (ormListeners.length) {
             const result = await callNextOrmCallback();
-            if (result !== null && result !== undefined) {
+            if (result !== undefined) {
                 return result;
             }
         }
@@ -1624,6 +1637,10 @@ export async function makeMockServer() {
  */
 /**
  * Registers an RPC handler on the current/future {@link MockServer} instance.
+ *
+ * Matching handlers are called from the most recently registered one: returning
+ * `undefined` passes the request to the next handler, while any other value
+ * (including `null`, i.e. a server-side `None`) is used as the response.
  *
  * @type {MockServer["_onRpc"]}
  */

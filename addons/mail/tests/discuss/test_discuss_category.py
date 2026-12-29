@@ -6,9 +6,10 @@ from odoo.tests import HttpCase
 
 
 class TestDiscussCategory(MailCommon, HttpCase):
-    def setUp(self):
-        super().setUp()
-        self.channel = self.env["discuss.channel"]._create_channel(group_id=None, name="Test channel")
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.channel = cls.env["discuss.channel"]._create_channel(group_id=None, name="Test channel")
 
     def test_assign_channel_categories(self):
         self.authenticate("admin", "admin")

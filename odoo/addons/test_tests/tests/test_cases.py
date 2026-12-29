@@ -1,8 +1,8 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import logging
 import requests
 import threading
+from concurrent.futures import Future
 
 from odoo.http import route, Controller, request
 from odoo.tests.common import HttpCase, tagged, ChromeBrowser, TEST_CURSOR_COOKIE_NAME, Like, TransactionCase
@@ -44,6 +44,28 @@ class TestTransactionCase(TransactionCase):
         self.assertEqual(pid, partner.id, "ref() should resolve xid to database ID")
         partner2 = self.browse_ref(xid)
         self.assertEqual(partner, partner2, "browse_ref() should resolve xid to browse records")
+
+
+@tagged('at_install', '-post_install')
+class TestForbiddenCreate(TransactionCase):
+    _monitored_create_models = (('test_testing_utilities.c', 'raise'),)
+
+    def test_create_is_forbidden(self):
+        with self.assertRaisesRegex(AssertionError, 'Creating test_testing_utilities.c records is disabled'):
+            self.env['test_testing_utilities.c'].create({'name': 'forbidden'})
+
+    def test_create_escape_hatch(self):
+        with self.allow_model_create('test_testing_utilities.c'):
+            record = self.env['test_testing_utilities.c'].create({'name': 'allowed'})
+        self.assertTrue(record)
+
+        with self.assertRaisesRegex(AssertionError, 'Creating test_testing_utilities.c records is disabled'):
+            self.env['test_testing_utilities.c'].create({'name': 'forbidden again'})
+
+    def test_escape_hatch_rejects_unguarded_models(self):
+        with self.assertRaisesRegex(ValueError, 'Models are not guarded against create: res.partner'):
+            with self.allow_model_create('res.partner'):
+                pass
 
 
 class TestHttpCase(HttpCase):
@@ -92,6 +114,55 @@ class TestHttpCase(HttpCase):
                 console_log_count += 1
         self.assertEqual(console_log_count, 1)
 
+    def test_browser_windows(self):
+        """ Every window runs the code, and the test succeeds once all of them did. """
+        logger = logging.getLogger('odoo')
+        level = logger.level
+        logger.setLevel(logging.INFO)
+        self.addCleanup(logger.setLevel, level)
+
+        with self.assertLogs() as log_catcher:
+            code = "console.log('test successful')"
+            self.browser_js(url_path='about:blank', code=code, windows=3)
+        self.assertEqual({
+            record.name.rsplit('.', 1)[-1]
+            for record in log_catcher.records
+            if record.getMessage().startswith('Evaluate test code')
+        }, {'window0', 'window1', 'window2'})
+
+    def test_browser_windows_failure(self):
+        """ Failing windows let the other ones finish, and the error names all of them. """
+        wait_code_ok = ChromeBrowser._wait_code_ok
+        done_windows = []
+
+        def window_wait_code_ok(browser, code, *args, **kwargs):
+            if browser.name != 'window0':
+                code = f"console.error('{browser.name} error')"
+            result = wait_code_ok(browser, code, *args, **kwargs)
+            done_windows.append(browser.name)
+            return result
+
+        with (
+            self.assertLogs(level='ERROR'),
+            self.assertRaisesRegex(
+                AssertionError, r'(?ms)^\[window1\] window1 error.*^\[window2\] window2 error',
+            ),
+            patch.object(ChromeBrowser, '_wait_code_ok', window_wait_code_ok),
+            patch.object(ChromeBrowser, 'take_screenshot', return_value=None),
+            patch('odoo.tests.common.save_test_file') as save_test_file,
+        ):
+            # the successful window only finishes after the other ones failed
+            code = "setTimeout(() => console.log('test successful'), 2000)"
+            self.browser_js(url_path='about:blank', code=code, timeout=60, windows=3)
+        self.assertEqual(done_windows, ['window0'], "The successful window should have finished")
+        # the shared Chrome log is saved as a failure's
+        chrome_log_call = next(
+            call for call in save_test_file.call_args_list
+            if call.kwargs.get('prefix') == 'chrome_log_'
+        )
+        self.assertEqual(chrome_log_call.kwargs['loglevel'], logging.RUNBOT)
+
+
 @tagged('-at_install', 'post_install')
 class TestRunbotLog(HttpCase):
     def test_runbot_js_log(self):
@@ -130,6 +201,28 @@ class TestChromeBrowser(HttpCase):
 class TestChromeBrowserOddDimensions(TestChromeBrowser):
     allow_inherited_tests_method = True
     browser_size = "1215x768"
+
+
+@tagged('-at_install', 'post_install')
+class TestChromeBrowserShutdown(HttpCase):
+    def test_close_without_answer(self):
+        """Chrome can close the devtools connection before answering Browser.close."""
+        browser = ChromeBrowser(self)
+        websocket_send = ChromeBrowser._websocket_send
+        close_request = None
+
+        def close_connection(browser, method, **kwargs):
+            nonlocal close_request
+            if method != 'Browser.close':
+                return websocket_send(browser, method, **kwargs)
+            close_request = browser._responses[next(browser._request_id)] = Future()
+            browser.ws.close()
+            return close_request
+
+        with patch.object(ChromeBrowser, '_websocket_send', close_connection):
+            with self.assertNoLogs('odoo.tests.common', 'WARNING'):
+                browser.stop()
+        self.assertTrue(close_request.cancelled())
 
 
 class TestRequestRemainingCommon(HttpCase):
@@ -191,7 +284,7 @@ class TestRequestRemainingCommon(HttpCase):
         self.env.cr.fetchall()
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestRequestRemainingNoCookie(TestRequestRemainingCommon):
     def test_requests_a(self):
         self._test_requests_a()
@@ -206,7 +299,7 @@ class TestRequestRemainingNoCookie(TestRequestRemainingCommon):
         )
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestRequestRemainingNotEnabled(TestRequestRemainingCommon):
     def test_requests_a(self):
         self._test_requests_a(cookie=True)
@@ -221,7 +314,7 @@ class TestRequestRemainingNotEnabled(TestRequestRemainingCommon):
         )
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestRequestRemainingStartDuringNext(TestRequestRemainingCommon):
     def test_requests_a(self):
         self._test_requests_a(cookie=True)
@@ -236,7 +329,7 @@ class TestRequestRemainingStartDuringNext(TestRequestRemainingCommon):
         )
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestRequestRemainingAfterFirstCheck(TestRequestRemainingCommon):
     """
     This test is more specific to the current implem and check what happens if the lock is aquired after the next thread
@@ -303,9 +396,7 @@ class TestEnv(TransactionCase):
         The main goal of the test is actually to check the values of the
         environment after this test execution (see test_env_company_part_02)
         """
-        company = self.env['res.company'].create({
-            "name": "Test Company",
-        })
+        company = self.env.ref('base.test_company')
         self.env.user.write({
             'company_id': company.id,
             'company_ids': [(4, company.id), (4, self.env.company.id)],

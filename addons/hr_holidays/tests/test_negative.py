@@ -33,7 +33,6 @@ class TestNegative(TestHrHolidaysCommon):
             'date_to': '2022-12-31',
             'number_of_days': 1,
         })
-        cls.allocation_2022.action_approve()
 
         cls.allocation_2023 = cls.env['hr.leave.allocation'].create({
             'employee_id': cls.employee_emp_id,
@@ -41,7 +40,6 @@ class TestNegative(TestHrHolidaysCommon):
             'date_from': '2023-01-01',
             'number_of_days': 5,
         })
-        cls.allocation_2023.action_approve()
 
     def test_negative_time_off(self):
         with freeze_time('2022-10-02'):
@@ -88,7 +86,7 @@ class TestNegative(TestHrHolidaysCommon):
             # The leave should not be possible to edit since it would bring the balance at -6
             with self.assertRaises(ValidationError):
                 one_day_leave.with_user(self.user_hrmanager_id).write({
-                    'date_to': datetime(2023, 10, 24),
+                    'request_date_to': datetime(2023, 10, 24),
                 })
 
     def test_negative_allocation_not_allowed(self):

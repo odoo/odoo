@@ -5,7 +5,7 @@ from lxml import etree
 from odoo.exceptions import UserError
 from odoo.fields import Command
 from odoo.tests import Form, tagged
-from odoo.tools import file_open
+from odoo.tools import BinaryBytes, file_open
 
 from odoo.addons.l10n_my_edi.tests.test_file_generation_common import (
     NS_MAP,
@@ -17,6 +17,10 @@ from odoo.addons.l10n_my_edi.tests.test_file_generation_common import (
 class L10nMyEDITestFileGeneration(L10nMyEDITestFileGenerationCommon):
 
     _test_user_groups = None  # FIXME list needed groups
+
+    @classmethod
+    def get_default_groups(cls):
+        return super().get_default_groups() | (cls.env.ref('sales_team.group_sale_salesman', False) or cls.env['res.groups'])
 
     @freeze_time("2024-07-15 10:00:00")
     def test_01_can_generate_file(self):
@@ -98,6 +102,13 @@ class L10nMyEDITestFileGeneration(L10nMyEDITestFileGenerationCommon):
             customer_root,
             'cac:PostalAddress/cac:AddressLine/cbc:Line',
             self.partner_a.street,
+        )
+
+        # 4. Line level - the item description (DescriptionOfProductOrService) is mandatory, even without a product description.
+        self._assert_node_values(
+            root,
+            'cac:InvoiceLine/cac:Item/cbc:Description',
+            'product_a',
         )
 
         with file_open('l10n_my_edi/tests/expected_xmls/invoice.xml', 'rb') as f:
@@ -718,7 +729,7 @@ class L10nMyEDITestFileGeneration(L10nMyEDITestFileGenerationCommon):
         self.assertFalse(errors)
 
         myinvois_document.write({
-            'myinvois_file_id': self.env['ir.attachment'].create({'name': 'test myinvois', 'raw': bill_file}).id,
+            'myinvois_file': BinaryBytes(bill_file, filename='test myinvois'),
             'myinvois_state': 'valid',
         })
         bill.l10n_my_edi_document_ids |= myinvois_document
@@ -760,7 +771,7 @@ class L10nMyEDITestFileGeneration(L10nMyEDITestFileGenerationCommon):
         self.assertFalse(errors)
 
         myinvois_document.write({
-            'myinvois_file_id': self.env['ir.attachment'].create({'name': 'test myinvois', 'raw': bill_file}).id,
+            'myinvois_file': BinaryBytes(bill_file, filename='test myinvois'),
             'myinvois_state': 'valid',
         })
         bill.l10n_my_edi_document_ids |= myinvois_document
@@ -810,8 +821,8 @@ class L10nMyEDITestFileGeneration(L10nMyEDITestFileGenerationCommon):
             .with_context(context)
             .create(
                 {
-                    "advance_payment_method": "percentage",
-                    "amount": 50,
+                    "advance_payment_method": "downpayment",
+                    "percentage": 0.50,
                 }
             )
         )
@@ -1007,6 +1018,41 @@ class L10nMyEDITestFileGeneration(L10nMyEDITestFileGenerationCommon):
         prepaid_amount, payable_amount = self._get_prepaid_and_payable_amounts(invoice)
         self.assertEqual(prepaid_amount, 0.0)
         self.assertEqual(payable_amount, 1000.0)
+
+    @freeze_time("2024-07-15 10:00:00")
+    def test_30_bill_reference_length(self):
+        """
+        On self billed documents, the bill reference is used as the InternalID (cbc:ID), which MyInvois
+        limits to 50 characters. A longer reference must be caught here instead of failing at submission.
+        """
+        bill = self.init_invoice(
+            'in_invoice', partner=self.partner_b, products=self.product_a, taxes=self.purchase_tax, post=True
+        )
+        bill.ref = 'B' * 51
+        myinvois_document = bill._create_myinvois_document()
+
+        _file, errors = myinvois_document._myinvois_generate_xml_file()
+        self.assertTrue(any('50 characters' in error for error in errors))
+
+        # A reference of exactly 50 characters is within the limit.
+        bill.ref = 'B' * 50
+        _file, errors = myinvois_document._myinvois_generate_xml_file()
+        self.assertFalse(errors)
+
+    @freeze_time("2024-07-15 10:00:00")
+    def test_31_phone_number_national_format(self):
+        """ A phone number in the national format is sent in the E.164 format required by MyInvois. """
+        self.partner_a.phone = '017-123 4567'
+        invoice = self.init_invoice('out_invoice', taxes=self.company_data['default_tax_sale'], products=self.product_a, post=True)
+        myinvois_document = invoice._create_myinvois_document()
+
+        file, errors = myinvois_document._myinvois_generate_xml_file()
+        self.assertFalse(errors)
+        self._assert_node_values(
+            etree.fromstring(file),
+            'cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:Telephone',
+            '+60171234567',
+        )
 
     def _assert_node_values(self, root, node_path, text, attributes=None):
         node = root.xpath(node_path, namespaces=NS_MAP)

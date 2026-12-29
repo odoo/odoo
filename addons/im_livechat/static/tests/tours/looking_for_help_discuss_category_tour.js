@@ -12,7 +12,7 @@ registry.category("web_tour.tours").add("im_livechat.looking_for_help_discuss_ca
         },
         {
             trigger:
-                ".o-mail-MessagingMenuItem:has(:text('Visitor Sales')) ~ .o-mail-MessagingMenuItem:has(:text('Visitor Accounting'))",
+                ".o-mail-MessagingMenuItem:has(:text('Visitor Accounting')) ~ .o-mail-MessagingMenuItem:has(:text('Visitor Sales'))",
         },
         {
             trigger: ".o-mail-MessagingMenuItem:has(:text('Visitor Sales')) .o-mail-favorite",

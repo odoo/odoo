@@ -12,28 +12,29 @@
                 <ActionHelper noContentHelp="this.props.noContentHelp"/>
             </t>
 
-            <t t-set="unGroupedStyleClasses" t-valuef="table-striped"/>
+            <t t-set="unGroupedStyleClasses" t-value="''"/>
 
             <table t-attf-class="o_list_table table table-sm table-hover position-relative mb-0 {{this.props.list.isGrouped ? 'o_list_table_grouped' : 'o_list_table_ungrouped ' + unGroupedStyleClasses}}" t-ref="this.tableRef">
                 <thead>
                     <tr>
                         <th t-if="this.hasSelectors" class="o_list_record_selector o_list_controller align-middle pe-1 cursor-pointer" tabindex="-1" t-on-keydown="(ev) => this.onCellKeydown(ev)" t-on-click.stop="this.toggleSelection">
-                            <CheckBox disabled="!_canSelectRecord" indeterminate="this.someSelected" value="this.selectAll" className="'d-flex m-0'" onChange.bind="this.toggleSelection"/>
+                            <CheckBox disabled="!_canSelectRecord" indeterminate="this.someSelected" value="this.selectAll" className="'d-flex m-0'" onChange.bind="this.toggleSelection" ariaLabel.translate="Select all records"/>
                         </th>
                         <t t-foreach="this.columns" t-as="column" t-key="column.id">
+                            <t t-set="isNumeric" t-value="this.isNumericColumn(column)"/>
                             <th t-if="column.type === 'field'"
                                 t-att-data-name="column.name"
                                 t-att-class="this.getColumnClass(column) + ' opacity-trigger-hover w-print-auto'"
                                 t-on-pointerup="this.onColumnTitleMouseUp"
                                 t-on-click="() => this.onClickSortColumn(column)"
                                 t-on-keydown="(ev) => this.onCellKeydown(ev)"
-                                data-tooltip-delay="1000"
                                 tabindex="-1">
                                 <t t-if="column.hasLabel and column.widget !== 'handle'">
-                                <t t-set="isNumeric" t-value="this.isNumericColumn(column)"/>
+                                    <t t-set="tooltipTemplate" t-value="this.getColumnTooltipTemplate(column)"/>
                                     <div class="d-flex align-items-center"
-                                        t-att-data-tooltip-template="this.debugMode.isActive() ? 'web.FieldTooltip' : 'web.ListHeaderTooltip'"
-                                        t-att-data-tooltip-info="this.makeTooltip(column)">
+                                        t-att-data-tooltip="column.label"
+                                        t-att-data-tooltip-template="tooltipTemplate"
+                                        t-att-data-tooltip-info="tooltipTemplate and this.makeTooltip(column)">
                                         <span class="d-block min-w-0 text-truncate flex-grow-1 flex-shrink-1" t-att-class="isNumeric ? 'o_list_number_th' : ''"
                                               t-out="column.label"/>
                                         <div class="o_list_header_label_spacer"/>
@@ -47,12 +48,13 @@
                             </th>
                             <th t-elif="column.type === 'column_group'"
                                 class="align-middle cursor-default opacity-trigger-hover w-print-auto"
+                                t-att-class="{'o_list_number_th': isNumeric}"
                                 t-on-pointerup="this.onColumnTitleMouseUp"
                                 t-on-keydown="(ev) => this.onCellKeydown(ev)"
                                 tabindex="-1">
                                 <t t-if="column.hasLabel">
                                     <div class="d-flex align-items-center">
-                                        <span class="d-block min-w-0 text-truncate flex-grow-1 flex-shrink-1" t-out="column.label"/>
+                                        <span class="d-block min-w-0 text-truncate flex-grow-1 flex-shrink-1" t-att-class="isNumeric ? 'o_list_number_th' : ''" t-out="column.label"/>
                                         <div class="o_list_header_label_spacer"/>
                                     </div>
                                 </t>
@@ -64,11 +66,11 @@
                             <th t-else="" t-on-keydown="(ev) => this.onCellKeydown(ev)" t-att-class="{'o_list_button w-print-0 p-print-0': column.type === 'button_group'}"/>
                         </t>
                         <th t-if="this.hasOpenFormViewColumn" t-on-keydown="(ev) => this.onCellKeydown(ev)" class="o_list_open_form_view w-print-0 p-print-0"/>
-                        <th t-if="this.hasActionsColumn" t-on-keydown="(ev) => this.onCellKeydown(ev)" class="o_list_controller o_list_actions_header w-print-0 p-print-0 position-sticky end-0 z-2">
+                        <th t-if="this.hasActionsColumn" t-on-keydown="(ev) => this.onCellKeydown(ev)" class="o_list_controller o_list_actions_header w-print-0 p-print-0 position-sticky end-0 z-2" tabindex="-1">
                             <div t-if="this.displayOptionalFields or this.hasOptionalOpenFormViewColumn" class="o_optional_columns d-print-none text-center border-top-0">
                                 <Dropdown position="'bottom-end'" menuClass="'o_optional_columns_dropdown'">
-                                    <button class="btn p-0" tabindex="-1" data-available-offline="" t-attf-class="{{this.hasInvalidOptionalFields ? 'o_invalid_optional_columns_button' : ''}}">
-                                        <i class="o_optional_columns_dropdown_toggle oi oi-fw" data-icon="tune"/>
+                                    <button class="btn py-1 px-2 p-md-0" tabindex="-1" data-available-offline="" t-attf-class="{{this.hasInvalidOptionalFields ? 'o_invalid_optional_columns_button' : ''}}" aria-label="Optional columns">
+                                        <i class="o_optional_columns_dropdown_toggle oi oi-fw" data-icon="tune" aria-hidden="true"/>
                                     </button>
                                     <t t-set-slot="content">
                                         <t t-foreach="this.optionalFieldGroups" t-as="group" t-key="group_index">
@@ -125,15 +127,15 @@
                                     t-ref="this.groupInputRef"
                                     t-on-keydown="(ev) => this.onGroupInputKeydown(ev)"
                                 />
-                                <button class="btn btn-primary o_list_group_confirm" type="button" t-on-click="this.addNewGroup">
-                                    <i class="oi" data-icon="check"/>
+                                <button class="btn btn-primary o_list_group_confirm" type="button" t-on-click="this.addNewGroup" aria-label="Add group">
+                                    <i class="oi" data-icon="check" aria-hidden="true"/>
                                 </button>
-                                <button class="btn btn-danger o_list_group_cancel" type="button" t-on-click="() => this.state.showGroupInput = false">
-                                    <i class="oi" data-icon="close"/>
+                                <button class="btn btn-danger o_list_group_cancel" type="button" aria-label="Cancel" t-on-click="() => this.state.showGroupInput = false">
+                                    <i class="oi" data-icon="close" aria-hidden="true"/>
                                 </button>
                             </div>
                         </td>
-                        <td t-foreach="this.getAggregateColumns()" t-as="column" t-key="column.id" t-att-class="(column.type === 'field' ? 'o_list_number': '') + (column.widget ? ' o_' + column.widget + '_cell' : '')">
+                        <td t-foreach="this.getAggregateColumns()" t-as="column" t-key="column.id" t-att-class="(this.isNumericColumn(column) ? 'o_list_number': '') + (column.widget ? ' o_' + column.widget + '_cell' : '')">
                             <t t-set="aggFieldName" t-value="this.getAggregateFieldName(column, this.aggregates)"/>
                             <span t-if="aggFieldName" t-att-data-tooltip="this.aggregates[aggFieldName].help">
                                 <t t-out="this.aggregates[aggFieldName].value"/>
@@ -239,7 +241,7 @@
     </t>
 
     <t t-name="web.ListRenderer.GroupRow">
-        <tr t-attf-class="{{group.count > 0 ? 'o_group_has_content' : ''}} o_group_header {{!group.isFolded ? 'o_group_open' : ''}} cursor-pointer {{ this.canResequenceRows and group_index > 0 ? 'o_row_draggable' : '' }} {{this.state.altKeyMode ? 'o_multi_group_expand_available' : ''}}"
+        <tr t-attf-class="{{group.count > 0 ? 'o_group_has_content' : ''}} o_group_header o_sample_data_disabled {{!group.isFolded ? 'o_group_open' : ''}} cursor-pointer {{ this.canResequenceRows and group_index > 0 ? 'o_row_draggable' : '' }} {{this.state.altKeyMode ? 'o_multi_group_expand_available' : ''}}"
             t-att-data-group-id="group.id"
             t-on-click="(ev) => this.onGroupHeaderClicked(ev, group)"
         >
@@ -285,7 +287,7 @@
                     </div>
                 </div>
             </th>
-            <td t-on-keydown="(ev) => this.onCellKeydown(ev, group)" t-foreach="this.getAggregateColumns(group)" t-as="column" t-key="column.id" t-att-class="{'o_list_number': column.type === 'field'}">
+            <td t-on-keydown="(ev) => this.onCellKeydown(ev, group)" t-foreach="this.getAggregateColumns(group)" t-as="column" t-key="column.id" t-att-class="(this.isNumericColumn(column) ? 'o_list_number': '') + (column.widget ? ' o_' + column.widget + '_cell' : '')">
                 <t t-if="column.type === 'field' or column.type === 'column_group'">
                     <t t-set="groupAggregate" t-value="this.formatGroupAggregate(group, column)"/>
                     <t t-set="aggFieldName" t-value="this.getAggregateFieldName(column, group.aggregates)"/>
@@ -310,7 +312,7 @@
     </t>
 
     <t t-name="web.ListRenderer.RecordRow">
-        <tr class="o_data_row"
+        <tr class="o_data_row o_sample_data_disabled"
             t-att-class="this.getRowClass(record)"
             t-att-data-id="record.id"
             t-att-data-group-id="groupId"
@@ -323,13 +325,13 @@
             t-on-touchmove="() => this.onRowTouchMove(record)"
         >
             <td t-on-keydown="(ev) => this.onCellKeydown(ev, group, record)" t-if="this.hasSelectors" class="o_list_record_selector user-select-none" t-on-click.stop="() => this.toggleRecordSelection(record)" tabindex="-1">
-                <CheckBox disabled="!_canSelectRecord" value="record.selected" onChange.alike="() => this.toggleRecordSelection(record)" />
+                <CheckBox disabled="!_canSelectRecord" value="record.selected" onChange.alike="() => this.toggleRecordSelection(record)" ariaLabel.translate="Select record"/>
             </td>
             <t t-foreach="this.getColumns(record)" t-as="column" t-key="column.id">
                 <t t-if="column.type === 'field'">
                     <t t-set="isInvisible" t-value="this.evalInvisible(column.invisible, record) or !(column.name in record.data)"/>
                     <td t-on-keydown="(ev) => this.onCellKeydown(ev, group, record)"
-                        class="o_data_cell cursor-pointer"
+                        class="o_data_cell"
                         t-att-class="this.getCellClass(column, record)"
                         t-att-name="column.name"
                         t-att-data-column-id="column.id"
@@ -342,18 +344,22 @@
                         </t>
                     </td>
                 </t>
-                <t t-if="column.type === 'column_group'">
+                <t t-if="column.type === 'column_group'" name="column_group_cell">
                     <td t-on-keydown="(ev) => this.onCellKeydown(ev, group, record)"
-                        class="o_data_cell cursor-pointer"
+                        class="o_data_cell"
                         t-att-class="this.getCellClass(column, record)"
                         t-att-name="column.name"
                         t-att-data-column-id="column.id"
+                        t-att-colspan="column.colspan"
                         t-custom-click="(ev, isMiddleClick) => this.onCellClicked(record, column, ev, isMiddleClick)"
                         tabindex="-1">
-                        <t t-foreach="column.fields" t-as="fieldInfo" t-key="fieldInfo.id">
-                            <t t-set="subIsInvisible" t-value="this.evalInvisible(fieldInfo.invisible, record) or !(fieldInfo.name in record.data) or (fieldInfo.optional and !this.optionalActiveFields[fieldInfo.name])"/>
-                            <div t-if="!subIsInvisible" class="o_column_group_field" t-att-class="this.getColumnGroupFieldClasses(fieldInfo, record)" t-att-data-field-name="fieldInfo.name">
-                                <t t-if="this.canUseFormatter(fieldInfo, record)" t-out="this.getFormattedValue(fieldInfo, record)"/>
+                        <t t-set="visibleFields" t-value="this.getVisibleColumnGroupFields(column, record)"/>
+                        <t t-foreach="visibleFields" t-as="fieldInfo" t-key="fieldInfo.id" name="column_group_loop">
+                            <div class="o_column_group_field" t-att-class="this.getColumnGroupFieldClasses(fieldInfo, record, visibleFields.length > 1)" t-att-data-field-name="fieldInfo.name">
+                                <t t-if="this.canUseFormatter(fieldInfo, record)">
+                                    <t t-set="value" t-value="this.getFormattedValue(fieldInfo, record)"/>
+                                    <t t-out="value === '' ? '\u00a0' : value"/>
+                                </t>
                                 <Field t-else=""
                                     name="fieldInfo.name"
                                     record="record"
@@ -419,7 +425,7 @@
                         t-on-click.stop="hasDeleteButton ? (ev) => this.onRemoveCellClicked(record, ev) : () => {}"
                         tabindex="-1"
                     >
-                        <button class="oi d-print-none btn btn-link text-danger"
+                        <button class="oi d-print-none btn btn-hover-danger"
                             t-if="hasDeleteButton"
                             t-attf-data-icon="{{
                                 !useUnlink and this.activeActions.delete ? 'delete' : useUnlink and this.activeActions.unlink ? 'close' : ''
@@ -430,26 +436,18 @@
                         />
                     </td>
                 </t>
-                <td t-else="" tabindex="-1" class="w-print-0 p-print-0">
-                   <button
-                        t-on-click.prevent.stop="() => this.props.list.enterEditMode(record)"
-                        t-if="this.props.list.model.multiEdit and record.selected and !this.uiService.isSmall"
-                        class="o_mass_edit_btn btn btn-link btn-dark p-0 w-100 text-start"
-                        name="edit"
-                        aria-label="Click to edit the row"
-                        title="Click to edit the row"
-                    >
-                        <i class="oi oi-fw" role="img" data-icon="pencil" />
-                    </button>
-                </td>
+                <td t-else=""
+                    class="w-print-0 p-print-0"
+                    t-on-keydown="(ev) => this.onCellKeydown(ev, group, record)"
+                    tabindex="-1"
+                />
             </t>
-
         </tr>
     </t>
 
-    <t t-name="web.ListHeaderTooltip">
+    <t t-name="web.ListHeaderHelpTooltip">
         <t t-out="field.label"/>
-        <div t-if="field.help" class="mt-2" t-out="field.help"/>
+        <div class="mt-2" t-out="field.help"/>
     </t>
 
 </templates>

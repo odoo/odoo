@@ -1,8 +1,8 @@
 import {
     Counter,
-    embedding,
     EmbeddedWrapper,
     EmbeddedWrapperMixin,
+    embedding,
     namedCounter,
     NamedCounter,
     OffsetCounter,
@@ -10,14 +10,26 @@ import {
     SavedCounter,
     savedCounter,
 } from "@html_editor/../tests/_helpers/embedded_component";
+import { nodeToTree } from "@html_editor/core/dom_reference_map_plugin";
 import {
     getEditableDescendants,
     StateChangeManager,
 } from "@html_editor/others/embedded_component_utils";
+import { Plugin } from "@html_editor/plugin";
+import { MAIN_PLUGINS } from "@html_editor/plugin_sets";
 import { parseHTML } from "@html_editor/utils/html";
-import { beforeEach, describe, expect, getFixture, test } from "@odoo/hoot";
-import { click, queryFirst, waitFor } from "@odoo/hoot-dom";
-import { animationFrame, tick } from "@odoo/hoot-mock";
+import {
+    animationFrame,
+    beforeEach,
+    click,
+    describe,
+    expect,
+    getFixture,
+    press,
+    queryFirst,
+    test,
+    tick,
+} from "@odoo/hoot";
 import {
     App,
     Component,
@@ -27,20 +39,26 @@ import {
     onWillStart,
     onWillUnmount,
     signal,
+    t,
+    useProps,
     xml,
-    proxy,
 } from "@odoo/owl";
+import { assignTestEnv, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { renderToElement } from "@web/core/utils/render";
 import { EmbeddedComponentPlugin } from "../src/others/embedded_component_plugin";
+import { cleanHints, processThroughCleanForSave } from "./_helpers/dispatch";
 import { setupEditor } from "./_helpers/editor";
 import { unformat } from "./_helpers/format";
 import { getContent, setSelection } from "./_helpers/selection";
-import { commit, deleteBackward, deleteForward, redo, undo } from "./_helpers/user_actions";
-import { assignTestEnv, patchWithCleanup } from "@web/../tests/web_test_helpers";
-import { Plugin } from "@html_editor/plugin";
-import { cleanHints, processThroughCleanForSave } from "./_helpers/dispatch";
+import {
+    commit,
+    deleteBackward,
+    deleteForward,
+    pasteOdooEditorHtml,
+    redo,
+    undo,
+} from "./_helpers/user_actions";
 import { expectElementCount } from "./_helpers/ui_expectations";
-import { renderToElement } from "@web/core/utils/render";
-import { nodeToTree } from "@html_editor/core/dom_reference_map_plugin";
 
 function getConfig(components) {
     return {
@@ -309,19 +327,20 @@ describe("Mount and Destroy embedded components", () => {
         class RecursiveComponent extends Component {
             static template = xml`
                 <div>
-                    <div t-on-click="this.increment" t-att-class="'click count-' + this.props.index">Count:<t t-out="this.state.value"/></div>
-                    <div t-ref="this.innerEditableRef" t-att-class="'innerEditable-' + this.props.index"/>
+                    <div t-on-click="this.increment" t-att-class="'click count-' + this.props.index">Count:<t t-out="this.value()" /></div>
+                    <div t-ref="this.innerEditableRef" t-att-class="'innerEditable-' + this.props.index" />
                 </div>
             `;
-            static props = {
-                innerValue: HTMLElement,
-                index: Number,
-            };
+
+            props = useProps({
+                innerValue: t.instanceOf(HTMLElement),
+                index: t.number(),
+            });
+
             innerEditableRef = signal.ref();
+            value = signal(this.props.index);
+
             setup() {
-                this.state = proxy({
-                    value: this.props.index,
-                });
                 onMounted(() => {
                     this.props.innerValue.dataset.oeProtected = "false";
                     this.props.innerValue.setAttribute("contenteditable", "true");
@@ -332,8 +351,9 @@ describe("Mount and Destroy embedded components", () => {
                     expect.step(`destroy ${this.props.index}`);
                 });
             }
+
             increment() {
-                this.state.value++;
+                this.value.set(this.value() + 1);
             }
         }
         let index = 1;
@@ -382,12 +402,13 @@ describe("Mount and Destroy embedded components", () => {
         // Validate the commit, but the mounting process already started.
         editor.shared.history.commit();
         await animationFrame();
+        cleanHints(editor);
         expect.verifySteps(["mount 1", "mount 2", "mount 3"]);
         expect(getContent(el)).toBe(
             unformat(`
                 <p data-selection-placeholder=""><br></p>
                 <div data-embedded="recursiveComponent" data-oe-protected="true" contenteditable="false">
-                    []<div>
+                    <div>
                         <div class="click count-2">Count:2</div>
                         <div class="innerEditable-2">
                             <div data-prop-name="innerValue" data-oe-protected="false" contenteditable="true">
@@ -418,7 +439,7 @@ describe("Mount and Destroy embedded components", () => {
                         </div>
                     </div>
                 </div>
-                <p data-selection-placeholder=""><br></p>
+                <p>[]<br></p>
             `)
         );
         for (const index of indexOrder) {
@@ -444,8 +465,8 @@ describe("Mount and Destroy embedded components", () => {
         expect(getContent(el)).toBe(
             unformat(`
                 <p data-selection-placeholder=""><br></p>
-                <div data-embedded="recursiveComponent" data-oe-protected="true" contenteditable="false">[]</div>
-                <p data-selection-placeholder=""><br></p>
+                <div data-embedded="recursiveComponent" data-oe-protected="true" contenteditable="false"></div>
+                <p>[]<br></p>
             `)
         );
         // Verify that there is no potential host outside of the editable,
@@ -581,11 +602,7 @@ describe("Selection after embedded component insertion", () => {
         });
         editor.shared.dom.insert(parseHTML(editor.document, `<div data-embedded="counter"></div>`));
         editor.shared.history.commit();
-        // Insertion triggers `selectionchange` and `commit` creates a selection
-        // placeholder. `fixSelectionInsideEditableRoot` moves the selection
-        // into it and triggers another `selectionchange` that removes the
-        // selection placeholder. So we must wait for the `.o-we-hint`.
-        await waitFor(".o-we-hint");
+        await animationFrame();
         cleanHints(editor);
         expect(getContent(el)).toBe(
             unformat(`
@@ -600,11 +617,7 @@ describe("Selection after embedded component insertion", () => {
         });
         editor.shared.dom.insert(parseHTML(editor.document, `<div data-embedded="counter"></div>`));
         editor.shared.history.commit();
-        // Insertion triggers `selectionchange` and `commit` creates a selection
-        // placeholder. `fixSelectionInsideEditableRoot` moves the selection
-        // into it and triggers another `selectionchange` that removes the
-        // selection placeholder. So we must wait for the `.o-we-hint`.
-        await waitFor(".o-we-hint");
+        await animationFrame();
         cleanHints(editor);
         expect(getContent(el)).toBe(
             unformat(`
@@ -648,10 +661,12 @@ describe("Selection after embedded component insertion", () => {
 describe("Mount processing", () => {
     test("embedded component get proper props", async () => {
         class Test extends Counter {
-            static props = ["initialCount"];
+            props = useProps({
+                initialCount: t.any(),
+            });
             setup() {
                 expect(this.props.initialCount).toBe(10);
-                this.state.value = this.props.initialCount;
+                this.value.set(this.props.initialCount);
             }
         }
         const { el } = await setupEditor(`<p><span data-embedded="counter"></span></p>`, {
@@ -665,10 +680,12 @@ describe("Mount processing", () => {
 
     test("embedded component can compute props from element", async () => {
         class Test extends Counter {
-            static props = ["initialCount"];
+            props = useProps({
+                initialCount: t.any(),
+            });
             setup() {
                 expect(this.props.initialCount).toBe(10);
-                this.state.value = this.props.initialCount;
+                this.value.set(this.props.initialCount);
             }
         }
         const { el } = await setupEditor(
@@ -689,14 +706,15 @@ describe("Mount processing", () => {
 
     test("embedded component can set attributes on host element", async () => {
         class Test extends Counter {
-            static props = ["host"];
+            props = useProps({
+                host: t.any(),
+            });
             setup() {
-                const initialCount = parseInt(this.props.host.dataset.count);
-                this.state.value = initialCount;
+                this.value.set(parseInt(this.props.host.dataset.count));
             }
             increment() {
                 super.increment();
-                this.props.host.dataset.count = this.state.value;
+                this.props.host.dataset.count = this.value();
             }
         }
         const { el } = await setupEditor(
@@ -771,12 +789,12 @@ describe("Mount processing", () => {
         class LabeledCounter extends Counter {
             static template = xml`
                 <span t-ref="this.ref" class="counter" t-on-click="this.increment">
-                    <span t-ref="this.labelRef"/>:<t t-out="this.state.value"/>
+                    <span t-ref="this.labelRef"/>:<t t-out="this.value()"/>
                 </span>
             `;
-            static props = {
-                label: HTMLElement,
-            };
+            props = useProps({
+                label: t.instanceOf(HTMLElement),
+            });
             labelRef = signal.ref();
             setup() {
                 onWillStart(async () => {
@@ -881,7 +899,7 @@ describe("Mount processing", () => {
         class EmbeddedCounter extends Counter {
             static template = xml`
                 <span class="counter" t-on-click="this.increment">
-                    <t t-out="this.state.value"/>
+                    <t t-out="this.value()"/>
                 </span>
             `;
             setup() {
@@ -1046,7 +1064,7 @@ describe("In-editor manipulations", () => {
         );
     });
 
-    test("Don't remove empty inline-block data-embedded elements during initElementForEdition, but wrap them in div instead", async () => {
+    test("Don't remove empty inline-block data-embedded elements when the editor starts, but wrap them in div instead", async () => {
         const { el } = await setupEditor(
             `<div data-embedded="counter" style="display:inline-block;"></div>`,
             { config: getConfig([embedding("counter", Counter)]) }
@@ -1184,7 +1202,7 @@ describe("editable descendants", () => {
                 ]),
             }
         );
-        wrapper.state.switch = true;
+        wrapper.switch.set(true);
         await animationFrame();
         expect.verifySteps(["patched"]);
         expect(getContent(el)).toBe(
@@ -1445,9 +1463,7 @@ describe("Embedded state", () => {
         expect(counter.embeddedState).toEqual({
             baseValue: 2,
         });
-        expect(counter.state).toEqual({
-            value: 1,
-        });
+        expect(counter.value()).toBe(1);
     });
 
     test("Adding a new property in the embedded state should re-render and write on embedded attributes", async () => {
@@ -1572,9 +1588,7 @@ describe("Embedded state", () => {
         expect(counter.embeddedState).toEqual({
             baseValue: 4,
         });
-        expect(counter.state).toEqual({
-            value: 1,
-        });
+        expect(counter.value()).toEqual(1);
     });
 
     test("Re-write the same value on `data-embedded-state` does not update the embedded state", async () => {
@@ -1790,5 +1804,74 @@ describe("Embedded state", () => {
         expect(getContent(el)).toBe(
             `<p>a[]<span data-embedded="counter" data-embedded-props='{"name":"customName","value":2}' data-oe-protected="true" contenteditable="false" data-embedded-state='{"stateChangeId":1,"previous":{"baseValue":3,"value":1},"next":{"baseValue":5,"value":2}}'><span class="counter">customName:5</span></span></p>`
         );
+    });
+});
+
+describe("Clipboard", () => {
+    test("copy embedded component should add attribute data-require-plugins", async () => {
+        await setupEditor(`<p>[<span data-embedded="counter"></span>]</p>`, {
+            config: getConfig([embedding("counter", Counter)]),
+        });
+        await animationFrame();
+
+        const clipboardData = new DataTransfer();
+        await press(["ctrl", "c"], { dataTransfer: clipboardData });
+
+        const html = clipboardData.getData("application/vnd.odoo.odoo-editor");
+        const fragment = document.createRange().createContextualFragment(html);
+        const host = fragment.querySelector("[data-embedded='counter']");
+        expect(host.getAttribute("data-require-plugins")).toBe(EmbeddedComponentPlugin.id);
+    });
+
+    test("paste should keep element if plugin id in data-require-plugins is loaded", async () => {
+        const { editor } = await setupEditor(`<p>[]<br></p>`, {
+            config: getConfig([embedding("counter", Counter)]),
+        });
+
+        pasteOdooEditorHtml(
+            editor,
+            `<p><span data-embedded="counter" data-require-plugins="${EmbeddedComponentPlugin.id}"></span></p>`
+        );
+        await animationFrame();
+
+        expect("[data-embedded='counter']").toHaveCount(1);
+    });
+
+    test("paste should delete element if plugin id in data-require-plugins is not loaded", async () => {
+        const { editor } = await setupEditor(`<p>[]<br></p>`, {
+            config: {
+                Plugins: MAIN_PLUGINS.filter((p) => p.id !== EmbeddedComponentPlugin.id),
+            },
+        });
+
+        pasteOdooEditorHtml(
+            editor,
+            `<p><span data-embedded="counter" data-require-plugins="${EmbeddedComponentPlugin.id}"></span></p>`
+        );
+        await animationFrame();
+
+        expect("[data-embedded='counter']").toHaveCount(0);
+    });
+
+    test("paste should keep element if component id in data-embedded is loaded", async () => {
+        const { editor } = await setupEditor(`<p>[]<br></p>`, {
+            config: getConfig([embedding("counter", Counter)]),
+        });
+
+        pasteOdooEditorHtml(editor, `<p><span data-embedded="counter"></span></p>`);
+        await animationFrame();
+
+        expect("[data-embedded='counter']").toHaveCount(1);
+    });
+
+    test("paste should delete element if component id in data-embedded is not loaded", async () => {
+        const { editor } = await setupEditor(`<p>[]<br></p>`, {
+            config: getConfig([]),
+        });
+
+        pasteOdooEditorHtml(editor, `<p>before<span data-embedded="counter"></span>after</p>`);
+        await animationFrame();
+
+        expect("[data-embedded='counter']").toHaveCount(0);
     });
 });

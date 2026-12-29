@@ -50,44 +50,6 @@ def sorted_fields(fields):
     return sorted(recursed, key=lambda field: field['id'])
 
 
-def generate_xls(data):
-    """
-    Generates an XLS file from the given data dictionary. Each key in the `data` dictionary represents a column header,
-    and its corresponding values are written as rows under that column.
-
-    Date and datetime objects in the values will automatically set the style of the cell to a date/datetime.
-
-    :param dict data: keys are column headers, values are rows.
-    :return bytes: the xls file as bytes.
-    """
-    import xlwt  # noqa: PLC0415
-
-    wb = xlwt.Workbook()
-    ws = wb.add_sheet('Sheet1')
-
-    default_style = xlwt.XFStyle()
-
-    date_style = xlwt.XFStyle()
-    date_style.num_format_str = 'yyyy-mm-dd'
-
-    datetime_style = xlwt.XFStyle()
-    datetime_style.num_format_str = 'yyyy-mm-dd hh:mm:ss'
-
-    for column, (key, values) in enumerate(data.items()):
-        ws.write(0, column, key, default_style)
-        for row, value in enumerate(values, 1):
-            style = default_style
-            if isinstance(value, datetime.datetime):
-                style = datetime_style
-            elif isinstance(value, datetime.date):
-                style = date_style
-            ws.write(row, column, value, style)
-
-    output = io.BytesIO()
-    wb.save(output)
-    return output.getvalue()
-
-
 def generate_xlsx(data):
     """
     Generates an XLSX file from the given data dictionary. Each key in the `data` dictionary represents a column header,
@@ -272,6 +234,14 @@ class TestMatchHeadersSingle(TransactionCase):
         match = self.env['base_import.import']._get_mapping_suggestion('some field', [{'name': 'bob', 'string': "Some Field"}], [], {})
         self.assertEqual(match, {'field_path': ['bob'], 'distance': 0})
 
+    def test_match_by_name_before_string(self):
+        fields_tree = [
+            {'name': 'website_id', 'string': "Website", 'model_name': 'base_import.import'},
+            {'name': 'website', 'string': "Website Link", 'model_name': 'base_import.import'},
+        ]
+        match = self.env['base_import.import']._get_mapping_suggestion('website', fields_tree, [], {})
+        self.assertEqual(match, {'field_path': ['website'], 'distance': 0})
+
     def test_nomatch(self):
         match = self.env['base_import.import']._get_mapping_suggestion('should not be', [{'name': 'bob', 'string': "wheee", 'model_name': 'base_import.import'}], [], {})
         self.assertEqual(match, {})
@@ -389,12 +359,12 @@ class TestColumnMapping(TransactionCase):
             {'quoting': '"', 'separator': ',', 'has_headers': True},
             True
         )
-        fields = self.env['base_import.mapping'].search_read(
+        fields = self.env['base_import.mapping'].search_fetch(
             [('res_model', '=', 'import.preview')],
             ['column_name', 'field_name']
         )
-        self.assertItemsEqual([f['column_name'] for f in fields], ['Name', 'Some Value', 'value'])
-        self.assertItemsEqual([f['field_name'] for f in fields], ['somevalue', 'name', 'othervalue'])
+        self.assertItemsEqual([f.column_name for f in fields], ['Name', 'Some Value', 'value'])
+        self.assertItemsEqual([f.field_name for f in fields], ['somevalue', 'name', 'othervalue'])
 
     def test_fuzzy_match_distance(self):
         values_to_test = [
@@ -487,7 +457,6 @@ class TestPreview(TransactionCase):
         ])
         self.assertEqual(result['preview'], [['foo', 'bar', 'qux'], ['5'], ['4', '6']])
 
-    @unittest.skipUnless(can_import('xlrd'), "XLRD module not available")
     def test_xls_success(self):
         file_content = self.file_read('test_import_export/data/test_import.xls')
         import_wizard = self.env['base_import.import'].create({
@@ -510,7 +479,6 @@ class TestPreview(TransactionCase):
         ])
         self.assertEqual(result['preview'], [['foo', 'bar', 'qux'], ['1', '3', '5'], ['2', '4', '6']])
 
-    @unittest.skipUnless(can_import('xlrd.xlsx') or can_import('openpyxl'), "XLRD/XLSX not available")
     def test_xlsx_success(self):
         file_content = self.file_read('test_import_export/data/test_import.xlsx')
         import_wizard = self.env['base_import.import'].create({
@@ -533,7 +501,6 @@ class TestPreview(TransactionCase):
         ])
         self.assertEqual(result['preview'], [['foo', 'bar', 'qux'], ['1', '3', '5'], ['2', '4', '6']])
 
-    @unittest.skipUnless(can_import('openpyxl'), "XLSX not available")
     def test_rich_text_to_html(self):
         importer = self.env["base_import.import"]
 
@@ -762,6 +729,14 @@ class test_convert_import_data(TransactionCase):
         # Check if the data 5,69 as been correctly parsed.
         self.assertEqual(float(result[0][-1]), 5.69)
         self.assertEqual(str(result[0][-2]), '2017-10-12')
+
+    def test_parse_nested_relational_fields(self):
+        import_wizard = self.env['base_import.import'].create({'res_model': 'import.complex', 'file_type': 'text/csv'})
+        options = {'date_format': '%d/%m/%Y', 'float_decimal_separator': ',', 'float_thousand_separator': '.'}
+        data = [['foo', '5,69', '12,34567', '12/10/2017']]
+        import_fields = ['c', 'parent_id/f', 'parent_id/parent_id/f', 'parent_id/parent_id/d']
+        result = import_wizard._parse_import_data(data, import_fields, options)
+        self.assertEqual([str(value) for value in result[0][1:]], ['5.69', '12.34567', '2017-10-12'])
 
     def test_parse_scientific_notation(self):
         """ Ensure that scientific notation is correctly converted to decimal """
@@ -1047,7 +1022,6 @@ foo3,Invalid Country\n"""),
         self.assertItemsEqual(last_record.html, "<p>foo</p><br><p>bar</p>")
 
     @mute_logger('odoo.addons.base_import.models.base_import')
-    @unittest.skipUnless(can_import('xlwt') and can_import('openpyxl'), "xlwt/openpyxl not available")
     def test_xls_datetime_values(self):
         """ Test the support of having dates set as strings with the user format and date/datetime objects
         in the same xls(x) file.
@@ -1074,7 +1048,7 @@ foo3,Invalid Country\n"""),
 
         Given how easy this is to land in such a situation using Google Spreadhseet, Odoo should support it.
         """
-        for data, expected_preview in [
+        GENERATE_DATA_DATETIME = [
             ({
                 'Some Value': [1, 2],
                 'Date': ['06/30/2025', datetime.date(2025, 7, 1)],
@@ -1094,11 +1068,13 @@ foo3,Invalid Country\n"""),
                 ['2025-06-30', '2025-07-01'],
                 ['2025-06-30 13:37:42', '2025-07-01 09:08:07'],
             ])
-        ]:
-            for file_content, file_type in [
-                (generate_xls(data), 'application/vnd.ms-excel'),
-                (generate_xlsx(data), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
-            ]:
+        ]
+
+        for index, (_data, expected_preview) in enumerate(GENERATE_DATA_DATETIME):
+            for extension in ('xls', 'xlsx'):
+                file_type = 'application/vnd.ms-excel' if extension == 'xls' else 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                # content was generate with generate_xls/generate_xls(_data)
+                file_content = self.file_read(f'test_import_export/data/generated_{index}.{extension}').content
                 import_wizard = self.env['base_import.import'].create({
                     'res_model': 'import.preview',
                     'file': BinaryBytes(file_content),
@@ -1120,7 +1096,6 @@ foo3,Invalid Country\n"""),
 
                 self.assertFalse(response.get('messages'))
 
-    @unittest.skipUnless(can_import('xlwt') and can_import('openpyxl'), "xlwt/openpyxl not available")
     def test_xlsx_datetime_values_assigned_to_char_field(self):
         """Test that importing datetime values to char field is converted"""
 
@@ -1153,7 +1128,6 @@ foo3,Invalid Country\n"""),
         self.assertFalse(response.get('messages'))
         self.assertEqual(response['name'], ['foo', '08:10:00 06/01/2020', '01/07/2025', '', '', ''])
 
-    @unittest.skipUnless(can_import('xlwt') and can_import('openpyxl'), "xlwt/openpyxl not available")
     def test_xlsx_datetime_values_assigned_to_related_char_field(self):
         """Test that importing datetime values to a related char field is converted"""
         file_content = generate_xlsx(
@@ -1182,7 +1156,6 @@ foo3,Invalid Country\n"""),
             ['foo', '08:10:00 06/01/2020', '01/07/2024']
         )
 
-    @unittest.skipUnless(can_import('xlwt') and can_import('openpyxl'), "xlwt/openpyxl not available")
     def test_xlsx_datetime_values_assigned_to_property_char_field(self):
         """Test that importing datetime values to a property char field is converted"""
         def_record = self.env['import.properties.definition'].create([
@@ -1304,6 +1277,36 @@ foo3,Invalid Country\n"""),
                     'en_US': ['Test', 'TestEn'],
                     'fr_FR': ['TestFr'],
                 },
+            ],
+        ])
+
+    def test_extract_translation_not_adjacent(self):
+        """ A translated field column without language, followed by other
+        columns before its first language column, must not break extraction.
+        """
+        content = (
+            b'.id,name,normal,name@fr_FR\n'
+            b'1,Test,normal,TestFr\n'
+        )
+        import_wizard = self.env['base_import.import'].create({
+            'res_model': 'import.base.translation',
+            'file': BinaryBytes(content),
+            'file_type': 'text/csv',
+        })
+        data, fields = import_wizard._convert_import_data(
+            ['.id', 'name', 'normal', 'name@fr_FR'],
+            {'quoting': '"', 'separator': ',', 'has_headers': True},
+        )
+
+        self.assertEqual(fields, ['.id', 'name', 'normal'])
+        self.assertEqual(data, [
+            [
+                '1',
+                {
+                    'en_US': ['Test'],
+                    'fr_FR': ['TestFr'],
+                },
+                'normal',
             ],
         ])
 
@@ -1609,9 +1612,6 @@ class test_failures(TransactionCase):
 
 @tagged('at_install', '-post_install')
 class TestUrlImport(TransactionCase):
-    @unittest.skipUnless(
-        can_import("openpyxl"), "openpyxl not available",
-    )
     def test_import_image_by_url_as_non_admin_user(self):
         img_buf = io.BytesIO()
         Image.new('RGB', (1, 1), '#FF0000').save(img_buf, 'PNG')
@@ -1659,9 +1659,6 @@ class TestUrlImport(TransactionCase):
         )
         self.assertEqual(results['name'], ['Test Partner'])
 
-    @unittest.skipUnless(
-        can_import("openpyxl"), "openpyxl not available",
-    )
     def test_import_svg_by_url_mimetype(self):
         """SVG imported via URL: text/plain for non-admin (XSS prevention), image/svg+xml for admin."""
         svg_data = b'<svg xmlns="http://www.w3.org/2000/svg"></svg>'

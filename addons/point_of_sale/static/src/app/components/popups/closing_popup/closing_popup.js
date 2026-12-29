@@ -6,7 +6,6 @@ import { useService } from "@web/core/utils/hooks";
 import { Component, proxy, useProps, t } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
-import { parseFloat } from "@web/views/fields/parsers";
 import { useAsyncLockedMethod } from "@point_of_sale/app/hooks/hooks";
 import { ask, makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
 import { PaymentMethodBreakdown } from "@point_of_sale/app/components/payment_method_breakdown/payment_method_breakdown";
@@ -31,7 +30,7 @@ export class ClosePosPopup extends Component {
         this.pos = usePos();
         this.report = useService("report");
         this.dialog = useService("dialog");
-        this.ui = useService("ui");
+        this.ui = this.pos.ui;
         this.state = proxy(this.getInitialState());
         this.confirm = useAsyncLockedMethod(this.confirm.bind(this));
     }
@@ -56,23 +55,68 @@ export class ClosePosPopup extends Component {
             (o) => o.lines.length > 0 && o.preset_time > today && o.state === "draft"
         ).length;
     }
+    get paymentMethods() {
+        const paymentMethods = [...this.props.non_cash_payment_methods].sort(
+            (a, b) => a.editable - b.editable // Move editable payment methods to the end
+        );
+        const cashDetails = this.props.default_cash_details;
+        if (!Object.keys(cashDetails).length) {
+            return paymentMethods;
+        }
+
+        // To ensure the cash payment info is always on the left side of the bottom row
+        if (paymentMethods.length % 2 === 0 || this.ui.isSmall()) {
+            paymentMethods.push(cashDetails);
+        } else {
+            paymentMethods.splice(-1, 0, cashDetails);
+        }
+        return paymentMethods;
+    }
+    get cashTransactionSummary() {
+        const paymentAmount = this.props.default_cash_details.payment_amount;
+        const { total: statementAmount, moves } = this.cashMoveData;
+        const transactionList = [
+            {
+                // Payments should be last in the list, and it
+                // will be replaced with per employee payments in pos_hr
+                id: 1,
+                name: _t("Payments"),
+                amount: paymentAmount,
+            },
+        ];
+        if (statementAmount) {
+            transactionList.unshift({
+                id: 0,
+                name: _t("Cash in/out"),
+                amount: statementAmount,
+                subTransactions: moves,
+            });
+        }
+        return {
+            total: statementAmount + paymentAmount,
+            list: transactionList,
+        };
+    }
     async cashMove() {
         await this.pos.cashMove();
         this.dialog.closeAll();
         this.pos.closeSession();
     }
     getInitialState() {
-        const initialState = { notes: "", payments: {} };
+        const initialState = {
+            opening_notes: this.props.opening_notes,
+            closing_notes: "",
+            payments: {},
+        };
         if (this.pos.config.cash_control) {
             const defaultCash = this.props.default_cash_details;
+            const initialCashCount = this.pos.accessRight.canSeeExpectedCash
+                ? defaultCash.amount
+                : 0;
             initialState.payments[defaultCash.id] = {
-                counted: this.pos.formatCurrency(
-                    defaultCash.amount,
-                    this.pos.config.currency_id.id,
-                    {
-                        noSymbol: true,
-                    }
-                ),
+                counted: this.pos.formatCurrency(initialCashCount, this.pos.config.currency_id.id, {
+                    noSymbol: true,
+                }),
             };
         }
         this.props.non_cash_payment_methods.forEach((pm) => {
@@ -123,7 +167,7 @@ export class ClosePosPopup extends Component {
     }
     async openDetailsPopup() {
         const action = _t("Cash control - closing");
-        this.pos.openCashbox(action);
+        await this.pos.openCashbox(action);
         this.dialog.add(MoneyDetailsPopup, {
             moneyDetails: this.moneyDetails,
             action: action,
@@ -134,7 +178,7 @@ export class ClosePosPopup extends Component {
                         noSymbol: true,
                     });
                 if (moneyDetailsNotes) {
-                    this.state.notes = moneyDetailsNotes;
+                    this.state.closing_notes = moneyDetailsNotes;
                 }
                 this.moneyDetails = moneyDetails;
             },
@@ -146,21 +190,25 @@ export class ClosePosPopup extends Component {
     }
     setManualCashInput(amount) {
         if (this.pos.isValidFloat(amount) && this.moneyDetails) {
-            this.state.notes = "";
+            this.state.closing_notes = "";
             this.moneyDetails = null;
         }
     }
     handleCashCountBlur() {
         const counted = this.state.payments[this.props.default_cash_details.id].counted;
         this.setManualCashInput(counted);
-        const parsed = parseFloat(counted);
+        const parsed = this.pos.parseCurrency(counted);
         const currency = this.pos.formatCurrency(parsed, this.pos.config.currency_id.id, {
             noSymbol: true,
         });
         this.state.payments[this.props.default_cash_details.id].counted = currency;
     }
     handlePaymentCountBlur(paymentId) {
-        const parsed = parseFloat(this.state.payments[paymentId].counted);
+        const counted = this.state.payments[paymentId].counted;
+        if (!this.pos.isValidFloat(counted)) {
+            return;
+        }
+        const parsed = this.pos.parseCurrency(counted);
         this.state.payments[paymentId].counted = this.pos.formatCurrency(
             parsed,
             this.pos.config.currency_id.id,
@@ -179,7 +227,11 @@ export class ClosePosPopup extends Component {
                 ? this.props.default_cash_details.amount
                 : this.props.non_cash_payment_methods.find((pm) => pm.id === paymentId).amount;
 
-        return parseFloat(counted) - expectedAmount;
+        return this.pos.parseCurrency(counted) - expectedAmount;
+    }
+
+    parseValidCounted(counted) {
+        return this.pos.isValidFloat(counted) ? this.pos.parseCurrency(counted) : 0;
     }
 
     getMaxDifference() {
@@ -202,7 +254,7 @@ export class ClosePosPopup extends Component {
         return true;
     }
     async closeSession() {
-        this.pos._resetConnectedCashier();
+        this.pos.accessRight.resetCashier();
         // If there are orders in the db left unsynced, we try to sync.
         const syncSuccess = await this.pos.pushOrdersWithClosingPopup();
         if (!syncSuccess) {
@@ -215,7 +267,7 @@ export class ClosePosPopup extends Component {
             };
             const amountByPaymentMethod = Object.entries(this.state.payments).reduce(
                 (acc, [id, { counted }]) => {
-                    acc[id] = parseFloat(counted);
+                    acc[id] = this.pos.parseCurrency(counted);
                     return acc;
                 },
                 {}
@@ -223,7 +275,12 @@ export class ClosePosPopup extends Component {
             const response = await this.pos.data.call(
                 "pos.session",
                 "close_session_from_ui",
-                [this.pos.session.id, amountByPaymentMethod],
+                [
+                    this.pos.session.id,
+                    amountByPaymentMethod,
+                    this.state.opening_notes,
+                    this.state.closing_notes,
+                ],
                 { context }
             );
             if (!response.status) {
@@ -280,21 +337,5 @@ export class ClosePosPopup extends Component {
                 dismiss: async () => {},
             });
         }
-    }
-    getMovesTotalAmount() {
-        const amounts = this.props.default_cash_details.moves.map((move) => move.amount);
-        return amounts.reduce((acc, x) => acc + x, 0);
-    }
-    get validPms() {
-        return this.props.non_cash_payment_methods.filter(
-            (pm) => pm.number !== 0 && (pm.type === "bank" || pm.type === "cash")
-        );
-    }
-    isTheLastPM(pm) {
-        return pm === this.validPms.at(-1) && this.validPms.length % 2 === 0;
-    }
-
-    isOnePmUsed() {
-        return this.validPms.length == 0;
     }
 }

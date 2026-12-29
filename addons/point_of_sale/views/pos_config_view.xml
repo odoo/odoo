@@ -8,11 +8,10 @@
             <form string="Point of Sale Configuration">
                 <sheet>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
-                    <field name="active" invisible="1"/>
-                    <field name="company_has_template" invisible="1"/>
-                    <field name="has_active_session" invisible="1"/>
-                    <field name="other_devices" invisible="1"/>
-                    <field name="module_pos_hr" invisible="1"/>
+                    <field name="active" invisible="1"/> <!-- drives invisible of the Archived web_ribbon widget -->
+                    <field name="company_has_template" invisible="1"/> <!-- drives invisible of the missing chart of accounts warning -->
+                    <field name="has_active_session" invisible="1"/> <!-- drives invisible of the opened session warning and readonly of module_pos_hr -->
+                    <field name="module_pos_hr" invisible="1"/> <!-- drives invisible of the employees block -->
 
                     <div class="oe_title" id="title">
                         <label for="name"/>
@@ -52,40 +51,39 @@
                                             </div>
                                         </div>
                                     </setting>
-                                    <setting id="other_devices" string="Receipt Printers" help="Connect printers to your PoS">
-                                        <field name="other_devices" />
-                                        <div class="content-group" invisible="not other_devices">
-                                            <div class="row mb-2">
-                                                <div class="col-lg-2 o_light_label">
-                                                    <label string="Available" for="receipt_printer_ids"/>
-                                                </div>
-                                                <div class="col-lg-5">
-                                                    <field name="receipt_printer_ids"
-                                                        class="w-100 pt-1"
-                                                        widget="many2many_tags"
-                                                        context="{'default_use_type': 'receipt'}"
-                                                        options="{'no_quick_create': True}"/>
-                                                </div>
-                                                <div class="col-lg-5">
-                                                    <widget name="point_of_sale_test_epos"/>
-                                                </div>
+                                    <setting id="receipt_printers" string="Receipt Printers" help="Connect printers to your PoS">
+                                        <div class="row mb-2">
+                                            <div class="col-lg-2 o_light_label">
+                                                <label string="Available" for="receipt_printer_ids"/>
+                                            </div>
+                                            <div class="col-lg-5">
+                                                <field name="receipt_printer_ids"
+                                                    class="w-100"
+                                                    widget="many2many_tags"
+                                                    placeholder="None"
+                                                    context="{'default_use_type': 'receipt', 'default_pos_config_ids': [id] if id else []}"
+                                                    options="{'no_quick_create': True}"/>
+                                            </div>
+                                            <div class="col-lg-5">
+                                                <widget name="point_of_sale_test_epos" options="{'printer_type': 'receipt_printer_ids'}" invisible="not receipt_printer_ids"/>
                                             </div>
                                         </div>
                                     </setting>
-                                    <setting id="preparation_devices" string="Preparation Printers" help="Connect preparation printers to your PoS">
-                                        <field name="preparation_devices"/>
-                                        <div class="content-group" invisible="not preparation_devices">
-                                            <div class="row mb-2">
-                                                <div class="col-lg-2 o_light_label">
-                                                    <label string="Available" for="preparation_printer_ids"/>
-                                                </div>
-                                                <div class="col-lg-5">
-                                                    <field name="preparation_printer_ids"
-                                                        class="w-100 pt-1"
-                                                        widget="many2many_tags"
-                                                        context="{'default_use_type': 'preparation'}"
-                                                        options="{'no_quick_create': True}"/>
-                                                </div>
+                                    <setting id="preparation_printers" string="Preparation Printers" help="Connect preparation printers to your PoS">
+                                        <div class="row mb-2">
+                                            <div class="col-lg-2 o_light_label">
+                                                <label string="Available" for="preparation_printer_ids"/>
+                                            </div>
+                                            <div class="col-lg-5">
+                                                <field name="preparation_printer_ids"
+                                                    class="w-100"
+                                                    widget="many2many_tags"
+                                                    placeholder="None"
+                                                    context="{'default_use_type': 'preparation', 'default_pos_config_ids': [id] if id else []}"
+                                                    options="{'no_quick_create': True}"/>
+                                            </div>
+                                            <div class="col-lg-5">
+                                                <widget name="point_of_sale_test_epos" options="{'printer_type': 'preparation_printer_ids'}" invisible="not preparation_printer_ids"/>
                                             </div>
                                         </div>
                                     </setting>
@@ -93,16 +91,16 @@
                                         <field name="default_partner_id" />
                                     </setting>
                                 </div>
+                                <div groups="base.group_system">
+                                    <p>
+                                        More settings: <a href="#" name="%(action_pos_configuration)d" type="action" class="btn-link o_form_uri" role="button">Configurations > Settings</a>
+                                    </p>
+                                </div>
                             </page>
                             <page name="checklist" string="Check list">
                                 <widget name="lna_checklist" />
                             </page>
                         </notebook>
-                        <div groups="base.group_system">
-                            <p>
-                                More settings: <a href="#" name="%(action_pos_configuration)d" type="action" class="btn-link o_form_uri" role="button">Configurations > Settings</a>
-                            </p>
-                        </div>
                     </div>
                 </sheet>
 
@@ -123,7 +121,7 @@
                 <field name="name" />
                 <field name="company_id"  options="{'no_create': True}" groups="base.group_multi_company"/>
                 <field name="last_session_closing_date" string="Closing"/>
-                <field name="currency_id" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/> <!-- currency of the monetary columns of this list -->
                 <field name="current_cash_register_balance" widget="monetary" string="Balance"/>
             </list>
         </field>

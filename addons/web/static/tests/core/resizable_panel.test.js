@@ -1,8 +1,16 @@
 import { describe, expect, test } from "@odoo/hoot";
-import { drag, queryOne, queryRect, resize } from "@odoo/hoot-dom";
+import {
+    drag,
+    hover,
+    manuallyDispatchProgrammaticEvent,
+    pointerDown,
+    queryOne,
+    queryRect,
+    resize,
+} from "@odoo/hoot-dom";
 import { animationFrame } from "@odoo/hoot-mock";
 import { Component, proxy, useProps, xml } from "@odoo/owl";
-import { mountWithCleanup } from "@web/../tests/web_test_helpers";
+import { contains, mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { ResizablePanel } from "@web/core/resizable_panel/resizable_panel";
 
 describe.current.tags("desktop");
@@ -17,7 +25,6 @@ test("Width cannot exceed viewport width", async () => {
                 <p>Paragraph</p>
             </ResizablePanel>
         `;
-        props = useProps();
     }
 
     await mountWithCleanup(Parent);
@@ -43,7 +50,6 @@ test("handles right-to-left", async () => {
                 </ResizablePanel>
             </div>
         `;
-        props = useProps();
     }
 
     await mountWithCleanup(Parent);
@@ -73,7 +79,6 @@ test("handles resize handle at start in fixed position", async () => {
                 </ResizablePanel>
             </div>
         `;
-        props = useProps();
     }
 
     await mountWithCleanup(Parent);
@@ -81,18 +86,171 @@ test("handles resize handle at start in fixed position", async () => {
     resizablePanelEl.style.setProperty("right", "100px");
     expect(resizablePanelEl).toHaveRect({ width: 30 });
 
+    const grabOffset = 1;
     await (
-        await drag(".o_resizable_panel_handle")
+        await drag(".o_resizable_panel_handle", { position: { x: grabOffset }, relative: true })
     ).drop(".o_resizable_panel_handle", {
         position: {
             x: window.innerWidth - 200,
         },
     });
-    const panelExpectedWidth = 100 + queryRect(".o_resizable_panel_handle").width / 2;
-    expect(queryRect(resizablePanelEl).width).toBeWithin(
-        panelExpectedWidth,
-        panelExpectedWidth + 1
+    expect(resizablePanelEl).toHaveRect({ width: 100 + grabOffset });
+});
+
+test("resize a panel by dragging its handle", async () => {
+    class Parent extends Component {
+        static components = { ResizablePanel };
+        static template = xml`
+            <div class="d-flex">
+                <ResizablePanel minWidth="20" initialWidth="100">
+                    <div style="width: 10px;" class="text-break">
+                        A cool paragraph
+                    </div>
+                </ResizablePanel>
+            </div>
+        `;
+    }
+
+    await mountWithCleanup(Parent);
+    const panelRight = queryRect(".o_resizable_panel").right;
+    const grip = queryRect(".o_resizable_panel_grip");
+    expect(grip.right).toBeGreaterThan(panelRight, {
+        message: "the grip overlaps the edge of the panel",
+    });
+    expect(grip.left + grip.width / 2).toBeLessThan(panelRight, {
+        message: "the grip is mostly inside the panel",
+    });
+
+    await pointerDown(".o_resizable_panel_handle", { button: 2 });
+    await hover(".o_resizable_panel_handle", { position: { x: 50 }, relative: true });
+    expect(".o_resizable_panel").toHaveRect(
+        { width: 100 },
+        { message: "a right click does not start a resize" }
     );
+    expect(document.body).not.toHaveClass("pe-none", {
+        message: "a right click does not block the pointer events of the page",
+    });
+
+    const handle = queryRect(".o_resizable_panel_handle");
+    const y = handle.y + handle.height / 2;
+    const grabX = handle.x + 1;
+    let { drop, moveTo } = await drag(".o_resizable_panel_handle", {
+        position: { x: grabX, y },
+    });
+    await moveTo(".o_resizable_panel_handle", { position: { x: grabX + 10, y } });
+    expect(".o_resizable_panel").toHaveRect(
+        { width: 110 },
+        { message: "the width follows the pointer from where the handle was grabbed" }
+    );
+    await drop(".o_resizable_panel_handle", { position: { x: grabX - 20, y } });
+    expect(".o_resizable_panel").toHaveRect({ width: 80 });
+
+    ({ drop, moveTo } = await drag(".o_resizable_panel_handle"));
+    await moveTo(".o_resizable_panel_handle", { position: { x: 10 }, relative: true });
+    expect(document.body).toHaveClass("pe-none", {
+        message: "the rest of the page ignores the pointer while resizing",
+    });
+    const width = queryRect(".o_resizable_panel").width;
+    await manuallyDispatchProgrammaticEvent(document, "mousemove", {
+        buttons: 0,
+        clientX: queryRect(".o_resizable_panel_handle").x + 50,
+    });
+    expect(".o_resizable_panel").toHaveRect(
+        { width },
+        {
+            message:
+                "a move without the button pressed (e.g. released outside the window) stops the resize",
+        }
+    );
+    expect(document.body).not.toHaveClass("pe-none", {
+        message: "the page gets the pointer back once the resize stops",
+    });
+    await drop();
+});
+
+test("a panel folded while foldable resizes once it is no longer foldable", async () => {
+    class Parent extends Component {
+        static components = { ResizablePanel };
+        static template = xml`
+            <div class="d-flex">
+                <ResizablePanel minWidth="20" initialWidth="100" foldable="false" initialFolded="true" onToggle="() => this.onToggle()">
+                    <div style="width: 10px;" class="text-break">
+                        A cool paragraph
+                    </div>
+                </ResizablePanel>
+            </div>
+        `;
+        onToggle() {
+            expect.step("toggle");
+        }
+    }
+
+    await mountWithCleanup(Parent);
+    const handle = queryRect(".o_resizable_panel_handle");
+    const y = handle.y + handle.height / 2;
+    const grabX = handle.x + 1;
+    const { drop } = await drag(".o_resizable_panel_handle", { position: { x: grabX, y } });
+    await drop(".o_resizable_panel_handle", { position: { x: grabX + 10, y } });
+    expect(".o_resizable_panel").toHaveRect({ width: 110 });
+    expect.verifySteps([]);
+});
+
+test("handle leaves most of a scrollbar along the edge of the panel free", async () => {
+    const state = proxy({ contentHeight: 50 });
+    class Parent extends Component {
+        static components = { ResizablePanel };
+        static template = xml`
+            <div class="d-flex" style="height: 100px;">
+                <ResizablePanel minWidth="100" initialWidth="200">
+                    <div class="o_scroller h-100 overflow-y-auto" style="scrollbar-gutter: stable;">
+                        <div t-att-style="'height: ' + this.state.contentHeight + 'px;'"/>
+                    </div>
+                </ResizablePanel>
+            </div>
+        `;
+        state = state;
+    }
+
+    await mountWithCleanup(Parent);
+    const scroller = queryOne(".o_scroller");
+    const scrollbarWidth = scroller.offsetWidth - scroller.clientWidth;
+    const scrollbarMiddle = queryRect(".o_scroller").right - scrollbarWidth / 2;
+    expect(scrollbarWidth).toBeGreaterThan(0);
+    expect(".o_resizable_panel_handle").not.toHaveClass("o_resizable_panel_over_scrollbar");
+    expect(queryRect(".o_resizable_panel_grip").left).toBeLessThan(scrollbarMiddle);
+
+    state.contentHeight = 1000;
+    await animationFrame();
+    await hover(".o_resizable_panel_grip");
+    expect(".o_resizable_panel_handle").toHaveClass("o_resizable_panel_over_scrollbar");
+    expect(queryRect(".o_resizable_panel_grip").left).toBeGreaterThan(scrollbarMiddle);
+});
+
+test("handle leaves an overlay scrollbar along the edge of the panel free", async () => {
+    const state = proxy({ contentHeight: 50 });
+    class Parent extends Component {
+        static components = { ResizablePanel };
+        static template = xml`
+            <div class="d-flex" style="height: 100px;">
+                <ResizablePanel minWidth="100" initialWidth="200">
+                    <div class="o_scroller h-100 overflow-y-auto" style="scrollbar-width: none;">
+                        <div t-att-style="'height: ' + this.state.contentHeight + 'px;'"/>
+                    </div>
+                </ResizablePanel>
+            </div>
+        `;
+        state = state;
+    }
+
+    await mountWithCleanup(Parent);
+    const scroller = queryOne(".o_scroller");
+    expect(scroller.offsetWidth).toBe(scroller.clientWidth);
+    expect(".o_resizable_panel_handle").not.toHaveClass("o_resizable_panel_over_scrollbar");
+
+    state.contentHeight = 1000;
+    await animationFrame();
+    await hover(".o_resizable_panel_grip");
+    expect(".o_resizable_panel_handle").toHaveClass("o_resizable_panel_over_scrollbar");
 });
 
 test("resizing the window adapts the panel", async () => {
@@ -107,7 +265,6 @@ test("resizing the window adapts the panel", async () => {
                 </ResizablePanel>
             </div>
         `;
-        props = useProps();
     }
 
     await mountWithCleanup(Parent);
@@ -119,65 +276,208 @@ test("resizing the window adapts the panel", async () => {
         },
     });
 
-    expect(queryOne(".o_resizable_panel").offsetWidth).toBe(398);
+    expect(queryOne(".o_resizable_panel").offsetWidth).toBe(400);
     queryOne(".parent-el").style.width = "200px";
     await resize();
-    expect(queryOne(".o_resizable_panel").offsetWidth).toBe(198);
+    expect(queryOne(".o_resizable_panel").offsetWidth).toBe(200);
 });
 
-test("minWidth props can be updated", async () => {
+test("resizing the window keeps a panel that is not resizable", async () => {
     class Parent extends Component {
         static components = { ResizablePanel };
         static template = xml`
-            <div class="d-flex">
-                <ResizablePanel minWidth="this.props.state.minWidth">
-                    <div style="width: 10px;" class="text-break">
-                        A cool paragraph
-                    </div>
-                </ResizablePanel>
-            </div>
-        `;
-        props = useProps();
-    }
-    const state = proxy({ minWidth: 20 });
-    await mountWithCleanup(Parent, {
-        props: { state },
-    });
-    await (
-        await drag(".o_resizable_panel_handle")
-    ).drop(".o_resizable_panel_handle", {
-        position: {
-            x: 15,
-        },
-    });
-
-    expect(".o_resizable_panel").toHaveRect({ width: 20 });
-    state.minWidth = 40;
-    await animationFrame();
-    await (
-        await drag(".o_resizable_panel_handle")
-    ).drop(".o_resizable_panel_handle", {
-        position: {
-            x: 15,
-        },
-    });
-    expect(".o_resizable_panel").toHaveRect({ width: 40 });
-});
-
-test("default to minWidth if initialWidth is smaller than minWidth", async () => {
-    class Parent extends Component {
-        static components = { ResizablePanel };
-        props = useProps();
-        static template = xml`
-            <div class="d-flex">
-                <ResizablePanel minWidth="200" initialWidth="100">
-                    <div style="width: 10px;" class="text-break">
-                        A cool paragraph
-                    </div>
-                </ResizablePanel>
-            </div>
+            <ResizablePanel resizable="false">
+                <p class="o_content_shown">A</p>
+            </ResizablePanel>
         `;
     }
+
     await mountWithCleanup(Parent);
+    await resize();
+    expect(".o_content_shown").toHaveCount(1);
+});
+
+test("resize the window around a side panel", async () => {
+    class Parent extends Component {
+        static components = { ResizablePanel };
+        static template = xml`
+            <div class="d-flex" style="height: 100px;">
+                <ResizablePanel minWidth="100" initialWidth="400" foldable="true" onResize="(width) => this.onResize(width)">
+                    <div>content</div>
+                </ResizablePanel>
+            </div>
+        `;
+        onResize(width) {
+            expect.step(`resize ${width}`);
+        }
+    }
+
+    await resize({ width: 600 });
+    await mountWithCleanup(Parent);
+    expect(queryOne(".o_resizable_panel").offsetWidth).toBe(300, {
+        message: "an initial width wider than half the window is capped to it",
+    });
+
+    await resize({ width: 1000 });
+    expect(queryOne(".o_resizable_panel").offsetWidth).toBe(400, {
+        message: "the panel gets its width back when the window widens",
+    });
+    await resize({ width: 600 });
+    expect(queryOne(".o_resizable_panel").offsetWidth).toBe(300);
+    await resize({ width: 1000 });
+    expect(queryOne(".o_resizable_panel").offsetWidth).toBe(400);
+
+    await contains(".o_side_panel_toggle").click();
+    await resize({ width: 400 });
+    await contains(".o_side_panel_toggle").click();
+    expect(queryOne(".o_resizable_panel").style.width).toBe("200px", {
+        message: "a panel unfolded in a narrower window is capped to half of it",
+    });
+
+    await contains(".o_side_panel_toggle").click();
+    await resize({ width: 1000 });
+    await contains(".o_side_panel_toggle").click();
+    expect(queryOne(".o_resizable_panel").style.width).toBe("400px", {
+        message: "a panel unfolded in a wider window gets its width back",
+    });
+    expect.verifySteps([], {
+        message: "window resizes are not reported as user resizes",
+    });
+});
+
+test("fold and unfold a side panel", async () => {
+    class Parent extends Component {
+        static components = { ResizablePanel };
+        static template = xml`
+            <div class="d-flex" style="height: 100px;">
+                <ResizablePanel minWidth="200" foldable="true" initialFolded="true" onToggle="(folded) => this.onToggle(folded)">
+                    <div>content</div>
+                    <t t-set-slot="folded">strip</t>
+                </ResizablePanel>
+            </div>
+        `;
+        onToggle(folded) {
+            expect.step(`folded: ${folded}`);
+        }
+    }
+
+    await resize({ width: 1000 });
+    await mountWithCleanup(Parent);
+    const toggle = queryOne(".o_side_panel_toggle");
+    expect(".o_resizable_panel").toHaveCount(0);
+    expect(".o_resizable_panel_folded").toHaveText("strip");
+    expect(toggle).toHaveAttribute("aria-label", "Expand side panel");
+    expect(".o_side_panel_toggle .oi").toHaveClass("o_side_panel_toggle_folded");
+
+    await contains(".o_side_panel_toggle").click();
     expect(".o_resizable_panel").toHaveRect({ width: 200 });
+    expect(".o_resizable_panel_folded").toHaveCount(0);
+    expect(queryOne(".o_side_panel_toggle")).toBe(toggle, {
+        message: "unfolding keeps the same toggle button instead of re-creating it",
+    });
+    expect(toggle).toHaveAttribute("aria-label", "Collapse side panel");
+    expect(".o_side_panel_toggle .oi").not.toHaveClass("o_side_panel_toggle_folded");
+    expect.verifySteps(["folded: false"]);
+
+    await contains(".o_side_panel_toggle").click();
+    expect(".o_resizable_panel").toHaveCount(0);
+    expect(queryOne(".o_side_panel_toggle")).toBe(toggle);
+    expect(toggle).toHaveAttribute("aria-label", "Expand side panel");
+    expect.verifySteps(["folded: true"]);
+
+    const stripWidth = queryRect(".o_resizable_panel_folded").width;
+    const handle = queryRect(".o_resizable_panel_handle");
+    const y = handle.y + handle.height / 2;
+    const grabX = handle.x + 1;
+    const dragTo = async (width) => {
+        await moveTo(".o_resizable_panel_handle", {
+            position: { x: grabX + width - stripWidth, y },
+        });
+        await animationFrame();
+    };
+    const { moveTo, drop } = await drag(".o_resizable_panel_handle", {
+        position: { x: grabX, y },
+    });
+
+    await dragTo(130);
+    expect(".o_resizable_panel").toHaveCount(0, {
+        message: "between the fold (100) and unfold (150) thresholds, a folded panel stays folded",
+    });
+
+    await dragTo(300);
+    expect(".o_resizable_panel").toHaveCount(1);
+
+    await dragTo(130);
+    expect(".o_resizable_panel").toHaveRect(
+        { width: 200 },
+        { message: "between the fold and unfold thresholds, an expanded panel stays expanded" }
+    );
+
+    await dragTo(90);
+    expect(".o_resizable_panel").toHaveCount(0);
+    await drop();
+    expect.verifySteps(["folded: false", "folded: true"]);
+});
+
+test("side panel content folds it in place of the toggle button", async () => {
+    class Parent extends Component {
+        static components = { ResizablePanel };
+        static template = xml`
+            <div class="d-flex" style="height: 100px;">
+                <ResizablePanel foldable="true" hasToggle="false" foldedClass="'p-0'" t-slot-scope="panel">
+                    <button class="o_fold" t-on-click="() => panel.toggleFold()">fold</button>
+                    <t t-set-slot="folded">strip</t>
+                </ResizablePanel>
+            </div>
+        `;
+    }
+
+    await mountWithCleanup(Parent);
+    expect(".o_side_panel_toggle").toHaveCount(0);
+
+    await contains(".o_fold").click();
+    expect(".o_resizable_panel").toHaveCount(0);
+    expect(".o_resizable_panel_folded_content").toHaveClass("p-0");
+    expect(".o_resizable_panel_folded_content").not.toHaveClass("px-3");
+
+    await contains(".o_resizable_panel_folded").click();
+    expect(".o_resizable_panel").toHaveCount(1);
+});
+
+test("side panel folding in place keeps its content", async () => {
+    class Content extends Component {
+        static template = xml`
+            <button class="o_fold" t-on-click="() => this.props.toggleFold()">fold</button>
+            <span t-if="!this.props.folded" class="o_full">full</span>
+        `;
+        props = useProps();
+
+        setup() {
+            expect.step("setup");
+        }
+    }
+    class Parent extends Component {
+        static components = { Content, ResizablePanel };
+        static template = xml`
+            <div class="d-flex" style="height: 100px;">
+                <ResizablePanel foldable="true" foldInPlace="true" hasToggle="false" t-slot-scope="panel">
+                    <Content toggleFold="panel.toggleFold" folded="panel.folded"/>
+                </ResizablePanel>
+            </div>
+        `;
+    }
+
+    await mountWithCleanup(Parent);
+    expect.verifySteps(["setup"]);
+    expect(".o_full").toHaveCount(1);
+
+    await contains(".o_fold").click();
+    expect(".o_resizable_panel_folded").toHaveCount(1);
+    expect(".o_resizable_panel").toHaveCount(0);
+    expect(".o_full").toHaveCount(0);
+
+    await contains(".o_fold").click();
+    expect(".o_resizable_panel").toHaveCount(1);
+    expect(".o_full").toHaveCount(1);
+    expect.verifySteps([]);
 });

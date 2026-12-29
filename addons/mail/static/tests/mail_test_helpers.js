@@ -8,12 +8,15 @@ import {
     before,
     expect,
     getFixture,
+    globals,
     hover as hootHover,
     mockPermission,
     queryFirst,
     registerDebugInfo,
     resize,
+    rightClick as hootRightClick,
     test,
+    waitFor,
 } from "@odoo/hoot";
 import {
     assignTestEnv,
@@ -34,11 +37,12 @@ import {
 
 import { CHAT_HUB_KEY } from "@mail/core/common/chat_hub_model";
 import { MENU_TABS } from "@mail/core/public_web/messaging_menu/messaging_menu_model";
-import { click, contains, TIMEOUT } from "./mail_test_helpers_contains";
+import { VoicePlayer } from "@mail/discuss/voice_message/common/voice_player";
+import { Record } from "@mail/model/record";
+import { click, contains as mailContains, TIMEOUT } from "./mail_test_helpers_contains";
 
 import { closeStream, mailGlobal } from "@mail/utils/common/misc";
 import { Component, onMounted, onPatched } from "@odoo/owl";
-import { browser } from "@web/core/browser/browser";
 import { emojiLoader } from "@web/core/emoji_picker/emoji_loader";
 import { registry } from "@web/core/registry";
 import { MEDIAS_BREAKPOINTS, utils as uiUtils } from "@web/core/ui/ui_utils";
@@ -50,8 +54,9 @@ import { session } from "@web/session";
 import { WebClient } from "@web/webclient/webclient";
 export { SIZES } from "@web/core/ui/ui_utils";
 
+import { MailPopoutPlugin } from "@mail/core/common/mail_popout_plugin";
 import { SoundEffectsPlugin } from "@mail/core/common/sound_effects_plugin";
-import { Store as StoreService } from "@mail/core/common/store_service";
+import { Store as StoreService } from "@mail/core/common/store_plugin";
 import { UPDATE_EVENT } from "@mail/discuss/call/common/peer_to_peer";
 import { Network, Rtc } from "@mail/discuss/call/common/rtc_service";
 import { authenticateGuest, DISCUSS_ACTION_ID } from "./mock_server/mail_mock_server";
@@ -82,6 +87,9 @@ import { MailMessageLinkPreview } from "./mock_server/mock_models/mail_message_l
 import { MailMessageReaction } from "./mock_server/mock_models/mail_message_reaction";
 import { MailMessageSubtype } from "./mock_server/mock_models/mail_message_subtype";
 import { MailNotification } from "./mock_server/mock_models/mail_notification";
+import { MailPoll } from "./mock_server/mock_models/mail_poll";
+import { MailPollOption } from "./mock_server/mock_models/mail_poll_option";
+import { MailPollVote } from "./mock_server/mock_models/mail_poll_vote";
 import { MailPushDevice } from "./mock_server/mock_models/mail_push_device";
 import { MailScheduledMessage } from "./mock_server/mock_models/mail_scheduled_message";
 import { MailTemplate } from "./mock_server/mock_models/mail_template";
@@ -100,7 +108,18 @@ export * from "./mail_test_helpers_contains";
 
 const { AudioContext } = window;
 
+/**
+ * Audio context that processes audio without rendering it to any output device.
+ */
+class SilentAudioContext extends AudioContext {
+    constructor(options) {
+        super({ ...options, sinkId: { type: "none" } });
+    }
+}
+
 before(prepareRegistriesWithCleanup);
+// The records keep the store of the last test in a static
+after(() => (Record.store = undefined));
 export const registryNamesToCloneWithCleanup = [];
 registryNamesToCloneWithCleanup.push("mock_server_callbacks", "discuss.model");
 
@@ -132,9 +151,8 @@ export function defineMailModels() {
 
 export function getChannelCommandsForThread(threadId) {
     const store = getService("mail.store");
-    const suggestionService = getService("mail.suggestion");
     const thread = store["mail.thread"].get({ model: "discuss.channel", id: threadId });
-    return suggestionService.getChannelCommands(thread.channel);
+    return thread.channel.getCommands();
 }
 
 export const mailModels = {
@@ -167,6 +185,9 @@ export const mailModels = {
     MailMessageReaction,
     MailMessageSubtype,
     MailNotification,
+    MailPoll,
+    MailPollOption,
+    MailPollVote,
     MailPushDevice,
     MailScheduledMessage,
     MailTemplate,
@@ -258,7 +279,7 @@ export async function openDiscuss(activeIdOrTabId, { target } = {}) {
     });
     if (tabId) {
         await click(`.o-mail-Discuss .o-mail-MessagingMenu-tab[data-id=${tabId}]`);
-        await contains(`.o-mail-Discuss .o-mail-MessagingMenu-tab[data-id=${tabId}].active`);
+        await mailContains(`.o-mail-Discuss .o-mail-MessagingMenu-tab[data-id=${tabId}].active`);
     }
 }
 
@@ -381,6 +402,7 @@ export async function start(options) {
             after(() => this.clear());
         },
     });
+    preventActualMediaUsage();
     serverState.serverVersion = options?.serverVersion ?? [99, 9]; // so local storage entries upgrade to latest version. HOOT sets 1.0 otherwise, ignoring all upgrades...
     if (!MockServer.current) {
         await startServer();
@@ -439,8 +461,8 @@ export async function start(options) {
     // Note that loading the emojis cannot be called before setting up the env because
     // it depends on translations being loaded.
     await emojiLoader.load();
-    const popoutService = getService("mail.popout");
-    after(() => popoutService.resetAll());
+    const popoutPlugin = getService(MailPopoutPlugin);
+    after(() => popoutPlugin.resetAll());
     return Object.assign(Object.create(getMockEnv()), { target });
 }
 
@@ -513,8 +535,8 @@ export async function patchUiSize({ height, size, width }) {
     await resize({ width, height });
 }
 
-function createAudioStream() {
-    const ctx = new AudioContext();
+export function createAudioStream() {
+    const ctx = new SilentAudioContext();
     const dest = ctx.createMediaStreamDestination();
     after(() => {
         closeStream(dest.stream);
@@ -535,9 +557,14 @@ export function createVideoStream() {
 /**
  * Mocks the browser's `navigator.mediaDevices.getUserMedia` and `navigator.mediaDevices.getDisplayMedia`
  * Also mocks the permissions API to return "granted" for camera and microphone permissions by default.
+ *
+ * @param {{ holdUserMedia?: boolean }} [options] keep each `getUserMedia` request pending until
+ *   the test resolves it; the held requests are returned instead of the streams
  */
-export function mockGetMedia() {
+export function mockGetMedia({ holdUserMedia = false } = {}) {
     const streams = [];
+    /** @type {{ audio: Object[], video: Object[] }} */
+    const requests = { audio: [], video: [] };
     // Mock permissions API to return "granted" by default.
     patch(navigator.permissions, {
         async query() {
@@ -551,15 +578,15 @@ export function mockGetMedia() {
     });
     patch(navigator.mediaDevices, {
         getUserMedia(constraints) {
-            if (constraints.audio) {
-                const audioStream = createAudioStream();
-                streams.push(audioStream);
-                return audioStream;
-            } else {
-                const videoStream = createVideoStream();
-                streams.push(videoStream);
-                return videoStream;
+            const kind = constraints.audio ? "audio" : "video";
+            const stream = kind === "audio" ? createAudioStream() : createVideoStream();
+            streams.push(stream);
+            if (!holdUserMedia) {
+                return stream;
             }
+            const request = { ...Promise.withResolvers(), stream };
+            requests[kind].push(request);
+            return request.promise.then(() => stream);
         },
         getDisplayMedia: () => {
             const videoStream = createVideoStream();
@@ -567,13 +594,58 @@ export function mockGetMedia() {
             return videoStream;
         },
     });
-    return streams;
+    return holdUserMedia ? requests : streams;
+}
+
+/** @type {Set<"camera"|"microphone"|"usermedia">} reported as supported, whatever the browser */
+const supportedMediaCaptureElements = new Set();
+
+export function mockMediaCaptureElements() {
+    after(() => supportedMediaCaptureElements.clear());
+    return {
+        dispatchMedia(element, media) {
+            const eventName = element.localName === "usermedia" ? "stream" : "track";
+            Object.defineProperty(element, eventName, { configurable: true, value: media });
+            element.dispatchEvent(new Event(eventName));
+        },
+        /** @param {("camera"|"microphone"|"usermedia")[]} */
+        setSupported: (...mediaElements) => {
+            supportedMediaCaptureElements.clear();
+            for (const mediaElement of mediaElements) {
+                supportedMediaCaptureElements.add(mediaElement);
+            }
+        },
+    };
+}
+
+/**
+ * Prevents tests from using the actual microphone, camera, screen and speakers.
+ * Patches prototypes so that a test's own `navigator.mediaDevices` mocks take precedence.
+ */
+function preventActualMediaUsage() {
+    patch(Rtc.prototype, {
+        supportsMediaCaptureElement(elementName) {
+            return supportedMediaCaptureElements.has(elementName);
+        },
+    });
+    patch(MediaDevices.prototype, {
+        async getUserMedia(constraints) {
+            return constraints?.audio ? createAudioStream() : createVideoStream();
+        },
+        async getDisplayMedia() {
+            return createVideoStream();
+        },
+    });
+    if (window.AudioContext === AudioContext) {
+        // not already mocked by the test, e.g. with `patchVoiceMessageAudio`
+        patch(window, { AudioContext: SilentAudioContext });
+    }
 }
 
 /**
  * Intercept the browser's native fullscreen API so tests can drive it without a real user
  * gesture. `document.fullscreenElement` and the `fullscreenchange` event are simulated, letting
- * the `mail.fullscreen` service derive its `isBrowserFullscreen` state from a controllable source.
+ * `MailFullscreenPlugin` derive its `isBrowserFullscreen` state from a controllable source.
  *
  * @param {Object} [param0]
  * @param {boolean} [param0.grant=true] Whether fullscreen requests are granted. When `false`,
@@ -617,7 +689,7 @@ export function mockBrowserFullscreen({ grant = true } = {}) {
 
 /**
  * Simulate the popout window used for picture-in-picture by backing it with an in-DOM iframe.
- * Forces the non-native popout path (`documentPictureInPicture` disabled) and makes `browser.open`
+ * Forces the non-native popout path (`documentPictureInPicture` disabled) and makes `window.open`
  * return a fake window whose document is the iframe's, so the PiP content can be queried in tests
  * through the returned `popoutIframe.contentDocument`.
  *
@@ -653,7 +725,7 @@ export function mockPipWindow() {
         },
     };
     patch(window, { documentPictureInPicture: false });
-    patch(browser, {
+    patch(window, {
         open: () => {
             popoutWindow.closed = false;
             outsideArea.append(popoutIframe);
@@ -865,8 +937,8 @@ export function observeRenders() {
  * @param {string} parentSelector
  */
 export async function isInViewportOf(childSelector, parentSelector) {
-    await contains(parentSelector);
-    await contains(childSelector);
+    await mailContains(parentSelector);
+    await mailContains(childSelector);
     const {
         promise: inViewportPromise,
         reject: rejectInViewport,
@@ -917,9 +989,69 @@ export async function openMessagingMenu(tabId) {
     }
 }
 
+/**
+ * Checks that the `filter` chip of the open messaging menu tab only shows the items named
+ * `filteredNames`, and that "All" shows the items named `allNames` again.
+ *
+ * @param {string} filter
+ * @param {string[]} filteredNames
+ * @param {string[]} allNames
+ */
+export async function assertMessagingMenuFilter(filter, filteredNames, allNames) {
+    const assertItems = async (names) => {
+        await waitFor(`.o-mail-NotificationItem:count(${names.length})`);
+        for (const name of names) {
+            await waitFor(`.o-mail-NotificationItem:has(:text('${name}')):count(1)`);
+        }
+    };
+    await assertItems(allNames);
+    await click(`button:text('${filter}')`);
+    await waitFor(`button.o-active:text('${filter}'):count(1)`);
+    await assertItems(filteredNames);
+    await click("button:text('All')");
+    await waitFor("button.o-active:text('All'):count(1)");
+    await assertItems(allNames);
+}
+
+/**
+ * Creates a `mail.message` with a `mail.notification` of `notificationType` per status.
+ *
+ * @param {Object} pyEnv
+ * @param {Object} messageValues
+ * @param {string} notificationType
+ * @param {string[]} statuses
+ */
+export function createNotifiedMessage(pyEnv, messageValues, notificationType, statuses) {
+    const messageId = pyEnv["mail.message"].create(messageValues);
+    pyEnv["mail.notification"].create(
+        statuses.map((notification_status) => ({
+            mail_message_id: messageId,
+            notification_status,
+            notification_type: notificationType,
+        }))
+    );
+    return messageId;
+}
+
 export async function hover(selector) {
-    await contains(selector);
+    await mailContains(selector);
     await hootHover(selector);
+}
+
+export async function rightClick(selector) {
+    await mailContains(selector);
+    await hootRightClick(selector);
+}
+
+/**
+ * Selector of the action panel with the given title, i.e. the full title in its header, e.g.
+ * `actionPanel("Members")` for the member list of a channel.
+ *
+ * @param {string} title
+ * @returns {string}
+ */
+export function actionPanel(title) {
+    return `.o-mail-ActionPanel:has(.o-mail-ActionPanel-header p:text('${title}'))`;
 }
 
 function toChatHubData(opened, folded) {
@@ -949,13 +1081,18 @@ export const STORE_FETCH_ROUTES = ["/mail/store"];
  * them. Each intercepted fetch should have a corresponding waitStoreFetch in the test.
  *
  * @param {string|string[]} [nameOrNames=[]] name or names of the store fetch params to intercept
- * (such as init_messaging or channels_as_member). If empty all params are intercepted.
+ * (such as init_messaging). If empty all params are intercepted.
  * @param {Object} [options={}]
  * @param {function} [options.onRpc] entry point to override the onRpc of the intercepted calls.
  * @param {string[]} [options.logParams=[]] names of the store fetch params for which both the name
  *  and the specific params should be logged in expect.step. By default only the name is logged.
+ * @param {string[]} [options.ignoreParamKeys=[]] keys omitted from the logged params, for params
+ *  depending on timing (such as is_prefetch).
  */
-export function listenStoreFetch(nameOrNames = [], { logParams = [], onRpc: onRpcOverride } = {}) {
+export function listenStoreFetch(
+    nameOrNames = [],
+    { logParams = [], ignoreParamKeys = [], onRpc: onRpcOverride } = {}
+) {
     const namesToRegister = typeof nameOrNames === "string" ? [nameOrNames] : nameOrNames;
     function isRegistered(name) {
         return namesToRegister.length === 0 || namesToRegister.includes(name);
@@ -965,7 +1102,15 @@ export function listenStoreFetch(nameOrNames = [], { logParams = [], onRpc: onRp
             const res = await super.fetchStoreData(...arguments);
             if (isRegistered(name)) {
                 if (logParams.includes(name)) {
-                    expect.step(`store fetch: ${name} - ${JSON.stringify(params)}`);
+                    const loggedParams =
+                        params && typeof params === "object"
+                            ? Object.fromEntries(
+                                  Object.entries(params).filter(
+                                      ([key]) => !ignoreParamKeys.includes(key)
+                                  )
+                              )
+                            : params;
+                    expect.step(`store fetch: ${name} - ${JSON.stringify(loggedParams)}`);
                 } else {
                     expect.step(`store fetch: ${name}`);
                 }
@@ -1066,7 +1211,7 @@ class MockAudioContext {
         return new MockMediaStreamAudioSourceNode();
     }
     decodeAudioData(...args) {
-        return new AudioContext().decodeAudioData(...args);
+        return new SilentAudioContext().decodeAudioData(...args);
     }
     async resume() {}
 }
@@ -1106,8 +1251,33 @@ class MockMediaStreamAudioSourceNode {
 /** @type {MockAudioWorkletNode | null} */
 let currentAudioProcessor = null;
 
+/**
+ * Voice players fetch their audio from the attachment route, which the mock server does not
+ * serve. Patch them to fetch a static file instead, so that decoding, duration and waveform
+ * drawing run on real audio data.
+ *
+ * @param {string} src url of the audio file served to every voice player.
+ */
+export function patchVoicePlayerFile(src) {
+    patch(VoicePlayer.prototype, {
+        async fetchFile() {
+            const response = await globals.fetch(src);
+            return response.blob();
+        },
+    });
+}
+
 export function patchVoiceMessageAudio() {
-    patch(browser, {
+    patch(HTMLMediaElement.prototype, {
+        play() {
+            this.dispatchEvent(new Event("play"));
+            return Promise.resolve();
+        },
+        pause() {
+            this.dispatchEvent(new Event("pause"));
+        },
+    });
+    patch(window, {
         AnalyserNode: MockAnalyserNode,
         AudioBufferSourceNode: MockAudioBufferSourceNode,
         AudioContext: MockAudioContext,
@@ -1147,10 +1317,10 @@ export function mockPermissionsPrompt() {
  * @param {Number} count
  */
 export async function assertChatBubbleAndWindowImStatus(conversationName, count) {
-    await contains(`.o-mail-ChatBubble[name=${conversationName}]`);
+    await mailContains(`.o-mail-ChatBubble[name=${conversationName}]`);
     expect(`.o-mail-ChatBubble[name=${conversationName}] .o-mail-ImStatus`).toHaveCount(count);
     await click(`.o-mail-ChatBubble[name=${conversationName}]`);
-    await contains(`.o-mail-ChatWindow-header:has(:text(${conversationName}))`);
+    await mailContains(`.o-mail-ChatWindow-header:has(:text(${conversationName}))`);
     expect(
         `.o-mail-ChatWindow-header:has(:text(${conversationName})) .o-mail-ImStatus`
     ).toHaveCount(count);

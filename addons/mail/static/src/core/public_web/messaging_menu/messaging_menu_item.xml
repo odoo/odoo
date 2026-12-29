@@ -3,14 +3,15 @@
 
 <t t-name="mail.MessagingMenuItem">
     <t t-set="itemProps" t-value="this.notificationItemProps"/>
-    <div class="o-mail-MessagingMenuItem" t-att-class="this.attClass" t-ref="this.root">
+    <div class="o-mail-MessagingMenuItem rounded-4" t-att-class="this.attClass" t-ref="this.root">
+        <MessagingMenuItemContextMenu t-if="this.rightClickMenu?.shouldRender" t-props="this.rightClickMenu.menuProps"/>
         <NotificationItem t-if="itemProps" t-props="itemProps">
             <t t-set-slot="name">
                 <div class="o-mail-MessagingMenuItem-name d-flex text-nowrap">
                     <t name="itemNameBefore">
-                        <Priority t-if="this.message?.thread?.priority" thread="this.message?.thread"/>
+                        <Priority t-if="this.props.message?.thread?.priority" thread="this.props.message?.thread"/>
                     </t>
-                    <t name="itemName"><span t-att-class="{'ms-1': this.message?.thread?.priority}" class="text-truncate" t-out="this.itemName"/></t>
+                    <t name="itemName"><span t-att-class="{'ms-1': this.props.message?.thread?.priority}" class="text-truncate" t-out="this.itemName"/></t>
                 </div>
             </t>
             <t t-set-slot="name-after"/>
@@ -18,25 +19,24 @@
             <t t-set-slot="icon"/>
             <t t-set-slot="counterSideContent">
                 <div t-if="this.showActions" class="o-mail-MessagingMenu-actions h-100 w-100 z-1 position-absolute bottom-0 end-0 d-none">
-                    <Dropdown
+                    <IsolatedDropdown
                         position="'right-start'"
-                        menuClass="'o-mail-MessagingMenu-dropdownMenu o-discuss-dropdownMenu border-secondary my-0 mx-1 px-1 ' + this.store.discussDropdownMenuClass(this)"
+                        menuClass="'o-mail-MessagingMenu-dropdownMenu o-discuss-dropdownMenu my-0 mx-1 ' + this.store.discussDropdownMenuClass(this.ancestors)"
                         state="this.actionsDropdownState"
                         manual="true"
                         noClasses="true"
+                        closeParents="false"
                     >
                         <button
-                            class="btn btn-light rounded-circle d-flex h-100 w-100 align-items-center justify-content-center o-mail-DiscussApp-sidebarBgColor border"
+                            class="btn oi o-discuss-ellipsisButton h-100 w-100 o-mail-DiscussApp-sidebarBgColor"
                             t-att-class="this.actionsButtonClass"
                             t-att-title="this.actionsButtonTitle"
                             t-on-click.stop="() => this.actionsDropdownState.isOpen ? this.actionsDropdownState.close() : this.actionsDropdownState.open()"
-                        >
-                            <i role="img" class="oi oi-fw oi-lg" data-icon="more_horiz"/>
-                        </button>
+                        />
                         <t t-set-slot="content">
-                            <ActionList actions="this.actionsList" dropdown="true"/>
+                            <ActionList actions="this.actionsList" dropdown="true" panelContainer.bind="this.getPanelContainer"/>
                         </t>
-                    </Dropdown>
+                    </IsolatedDropdown>
                 </div>
             </t>
             <t t-set-slot="footer"/>

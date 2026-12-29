@@ -2,6 +2,8 @@ import { _t } from "@web/core/l10n/translation";
 import { Domain } from "@web/core/domain";
 import {
     formatLocalWeekRange,
+    getEndOfLocalWeek,
+    getStartOfLocalWeek,
     serializeDate,
     serializeDateTime,
     toLocaleDateString,
@@ -10,8 +12,9 @@ import {
 import { localization } from "@web/core/l10n/localization";
 import { clamp, range } from "@web/core/utils/numbers";
 import { pick } from "@web/core/utils/objects";
+import { condition, connector } from "@web/core/tree_editor/condition_tree";
 import { domainFromTree } from "@web/core/tree_editor/domain_from_tree";
-import { makeRelativeRange } from "@web/core/tree_editor/virtual_operators";
+import { getRelativeRangeBounds, makeRelativeRange } from "@web/core/tree_editor/virtual_operators";
 
 export const QUARTERS = {
     1: { description: _t("Q1"), coveredMonths: [1, 2, 3] },
@@ -100,6 +103,7 @@ function joinWithYear(description, year) {
  *      ['&', [fieldName, >=, leftBound_i], [fieldName, <=, rightBound_i]]
  * where leftBound_i and rightBound_i are date or datetime computed accordingly
  * to the given options and reference moment.
+ * @see constructDateBoundsDomain for the form taken by a filter spanning two fields.
  */
 export function constructDateDomain(referenceMoment, searchItem, selectedOptionIds) {
     let plusParam;
@@ -115,12 +119,14 @@ export function constructDateDomain(referenceMoment, searchItem, selectedOptionI
     sortPeriodOptions(yearOptions);
     sortPeriodOptions(otherOptions);
     const ranges = [];
-    const { fieldName, fieldType } = searchItem;
+    const { fieldName, fieldType, endFieldName, endFieldType } = searchItem;
     for (const yearOption of yearOptions) {
         const constructRangeParams = {
             referenceMoment,
             fieldName,
             fieldType,
+            endFieldName,
+            endFieldType,
             plusParam,
         };
         if (otherOptions.length) {
@@ -154,33 +160,23 @@ export function constructDateDomain(referenceMoment, searchItem, selectedOptionI
 }
 
 /**
- * Constructs the string representation of a domain and its description. The
- * domain is a time range of the form:
- *      ['&', [fieldName, >=, leftBound],[fieldName, <=, rightBound]]
- * where leftBound and rightBound are some date or datetime determined by setParam,
- * plusParam, granularity and the reference moment.
+ * Constructs the domain and the description of the period determined by
+ * setParam, plusParam, granularity and the reference moment.
+ * @see constructDateBoundsDomain for the form of the domain
  */
 export function constructDateRange(params) {
-    const { referenceMoment, fieldName, fieldType, granularity, setParam, plusParam } = params;
+    const { referenceMoment, granularity, setParam, plusParam } = params;
     if ("quarter" in setParam) {
         // Luxon does not consider quarter key in setParam (like moment did)
         setParam.month = QUARTERS[setParam.quarter].coveredMonths[0];
         delete setParam.quarter;
     }
     const date = referenceMoment.set(setParam).plus(plusParam || {});
-    // compute domain
-    const leftDate = date.startOf(granularity);
-    const rightDate = date.endOf(granularity);
-    let leftBound;
-    let rightBound;
-    if (fieldType === "date") {
-        leftBound = serializeDate(leftDate);
-        rightBound = serializeDate(rightDate);
-    } else {
-        leftBound = serializeDateTime(leftDate);
-        rightBound = serializeDateTime(rightDate);
-    }
-    const domain = new Domain(["&", [fieldName, ">=", leftBound], [fieldName, "<=", rightBound]]);
+    const domain = constructDateBoundsDomain(
+        params,
+        date.startOf(granularity),
+        date.endOf(granularity)
+    );
     // compute description
     const year = date.toFormat("yyyy");
     let description = year;
@@ -190,6 +186,42 @@ export function constructDateRange(params) {
         description = joinWithYear(QUARTERS[date.quarter].description.toString(), year);
     }
     return { domain, description };
+}
+
+/**
+ * Constructs a time range domain of the form:
+ *      ['&', [fieldName, >=, leftDate],[fieldName, <=, rightDate]]
+ * or, when the filter spans two fields, the range they describe must overlap it:
+ *      ['&', [fieldName, <=, rightDate],
+ *       '|', [endFieldName, >=, leftDate],
+ *       '&', [endFieldName, =, false], [fieldName, >=, leftDate]]
+ * @param {Object} searchItem
+ * @param {import("luxon").DateTime} leftDate
+ * @param {import("luxon").DateTime} rightDate
+ * @returns {Domain}
+ */
+export function constructDateBoundsDomain(searchItem, leftDate, rightDate) {
+    const { fieldName, fieldType, endFieldName, endFieldType } = searchItem;
+    const serialize = (date, type) =>
+        type === "date" ? serializeDate(date) : serializeDateTime(date);
+    if (endFieldName) {
+        // The filter spans two fields: match the records overlapping the period,
+        // a record without an end date ending when it starts.
+        return new Domain([
+            "&",
+            [fieldName, "<=", serialize(rightDate, fieldType)],
+            "|",
+            [endFieldName, ">=", serialize(leftDate, endFieldType)],
+            "&",
+            [endFieldName, "=", false],
+            [fieldName, ">=", serialize(leftDate, fieldType)],
+        ]);
+    }
+    return new Domain([
+        "&",
+        [fieldName, ">=", serialize(leftDate, fieldType)],
+        [fieldName, "<=", serialize(rightDate, fieldType)],
+    ]);
 }
 
 /**
@@ -375,9 +407,56 @@ export function getRelativeFilterOptions() {
     return Object.entries(RELATIVE_FILTER_OPTIONS).map(([id, option]) => ({ id, ...option }));
 }
 
+/**
+ * @param {import("luxon").DateTime} date
+ * @param {string} granularity granularity of a relative filter option
+ * @returns {[import("luxon").DateTime, import("luxon").DateTime]} the start and
+ *  the end of the period of the given granularity containing the given date
+ */
+export function getPeriodBounds(date, granularity) {
+    if (granularity === "week") {
+        return [getStartOfLocalWeek(date), getEndOfLocalWeek(date)];
+    }
+    return [date.startOf(granularity), date.endOf(granularity)];
+}
+
+/**
+ * @param {import("luxon").DateTime} start
+ * @param {import("luxon").DateTime} end
+ * @returns {string}
+ */
+export function getDateBoundsLabel(start, end) {
+    if (start.hasSame(end, "day")) {
+        return toLocaleDateString(start);
+    }
+    return _t("%(start)s to %(end)s", {
+        start: toLocaleDateString(start),
+        end: toLocaleDateString(end),
+    });
+}
+
 export function constructRelativeDateDomain(searchItem, option, offset) {
-    const { fieldName, fieldType } = searchItem;
-    return domainFromTree(makeRelativeRange(fieldName, offset, option.granularity, fieldType));
+    const { fieldName, fieldType, endFieldName, endFieldType } = searchItem;
+    const { granularity } = option;
+    if (endFieldName) {
+        // The filter spans two fields: match the records overlapping the period,
+        // a record without an end date ending when it starts.
+        const [lower, upper] = getRelativeRangeBounds(offset, granularity, fieldType);
+        const [endLower] = getRelativeRangeBounds(offset, granularity, endFieldType);
+        return domainFromTree(
+            connector("&", [
+                condition(fieldName, "<", upper),
+                connector("|", [
+                    condition(endFieldName, ">=", endLower),
+                    connector("&", [
+                        condition(endFieldName, "=", false),
+                        condition(fieldName, ">=", lower),
+                    ]),
+                ]),
+            ])
+        );
+    }
+    return domainFromTree(makeRelativeRange(fieldName, offset, granularity, fieldType));
 }
 
 /**
@@ -385,14 +464,23 @@ export function constructRelativeDateDomain(searchItem, option, offset) {
  * `offset` periods, in terms of the dates it covers rather than of its distance
  * from now (eg. "Aug 2 - Aug 8" instead of "2 weeks ago").
  *
- * @param {luxon.DateTime} referenceMoment
+ * @param {import("luxon").DateTime} referenceMoment
  * @param {Object} option a relative filter option, @see RELATIVE_FILTER_OPTIONS
  * @param {number} offset number of periods to shift, negative for the past
- * @returns {string}
+ * @returns {TranslatedString}
  */
 export function getRelativeDateLabel(referenceMoment, option, offset) {
     const { granularity } = option;
-    const date = referenceMoment.plus({ [granularity]: offset });
+    return getPeriodLabel(referenceMoment.plus({ [granularity]: offset }), granularity);
+}
+
+/**
+ * @param {import("luxon").DateTime} date
+ * @param {string} granularity granularity of a relative filter option
+ * @returns {TranslatedString} the description of the period of the given
+ *  granularity containing the given date
+ */
+export function getPeriodLabel(date, granularity) {
     const isCurrentYear = (date) => date.year === today().year;
     switch (granularity) {
         case "week":

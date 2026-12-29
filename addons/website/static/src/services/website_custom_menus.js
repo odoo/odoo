@@ -11,14 +11,22 @@ import { PagePropertiesDialog } from "@website/components/dialog/page_properties
  * are not client actions.
  */
 export const websiteCustomMenus = {
-    dependencies: ["website", "orm", "dialog", "ui"],
-    start(env, { website, orm, dialog, ui }) {
+    dependencies: ["website", "orm", "dialog", "ui", "menu"],
+    start(env, { website, orm, dialog, ui, menu }) {
         const services = { website, orm, dialog, ui };
         return {
             get(xmlId) {
                 return registry.category("website_custom_menus").get(xmlId, null);
             },
             async open(customMenu) {
+                const parentMenu = menu.getAll().find((m) => m.children.includes(customMenu.id));
+                // Wait for navigation to complete if the selected item requires the page document
+                if (
+                    parentMenu?.xmlid === "website.menu_current_page" &&
+                    website.isNavigatingToAnotherPage
+                ) {
+                    await website.isNavigatingToAnotherPage.promise;
+                }
                 const menuConfig = this.get(customMenu.xmlid);
                 if (menuConfig.openWidget) {
                     return menuConfig.openWidget(services);
@@ -53,7 +61,7 @@ export const websiteCustomMenus = {
                                 ...website.currentWebsite.metadata.contentMenus.map(
                                     (menu, index) => ({
                                         ...section,
-                                        name: _t("Edit %s", menu[0]),
+                                        name: _t("Edit %s...", menu[0]),
                                         dynamicProps: { rootID: parseInt(menu[1], 10) },
                                         // Prevent a 't-foreach' duplicate key on menus template.
                                         id: `${section.id}-${index}`,
@@ -94,6 +102,7 @@ registry
         (env) =>
             env.services.website.currentWebsite &&
             env.services.website.isRestrictedEditor &&
+            !env.services.website.currentWebsite.metadata.isErrorPage &&
             !!env.services.website.currentWebsite.metadata.canOptimizeSeo
     );
 registry.category("website_custom_menus").add("website.menu_optimize_seo", {
@@ -118,6 +127,7 @@ registry
         (env) =>
             env.services.website.currentWebsite &&
             env.services.website.isDesigner &&
+            !env.services.website.currentWebsite.metadata.isErrorPage &&
             !!env.services.website.currentWebsite.metadata.mainObject
     );
 registry.category("website_custom_menus").add("website.menu_page_properties", {

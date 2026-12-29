@@ -1,4 +1,4 @@
-import { Component, onWillUpdateProps, signal, useProps } from "@odoo/owl";
+import { Component, onWillUpdateProps, signal, useEffect, useProps } from "@odoo/owl";
 import { CheckBox } from "@web/core/checkbox/checkbox";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownState } from "@web/core/dropdown/dropdown_hooks";
@@ -7,14 +7,17 @@ import { localization } from "@web/core/l10n/localization";
 import { _t } from "@web/core/l10n/translation";
 import { download } from "@web/core/network/download";
 import { usePopover } from "@web/core/popover/popover_hook";
+import { evaluateBooleanExpr } from "@web/core/py_js/py";
 import { registry } from "@web/core/registry";
-import { user } from "@web/core/user";
 import { sortBy } from "@web/core/utils/arrays";
 import { useService } from "@web/core/utils/hooks";
+import { getAggregateCurrencyId } from "@web/model/currency_aggregates";
+import { getBasicEvalContext } from "@web/model/relational_model/utils";
 import { CustomGroupByItem } from "@web/search/custom_group_by_item/custom_group_by_item";
 import { PropertiesGroupByItem } from "@web/search/properties_group_by_item/properties_group_by_item";
 import { getIntervalOptions } from "@web/search/utils/dates";
 import { GROUPABLE_TYPES } from "@web/search/utils/misc";
+import { computeDrillDownViews } from "@web/views/utils";
 import { MultiCurrencyPopover } from "@web/views/view_components/multi_currency_popover";
 import { ReportViewMeasures } from "@web/views/view_components/report_view_measures";
 
@@ -49,6 +52,7 @@ export class PivotRenderer extends Component {
     props = useProps(["model", "buttonTemplate"]);
 
     tableRef = signal.ref();
+    buttonsRef = signal.ref();
 
     setup() {
         this.actionService = useService("action");
@@ -77,10 +81,37 @@ export class PivotRenderer extends Component {
         }
         this.fields = sortBy(fields, "string");
 
+        const resizeObserver = new ResizeObserver((entries) => this.#updateStickyOffsets(entries));
+        useEffect(() => {
+            const tableEl = this.tableRef();
+            if (!tableEl) {
+                return;
+            }
+            resizeObserver.observe(this.buttonsRef());
+            resizeObserver.observe(tableEl.querySelector("thead th"));
+            return () => resizeObserver.disconnect();
+        });
         onWillUpdateProps(this.onWillUpdateProps);
     }
     onWillUpdateProps() {
         this.table = this.model.getTable();
+    }
+    /**
+     * Sets the offsets used by the sticky column headers, which can't be
+     * expressed in CSS: below the buttons, and right of the row headers.
+     *
+     * @param {ResizeObserverEntry[]} entries
+     */
+    #updateStickyOffsets(entries) {
+        const tableEl = this.tableRef();
+        for (const { target, borderBoxSize } of entries) {
+            const [{ inlineSize, blockSize }] = borderBoxSize;
+            if (target === this.buttonsRef()) {
+                tableEl.style.setProperty("--PivotView-buttons-height", `${blockSize}px`);
+            } else {
+                tableEl.style.setProperty("--PivotView-row-headers-width", `${inlineSize}px`);
+            }
+        }
     }
     /**
      * Get the formatted value of the cell.
@@ -107,15 +138,14 @@ export class PivotRenderer extends Component {
             Object.assign(formatOptions, formatter.extractOptions(fieldInfo));
         }
         if (formatType === "monetary") {
-            if (cell.currencyIds.length > 1) {
-                formatOptions.currencyId = user.activeCompany.currency_id;
+            formatOptions.currencyId = getAggregateCurrencyId(field, cell.currencyIds);
+            if (formatOptions.currencyId && cell.currencyIds.length > 1) {
                 return {
                     rawValue: cell.value,
                     value: formatter(cell.value, formatOptions),
                     currencies: cell.currencyIds,
                 };
             }
-            formatOptions.currencyId = cell.currencyIds[0];
         }
         return { value: formatter(cell.value, formatOptions) };
     }
@@ -293,7 +323,7 @@ export class PivotRenderer extends Component {
         this.model.toggleMeasure(measure);
     }
     openMultiCurrencyPopover(ev, value, currencyIds) {
-        if (!this.multiCurrencyPopover.isOpen) {
+        if (!this.multiCurrencyPopover.isOpen()) {
             this.multiCurrencyPopover.open(ev.target, {
                 currencyIds,
                 target: ev.target,
@@ -315,8 +345,7 @@ export class PivotRenderer extends Component {
                 name: this.model.metaData.title,
                 res_model: this.model.metaData.resModel,
                 search_view_id: this.env.config.views?.find((v) => v[1] === "search"),
-                views: views,
-                view_mode: "list",
+                views,
                 target: "current",
                 context,
                 domain,
@@ -341,14 +370,34 @@ export class PivotRenderer extends Component {
             }
         });
 
-        // retrieve form and list view ids from the action
-        const { views = [] } = this.env.config;
-        this.views = ["list", "form"].map((viewType) => {
-            const view = views.find((view) => view[1] === viewType);
-            return [view ? view[0] : false, viewType];
-        });
-
+        const views = computeDrillDownViews(this.env.config.views, this.uiService.isSmall);
         const group = { rowValues: cell.groupId[0], colValues: cell.groupId[1] };
-        this.openView(this.model.getGroupDomain(group), this.views, context, newWindow);
+        this.openView(this.model.getGroupDomain(group), views, context, newWindow);
+    }
+
+    /**
+     * Evaluates field decorations and returns an object of CSS classes
+     * @param {Object} cell
+     * @returns {Object}
+     */
+    getCellDecorationClasses(cell) {
+        const classes = {};
+        if (cell.value === undefined) {
+            return classes;
+        }
+
+        // There are cases where the fieldAttrs[cell.measure] is undefined, whether the measure
+        // was added from the "Measures" dropdown or it's a built-in measure like __count thus
+        // we added the '?' guard and the '|| []' fallback
+        const decorations = this.model.metaData.fieldAttrs[cell.measure]?.decorations || [];
+        const context = {
+            ...getBasicEvalContext({ context: this.model.searchParams.context }),
+            [cell.measure]: cell.value,
+        };
+
+        for (const { class: cssClass, condition } of decorations) {
+            classes[cssClass] = evaluateBooleanExpr(condition, context);
+        }
+        return classes;
     }
 }

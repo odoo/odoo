@@ -1,76 +1,86 @@
-from datetime import UTC, datetime, time
-from zoneinfo import ZoneInfo
+from datetime import UTC
+
 from odoo import api, models
 from odoo.fields import Domain
 
 
 class ResourceCalendarLeaves(models.Model):
-    _inherit = "resource.calendar.leaves"
+    _inherit = 'resource.calendar.leaves'
 
-    def _get_attendance_domain(self):
-        domain = []
+    @api.model
+    def _get_leave_intervals_domain(self):
+        """Not the time off of the attendances: it is the attended time itself. Whatever the
+        access rights on the time off (``not any!``): the users without them read the leaves
+        too, e.g. to plan shifts."""
+        return super()._get_leave_intervals_domain() + [Domain('holiday_id', 'not any!', [('attendance_id', '!=', False)])]
 
-        leaves_time_type_leave = self.filtered(lambda leave: leave.count_as == 'absence')
+    def _get_time_rule_affected(self):
+        """Return the employees affected by the public holidays of ``self``.
 
-        resource_leaves = leaves_time_type_leave.filtered(lambda leave: leave.resource_id.employee_id)
+        A public holiday (leave without resource) affects the employees of its schedule, or
+        else of its company.
 
-        for resource, leaves in resource_leaves.grouped('resource_id').items():
-            tz = ZoneInfo(resource.tz)
+        :return: ``[(employee, date_from, date_to)]``, aware UTC datetimes
+        :rtype: list
+        """
+        ph_leaves = self.filtered(lambda l: not l.resource_id and l.date_from and l.date_to)
+        if not ph_leaves:
+            return []
 
-            min_date = min(leaves.mapped('date_from')).replace(tzinfo=UTC).astimezone(tz).date()
-            utc_start = datetime.combine(min_date, time(0, 0, 0), tzinfo=tz).astimezone(UTC).replace(tzinfo=None)
+        calendar_leaves, global_leaves = ph_leaves.partitioned('calendar_id')
 
-            max_date = max(leaves.mapped('date_to')).replace(tzinfo=UTC).astimezone(tz).date()
-            utc_end = datetime.combine(max_date, time(23, 59, 59), tzinfo=tz).astimezone(UTC).replace(tzinfo=None)
+        domains = []
+        if global_leaves:
+            company_ids = global_leaves.company_id.ids
+            domains.append(Domain('company_id', 'in', company_ids) if company_ids else Domain.TRUE)
+        if calendar_leaves:
+            domains.append(Domain('resource_calendar_id', 'in', calendar_leaves.calendar_id.ids))
+        if not domains:
+            return []
 
-            domain.append([
-                ('check_in', '<=', utc_end),
-                ('check_out', '>=', utc_start),
-                ('employee_id', 'in', resource.employee_id.ids),
-            ])
+        all_employees = self.env['hr.employee'].sudo().search(Domain.OR(domains))
+        if not all_employees:
+            return []
 
-        for leave in (leaves_time_type_leave - resource_leaves):
-            tz = ZoneInfo(leave.resource_id.tz or leave.company_id.tz)
-
-            start_date = leave.date_from.replace(tzinfo=UTC).astimezone(tz).date()
-            utc_start = datetime.combine(start_date, time(0, 0, 0), tzinfo=tz).astimezone(UTC).replace(tzinfo=None)
-
-            end_date = leave.date_to.replace(tzinfo=UTC).astimezone(tz).date()
-            utc_end = datetime.combine(end_date, time(23, 59, 59), tzinfo=tz).astimezone(UTC).replace(tzinfo=None)
-
-            leave_domain = [
-                ('check_in', '<=', utc_end),
-                ('check_out', '>=', utc_start),
-            ]
-            if leave.company_id:
-                leave_domain.append(('employee_id.company_id', '=', leave.company_id.id))
+        affected = []
+        for leave in ph_leaves:
+            df = leave.date_from.replace(tzinfo=UTC)
+            dt = leave.date_to.replace(tzinfo=UTC)
             if leave.calendar_id:
-                leave_domain.append(('employee_id.resource_calendar_id', '=', leave.calendar_id.id))
-            domain.append(leave_domain)
+                emps = all_employees.filtered(lambda e, c=leave.calendar_id: e.resource_calendar_id == c)
+            elif leave.company_id:
+                emps = all_employees.filtered(lambda e, cid=leave.company_id.id: e.company_id.id == cid)
+            else:
+                emps = all_employees
+            affected.extend((emp, df, dt) for emp in emps)
+        return affected
 
-        return Domain.OR(domain)
-
-    def _update_attendances_overtime(self, domain=None):
-        self.env['hr.attendance'].sudo().search(domain or self._get_attendance_domain())._update_overtime()
+    def _retrigger_time_rules(self):
+        """Re-run the time rules on the attendances of the employees affected by the public
+        holidays of ``self``; called on create, write (old and new values) and unlink."""
+        affected = self._get_time_rule_affected()
+        if affected:
+            self.env['hr.attendance']._process_time_rules_for(affected)
 
     @api.model_create_multi
     def create(self, vals_list):
         res = super().create(vals_list)
-        res._update_attendances_overtime()
+        res._retrigger_time_rules()
         return res
 
     def write(self, vals):
-        affects_attendances = bool({'date_from', 'date_to', 'resource_id', 'calendar_id', 'company_id', 'count_as'} & set(vals.keys()))
-        if affects_attendances:
-            before_domain = self._get_attendance_domain()
+        affects_time_rules = bool({'date_from', 'date_to', 'resource_id', 'calendar_id'} & set(vals.keys()))
+        old_affected = self._get_time_rule_affected() if affects_time_rules else []
         res = super().write(vals)
-        if affects_attendances:
-            after_domain = self._get_attendance_domain()
-            self._update_attendances_overtime(Domain.OR([before_domain, after_domain]))
+        if affects_time_rules:
+            if old_affected:
+                self.env['hr.attendance']._process_time_rules_for(old_affected)
+            self._retrigger_time_rules()
         return res
 
     def unlink(self):
-        before_domain = self._get_attendance_domain()
+        affected = self._get_time_rule_affected()
         res = super().unlink()
-        self._update_attendances_overtime(before_domain)
+        if affected:
+            self.env['hr.attendance']._process_time_rules_for(affected)
         return res

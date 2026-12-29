@@ -12,7 +12,6 @@ from odoo.exceptions import UserError
 from odoo.fields import Domain, Command
 from odoo.tools import format_datetime, format_date, groupby, OrderedSet
 from odoo.tools.float_utils import float_compare, float_is_zero
-from odoo.tools.misc import clean_context
 
 
 class StockPicking(models.Model):
@@ -83,7 +82,7 @@ class StockPicking(models.Model):
     has_deadline_issue = fields.Boolean(
         "Is late", compute='_compute_has_deadline_issue', store=True, default=False,
         help="Is late or will be late depending on the deadline and scheduled date")
-    date_done = fields.Datetime('Date of Transfer', copy=False, help="Date at which the transfer has been processed or cancelled.")
+    date_done = fields.Datetime('Date of Transfer', copy=False, tracking=True, help="Date at which the transfer has been processed or cancelled.")
     delay_alert_date = fields.Datetime('Delay Alert Date', compute='_compute_delay_alert_date', search='_search_delay_alert_date')
     json_popover = fields.Char('JSON data for the popover widget', compute='_compute_json_popover')
     location_id = fields.Many2one(
@@ -92,7 +91,7 @@ class StockPicking(models.Model):
         check_company=True, required=True)
     location_dest_id = fields.Many2one(
         'stock.location', "Destination Location",
-        compute="_compute_location_dest_id", store=True, precompute=True, readonly=False, domain="[('usage','!=','view')]",
+        compute="_compute_location_dest_id", store=True, precompute=True, readonly=False, ui_domain="[('usage','!=','view')]",
         check_company=True, required=True)
     move_ids = fields.One2many('stock.move', 'picking_id', string="Stock Moves", domain=[('is_scrap', '=', False)], copy=True)
     has_scrap_move = fields.Boolean(
@@ -116,7 +115,7 @@ class StockPicking(models.Model):
         readonly=True, store=True, index=True)
     user_id = fields.Many2one(
         'res.users', 'Responsible', tracking=True,
-        domain=lambda self: [('all_group_ids', 'in', self.env.ref('stock.group_stock_user').id)],
+        ui_domain=lambda self: [('all_group_ids', 'in', self.env.ref('stock.group_stock_user').id)],
         default=lambda self: self.env.user, copy=False
     )
     move_line_ids = fields.One2many('stock.move.line', 'picking_id', 'Operations')
@@ -141,15 +140,22 @@ class StockPicking(models.Model):
     is_date_editable = fields.Boolean(
         'Is Scheduled Date Editable', compute='_compute_is_date_editable')
 
+    weight = fields.Float(compute='_compute_weight', digits='Stock Weight', store=True, help="Total weight of the products in the picking.")
     weight_bulk = fields.Float(
         'Bulk Weight', compute='_compute_bulk_weight', help="Total weight of products which are not in a package.")
+    bulk_volume = fields.Float(
+        'Bulk Volume', compute='_compute_bulk_volume', help="Total volume of products which are not in a package.")
     shipping_weight = fields.Float(
         "Weight for Shipping", digits="Stock Weight", compute='_compute_shipping_weight', readonly=False, store=True,
         help="Total weight of packages and products not in a package. "
         "Packages with no shipping weight specified will default to their products' total weight. "
         "This is the weight used to compute the cost of the shipping.")
     shipping_volume = fields.Float(
-        "Volume for Shipping", compute="_compute_shipping_volume")
+        "Volume for Shipping", digits="Stock Volume", compute="_compute_shipping_volume", readonly=False, store=True,
+        help="Total Volume of packages."
+            "Packages with no shipping volume specified will default to their inner pacakages' or products' total volume. ")
+    weight_uom_name = fields.Char(string='Weight unit of measure label', compute='_compute_weight_uom_name')
+    volume_uom_name = fields.Char(string='Volume unit of measure label', compute='_compute_volume_uom_name')
 
     batch_id = fields.Many2one(
         'stock.picking.batch', string='Batch Transfer',
@@ -196,6 +202,11 @@ class StockPicking(models.Model):
         'unique(name, company_id)',
         'Reference must be unique per company!',
     )
+    validate_button_style = fields.Selection([
+        ('primary', 'Primary'),
+        ('secondary', 'Secondary'),
+        ('invisible', 'Invisible'),
+    ], compute='_compute_validate_button_style')
 
     @api.depends('partner_id')
     @api.depends_context('display_name_partner', 'formatted_display_name')
@@ -316,7 +327,7 @@ class StockPicking(models.Model):
                 'delay_alert_date': format_datetime(self.env, picking.delay_alert_date, dt_format=False),
                 'late_elements': [{
                     'id': late_move.id,
-                    'name': late_move.display_name,
+                    'name': late_move.sudo().display_name,  # sudo need for cross company transfers
                     'model': late_move._name,
                 } for late_move in picking.move_ids.filtered(lambda m: m.delay_alert_date).move_orig_ids._delay_alert_get_documents()
                 ]
@@ -382,7 +393,14 @@ class StockPicking(models.Model):
             else:
                 picking.scheduled_date = max(moves_dates, default=picking.scheduled_date or fields.Datetime.now())
 
-    @api.depends('move_line_ids', 'move_line_ids.result_package_id', 'move_line_ids.uom_id', 'move_line_ids.quantity')
+    @api.depends('move_ids.weight')
+    def _compute_weight(self):
+        for picking in self:
+            if picking.state == 'cancel':
+                continue
+            picking.weight = sum(move.weight for move in picking.move_ids)
+
+    @api.depends('move_line_ids', 'move_line_ids.result_package_id', 'move_line_ids.uom_id', 'move_line_ids.quantity', 'move_line_ids.product_id.weight')
     def _compute_bulk_weight(self):
         picking_weights = defaultdict(float)
         res_groups = self.env['stock.move.line']._read_group(
@@ -399,29 +417,88 @@ class StockPicking(models.Model):
         for picking in self:
             picking.weight_bulk = picking_weights[picking.id]
 
+    @api.depends('move_line_ids', 'move_line_ids.result_package_id', 'move_line_ids.uom_id', 'move_line_ids.quantity', 'move_line_ids.product_id.volume')
+    def _compute_bulk_volume(self):
+        picking_volumes = defaultdict(float)
+        res_groups = self.env['stock.move.line']._read_group(
+            [('picking_id', 'in', self.ids), ('product_id', '!=', False), ('result_package_id', '=', False)],
+            ['picking_id', 'product_id', 'quantity_product_uom'],
+            ['__count'],
+        )
+        for picking, product, quantity, count in res_groups:
+            picking_volumes[picking.id] += (
+                count * quantity * product.volume
+            )
+        for picking in self:
+            picking.bulk_volume = picking_volumes[picking.id]
+
     @api.depends(
         'move_line_ids.result_package_id', 'move_line_ids.result_package_id.package_type_id', 'move_line_ids.result_package_id.shipping_weight',
         'move_line_ids.result_package_id.outermost_package_id', 'move_line_ids.result_package_id.outermost_package_id.package_type_id', 'move_line_ids.result_package_id.outermost_package_id.shipping_weight',
         'weight_bulk')
     def _compute_shipping_weight(self):
-        for picking in self:
-            # if shipping weight is not assigned => default to calculated product weight
-            shipping_weight = picking.weight_bulk
-            relevant_packages = picking.move_line_ids.result_package_id.outermost_package_id
-            packages_weight = relevant_packages.sudo()._get_weight(picking.id)
-            for package in relevant_packages:
-                if package.shipping_weight:
-                    shipping_weight += package.shipping_weight
-                else:
-                    shipping_weight += packages_weight.get(package, 0)
-            picking.shipping_weight = shipping_weight
+        relevant_packages = self.move_line_ids.result_package_id.outermost_package_id
+        __, all_pack_ids = relevant_packages._get_all_children_package_dest_ids()
+        in_scope_pack_ids = set(self.env['stock.package'].search_fetch([('id', 'in', all_pack_ids), ('picking_ids', 'in', self.ids)]).ids)
+        defined_weights_per_pack = self.env['stock.package']._get_defined_weights_per_package(in_scope_pack_ids)
+        content_weight_per_picking = self._get_content_weight_per_pickings(in_scope_pack_ids)
 
-    def _compute_shipping_volume(self):
         for picking in self:
-            volume = 0
-            for move in picking.move_ids:
-                volume += move.uom_id._compute_quantity(move.quantity, move.product_id.uom_id) * move.product_id.volume
+            if picking.state == 'done':
+                continue
+            weight = picking.weight_bulk
+            for package in picking.move_line_ids.result_package_id.outermost_package_id:
+                weight += package._get_effective_weight_in_pickings(picking, defined_weights_per_pack, content_weight_per_picking, in_scope_pack_ids)
+            picking.shipping_weight = weight
+
+    @api.depends(
+        'move_line_ids.result_package_id', 'move_line_ids.result_package_id.volume', 'move_line_ids.result_package_id.shipping_volume',
+        'move_line_ids.result_package_id.outermost_package_id', 'move_line_ids.result_package_id.outermost_package_id.volume',
+        'move_line_ids.result_package_id.outermost_package_id.shipping_volume', 'bulk_volume')
+    def _compute_shipping_volume(self):
+        relevant_packages = self.move_line_ids.result_package_id.outermost_package_id
+        __, all_pack_ids = relevant_packages._get_all_children_package_dest_ids()
+        in_scope_pack_ids = set(self.env['stock.package'].search_fetch([('id', 'in', all_pack_ids), ('picking_ids', 'in', self.ids)]).ids)
+        defined_volumes_per_pack = self.env['stock.package']._get_defined_volume_per_package(in_scope_pack_ids)
+        content_volume_per_picking = self._get_content_volume_per_pickings(in_scope_pack_ids)
+
+        for picking in self:
+            if picking.state == 'done':
+                continue
+            volume = picking.bulk_volume
+            for package in picking.move_line_ids.result_package_id.outermost_package_id:
+                volume += package._get_effective_volume_in_pickings(picking, defined_volumes_per_pack, content_volume_per_picking, in_scope_pack_ids)
             picking.shipping_volume = volume
+
+    def _get_content_volume_per_pickings(self, package_ids):
+        res_groups = self.env['stock.move.line']._read_group(
+            [('result_package_id', 'in', package_ids), ('picking_id', 'in', self.ids)],
+            ['picking_id', 'result_package_id', 'product_id'],
+            ['quantity_product_uom:sum'],
+        )
+        package_volumes = defaultdict(lambda: defaultdict(float))
+        for picking, result_package, product, quantity in res_groups:
+            package_volumes[picking.id][result_package.id] += quantity * product.volume
+
+        return package_volumes
+
+    def _get_content_weight_per_pickings(self, package_ids):
+        res_groups = self.env['stock.move.line']._read_group(
+            [('result_package_id', 'in', package_ids), ('picking_id', 'in', self.ids)],
+            ['picking_id', 'result_package_id', 'product_id'],
+            ['quantity_product_uom:sum'],
+        )
+        package_weights = defaultdict(lambda: defaultdict(float))
+        for picking, result_package, product, quantity in res_groups:
+            package_weights[picking.id][result_package.id] += quantity * product.weight
+
+        return package_weights
+
+    def _compute_weight_uom_name(self):
+        self.weight_uom_name = self.env['product.template']._get_weight_uom_name_from_ir_config_parameter()
+
+    def _compute_volume_uom_name(self):
+        self.volume_uom_name = self.env['product.template']._get_volume_uom_name_from_ir_config_parameter()
 
     @api.depends('move_ids.date_deadline', 'move_ids.state', 'move_type')
     def _compute_date_deadline(self):
@@ -452,8 +529,7 @@ class StockPicking(models.Model):
             picking.has_scrap_move = picking._origin in result
 
     def _compute_packages_count(self):
-        done_pickings = self.filtered(lambda picking: picking.state == 'done')
-        other_pickings = self - done_pickings
+        done_pickings, other_pickings = self.partitioned(lambda picking: picking.state == 'done')
 
         packages_by_pick = defaultdict(int)
         # Cannot _read_group() as picking_ids isn't stored, nor grouped() because multiple pickings per package
@@ -552,6 +628,16 @@ class StockPicking(models.Model):
     def _compute_show_next_pickings(self):
         self.show_next_pickings = len(self._get_next_transfers()) != 0
 
+    @api.depends('state')
+    def _compute_validate_button_style(self):
+        for picking in self:
+            if picking.state in ('done', 'cancel'):
+                picking.validate_button_style = 'invisible'
+            elif picking.state in ('waiting', 'assigned'):
+                picking.validate_button_style = 'primary'
+            else:
+                picking.validate_button_style = 'secondary'
+
     def _search_products_availability_state(self, operator, value):
         if operator != 'in':
             return NotImplemented
@@ -599,12 +685,13 @@ class StockPicking(models.Model):
                 return True
 
     @api.model
-    def get_empty_list_help(self, help_message):
-        return self.env['ir.ui.view']._render_template(
-            'stock.help_message_template', {
-                'picking_type_code': self.env.context.get('restricted_picking_type_code') or self.picking_type_code,
-            }
-        )
+    def get_help_data(self, domain):
+        # used by the help view (see `stock_picking_view_help`)
+        context = self.env.context
+        picking_type_code = context.get('restricted_picking_type_code')
+        if not picking_type_code and isinstance(context.get('default_picking_type_id'), int):
+            picking_type_code = self.env['stock.picking.type'].browse(context['default_picking_type_id']).exists().code
+        return {'picking_type_code': picking_type_code}
 
     @api.model
     def _search_delay_alert_date(self, operator, value):
@@ -670,6 +757,7 @@ class StockPicking(models.Model):
             raise UserError(_("Changing the operation type of this record is forbidden at this point."))
 
         old_batches = self.batch_id
+        moves_to_sync_final_location = self.env['stock.move']
         if vals.get('picking_type_id'):
             picking_type = self.env['stock.picking.type'].browse(vals.get('picking_type_id'))
             for picking in self:
@@ -677,6 +765,15 @@ class StockPicking(models.Model):
                     picking.name = picking_type.sequence_id.next_by_id()
                     vals['location_id'] = picking_type.default_location_src_id.id
                     vals['location_dest_id'] = picking_type.default_location_dest_id.id
+                    # The final location of moves in an internal picking must be updated
+                    # to the new warehouse to reflect in the forecast.
+                    if picking.picking_type_id.code == picking_type.code:
+                        moves_to_sync_final_location |= picking.move_ids.filtered(
+                            lambda m: m.state not in ('done', 'cancel')
+                            and m.location_dest_usage != 'inventory'
+                            and m.forecasted_location_id
+                            and m.forecasted_location_id.usage == 'internal'
+                        )
         res = super().write(vals)
 
         if vals.get('batch_id'):
@@ -697,10 +794,10 @@ class StockPicking(models.Model):
             after_vals['location_id'] = vals['location_id']
         if vals.get('location_dest_id'):
             after_vals['location_dest_id'] = vals['location_dest_id']
-        if 'partner_id' in vals:
-            after_vals['partner_id'] = vals['partner_id']
         if after_vals:
             self.move_ids.filtered(lambda move: move.location_dest_usage != 'inventory').write(after_vals)
+        if moves_to_sync_final_location:
+            moves_to_sync_final_location.forecasted_location_id = picking_type.warehouse_id.lot_stock_id
         if vals.get('move_ids'):
             self._autoconfirm_picking()
 
@@ -764,7 +861,7 @@ class StockPicking(models.Model):
         # run scheduler for moves forecasted to not have enough in stock
         self.move_ids.filtered(lambda move: move.state not in ('draft', 'cancel', 'done'))._trigger_scheduler()
 
-        if self.env.user.has_group('stock.group_stock_picking_batch'):
+        if self._is_batch_feature_enabled():
             for picking in self:
                 picking._find_auto_batch()
         return True
@@ -862,6 +959,7 @@ class StockPicking(models.Model):
                 'show_lots_text': self.show_lots_text,
                 'picking_code': self.picking_type_code,
                 'create': self.state not in ('done', 'cancel'),
+                'hide_put_in_pack': all(move.state in ('done', 'cancel') for move in self.move_ids),
             }
         }
 
@@ -899,8 +997,11 @@ class StockPicking(models.Model):
         # |              ↓                                | return_line.move_id              ↓
         # |       return pick(Add as dest)          return toLink                    return ship(Add as orig)
         # +--------------------------------------------------------------------------------------------------------+
+        location_id = self.location_id or move_id.location_dest_id
         origin_move = move_id.origin_returned_move_id or move_id
-        move_orig_to_link = origin_move.move_dest_ids.returned_move_ids
+        # Only keep the returns that deliver back where this return picks from, so that the
+        # chain never sources the new move from an unrelated location
+        move_orig_to_link = origin_move.move_dest_ids.returned_move_ids.filtered(lambda m: m.location_dest_id._child_of(location_id))
         if not move_id.origin_returned_move_id:
             # link to original move
             move_orig_to_link |= origin_move
@@ -925,7 +1026,7 @@ class StockPicking(models.Model):
             'picking_id': self.id,
             'state': 'draft',
             'date': fields.Datetime.now(),
-            'location_id': self.location_id.id or move_id.location_dest_id.id,
+            'location_id': location_id.id,
             'location_dest_id': self.location_dest_id.id or move_id.location_id.id,
             'forecasted_location_id': False,
             'picking_type_id': self.picking_type_id.id,
@@ -959,7 +1060,6 @@ class StockPicking(models.Model):
 
     def _create_return(self):
         self.ensure_one()
-        self.move_ids.move_dest_ids.filtered(lambda m: m.state not in ('done', 'cancel'))._do_unreserve()
         new_picking = self.copy(self._prepare_return_picking_default_values())
 
         new_picking.message_post_with_source(
@@ -995,7 +1095,10 @@ class StockPicking(models.Model):
                 picking.move_ids.write({'restrict_partner_id': picking.owner_id.id})
                 picking.move_line_ids.write({'owner_id': picking.owner_id.id})
         todo_moves._action_done(cancel_backorder=self.env.context.get('cancel_backorder'))
-        self.write({'date_done': fields.Datetime.now(), 'priority': '0'})
+        # Reuse the done date of the moves: a later now() would shift them when
+        # date_done is propagated to them
+        done_dates = self.move_ids.filtered(lambda m: m.state == 'done').mapped('date')
+        self.write({'date_done': max(done_dates, default=None) or fields.Datetime.now(), 'priority': '0'})
 
         # notify followers when no backorder was created but quantities are incomplete
         if self.env.context.get('cancel_backorder'):
@@ -1062,7 +1165,7 @@ class StockPicking(models.Model):
 
     def _is_single_transfer(self):
         # Overriden for batches.
-        if self.env.user.has_group('stock.group_stock_picking_batch'):
+        if self._is_batch_feature_enabled():
             return len(self) == 1 or len(self.batch_id) == 1
         return len(self) == 1
 
@@ -1210,7 +1313,7 @@ class StockPicking(models.Model):
                 to_assign_ids.update(picking.backorder_ids.ids)
 
             # If batch setting is enabled, auto-batch done pickings' backorders.
-            if self.env.user.has_group('stock.group_stock_picking_batch'):
+            if self._is_batch_feature_enabled():
                 # To avoid inconsistencies, all incorrect pickings must be removed before assigning backorder pickings
                 assignable_pickings = self.env['stock.picking'].browse(to_assign_ids)
                 for picking in assignable_pickings:
@@ -1218,34 +1321,12 @@ class StockPicking(models.Model):
                 assignable_pickings.move_line_ids.with_context(skip_auto_waveable=True)._auto_wave()
 
         report_actions = self._get_autoprint_report_actions()
-        another_action = False
-        pickings_show_report = self.filtered(lambda p: p.picking_type_id.auto_show_allocation_report)
-        moves = pickings_show_report.move_ids.filtered(lambda m: m.product_id.is_storable and m.state != 'cancel' and m.quantity and not m.move_dest_ids)
-        if moves:
-            # don't show reception report if all already assigned/nothing to assign
-            wh_location_ids = self.env['stock.location']._search([
-                ('id', 'child_of', pickings_show_report.picking_type_id.warehouse_id.view_location_id.ids),
-                ('usage', '!=', 'supplier'),
-            ])
-            if self.env['stock.move'].search_count([
-                    ('state', 'in', ['confirmed', 'partially_available', 'waiting', 'assigned']),
-                    ('product_qty', '>', 0),
-                    ('location_id', 'in', wh_location_ids),
-                    ('move_orig_ids', '=', False),
-                    ('picking_id', 'not in', pickings_show_report.ids),
-                    ('product_id', 'in', moves.product_id.ids)], limit=1):
-                action = pickings_show_report.action_view_allocation_report()
-                action['context'] = {'default_picking_ids': pickings_show_report.ids}
-                if not report_actions:
-                    return action
-                another_action = action
         if report_actions:
             return {
                 'type': 'ir.actions.client',
                 'tag': 'do_multi_print',
                 'params': {
                     'reports': report_actions,
-                    'anotherAction': another_action,
                 }
             }
         return True
@@ -1390,6 +1471,11 @@ class StockPicking(models.Model):
         self.ensure_one()
         return self.move_ids.filtered(lambda x: x.state not in ('done', 'cancel'))
 
+    def _get_open_backorders(self):
+        # Explicit order without scheduled_date: ordering on it would flush its recompute
+        # while the moves are still being moved to the backorder, storing a wrong date.
+        return self.env['stock.picking'].search([('state', 'not in', ('done', 'cancel')), ('backorder_id', 'in', self.ids)], order="priority desc, id desc")
+
     def _create_backorder_picking(self):
         self.ensure_one()
         return self.copy({
@@ -1407,6 +1493,7 @@ class StockPicking(models.Model):
         backorders = self.env['stock.picking']
         bo_to_assign = self.env['stock.picking']
         pickings_to_detach = self.env['stock.picking'].browse(self.env.context.get('pickings_to_detach'))
+        existing_backorders = self._get_open_backorders().grouped('backorder_id')
         for picking in self:
             # Avoid inconsistencies in states of the same batch when validating a single picking in a batch.
             if picking.batch_id and picking.state != 'done' and any(p not in self for p in picking.batch_id.picking_ids - pickings_to_detach):
@@ -1417,16 +1504,18 @@ class StockPicking(models.Model):
                 moves_to_backorder = picking._get_moves_to_backorder()
             moves_to_backorder._recompute_state()
             if moves_to_backorder:
-                backorder_picking = picking._create_backorder_picking()
+                backorder_picking = existing_backorders.get(picking)
+                if not backorder_picking:
+                    backorder_picking = picking._create_backorder_picking()
+                    backorder_picking.user_id = False
+                    picking.message_post(
+                        body=self.env._('The backorder %(backorder_picking_link)s has been created.',
+                        backorder_picking_link=backorder_picking._get_html_link()),
+                        subtype_xmlid='stock.mt_picking_state',
+                    )
                 moves_to_backorder.write({'picking_id': backorder_picking.id, 'picked': False})
                 moves_to_backorder.mapped('move_line_ids').write({'picking_id': backorder_picking.id})
                 backorders |= backorder_picking
-                backorder_picking.user_id = False
-                picking.message_post(
-                    body=self.env._('The backorder %(backorder_picking_link)s has been created.',
-                    backorder_picking_link=backorder_picking._get_html_link()),
-                    subtype_xmlid='stock.mt_picking_state',
-                )
                 if backorder_picking.picking_type_id.reservation_method == 'at_confirm':
                     bo_to_assign |= backorder_picking
                 elif from_manual_backorder:
@@ -1438,6 +1527,30 @@ class StockPicking(models.Model):
         if bo_to_assign:
             bo_to_assign.action_assign()
         return backorders
+
+    def _get_aggregated_backorder_lines(self):
+        self.ensure_one()
+        if self.picking_type_code != 'outgoing':
+            return []
+        move_ids = self.move_ids._rollup_move_origs()
+        all_moves = self.env['stock.move'].browse(move_ids)
+        pickings = self | all_moves.picking_id
+        all_backorders = pickings.backorder_ids | pickings.backorder_id
+        pending_backorders = all_backorders.filtered(lambda p: p.state not in ('done', 'cancel'))
+        aggregated_backorders = {}
+        for move in pending_backorders.move_ids.filtered('product_uom_qty'):
+            description = move._get_report_description_picking()
+            key = (move.product_id, description, move.uom_id)
+            if key not in aggregated_backorders:
+                aggregated_backorders[key] = {
+                    'product_id': move.product_id,
+                    'description': description,
+                    'qty_ordered': move.product_uom_qty,
+                    'uom_id': move.uom_id,
+                }
+            else:
+                aggregated_backorders[key]['qty_ordered'] += move.product_uom_qty
+        return list(aggregated_backorders.values())
 
     def _log_activity_get_documents(self, orig_obj_changes, stream_field, stream, groupby_method=False):
         """ Generic method to log activity. To use with
@@ -1597,8 +1710,6 @@ class StockPicking(models.Model):
 
     def action_put_in_pack(self, *, package_id=False, package_type_id=False, package_name=False):
         self.ensure_one()
-        if self.env.context.get('sml_specific_default'):
-            self = self.with_context(clean_context(self.env.context))
         if self.state not in ('done', 'cancel'):
             return self.move_line_ids.action_put_in_pack(package_id=package_id, package_type_id=package_type_id, package_name=package_name)
 
@@ -1611,13 +1722,6 @@ class StockPicking(models.Model):
         context = dict(self.env.context)
         context.update(literal_eval(action['context']))
         action['context'] = context
-
-        action['help'] = self.env['ir.ui.view']._render_template(
-            'stock.help_message_template', {
-                'picking_type_code': context.get('restricted_picking_type_code') or self.picking_type_code,
-            }
-        )
-
         return action
 
     @api.model
@@ -1909,18 +2013,18 @@ class StockPicking(models.Model):
 
         pickings_print_product_label = self.filtered(lambda p: p.picking_type_id.auto_print_product_labels)
         pickings_by_print_formats = pickings_print_product_label.grouped(lambda p: p.picking_type_id.product_label_format)
-        for print_format in pickings_print_product_label.picking_type_id.mapped("product_label_format"):
-            pickings = pickings_by_print_formats.get(print_format)
+        for product_label_format in pickings_print_product_label.picking_type_id.mapped("product_label_format"):
+            pickings = pickings_by_print_formats.get(product_label_format)
+            label_options = self.env['stock.picking.type']._get_product_label_format_options(product_label_format)
             wizard = self.env['product.label.layout'].create({
                 'product_ids': pickings.move_ids.product_id.ids,
                 'move_ids': pickings.move_ids.ids,
                 'move_quantity': 'move',
-                'print_format': pickings.picking_type_id.product_label_format,
+                **label_options,
             })
             action = wizard.process()
             if action:
-                clean_action(action, self.env)
-                report_actions.append(action)
+                report_actions.append(clean_action(action, self.env))
         if self.env.user.has_group('stock.group_production_lot'):
             pickings_print_lot_label = self.filtered(lambda p: p.picking_type_id.auto_print_lot_labels and p.move_line_ids.lot_id)
             pickings_by_print_formats = pickings_print_lot_label.grouped(lambda p: p.picking_type_id.lot_label_format)
@@ -2055,11 +2159,20 @@ class StockPicking(models.Model):
             description_items.append(self.location_dest_id.display_name)
         return ', '.join(description_items)
 
+    @api.model
+    def _is_batch_feature_enabled(self):
+        """ Whether the batch/wave feature is enabled. Transfers can be created
+        or reserved on behalf of users who never get the setting's group (e.g.
+        portal or public users confirming an order), so don't only rely on the
+        current user. """
+        return self.env.user.has_group('stock.group_stock_picking_batch') or\
+            self.env['res.groups']._is_feature_enabled('stock.group_stock_picking_batch')
+
     def _find_auto_batch(self):
         self.ensure_one()
-        # Check if auto_batch is enabled for this picking.
-        if not self.picking_type_id.auto_batch or\
-           not self.picking_type_id._is_auto_batch_grouped() or\
+        # Check if batch creation is manual for this picking.
+        if self.picking_type_id.batch_creation_type == 'manual' or\
+           not self.picking_type_id._is_auto_batch_grouped() or self.picking_type_id._is_auto_wave_grouped() or\
            self.batch_id or not self.move_ids or\
            not self._is_auto_batchable():
             return False
@@ -2071,32 +2184,26 @@ class StockPicking(models.Model):
                 batch.picking_ids |= self
                 return batch
 
-        # If no batch were found, try to find a compatible picking and put them both in a new batch.
-        possible_pickings = self.env['stock.picking'].search(self._get_possible_pickings_domain())
+        # Create a batch with the current picking and the compatible ones if any
         new_batch_data = {
             'picking_ids': [Command.link(self.id)],
             'company_id': self.company_id.id if self.company_id else False,
             'picking_type_id': self.picking_type_id.id,
-            'description': self._get_auto_batch_description()
+            'description': self._get_auto_batch_description(),
+            'user_id': self.user_id.id,
         }
-        for picking in possible_pickings:
-            if self._is_auto_batchable(picking):
-                # Add the picking to the new batch
-                new_batch_data['picking_ids'].append(Command.link(picking.id))
-                new_batch = self.env['stock.picking.batch'].sudo().create(new_batch_data)
-                if picking.picking_type_id.batch_auto_confirm:
-                    new_batch.action_confirm()
-                return new_batch
-
-        # If nothing was found after those two steps, then create a batch with the current picking alone
-        new_batch_data['user_id'] = self.user_id.id
         new_batch = self.env['stock.picking.batch'].sudo().create(new_batch_data)
+        possible_pickings = self.env['stock.picking'].search(self._get_possible_pickings_domain())
+        for picking in possible_pickings:
+            # Add the compatible pickings to the new batch as long as it respects the batch limits
+            if self._is_auto_batchable(picking) and new_batch._is_picking_auto_mergeable(picking):
+                new_batch.picking_ids |= picking
         if self.picking_type_id.batch_auto_confirm:
             new_batch.action_confirm()
         return new_batch
 
     def _is_auto_batchable(self, picking=None):
-        """ Verifies if a picking can be put in a batch with another picking without violating auto_batch constrains.
+        """ Verifies if a picking can be put in a batch with another picking without violating automatic batch constrains.
         """
         if self.state != 'assigned':
             return False
@@ -2105,4 +2212,4 @@ class StockPicking(models.Model):
             moves_count = len(set(self.move_ids.ids + picking.move_ids.ids))
             if moves_count > self.picking_type_id.batch_max_lines:
                 return False
-        return not self.picking_type_id.batch_max_pickings or self.picking_type_id.batch_max_pickings > 1
+        return True

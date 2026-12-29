@@ -4,7 +4,7 @@ from odoo import _, api, fields, models, SUPERUSER_ID, tools
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import SQL
 from odoo.tools.image import image_data_uri
-from odoo.tools.bank_account_number import format_account_number, validate_iban, validate_clabe
+from odoo.release import documentation_url
 
 
 class ResPartnerBank(models.Model):
@@ -22,8 +22,8 @@ class ResPartnerBank(models.Model):
     )
     partner_supplier_rank = fields.Integer(related='partner_id.supplier_rank')
     partner_customer_rank = fields.Integer(related='partner_id.customer_rank')
+    company_qr_code = fields.Boolean(compute='_compute_company_qr_code')
     related_moves = fields.One2many('account.move', inverse_name='partner_bank_id')
-    account_type = fields.Selection(selection_add=[('iban', 'IBAN'), ('clabe', 'CLABE')])
 
     # Add tracking to the base fields
     bank_bic = fields.Char(tracking=True)
@@ -41,19 +41,6 @@ class ResPartnerBank(models.Model):
     )
     lock_trust_fields = fields.Boolean(compute='_compute_lock_trust_fields')
     duplicate_bank_partner_ids = fields.Many2many('res.partner', compute="_compute_duplicate_bank_partner_ids")
-
-    @api.model
-    def retrieve_account_type(self, account_number):
-        for validator, account_type in (
-            (validate_iban, 'iban'),
-            (validate_clabe, 'clabe'),
-        ):
-            try:
-                validator(self.env, account_number)
-                return account_type
-            except ValidationError:
-                pass
-        return super().retrieve_account_type(account_number)
 
     @api.constrains('journal_id')
     def _check_journal_id(self):
@@ -101,7 +88,7 @@ class ResPartnerBank(models.Model):
             'action_text': self.env._("Learn more"),
             'action': {
                 'type': 'ir.actions.act_url',
-                'url': 'https://www.odoo.com/documentation/latest/applications/finance/accounting/payables/pay/trusted_accounts.html',
+                'url': f'{documentation_url}/applications/finance/accounting/payables/pay/trusted_accounts.html',
                 'target': 'new',
             },
         }
@@ -152,6 +139,17 @@ class ResPartnerBank(models.Model):
         for account in self:
             account.has_phishing_warnings = bool(account.phishing_warnings)
 
+    @api.depends('partner_id')
+    def _compute_company_qr_code(self):
+        # Whether the bank account is held by a company that has enabled the QR codes on its invoices.
+        qr_code_by_partner = dict(self.env['res.company']._read_group(
+            domain=[('partner_id', 'in', self.partner_id.ids)],
+            groupby=['partner_id'],
+            aggregates=['display_qr_code:bool_or'],
+        ))
+        for bank in self:
+            bank.company_qr_code = qr_code_by_partner.get(bank.partner_id, False)
+
     def _get_money_transfer_services(self):
         return {
             '967': 'Wise',
@@ -167,11 +165,29 @@ class ResPartnerBank(models.Model):
 
     @api.depends('allow_out_payment')
     def _compute_lock_trust_fields(self):
+        """Lock the trusted fields only once the trust is actually saved.
+
+        ``lock_trust_fields`` drives the ``readonly`` attribute of the protected
+        fields in the form view. A field is considered locked only when both the
+        current record and its origin (database) version are trusted: when trusting
+        an account that is untrusted in the database, the fields stay editable until
+        the trust is saved, so that a value rejected on save can still be corrected.
+
+        Untrusting and re-trusting without saving locks the fields again, as the
+        record is still trusted in the database: edits made in between are kept
+        (``force_save``) and rejected by ``write()``.
+        """
         for bank in self:
-            if not bank._origin or not bank.allow_out_payment:
-                bank.lock_trust_fields = False
-            elif bank._origin and bank.allow_out_payment:
-                bank.lock_trust_fields = True
+            bank.lock_trust_fields = bank.allow_out_payment and bank._origin.allow_out_payment
+
+    @api.model
+    def _get_lock_trust_fields(self):
+        """Return the names of the fields that should be protected once the account is trusted.
+
+        Override in localizations to add the fields that route payments (e.g. EMV QR
+        settings) to the protected set.
+        """
+        return {'account_number', 'sanitized_account_number', 'partner_id', 'account_type'}
 
     def _build_qr_code_vals(self, amount, free_communication, structured_communication, currency, debtor_partner, qr_method=None, silent_errors=True):
         """ Returns the QR-code vals needed to generate the QR-code report link to pay this account with the given parameters,
@@ -337,9 +353,6 @@ class ResPartnerBank(models.Model):
             vals['allow_out_payment'] = False
 
         for vals in vals_list:
-            if vals.get('account_number'):
-                vals['account_number'] = format_account_number(self.env, vals['account_number'])
-
             if (partner_id := vals.get('partner_id')) and (account_number := vals.get('account_number')):
                 archived_res_partner_bank = self.env['res.partner.bank'].search([('active', '=', False), ('partner_id', '=', partner_id), ('account_number', '=', account_number)])
                 if archived_res_partner_bank:
@@ -358,9 +371,6 @@ class ResPartnerBank(models.Model):
 
     def write(self, vals):
         # EXTENDS base res.partner.bank
-        if vals.get('account_number'):
-            vals['account_number'] = format_account_number(self.env, vals['account_number'])
-
         # track and log changes on partner_id
         track_fnames = [fname for fname in self._track_get_fields() if fname in vals]
         if track_fnames:
@@ -381,7 +391,7 @@ class ResPartnerBank(models.Model):
             # If we were on a trusted account, we only allow changes if the account is moving to untrusted.
             should_allow_changes = self.env.su or ('allow_out_payment' in vals and vals['allow_out_payment'] is False)
 
-        lock_fields = {'account_number', 'sanitized_account_number', 'partner_id', 'account_type'}
+        lock_fields = self._get_lock_trust_fields()
         if not should_allow_changes and any(
             account[fname] != account._fields[fname].convert_to_record(
                 account._fields[fname].convert_to_cache(vals[fname], account),
@@ -390,7 +400,7 @@ class ResPartnerBank(models.Model):
             for fname in lock_fields & set(vals)
             for account in trusted_accounts
         ):
-            raise UserError(_("You cannot modify the account number or partner of an account that has been trusted."))
+            raise UserError(_("You cannot modify the account number, partner or payment settings of an account that has been trusted."))
 
         if 'allow_out_payment' in vals and any(not bank._user_can_trust() for bank in self):
             raise UserError(_("You do not have the rights to trust or un-trust accounts."))

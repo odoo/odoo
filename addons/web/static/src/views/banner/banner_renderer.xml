@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="web.BannerRenderer">
+        <div class="o_view_banner" t-att-class="{ o_banner_scroll: this.ui.isSmall() }" t-ref="this.rootRef">
+            <t t-call="{{ this.bannerTemplate }}" t-call-context="this.renderingContext"/>
+        </div>
+    </t>
+
+</templates>

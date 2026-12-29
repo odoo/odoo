@@ -39,6 +39,8 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
         cls.stlg_tax = ChartTemplate.ref(f'account.{company_id}_tax_luxury_sales')
         cls.zero_tax = ChartTemplate.ref(f'account.{company_id}_tax_ST0')
         cls.pemungut_ppn_tax = ChartTemplate.ref(f'account.{company_id}_tax_pemungut_ppn')
+        cls.exempt_tax = ChartTemplate.ref(f'account.{company_id}_tax_ST2')
+        cls.pemungut_fp = ChartTemplate.ref(f'account.{company_id}_l10n_id_pemungut_ppn')
 
         path = "l10n_id_efaktur_coretax/tests/results/sample.xml"
         with tools.file_open(path, mode='rb') as test_file:
@@ -67,7 +69,7 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
             'invoice_date': '2019-05-01',
             'date': '2019-05-01',
             'invoice_line_ids': [
-                (0, 0, {'price_unit': 100000, 'quantity': 1})
+                (0, 0, {'price_unit': 100000, 'quantity': 1, 'tax_ids': self.tax_sale_a.ids})
             ],
             'l10n_id_kode_transaksi': '07',
         })
@@ -85,6 +87,46 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
         self.assertEqual(out_invoice.l10n_id_coretax_facility_info_08, "TD.01108")
         out_invoice.l10n_id_coretax_facility_info_08 = "TD.01102"
         self.assertEqual(out_invoice.l10n_id_coretax_add_info_08, "TD.00502")
+
+    def test_kode_transaksi(self):
+        """ Test the computation of the transaction code on a draft invoice """
+        foreign_partner = self.env['res.partner'].create({
+            'name': "Foreign Partner",
+            'country_id': self.env.ref('base.us').id,
+            'l10n_id_buyer_document_type': 'Passport',
+        })
+        self.partner_a.l10n_id_kode_transaksi = False
+        self.partner_b.l10n_id_kode_transaksi = '10'
+
+        invoice = self._create_invoice_one_line(price_unit=100, tax_ids=self.non_luxury_tax)
+        self.assertEqual(invoice.l10n_id_kode_transaksi, '04')
+
+        for tax, partner, fiscal_position, expected_code in (
+            (self.zero_tax, self.partner_a, False, '07'),
+            (self.exempt_tax, self.partner_a, False, '08'),
+            (self.non_luxury_tax, self.partner_a, self.pemungut_fp, '02'),
+            (self.pemungut_ppn_tax, self.partner_a, False, '02'),
+            (self.non_luxury_tax, foreign_partner, False, '06'),
+            (self.luxury_tax, self.partner_a, False, '01'),
+            (self.non_luxury_tax, self.partner_a, False, '04'),
+            (self.non_luxury_tax, self.partner_b, self.pemungut_fp, '10'),
+            (self.zero_tax, self.partner_b, False, '07'),
+        ):
+            with self.subTest(expected_code=expected_code):
+                invoice.l10n_id_kode_transaksi = False
+                invoice.partner_id = partner
+                invoice.fiscal_position_id = fiscal_position
+                invoice.invoice_line_ids.tax_ids = tax
+                self.assertEqual(invoice.l10n_id_kode_transaksi, expected_code)
+
+        # A code that is already set is kept when a tax is added
+        invoice.l10n_id_kode_transaksi = '05'
+        invoice.invoice_line_ids.tax_ids += self.zero_tax
+        self.assertEqual(invoice.l10n_id_kode_transaksi, '05')
+
+        # Without taxes, e-Faktur is not available and the code is cleared
+        invoice.invoice_line_ids.tax_ids = False
+        self.assertFalse(invoice.l10n_id_kode_transaksi)
 
     # ==================================================
     # Test conditions that dont allow efaktur generation
@@ -112,7 +154,7 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
             'invoice_date': '2019-05-01',
             'date': '2019-05-01',
             'invoice_line_ids': [
-                (0, 0, {'price_unit': 100000, 'quantity': 1})
+                (0, 0, {'price_unit': 100000, 'quantity': 1, 'tax_ids': self.tax_sale_a.ids})
             ],
         })
         vendor_bill.action_post()
@@ -127,7 +169,7 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
             'invoice_date': '2019-05-01',
             'date': '2019-05-01',
             'invoice_line_ids': [
-                (0, 0, {'price_unit': 100000, 'quantity': 1})
+                (0, 0, {'name': 'line1', 'price_unit': 100000, 'quantity': 1, 'tax_ids': self.tax_sale_a.ids})
             ],
         })
 
@@ -268,7 +310,7 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
             'invoice_date': '2019-05-01',
             'date': '2019-05-01',
             'invoice_line_ids': [
-                (0, 0, {'price_unit': 100000, 'quantity': 1})
+                (0, 0, {'price_unit': 100000, 'quantity': 1, 'tax_ids': self.tax_sale_a.ids})
             ],
         })
         out_invoice.action_post()
@@ -293,7 +335,7 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
             'invoice_date': '2019-05-01',
             'date': '2019-05-01',
             'invoice_line_ids': [
-                (0, 0, {'price_unit': 100000, 'quantity': 1})
+                (0, 0, {'price_unit': 100000, 'quantity': 1, 'tax_ids': self.tax_sale_a.ids})
             ],
             'l10n_id_kode_transaksi': '07',
         })
@@ -309,7 +351,7 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
             'invoice_date': '2019-05-01',
             'date': '2019-05-01',
             'invoice_line_ids': [
-                (0, 0, {'price_unit': 100000, 'quantity': 1})
+                (0, 0, {'price_unit': 100000, 'quantity': 1, 'tax_ids': self.tax_sale_a.ids})
             ],
             'l10n_id_kode_transaksi': '08',
         })
@@ -340,7 +382,7 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
             'invoice_date': '2019-05-01',
             'date': '2019-05-01',
             'invoice_line_ids': [
-                (0, 0, {'product_id': self.product_a.id, 'price_unit': 100000, 'quantity': 1})
+                (0, 0, {'product_id': self.product_a.id, 'price_unit': 100000, 'quantity': 1, 'tax_ids': self.tax_sale_a.ids})
             ],
             'l10n_id_kode_transaksi': '04',
         })
@@ -379,7 +421,7 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
             'invoice_date': '2019-05-01',
             'date': '2019-05-01',
             'invoice_line_ids': [
-                (0, 0, {'product_id': self.product_a.id, 'price_unit': 100000, 'quantity': 1})
+                (0, 0, {'product_id': self.product_a.id, 'price_unit': 100000, 'quantity': 1, 'tax_ids': self.tax_sale_a.ids})
             ],
             'l10n_id_kode_transaksi': '04',
         })
@@ -392,7 +434,7 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
         self.assertXmlTreeEqual(result_tree, expected_tree)
 
     def test_efaktur_xml_buyer_document_number_when_tin(self):
-        """When BuyerDocument is TIN, BuyerDocumentNumber must come from l10n_id_buyer_document_number."""
+        """When BuyerDocument is TIN, BuyerDocumentNumber must be empty even if l10n_id_buyer_document_number is set."""
         self.partner_a.write({
             'l10n_id_buyer_document_type': 'TIN',
             'l10n_id_buyer_document_number': 'TIN-DOC-999',
@@ -403,7 +445,7 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
             'invoice_date': '2019-05-01',
             'date': '2019-05-01',
             'invoice_line_ids': [
-                Command.create({'product_id': self.product_a.id, 'price_unit': 100000, 'quantity': 1})
+                Command.create({'product_id': self.product_a.id, 'price_unit': 100000, 'quantity': 1, 'tax_ids': self.tax_sale_a.ids})
             ],
             'l10n_id_kode_transaksi': '04',
         })
@@ -415,7 +457,7 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
             etree.fromstring(self.sample_xml),
             '''
             <xpath expr="//BuyerDocumentNumber" position="replace">
-                <BuyerDocumentNumber>TIN-DOC-999</BuyerDocumentNumber>
+                <BuyerDocumentNumber/>
             </xpath>
             '''
         )
@@ -532,7 +574,7 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
             'invoice_date': '2019-05-01',
             'date': '2019-05-01',
             'invoice_line_ids': [
-                (0, 0, {'product_id': self.product_a.id, 'price_unit': 100000, 'quantity': 1})
+                (0, 0, {'product_id': self.product_a.id, 'price_unit': 100000, 'quantity': 1, 'tax_ids': self.tax_sale_a.ids})
             ],
             'l10n_id_kode_transaksi': '04',
         })
@@ -543,7 +585,7 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
             'invoice_date': '2019-05-01',
             'date': '2019-05-01',
             'invoice_line_ids': [
-                (0, 0, {'product_id': self.product_a.id, 'price_unit': 100000, 'quantity': 1})
+                (0, 0, {'product_id': self.product_a.id, 'price_unit': 100000, 'quantity': 1, 'tax_ids': self.tax_sale_a.ids})
             ],
             'l10n_id_kode_transaksi': '04',
         })
@@ -615,9 +657,9 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
             'invoice_date': '2019-05-01',
             'date': '2019-05-01',
             'invoice_line_ids': [
-                (0, 0, {'product_id': self.product_a.id, 'price_unit': 100000, 'quantity': 1}),
+                (0, 0, {'product_id': self.product_a.id, 'price_unit': 100000, 'quantity': 1, 'tax_ids': self.tax_sale_a.ids}),
                 (0, 0, {'name': 'description', 'display_type': 'line_note'}),
-                (0, 0, {'product_id': product_2.id, 'price_unit': 100000, 'quantity': 1})
+                (0, 0, {'product_id': product_2.id, 'price_unit': 100000, 'quantity': 1, 'tax_ids': self.tax_sale_a.ids})
             ],
             'l10n_id_kode_transaksi': '04',
         })
@@ -813,7 +855,7 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
             'invoice_date': '2019-05-01',
             'date': '2019-05-01',
             'invoice_line_ids': [
-                (0, 0, {'product_id': self.product_a.id, 'price_unit': 100000, 'quantity': 1})
+                (0, 0, {'product_id': self.product_a.id, 'price_unit': 100000, 'quantity': 1, 'tax_ids': self.tax_sale_a.ids})
             ],
             'l10n_id_kode_transaksi': '04',
         })
@@ -1160,7 +1202,7 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
             'invoice_date': '2019-05-01',
             'date': '2019-05-01',
             'invoice_line_ids': [
-                (0, 0, {'product_id': self.product_a.id, 'price_unit': 100000, 'quantity': 1}),
+                (0, 0, {'product_id': self.product_a.id, 'price_unit': 100000, 'quantity': 1, "tax_ids": self.tax_sale_a.ids}),
                 (0, 0, {'product_id': product_2.id, 'price_unit': 100000, 'quantity': 1, 'tax_ids': [new_tax.id]})
             ],
             'l10n_id_kode_transaksi': '04',

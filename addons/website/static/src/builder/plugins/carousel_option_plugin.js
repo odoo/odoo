@@ -1,24 +1,20 @@
 import { usePlugin } from "@odoo/owl";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { BootstrapInstance } from "@web/core/utils/bootstrap_plugin";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { CarouselItemHeaderMiddleButtons } from "./carousel_item_header_buttons";
-import { renderToElement } from "@web/core/utils/render";
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { selectElements } from "@html_editor/utils/dom_traversal";
-
-/**
- * @typedef { Object } CarouselOptionShared
- * @property { CarouselOptionPlugin['addSlide'] } addSlide
- * @property { CarouselOptionPlugin['removeSlide'] } removeSlide
- * @property { CarouselOptionPlugin['slideCarousel'] } slideCarousel
- */
 
 const carouselWrapperSelector =
     ".s_carousel_wrapper, .s_carousel_intro_wrapper, .s_carousel_cards_wrapper, .s_quotes_carousel_wrapper";
 const carouselControlsSelector =
     ".carousel-control-prev, .carousel-control-next, .carousel-indicators, .o_carousel_pause";
+// Image galleries dropped before 18.0 have navigation arrows among their
+// indicators, which must never be the active indicator.
+const carouselIndicatorsSelector =
+    ".carousel-indicators > :not(.o_indicators_left, .o_indicators_right)";
 
 const carouselItemOptionSelector =
     ".s_carousel .carousel-item, .s_quotes_carousel .carousel-item, .s_carousel_intro .carousel-item, .s_carousel_cards .carousel-item";
@@ -26,7 +22,7 @@ const carouselItemOptionSelector =
 export class CarouselOptionPlugin extends Plugin {
     static id = "carouselOption";
     static dependencies = ["clone", "builderOptions", "builderActions"];
-    static shared = ["addSlide", "removeSlide", "slideCarousel"];
+    static shared = shared(["addSlide", "removeSlide", "slideCarousel"]);
 
     /** @type {import("plugins").WebsiteResources} */
     resources = {
@@ -81,13 +77,7 @@ export class CarouselOptionPlugin extends Plugin {
                 itemEl.classList.remove("next", "prev", "left", "right");
                 itemEl.classList.toggle("active", i === 0);
             });
-            carouselEl.querySelectorAll(".carousel-indicators > *").forEach((indicatorEl, i) => {
-                indicatorEl.classList.toggle("active", i === 0);
-                indicatorEl.setAttribute("aria-selected", "false");
-                if (i === 0) {
-                    indicatorEl.setAttribute("aria-selected", "true");
-                }
-            });
+            updateCarouselIndicators(carouselEl, 0);
         }
     }
 
@@ -214,12 +204,7 @@ export class CarouselOptionPlugin extends Plugin {
                     const itemEls = editingElement.querySelectorAll(".carousel-item");
                     const activeItemEl = editingElement.querySelector(".carousel-item.active");
                     const activeIndex = [...itemEls].indexOf(activeItemEl);
-                    const indicatorEls = editingElement.querySelectorAll(
-                        ".carousel-indicators > *"
-                    );
-                    const activeIndicatorEl = [...indicatorEls][activeIndex];
-                    activeIndicatorEl.classList.add("active");
-                    activeIndicatorEl.setAttribute("aria-selected", "true");
+                    updateCarouselIndicators(editingElement, activeIndex);
 
                     // Activate the active item.
                     this.dependencies["builderOptions"].setNextTarget(activeItemEl);
@@ -369,12 +354,15 @@ export function updateIndicatorLabel(indicatorEl, siblingEls) {
  * @param {Number} newPosition the index
  */
 export function updateCarouselIndicators(carouselEl, newPosition) {
+    const activeIndicatorEl = carouselEl.querySelectorAll(carouselIndicatorsSelector)[newPosition];
+    // Also go through the navigation arrows, to fix the ones wrongly saved as
+    // active.
     const indicatorEls = carouselEl.querySelectorAll(".carousel-indicators > *");
-    indicatorEls.forEach((indicatorEl, i) => {
+    indicatorEls.forEach((indicatorEl) => {
         updateIndicatorLabel(indicatorEl, indicatorEls);
-        indicatorEl.classList.toggle("active", i === newPosition);
+        indicatorEl.classList.toggle("active", indicatorEl === activeIndicatorEl);
         indicatorEl.setAttribute("aria-selected", "false");
-        if (i === newPosition) {
+        if (indicatorEl === activeIndicatorEl) {
             indicatorEl.setAttribute("aria-selected", "true");
         }
     });
@@ -429,11 +417,14 @@ export class ToggleControllersAction extends BuilderAction {
 }
 export class ToggleCardImgAction extends BuilderAction {
     static id = "toggleCardImg";
+    static dependencies = ["websiteBridge"];
     apply({ editingElement }) {
         const carouselEl = editingElement.closest(".carousel");
         const cardEls = carouselEl.querySelectorAll(".card");
         for (const cardEl of cardEls) {
-            const imageWrapperEl = renderToElement("website.s_carousel_cards.imageWrapper");
+            const imageWrapperEl = this.dependencies.websiteBridge.renderToElement(
+                "website.s_carousel_cards.imageWrapper"
+            );
             cardEl.insertAdjacentElement("afterbegin", imageWrapperEl);
         }
     }

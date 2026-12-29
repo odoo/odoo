@@ -1,8 +1,8 @@
-import { render, useSubEnv } from "@web/owl2/utils";
+import { useSubEnv } from "@web/owl2/utils";
 import { Component, onWillStart, onWillUpdateProps, t, toRaw, useProps } from "@odoo/owl";
 import { CallbackRecorder, useSetupAction } from "@web/search/action_hook";
 import { SearchModel } from "@web/search/search_model";
-import { useBus, useService } from "@web/core/utils/hooks";
+import { useService } from "@web/core/utils/hooks";
 
 export const SEARCH_KEYS = ["context", "domain", "groupBy", "orderBy"];
 
@@ -35,6 +35,7 @@ export const withSearchProps = {
     activateFavorite: t.boolean().optional(),
     dynamicFilters: t.array(t.object()).optional(),
     hideCustomGroupBy: t.boolean().optional(),
+    hideDateSearchItems: t.boolean().optional(),
     searchMenuTypes: t.array(t.string()).optional(),
     canOrderByCount: t.boolean().optional(),
     defaultGroupBy: t.array(t.string()).optional(),
@@ -71,7 +72,6 @@ export class WithSearch extends Component {
             : null;
         useSubEnv({ searchModel: this.searchModel, searchPanelState });
 
-        useBus(this.searchModel, "update", () => render(this));
         useSetupAction({
             getGlobalState: () => ({
                 searchModel: JSON.stringify(this.searchModel.exportState()),
@@ -94,6 +94,7 @@ export class WithSearch extends Component {
                 delete config.globalState;
             }
             await this.searchModel.load(config);
+            this.searchModel.commit();
         });
 
         onWillUpdateProps(async (nextProps) => {
@@ -104,6 +105,7 @@ export class WithSearch extends Component {
                 }
             }
             await this.searchModel.reload(config);
+            this.searchModel.commit();
         });
     }
 }

@@ -1,8 +1,10 @@
 import { startWebClient } from "@web/start";
 import { SubcontractingPortalWebClient } from "./subcontracting_portal";
 import { registry } from "@web/core/registry";
+import { services } from "@web/core/services";
 
 const servicesToRemove = ["menu"];
+const pluginsToRemove = [];
 
 const servicesRegistry = registry.category("services");
 
@@ -21,6 +23,9 @@ export function removeServices() {
         if (servicesRegistry.contains(service)) {
             servicesRegistry.remove(service);
         }
+    }
+    for (const plugin of pluginsToRemove) {
+        services.delete(plugin);
     }
 }
 

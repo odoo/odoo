@@ -80,9 +80,7 @@ class TestLotValuation(TestStockValuationCommon):
         # Dropship: product goes supplier->customer (not via stock)
         # Net effect: lots have 0 stock, so total_value = 0
         self.assertEqual(self.lot1.total_value, 0)
-        self.assertEqual(self.lot1.standard_price, 5)
         self.assertEqual(self.lot2.total_value, 0)
-        self.assertEqual(self.lot2.standard_price, 5)
         self.assertEqual(self.product.total_value, 0)
 
     def test_real_time_valuation(self):
@@ -378,12 +376,13 @@ class TestLotValuation(TestStockValuationCommon):
         self._make_in_move(self.product, 6, 8, lot_ids=[self.lot2, self.lot3])
         # c2 move
         self._make_in_move(self.product, 9, 6, company=c2, lot_ids=[self.lot1, self.lot2, self.lot3])
-        self.assertEqual(self.lot1.with_company(c1).total_value, 25)
-        self.assertEqual(self.lot2.with_company(c1).total_value, 49)
-        self.assertEqual(self.lot3.with_company(c1).total_value, 80)
-        self.assertEqual(self.lot1.with_company(c2).total_value, 18)
-        self.assertEqual(self.lot2.with_company(c2).total_value, 18)
-        self.assertEqual(self.lot3.with_company(c2).total_value, 18)
+        self.assertEqual(self.lot1.with_company(c1).with_context(allowed_company_ids=[c1.id]).total_value, 25)
+        self.assertEqual(self.lot2.with_company(c1).with_context(allowed_company_ids=[c1.id]).total_value, 49)
+        self.assertEqual(self.lot3.with_company(c1).with_context(allowed_company_ids=[c1.id]).total_value, 80)
+        self.assertEqual(self.lot1.with_company(c2).with_context(allowed_company_ids=[c2.id]).total_value, 18)
+        self.assertEqual(self.lot2.with_company(c2).with_context(allowed_company_ids=[c2.id]).total_value, 18)
+        self.assertEqual(self.lot3.with_company(c2).with_context(allowed_company_ids=[c2.id]).total_value, 18)
+        self.assertEqual(self.lot1.with_company(c1).with_context(allowed_company_ids=[c1.id, c2.id]).total_value, 43)
 
     def test_change_cost_method(self):
         """ Prevent changing cost method if lot valuated """
@@ -491,12 +490,12 @@ class TestLotValuation(TestStockValuationCommon):
         self.assertEqual(self.product.tracking, 'lot')
         self.product.lot_valuated = True
         self.assertTrue(self.product.lot_valuated)
-        self.product.tracking = 'none'
+        self.product.tracking = False
         self.assertFalse(self.product.lot_valuated)
         # update the tracking from product.template
         self.product.tracking = 'lot'
         self.product.lot_valuated = True
-        self.product.product_tmpl_id.tracking = 'none'
+        self.product.product_tmpl_id.tracking = False
         self.assertFalse(self.product.lot_valuated)
 
     def test_lot_valuation_lot_product_price_diff(self):
@@ -584,7 +583,7 @@ class TestLotValuation(TestStockValuationCommon):
         This is because you can't validate a move without lot when lot valuation is enabled.
         The user would hence be unable to use the quant without lot anyway.
         """
-        self.product.tracking = 'none'
+        self.product.tracking = False
         self.product.lot_valuated = False
         quant = self.env['stock.quant'].create({
             'product_id': self.product.id,
@@ -841,19 +840,28 @@ class TestLotValuation(TestStockValuationCommon):
         self.assertEqual(product.total_value, 100)
 
     def test_standard_lot_replay(self):
-        """Standard cost: a retroactive standard-price change re-prices the out
-        moves of a lot-valuated product."""
+        """Standard cost: backdating a delivery of a lot-valuated product before
+        a standard price change replays the period as expected and correctly
+        re-prices its out move at the standard price as of the new date."""
         product = self.product
         product.categ_id = self.category_standard
-        product.standard_price = 10
         lot1 = self.lot1
 
-        self._make_in_move(product, 10, 10, lot_ids=[lot1])
+        now = fields.Datetime.now()
+        with freeze_time(now - timedelta(seconds=3)):
+            self._make_in_move(product, 10, 10, lot_ids=[lot1])
+        with freeze_time(now - timedelta(seconds=1)):
+            product.standard_price = 15
         out = self._make_out_move(product, 4, lot_ids=[lot1])
-        self.assertEqual(out.value, -40)
 
-        product.standard_price = 15
+        # The current price is 15.
         self.assertEqual(out.value, -60)
+        self.assertEqual(lot1.product_qty, 6)
+        self.assertEqual(lot1.total_value, 90)
+
+        # In the past it was 10.
+        out.date = now - timedelta(seconds=2)
+        self.assertEqual(out.value, -40)
         self.assertEqual(lot1.product_qty, 6)
         self.assertEqual(lot1.total_value, 90)
 
@@ -904,3 +912,99 @@ class TestLotValuation(TestStockValuationCommon):
         self.assertEqual(self.product.qty_available, 1)
         self.assertEqual(in_move_lot1.remaining_qty, 0)
         self.assertEqual(in_move_lot2.remaining_qty, 1)
+
+    def test_lot_fifo_partially_consigned_product_total_value(self):
+        """ Check that when a fifo product is valued by lot and
+        some of the quantities are consigned, the total value of
+        the product and its standard price are correct
+        """
+        self.product.categ_id = self.category_fifo
+        self._make_in_move(self.product, 1, 10, lot_ids=[self.lot1], owner_id=self.vendor)
+        self._make_in_move(self.product, 1, 200, lot_ids=[self.lot1])
+        self.assertEqual(self.product.total_value, 200)
+        self.assertEqual(self.product.standard_price, 200)
+
+    def test_lot_avco_partially_consigned_quant_value(self):
+        """ Check that when an avco product is valued by lot and
+        some of the quantities are consigned, the quant value for
+        the not consigned quant is correct
+        """
+        self.product.categ_id = self.category_avco
+        quants_pre_moves = self.env['stock.quant'].search([('product_id', '=', self.product.id)])
+        self.assertEqual(len(quants_pre_moves), 0)
+        self._make_in_move(self.product, 1, 10, lot_ids=[self.lot1], owner_id=self.vendor)
+        self._make_in_move(self.product, 2, 20, lot_ids=[self.lot1])
+        quants_post_moves = self.env['stock.quant'].search([('product_id', '=', self.product.id)])
+        unconsigned_quant = quants_post_moves.filtered(lambda q: q.lot_id == self.lot1 and not q.owner_id and q.location_id == self.stock_location)
+        self.assertEqual(unconsigned_quant.value, 40)
+
+    def test_lot_fifo_partially_consigned_valuation(self):
+        """Check that when a fifo product is valued by lot and
+        some of the quantities are consigned, the total value of
+        the lot, avg_cost of the lot and standard_price of the lot
+        are correct
+        """
+        self.product.categ_id = self.category_fifo
+        self._make_in_move(self.product, 1, 10, lot_ids=[self.lot1], owner_id=self.vendor)
+        self._make_in_move(self.product, 1, 20, lot_ids=[self.lot1])
+        self._make_in_move(self.product, 1, 40, lot_ids=[self.lot1])
+        self.assertEqual(self.lot1.total_value, 60)
+        self.assertEqual(self.lot1.avg_cost, 30)
+        self.assertEqual(self.lot1.standard_price, 30)
+
+    def test_lot_update_std_price_multi_company(self):
+        """ Check that when validating a move for a lot valuated product, with multiple
+        companies selected, the update of the standard price only considers move from
+        the main company
+        """
+        c1 = self.company
+        c2 = self.other_company
+        self.product.product_tmpl_id.with_company(c2).categ_id.property_cost_method = 'average'
+        self._make_in_move(self.product, 1, 10, lot_ids=[self.lot1])
+        self._make_in_move(self.product, 1, 100, company=c2, lot_ids=[self.lot1])
+        self.assertEqual(self.product.standard_price, 10)
+        self.assertEqual(self.product.with_company(c2).standard_price, 100)
+        in_move = self.env['stock.move'].create({
+            'location_id': self.supplier_location.id,
+            'location_dest_id': self.stock_location.id,
+            'product_id': self.product.id,
+            'quantity': 1,
+            'company_id': c1.id,
+            'price_unit': 20,
+            'value_manual': 20,
+        })
+        in_move.move_line_ids.lot_id = self.lot1
+        in_move.picked = True
+        in_move.with_context(allowed_company_ids=[c1.id, c2.id])._action_done()
+        self.assertEqual(self.product.standard_price, 15)
+
+    def test_lot_valuation_internal_location_outside_warehouse(self):
+        """ Check that value of quants are correct for lot valuated product with quantites in
+        internal location that or not child of WH (for instance 'Subcontracting' location),
+        (also if a non lot valuated product quant's value is computed in the same recordset)
+        """
+        decoy_product = self.product_standard
+        self.product.categ_id = self.category_standard
+        self.product.standard_price = 15
+        self.lot1.standard_price = 15
+        non_wh_internal_location = self.env['stock.location'].create({
+            'name': 'Internal Location Outside Warehouse',
+            'usage': 'internal',
+            'company_id': self.company.id,
+        })
+        self._make_in_move(decoy_product, 1)
+        self._make_in_move(self.product, 7, lot_ids=[self.lot1])
+        self._make_in_move(self.product, 1, lot_ids=[self.lot1], location_dest_id=non_wh_internal_location.id)
+        other_quant = self.product_standard.stock_quant_ids.filtered(lambda q: q.location_id == self.stock_location)
+        lot_quant = self.lot1.quant_ids.filtered(lambda q: q.location_id == self.stock_location)
+
+        # Quant of the lot valuated product alone
+        self.env.invalidate_all()
+        self.assertEqual(lot_quant.value, 105)
+
+        # Quants of both products at once
+        self.env.invalidate_all()
+        self.assertRecordValues(other_quant | lot_quant, [
+              {'value': 10},
+              {'value': 105},
+        ])

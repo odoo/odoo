@@ -1,19 +1,30 @@
-import { Component, onWillStart, t, useListener, usePlugin, useProps, xml } from "@odoo/owl";
+import {
+    Component,
+    onWillUnmount,
+    signal,
+    t,
+    useListener,
+    usePlugin,
+    useProps,
+    xml,
+} from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
-import { browser } from "@web/core/browser/browser";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { useService } from "@web/core/utils/hooks";
-import { Tabs, TabHeader, TabPanel } from "@mail/core/common/tabs";
+import { Tabs, Tab } from "@mail/core/common/tabs";
 import { useMicrophoneVolume } from "@mail/utils/common/hooks";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
+import { CameraPreview } from "@mail/discuss/call/common/camera_preview";
 import { DeviceSelect } from "@mail/discuss/call/common/device_select";
 import { Dialog } from "@web/core/dialog/dialog";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
+import { PttExtensionPlugin } from "@mail/discuss/call/common/ptt_extension_plugin";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 
 export class CallSettings extends Component {
     static template = "discuss.CallSettings";
-    static components = { ActionPanel, DeviceSelect, Tabs, TabHeader, TabPanel };
+    static components = { ActionPanel, CameraPreview, DeviceSelect, Tabs, Tab };
 
     debugMode = usePlugin(DebugModePlugin);
 
@@ -25,24 +36,15 @@ export class CallSettings extends Component {
             isCompact: t.boolean().optional(),
             withActionPanel: t.boolean().optional(true),
         });
-        this.notification = useService("notification");
+        this.notification = usePlugin(NotificationPlugin);
+        this.showCameraPreview = signal(false);
         this.store = useService("mail.store");
         this.rtc = useService("discuss.rtc");
         this.microphoneVolume = useMicrophoneVolume();
-        this.pttExtService = useService("discuss.ptt_extension");
-        useListener(browser, "keydown", (ev) => this._onKeyDown(ev), { capture: true });
-        useListener(browser, "keyup", (ev) => this._onKeyUp(ev), { capture: true });
-        onWillStart(async () => {
-            if (!browser.navigator.mediaDevices) {
-                // zxing-js: isMediaDevicesSuported or canEnumerateDevices is false.
-                this.notification.add(
-                    _t("Media devices unobtainable. SSL might not be set up properly."),
-                    { type: "warning" }
-                );
-                console.warn("Media devices unobtainable. SSL might not be set up properly.");
-                return;
-            }
-        });
+        this.pttExtension = usePlugin(PttExtensionPlugin);
+        useListener(window, "keydown", (ev) => this._onKeyDown(ev), { capture: true });
+        useListener(window, "keyup", (ev) => this._onKeyUp(ev), { capture: true });
+        onWillUnmount(() => (this.store.settings.isRegisteringKey = false));
         this.isMobileOS = isMobileOS;
     }
 
@@ -92,12 +94,30 @@ export class CallSettings extends Component {
         this.store.settings.useBlur = ev.target.checked;
     }
 
+    onChangeCameraMirror(ev) {
+        this.store.settings.useCameraMirror = ev.target.checked;
+    }
+
     onChangeCallAutoFocus() {
         this.store.settings.useCallAutoFocus = !this.store.settings.useCallAutoFocus;
     }
 
     onChangePushToTalk(ev) {
         this.store.settings.usePushToTalk = ev.target.checked;
+    }
+
+    onChangeShowCameraPreview(ev) {
+        this.showCameraPreview.set(ev.target.checked);
+    }
+
+    onCameraStateChange(isCameraActive) {
+        if (!isCameraActive) {
+            this.showCameraPreview.set(false);
+            this.notification.add(
+                _t("Couldn't show the camera preview. Check that your camera is available."),
+                { type: "warning" }
+            );
+        }
     }
 
     onInputBackgroundBlurAmount(ev) {

@@ -16,25 +16,25 @@ test("Drag & drop a 'Button' snippet in a <div> should put it inside a <p>", asy
     const { getEditableContent } = await setupWebsiteBuilder(`<div><p>Text</p></div>`);
     const contentEl = getEditableContent();
     expect(contentEl).toHaveInnerHTML(`<div><p>Text</p></div>`);
-    expect(".o-website-builder_sidebar [data-icon='undo']").not.toBeEnabled();
+    expect(".o_website_builder_sidebar [data-icon='undo']").not.toBeEnabled();
 
     const { moveTo, drop } = await contains(
-        ".o-website-builder_sidebar [name='Button'] .o_snippet_thumbnail"
+        ".o_website_builder_sidebar [name='Button'] .o_snippet_thumbnail"
     ).drag();
     expect(":iframe .oe_drop_zone:nth-child(1)").toHaveCount(1);
     expect(":iframe .oe_drop_zone:nth-child(3)").toHaveCount(1);
-    expect(".o-website-builder_sidebar [data-icon='undo']").not.toBeEnabled();
+    expect(".o_website_builder_sidebar [data-icon='undo']").not.toBeEnabled();
 
     await moveTo(":iframe .oe_drop_zone");
     expect(":iframe .oe_drop_zone.invisible:nth-child(1)").toHaveCount(1);
-    expect(".o-website-builder_sidebar [data-icon='undo']").not.toBeEnabled();
+    expect(".o_website_builder_sidebar [data-icon='undo']").not.toBeEnabled();
 
     await drop(getDragHelper());
     await waitForEndOfOperation();
     expect(contentEl).toHaveInnerHTML(
-        `<div><p>\ufeff<a class="btn btn-primary o_translate_inline" href="/contactus">\ufeffButton\ufeff</a>\ufeff</p><p>Text</p></div>`
+        `<div><p>\ufeff<a class="btn btn-primary" href="/contactus">\ufeffButton\ufeff</a>\ufeff</p><p>Text</p></div>`
     );
-    expect(".o-website-builder_sidebar [data-icon='undo']").toBeEnabled();
+    expect(".o_website_builder_sidebar [data-icon='undo']").toBeEnabled();
 });
 
 test("Drag & drop a 'Button' snippet should align the button style with the button before it", async () => {
@@ -45,25 +45,39 @@ test("Drag & drop a 'Button' snippet should align the button style with the butt
     expect(contentEl).toHaveInnerHTML(
         `<div><a href="http://test.com" class="btn btn-fill-secondary" style="line-height: 50px;">ButtonStyled</a></div>`
     );
-    expect(".o-website-builder_sidebar [data-icon='undo']").not.toBeEnabled();
+    expect(".o_website_builder_sidebar [data-icon='undo']").not.toBeEnabled();
 
     const { moveTo, drop } = await contains(
-        ".o-website-builder_sidebar [name='Button'] .o_snippet_thumbnail"
+        ".o_website_builder_sidebar [name='Button'] .o_snippet_thumbnail"
     ).drag();
     expect(":iframe .oe_drop_zone:nth-child(1)").toHaveCount(1);
     expect(":iframe .oe_drop_zone:nth-child(3)").toHaveCount(1);
-    expect(".o-website-builder_sidebar [data-icon='undo']").not.toBeEnabled();
+    expect(".o_website_builder_sidebar [data-icon='undo']").not.toBeEnabled();
 
     await moveTo(":iframe .oe_drop_zone:nth-child(3)");
     expect(":iframe .oe_drop_zone.invisible:nth-child(3)").toHaveCount(1);
-    expect(".o-website-builder_sidebar [data-icon='undo']").not.toBeEnabled();
+    expect(".o_website_builder_sidebar [data-icon='undo']").not.toBeEnabled();
 
     await drop(getDragHelper());
     await waitForEndOfOperation();
     expect(contentEl).toHaveInnerHTML(
-        `<div><a href="http://test.com" class="btn btn-fill-secondary mb-2" style="line-height: 50px;"> ButtonStyled </a> <a class="btn mb-2 btn-fill-secondary o_translate_inline" href="/contactus"> Button </a></div>`
+        `<div><a href="http://test.com" class="btn btn-fill-secondary mb-2" style="line-height: 50px;"> ButtonStyled </a> <a class="btn mb-2 btn-fill-secondary" href="/contactus"> Button </a></div>`
     );
-    expect(".o-website-builder_sidebar [data-icon='undo']").toBeEnabled();
+    expect(".o_website_builder_sidebar [data-icon='undo']").toBeEnabled();
+});
+
+test("Drag & drop a 'Button' snippet next to a rounded button should make it rounded", async () => {
+    await setupWebsiteBuilder(
+        `<div><a href="http://test.com" class="btn btn-primary rounded-pill">Rounded</a></div>`
+    );
+
+    const { moveTo, drop } = await contains(
+        ".o_website_builder_sidebar [name='Button'] .o_snippet_thumbnail"
+    ).drag();
+    await moveTo(":iframe .oe_drop_zone:nth-child(3)");
+    await drop(getDragHelper());
+    await waitForEndOfOperation();
+    expect(":iframe a[href='/contactus']").toHaveClass("rounded-pill");
 });
 
 test("Drag & drop a 'Button' snippet over a dropzone should preview it correctly", async () => {
@@ -76,13 +90,13 @@ test("Drag & drop a 'Button' snippet over a dropzone should preview it correctly
         `<div><a href="http://test.com" class="btn btn-fill-secondary">ButtonStyled</a>
          <p style="padding-bottom: 50px;"><a href="http://test.com" class="btn btn-fill-secondary">ButtonStyled in a p</a></p></div>`
     );
-    expect(".o-website-builder_sidebar [data-icon='undo']").not.toBeEnabled();
+    expect(".o_website_builder_sidebar [data-icon='undo']").not.toBeEnabled();
 
     const { moveTo, drop } = await contains(
-        ".o-website-builder_sidebar [name='Button'] .o_snippet_thumbnail"
+        ".o_website_builder_sidebar [name='Button'] .o_snippet_thumbnail"
     ).drag();
     expect(":iframe .oe_drop_zone").toHaveCount(5);
-    expect(".o-website-builder_sidebar [data-icon='undo']").not.toBeEnabled();
+    expect(".o_website_builder_sidebar [data-icon='undo']").not.toBeEnabled();
 
     await moveTo(":iframe .oe_drop_zone");
     expect(":iframe .oe_drop_zone.invisible").toHaveCount(1);
@@ -93,16 +107,16 @@ test("Drag & drop a 'Button' snippet over a dropzone should preview it correctly
     expect(":iframe [data-snippet='s_button']").not.toHaveClass("mb-2 btn-fill-secondary");
     expect(":iframe [data-snippet='s_button']").toHaveClass("btn-primary");
 
-    expect(".o-website-builder_sidebar [data-icon='undo']").not.toBeEnabled();
+    expect(".o_website_builder_sidebar [data-icon='undo']").not.toBeEnabled();
 
     await drop(getDragHelper());
     await waitForEndOfOperation();
     expect(contentEl).toHaveInnerHTML(
         `<div><a href="http://test.com" class="btn btn-fill-secondary"> ButtonStyled </a>
          <p style="padding-bottom: 50px;"><a href="http://test.com" class="btn btn-fill-secondary"> ButtonStyled in a p </a></p>
-         <p><a class="btn btn-primary o_translate_inline" href="/contactus"> Button </a></p></div>`
+         <p><a class="btn btn-primary" href="/contactus"> Button </a></p></div>`
     );
-    expect(".o-website-builder_sidebar [data-icon='undo']").toBeEnabled();
+    expect(".o_website_builder_sidebar [data-icon='undo']").toBeEnabled();
 });
 
 test("Custom button is not wrapped in <p> when dropped near sibling button", async () => {
@@ -124,17 +138,17 @@ test("Custom button is not wrapped in <p> when dropped near sibling button", asy
         `<section><a class="btn btn-primary" href="#">Button</a></section>`,
         { snippets }
     );
-    expect(".o-snippets-menu #snippet_custom_content div[name='Custom Button']").toHaveCount(1);
+    expect(".o_hb_snippets_menu #snippet_custom_content div[name='Custom Button']").toHaveCount(1);
 
     const { moveTo, drop } = await contains(
-        ".o-snippets-menu div[name='Custom Button'] .o_snippet_thumbnail"
+        ".o_hb_snippets_menu div[name='Custom Button'] .o_snippet_thumbnail"
     ).drag();
     await moveTo(":iframe .oe_drop_zone");
     await drop(getDragHelper());
     await waitForEndOfOperation();
     expect(getEditableContent()).toHaveInnerHTML(
         `<section class="o_colored_level">
-            <a class="btn btn-primary o_default_snippet_text s_custom_snippet mb-2 o_translate_inline" href="#" data-bs-original-title="" title="">Custom Button</a>
+            <a class="btn btn-primary o_default_snippet_text s_custom_snippet mb-2" href="#" data-bs-original-title="" title="">Custom Button</a>
             <a class="btn btn-primary mb-2" href="#">Button</a>
         </section>`
     );

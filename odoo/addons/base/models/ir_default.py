@@ -5,7 +5,7 @@ from datetime import date
 
 from odoo import api, fields, models
 from odoo.api import SUPERUSER_ID
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import SQL
 
@@ -43,6 +43,12 @@ class IrDefault(models.Model):
                                         field_type=record.field_id.ttype, model_name=model_name, field_name=record.field_id.name))
 
     def _check_accessible_field_id(self):
+        forbidden_fields = {'res_model', 'res_id', 'res_field'}
+        for ir_field in self.field_id.sudo():
+            field = self.env[ir_field.model]._fields[ir_field.name]
+            field = field.inherited_field or field
+            if field.model_name == 'ir.attachment' and field.name in forbidden_fields:
+                raise AccessError(self.env._("You are not allowed to set default values on this field."))
         # using current environment as function is called after checking
         # permissions on the record
         if self.env.su:
@@ -50,6 +56,7 @@ class IrDefault(models.Model):
         for record in self:
             if field := record.field_id:
                 model = self.env[field.model]
+                model.check_access('create')
                 model.check_field_access(model._fields[field.name], 'write')
 
     @api.model_create_multi
@@ -69,12 +76,10 @@ class IrDefault(models.Model):
         self._check_accessible_field_id()
         return new_default
 
-    def unlink(self):
-        res = super().unlink()
-        if self:
-            # invalidate all company dependent fields since their fallback value in cache may be changed
-            self.env.invalidate_all()
-        return res
+    @api.ondelete(at_uninstall=True)
+    def _unlink_invalidate_fallbacks(self):
+        # invalidate all company dependent fields since their fallback value in cache may be changed
+        return self.env.invalidate_all
 
     @api.model
     def set(self, model_name, field_name, value, user_id=False, company_id=False, condition=False):

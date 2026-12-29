@@ -5,7 +5,6 @@ from unittest.mock import Mock, patch
 from odoo.tests import HttpCase, tagged
 from odoo.tools import urls
 
-from odoo.addons.payment import utils as payment_utils
 from odoo.addons.website_sale.controllers.cart import Cart
 from odoo.addons.website_sale.controllers.delivery import Delivery as WebsiteSaleDeliveryController
 from odoo.addons.website_sale.controllers.main import WebsiteSale
@@ -21,6 +20,7 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
         'base.group_user',
         'product.group_product_manager',
         'sales_team.group_sale_manager',  # FIXME: use sales_team.group_sale_salesman
+        'website.group_website_designer',  # website config (salesperson_id)
     )
 
     _test_user_name = 'Test Sales & Product Manager'
@@ -114,7 +114,7 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
 
     def test_express_checkout_takes_order_amount_without_delivery(self):
         """Test that the amount to pay does not include the delivery costs in express checkout."""
-        amount_without_delivery = payment_utils.to_minor_currency_units(
+        amount_without_delivery = self.env["payment.provider"]._to_minor_currency_units(
             self.cart.amount_total, self.cart.currency_id
         )
         self.carrier.fixed_price = 20
@@ -136,6 +136,29 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
         new_partner = self.sale_order.partner_id
         self.assertNotEqual(new_partner, self.website.user_id.partner_id)
         self.assert_partner_shipping_values(new_partner, self.express_checkout_billing_values)
+
+    def test_express_checkout_public_user_does_not_notify_salesperson(self):
+        """The website salesperson is set on the new partner without being notified."""
+        self.website.salesperson_id = self.user_demo
+        self.authenticate(None, None, session_extra={"sale_order_id": self.sale_order.id})
+
+        self.make_jsonrpc_request(
+            urls.urljoin(self.base_url(), WebsiteSale._express_checkout_route),
+            params={"billing_address": dict(self.express_checkout_billing_values)},
+        )
+
+        new_partner = self.sale_order.partner_id
+        self.assertEqual(new_partner.user_id, self.user_demo)
+        self.assertFalse(
+            self
+            .env["mail.message"]
+            .with_user(self.user_demo)
+            .search([
+                ("model", "=", "res.partner"),
+                ("res_id", "=", new_partner.id),
+                ("message_type", "=", "user_notification"),
+            ])
+        )
 
     def test_express_checkout_registered_user(self):
         """Test that when you use express checkout as a registered user and the address sent by the

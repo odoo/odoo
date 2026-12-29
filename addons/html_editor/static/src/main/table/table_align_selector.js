@@ -1,8 +1,9 @@
-import { Component, proxy, signal } from "@odoo/owl";
+import { Component, computed, proxy, signal, t, useProps } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
-import { toolbarButtonProps } from "@html_editor/main/toolbar/toolbar";
+import { getToolbarAriaLabel, toolbarButtonProps } from "@html_editor/main/toolbar/toolbar";
 import {
     useDropdownAutoVisibility,
+    useKeyboardFocusTooltip,
     useToolbarDropdownFocus,
 } from "@html_editor/toolbar_dropdown_hook";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
@@ -10,13 +11,13 @@ import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 
 export class TableAlignSelector extends Component {
     static template = "html_editor.TableAlignSelector";
-    static props = {
-        getItems: Function,
-        getDisplay: Function,
-        onSelected: Function,
-        focusEditable: Function,
+    props = useProps({
+        getItems: t.function(),
+        getDisplay: t.function(),
+        onSelected: t.function(),
+        focusEditable: t.function(),
         ...toolbarButtonProps,
-    };
+    });
     static components = { Dropdown, DropdownItem };
 
     tableAlignSelector = signal.ref();
@@ -26,9 +27,15 @@ export class TableAlignSelector extends Component {
         this.state = proxy(this.props.getDisplay());
         this.menuRef = signal.ref();
         this.dropdown = useDropdownState();
-        useToolbarDropdownFocus(this.dropdown, this.tableAlignSelector);
+        useToolbarDropdownFocus(this.dropdown, this.tableAlignSelector, this.menuRef);
         useDropdownAutoVisibility(this.env.overlayState, this.menuRef);
+        useKeyboardFocusTooltip(this.menuRef);
     }
+
+    ariaLabel = computed(() => {
+        const currentItem = this.items.find((item) => item.mode === this.state.displayName);
+        return getToolbarAriaLabel(this.props.title, currentItem?.title);
+    });
 
     onSelected(item) {
         this.props.onSelected(item);

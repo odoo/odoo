@@ -3,8 +3,10 @@ import collections
 import datetime
 import time
 
+from psycopg2.errors import ReadOnlySqlTransaction
+
 import odoo
-from odoo.exceptions import AccessDenied, AccessError
+from odoo.exceptions import AccessDenied, AccessError, ValidationError
 from odoo.http import request_var
 from odoo.service import common as auth
 from odoo.service import model
@@ -14,7 +16,7 @@ from odoo.tools import DotDict, mute_logger
 from odoo.addons.base.tests.common import SavepointCaseWithUserDemo
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestExternalAPI(SavepointCaseWithUserDemo):
 
     def test_call_kw(self):
@@ -29,17 +31,18 @@ class TestExternalAPI(SavepointCaseWithUserDemo):
 @common.tagged('post_install', '-at_install')
 class TestXMLRPC(common.HttpCase):
 
-    def setUp(self):
-        super(TestXMLRPC, self).setUp()
-        self.admin_uid = self.env.ref('base.user_admin').id
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.admin_uid = cls.env.ref('base.user_admin').id
 
         ml_xml = mute_logger('odoo.addons.rpc.controllers.xmlrpc')
         ml_xml.__enter__()  # noqa: PLC2801
-        self.addCleanup(ml_xml.__exit__)
+        cls.addClassCleanup(ml_xml.__exit__)
 
         ml_json = mute_logger('odoo.addons.rpc.controllers.jsonrpc')
         ml_json.__enter__()  # noqa: PLC2801
-        self.addCleanup(ml_json.__exit__)
+        cls.addClassCleanup(ml_json.__exit__)
 
     def xmlrpc(self, model, method, *args, **kwargs):
         return self.xmlrpc_object.execute_kw(
@@ -261,6 +264,34 @@ class TestAPIKeys(common.HttpCase):
         )
         self.assertTrue(isinstance(api_key, int))
 
+    def test_key_readonly(self):
+        env = self.env(user=self._user)
+        r = env['res.users.apikeys.description'].create({
+            'name': 'a',
+            'readonly': True,
+        }).make_key()
+        k = r['context']['default_key']
+
+        uid = auth.dispatch('authenticate', [self.env.cr.dbname, 'byl', k, {}])
+        self.assertEqual(uid, self._user.id)
+
+        # read-only operations are ok
+        ctx = model.dispatch('execute_kw', [
+            self.env.cr.dbname, uid, k,
+            'res.users', 'context_get', []
+        ])
+        self.assertEqual(ctx['tz'], 'Australia/Eucla')
+
+        # read/write are not
+        with (
+            mute_logger('odoo.sql_db'),
+            self.assertRaises(ReadOnlySqlTransaction),
+        ):
+            model.dispatch('execute_kw', [
+                self.env.cr.dbname, uid, k,
+                'res.users.apikeys.description', 'create', [{'name': 'Name of the key'}]
+            ])
+
     def test_delete(self):
         env = self.env(user=self._user)
         env['res.users.apikeys.description'].create({'name': 'b',}).make_key()
@@ -348,3 +379,11 @@ class TestAPIKeys(common.HttpCase):
         self.assertRecordValues(apikeys - apikey, [
             {'name': 'Third key', 'scope': 'rpc', 'expiration_date': in_twenty_minutes},
         ])
+
+    def test_create_expired_apikey(self):
+        self.env['ir.config_parameter'].set_bool('base.enable_programmatic_api_keys', True)
+        env = self.env(user=self._user)
+        with self.assertRaisesRegex(ValidationError, "You cannot set an expiration date in the past."):
+            env['res.users.apikeys']._generate(
+                'scope_test', 'Expired Key', datetime.datetime.now() - datetime.timedelta(minutes=10)
+            )

@@ -21,7 +21,7 @@ class HrDepartment(models.Model):
     company_id = fields.Many2one('res.company', string='Company', compute="_compute_company_id", store=True, recursive=True, index=True, readonly=False, tracking=True, default=lambda self: self.env.company)
     parent_id = fields.Many2one('hr.department', string='Parent Department', index=True, check_company=True)
     child_ids = fields.One2many('hr.department', 'parent_id', string='Child Departments')
-    manager_id = fields.Many2one('hr.employee', string='Manager', tracking=True, domain="['|', ('company_id', '=', False), ('company_id', 'in', allowed_company_ids)]")
+    manager_id = fields.Many2one('hr.employee', string='Manager', tracking=True, ui_domain="['|', ('company_id', '=', False), ('company_id', 'in', allowed_company_ids)]")
     member_ids = fields.One2many('hr.employee', 'department_id', string='Members', readonly=True)
     has_read_access = fields.Boolean(search="_search_has_read_access", store=False, export_string_translation=False)
     total_employee = fields.Integer(compute='_compute_total_employee', string='Total Employee',
@@ -121,8 +121,9 @@ class HrDepartment(models.Model):
             self.company_id = self.parent_id.company_id
 
     def write(self, vals):
-        """ If updating manager of a department, we need to update all the employees
-            of department hierarchy, and subscribe the new manager.
+        """Write on departments; a new ``manager_id`` becomes the manager of the department's employees.
+
+        See :meth:`_update_employee_manager`.
         """
         if 'manager_id' in vals:
             manager_id = vals.get("manager_id")
@@ -131,14 +132,32 @@ class HrDepartment(models.Model):
         return super().write(vals)
 
     def _update_employee_manager(self, manager_id):
+        """Set ``manager_id`` as ``parent_id`` of the department members who were managed by the previous manager.
+
+        Only direct members of each department whose ``parent_id`` is the
+        department's current manager are updated (not child departments, and
+        not employees with another manager); the new manager is skipped. Their
+        current version is updated, and so are their future versions in the
+        department with the previous manager; the past versions keep the history.
+
+        :param manager_id: id of the new manager (``hr.employee``), or ``False``
+        :type manager_id: int or bool
+        """
         employees = self.env['hr.employee']
+        future_versions = self.env['hr.version']
         for department in self:
             employees = employees | self.env['hr.employee'].search([
                 ('id', '!=', manager_id),
                 ('department_id', '=', department.id),
                 ('parent_id', '=', department.manager_id.id)
             ])
+            future_versions |= self.env['hr.version'].search([
+                ('employee_id', '!=', manager_id),
+                ('department_id', '=', department.id),
+                ('parent_id', '=', department.manager_id.id),
+            ]).filtered(lambda v: v.employee_id.active and v.date_version > v.employee_id.current_version_id.date_version)
         employees.write({'parent_id': manager_id})
+        future_versions.write({'parent_id': manager_id})
 
     def get_record_default_action(self, access_uid=None):
         res = super().get_record_default_action(access_uid=access_uid)
@@ -169,12 +188,12 @@ class HrDepartment(models.Model):
             ])
         else:
             action['domain'] = domain
-        if self.plans_count == 0:
+        if self.plans_count == 0 and self.env['mail.activity.plan'].has_access('create'):
             action['views'] = [(False, 'form')]
         return action
 
     def action_employee_from_department(self):
-        if self.env['hr.employee'].has_access('read'):
+        if self.env['hr.employee'].has_access('read') and self.env.user.has_group('hr.group_hr_user'):
             res_model = "hr.employee"
             search_view_id = self.env.ref('hr.view_employee_filter').id
         else:
@@ -197,6 +216,10 @@ class HrDepartment(models.Model):
         }
 
     def get_children_department_ids(self):
+        """Return the departments and all their descendants (``child_of``), ``self`` included.
+
+        :rtype: hr.department
+        """
         return self.env['hr.department'].search([('id', 'child_of', self.ids)])
 
     def action_open_view_child_departments(self):
@@ -210,6 +233,13 @@ class HrDepartment(models.Model):
         }
 
     def get_department_hierarchy(self):
+        """Return the department with its parent and direct children, for the hierarchy widget.
+
+        :return: ``{'parent': node or False, 'self': node, 'children': [node, ...]}``
+            where a node is ``{'id', 'name', 'employees'}`` (``employees`` being
+            ``total_employee``); ``{}`` for an empty recordset
+        :rtype: dict
+        """
         if not self:
             return {}
 

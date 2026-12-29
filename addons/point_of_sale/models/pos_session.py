@@ -5,8 +5,9 @@ from datetime import timedelta
 from markupsafe import Markup
 
 from odoo import Command, _, api, fields, models
+from odoo.fields import Domain
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tools import float_is_zero, plaintext2html
+from odoo.tools import float_is_zero, format_datetime, plaintext2html
 
 _logger = logging.getLogger(__name__)
 
@@ -71,7 +72,7 @@ class PosSession(models.Model):
     bank_statement_line_ids = fields.One2many(
         'account.bank.statement.line',
         related='bank_statement_id.line_ids',
-        string='Bank Statement Lines',
+        string="Bank Transactions",
         readonly=True)
     opening_balance = fields.Monetary(
         string='Opening Balance',
@@ -98,19 +99,16 @@ class PosSession(models.Model):
         'account.move',
         'pos_session_sales_id',
         string='Sales Entry',
-        index=True,
     )
     refund_move_ids = fields.One2many(
         'account.move',
         'pos_session_refunds_id',
         string='Refunds Entry',
-        index=True,
     )
     correction_move_ids = fields.One2many(
         'account.move',
         'pos_session_correction_id',
         string='Correction Entries',
-        index=True,
     )
     move_ids = fields.Many2many(
         'account.move',
@@ -151,6 +149,14 @@ class PosSession(models.Model):
                     'session_id': record.id,
                 }))
         return super().write(vals)
+
+    @api.depends_context('display_start_at')
+    def _compute_display_name(self):
+        super()._compute_display_name()
+        if not self.env.context.get('display_start_at'):
+            return
+        for rec in self:
+            rec.display_name += f" - {format_datetime(self.env, rec.start_at, dt_format='short')}"
 
     @api.model
     def _load_pos_data_models(self, config):
@@ -273,8 +279,19 @@ class PosSession(models.Model):
         non_existent_and_inactive_ids = {}
         for model, ids in models_to_filter.items():
             ids = list(map(int, ids))
+            if model not in self.env:
+                # model no longer exists (ex: module uninstalled)
+                non_existent_and_inactive_ids[model] = ids
+                continue
+            domain = [('id', 'in', ids)]
+            if model == 'product.pricelist.item':
+                # For product pricelist items, we only keep those whose pricelist is active
+                domain = Domain.AND([domain, [('pricelist_id.active', '=', True)]])
+            elif model == 'product.template.attribute.value':
+                # Archived values are flagged by ptav_active, there is no active field
+                domain = Domain.AND([domain, [('ptav_active', '=', True)]])
             try:
-                existing_active_records = self.env[model].search_read([('id', 'in', ids)], ['id'])
+                existing_active_records = self.env[model].search_read(domain, ['id'])
             except AccessError:
                 continue
             existing_active_records = [r['id'] for r in existing_active_records]
@@ -298,28 +315,6 @@ class PosSession(models.Model):
 
     def _delete_session(self):
         self.sudo().unlink()
-
-    def get_pos_ui_product_pricelist_item_by_product(self, product_tmpl_ids, product_ids, config_id):
-        pos_config = self.env['pos.config'].browse(config_id)
-        pricelist_item_fields = self.env['product.pricelist.item']._load_pos_data_fields(pos_config)
-        today = fields.Date.context_today(self)
-        pricelist_item_domain = [
-            '&',
-            ('pricelist_id', 'in', pos_config._get_available_pricelists().ids),
-            *self.env['product.pricelist.item']._check_company_domain(self.company_id),
-            '|',
-            '&', ('product_id', '=', False), ('product_tmpl_id', 'in', product_tmpl_ids),
-            ('product_id', 'in', product_ids),
-            '|', ('date_start', '=', False), ('date_start', '<=', today),
-            '|', ('date_end', '=', False), ('date_end', '>=', today)]
-
-        pricelist_item = self.env['product.pricelist.item'].search(pricelist_item_domain)
-        pricelist = pricelist_item.pricelist_id
-
-        return {
-            'product.pricelist.item': pricelist_item.read(pricelist_item_fields, load=False),
-            'product.pricelist': pricelist._load_pos_data_read(pricelist, pos_config),
-        }
 
     @api.depends('currency_id', 'company_id.currency_id')
     def _compute_is_in_company_currency(self):
@@ -354,11 +349,13 @@ class PosSession(models.Model):
 
     @api.constrains('config_id')
     def _check_pos_config(self):
-        onboarding_creation = self.env.context.get('onboarding_creation', False)
-        if not onboarding_creation and self.search_count([
-                ('state', '!=', 'closed'),
-                ('config_id', '=', self.config_id.id),
-            ]) > 1:
+        if self.env.context.get('onboarding_creation', False):
+            return
+        if self._read_group(
+            [('state', '!=', 'closed'), ('config_id', 'in', self.config_id.ids)],
+            ['config_id'],
+            having=[('__count', '>', 1)],
+        ):
             raise ValidationError(_("Another session is already opened for this point of sale."))
 
     @api.constrains('start_at')
@@ -426,9 +423,13 @@ class PosSession(models.Model):
         sessions = self.search(domain)
         for session in sessions:
             try:
-                session.with_company(session.company_id)._validate_session_accounting()
+                with self.env.cr.savepoint():
+                    session.with_company(session.company_id)._validate_session_accounting()
+            except UserError as e:
+                _logger.warning("Failed to validate session accounting for session %s: %s", session.id, e)
             except Exception as e:  # noqa: BLE001
                 # We don't block the cron if one session fails to validate, we log the error and continue with the next session
+                # The savepoint ensures a failure here does not leave partial accounting entries behind
                 _logger.error("Failed to validate session accounting for session %s: %s", session.id, e)
 
     @api.model
@@ -462,7 +463,7 @@ class PosSession(models.Model):
 
         self._launch_cron_generate_invoice_period(domain)
 
-    def close_session_from_ui(self, payment_method_closing={}):
+    def close_session_from_ui(self, payment_method_closing={}, opening_notes=None, closing_notes=None):
         """
         Main entry point for closing a session from the UI. It will
         perform all necessary checks and operations to close the session
@@ -496,7 +497,7 @@ class PosSession(models.Model):
         self._handle_bank_payment_method_difference(payment_method_closing)
         self._handle_cash_statement_entries(payment_method_closing)
 
-        statement = self.bank_statement_id
+        statement = self.sudo().bank_statement_id
         if statement:
             statement._compute_balance_end_real()
 
@@ -510,8 +511,7 @@ class PosSession(models.Model):
             )
             self.message_post(body=body)
 
-        if self.env.user.email:
-            self.post_close_register_message()
+        self.post_close_register_message(opening_notes, closing_notes)
 
         self.write({
             'state': 'closed',
@@ -521,8 +521,15 @@ class PosSession(models.Model):
         self.env.flush_all()  # ensure sale.report is up to date
         return {'status': True}
 
-    def post_close_register_message(self):
-        self.message_post(body=_('Closed Register'), author_id=self._get_message_author().id)
+    def post_close_register_message(self, opening_notes=None, closing_notes=None):
+        message = _('Register Closed\n')
+        if closing_notes:
+            message += _('Closing notes: %s\n', closing_notes)
+            self.closing_notes = closing_notes
+        if opening_notes and self.opening_notes != opening_notes:
+            message += _('Opening notes: %s\n', opening_notes)
+            self.opening_notes = opening_notes
+        self.message_post(body=plaintext2html(message), author_id=self._get_message_author().id)
 
     def _get_message_author(self):
         return self.env.user.partner_id
@@ -545,7 +552,7 @@ class PosSession(models.Model):
                 'amount': cash_move.amount,
                 'id': cash_move.id,
                 'date': cash_move.create_date,
-                'cashier_name': cash_move.partner_id.name,
+                'cashier_name': self._get_cash_move_cashier_name(cash_move),
             })
         return cash_in_out_list
 
@@ -559,11 +566,12 @@ class PosSession(models.Model):
         cash_payments = payments.filtered_domain([
             ('payment_method_id', '=', cash_pm.id),
             ('pos_order_id.is_singly_invoiced', '=', False),
+            ('pos_order_id.is_globally_invoiced', '=', False),
         ])
         cash_payments_summary = sum(cash_payments.mapped('amount'))
         non_cash_payment_method_ids = self.payment_method_ids - cash_pm
         non_cash_payments_grouped_by_method_id = {pm: orders.payment_ids.filtered(lambda p: p.payment_method_id == pm) for pm in non_cash_payment_method_ids}
-        ending_cash_balance = self.bank_statement_id.balance_end or 0
+        ending_cash_balance = self.sudo().bank_statement_id.balance_end or 0
         cash_in_out_list = self.get_cash_in_out_list()
         opening_amount = self.config_id._get_opening_balance()
 
@@ -575,26 +583,25 @@ class PosSession(models.Model):
             'opening_notes': self.opening_notes or "",
             'default_cash_details': {
                 'name': cash_pm.name,
-                'amount': ending_cash_balance + cash_payments_summary,
+                'amount': self.currency_id.round(ending_cash_balance + cash_payments_summary),
                 'opening': opening_amount,
-                'payment_amount': cash_payments_summary,
+                'payment_amount': self.currency_id.round(cash_payments_summary),
                 'moves': cash_in_out_list,
                 'id': cash_pm.id,
+                'editable': True,
+                'is_default_cash': True,
             } if cash_pm else {},
             'non_cash_payment_methods': [{
                 'name': pm.name,
-                'amount': sum(non_cash_payments_grouped_by_method_id[pm].mapped('amount')),
+                'amount': self.currency_id.round(amount),
                 'number': len(non_cash_payments_grouped_by_method_id[pm]),
                 'id': pm.id,
-                'type': pm.type,
-            } for pm in non_cash_payment_method_ids],
+                'editable': pm.type == 'bank',
+            } for pm in non_cash_payment_method_ids
+            if (amount := sum(non_cash_payments_grouped_by_method_id[pm].mapped('amount')))],
             'is_manager': self.env.user.has_group("point_of_sale.group_pos_manager"),
             'amount_authorized_diff': self.config_id.amount_authorized_diff if self.config_id.set_maximum_difference else None,
         }
-
-    def _amount_converter(self, amount, date, round):
-        # self should be single record as this method is only called in the subfunctions of self._validate_session
-        return self.currency_id._convert(amount, self.company_id.currency_id, self.company_id, date, round=round)
 
     def show_linked_account_move(self):
         self.ensure_one()
@@ -618,7 +625,7 @@ class PosSession(models.Model):
             record.refund_move_count = len(record.refund_move_ids)
 
     def _get_session_and_order_account_moves(self):
-        return self.sale_move_ids | self.refund_move_ids | self.order_ids.mapped('account_move')
+        return self.sale_move_ids | self.refund_move_ids | self.order_ids.mapped('account_move') | self.order_ids.reversed_move_ids
 
     def _get_related_account_moves(self):
         invoices = self._get_session_and_order_account_moves()
@@ -668,11 +675,11 @@ class PosSession(models.Model):
             cash_pm.id: cashbox_value,
         })
 
+        message = _('Register Opened')
         if notes:
             self.opening_notes = notes
-            message = _('Opening control message: ')
-            message += notes
-            self.message_post(body=plaintext2html(message))
+            message += _('\nOpening Notes: %s', notes)
+        self.message_post(body=plaintext2html(message), author_id=self._get_message_author().id)
 
     def set_opening_control(self, cashbox_value: int, notes: str):
         """
@@ -682,7 +689,9 @@ class PosSession(models.Model):
         DO NOT INHERIT THIS METHOD. Inherit _set_opening_control_data instead.
         """
         if self.state != 'opening_control':
-            return
+            return {
+                'pos.session': self._load_pos_data_read(self, self.config_id)
+            }
 
         sequence_ctx = self.env['ir.sequence'].with_context(
             company_id=self.config_id.company_id.id,
@@ -697,6 +706,9 @@ class PosSession(models.Model):
         third = (self.name if self.name != '/' else '')
         self.name = first + second + third
         self._set_opening_control_data(cashbox_value, notes)
+        return {
+            'pos.session': self._load_pos_data_read(self, self.config_id)
+        }
 
     def action_view_order(self):
         return {
@@ -727,15 +739,8 @@ class PosSession(models.Model):
                     ),
                 )
 
-    def _check_if_no_draft_orders(self):
-        draft_orders = self.get_session_orders().filtered(lambda order: order.state == 'draft')
-        if draft_orders:
-            raise UserError(_(
-                    'There are still orders in draft state in the session. '
-                    'Pay or cancel the following orders to validate the session:\n%s',
-                    ', '.join(draft_orders.mapped('name')),
-            ))
-        return True
+    def _get_cash_move_cashier_name(self, cash_move):
+        return cash_move.create_uid.name
 
     def try_cash_in_out(self, _type, amount, reason, partner_id):
         if not self.env.user._has_cash_move_permission():
@@ -748,13 +753,12 @@ class PosSession(models.Model):
 
         message = f'{self.name}-{_type}-{reason}'
         signed_amount = amount * sign
-        partner = self.env['res.partner'].browse(partner_id)
+        # partner_id is the cashier, not the counterpart of the cash move
         cash_pm._create_payment_line(
-            self,
+            self._get_cash_move_session(),
             signed_amount,
             cash_pm.journal_id.suspense_account_id,
             message,
-            partner,
         )
 
     def delete_cash_in_out(self, absl_id, partner_id):
@@ -763,7 +767,7 @@ class PosSession(models.Model):
         absl = self.env['account.bank.statement.line'].browse(absl_id).sudo()
         if absl not in self.sudo().bank_statement_line_ids:
             raise AccessError(_("You cannot delete a cash move that is not linked to this session."))
-        cashier_name = absl.partner_id.name
+        cashier_name = self._get_cash_move_cashier_name(absl)
         amount = absl.amount
         action = (cashier_name + ': ' if cashier_name else '') + str(amount)
         absl.unlink()
@@ -780,6 +784,16 @@ class PosSession(models.Model):
             invoice_list.append(invoice)
 
         return invoice_list
+
+    def _get_cash_move_session(self):
+        self.ensure_one()
+        if self.state not in ('closing_control', 'closed'):
+            return self
+        open_session = self.search([
+            ('state', '=', 'opened'),
+            ('config_id', '=', self.config_id.id),
+        ], limit=1)
+        return open_session or self
 
     def _get_total_invoice(self):
         amount = 0
@@ -900,7 +914,7 @@ class PosSession(models.Model):
             })
             difference = counted - last_balance
         else:
-            end = self.bank_statement_id.balance_end
+            end = self.sudo().bank_statement_id.balance_end
             difference = counted - end
 
         rounding = self.currency_id.rounding
@@ -944,10 +958,9 @@ class PosSession(models.Model):
 
         # Build the out_receipt lines. Returns pm_data_list so we can
         # create the matching account.payment / statement line records after posting.
-        sale_orders = non_invoiced_orders.filtered(
+        sale_orders, refund_orders = non_invoiced_orders.partitioned(
             lambda order: not order.is_refund_or_negative() and order.amount_total >= 0,
         )
-        refund_orders = non_invoiced_orders - sale_orders
         sales_move = self._create_session_account_move(sale_orders)
         refunds_move = self._create_session_account_move(refund_orders)
         self.sudo().sale_move_ids |= sales_move
@@ -957,6 +970,7 @@ class PosSession(models.Model):
         sale_orders.account_move = sales_move
         refund_orders.account_move = refunds_move
         non_invoiced_orders.write({'state': 'done'})
+        non_invoiced_orders._update_closing_qty_available()
 
     def _prepare_session_closing_extra_line_commands(self, orders, refund, payments=[]):
         """ Inherited in pos_stock """
@@ -971,11 +985,12 @@ class PosSession(models.Model):
         return {
             'move_type': move_type,
             'company_id': self.company_id.id,
-            'journal_id': self.config_id.journal_id.id,
+            'journal_id': self.config_id.closing_journal_id.id,
+            'currency_id': self.currency_id.id,
             'partner_id': self.config_id.default_partner_id.id,
             'date': today,
             'invoice_date_due': today,
-            'pos_session_ids': [(4, self.id)],
+            'pos_session_refunds_id' if move_type == 'out_refund' else 'pos_session_sales_id': self.id,
             'always_tax_exigible': True,
         }
 
@@ -1027,7 +1042,10 @@ class PosSession(models.Model):
         lines = orders.with_context(hide_combo_title=True)._prepare_account_move_line_data()
         lines_commands = [Command.create(line['account.move.line']) for line in lines]
 
-        payments = orders._prepare_account_move_line_data_for_payments()
+        payments = [
+            pm for pm in orders._prepare_account_move_line_data_for_payments()
+            if not self.currency_id.is_zero(pm['metadata']['amount'])
+        ]
         line_data = [pm['account.move.line'] for pm in payments]
         payment_commands = [Command.create(pm_data) for pm_data in line_data]
         extra_commands = self._prepare_session_closing_extra_line_commands(
@@ -1035,6 +1053,9 @@ class PosSession(models.Model):
             refund,
             payments,
         )
+        # Zero-amount product lines are dropped by the aggregation, e.g. fully discounted orders
+        if not lines_commands and not payment_commands and not extra_commands:
+            return self.env['account.move']
 
         # Ensure rounding method record is set on the invoice if needed
         rounding_method = self.config_id._get_rounding_method_for_invoice(orders)
@@ -1059,16 +1080,9 @@ class PosSession(models.Model):
                 check_move_validity=False,
             ).write({'line_ids': extra_commands})
 
-        # Ensure account_id is always the good one, sometime due to the
-        # compute method on account_id in the account.move.line model,
-        # the account_id on payment_commands is not the one expected,
-        # so we set it again here to be sure.
         payment_term_lines = move.line_ids.filtered(
             lambda line: line.display_type == 'payment_term',
         )
-        zipped = zip(payment_commands, payment_term_lines)
-        for payment_command, term_line in zipped:
-            term_line.account_id = payment_command[2]['account_id']
 
         with move_ctx._check_balanced({'records': move}):
             if rounding_method.exists():
@@ -1087,37 +1101,34 @@ class PosSession(models.Model):
                     if payment_term_lines:
                         payment_term_lines[0].balance -= balance_diff
 
-        move_ctx.with_company(self.company_id)._post()
-        partner = self.config_id.default_partner_id
-        payment_lines = self.env['account.move.line']
-        for payment in payments:
+        move_ctx.with_company(self.company_id).with_context(pos_closing_entry=True)._post()
+        default_partner = self.config_id.default_partner_id
+        receivable_account = self._get_receivable_account()
+
+        # The payment_term lines are created in the same order as the
+        # payments, pair them so each payment is reconciled with its own
+        # term line. We cannot reconcile automatically all lines together
+        # because sometime it create weird reconciliation with multiple payments
+        for payment, term in zip(payments, payment_term_lines.sorted('id')):
             metadata = payment['metadata']
             pm = metadata['payment_method_id']
-            payment_lines |= pm._create_payment_line(
+            payment_line = pm._create_payment_line(
                 self,
                 metadata['amount'],
-                partner.property_account_receivable_id,
+                receivable_account,
                 False,
-                partner,
+                metadata['partner'] or default_partner,
                 metadata['foreign_currency_id'].id,
                 metadata['amount_currency'],
             )
-
-        payment_lines = payment_lines.filtered(
-            lambda line: not line.reconciled,
-        )
-        payment_term_lines = payment_term_lines.filtered(
-            lambda line: not line.reconciled,
-        )
-
-        # We cannot reconcile automatically all lines together because
-        # sometime it create weird reconciliation with multiple payments
-        for idx, term in enumerate(payment_term_lines):
-            payment_line = payment_lines[idx]
-            (payment_line + term).with_context(
-                skip_invoice_sync=True,
-                no_cash_basis=True,
-            ).sudo().reconcile()
+            to_reconcile = (payment_line + term).filtered(
+                lambda line: not line.reconciled,
+            )
+            if len(to_reconcile) > 1:
+                to_reconcile.with_context(
+                    skip_invoice_sync=True,
+                    no_cash_basis=True,
+                ).sudo().reconcile()
 
         return move
 
@@ -1125,8 +1136,7 @@ class PosSession(models.Model):
         """ Return the paid orders of the session that are not invoiced. """
         self.ensure_one()
         orders = self._get_order_for_session_closing()
-        invoiced_orders = orders.filtered(lambda o: o.is_singly_invoiced or o.is_globally_invoiced)
-        non_invoiced_orders = orders - invoiced_orders
+        invoiced_orders, non_invoiced_orders = orders.partitioned(lambda o: o.is_singly_invoiced or o.is_globally_invoiced)
         return non_invoiced_orders, invoiced_orders
 
     def _check_invoiced_orders_are_posted(self, invoiced_orders):
@@ -1139,27 +1149,97 @@ class PosSession(models.Model):
                 invoices=invoices,
             ))
 
-    def _prepare_account_move_line_commands_for_reversal(self, order, invoice_to_reverse):
-        product_lines = invoice_to_reverse.line_ids.filtered(
-            lambda line: line.display_type == 'product',
-        )
+    def _prepare_account_move_line_commands_for_reversal(self, order, original_move):
+        """
+        Reverse the product lines of this order only. The closing entry lines
+        aggregate every order of the session, so they are rebuilt from the
+        order with the same grouping as the closing entry.
+        """
+        company = order.company_id
+        # Product lines balance is direction_sign * total excluded, reverse it
+        sign = -original_move.direction_sign
         reverse_move_lines = []
-        for line in product_lines:
+        line_data = order.with_context(hide_combo_title=True)._prepare_account_move_line_data()
+        for data in line_data:
+            vals = data['account.move.line']
+            if vals.get('display_type') != 'product':
+                continue
+
+            base_line = data['metadata'].get('base_line')
+            balance = sign * base_line['tax_details']['total_excluded'] if base_line else 0.0
             reverse_move_lines.append(Command.create({
-                'name': _("Reversal of %s", line.name),
-                'product_id': line.product_id.id,
-                'account_id': line.account_id.id,
-                'partner_id': line.partner_id.id,
-                'currency_id': order.company_id.currency_id.id,
-                'amount_currency': -line.amount_currency,
-                'balance': -line.amount_currency,
-                'display_type': line.display_type,
-                'tax_ids': [(6, 0, line.tax_ids.ids)],
-                'quantity': -line.quantity,
+                'name': _("Reversal of %s", vals['name']),
+                'product_id': vals.get('product_id'),
+                'account_id': vals['account_id'],
+                'partner_id': original_move.commercial_partner_id.id,
+                'currency_id': company.currency_id.id,
+                'amount_currency': balance,
+                'balance': balance,
+                'display_type': 'product',
+                'tax_ids': vals['tax_ids'],
+                'quantity': -vals['quantity'],
             }))
         return reverse_move_lines
 
-    def _create_partial_reversal_move_from_session_closing(self, order):
+    def _reconcile_partial_reversal_move(self, order, invoice, reversal_move):
+        """
+        Reconcile the reversal entry receivable lines:
+
+        - Customer account payments: the customer debt was moved to the
+          customer receivable by a transfer entry at the session closing.
+          The reversal line settles that transfer line, so the debt now
+          only lives on the new invoice, which stays open for that amount.
+        - Other payments: the money was already received, the reversal
+          line pays the new invoice.
+        """
+        self.ensure_one()
+        receivable = invoice.partner_id.property_account_receivable_id
+        commercial_partner = order.partner_id.commercial_partner_id
+        original_term_lines = reversal_move.reversed_entry_id.line_ids.filtered(
+            lambda line: line.display_type == 'payment_term',
+        )
+        counterparts = (
+            original_term_lines.matched_debit_ids.debit_move_id
+            | original_term_lines.matched_credit_ids.credit_move_id
+        )
+        transfer_lines = counterparts.move_id.line_ids.filtered(
+            lambda line: line.account_id == receivable
+            and line.partner_id.commercial_partner_id == commercial_partner
+            and not line.reconciled,
+        )
+
+        reversal_lines = reversal_move.line_ids.filtered(
+            lambda line: line.display_type == 'payment_term'
+            and line.account_id == receivable,
+        ).sorted('id')
+        # Reversal lines are created in the same order as the payments
+        payments = order._prepare_account_move_line_data_for_payments(order.partner_id)
+        for line, payment_data in zip(reversal_lines, payments):
+            pm = payment_data['metadata']['payment_method_id']
+            if pm.type != 'pay_later':
+                continue
+
+            # The transfer line can hold the customer account amount of
+            # several orders, the partial reconciliation only settles the
+            # share of this order and leaves the rest open for the others.
+            # Opposite sign only: a sale reverses a debit, a refund a credit
+            open_transfer = transfer_lines.filtered(
+                lambda t, line=line: not t.reconciled and t.balance * line.balance < 0,
+            )
+            if open_transfer:
+                (line | open_transfer).with_context(
+                    skip_invoice_sync=True,
+                ).reconcile()
+
+        # Whatever is left (other payments, or a customer account already
+        # paid by the customer) pays the new invoice.
+        to_reconcile = (reversal_lines | invoice.line_ids).filtered(
+            lambda line: line.account_id == receivable and not line.reconciled,
+        )
+        if len(to_reconcile) > 1:
+            to_reconcile.with_context(skip_invoice_sync=True).reconcile()
+
+    def _create_partial_reversal_move_from_session_closing(self, orders):
         """
         Create a misc move to reverse POS orders and "remove" it from the
         POS closing entry. This is done by taking data from the orders
@@ -1167,66 +1247,71 @@ class PosSession(models.Model):
         to reverse partially the movements done in the POS closing entry.
         """
         self.ensure_one()
-        order.ensure_one()
-        order.account_move.ensure_one()
+        orders.account_move.ensure_one()
+        orders.partner_id.ensure_one()
 
-        reverse_move_lines = []
-        invoice_to_reverse = order.account_move
-        is_refund = order.is_refund_or_negative()
-        original_move = order.account_move if order.is_globally_invoiced else self.refund_move_ids[-1] if is_refund else self.sale_move_ids[-1]
-        reverse_move_lines += self._prepare_account_move_line_commands_for_reversal(
-            order,
-            invoice_to_reverse,
+        if any(not order.is_globally_invoiced for order in orders):
+            raise UserError(_("Some orders are not globally invoiced."))
+
+        original_move = orders.account_move
+        reverse_move_lines = self._prepare_account_move_line_commands_for_reversal(
+            orders,
+            original_move,
         )
 
-        rounding_line = invoice_to_reverse.line_ids.filtered(
-            lambda line: line.display_type == 'rounding',
-        )
-        if rounding_line:
-            matching_line = original_move.line_ids.filtered(
-                lambda line: line.display_type == 'rounding',
+        company = orders.company_id
+        for payment_data in orders._prepare_account_move_line_data_for_payments(orders.partner_id):
+            # Converted at the closing entry date, like the line it reverses
+            balance = orders.currency_id._convert(
+                payment_data['metadata']['amount'],
+                company.currency_id,
+                company,
+                original_move.date,
             )
-            reverse_move_lines.append(Command.create({
-                'name': _("Rounding reversal: %s", matching_line.name),
-                'account_id': matching_line.account_id.id,
-                'partner_id': matching_line.partner_id.id,
-                'currency_id': order.company_id.currency_id.id,
-                'amount_currency': -rounding_line.amount_currency,
-                'balance': -rounding_line.balance,
-                'display_type': matching_line.display_type,
-            }))
-
-        payment_lines = invoice_to_reverse.line_ids.filtered(
-            lambda line: line.display_type == 'payment_term',
-        )
-        for idx, payment in enumerate(payment_lines):
-            matching_line = original_move.line_ids.filtered(
-                lambda line: line.display_type == 'payment_term',
-            )[idx]
             receivable_line = Command.create({
-                'name': _("Payment reversal %s", matching_line.name),
-                'account_id': matching_line.account_id.id,
-                'partner_id': matching_line.partner_id.id,
-                'currency_id': order.company_id.currency_id.id,
-                'amount_currency': -payment.amount_currency,
-                'balance': -payment.balance,
+                'name': _("Payment reversal %s", payment_data['account.move.line']['name']),
+                'account_id': orders.with_company(orders.company_id).partner_id.property_account_receivable_id.id,
+                'partner_id': orders.partner_id.id,
+                'currency_id': company.currency_id.id,
+                'amount_currency': -balance,
+                'balance': -balance,
                 'display_type': 'payment_term',
             })
             reverse_move_lines.append(receivable_line)
 
-        Move = self.env['account.move'].sudo().with_company(order.company_id)
+        Move = self.env['account.move'].sudo().with_company(orders.company_id)
         move_ctx = Move.with_context(
             linked_to_pos=True,
         )
 
-        return move_ctx.create({
-            'invoice_cash_rounding_id': invoice_to_reverse.invoice_cash_rounding_id.id,
+        reference = _("Partial reversal of %s for PoS Order invoicing", original_move.name)
+        move = move_ctx.with_context(check_move_validity=False).create({
+            'invoice_cash_rounding_id': original_move.invoice_cash_rounding_id.id,
             'date': fields.Date.today(),
-            'reversed_pos_order_id': order.id,
-            'ref': self.env._("Convert POS Order to Invoice"),
+            'ref': reference,
+            'reversed_pos_order_id': orders.id if len(orders) == 1 else None,  # In case of invoice consolidation, order reversal isn't linked to a single order
             'line_ids': reverse_move_lines,
             'journal_id': original_move.journal_id.id,
             'reversed_entry_id': original_move.id,
             'pos_session_ids': [(4, self.id)],
             'always_tax_exigible': True,
         })
+
+        # The cash rounding of the orders is what is left once their
+        # products, taxes and payments are reversed.
+        with move_ctx._check_balanced({'records': move}):
+            rounding_line = original_move.line_ids.filtered(
+                lambda line: line.display_type == 'rounding',
+            )[:1]
+            difference = sum(move.line_ids.mapped('balance'))
+            if rounding_line and not company.currency_id.is_zero(difference):
+                move.with_context(check_move_validity=False).line_ids = [Command.create({
+                    'name': _("Rounding reversal: %s", rounding_line.name),
+                    'account_id': rounding_line.account_id.id,
+                    'partner_id': rounding_line.partner_id.id,
+                    'currency_id': company.currency_id.id,
+                    'amount_currency': -difference,
+                    'balance': -difference,
+                    'display_type': 'rounding',
+                })]
+        return move

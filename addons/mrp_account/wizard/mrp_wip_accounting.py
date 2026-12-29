@@ -1,4 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+from collections import defaultdict
 from datetime import datetime, time
 from dateutil.relativedelta import relativedelta
 
@@ -78,26 +79,47 @@ class MrpAccountWipAccounting(models.TransientModel):
             productions = self.env['mrp.production']
         if not date:
             date = datetime.now().replace(hour=23, minute=59, second=59)
-        compo_value = sum(
-            ml.quantity_product_uom * (ml.product_id.lot_valuated and ml.lot_id and ml.lot_id.standard_price or ml.product_id.standard_price)
-            for ml in productions.move_raw_ids.move_line_ids.filtered(lambda ml: ml.picked and ml.quantity and ml.date <= date)
-        )
+        compo_value_by_account = defaultdict(float)
+        company_valuation_account = self.env['product.category']._fields['property_stock_valuation_account_id'].get_company_dependent_fallback(self.env['product.category'])
+
+        def add_component_value(ml):
+            if ml.quantity and ml.date <= date:
+                unit_cost = ml.product_id.lot_valuated and ml.lot_id and ml.lot_id.standard_price or ml.product_id.standard_price
+                account = ml.product_id._get_product_accounts()['stock_valuation']
+                compo_value_by_account[account] += ml.quantity_product_uom * unit_cost
+
+        productions_with_picked_moves = productions.filtered(lambda mo: any(move.picked for move in mo.move_raw_ids))
+        # MOs with picked components: only the picked quantities are in WIP
+        for ml in productions_with_picked_moves.move_raw_ids.move_line_ids:
+            if ml.picked:
+                add_component_value(ml)
+        # MOs without any picked component: the reserved quantities are considered in WIP
+        for ml in (productions - productions_with_picked_moves).move_raw_ids.move_line_ids:
+            add_component_value(ml)
+
+        sum_compo_value = sum(compo_value_by_account.values())
         overhead_value = productions.workorder_ids._cal_cost(date)
-        sval_acc = self.env['product.category']._fields['property_stock_valuation_account_id'].get_company_dependent_fallback(self.env['product.category']).id
+        if not compo_value_by_account:
+            compo_value_by_account[company_valuation_account] = 0.0
+        extra_cost_value = sum(
+            mo.uom_id._compute_quantity(mo.qty_producing, mo.bom_id.uom_id, round=False) * mo.extra_cost
+            for mo in productions
+            if mo.qty_producing and mo.extra_cost
+        )
         return [
-            Command.create({
-                'label': _("WIP - Component Value"),
-                'credit': compo_value,
-                'account_id': sval_acc,
-            }),
+            *[Command.create({
+                'label': self.env._("WIP - Component Value"),
+                'credit': value,
+                'account_id': account.id,
+            }) for account, value in compo_value_by_account.items()],
             Command.create({
                 'label': _("WIP - Overhead"),
-                'credit': overhead_value,
+                'credit': overhead_value + extra_cost_value,
                 'account_id': self._get_overhead_account(),
             }),
             Command.create({
                 'label': _("Manufacturing WIP - %(orders_list)s", orders_list=productions.mapped('name') or _("Manual Entry")),
-                'debit': compo_value + overhead_value,
+                'debit': sum_compo_value + overhead_value + extra_cost_value,
                 'account_id': self.env.company.account_production_wip_account_id.id,
             })
         ]

@@ -33,7 +33,7 @@ def drop_sequence(code):
         seq.unlink()
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestIrSequenceStandard(BaseCase):
     """ A few tests for a 'Standard' (i.e. PostgreSQL) sequence. """
 
@@ -72,7 +72,7 @@ class TestIrSequenceStandard(BaseCase):
         drop_sequence('test_sequence_type')
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestIrSequenceNoGap(BaseCase):
     """ Copy of the previous tests for a 'No gap' sequence. """
 
@@ -112,7 +112,7 @@ class TestIrSequenceNoGap(BaseCase):
         drop_sequence('test_sequence_type_2')
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestIrSequenceChangeImplementation(BaseCase):
     """ Create sequence objects and change their ``implementation`` field. """
 
@@ -150,7 +150,7 @@ class TestIrSequenceChangeImplementation(BaseCase):
         drop_sequence('test_sequence_type_4')
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestIrSequenceGenerate(BaseCase):
     """ Create sequence objects and generate some values. """
 
@@ -209,7 +209,7 @@ class TestIrSequenceGenerate(BaseCase):
                 'suffix': '/%(y)s/%(doy)s/%(woy)s',
             })
             self.assertTrue(seq)
-            now = datetime.now()
+            now = datetime.now(env.tz)
             self.assertEqual(
                 env['ir.sequence'].next_by_code('test_sequence_type_8'),
                 now.strftime('%Y/%m/%d/1/%y/%j/%W'),
@@ -225,7 +225,7 @@ class TestIrSequenceGenerate(BaseCase):
                 'suffix': '/%(isoweek)s/%(weekday)s',
             })
             self.assertTrue(seq)
-            isoyear, isoweek, weekday = datetime.now().isocalendar()
+            isoyear, isoweek, weekday = datetime.now(env.tz).isocalendar()
             self.assertEqual(
                 env['ir.sequence'].next_by_code('test_sequence_type_9'),
                 f"{isoyear}/{isoyear % 100:02d}/1/{isoweek:02d}/{weekday % 7}",
@@ -256,7 +256,7 @@ class TestIrSequenceGenerate(BaseCase):
             env['ir.sequence'].search([('id', 'not in', cls._sequence_ids)]).unlink()
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestIrSequenceInit(common.TransactionCase):
 
     def test_00_read_next_sequence(self):
@@ -321,6 +321,23 @@ class TestIrSequenceDateRangeStandard(TransactionCase):
 
         seq = self.env['ir.sequence'].search([('code', '=', 'test_sequence_date_range')])
         seq.unlink()
+
+    def test_ir_sequence_date_range_last_day_with_time(self):
+        """ Drawing on the last day of a range at a non-midnight time must reuse that range. """
+        seq = self.env['ir.sequence'].create({
+            'code': 'test_sequence_date_range_last_day',
+            'name': 'Test sequence',
+            'use_date_range': True,
+        })
+        year = date.today().year
+        for i in range(1, 4):
+            n = seq.next_by_id(sequence_date=datetime(year, 12, 31, 12, 30))
+            self.assertEqual(n, str(i))
+        self.assertEqual(seq._get_current_sequence(datetime(year, 12, 31, 12, 30)), seq.date_range_ids)
+        self.assertRecordValues(seq.date_range_ids, [{
+            'date_from': date(year, 1, 1),
+            'date_to': date(year, 12, 31),
+        }])
 
 
 @tagged('at_install', '-post_install')
@@ -441,3 +458,26 @@ class TestIrSequenceDateRangeChangeImplementation(TransactionCase):
         domain = [('code', 'in', ['test_sequence_date_range_3', 'test_sequence_date_range_4'])]
         seqs = self.env['ir.sequence'].search(domain)
         seqs.unlink()
+
+    def test_change_implementation_keeps_next_number(self):
+        """ Changing the implementation of a sequence must keep its next
+            number, and the one of its date ranges, instead of reissuing
+            numbers that were already drawn.
+        """
+        for use_date_range in (False, True):
+            for implementation, new_implementation in [('standard', 'no_gap'), ('no_gap', 'standard')]:
+                with self.subTest(use_date_range=use_date_range, implementation=implementation):
+                    seq = self.env['ir.sequence'].create({
+                        'name': 'test-sequence-implementation',
+                        'implementation': implementation,
+                        'use_date_range': use_date_range,
+                        'padding': 3,
+                    })
+                    numbers = [seq.next_by_id(sequence_date='2024-01-15') for _i in range(3)]
+                    self.assertEqual(numbers, ['001', '002', '003'])
+
+                    seq.implementation = new_implementation
+                    self.assertEqual(seq.next_by_id(sequence_date='2024-01-15'), '004')
+
+                    seq.implementation = implementation
+                    self.assertEqual(seq.next_by_id(sequence_date='2024-01-15'), '005')

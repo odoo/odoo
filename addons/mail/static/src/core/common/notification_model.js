@@ -5,42 +5,63 @@ import { _t } from "@web/core/l10n/translation";
 export class Notification extends Record {
     static _name = "mail.notification";
 
+    setup() {
+        super.setup(...arguments);
+        this.onChange(
+            () => [this.mail_message_id],
+            (mail_message_id) => {
+                if (!mail_message_id) {
+                    this.delete();
+                }
+            },
+            { immediate: true, initialRun: false }
+        );
+        this.onChange(
+            function computeFailure() {
+                const thread = this.mail_message_id?.thread;
+                if (!this.mail_message_id?.isSelfAuthored) {
+                    return [false];
+                }
+                const failure = this.store.Failure.records
+                    .values()
+                    .find(
+                        (f) =>
+                            f.resModel === thread?.model &&
+                            f.type === this.notification_type &&
+                            (f.resModel !== "discuss.channel" || f.resIds.has(thread?.id))
+                    );
+                return [true, this.isFailure, failure];
+            },
+            function onChangeFailure(isSelfAuthored, isFailure, failure) {
+                if (!isSelfAuthored) {
+                    this.failure = undefined;
+                    return;
+                }
+                this.failure = isFailure
+                    ? failure ??
+                      this.store.Failure.insert({ id: this.store.Failure.nextId.value++ })
+                    : false;
+            },
+            { immediate: true }
+        );
+    }
+
     /** @type {number} */
     id;
-    mail_message_id = fields.One("mail.message", {
-        onDelete() {
-            this.delete();
-        },
-    });
+    mail_message_id = fields.One("mail.message");
     /** @type {string} */
     notification_status;
     /** @type {string} */
     notification_type;
+    // a duplicate shares its address with a notification that is sent instead
+    isSent = this.computed(
+        () => this.notification_status === "sent" || this.failure_type === "mail_dup"
+    );
+    isUndelivered = this.computed(
+        () => this.isFailure || ["mail_bl", "mail_optout"].includes(this.failure_type)
+    );
     mail_email_address;
-    failure = fields.One("Failure", {
-        inverse: "notifications",
-        /** @this {import("models").Notification} */
-        compute() {
-            const thread = this.mail_message_id?.thread;
-            if (!this.mail_message_id?.isSelfAuthored) {
-                return;
-            }
-            const failure = this.store.Failure.records
-                .values()
-                .find(
-                    (f) =>
-                        f.resModel === thread?.model &&
-                        f.type === this.notification_type &&
-                        (f.resModel !== "discuss.channel" || f.resIds.has(thread?.id))
-                );
-            return this.isFailure
-                ? {
-                      id: failure ? failure.id : this.store.Failure.nextId.value++,
-                  }
-                : false;
-        },
-        eager: true,
-    });
+    failure = fields.One("Failure", { inverse: "notifications" });
     /** @type {string} */
     failure_type;
     get failureMessage() {
@@ -70,7 +91,6 @@ export class Notification extends Record {
      * when it corresponds to a failure type
      * that is automatically cancelled before sending.
      *
-     * @returns {string}
      */
     get autoCanceledFailureType() {
         switch (this.failure_type) {
@@ -84,12 +104,22 @@ export class Notification extends Record {
         return "";
     }
 
+    deliveryMessage() {
+        switch (this.notification_type) {
+            case "email":
+                return _t("Delivered via email");
+            case "inbox":
+                return _t("Delivered via Odoo");
+        }
+        return _t("Delivered");
+    }
+
     get isFailure() {
         return ["exception", "bounce"].includes(this.notification_status);
     }
 
     get icon() {
-        return "mail";
+        return this.isFailure ? "cancel" : "mail";
     }
 
     get iconClass() {
@@ -120,7 +150,7 @@ export class Notification extends Record {
             case "bounce":
                 return "priority_high";
             case "exception":
-                return "close";
+                return "cancel";
             case "ready":
                 return "send";
             case "canceled":
@@ -133,7 +163,7 @@ export class Notification extends Record {
     }
 
     get statusClass() {
-        return this.notification_status === "exception" ? "text-danger" : "";
+        return this.notification_status === "exception" ? "text-danger oi-filled" : "";
     }
 
     get statusTitle() {

@@ -4,7 +4,7 @@ import ast
 from collections import defaultdict
 
 from odoo import SUPERUSER_ID, Command, _, api, fields, models
-from odoo.tools import SQL
+from odoo.tools import SQL, sql
 from odoo.tools.convert import convert_file
 
 
@@ -17,6 +17,9 @@ class HrJob(models.Model):
     def _default_address_id(self):
         last_used_address = self.env['hr.job'].search([('company_id', 'in', self.env.companies.ids)], order='id desc', limit=1)
         if last_used_address:
+            # Schema initialization may evaluate the default before adding the column.
+            if self.env.context.get('module') and not sql.column_exists(self.env.cr, self._table, 'address_id'):
+                return False
             return last_used_address.address_id
         else:
             return self.env.company.partner_id
@@ -70,10 +73,10 @@ class HrJob(models.Model):
     alias_id = fields.Many2one(help="Email alias for this job position. New emails will automatically create new applicants for this job position.", groups="hr_recruitment.group_hr_recruitment_interviewer")
     color = fields.Integer("Color Index")
     is_favorite = fields.Boolean(compute='_compute_is_favorite', inverse='_inverse_is_favorite', compute_sql="_compute_sql_is_favorite", compute_sudo=True)
-    favorite_recruiter_ids = fields.Many2many('hr.employee', 'job_favorite_recruiter_rel', 'job_id', 'recruiter_id', default=_get_default_favorite_recruiter_ids)
+    favorite_recruiter_ids = fields.Many2many('hr.employee', 'job_favorite_recruiter_rel', 'job_id', 'recruiter_id')
     interviewer_ids = fields.Many2many(
         "res.users",
-        domain="[('share', '=', False), ('company_ids', '=?', company_id)]",
+        ui_domain="[('share', '=', False), ('company_ids', '=?', company_id)]",
         string="Interviewers",
         groups="hr_recruitment.group_hr_recruitment_interviewer",
         help="The Interviewers set on the job position can see all Applicants in it. They have access to the information, the attachments, the meeting management and they can refuse him. You don't need to have Recruitment rights to be set as an interviewer.",
@@ -81,6 +84,7 @@ class HrJob(models.Model):
     extended_interviewer_ids = fields.Many2many('res.users', 'hr_job_extended_interviewer_res_users', compute='_compute_extended_interviewer_ids', store=True, groups="hr_recruitment.group_hr_recruitment_interviewer")
     industry_id = fields.Many2one('res.partner.industry', 'Industry', tracking=True)
     expected_degree = fields.Many2one("hr.recruitment.degree", groups="hr_recruitment.group_hr_recruitment_interviewer")
+    expected_experience = fields.Integer("Experience", groups="hr_recruitment.group_hr_recruitment_interviewer")
 
     activity_count = fields.Integer(compute='_compute_activities', groups="hr_recruitment.group_hr_recruitment_interviewer")
 
@@ -107,6 +111,28 @@ class HrJob(models.Model):
         ('yearly', 'Year'),
     ], string='Scheduled Pay', default='monthly', required=True, groups="hr.group_hr_user,hr_recruitment.group_hr_recruitment_user")
     company_partner_id = fields.Many2one('res.partner', compute='_compute_company_partner_id')
+    applicant_matching_score = fields.Float(
+        string="Matching Score(%)",
+        compute="_compute_applicant_matching_score",
+        groups="hr_recruitment.group_hr_recruitment_interviewer",
+    )
+    matching_applicant_skill_ids = fields.Many2many(
+        string="Matching Skills",
+        comodel_name='hr.skill',
+        compute="_compute_applicant_matching_score",
+        groups="hr_recruitment.group_hr_recruitment_interviewer",
+    )
+    missing_applicant_skill_ids = fields.Many2many(
+        string="Missing Skills",
+        comodel_name='hr.skill',
+        compute="_compute_applicant_matching_score",
+        groups="hr_recruitment.group_hr_recruitment_interviewer",
+    )
+
+    _expected_experience_negative = models.Constraint(
+        'CHECK(expected_experience >= 0)',
+        'Expected experience cannot be negative.',
+    )
 
     @api.depends('application_ids.date_closed')
     def _compute_no_of_hired_employee(self):
@@ -153,13 +179,13 @@ class HrJob(models.Model):
     @api.depends('application_ids.interviewer_ids')
     def _compute_extended_interviewer_ids(self):
         # Use SUPERUSER_ID as the search_read is protected in hr_referral
-        results_raw = self.env['hr.applicant'].with_user(SUPERUSER_ID).search_read([
+        results_raw = self.env['hr.applicant'].with_user(SUPERUSER_ID).search_fetch([
             ('job_id', 'in', self.ids),
             ('interviewer_ids', '!=', False)
         ], ['interviewer_ids', 'job_id'])
         interviewers_by_job = defaultdict(set)
         for result_raw in results_raw:
-            interviewers_by_job[result_raw['job_id'][0]] |= set(result_raw['interviewer_ids'])
+            interviewers_by_job[result_raw.job_id.id] |= set(result_raw.interviewer_ids.ids)
         for job in self:
             job.extended_interviewer_ids = [(6, 0, list(interviewers_by_job[job.id]))]
 
@@ -172,14 +198,10 @@ class HrJob(models.Model):
         if not employee:
             return
 
-        unfavorited_jobs = favorited_jobs = self.env['hr.job']
-        for job in self:
-            if employee in job.favorite_recruiter_ids:
-                unfavorited_jobs |= job
-            else:
-                favorited_jobs |= job
-        favorited_jobs.write({'favorite_recruiter_ids': [Command.link(employee.id)]})
-        unfavorited_jobs.write({'favorite_recruiter_ids': [Command.unlink(employee.id)]})
+        unfavorited_jobs, favorited_jobs = self.partitioned(lambda job: employee in job.sudo().favorite_recruiter_ids)
+        # the user only (un)links its own employee, which it may not be allowed to read
+        favorited_jobs.sudo().write({'favorite_recruiter_ids': [Command.link(employee.id)]})
+        unfavorited_jobs.sudo().write({'favorite_recruiter_ids': [Command.unlink(employee.id)]})
 
     def _compute_sql_is_favorite(self, table):
         employee = self.env.user.employee_id
@@ -330,10 +352,62 @@ class HrJob(models.Model):
         for job in self:
             job.company_partner_id = job.company_id.partner_id or self.env.company.partner_id
 
+    @api.depends_context("active_applicant_id")
+    def _compute_applicant_matching_score(self):
+        active_applicant_id = self.env.context.get("active_applicant_id", [])
+
+        applicant = self.env["hr.applicant"].browse(active_applicant_id)
+        applicant_skill_map = {a.skill_id.id: a.level_progress for a in applicant.current_applicant_skill_ids}
+
+        for job in self:
+            if not active_applicant_id or not job.job_skill_ids:
+                job.applicant_matching_score = False
+                job.matching_applicant_skill_ids = False
+                job.missing_applicant_skill_ids = False
+                continue
+
+            job_degree = job.expected_degree.score * 100
+            job_total = job_degree
+            applicant_degree = applicant.type_id.score * 100 if job_degree > 1 else 0
+            applicant_total = applicant_degree
+            for skill in job.job_skill_ids:
+                job_total += skill.level_progress
+                applicant_total += min(applicant_skill_map.get(skill.skill_id.id, 0), skill.level_progress * 2)
+
+            job.applicant_matching_score = applicant_total / job_total * 100 if job_total else 0
+            job.matching_applicant_skill_ids = job.skill_ids.filtered(
+                lambda js: js.id in applicant_skill_map,
+            )
+            job.missing_applicant_skill_ids = job.skill_ids - job.matching_applicant_skill_ids
+
+    def _compute_display_name(self):
+        super()._compute_display_name()
+        if self.env.context.get("show_matching_score_in_name", False):
+            for job in self:
+                if job.applicant_matching_score:
+                    name = f"{job.display_name or job.name} \t --{job.applicant_matching_score:.0f}%--"
+                    job.display_name = name.strip()
+
+    @api.model
+    def name_search(self, name='', domain=None, operator='ilike', limit=100):
+        if self.env.context.get('show_matching_score_in_name'):
+            records = self.search_fetch(
+                domain=[('id', 'not in', self.env.context.get('active_applicant_job_ids', []))],
+                field_names=['display_name'],
+            )
+            records = records.sorted(lambda a: (a.no_of_recruitment > 0, a.applicant_matching_score), reverse=True)[:limit]
+            return [(r.id, r.display_name) for r in records]
+        return super().name_search(name, domain, operator, limit)
+
     @api.model_create_multi
     def create(self, vals_list):
         jobs = super().create(vals_list)
         jobs.sudo().interviewer_ids._create_recruitment_interviewers()
+        # the creator's employee is a favorite recruiter of the new jobs, linked with sudo as a
+        # recruitment officer is not always allowed to read the employees
+        jobs_without_favorites = self.browse(job.id for job, vals in zip(jobs, vals_list) if 'favorite_recruiter_ids' not in vals)
+        if jobs_without_favorites:
+            jobs_without_favorites.sudo().favorite_recruiter_ids = self._get_default_favorite_recruiter_ids()
         return jobs
 
     def write(self, vals):
@@ -352,8 +426,8 @@ class HrJob(models.Model):
             self.sudo().interviewer_ids._create_recruitment_interviewers()
 
         # Subscribe the recruiter if it has changed.
-        if "recruiter_id" in vals:
-            for job in self:
+        if "recruiter_id" in vals or "company_id" in vals:
+            for job in self.filtered(lambda job: job.recruiter_id != old_recruiters[job]):
                 to_unsubscribe = [
                     partner
                     for partner in old_recruiters[job].user_partner_id.ids
@@ -372,7 +446,7 @@ class HrJob(models.Model):
         # Since the alias is created upon record creation, the default values do not reflect the current values unless
         # specifically rewritten
         # List of fields to keep synched with the alias
-        alias_fields = {'department_id', 'recruiter_id'}
+        alias_fields = {'department_id', 'recruiter_id', 'company_id'}
         if any(field for field in alias_fields if field in vals):
             for job in self:
                 alias_default_vals = job._alias_get_creation_values().get('alias_defaults', '{}')
@@ -381,6 +455,9 @@ class HrJob(models.Model):
 
     def _creation_subtype(self):
         return self.env.ref('hr_recruitment.mt_job_new')
+
+    def _get_accessible_applicants(self):
+        return self.application_ids
 
     def action_open_attachments(self):
         return {
@@ -399,7 +476,7 @@ class HrJob(models.Model):
             'search_view_id': self.env.ref('hr_recruitment.ir_attachment_view_search_inherit_hr_recruitment').ids,
             'domain': ['|',
                 '&', ('res_model', '=', 'hr.job'), ('res_id', 'in', self.ids),
-                '&', ('res_model', '=', 'hr.applicant'), ('res_id', 'in', self.application_ids.ids),
+                '&', ('res_model', '=', 'hr.applicant'), ('res_id', 'in', self._get_accessible_applicants().ids),
             ],
         }
 
@@ -426,7 +503,6 @@ class HrJob(models.Model):
                 'name': admin_user.name,
                 'user_id': admin_user.id,
                 'image_1920': admin_user.image_1920,
-                'structure_type_id': self.env.ref('hr.structure_type_employee').id,
             })
 
         convert_file(
@@ -465,7 +541,7 @@ class HrJob(models.Model):
         }
 
     def action_job_add_applicants(self):
-        return {
+        action = {
             "name": self.env._("Matching Talents"),
             "type": "ir.actions.act_window",
             "res_model": "job.add.applicants",
@@ -477,3 +553,7 @@ class HrJob(models.Model):
                 or self.env.context.get("default_job_ids"),
             },
         }
+        if len(self) == 1:
+            action["context"]["active_job_id"] = self.id
+            action["context"]["active_job_applicant_ids"] = self.application_ids.ids
+        return action

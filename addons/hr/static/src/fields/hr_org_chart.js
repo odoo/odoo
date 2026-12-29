@@ -4,16 +4,18 @@ import { useService } from "@web/core/utils/hooks";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { user } from "@web/core/user";
 import { onEmployeeSubRedirect } from "./hooks";
-import { Component, proxy } from "@odoo/owl";
+import { Component, proxy, t, useProps } from "@odoo/owl";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { useRecordObserver } from "@web/model/relational_model/utils";
 
 class HrOrgChartPopover extends Component {
     static template = "hr.hr_orgchart_emp_popover";
-    static props = {
-        employee: Object,
-        close: Function,
-    };
+
+    props = useProps({
+        employee: t.object(),
+        close: t.function(),
+    });
+
     async setup() {
         super.setup();
 
@@ -39,7 +41,8 @@ class HrOrgChartPopover extends Component {
 
 export class HrOrgChart extends Component {
     static template = "hr.hr_org_chart";
-    static props = { ...standardFieldProps };
+    props = useProps(standardFieldProps);
+
     async setup() {
         super.setup();
 
@@ -56,29 +59,29 @@ export class HrOrgChart extends Component {
         });
         this.max_level = null;
         this.lastEmployeeId = null;
-        this.lastJobTitle = null;
+        this.lastJobId = null;
         this._onEmployeeSubRedirect = onEmployeeSubRedirect();
         this.fetchId = 0;
 
         useRecordObserver(async (record) => {
             const newParentId = record.data.parent_id?.id || false;
             const newEmployeeId = record.resId || false;
-            const newJobTitle = record.data.job_title || false;
+            const newJobId = record.data.job_id?.id || false;
             if (
                 this.lastParent !== newParentId ||
                 this.state.employee_id !== newEmployeeId ||
-                this.lastJobTitle !== newJobTitle
+                this.lastJobId !== newJobId
             ) {
                 this.lastParent = newParentId;
                 this.max_level = null; // Reset max_level to default
-                this.lastJobTitle = newJobTitle;
-                await this.fetchEmployeeData(newEmployeeId, newParentId, newJobTitle, true);
+                this.lastJobId = newJobId;
+                await this.fetchEmployeeData(newEmployeeId, newParentId, newJobId, true);
             }
             this.state.employee_id = newEmployeeId;
         });
     }
 
-    async fetchEmployeeData(employeeId, newParentId = null, newJobTitle = null, force = false) {
+    async fetchEmployeeData(employeeId, newParentId = null, newJobId = null, force = false) {
         this.fetchId++;
         const currentFetchId = this.fetchId;
         const updateData = (data) => {
@@ -98,7 +101,7 @@ export class HrOrgChart extends Component {
                 {
                     employee_id: employeeId,
                     new_parent_id: newParentId,
-                    new_job_title: newJobTitle,
+                    new_job_id: newJobId,
                     context: {
                         ...user.context,
                         max_level: this.max_level,
@@ -110,7 +113,7 @@ export class HrOrgChart extends Component {
                         update: "always",
                         callback: (freshData, hasChanged) => {
                             if (
-                                hasChanged ||
+                                !hasChanged ||
                                 currentFetchId !== this.fetchId ||
                                 this.view_employee_id !== employeeId
                             ) {
@@ -144,7 +147,8 @@ export class HrOrgChart extends Component {
 
     async _onEmployeeMoreManager(managerId) {
         this.max_level = 100; // Set a high level to fetch all managers
-        await this.fetchEmployeeData(this.state.employee_id, null, true);
+        this.managers_more = this.state.managers.length <= 100 ? false : this.managers_more;
+        await this.fetchEmployeeData(this.state.employee_id, null, this.lastJobId, true);
     }
 }
 

@@ -9,7 +9,6 @@
         z-index: 3;
 
         .o_view_nocontent_expense_receipt_image {
-            @extend %o-nocontent-init-image;
             width: 300px;
             height: 230px;
             background: transparent url(/hr_expense/static/img/nocontent.png) no-repeat center;
@@ -42,7 +41,7 @@
 
     .o_view_sample_data .o_kanban_renderer {
         @include media-breakpoint-down(md) {
-            // kanban renderer of sample data should not be scrollable on mobile
+            /* kanban renderer of sample data should not be scrollable on mobile */
             position: fixed !important;
         }
     }
@@ -73,9 +72,19 @@
     }
 }
 
-.o_expense_container {
-    @include media-breakpoint-down(sm) {
-        overflow: auto visible;
+.o_hr_expense_kanban_view .o_view_banner {
+    @include media-breakpoint-up(md) {
+        + .o_kanban_renderer {
+            padding-top: map-get($spacers, 3);
+        }
+    }
+}
+
+.o_expense_card {
+    max-width: var(--o-kanban-small-record-width);
+
+    &:hover {
+        --o-gradient: var(--o-gradient-lg);
     }
 }
 
@@ -143,13 +152,4 @@
     color: #fff;
     border-radius: 5px;
     font-size: 16px;
-}
-
-
-/**************
-    Expense Split
-***************/
-.o_form_view.o_expense_split_form .o_form_nosheet {
-    padding-left: 0%;
-    padding-right: 0%;
 }

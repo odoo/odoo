@@ -31,6 +31,46 @@ class TestActivityCommon(ActivityScheduleCase):
         ])
 
 
+@tests.tagged('mail_activity', 'phone_validation')
+class TestActivityPhoneInternals(TestActivityCommon):
+
+    def test_call_activity_phone_uses_declared_phone_field(self):
+        record = self.test_record
+        record.name = '0498707070'
+
+        with patch.object(
+            self.env.registry[record._name],
+            '_phone_get_number_fields',
+            autospec=True,
+            return_value=['name'],
+        ):
+            activity = record.activity_schedule('mail.mail_activity_data_call')
+
+        self.assertNotIn('phone', record)
+        self.assertEqual(activity.phone, record.name)
+
+    def test_call_activity_phone_falls_back_to_partner(self):
+        partner = self.env['res.partner'].create({
+            'name': 'Belgian partner',
+            'country_id': self.env.ref('base.be').id,
+            'phone': '0498707070',
+        })
+        record = self.test_record
+        record.name = 'Partner-only record'
+
+        with patch.object(
+            self.env.registry[record._name],
+            '_mail_get_partners',
+            autospec=True,
+            return_value={record.id: partner},
+        ):
+            activity = record.activity_schedule('mail.mail_activity_data_call')
+
+        self.assertFalse(record._phone_get_number_fields())
+        self.assertEqual(partner.phone_formatted, '+32 498 70 70 70')
+        self.assertEqual(activity.phone, partner.phone_formatted)
+
+
 @tests.tagged('mail_activity')
 class TestActivityRights(TestActivityCommon):
 
@@ -156,6 +196,8 @@ class TestActivityRights(TestActivityCommon):
             """ If employee is test employee, consider they have no access on document """
             if records.env.uid == self.user_employee.id and not records.env.su:
                 return Domain.FALSE
+            if records.env.uid == self.user_admin.id and not records.env.su:
+                return Domain.TRUE
             return DEFAULT
 
         with patch.object(MailTestActivity, '_access_domain', autospec=True, side_effect=_employee_crash):
@@ -214,7 +256,7 @@ class TestActivityRights(TestActivityCommon):
 
         # cannot read activities if no access to the document
         with self.assertRaises(exceptions.AccessError):
-            test_activity.with_user(self.user_employee).read(['summary'])
+            test_activity.with_user(self.user_employee).fetch(['summary'])
 
         # cannot search_read activities if no access to the document
         result = self.env['mail.activity'].with_user(self.user_employee).search_read(
@@ -245,7 +287,7 @@ class TestActivityRights(TestActivityCommon):
         found = self.env['mail.activity'].with_user(self.user_employee).search(
             [('id', '=', test_activity.id)])
         self.assertEqual(found, test_activity)
-        found.read(['summary'])
+        found.fetch(['summary'])
 
         # user can read_group activities assigned to him even if he has no access to the document
         read_group_result = self.env['mail.activity'].with_user(self.user_employee).formatted_read_group(
@@ -714,6 +756,57 @@ class TestActivitySystrayBusNotify(TestActivityCommon):
                 activities = self.env['mail.activity'].create(user_activity_vals)
             with self.assertBus(BusResult(user, "mail.activity/updated", {"activity_deleted": True, "count_diff": -2})):
                 activities.unlink()
+
+    @users('employee')
+    def test_notify_unlink_activity_in_user_timezone(self):
+        """Unlink uses the responsible's date, not the deleting user's date."""
+        self.env.user.tz = 'UTC'
+        self.user_employee_2.tz = 'Asia/Tokyo'
+        activity_vals = self.activity_vals[2] | {
+            'date_deadline': date(2024, 1, 2),
+            'user_id': self.user_employee_2.id,
+        }
+        with freeze_time("2024-01-01 15:30:00"):
+            with self.assertBus(BusResult(self.user_employee_2, "mail.activity/updated", {"activity_created": True, "count_diff": 1})):
+                activity = self.env['mail.activity'].with_user(self.user_employee_2).create(activity_vals)
+            with self.assertBus(BusResult(self.user_employee_2, "mail.activity/updated", {"activity_deleted": True, "count_diff": -1})):
+                activity.with_user(self.env.user).unlink()
+
+    @users('employee')
+    def test_notify_create_write_unlink_mixed_user_timezones(self):
+        """All notifications use each responsible's date in a mixed batch."""
+        self.env.user.tz = 'UTC'
+        self.user_employee_2.tz = 'Asia/Tokyo'
+        activity_vals = [
+            self.activity_vals[2] | {
+                'date_deadline': date(2024, 1, 2),
+                'user_id': user.id,
+            }
+            for user in self.user_employee_2 + self.env.user
+        ]
+        with freeze_time("2024-01-01 15:30:00"):
+            with self.assertBus(BusResult(self.user_employee_2, "mail.activity/updated", {"activity_created": True, "count_diff": 1})):
+                activities = self.env['mail.activity'].create(activity_vals)
+            with self.assertBus(BusResult(self.user_employee_2, "mail.activity/updated", {"activity_deleted": True, "count_diff": -1})):
+                activities.write({'date_deadline': date(2024, 1, 3)})
+            with self.assertBus(BusResult(self.user_employee_2, "mail.activity/updated", {"activity_created": True, "count_diff": 1})):
+                activities.write({'date_deadline': date(2024, 1, 2)})
+            with self.assertBus(BusResult(self.user_employee_2, "mail.activity/updated", {"activity_deleted": True, "count_diff": -1})):
+                activities.unlink()
+
+    @users('employee')
+    def test_notify_activity_behind_utc(self):
+        """A future local activity is not counted when deleted by a UTC user."""
+        self.env.user.tz = 'UTC'
+        self.user_employee_2.tz = 'America/Los_Angeles'
+        activity_vals = self.activity_vals[2] | {
+            'date_deadline': date(2024, 1, 2),
+            'user_id': self.user_employee_2.id,
+        }
+        with freeze_time("2024-01-02 07:30:00"):
+            with self.assertBus([]):
+                activity = self.env['mail.activity'].with_user(self.user_employee_2).create(activity_vals)
+                activity.with_user(self.env.user).unlink()
 
     @users('employee')
     def test_notify_role_only_activities(self):

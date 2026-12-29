@@ -10,6 +10,7 @@ from odoo import Command
 from odoo.tools import mute_logger, config
 from odoo.exceptions import AccessError
 from odoo.tests import HttpCase, tagged
+from odoo.addons.mail.tests.common import mail_new_test_user
 
 from .test_project_sharing import TestProjectSharingCommon
 
@@ -24,7 +25,7 @@ class TestProjectSharingPortalAccess(TestProjectSharingCommon):
             'res_model': 'project.project',
             'res_id': cls.project_portal.id,
             'collaborator_ids': [
-                Command.create({'partner_id': cls.partner_portal.id, 'access_mode': 'edit'}),
+                Command.create({'partner_id': cls.partner_portal.id, 'access_mode': 'advanced_edit'}),
             ],
         })
 
@@ -55,6 +56,41 @@ class TestProjectSharingPortalAccess(TestProjectSharingCommon):
             if k not in readable_fields and k not in field_exception
         ])
 
+    def test_collaborator_search_any_respects_portal_record_rules(self):
+        portal_partner = self.user_portal.partner_id
+        other_partner = self.user_projectuser.partner_id
+        # A portal user only sees the projects they collaborate on.
+        projects = self.env['project.project'].create([{
+            'name': "Shared with other collaborator",
+            'privacy_visibility': 'portal',
+            'collaborator_ids': [
+                Command.create({'partner_id': portal_partner.id}),
+                Command.create({'partner_id': other_partner.id}),
+            ],
+        }, {
+            'name': "Own collaborator only",
+            'privacy_visibility': 'portal',
+            'collaborator_ids': [Command.create({'partner_id': portal_partner.id})],
+        }])
+        Project = self.env['project.project'].with_user(self.user_portal)
+        domain = [('id', 'in', projects.ids)]
+        self.assertCountEqual(Project.search(domain).ids, projects.ids)
+
+        # Ordinary 'any' must only consider collaborators visible to the portal user.
+        for operator, partner, expected in (
+            ('any', portal_partner, projects),
+            ('not any', portal_partner, self.env['project.project']),
+            ('any', other_partner, self.env['project.project']),
+            ('not any', other_partner, projects),
+        ):
+            with self.subTest(operator=operator, partner=partner.name):
+                self.assertCountEqual(
+                    Project.search(domain + [
+                        ('collaborator_ids', operator, [('partner_id', '=', partner.id)]),
+                    ]).ids,
+                    expected.ids,
+                )
+
     def test_mention_suggestions(self):
         data = (
             self.task_portal.with_user(self.user_portal)
@@ -75,15 +111,18 @@ class TestProjectSharingPortalAccess(TestProjectSharingCommon):
             data["res.partner"][1]["mention_token"],
             self.user_portal.partner_id._get_mention_token(),
         )
+        data = (
+            self.task_portal.with_user(self.user_portal)
+            .get_mention_suggestions(search="xxx")
+            ._build_result()
+        )
+        self.assertEqual(data, {})
         # remove portal user from the project collaborators
         self.project_portal.collaborator_ids.filtered(
             lambda rec: rec.partner_id == self.user_portal.partner_id
         ).unlink()
-        self.assertEqual(
-            {},
-            self.task_portal.with_user(self.user_portal).get_mention_suggestions(search=""),
-            "Non collaborator portal user should not have access to mention suggestions",
-        )
+        with self.assertRaises(AccessError, msg="Non collaborator portal user should not have access to mention suggestions"):
+            self.task_portal.with_user(self.user_portal).get_mention_suggestions(search="")
 
     def test_readonly_fields(self):
         """ The fields are not writeable should not be editable by the portal user. """
@@ -108,6 +147,24 @@ class TestProjectSharingPortalAccess(TestProjectSharingCommon):
             task.invalidate_recordset()
             with self.assertRaises(AccessError, msg=f"Field {field} should be inaccessible"):
                 task.read([field])
+
+        self.project_portal.allow_task_dependencies = True
+        self.task_portal.depend_on_ids = self.task_cow
+        task.invalidate_recordset()
+        self.assertEqual((task.depend_on_count, task.depend_on_ids), (1, self.env['project.task']))
+
+        message = self.task_portal.message_post(body="Hello", message_type="comment", subtype_xmlid="mail.mt_comment")
+        self.env['mail.message.reaction'].create({
+            'message_id': message.id,
+            'content': '👀',
+            'partner_id': self.user_projectuser.partner_id.id,
+        })
+        message = message.with_user(self.user_portal)
+        [values] = message._portal_message_format(message._portal_get_default_format_properties_names())
+        self.assertEqual(
+            values['reactions'][0]['partners'],
+            [{'id': self.user_projectuser.partner_id.id, 'name': self.user_projectuser.partner_id.name}],
+        )
 
     def test_write_task_with_portal_user(self):
         task = self.task_portal.with_user(self.user_portal)
@@ -164,7 +221,7 @@ class TestProjectSharingPortalAccess(TestProjectSharingCommon):
             'res_model': 'project.project',
             'res_id': self.project_portal.id,
             'collaborator_ids': [
-                Command.create({'partner_id': partner_portal_no_user.id, 'access_mode': 'edit'}),
+                Command.create({'partner_id': partner_portal_no_user.id, 'access_mode': 'advanced_edit'}),
             ],
         })
         self.env["res.config.settings"].create({"auth_signup_uninvited": 'b2b'}).execute()
@@ -183,7 +240,58 @@ class TestProjectSharingPortalAccess(TestProjectSharingCommon):
         """Tests that the auto-subscription system properly add the followers of
         the parent project when a portal user creates a task
         """
+        self.project_portal.collaborator_ids.filtered(
+            lambda c: c.partner_id == self.user_portal.partner_id
+        ).write({'access_mode': 'advanced_edit'})
         self.project_portal.message_subscribe(self.user_projectmanager.partner_id.ids)
         task = self.env["project.task"].with_user(self.user_portal).with_context(default_project_id=self.project_portal.id).create({'name': 'Task created by portal_user'})
         self.assertIn(self.user_portal.partner_id, task.sudo().message_partner_ids)
         self.assertIn(self.user_projectmanager.partner_id, task.sudo().message_partner_ids)
+
+    def test_display_follow_button(self):
+        """ The follow button is displayed for project users (e.g. customer
+        preview) and for portal collaborators, but not for internal users
+        without access to Project nor for portal users who do not collaborate
+        on the project. The value depends on the current user, so it must not
+        be shared between users reading the same task. """
+        user_internal = mail_new_test_user(self.env, 'internal_no_project', groups='base.group_user')
+        user_portal_not_collaborator = mail_new_test_user(self.env, 'portal_not_collaborator', groups='base.group_portal')
+        for user, expected in (
+            (self.user_projectuser, True),
+            (self.user_portal, True),
+            (user_internal, False),
+            (user_portal_not_collaborator, False),
+        ):
+            with self.subTest(user=user.login):
+                self.assertEqual(self.task_portal.with_user(user).display_follow_button, expected)
+
+
+@tagged('post_install', '-at_install')
+class TestProjectSharingSessionInfo(HttpCase, TestProjectSharingCommon):
+
+    def _get_session_info(self):
+        response = self.url_open(f'/my/projects/{self.project_portal.id}/project_sharing')
+        self.assertEqual(response.status_code, 200)
+        return json.loads(search(r'odoo\.__session_info__ = (.*);', response.text).group(1))
+
+    def test_portal_session_info(self):
+        password = 'chell_portal_user'
+        self.user_portal.password = password
+        collaborator = self.project_portal.collaborator_ids.filtered(
+            lambda collaborator: collaborator.partner_id == self.user_portal.partner_id,
+        )
+        self.assertTrue(collaborator, "the portal user should be a collaborator of the project")
+
+        self.authenticate(self.user_portal.login, password)
+        for access_mode, can_advanced_edit in [('view', False), ('edit', False), ('advanced_edit', True)]:
+            with self.subTest(access_mode=access_mode):
+                collaborator.access_mode = access_mode
+                self.assertEqual(
+                    self._get_session_info()['portal_can_advanced_edit'], can_advanced_edit,
+                    "The project sharing kanban hides its quick create based on this flag, "
+                    "since the quick create assigns the stage of the column it is opened from.",
+                )
+
+        for allow_milestones in (True, False):
+            self.project_portal.allow_milestones = allow_milestones
+            self.assertEqual(self._get_session_info()['user_context']['allow_milestones'], allow_milestones)

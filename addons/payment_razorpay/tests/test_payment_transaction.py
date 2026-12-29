@@ -10,7 +10,6 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
-from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment_razorpay.tests.common import RazorpayCommon
 
 
@@ -29,10 +28,11 @@ class TestPaymentTransaction(RazorpayCommon):
             self._update_transaction(tx, tokenize=tokenize)
             request_payload = tx._razorpay_prepare_order_payload(customer_id=self.customer_id)
             self.maxDiff = 10000  # Allow comparing large dicts.
-            converted_amount = payment_utils.to_minor_currency_units(tx.amount, tx.currency_id)
+            converted_amount = self.provider._to_minor_currency_units(tx.amount, tx.currency_id)
             expected_payload = {
                 "amount": converted_amount,
                 "currency": tx.currency_id.name,
+                "notes": {"reference": tx.reference},
                 "customer_id": self.customer_id,
                 "method": "card",
             }
@@ -76,7 +76,7 @@ class TestPaymentTransaction(RazorpayCommon):
         for state in all_states:
             self._update_transaction(tx1, state=state)
             for other_tx in other_txs:
-                converted_amount = payment_utils.to_minor_currency_units(
+                converted_amount = self.provider._to_minor_currency_units(
                     other_tx.amount, other_tx.currency_id
                 )
                 with patch(
@@ -86,6 +86,7 @@ class TestPaymentTransaction(RazorpayCommon):
                         "id": "12345",
                         "amount": converted_amount,
                         "currency": other_tx.currency_id.name,
+                        "notes": {"reference": other_tx.reference},
                     },
                 ):
                     self._assert_does_not_raise(UserError, other_tx._send_payment_request)
@@ -158,3 +159,9 @@ class TestPaymentTransaction(RazorpayCommon):
         tx = self._create_transaction("direct", token_id=self._create_token().id)
         token_values = tx._extract_token_values(self.tokenize_payment_data)
         self.assertFalse(token_values)
+
+    def test_extract_amount_data_returns_none_if_amount_missing(self):
+        """Test that no amount data is extracted from redirect payment data, which never
+        contains the amount (e.g., for FPX payments)."""
+        tx = self._create_transaction("redirect")
+        self.assertIsNone(tx._extract_amount_data(self.redirect_payment_data))

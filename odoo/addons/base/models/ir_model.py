@@ -15,7 +15,7 @@ from operator import itemgetter
 from psycopg2.extras import Json
 
 from odoo import api, fields, models, tools
-from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
 from odoo.fields import Command, Domain
 from odoo.tools import BinaryBytes, frozendict, reset_cached_properties, split_every, sql, unique, OrderedSet, SQL
 from odoo.tools.constants import IN_MAX
@@ -241,7 +241,7 @@ class IrModel(models.Model):
                         help='SQL expression for ordering records in the model; e.g. "x_sequence asc, id desc"')
     info = fields.Text(string='Information')
     explanation = fields.Text(string='Explanation', help='Verbose description of what is this model for')
-    field_id = fields.One2many('ir.model.fields', 'model_id', string='Fields', required=True, copy=True,
+    field_id = fields.One2many('ir.model.fields', 'model_id', string='Fields', ui_required=True, copy=True,
                                default=_default_field_id)
     inherited_model_ids = fields.Many2many('ir.model', compute='_inherited_models', string="Inherited models",
                                            help="The list of models that extends the current model.")
@@ -341,14 +341,20 @@ class IrModel(models.Model):
         result = self.env.cr.fetchone()
         return result and result[0]
 
+    @api.ondelete(at_uninstall=True)
     def _drop_table(self):
+        to_drop = []
         for model in self:
             current_model = self.env.get(model.model)
             if current_model is not None:
                 if current_model._abstract:
                     continue
+                to_drop.append((current_model._table, model.model))
+            else:
+                _logger.runbot('The model %s cannot be dropped because it did not exist in the registry.', model.model)
 
-                table = current_model._table
+        def drop_tables():
+            for table, model_name in to_drop:
                 kind = sql.table_kind(self.env.cr, table)
                 if kind == sql.TableKind.View:
                     self.env.cr.execute(SQL('DROP VIEW %s', SQL.identifier(table)))
@@ -357,11 +363,9 @@ class IrModel(models.Model):
                 elif kind is not None:
                     _logger.warning(
                         "Unable to drop table %r of model %r: unmanaged or unknown tabe type %r",
-                        table, model.model, kind
+                        table, model_name, kind
                     )
-            else:
-                _logger.runbot('The model %s could not be dropped because it did not exist in the registry.', model.model)
-        return True
+        return drop_tables if to_drop else None
 
     @api.ondelete(at_uninstall=False)
     def _unlink_if_manual(self):
@@ -400,25 +404,15 @@ class IrModel(models.Model):
             self.env['ir.attachment']._file_delete(fname)
 
     def unlink(self):
+        # flush other changes before trying to change schema
+        self.env.cr.flush()
+
         # prevent screwing up fields that depend on these models' fields
         manual_models = self.filtered(lambda model: model.state == 'manual')
         manual_models.field_id.filtered(lambda f: f.state == 'manual')._prepare_update()
         (self - manual_models).field_id._prepare_update()
 
-        # delete fields whose comodel is being removed
-        self.env['ir.model.fields'].search([('relation', 'in', self.mapped('model'))]).unlink()
-
-        # delete ir_crons created by user
-        crons = self.env['ir.cron'].with_context(active_test=False).search([('model_id', 'in', self.ids)])
-        if crons:
-            crons.unlink()
-
-        # delete related ir_model_data
-        model_data = self.env['ir.model.data'].search([('model', 'in', self.mapped('model'))])
-        if model_data:
-            model_data.unlink()
-
-        self._drop_table()
+        reset_cached_properties(self.env.registry)
         res = super().unlink()
 
         # Reload registry for normal unlink only. For module uninstall, the
@@ -429,6 +423,22 @@ class IrModel(models.Model):
             self.pool._setup_models__(self.env.cr)
 
         return res
+
+    def _delete_extra(self):
+        yield from super()._delete_extra()
+
+        # delete fields whose comodel is being removed
+        yield self.env['ir.model.fields'].search([('relation', 'in', self.mapped('model'))])
+
+        # delete related ir_model_data
+        yield self.env['ir.model.data'].search([('model', 'in', self.mapped('model'))])
+
+    @api.ondelete(at_uninstall=True)
+    def _delete_remove_cron(self):
+        # delete ir_crons created by user, they are ondelete='restrict'
+        cron = self.env['ir.cron'].search([('model_id', 'in', self.ids)])
+        if cron:
+            cron.unlink()
 
     def write(self, vals):
         for unmodifiable_field in ('model', 'state', 'abstract', 'transient'):
@@ -481,7 +491,7 @@ class IrModel(models.Model):
     def _reflect_model_params(self, model):
         """ Return the values to write to the database for the given model. """
         explanations = []
-        for cls in reversed(type(model).mro()):
+        for cls in reversed(type(model).__mro__):
             # Use __dict__ to only capture explanations explicitly defined on this class.
             explanation = cls.__dict__.get('_explanation')
             # Only include if it matches the target model's name (ignores mixins).
@@ -491,9 +501,9 @@ class IrModel(models.Model):
         return {
             'model': model._name,
             'name': model._description,
-            'explanation': "\n\n".join(explanations) if explanations else False,
+            'explanation': "\n\n".join(explanations) if explanations else None,
             'order': model._order,
-            'info': next(cls.__doc__ for cls in self.env.registry[model._name].mro() if cls.__doc__),
+            'info': next(cls.__doc__ for cls in self.env.registry[model._name].__mro__ if cls.__doc__),
             'state': 'manual' if model._custom else 'base',
             'abstract': model._abstract,
             'transient': model._transient,
@@ -632,7 +642,7 @@ class IrModelFields(models.Model):
     domain = fields.Char(default="[]", help="The optional domain to restrict possible values for relationship fields, "
                                             "specified as a Python expression defining a list of triplets. "
                                             "For example: [('color','=','red')]")
-    groups = fields.Many2many('res.groups', 'ir_model_fields_group_rel', 'field_id', 'group_id') # CLEANME unimplemented field (empty table)
+    groups = fields.Many2many('res.groups', 'ir_model_fields_group_rel', 'field_id', 'group_id')
     group_expand = fields.Boolean(string="Expand Groups",
                                   help="If checked, all the records of the target model will be included\n"
                                         "in a grouped result (e.g. 'Group By' filters, Kanban columns, etc.).\n"
@@ -782,13 +792,13 @@ class IrModelFields(models.Model):
         for index, name in enumerate(names):
             field = self._get(model_name, name)
             if not field:
-                raise UserError(_(
+                raise ValidationError(_(
                     'Unknown field name "%(field_name)s" in related field "%(related_field)s"',
                     field_name=name,
                     related_field=self.related,
                 ))
             if index < last and not field.relation:
-                raise UserError(_(
+                raise ValidationError(_(
                     'Non-relational field name "%(field_name)s" in related field "%(related_field)s"',
                     field_name=name,
                     related_field=self.related,
@@ -800,7 +810,7 @@ class IrModelFields(models.Model):
                     and model_field._description_searchable
                 )
             ):
-                raise UserError(_(
+                raise ValidationError(_(
                     'Field "%(field_name)s" in related path "%(related_field)s" is not searchable. '
                     'Non-searchable fields cannot be used in related fields.',
                     field_name=name,
@@ -859,22 +869,22 @@ class IrModelFields(models.Model):
                 continue
             for seq in record.depends.split(","):
                 if not seq.strip():
-                    raise UserError(_("Empty dependency in “%s”", record.depends))
+                    raise ValidationError(_("Empty dependency in “%s”", record.depends))
                 model = self.env[record.model]
                 names = seq.strip().split(".")
                 last = len(names) - 1
                 for index, name in enumerate(names):
                     if name == 'id':
-                        raise UserError(_("Compute method cannot depend on field 'id'"))
+                        raise ValidationError(_("Compute method cannot depend on field 'id'"))
                     field = model._fields.get(name)
                     if field is None:
-                        raise UserError(_(
+                        raise ValidationError(_(
                             'Unknown field “%(field)s” in dependency “%(dependency)s”',
                             field=name,
                             dependency=seq.strip(),
                         ))
                     if index < last and not field.relational:
-                        raise UserError(_(
+                        raise ValidationError(_(
                             'Non-relational field “%(field)s” in dependency “%(dependency)s”',
                             field=name,
                             dependency=seq.strip(),
@@ -891,6 +901,21 @@ class IrModelFields(models.Model):
         for rec in self:
             if rec.relation_table:
                 models.check_pg_name(rec.relation_table)
+
+    @api.constrains('relation', 'relation_field')
+    def _check_relation_field(self):
+        if any(
+            (rec := record).state == 'manual'
+            and rec.ttype == 'one2many'
+            and rec.relation_field
+            and not self._get(rec.relation, rec.relation_field)
+            for record in self
+        ):
+            raise ValidationError(_(
+                "Unknown field “%(field)s” on model “%(model)s” in Relation Field",
+                field=rec.relation_field,
+                model=rec.relation,
+            ))
 
     @api.constrains('currency_field')
     def _check_currency_field(self):
@@ -1351,7 +1376,7 @@ class IrModelFields(models.Model):
 
     def _reflect_fields(self, model_names):
         """ Reflect the fields of the given models. """
-        cr = self.env.cr
+        from odoo.orm.utils import setup_warning  # noqa: PLC0415
 
         for model_name in model_names:
             model = self.env[model_name]
@@ -1359,8 +1384,11 @@ class IrModelFields(models.Model):
             for field in model._fields.values():
                 if field.string in by_label:
                     other = by_label[field.string]
-                    _logger.warning('Two fields (%s, %s) of %s have the same label: %s. [Modules: %s and %s]',
-                                    field.name, other.name, model, field.string, field._module, other._module)
+                    setup_warning(
+                        field,
+                        f"same label as field {other.name}: {field.string!r} "
+                        f"[Modules: {field._module} and {other._module}]",
+                    )
                 else:
                     by_label[field.string] = field
 
@@ -1396,22 +1424,87 @@ class IrModelFields(models.Model):
 
         data_list = []
         for (field_model, field_name), field_id in field_ids.items():
-            model = self.env[field_model]
-            field = model._fields.get(field_name)
-            if field and (
-                module == model._original_module
-                or module in field._modules
-                or any(
-                    # module introduced field on model by inheritance
-                    field_name in self.env[parent]._fields
-                    for parent, parent_module in model._inherit_module.items()
-                    if module == parent_module
-                )
-            ):
+            if self._is_field_defined_by_module(field_model, field_name, module):
                 xml_id = field_xmlid(module, field_model, field_name)
                 record = self.browse(field_id)
                 data_list.append({'xml_id': xml_id, 'record': record})
         self.env['ir.model.data']._update_xmlids(data_list)
+
+    @api.model
+    def _is_field_defined_by_module(self, model_name, field_name, module):
+        """ Return whether ``module`` defines the field ``field_name`` of the
+        model ``model_name`` in the registry, i.e. whether reflecting the field
+        for ``module`` gives it an XML id.
+        """
+        model = self.env.get(model_name)
+        field = model._fields.get(field_name) if model is not None else None
+        return bool(field) and (
+            module == model._original_module
+            or module in field._modules
+            or any(
+                # module introduced field on model by inheritance
+                field_name in self.env[parent]._fields
+                for parent, parent_module in model._inherit_module.items()
+                if module == parent_module
+            )
+        )
+
+    def _reflect_field_groups(self, model_names):
+        """ Synchronize the groups field based on the 'groups' attribute declared
+        in the model field's definitions.
+
+        This looks up the external IDs declared in Python (e.g.
+        `test_field = fields.Char(...,groups='base.group_user'))`, retrieves the
+        corresponding group records, and updates the 'ir_model_fields_group_rel'
+        relation.
+        """
+        if not model_names:
+            return
+        from odoo.orm.utils import RegistrySetupError  # noqa: PLC0415
+
+        def lookup_group(field, xmlid):
+            try:
+                model, res_id = self.env['ir.model.data']._xmlid_lookup(xmlid)
+            except ValueError as e:
+                raise RegistrySetupError(f"{field}: failed to lookup group xmlid {xmlid}") from e
+            if model != 'res.groups':
+                raise RegistrySetupError(f"{field}: group xmlid {xmlid} is not a res.groups record")
+            return res_id
+
+        model_ids = [self.env['ir.model']._get_id(model_name) for model_name in model_names]
+        existing = {
+            (field.id, group.id)
+            for field in self.sudo().search([('model_id', 'in', model_ids)])
+            for group in field.groups
+        }
+
+        expected = set()
+        for model_name in model_names:
+            field_ids = self.env['ir.model.fields']._get_ids(model_name)
+            for field in self.env[model_name]._fields.values():
+                if not field.groups or field.groups == fields.NO_ACCESS:
+                    continue
+                field_id = field_ids[field.name]
+                expected.update(
+                    (field_id, lookup_group(field, xmlid))
+                    for xmlid in field.groups.split(',')
+                    if xmlid[0] != '!'  # ignore negative group specifications
+                )
+
+        self.invalidate_model(['groups'])
+        if to_add := sorted(expected - existing):
+            self.env.cr.execute("""
+                INSERT INTO ir_model_fields_group_rel(field_id, group_id)
+                SELECT * FROM UNNEST(%s, %s)
+            """, [list(array) for array in zip(*to_add)])
+        if to_remove := sorted(existing - expected):
+            self.env.cr.execute("""
+            DELETE FROM ir_model_fields_group_rel rel
+            WHERE EXISTS (
+                SELECT FROM UNNEST(%s, %s) AS rm(field_id, group_id)
+                WHERE rm.field_id = rel.field_id AND rm.group_id = rel.group_id
+            )
+            """, [list(array) for array in zip(*to_remove)])
 
     @api.ormcache(cache='stable')
     def _all_manual_field_data(self):
@@ -1472,7 +1565,8 @@ class IrModelFields(models.Model):
             if not self.pool.loaded and field_data['relation'] not in self.env:
                 return
             attrs['comodel_name'] = field_data['relation']
-            attrs['ondelete'] = field_data['on_delete']
+            if field_data['store']:
+                attrs['ondelete'] = field_data['on_delete']
             attrs['domain'] = expr_eval(field_data['domain'] or '[]')
             attrs['group_expand'] = '_read_group_expand_full' if field_data['group_expand'] else None
         elif field_data['ttype'] == 'one2many':
@@ -1489,10 +1583,11 @@ class IrModelFields(models.Model):
             if not self.pool.loaded and field_data['relation'] not in self.env:
                 return
             attrs['comodel_name'] = field_data['relation']
-            rel, col1, col2 = self._custom_many2many_names(field_data['model'], field_data['relation'])
-            attrs['relation'] = field_data['relation_table'] or rel
-            attrs['column1'] = field_data['column1'] or col1
-            attrs['column2'] = field_data['column2'] or col2
+            if field_data['store']:
+                rel, col1, col2 = self._custom_many2many_names(field_data['model'], field_data['relation'])
+                attrs['relation'] = field_data['relation_table'] or rel
+                attrs['column1'] = field_data['column1'] or col1
+                attrs['column2'] = field_data['column2'] or col2
             attrs['domain'] = expr_eval(field_data['domain'] or '[]')
         elif field_data['ttype'] == 'monetary':
             # be sure that custom monetary field are always instanciated
@@ -1593,7 +1688,7 @@ class IrModelInherit(models.Model):
             model_id = get_model_id(model_name)
             model = self.env[model_name]
 
-            for cls in reversed(type(model).mro()):
+            for cls in reversed(type(model).__mro__):
                 if not models.is_model_definition(cls):
                     continue
 
@@ -1700,13 +1795,14 @@ class IrModelFieldsSelection(models.Model):
         ]
         if not fields:
             return
+        from odoo.orm.utils import RegistrySetupError  # noqa: PLC0415
         if invalid_fields := OrderedSet(
             field for field in fields
             for selection in field.selection
             for value_label in selection
             if not isinstance(value_label, str)
         ):
-            raise ValidationError(_("Fields %s contain a non-str value/label in selection", invalid_fields))
+            raise RegistrySetupError(f"Fields {', '.join(map(str, invalid_fields))} contain a non-str value/label in selection")
 
         # determine expected and existing rows
         IMF = self.env['ir.model.fields']
@@ -1958,7 +2054,7 @@ class IrModelFieldsSelection(models.Model):
                 # nothing to do, the selection does not come from a field extension
                 continue
 
-            companies = self.env.companies if self.field_id.company_dependent else [self.env.company]
+            companies = self.env.companies if selection.field_id.company_dependent else [self.env.company]
             for company in companies:
                 # make a company-specific env for the Model and selection
                 Model = Model.with_company(company.id)
@@ -2139,11 +2235,12 @@ class IrModelConstraint(models.Model):
 
     def _reflect_table_object(self, model):
         """ Reflect the _table_objects of the given model. """
+        from odoo.orm.utils import setup_warning  # noqa: PLC0415
         data_list = []
         for conname, cons in model._table_objects.items():
             module = cons._module
             if not conname or not module:
-                _logger.warning("Missing module or constraint name for %s", cons)
+                setup_warning(model._name, f"missing module or constraint name for {cons}")
                 continue
             definition = cons.get_definition(model.pool)
             message = cons.message
@@ -2177,7 +2274,7 @@ class IrModelRelation(models.Model):
         """
         Delete PostgreSQL many2many relations tracked by this model.
         """
-        if not self.env.is_system():
+        if not (self.env.su or self.env.user._is_system()):
             raise AccessError(_('Administrator access is required to uninstall a module'))
 
         ids_set = set(self.ids)
@@ -2245,7 +2342,12 @@ class IrModelData(models.Model):
     complete_name = fields.Char(compute='_compute_complete_name', string='Complete ID')
     model = fields.Char(string='Model Name', required=True)
     module = fields.Char(default='', required=True)
-    res_id = fields.Many2oneReference(string='Record ID', help="ID of the target record in the database", model_field='model')
+    res_id = fields.Many2oneReference(
+        string='Record ID',
+        help="ID of the target record in the database",
+        model_field='model',
+        ondelete=lambda self, model: 'cascade' if model._name != 'ir.model.data' else 'ignore',
+    )
     noupdate = fields.Boolean(string='Non Updatable', default=False)
     reference = fields.Char(string='Reference', compute='_compute_reference', readonly=True, store=False)
 
@@ -2339,14 +2441,24 @@ class IrModelData(models.Model):
             self.env.transaction.invalidate_ormcache('groups')
         return res
 
-    def unlink(self):
-        """ Regular unlink method, but make sure to clear the caches. """
-        clear_groups = self and any(data.model == 'res.groups' for data in self.exists())
-        res = super().unlink()
-        self.env.transaction.invalidate_ormcache()  # _xmlid_lookup
-        if clear_groups:
-            self.env.transaction.invalidate_ormcache('groups')
-        return res
+    @api.ondelete(at_uninstall=True)
+    def _delete_clear_groups_hook(self):
+        # First delete in the database, *then* in the filesystem if the
+        # database allowed it. Helps avoid errors when concurrent transactions
+        # are deleting the same file, and some of the transactions are
+        # rolled back by PostgreSQL (due to concurrent updates detection).
+        try:
+            clear_groups = any(data.model == 'res.groups' for data in self.sudo())
+        except MissingError:
+            # during upgrade, data records may be deleted
+            clear_groups = True
+
+        def _post_hook():
+            self.env.transaction.invalidate_ormcache()
+            if clear_groups:
+                self.env.transaction.invalidate_ormcache('groups')
+
+        return _post_hook
 
     def _lookup_xmlids(self, xml_ids, model):
         """ Look up the given XML ids of the given model. """
@@ -2477,7 +2589,7 @@ class IrModelData(models.Model):
         """
         from odoo.orm.model_classes import add_field  # noqa: PLC0415
 
-        if not self.env.is_system():
+        if not (self.env.su or self.env.user._is_system()):
             raise AccessError(_('Administrator access is required to uninstall a module'))
 
         # enable model/field deletion
@@ -2637,7 +2749,7 @@ class IrModelData(models.Model):
                 # record), also applies to ir.model.fields, constraints, etc.
                 pass
         # remove remaining module data records
-        module_data.unlink()
+        module_data.exists().unlink()
 
     @api.model
     def _process_end_unlink_record(self, record):
@@ -2660,11 +2772,16 @@ class IrModelData(models.Model):
         self = self.with_context(force_delete=True)  # noqa: PLW0642
         loaded_xmlids = self.pool.loaded_xmlids
 
-        query = """ SELECT id, module || '.' || name, model, res_id FROM ir_model_data
-                    WHERE module IN %s AND res_id IS NOT NULL AND COALESCE(noupdate, false) != %s ORDER BY id DESC
+        query = """ SELECT id, module || '.' || name AS xmlid, model, res_id,
+                           (SELECT COUNT(*) - 1 FROM ir_model_data AS other
+                            WHERE other.model = imd.model AND other.res_id = imd.res_id) AS other_count
+                    FROM ir_model_data AS imd
+                    WHERE module IN %s AND res_id IS NOT NULL AND noupdate IS NOT TRUE
+                    ORDER BY id DESC
                 """
-        self.env.cr.execute(query, (tuple(modules), True))
-        for (id, xmlid, model, res_id) in self.env.cr.fetchall():
+        self.env.cr.execute(query, (tuple(modules),))
+        other_imd_count = {}
+        for (id, xmlid, model, res_id, other_count) in self.env.cr.fetchall():
             if xmlid in loaded_xmlids:
                 continue
 
@@ -2698,13 +2815,22 @@ class IrModelData(models.Model):
             if keep:
                 continue
 
-            # if the record has other associated xids, only remove the xid
-            if self.search_count([
-                ("model", "=", model),
-                ("res_id", "=", res_id),
-                ("id", "!=", id),
-                ("id", "not in", bad_imd_ids),
-            ]):
+            # A field is reflected for a module only on the models that are in
+            # the registry when that module is loaded. A field the module adds
+            # through an inherited parent (e.g. a stored field on 'base') also
+            # exists on models of modules loaded after it, which a partial
+            # update does not reflect again for that module. Never drop a field
+            # that the module still defines: it would drop its column and data.
+            if model == 'ir.model.fields':
+                field = Model.browse(res_id)
+                module = xmlid.split('.', 1)[0]
+                if field.exists() and Model._is_field_defined_by_module(field.model, field.name, module):
+                    continue
+
+            # if the record has other associated xids, only remove the xid;
+            # the xids already queued for removal no longer count
+            if other_imd_count.setdefault((model, res_id), other_count) > 0:
+                other_imd_count[model, res_id] -= 1
                 bad_imd_ids.append(id)
                 continue
 

@@ -28,7 +28,7 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
 
         converted_amount = 111111
         self.assertEqual(
-            payment_utils.to_minor_currency_units(self.amount, self.currency), converted_amount
+            self.provider._to_minor_currency_units(self.amount, self.currency), converted_amount
         )
         self.assertEqual(processing_values["converted_amount"], converted_amount)
         with patch(
@@ -37,10 +37,11 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
             self.assertTrue(
                 payment_utils.check_access_token(
                     processing_values["access_token"],
-                    self.reference,
+                    tx.id,
                     converted_amount,
                     self.currency.id,
                     self.partner.id,
+                    scope="payment_adyen-payments",
                 )
             )
 
@@ -50,7 +51,7 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
         tx = self._create_transaction(
             "redirect", state="done", provider_reference="source_reference"
         )
-        self._run_post_processing(tx)  # Create the payment
+        self._run_post_processing()  # Create the payment
 
         # Send the refund request
         with patch(
@@ -92,7 +93,7 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
             self.webhook_notification_payload,
             amount={
                 "currency": self.currency.name,
-                "value": payment_utils.to_minor_currency_units(
+                "value": self.provider._to_minor_currency_units(
                     source_tx.amount, refund_tx.currency_id
                 ),
             },
@@ -109,7 +110,7 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
             self.webhook_notification_payload,
             amount={
                 "currency": self.currency.name,
-                "value": payment_utils.to_minor_currency_units(self.amount, source_tx.currency_id),
+                "value": self.provider._to_minor_currency_units(self.amount, source_tx.currency_id),
             },
             eventCode="REFUND",
         )
@@ -139,7 +140,7 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
             self.webhook_notification_payload,
             amount={
                 "currency": self.currency.name,
-                "value": payment_utils.to_minor_currency_units(
+                "value": self.provider._to_minor_currency_units(
                     source_tx.amount - 10, capture_tx.currency_id
                 ),
             },
@@ -158,7 +159,7 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
             self.webhook_notification_payload,
             amount={
                 "currency": self.currency.name,
-                "value": payment_utils.to_minor_currency_units(
+                "value": self.provider._to_minor_currency_units(
                     self.amount - 10, source_tx.currency_id
                 ),
             },
@@ -190,7 +191,7 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
             self.webhook_notification_payload,
             amount={
                 "currency": self.currency.name,
-                "value": payment_utils.to_minor_currency_units(
+                "value": self.provider._to_minor_currency_units(
                     source_tx.amount - 10, cancel_tx.currency_id
                 ),
             },
@@ -209,7 +210,7 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
             self.webhook_notification_payload,
             amount={
                 "currency": self.currency.name,
-                "value": payment_utils.to_minor_currency_units(
+                "value": self.provider._to_minor_currency_units(
                     self.amount - 10, source_tx.currency_id
                 ),
             },
@@ -357,11 +358,13 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
         )
 
     def test_webhook_notification_confirms_transaction(self):
+        self._disable_process_patcher()
         tx = self._create_transaction("direct")
         self._webhook_notification_flow(self.webhook_notification_batch_data)
         self.assertEqual(tx.state, "done")
 
     def test_webhook_notification_authorizes_transaction(self):
+        self._disable_process_patcher()
         self.provider.payment_method_ids.active = False  # TODO VCHU: remove in master
         self.provider.capture_manually = True
         tx = self._create_transaction("direct")
@@ -374,6 +377,7 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
         )
 
     def test_webhook_notification_captures_transaction(self):
+        self._disable_process_patcher()
         self.provider.payment_method_ids.active = False  # TODO VCHU: remove in master
         self.provider.capture_manually = True
         tx = self._create_transaction(
@@ -387,7 +391,7 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
                         self.webhook_notification_payload,
                         amount={
                             "currency": self.currency.name,
-                            "value": payment_utils.to_minor_currency_units(9.99, tx.currency_id),
+                            "value": self.provider._to_minor_currency_units(9.99, tx.currency_id),
                         },
                         eventCode="CAPTURE",
                     )
@@ -400,6 +404,7 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
         )
 
     def test_webhook_notification_cancels_transaction(self):
+        self._disable_process_patcher()
         tx = self._create_transaction(
             "direct", state="authorized", provider_reference=self.original_reference, amount=9.99
         )
@@ -411,7 +416,7 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
                         self.webhook_notification_payload,
                         amount={
                             "currency": self.currency.name,
-                            "value": payment_utils.to_minor_currency_units(9.99, tx.currency_id),
+                            "value": self.provider._to_minor_currency_units(9.99, tx.currency_id),
                         },
                         eventCode="CANCELLATION",
                     )
@@ -424,6 +429,7 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
         )
 
     def test_webhook_notification_refunds_transaction(self):
+        self._disable_process_patcher()
         source_tx = self._create_transaction(
             "direct", state="done", provider_reference=self.original_reference
         )
@@ -435,7 +441,7 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
                         self.webhook_notification_payload,
                         amount={
                             "currency": self.currency.name,
-                            "value": payment_utils.to_minor_currency_units(
+                            "value": self.provider._to_minor_currency_units(
                                 self.amount, source_tx.currency_id
                             ),
                         },
@@ -515,6 +521,7 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
         )
 
     def test_failed_webhook_refund_notification_sets_refund_transaction_in_error(self):
+        self._disable_process_patcher()
         source_tx = self._create_transaction(
             "direct", state="done", provider_reference=self.original_reference
         )
@@ -526,7 +533,7 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
                         self.webhook_notification_payload,
                         amount={
                             "currency": self.currency.name,
-                            "value": payment_utils.to_minor_currency_units(
+                            "value": self.provider._to_minor_currency_units(
                                 self.amount, source_tx.currency_id
                             ),
                         },
@@ -568,3 +575,14 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
         test_address = adyen_utils.format_partner_address(test_partner)
         for key in ("city", "country", "stateOrProvince", "street"):
             self.assertTrue(test_address.get(key))
+
+    def test_amount_validation_accepts_idr_amount_rounded_to_integer(self):
+        """Test that an IDR payment rounded down to an integer amount doesn't fail the amount
+        validation, as Adyen doesn't support decimals for IDR."""
+        idr = self._enable_currency("IDR")
+        tx = self._create_transaction("direct", amount=1000.50, currency_id=idr.id)
+        payment_data = dict(
+            self.webhook_notification_payload, amount={"currency": "IDR", "value": 1000}
+        )
+        tx.with_context(payment_safe_write=True)._validate_amount(payment_data)
+        self.assertNotEqual(tx.state, "error")

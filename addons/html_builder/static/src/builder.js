@@ -9,16 +9,19 @@ import {
     onWillUnmount,
     providePlugins,
     signal,
-    status,
     proxy,
     useProps,
     t,
+    usePlugin,
+    useScope,
 } from "@odoo/owl";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { _t } from "@web/core/l10n/translation";
+import { useTabsKeyboardNavigation } from "@web/core/navigation/navigation";
 import { SIZES, MEDIAS_BREAKPOINTS } from "@web/core/ui/ui_utils";
 import { useService } from "@web/core/utils/hooks";
 import { addLoadingEffect as addButtonLoadingEffect } from "@web/core/utils/ui";
+import { HighlightThemeRowPlugin } from "@html_builder/sidebar/highlight_theme_row_plugin";
 import { InvisibleElementsPanel } from "@html_builder/sidebar/invisible_elements_panel";
 import { BlockTab } from "@html_builder/sidebar/block_tab";
 import { CustomizeTab } from "@html_builder/sidebar/customize_tab";
@@ -28,6 +31,7 @@ import { TextTruncateTooltipPlugin } from "@web/core/tooltip/text_truncate_toolt
 import { withSequence } from "@html_editor/utils/resource";
 import { getHtmlStyle } from "@html_editor/utils/formatting";
 import { isVisible } from "@html_builder/utils/utils";
+import { closestElement } from "@html_editor/utils/dom_traversal";
 
 const TAB_TRANSITION_FALLBACK_DELAY = 400;
 
@@ -41,6 +45,8 @@ const TAB_TRANSITION_FALLBACK_DELAY = 400;
 export class Builder extends Component {
     static template = "html_builder.Builder";
     static components = { BlockTab, CustomizeTab };
+
+    scope = useScope();
     props = useProps({
         closeEditor: t.function().optional(),
         reloadEditor: t.function().optional(() => () => {}),
@@ -69,19 +75,23 @@ export class Builder extends Component {
     overlayRef = useProps.static("overlayRef", t.signal(t.ref()));
 
     builderSidebarRef = signal.ref();
+    tabListRef = signal.ref();
 
     setup() {
         this.ThemeTab = this.props.getThemeTab?.();
         providePlugins([TextTruncateTooltipPlugin], { rootRef: this.builderSidebarRef });
+        providePlugins([HighlightThemeRowPlugin], {
+            openThemeTab: this.ThemeTab
+                ? () => this.switchTab("theme", { animated: this.props.animateThemeTabSwitch })
+                : undefined,
+        });
+        this.highlightThemeRow = usePlugin(HighlightThemeRowPlugin);
         this.state = proxy({
             canUndo: false,
             canRedo: false,
             activeTab: this.props.onlyCustomizeTab ? "customize" : this.props.initialTab,
             pendingTab: undefined,
             currentOptionsContainers: undefined,
-            themeColorPresetToShow: null,
-            themeTargetRowId: null,
-            themeTargetContainerId: null,
         });
         this.invisibleElementsPanelState = proxy({
             invisibleEls: [],
@@ -90,6 +100,10 @@ export class Builder extends Component {
         useHotkey("control+z", () => this.undo());
         useHotkey("control+y", () => this.redo());
         useHotkey("control+shift+z", () => this.redo());
+        useTabsKeyboardNavigation({
+            ref: this.tabListRef,
+            isTabActive: (el) => this.state.activeTab === el.dataset.name,
+        });
         this.orm = useService("orm");
         this.ui = useService("ui");
         this.notification = useService("notification");
@@ -104,6 +118,7 @@ export class Builder extends Component {
         // "regular" mode.
         const config = {
             Plugins: this.props.Plugins,
+            extraPreviewDocument: null,
             ...this.props.config,
             mobileBreakpoint,
             isMobileView: (targetEl) => {
@@ -184,22 +199,20 @@ export class Builder extends Component {
                     Component: InvisibleElementsPanel,
                     props: this.invisibleElementsPanelState,
                 }),
-                is_node_splittable_predicates: (/** @type {Node} */ node) => {
-                    if (node.querySelector?.("[data-oe-translation-source-sha]")) {
-                        return false;
-                    }
+                properties: {
+                    predicate: (/** @type {Node} */ node) => {
+                        const typedEl = closestElement(node, "[data-oe-type]");
+                        return typedEl && typedEl.dataset.oeType !== "html";
+                    },
+                    plaintext: true,
                 },
             },
             localOverlayContainers: {
                 key: this.props.localOverlayContainerKey,
                 ref: this.overlayRef,
             },
-            saveSnippet: (snippetEl, cleanForSaveProcessors, wrapWithSaveSnippetHandlers) =>
-                this.snippetModel.saveSnippet(
-                    snippetEl,
-                    cleanForSaveProcessors,
-                    wrapWithSaveSnippetHandlers
-                ),
+            saveSnippet: (snippetEl, cloneAndPrepareForSave) =>
+                this.snippetModel.saveSnippet(snippetEl, cloneAndPrepareForSave),
             snippetModel: this.snippetModel,
             updateInvisibleElementsPanel: () => this.updateInvisibleEls(),
             hideStylingInLinkPopover: true,
@@ -213,6 +226,8 @@ export class Builder extends Component {
             publicAttachments: true,
             direction: "ltr",
             maxFontSize: 400,
+            responsiveFontSizeFallback: true,
+            saveScrollableTables: true,
         };
         this.editor = useEditor(config);
         this.props.onEditorLoad?.(this.editor);
@@ -223,7 +238,7 @@ export class Builder extends Component {
             // instantiating the sub components that potentially need the
             // editor.
             const iframeEl = await this.props.iframeLoaded;
-            if (status(this) === "destroyed") {
+            if (this.scope.isDestroyed()) {
                 return;
             }
             this.editableEl = iframeEl.contentDocument.body.querySelector(
@@ -264,8 +279,6 @@ export class Builder extends Component {
             editor: this.editor,
             editorBus: this.editorBus,
             triggerDomUpdated: this.triggerDomUpdated.bind(this),
-            editColorCombination: this.editColorCombination.bind(this),
-            editThemeOption: this.editThemeOption.bind(this),
         });
         onWillDestroy(() => {
             clearTimeout(this.tabTransitionFallbackTimeout);
@@ -306,15 +319,9 @@ export class Builder extends Component {
             return;
         }
         if (tab === "theme") {
-            this.setThemeReveal();
+            this.highlightThemeRow.setThemeReveal();
         }
         this.switchTab(tab, { animated: false });
-    }
-
-    setThemeReveal({ presetId = null, targetRowId = null, targetContainerId = null } = {}) {
-        this.state.themeColorPresetToShow = presetId;
-        this.state.themeTargetRowId = targetRowId;
-        this.state.themeTargetContainerId = targetContainerId;
     }
 
     updateOptionsForTab(tab) {
@@ -349,7 +356,7 @@ export class Builder extends Component {
             this.state.pendingTab = tab;
             clearTimeout(this.tabTransitionFallbackTimeout);
             // Set a timeout to ensure the tab switch even when transitions
-            // are disabled on .o-tab-content
+            // are disabled on .o_hb_tab_content
             this.tabTransitionFallbackTimeout = setTimeout(
                 () => this.completeTabSwitch(),
                 TAB_TRANSITION_FALLBACK_DELAY
@@ -371,14 +378,6 @@ export class Builder extends Component {
         this.setTab(this.state.pendingTab);
         this.updateOptionsForTab(this.state.pendingTab);
         this.state.pendingTab = undefined;
-    }
-
-    get themeTabProps() {
-        return {
-            colorPresetToShow: this.state.themeColorPresetToShow,
-            targetRowId: this.state.themeTargetRowId,
-            targetContainerId: this.state.themeTargetContainerId,
-        };
     }
 
     undo() {
@@ -406,23 +405,6 @@ export class Builder extends Component {
 
     lowerPanelEntries() {
         return this.editor.resources["lower_panel_entries"] ?? [];
-    }
-
-    editColorCombination(presetId) {
-        this.openThemeOption({ presetId });
-    }
-
-    editThemeOption(targetRowId, targetContainerId) {
-        this.openThemeOption({ targetRowId, targetContainerId });
-    }
-
-    openThemeOption({ presetId = null, targetRowId = null, targetContainerId = null } = {}) {
-        this.setThemeReveal({
-            presetId,
-            targetRowId,
-            targetContainerId,
-        });
-        this.switchTab("theme", { animated: this.props.animateThemeTabSwitch });
     }
 
     getActiveTarget() {

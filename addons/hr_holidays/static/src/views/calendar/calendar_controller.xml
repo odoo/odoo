@@ -3,7 +3,7 @@
 
     <t t-name="hr_holidays.CalendarController.Buttons">
         <Dropdown t-if="this.props.archInfo.canCreate">
-            <button class="btn btn-primary o-dropdown-caret d-inline-flex align-items-center">
+            <button class="btn btn-primary o-dropdown-caret d-inline-flex align-items-center" t-att-disabled="!this.model.isReady()">
                 New
             </button>
             <t t-set-slot="content">
@@ -19,10 +19,10 @@
 
     <t t-name="hr_holidays.CalendarController.ManagementButtons">
         <div class="d-flex gap-1" t-if="this.props.archInfo.canCreate">
-            <button class="btn btn-primary d-inline-flex align-items-center" t-on-click="() => this.newTimeOffRequest()">
+            <button class="btn btn-primary d-inline-flex align-items-center" t-att-disabled="!this.model.isReady()" t-on-click="() => this.newTimeOffRequest()">
                 New
             </button>
-            <button t-if="this.canCreateGroupTimeOff" class="btn btn-secondary" t-on-click="this.onNewGroupTimeOff">
+            <button t-if="this.canCreateGroupTimeOff" class="btn btn-secondary" t-att-disabled="!this.model.isReady()" t-on-click="this.onNewGroupTimeOff">
                 New Group Time Off
             </button>
         </div>

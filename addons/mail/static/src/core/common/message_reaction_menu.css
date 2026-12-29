@@ -1,0 +1,22 @@
+.o-mail-MessageReactionMenu {
+    --modal-header-padding: var(--o-bs-spacer-3);
+}
+
+.o-mail-MessageReactionMenu-avatar {
+    width: var(--o-mail-Avatar-size);
+    height: var(--o-mail-Avatar-size);
+}
+
+.o-mail-MessageReactionMenu-persona:not(.o-isDeviceSmall) {
+    &:not(:hover) button[data-icon="delete"] {
+        opacity: 0;
+    }
+
+    &:hover button[data-icon="delete"] {
+        opacity: 100;
+
+        &:hover {
+            background-color: var(--gray-100);
+        }
+    }
+}

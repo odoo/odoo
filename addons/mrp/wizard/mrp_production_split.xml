@@ -51,14 +51,14 @@
                         </group>
                     </group>
                     <field name="production_detailed_vals_ids" invisible="max_batch_size &lt;= 0">
-                        <list editable="top">
+                        <list editable="bottom">
                             <field name="date"/>
                             <field name="user_id"/>
                             <field name="quantity"/>
                         </list>
                     </field>
-                    <field name="production_split_multi_id" invisible="1"/>
-                    <field name="valid_details" invisible="1"/>
+                    <field name="production_split_multi_id" invisible="1"/> <!-- drives invisible of the footer buttons -->
+                    <field name="valid_details" invisible="1"/> <!-- drives invisible of the warning block and of the Split button -->
                     <div class="alert alert-danger" role="alert" invisible="valid_details and max_batch_size &gt; 0">
                         The total should be equal to the quantity to produce.
                     </div>

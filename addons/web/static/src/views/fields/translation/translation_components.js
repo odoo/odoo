@@ -142,6 +142,13 @@ export class TranslateXml extends Component {
         return tree;
     });
 
+    _getNodeInnerValue(node) {
+        if (node._shouldUseInnerText) {
+            return node.innerText;
+        }
+        return node.innerHTML || node.innerText;
+    }
+
     parseNode(node) {
         if (this.nodeWeakMap.has(node)) {
             return this.nodeWeakMap.get(node);
@@ -159,12 +166,14 @@ export class TranslateXml extends Component {
             const attributes = Object.fromEntries(
                 node.getAttributeNames().map((attName) => [attName, node.getAttribute(attName)])
             );
-            attributes["data-width"] = this.computeInputWidth(node.innerHTML || node.innerText);
+            attributes.style = `--o-translate-width: ${this.computeInputWidth(
+                this._getNodeInnerValue(node)
+            )}ch;`;
             parsed.attributes = attributes;
             const translationKey = this.model.getTranslationKey(attributes);
             attributes["data-translation-key"] = translationKey;
             parsed.value = (lang) =>
-                this.getHashChange(lang, translationKey) ?? (node.innerHTML || node.innerText);
+                this.getHashChange(lang, translationKey) ?? this._getNodeInnerValue(node);
         }
         return parsed;
     }
@@ -188,22 +197,24 @@ export class TranslateXml extends Component {
             const key = target.getAttribute("data-translation-key");
             this.model.setHashChange(null, key, target.value);
             target.dataset.oeTranslationState = "translated";
-            target.dataset.width = this.computeInputWidth(target.value);
+            target.style.setProperty(
+                "--o-translate-width",
+                `${this.computeInputWidth(target.value)}ch`
+            );
         }
     }
 
-    static translatableAttrRe = /(<span.*>)(.*)(<\/span>)/;
+    static translatableAttrRe = /^(<span.*?>)(.*)(<\/span>)$/;
     parseAttrXML(string) {
         string = string?.trim();
-        if (string?.startsWith("<span data-oe-model=")) {
-            const matched = string.match(this.constructor.translatableAttrRe);
-            if (matched) {
-                const text = matched[2];
-                const dummy = this.parseXML(matched[1] + matched[3], "text/html").firstElementChild
-                    .firstElementChild;
-                dummy.innerText = text;
-                return dummy;
-            }
+        const matched = string.match(this.constructor.translatableAttrRe);
+        if (matched) {
+            const text = matched[2];
+            const dummy = this.parseXML(matched[1] + matched[3], "text/html").firstElementChild
+                .firstElementChild;
+            dummy.innerText = text;
+            dummy._shouldUseInnerText = true;
+            return dummy;
         }
     }
 }
@@ -259,8 +270,8 @@ export class TranslateHTML extends TranslateText {
 
         return {
             fields,
-            resModel: "dummy",
-            resId: 1,
+            resModel: this.model.resModel(),
+            resId: this.model.resId(),
             mode: "edit",
             activeFields,
             hooks: {

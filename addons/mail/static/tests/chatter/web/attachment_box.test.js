@@ -1,7 +1,7 @@
 import {
     SIZES,
     click,
-    contains,
+    contains as mailContains,
     defineMailModels,
     inputFiles,
     onRpcBefore,
@@ -11,9 +11,16 @@ import {
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
-import { describe, expect, test } from "@odoo/hoot";
+import { describe, expect, test, waitFor, waitForNone } from "@odoo/hoot";
 import { mockTimeZone } from "@odoo/hoot-mock";
-import { onRpc, pagerNext, pagerPrevious } from "@web/../tests/web_test_helpers";
+import {
+    contains,
+    makeServerError,
+    onRpc,
+    pagerNext,
+    pagerPrevious,
+    serverState,
+} from "@web/../tests/web_test_helpers";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -43,10 +50,10 @@ test("base non-empty rendering", async () => {
                 <chatter open_attachments="True"/>
             </form>`,
     });
-    await contains(".o-mail-AttachmentBox");
-    await contains("button:text('Attach files')");
-    await contains(".o-mail-Chatter input[type='file']");
-    await contains(".o-mail-AttachmentList");
+    await waitFor(".o-mail-AttachmentBox:count(1)");
+    await waitFor("button:text('Attach files'):count(1)");
+    await waitFor(".o-mail-Chatter input[type='file']:count(1)");
+    await waitFor(".o-mail-AttachmentList:count(1)");
 });
 
 test("remove attachment should ask for confirmation", async () => {
@@ -66,15 +73,15 @@ test("remove attachment should ask for confirmation", async () => {
                 <chatter open_attachments="True"/>
             </form>`,
     });
-    await contains(".o-mail-AttachmentCard");
-    await contains("button[title='Remove']");
+    await waitFor(".o-mail-AttachmentCard:count(1)");
+    await waitFor("button[title='Remove']:count(1)");
     await click("button[title='Remove']");
-    await contains(
-        ".modal-body:text('Are you sure you want to delete \"Blah.txt\"? This action cannot be undone.')"
+    await waitFor(
+        ".modal-body:text('Are you sure you want to delete \"Blah.txt\"? This action cannot be undone.'):count(1)"
     );
     // Confirm the deletion
     await click(".modal-footer .btn-primary");
-    await contains(".o-mail-AttachmentImage", { count: 0 });
+    await waitForNone(".o-mail-AttachmentImage");
 });
 
 test("view attachments", async () => {
@@ -103,14 +110,45 @@ test("view attachments", async () => {
             </form>`,
     });
     await click('.o-mail-AttachmentContainer[aria-label="Blah.txt"] .o-mail-AttachmentCard-image');
-    await contains(".o-FileViewer");
-    await contains(".o-FileViewer-header:has(:text('Blah.txt'))");
-    await contains(".o-FileViewer div[aria-label='Next']");
-    await click(".o-FileViewer div[aria-label='Next']");
-    await contains(".o-FileViewer-header:has(:text('Blu.txt'))");
-    await contains(".o-FileViewer div[aria-label='Next']");
-    await click(".o-FileViewer div[aria-label='Next']");
-    await contains(".o-FileViewer-header:has(:text('Blah.txt'))");
+    await waitFor(".o-FileViewer:count(1)");
+    await waitFor(".o-FileViewer-header:has(:text('Blah.txt')):count(1)");
+    await waitFor(".o-FileViewer button[aria-label='Next']:count(1)");
+    await click(".o-FileViewer button[aria-label='Next']");
+    await waitFor(".o-FileViewer-header:has(:text('Blu.txt')):count(1)");
+    await waitFor(".o-FileViewer button[aria-label='Next']:count(1)");
+    await click(".o-FileViewer button[aria-label='Next']");
+    await waitFor(".o-FileViewer-header:has(:text('Blah.txt')):count(1)");
+});
+
+test("viewer shows another copy of a grouped file when the shown one is deleted", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({});
+    const resData = { mimetype: "text/plain", res_id: partnerId, res_model: "res.partner" };
+    const [, deletedId] = pyEnv["ir.attachment"].create([
+        { name: "A.txt", ...resData },
+        { checksum: "logo", name: "logo.txt", ...resData },
+        { checksum: "logo", name: "logo copy.txt", ...resData },
+        { name: "B.txt", ...resData },
+    ]);
+    await start();
+    await openFormView("res.partner", partnerId, {
+        arch: `
+            <form>
+                <sheet></sheet>
+                <chatter open_attachments="True"/>
+            </form>`,
+    });
+    // newest first, the oldest copy standing for its group: B, logo, A
+    await contains(".o-mail-AttachmentContainer[title='logo.txt']:count(1)").click();
+    await waitFor(".o-FileViewer-headerStart span:text('logo.txt'):count(1)");
+    expect(".o-FileViewer-counterInput").toHaveValue("2");
+    // simulates the deletion from another tab of the same user
+    const [partner] = pyEnv["res.partner"].read(serverState.partnerId);
+    pyEnv["ir.attachment"].unlink([deletedId]);
+    pyEnv["bus.bus"]._sendone(partner, "ir.attachment/delete", { id: deletedId });
+    await waitFor(".o-FileViewer-headerStart span:text('logo copy.txt'):count(1)");
+    expect(".o-FileViewer-counterInput").toHaveValue("2");
+    expect(".o-FileViewer-counterTotal").toHaveText("3");
 });
 
 test("scroll to attachment box when toggling on", async () => {
@@ -132,12 +170,12 @@ test("scroll to attachment box when toggling on", async () => {
     });
     await start();
     await openFormView("res.partner", partnerId);
-    await contains(".o-mail-Message", { count: 30 });
+    await waitFor(".o-mail-Message:count(30)");
     await scroll(".o-mail-Chatter", "bottom");
-    await click("button[aria-label='Attach files']");
-    await contains(".o-mail-AttachmentBox");
-    await contains(".o-mail-Chatter", { scroll: 0 });
-    await contains(".o-mail-AttachmentBox", { visible: true });
+    await contains("button[aria-label='Attach files']:enabled:count(1)").click();
+    await waitFor(".o-mail-AttachmentBox:count(1)");
+    await mailContains(".o-mail-Chatter", { scroll: 0 });
+    await mailContains(".o-mail-AttachmentBox", { visible: true });
 });
 
 test("do not auto-scroll to attachment box when initially open", async () => {
@@ -163,9 +201,9 @@ test("do not auto-scroll to attachment box when initially open", async () => {
                 <chatter open_attachments="True"/>
             </form>`,
     });
-    await contains(".o-mail-Message");
+    await waitFor(".o-mail-Message:count(1)");
     // weak test, no guarantee that we waited long enough for the potential scroll to happen
-    await contains(".o_content", { scroll: 0 });
+    await mailContains(".o_content", { scroll: 0 });
 });
 
 test("attachment box should order attachments from newest to oldest", async () => {
@@ -179,11 +217,11 @@ test("attachment box should order attachments from newest to oldest", async () =
     ]);
     await start();
     await openFormView("res.partner", partnerId);
-    await contains(".o-mail-Chatter [aria-label='Attach files']:text('3')");
-    await click(".o-mail-Chatter [aria-label='Attach files']"); // open attachment box
-    await contains(".o-mail-AttachmentContainer:eq(0):has(:text('C.txt'))");
-    await contains(".o-mail-AttachmentContainer:eq(1):has(:text('B.txt'))");
-    await contains(".o-mail-AttachmentContainer:eq(2):has(:text('A.txt'))");
+    await waitFor(".o-mail-Chatter [aria-label='Attach files']:text('3'):count(1)");
+    await contains(".o-mail-Chatter [aria-label='Attach files']:enabled:count(1)").click(); // open attachment box
+    await waitFor(".o-mail-AttachmentContainer:eq(0):has(:text('C.txt')):count(1)");
+    await waitFor(".o-mail-AttachmentContainer:eq(1):has(:text('B.txt')):count(1)");
+    await waitFor(".o-mail-AttachmentContainer:eq(2):has(:text('A.txt')):count(1)");
 });
 
 test("attachment box groups copies of the same file under a counter", async () => {
@@ -205,23 +243,23 @@ test("attachment box groups copies of the same file under a counter", async () =
                 <chatter open_attachments="True"/>
             </form>`,
     });
-    await contains(".o-mail-AttachmentContainer", { count: 2 });
-    await contains(".o-mail-AttachmentContainer[aria-label='contract.png']");
-    await contains(".o-mail-AttachmentContainer[aria-label='signature.png']");
-    await contains(".o-mail-Attachment-duplicateCounter", { count: 1 });
+    await waitFor(".o-mail-AttachmentContainer:count(2)");
+    await waitFor(".o-mail-AttachmentContainer[aria-label='contract.png']:count(1)");
+    await waitFor(".o-mail-AttachmentContainer[aria-label='signature.png']:count(1)");
+    await waitFor(".o-mail-Attachment-duplicateCounter:count(1)");
     await click(
         ".o-mail-AttachmentContainer[aria-label='signature.png'] .o-mail-Attachment-duplicateCounter",
         { text: "3" }
     );
-    await contains(".o-mail-Attachment-duplicate", { count: 3 });
-    await contains(
-        ".o-mail-Attachment-duplicate:eq(0):text('signature.png – 07/27/2026 10:00:00')"
+    await waitFor(".o-mail-Attachment-duplicate:count(3)");
+    await waitFor(
+        ".o-mail-Attachment-duplicate:eq(0):text('signature.png – 07/27/2026 10:00:00 AM'):count(1)"
     );
-    await contains(
-        ".o-mail-Attachment-duplicate:eq(1):text('signature.png – 07/26/2026 10:00:00')"
+    await waitFor(
+        ".o-mail-Attachment-duplicate:eq(1):text('signature.png – 07/26/2026 10:00:00 AM'):count(1)"
     );
-    await contains(
-        ".o-mail-Attachment-duplicate:eq(2):text('signature.png – 07/25/2026 10:00:00')"
+    await waitFor(
+        ".o-mail-Attachment-duplicate:eq(2):text('signature.png – 07/25/2026 10:00:00 AM'):count(1)"
     );
 });
 
@@ -242,10 +280,10 @@ test("a group of copies keeps the place of its oldest copy", async () => {
                 <chatter open_attachments="True"/>
             </form>`,
     });
-    await contains(".o-mail-AttachmentContainer", { count: 2 });
-    await contains(".o-mail-AttachmentContainer:eq(0):has(:text('contract.txt'))");
-    await contains(".o-mail-AttachmentContainer:eq(1):has(:text('signature.txt'))");
-    await contains(".o-mail-Attachment-duplicateCounter:text('2')");
+    await waitFor(".o-mail-AttachmentContainer:count(2)");
+    await waitFor(".o-mail-AttachmentContainer:eq(0):has(:text('contract.txt')):count(1)");
+    await waitFor(".o-mail-AttachmentContainer:eq(1):has(:text('signature.txt')):count(1)");
+    await waitFor(".o-mail-Attachment-duplicateCounter:text('2'):count(1)");
 });
 
 test("removing a copy from the dropdown keeps the other copies", async () => {
@@ -266,14 +304,14 @@ test("removing a copy from the dropdown keeps the other copies", async () => {
             </form>`,
     });
     await click(".o-mail-Attachment-duplicateCounter", { text: "3" });
-    await click(".o-mail-Attachment-duplicate:eq(0) [title='Remove']");
-    await contains(
-        ".modal-body:text('Are you sure you want to delete \"signature.png\"? This action cannot be undone.')"
+    await contains(".o-mail-Attachment-duplicate:eq(0) [title='Remove']:count(1)").click();
+    await waitFor(
+        ".modal-body:text('Are you sure you want to delete \"signature.png\"? This action cannot be undone.'):count(1)"
     );
-    await click(".modal-footer .btn-primary");
-    await contains(".o-mail-AttachmentContainer[aria-label='signature.png']");
-    await contains(".o-mail-Attachment-duplicateCounter:text('2')");
-    await contains(".o-mail-Chatter [aria-label='Attach files']:text('2')");
+    await contains(".modal-footer .btn-primary:count(1)").click();
+    await waitFor(".o-mail-AttachmentContainer[aria-label='signature.png']:count(1)");
+    await waitFor(".o-mail-Attachment-duplicateCounter:text('2'):count(1)");
+    await waitFor(".o-mail-Chatter [aria-label='Attach files']:text('2'):count(1)");
 });
 
 test("removing a group of copies asks confirmation and removes all of them at once", async () => {
@@ -297,14 +335,45 @@ test("removing a group of copies asks confirmation and removes all of them at on
             </form>`,
     });
     await click(".o-mail-AttachmentContainer[aria-label='signature.png'] [title='Remove']");
-    await contains(
-        ".modal-body:text('Are you sure you want to delete the 2 copies of \"signature.png\"? This action cannot be undone.')"
+    await waitFor(
+        ".modal-body:text('Are you sure you want to delete the 2 copies of \"signature.png\"? This action cannot be undone.'):count(1)"
     );
     await click(".modal-footer button:text('Delete Attachment & Duplicates')");
-    await contains(".o-mail-AttachmentContainer", { count: 1 });
-    await contains(".o-mail-AttachmentContainer[aria-label='contract.png']");
+    await waitFor(".o-mail-AttachmentContainer:count(1)");
+    await waitFor(".o-mail-AttachmentContainer[aria-label='contract.png']:count(1)");
     // both copies are removed by a single query
     await expect.waitForSteps(["delete 2"]);
+});
+
+test("removing a group of copies keeps those still there when some are not found", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({});
+    const resData = { mimetype: "image/png", res_id: partnerId, res_model: "res.partner" };
+    const [goneId] = pyEnv["ir.attachment"].create([
+        { checksum: "sign", create_date: "2026-07-25 10:00:00", name: "signature.png", ...resData },
+        { checksum: "sign", create_date: "2026-07-26 10:00:00", name: "signature.png", ...resData },
+    ]);
+    onRpc("/mail/attachment/delete", () => {
+        const [partner] = pyEnv["res.partner"].read(serverState.partnerId);
+        pyEnv["bus.bus"]._sendone(partner, "ir.attachment/delete", { id: goneId });
+        throw makeServerError({ errorName: "werkzeug.exceptions.NotFound" });
+    });
+    await start();
+    await openFormView("res.partner", partnerId, {
+        arch: `
+            <form>
+                <sheet></sheet>
+                <chatter open_attachments="True"/>
+            </form>`,
+    });
+    await waitFor(".o-mail-Attachment-duplicateCounter:text('2'):count(1)");
+    await contains(".o-mail-Attachment-unlink:count(1)").click();
+    await contains(".o-mail-AttachmentDeleteDialog-deleteAll:count(1)").click();
+    await waitFor(
+        ".o_notification:has(.o_notification_bar.bg-danger):text('Attachment not found'):count(1)"
+    );
+    await waitForNone(".o-mail-Attachment-duplicateCounter");
+    expect(".o-mail-AttachmentContainer[aria-label='signature.png']").toHaveCount(1);
 });
 
 test("removing a group of copies can spare the attachment it stands for", async () => {
@@ -329,9 +398,9 @@ test("removing a group of copies can spare the attachment it stands for", async 
     });
     await click(".o-mail-AttachmentContainer[aria-label='signature.png'] [title='Remove']");
     await click(".modal-footer button:text('Delete only Duplicates')");
-    await contains(".o-mail-AttachmentContainer", { count: 1 });
-    await contains(".o-mail-AttachmentContainer[aria-label='signature.png']");
-    await contains(".o-mail-Chatter [aria-label='Attach files']:text('1')");
+    await waitFor(".o-mail-AttachmentContainer:count(1)");
+    await waitFor(".o-mail-AttachmentContainer[aria-label='signature.png']:count(1)");
+    await waitFor(".o-mail-Chatter [aria-label='Attach files']:text('1'):count(1)");
     // the 2 redundant copies are removed by a single query
     await expect.waitForSteps(["delete 2"]);
 });
@@ -359,13 +428,17 @@ test("removing a copy posted on a message only removes it from the list", async 
                 <chatter open_attachments="True"/>
             </form>`,
     });
-    await contains(".o-mail-Message .o-mail-AttachmentContainer[aria-label='signature.png']");
+    await waitFor(
+        ".o-mail-Message .o-mail-AttachmentContainer[aria-label='signature.png']:count(1)"
+    );
     await click(".o-mail-AttachmentBox .o-mail-AttachmentContainer [title='Remove']");
     await click(".modal-footer button:text('Delete only Duplicates')");
-    await contains(".o-mail-AttachmentBox .o-mail-AttachmentContainer", { count: 1 });
-    await contains(".o-mail-Chatter [aria-label='Attach files']:text('1')");
+    await waitFor(".o-mail-AttachmentBox .o-mail-AttachmentContainer:count(1)");
+    await waitFor(".o-mail-Chatter [aria-label='Attach files']:text('1'):count(1)");
     // trimming the list is not meant to edit the message the copy was posted on
-    await contains(".o-mail-Message .o-mail-AttachmentContainer[aria-label='signature.png']");
+    await waitFor(
+        ".o-mail-Message .o-mail-AttachmentContainer[aria-label='signature.png']:count(1)"
+    );
 });
 
 test("selecting several files deletes their copies in one go", async () => {
@@ -390,27 +463,29 @@ test("selecting several files deletes their copies in one go", async () => {
                 <chatter open_attachments="True"/>
             </form>`,
     });
-    await contains(".o-mail-AttachmentContainer", { count: 3 });
+    await waitFor(".o-mail-AttachmentContainer:count(3)");
     await click(".o-mail-Chatter-selectFiles");
-    await contains(".o-mail-Attachment-selectCheckbox", { count: 3 });
-    await contains(".o-mail-Chatter-deleteSelected.btn-secondary:disabled:text('Delete 0 files')");
+    await waitFor(".o-mail-Attachment-selectCheckbox:count(3)");
+    await waitFor(
+        ".o-mail-Chatter-deleteSelected.btn-secondary:disabled:text('Delete 0 files'):count(1)"
+    );
     await click(".o-mail-AttachmentContainer[aria-label='signature.png']");
-    await contains(".o-mail-Chatter-deleteSelected.btn-danger:text('Delete 1 file')");
+    await waitFor(".o-mail-Chatter-deleteSelected.btn-danger:text('Delete 1 file'):count(1)");
     await click(".o-mail-AttachmentContainer[aria-label='contract.png']");
-    await contains(".o-mail-Attachment-selectCheckbox:checked", { count: 2 });
-    await contains(".o-mail-Chatter-deleteSelected.btn-danger:text('Delete 2 files')");
+    await waitFor(".o-mail-Attachment-selectCheckbox:checked:count(2)");
+    await waitFor(".o-mail-Chatter-deleteSelected.btn-danger:text('Delete 2 files'):count(1)");
     await click(".o-mail-Chatter-deleteSelected");
-    await contains(
-        ".modal-body:text('Are you sure you want to delete the 2 selected files and their copies? This action cannot be undone.')"
+    await waitFor(
+        ".modal-body:text('Are you sure you want to delete the 2 selected files and their copies? This action cannot be undone.'):count(1)"
     );
     await click(".modal-footer button:text('Delete only Duplicates')");
-    await contains(".o-mail-AttachmentContainer", { count: 3 });
-    await contains(".o-mail-Attachment-duplicateCounter", { count: 0 });
-    await contains(".o-mail-Chatter [aria-label='Attach files']:text('3')");
+    await waitFor(".o-mail-AttachmentContainer:count(3)");
+    await waitForNone(".o-mail-Attachment-duplicateCounter");
+    await waitFor(".o-mail-Chatter [aria-label='Attach files']:text('3'):count(1)");
     // the redundant copy of each selected file is removed by a single query
     await expect.waitForSteps(["delete 2"]);
     // deleting ends the selection
-    await contains(".o-mail-Chatter-selectFiles");
+    await waitFor(".o-mail-Chatter-selectFiles:count(1)");
 });
 
 test("discarding the selection restores the attach files button", async () => {
@@ -429,12 +504,12 @@ test("discarding the selection restores the attach files button", async () => {
                 <chatter open_attachments="True"/>
             </form>`,
     });
-    await click(".o-mail-Chatter-selectFiles");
-    await click(".o-mail-AttachmentContainer[aria-label='signature.png']");
-    await contains(".o-mail-Attachment-selectCheckbox:checked", { count: 1 });
-    await click(".o-mail-Chatter-discardSelection");
-    await contains(".o-mail-Chatter-attachmentActions button:text('Attach files')");
-    await contains(".o-mail-Attachment-selectCheckbox", { count: 0 });
+    await contains(".o-mail-Chatter-selectFiles:count(1)").click();
+    await contains(".o-mail-AttachmentContainer[aria-label='signature.png']:count(1)").click();
+    await waitFor(".o-mail-Attachment-selectCheckbox:checked:count(1)");
+    await contains(".o-mail-Chatter-discardSelection:count(1)").click();
+    await waitFor(".o-mail-Chatter-attachmentActions button:text('Attach files'):count(1)");
+    await waitForNone(".o-mail-Attachment-selectCheckbox");
 });
 
 test("attachment box auto-closed on switch to record wih no attachments", async () => {
@@ -460,9 +535,9 @@ test("attachment box auto-closed on switch to record wih no attachments", async 
             </form>`,
         resIds: [partnerId_1, partnerId_2],
     });
-    await contains(".o-mail-AttachmentBox");
-    await click(".o_pager_next");
-    await contains(".o-mail-AttachmentBox", { count: 0 });
+    await waitFor(".o-mail-AttachmentBox:count(1)");
+    await contains(".o_pager_next:count(1)").click();
+    await waitForNone(".o-mail-AttachmentBox");
 });
 
 test("removing the last attachment should close the attachment box", async () => {
@@ -482,14 +557,14 @@ test("removing the last attachment should close the attachment box", async () =>
                 <chatter open_attachments="True"/>
             </form>`,
     });
-    await contains(".o-mail-AttachmentBox");
+    await waitFor(".o-mail-AttachmentBox:count(1)");
     await click("button[title='Remove']");
-    await contains(
-        ".modal-body:text('Are you sure you want to delete \"Blah.txt\"? This action cannot be undone.')"
+    await waitFor(
+        ".modal-body:text('Are you sure you want to delete \"Blah.txt\"? This action cannot be undone.'):count(1)"
     );
     // Confirm the deletion
     await click(".modal-footer .btn-primary");
-    await contains(".o-mail-AttachmentBox", { count: 0 });
+    await waitForNone(".o-mail-AttachmentBox");
 });
 
 test("attachment should be uploaded on the correct record when using the pager navigation", async () => {
@@ -515,10 +590,10 @@ test("attachment should be uploaded on the correct record when using the pager n
     await pagerNext();
     uploadDeferred.resolve();
     await uploadPromise;
-    await contains("button[aria-label='Attach files']:not(:has(sup))");
+    await waitFor("button[aria-label='Attach files']:not(:has(sup)):count(1)");
     await pagerPrevious();
     await click("button[aria-label='Attach files']", { text: "1" });
-    await contains(".o-mail-AttachmentCard", { text: "A.jpeg" });
+    await mailContains(".o-mail-AttachmentCard", { text: "A.jpeg" });
     // Second upload
     uploadDeferred = Promise.withResolvers();
     await click("button[aria-label='Attach files']");
@@ -527,9 +602,39 @@ test("attachment should be uploaded on the correct record when using the pager n
     await pagerNext();
     uploadDeferred.resolve();
     await uploadPromise;
-    await contains("button[aria-label='Attach files']:not(:has(sup))");
+    await waitFor("button[aria-label='Attach files']:not(:has(sup)):count(1)");
     await pagerPrevious();
     await click("button[aria-label='Attach files']", { text: "2" });
-    await contains(".o-mail-AttachmentCard", { text: "A.jpeg" });
-    await contains(".o-mail-AttachmentCard", { text: "B.jpeg" });
+    await mailContains(".o-mail-AttachmentCard", { text: "A.jpeg" });
+    await mailContains(".o-mail-AttachmentCard", { text: "B.jpeg" });
+});
+
+test("can jump to attachment in conversation from attachment box", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Partner" });
+    const attachmentId = pyEnv["ir.attachment"].create({
+        mimetype: "image/png",
+        name: "Elijah.png",
+        res_id: partnerId,
+        res_model: "res.partner",
+    });
+    pyEnv["mail.message"].create({
+        attachment_ids: [attachmentId],
+        body: "Here is my dog!",
+        message_type: "comment",
+        model: "res.partner",
+        res_id: partnerId,
+    });
+    await start();
+    await openFormView("res.partner", partnerId, {
+        arch: `
+            <form>
+                <sheet></sheet>
+                <chatter open_attachments="True"/>
+            </form>`,
+    });
+    await contains(
+        ".o-mail-AttachmentBox .o-mail-AttachmentButtons button[title='Show in Conversation']:count(1)"
+    ).click();
+    await waitFor(".o-mail-Message.o-highlighted:contains('Here is my dog!'):count(1)");
 });

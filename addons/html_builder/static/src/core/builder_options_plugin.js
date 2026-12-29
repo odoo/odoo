@@ -1,5 +1,5 @@
 import { proxy } from "@odoo/owl";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { uniqueId } from "@web/core/utils/functions";
 import { isRemovable } from "./remove_plugin";
 import { getElementsWithOption, isElementInViewport } from "@html_builder/utils/utils";
@@ -46,24 +46,6 @@ import { omit } from "@web/core/utils/objects";
  *      editableOnly?: boolean;
  *      exclude?: string;
  * }} BuilderOptionConfig
- */
-
-/**
- * @typedef { Object } BuilderOptionsShared
- * @property { BuilderOptionsPlugin['checkElement'] } checkElement
- * @property { BuilderOptionsPlugin['closestWithOption'] } closestWithOption
- * @property { BuilderOptionsPlugin['findOption'] } findOption
- * @property { BuilderOptionsPlugin['getContainers'] } getContainers
- * @property { BuilderOptionsPlugin['updateContainers'] } updateContainers
- * @property { BuilderOptionsPlugin['deactivateContainers'] } deactivateContainers
- * @property { BuilderOptionsPlugin['getTarget'] } getTarget
- * @property { BuilderOptionsPlugin['getPageContainers'] } getPageContainers
- * @property { BuilderOptionsPlugin['getRemoveDisabledReason'] } getRemoveDisabledReason
- * @property { BuilderOptionsPlugin['getCloneDisabledReason'] } getCloneDisabledReason
- * @property { BuilderOptionsPlugin['isClonable'] } isClonable
- * @property { BuilderOptionsPlugin['setNextTarget'] } setNextTarget
- * @property { BuilderOptionsPlugin['getBuilderOptionContext'] } getBuilderOptionContext
- * @property { BuilderOptionsPlugin['getBuilderOptions'] } getBuilderOptions
  */
 
 /**
@@ -129,7 +111,7 @@ import { omit } from "@web/core/utils/objects";
 export class BuilderOptionsPlugin extends Plugin {
     static id = "builderOptions";
     static dependencies = ["operation", "domObserver", "history"];
-    static shared = [
+    static shared = shared([
         "checkElement",
         "closestWithOption",
         "findOption",
@@ -144,7 +126,7 @@ export class BuilderOptionsPlugin extends Plugin {
         "getBuilderOptionContext",
         "getBuilderOptions",
         "isClonable",
-    ];
+    ]);
     /** @type {import("plugins").BuilderResources} */
     resources = {
         history_commit_data_properties: ["currentTarget", "nextTarget"],
@@ -176,7 +158,7 @@ export class BuilderOptionsPlugin extends Plugin {
             const buttons = [];
             if (el.matches("section")) {
                 buttons.push({
-                    class: "oi oi-fw btn o-hb-btn btn-accent-color-hover",
+                    class: "oi oi-fw btn o_hb_btn btn-accent-color-hover",
                     icon: "center_focus_weak",
                     title: _t("Select only this block"),
                     handler: (el) => this.updateContainers(el),
@@ -266,6 +248,9 @@ export class BuilderOptionsPlugin extends Plugin {
         // If an editable is not required, do not check anything else.
         if (!editableOnly) {
             return true;
+        }
+        if (el.matches("[data-oe-field][data-oe-many2one-model] *")) {
+            return false;
         }
         // `o_editable_media` bypasses the `o_not_editable` class.
         if (el.matches(".o_editable_media")) {
@@ -773,7 +758,7 @@ export class BuilderOptionsPlugin extends Plugin {
         return {
             template: node.getAttribute("template"),
             selector: node.getAttribute("selector"),
-            exclude: node.getAttribute("exclude"),
+            exclude: node.getAttribute("exclude") || "",
             applyTo: node.getAttribute("applyTo") || undefined,
             title: node.getAttribute("title"),
             editableOnly: node.getAttribute("editableOnly") !== "false",

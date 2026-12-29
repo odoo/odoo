@@ -4,10 +4,9 @@ purchase_order_invoicing_readonly_rule,Invoicing Readonly User Purchase Orders,p
 purchase_order_invoicing_rule,Invoicing User Purchase Orders,purchase.order,account.group_account_invoice,ru,
 portal_purchase_order_user_rule,Portal Purchase Orders,purchase.order,base.group_portal,r,"[('partner_id', 'child_of', [user.commercial_partner_id.id])]"
 purchase_order_comp_rule,Purchase Order multi-company,purchase.order,,crud,"[('company_id', 'in', company_ids)]"
-purchase_order_line_user_rule,Purchase User Purchase Order Lines,purchase.order.line,purchase.group_purchase_user,crud,
-purchase_order_line_invoicing_readonly_rule,Invoicing Readonly User Purchase Order Lines,purchase.order.line,account.group_account_readonly,r,
-purchase_order_line_invoicing_rule,Invoicing User Purchase Order Lines,purchase.order.line,account.group_account_invoice,ru,
-purchase_order_line_rule,Purchase Order Lines,purchase.order.line,base.group_portal,r,"[('order_id','access','read')]"
+purchase_order_line_user_rule,Purchase User Purchase Order Lines,purchase.order.line,purchase.group_purchase_user,cud,"[('order_id', 'access', 'write')]"
+purchase_order_line_invoicing_rule,Invoicing User Purchase Order Lines,purchase.order.line,account.group_account_invoice,u,
+purchase_order_line_rule,Purchase Order Lines,purchase.order.line,base.group_everyone,r,"[('order_id','access','read')]"
 purchase_order_line_comp_rule,Purchase Order Line multi-company,purchase.order.line,,crud,"[('company_id', 'in', company_ids)]"
 access_purchase_bill_line_match,purchase.bill.line.match user,purchase.bill.line.match,purchase.group_purchase_user,r,
 access_purchase_bill_line_match_readonly,purchase.bill.line.match readonly,purchase.bill.line.match,account.group_account_readonly,r,
@@ -23,8 +22,8 @@ res_partner_rule_user,user read access,res.partner,purchase.group_purchase_user,
 access_res_partner_purchase_manager,res.partner.purchase.manager,res.partner,purchase.group_purchase_manager,c,
 access_account_journal,account.journal,account.journal,purchase.group_purchase_user,r,
 purchase_user_account_move_rule,Purchase User Journal Entry,account.move,purchase.group_purchase_user,crud,"[('move_type', 'in', ('in_invoice', 'in_refund', 'in_receipt'))]"
-base_user_account_move_line_rule,Normal User Account Move Line,account.move.line,purchase.group_purchase_manager,crud,"[('move_id', 'access', 'read')]"
-base_user_account_move_line_rule_1,Normal User Account Move Line,account.move.line,purchase.group_purchase_user,cru,"[('move_id', 'access', 'read')]"
+base_user_account_move_line_rule,Normal User Account Move Line,account.move.line,purchase.group_purchase_manager,cud,"[('move_id', 'access', 'write')]"
+base_user_account_move_line_rule_1,Normal User Account Move Line,account.move.line,purchase.group_purchase_user,cu,"[('move_id', 'access', 'write')]"
 purchase_user_account_analytic_line_rule,Purchase User Account Analytic Line,account.analytic.line,purchase.group_purchase_user,r,
 account_partial_reconcile,account.partial.reconcile.purchase.user,account.partial.reconcile,purchase.group_purchase_user,r,
 access_product_supplierinfo_purchase_manager,product.supplierinfo purchase_manager,product.supplierinfo,purchase.group_purchase_manager,crud,
@@ -34,3 +33,5 @@ access_purchase_bill_union,access_purchase_bill_union,purchase.bill.union,purcha
 purchase_bill_union_comp_rule,Purchases & Bills Union multi-company,purchase.bill.union,,crud,"[('company_id', 'in', company_ids + [False])]"
 access_report_purchase_order_user,purchase.stock.report user,purchase.report,purchase.group_purchase_user,r,
 purchase_order_report_comp_rule,Purchase Order Report multi-company,purchase.report,,crud,"[('company_id', 'in', company_ids)]"
+access_purchase_order_tag_user,purchase.order.tag.user,purchase.order.tag,purchase.group_purchase_user,r,
+access_purchase_order_tag_manager,purchase.order.tag.manager,purchase.order.tag,purchase.group_purchase_manager,crud,

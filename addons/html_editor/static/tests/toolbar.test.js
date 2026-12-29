@@ -1,6 +1,10 @@
 import { Editor } from "@html_editor/editor";
 import { ImageCrop } from "@html_editor/main/media/image_crop";
-import { DELAY_TOOLBAR_OPEN, ToolbarPlugin } from "@html_editor/main/toolbar/toolbar_plugin";
+import {
+    DELAY_TOOLBAR_OPEN,
+    DISABLED_NAMESPACE,
+    ToolbarPlugin,
+} from "@html_editor/main/toolbar/toolbar_plugin";
 import { nodeSize } from "@html_editor/utils/position";
 import { withSequence } from "@html_editor/utils/resource";
 import {
@@ -10,6 +14,7 @@ import {
     delay,
     describe,
     expect,
+    freezeTime,
     keyDown,
     keyUp,
     manuallyDispatchProgrammaticEvent,
@@ -36,6 +41,8 @@ import {
     patchTranslations,
     patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
+import { queryAllAttributes } from "@odoo/hoot-dom";
+import { OPEN_DELAY, SHOW_AFTER_DELAY } from "@web/core/tooltip/tooltip_plugin";
 import { range } from "@web/core/utils/numbers";
 import { fontSizeItems } from "../src/main/font/font_size_plugin";
 import { Plugin } from "../src/plugin";
@@ -53,10 +60,16 @@ import {
     simulateTripleClickSelect,
     thirdClick,
 } from "./_helpers/selection";
-import { expandToolbar } from "./_helpers/toolbar";
+import {
+    expandToolbar,
+    expectAccessibleLabels,
+    expectConsistentAriaStates,
+} from "./_helpers/toolbar";
+import { TAB_WIDTH, oeTab } from "./_helpers/tabs";
 import { expectElementCount } from "./_helpers/ui_expectations";
 import { insertText } from "./_helpers/user_actions";
 import { getIframeInput } from "./_helpers/iframe_input";
+import { closestElement } from "@html_editor/utils/dom_traversal";
 
 test.tags("desktop");
 test("toolbar is only visible when selection is not collapsed in desktop", async () => {
@@ -157,6 +170,21 @@ test("toolbar is also visible when selection is empty in mobile", async () => {
     await expectElementCount(".o-we-toolbar", 1);
 });
 
+test.tags("mobile");
+test("toolbar remains visible while a button tooltip is shown in mobile", async () => {
+    const { el } = await setupEditor("<p>test</p>");
+    setContent(el, "<p>[test]</p>");
+    await animationFrame();
+    await expectElementCount(".o-we-toolbar", 1);
+
+    await pointerDown(".o-we-toolbar button[name='bold']");
+    await advanceTime(SHOW_AFTER_DELAY);
+    await advanceTime(OPEN_DELAY);
+    expect(".o_popover[role=tooltip]").toHaveCount(1);
+    expect(".o-toolbar-above-keyboard").toBeVisible();
+    expect(".o-we-toolbar button[name='bold']").toBeVisible();
+});
+
 test("toolbar closes when selection leaves editor", async () => {
     const { el } = await setupEditor("<p>test</p>");
     setContent(el, "<p>[test]</p>");
@@ -168,27 +196,106 @@ test("toolbar closes when selection leaves editor", async () => {
 });
 
 test.tags("desktop");
-test("focus should be trap in toolbar on tab", async () => {
+test("Tab should move the focus between toolbar button groups", async () => {
+    await setupEditor("<p>[test]</p>");
+    await waitFor(".o-we-toolbar");
+
+    await expandToolbar();
+    const firstButtons = queryAll(".o-we-toolbar > .btn-group")
+        .map((group) => group.querySelector("button:not([disabled])"))
+        .filter(Boolean);
+    expect(firstButtons.length).toBeGreaterThan(2);
+    await press("Home");
+    expect(firstButtons[0]).toBeFocused();
+
+    for (let i = 1; i < firstButtons.length; i++) {
+        await press("Tab");
+        expect(firstButtons[i]).toBeFocused();
+    }
+
+    // Tab on last group should cycle back to first
+    await press("Tab");
+    expect(firstButtons[0]).toBeFocused();
+
+    // Shift+Tab on first group should cycle back to last
+    await press(["shift", "tab"]);
+    expect(firstButtons.at(-1)).toBeFocused();
+
+    // Shift+Tab from a button which is not the first of its group should go
+    // to the first button of the previous group
+    const secondGroupBtns = queryAll(".o-we-toolbar > .btn-group")
+        .find((group) => group.contains(firstButtons[1]))
+        .querySelectorAll("button:not([disabled])");
+    expect(secondGroupBtns.length).toBeGreaterThan(1);
+    await press("Tab");
+    await press("Tab");
+    expect(firstButtons[1]).toBeFocused();
+    await press("ArrowRight");
+    expect(secondGroupBtns[1]).toBeFocused();
+    await press(["shift", "tab"]);
+    expect(firstButtons[0]).toBeFocused();
+});
+
+test.tags("desktop");
+test("Home and End should move the focus to the first and last toolbar buttons", async () => {
     await setupEditor("<p>[test]</p>");
     await waitFor(".o-we-toolbar");
 
     await expandToolbar();
     const toolbarBtns = queryAll(".o-we-toolbar button:not([disabled])");
-    // First button should be focused after expanding toolbar
-    expect(toolbarBtns[0]).toBeFocused();
 
-    for (let i = 1; i < toolbarBtns.length; i++) {
-        await press("Tab");
-        expect(toolbarBtns[i]).toBeFocused();
+    await press("End");
+    expect(toolbarBtns.at(-1)).toBeFocused();
+    await press("ArrowLeft");
+    expect(toolbarBtns.at(-2)).toBeFocused();
+    await press("Home");
+    expect(toolbarBtns[0]).toBeFocused();
+});
+
+test("toolbar should have the toolbar role and a label", async () => {
+    await setupEditor("<p>[test]</p>");
+    await waitFor(".o-we-toolbar");
+    expect(".o-we-toolbar").toHaveAttribute("role", "toolbar");
+    expect(".o-we-toolbar").toHaveAttribute("aria-label", "HTML editor toolbar");
+});
+
+test("toolbar button groups should have the group role", async () => {
+    await setupEditor("<p>[test]</p>");
+    await waitFor(".o-we-toolbar");
+    await expandToolbar();
+    const groups = queryAll(".o-we-toolbar > .btn-group");
+    expect(groups.length).toBeGreaterThan(1);
+    for (const group of groups) {
+        const groupId = group.dataset.groupId;
+        expect(group).toHaveAttribute("role", "group");
+        expect(!!groupId).toBe(true);
+        expect(group).not.toHaveAttribute("name");
+        // Only groups of several buttons are named, as the name of a single
+        // button group would repeat the one of its button
+        if (group.querySelectorAll(":scope > button, :scope > * > button").length > 1) {
+            expect(!!group.getAttribute("aria-label")).toBe(true, {
+                message: `"${groupId}" group should be named`,
+            });
+        } else {
+            expect(group).not.toHaveAttribute("aria-label", undefined, {
+                message: `"${groupId}" group should not be named`,
+            });
+        }
     }
+    expect(".btn-group[data-group-id='decoration']").toHaveAttribute("aria-label", "Decoration");
+});
 
-    // Tab on last button should cycle back to first
-    await press("Tab");
-    expect(toolbarBtns[0]).toBeFocused();
-
-    // Shift+Tab on first button should cycle back to last
-    await press(["shift", "tab"]);
-    expect(toolbarBtns[toolbarBtns.length - 1]).toBeFocused();
+test("toolbar separators between button groups should have the separator role", async () => {
+    await setupEditor("<p>[test]</p>");
+    await waitFor(".o-we-toolbar");
+    const separators = queryAll(".o-we-toolbar > .o-we-toolbar-vertical-separator");
+    expect(separators.length).toBeGreaterThan(1);
+    // The first one is hidden, as it precedes the first button group
+    expect(separators[0]).not.toHaveAttribute("role");
+    for (const separator of separators.slice(1)) {
+        expect(separator).toHaveAttribute("role", "separator");
+        expect(separator).toHaveAttribute("aria-orientation", "vertical");
+    }
 });
 
 test.tags("desktop");
@@ -198,7 +305,7 @@ test("focus should be trap in toolbar on arrow left/right keys", async () => {
 
     await expandToolbar();
     const toolbarBtns = queryAll(".o-we-toolbar button:not([disabled])");
-    // First button should be focused after expanding toolbar
+    await press("Home");
     expect(toolbarBtns[0]).toBeFocused();
 
     for (let i = 1; i < toolbarBtns.length; i++) {
@@ -221,10 +328,121 @@ test("Alt+F should move focus to the first toolbar button when focus is not on t
     await waitFor(".o-we-toolbar");
     expect(el).toBeFocused();
 
-    // Alter + F should move focus to first toolbar button
+    // Alt + F should move focus to first toolbar button
     await press(["alt", "f"]);
     const toolbarBtns = queryAll(".o-we-toolbar button");
     expect(toolbarBtns[0]).toBeFocused();
+});
+
+test.tags("desktop");
+test("Alt+F10 should move focus to the first toolbar button as an alias of Alt+F", async () => {
+    const { el } = await setupEditor("<p>[test]</p>");
+    await waitFor(".o-we-toolbar");
+    expect(el).toBeFocused();
+
+    await press(["alt", "f10"]);
+    expect(queryAll(".o-we-toolbar button")[0]).toBeFocused();
+});
+
+test.tags("desktop");
+test("pressing Alt should display the toolbar shortcut overlay", async () => {
+    await setupEditor("<p>[test]</p>");
+    await waitFor(".o-we-toolbar");
+
+    await keyDown("alt");
+    expect(".o-we-toolbar .o_web_hotkey_overlay").toHaveCount(1);
+    expect(".o-we-toolbar .o_web_hotkey_overlay").toHaveText("F");
+    await keyUp("alt");
+    expect(".o_web_hotkey_overlay").toHaveCount(0);
+
+    // No overlay once the focus is in the toolbar, as the shortcut is not
+    // available there
+    await press(["alt", "f"]);
+    expect(".o-we-toolbar button[name='font_type']").toBeFocused();
+    await keyDown("alt");
+    expect(".o_web_hotkey_overlay").toHaveCount(0);
+    await keyUp("alt");
+});
+
+test.tags("desktop");
+test("should display the title of the focused toolbar button as a tooltip", async () => {
+    const { el } = await setupEditor("<p>[test]</p>");
+    await waitFor(".o-we-toolbar");
+    await animationFrame();
+    await expectElementCount(".o-tooltip", 0);
+
+    await press(["alt", "f"]);
+    expect(".o-we-toolbar button[name='font_type']").toBeFocused();
+    await waitFor(".o-tooltip:contains('Select text style')");
+
+    await press("ArrowRight");
+    const focusedTitle = document.activeElement.title;
+    expect(focusedTitle).not.toBe("Select text style");
+    await waitFor(`.o-tooltip:contains('${focusedTitle}')`);
+    await expectElementCount(".o-tooltip", 1);
+
+    await press("Escape");
+    expect(el).toBeFocused();
+    await expectElementCount(".o-tooltip", 0);
+});
+
+test.tags("desktop");
+test("should display the tooltip after a pointer released outside of the toolbar", async () => {
+    await setupEditor("<p>[test]</p>");
+    await waitFor(".o-we-toolbar");
+    // Pressing a button, then releasing the pointer elsewhere
+    await pointerDown(".o-we-toolbar button[name='bold']");
+    await pointerUp(document.body);
+    await press("Escape");
+    // The next focus from the keyboard displays the tooltip
+    await press(["alt", "f"]);
+    expect(".o-we-toolbar button[name='font_type']").toBeFocused();
+    await waitFor(".o-tooltip:contains('Select text style')");
+});
+
+test.tags("desktop");
+test("should not display a tooltip when a toolbar button is focused by a click", async () => {
+    await setupEditor("<p>[test]</p>");
+    await waitFor(".o-we-toolbar");
+    // The focus is given when the pointer is pressed, before the click (which
+    // closes the tooltip anyway)
+    await pointerDown(".o-we-toolbar button[name='font_type']");
+    expect(".o-we-toolbar button[name='font_type']").toBeFocused();
+    await animationFrame();
+    await expectElementCount(".o-tooltip", 0);
+    await pointerUp(".o-we-toolbar button[name='font_type']");
+    await expectElementCount(".o_font_type_selector_menu", 1);
+    await animationFrame();
+    await expectElementCount(".o-tooltip", 0);
+});
+
+test.tags("desktop");
+test("should display the title of the focused toolbar dropdown item as a tooltip", async () => {
+    await setupEditor("<p>[test]</p>");
+    await waitFor(".o-we-toolbar");
+    await expandToolbar();
+
+    await click("button[name='list_selector']");
+    await expectElementCount(".o-we-toolbar-dropdown button[name='bulleted_list']", 1);
+    await animationFrame();
+    await expectElementCount(".o-tooltip", 0);
+
+    await press("Tab");
+    expect("button[name='bulleted_list']").toBeFocused();
+    await waitFor(".o-tooltip:contains('Bulleted list')");
+
+    await press("Tab");
+    expect("button[name='numbered_list']").toBeFocused();
+    await waitFor(".o-tooltip:contains('Numbered list')");
+    await expectElementCount(".o-tooltip", 1);
+
+    // Escape is not caught by the tooltip: it closes the dropdown and moves
+    // the focus back to the toolbar button
+    await press("Escape");
+    await expectElementCount(".o-we-toolbar-dropdown", 0);
+    expect("button[name='list_selector']").toBeFocused();
+    await waitFor(".o-tooltip:contains('Toggle List')");
+    await expectElementCount(".o-tooltip", 1);
 });
 
 test.tags("desktop");
@@ -236,6 +454,250 @@ test("should move focus from toolbar to editable on escape", async () => {
     await press("Escape");
     expect(getContent(el)).toBe("<p>[test]</p>");
     expect(el).toBeFocused();
+});
+
+test.tags("desktop");
+test("activating a toggle button with the keyboard keeps the focus on it", async () => {
+    const { el } = await setupEditor("<p>[test]</p>");
+    await waitFor(".o-we-toolbar");
+
+    const focusToolbarButton = async (name) => {
+        await press(["alt", "f"]);
+        const buttonCount = queryAll(".o-we-toolbar button").length;
+        for (let i = 0; i < buttonCount; i++) {
+            if (document.activeElement.getAttribute("name") === name) {
+                break;
+            }
+            await press("ArrowRight");
+        }
+        expect(`.o-we-toolbar button[name='${name}']`).toBeFocused();
+    };
+
+    // Keyboard: the toggle button keeps the focus, so that its new state is
+    // announced by screen readers
+    await focusToolbarButton("bold");
+    await press("Enter");
+    await waitFor(".o-we-toolbar button[name='bold'][aria-pressed='true']");
+    expect(".o-we-toolbar button[name='bold']").toBeFocused();
+    expect(getContent(el)).toBe("<p><strong>[test]</strong></p>");
+
+    // Pointer: the focus goes back to the editable
+    await click(".o-we-toolbar button[name='bold']");
+    await waitFor(".o-we-toolbar button[name='bold'][aria-pressed='false']");
+    expect(el).toBeFocused();
+
+    // Keyboard on a button which is not a toggle: the focus goes back to the
+    // editable
+    await press(["ctrl", "b"]);
+    await waitFor(".o-we-toolbar button[name='bold'][aria-pressed='true']");
+    await expandToolbar();
+    await focusToolbarButton("remove_format");
+    await press("Enter");
+    await animationFrame();
+    expect(el).toBeFocused();
+});
+
+test("clicking a toolbar button restores the focus to the editable", async () => {
+    class TestPlugin extends Plugin {
+        static id = "TestPlugin";
+        resources = {
+            user_commands: { id: "test_cmd", run: () => null },
+            toolbar_groups: withSequence(24, { id: "test_group" }),
+            toolbar_items: [
+                {
+                    id: "test_btn",
+                    groupId: "test_group",
+                    commandId: "test_cmd",
+                    description: "Test Button",
+                    icon: "square",
+                    namespaces: ["compact", "expanded"],
+                },
+            ],
+        };
+    }
+    const { el } = await setupEditor("<p>[test]</p>", {
+        config: { includePlugins: [TestPlugin] },
+    });
+    await contains(".o-we-toolbar .btn[name='test_btn']").click();
+    expect(el).toBeFocused();
+});
+
+test("a toolbar button with opensUi does not restore the focus to the editable", async () => {
+    class TestPlugin extends Plugin {
+        static id = "TestPlugin";
+        resources = {
+            user_commands: { id: "test_cmd", run: () => null },
+            toolbar_groups: withSequence(24, { id: "test_group" }),
+            toolbar_items: [
+                {
+                    id: "test_btn",
+                    groupId: "test_group",
+                    commandId: "test_cmd",
+                    description: "Test Button",
+                    icon: "square",
+                    namespaces: ["compact", "expanded"],
+                    opensUi: true,
+                },
+            ],
+        };
+    }
+    const { el } = await setupEditor("<p>[test]</p>", {
+        config: { includePlugins: [TestPlugin] },
+    });
+    await contains(".o-we-toolbar .btn[name='test_btn']").click();
+    expect(el).not.toBeFocused();
+    expect(".o-we-toolbar .btn[name='test_btn']").toBeFocused();
+});
+
+test.tags("desktop");
+test("expanding toolbar from table cell selection should focus the first new button", async () => {
+    const contentBefore = unformat(`
+        <table class="table table-bordered o_table">
+            <tbody>
+                <tr>
+                    <td><p>[<br></p></td>
+                    <td><p>]<br></p></td>
+                </tr>
+                <tr>
+                    <td><p><br></p></td>
+                    <td><p><br></p></td>
+                </tr>
+            </tbody>
+        </table>
+    `);
+    await setupEditor(contentBefore);
+    await waitFor(".o-we-toolbar");
+
+    expect(".o-we-toolbar").toHaveAttribute("data-namespace", "table");
+    const buttonsBefore = new Set(queryAll(".o-we-toolbar button"));
+    await expandToolbar();
+
+    expect(".o-we-toolbar").toHaveAttribute("data-namespace", "expanded");
+    const newButtons = queryAll(".o-we-toolbar button:not([disabled])").filter(
+        (button) => !buttonsBefore.has(button)
+    );
+    expect(newButtons.length).toBeGreaterThan(0);
+    expect(newButtons[0]).toBeFocused();
+});
+
+test.tags("desktop");
+test("opening a toolbar dropdown with the keyboard should focus its active item", async () => {
+    const { el } = await setupEditor("<p>[test]</p>");
+    await waitFor(".o-we-toolbar");
+    await expandToolbar();
+    const focusToolbarButton = async (name) => {
+        await press("Home");
+        const buttonCount = queryAll(".o-we-toolbar button").length;
+        for (let i = 0; i < buttonCount; i++) {
+            if (document.activeElement.getAttribute("name") === name) {
+                break;
+            }
+            await press("ArrowRight");
+        }
+        expect(`.o-we-toolbar button[name='${name}']`).toBeFocused();
+    };
+
+    // With an active item (left alignment): it gets the focus, its preview
+    // does not change the content
+    await focusToolbarButton("text_align");
+    await press("Enter");
+    await waitFor(".o-we-toolbar-dropdown .o-dropdown-item.active:focus");
+    expect(getContent(el)).toBe("<p>[test]</p>");
+    await press("Escape");
+    await expectElementCount(".o-we-toolbar-dropdown", 0);
+    expect(".o-we-toolbar button[name='text_align']").toBeFocused();
+
+    // Without active item (no list): the focus stays on the toggle, and its
+    // tooltip is closed
+    await focusToolbarButton("list_selector");
+    await waitFor(".o-tooltip");
+    await press("Enter");
+    await waitFor(".o-we-toolbar-dropdown");
+    expect(".o-we-toolbar button[name='list_selector']").toBeFocused();
+    await expectElementCount(".o-tooltip", 0);
+    expect(getContent(el)).toBe("<p>[test]</p>");
+});
+
+test.tags("desktop");
+test("opening a dropdown with the keyboard after a pointer released outside of its button should focus its active item", async () => {
+    await setupEditor("<p>[test]</p>");
+    await waitFor(".o-we-toolbar");
+    await expandToolbar();
+    // Pressing the dropdown button, then releasing the pointer elsewhere: no
+    // click, the dropdown stays closed
+    await pointerDown(".o-we-toolbar button[name='text_align']");
+    await pointerUp(document.body);
+    await animationFrame();
+    await expectElementCount(".o-we-toolbar-dropdown", 0);
+    expect(".o-we-toolbar button[name='text_align']").toBeFocused();
+    await press("Enter");
+    await waitFor(".o-we-toolbar-dropdown .o-dropdown-item.active:focus");
+});
+
+test.tags("desktop");
+test("opening a table border dropdown with the keyboard should focus its active item", async () => {
+    await setupEditor(
+        unformat(`
+            <table class="table table-bordered o_table">
+                <tbody>
+                    <tr>
+                        <td><p>[a<br></p></td><td><p>b]<br></p></td>
+                    </tr>
+                </tbody>
+            </table>`)
+    );
+    await waitFor(".o-we-toolbar");
+    for (const name of ["table_border_width", "table_border_style"]) {
+        await press(["alt", "f"]);
+        const buttonCount = queryAll(".o-we-toolbar button").length;
+        for (let i = 0; i < buttonCount; i++) {
+            if (document.activeElement.getAttribute("name") === name) {
+                break;
+            }
+            await press("ArrowRight");
+        }
+        expect(`.o-we-toolbar button[name='${name}']`).toBeFocused();
+        await press("Enter");
+        await waitFor(".o-we-toolbar-dropdown .o-dropdown-item.active:focus");
+        await press("Escape");
+        await expectElementCount(".o-we-toolbar-dropdown", 0);
+        expect(`.o-we-toolbar button[name='${name}']`).toBeFocused();
+        await press("Escape");
+    }
+});
+
+test.tags("desktop");
+test("expanding the text toolbar should focus the first new button", async () => {
+    await setupEditor("<p>[test]</p>");
+    await waitFor(".o-we-toolbar");
+    const buttonsBefore = new Set(queryAll(".o-we-toolbar button"));
+
+    await expandToolbar();
+    const buttons = queryAll(".o-we-toolbar button:not([disabled])");
+    const newButtons = buttons.filter((button) => !buttonsBefore.has(button));
+    // The buttons displayed before expanding are kept, so that the first new
+    // button is not the first button of the toolbar
+    expect(newButtons.length).toBeGreaterThan(0);
+    expect(buttons[0]).not.toBe(newButtons[0]);
+    expect(newButtons[0]).toBeFocused();
+});
+
+test.tags("desktop");
+test("selecting table cells containing text and an image shows the table toolbar", async () => {
+    await setupEditor(
+        unformat(`
+            <table class="table table-bordered o_table">
+                <tbody>
+                    <tr>
+                        <td><p>[ab</p></td>
+                        <td><p><img class="img-fluid" src="/web/static/img/logo.png">]</p></td>
+                    </tr>
+                </tbody>
+            </table>
+        `)
+    );
+    await waitFor(".o-we-toolbar");
+    expect(".o-we-toolbar").toHaveAttribute("data-namespace", "table");
 });
 
 test.tags("desktop");
@@ -647,20 +1109,82 @@ test("toolbar works: change font size correctly when closest block element has a
     expect(fontSizeInputEl).toHaveValue(h1Size);
 });
 
+test("toolbar font size selector reflects heading size after remove format", async () => {
+    const { el } = await setupEditor(`<h2 class="display-3-fs">[heading 2]</h2>`);
+    await expandToolbar();
+    const style = getHtmlStyle(document);
+    const getFontSizeFromVar = (cssVar) => {
+        const strValue = getCSSVariableValue(cssVar, style);
+        const remValue = parseFloat(strValue);
+        const pxValue = convertNumericToUnit(remValue, "rem", "px", style);
+        return Math.round(pxValue);
+    };
+    await waitFor(".o-we-toolbar");
+    const inputEl = await getIframeInput(
+        ".o-we-toolbar [name='font_size'] iframe.o_font_size_selector_iframe",
+        "input[name='font_size_input']"
+    );
+    expect(inputEl).toHaveValue(getFontSizeFromVar("display-3-font-size"));
+
+    await click(".btn[name='remove_format']");
+    await animationFrame();
+
+    expect(getContent(el)).toBe(`<h2>[heading 2]</h2>`);
+    expect(inputEl).toHaveValue(getFontSizeFromVar("h2-font-size"));
+});
+
+test("toolbar font size selector reflects default size with o_default_font_size class", async () => {
+    await setupEditor(
+        '<p class="display-3-fs">abc <span class="o_default_font_size">[def]</span> ghi</p>'
+    );
+    await expandToolbar();
+    const style = getHtmlStyle(document);
+    const getFontSizeFromVar = (cssVar) => {
+        const strValue = getCSSVariableValue(cssVar, style);
+        const remValue = parseFloat(strValue);
+        const pxValue = convertNumericToUnit(remValue, "rem", "px", style);
+        return Math.round(pxValue);
+    };
+    await waitFor(".o-we-toolbar");
+    const inputEl = await getIframeInput(
+        ".o-we-toolbar [name='font_size'] iframe.o_font_size_selector_iframe",
+        "input[name='font_size_input']"
+    );
+    expect(inputEl).toHaveValue(getFontSizeFromVar("font-size-base"));
+});
+
+test("toolbar works: apply custom font size on a selection inside block default class", async () => {
+    const { el } = await setupEditor(
+        '<h2 class="display-3-fs">abc <span class="h2">d[e]f</span> ghi</h2>'
+    );
+    await expandToolbar();
+    await contains(".o-we-toolbar [name='font_size'].dropdown-toggle").click();
+    const style = getHtmlStyle(document);
+    const getFontSizeFromVar = (cssVar) => {
+        const strValue = getCSSVariableValue(cssVar, style);
+        const remValue = parseFloat(strValue);
+        const pxValue = convertNumericToUnit(remValue, "rem", "px", style);
+        return Math.round(pxValue);
+    };
+    const h1Size = getFontSizeFromVar("h1-font-size").toString();
+    await contains(`.o_font_size_selector_menu .dropdown-item:contains('${h1Size}')`).click();
+    expect(getContent(el)).toBe(
+        '<h2 class="display-3-fs">abc <span class="h2">d<span class="h1-fs">[e]</span>f</span> ghi</h2>'
+    );
+});
+
 test("toolbar works: show the correct text alignment", async () => {
-    const { el } = await setupEditor("<p>[test</p><p><br>]</p>");
+    const { el } = await setupEditor("<p>[test</p><p>]<br></p>");
     await expandToolbar();
     expect("button[name='text_align']").toHaveCount(1);
     expect("button[name='text_align'] span").toHaveInnerHTML(
-        `<i class="oi" data-icon="format_align_left"> </i>`
+        `<i class="oi" aria-hidden="true" data-icon="format_align_left"> </i>`
     );
     await click("button[name='text_align']");
     await contains(".o-we-toolbar-dropdown .btn[data-icon='format_align_right']").click();
-    expect(getContent(el)).toBe(
-        `<p style="text-align: end;">[test</p><p style="text-align: end;"><br>]</p>`
-    );
+    expect(getContent(el)).toBe(`<p style="text-align: end;">[test</p><p>]<br></p>`);
     expect("button[name='text_align'] span").toHaveInnerHTML(
-        `<i class="oi" data-icon="format_align_right"> </i>`
+        `<i class="oi" aria-hidden="true" data-icon="format_align_right"> </i>`
     );
 });
 
@@ -669,25 +1193,25 @@ test("toolbar works: show the correct text alignment after undo/redo", async () 
     await expandToolbar();
     expect("button[name='text_align']").toHaveCount(1);
     expect("button[name='text_align'] span").toHaveInnerHTML(
-        `<i class="oi" data-icon="format_align_left"> </i>`
+        `<i class="oi" aria-hidden="true" data-icon="format_align_left"> </i>`
     );
     await click("button[name='text_align']");
     await contains(".o-we-toolbar-dropdown .btn[data-icon='format_align_center']").click();
     expect(getContent(el)).toBe(`<p style="text-align: center;">[test]</p>`);
     expect("button[name='text_align'] span").toHaveInnerHTML(
-        `<i class="oi" data-icon="format_align_center"> </i>`
+        `<i class="oi" aria-hidden="true" data-icon="format_align_center"> </i>`
     );
     await press(["ctrl", "z"]);
     await animationFrame();
     expect(getContent(el)).toBe(`<p>[test]</p>`);
     expect("button[name='text_align'] span").toHaveInnerHTML(
-        `<i class="oi" data-icon="format_align_left"> </i>`
+        `<i class="oi" aria-hidden="true" data-icon="format_align_left"> </i>`
     );
     await press(["ctrl", "y"]);
     await animationFrame();
     expect(getContent(el)).toBe(`<p style="text-align: center;">[test]</p>`);
     expect("button[name='text_align'] span").toHaveInnerHTML(
-        `<i class="oi" data-icon="format_align_center"> </i>`
+        `<i class="oi" aria-hidden="true" data-icon="format_align_center"> </i>`
     );
 });
 
@@ -745,7 +1269,7 @@ test("should not create empty extra nodes while changing format of link", async 
     await waitFor(".o_font_size_selector_menu .dropdown-item:contains('80')");
     await contains(".o_font_size_selector_menu .dropdown-item:contains('80')").click();
     expect(getContent(el)).toBe(
-        `<p>[<span class="display-1-fs">\ufeff<a href="http://test.com">\ufefftest.com\ufeff</a>\ufeff</span>]</p>`
+        `<p>[\ufeff<a href="http://test.com"><span class="display-1-fs">\ufefftest.com\ufeff</span></a>\ufeff]</p>`
     );
 });
 
@@ -766,7 +1290,7 @@ test("should not create empty extra nodes while changing format of link on mobil
     await waitFor(".o_font_size_selector_menu .dropdown-item:contains('80')");
     await contains(".o_font_size_selector_menu .dropdown-item:contains('80')").click();
     expect(getContent(el)).toBe(
-        `<p>[<span class="display-1-fs">\ufeff<a href="http://test.com">\ufefftest.com\ufeff</a>\ufeff</span>]</p>`
+        `<p>[\ufeff<a href="http://test.com"><span class="display-1-fs">\ufefftest.com\ufeff</span></a>\ufeff]</p>`
     );
 });
 
@@ -947,26 +1471,26 @@ test("toolbar works: ArrowUp/Down moves focus to font size dropdown on mobile", 
 test.tags("desktop");
 test("toolbar should not open on keypress tab inside table", async () => {
     const contentBefore = unformat(`
-        <table>
+        <div class="o_table_wrapper"><table>
             <tbody>
                 <tr>
                     <td><p>[]ab</p></td>
                     <td><p>cd</p></td>
                 </tr>
             </tbody>
-        </table>
+        </table></div>
     `);
     const contentAfter = unformat(`
         <p data-selection-placeholder=""><br></p>
-        <table>
+        <div class="o_table_wrapper"><table>
             <tbody>
                 <tr>
                     <td><p>ab</p></td>
                     <td><p>cd[]</p></td>
                 </tr>
             </tbody>
-        </table>
-        <p data-selection-placeholder=""><br></p>
+        </table></div>
+        <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
     `);
 
     const { el } = await setupEditor(contentBefore);
@@ -978,7 +1502,7 @@ test("toolbar should not open on keypress tab inside table", async () => {
 
 test("toolbar open on single selected cell in table", async () => {
     const contentBefore = unformat(`
-        <table class="table table-bordered o_table">
+        <div class="o_table_wrapper"><table class="table table-bordered o_table">
             <tbody>
                 <tr>
                     <td><p>[]<br></p></td>
@@ -989,7 +1513,7 @@ test("toolbar open on single selected cell in table", async () => {
                     <td><p><br></p></td>
                 </tr>
             </tbody>
-        </table>
+        </table></div>
     `);
 
     const { el } = await setupEditor(contentBefore);
@@ -1219,26 +1743,26 @@ test("should select table single formatted cell when entire content is selected 
 test.tags("desktop");
 test("toolbar should close on keypress tab inside table", async () => {
     const contentBefore = unformat(`
-        <table>
+        <div class="o_table_wrapper"><table>
             <tbody>
                 <tr>
                     <td><p>[ab]</p></td>
                     <td><p>cd</p></td>
                 </tr>
             </tbody>
-        </table>
+        </table></div>
     `);
     const contentAfter = unformat(`
         <p data-selection-placeholder=""><br></p>
-        <table>
+        <div class="o_table_wrapper"><table>
             <tbody>
                 <tr>
                     <td><p>ab</p></td>
                     <td><p>cd[]</p></td>
                 </tr>
             </tbody>
-        </table>
-        <p data-selection-placeholder=""><br></p>
+        </table></div>
+        <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
     `);
 
     const { el } = await setupEditor(contentBefore);
@@ -1277,7 +1801,7 @@ test("toolbar works: show the correct vertical alignment", async () => {
     expect(getContent(el)).toBe(
         unformat(`
             <p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr style="height: 100px;">
                         <td class="o_selected_td" style="vertical-align: middle;">[1</td>
@@ -1290,7 +1814,7 @@ test("toolbar works: show the correct vertical alignment", async () => {
                         <td>6</td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
         `)
     );
@@ -1323,7 +1847,7 @@ test("toolbar works: show the correct vertical alignment after undo/redo", async
     expect(getContent(el)).toBe(
         unformat(`
             <p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr style="height: 100px;">
                         <td>1</td>
@@ -1334,7 +1858,7 @@ test("toolbar works: show the correct vertical alignment after undo/redo", async
                         <td class="o_selected_td" style="vertical-align: bottom;">4]</td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
         `)
     );
@@ -1344,7 +1868,7 @@ test("toolbar works: show the correct vertical alignment after undo/redo", async
     expect(getContent(el)).toBe(
         unformat(`
             <p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table">
                 <tbody>
                     <tr style="height: 100px;">
                         <td>1</td>
@@ -1355,7 +1879,7 @@ test("toolbar works: show the correct vertical alignment after undo/redo", async
                         <td>4]</td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
         `)
     );
@@ -1365,7 +1889,7 @@ test("toolbar works: show the correct vertical alignment after undo/redo", async
     expect(getContent(el)).toBe(
         unformat(`
             <p data-selection-placeholder=""><br></p>
-            <table class="table table-bordered o_table o_selected_table">
+            <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                 <tbody>
                     <tr style="height: 100px;">
                         <td>1</td>
@@ -1376,7 +1900,7 @@ test("toolbar works: show the correct vertical alignment after undo/redo", async
                         <td class="o_selected_td" style="vertical-align: bottom;">4]</td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
             <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
         `)
     );
@@ -1406,10 +1930,10 @@ test("toolbar correctly show namespace button group and stop showing when namesp
     class TestPlugin extends Plugin {
         static id = "TestPlugin";
         resources = {
-            toolbar_namespace_providers: [
-                (nodeList) =>
-                    nodeList.find((node) => node.tagName === "DIV") ? "aNamespace" : undefined,
-            ],
+            properties: {
+                predicate: (node) => closestElement(node, ".test_namespace"),
+                toolbar: "aNamespace",
+            },
             user_commands: { id: "test_cmd", run: () => null },
             toolbar_groups: withSequence(24, { id: "test_group", namespaces: ["aNamespace"] }),
             toolbar_items: [
@@ -1424,12 +1948,13 @@ test("toolbar correctly show namespace button group and stop showing when namesp
             ],
         };
     }
-    const { el } = await setupEditor("<div>[<section><p>abc</p></section><div>d]ef</div></div>", {
-        config: { includePlugins: [TestPlugin] },
-    });
-    await expectElementCount(".o-we-toolbar .btn-group[name='test_group']", 1);
+    const { el } = await setupEditor(
+        `<div class="test_namespace">[<section><p>abc</p></section><div>d]ef</div></div>`,
+        { config: { includePlugins: [TestPlugin] } }
+    );
+    await expectElementCount(".o-we-toolbar .btn-group[data-group-id='test_group']", 1);
     setContent(el, "<div><section><p>[abc]</p></section><div>def</div></div>");
-    await expectElementCount(".o-we-toolbar .btn-group[name='test_group']", 0);
+    await expectElementCount(".o-we-toolbar .btn-group[data-group-id='test_group']", 0);
 });
 
 test("toolbar does not evaluate isActive when namespace does not match", async () => {
@@ -1647,8 +2172,8 @@ test("toolbar should open with image namespace the selection spans an image and 
     await animationFrame();
     await expectElementCount(".o-we-toolbar", 1);
     expect(".o-we-toolbar").toHaveAttribute("data-namespace", "compact");
-    expect(".o-we-toolbar .btn-group[name='font']").toHaveCount(1);
-    expect(".o-we-toolbar .btn-group[name='decoration']").toHaveCount(1);
+    expect(".o-we-toolbar .btn-group[data-group-id='font']").toHaveCount(1);
+    expect(".o-we-toolbar .btn-group[data-group-id='decoration']").toHaveCount(1);
     setContent(
         el,
         `<p>[
@@ -1657,8 +2182,8 @@ test("toolbar should open with image namespace the selection spans an image and 
     );
     await waitFor(".o-we-toolbar[data-namespace='image']");
     expect(".o-we-toolbar").toHaveAttribute("data-namespace", "image");
-    expect(".o-we-toolbar .btn-group[name='font']").toHaveCount(0);
-    expect(".o-we-toolbar .btn-group[name='decoration']").toHaveCount(0);
+    expect(".o-we-toolbar .btn-group[data-group-id='font']").toHaveCount(0);
+    expect(".o-we-toolbar .btn-group[data-group-id='decoration']").toHaveCount(0);
 });
 
 test.tags("desktop");
@@ -1766,10 +2291,24 @@ test("toolbar buttons should have title attribute with translated text", async (
 
     await waitFor(".o-we-toolbar");
 
-    // Check that every button has a title attribute with the translated description
+    // Check that every button has a title attribute with the translated description,
+    // followed by its shortcut if it has one, or by its current value (e.g.
+    // "Translated: Paragraph")
     for (const button of queryAll(".o-we-toolbar button")) {
-        expect(button).toHaveAttribute("title", "Translated");
+        expect(button).toHaveAttribute("title", /^Translated( \(.+\)|: .+)?$/);
     }
+});
+
+test("toolbar button titles show the shortcut with the macOS key names", async () => {
+    mockUserAgent("mac");
+    await setupEditor("<p><strong>[test]</strong></p>");
+    await expandToolbar();
+    expect(".btn[name='bold']").toHaveAttribute("title", "Bold (⌘ + B)");
+    expect(".btn[name='remove_format']").toHaveAttribute("title", "Remove Format");
+
+    click(".btn[name='list_selector'].dropdown-toggle");
+    await waitFor(".btn[name='bulleted_list']");
+    expect(".btn[name='bulleted_list']").toHaveAttribute("title", "Bulleted list (⌘ + Shift + 8)");
 });
 
 test.tags("desktop");
@@ -1834,9 +2373,7 @@ test("toolbar should close on edit link from preview", async () => {
 
 test.tags("desktop");
 test("close the toolbar if the selection contains any nodes (traverseNode = [], ignore zws)", async () => {
-    const { el } = await setupEditor(
-        `<p>ab<strong data-oe-zws-empty-inline="">\u200B</strong>cd</p>`
-    );
+    const { el } = await setupEditor(`<p>ab<strong data-oe-zws-empty-inline=""></strong>cd</p>`);
     await expectElementCount(".o-we-toolbar", 0);
 
     setContent(el, `<p>a[b<strong data-oe-zws-empty-inline="">\u200B</strong>c]d</p>`);
@@ -1899,13 +2436,7 @@ test("toolbar shouldn't be visible if namespace === disabled", async () => {
     const { el } = await setupEditor("<p>[test]<img></p>", {
         config: {
             resources: {
-                toolbar_namespace_providers: [
-                    withSequence(1, (targetedNodes) =>
-                        targetedNodes.find((node) => node.tagName === "IMG")
-                            ? "disabled"
-                            : undefined
-                    ),
-                ],
+                properties: withSequence(1, { predicate: "IMG", toolbar: DISABLED_NAMESPACE }),
             },
         },
     });
@@ -2095,6 +2626,9 @@ describe("toolbar open and close on user interaction", () => {
 
             // Double click: first click is synchronous, second schedules debounced update
             await firstClick(p);
+            // Freeze time so the clock only moves with advanceTime, not with real time.
+            // Done after the first click, which waits for its update on the real clock.
+            freezeTime();
             await secondClick(p);
             expect(getContent(el)).toBe("<p>[test] text</p>");
             expect.verifySteps(["updateToolbar", "triggerDebouncedUpdateToolbar"]);
@@ -2319,6 +2853,128 @@ describe("history", () => {
     });
 });
 
+describe.tags("mobile");
+describe("indentation", () => {
+    test("toolbar should have indentation buttons on mobile", async () => {
+        const { el } = await setupEditor("<p>[]ab</p>");
+        await expectElementCount(".o-we-toolbar", 1);
+        expect(".btn-group[data-group-id='indentationMobile']").toHaveCount(0);
+        await expandToolbar();
+        expect(".btn-group[data-group-id='indentationMobile']").toHaveCount(1);
+
+        const buttonGroups = queryAllAttributes(".o-we-toolbar .btn-group", "data-group-id");
+        expect(buttonGroups.indexOf("indentationMobile")).toBe(buttonGroups.indexOf("layout") + 1);
+        expect(".btn[name='indent'] .oi[data-icon='format_indent_increase']").toHaveCount(1);
+        expect(".btn[name='outdent'] .oi[data-icon='format_indent_decrease']").toHaveCount(1);
+
+        await click(".btn[name='indent']");
+        expect(getContent(el)).toBe(`<p>${oeTab(TAB_WIDTH, false)}[]ab</p>`);
+        await click(".btn[name='outdent']");
+        expect(getContent(el)).toBe(`<p>[]ab</p>`);
+    });
+
+    test("indent button should indent the whole paragraph when the cursor is in the middle", async () => {
+        const { el } = await setupEditor("<p>a[]b</p>");
+        await expectElementCount(".o-we-toolbar", 1);
+        await expandToolbar();
+
+        await click(".btn[name='indent']");
+        expect(getContent(el)).toBe(`<p>${oeTab(TAB_WIDTH, false)}a[]b</p>`);
+        await click(".btn[name='outdent']");
+        expect(getContent(el)).toBe(`<p>a[]b</p>`);
+    });
+
+    test("indentation buttons should indent and outdent a list item on mobile", async () => {
+        const { el } = await setupEditor(
+            unformat(`
+                <ul>
+                    <li>a</li>
+                    <li>[]b</li>
+                </ul>`)
+        );
+        await expectElementCount(".o-we-toolbar", 1);
+        await expandToolbar();
+
+        await click(".btn[name='indent']");
+        expect(getContent(el)).toBe(
+            unformat(`
+                <ul>
+                    <li>
+                        <p>a</p>
+                        <ul>
+                            <li>[]b</li>
+                        </ul>
+                    </li>
+                </ul>`)
+        );
+
+        await click(".btn[name='outdent']");
+        expect(getContent(el)).toBe(
+            unformat(`
+                <ul>
+                    <li><p>a</p></li>
+                    <li>[]b</li>
+                </ul>`)
+        );
+    });
+
+    test("indentation buttons should not be available in a table cell on mobile", async () => {
+        await setupEditor(
+            unformat(`
+                <table>
+                    <tbody>
+                        <tr>
+                            <td><p>[]ab</p></td><td><p>cd</p></td>
+                        </tr>
+                    </tbody>
+                </table>`)
+        );
+        await expectElementCount(".o-we-toolbar", 1);
+        await expandToolbar();
+        expect(".btn[name='indent']").toHaveCount(0);
+        expect(".btn[name='outdent']").toHaveCount(0);
+    });
+
+    test("indentation buttons should be available in a list item in a table cell on mobile", async () => {
+        await setupEditor(
+            unformat(`
+                <table>
+                    <tbody>
+                        <tr>
+                            <td><ul><li>a</li><li>[]b</li></ul></td>
+                        </tr>
+                    </tbody>
+                </table>`)
+        );
+        await expectElementCount(".o-we-toolbar", 1);
+        await expandToolbar();
+        expect(".btn[name='indent'] .oi[data-icon='format_indent_increase']").toHaveCount(1);
+        expect(".btn[name='outdent'] .oi[data-icon='format_indent_decrease']").toHaveCount(1);
+    });
+
+    test("indentation buttons should not be available in a cell of a table inside a list on mobile", async () => {
+        await setupEditor(
+            unformat(`
+                <ul>
+                    <li>
+                        <p>a</p>
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <td><p>[]b</p></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </li>
+                </ul>`)
+        );
+        await expectElementCount(".o-we-toolbar", 1);
+        await expandToolbar();
+        expect(".btn[name='indent']").toHaveCount(0);
+        expect(".btn[name='outdent']").toHaveCount(0);
+    });
+});
+
 test("toolbar update should be run only once", async () => {
     let counter = 0;
     patchWithCleanup(ToolbarPlugin.prototype, {
@@ -2330,8 +2986,8 @@ test("toolbar update should be run only once", async () => {
     const { el } = await setupEditor("<p>[test]</p>");
     await waitFor(".o-we-toolbar");
     counter = 0;
-    click(".o-we-toolbar .btn[name='bold']");
-    await waitFor(".btn[name='bold'].active");
+    click(".o-we-toolbar .btn[name='bold'][aria-pressed='false']");
+    await waitFor(".btn[name='bold'][aria-pressed='true'].active");
     expect(getContent(el)).toBe("<p><strong>[test]</strong></p>");
     expect(counter).toBe(1);
 });
@@ -2341,16 +2997,16 @@ test("toolbar strikethrough buttons should not be active when checked list is st
         '<ul class="o_checklist"><li class="o_checked">[test]</li></ul>'
     );
     await expandToolbar();
-    expect(".o-we-toolbar .btn[name='strikethrough']").toHaveCount(1);
+    expect(".o-we-toolbar .btn[name='strikethrough'][aria-pressed='false']").toHaveCount(1);
     expect(".o-we-toolbar .btn[name='strikethrough']").not.toHaveClass("active");
     await contains(".o-we-toolbar .btn[name='strikethrough']").click();
-    await waitFor(".btn[name='strikethrough'].active");
+    await waitFor(".btn[name='strikethrough'][aria-pressed='true'].active");
     expect(getContent(el)).toBe(
         '<ul class="o_checklist"><li class="o_checked"><s>[test]</s></li></ul>'
     );
     expect(".o-we-toolbar .btn[name='strikethrough']").toHaveClass("active");
     await contains(".o-we-toolbar .btn[name='strikethrough']").click();
-    await waitFor(".btn[name='strikethrough']:not(.active)");
+    await waitFor(".btn[name='strikethrough'][aria-pressed='false']:not(.active)");
     expect(getContent(el)).toBe('<ul class="o_checklist"><li class="o_checked">[test]</li></ul>');
     expect(".o-we-toolbar .btn[name='strikethrough']").not.toHaveClass("active");
 });
@@ -2470,22 +3126,22 @@ test("should highlight text color button on color picker opened", async () => {
     await setupEditor(`<div><p>[abc]</p></div>`);
     await waitFor(".o-we-toolbar");
     await expandToolbar();
-    expect(".o-select-color-foreground").not.toHaveClass("active");
+    expect(".o-select-color-foreground[aria-expanded='false']").not.toHaveClass("active");
     await click(".o-select-color-foreground");
     await waitFor(".o_font_color_selector");
-    expect(".o-select-color-foreground").toHaveClass("active");
+    expect(".o-select-color-foreground[aria-expanded='true']").toHaveClass("active");
 });
 
 test("formats should be enabled when inline code selected", async () => {
     await setupEditor(`<div class="o-paragraph">[ab<code class="o_inline_code">code</code>]</div>`);
     await expectElementCount(".o-we-toolbar", 1);
     await click(`[name="bold"]`);
-    await waitFor(`[name="bold"].active`);
+    await waitFor(`[name="bold"][aria-pressed="true"].active`);
 
     expect("strong").toHaveCount(1);
 
     await click(`[name="bold"].active`);
-    await waitFor(`[name="bold"]:not(.active)`);
+    await waitFor(`[name="bold"][aria-pressed="false"]:not(.active)`);
 
     expect("strong").toHaveCount(0);
 });
@@ -2532,4 +3188,132 @@ test("font-size should be preserved when replacing HTML element text", async () 
     await insertText(editor, "a");
     await animationFrame();
     expect(getContent(el)).toBe(`<p><span style="font-size: 21px;">a[]</span></p>`);
+});
+
+test("text toolbar items should have consistent aria states", async () => {
+    const { editor } = await setupEditor("<p>[test]</p>");
+    await waitFor(".o-we-toolbar");
+    expectConsistentAriaStates(editor);
+    expectAccessibleLabels();
+
+    await expandToolbar();
+    expectConsistentAriaStates(editor);
+    expectAccessibleLabels();
+
+    // Toggling a button should update aria-pressed
+    await click(".o-we-toolbar .btn[name='bold']");
+    await waitFor(".btn[name='bold'][aria-pressed='true'].active");
+    expectConsistentAriaStates(editor);
+    expectAccessibleLabels();
+
+    // Opening a dropdown should update aria-expanded
+    await click(".o-we-toolbar .btn[name='list_selector']");
+    await waitFor(".btn[name='list_selector'][aria-expanded='true'].show");
+    expectConsistentAriaStates(editor);
+    expectAccessibleLabels();
+
+    // Opening a color selector should update aria-expanded
+    await click(".o-we-toolbar .o-select-color-foreground");
+    await waitFor(".o-select-color-foreground[aria-expanded='true'].active");
+    expectConsistentAriaStates(editor);
+    expectAccessibleLabels();
+});
+
+test("table toolbar items should have consistent aria states", async () => {
+    const table = unformat(`
+        <table class="table table-bordered o_table">
+            <tbody>
+                <tr>
+                    <td><p>[a<br></p></td><td><p>b]<br></p></td>
+                </tr>
+            </tbody>
+        </table>`);
+    const { editor } = await setupEditor(table);
+    await waitFor(".o-we-toolbar");
+    expectConsistentAriaStates(editor);
+    expectAccessibleLabels();
+
+    await expandToolbar();
+    expectConsistentAriaStates(editor);
+    expectAccessibleLabels();
+});
+
+test("image toolbar items should have consistent aria states", async () => {
+    const base64Image =
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX///+/v7+jQ3Y5AAAADklEQVQI12P4AIX8EAgALgAD/aNpbtEAAAAASUVORK5CYII=";
+
+    // Mock backend image RPCs
+    onRpc("/html_editor/get_image_info", async () => {
+        await delay(50);
+        return {
+            original: { image_src: base64Image },
+        };
+    });
+
+    const { editor } = await setupEditor(`<p>[<img src="${base64Image}">]</p>`);
+    await waitFor(".o-we-toolbar");
+    expectConsistentAriaStates(editor);
+    expectAccessibleLabels();
+
+    // Be ready if an expanded image toolbar appears
+    if (queryAll(".o-we-toolbar .btn[name='expand_toolbar']").length) {
+        await expandToolbar();
+        expectConsistentAriaStates(editor);
+        expectAccessibleLabels();
+        expectAccessibleLabels();
+    }
+});
+
+test("non toggle toolbar buttons should not have aria-pressed", async () => {
+    await setupEditor("<p>[test]</p>");
+    await waitFor(".o-we-toolbar");
+    await expandToolbar();
+    expect(".o-we-toolbar .btn[name='remove_format']").toHaveCount(1);
+    expect(".o-we-toolbar .btn[name='remove_format']").not.toHaveAttribute("aria-pressed");
+});
+
+test("toolbar selectors aria-label should include their current value", async () => {
+    await setupEditor("<h1>[test]</h1>");
+    await waitFor(".o-we-toolbar");
+    await expandToolbar();
+    expect(".o-we-toolbar .btn[name='font_type']").toHaveAttribute(
+        "aria-label",
+        "Select text style: Header 1"
+    );
+    expect(".o-we-toolbar .btn[name='text_align']").toHaveAttribute(
+        "aria-label",
+        "Align text: Left align"
+    );
+
+    await contains(".o-we-toolbar [name='font_type'].dropdown-toggle").click();
+    await contains(".o_font_type_selector_menu .dropdown-item:contains('Paragraph')").click();
+    await waitFor(
+        ".o-we-toolbar .btn[name='font_type'][aria-label='Select text style: Paragraph']"
+    );
+
+    await contains(".o-we-toolbar [name='text_align'].dropdown-toggle").click();
+    await contains(".o-we-toolbar-dropdown .btn[aria-label='Center align']").click();
+    await waitFor(".o-we-toolbar .btn[name='text_align'][aria-label='Align text: Center align']");
+});
+
+test("table border selectors aria-label should include their current value", async () => {
+    await setupEditor(
+        unformat(`
+            <table class="table table-bordered o_table">
+                <tbody>
+                    <tr>
+                        <td><p>[a<br></p></td><td><p>b]<br></p></td>
+                    </tr>
+                </tbody>
+            </table>`)
+    );
+    await waitFor(".o-we-toolbar");
+    expect(".o-we-toolbar .btn[name='table_border_width']").toHaveAttribute(
+        "aria-label",
+        /^Table border width: \d+px$/
+    );
+    expect(".o-we-toolbar .btn[name='table_border_style']").toHaveAttribute(
+        "aria-label",
+        /^Table border style: \S+/
+    );
 });

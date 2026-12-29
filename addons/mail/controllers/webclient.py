@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from collections import defaultdict
 
+from odoo.exceptions import AccessError, MissingError
 from odoo.fields import Domain
 from odoo.http import request
 
@@ -16,7 +17,12 @@ class WebclientController(ThreadController):
     def _process_request_loop(self, store: Store, fetch_params):
         # aggregate of messages to return, to batch them in a single query when all the fetch
         # params have been processed
-        request.update_context(messages=request.env["mail.message"], add_inbox_fields=False, add_chatter_fields=False)
+        # sudo: mail.message - public has no access on messages, aggregated messages are access-checked
+        request.update_context(
+            messages=request.env["mail.message"].sudo(request.env.user._is_public()),
+            add_inbox_fields=False,
+            add_chatter_fields=False,
+        )
         super()._process_request_loop(store, fetch_params)
         if messages := request.env.context["messages"]:
             fields_params = {
@@ -34,29 +40,30 @@ class WebclientController(ThreadController):
                         records,
                         lambda res: (
                             # sudo: mail.thread: users can read their own message_needaction_counter on the thread
-                            res.attr("message_needaction_counter", sudo=True),
-                            res.attr("message_needaction_counter_bus_id", bus_last_id),
+                            res.attr("message_needaction_counter", sudo=True, version=False),
+                            res.attr(
+                                "message_needaction_counter_bus_id", bus_last_id, version=False,
+                            ),
                         ),
                         as_thread=True,
                     )
             else:
                 store.add(messages, "_store_message_fields", fields_params=fields_params)
 
-    @store_handler("mail.thread", audience="everyone")
-    def store_mail_thread(
-        self, store, thread_model, thread_id, request_list, access_params=None, **kwargs
-    ):
-        thread = self._get_thread_with_access(
-            thread_model, thread_id, mode="read", **(access_params or {})
-        )
+    @store_handler("mail.thread", audience="internal")
+    def store_mail_thread(self, store, thread_model, thread_id, request_list):
+        thread = self._get_thread_with_access(thread_model, thread_id, mode="read")
         if not thread:
             thread = request.env[thread_model].browse(thread_id)
-            store.add(thread, {"hasReadAccess": False, "hasWriteAccess": False}, as_thread=True)
+            store.add(
+                thread,
+                lambda res: (
+                    res.attr("hasReadAccess", False, version=False),
+                    res.attr("hasWriteAccess", False, version=False),
+                ),
+                as_thread=True,
+            )
         else:
-            if not request.env.user._is_internal() or not thread.sudo(False).with_context(
-                allowed_company_ids=[]
-            ).has_access("read"):
-                request_list = []
             store.add(
                 thread,
                 "_store_thread_fields",
@@ -91,12 +98,91 @@ class WebclientController(ThreadController):
         user = request.env["res.users"].search_fetch([("id", "=", id)])
         store.add(user, "_store_user_fields")
 
+    @store_handler("res.role")
+    def store_get_res_role(self, store: Store, id):
+        role = request.env["res.role"].search_fetch([("id", "=", id)], ["active", "name"])
+        # Counts the role members: no write_date reflects it.
+        store.add(
+            role,
+            lambda res: (res.attr("active"), res.attr("name"), res.attr("user_ids_count", version=False)),
+        )
+
+    @store_handler("/mail/role/members")
+    def store_get_role_members(self, store: Store, role_id, limit, exclude_ids=()):
+        """Resolves with a page of the role members' partners, sorted by name, excluding the ones
+        already known client-side (see `ListLoader`), and with the role.
+        The role is False when it is deleted or archived; archived members are left out, so a
+        role whose members are all archived resolves with no partners."""
+        role = request.env["res.role"].search_fetch([("id", "=", role_id)], ["name"])
+        # sudo: res.partner - all the members a role mention notifies, including portal users of other companies
+        partners = request.env["res.partner"].sudo().search(
+            Domain("user_ids.role_ids", "in", role.ids)
+            & Domain("active", "in", [True, False])
+            & Domain("id", "not in", exclude_ids),
+            order="name, id",
+            limit=limit,
+        )
+        store.resolve_data_request(
+            lambda res: (
+                res.one("role", ["name"], value=role),
+                res.many("partners", ["name", "write_date"], value=partners, version=False),
+            ),
+        )
+
     @store_handler("mail.activity")
     def store_get_mail_activity(self, store: Store, ids):
         activities = request.env["mail.activity"].with_context(active_test=False).search_fetch(
             [("id", "in", ids)]
         )
         store.add(activities, "_store_activity_fields")
+
+    @store_handler("mail.message")
+    def store_get_mail_message(self, store: Store, ids):
+        """Messages linked in the composer, as added once posted (`_store_linked_messages_fields`)."""
+        # no sudo: the ids come from the composer content
+        messages = request.env["mail.message"].search(Domain("id", "in", ids))
+        rec_by_m = messages._record_by_message()
+        store.add(
+            messages,
+            lambda res: (
+                res.extend(["model", "res_id"]),
+                # sudo: mail.thread - reading record name of accessible message is acceptable
+                res.one(
+                    "thread",
+                    lambda res: res.attr("display_name", version=False),
+                    value=rec_by_m.get,
+                    as_thread=True,
+                    sudo=True,
+                    version=lambda m: m.write_date,
+                ),
+            ),
+        )
+
+    @store_handler("record_link")
+    def store_get_record_link(self, store: Store, model, ids):
+        """Names of the records linked in a message body that the user can read. Invalid params are
+        ignored, as raising would fail the other fetches of the request."""
+        if (
+            not isinstance(model, str)
+            or model not in request.env
+            or request.env[model]._abstract
+            or not isinstance(ids, list)
+            or not all(isinstance(id_, int) and not isinstance(id_, bool) for id_ in ids)
+        ):
+            return
+        records = request.env[model].with_context(
+            allowed_company_ids=request.env.user._get_company_ids(),
+        ).browse(ids).exists()._filtered_access("read")
+        try:
+            records.mapped("display_name")
+        except (AccessError, MissingError):
+            return
+        # display_name depends on the context: no reliable version.
+        store.add(
+            records,
+            lambda res: res.attr("display_name", version=False),
+            as_thread=True,
+        )
 
     @store_handler("/mail/poll_option/votes", audience="everyone")
     def store_poll_option_votes(self, store: Store, poll_option_id):
@@ -125,10 +211,9 @@ class WebclientController(ThreadController):
             model: set(request.env[model].browse(ids).exists().ids)
             for model, ids in found.items()
         }
-        valid = notifications.filtered(
+        valid, lost = notifications.partitioned(
             lambda n: n.mail_message_id.res_id in existing[n.mail_message_id.model]
         )
-        lost = notifications - valid
         # might break readonly status of mail/store, but in really rare cases
         # and solves it by removing useless notifications
         if lost:
@@ -145,6 +230,12 @@ class WebclientController(ThreadController):
         access_params=None,
     ):
         request.update_context(add_chatter_fields=True)
+        # chatter of mail.thread documents only, other models (e.g. channels) use their own routes
+        if (
+            thread_model not in request.env or
+            not isinstance(request.env[thread_model], request.env.registry["mail.thread"])
+        ):
+            return
         if thread := self._get_thread_with_access(
             thread_model,
             thread_id,
@@ -163,7 +254,8 @@ class WebclientController(ThreadController):
                 domain=domain,
                 thread=thread,
                 fetch_params=fetch_params,
-                sudo=thread.env.su,
+                # sudo: public has no access on messages, thread access is checked and domain restricted to shared messages
+                sudo=thread.env.su or request.env.user._is_public(),
             )
             if not request.env.user._is_public():
                 messages.set_message_done()
@@ -229,8 +321,8 @@ class WebclientController(ThreadController):
             request.update_context(messages=request.env.context["messages"] | messages)
         store.resolve_data_request(
             lambda res: (
-                [res.attr(k, v) for k, v in fetch_res.items()],
-                res.many("messages", [], value=messages),
+                [res.attr(k, v, version=False) for k, v in fetch_res.items()],
+                res.many("messages", [], value=messages, version=False),
             ),
         )
         return messages

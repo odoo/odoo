@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="mail.CallPreview.actionList">
-        <ActionList actions="this.actions" inline="true" hasBtnBg="true"/>
+        <ActionList actions="this.actions" inline="true" hasBtnBg="true" panelContainer="this.panelContainer"/>
     </t>
     <t t-name="mail.CallPreview">
         <div class="o-mail-CallPreview ratio ratio-16x9">
-            <div t-att-class="{'bg-dark rounded': this.env.inWelcomePage}">
-                <video t-if="this.state.videoStream" class="object-fit-cover h-100 w-100 position-relative z-0" autoplay="" t-ref="this.videoRef"/>
-                <div t-else="" class="position-absolute top-0 start-0 end-0 bottom-0 d-flex flex-column align-items-center justify-content-center text-center px-3 z-1" t-att-class="{'text-white': this.env.inWelcomePage}">
+            <div t-att-class="{'o-mail-CallPreview-screen rounded': this.ancestors.inWelcomePage}">
+                <CameraPreview t-if="this.state.isCameraActive" onCameraStateChange="(active) => this.onCameraStateChange(active)"/>
+                <div t-else="" class="position-absolute top-0 start-0 end-0 bottom-0 d-flex flex-column align-items-center justify-content-center text-center px-3 z-1">
                     <div class="d-flex flex-column align-items-center justify-content-center flex-grow-1" t-att-class="{'mt-2': this.inWelcomePageMobile}">
-                        <t t-if="this.env.inWelcomePage and this.rtc.cameraPermission !== 'granted'">
+                        <t t-if="this.ancestors.inWelcomePage and this.rtc.cameraPermission !== 'granted'">
                             <span class="fs-3">Do you want people to see and hear you in the meeting?</span>
                             <button class="btn btn-primary mt-3" t-on-click="() => this.toggleCamera()">Allow Microphone and Camera</button>
                         </t>
                         <t t-else="">
-                            <div class="d-flex flex-column align-items-center" t-att-class="{'mb-4': !this.env.inWelcomePage}">
+                            <div class="d-flex flex-column align-items-center" t-att-class="{'mb-4': !this.ancestors.inWelcomePage}">
                                 <i class="oi oi-4x mb-2 opacity-50" data-icon="photo_camera"/>
                                 <span class="fs-4 fw-bold">No Camera Preview</span>
                                 <small class="opacity-50">
@@ -28,7 +28,7 @@
                         <t t-call="mail.CallPreview.actionList"/>
                     </div>
                 </div>
-                <div t-if="this.state.videoStream or !this.inWelcomePageMobile" class="position-absolute bottom-0 mb-3 w-100 d-flex justify-content-center z-2">
+                <div t-if="this.state.isCameraActive or !this.inWelcomePageMobile" class="position-absolute bottom-0 mb-3 w-100 d-flex justify-content-center z-2">
                     <t t-call="mail.CallPreview.actionList"/>
                 </div>
             </div>
@@ -36,13 +36,13 @@
         </div>
         <div t-if="this.props.hasSettingsAtBottom" class="d-flex justify-content-center gap-2 flex-wrap flex-lg-nowrap w-100 mw-100 mt-2">
             <div class="o-mail-CallPreview-deviceSelect">
-                <DeviceSelect iconClass="'oi oi-fw'" icon="'mic'" kind="'audioinput'"/>
+                <DeviceSelect iconClass="'oi oi-fw'" icon="'mic'" kind="'audioinput'" menuClass="this.store.discussDropdownMenuClass()"/>
             </div>
             <div class="o-mail-CallPreview-deviceSelect">
-                <DeviceSelect iconClass="'oi oi-fw'" icon="'volume_up'" kind="'audiooutput'"/>
+                <DeviceSelect iconClass="'oi oi-fw'" icon="'volume_up'" kind="'audiooutput'" menuClass="this.store.discussDropdownMenuClass()"/>
             </div>
             <div class="o-mail-CallPreview-deviceSelect">
-                <DeviceSelect iconClass="'oi oi-fw oi-filled'" icon="'videocam'" kind="'videoinput'"/>
+                <DeviceSelect iconClass="'oi oi-fw oi-filled'" icon="'videocam'" kind="'videoinput'" menuClass="this.store.discussDropdownMenuClass()"/>
             </div>
             <a role="button" class="btn btn-secondary" t-on-click="this.onClickSettings" title="Advanced Settings">
                 <i class="oi oi-fw oi-filled" data-icon="settings"/>

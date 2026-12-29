@@ -251,7 +251,7 @@ test("test_preset_timing_restaurant: select takeaway preset, name popup, pick ti
 
     const allSlots = document.querySelectorAll(".modal .preset-slot-button");
     const slotTexts = [...allSlots].map((el) => el.textContent.trim());
-    expect(slotTexts.some((t) => t === "9:00")).toBe(false);
+    expect(slotTexts.some((t) => t === "9:00am")).toBe(false);
     await contains('.modal .preset-slot-button:contains("12:00")').click();
     await animationFrame();
 
@@ -303,6 +303,30 @@ test("test_open_default_register_screen_config: starts on FloorScreen with table
     expect(document.querySelector(".floor-screen")).not.toBe(null);
 });
 
+test("test_no_floor_plan: register opens numbered orders without leaving empty ones", async () => {
+    const store = await setupAndMountPosApp({ use_presets: false, floor_plan: { floors: [] } });
+    store.floorPlan.init(store);
+    store.showDefault();
+    await animationFrame();
+
+    expect(store.router.currentScreen()).toBe("ProductScreen");
+    expect(queryAll(".table-button, .unbook-table")).toHaveLength(0);
+    const order = store.getOrder();
+    expect(order.getName()).toBe(order.tracking_number);
+    expect(store.defaultPage.params.orderUuid).toBe(order.uuid);
+
+    await Utils.clickDisplayedProduct("TEST");
+    const orderCount = store.models["pos.order"].getAll().length;
+    await Utils.clickControlButton("Cancel Order");
+    await Utils.confirmDialog();
+    expect(store.models["pos.order"].getAll()).toHaveLength(orderCount);
+
+    await Utils.clickDisplayedProduct("TEST");
+    const sentOrder = store.getOrder();
+    await store.submitOrder();
+    expect(store.getOrder().uuid).not.toBe(sentOrder.uuid);
+});
+
 test("test_show_default_with_register_screen: showDefault syncs selectedOrderUuid correctly", async () => {
     const store = await setupAndMountPosApp({
         default_screen: "register",
@@ -312,7 +336,7 @@ test("test_show_default_with_register_screen: showDefault syncs selectedOrderUui
     await contains(`.modal .selection-item:contains("In")`).click();
     await animationFrame();
     await Utils.clickDisplayedProduct("Accounting Test Product 1");
-    await Utils.ensurePane("left");
+    await Utils.ensurePane("cart");
     await contains(".product-screen .actionpad .set-table").click();
     await animationFrame();
     await Utils.sendBufferKeys("1");
@@ -328,7 +352,7 @@ test("test_show_default_with_register_screen: showDefault syncs selectedOrderUui
     expect(store.getOrder().lines.length).toBe(1);
     expect(store.getOrder().lines[0].product_id.display_name).toBe("Accounting Test Product 1");
 
-    await Utils.ensurePane("left");
+    await Utils.ensurePane("cart");
     await contains('.product-screen .actionpad button:contains("New")').click();
     await animationFrame();
 
@@ -364,7 +388,7 @@ test("test_transfering_orders: create floating and table orders, verify 4 orders
     await Utils.clickDisplayedProduct("TEST");
     await Utils.clickDisplayedProduct("TEST");
     await Utils.clickDisplayedProduct("TEST");
-    await Utils.ensurePane("left");
+    await Utils.ensurePane("cart");
     await contains(".product-screen .new-tab").click();
     await waitFor(".modal");
     await contains(".modal textarea").edit("Cola");
@@ -377,7 +401,7 @@ test("test_transfering_orders: create floating and table orders, verify 4 orders
     await Utils.clickDisplayedProduct("TEST 2");
     await Utils.clickDisplayedProduct("TEST 2");
     await Utils.clickDisplayedProduct("TEST 2");
-    await Utils.ensurePane("left");
+    await Utils.ensurePane("cart");
     await contains(".product-screen .new-tab").click();
     await waitFor(".modal");
     await contains(".modal textarea").edit("Water");
@@ -917,7 +941,7 @@ test("test_open_register_with_preset_takeaway: timing popup on table, cancel rem
     expect(document.querySelector(".modal .btn-primary").textContent).toInclude("Today");
     const allSlots = document.querySelectorAll(".modal .preset-slot-button");
     const slotTexts = [...allSlots].map((el) => el.textContent.trim());
-    expect(slotTexts.some((t) => t == "9:00")).toBe(false);
+    expect(slotTexts.some((t) => t == "9:00am")).toBe(false);
 
     await contains('.modal .preset-slot-button:contains("12:20")').click();
     await animationFrame();
@@ -974,7 +998,7 @@ test("test_combo_apply_after_preparation: apply combo groups standalone lines, p
     await Utils.clickDisplayedProduct("Wood desk");
     await Utils.clickPlanButton();
     await Utils.clickTable("1");
-    await Utils.ensurePane("left");
+    await Utils.ensurePane("cart");
     await contains('.combo-proposition button:contains("Apply")').click();
     await animationFrame();
     await Utils.confirmDialog();
@@ -1161,11 +1185,11 @@ test("SplitBillScreenTour4ProductCombo: split combos as group, pay, verify remai
     await contains(".modal footer button.confirm").click();
     await animationFrame();
 
-    await Utils.ensurePane("left");
+    await Utils.ensurePane("cart");
     await contains('.orderline .product-name:contains("Steel chair")').click();
     await animationFrame();
     await Utils.clickNumpad("2");
-    await Utils.ensurePane("right");
+    await Utils.ensurePane("product");
     await Utils.clickDisplayedProduct("TEST");
     await Utils.clickDisplayedProduct("TEST 2");
     await Utils.clickControlButton("Split");
@@ -1442,4 +1466,24 @@ test("test_tip_after_payment: tip adjusts payment line based on remaining/change
     expect(document.querySelector(".paymentline.selected .payment-amount").textContent).toInclude(
         "6.00"
     );
+});
+
+test("transfer an order to a new floating order", async () => {
+    const store = await setupAndMountPosApp({ set_tip_after_payment: false });
+    await Utils.clickTable("1");
+    await Utils.clickDisplayedProduct("TEST");
+    const order = store.getOrder();
+    const table = order.table_id;
+    expect(table.getOrders()).toHaveLength(1);
+
+    await Utils.clickTransferButton();
+    await waitFor(".floor-screen");
+    await contains(".floor-screen .new-order").click();
+    await waitFor(".product-screen");
+
+    expect(store.getOrder()).toBe(order);
+    expect(order.table_id).toBe(undefined);
+    expect(order.floating_order_name).toBe(order.tracking_number);
+    expect(order.lines).toHaveLength(1);
+    expect(table.getOrders()).toHaveLength(0);
 });

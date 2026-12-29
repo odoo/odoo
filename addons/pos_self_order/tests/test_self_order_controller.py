@@ -1,16 +1,120 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import json
+import uuid
+from datetime import datetime, timedelta
 from unittest.mock import patch
-from datetime import timedelta, datetime
-
-from odoo import Command, fields
 
 import odoo.tests
+from odoo import Command, fields
+
 from odoo.addons.pos_self_order.tests.self_order_common_test import SelfOrderCommonTest
 
 
 @odoo.tests.tagged('post_install', '-at_install')
 class TestSelfOrderController(SelfOrderCommonTest):
+    def test_dynamic_qr_order_authorization(self):
+        self.pos_config.write({
+            'self_ordering_mode': 'mobile',
+            'self_ordering_pay_after': 'meal',
+            'self_ordering_service_mode': 'dynamic_qr',
+        })
+        self.pos_config.with_user(self.pos_user).open_ui()
+        self.pos_config.current_session_id.set_opening_control(0, '')
+
+        order = self.env['pos.order'].create({
+            'session_id': self.pos_config.current_session_id.id,
+            'amount_total': 0.0,
+            'amount_tax': 0.0,
+            'amount_return': 0.0,
+            'amount_paid': 0.0,
+            'preset_id': self.in_preset.id,
+            'table_id': self.pos_table_1.id,
+        })
+
+        def attempt(uuid=None, access_token=None):
+            order_data = self._create_order_data(
+                state='draft', product=self.cola, qty=1, price_unit=1.0, price_subtotal_incl=1.0,
+            )
+            order_data['order']['uuid'] = order.uuid if uuid is None else uuid
+            order_data['order']['access_token'] = order.access_token if access_token is None else access_token
+            response = self.url_open(
+                '/pos-self-order/process-order/mobile',
+                json.dumps({'jsonrpc': '2.0', 'params': order_data}),
+                method='POST',
+                headers={'Content-Type': 'application/json'},
+            )
+            return response.json()
+
+        # Wrong access token.
+        data = attempt(access_token='wrong-token')
+        self.assertIn('Invalid order access token', data['error']['data']['message'])
+
+        # Unknown order uuid.
+        data = attempt(uuid='does-not-exist')
+        self.assertIn('Self-order is disabled', data['error']['data']['message'])
+
+        # Order belongs to a different pos.config.
+        other_config = self.env['pos.config'].create({'name': 'Other config'})
+        order.config_id = other_config.id
+        data = attempt()
+        self.assertIn('Self-order is disabled', data['error']['data']['message'])
+        order.config_id = self.pos_config.id
+
+        # Order is no longer draft.
+        order.state = 'paid'
+        data = attempt()
+        self.assertIn('already been paid', data['error']['data']['message'])
+
+    def _setup_service_fee(self, **values):
+        """Configure a 10% service fee on the preset used by _create_order_data."""
+        fee_product = self.env['product.product'].create({
+            'name': 'Service Fee',
+            'type': 'service',
+            'list_price': 0.0,
+            'taxes_id': False,
+            'available_in_pos': True,
+        })
+        self.in_preset.write({
+            'service_fee': True,
+            'service_fee_product_id': fee_product.id,
+            'service_fee_type': 'percent',
+            'service_fee_amount': 0.1,
+            **values,
+        })
+        return fee_product
+
+    def _self_order_line(self, product, qty=1, **values):
+        price_unit = values.pop('price_unit', product.lst_price)
+        return [0, 0, {
+            'uuid': uuid.uuid4().hex,
+            'product_id': product.id,
+            'qty': qty,
+            'price_unit': price_unit,
+            'price_subtotal': price_unit * qty,
+            'price_subtotal_incl': price_unit * qty,
+            **values,
+        }]
+
+    def _process_service_fee_order(self, extra_lines=()):
+        """Send a cola + fanta order through the mobile route and return it."""
+        self.pos_config.self_ordering_mode = 'mobile'
+        self.pos_config.with_user(self.pos_user).open_ui()
+        self.pos_config.current_session_id.set_opening_control(0, '')
+
+        order_data = self._create_order_data(
+            state='draft',
+            product=self.cola,
+            qty=1,
+            price_unit=self.cola.lst_price,
+            price_subtotal_incl=self.cola.lst_price,
+        )
+        order_data['order']['lines'].append(self._self_order_line(self.fanta))
+        order_data['order']['lines'].extend(extra_lines)
+
+        data = self.make_request_to_controller('/pos-self-order/process-order/mobile', order_data)
+        return self.env['pos.order'].browse(data['pos.order'][0]['id'])
+
     def test_get_orders_by_access_token(self):
         self.cola.taxes_id = False
         self.pos_config.self_ordering_mode = 'mobile'
@@ -161,6 +265,35 @@ class TestSelfOrderController(SelfOrderCommonTest):
 
         self.assertEqual(len(pos_order.payment_ids), 1)
 
+    def test_process_order_allocates_courses(self):
+        starter, main = self.env['pos.course'].create([
+            {'name': 'Starter', 'sequence': 1},
+            {'name': 'Main', 'sequence': 2},
+        ])
+        self.fanta.pos_categ_ids = self.env['pos.category'].create({'name': 'Starters', 'course_id': starter.id})
+        self.cola.pos_categ_ids = self.env['pos.category'].create({'name': 'Mains', 'course_id': main.id})
+        self.pos_config.write({'self_ordering_mode': 'kiosk', 'use_course_allocation': True})
+        self.pos_config.with_user(self.pos_user).open_ui()
+
+        # Ketchup has no course: as first line it joins the first course of the order, as last
+        # line the course before it. The courses sent by the kiosk are ignored.
+        order_data = self._create_order_data(
+            lines=[{'product': product} for product in (self.ketchup, self.cola, self.fanta, self.ketchup)],
+            course_ids=[[Command.CREATE, 0, {'name': 'Dessert', 'fired': True}]],
+        )
+        data = self.make_request_to_controller('/pos-self-order/process-order/kiosk', order_data)
+        pos_order = self.env['pos.order'].browse(data['pos.order'][0]['id'])
+
+        self.assertRecordValues(pos_order.course_ids.sorted('index'), [
+            {'name': 'Starter', 'course_id': starter.id, 'index': 1, 'fired': True},
+            {'name': 'Main', 'course_id': main.id, 'index': 2, 'fired': False},
+        ])
+        lines = pos_order.lines.sorted('id')
+        self.assertEqual([line.course_id.name for line in lines], ['Main', 'Main', 'Starter', 'Starter'])
+        self.assertNotIn('course_ids', data['pos.order'][0])
+        self.assertNotIn('course_id', data['pos.order.line'][0])
+        self.assertEqual(pos_order._generate_preparation_output_data(lines[1], 1)['group'], {'name': 'Main', 'index': 2})
+
     def test_process_order_in_mobile_does_not_allow_payment(self):
         self.pos_config.self_ordering_mode = 'mobile'
         self.pos_config.with_user(self.pos_user).open_ui()
@@ -221,31 +354,24 @@ class TestSelfOrderController(SelfOrderCommonTest):
                 'delivery_max_distance_km': 5.0,
             })
 
-        customer = self.env['res.partner'].create({
-            'name': 'Customer',
-            'street': 'Main St 2',
-            'city': 'Test City',
-            'zip': '1000',
-            'country_id': self.env.ref('base.be').id,
-            'partner_latitude': 50.001,
-            'partner_longitude': 4.001,
-        })
-
         params = {
             'access_token': self.pos_config.access_token,
             'preset_id': self.delivery_preset.id,
-            'partner_id': customer.id,
-            'name': customer.name,
-            'phone': customer.phone,
-            'street': customer.street,
-            'zip': customer.zip,
-            'city': customer.city,
-            'country_id': customer.country_id.id,
-            'state_id': customer.state_id.id,
-            'email': customer.email,
+            'name': 'Customer',
+            'phone': False,
+            'street': 'Main St 2',
+            'zip': '1000',
+            'city': 'Test City',
+            'country_id': self.env.ref('base.be').id,
+            'state_id': False,
+            'email': False,
         }
 
-        with patch('odoo.addons.base_geolocalize.models.res_partner.ResPartner.geo_localize', return_value=True):
+        def geo_localize(partner):
+            partner.write({'partner_latitude': 50.001, 'partner_longitude': 4.001})
+            return True
+
+        with patch('odoo.addons.base_geolocalize.models.res_partner.ResPartner.geo_localize', autospec=True, side_effect=geo_localize):
             data = self.make_request_to_controller('/pos-self-order/validate-partner', params)
 
         self.assertIn('res.partner', data)
@@ -266,35 +392,54 @@ class TestSelfOrderController(SelfOrderCommonTest):
                 'delivery_max_distance_km': 1.0,
             })
 
-        customer = self.env['res.partner'].create({
-            'name': 'Customer Far',
-            'street': 'Far St 1',
-            'city': 'Test City',
-            'zip': '1000',
-            'country_id': self.env.ref('base.be').id,
-            'partner_latitude': 1.0,
-            'partner_longitude': 0.0,
-        })
-
         params = {
             'access_token': self.pos_config.access_token,
             'preset_id': self.delivery_preset.id,
-            'partner_id': customer.id,
-            'name': customer.name,
-            'phone': customer.phone,
-            'street': customer.street,
-            'zip': customer.zip,
-            'city': customer.city,
-            'country_id': customer.country_id.id,
-            'state_id': customer.state_id.id,
-            'email': customer.email,
+            'name': 'Customer Far',
+            'phone': False,
+            'street': 'Far St 1',
+            'zip': '1000',
+            'city': 'Test City',
+            'country_id': self.env.ref('base.be').id,
+            'state_id': False,
+            'email': False,
         }
 
-        with patch('odoo.addons.base_geolocalize.models.res_partner.ResPartner.geo_localize', return_value=True):
+        def geo_localize(partner):
+            partner.write({'partner_latitude': 1.0, 'partner_longitude': 0.0})
+            return True
+
+        with patch('odoo.addons.base_geolocalize.models.res_partner.ResPartner.geo_localize', autospec=True, side_effect=geo_localize):
             data = self.make_request_to_controller('/pos-self-order/validate-partner', params)
 
         self.assertIn('error', data)
         self.assertEqual(data['error']['type'], 'delivery')
+
+    def test_process_order_email_and_mobile_kept_only_in_kiosk(self):
+        """Kiosk generates its preparation ticket client-side from the order data returned
+        by process-order, so email/mobile must not be stripped there. Mobile still has them
+        stripped: several devices can share the same order there, and shouldn't see each
+        other's contact info."""
+        self.pos_config.with_user(self.pos_user).open_ui()
+        self.pos_config.current_session_id.set_opening_control(0, '')
+
+        self.pos_config.self_ordering_mode = 'kiosk'
+        order_data = self._create_order_data(
+            state='draft', product=self.cola, qty=1, price_unit=1.0, price_subtotal_incl=1.0,
+            device_type='kiosk', email='kiosk.customer@example.com', mobile='+32444444444',
+        )
+        data = self.make_request_to_controller('/pos-self-order/process-order/kiosk', order_data)
+        self.assertEqual(data['pos.order'][0]['email'], 'kiosk.customer@example.com')
+        self.assertEqual(data['pos.order'][0]['mobile'], '+32444444444')
+
+        self.pos_config.self_ordering_mode = 'mobile'
+        order_data = self._create_order_data(
+            state='draft', product=self.cola, qty=1, price_unit=1.0, price_subtotal_incl=1.0,
+            device_type='mobile', email='mobile.customer@example.com', mobile='+32444444445',
+        )
+        data = self.make_request_to_controller('/pos-self-order/process-order/mobile', order_data)
+        self.assertNotIn('email', data['pos.order'][0])
+        self.assertNotIn('mobile', data['pos.order'][0])
 
     def test_free_delivery_threshold_edge_cases(self):
         """Test free delivery threshold at exactly the minimum, below, and above"""
@@ -366,6 +511,165 @@ class TestSelfOrderController(SelfOrderCommonTest):
         )
         self.assertTrue(delivery_lines, "Delivery fee line should be added to the order")
         self.assertAlmostEqual(delivery_lines[0].price_unit, 5.0)
+
+    def test_service_fee_is_added_when_missing(self):
+        """The fee is mandated by the preset: a payload that drops its line must not escape it."""
+        (self.cola | self.fanta).taxes_id = False
+        fee_product = self._setup_service_fee()
+
+        order = self._process_service_fee_order()
+        fee_lines = order.lines.filtered(lambda l: l.product_id == fee_product)
+
+        self.assertEqual(len(fee_lines), 1)
+        # 10% of the whole cart (2.2 + 2.2), not of its first line only.
+        self.assertAlmostEqual(fee_lines.price_unit, 0.44, places=2)
+        self.assertAlmostEqual(order.amount_total, 4.84, places=2)
+
+    def test_service_fee_line_is_repriced(self):
+        """None of the values the payload puts on a fee line is kept."""
+        (self.cola | self.fanta).taxes_id = False
+        fee_product = self._setup_service_fee()
+
+        order = self._process_service_fee_order(extra_lines=[self._self_order_line(
+            fee_product,
+            qty=9,
+            price_unit=0.01,
+            price_type='manual',
+        )])
+        fee_lines = order.lines.filtered(lambda l: l.product_id == fee_product)
+
+        self.assertEqual(len(fee_lines), 1)
+        self.assertEqual(fee_lines.qty, 1)
+        self.assertEqual(fee_lines.price_type, 'automatic')
+        self.assertAlmostEqual(fee_lines.price_unit, 0.44, places=2)
+        self.assertAlmostEqual(order.amount_total, 4.84, places=2)
+
+    def test_service_fee_product_line_without_service_fee(self):
+        """A preset keeps a fee product when its fee is off: a line of it must not survive."""
+        (self.cola | self.fanta).taxes_id = False
+        fee_product = self.in_preset.service_fee_product_id
+
+        self.assertFalse(self.in_preset.service_fee)
+        self.assertTrue(fee_product, "the fee product has a default, the fee itself does not")
+
+        order = self._process_service_fee_order(extra_lines=[self._self_order_line(
+            fee_product,
+            price_unit=-100.0,
+        )])
+
+        self.assertFalse(order.lines.filtered(lambda l: l.product_id == fee_product))
+        self.assertAlmostEqual(order.amount_total, 4.4, places=2)
+
+    def test_service_fee_with_mixed_taxes(self):
+        """One fee line per tax group, as in the POS, each carrying its share of the fee."""
+        tax_10 = self.env['account.tax'].create({
+            'name': 'Service Fee Test 10%',
+            'amount': 10,
+            'amount_type': 'percent',
+        })
+        self.cola.taxes_id = False
+        self.fanta.taxes_id = tax_10
+        self.ketchup.taxes_id = tax_10
+        fee_product = self._setup_service_fee()
+
+        order = self._process_service_fee_order(extra_lines=[self._self_order_line(self.ketchup)])
+        fee_lines = order.lines.filtered(lambda l: l.product_id == fee_product)
+
+        # Cart of 2.2 untaxed + 2.42 taxed, so a fee of 0.46 split over the two tax groups.
+        self.assertEqual(len(fee_lines), 2)
+        self.assertEqual(fee_lines.tax_ids, tax_10)
+        self.assertAlmostEqual(sum(fee_lines.mapped('price_subtotal_incl')), 0.46, places=2)
+        self.assertAlmostEqual(order.amount_total, 5.08, places=2)
+
+    def _create_combo_order(self, fee_product, items, menu_price, menu_taxes, nb_fee_lines):
+        """Create a draft order holding one combo, made of (product, extra_price) items."""
+        combos = self.env['product.combo'].create([{
+            'name': product.name,
+            'combo_item_ids': [Command.create({'product_id': product.id, 'extra_price': extra_price})],
+        } for product, extra_price in items])
+        menu = self.env['product.product'].create({
+            'name': 'Menu',
+            'type': 'combo',
+            'list_price': menu_price,
+            'available_in_pos': True,
+            'taxes_id': [Command.set(menu_taxes.ids)],
+            'combo_ids': [Command.set(combos.ids)],
+        })
+        self.pos_config.self_ordering_mode = 'mobile'
+        self.pos_config.with_user(self.pos_user).open_ui()
+        self.pos_config.current_session_id.set_opening_control(0, '')
+        order = self.env['pos.order'].create({
+            'session_id': self.pos_config.current_session_id.id,
+            'preset_id': self.in_preset.id,
+            'amount_total': 0.0,
+            'amount_tax': 0.0,
+            'amount_return': 0.0,
+            'amount_paid': 0.0,
+        })
+
+        def create_line(product, **values):
+            return self.env['pos.order.line'].create({
+                'order_id': order.id,
+                'product_id': product.id,
+                'qty': 1,
+                'price_unit': 0.0,
+                'price_subtotal': 0.0,
+                'price_subtotal_incl': 0.0,
+                'uuid': uuid.uuid4().hex,
+                'full_product_name': product.name,
+                **values,
+            })
+
+        parent = create_line(menu)
+        children = self.env['pos.order.line']
+        for combo in combos:
+            item = combo.combo_item_ids
+            children |= create_line(
+                item.product_id,
+                tax_ids=item.product_id.taxes_id.ids,
+                combo_parent_id=parent.id,
+                combo_item_id=item.id,
+            )
+        fee_uuids = {create_line(fee_product).uuid for _index in range(nb_fee_lines)}
+        return order, children, fee_uuids
+
+    def test_service_fee_is_computed_on_combo_items(self):
+        """The combo price is carried by its items: their fee lines must be kept and priced."""
+        tax_10 = self.env['account.tax'].create({'name': 'Fee Combo 10%', 'amount': 10})
+        tax_21 = self.env['account.tax'].create({'name': 'Fee Combo 21%', 'amount': 21})
+        fee_product = self._setup_service_fee()
+        self.cola.taxes_id = tax_10
+        self.fanta.taxes_id = tax_21
+
+        order, children, fee_uuids = self._create_combo_order(
+            fee_product, [(self.cola, 0.0), (self.fanta, 0.0)], 10.0, tax_10, 2,
+        )
+        order.recompute_prices()
+
+        fee_lines = order.lines.filtered(lambda line: line.product_id == fee_product)
+        self.assertEqual(set(fee_lines.mapped('uuid')), fee_uuids)
+        items_total = sum(children.mapped('price_subtotal_incl'))
+        self.assertGreater(items_total, 0)
+        self.assertAlmostEqual(sum(fee_lines.mapped('price_subtotal_incl')), items_total * 0.1, delta=0.01)
+        self.assertAlmostEqual(order.amount_total, items_total * 1.1, delta=0.01)
+
+    def test_service_fee_percent_on_combo_price(self):
+        """A percentage fee applies to what the customer pays for the combo, extras included."""
+        fee_product = self._setup_service_fee()
+        burger, drink = self.env['product.product'].create([
+            {'name': 'Fee Burger', 'list_price': 8.0, 'taxes_id': False, 'available_in_pos': True},
+            {'name': 'Fee Drink', 'list_price': 12.0, 'taxes_id': False, 'available_in_pos': True},
+        ])
+
+        order, _children, _fee_uuids = self._create_combo_order(
+            fee_product, [(burger, 0.0), (drink, 3.0)], 20.0, self.env['account.tax'], 1,
+        )
+        order.recompute_prices()
+
+        fee_line = order.lines.filtered(lambda line: line.product_id == fee_product)
+        self.assertEqual(len(fee_line), 1)
+        self.assertAlmostEqual(fee_line.price_subtotal_incl, 2.3, places=2)
+        self.assertAlmostEqual(order.amount_total, 25.3, places=2)
 
     def test_preparation_categories_are_loaded(self):
         """
@@ -564,3 +868,76 @@ class TestSelfOrderController(SelfOrderCommonTest):
         self.assertFalse(data['lines'])
         self.assertEqual(victim_line.qty, 3)
         self.assertEqual(victim_line.order_id, victim_order)
+
+    def _open_self_order_session(self, **config_values):
+        self.pos_config.write(config_values)
+        self.pos_config.with_user(self.pos_user).open_ui()
+        self.pos_config.current_session_id.set_opening_control(0, '')
+
+    def test_self_order_tracking_number_kiosk(self):
+        self._open_self_order_session(self_ordering_mode='kiosk', self_ordering_service_mode='counter')
+        lines = [{'product': self.cola, 'qty': 1}]
+
+        order_1 = self.process_self_order(lines)
+        order_2 = self.process_self_order(lines, table_stand_number='12')
+
+        self.assertTrue(order_1.tracking_number.isdigit())
+        self.assertEqual(int(order_2.tracking_number), int(order_1.tracking_number) + 1)
+        self.assertEqual(order_1.floating_order_name, f"Kiosk Order {order_1.tracking_number}")
+        self.assertEqual(order_2.floating_order_name, "Table tracker 12")
+        self.assertEqual(order_2.table_stand_number, '12')
+
+    def test_self_order_tracking_number_mobile(self):
+        self._open_self_order_session(self_ordering_mode='mobile', self_ordering_service_mode='counter')
+        lines = [{'product': self.cola, 'qty': 1}]
+
+        order_1 = self.process_self_order(lines)
+        order_2 = self.process_self_order(lines, floating_order_name='Bob')
+
+        self.assertTrue(order_1.tracking_number.isdigit())
+        self.assertEqual(int(order_2.tracking_number), int(order_1.tracking_number) + 1)
+        self.assertEqual(order_1.floating_order_name, f"Self-Order {order_1.tracking_number}")
+        self.assertEqual(order_2.floating_order_name, "Bob")
+
+    def test_self_order_tracking_number_dynamic_qr(self):
+        self._open_self_order_session(self_ordering_mode='mobile', self_ordering_service_mode='dynamic_qr')
+        staff_order = self.env['pos.order'].create({
+            'session_id': self.pos_config.current_session_id.id,
+            'amount_total': 0.0,
+            'amount_tax': 0.0,
+            'amount_return': 0.0,
+            'amount_paid': 0.0,
+            'table_id': self.pos_table_1.id,
+        })
+
+        order = self.process_self_order(
+            [{'product': self.cola, 'qty': 1}],
+            uuid=staff_order.uuid,
+            access_token=staff_order.access_token,
+        )
+
+        self.assertEqual(order, staff_order)
+
+        self.assertTrue(order.tracking_number.isdigit())
+        self.assertEqual(order.floating_order_name, f"T {self.pos_table_1.table_number} - {order.tracking_number}")
+
+    def test_self_order_tracking_number_kept_on_update(self):
+        self._open_self_order_session(
+            self_ordering_mode='mobile',
+            self_ordering_service_mode='counter',
+            self_ordering_pay_after='meal',
+        )
+        order = self.process_self_order([{'product': self.cola, 'qty': 1}])
+        tracking_number, floating_order_name, pos_reference = order.tracking_number, order.floating_order_name, order.pos_reference
+
+        updated = self.process_self_order(
+            [{'product': self.fanta, 'qty': 1}],
+            id=order.id,
+            uuid=order.uuid,
+            access_token=order.access_token,
+        )
+
+        self.assertEqual(updated, order)
+        self.assertEqual(order.tracking_number, tracking_number)
+        self.assertEqual(order.floating_order_name, floating_order_name)
+        self.assertEqual(order.pos_reference, pos_reference)

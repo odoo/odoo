@@ -28,9 +28,30 @@ patch(GeneratePrinterData.prototype, {
                     receipt.order.table_stand_number
                 );
             } else if (!receipt.order.table_id) {
-                receipt.extra_data.order_label = false;
+                // Print only a customer name, not the generated table/tracking name repeated below
+                const identification = this.order.preset_id?.identification;
+                receipt.extra_data.order_label = ["name", "address"].includes(identification)
+                    ? receipt.order.floating_order_name || false
+                    : false;
             }
         }
         return receipts;
+    },
+    generateDynamicQrData({ qrCode }) {
+        return {
+            company: this.company.raw,
+            config: this.config.raw,
+            order: this.order.raw,
+            image: {
+                logo: this.config.receiptLogoUrl,
+            },
+            qrCode,
+            extra_data: {
+                ...this.commonExtraData,
+                cashier_name: this.order.getCashierName(),
+                formated_date_order: this.order.formatDateOrTime("date_order", "datetime"),
+                table_name: this.order.table_id?.getName(),
+            },
+        };
     },
 });

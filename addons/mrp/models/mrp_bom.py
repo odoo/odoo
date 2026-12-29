@@ -6,7 +6,7 @@ from collections import defaultdict
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools import float_compare
+from odoo.tools import BinaryBytes, float_compare, file_open
 from odoo.tools.misc import clean_context
 
 
@@ -32,11 +32,11 @@ class MrpBom(models.Model):
     product_tmpl_id = fields.Many2one(
         'product.template', 'Product',
         check_company=True, index=True,
-        domain="[('type', '=', 'consu')]", required=True)
+        ui_domain="[('type', '=', 'consu')]", required=True)
     product_id = fields.Many2one(
         'product.product', 'Product Variant',
         check_company=True, index=True,
-        domain="['&', ('product_tmpl_id', '=', product_tmpl_id), ('type', '=', 'consu')]",
+        ui_domain="['&', ('product_tmpl_id', '=', product_tmpl_id), ('type', '=', 'consu')]",
         help="If a product variant is defined the BOM is available only for this product.")
     bom_line_ids = fields.One2many('mrp.bom.line', 'bom_id', 'BoM Lines', copy=True)
     byproduct_ids = fields.One2many('mrp.bom.byproduct', 'bom_id', 'By-products', copy=True)
@@ -61,7 +61,7 @@ class MrpBom(models.Model):
         ('asap', 'When components for 1st operation are available')], string='Manufacturing Readiness',
         default='all_available', required=True)
     picking_type_id = fields.Many2one(
-        'stock.picking.type', 'Operation Type', domain="[('code', '=', 'mrp_operation')]",
+        'stock.picking.type', 'Operation Type', ui_domain="[('code', '=', 'mrp_operation')]",
         check_company=True,
         help=u"When a procurement has a ‘produce’ route with a operation type set, it will try to create "
              "a Manufacturing Order for that product using a BoM of the same operation type.If not,"
@@ -74,7 +74,7 @@ class MrpBom(models.Model):
         'product.template.attribute.value',
         compute='_compute_possible_product_template_attribute_value_ids')
     allow_operation_dependencies = fields.Boolean('Custom Operation Dependencies',
-        help="Select to customise operation dependencies. When checked, operations will be in parallel by default.",
+        help="Select to customize operation dependencies. When checked, operations will be in parallel by default.",
     )
     produce_delay = fields.Integer(
         'Manufacturing Lead Time', default=0,
@@ -108,11 +108,17 @@ class MrpBom(models.Model):
     @api.depends('bom_line_ids')
     def _compute_component_count(self):
         for bom in self:
+            if not bom.id:
+                bom.component_count = bom._origin.component_count
+                continue
             bom.component_count = len(bom.bom_line_ids)
 
     @api.depends('bom_line_ids')
     def _compute_subassembly_count(self):
         for bom in self:
+            if not bom.id:
+                bom.subassembly_count = bom._origin.subassembly_count
+                continue
             _, subassembly_count = bom._get_exploded_bom_data()
             bom.subassembly_count = subassembly_count
 
@@ -446,33 +452,54 @@ class MrpBom(models.Model):
 
         return bom_by_product
 
+    def preload_phantom_boms(self, products, picking_type, company_id):
+        """
+        This is a performance helper for :meth:`explode`, which traverses BoM trees depth-first
+        and would otherwise issue one :meth:`_bom_find` call per component. By pre-loading the
+        full reachable set of phantom BoMs before explosion, all look-ups become O(1) dict accesses
+        against the shared cache. The method performs a BFS over the forest whose roots are ``products``.
+        """
+        if not products:
+            return {}
+
+        product_boms = {}
+        current_level = products.ids
+        next_level = list()
+        while current_level:
+            current_products = self.env['product.product'].browse(current_level)
+            level_boms = self._bom_find(current_products, picking_type=picking_type, company_id=company_id, bom_type='phantom')
+            product_boms.update(level_boms)
+            # Set missing keys to default value
+            for prod in current_products:
+                product_boms.setdefault(prod, self.env['mrp.bom'])
+            for bom in level_boms.values():
+                for bom_line in bom.bom_line_ids:
+                    if bom_line.product_id not in product_boms:  # Skip if already processed
+                        next_level.append(bom_line.product_id.id)
+            current_level = next_level
+            next_level = list()
+
+        return product_boms
+
     def explode(self, product, quantity, picking_type=False, never_attribute_values=False):
         """
             Explodes the BoM and creates two lists with all the information you need: bom_done and line_done
             Quantity describes the number of times you need the BoM: so the quantity divided by the number created by the BoM
             and converted into its UoM
         """
-        self = self.with_context(bom_cost_share_cache=self.env.context.get('bom_cost_share_cache') or {})  # noqa: PLW0642
-        product_ids = set()
-        product_boms = {}
-        def update_product_boms():
-            products = self.env['product.product'].browse(product_ids)
-            product_boms.update(self._bom_find(products, picking_type=picking_type or self.picking_type_id,
-                company_id=self.company_id.id, bom_type='phantom'))
-            # Set missing keys to default value
-            for product in products:
-                product_boms.setdefault(product, self.env['mrp.bom'])
+        if 'bom_cost_share_cache' not in self.env.context:
+            self = self.with_context(bom_cost_share_cache={})  # noqa: PLW0642
+        product_boms = self.env.cr.cache.get('phantom_boms_cache', {})
+        product_boms.update(self.preload_phantom_boms(
+            self.bom_line_ids.product_id.filtered(lambda p: p not in product_boms),
+            picking_type=picking_type or self.picking_type_id,
+            company_id=self.company_id.id,
+        ))
 
         boms_done = [(self, self.env['mrp.bom.line']._prepare_bom_done_values(quantity, product, quantity, []))]
         lines_done = []
+        bom_lines = [(line, product, quantity, False) for line in self.bom_line_ids]
 
-        bom_lines = []
-        for bom_line in self.bom_line_ids:
-            product_id = bom_line.product_id
-            bom_lines.append((bom_line, product, quantity, False))
-            product_ids.add(product_id.id)
-        update_product_boms()
-        product_ids.clear()
         while bom_lines:
             current_line, current_product, current_qty, parent_line = bom_lines[0]
             bom_lines = bom_lines[1:]
@@ -481,18 +508,12 @@ class MrpBom(models.Model):
                 continue
 
             line_quantity = current_qty * current_line.product_qty
-            if current_line.product_id not in product_boms:
-                update_product_boms()
-                product_ids.clear()
             bom = product_boms.get(current_line.product_id)
             if bom:
                 converted_line_quantity = current_line.uom_id._compute_quantity(
                     line_quantity / bom.product_qty, bom.uom_id, round=False
                 )
                 bom_lines = [(line, current_line.product_id, converted_line_quantity, current_line) for line in bom.bom_line_ids] + bom_lines
-                for bom_line in bom.bom_line_ids:
-                    if bom_line.product_id not in product_boms:
-                        product_ids.add(bom_line.product_id.id)
                 boms_done.append((bom, current_line._prepare_bom_done_values(converted_line_quantity, current_product, quantity, boms_done)))
             else:
                 # We round up here because the user expects that if he has to consume a little more, the whole UOM unit
@@ -544,9 +565,8 @@ class MrpBom(models.Model):
                 domain_by_products = Domain('product_id', '=', bom.product_id.id)
             else:
                 domain_by_products = Domain('product_id', 'in', bom.product_tmpl_id.product_variant_ids.ids)
-            domain_for_confirmed_mo = Domain('state', '=', 'confirmed') & domain_by_products
-            # Avoid confirmed MOs if the BoM's product was changed.
-            domain_by_states = Domain('state', '=', 'draft') | domain_for_confirmed_mo
+            domain_for_committed_mo = Domain('state', 'in', ['confirmed', 'progress', 'to_close', 'done']) & domain_by_products
+            domain_by_states = Domain('state', 'in', ['draft', 'cancel']) | domain_for_committed_mo
             list_of_domain_by_bom.append(Domain('bom_id', '=', bom.id) & domain_by_states)
         productions = self.env['mrp.production'].search(Domain.OR(list_of_domain_by_bom))
         if productions:
@@ -554,7 +574,7 @@ class MrpBom(models.Model):
         # Manually sets the MO's bom to not outdated if product or its variant is changed.
         if not skip_bom_outdated_unmark:
             for bom in self:
-                template_domain = [('state', '=', 'confirmed'), ('is_outdated_bom', '=', True), ('bom_id', '=', bom.id)]
+                template_domain = [('state', 'in', ['confirmed', 'progress', 'to_close', 'done']), ('is_outdated_bom', '=', True), ('bom_id', '=', bom.id)]
                 if bom.product_id:
                     template_domain.append(('product_id', '!=', bom.product_id.id))
                 else:
@@ -562,6 +582,12 @@ class MrpBom(models.Model):
                 list_of_domain_by_bom_to_unmark.append(template_domain)
             if list_of_domain_by_bom_to_unmark:
                 self.env['mrp.production'].search(Domain.OR(list_of_domain_by_bom_to_unmark)).write({'is_outdated_bom': False})
+
+    def _update_order_line_info(self, *args, **kwargs):
+        # for adding/removing products on boms using Catalog
+        res = super()._update_order_line_info(*args, **kwargs)
+        self._set_outdated_bom_in_productions()
+        return res
 
     @api.model
     def _skip_for_no_variant(self, product, bom_attribule_values, never_attribute_values=False):
@@ -588,7 +614,7 @@ class MrpBom(models.Model):
             return True
 
         # Check that every no-variant attribute on the bom line has a matching value.
-        never_attribute_valid = len((no_variant_bom_attribute_values & never_attribute_values).attribute_id) == len(no_variant_bom_attribute_values.attribute_id)
+        never_attribute_valid = len((no_variant_bom_attribute_values & never_attribute_values._origin).attribute_id) == len(no_variant_bom_attribute_values.attribute_id)
 
         # If all the attributes values on the line are accounted for, it should not be skipped.
         return not (other_attribute_valid and never_attribute_valid)
@@ -644,6 +670,95 @@ class MrpBom(models.Model):
         self.ensure_one()
         return self.env['mrp.routing.workcenter'].with_context(bom_id=self.id).copy_existing_operations()
 
+    def can_load_samples(self):
+        return self.sudo().env['mrp.bom'].search_count([]) == 0
+
+    def action_load_samples(self):
+        if not self.can_load_samples():
+            raise UserError(_('Unable to load samples when you already have existing bills of materials'))
+        self._load_sample_bom()
+
+    def _load_sample_bom(self):
+        def file_read(path: str) -> BinaryBytes:
+            with file_open(path, 'rb') as f:
+                return BinaryBytes(f.read())
+
+        unit = self.env.ref('uom.product_uom_unit')
+        products = [{'xml_id': xmlid, 'noupdate': True, 'values': {
+            'name': name,
+            'is_storable': True,
+            'tracking': tracking,
+            'uom_id': unit.id,
+            'description': desc,
+            'default_code': code,
+            'barcode': barcode,
+            'image_1920': file_read(img),
+        }} for (xmlid, name, tracking, desc, code, barcode, img) in (
+            (
+                'product.product_product_27',
+                'Drawer',
+                False,
+                'Drawer with two routing possiblities',
+                'FURN_8855',
+                False,
+                'product/static/img/product_product_27-image.jpg',
+            ),
+            (
+                'mrp.product_product_drawer_drawer',
+                'Drawer Black',
+                'lot',
+                'Drawer on casters for great usability.',
+                'FURN_2100',
+                '601647855646',
+                'mrp/static/img/product_product_drawer_black.png',
+            ),
+            (
+                'mrp.product_product_drawer_case',
+                'Drawer Case Black',
+                'lot',
+                False,
+                'FURN_5623',
+                '601647855647',
+                'mrp/static/img/product_product_drawer_case_black.png',
+            ),
+        )]
+        drawer, drawer_black, drawer_case = self.env['product.product']._load_records(products, True)
+
+        bom = self.env['mrp.bom']._load_records([{'xml_id': 'mrp.mrp_bom_drawer_rout', 'noupdate': True, 'values': {
+            'product_tmpl_id': drawer.product_tmpl_id.id,
+            'uom_id': unit.id,
+            'sequence': 2,
+            'code': 'SEC-ASSEM',
+        }}], True)
+
+        operation = False
+        if self.env.user.has_group('mrp.group_mrp_routings'):
+            assembly, drill = self.env['mrp.workcenter']._load_sample_workcenter()
+            operation = self.env['mrp.routing.workcenter']._load_records([{'xml_id': xmlid, 'noupdate': True, 'values': {
+                'bom_id': bom.id,
+                'workcenter_id': wc.id,
+                'name': name,
+                'time_cycle_manual': time,
+                'sequence': seq,
+            }} for (xmlid, wc, name, time, seq) in (
+                ('mrp.mrp_routing_workcenter_4', drill, 'Packing', 30, 5),
+                ('mrp.mrp_routing_workcenter_3', assembly, 'Testing', 60, 10),
+                ('mrp.mrp_routing_workcenter_1', assembly, 'Long time assembly', 180, 15),
+            )], True)[0].id
+
+        bom_lines = [{'xml_id': xmlid, 'noupdate': True, 'values': {
+            'product_id': prod,
+            'product_qty': 1,
+            'uom_id': unit.id,
+            'sequence': seq,
+            'bom_id': bom.id,
+            'operation_id': operation,
+        }} for (xmlid, prod, seq) in (
+            ('mrp.mrp_bom_drawer_rout_line_1', drawer_black.id, 1),
+            ('mrp.mrp_bom_drawer_rout_line_2', drawer_case.id, 2),
+        )]
+        return self.env['mrp.bom.line']._load_records(bom_lines, True)
+
 
 class MrpBomLine(models.Model):
     _name = 'mrp.bom.line'
@@ -656,7 +771,7 @@ class MrpBomLine(models.Model):
     def _default_uom_id(self):
         return self.env['uom.uom'].search([], limit=1, order='id').id
 
-    product_id = fields.Many2one('product.product', 'Component', required=True, check_company=True, index=True, domain="[('type', 'in', ['consu', 'service'])]")
+    product_id = fields.Many2one('product.product', 'Component', required=True, check_company=True, index=True, ui_domain="[('type', 'in', ['consu', 'service'])]")
     product_tmpl_id = fields.Many2one('product.template', 'Product Template', related='product_id.product_tmpl_id', store=True, index=True)
     company_id = fields.Many2one(
         related='bom_id.company_id', store=True, index=True, readonly=True)
@@ -676,12 +791,12 @@ class MrpBomLine(models.Model):
     possible_bom_product_template_attribute_value_ids = fields.Many2many(related='bom_id.possible_product_template_attribute_value_ids')
     bom_product_template_attribute_value_ids = fields.Many2many(
         'product.template.attribute.value', string="Apply on Variants", ondelete='restrict',
-        domain="[('id', 'in', possible_bom_product_template_attribute_value_ids)]",
+        ui_domain="[('id', 'in', possible_bom_product_template_attribute_value_ids)]",
         help="BOM Product Variants needed to apply this line.")
     allowed_operation_ids = fields.One2many('mrp.routing.workcenter', related='bom_id.operation_ids')
     operation_id = fields.Many2one(
         'mrp.routing.workcenter', 'Consumed in Operation', check_company=True,
-        domain="[('id', 'in', allowed_operation_ids)]",
+        ui_domain="[('id', 'in', allowed_operation_ids)]",
         help="The operation where the components are consumed, or the finished products created.")
     child_bom_id = fields.Many2one(
         'mrp.bom', 'Sub BoM', compute='_compute_child_bom_id')
@@ -712,7 +827,8 @@ class MrpBomLine(models.Model):
     def _compute_child_line_ids(self):
         """ If the BOM line refers to a BOM, return the ids of the child BOM lines """
         for line in self:
-            line.child_line_ids = line.child_bom_id.bom_line_ids.ids or False
+            child_lines = line.child_bom_id.bom_line_ids.filtered(lambda child: not child._skip_bom_line(line.product_id))
+            line.child_line_ids = child_lines.ids or False
 
     @api.constrains('bom_product_template_attribute_value_ids')
     def _check_bom_product_template_attribute_value_ids(self):
@@ -811,10 +927,17 @@ class MrpBomLine(models.Model):
         return "uom_id"
 
     def _prepare_bom_done_values(self, quantity, product, original_quantity, boms_done):
-        return {'qty': quantity, 'product': product, 'original_qty': original_quantity, 'parent_line': self}
+        return {'qty': quantity, 'product': product, 'original_qty': original_quantity, 'parent_line': self, 'operation': self._get_exploded_operation(boms_done)}
 
     def _prepare_line_done_values(self, quantity, product, original_quantity, parent_line, boms_done):
-        return {'qty': quantity, 'product': product, 'original_qty': original_quantity, 'parent_line': parent_line}
+        return {'qty': quantity, 'product': product, 'original_qty': original_quantity, 'parent_line': parent_line, 'operation': self._get_exploded_operation(boms_done)}
+
+    def _get_exploded_operation(self, boms_done):
+        if not self:
+            return self.env['mrp.routing.workcenter']
+        self.ensure_one()
+        # propagate the operation of a kit line to its components, sub-kits included
+        return self.operation_id or next((vals['operation'] for bom, vals in reversed(boms_done) if bom == self.bom_id), self.env['mrp.routing.workcenter'])
 
 
 class MrpBomByproduct(models.Model):
@@ -836,11 +959,11 @@ class MrpBomByproduct(models.Model):
     allowed_operation_ids = fields.One2many('mrp.routing.workcenter', related='bom_id.operation_ids')
     operation_id = fields.Many2one(
         'mrp.routing.workcenter', 'Produced in Operation', check_company=True,
-        domain="[('id', 'in', allowed_operation_ids)]")
+        ui_domain="[('id', 'in', allowed_operation_ids)]")
     possible_bom_product_template_attribute_value_ids = fields.Many2many(related='bom_id.possible_product_template_attribute_value_ids')
     bom_product_template_attribute_value_ids = fields.Many2many(
         'product.template.attribute.value', string="Apply on Variants", ondelete='restrict',
-        domain="[('id', 'in', possible_bom_product_template_attribute_value_ids)]",
+        ui_domain="[('id', 'in', possible_bom_product_template_attribute_value_ids)]",
         help="BOM Product Variants needed to apply this line.")
     sequence = fields.Integer("Sequence")
     cost_share = fields.Float(

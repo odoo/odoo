@@ -43,14 +43,14 @@ class SaleOrderLine(models.Model):
                         name = f'{line.display_name}{remaining_time}'
                     line.display_name = name
 
-    @api.depends('product_id.service_policy')
+    @api.depends('product_id.service_policy', 'product_uom_id')
     def _compute_remaining_hours_available(self):
         for line in self:
             is_ordered_prepaid = line.product_id.service_policy == 'ordered_prepaid'
             is_time_product = line.product_uom_id and line.product_uom_id._has_common_reference(self.env.ref('uom.product_uom_hour'))
             line.remaining_hours_available = is_ordered_prepaid and is_time_product
 
-    @api.depends('qty_delivered', 'product_uom_qty', 'analytic_line_ids')
+    @api.depends('remaining_hours_available', 'qty_delivered', 'product_uom_qty', 'product_uom_id')
     def _compute_remaining_hours(self):
         uom_hour = self.env.ref('uom.product_uom_hour')
         for line in self:
@@ -97,10 +97,11 @@ class SaleOrderLine(models.Model):
         product_uom = self.product_uom_id
         if product_uom == self.env.ref('uom.product_uom_unit'):
             product_uom = self.env.ref('uom.product_uom_hour')
-        if product_uom != company_time_uom_id and product_uom._has_common_reference(company_time_uom_id):
-            allocated_hours = product_uom._compute_quantity(self.product_uom_qty, company_time_uom_id, rounding_method='HALF-UP')
-        else:
-            allocated_hours = self.product_uom_qty
+        if product_uom._has_common_reference(company_time_uom_id):
+            if product_uom != company_time_uom_id:
+                allocated_hours = product_uom._compute_quantity(self.product_uom_qty, company_time_uom_id, rounding_method='HALF-UP')
+            else:
+                allocated_hours = self.product_uom_qty
         return allocated_hours
 
     def _timesheet_create_project(self):
@@ -120,6 +121,7 @@ class SaleOrderLine(models.Model):
         factor_per_id = {
             uom.id: uom.factor
             for uom in self.order_id.order_line.product_uom_id
+            if uom._has_common_reference(project_uom)
         }
         # if sold as units, assume hours for time allocation
         factor_per_id[uom_unit.id] = uom_hour.factor
@@ -163,25 +165,47 @@ class SaleOrderLine(models.Model):
             and sol.product_id._is_delivered_timesheet()
             and sol.invoice_status == 'to invoice')
         domain = Domain(lines_by_timesheet._timesheet_compute_delivered_quantity_domain())
-        refund_account_moves = self.order_id.invoice_ids.filtered(lambda am: am.state == 'posted' and am.move_type == 'out_refund').reversed_entry_id
+        credit_notes = self.order_id.invoice_ids.filtered(lambda am: am.state == 'posted' and am.move_type == 'out_refund' and am.reversed_entry_id)
+        refund_account_moves = credit_notes.reversed_entry_id
         timesheet_domain = Domain('reinvoice_move_id', '=', False) | Domain('reinvoice_move_id.state', '=', 'cancel') & Domain('reinvoice_move_id.payment_state', '!=', 'invoicing_legacy')
         if refund_account_moves:
             credited_timesheet_domain = Domain('reinvoice_move_id.state', '=', 'posted') & Domain('reinvoice_move_id', 'in', refund_account_moves.ids)
             timesheet_domain |= credited_timesheet_domain
         domain &= timesheet_domain
+        period_domain = Domain.TRUE
         if start_date:
-            domain &= Domain('date', '>=', start_date)
+            period_domain &= Domain('date', '>=', start_date)
         if end_date:
-            domain &= Domain('date', '<=', end_date)
-        mapping = lines_by_timesheet.sudo()._get_delivered_quantity_by_analytic(domain)
+            period_domain &= Domain('date', '<=', end_date)
+        mapping = lines_by_timesheet.sudo()._get_delivered_quantity_by_analytic(domain & period_domain)
+        # Check the same eligible timesheets as the sudoed quantity computation.
+        lines_with_timesheets_outside_period = {
+            line.id
+            for line, __ in self.env['account.analytic.line'].sudo()._read_group(
+                domain & ~period_domain & Domain('so_line', 'in', lines_by_timesheet.ids),
+                ['so_line'],
+                ['__count'],
+            )
+        } if start_date or end_date else set()
 
+        rounding = 10 ** -self.env['decimal.precision'].precision_get('Product Unit')
         for line in lines_by_timesheet:
-            # A period only selects which delivered hours are candidates; qty_delivered
-            # - qty_invoiced remains the authoritative quantity still due.
-            qty_to_invoice = max(0.0, min(
-                mapping.get(line.id, 0.0),
-                line.qty_delivered - line.qty_invoiced,
-            ))
+            period_qty = mapping.get(line.id, 0.0)
+            remaining_qty = line.qty_delivered - line.qty_invoiced
+            if line.invoice_lines.move_id & credit_notes:
+                # `qty_delivered - qty_invoiced` to prevent over-billing
+                # when credit notes complicate the invoiced state
+                qty_to_invoice = max(0.0, min(period_qty, remaining_qty))
+            else:
+                qty_to_invoice = period_qty
+                # Reconcile rounding when the selection includes all eligible timesheets.
+                if (
+                    period_qty > 0.0
+                    and remaining_qty > 0.0
+                    and line.id not in lines_with_timesheets_outside_period
+                    and line.product_uom_id.compare(abs(period_qty - remaining_qty), rounding) <= 0
+                ):
+                    qty_to_invoice = remaining_qty
             if qty_to_invoice:
                 line.qty_to_invoice = qty_to_invoice
             elif start_date or end_date:
@@ -203,3 +227,39 @@ class SaleOrderLine(models.Model):
             )
 
         return super()._is_line_reinvoicable()
+
+    @api.depends('analytic_line_ids.amount', 'qty_delivered_method')
+    def _compute_purchase_price(self):
+        # filter out the sale.order.lines called by this override of _compute_purchase_price for which
+        # we don't want the purchase price to be recomputed. Without filtring out the sale.order.lines
+        # for which the recomputation was triggered by a depency from another override of _compute_purchase_price
+        service_non_timesheet_sols = self.filtered(
+            lambda sol: not sol.is_expense and sol.is_service and
+            sol.product_id.service_policy in ['ordered_prepaid', 'delivered_manual', 'delivered_milestones'] and
+            sol.state == 'sale' and sol.purchase_price != 0
+        )
+        timesheet_sols = self.filtered(
+            lambda sol: sol.qty_delivered_method == 'timesheet' and not sol.product_id.standard_price
+        )
+        super(SaleOrderLine, self - timesheet_sols - service_non_timesheet_sols)._compute_purchase_price()
+        if timesheet_sols:
+            group_amount = self.env['account.analytic.line']._read_group(
+                [('so_line', 'in', timesheet_sols.ids), ('project_id', '!=', False)],
+                ['so_line'],
+                ['amount:sum', 'unit_amount:sum'])
+            mapped_sol_timesheet_amount = {
+                so_line.id: - amount_sum / unit_amount_sum if unit_amount_sum else 0.0
+                for so_line, amount_sum, unit_amount_sum in group_amount
+            }
+            for line in timesheet_sols:
+                line = line.with_company(line.company_id)
+                product_cost = mapped_sol_timesheet_amount.get(line.id, line.product_id.standard_price)
+                product_uom = line.product_uom_id or line.product_id.uom_id
+                if product_uom != line.company_id.project_time_mode_id:
+                    product_cost = product_uom._compute_quantity(
+                        product_cost,
+                        line.company_id.project_time_mode_id
+                    )
+
+                line.purchase_price = line._convert_to_sol_currency(
+                    product_cost, line.product_id.cost_currency_id)

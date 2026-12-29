@@ -83,7 +83,7 @@ class WebsiteProfile(http.Controller):
 
     @http.route([
         '/profile/avatar/<int:user_id>',
-    ], type='http', auth="public", website=True, sitemap=False, readonly=True)
+    ], type='http', auth="public", website=True, sitemap=False, replica=True)
     def get_user_profile_avatar(self, user_id, field='avatar_256', width=0, height=0, crop=False, **post):
         if field not in ('image_128', 'image_256', 'avatar_128', 'avatar_256'):
             return werkzeug.exceptions.Forbidden()
@@ -111,7 +111,7 @@ class WebsiteProfile(http.Controller):
                 ), void_from_url)
         return void_from_url
 
-    @http.route('/profile/user/<int:user_id>', type='http', auth='public', website=True, readonly=True)
+    @http.route('/profile/user/<int:user_id>', type='http', auth='public', website=True, replica=True)
     def view_user_profile(self, user_id, **post):
         user_sudo, denial_reason = self._check_user_profile_access(user_id)
         if denial_reason:
@@ -130,6 +130,8 @@ class WebsiteProfile(http.Controller):
     def save_edited_profile(self, **kwargs):
         user_id = int(kwargs.get('user_id', 0))
         user = request.env['res.users'].browse(user_id or request.env.uid)
+        if not request.env.user._is_admin() and (user.id != request.env.uid or user.karma == 0):
+            raise UserError(_("You are not allowed to edit this user"))
         qcontext = {
             'name': kwargs.get('name'),
             'website': kwargs.get('website'),
@@ -147,13 +149,7 @@ class WebsiteProfile(http.Controller):
 
         if not user.partner_id._can_edit_country() and qcontext.get('country_id') != user.partner_id.country_id.id:
             raise UserError(_("Changing the country is not allowed once document(s) have been issued for your account. Please contact us directly for this operation."))
-        if not user.has_access('write'):
-            # no write access, grant it if we can edit the partner
-            if user.partner_id._can_be_edited_by_current_customer(**kwargs):
-                user = user.sudo()
-            else:
-                raise UserError(_("You are not allowed to edit this user"))
-        user.write(qcontext)
+        user.sudo().write(qcontext)
 
     # Ranks and Badges
     # ---------------------------------------------------
@@ -184,7 +180,7 @@ class WebsiteProfile(http.Controller):
         })
         return values
 
-    @http.route('/profile/ranks_badges', type='http', auth="public", website=True, sitemap=True, readonly=True, list_as_website_content=_lt("Ranks and Badges"))
+    @http.route('/profile/ranks_badges', type='http', auth="public", website=True, sitemap=True, replica=True, list_as_website_content=_lt("Ranks and Badges"))
     def view_ranks_badges(self, **kwargs):
         values = {
             **self._prepare_ranks_badges_values(**kwargs),
@@ -209,7 +205,7 @@ class WebsiteProfile(http.Controller):
         return user_values
 
     @http.route(['/profile/users',
-                 '/profile/users/page/<int:page>'], type='http', auth="public", website=True, sitemap=True, readonly=True, list_as_website_content=_lt("User Profiles"))
+                 '/profile/users/page/<int:page>'], type='http', auth="public", website=True, sitemap=True, replica=True, list_as_website_content=_lt("User Profiles"))
     def view_all_users_page(self, page=1, **kwargs):
         User = request.env['res.users']
         dom = [('karma', '>', 1), ('website_published', '=', True)]

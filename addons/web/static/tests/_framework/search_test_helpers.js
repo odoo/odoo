@@ -1,5 +1,5 @@
-import { queryAll, queryAllTexts, queryOne, queryText } from "@odoo/hoot";
-import { Component, useProps, xml } from "@odoo/owl";
+import { animationFrame, press, queryAll, queryAllTexts, queryOne, queryText } from "@odoo/hoot";
+import { Component, xml } from "@odoo/owl";
 import { WithSearch } from "@web/search/with_search/with_search";
 import { getDefaultConfig } from "@web/views/view";
 import { assignTestEnv } from "./app_test_helpers";
@@ -44,7 +44,6 @@ export async function mountWithSearch(componentConstructor, searchProps = {}, co
             </WithSearch>
         `;
         static components = { WithSearch };
-        props = useProps();
 
         setup() {
             this.withSearchProps = searchProps;
@@ -316,5 +315,15 @@ export async function toggleActionMenu() {
 
 export async function toggleSearchBarMenu() {
     await ensureSearchView();
-    await contains(`.o_searchview_dropdown_toggler`).click();
+    await animationFrame();
+    if (queryAll(".o_search_bar_menu, .o_search_bar_menu_offline").length) {
+        await press("escape");
+        await animationFrame();
+    } else if (queryAll(".o_searchview_input").length) {
+        await contains(".o_searchview_input").click();
+    } else {
+        // No search input in some tests: use the existing shortcut.
+        await press(["alt", "shift", "q"]);
+        await animationFrame();
+    }
 }

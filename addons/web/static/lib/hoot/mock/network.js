@@ -2,13 +2,14 @@
 
 import { delay, tick } from "@odoo/hoot-dom";
 import {
-    mockedCancelAnimationFrame,
-    mockedRequestAnimationFrame,
+    _mockedCancelAnimationFrame,
+    _mockedRequestAnimationFrame,
 } from "@web/../lib/hoot-dom/helpers/time";
 import { isInstanceOf } from "../../hoot-dom/hoot_dom_utils";
 import { makeNetworkLogger } from "../core/logger";
 import {
     ensureArray,
+    generateSeed,
     getSyncValue,
     isNil,
     MIME_TYPE,
@@ -48,6 +49,7 @@ const {
     Headers,
     Map,
     Math: { floor: $floor, max: $max, min: $min, random: $random },
+    MessageChannel,
     Object: {
         assign: $assign,
         create: $create,
@@ -70,6 +72,23 @@ const { parse: $parse, stringify: $stringify } = globalThis.JSON;
 //-----------------------------------------------------------------------------
 // Internal
 //-----------------------------------------------------------------------------
+
+/**
+ * Returns a promise resolved in the next task, like {@link tick}, but scheduled
+ * through a (real) message channel: browsers clamp nested `setTimeout(0)` calls
+ * to 4ms, which adds up quickly when messages are relayed through the mocked
+ * workers, ports and sockets (e.g. bus notifications).
+ *
+ * @returns {Promise<void>}
+ */
+function nextTask() {
+    return new Promise((resolve) => {
+        nextTaskResolvers.push(resolve);
+        if (nextTaskResolvers.length === 1) {
+            nextTaskChannel.port2.postMessage(null);
+        }
+    });
+}
 
 /**
  * @param {EventTarget} target
@@ -107,7 +126,7 @@ async function dispatchMessage(target, data, transfer) {
         }
     }
     if (dispatched) {
-        await tick();
+        await nextTask();
     }
 }
 
@@ -258,8 +277,17 @@ const requestResponseMixin = {
     },
 };
 
+/** @type {Set<string>} */
+const objectURLs = new Set();
 /** @type {Set<NetworkInstance>} */
 const openNetworkInstances = new Set();
+/**
+ * Suffix of the actual names of the broadcast channels: native ones are shared
+ * with all same-origin pages, i.e. with other test runners in different windows.
+ */
+const pageChannelSuffix = `:hoot-${generateSeed()}`;
+/** @type {Set<(worker: MockSharedWorker | MockWorker) => any>} */
+const workerConnections = new Set();
 
 /** @type {ReturnType<parseNetworkDelay>} */
 let getNetworkDelay = null;
@@ -267,8 +295,16 @@ let getNetworkDelay = null;
 let mockFetchFn = null;
 /** @type {((websocket: ServerWebSocket) => any) | null} */
 let mockWebSocketConnection = null;
-/** @type {((worker: MockSharedWorker | MockWorker) => any)[]} */
-const mockWorkerConnections = [];
+/** @type {(() => void)[]} */
+let nextTaskResolvers = [];
+const nextTaskChannel = new MessageChannel();
+nextTaskChannel.port1.onmessage = () => {
+    const resolvers = nextTaskResolvers;
+    nextTaskResolvers = [];
+    for (const resolve of resolvers) {
+        resolve();
+    }
+};
 
 //-----------------------------------------------------------------------------
 // Exports
@@ -278,7 +314,7 @@ export function cleanupNetwork() {
     // Mocked functions
     mockFetchFn = null;
     mockWebSocketConnection = null;
-    mockWorkerConnections.length = 0;
+    workerConnections.clear();
 
     // Network instances
     for (const instance of openNetworkInstances) {
@@ -298,6 +334,12 @@ export function cleanupNetwork() {
         }
     }
     openNetworkInstances.clear();
+
+    // Object URLs: revoked to release the blobs they retain
+    for (const url of objectURLs) {
+        URL.revokeObjectURL(url);
+    }
+    objectURLs.clear();
 
     // Cookie
     mockCookie._jar = $create(null);
@@ -479,7 +521,7 @@ export function mockWebSocket(onWebSocketConnected) {
  *  (see {@link mockFetch});
  *  - the `onWorkerConnected` callback will be called after a worker has been created.
  *
- * @param {typeof mockWorkerConnections[number]} [onWorkerConnected]
+ * @param {Parameters<(typeof workerConnections)["add"]>[0]} [onWorkerConnected]
  * @example
  *  mockWorker((worker) => {
  *      worker.addEventListener("message", (event) => {
@@ -489,7 +531,7 @@ export function mockWebSocket(onWebSocketConnected) {
  */
 export function mockWorker(onWorkerConnected) {
     ensureTest("mockWorker");
-    mockWorkerConnections.push(onWorkerConnected);
+    workerConnections.add(onWorkerConnected);
 }
 
 /**
@@ -536,10 +578,23 @@ export class MockBlob extends Blob {
 }
 
 export class MockBroadcastChannel extends BroadcastChannel {
-    constructor() {
-        super(...arguments);
+    /**
+     * @private
+     */
+    _name;
 
+    /**
+     * @param {string} name
+     */
+    constructor(name) {
+        super(name + pageChannelSuffix);
+
+        this._name = String(name);
         markOpen(this);
+    }
+
+    get name() {
+        return this._name;
     }
 }
 
@@ -577,9 +632,9 @@ export class MockDedicatedWorkerGlobalScope {
         $assign(
             this,
             {
-                cancelanimationframe: mockedCancelAnimationFrame,
+                cancelAnimationFrame: _mockedCancelAnimationFrame,
                 onconnect: null,
-                requestanimationframe: mockedRequestAnimationFrame,
+                requestAnimationFrame: _mockedRequestAnimationFrame,
                 self: this,
             },
             worker
@@ -951,13 +1006,26 @@ export class MockSharedWorker extends MockEventTarget {
         // First port has to be started manually
         this._messageChannel.port2.start();
 
-        for (const onWorkerConnected of mockWorkerConnections) {
+        for (const onWorkerConnected of workerConnections) {
             onWorkerConnected(this);
         }
     }
 }
 
 export class MockURL extends URL {
+    /** @type {typeof URL["createObjectURL"]} */
+    static createObjectURL(obj) {
+        const url = super.createObjectURL(obj);
+        objectURLs.add(url);
+        return url;
+    }
+
+    /** @type {typeof URL["revokeObjectURL"]} */
+    static revokeObjectURL(url) {
+        objectURLs.delete(url);
+        return super.revokeObjectURL(url);
+    }
+
     constructor(url, base) {
         super(url, base || mockLocation);
     }
@@ -1062,7 +1130,7 @@ export class MockWorker extends MockEventTarget {
             this.dispatchEvent(new MessageEvent("message", { data: ev.data }));
         });
 
-        for (const onWorkerConnected of mockWorkerConnections) {
+        for (const onWorkerConnected of workerConnections) {
             onWorkerConnected(this);
         }
     }

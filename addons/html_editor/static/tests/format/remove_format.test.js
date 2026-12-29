@@ -972,7 +972,7 @@ describe("Toolbar", () => {
     test("Remove format button should be the last one in the decoration button group", async () => {
         await setupEditor("<p>[abc]</p>");
         await expandToolbar();
-        const formatButtons = queryAll(".o-we-toolbar .btn-group[name='decoration'] .btn");
+        const formatButtons = queryAll(".o-we-toolbar .btn-group[data-group-id='decoration'] .btn");
         expect(formatButtons.at(-1)).toHaveAttribute("name", "remove_format");
     });
 
@@ -989,7 +989,7 @@ describe("Toolbar", () => {
         );
         await removeFormatClick();
         expect(getContent(el)).toBe(
-            `<p data-selection-placeholder=""><br></p><table class="table table-bordered o_table o_selected_table"><tbody><tr><td class="o_selected_td"><p>[abc</p></td><td class="o_selected_td"><p><br></p></td></tr></tbody></table><p>]<br></p>`
+            `<p data-selection-placeholder=""><br></p><div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table"><tbody><tr><td class="o_selected_td"><p>[abc</p></td><td class="o_selected_td"><p><br></p></td></tr></tbody></table></div><p>]<br></p>`
         );
     });
 
@@ -999,7 +999,7 @@ describe("Toolbar", () => {
         );
         await removeFormatClick();
         expect(getContent(el)).toBe(
-            `<p data-selection-placeholder=""><br></p><table class="table table-bordered o_table o_selected_table"><tbody><tr><td class="o_selected_td"><p>[<br></p></td><td class="o_selected_td"><p>]<br></p></td></tr></tbody></table><p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
+            `<p data-selection-placeholder=""><br></p><div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table"><tbody><tr><td class="o_selected_td"><p>[<br></p></td><td class="o_selected_td"><p>]<br></p></td></tr></tbody></table></div><p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
     });
 
@@ -1024,7 +1024,7 @@ describe("Toolbar", () => {
         expect(getContent(el)).toBe(
             unformat(`
                 <p data-selection-placeholder=""><br></p>
-                <table class="table table-bordered o_table o_selected_table">
+                <div class="o_table_wrapper"><table class="table table-bordered o_table o_selected_table">
                     <tbody>
                         <tr style="height: 100px;">
                             <td>1</td>
@@ -1035,7 +1035,7 @@ describe("Toolbar", () => {
                             <td style="" class="o_selected_td">4]</td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
                 <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
             `)
         );
@@ -1251,6 +1251,28 @@ describe("typography classes", () => {
                 <div class="h3">vwx]</div>
             `),
         });
+    });
+
+    test("should do nothing when removing format on selection in block default class", async () => {
+        await testEditor({
+            contentBefore: '<h2 class="display-3-fs">a<span class="h2">[b]</span>c</h2>',
+            stepFunction: (editor) => execCommand(editor, "removeFormat"),
+            contentAfter: '<h2 class="display-3-fs">a<span class="h2">[b]</span>c</h2>',
+        });
+    });
+
+    test("should disable remove format button after applying block default class", async () => {
+        const { el } = await setupEditor('<h2 class="display-3-fs">Hello [Odoo]</h2>');
+        await expandToolbar();
+        expect(".btn[name='remove_format']").not.toHaveAttribute("disabled");
+
+        await click(".btn[name='remove_format']");
+        await waitFor(".btn[name='remove_format'][disabled]");
+
+        expect(".btn[name='remove_format']").toHaveAttribute("disabled");
+        expect(getContent(el)).toBe(
+            '<h2 class="display-3-fs">Hello <span class="h2">[Odoo]</span></h2>'
+        );
     });
 });
 

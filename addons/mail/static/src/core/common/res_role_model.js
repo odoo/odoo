@@ -3,6 +3,8 @@ import { Record } from "@mail/model/export";
 export class ResRole extends Record {
     static _name = "res.role";
 
+    /** @type {boolean} */
+    active;
     /** @type {number} */
     id;
     /** @type {string} */

@@ -3,7 +3,7 @@
 from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
 from odoo.http import request
-from odoo.tests.common import TransactionCase, tagged
+from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 from odoo.addons.base.tests.common import HttpCaseWithUserPortal
 from odoo.addons.http_routing.tests.common import MockRequest
@@ -74,12 +74,13 @@ class TestWebsiteFormEditor(HttpCaseWithUserPortal):
 @tagged('post_install', '-at_install')
 class TestWebsiteForm(TransactionCase):
 
-    def setUp(self):
-        super().setUp()
-        self.partner_model = self.env['ir.model'].search([('model', '=', 'res.partner')])
-        self.test_field = self.env['ir.model.fields'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.partner_model = cls.env['ir.model'].search([('model', '=', 'res.partner')])
+        cls.test_field = cls.env['ir.model.fields'].create({
             'name': 'x_test_field',
-            'model_id': self.partner_model.id,
+            'model_id': cls.partner_model.id,
             'ttype': 'char',
             'field_description': 'test',
         })
@@ -205,3 +206,26 @@ class TestWebsiteForm(TransactionCase):
             authorized_fields,
             "Reference fields must not be offered in the website form builder.",
         )
+
+    def test_base_definition_property_field_offered_to_designer(self):
+        """
+        A website designer who is not an administrator must be able to build
+        a form on a model whose properties are defined in
+        properties.base.definition (e.g. res.partner), as they can read
+        those definitions in the backend.
+        """
+        self.env["properties.base.definition"]._get_definition_for_property_field(
+            "res.partner", "properties",
+        ).properties_definition = [{"name": "website_color", "type": "char"}]
+        designer = new_test_user(
+            self.env,
+            login="designer_property_form",
+            groups="base.group_user,website.group_website_designer",
+        )
+
+        authorized_fields = self.env["ir.model"].with_user(designer).get_authorized_fields(
+            "res.partner",
+            {},
+        )
+        self.assertIn("website_color", authorized_fields)
+        self.assertEqual(authorized_fields["website_color"]["_property"]["field"], "properties")

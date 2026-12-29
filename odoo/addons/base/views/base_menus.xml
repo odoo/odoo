@@ -17,12 +17,12 @@
 
         <menuitem
             id="menu_view_base_module_update"
-            name="Update Apps List"
+            name="Update Apps List..."
             action="action_view_base_module_update"
             groups="base.group_no_one"
             sequence="40"/>
 
-        <menuitem
+        <menuitem name="Apply Schedule Upgrades..."
            id="menu_view_base_module_upgrade"
            action="action_view_base_module_upgrade"
            groups="base.group_no_one"
@@ -47,8 +47,8 @@
         <menuitem id="menu_translation" name="Translations" sequence="2" groups="base.group_no_one">
             <menuitem id="menu_res_lang_act_window" action="res_lang_act_window" sequence="1"/>
             <menuitem id="menu_translation_export" name="Import / Export" sequence="3">
-                <menuitem id="menu_view_base_import_language" action="action_view_base_import_language"/>
-                <menuitem id="menu_wizard_lang_export" action="action_wizard_lang_export"/>
+                <menuitem name="Import Translation..." id="menu_view_base_import_language" action="action_view_base_import_language"/>
+                <menuitem name="Export Translation..." id="menu_wizard_lang_export" action="action_wizard_lang_export"/>
             </menuitem>
             <menuitem id="menu_translation_app" name="Application Terms" sequence="4"/>
         </menuitem>

@@ -1,0 +1,301 @@
+@keyframes bottom-sheet-in {
+    from { transform: translateY(100%) translateZ(0); }
+    to { transform: translateY(0) translateZ(0); }
+}
+
+@keyframes bottom-sheet-out {
+    from { transform: translateY(0) translateZ(0); }
+    to { transform: translateY(100%) translateZ(0); }
+}
+
+.o_bottom_sheet {
+    /* ============================================= */
+    /* Layout and inner elements */
+    /* ============================================= */
+    --BottomSheet-slideIn-duration: 400ms;
+    --BottomSheet-slideIn-easing: var(--o-easing-enter);
+    --BottomSheet-slideOut-duration: 200ms;
+    --BottomSheet-slideOut-easing: var(--o-easing-exit);
+
+    --BottomSheet-Sheet-borderColor: transparent;
+
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100dvh;
+    z-index: var(--o-bs-zindex-offcanvas);
+    opacity: 0;
+    transform-style: preserve-3d;
+    contain: layout paint size;
+
+    /* Workaround */
+    @media (prefers-reduced-motion: no-preference) {
+        animation-name: has-animation;
+    }
+
+    /* Main scroll container for gesture handling */
+    .o_bottom_sheet_rail {
+        position: absolute;
+        inset: 0;
+        overflow-y: auto;
+        touch-action: pan-y;
+        pointer-events: auto;
+
+        &.o_bottom_sheet_rail_prevent_overscroll,
+        &.o_bottom_sheet_rail_prevent_overscroll * {
+            overscroll-behavior: contain;
+        }
+
+        &::after {
+            content: "";
+            position: fixed;
+            inset: auto 0 0;
+            height: var(--o-bs-spacer-4);
+            background: linear-gradient(transparent, #00000050);
+            z-index: var(--o-bs-zindex-offcanvas);
+            pointer-events: none;
+            opacity: 0;
+            @media (prefers-reduced-motion: no-preference) {
+                transition: opacity var(--BottomSheet-slideIn-duration, 500ms);
+            }
+        }
+    }
+
+    /* Set snapping behaviors */
+    .o_bottom_sheet_dismiss, .o_bottom_sheet_spacer, .o_bottom_sheet_sheet {
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+    }
+
+    /* Backdrop overlay */
+    .o_bottom_sheet_backdrop {
+        position: fixed;
+        inset: 0;
+        background-color: color-mix(in srgb, var(--o-bs-modal-backdrop-bg) calc(var(--o-bs-modal-backdrop-opacity) * 100%), transparent);
+        opacity: 0;
+        @media (prefers-reduced-motion: no-preference) {
+            transition: all 0.2s ease;
+        }
+        pointer-events: auto;
+        touch-action: none;
+        z-index: calc(var(--o-bs-zindex-offcanvas) - 1);
+        backdrop-filter: grayscale(0%);
+    }
+
+    /* Dismiss area */
+    .o_bottom_sheet_dismiss {
+        height: var(--dismiss-height, 50dvh);
+    }
+
+    /* Spacer area */
+    .o_bottom_sheet_spacer {
+        height: calc(100dvh - var(--sheet-height, 50dvh));
+        pointer-events: none;
+    }
+
+    /* The actual sheet */
+    .o_bottom_sheet_sheet {
+        --offcanvas-box-shadow: var(--box-shadow);
+
+        margin: 0 auto;
+        max-width: 640px;
+        min-height: var(--sheet-height);
+        max-height: var(--sheet-max-height);
+        border-radius: var(--border-radius-xl) var(--border-radius-xl) 0 0;
+        border-bottom-width: 0;
+        visibility: visible;
+        transition: none;
+        contain: content;
+        backface-visibility: hidden;
+        perspective: 1000px;
+        user-select: none;
+        background-color: var(--o-bs-dropdown-bg);
+
+        .o_bottom_sheet_body {
+            flex: 1;
+        }
+    }
+
+    /* ============================================= */
+    /* States */
+    /* ============================================= */
+    /* BottomSheet is ready to be rendered on screen */
+    &.o_bottom_sheet_ready {
+        opacity: 1;
+
+        .o_bottom_sheet_sheet {
+            @media (prefers-reduced-motion: no-preference) {
+                animation: var(--BottomSheet-slideIn-duration, 500ms) bottom-sheet-in var(--BottomSheet-slideIn-easing, ease-out) forwards;
+            }
+        }
+
+        .o_bottom_sheet_backdrop {
+            opacity: MAX(var(--BottomSheet-progress, 0), 0.2);
+            backdrop-filter: grayscale(50%);
+        }
+    }
+
+    /* User interactions are now allowed */
+    &.o_bottom_sheet_snapping .o_bottom_sheet_rail {
+        /* Enable snap behavior */
+        scroll-snap-type: y mandatory;
+
+        .o_bottom_sheet_backdrop {
+            transition: none;
+        }
+
+        /* Provide a visual safenet in case of elastic */
+        /* overscroll (mostly iOS). */
+        &:before {
+            position: fixed;
+            inset: auto auto 0 50%;
+            height: calc(var(--sheet-height) - var(--border-radius-xl) * 2);
+            width: calc(100% - (var(--o-bs-border-width) * 2));
+            max-width: calc(var(--o-bs-breakpoint-sm) - var(--o-bs-border-width) * 2);
+            background: var(--body-bg);
+            z-index: var(--o-bs-zindex-offcanvas);
+            transform: translateY(calc((1 - var(--BottomSheet-progress)) * 150%)) translateX(-50%);
+            content: "";
+        }
+
+        &::after {
+            @container scroll-state(scrollable: bottom) {
+                opacity: 1;
+            }
+        }
+    }
+
+    /* Dismissing the sheet */
+    &.o_bottom_sheet_dismissing {
+        .o_bottom_sheet_sheet {
+            @media (prefers-reduced-motion: no-preference) {
+                animation: var(--BottomSheet-slideOut-duration, 300ms) bottom-sheet-out var(--BottomSheet-slideOut-easing, ease-in) forwards;
+            }
+        }
+
+        .o_bottom_sheet_backdrop {
+            opacity: 0;
+            backdrop-filter: grayscale(0%);
+            @media (prefers-reduced-motion: no-preference) {
+                transition: all var(--BottomSheet-slideOut-duration, 300ms) var(--BottomSheet-slideOut-easing, ease-in);
+            }
+        }
+    }
+}
+
+/* ============================================= */
+/* Inner components design */
+/* ============================================= */
+.o_bottom_sheet .o_bottom_sheet_sheet {
+    --BottomSheet-Entry-paddingX: var(--o-bs-list-group-item-padding-x);
+
+    .o_bottom_sheet_body:not(.o_custom_bottom_sheet) .dropdown-item.active:not(.dropdown-item_active_noarrow),
+    .o_bottom_sheet_body:not(.o_custom_bottom_sheet) .dropdown-item.selected:not(.dropdown-item_active_noarrow) {
+        position: relative;
+        border: var(--o-bs-border-width) solid var(--o-bs-list-group-active-border-color);
+        border-radius: var(--o-bs-border-radius-lg);
+        color: var(--BottomSheetStatusBar__entry-color--active, var(--o-bs-component-active-bg-contrast));
+
+        &:not(.focus) {
+            background: var(--BottomSheetStatusBar__entry-background--active, color-mix(in srgb, var(--o-bs-component-active-bg) 50%, transparent));
+        }
+
+        &::before {
+            content: none !important;
+        }
+
+        &::after {
+            position: absolute;
+            top: 50%;
+            left: auto;
+            bottom: auto;
+            right: var(--o-bs-list-group-item-padding-x);
+            transform: translateY(-50%);
+            color: var(--BottomSheetStatusBar__entry-caret--active, var(--o-action));
+            text-rendering: auto;
+            font: normal normal normal 14px/1 'Material Symbols Outlined';
+            content: "check";
+        }
+    }
+
+    /* TreeEntry */
+    --treeEntry-padding-v: 1.4rem;
+
+    /* Dropdown */
+    .dropdown-divider {
+        --dropdown-divider-bg: var(--o-border-color, var(--o-bs-border-color));
+        margin: var(--o-bs-spacer-2) calc(var(--o-bs-offcanvas-padding-x) * .5);
+    }
+
+    .dropdown-item, .dropdown-header {
+        --dropdown-item-padding-y: var(--o-bs-spacer-3);
+        --dropdown-item-padding-x: var(--BottomSheet-Entry-paddingX);
+        --dropdown-header-padding-y: var(--dropdown-item-padding-y);
+        --dropdown-header-padding-x: var(--dropdown-item-padding-x);
+
+        font-size: var(--o-bs-h5-font-size);
+        font-weight: var(--o-font-weight-medium);
+        text-align: start !important;
+        white-space: normal;
+    }
+
+    .dropdown-item .o_stat_value {
+        display: flex;
+    }
+
+    .o_bottom_sheet_body:not(.o_custom_bottom_sheet) {
+        /* Leave space for the active checkmark icon */
+        &:has(.dropdown-item.active, .dropdown-item.selected) .dropdown-item {
+            padding-right: calc(var(--o-bs-spacer) * 2.5);
+        }
+    }
+
+    .o_accordion_toggle {
+        &::after {
+            /* Reset original style */
+            border: unset;
+            transform: unset;
+
+            position: absolute;
+            top: var(--dropdown-item-padding-y);
+            left: auto;
+            bottom: auto;
+            right: var(--o-bs-list-group-item-padding-x);
+            padding-block: var(--o-bs-spacer-2);
+            text-rendering: auto;
+            font: normal normal normal 14px/1 'Material Symbols Outlined';
+            content: "arrow_drop_down";
+        }
+        &.open::after {
+            content: "arrow_drop_up";
+        }
+    }
+
+    .o_kanban_card_manage_settings.row .o_colorlist {
+        --ColorListField-columns: 6;
+    }
+    .row.o_kanban_card_manage_settings:last-child {
+        &:has(:not(.o_field_boolean_favorite)) {
+            @media screen and (max-width: 767.98px), print and (max-width: 187.98mm) {
+                flex-direction: column-reverse;
+            }
+
+            .o_field_kanban_color_picker {
+                padding: var(--o-bs-spacer-3);
+            }
+        }
+
+        > div[class*="col-"] {
+            width: 100%;
+            padding: 0;
+
+            a {
+                margin: 0;
+                padding: var(--o-bs-spacer-3) var(--BottomSheet-Entry-paddingX);
+                font-size: var(--o-bs-h5-font-size);
+                font-weight: var(--o-font-weight-medium);
+            }
+        }
+    }
+}

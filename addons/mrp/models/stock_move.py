@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from odoo import _, api, Command, fields, models
-from odoo.tools import OrderedSet, float_is_zero
+from odoo.tools import OrderedSet
 from odoo.exceptions import ValidationError
 
 
@@ -42,7 +42,7 @@ class StockMove(models.Model):
         'mrp.routing.workcenter', related='raw_material_production_id.bom_id.operation_ids')
     operation_id = fields.Many2one(
         'mrp.routing.workcenter', 'Operation To Consume', check_company=True,
-        domain="[('id', 'in', allowed_operation_ids)]")
+        ui_domain="[('id', 'in', allowed_operation_ids)]")
     workorder_id = fields.Many2one(
         'mrp.workorder', 'Work Order To Consume', copy=False, check_company=True, index='btree_not_null')
     # Quantities to process, in normalized UoMs
@@ -72,11 +72,20 @@ class StockMove(models.Model):
             if move.production_id:
                 move.packaging_uom_id = move.production_id.uom_id
 
-    @api.depends('raw_material_production_id.location_src_id', 'production_id.location_src_id')
+    @api.depends('raw_material_production_id.location_src_id', 'production_id.location_src_id', 'product_id')
     def _compute_location_id(self):
         ids_to_super = set()
         for move in self:
-            if move.production_id:
+            if move.is_scrap:
+                production = move.production_id
+                if production and move.product_id and not move.id:
+                    if move.product_id in production.move_finished_ids.product_id:
+                        move.location_id = production.location_dest_id
+                    else:
+                        move.location_id = production.location_src_id
+                elif move.id or not move.location_id:
+                    ids_to_super.add(move.id)
+            elif move.production_id:
                 move.location_id = move.product_id.with_company(move.company_id).property_stock_production.id
             elif move.raw_material_production_id:
                 move.location_id = move.raw_material_production_id.location_src_id
@@ -211,10 +220,25 @@ class StockMove(models.Model):
 
     @api.onchange('quantity')
     def _onchange_quantity(self):
-        if self.raw_material_production_id and self.uom_id and \
-            not self.env.context.get('skip_mark_picked') \
-            and self.uom_id.compare(self.product_uom_qty, self.quantity) != 0:
+        if (self.raw_material_production_id and self.uom_id
+            and not self.env.context.get('skip_mark_picked')
+            and (self.uom_id.compare(self.product_uom_qty, self.quantity)
+                 or self.uom_id.compare(self._origin.quantity, self.quantity))):
             self.picked = True
+        return self._onchange_quantity_warning()
+
+    @api.onchange('uom_id')
+    def _onchange_quantity_warning(self):
+        warning = super()._onchange_quantity_warning()
+        if self.raw_material_production_id and warning:
+            return {
+                'warning': {
+                    'title': self.env._("Fractional quantity"),
+                    'message': self.env._("Products tracked by serial numbers cannot be consumed in fractional amounts."
+                                          " The quantity has been rounded up."),
+                }
+            }
+        return warning
 
     @api.constrains('quantity', 'raw_material_production_id')
     def _check_negative_quantity(self):
@@ -254,6 +278,7 @@ class StockMove(models.Model):
                     values['location_dest_id'] = mo.production_location_id.id
                     if not values.get('location_id'):
                         values['location_id'] = mo.location_src_id.id
+                    values['warehouse_id'] = self.env['stock.location'].browse(values['location_id']).warehouse_id.id
                     if mo.state in ('progress', 'to_close', 'done') and mo.qty_producing > 0:
                         values['picked'] = True
                     if mo.state == 'done':
@@ -279,7 +304,7 @@ class StockMove(models.Model):
     def write(self, vals):
         moves_to_update = False
         if self.env.context.get('force_move_picked') and 'quantity' in vals:
-            moves_to_update = self.filtered(lambda move: move.product_uom_qty != vals['quantity'])
+            moves_to_update = self.filtered(lambda move: move.uom_id.compare(move.quantity, vals['quantity']))
         if 'product_uom_qty' in vals and 'move_line_ids' in vals:
             # first update lines then product_uom_qty as the later will unreserve
             # so possibly unlink lines
@@ -294,6 +319,11 @@ class StockMove(models.Model):
             # context no_procurement means we don't want the qty update to modify stock i.e create new pickings
             # ex. when spliting MO to backorders we don't want to move qty from pre prod to stock in 2/3 step config
             self.filtered(lambda m: m.raw_material_production_id.state in ('confirmed', 'progress', 'to_close'))._run_procurement(old_demand)
+        if vals.get('date_deadline'):
+            for production in self.production_id:
+                deadline = min(production.move_finished_ids.filtered('date_deadline').mapped('date_deadline'), default=False)
+                if deadline and production.date_deadline != deadline:
+                    production.date_deadline = deadline
         return res
 
     def _run_procurement(self, old_qties=False):
@@ -380,6 +410,14 @@ class StockMove(models.Model):
         moves = (self - moves_to_explode) | exploded_moves
         return super(StockMove, moves)._action_done(cancel_backorder)
 
+    def _action_scrap(self):
+        self.ensure_one()
+        production = self.production_id
+        if production and production.state not in ('done', 'cancel') and self.product_id in production.move_finished_ids.product_id:
+            self.write(self._prepare_scrap_move_vals())
+            return self
+        return super()._action_scrap()
+
     def _should_bypass_reservation(self, forced_location=False):
         return super()._should_bypass_reservation(forced_location) or self.product_id.with_company(self.company_id).is_kits
 
@@ -452,6 +490,10 @@ class StockMove(models.Model):
                 mo_to_cancel.action_cancel()
         return res
 
+    def _action_reset_to_progress(self):
+        super()._action_reset_to_progress()
+        self.filtered(lambda m: m.raw_material_production_id).picked = True
+
     def _log_cancel_activity(self):
         super()._log_cancel_activity()
         if not self:
@@ -485,9 +527,12 @@ class StockMove(models.Model):
 
     def _prepare_procurement_origin(self):
         self.ensure_one()
-        if self.raw_material_production_id and self.raw_material_production_id.orderpoint_id:
+        if self.raw_material_production_id and self._should_use_production_origin():
             return self.origin
         return super()._prepare_procurement_origin()
+
+    def _should_use_production_origin(self):
+        return True
 
     def _prepare_phantom_move_values(self, bom_line, product_qty, quantity_done):
         return {
@@ -525,6 +570,12 @@ class StockMove(models.Model):
 
     def _is_consuming(self):
         return super()._is_consuming() or self.picking_type_id.code == 'mrp_operation'
+
+    def _get_quantity_to_assign(self):
+        res = super()._get_quantity_to_assign()
+        if self.raw_material_production_id and self.raw_material_production_id.qty_producing:
+            return self.uom_id._compute_quantity(self.should_consume_qty, self.product_id.uom_id)
+        return res
 
     def _get_backorder_move_vals(self):
         self.ensure_one()
@@ -596,7 +647,7 @@ class StockMove(models.Model):
         """
         qty_ratios = []
         kit_qty = kit_qty / kit_bom.product_qty
-        boms, bom_sub_lines = kit_bom.explode(product_id, kit_qty)
+        _boms, bom_sub_lines = kit_bom.explode(product_id, kit_qty, never_attribute_values=self.never_product_template_attribute_value_ids)
 
         def get_qty(move):
             if move.picked:
@@ -686,6 +737,12 @@ class StockMove(models.Model):
                         for move in self):
             res = 'assigned'
         return res
+
+    def check_available_qty(self):
+        production = self.production_id
+        if production and production.state not in ('done', 'cancel') and self.product_id in production.move_finished_ids.product_id:
+            return True
+        return super().check_available_qty()
 
     def _action_replenish(self, values=False):
         self.ensure_one()

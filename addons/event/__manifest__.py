@@ -57,13 +57,16 @@ Key Features
     'assets': {
         'web.assets_backend': [
             'event/static/src/client_action/**/*',
-            'event/static/src/scss/event.scss',
+            'event/static/src/scss/event.css',
             'event/static/src/event_state_selection_field/*',
             'event/static/src/icon_selection_field/icon_selection_field.js',
             'event/static/src/icon_selection_field/icon_selection_field.xml',
             'event/static/src/template_reference_field/*',
             'event/static/src/js/tours/**/*',
             'event/static/src/views/**/*',
+        ],
+        'web.assets_web_dark': [
+            'event/static/src/scss/*.dark.css',
         ],
         'web.assets_frontend': [
             'event/static/src/js/tours/**/*',
@@ -74,7 +77,7 @@ Key Features
             '/event/static/src/scss/event_full_page_ticket_responsive_html_report.scss',
         ],
         'web.report_assets_pdf': [
-            '/event/static/src/scss/event_full_page_ticket_report_pdf.scss',
+            '/event/static/src/scss/event_full_page_ticket_report_pdf.css',
         ],
     },
     'author': 'Odoo S.A.',

@@ -1,4 +1,5 @@
 import { AssetsLoadingError, getBundle } from "@web/core/assets";
+import { normalize } from "@web/core/l10n/utils";
 import { memoize } from "@web/core/utils/functions";
 
 export function assignDefined(obj, data, keys = Object.keys(data)) {
@@ -21,14 +22,6 @@ export function assignGetter(obj, data) {
         ])
     );
     Object.defineProperties(obj, properties);
-}
-
-export function assignIn(obj, data, keys = Object.keys(data)) {
-    for (const key of keys) {
-        if (key in data) {
-            obj[key] = data[key];
-        }
-    }
     return obj;
 }
 
@@ -90,7 +83,7 @@ export function closeStream(stream) {
  *  greater than date2, and 0 if they are equal.
  */
 export function compareDatetime(date1, date2) {
-    if (date1?.ts === date2?.ts) {
+    if (date1?.valueOf() === date2?.valueOf()) {
         return 0;
     }
     if (!date1) {
@@ -99,7 +92,21 @@ export function compareDatetime(date1, date2) {
     if (!date2) {
         return 1;
     }
-    return date1.ts - date2.ts;
+    // an invalid date has no millis, and a NaN comparator makes the sort unstable
+    return date1.valueOf() - date2.valueOf() || 0;
+}
+
+/**
+ * Sorts the names starting with the term first.
+ *
+ * @param {string} name1
+ * @param {string} name2
+ * @param {string} cleanedTerm
+ */
+export function compareStartsWithTerm(name1, name2, cleanedTerm) {
+    const startsWith1 = normalize(name1).startsWith(cleanedTerm);
+    const startsWith2 = normalize(name2).startsWith(cleanedTerm);
+    return startsWith1 === startsWith2 ? 0 : startsWith1 ? -1 : 1;
 }
 
 /**
@@ -304,3 +311,9 @@ export const extractAccentColor = memoize((src, brightnessThreshold = 0.45) => {
         img.src = src;
     });
 });
+
+export function hasRtcSupport() {
+    return Boolean(
+        navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaStream
+    );
+}

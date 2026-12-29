@@ -1,7 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import timedelta
-
 from odoo import fields, models, api
 
 
@@ -13,7 +11,7 @@ class StockPickingBatch(models.Model):
         'fleet.vehicle.model.category', string="Vehicle Category",
         compute='_compute_vehicle_category_id', store=True, readonly=False, index='btree_not_null')
     allowed_dock_ids = fields.Many2many(related='picking_type_id.dock_ids', string="Allowed Docks")
-    dock_id = fields.Many2one('stock.location', string="Dock", domain="[('id', 'child_of', allowed_dock_ids)]",
+    dock_id = fields.Many2one('stock.location', string="Dock", ui_domain="[('id', 'child_of', allowed_dock_ids)]",
         compute='_compute_dock_id', store=True, readonly=False)
     vehicle_weight_capacity = fields.Float(string="Vehcilce Payload Capacity",
                               related='vehicle_category_id.weight_capacity')
@@ -27,16 +25,9 @@ class StockPickingBatch(models.Model):
         string="Weight %", compute='_compute_capacity_percentage')
     used_volume_percentage = fields.Float(
         string="Volume %", compute='_compute_capacity_percentage')
-    end_date = fields.Datetime('End Date', compute='_compute_end_date', store=True)
     has_dispatch_management = fields.Boolean(string="Dispatch Management", related='picking_type_id.dispatch_management')
 
     # Compute
-    @api.depends('scheduled_date')
-    def _compute_end_date(self):
-        for batch in self:
-            if not batch.end_date or (batch.scheduled_date and batch.end_date < batch.scheduled_date):
-                batch.end_date = batch.scheduled_date + timedelta(hours=1) if batch.scheduled_date else False
-
     @api.depends('vehicle_id')
     def _compute_vehicle_category_id(self):
         for rec in self:

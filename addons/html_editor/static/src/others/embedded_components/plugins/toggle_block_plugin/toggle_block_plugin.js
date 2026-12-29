@@ -1,6 +1,5 @@
 import { getEmbeddedProps } from "@html_editor/others/embedded_component_utils";
 import { Plugin } from "@html_editor/plugin";
-import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
 import { baseContainerGlobalSelector } from "@html_editor/utils/base_container";
 import { closestBlock } from "@html_editor/utils/blocks";
 import { isEmptyBlock, isParagraphRelatedElement, isTextNode } from "@html_editor/utils/dom_info";
@@ -36,22 +35,11 @@ export class ToggleBlockPlugin extends Plugin {
     ];
     /** @type {import("plugins").EditorResources} */
     resources = {
-        hints: [
-            withSequence(20, {
-                selector: `${toggleSelector} ${titleSelector} > *`,
-                text: _t("Toggle title"),
-            }),
-            withSequence(10, {
-                selector: `${toggleSelector} ${contentSelector}:not(:focus) > ${baseContainerGlobalSelector}:only-child`,
-                text: _t("Add something inside this toggle"),
-            }),
-        ],
         hint_targets_providers: (selectionData, editable) => [
             ...editable.querySelectorAll(
                 `${toggleSelector} ${contentSelector} > ${baseContainerGlobalSelector}:only-child`
             ),
         ],
-        move_node_blacklist_selectors: `${toggleSelector} ${titleSelector} *`,
         powerbox_items: [
             {
                 commandId: "insertToggleBlock",
@@ -66,7 +54,7 @@ export class ToggleBlockPlugin extends Plugin {
                 description: _t("Hide Text under foldable toggles"),
                 icon: "chevron_forward",
                 isAvailable: (selection) =>
-                    isHtmlContentSupported(selection) &&
+                    this.dependencies.dom.supportsHtmlContent(selection) &&
                     !closestElement(selection.anchorNode, `${toggleSelector} ${titleSelector}`),
                 run: () => {
                     this.insertToggleBlock();
@@ -86,9 +74,23 @@ export class ToggleBlockPlugin extends Plugin {
         split_element_block_overrides: withSequence(1, this.handleSplitElementBlock.bind(this)),
         tab_overrides: this.handleTab.bind(this),
 
-        should_show_power_buttons_predicates: this.showPowerButtons.bind(this),
+        properties: [
+            {
+                predicate: (node) => closestElement(node, `${toggleSelector} ${titleSelector}`),
+                powerButtons: false,
+            },
+            { predicate: `${toggleSelector} ${titleSelector} *`, movable: false },
+            withSequence(20, {
+                predicate: `${toggleSelector} ${titleSelector} > *`,
+                hint: _t("Toggle title"),
+            }),
+            withSequence(10, {
+                predicate: `${toggleSelector} ${contentSelector}:not(:focus) > ${baseContainerGlobalSelector}:only-child`,
+                hint: _t("Add something inside this toggle"),
+            }),
+        ],
 
-        before_insert_processors: this.handleInsert.bind(this),
+        fragment_to_insert_processors: this.processFragmentToInsert.bind(this),
     };
 
     setup() {
@@ -406,10 +408,10 @@ export class ToggleBlockPlugin extends Plugin {
      * Generate new toggleBlockIds for every inserted toggle, to avoid duplicating
      * copies.
      */
-    handleInsert(insertContainer) {
-        const insertedToggles = insertContainer.querySelectorAll(toggleSelector);
+    processFragmentToInsert(fragment) {
+        const insertedToggles = fragment.querySelectorAll(toggleSelector);
         this.generateUniqueIds(insertedToggles);
-        return insertContainer;
+        return fragment;
     }
 
     /**
@@ -452,7 +454,7 @@ export class ToggleBlockPlugin extends Plugin {
      *      2. Cursor is at the start of the toggle title (create new toggle before)
      *      3. Cursor elsewhere in the toggle title (create new toggle after)
      * @param {Object} param @see SplitPlugin.splitElementBlock
-     * @returns true if indeed handled by the method
+     * @returns true or a split result if indeed handled by the method
      */
     handleSplitElementBlock({ targetNode, targetOffset, blockToSplit }) {
         const { toggle, title, content } = this.getClosestToggleTitleInfo(targetNode);
@@ -473,11 +475,12 @@ export class ToggleBlockPlugin extends Plugin {
                 return true;
             }
             const insertBefore = targetOffset === 0 && blockToSplit.parentElement === title;
-            const [beforeSplit, afterSplit] = this.dependencies.split.splitElementBlock({
+            const splitResult = this.dependencies.split.splitElementBlock({
                 targetNode,
                 targetOffset,
                 blockToSplit,
             });
+            const { before: beforeSplit, after: afterSplit } = splitResult;
             if (beforeSplit && afterSplit) {
                 if (content.parentElement.matches(".d-none") || insertBefore) {
                     const newToggle = this.renderToggleBlock();
@@ -504,7 +507,7 @@ export class ToggleBlockPlugin extends Plugin {
                 }
                 this.dependencies.selection.setCursorStart(afterSplit);
             }
-            return true;
+            return splitResult;
         }
     }
 
@@ -614,11 +617,5 @@ export class ToggleBlockPlugin extends Plugin {
                 initialText,
             })
         );
-    }
-
-    showPowerButtons(selection) {
-        if (selection.isCollapsed) {
-            return !closestElement(selection.anchorNode, `${toggleSelector} ${titleSelector}`);
-        }
     }
 }

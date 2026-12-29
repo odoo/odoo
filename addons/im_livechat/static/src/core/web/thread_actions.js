@@ -2,43 +2,38 @@ import { registerThreadAction } from "@mail/core/common/thread_actions";
 
 import { _t } from "@web/core/l10n/translation";
 import { LivechatChannelInfoList } from "@im_livechat/core/web/livechat_channel_info_list";
+import { LivechatStatusSelection } from "@im_livechat/core/web/livechat_status_selection";
 import { patch } from "@web/core/utils/patch";
-import { joinChannelAction } from "@mail/discuss/core/web/thread_actions";
+import { joinChannelAction } from "@mail/discuss/core/public_web/thread_actions";
 
 registerThreadAction("livechat-info", {
-    actionPanelComponent: LivechatChannelInfoList,
-    actionPanelComponentProps: ({ thread }) => ({ thread }),
-    actionPanelOuterClass: "o-livechat-ChannelInfoList bg-inherit",
-    condition: ({ channel, owner, store }) =>
+    condition: ({ ancestors, channel, store }) =>
         channel?.channel_type === "livechat" &&
         store.self_user?.share === false &&
-        !owner.isDiscussSidebarChannelActions,
+        !ancestors.inMessagingMenu,
     icon: "info",
     name: _t("Information"),
-    actionPanelOpen: ({ store }) => {
-        store.discuss.isLivechatInfoPanelOpenByDefault = true;
+    panel: {
+        component: LivechatChannelInfoList,
+        onClose: ({ action, store }) => {
+            if (action.condition) {
+                store.discuss.isLivechatInfoPanelOpenByDefault = false;
+            }
+        },
+        onOpen: ({ store }) => {
+            store.discuss.isLivechatInfoPanelOpenByDefault = true;
+        },
+        props: ({ thread }) => ({ thread }),
     },
-    actionPanelClose: ({ action, store }) => {
-        if (action.condition) {
-            store.discuss.isLivechatInfoPanelOpenByDefault = false;
-        }
-    },
-    sequence: 10,
-    sequenceGroup: 7,
+    sequence: ({ ancestors }) => (ancestors.inDiscussContent ? 40 : 10),
+    sequenceGroup: ({ ancestors }) => (ancestors.inDiscussContent ? 10 : 7),
 });
 registerThreadAction("livechat-status", {
-    actionPanelComponent: LivechatChannelInfoList,
-    actionPanelComponentProps: ({ thread }) => ({ thread }),
-    actionPanelOuterClass: "o-livechat-ChannelInfoList bg-inherit",
-    condition: ({ channel, store, owner }) =>
+    condition: ({ ancestors, channel, store }) =>
         channel?.channel_type === "livechat" &&
         store.has_access_livechat &&
         !channel.livechat_end_dt &&
-        !owner.isDiscussContent,
-    dropdownMenuClass: "p-0",
-    dropdownTemplate: "im_livechat.LivechatStatusSelection",
-    dropdownTemplateParams: ({ thread }) => ({ livechatThread: thread }),
-    dropdownTrigger: true,
+        !ancestors.inDiscussContent,
     icon: ({ channel, store }) => {
         const btn = store.livechatStatusButtons.find(
             (btn) => btn.status === channel.livechat_status
@@ -53,8 +48,12 @@ registerThreadAction("livechat-status", {
     },
     name: ({ channel }) => channel.livechatStatusLabel,
     nameClass: "fst-italic small",
-    sequence: ({ owner }) => (owner.isDiscussSidebarChannelActions ? 10 : 5),
-    sequenceGroup: ({ owner }) => (owner.isDiscussSidebarChannelActions ? 5 : 7),
+    panel: {
+        component: LivechatStatusSelection,
+        props: ({ thread }) => ({ thread }),
+    },
+    sequence: ({ ancestors }) => (ancestors.inMessagingMenu ? 10 : 5),
+    sequenceGroup: ({ ancestors }) => (ancestors.inMessagingMenu ? 5 : 7),
 });
 
 patch(joinChannelAction, {
@@ -63,16 +62,15 @@ patch(joinChannelAction, {
     },
     async onSelected({ channel, store }) {
         if (channel.livechat_status === "need_help") {
-            const hasJoined = await store.env.services.orm.call(
+            const hasJoined = await store.orm.call(
                 "discuss.channel",
                 "livechat_join_channel_needing_help",
                 [[channel.id]]
             );
             if (!hasJoined && channel?.isDisplayed) {
-                store.env.services.notification.add(
-                    _t("Someone has already joined this conversation"),
-                    { type: "warning" }
-                );
+                store.notification.add(_t("Someone has already joined this conversation"), {
+                    type: "warning",
+                });
             }
         } else {
             super.onSelected(...arguments);

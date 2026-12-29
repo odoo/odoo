@@ -14,18 +14,21 @@ export class Loom extends AbstractThirdPartyVideo {
         muted: { default: false, type: BooleanInt, params: ["muted"] },
         hideControls: {
             default: false,
-            type: BooleanInt,
+            type: Boolean,
             params: ["hideEmbedTopBar"],
             linkedParams: ["hide_share", "hide_title", "hide_owner", "hide_speed"],
-            reversed: true,
         },
-        hideFullscreen: {
-            default: false,
-            type: BooleanInt,
-            params: ["fullscreen"],
-            reversed: true,
-        },
+        isVertical: { default: false, type: Boolean },
     };
+    /**
+     * @override
+     * @param {URL} url
+     */
+    static getCustomUrlOptions(url) {
+        // Loom hides the top bar whatever the value, e.g. the "hideEmbedTopBar=0"
+        // saved by older versions.
+        return { hideControls: url.searchParams.has("hideEmbedTopBar") };
+    }
     /**
      * Returns the embed url for a loom video.
      *
@@ -39,19 +42,32 @@ export class Loom extends AbstractThirdPartyVideo {
     }
 
     /**
-     * Example urls are used to test that the urlMatcher regular expression
-     * correctly identifies valid video urls and extracts the video ID.
-     * Every urls in this object should be parsable by the urlMatcher.
+     * Returns the oEmbed url of a loom video, used to fetch its title.
      *
-     * The `base` Url is also used in media dialog unit tests.
+     * @param {string} videoId
+     * @return {string} url
+     */
+    static getTitleApiUrl(videoId) {
+        const shareUrl = encodeURIComponent(`https://www.loom.com/share/${videoId}`);
+        return `https://www.loom.com/v1/oembed?url=${shareUrl}`;
+    }
+
+    /**
+     * Returns the thumbnail url for a loom video via the oEmbed API.
      *
-     * @see /addons/html_editor/static/tests/media/*.test.js
-     * */
-    static exampleUrls = {
-        base: "https://www.loom.com/share/e5b8c04bca094dd8a5507925ab887002",
-        embed: "https://www.loom.com/embed/e5b8c04bca094dd8a5507925ab887002",
-        Params: "loom.com/share/e5b8c04bca094dd8a5507925ab887002?autoplay=1&t=62",
-        embedParams:
-            "https://www.loom.com/embed/e5b8c04bca094dd8a5507925ab887002?autoplay=1&t=62s&hide_share=1&hideEmbedTopBar=0&hide_title=0&hide_owner=1&hide_speed=1&fullscreen=1",
-    };
+     * @param {string} videoId
+     * @return {Promise<string>} url
+     */
+    static async getThumbnailUrl(videoId) {
+        try {
+            const response = await fetch(this.getTitleApiUrl(videoId));
+            if (!response.ok) {
+                return "";
+            }
+            const data = await response.json();
+            return data.thumbnail_url || "";
+        } catch {
+            return "";
+        }
+    }
 }

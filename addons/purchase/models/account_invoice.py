@@ -231,7 +231,7 @@ class AccountMove(models.Model):
                 'partner_id': self.partner_id.id,
             },
             'domain': [
-                ('partner_id', 'in', (self.partner_id | self.partner_id.commercial_partner_id).ids),
+                ('partner_id.commercial_partner_id', '=', self.partner_id.commercial_partner_id.id),
                 ('company_id', 'in', self.env.companies.ids),
                 ('company_id', 'child_of', self.company_id.ids),
                 '|', '|', '|',
@@ -435,7 +435,10 @@ class AccountMove(models.Model):
                         # account.move.line model with the extra matching fields and extending the EDI extraction
                         # logic to fill these new fields.
                         purchase_line_candidates[purchase_line] = difflib.SequenceMatcher(
-                            None, invoice_line.name, purchase_line.name).ratio()
+                            None,
+                            invoice_line.label or "",
+                            purchase_line.label or "",
+                        ).ratio()
 
                 if len(purchase_line_candidates) > 0:
                     # We take the best match based on the name.
@@ -606,7 +609,8 @@ class AccountMove(models.Model):
 
         elif method == 'subset_match':
             # A subset of the referenced purchase order lines matches a subset of the invoice lines.
-            # We add the purchase order lines, but adjust the quantity to the quantities in the invoice.
+            # We add the purchase order lines, but adjust the quantity, taxes and discount to the
+            # values in the invoice.
             # The original invoice lines that correspond with a purchase order line are removed.
             self._set_purchase_orders(matched_po_lines.order_id, force_write=False)
 
@@ -615,8 +619,8 @@ class AccountMove(models.Model):
                     lambda l: l.purchase_line_id and l.purchase_line_id not in matched_po_lines)
                 invoice.invoice_line_ids = [Command.delete(line.id) for line in unmatched_lines]
 
-                # We remove the original matched invoice lines and apply their quantities and taxes to the matched
-                # purchase order lines.
+                # We remove the original matched invoice lines and apply their quantities, taxes and discounts
+                # to the matched purchase order lines.
                 inv_and_po_lines = list(map(lambda line: (
                         invoice.invoice_line_ids.filtered(
                             lambda l: l.purchase_line_id and l.purchase_line_id.id == line[0]),
@@ -626,13 +630,17 @@ class AccountMove(models.Model):
                     matched_inv_lines
                 ))
                 invoice.invoice_line_ids = [
-                    Command.update(po_line.id, {'quantity': inv_line.quantity, 'tax_ids': inv_line.tax_ids})
+                    Command.update(po_line.id, {
+                        'quantity': inv_line.quantity,
+                        'tax_ids': inv_line.tax_ids,
+                        'discount': inv_line.discount,
+                    })
                     for po_line, inv_line in inv_and_po_lines
                 ]
                 invoice.invoice_line_ids = [Command.delete(inv_line.id) for dummy, inv_line in inv_and_po_lines]
 
                 # If there are lines left not linked to a purchase order, we add a header
-                unmatched_lines = invoice.invoice_line_ids.filtered(lambda l: not l.purchase_line_id)
+                unmatched_lines = invoice.invoice_line_ids.filtered(lambda l: l.display_type == 'product' and not l.purchase_line_id)
                 if len(unmatched_lines) > 0:
                     invoice.invoice_line_ids = [Command.create({
                         'display_type': 'line_section',
@@ -640,8 +648,16 @@ class AccountMove(models.Model):
                         'sequence': -1,
                     })]
 
-        if not any(line.purchase_order_id for line in self.line_ids):
+        # Only clean the origin when it was guessed from the line descriptions: an explicit order reference is kept.
+        if self.env.context.get('invoice_origin_from_description') and not any(line.purchase_order_id for line in self.line_ids):
             self.invoice_origin = False
+
+    def _get_action_add_from_catalog_extra_context(self):
+        res = super()._get_action_add_from_catalog_extra_context()
+        if res.pop('search_default_seller_ids', None):
+            # Filter products with a pricelist or a confirmed purchase order
+            res['search_default_sold_by_vendor_id'] = self.partner_id.id
+        return res
 
 
 class AccountMoveLine(models.Model):

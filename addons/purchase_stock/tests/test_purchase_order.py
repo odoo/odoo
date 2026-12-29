@@ -1,7 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import re
 from datetime import datetime, timedelta
-from unittest import skip
 
 from odoo import Command, fields
 from odoo.tools import DEFAULT_SERVER_DATETIME_FORMAT
@@ -64,13 +63,7 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
         self.assertEqual(self.po.state, 'purchase', 'Purchase: PO state should be "Purchase"')
         self.assertEqual(self.po.invoice_status, 'to invoice', 'Purchase: PO invoice_status should be "Waiting Invoices"')
 
-        self.assertTrue(self.product_id_2.seller_ids.filtered(lambda r: r.partner_id == self.partner_a), 'Purchase: the partner should be in the list of the product suppliers')
-
-        seller = self.product_id_2._select_seller(partner_id=self.partner_a, quantity=2.0, date=self.po.date_planned, uom_id=self.product_id_2.uom_id)
-        price_unit = seller.price if seller else 0.0
-        if price_unit and seller and self.po.currency_id and seller.currency_id != self.po.currency_id:
-            price_unit = seller.currency_id._convert(price_unit, self.po.currency_id, self.po.company_id, self.po.date_order)
-        self.assertEqual(price_unit, 250.0, 'Purchase: the price of the product for the supplier should be 250.0.')
+        self.assertFalse(self.product_id_2.seller_ids.filtered(lambda r: r.partner_id == self.partner_a), 'Purchase: confirming the order should not add the partner to the product suppliers')
 
         self.assertEqual(self.po.incoming_picking_count, 1, 'Purchase: one picking should be created"')
         self.picking = self.po.picking_ids[0]
@@ -234,7 +227,7 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
         self.assertEqual(po.order_line[0].date_planned, tomorrow)
         activity = self.env['mail.activity'].search([
             ('summary', '=', 'Date Updated'),
-            ('res_model_id', '=', 'purchase.order'),
+            ('res_model', '=', 'purchase.order'),
             ('res_id', '=', po.id),
         ])
         self.assertTrue(activity)
@@ -264,11 +257,12 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
     def test_05_multi_company(self):
         company_a = self.env.user.company_id
         company_b = self.env['res.company'].create({
-            "name": "Test Company",
+            "name": "Test Company b",
             "currency_id": self.env['res.currency'].with_context(active_test=False).search([
                 ('id', '!=', company_a.currency_id.id),
             ], limit=1).id
         })
+        self.assertNotEqual(company_a.currency_id.name, company_b.currency_id.name)
         self.env.user.write({
             'company_id': company_b.id,
             'company_ids': [(4, company_b.id), (4, company_a.id)],
@@ -282,12 +276,12 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
     def test_06_on_time_rate(self):
         company_a = self.env.user.company_id
         company_b = self.env['res.company'].create({
-            "name": "Test Company",
+            "name": "Test Companyb",
             "currency_id": self.env['res.currency'].with_context(active_test=False).search([
                 ('id', '!=', company_a.currency_id.id),
             ], limit=1).id
         })
-
+        self.assertNotEqual(company_a.currency_id.name, company_b.currency_id.name)
         # Create a purchase order with 90% qty received for company A
         self.env.user.write({
             'company_id': company_a.id,
@@ -499,12 +493,12 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
         self.env['stock.rule'].run_scheduler()
 
         pol = self.env['purchase.order.line'].search([('product_id', '=', product.id)])
-        self.assertEqual(pol.name, "[C01] Name01")
+        self.assertEqual(pol.label, "[C01] Name01")
 
         with Form(pol.order_id) as po_form:
             with po_form.order_line.edit(0) as pol_form:
                 pol_form.product_qty = 25
-        self.assertEqual(pol.name, "[C02] Name02")
+        self.assertEqual(pol.label, "[C02] Name02")
 
     def test_duplicated_and_modified_picking(self):
         """ Test that the purchase order's received quantity is not modified by a duplicated picking
@@ -522,7 +516,10 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
         po.button_confirm()
         po.picking_ids.button_validate()
         self.assertEqual(po.order_line.qty_received, 10.0)
-        outgoing_picking_type = self.env['stock.picking.type'].search([('code', '=', 'outgoing')])
+        outgoing_picking_type = self.env['stock.picking.type'].search([
+            ('code', '=', 'outgoing'),
+            ('company_id', '=', self.env.company.id),
+        ])
         duplicated_picking = po.picking_ids.copy()
         duplicated_picking.picking_type_id = outgoing_picking_type[0]
         duplicated_picking.button_validate()
@@ -654,7 +651,6 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
         po.picking_ids.button_validate()
         self.assertEqual(po.order_line.qty_received, po.order_line.product_qty)
 
-    @skip('Temporary to fast merge new valuation')
     def test_receive_qty_invoiced_but_no_posted(self):
         """
         Create a purchase order, confirm it, invoice it, but don't post the invoice.
@@ -676,10 +672,9 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
         self.assertEqual(receipt01.state, 'done')
         self.assertEqual(po.order_line[0].qty_received, 5)
         self.assertEqual(po.order_line[0].price_unit, 500)
-        layers = self.env['stock.valuation.layer'].search([('product_id', '=', self.product_id_1.id)])
-        self.assertEqual(len(layers), 1)
-        self.assertEqual(layers.quantity, 5)
-        self.assertEqual(layers.value, 2500)
+        move = receipt01.move_ids.filtered(lambda m: m.product_id == self.product_id_1)
+        self.assertEqual(move.quantity, 5)
+        self.assertEqual(move.value, 2500)
 
     def test_stock_picking_type_for_deliveries_generated_from_po(self):
         """
@@ -891,7 +886,7 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
         """
         expected_note = """<div>
             Received quantity is less than the expected quantity for transfer
-            <a href="#" data-oe-model="stock.picking" data-oe-id="{receipt.id}">{receipt.name}</a> and no backorder is planned. Manual action may be needed.
+            <a href="/mail/view?model=stock.picking&amp;res_id={receipt.id}" data-oe-model="stock.picking" data-oe-id="{receipt.id}">{receipt.name}</a> and no backorder is planned. Manual action may be needed.
             <div class="mt16">
                 <ul>
                     <li>
@@ -944,7 +939,7 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
         Form.from_action(self.env, receipt.button_validate()).save().process_cancel_backorder()
         # A note is created: it mentions 2 incomplete lines and ignores the complete one
         activity = self.env['mail.activity'].search([
-            ('res_model_id', '=', 'purchase.order'), ('res_id', '=', po.id),
+            ('res_model', '=', 'purchase.order'), ('res_id', '=', po.id),
         ])
         self.assertEqual(activity.summary, 'Missing products in receipt')
         # The PO user should be assigned to the note
@@ -976,7 +971,7 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
         first_step.button_validate()
         # There should be no note
         activity = self.env['mail.activity'].search([
-            ('res_model_id', '=', 'purchase.order'), ('res_id', '=', multi_step_po.id),
+            ('res_model', '=', 'purchase.order'), ('res_id', '=', multi_step_po.id),
         ])
         self.assertFalse(activity)
         # Update quantities in the second transfer
@@ -988,7 +983,7 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
         Form.from_action(self.env, second_step.button_validate()).save().process_cancel_backorder()
         # There should still be no note, since the first transfer was validated with full quantities
         activity = self.env['mail.activity'].search([
-            ('res_model_id', '=', 'purchase.order'), ('res_id', '=', multi_step_po.id),
+            ('res_model', '=', 'purchase.order'), ('res_id', '=', multi_step_po.id),
         ])
         self.assertFalse(activity)
 
@@ -1059,6 +1054,7 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
         })
 
         self.product_a.is_storable = True
+        self.product_a.categ_id.property_valuation = 'real_time'
         self.product_a.categ_id.property_cost_method = 'standard'
         self.product_a.categ_id.property_price_difference_account_id = self.company_data['default_account_revenue'].id
 
@@ -1124,3 +1120,51 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
         Form.from_action(self.env, picking.button_validate()).save().process()
         picking.backorder_ids.action_cancel()
         self.assertNotIn(po, self.env['purchase.order'].search([('is_late', '=', True)]))
+
+    def test_po_expected_arrival(self):
+        """ Test that a PO generated from a Reordering Rule calculates the Expected Arrival from the correct vendor"""
+        self.env.company.days_to_purchase = 0.0
+        buy_route = self.env.ref('purchase_stock.route_warehouse0_buy')
+        buy_route.product_selectable = True
+        product = self.env['product.product'].create({
+            'name': 'Test Product',
+            'type': 'consu',
+            'route_ids': [Command.link(self.env.ref('purchase_stock.route_warehouse0_buy').id)],
+        })
+        vendor_1 = self.env['res.partner'].create({'name': 'Slow Vendor'})
+        vendor_2 = self.env['res.partner'].create({'name': 'Fast Vendor'})
+        self.env['product.supplierinfo'].create({
+            'partner_id': vendor_1.id,
+            'product_tmpl_id': product.product_tmpl_id.id,
+            'min_qty': 1000.0,
+            'delay': 365.0,
+            'sequence': 1,
+        })
+        self.env['product.supplierinfo'].create({
+            'partner_id': vendor_2.id,
+            'product_tmpl_id': product.product_tmpl_id.id,
+            'min_qty': 1.0,
+            'delay': 1,
+            'sequence': 2,
+        })
+        wh = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
+        op = self.env['stock.warehouse.orderpoint'].create({
+            'name': 'Test Rulel',
+            'product_id': product.id,
+            'product_min_qty': 50.0,
+            'product_max_qty': 200.0,
+            'location_id': wh.lot_stock_id.id,
+        })
+        op.action_replenish()
+        po = self.env['purchase.order'].search([
+            ('partner_id', '=', vendor_2.id),
+            ('order_line.product_id', '=', product.id)
+        ], limit=1)
+        self.assertTrue(po, "A Purchase Order should have been created for Vendor 2.")
+        po_line = po.order_line.filtered(lambda l: l.product_id == product)
+        expected_date = po.date_order + timedelta(days=1)
+        self.assertEqual(
+            po_line.date_planned,
+            expected_date,
+            "The PO line's expected arrival date should be calculated using the delay of the selected vendor (1 days), not the slower vendor (1 year)."
+        )

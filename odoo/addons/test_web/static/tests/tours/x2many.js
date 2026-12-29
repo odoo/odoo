@@ -1,5 +1,5 @@
     import { stepUtils } from "@web_tour/tour_utils";
-    import { registry } from "@web/core/registry";
+import { registry } from "@web/core/registry";
     var inc;
 
     registry.category("web_tour.tours").add('widget_x2many', {
@@ -29,7 +29,7 @@
         run: "edit test",
     }, {
         content: "click on 'Create and Edit...'",
-        trigger: '.o_field_widget[name=moderator] .o-autocomplete--dropdown-menu .o_m2o_dropdown_option_create_edit a',
+        trigger: '.o-autocomplete--dropdown-menu .o_m2o_dropdown_option_create_edit a',
         run: "click",
     },
     {
@@ -270,7 +270,7 @@
         run: "edit Marc",
     }, {
         content: "select another user",
-        trigger: '.o_field_widget[name="author"] .o-autocomplete--dropdown-menu li:contains(Marc Demo)',
+        trigger: '.o-autocomplete--dropdown-menu li:contains(Marc Demo)',
         run: "click",
     }, {
         content: "test one2many's line onchange after many2one",
@@ -342,7 +342,7 @@
         run: "edit Marc",
     }, {
         content: "select demo user",
-        trigger: '.o_field_widget[name="author"] .o-autocomplete--dropdown-menu li:contains(Marc Demo)',
+        trigger: '.o-autocomplete--dropdown-menu li:contains(Marc Demo)',
         run: "click",
     }, {
         content: "test one2many's line onchange after many2one",
@@ -379,11 +379,11 @@
 
     {
         content: "switch to the second form view to test one2many with editable list (toggle menu dropdown)",
-        trigger: 'button[data-menu-xmlid="test_orm.menu_main"], li.o_extra_menu_items a i[data-icon="add"]',
+        trigger: 'button[data-menu-xmlid="test_base.menu_main"], li.o_extra_menu_items a i[data-icon="add"]',
         run: "click",
     }, {
         content: "switch to the second form view to test one2many with editable list (open submenu)",
-        trigger: '.dropdown-item[data-menu-xmlid="test_orm.menu_discussions_2"]',
+        trigger: '.dropdown-item[data-menu-xmlid="test_base.menu_discussions_2"]',
         run: "click",
     },
     {
@@ -411,7 +411,7 @@
     },
     {
         content: "click on a field of the editable list to edit content",
-        trigger: '.o_field_widget[name=messages] .o_data_row:eq(1) td',
+        trigger: '.o_field_widget[name=messages] .o_data_row:eq(1) td:eq(1)',
         run: "click",
     }, {
         content: "change text value",
@@ -430,7 +430,7 @@
         run: "edit Marc",
     }, {
         content: "select an other user",
-        trigger: '.o_field_widget[name="author"] .o-autocomplete--dropdown-menu li:contains(Marc Demo)',
+        trigger: '.o-autocomplete--dropdown-menu li:contains(Marc Demo)',
         run: "click",
     }, {
         content: "test one2many's line onchange after many2one",
@@ -452,7 +452,7 @@
         run: "edit Test",
     }, {
         content: "add a tag",
-        trigger: '.o_field_widget[name="categories"] .o-autocomplete--dropdown-menu li a:first',
+        trigger: '.o-autocomplete--dropdown-menu li a:first',
         run: "click",
     }, { // remove record
         content: "delete the last item in the editable list",
@@ -513,11 +513,11 @@
     },
     {
         content: "switch to the third form view to test onchange changing one2many (toggle menu dropdown)",
-        trigger: 'button[data-menu-xmlid="test_orm.menu_main"], li.o_extra_menu_items a i[data-icon="add"]',
+        trigger: 'button[data-menu-xmlid="test_base.menu_main"], li.o_extra_menu_items a i[data-icon="add"]',
         run: "click",
     }, {
         content: "switch to the thied form view to test onchange changing one2many (open submenu)",
-        trigger: '.dropdown-item[data-menu-xmlid="test_orm.menu_discussions_3"]',
+        trigger: '.dropdown-item[data-menu-xmlid="test_base.menu_discussions_3"]',
         run: "click",
     }, {
         content: "wait web client",

@@ -1,0 +1,11 @@
+.o_sale_order_line_o2m {
+    .o_cp_buttons > button {
+        /* .o_cp_buttons is flex/row without align-items set, so it */
+        /* defaults to stretch: if one button's label wraps to two lines */
+        /* (e.g. "Add Section" once squeezed to 1/4 width), every button in */
+        /* the row grows to match it. Keep each button single-line so they */
+        /* all stay at their natural (equal) height. */
+        flex: 1 1 0;
+        white-space: nowrap;
+    }
+}

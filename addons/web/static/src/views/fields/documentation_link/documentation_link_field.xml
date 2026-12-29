@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="web.DocumentationLinkField">
+        <a
+            class="o_field_widget o_form_uri"
+            t-on-click.stop=""
+            t-on-auxclick.stop=""
+            t-att-href="this.formattedHref()"
+            t-out="this.value()"
+            target="_blank"
+        />
+    </t>
+
+</templates>

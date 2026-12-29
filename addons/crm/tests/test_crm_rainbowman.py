@@ -82,6 +82,9 @@ class TestCrmLeadRainbowmanMessages(TestCrmCommon):
         jan3_1pm = datetime(2025, 1, 3, 13, 0)
         jan4 = datetime(2025, 1, 4, 12, 0)
         jan12 = datetime(2025, 1, 12, 12, 0)
+        feb3_1pm = datetime(2025, 2, 3, 13, 0)
+        feb4_1pm = datetime(2025, 2, 4, 13, 0)
+        feb4_1_30pm = datetime(2025, 2, 4, 13, 30)
         march1 = datetime(2025, 3, 1, 12, 0)
 
         # setup main batch of leads
@@ -321,6 +324,32 @@ class TestCrmLeadRainbowmanMessages(TestCrmCommon):
                     lead_revenue.expected_revenue = expected_revenue
                     msg_revenue = self._set_won_get_rainbowman_message(lead_revenue, user)
                     self.assertEqual(msg_revenue, expected_message)
+
+        with self.mock_datetime_and_now(feb3_1pm):
+            self.flush_tracking()
+            all_leads.invalidate_recordset(['duration_tracking'])
+
+            # Create new lead going through an intermediate stage: no 'straight to the win' message
+            lead_first_to_last_detour = self.env['crm.lead'].create({
+                'name': 'lead',
+                'type': 'opportunity',
+                'stage_id': self.stage_team1_1.id,
+                'user_id': self.user_sales_manager.id,
+            })
+            self._update_create_date(lead_first_to_last_detour, jan1_12pm)
+            self.flush_tracking()
+
+        with self.mock_datetime_and_now(feb4_1pm):
+            lead_first_to_last_detour.stage_id = self.stage_team1_2
+            self.flush_tracking()
+
+        # 30 min in the intermediate stage
+        with self.mock_datetime_and_now(feb4_1_30pm):
+            all_leads.invalidate_recordset(['duration_tracking'])
+            self.assertFalse(
+                self._set_won_get_rainbowman_message(lead_first_to_last_detour, self.user_sales_manager),
+                'Lead spent 30 minutes in an intermediate stage',
+            )
 
         with self.mock_datetime_and_now(march1):
             lead_later_record = next(iter_leads_revenue)

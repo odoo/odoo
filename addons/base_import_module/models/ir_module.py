@@ -34,11 +34,11 @@ MAX_FILE_SIZE = 100 * 1024 * 1024  # in megabytes
 class IrModuleModule(models.Model):
     _inherit = "ir.module.module"
 
-    imported = fields.Boolean(string="Imported Module")
+    is_industry = fields.Boolean(string="Odoo Industry module")
     module_type = fields.Selection([
         ('official', 'Official Apps'),
         ('industries', 'Industries'),
-    ], default='official')
+    ], compute='_compute_module_type', search='_search_module_type')
     total_lines_of_code = fields.Integer(
         string="Extra lines of Code",
         store=False,  # info is retrieved from the appstore in web_read
@@ -46,14 +46,15 @@ class IrModuleModule(models.Model):
             " For exact pricing details, please contact your account manager or visit odoo.com/pricing.",
     )
 
-    @api.model
-    @api.ormcache(cache='stable')
-    def _get_imported_module_names(self):
-        return OrderedSet(self.sudo().search_fetch([('imported', '=', True), ('state', '=', 'installed')], ['name']).mapped('name'))
+    @api.depends('is_industry')
+    def _compute_module_type(self):
+        for module in self:
+            module.module_type = 'industries' if module.is_industry else 'official'
 
-    def _get_modules_to_load_domain(self):
-        # imported modules are not expected to be loaded as regular modules
-        return super()._get_modules_to_load_domain() + [('imported', '=', False)]
+    def _search_module_type(self, operator, value):
+        if operator != 'in':
+            return NotImplemented
+        return [('is_industry', 'in', [v == 'industries' for v in value if v])]
 
     @api.model
     def _load_module_terms(self, modules, langs, overwrite=False):
@@ -127,7 +128,7 @@ class IrModuleModule(models.Model):
             pass  # keep the default icon
         values['latest_version'] = terp.version
         if self.env.context.get('data_module'):
-            values['module_type'] = 'industries'
+            values['is_industry'] = True
         if with_demo:
             values['demo'] = True
 
@@ -324,7 +325,7 @@ class IrModuleModule(models.Model):
 
     @api.model
     def _import_zipfile(self, module_file, force=False, with_demo=False):
-        if not self.env.is_admin():
+        if not (self.env.su or self.env.user._is_admin()):
             raise AccessError(_("Only administrators can install data modules."))
         if not module_file:
             raise Exception(_("No file sent."))
@@ -386,6 +387,7 @@ class IrModuleModule(models.Model):
                         # call import module after rebinding to the new registry
                         env_sudo[self._name]._import_module(mod_name, path, force=force, with_demo=with_demo)
                     except Exception as e:
+                        self.env.transaction.invalidate_ormcache()  # _xmlid_lookup for test_import_zip_invalid_data
                         raise UserError(_(
                             "Error while importing module '%(module)s'.\n\n %(error_message)s \n\n",
                             module=mod_name, error_message=traceback.format_exc(),
@@ -397,12 +399,8 @@ class IrModuleModule(models.Model):
         # one. The rationale behind this is that an imported module *cannot* be
         # reinstalled anyway, as it requires the data files. Any attempt to
         # install it again will simply fail without trace.
-        # /!\ modules_to_delete must be calculated before calling super().module_uninstall(),
-        # because when uninstalling `base_import_module` the `imported` column will no longer be
-        # in the database but we'll still have an old registry that runs this code.
-        modules_to_delete = self.filtered('imported')
         res = super().module_uninstall()
-        if modules_to_delete:
+        if modules_to_delete := self.filtered('imported'):
             deleted_modules_names = modules_to_delete.mapped('name')
             _logger.info("deleting imported modules upon uninstallation: %s",
                          ", ".join(deleted_modules_names))
@@ -480,7 +478,7 @@ class IrModuleModule(models.Model):
                 continue
             mod['icon'] = f"{APPS_URL}{mod.get('icon')}"
             mod['state'] = 'uninstalled'
-            mod['module_type'] = module_type
+            mod['is_industry'] = True
             mod['website'] = f"{APPS_URL}/apps/modules/{major_version}/{module_name}/"
             appstore_ids[mod['name']] = mod['id']
             all_modules += self.env['ir.module.module'].new(mod)
@@ -526,44 +524,64 @@ class IrModuleModule(models.Model):
         except requests.exceptions.ConnectionError:
             return []
 
-    def button_upgrade(self):
-        res = super().button_upgrade()
-        # revert states for imported modules since they cannot be upgraded
-        self.search([('imported', '=', True), ('state', '=', 'to upgrade')]).state = 'installed'
-        return res
-
     def button_immediate_install_app(self):
-        if not self.env.is_admin():
-            raise AccessDenied()
         module_name = self.env.context.get('module_name')
+        zip_data, missing_dependencies_description = self._prepare_data_module_import(module_name)
+        import_module = self.env['base.import.module'].create({
+            'module_file': BinaryBytes(zip_data),
+            'state': 'init',
+            'modules_dependencies': missing_dependencies_description,
+        })
+        return {
+            'name': _("Install an Industry"),
+            'view_mode': 'form',
+            'target': 'new',
+            'res_id': import_module.id,
+            'res_model': 'base.import.module',
+            'type': 'ir.actions.act_window',
+            'context': {'data_module': True}
+        }
+
+    @api.model
+    def _download_data_module_zip(self, module_name):
+        """Download the zip of the given industry module from the Odoo appstore."""
         import requests  # noqa: PLC0415
         try:
             resp = requests.get(
                 f"{APPS_URL}/loempia/download/data_app/{module_name}/{major_version}",
-                timeout=5.0,
+                timeout=10.0,
             )
             resp.raise_for_status()
-            missing_dependencies_description, unavailable_modules = self._get_missing_dependencies(resp.content)
-            if unavailable_modules:
-                raise UserError(missing_dependencies_description)
-            import_module = self.env['base.import.module'].create({
-                'module_file': BinaryBytes(resp.content),
-                'state': 'init',
-                'modules_dependencies': missing_dependencies_description,
-            })
-            return {
-                'name': _("Install an Industry"),
-                'view_mode': 'form',
-                'target': 'new',
-                'res_id': import_module.id,
-                'res_model': 'base.import.module',
-                'type': 'ir.actions.act_window',
-                'context': {'data_module': True}
-            }
+            return resp.content
         except requests.exceptions.HTTPError:
             raise UserError(_('The module %s cannot be downloaded') % module_name)
         except requests.exceptions.ConnectionError:
             raise UserError(_('Connection to %(url)s failed, the module %(module)s cannot be downloaded.', url=APPS_URL, module=module_name))
+
+    @api.model
+    def _prepare_data_module_import(self, module_name):
+        """Download the given data (industry) module from the Odoo appstore and
+        check that its dependencies are available.
+
+        :return: the zip's content, and the description of its dependencies
+        """
+        if not (self.env.su or self.env.user._is_admin()):
+            raise AccessDenied()
+        zip_data = self._download_data_module_zip(module_name)
+        missing_dependencies_description, unavailable_modules = self._get_missing_dependencies(zip_data)
+        if unavailable_modules:
+            raise UserError(missing_dependencies_description)
+        return zip_data, missing_dependencies_description
+
+    @api.model
+    def _install_data_module(self, module_name):
+        """ Download and install the given data (industry) module from the Odoo
+        appstore directly, without going through the confirmation wizard. Used by
+        `res.config.settings` `x_industry_` fields, which install silently like
+        regular `module_` fields do.
+        """
+        zip_data, _description = self._prepare_data_module_import(module_name)
+        self.with_context(data_module=True)._import_zipfile(BytesIO(zip_data))
 
     @api.model
     def _get_missing_dependencies(self, zip_data):

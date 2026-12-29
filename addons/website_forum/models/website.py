@@ -16,7 +16,7 @@ class Website(models.Model):
 
     def get_suggested_controllers(self):
         suggested_controllers = super().get_suggested_controllers()
-        suggested_controllers.append((_('Forum'), self.env['ir.http']._url_for('/forum'), 'website_forum'))
+        suggested_controllers.append((_('Forum'), self.env['ir.http']._url_for('/forum')))
         return suggested_controllers
 
     def configurator_get_footer_links(self):
@@ -29,6 +29,12 @@ class Website(models.Model):
         forum_menu = self.env['website.menu'].search([('url', '=', '/forum'), ('website_id', '=', self.id)])
         forum_menu.unlink()
         super().configurator_set_menu_links(menu_company, module_data)
+
+    def _get_search_scopes(self):
+        return {
+            **super()._get_search_scopes(),
+            'forums': {'label': self.env._("Forums"), 'url': '/website/search/forums'},
+        }
 
     def _search_get_details(self, search_type, order, options):
         result = super()._search_get_details(search_type, order, options)

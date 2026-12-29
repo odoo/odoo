@@ -21,7 +21,7 @@
                             <td style="max-width: 9rem;">
                                 <a t-att-title="line.bank_label ? (line.ref ? line.bank_label + ' - ' + line.ref : line.bank_label) : (line.ref or '')"
                                    role="button"
-                                   class="open_account_move oe_form_field btn btn-link w-100 text-start"
+                                   class="open_account_move oe_form_field btn btn-link text-truncate w-100 text-start"
                                    t-on-click="() => this.openMove(line.move_id)"
                                    data-bs-toggle="tooltip"
                                    t-att-payment-id="this.account_payment_id"
@@ -58,7 +58,7 @@
                     </t>
                     <tr t-if="info.exchangeInfo?.line_ids and info.exchangeInfo.line_ids.length">
                         <td>
-                            <a role="button" tabindex="0" class="js_exchange_info oi" data-icon="info" style="margin-right:5px;" t-on-click.stop="() => this.onExchangeInfoClick(info.exchangeInfo.line_ids)"></a>
+                            <a aria-label="More information" role="button" tabindex="0" class="js_exchange_info oi" data-icon="info" style="margin-right:5px;" t-on-click.stop="() => this.onExchangeInfoClick(info.exchangeInfo.line_ids)"></a>
                         </td>
                         <td colspan="2">
                             <i class="o_field_widget text-start text-muted text-start">
@@ -89,11 +89,19 @@
                                 </t>
                             </td>
                         </tr>
-                        <tr>
+                        <tr t-if="!this.props.bank_label">
                             <td class="fw-bolder align-top">Memo:</td>
                             <td class="ps-1">
                                 <div class="o_memo_content o_line_clamp o_line_clamp_3" t-att-data-tooltip="this.props.ref" data-tooltip-position="left">
                                     <t t-out="this.props.ref"/>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr t-else="">
+                            <td class="fw-bolder align-top text-nowrap">Bank Label:</td>
+                            <td class="ps-1">
+                                <div class="o_memo_content o_line_clamp o_line_clamp_3" t-att-data-tooltip="this.props.bank_label" data-tooltip-position="left">
+                                    <t t-out="this.props.bank_label"/>
                                 </div>
                             </td>
                         </tr>
@@ -117,7 +125,7 @@
                     </table>
                 </div>
                 <button class="btn btn-sm btn-primary js_unreconcile_payment float-start" style="margin-top:5px; margin-bottom:5px;" t-on-click="() => this.props._onRemoveMoveReconcile(this.props.move_id, this.props.partial_id)">Unreconcile</button>
-                <button class="btn btn-sm btn-secondary js_open_payment float-end" style="margin-top:5px; margin-bottom:5px;" t-on-click="() => this.props._onOpenMove(this.props.move_id)">View</button>
+                <button class="btn btn-sm btn-secondary js_open_payment float-end" t-if="this.props.can_open_move" style="margin-top:5px; margin-bottom:5px;" t-on-click="() => this.props._onOpenMove(this.props.move_id)">View</button>
             </div>
         </div>
     </t>

@@ -9,19 +9,19 @@
                 <sheet>
                     <group>
                         <group name="vendor" string="Vendor">
-                            <field name="product_variant_count" invisible="1"/>
+                            <field name="product_variant_count" invisible="1"/> <!-- dependency of _compute_product_id -->
                             <field name="partner_id" context="{'res_partner_search_mode': 'supplier'}"/>
                             <field name="product_name"/>
                             <field name="product_code"/>
                             <label for="delay"/>
-                            <div>
+                            <div class="d-flex d-md-block justify-content-between align-items-baseline gap-1">
                                 <field name="delay" class="oe_inline"/> days
                             </div>
                         </group>
                         <group string="Pricelist">
                             <field name="product_tmpl_id" string="Product" invisible="context.get('visible_product_tmpl_id', True)"/>
                             <field name="product_id" groups="product.group_product_variant" options="{'no_create': True}"/>
-                            <field name="product_id" groups="!product.group_product_variant" invisible="1"/>
+                            <field name="product_id" groups="!product.group_product_variant" invisible="1"/> <!-- keeps product_id value loaded/saved when the group_product_variant field above is hidden -->
                             <label for="min_qty"/>
                             <div class="o_row">
                                 <field name="min_qty"/>
@@ -124,7 +124,15 @@
                 <field name="date_end" optional="hide"/>
                 <field name="company_id" readonly="1" groups="base.group_multi_company"/>
                 <field name="min_qty" optional="hide"/>
-                <field name="uom_id" groups="uom.group_uom" optional="show" options="{'no_quick_create': True, 'no_open': True}" context="{'product_id': product_id}" widget="many2one_uom"/>
+                <field name="uom_id" groups="uom.group_uom" optional="show"
+                    options="{
+                        'no_quick_create': True,
+                        'no_open': True,
+                        'product_field': 'product_tmpl_id',
+                        'quantity_field': 'min_qty',
+                    }"
+                    context="{'product_id': product_id}"
+                    widget="many2one_uom"/>
                 <field name="price" widget="monetary"/>
                 <field name="discount" optional="hide"/>
                 <field name="currency_id" groups="base.group_multi_currency" optional="hide"/>

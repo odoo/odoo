@@ -1,5 +1,15 @@
-import { onWillRender, render } from "@web/owl2/utils";
-import { Component, signal, t, onMounted, onPatched, useListener, useProps } from "@odoo/owl";
+import {
+    Component,
+    signal,
+    t,
+    useListener,
+    useProps,
+    computed,
+    untrack,
+    onMounted,
+    onPatched,
+    useEffect,
+} from "@odoo/owl";
 import { useCommand } from "@web/core/commands/command_hook";
 import { Domain } from "@web/core/domain";
 import { Dropdown } from "@web/core/dropdown/dropdown";
@@ -65,42 +75,35 @@ export class StatusBarField extends Component {
     afterRef = signal.ref();
     dropdownRef = signal.ref();
 
+    allItems = computed(() => this.getAllItems());
+    adjustedItems = signal(null);
+    sortedItems = computed(() => {
+        // Dependency allItems changed, reset outdated adjustedItems
+        this.adjustedItems.set(null);
+        return this.getSortedItems();
+    });
+
+    currentLabel = computed(
+        () => this.allItems().find((item) => item.isSelected)?.label || _t("More")
+    );
+
+    itemsKey = computed(() =>
+        this.allItems()
+            .map((i) => (i.isSelected ? `__selected__${i.value}` : i.value))
+            .join(",")
+    );
+    adjustKey = signal(0);
+
+    get items() {
+        const sortedItems = this.sortedItems();
+        return this.adjustedItems() ?? sortedItems;
+    }
+
     setup() {
         // Properties
-        this.items = {};
         this.uiService = useService("ui");
-
-        // Resize listeners
-        let status = "idle";
-        const adjust = () => {
-            status = "adjusting";
-            this.adjustVisibleItems();
-            render(this);
-        };
-
-        const adjustIfNeeded = () => {
-            if (status === "shouldAdjust") {
-                adjust();
-            }
-        };
-        onMounted(adjustIfNeeded);
-        onPatched(adjustIfNeeded);
-
-        let forceRecomputeItems = false;
-        onWillRender(() => {
-            if (status !== "adjusting" || forceRecomputeItems) {
-                Object.assign(this.items, this.getSortedItems());
-                status = "shouldAdjust";
-            } else {
-                status = "idle";
-            }
-            forceRecomputeItems = false;
-        });
-
         const throttledRenderAndAdapt = useThrottleForAnimation(() => {
-            if (this.rootRef()) {
-                adjust();
-            }
+            this.adjustKey.set(this.adjustKey() + 1);
         });
         useListener(window, "resize", throttledRenderAndAdapt);
 
@@ -126,10 +129,33 @@ export class StatusBarField extends Component {
                         }
                         throw error;
                     });
-                forceRecomputeItems = true;
                 return res;
             });
+            this.specialData.data = [];
         }
+
+        this.highlighter = useStatusBarAnimation(this.rootRef);
+
+        let itemsKey = this.itemsKey();
+        onPatched(() => {
+            const nextItemsKey = this.itemsKey();
+            if (nextItemsKey !== itemsKey) {
+                this.adjustKey.set(this.adjustKey() + 1);
+            }
+            itemsKey = nextItemsKey;
+        });
+
+        useEffect(() => {
+            void this.adjustKey();
+            const root = this.rootRef();
+            const dropdown = this.dropdownRef();
+            const before = this.beforeRef();
+            const after = this.afterRef();
+            if (root && dropdown && before && after) {
+                this.adjustedItems.set(untrack(() => this.adjustVisibleItems(this.sortedItems())));
+                untrack(() => this.highlighter.sync());
+            }
+        });
 
         // Command palette
         if (this.props.withCommand) {
@@ -141,7 +167,7 @@ export class StatusBarField extends Component {
                     providers: [
                         {
                             provide: () =>
-                                this.getAllItems().map((item) => ({
+                                this.allItems().map((item) => ({
                                     name: item.label,
                                     action: () => this.selectItem(item),
                                 })),
@@ -157,7 +183,7 @@ export class StatusBarField extends Component {
             useCommand(
                 _t("Move to next %s", this.field.string),
                 () => {
-                    const items = this.getAllItems();
+                    const items = this.allItems();
                     const nextIndex = items.findIndex((item) => item.isSelected) + 1;
                     this.selectItem(items[nextIndex]);
                 },
@@ -168,7 +194,7 @@ export class StatusBarField extends Component {
                         if (this.props.isDisabled) {
                             return false;
                         }
-                        const items = this.getAllItems();
+                        const items = this.allItems();
                         return items.length && !items.at(-1).isSelected;
                     },
                 }
@@ -213,11 +239,11 @@ export class StatusBarField extends Component {
      *
      * 4. If that still doesn't suffice: all items are combined in a single dropdown.
      */
-    adjustVisibleItems() {
+    adjustVisibleItems(sortedItems) {
+        // Object copy to avoid polluting a computed's output
+        sortedItems = { ...sortedItems };
         // Get all visible buttons
-        const itemEls = [
-            ...this.rootRef().querySelectorAll(".o_arrow_button_wrap"),
-        ];
+        const itemEls = [...this.rootRef().querySelectorAll(".o_arrow_button_wrap")];
         const selectedIndex = itemEls.findIndex((el) =>
             el.querySelector(".o_arrow_button_current")
         );
@@ -227,24 +253,26 @@ export class StatusBarField extends Component {
         // Reset hidden elements
         show(...itemEls);
         hide(this.dropdownRef(), this.beforeRef());
-        if (this.items.folded.length) {
+        if (sortedItems.folded.length) {
             show(this.afterRef());
-            itemEls.forEach((el) => el.querySelector(".o_arrow_button").classList.remove("o_first"));
+            itemEls.forEach((el) =>
+                el.querySelector(".o_arrow_button").classList.remove("o_first")
+            );
         } else {
             hide(this.afterRef());
             itemEls[0]?.querySelector(".o_arrow_button").classList.add("o_first");
         }
 
         // Reset items variables
-        this.items.before = [];
-        this.items.after = [...this.items.folded];
-        const itemsToAssign = this.getAllItems().filter((item) => !item.isFolded);
+        sortedItems.before = [];
+        sortedItems.after = [...sortedItems.folded];
+        const itemsToAssign = this.allItems().filter((item) => !item.isFolded);
 
-        if (this.uiService.isSmall && this.items.inline.length) {
+        if (this.uiService.isSmall && sortedItems.inline.length) {
             // Small screen case: only a single dropdown
             show(this.dropdownRef());
             hide(this.beforeRef(), this.afterRef(), ...itemEls);
-            return;
+            return sortedItems;
         }
 
         while (this.areItemsWrapping()) {
@@ -252,12 +280,12 @@ export class StatusBarField extends Component {
                 // Case 1: elements before can be hidden
                 show(this.beforeRef());
                 hide(itemsBefore.shift());
-                this.items.before.push(itemsToAssign.shift());
+                sortedItems.before.push(itemsToAssign.shift());
             } else if (itemsAfter.length) {
                 // Case 2: elements before are hidden, elements after can be hidden
                 show(this.afterRef());
                 hide(itemsAfter.pop());
-                this.items.after.unshift(itemsToAssign.pop());
+                sortedItems.after.unshift(itemsToAssign.pop());
             } else {
                 // Last resort: no elements can be hidden => fallback to single dropdown
                 show(this.dropdownRef());
@@ -265,21 +293,25 @@ export class StatusBarField extends Component {
                 break;
             }
         }
+        return sortedItems;
     }
 
     areItemsWrapping() {
         const root = this.rootRef();
-        const firstItem = root.querySelector(":scope > :not(.d-none)");
+        const firstItem = root.querySelector(":scope > :not(.d-none, .o_statusbar_highlighter)");
         if (!firstItem) {
             return false;
         }
         const style = getComputedStyle(root);
         const verticalOffset =
-            parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) +
-            parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+            parseFloat(style.paddingTop) +
+            parseFloat(style.paddingBottom) +
+            parseFloat(style.borderTopWidth) +
+            parseFloat(style.borderBottomWidth);
         const { height: currentHeight } = root.getBoundingClientRect();
         const { height: targetHeight } = firstItem.getBoundingClientRect();
-        return currentHeight > targetHeight + verticalOffset;
+        // Add 1 pixel to tolerate sub-pixel measurement noise at some zoom/DPI ratios.
+        return currentHeight > targetHeight + verticalOffset + 1;
     }
 
     /**
@@ -325,7 +357,7 @@ export class StatusBarField extends Component {
     }
 
     getCurrentLabel() {
-        return this.getAllItems().find((item) => item.isSelected)?.label || _t("More");
+        return this.currentLabel();
     }
 
     /**
@@ -346,7 +378,7 @@ export class StatusBarField extends Component {
         const before = [];
         const after = [];
         const { true: inline = [], false: folded = [] } = Object.groupBy(
-            this.getAllItems(),
+            this.allItems(),
             (item) => item.isSelected || !item.isFolded
         );
         inline.reverse(); // CSS rules account for this list to be reversed
@@ -364,13 +396,6 @@ export class StatusBarField extends Component {
                 ? { id: item.value, display_name: item.label }
                 : item.value;
         await record.update({ [name]: value });
-    }
-
-    /**
-     * @param {CustomEvent<{ payload: StatusBarItem }>} ev
-     */
-    onDropdownItemSelected(ev) {
-        this.selectItem(ev.detail.payload);
     }
 }
 
@@ -407,3 +432,43 @@ export const statusBarField = {
 };
 
 registry.category("fields").add("statusbar", statusBarField);
+
+/**
+ * Places the travelling highlight over the selected item. Its geometry can
+ * only be measured, never derived: items are as wide as their label, their
+ * number varies, and the bar lays them out reversed and wrapping. The
+ * highlight travels only when the selected item changes.
+ *
+ * @param {Function} rootRef ref of the status bar
+ * @returns {{ ref: Function, sync: Function }}
+ */
+export function useStatusBarAnimation(rootRef) {
+    const ref = signal.ref();
+    const sync = () => {
+        const root = rootRef();
+        const highlighter = ref();
+        const current = root.querySelector(".o_arrow_button_current:not(.d-none)");
+        highlighter.classList.toggle("d-none", !current);
+        if (current) {
+            const { left, top } = root.getBoundingClientRect();
+            const rect = current.getBoundingClientRect();
+            const x = rect.left - left - root.clientLeft;
+            const y = rect.top - top - root.clientTop;
+            const shownValue = highlighter.dataset.value;
+            if (shownValue && shownValue !== current.dataset.value) {
+                highlighter.classList.add("o-statusbar-animated");
+            }
+            highlighter.dataset.value = current.dataset.value;
+            Object.assign(highlighter.style, {
+                translate: `${x}px ${y}px`,
+                width: `${current.offsetWidth}px`,
+                height: `${current.offsetHeight}px`,
+            });
+            highlighter.classList.toggle("o_first", current.classList.contains("o_first"));
+            highlighter.classList.toggle("o_last", current.classList.contains("o_last"));
+        }
+    };
+    onMounted(sync);
+    onPatched(sync);
+    return { ref, sync };
+}

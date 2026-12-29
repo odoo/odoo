@@ -51,7 +51,7 @@ class ResCompany(models.Model):
         help="The seller/provider is a company listed on the register of companies and as\
         such must also indicate the registration data on all documents (art. 2250, Italian\
         Civil Code)")
-    l10n_it_eco_index_office = fields.Many2one('res.country.state', domain="[('country_id','=','IT')]",
+    l10n_it_eco_index_office = fields.Many2one('res.country.state', ui_domain="[('country_id','=','IT')]",
         string="Province of the register-of-companies office")
     l10n_it_eco_index_number = fields.Char(string="Number in register of companies", size=20,
         help="This field must contain the number under which the\
@@ -135,7 +135,11 @@ class ResCompany(models.Model):
 
             # If we can't find any proxy user, create a new demo proxy user for this italian company.
             # They must have the Codice Fiscale field filled for the registration process to work.
-            if not company.l10n_it_edi_proxy_user_id and company.l10n_it_codice_fiscale:
+            if (
+                not company.l10n_it_edi_proxy_user_id
+                and company.l10n_it_codice_fiscale
+                and self.env['account_edi_proxy_client.user'].has_access('create')
+            ):
                 company.l10n_it_edi_proxy_user_id = self.env['account_edi_proxy_client.user']._register_proxy_user(
                     company=company,
                     proxy_type='l10n_it_edi',

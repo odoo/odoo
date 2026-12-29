@@ -1,4 +1,3 @@
-import { useSubEnv } from "@web/owl2/utils";
 import { Action, ACTION_TAGS } from "@mail/core/common/action";
 import { ActionList } from "@mail/core/common/action_list";
 import {
@@ -7,7 +6,9 @@ import {
     joinAction,
     rejectAction,
 } from "@mail/discuss/call/common/call_actions";
+import { getCallActionComponent } from "@mail/discuss/call/common/call_action_list";
 import { CallPreview } from "@mail/discuss/call/common/call_preview";
+import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
 import { Component, computed, proxy, signal, types, useProps } from "@odoo/owl";
 
@@ -22,12 +23,12 @@ export class CallInvitation extends Component {
 
     setup() {
         super.setup();
+        this.getCallActionComponent = getCallActionComponent;
         this.rtc = useService("discuss.rtc");
         this.store = useService("mail.store");
         this.props = useProps({
             channel: types.instanceOf(this.store["discuss.channel"]),
         });
-        this.ui = useService("ui");
         this.state = proxy({
             activateCamera: 0,
             activateMicrophone: 0,
@@ -35,7 +36,7 @@ export class CallInvitation extends Component {
             hasCamera: false,
             hasMicrophone: this.rtc.microphonePermission === "granted",
         });
-        useSubEnv({ inCallInvitation: true });
+        useAncestors({ inDiscussCallTheme: true });
     }
 
     async joinCall() {
@@ -55,12 +56,10 @@ export class CallInvitation extends Component {
     acceptOrRejectActions = computed(() => {
         const joinUpdated = {
             ...joinAction,
-            btnClass: joinAction.btnClass + " o-me-0_5",
             onSelected: () => this.joinCall(),
         };
         const acceptWithCameraUpdated = {
             ...acceptWithCamera,
-            btnClass: acceptWithCamera.btnClass + " o-me-0_5",
             onSelected: () => {
                 this.state.hasCamera = true;
                 this.joinCall();
@@ -71,21 +70,18 @@ export class CallInvitation extends Component {
             new CallAction({
                 id: "accept-with-camera",
                 definition: acceptWithCameraUpdated,
-                owner: this,
                 store: this.store,
                 channel: this.props.channel,
             }),
             new CallAction({
                 id: "join",
                 definition: joinUpdated,
-                owner: this,
                 store: this.store,
                 channel: this.props.channel,
             }),
             new CallAction({
                 id: "reject",
                 definition: rejectAction,
-                owner: this,
                 store: this.store,
                 channel: this.props.channel,
             }),

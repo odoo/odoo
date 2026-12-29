@@ -13,17 +13,20 @@ from stdnum import luhn
 from stdnum.exceptions import InvalidChecksum, InvalidFormat
 from stdnum.eu import vat as eu_vat
 from stdnum.util import clean
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
-from werkzeug import urls
 
 from odoo import api, fields, models, tools, _, Command
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
-from odoo.tools import SQL, LazyTranslate
+from odoo.tools import SQL, LazyTranslate, frozendict
 from odoo.tools.business_data import street_split, split_vat
+from odoo.tools.constants import BIG_RECORDSET_SIZE
 from odoo.tools.date_utils import all_timezones
 from odoo.tools.translate import LazyGettext
 from odoo.tools.partner_identifiers import (
     ADDITIONAL_IDENTIFIERS_METADATA,
+    COMPANY_CATEGORIES,
+    INDIVIDUAL_CATEGORIES,
     TIN_METADATA,
     get_deduced_identifiers,
     get_tin_metadata_of_country,
@@ -44,19 +47,29 @@ if typing.TYPE_CHECKING:
 ADDRESS_FIELDS = ('street', 'street2', 'zip', 'city', 'state_id', 'country_id')
 
 
-EU_EXTRA_VAT_CODES = {
+EU_EXTRA_VAT_CODES = frozendict({
     'GR': 'EL',
     'GB': 'XI',
-}
-EU_EXTRA_VAT_CODES_INV = {v: k for k, v in EU_EXTRA_VAT_CODES.items()}
+})
+EU_EXTRA_VAT_CODES_INV = frozendict({v: k for k, v in EU_EXTRA_VAT_CODES.items()})
 
+BD_VAT = re.compile(r'\d{13}')
+PK_VAT = re.compile(r'[a-zA-Z\d]{7,8}|\d{13}')
+
+# Countries where a national tax ID is also accepted in the VAT field,
+# so we don't add the country prefix to a number entered without one:
+# - RO, HU, DE: the national tax ID is not valid with a country prefix.
+# - SI: the tax number and the VAT number are the same digits, and only the
+#   SI prefix marks the partner as VAT-registered, so it must be typed by the user.
+EU_VAT_UNPREFIXED = ['RO', 'HU', 'DE', 'SI']
 
 _lt = LazyTranslate(__name__)
-_ref_vat = {
+_ref_vat = frozendict({
     'al': 'ALJ91402501L',
     'ar': '20055361682',
     'at': 'ATU12345675',
     'au': '83 914 571 673',
+    'bd': '123456789-0101',
     'be': 'BE0477472701',
     'bg': 'BG1234567892',
     'br': _lt('either 11 digits for CPF or 14 characters for CNPJ'),
@@ -92,6 +105,7 @@ _ref_vat = {
     'lv': 'LV41234567891',
     'ma': '12345678',
     'mc': 'FR53000004605',
+    'me': 'ME02655284',
     'mt': 'MT12345634',
     'mx': _lt('GODE561231GR8'),
     'nl': 'NL123456782B90',
@@ -99,7 +113,7 @@ _ref_vat = {
     'nz': _lt('49-098-576 or 49098576'),
     'pe': _lt('10XXXXXXXXY or 20XXXXXXXXY or 15XXXXXXXXY or 16XXXXXXXXY or 17XXXXXXXXY'),
     'ph': '123-456-789-123',
-    'pk': _lt('1234567 or 1234567-8 or 12345-1234567-8'),
+    'pk': _lt('1234567 or B594380 or 1234567-8 or 12345-1234567-8'),
     'pl': 'PL1234567883',
     'pt': 'PT123456789',
     'ro': 'RO1234567897 or 8001011234567 or 9000123456789',
@@ -117,7 +131,7 @@ _ref_vat = {
     've': 'V-12345678-1, V123456781, V-12.345.678-1',
     'xi': 'XI123456782',
     'sa': _lt('310175397400003 [Fifteen digits, first and last digits should be "3"]'),
-}
+})
 
 
 @api.model
@@ -288,7 +302,7 @@ class ResPartner(models.Model):
         # protection for `default_type` values leaking from menu action context (e.g. for crm's email)
         if 'type' in fields and values.get('type'):
             if values['type'] not in self._fields['type'].get_values(self.env):
-                values['type'] = None
+                values['type'] = 'contact'
         return values
 
     name = fields.Char(index=True, default_export_compatible=True)
@@ -297,7 +311,7 @@ class ResPartner(models.Model):
     # It's Stored intentionally and will act in place of `company_name`
     parent_name = fields.Char(related='parent_id.name', readonly=True, store=False, string='Parent name')
     child_ids: ResPartner = fields.One2many('res.partner', 'parent_id', string='Related Contacts', domain=[('active', '=', True)], context={'active_test': False})
-    ref = fields.Char(string='Reference', index=True)
+    ref = fields.Char(string='Reference', index='btree_not_null')
     lang = fields.Selection(_lang_get, string='Language',
                             compute='_compute_lang', readonly=False, store=True,
                             help="All the emails and documents sent to this contact will be translated in this language.")
@@ -344,6 +358,7 @@ class ResPartner(models.Model):
          ('delivery', 'Delivery'),
          ('other', 'Other'),
         ], string='Address Type',
+        required=True,
         default='contact')
     type_address_label = fields.Char('Address Type Description', compute='_compute_type_address_label')
     # address fields
@@ -351,7 +366,7 @@ class ResPartner(models.Model):
     street2 = fields.Char()
     zip = fields.Char(change_default=True)
     city = fields.Char()
-    state_id: ResCountryState = fields.Many2one("res.country.state", string='State', ondelete='restrict', index='btree_not_null', domain="[('country_id', '=?', country_id)]")
+    state_id: ResCountryState = fields.Many2one("res.country.state", string='State', ondelete='restrict', index='btree_not_null', ui_domain="[('country_id', '=?', country_id)]")
     country_id: ResCountry = fields.Many2one('res.country', string='Country', ondelete='restrict', index='btree_not_null', inverse='_inverse_vat')
     country_code = fields.Char(related='country_id.code', string="Country Code")
     partner_latitude = fields.Float(string='Latitude', digits=(10, 7))
@@ -462,6 +477,11 @@ class ResPartner(models.Model):
         if self.type == 'other':
             return "base/static/img/avatar_placeholder_other.png"
         return super()._avatar_get_placeholder_path()
+
+    def _get_display_name_email(self):
+        """ Email shown next to the name with the ``show_email`` context. """
+        self.ensure_one()
+        return self.email
 
     def _get_complete_name(self):
         self.ensure_one()
@@ -683,9 +703,26 @@ class ResPartner(models.Model):
 
     @api.constrains('barcode')
     def _check_barcode_unicity(self):
-        for partner in self:
-            if partner.barcode and self.env['res.partner'].search_count([('barcode', '=', partner.barcode)]) > 1:
-                raise ValidationError(_('Another partner already has this barcode'))
+        barcodes = {partner.barcode for partner in self if partner.barcode}
+        if not barcodes:
+            return
+
+        if len(barcodes) == 1:
+            barcode = next(iter(barcodes))
+            has_duplicate = self.env['res.partner'].search_count([('barcode', '=', barcode)], limit=2) > 1
+        else:
+            has_duplicate = bool(self.env['res.partner']._read_group(
+                domain=[('barcode', 'in', list(barcodes))],
+                groupby=['barcode'],
+                having=[('__count', '>', 1)],
+                limit=1,
+            ))
+        if has_duplicate:
+            raise ValidationError(_('Another partner already has this barcode'))
+
+    @api.constrains('email')
+    def _check_users_email(self):
+        self.user_ids.filtered('active')._check_email()
 
     def _convert_fields_to_values(self, field_names):
         """ Returns dict of write() values for synchronizing ``field_names`` """
@@ -756,21 +793,24 @@ class ResPartner(models.Model):
     def _apply_synced_identifiers(self, source_identifiers):
         """ Mirror the *synced* identifiers of ``source_identifiers`` onto every record
         in ``self``, while keeping per-contact identifiers untouched.
-        Per-contact identifiers are those flagged ``synced=False`` in their metadata
+        Per-contact identifiers are those flagged ``synced=False`` in their metadata, and
+        individual identifiers, which stay on their own record.
         """
         all_metadata = self._get_all_identifiers_metadata()
+
+        def is_shared(key):
+            metadata = all_metadata.get(key, {})
+            return metadata.get('synced', True) and metadata.get('category') not in INDIVIDUAL_CATEGORIES
+
         synced = {
             key: value
             for key, value in (source_identifiers or {}).items()
-            if all_metadata.get(key, {}).get('synced', True)
+            if is_shared(key)
         }
         for record in self:
             existing = record.additional_identifiers or {}
-            merged = {
-                key: value
-                for key, value in existing.items()
-                if not all_metadata.get(key, {}).get('synced', True)
-            } | synced
+            own = {key: value for key, value in existing.items() if not is_shared(key)}
+            merged = own if any(record._is_individual_identifier(key) for key in own) else own | synced
             if merged != existing:
                 record.write({'additional_identifiers': merged})
 
@@ -782,7 +822,14 @@ class ResPartner(models.Model):
         if 'additional_identifiers' in sync_vals:
             sync_vals = dict(sync_vals)
             self._apply_synced_identifiers(sync_vals.pop('additional_identifiers'))
-        self.write(sync_vals)
+        if 'vat' in sync_vals:
+            individuals = self.filtered(lambda p: any(
+                p._is_individual_identifier(key) for key in (p.additional_identifiers or {})
+            ))
+            individuals.write({key: value for key, value in sync_vals.items() if key != 'vat'})
+            (self - individuals).write(sync_vals)
+        else:
+            self.write(sync_vals)
 
     @api.model
     def _company_dependent_commercial_fields(self):
@@ -914,11 +961,14 @@ class ResPartner(models.Model):
             parent._update_address(addr_vals)
 
     def _clean_website(self, website):
-        url = urls.url_parse(website)
+        url = urlsplit(website)
+        if url.scheme and url.path.isdecimal() and not (url.netloc or url.query or url.fragment):
+            # ``host:port``, not a scheme
+            url = urlsplit(f'//{website}')
         if not url.scheme:
             if not url.netloc:
-                url = url.replace(netloc=url.path, path='')
-            website = url.replace(scheme='http').to_url()
+                url = url._replace(netloc=url.path, path='')
+            website = url._replace(scheme='http').geturl()
         return website
 
     @api.depends('vat')
@@ -977,7 +1027,7 @@ class ResPartner(models.Model):
             for partner in self:
                 for bank in partner.bank_ids:
                     if bank.holder_name == partner.name:
-                        bank.holder_name = vals['name']
+                        bank.sudo().holder_name = vals['name']
 
         # filter to keep only really updated values -> field synchronize goes through
         # partner tree and we should avoid infinite loops in case same value is
@@ -1003,10 +1053,21 @@ class ResPartner(models.Model):
                 if partner.child_ids:
                     partner.child_ids.write({'company_id': company_id})
         result = super().write(vals)
+        if len(self) >= BIG_RECORDSET_SIZE:
+            # no prefetch on big recordsets, load what _fields_sync() reads for all at once
+            self.fetch(['parent_id', 'type', 'commercial_partner_id'])
         for partner, pre_values in zip(self, pre_values_list, strict=True):
             if internal_users := partner.user_ids.filtered(lambda u: u._is_internal() and u != self.env.user):
                 internal_users.check_access('write')
             updated = {fname: fvalue for fname, fvalue in vals.items() if partner[fname] != pre_values.get(fname)}
+            if (
+                'parent_id' in updated and pre_values['parent_id']
+                and partner.commercial_partner_id not in (partner, pre_values['parent_id'].commercial_partner_id)
+            ):
+                # synced values still come from the previous commercial entity
+                commercial = partner.commercial_partner_id
+                if stale := [fname for fname in partner._synced_commercial_fields() if partner[fname] and not commercial[fname]]:
+                    super(ResPartner, partner).write(dict.fromkeys(stale, False))
             if updated:
                 partner._fields_sync(updated)
         return result
@@ -1019,7 +1080,13 @@ class ResPartner(models.Model):
             self._clean_additional_identifiers(vals)
             if vals.get('website'):
                 vals['website'] = self._clean_website(vals['website'])
-        partners = super().create(vals_list)
+        create_self = self
+        if 'default_user_ids' in self.env.context:
+            # default_user_ids targets other models (e.g. task assignees); as
+            # user_ids is the inverse of res.users.partner_id, applying it here
+            # would re-link those users to the new partner
+            create_self = self.with_context({k: v for k, v in self.env.context.items() if k != 'default_user_ids'})
+        partners = super(ResPartner, create_self).create(vals_list)
         # due to ir.default, compute is not called as there is a default value
         # hence calling the compute manually
         for partner, values in zip(partners, vals_list):
@@ -1130,22 +1197,22 @@ class ResPartner(models.Model):
                 'target': 'current',
                 }
 
-    @api.depends('complete_name', 'email', 'vat', 'state_id', 'country_id')
+    @api.depends('complete_name', 'email', 'vat', 'additional_identifiers', 'state_id', 'country_id')
     @api.depends_context(
         'show_address', 'partner_show_db_id',
-        'show_email', 'show_vat', 'lang', 'formatted_display_name'
+        'show_email', 'show_identifier', 'lang', 'formatted_display_name'
     )
     def _compute_display_name(self):
         type_description = dict(self._fields['type']._description_selection(self.env))
         for partner in self:
             if partner.env.context.get("formatted_display_name"):
                 name = partner.name or ''
-                if partner.parent_id:
-                    name = (f"{partner.parent_id.name} \t "
+                if parent := partner.sudo().parent_id:
+                    name = (f"{parent.name} \t "
                             f"--{partner.name or type_description.get(partner.type, '')}--")
 
                 if partner.env.context.get('show_email') and partner.email:
-                    name = f"{name} \t --{partner.email}--"
+                    name = f"{name} \t --{partner._get_display_name_email()}--"
                 elif partner.env.context.get('partner_show_db_id'):
                     name = f"{name} \t --{partner.id}--"
 
@@ -1154,15 +1221,17 @@ class ResPartner(models.Model):
                 if partner.env.context.get('partner_show_db_id'):
                     name = f"{name} ({partner.id})"
                 if partner.env.context.get('show_email') and partner.email:
-                    name = f"{name} <{partner.email}>"
+                    name = f"{name} <{partner._get_display_name_email()}>"
                 if partner.env.context.get('show_address'):
                     name = name + "\n" + partner.address
 
-                if partner.env.context.get('show_vat') and partner.vat:
-                    if partner.env.context.get('show_address'):
-                        name = f"{name} \n {partner.vat}"
-                    else:
-                        name = f"{name} - {partner.vat}"
+                if partner.env.context.get('show_identifier'):
+                    identifier = partner.vat or partner._get_preferred_legal_entity_identifier_vals().get('value')
+                    if identifier:
+                        if partner.env.context.get('show_address'):
+                            name = f"{name} \n {identifier}"
+                        else:
+                            name = f"{name} - {identifier}"
 
             # Remove extra empty lines
             name = re.sub(r'\s+\n', '\n', name)
@@ -1268,7 +1337,9 @@ class ResPartner(models.Model):
 
     @api.model
     def _get_default_address_format(self):
-        return "%(street)s\n%(street2)s\n%(city)s %(state_code)s %(zip)s\n%(country_name)s"
+        # The postcode before the locality is what most postal services ask for (UPU addressing
+        # guides); countries that do it differently define their own format in res_country_data.xml.
+        return "%(street)s\n%(street2)s\n%(zip)s %(city)s\n%(country_name)s"
 
     def _get_address_format(self):
         return self.country_id.address_format or self._get_default_address_format()
@@ -1329,10 +1400,10 @@ class ResPartner(models.Model):
         """
         States = self.env['res.country.state']
         states_ids = {vals['state_id'] for vals in vals_list if vals.get('state_id')}
-        state_to_country = States.search_read([('id', 'in', list(states_ids))], ['country_id'])
+        state_to_country = States.search_fetch([('id', 'in', list(states_ids))], ['country_id'])
         for vals in vals_list:
             if vals.get('state_id'):
-                country_id = next(c['country_id'][0] for c in state_to_country if c['id'] == vals.get('state_id'))
+                country_id = next(c.country_id.id for c in state_to_country if c.id == vals.get('state_id'))
                 state = States.browse(vals['state_id'])
                 if state.country_id.id != country_id:
                     state_domain = [('code', '=', state.code),
@@ -1410,6 +1481,7 @@ class ResPartner(models.Model):
             if validation == 'error':
                 raise ValidationError(_("To explicitly indicate no (valid) VAT, use '/', 'na' or 'NA' instead. "))
         vat_prefix, vat_number = split_vat(vat)
+        original_vat = vat
 
         if vat_prefix == 'EU' and country not in self.env.ref('base.europe').country_ids:
             # Foreign companies that trade with non-enterprises in the EU
@@ -1435,14 +1507,24 @@ class ResPartner(models.Model):
 
         vat_to_return = prefixed_country + vat
 
+        # Avoid validating double prefix like BEBE0477472701
+        double_prefix = prefixed_country and vat_to_return.startswith(prefixed_country + prefixed_country)
+        is_valid = self._check_vat_number(code_to_check, vat) and not double_prefix
+
+        if not is_valid and not prefixed_country:
+            company_country = self.env.company.country_id
+            if company_country and company_country != country:
+                if self._get_vat_validation_method(company_country.code):
+                    cross_border_vat, cross_border_code = self._run_vat_checks(company_country, original_vat, partner_name, validation='setnull')
+                    if cross_border_vat:
+                        return cross_border_vat, cross_border_code
+
         # The context key 'no_vat_validation' allows you to store/set a VAT number without doing validations.
         # This is for API pushes from external platforms where you have no control over VAT numbers.
         if not validation or self.env.context.get('no_vat_validation'):
             return vat_to_return, code_to_check
 
-        # Avoid validating double prefix like BEBE0477472701
-        double_prefix = prefixed_country and vat_to_return.startswith(prefixed_country + prefixed_country)
-        if not self._check_vat_number(code_to_check, vat) or double_prefix:
+        if not is_valid:
             partner_label = _("partner%s", f' [{partner_name}]' if partner_name else '')
             if do_eu_check:
                 try:
@@ -1455,6 +1537,10 @@ class ResPartner(models.Model):
                 raise ValidationError(msg)
             else:
                 return '', code_to_check
+
+        if not vat_prefix and country in eu_prefix_country_group.country_ids and country.code not in EU_VAT_UNPREFIXED:
+            return self._run_vat_checks(country, country.code + vat, partner_name, validation)
+
         return vat_to_return, code_to_check
 
     @api.model
@@ -1514,6 +1600,14 @@ class ResPartner(models.Model):
                 vat_base = re.sub(r"\s*(TVA|IVA|MWST)?$", "", vat_formatted.upper())
                 vat_variants.extend([f'{vat_base} {suffix}' for suffix in ('TVA', 'IVA', 'MWST')])
         return vat_variants
+
+    @api.model
+    def _get_vat_validation_method(self, country_code):
+        country_code = EU_EXTRA_VAT_CODES_INV.get(country_code.upper(), country_code).lower()
+        check_func_name = 'check_vat_' + country_code
+        stdnum_vat_module = stdnum.util.get_cc_module(country_code, 'vat')
+
+        return getattr(self, check_func_name, None) or getattr(stdnum_vat_module, 'is_valid', None)
 
     @api.model
     def _format_vat_number(self, country_code, vat):
@@ -1609,25 +1703,37 @@ class ResPartner(models.Model):
         if sort_key:
             candidates.sort(key=lambda c: sort_key(*c))
         winner_key, winner_value, winner_meta = candidates[0]
-        return {'key': winner_key, 'value': winner_value, **winner_meta}
+        return {
+            'key': winner_key,
+            'value': winner_value,
+            **self._lazy_translate_additional_identifiers_metadata(winner_meta),
+        }
 
-    @api.depends('country_id')
+    @api.depends_context('company')
+    @api.depends('country_id', 'additional_identifiers')
     def _compute_available_additional_identifiers_metadata(self):
         for partner in self:
+            stored_identifiers = partner.additional_identifiers or {}
             vals = {
-                key: {
                     # Resolve lazy translations now: JSON would otherwise stringify them in a frame where
                     # no language can be detected.
-                    k: self.env._(v) if isinstance(v, LazyGettext) else v  # pylint: disable=gettext-variable
-                    for k, v in metadata.items()
-                }
+                key: self._lazy_translate_additional_identifiers_metadata(metadata)
                 for key, metadata in self._get_all_additional_identifiers_metadata().items()
-                if not metadata.get('countries') or partner.country_code in metadata['countries']  # includes international
+                if not metadata.get('countries')
+                    or partner.country_code in metadata['countries']
+                    or key in stored_identifiers  # includes international, and any identifier already set on the record
             }
             if {key: metadata for key, metadata in vals.items() if metadata.get('category') == 'EN' and key != 'OTHER'}:
                 # Pops out the default 'OTHER' only if another 'EN' identifier is available
                 vals.pop('OTHER', None)
             partner.available_additional_identifiers_metadata = vals
+
+    def _lazy_translate_additional_identifiers_metadata(self, metadata):
+        """Resolve lazy translation in additional identifier metadata"""
+        return {
+            key: self.env._(value) if isinstance(value, LazyGettext) else value  # pylint: disable=gettext-variable
+            for key, value in metadata.items()
+        }
 
     def _get_additional_identifier(self, identifier_type):
         """Convenience getter for an entry of the JSON."""
@@ -1681,6 +1787,15 @@ class ResPartner(models.Model):
         return {**TIN_METADATA, **self._get_all_additional_identifiers_metadata()}
 
     @api.model
+    def _get_allowed_identifier_metadata_keys(self):
+        """ Metadata keys an identifier may declare. Localizations extend it with the keys
+        they read themselves, e.g. the code they report the identifier with. """
+        return {
+            'category', 'countries', 'display_optional', 'examples', 'format', 'help', 'label',
+            'placeholder', 'scheme', 'sequence', 'synced', 'validation_function',
+        }
+
+    @api.model
     def _get_all_identifiers_metadata_by_scheme(self):
         return {
             metadata.get('scheme'): {'key': key, **metadata}
@@ -1709,6 +1824,22 @@ class ResPartner(models.Model):
     def _get_identifier_label(self, identifier_key):
         """Return the label of an identifier given its key."""
         return self._get_all_identifiers_metadata().get(identifier_key, {}).get('label', '')
+
+    @api.model
+    def _is_individual_identifier(self, identifier_key):
+        """ Whether the identifier represents an individual (e.g. a citizen number). """
+        return self._get_all_identifiers_metadata().get(identifier_key, {}).get('category') in INDIVIDUAL_CATEGORIES
+
+    @api.model
+    def _is_company_identifier(self, identifier_key):
+        """ Whether the identifier represents a company (a tax number or an enterprise number).
+        Identifiers without a category fall on the company side, like `is_company` defaults to False. """
+        category = self._get_all_identifiers_metadata().get(identifier_key, {}).get('category')
+        return not category or category in COMPANY_CATEGORIES
+
+    def _is_geolocalized(self):
+        self.ensure_one()
+        return bool(self.partner_latitude or self.partner_longitude)
 
     def _get_preferred_legal_entity_identifier_vals(self):
         """Return a dict {'scheme': scheme, 'value': value, ...metadata} of the preferred legal entity identifier for the given partner.
@@ -1745,10 +1876,7 @@ class ResPartner(models.Model):
         return identifier_vals or {}
 
     def _deduce_additional_identifiers_from_vat(self):
-        """Populate companion identifiers freely derivable from the VAT (e.g. BE_VAT → BE_EN,
-        AT_VAT → AT_EN) so users only enter the VAT and don't have to retype the same digits.
-        Pre-existing entries are kept as-is and tracking is muted to avoid recomputing
-        VAT-tracked computed fields mid-inverse."""
+        """Populate identifiers derivable from the VAT (e.g. BE_VAT => BE_EN)."""
         for partner in self:
             if not partner.vat or not partner.country_code:
                 continue
@@ -1756,19 +1884,21 @@ class ResPartner(models.Model):
             if not vat_key:
                 continue
             deduced_identifiers = get_deduced_identifiers(vat_key, partner.vat)
+            if not deduced_identifiers:
+                continue
             identifiers = partner.additional_identifiers or {}
             # Only keep deduced identifiers that are actually valid: a VAT does not always map to a
             # well-formed companion id (e.g. a 13-digit RO fiscal code is not a valid 10-digit CUI).
-            new_identifiers = {
+            to_update = {
                 k: v for k, v in deduced_identifiers.items()
-                if k not in identifiers and self.env['res.partner']._validate_identifier(k, v)['valid']
+                if identifiers.get(k) != v and self.env['res.partner']._validate_identifier(k, v)['valid']
             }
-            if not new_identifiers:
+            if not to_update:
                 continue
             try:
                 # Use mail_notrack to avoid triggering mail tracking, which would
                 # recompute tracked computed fields (e.g. vies_valid) mid-inverse.
-                partner.with_context(mail_notrack=True).additional_identifiers = {**identifiers, **new_identifiers}
+                partner.with_context(mail_notrack=True).additional_identifiers = {**identifiers, **to_update}
             except ValidationError:
                 _logger.info("Skipped %s: deduced identifier from %s could not be validated.", deduced_identifiers, vat_key)
                 continue
@@ -1810,6 +1940,11 @@ class ResPartner(models.Model):
         _vat, country_code = self._run_vat_checks(self.country_id, self.vat, validation=False)
         return country_code or self.country_code
 
+    @api.model
+    def _get_identifier_fields(self):
+        # To be extended by localization, used for the partner_autocomplete
+        return ['vat']
+
     # ============
     # VAT HELPERS
     # ============
@@ -1837,6 +1972,10 @@ class ResPartner(models.Model):
         """Check Albania VAT number"""
         number = split_vat(vat, default_country_code='al')[1]
         return len(number) == 10 and self._check_vat_al_re.match(number)
+
+    def check_vat_bd(self, vat):
+        # BIN: 13 digits, written 123456789-0101 (9-digit base + 4-digit branch).
+        return bool(BD_VAT.fullmatch((vat or '').replace('-', '').replace(' ', '')))
 
     # Minimal regex matching similar to stdnum
     # Derived from https://github.com/arthurdejong/python-stdnum/commit/d3ec3bd7fefe0d0a708b6594a66de28777eb9b8d
@@ -2088,8 +2227,9 @@ class ResPartner(models.Model):
         return len(vat) >= 11 and len(vat) <= 17 and self._check_vat_ph_re.match(vat)
 
     def check_vat_pk(self, vat):
-        # NTN (7 digits, or 7 + 1 check digit) or CNIC (13 digits): 1234567, 1234567-8, 12345-1234567-8.
-        return bool(re.fullmatch(r'\d{7}|\d{8}|\d{13}', (vat or '').replace('-', '').replace(' ', '')))
+        # NTN (7 or 8 alphanumeric characters) or CNIC (13 digits):
+        # 1234567, B594380, 1234567-8, 12345-1234567-8.
+        return vat and bool(PK_VAT.fullmatch(vat.replace('-', '').replace(' ', '')))
 
     _check_tin1_ro_natural_persons = re.compile(r'[1-9]\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{6}')
     _check_tin2_ro_natural_persons = re.compile(r'9000\d{9}')
@@ -2119,6 +2259,11 @@ class ResPartner(models.Model):
     def check_vat_rs(self, vat):
         vat = vat.removeprefix('RS')
         return stdnum.util.get_cc_module('rs', 'vat').is_valid(vat)
+
+    # VAT validation in Montenegro: the 8-digit PIB, alone or prefixed with ME (Art. 55 of the VAT law)
+    def check_vat_me(self, vat):
+        vat = vat.upper().removeprefix('ME')
+        return stdnum.util.get_cc_module('me', 'vat').is_valid(vat)
 
     _check_vat_sa_re = re.compile(r"^3[0-9]{13}3$")
 
@@ -2275,6 +2420,12 @@ class ResPartner(models.Model):
         vat_number = stdnum_vat_format(vat_number)
         return f'{vat_prefix}{vat_number}'
 
+    def format_vat_bd(self, vat):
+        vat = (vat or '').replace('-', '').replace(' ', '')
+        if BD_VAT.fullmatch(vat):
+            return f'{vat[:9]}-{vat[9:]}'
+        return vat
+
     def format_vat_ca(self, vat):
         """Normalize the case of a Canadian Business Number (BN).
 
@@ -2360,3 +2511,6 @@ class ResPartnerIndustry(models.Model):
     name = fields.Char('Name', translate=True)
     full_name = fields.Char('Full Name', translate=True)
     active = fields.Boolean('Active', default=True)
+
+
+ResPartner._update_address.__override__ = False  # whitelist super()

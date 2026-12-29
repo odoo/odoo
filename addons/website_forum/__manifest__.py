@@ -69,10 +69,14 @@ Ask questions, get answers, no distractions
             'website_forum/static/src/interactions/**/*',
             'website_forum/static/src/js/tours/website_forum.js',
             'website_forum/static/src/scss/website_forum.scss',
-            'website_forum/static/src/scss/website_forum_wysiwyg.scss',
+            'website_forum/static/src/scss/website_forum_wysiwyg.css',
             'website_forum/static/src/xml/public_templates.xml',
             'website_forum/static/src/xml/website_forum_tags_wrapper.xml',
             'website_forum/static/src/components/**/*',
+            ('remove', 'website_forum/static/src/components/website_forum_wysiwyg/**/*'),
+        ],
+        'website_profile.assets_html_editor': [
+            'website_forum/static/src/components/website_forum_wysiwyg/**/*',
             'website_forum/static/src/plugins/**/*',
         ],
         'web.assets_unit_tests': [

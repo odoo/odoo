@@ -15,10 +15,12 @@ class TestVNEDIPOSTour(TestVNEDI, TestPointOfSaleHttpCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.template = "2/0024"
-        cls.symbol = cls.env['l10n_vn_edi_viettel.sinvoice.symbol'].create({
+        cls.symbol = cls.env['l10n_vn.symbol'].create({
             'name': 'C25MNK',
             'invoice_template_code': cls.template,
         })
+        # Orders are invoiced by default in Vietnam, and SInvoice needs exactly one tax per line.
+        cls.small_shelf.taxes_id = cls.tax_sale_a
 
     @staticmethod
     def _mock_sinvoice_send_request(method, endpoint, json_data=None, params=None, headers=None):

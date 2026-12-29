@@ -1,0 +1,172 @@
+.o-mail-Discuss {
+    /* The panel and the room the header keeps for it change alike. */
+    --mail-Discuss-transition: 150ms cubic-bezier(0.2, 0, 0, 1);
+    background-color: var(--o-webclient-background-color);
+}
+
+/* Only rendered unfolded: folded, the panel shows the tabs in its strip instead. */
+.o-mail-DiscussApp-sidebar {
+    /* The list mixes the page tint of the tabs and the white of the conversation, one card with it. */
+    .o-mail-MessagingMenu {
+        background-color: color-mix(in srgb, var(--o-webclient-background-color) 70%, var(--white));
+        /* Only the list fades in on unfolding: the tabs next to it stay as they are. */
+        transition: opacity 200ms ease-out;
+
+        @starting-style {
+            opacity: 0;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+
+        .o-mail-SearchInput {
+            --mail-SearchInput-bgColor: var(--o-view-background-color);
+        }
+    }
+
+    /* Framed with the list, whose border separates them. */
+    ~ .o-mail-DiscussContent .o-mail-DiscussContent-column {
+        border-inline-start-width: 0;
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+    }
+}
+
+.o-mail-DiscussContent {
+    /* Its own stacking context: what is stacked inside, like the resize handle of the panel, stays in it. */
+    isolation: isolate;
+    /* Clips the panel sliding at the end; `hidden` would scroll the content on focus. */
+    overflow: clip;
+
+    --o-mail-DiscussContent-headerHeight: 3.5rem;
+
+    /* The conversation is a card, the panel is flat on the page next to it. */
+    .o-mail-DiscussContent-column {
+        /* Not sized by its content: only a panel too wide for the content area shrinks. */
+        flex-basis: 0;
+        border: var(--border-width) solid var(--border-color);
+        border-radius: var(--border-radius-xl);
+        background-color: var(--o-view-background-color);
+        overflow: clip;
+    }
+
+    /* Clear of the panel actions, which are over the open panel instead. */
+    .o-mail-DiscussContent-header {
+        min-height: var(--o-mail-DiscussContent-headerHeight);
+        padding-inline-end: calc(0.5rem + var(--o-mail-DiscussContent-panelActionsWidth, 0px));
+    }
+
+    /* Along with the panel as it widens and narrows. */
+    &:has(.o-mail-DiscussContent-panelContainer) .o-mail-DiscussContent-header {
+        transition: padding-inline-end var(--mail-Discuss-transition);
+    }
+
+    &:has(.o-mail-DiscussContent-panelContainer.o-open) .o-mail-DiscussContent-header {
+        padding-inline-end: 0.5rem;
+    }
+
+    /* Level with the panel actions, out of the flow, when the header is taller. */
+    .o-mail-DiscussContent-headerActions {
+        align-self: flex-start;
+        height: var(--o-mail-DiscussContent-headerHeight);
+    }
+
+    /* Stays in its title row, open panel or not; only its buttons catch the pointer. */
+    .o-mail-DiscussContent-panelActions {
+        /* Level with the header, which is under the border of the card. */
+        top: var(--border-width);
+        height: var(--o-mail-DiscussContent-headerHeight);
+        pointer-events: none;
+
+        .o-mail-ActionList {
+            pointer-events: auto;
+        }
+    }
+
+    /* On the side, the whole height: it opens by widening and closes by narrowing. */
+    .o-mail-DiscussContent-panelContainer {
+        /* Under the panel actions, whatever is stacked inside. */
+        isolation: isolate;
+        interpolate-size: allow-keywords;
+        /* Its content keeps to the end while it widens, uncovered in place. */
+        display: flex;
+        justify-content: flex-end;
+        min-width: 0;
+        overflow: clip;
+        /* Not on the part of its resize handle over the separation next to it. */
+        overflow-clip-margin: 0.125rem;
+        background-color: var(--o-webclient-background-color);
+        transition: width var(--mail-Discuss-transition);
+
+        > * {
+            flex-grow: 1;
+        }
+
+        @starting-style {
+            width: 0;
+        }
+
+        &.o-closing {
+            width: 0;
+        }
+
+        .o-mail-SearchInput {
+            --mail-SearchInput-bgColor: var(--o-view-background-color);
+        }
+
+        /* Centered with the panel actions, under the top padding of the header of the panel. */
+        .o-mail-ActionPanel-headerRow {
+            min-height: calc(
+                var(--o-mail-DiscussContent-headerHeight) - 1rem + 2 * var(--border-width)
+            );
+            padding-inline-end: var(--o-mail-DiscussContent-panelActionsWidth, 0px);
+        }
+    }
+
+    /* A tinted pill, 3rem tall. */
+    .o-mail-Composer:not(.o-editing) {
+        --mail-Composer-bg: var(--o-webclient-background-color);
+        --o-mail-Composer-vPadding: calc(
+            (3rem - 1em * var(--o-mail-Composer-lineHeight)) / 2 - var(--border-width)
+        );
+
+        /* As tall as the first line of text with its padding, centering the actions on it. */
+        .o-mail-Composer-mainActions {
+            height: calc(1em * var(--o-mail-Composer-lineHeight) + 2 * var(--o-mail-Composer-vPadding));
+            margin-top: 0;
+
+            .o-mail-ActionList {
+                align-self: center;
+            }
+        }
+    }
+
+    /* On the surface, over the top of the thread. */
+    .o-discuss-Typing {
+        background-color: var(--o-view-background-color);
+    }
+}
+
+/* The switcher is styled by the enterprise web client; this frames it without, and yields to it. */
+:where(.o-mail-DiscussContent-header .o_switcher) {
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: var(--border-width) solid var(--border-color);
+    background-color: var(--o-view-background-color);
+}
+
+/* Hovered, unlike the plain inline actions of the list. */
+.o-mail-DiscussContent-header .o-mail-ActionList .o_switcher button.o-inline:not(.o-hasBtnBg):not(.active) {
+    --btn-hover-bg: color-mix(in srgb, var(--o-gray-300) 50%, transparent);
+}
+
+/* The circles outside the switcher are hovered and active alike. */
+.o-mail-DiscussContent .o-mail-DiscussContent-headerActions .o-mail-ActionList button.o_btn_circle.o-inline:not(.o-hasBtnBg) {
+    --btn-hover-bg: color-mix(in srgb, var(--o-gray-300) 50%, transparent);
+    --btn-active-bg: var(--o-gray-200);
+}
+
+.o-mail-DiscussApp-sidebarBgColor {
+    background-color: color-mix(in srgb, var(--gray-100), var(--white)) !important;
+}

@@ -340,7 +340,9 @@ registerWebsitePreviewTour(
                 trigger: ".o_popover iframe.o_angle_iframe",
                 content: "Change angle",
                 async run({ waitUntil }) {
-                    await setIframeInput(this.anchor, "input[name='angle_input']", 50, waitUntil);
+                    await setIframeInput(this.anchor, "input[name='angle_input']", 50, waitUntil, {
+                        eventType: "input",
+                    });
                     document.querySelector(".o_color_picker_inputs").click();
                 },
             },
@@ -401,7 +403,7 @@ registerWebsitePreviewTour(
         }),
         // Revert to predefined gradient
         {
-            trigger: `.o_colorpicker_sections button[data-color="${gradients[0]}"]`,
+            trigger: `.o_colorpicker_gradient_section:nth-child(2) button[data-color="${gradients[0]}"]`,
             content: `Revert to predefiend gradient ${gradients[0]}`,
             run: "click",
         },

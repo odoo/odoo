@@ -13,17 +13,17 @@ from odoo.addons.sale_management.tests.common import SaleManagementCommon
 @tagged("-at_install", "post_install")
 class TestSaleOrder(SaleManagementCommon):
     _test_user_groups = (
-        'product.group_product_manager',
-        'sales_team.group_sale_manager',  # FIXME: use sales_team.group_sale_salesman
+        "product.group_product_manager",
+        "sales_team.group_sale_manager",  # FIXME: use sales_team.group_sale_salesman
         # FIXME: base.group_erp_manager is required because the discount wizard auto-creates the
         # company's discount product on first use (sale/wizard/sale_order_discount.py
         # _get_discount_product, requires company.has_access("write")). Business logic ->
         # test_optional_section_discount_line_not_editable_on_portal. Prefer the user-level group
         # 'base.group_user' once that flow no longer requires res.company write access.
-        'base.group_erp_manager',
+        "base.group_erp_manager",
     )
 
-    _test_user_name = 'Test Sales & Product Manager'
+    _test_user_name = "Test Sales & Product Manager"
 
     @classmethod
     def setUpClass(cls):
@@ -32,7 +32,6 @@ class TestSaleOrder(SaleManagementCommon):
         # some variables to ease asserts in tests
         cls.pub_product_price = 100.0
         cls.pl_product_price = 80.0
-        cls._enable_discounts()
         cls.tpl_discount = 10.0
         cls.pl_discount = (
             (cls.pub_product_price - cls.pl_product_price) * 100 / cls.pub_product_price
@@ -96,15 +95,15 @@ class TestSaleOrder(SaleManagementCommon):
                 "name": "Product 1 premium price",
                 "applied_on": "1_product",
                 "product_tmpl_id": cls.product_1.product_tmpl_id.id,
-                "compute_price": "percentage",
-                "percent_price": cls.pl_discount,
+                "compute_price": "discount",
+                "price_discount": cls.pl_discount,
             }),
             Command.create({
                 "name": "Optional product premium price",
                 "applied_on": "1_product",
                 "product_tmpl_id": cls.optional_product.product_tmpl_id.id,
-                "compute_price": "percentage",
-                "percent_price": cls.pl_option_discount,
+                "compute_price": "discount",
+                "price_discount": cls.pl_option_discount,
             }),
         ]
 
@@ -369,7 +368,6 @@ class TestSaleOrder(SaleManagementCommon):
             Command.create({"name": "Note 1", "display_type": "line_note"}),
         ]
         # Remove product description to ease comparing before/after translations
-        self.product_1.description_sale = None
         self.quotation_template_no_discount.sale_order_template_line_ids.filtered(
             lambda line: line.product_id == self.product_1
         ).name = False
@@ -379,6 +377,11 @@ class TestSaleOrder(SaleManagementCommon):
         partner_NL = self.partner.copy({"lang": "nl_NL", "name": "Pieter-Jan Hollandman"})
         names_EN = ["Product 1", "Section 1", "Note 1", "Optional products", "Optional product"]
         names_NL = ["Artikel 1", "Sectie 1", "Nota 1", "Optionele producten", "Optioneel product"]
+
+        # Expected names differ from record names because product names are not expressed in the
+        # `name` field anymore.
+        expected_names_EN = ["This is a product description", *names_EN[1:-1], ""]
+        expected_names_NL = ["NL Description", *names_NL[1:-1], ""]
         trans_dict = dict(zip(names_EN, names_NL))
         for record in chain(
             self.quotation_template_no_discount.sale_order_template_line_ids,
@@ -387,6 +390,8 @@ class TestSaleOrder(SaleManagementCommon):
             if not record.name:
                 continue
             record.with_context(lang="nl_NL").name = trans_dict[record.name]
+
+        self.product_1.with_context(lang="nl_NL").description_sale = "NL Description"
 
         # Create sale order form (and a way to retrieve line names)
         def get_form_field_names(form):
@@ -404,7 +409,7 @@ class TestSaleOrder(SaleManagementCommon):
         # Sanity check English names
         self.assertSequenceEqual(
             get_form_field_names(order_form),
-            names_EN,
+            expected_names_EN,
             "Lines should be displayed in English for an American partner",
         )
 
@@ -412,25 +417,32 @@ class TestSaleOrder(SaleManagementCommon):
         order_form.partner_id = partner_NL
         self.assertSequenceEqual(
             get_form_field_names(order_form),
-            names_NL,
+            expected_names_NL,
             "Lines should be displayed in Dutch for a Dutch partner",
         )
 
-        # Edit a line & change back to American partner
+        # # Edit a line & change back to American partner
         with order_form.order_line.edit(0) as order_line:
             order_line.product_uom_qty += 1
         order_form.partner_id = self.partner
         self.assertSequenceEqual(
-            get_form_field_names(order_form), names_NL, "Lines shouldn't change when edited"
+            get_form_field_names(order_form),
+            expected_names_NL,
+            "Lines shouldn't change when edited",
         )
+
+        order_form.partner_id = self.partner
 
         # Reload template manually
         order_form.sale_order_template_id = self.quotation_template_no_discount
         self.assertSequenceEqual(
             get_form_field_names(order_form),
-            names_EN,
+            expected_names_EN,
             "Lines should change after manual template reload",
         )
+
+        # This also doesn't makes sense anymore :D, i think since now we have computed non stored
+        # field we should translate the product name whenever possible
 
         order_form.partner_id = partner_NL
 
@@ -439,7 +451,7 @@ class TestSaleOrder(SaleManagementCommon):
         order_form.save()
         order_form.partner_id = self.partner
         self.assertSequenceEqual(
-            get_form_field_names(order_form), names_NL, "Lines shouldn't change once saved"
+            get_form_field_names(order_form), expected_names_NL, "Lines shouldn't change once saved"
         )
 
     def test_product_description_no_template_description(self):
@@ -456,7 +468,7 @@ class TestSaleOrder(SaleManagementCommon):
         sale_order._onchange_sale_order_template_id()
         self.assertEqual(
             sale_order.order_line[0].name,
-            f"{self.product_1.name}\n{self.product_1.description_sale}",
+            self.product_1.description_sale,
             "Sale order line should use product's description when no quotation template \
             description is set.",
         )
@@ -478,12 +490,9 @@ class TestSaleOrder(SaleManagementCommon):
         sale_order._onchange_sale_order_template_id()
         self.assertEqual(
             sale_order.order_line[0].name,
-            self.product_1.display_name
-            + "\n"
-            + quotation_template_with_description.sale_order_template_line_ids[0].name,
-            "The sale order line should use the quotation template's description "
-            "(with product display_name) when both product and the quotation template descriptions"
-            " are set.",
+            quotation_template_with_description.sale_order_template_line_ids[0].name,
+            "The sale order line should use the quotation template's description when both product "
+            "and the quotation template descriptions are set.",
         )
 
     def test_warning_quotation(self):
@@ -494,7 +503,9 @@ class TestSaleOrder(SaleManagementCommon):
         quotation_template.sale_order_template_line_ids = [
             Command.create({"product_id": self.product.id})
         ]
-        self.env["ir.default"].sudo().set("sale.order", "sale_order_template_id", quotation_template.id)
+        self.env["ir.default"].sudo().set(
+            "sale.order", "sale_order_template_id", quotation_template.id
+        )
         try:
             with self.assertLogs("odoo.tests.form.onchange") as log_catcher:
                 Form(self.env["sale.order"])
@@ -511,7 +522,9 @@ class TestSaleOrder(SaleManagementCommon):
             "name": "Test Quotation Template",
             "sale_order_template_line_ids": [Command.create({"product_id": self.product.id})],
         })
-        self.env["ir.default"].sudo().set("sale.order", "sale_order_template_id", quotation_template.id)
+        self.env["ir.default"].sudo().set(
+            "sale.order", "sale_order_template_id", quotation_template.id
+        )
         with Form(self.env["sale.order"]) as sale_order_form:
             self.assertTrue(sale_order_form.sale_order_template_id)
             self.assertTrue(sale_order_form.order_line)
@@ -636,7 +649,7 @@ class TestSaleOrder(SaleManagementCommon):
                     "is_optional": True,
                 }),
                 Command.create({"name": "Test line", "product_uom_qty": 1}),
-            ],
+            ]
         })
 
         line = self._get_optional_product_lines(self.sale_order)
@@ -647,3 +660,45 @@ class TestSaleOrder(SaleManagementCommon):
                 self.sale_order.id, line.id, input_quantity=5
             )
         self.assertEqual(line.product_uom_qty, 5)
+
+    def test_save_as_template_does_not_alter_origingal_so(self):
+        """Check that saving a sale order as a quotation template keeps the discounts intact."""
+        order = self._create_so(
+            pricelist_id=self.discount_excluded_price_list.id,
+            order_line=[Command.create({"product_id": self.product_1.id})],
+        )
+        order.order_line.discount = 50.0
+
+        order.action_create_quotation_template()
+        self.env.invalidate_all()
+
+        self.assertTrue(order.sale_order_template_id)
+        self.assertEqual(order.order_line.discount, 50.0)
+
+    def test_save_as_template_keeps_productless_price_currency(self):
+        """A productless line price saved from a foreign currency order must be converted when the
+        template is applied to an order in another currency."""
+        self._enable_pricelists()
+        other_currency = self.setup_other_currency("EUR", rates=[("2000-01-01", 2.0)])
+        eur_pricelist = self._create_pricelist(name="EUR", currency_id=other_currency.id)
+        usd_pricelist = self._create_pricelist(
+            name="USD",
+            currency_id=self.env.company.currency_id.id,
+        )
+        order = self._create_so(
+            pricelist_id=eur_pricelist.id,
+            order_line=[Command.create({"name": "Consulting", "price_unit": 200.0})],
+        )
+        self.assertEqual(order.currency_id, other_currency)
+
+        order.action_create_quotation_template()
+        template = order.sale_order_template_id
+
+        with Form(self.env["sale.order"]) as order_form:
+            order_form.partner_id = self.partner
+            order_form.pricelist_id = usd_pricelist
+            order_form.sale_order_template_id = template
+        new_order = order_form.save()
+
+        self.assertEqual(new_order.currency_id, self.env.company.currency_id)
+        self.assertEqual(new_order.order_line.price_unit, 100.0)

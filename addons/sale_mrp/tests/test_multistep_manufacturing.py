@@ -38,7 +38,6 @@ class TestMultistepManufacturing(TestMrpCommon):
         product_form.name = 'Stick'
         product_form.uom_id = cls.uom_unit
         product_form.route_ids.clear()
-        product_form.route_ids.add(cls.warehouse.manufacture_pull_id.route_id)
         product_form.route_ids.add(cls.warehouse.mto_pull_id.route_id)
         cls.product_manu = product_form.save()
 
@@ -116,7 +115,6 @@ class TestMultistepManufacturing(TestMrpCommon):
         # Add routes for manufacturing and make to order to the raw material product
         with Form(self.product_raw) as p1:
             p1.route_ids.clear()
-            p1.route_ids.add(self.warehouse_1.manufacture_pull_id.route_id)
             p1.route_ids.add(self.warehouse_1.mto_pull_id.route_id)
 
         # New BoM for raw material product, it will generate another Production order i.e. child Production order
@@ -159,24 +157,15 @@ class TestMultistepManufacturing(TestMrpCommon):
         self.assertEqual(mo.action_view_sale_orders()['res_id'], self.sale_order.id)
 
     def test_sales_order_with_mto_manufacturing(self):
-        self.route_mto.active = True
         warehouse = self.warehouse_1
         warehouse.manufacture_steps = 'pbm_sam'
         prod1 = self.env['product.product'].create({
             'name': 'elct1',
             'type': 'consu',
-            'route_ids': [(6, 0, [
-                warehouse.manufacture_pull_id.route_id.id,
-                warehouse.mto_pull_id.route_id.id
-            ])],
         })
         prod2 = self.env['product.product'].create({
             'name': 'elct2',
             'type': 'consu',
-            'route_ids': [(6, 0, [
-                warehouse.manufacture_pull_id.route_id.id,
-                warehouse.mto_pull_id.route_id.id
-            ])],
         })
         partner = self.env['res.partner'].create({'name': 'Steve Buscemi'})
         so = self.env['sale.order'].create({
@@ -294,3 +283,44 @@ class TestMultistepManufacturing(TestMrpCommon):
         self.assertEqual(mo.sale_order_count, 1)
         duplicate_mo = mo.copy()
         self.assertEqual(duplicate_mo.sale_order_count, 0)
+
+    def test_component_picking_origin_is_mo_in_mto_flow(self):
+        """
+        Test that component picking transfers use the manufacturing order as
+        their origin in MTO two-step manufacturing flow.
+        """
+        self.warehouse.manufacture_steps = 'pbm'
+        self.sale_order.action_confirm()
+        self.assertEqual(self.sale_order.mrp_production_ids.name, self.sale_order.mrp_production_ids.picking_ids.origin)
+
+    def test_component_picking_origin_after_mo_merge(self):
+        """
+        In a two-step manufacturing warehouse, an MTO sale order and an
+        orderpoint each create a manufacturing order. Once merged, the
+        component pickings and their moves get the merged manufacturing order
+        in place of the old one in their source document, and the delivery
+        keeps the sale order.
+        """
+        self.warehouse.manufacture_steps = 'pbm'
+        orderpoint = self.env['stock.warehouse.orderpoint'].create({
+            'location_id': self.warehouse.lot_stock_id.id,
+            'product_id': self.product_manu.id,
+            'product_min_qty': 1,
+            'product_max_qty': 1,
+        })
+        orderpoint.action_replenish()
+        self.sale_order.action_confirm()
+        orderpoint_production = self.env['mrp.production'].search([('orderpoint_id', '=', orderpoint.id)])
+        sale_production = self.sale_order.mrp_production_ids
+        component_pickings = orderpoint_production.picking_ids | sale_production.picking_ids
+
+        merged_production = self.env['mrp.production'].browse((orderpoint_production | sale_production).action_merge()['res_id'])
+        self.assertRecordValues(component_pickings, [
+            {'origin': f'{orderpoint.name},{merged_production.name}'},
+            {'origin': merged_production.name},
+        ])
+        self.assertRecordValues(component_pickings.move_ids, [
+            {'origin': f'{orderpoint.name},{merged_production.name}'},
+            {'origin': merged_production.name},
+        ])
+        self.assertRecordValues(self.sale_order.picking_ids, [{'origin': self.sale_order.name}])

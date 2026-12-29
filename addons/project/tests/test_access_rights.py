@@ -5,15 +5,17 @@ from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.addons.project.tests.test_project_base import TestProjectCommon
 from odoo import Command
 from odoo.exceptions import AccessError, ValidationError
+from odoo.tests import Form
 from odoo.tests.common import tagged, users
 from odoo.tools import mute_logger
 
 class TestAccessRights(TestProjectCommon):
-    def setUp(self):
-        super().setUp()
-        self.task = self.create_task('Make the world a better place')
-        self.user = mail_new_test_user(self.env, 'Internal user', groups='base.group_user')
-        self.portal = mail_new_test_user(self.env, 'Portal user', groups='base.group_portal')
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.task = cls.env['project.task'].create({'name': 'Make the world a better place', 'project_id': cls.project_pigs.id})
+        cls.user = mail_new_test_user(cls.env, 'Internal user', groups='base.group_user')
+        cls.portal = mail_new_test_user(cls.env, 'Portal user', groups='base.group_portal')
 
     def create_task(self, name, *, with_user=None, **kwargs):
         values = dict(name=name, project_id=self.project_pigs.id, **kwargs)
@@ -24,9 +26,10 @@ class TestCRUDVisibilityFollowers(TestAccessRights):
 
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        self.project_pigs.privacy_visibility = 'followers'
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.project_pigs.privacy_visibility = 'followers'
 
     @users('Internal user', 'Portal user')
     def test_project_no_write(self):
@@ -55,15 +58,16 @@ class TestCRUDVisibilityFollowers(TestAccessRights):
 
     @users('Portal user')
     def test_project_allowed_portal_no_read(self):
-        self.project_pigs.privacy_visibility = 'portal'
+        self.project_pigs.privacy_visibility = 'invited_users'
         self.project_pigs.message_subscribe(partner_ids=[self.env.user.partner_id.id])
-        self.project_pigs.privacy_visibility = 'followers'
-        with self.assertRaises(AccessError, msg="%s should not be able to read the project" % self.env.user.name):
+        with self.assertRaises(AccessError, msg="%s should not be able to read the project just by being a follower" % self.env.user.name):
             self.project_pigs.with_user(self.env.user).name
 
     @users('Internal user')
     def test_project_allowed_internal_read(self):
-        self.project_pigs.message_subscribe(partner_ids=[self.env.user.partner_id.id])
+        self.project_pigs.write({
+            'allowed_internal_user_ids': [(4, self.env.user.id)]
+        })
         self.project_pigs.flush_model()
         self.project_pigs.invalidate_model()
         self.project_pigs.with_user(self.env.user).name
@@ -75,15 +79,16 @@ class TestCRUDVisibilityFollowers(TestAccessRights):
 
     @users('Portal user')
     def test_task_allowed_portal_no_read(self):
-        self.project_pigs.privacy_visibility = 'portal'
+        self.project_pigs.privacy_visibility = 'invited_users'
         self.project_pigs.message_subscribe(partner_ids=[self.env.user.partner_id.id])
-        self.project_pigs.privacy_visibility = 'followers'
-        with self.assertRaises(AccessError, msg="%s should not be able to read the task" % self.env.user.name):
+        with self.assertRaises(AccessError, msg="%s should not be able to read the task just by following the parent project" % self.env.user.name):
             self.task.with_user(self.env.user).name
 
     @users('Internal user')
     def test_task_allowed_internal_read(self):
-        self.project_pigs.message_subscribe(partner_ids=[self.env.user.partner_id.id])
+        self.project_pigs.write({
+            'allowed_internal_user_ids': [(4, self.env.user.id)]
+        })
         self.task.flush_model()
         self.task.invalidate_model()
         self.task.with_user(self.env.user).name
@@ -120,10 +125,11 @@ class TestCRUDVisibilityPortal(TestAccessRights):
 
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        self.project_pigs.privacy_visibility = 'portal'
-        self.env.flush_all()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.project_pigs.privacy_visibility = 'portal'
+        cls.env.flush_all()
 
     @users('Portal user')
     def test_task_portal_no_read(self):
@@ -149,9 +155,10 @@ class TestCRUDVisibilityEmployees(TestAccessRights):
 
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        self.project_pigs.privacy_visibility = 'employees'
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.project_pigs.privacy_visibility = 'employees'
 
     @users('Portal user')
     def test_task_portal_no_read(self):
@@ -173,9 +180,10 @@ class TestAllowedUsers(TestAccessRights):
 
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        self.project_pigs.privacy_visibility = 'followers'
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.project_pigs.privacy_visibility = 'followers'
 
     def test_project_permission_added(self):
         self.project_pigs.message_subscribe(partner_ids=[self.user.partner_id.id])
@@ -229,7 +237,11 @@ class TestAllowedUsers(TestAccessRights):
         self.task.message_subscribe(partner_ids=[self.portal.partner_id.id])
         self.assertNotIn(self.user.partner_id, self.task.message_partner_ids, "Internal user should have been removed from allowed users")
         self.project_pigs.write({'privacy_visibility': 'employees'})
-        self.assertNotIn(self.portal.partner_id, self.task.message_partner_ids, "Portal user should have been removed from allowed users")
+        self.assertIn(
+            self.portal.partner_id,
+            self.task.message_partner_ids,
+            "Portal user should NOT be removed from allowed users per the new spec"
+        )
 
     def test_write_task(self):
         self.user.group_ids |= self.env.ref('project.group_project_user')
@@ -247,9 +259,10 @@ class TestAllowedUsers(TestAccessRights):
 
 class TestProjectPortalCommon(TestProjectCommon):
 
-    def setUp(self):
-        super().setUp()
-        self.user_noone = self.env['res.users'].with_context({'no_reset_password': True, 'mail_create_nosubscribe': True}).create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.user_noone = cls.env['res.users'].with_context({'no_reset_password': True, 'mail_create_nosubscribe': True}).create({
             'name': 'Noemie NoOne',
             'login': 'noemie',
             'email': 'n.n@example.com',
@@ -257,14 +270,14 @@ class TestProjectPortalCommon(TestProjectCommon):
             'notification_type': 'email',
             'group_ids': [(6, 0, [])]})
 
-        self.task_3 = self.env['project.task'].with_context({'mail_create_nolog': True}).create({
-            'name': 'Test3', 'user_ids': self.user_portal, 'project_id': self.project_pigs.id})
-        self.task_4 = self.env['project.task'].with_context({'mail_create_nolog': True}).create({
-            'name': 'Test4', 'user_ids': self.user_public, 'project_id': self.project_pigs.id})
-        self.task_5 = self.env['project.task'].with_context({'mail_create_nolog': True}).create({
-            'name': 'Test5', 'user_ids': False, 'project_id': self.project_pigs.id})
-        self.task_6 = self.env['project.task'].with_context({'mail_create_nolog': True}).create({
-            'name': 'Test5', 'user_ids': False, 'project_id': self.project_pigs.id})
+        cls.task_3 = cls.env['project.task'].with_context({'mail_create_nolog': True}).create({
+            'name': 'Test3', 'user_ids': cls.user_portal, 'project_id': cls.project_pigs.id})
+        cls.task_4 = cls.env['project.task'].with_context({'mail_create_nolog': True}).create({
+            'name': 'Test4', 'user_ids': cls.user_public, 'project_id': cls.project_pigs.id})
+        cls.task_5 = cls.env['project.task'].with_context({'mail_create_nolog': True}).create({
+            'name': 'Test5', 'user_ids': False, 'project_id': cls.project_pigs.id})
+        cls.task_6 = cls.env['project.task'].with_context({'mail_create_nolog': True}).create({
+            'name': 'Test5', 'user_ids': False, 'project_id': cls.project_pigs.id})
 
 
 class TestPortalProject(TestProjectPortalCommon):
@@ -275,16 +288,16 @@ class TestPortalProject(TestProjectPortalCommon):
 
         pigs.write({'privacy_visibility': 'employees'})
         # Do: Alfred reads project -> ok (employee ok employee)
-        pigs.with_user(self.user_projectuser).read(['user_id'])
+        pigs.with_user(self.user_projectuser).fetch(['user_id'])
         # Test: all project tasks visible
         tasks = self.env['project.task'].with_user(self.user_projectuser).search([('project_id', '=', pigs.id)])
         test_task_ids = set([self.task_1.id, self.task_2.id, self.task_3.id, self.task_4.id, self.task_5.id, self.task_6.id])
         self.assertEqual(set(tasks.ids), test_task_ids,
                          'access rights: project user cannot see all tasks of an employees project')
         # Do: Bert reads project -> crash, no group
-        self.assertRaises(AccessError, pigs.with_user(self.user_noone).read, ['user_id'])
+        self.assertRaises(AccessError, pigs.with_user(self.user_noone).fetch, ['user_id'])
         # Do: Donovan reads project -> ko (public ko employee)
-        self.assertRaises(AccessError, pigs.with_user(self.user_public).read, ['user_id'])
+        self.assertRaises(AccessError, pigs.with_user(self.user_public).fetch, ['user_id'])
         # Do: project user is employee and can create a task
         tmp_task = self.env['project.task'].with_user(self.user_projectuser).with_context({'mail_create_nolog': True}).create({
             'name': 'Pigs task',
@@ -301,41 +314,37 @@ class TestPortalProject(TestProjectPortalCommon):
         pigs.write({'is_favorite': True})
 
     @mute_logger('odoo.addons.base.ir.ir_model')
-    def test_followers_project_access_rights(self):
+    def test_team_members_project_access_rights(self):
         pigs = self.project_pigs
         pigs.write({'privacy_visibility': 'followers'})
         # Do: Alfred reads project -> ko (employee ko followers)
-        self.assertRaises(AccessError, pigs.with_user(self.user_projectuser).read, ['user_id'])
+        self.assertRaises(AccessError, pigs.with_user(self.user_projectuser).fetch, ['user_id'])
         # Test: no project task visible
         tasks = self.env['project.task'].with_user(self.user_projectuser).search([('project_id', '=', pigs.id)])
         self.assertEqual(tasks, self.task_1,
                          'access rights: employee user should not see tasks of a not-followed followers project, only assigned')
 
         # Do: Bert reads project -> crash, no group
-        self.assertRaises(AccessError, pigs.with_user(self.user_noone).read, ['user_id'])
+        self.assertRaises(AccessError, pigs.with_user(self.user_noone).fetch, ['user_id'])
 
         # Do: Donovan reads project -> ko (public ko employee)
-        self.assertRaises(AccessError, pigs.with_user(self.user_public).read, ['user_id'])
+        self.assertRaises(AccessError, pigs.with_user(self.user_public).fetch, ['user_id'])
 
-        pigs.message_subscribe(partner_ids=[self.user_projectuser.partner_id.id])
+        pigs.write({'allowed_internal_user_ids': [(4, self.user_projectuser.id)]})
 
         # Do: Alfred reads project -> ok (follower ok followers)
         donkey = pigs.with_user(self.user_projectuser)
         donkey.invalidate_model()
-        donkey.read(['user_id'])
+        donkey.fetch(['user_id'])
 
         # Do: Donovan reads project -> ko (public ko follower even if follower)
-        self.assertRaises(AccessError, pigs.with_user(self.user_public).read, ['user_id'])
+        self.assertRaises(AccessError, pigs.with_user(self.user_public).fetch, ['user_id'])
         # Do: project user is follower of the project and can create a task
         self.env['project.task'].with_user(self.user_projectuser).with_context({'mail_create_nolog': True}).create({
             'name': 'Pigs task', 'project_id': pigs.id
         })
-        # not follower user should not be able to create a task
-        pigs.with_user(self.user_projectuser).message_unsubscribe(partner_ids=[self.user_projectuser.partner_id.id])
-        self.assertRaises(AccessError, self.env['project.task'].with_user(self.user_projectuser).with_context({
-            'mail_create_nolog': True}).create, {'name': 'Pigs task', 'project_id': pigs.id})
-
-        # Do: project user can create a task without project
+        # only team members users should be able to create a task
+        pigs.write({'allowed_internal_user_ids': [(3, self.user_projectuser.id)]})
         self.assertRaises(AccessError, self.env['project.task'].with_user(self.user_projectuser).with_context({
             'mail_create_nolog': True}).create, {'name': 'Pigs task', 'project_id': pigs.id})
 
@@ -350,9 +359,7 @@ class TestAccessRightsPrivateTask(TestAccessRights):
         super().setUpClass()
         cls.private_task = cls.env['project.task'].create({'name': 'OdooBot Private Task'})
 
-    def setUp(self):
-        super().setUp()
-        self.project_user = mail_new_test_user(self.env, 'Project user', groups='project.group_project_user')
+        cls.project_user = mail_new_test_user(cls.env, 'Project user', groups='project.group_project_user')
 
     def create_private_task(self, name, with_user=None, **kwargs):
         user = with_user or self.env.user
@@ -371,7 +378,7 @@ class TestAccessRightsPrivateTask(TestAccessRights):
             self.private_task.with_user(self.env.user).unlink()
 
         with self.assertRaises(AccessError):
-            self.private_task.with_user(self.env.user).read(['name'])
+            self.private_task.with_user(self.env.user).fetch(['name'])
 
     @users('Project user')
     def test_project_user_crud_own_private_task(self):
@@ -423,7 +430,7 @@ class TestAccessRightsPrivateTask(TestAccessRights):
     @users('Project user')
     def test_project_user_cannot_read_private_task_of_another_user(self):
         with self.assertRaises(AccessError):
-            self.private_task.with_user(self.env.user).read(['name'])
+            self.private_task.with_user(self.env.user).fetch(['name'])
 
     @users('Project user')
     def test_project_user_cannot_unlink_private_task_of_another_user(self):
@@ -441,21 +448,75 @@ class TestAccessRightsInvitedUsers(TestAccessRights):
         cls.project_pigs.privacy_visibility = 'invited_users'
         cls.project_user = mail_new_test_user(cls.env, 'Project user', groups='project.group_project_user')
 
-    @users('admin')
-    def test_admin_access_invited_project(self):
-        self.assertFalse(self.project_pigs.collaborator_ids)
-        self.assertEqual(self.project_pigs.with_user(self.env.user).name, 'Pigs')
+    def test_customer_access_invited_project(self):
+        self.project_pigs.write({'partner_id': self.partner_4.id})
+        self.assertIn(
+            self.partner_4,
+            self.project_pigs.collaborator_ids.partner_id,
+            "The auto-generated collaborator list should include partner_4."
+        )
+        collaborator = self.project_pigs.collaborator_ids.filtered(lambda c: c.partner_id == self.partner_4)
+
+        self.assertEqual(
+            collaborator.access_mode,
+            'view',
+            "The auto-generated collaborator should have 'view' access mode."
+        )
+        collab_user = self.partner_4.user_ids[0]
+        customer_project = self.project_pigs.with_user(collab_user)
+
+        self.assertEqual(
+            customer_project.name,
+            'Pigs',
+            "The customer should be able to read the project name with 'view' access."
+        )
+
+        with self.assertRaises(AccessError, msg="The collaborator only has 'view' access mode and should be blocked from writing."):
+            customer_project.write({'name': 'Hacked by Customer'})
 
     @users('Project user', 'Internal user', 'Portal user')
     def test_other_users_access_invited_project(self):
-        with self.assertRaises(AccessError, msg="The user is not a follower of the project, he's not supposed to have access to the project."):
+        with self.assertRaises(AccessError, msg="The user has no explicit access rights and should be blocked."):
             self.assertEqual(self.project_pigs.with_user(self.env.user).name, 'Pigs')
-        self.project_pigs.message_subscribe(partner_ids=[self.env.user.partner_id.id])
-        self.assertEqual(self.project_pigs.with_user(self.env.user).name, 'Pigs', "The user was set as a follower of the project, he's supposed to have access to the project.")
+
+        if self.env.user.share:
+            # Portal users need a collaborator record
+            self.env['project.collaborator'].sudo().create({
+                'project_id': self.project_pigs.id,
+                'partner_id': self.env.user.partner_id.id,
+                'access_mode': 'view',
+            })
+        else:
+            # Internal users need to be added as team members
+            self.project_pigs.sudo().write({
+                'allowed_internal_user_ids': [(4, self.env.user.id)]
+            })
+        self.assertEqual(
+            self.project_pigs.with_user(self.env.user).name,
+            'Pigs',
+            "The user was granted explicit access and should be able to read the project.")
 
     @users('admin')
     def test_admin_access_invited_task(self):
         self.assertEqual(self.task.with_user(self.env.user).name, 'Make the world a better place')
+
+    @users('Project user')
+    def test_assignee_access_invited_task(self):
+        self.project_pigs.privacy_visibility = 'followers'
+        self.task.user_ids = self.env.user
+
+        self.assertNotIn(self.env.user.partner_id, self.project_pigs.message_partner_ids)
+        self.env.invalidate_all()
+        task = self.task.with_user(self.env.user)
+        task_form = Form(task)
+        self.assertEqual(task_form.name, self.task.name)
+
+        self.assertEqual(task.allow_task_dependencies, self.task.sudo().allow_task_dependencies)
+        self.assertEqual(task.allow_recurring_tasks, self.task.sudo().allow_recurring_tasks)
+        self.assertEqual(task.is_template, self.task.sudo().is_template)
+
+        with self.assertRaises(AccessError, msg="The assignee is not a follower of the project, they're not supposed to have access to it."):
+            self.project_pigs.with_user(self.env.user).name
 
     @users('Project user', 'Internal user', 'Portal user')
     def test_other_users_access_invited_task(self):

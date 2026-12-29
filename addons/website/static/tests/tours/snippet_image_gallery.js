@@ -48,13 +48,8 @@ registerWebsitePreviewTour(
             name: "Image Gallery",
         }),
         {
-            content: "Click on Remove all",
-            trigger: "button[data-action-id='removeAllImages']",
-            run: "click",
-        },
-        {
-            content: "Click on Add Images",
-            trigger: ":iframe span:contains('Add Images')",
+            content: "Click on Replace all",
+            trigger: "button[data-action-id='addImage'][data-action-param*='replaceAll']",
             run: "click",
         },
         {
@@ -76,12 +71,12 @@ registerWebsitePreviewTour(
         {
             content:
                 "Check that the Snippet Editor of the clicked image has been loaded with its size",
-            trigger: ".o-tab-content [data-container-title='Image']:has([title='Size']:text(.+ kB)",
+            trigger: ".o_hb_tab_content [data-container-title='Image']:has([title='Size']:text(.+ kB)",
         },
         {
             content: "Click on Remove Block",
             trigger:
-                ".o_customize_tab .options-container[data-container-title='Image Gallery'] .oe_snippet_remove",
+                ".o_customize_tab .o_hb_options_container[data-container-title='Image Gallery'] .oe_snippet_remove",
             run: "click",
         },
         {
@@ -125,7 +120,7 @@ registerWebsitePreviewTour(
         },
         {
             content: "Check that the footer options have been loaded",
-            trigger: ".o-tab-content [data-container-title='Footer']",
+            trigger: ".o_hb_tab_content [data-container-title='Footer']",
         },
         {
             content: "Click on the moved image",
@@ -189,7 +184,7 @@ registerWebsitePreviewTour(
             name: "Image Gallery",
         }),
         ...changeOptionInPopover("Image Gallery", "Indicators", "Squared Miniatures"),
-        changeOption("Image Gallery", "addImage"),
+        changeOption("Image Gallery", "[data-action-id='addImage']:not([data-action-param])"),
         {
             content: "Click on the default image",
             trigger: ".o_select_media_dialog .o_button_area[aria-label='s_default_image.jpg']",

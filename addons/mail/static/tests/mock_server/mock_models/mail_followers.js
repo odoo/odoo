@@ -11,7 +11,7 @@ export class MailFollowers extends models.ServerModel {
     }
 
     _store_follower_fields(res) {
-        res.extend(["display_name", "email", "is_active", "name"]);
+        res.extend(["display_name", "is_active", "name"]);
         res.one("partner_id", "_store_partner_fields", { sudo: true });
         res.one("thread", [], { as_thread: true });
     }

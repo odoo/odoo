@@ -2,7 +2,7 @@ from contextlib import contextmanager
 from unittest.mock import patch
 
 from odoo import Command
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import tagged, freeze_time
 
 from odoo.addons.account.tests.test_account_move_send import TestAccountMoveSendCommon
@@ -161,7 +161,7 @@ class TestNemhandelMessage(TestAccountMoveSendCommon):
             self.assertRecordValues(move, [{'nemhandel_move_state': 'error', 'nemhandel_message_uuid': OUTGOING_MESSAGE_UUID}])
 
         # we can't send the ubl document again unless we regenerate the pdf
-        move.invoice_pdf_report_id.unlink()
+        move.invoice_pdf_report_file = False
         with _mock_send(['0184:12345666']):
             wizard = self.create_send_and_print(move, default=True)
             self.assertEqual(wizard.invoice_edi_format, 'oioubl_21')
@@ -194,7 +194,7 @@ class TestNemhandelMessage(TestAccountMoveSendCommon):
                 'nemhandel_message_uuid': OUTGOING_MESSAGE_UUID,
             }],
         )
-        self.assertTrue(bool(move.ubl_cii_xml_id))
+        self.assertTrue(bool(move.ubl_cii_xml_file))
 
     def test_nemhandel_send_invalid_edi_user(self):
         # an invalid edi user should not be able to send invoices via nemhandel
@@ -260,6 +260,25 @@ class TestNemhandelMessage(TestAccountMoveSendCommon):
 
         self.valid_partner.invoice_sending_method = 'email'
         self.valid_partner.invoice_edi_format = 'ubl_bis3'
+
+    def test_create_partner_with_nemhandel_info(self):
+        """Check that a new contact without a country can be saved with Nemhandel information filled in."""
+        partner = self.env['res.partner'].create({
+            'name': 'New Nemhandel partner',
+            'invoice_sending_method': 'nemhandel',
+            'invoice_edi_format': 'oioubl_21',
+        })
+        self.assertRecordValues(partner, [{
+            'invoice_sending_method': 'nemhandel',
+            'invoice_edi_format': 'oioubl_21',
+        }])
+
+        with self.assertRaisesRegex(ValidationError, 'only OIOUBL 2.1 is supported'):
+            self.env['res.partner'].create({
+                'name': 'New Nemhandel partner',
+                'invoice_sending_method': 'nemhandel',
+                'invoice_edi_format': 'ubl_bis3',
+            })
 
     def test_nemhandel_silent_error_while_creating_xml(self):
         """When in multi/async mode, the generation of XML can fail silently (without raising).

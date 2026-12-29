@@ -23,6 +23,7 @@ import typing
 from collections import defaultdict, namedtuple
 from collections.abc import Iterable, Iterator
 from contextlib import suppress
+from contextvars import ContextVar
 from datetime import datetime
 from difflib import get_close_matches
 from os.path import join
@@ -78,6 +79,7 @@ TRANSLATED_ELEMENTS = {
     'font', 'i', 'ins', 'kbd', 'keygen', 'mark', 'math', 'meter', 'output',
     'progress', 'q', 'ruby', 's', 'samp', 'small', 'span', 'strong', 'sub',
     'sup', 'time', 'u', 'var', 'wbr', 'text',
+    # for `a`, see `is_translatable_link`
 }
 
 # Attributes from QWeb views that must be translated.
@@ -85,10 +87,17 @@ TRANSLATED_ELEMENTS = {
 TRANSLATED_ATTRS = {
     'string', 'add-label', 'help', 'sum', 'avg', 'confirm', 'placeholder', 'alt', 'title', 'aria-label',
     'aria-keyshortcuts', 'aria-placeholder', 'aria-roledescription', 'aria-valuetext',
-    'value_label', 'data-tooltip', 'label', 'confirm-label', 'cancel-label', 'confirm-title',
+    'value_label', 'data-tooltip', 'data-video-description', 'label', 'confirm-label', 'cancel-label', 'confirm-title',
 }
 
 TRANSLATED_ATTRS.update({f't-attf-{attr}' for attr in TRANSLATED_ATTRS})
+
+# Translatable attributes whose values are not text for translators, so they are
+# not exported (e.g. image sources, to show another image per language).
+NON_EXPORTED_TRANSLATED_ATTRS = {'src.translate', 'srcset.translate'}
+# Set by `TranslationReader._export_imdinfo` while it extracts terms, so that
+# `is_translatable_attrib` skips `NON_EXPORTED_TRANSLATED_ATTRS`.
+_exporting_terms_var = ContextVar('_exporting_terms_var', default=False)
 
 # {column value of "ir_model_fields"."translate": orm field.translate}
 FIELD_TRANSLATE = {
@@ -125,11 +134,19 @@ def _get_frame(stack_level: int = 0) -> types.FrameType | None:
     return None
 
 
+def is_translatable_link(node):
+    return not ('type' in node.attrib or 'role' in node.attrib)
+
+
 def is_translatable_attrib(key, node):
     if not key:
         return False
     if 't-call' not in node.attrib and key in TRANSLATED_ATTRS:
         return True
+    # Exporting and storing translations share this check, so the export can
+    # only leave these attributes out here.
+    if key in NON_EXPORTED_TRANSLATED_ATTRS and _exporting_terms_var.get():
+        return False
     return key.endswith('.translate')
 
 def is_translatable_attrib_value(node):
@@ -189,41 +206,29 @@ def translate_xml_node(node, callback, parse, serialize):
         """ Return whether ``text`` is a string with non-space characters. """
         return bool(text) and not space_pattern.fullmatch(text)
 
-    def is_force_inline(node):
-        """ Return whether ``node`` is marked as it should be translated as
-            one term.
-        """
-        return "o_translate_inline" in node.attrib.get("class", "").split()
-
-    def translatable(node, force_inline=False):
+    def translatable(node):
         """ Return whether the given node can be translated as a whole. """
-        # Some specific nodes (e.g., text highlights) have an auto-updated DOM
-        # structure that makes them impossible to translate.
-        # The introduction of a translation `<span>` in the middle of their
-        # hierarchy breaks their functionalities. We need to force them to be
-        # translated as a whole using the `o_translate_inline` class.
-        force_inline = force_inline or is_force_inline(node)
         return (
-            (force_inline or node.tag in TRANSLATED_ELEMENTS)
+            (node.tag in TRANSLATED_ELEMENTS or (node.tag == 'a' and is_translatable_link(node)))
+            and "o_not_translate_inline" not in node.attrib.get("class", "").split()
             # Nodes with directives are not translatable. Directives usually
             # start with `t-`, but this prefix is optional for `groups` (see
             # `_compile_directive_groups` which reads `t-groups` and `groups`)
             and not any(key.startswith("t-") or key == 'groups' or key.endswith(".translate") for key in node.attrib)
-            and all(translatable(child, force_inline) for child in node)
+            and all(translatable(child) for child in node)
         )
 
-    def hastext(node, pos=0, force_inline=False):
+    def hastext(node, pos=0):
         """ Return whether the given node contains some text to translate at the
             given child node position.  The text may be before the child node,
             inside it, or after it.
         """
-        force_inline = force_inline or is_force_inline(node)
         return (
             # there is some text before node[pos]
             nonspace(node[pos-1].tail if pos else node.text)
             or (
                 pos < len(node)
-                and translatable(node[pos], force_inline)
+                and translatable(node[pos])
                 and (
                     any(  # attribute to translate
                         val and (
@@ -234,9 +239,9 @@ def translate_xml_node(node, callback, parse, serialize):
                         for key, val in node[pos].attrib.items()
                     )
                     # node[pos] contains some text to translate
-                    or hastext(node[pos], 0, force_inline)
+                    or hastext(node[pos])
                     # node[pos] has no text, but there is some text after it
-                    or hastext(node, pos + 1, force_inline)
+                    or hastext(node, pos + 1)
                 )
             )
         )
@@ -260,7 +265,7 @@ def translate_xml_node(node, callback, parse, serialize):
                 # into a <div> element
                 div = etree.Element('div')
                 div.text = (node[pos-1].tail if pos else node.text) or ''
-                while pos < len(node) and translatable(node[pos], is_force_inline(node)):
+                while pos < len(node) and translatable(node[pos]):
                     div.append(node[pos])
 
                 # translate the content of the <div> element as a whole
@@ -275,21 +280,11 @@ def translate_xml_node(node, callback, parse, serialize):
                     # so that 'result_elem' can be checked by translatable and hastext
                     result_elem.tag = 'span'
                     if translatable(result_elem) and hastext(result_elem):
-                        if node.tag.lower() == 'option' and len(result_elem) and result_elem[0].get('data-oe-translation-source-sha'):
-                            # In 'edit_translations' context, a <span> wrapper
-                            # is put in 'result_elem' to let the user translate
-                            # fields in the frontend.
-                            # But <span> can't be inside an <option> element,
-                            # so we put it in an attribute instead.
-                            # In this context, we can skip replacing the node
-                            # content.
-                            node.set('data-oe-translation-span-wrapper', etree.tostring(result_elem[0]))
+                        div = result_elem
+                        if pos:
+                            node[pos - 1].tail = div.text
                         else:
-                            div = result_elem
-                            if pos:
-                                node[pos - 1].tail = div.text
-                            else:
-                                node.text = div.text
+                            node.text = div.text
 
                 # move the content of the <div> element back inside node
                 while len(div) > 0:
@@ -439,7 +434,7 @@ def html_term_converter(value):
 
 def get_text_content(term):
     """ Return the textual content of the given term. """
-    content = html.fromstring(term).text_content()
+    content = html.fromstring(f"<root>{term}</root>").text_content()
     return " ".join(content.split())
 
 def is_text(term):
@@ -734,6 +729,10 @@ class StoredTranslations(dict):
                 # in case the new text term is used for TRANSLATED_ATTRS
                 continue
             if not closest_is_text and term_adapter:
+                if old_is_text:
+                    # Structures can't match, and old_term may not be valid XML
+                    # (e.g. unescaped attribute term "A & B")
+                    continue
                 adapter = term_adapter(closest_term)
                 if adapter(old_term) is None:
                     # Don't migrate if old term and closest_term have different structures when adapter is applied
@@ -1074,7 +1073,10 @@ def _get_uid(frame) -> int | None:
     if 'uid' in frame.f_locals:
         return frame.f_locals['uid']
     if 'user' in frame.f_locals:
-        return int(frame.f_locals['user'])      # user may be a record
+        from odoo.models import BaseModel  # noqa: PLC0415
+        user = frame.f_locals['user']           # user may be a record
+        if isinstance(user, int) or (isinstance(user, BaseModel) and user._name == 'res.users'):
+            return int(user)
     if (local_self := frame.f_locals.get('self')) is not None:
         if hasattr(local_self, 'env') and (uid := local_self.env.uid):
             return uid
@@ -1648,7 +1650,13 @@ def _extract_translatable_qweb_terms(element, callback):
             callback(el.text, el.sourceline)
             # heuristic: tags with names starting with an uppercase letter are
             # component nodes
-            is_component = el.tag[0].isupper() or "t-component" in el.attrib or "t-set-slot" in el.attrib
+            is_component = (
+                el.tag[0].isupper()
+                or "t-call" in el.attrib
+                or "t-call-slot" in el.attrib
+                or "t-component" in el.attrib
+                or "t-set-slot" in el.attrib
+            )
             for attr in el.attrib:
                 if (not is_component and attr in OWL_TRANSLATED_ATTRS) or (is_component and attr.endswith(".translate")):
                     callback(el.attrib[attr], el.sourceline)
@@ -1825,11 +1833,14 @@ class TranslationReader:
                 value_en = record[field_name] or ''
                 value_lang = record.with_context(lang=self._lang)[field_name] or ''
                 trans_type = 'model_terms' if callable(field.translate) else 'model'
+                token = _exporting_terms_var.set(True)
                 try:
                     translation_dictionary = StoredTranslations._get_translation_dictionary(field, value_en, {self._lang: value_lang})
                 except Exception:
                     _logger.exception("Failed to extract terms from %s %s", xml_name, name)
                     continue
+                finally:
+                    _exporting_terms_var.reset(token)
                 for term_en, term_langs in translation_dictionary.items():
                     term_lang = term_langs.get(self._lang)
                     self._push_translation(export_module, trans_type, name, xml_name, term_en, record_id=record.id, value=term_lang if term_lang != term_en else '')
@@ -1957,8 +1968,8 @@ class TranslationModuleReader(TranslationReader):
         import odoo.addons  # noqa: PLC0415
         self._path_list = [(path, True) for path in odoo.addons.__path__]
         self._installed_modules = [
-            m['name']
-            for m in self.env['ir.module.module'].search_read([('state', '=', 'installed')], fields=['name'])
+            m.name
+            for m in self.env['ir.module.module'].search_fetch([('state', '=', 'installed')], field_names=['name'])
         ]
 
         self._export_translatable_records()
@@ -2592,38 +2603,46 @@ class CodeTranslations:
         # current, we assume the fileobj is from the source code, which only contains the translation for the current module
         # don't use it in the import logic
         translations = {}
-        fileobj.seek(0)
-        reader = translation_file_reader(fileobj, fileformat='po')
-        for row in reader:
-            if row.get('type') == 'code' and row.get('src') and filter_func(row):
+        for row in CodeTranslations._read_code_rows(fileobj):
+            if filter_func(row):
                 translations[row['src']] = row['value']
         return translations
 
     @staticmethod
-    def _get_code_translations(module_name, lang, filter_func):
+    def _read_code_rows(fileobj):
+        fileobj.seek(0)
+        reader = translation_file_reader(fileobj, fileformat='po')
+        for row in reader:
+            if row.get('type') == 'code' and row.get('src'):
+                yield row
+
+    @staticmethod
+    def _get_code_translations(module_name, lang, *filter_funcs):
+        """ read the po files of the module once and return one dict of
+        translations per filter function, in the same order """
         po_paths = get_po_paths(module_name, lang)
-        translations = {}
+        translations = [{} for _ in filter_funcs]
         for po_path in po_paths:
             try:
                 with file_open(po_path, mode='rb') as fileobj:
-                    p = CodeTranslations._read_code_translations_file(fileobj, filter_func)
-                translations.update(p)
+                    for row in CodeTranslations._read_code_rows(fileobj):
+                        for filter_func, result in zip(filter_funcs, translations):
+                            if filter_func(row):
+                                result[row['src']] = row['value']
             except IOError:
                 iso_lang = get_iso_codes(lang)
                 filename = '[lang: %s][format: %s]' % (iso_lang or 'new', 'po')
                 _logger.exception("couldn't read translation file %s", filename)
         return translations
 
-    def _load_python_translations(self, module_name, lang):
-        def filter_func(row):
+    def _load_code_translations(self, module_name, lang):
+        def python_filter(row):
             return row.get('value') and PYTHON_TRANSLATION_COMMENT in row['comments']
-        translations = CodeTranslations._get_code_translations(module_name, lang, filter_func)
-        self.python_translations[module_name, lang] = frozendict(translations)
 
-    def _load_web_translations(self, module_name, lang):
-        def filter_func(row):
+        def web_filter(row):
             return row.get('value') and JAVASCRIPT_TRANSLATION_COMMENT in row['comments']
-        translations = CodeTranslations._get_code_translations(module_name, lang, filter_func)
+        python, translations = CodeTranslations._get_code_translations(module_name, lang, python_filter, web_filter)
+        self.python_translations[module_name, lang] = frozendict(python)
         self.web_translations[module_name, lang] = frozendict({
             "messages": tuple(
                 frozendict({"id": src, "string": value})
@@ -2632,12 +2651,12 @@ class CodeTranslations:
 
     def get_python_translations(self, module_name, lang):
         if (module_name, lang) not in self.python_translations:
-            self._load_python_translations(module_name, lang)
+            self._load_code_translations(module_name, lang)
         return self.python_translations[(module_name, lang)]
 
     def get_web_translations(self, module_name, lang):
         if (module_name, lang) not in self.web_translations:
-            self._load_web_translations(module_name, lang)
+            self._load_code_translations(module_name, lang)
         return self.web_translations[(module_name, lang)]
 
 

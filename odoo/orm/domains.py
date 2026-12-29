@@ -61,7 +61,7 @@ import operator
 import types
 import typing
 import warnings
-from datetime import date, datetime, time, timedelta, timezone, UTC
+from datetime import date, datetime, time, timedelta, UTC
 
 from odoo.exceptions import AccessError, MissingError, UserError
 from odoo.tools import SQL, OrderedSet, classproperty, partition, str2bool
@@ -98,12 +98,12 @@ This should be supported in the framework at all levels.
     _search with active_test=False
   - if value is a Domain for a x2many,
     _search on the comodel of the field (with its context)
-- `any!` works like `any` but bypass adding record rules on the comodel
+- `any!` works like `any` but bypass adding access rules on the comodel
 - `in` for equality checks where the given value is a collection of values
   - the collection is transformed into OrderedSet
   - False value indicates that the value is *not set*
   - for relational fields
-    - if int, bypass record rules
+    - if int, bypass access rules
     - if str, search using display_name of the model
   - the value should have the type of the field
   - SQL type is always accepted
@@ -201,15 +201,13 @@ class Domain:
     _opt_level: OptimizationLevel
 
     def __new__(cls, *args, internal: bool = False):
-        """Build a domain AST.
+        """Build a domain AST. Examples::
 
-        ```
-        Domain([('a', '=', 5), ('b', '=', 8)])
-        Domain('a', '=', 5) & Domain('b', '=', 8)
-        Domain.AND([Domain('a', '=', 5), *other_domains, Domain.TRUE])
-        ```
+            Domain([('a', '=', 5), ('b', '=', 8)])
+            Domain('a', '=', 5) & Domain('b', '=', 8)
+            Domain.AND([Domain('a', '=', 5), *other_domains, Domain.TRUE])
 
-        If we have one argument, it is a `Domain`, or a list representation, or a bool.
+        If we have one argument, it is a ``Domain``, or a list representation, or a bool.
         In case we have multiple ones, there must be 3 of them:
         a field (str), the operator (str) and a value for the condition.
 
@@ -290,7 +288,7 @@ class Domain:
     ) -> DomainCustom:
         """Create a custom domain.
 
-        :param to_sql: callable(model, alias, query) that returns the SQL
+        :param to_sql: callable(table: TableSQL) that returns the SQL condition
         :param optimize: callable(custom_domain, model) that runs for full
                          optimization in order to translate to a normal domain
         :param predicate: callable(record) that checks whether a record is kept
@@ -300,12 +298,12 @@ class Domain:
 
     @staticmethod
     def AND(items: Iterable) -> Domain:
-        """Build the conjuction of domains: (item1 AND item2 AND ...)"""
+        """Build the conjunction of domains: (item1 AND item2 AND ...)"""
         return DomainAnd.apply(Domain(item) for item in items)
 
     @staticmethod
     def OR(items: Iterable) -> Domain:
-        """Build the disjuction of domains: (item1 OR item2 OR ...)"""
+        """Build the disjunction of domains: (item1 OR item2 OR ...)"""
         return DomainOr.apply(Domain(item) for item in items)
 
     def __setattr__(self, name, value):
@@ -458,7 +456,7 @@ class Domain:
         """
         return self._optimize(model, OptimizationLevel.DYNAMIC_VALUES)
 
-    def optimize_full(self, model: BaseModel, search_domain: Domain | None = None) -> Domain:
+    def optimize_full(self, model: BaseModel, search_domain: Domain | None = None, search_from_field: Field | None = None) -> Domain:
         """Perform optimizations of the node given a model.
 
         Basic and advanced optimizations are applied.
@@ -470,8 +468,9 @@ class Domain:
 
         The `search_domain` is the whole domain the user provided for searching.
         """
-        if search_domain is not model.env.context.get('search_domain'):
-            model = model.with_context(search_domain=search_domain)
+        if search_domain is not model.env.context.get('search_domain') or search_from_field is not model.env.context.get('search_from_field'):
+            assert search_domain is None or isinstance(search_domain, Domain)
+            model = model.with_context(search_domain=search_domain, search_from_field=search_from_field)
         return self._optimize(model, OptimizationLevel.FULL)
 
     @typing.final
@@ -768,7 +767,7 @@ class DomainCustom(Domain):
 
     _filtered: Callable[[BaseModel], bool] | None
     _optimize_func: Callable[[DomainCustom, BaseModel], Domain] | None
-    _sql: Callable[[BaseModel, str, Query], SQL] | None
+    _sql: Callable[[TableSQL], SQL] | None
 
     def __new__(
         cls,
@@ -778,10 +777,10 @@ class DomainCustom(Domain):
     ):
         """Create a new domain.
 
-        :param to_sql: callable(model, alias, query) that implements ``_to_sql``
-                       which is used to generate the query for searching
-        :param predicate: callable(record) that checks whether a record is kept
-                          when filtering (``Model.filtered``)
+        :param sql: callable(table: TableSQL) that implements ``_to_sql``
+                    which is used to generate the query for searching
+        :param filtered: callable(record) that checks whether a record is kept
+                         when filtering (``Model.filtered_domain``)
         :param optimize_func: callable(custom_domain, model) when set this
                               domain is at dynamic level and can be fully
                               optimized by that function
@@ -873,16 +872,16 @@ class DomainCondition(Domain):
         if value is None:
             value = False
         elif isinstance(value, NewId):
-            _logger.warning("Domains don't support NewId, use .ids instead, for %r", (self.field_expr, self.operator, self.value))
+            _logger.warning("Domains don't support NewId, use .ids instead, for %r", (self.field_expr, self.operator, self.value), stack_info=_logger.isEnabledFor(logging.DEBUG))
             operator = 'not in' if operator in NEGATIVE_CONDITION_OPERATORS else 'in'
             value = []
         elif isinstance(value, BaseModel):
-            _logger.warning("The domain condition %r should not have a value which is a model", (self.field_expr, self.operator, self.value))
+            _logger.warning("The domain condition %r should not have a value which is a model", (self.field_expr, self.operator, self.value), stack_info=_logger.isEnabledFor(logging.DEBUG))
             value = value.ids
         elif isinstance(value, (Domain, Query, SQL)) and operator not in ('any', 'not any', 'any!', 'not any!', 'in', 'not in'):
             # accept SQL object in the right part for simple operators
             # use case: compare 2 fields
-            _logger.warning("The domain condition %r should use the 'any' or 'not any' operator.", (self.field_expr, self.operator, self.value))
+            _logger.warning("The domain condition %r should use the 'any' or 'not any' operator.", (self.field_expr, self.operator, self.value), stack_info=_logger.isEnabledFor(logging.DEBUG))
         if value is not self.value:
             return DomainCondition(self.field_expr, operator, value)
         return self
@@ -1092,7 +1091,7 @@ class DomainCondition(Domain):
                 # Not strictly equivalent! If a search is executed, it will be done using sudo.
                 computed_domain = DomainCondition(self.field_expr, operator.rstrip('!'), value)
                 computed_domain = computed_domain._optimize_field_search_method(model.sudo())
-                _logger.warning("Field %s should implement 'any!' operator", field)
+                _logger.warning("Field %s should implement 'any!' operator", field, stack_info=_logger.isEnabledFor(logging.DEBUG))
                 return computed_domain
         except (NotImplementedError, UserError) as e:
             if original_exception is None:
@@ -1190,10 +1189,12 @@ ANY_TYPES = (Domain, Query, SQL)
 if typing.TYPE_CHECKING:
     ConditionOptimization = Callable[[DomainCondition, BaseModel], Domain]
     MergeOptimization = Callable[[type[DomainNary], list[Domain], BaseModel], list[Domain]]
+    MergeConditions = Callable[[list[DomainCondition], BaseModel], list[Domain]]
 
 _OPTIMIZATIONS_FOR: dict[OptimizationLevel, dict[str, list[ConditionOptimization]]] = {
     level: collections.defaultdict(list) for level in OptimizationLevel if level != OptimizationLevel.NONE}
 _MERGE_OPTIMIZATIONS: list[MergeOptimization] = list()
+_MERGE_CONDITIONS: dict[tuple[str, str, str | None], MergeConditions] = {}
 
 
 def operator_optimization(operators: Collection[str], level: OptimizationLevel = OptimizationLevel.BASIC):
@@ -1275,61 +1276,102 @@ def nary_optimization(optimization: MergeOptimization):
     return optimization
 
 
-def nary_condition_optimization(operators: Collection[str], field_types: Collection[str] | None = None):
-    """Register an optimization for condition children of an nary domain.
+@nary_optimization
+def _do_merge_conditions(cls, domains: list[Domain], model):
+    # trick: result remains None until an optimization is applied, after which
+    # it becomes the optimization of domains[:index]
+    result = None
+
+    # when not None, domains[block_start:index] are all conditions with the same
+    # field_expr and merge optimization (block_merge)
+    block_start = None
+    block_merge = None
+
+    # use None as a sentinel to optimize the last block of domains
+    for index, domain in enumerate(domains + [None]):
+        if isinstance(domain, DomainCondition):
+            field = domain._field(model)
+            merge = (
+                _MERGE_CONDITIONS.get((cls.OPERATOR, domain.operator, field.type))
+                or _MERGE_CONDITIONS.get((cls.OPERATOR, domain.operator, None))
+            )
+            if (merge and merge is block_merge
+                and domain.field_expr == domains[block_start].field_expr
+            ):
+                continue  # go to the next domain, which extends the block
+        else:
+            merge = None
+
+        if block_start is not None:
+            # optimize domains[block_start:index] if necessary and "flush" them in result
+            if index - block_start > 1:
+                if result is None:
+                    result = domains[:block_start]
+                result.extend(block_merge(domains[block_start:index], model))
+            elif result is not None:
+                result.append(domains[block_start])  # index == block_start + 1
+            block_start = None
+
+        if domain is None:
+            break
+
+        if merge:
+            block_start = index
+        elif result is not None:
+            result.append(domain)
+        block_merge = merge
+
+    # block_start is None
+    return domains if result is None else result
+
+
+def merging_conditions(
+    domain_operator: str,
+    operators: Collection[str],
+    field_types: Collection[str] | None = None,
+    not_field_types: Collection[str] | None = None,
+):
+    """Register an optimization for merging condition children of an nary domain.
 
     The function will take a list of domain conditions of the same field and
     returns *optimized* domains.
+    The chosen optimization is batched by the optimization function for matching
+    conditions. An optimization for a specific type has priority over
+    optimizations applied to all types (field_types=None).
 
-    This is a adapter function that uses `nary_optimization`.
-
-    NOTE: if you want to merge different operators, register for
-    `operator=CONDITION_OPERATORS` and find conditions that you want to merge.
+    Parameters `field_types` and `not_field_types` are exclusive.
+    If `not_field_types` is given (`field_types` should be ``None``), the
+    optimization is applied on all fields except the ones from the given types.
     """
-    def register(optimization: Callable[[type[DomainNary], list[DomainCondition], BaseModel], list[Domain]]):
-        @nary_optimization
-        def optimizer(cls, domains: list[Domain], model):
-            # trick: result remains None until an optimization is applied, after
-            # which it becomes the optimization of domains[:index]
-            result = None
-            # when not None, domains[block:index] are all conditions with the same field_expr
-            block = None
+    assert not (field_types and not_field_types), "merging_conditions() does not accept both field_types and not_field_types"
 
-            domains_iterator = enumerate(domains)
-            stop_item = (len(domains), None)
-            while True:
-                # enumerating domains and adding the stop_item as the sentinel
-                # so that the last loop merges the domains and stops the iteration
-                index, domain = next(domains_iterator, stop_item)
-                matching = isinstance(domain, DomainCondition) and domain.operator in operators
+    def register(optimization: MergeConditions):
+        if optimization in _MERGE_CONDITIONS.values():
+            # duplicate to avoid conflict with existing optimizations, as
+            # batching is done by identity of the function
+            original_optimization = optimization
+            optimization = lambda conditions, model: original_optimization(conditions, model)  # noqa: E731, PLW0108
 
-                if block is not None and not (matching and domain.field_expr == domains[block].field_expr):
-                    # optimize domains[block:index] if necessary and "flush" them in result
-                    if block < index - 1 and (
-                        field_types is None or domains[block]._field(model).type in field_types
-                    ):
-                        if result is None:
-                            result = domains[:block]
-                        result.extend(optimization(cls, domains[block:index], model))
-                    elif result is not None:
-                        result.extend(domains[block:index])
-                    block = None
+        for field_type in field_types or (None,):
+            for op in operators:
+                key = (domain_operator, op, field_type)
+                if _MERGE_CONDITIONS.get(key, _do_skip_merge) != _do_skip_merge:
+                    _logger.error("Double merge optimization for %r, %r and %r", *key)
+                _MERGE_CONDITIONS[key] = optimization
 
-                # block is None or (matching and domain.field_expr == domains[block].field_expr)
-                if domain is None:
-                    break
-                if matching:
-                    if block is None:
-                        block = index
-                elif result is not None:
-                    result.append(domain)
-
-            # block is None
-            return domains if result is None else result
+        for field_type in not_field_types or ():
+            for op in operators:
+                key = (domain_operator, op, field_type)
+                _MERGE_CONDITIONS.setdefault(key, _do_skip_merge)
 
         return optimization
 
     return register
+
+
+# used for non-optimizations above
+def _do_skip_merge(conditions, model):
+    return conditions
 
 
 # --------------------------------------------------
@@ -1443,7 +1485,14 @@ def _optimize_any_domain_at_level(level: OptimizationLevel, condition, model):
     except KeyError:
         condition._raise("Cannot determine the comodel relation")
 
-    if isinstance(search_domain := model.env.context.get('search_domain'), Domain):
+    context = dict(model.env.context)
+    if field.type in ('many2many', 'one2many'):
+        context.update(field.context)
+    else:
+        context['active_test'] = False
+    if level >= OptimizationLevel.DYNAMIC_VALUES:
+        context['search_from_field'] = field
+    if isinstance(search_domain := context.get('search_domain'), Domain):
         # model with search_domain like (field, 'any', comodel_domain)
         # => comodel with comodel_domain
         # a plain (field, 'in', ids) condition on the same field is just as
@@ -1468,9 +1517,10 @@ def _optimize_any_domain_at_level(level: OptimizationLevel, condition, model):
             else:
                 # in general case, accept all
                 comodel_domain = Domain.TRUE
-        comodel = comodel.with_context(search_domain=comodel_domain)
-
+        context['search_domain'] = comodel_domain
+    comodel = comodel.with_context(context)
     domain = domain._optimize(comodel, level)
+
     # const if the domain is empty, the result is a constant
     # if the domain is True, we keep it as is
     if domain.is_false():
@@ -1582,10 +1632,12 @@ def _optimize_boolean_in_all(condition, model):
     return condition
 
 
-def _value_to_date(value, env, iso_only=False):
+def _value_to_date(value, env, iso_only=False, inside_day=lambda dt: dt.date()):
     # check datetime first, because it's a subclass of date
     if isinstance(value, datetime):
-        return value.date()
+        if value.time() == time.min:
+            return value.date()
+        return inside_day(value)
     if isinstance(value, date) or value is False:
         return value
     if isinstance(value, str):
@@ -1598,9 +1650,11 @@ def _value_to_date(value, env, iso_only=False):
                 return value
         else:
             value = parse_date(value, env)
-        return _value_to_date(value, env)
+            if isinstance(value, datetime):
+                return value.replace(tzinfo=UTC).astimezone(env.tz).date()
+        return _value_to_date(value, env, inside_day=inside_day)
     if isinstance(value, COLLECTION_TYPES):
-        return OrderedSet(_value_to_date(v, env=env, iso_only=iso_only) for v in value)
+        return OrderedSet(_value_to_date(v, env=env, iso_only=iso_only, inside_day=inside_day) for v in value)
     raise ValueError(f'Failed to cast {value!r} into a date')
 
 
@@ -1613,7 +1667,26 @@ def _optimize_type_date(condition, model):
         or "." in condition.field_expr
     ):
         return condition
-    value = _value_to_date(condition.value, model.env, iso_only=True)
+
+    def inside_day(dt: datetime):
+        # when comparing to a date inside a day, update the operator
+        nonlocal operator
+        match operator:
+            case '<':
+                operator = '<='
+            case '>=':
+                operator = '>'
+            case '<=' | '>':
+                pass
+            case _:
+                return None  # filter out the value
+        return dt.date()
+
+    value = _value_to_date(condition.value, model.env, iso_only=True, inside_day=inside_day)
+    if isinstance(value, OrderedSet):
+        value.discard(None)
+    elif value is None:
+        return Domain(operator in NEGATIVE_CONDITION_OPERATORS)
     if value is False and operator[0] in ('<', '>'):
         # comparison to False results in an empty domain
         return _FALSE_DOMAIN
@@ -1647,7 +1720,7 @@ def _value_to_datetime(value, env, iso_only=False):
         if value.tzinfo:
             # cast to a naive datetime
             warnings.warn("Use naive datetimes in domains")
-            value = value.astimezone(timezone.utc).replace(tzinfo=None)
+            value = value.astimezone(UTC).replace(tzinfo=None)
         return value, False
     if isinstance(value, str):
         if iso_only:
@@ -1664,7 +1737,7 @@ def _value_to_datetime(value, env, iso_only=False):
         value = datetime.combine(value, time.min)
         if value.year not in (1, 9999) and env.tz != UTC:
             value = value.replace(tzinfo=env.tz) \
-                .astimezone(timezone.utc) \
+                .astimezone(UTC) \
                 .replace(tzinfo=None)
         return value, True
     if isinstance(value, COLLECTION_TYPES):
@@ -1935,6 +2008,8 @@ def _operator_access_rule_domain(condition, model):
     operation = condition.value
     if operation not in ('read', 'write', 'create', 'unlink'):
         condition._raise("Invalid value for 'access' operator")
+    if operation == 'read' and field in model.env.registry.field_inverses.get(model.env.context.get('search_from_field'), ()):
+        return Domain.TRUE  # the join will restrain the field to a not-null value
 
     comodel = comodel.sudo(False)
     access_domain = comodel._access_domain(operation)
@@ -2030,15 +2105,15 @@ def _optimize_x2m_in_operator(condition, model):
 # --------------------------------------------------
 
 
-def _merge_set_conditions(cls: type[DomainNary], conditions):
-    """Base function to merge equality conditions.
-
-    Combine the 'in' and 'not in' conditions to a single set of values.
+@merging_conditions('&', ['in', 'not in'], not_field_types=['properties', 'many2many', 'one2many'])
+@merging_conditions('&', ['not in'], ['many2many', 'one2many'])
+def _and_set_conditions(conditions, model):
+    """Combine 'in' and 'not in' conditions to a single one.
 
     Examples:
-
-        a in {1} or a in {2}  <=>  a in {1, 2}
-        a in {1, 2} and a not in {2, 5}  =>  a in {1}
+        a in {1, 2} and a in {2, 3}  =>  a in {2}
+        a in {1, 2} and a not in {2, 3}  =>  a in {1}
+        a not in {1, 2} and a not in {2, 3}  =>  a not in {1, 2, 3}
     """
     assert all(isinstance(cond.value, OrderedSet) for cond in conditions)
 
@@ -2048,16 +2123,32 @@ def _merge_set_conditions(cls: type[DomainNary], conditions):
 
     # combine the sets
     field_expr = conditions[0].field_expr
-    if cls.OPERATOR == '&':
-        if in_sets:
-            return [DomainCondition(field_expr, 'in', intersection(in_sets) - union(not_in_sets))]
-        else:
-            return [DomainCondition(field_expr, 'not in', union(not_in_sets))]
-    else:
-        if not_in_sets:
-            return [DomainCondition(field_expr, 'not in', intersection(not_in_sets) - union(in_sets))]
-        else:
-            return [DomainCondition(field_expr, 'in', union(in_sets))]
+    if not in_sets:
+        return [DomainCondition(field_expr, 'not in', union(not_in_sets))]
+    return [DomainCondition(field_expr, 'in', intersection(in_sets) - union(not_in_sets))]
+
+
+@merging_conditions('|', ['in', 'not in'], not_field_types=['properties', 'many2many', 'one2many'])
+@merging_conditions('|', ['in'], ['many2many', 'one2many'])
+def _or_set_conditions(conditions, model):
+    """Combine 'in' and 'not in' conditions to a single one.
+
+    Examples:
+        a in {1, 2} or a in {2, 3}  =>  a in {1, 2, 3}
+        a in {1, 2} or a not in {2, 3}  =>  a not in {3}
+        a not in {1, 2} or a not in {2, 3}  =>  a not in {2}
+    """
+    assert all(isinstance(cond.value, OrderedSet) for cond in conditions)
+
+    # build the sets for 'in' and 'not in' conditions
+    in_sets = [c.value for c in conditions if c.operator == 'in']
+    not_in_sets = [c.value for c in conditions if c.operator == 'not in']
+
+    # combine the sets
+    field_expr = conditions[0].field_expr
+    if not not_in_sets:
+        return [DomainCondition(field_expr, 'in', union(in_sets))]
+    return [DomainCondition(field_expr, 'not in', intersection(not_in_sets) - union(in_sets))]
 
 
 def intersection(sets: list[OrderedSet]) -> OrderedSet:
@@ -2070,84 +2161,81 @@ def union(sets: list[OrderedSet]) -> OrderedSet:
     return OrderedSet(elem for s in sets for elem in s)
 
 
-@nary_condition_optimization(operators=('in', 'not in'))
-def _optimize_merge_set_conditions_mono_value(cls: type[DomainNary], conditions, model):
-    """Merge equality conditions.
-
-    Combine the 'in' and 'not in' conditions to a single set of values.
-    Do not touch x2many fields which have a different semantic.
-
-    Examples:
-
-        a in {1} or a in {2}  <=>  a in {1, 2}
-        a in {1, 2} and a not in {2, 5}  =>  a in {1}
-    """
-    field = conditions[0]._field(model)
-    if field.type in ('many2many', 'one2many', 'properties'):
-        return conditions
-    return _merge_set_conditions(cls, conditions)
-
-
-@nary_condition_optimization(operators=('in',), field_types=['many2many', 'one2many'])
-def _optimize_merge_set_conditions_x2many_in(cls: type[DomainNary], conditions, model):
-    """Merge domains of 'in' conditions for x2many fields like for 'any' operator.
-    """
-    if cls is DomainAnd:
-        return conditions
-    return _merge_set_conditions(cls, conditions)
-
-
-@nary_condition_optimization(operators=('not in',), field_types=['many2many', 'one2many'])
-def _optimize_merge_set_conditions_x2many_not_in(cls: type[DomainNary], conditions, model):
-    """Merge domains of 'not in' conditions for x2many fields like for 'not any' operator.
-    """
-    if cls is DomainOr:
-        return conditions
-    return _merge_set_conditions(cls, conditions)
-
-
-@nary_condition_optimization(['any'], ['many2one', 'one2many', 'many2many'])
-@nary_condition_optimization(['any!'], ['many2one', 'one2many', 'many2many'])
-def _optimize_merge_any(cls, conditions, model):
+@merging_conditions('|', ['any'], ['one2many', 'many2many'])
+@merging_conditions('|', ['any!'], ['one2many', 'many2many'])
+@merging_conditions('&', ['not any'], ['one2many', 'many2many'])
+@merging_conditions('&', ['not any!'], ['one2many', 'many2many'])
+def _x2many_any_conditions(conditions, model):
     """Merge domains of 'any' conditions for relational fields.
 
     This will lead to a smaller number of sub-queries which are equivalent.
     Example:
 
-        a any (f = 8) or a any (g = 5)  <=>  a any (f = 8 or g = 5)     (for all fields)
-        a any (f = 8) and a any (g = 5)  <=>  a any (f = 8 and g = 5)   (for many2one fields only)
+        a any P or a any Q  =>  a any (P or Q)
+        a not any P and a not any Q  =>  a not any (P or Q)
     """
-    field = conditions[0]._field(model)
-    if field.type != 'many2one' and cls is DomainAnd:
-        return conditions
     merge_conditions, other_conditions = partition(lambda c: isinstance(c.value, Domain), conditions)
     if len(merge_conditions) < 2:
         return conditions
     base = merge_conditions[0]
-    sub_domain = cls(tuple(c.value for c in merge_conditions))
-    return [DomainCondition(base.field_expr, base.operator, sub_domain), *other_conditions]
+    subdomain = DomainOr(tuple(c.value for c in merge_conditions))
+    return [DomainCondition(base.field_expr, base.operator, subdomain), *other_conditions]
 
 
-@nary_condition_optimization(['not any'], ['many2one', 'one2many', 'many2many'])
-@nary_condition_optimization(['not any!'], ['many2one', 'one2many', 'many2many'])
-def _optimize_merge_not_any(cls, conditions, model):
-    """Merge domains of 'not any' conditions for relational fields.
+@merging_conditions('|', ['any', 'not any'], ['many2one'])
+@merging_conditions('|', ['any!', 'not any!'], ['many2one'])
+def _or_many2one_any_conditions(conditions, model):
+    """Merge domains of any conditions for many2one fields.
 
-    This will lead to a smaller number of sub-queries which are equivalent.
+    This will lead to smaller number of sub-queries which are equivalent.
     Example:
 
-        a not any (f = 1) or a not any (g = 5) => a not any (f = 1 and g = 5)   (for many2one fields only)
-        a not any (f = 1) and a not any (g = 5) => a not any (f = 1 or g = 5)   (for all fields)
+        a any P or a any Q  =>  a any (P or Q)
+        a not any P or a not any Q  =>  a not any (P and Q)
+        a any P or a not any Q  =>  a not any (not P and Q)
     """
-    field = conditions[0]._field(model)
-    if field.type != 'many2one' and cls is DomainOr:
-        return conditions
     merge_conditions, other_conditions = partition(lambda c: isinstance(c.value, Domain), conditions)
     if len(merge_conditions) < 2:
         return conditions
-    base = merge_conditions[0]
-    sub_domain = cls.INVERSE(tuple(c.value for c in merge_conditions))
-    return [DomainCondition(base.field_expr, base.operator, sub_domain), *other_conditions]
+    # split 'any' conditions and 'not any' conditions apart
+    not_any_conds, any_conds = partition(lambda c: c.operator.startswith('not'), merge_conditions)
+    if not not_any_conds:
+        # 'any' conditions only
+        base = any_conds[0]
+        subdomain = DomainOr(tuple(c.value for c in any_conds))
+    else:
+        # because of the outer OR, we know a record could not exist
+        base = not_any_conds[0]
+        subdomain = DomainAnd((*(~c.value for c in any_conds), *(c.value for c in not_any_conds)))
+    return [DomainCondition(base.field_expr, base.operator, subdomain), *other_conditions]
+
+
+@merging_conditions('&', ['any', 'not any'], ['many2one'])
+@merging_conditions('&', ['any!', 'not any!'], ['many2one'])
+def _and_many2one_any_conditions(conditions, model):
+    """Merge domains of any conditions for many2one fields.
+
+    This will lead to smaller number of sub-queries which are equivalent.
+    Example:
+
+        a any P and a any Q  =>  a any (P and Q)
+        a not any P and a not any Q  =>  a not any (P or Q)
+        a any P and a not any Q  =>  a any (P and not Q)
+    """
+    merge_conditions, other_conditions = partition(lambda c: isinstance(c.value, Domain), conditions)
+    if len(merge_conditions) < 2:
+        return conditions
+    # split 'any' conditions and 'not any' conditions apart
+    not_any_conds, any_conds = partition(lambda c: c.operator.startswith('not'), merge_conditions)
+    if not any_conds:
+        # 'not any' conditions only
+        base = not_any_conds[0]
+        subdomain = DomainOr(tuple(c.value for c in not_any_conds))
+    else:
+        # because of the outer AND, we know a record must exist
+        base = any_conds[0]
+        subdomain = DomainAnd((*(c.value for c in any_conds), *(~c.value for c in not_any_conds)))
+    return [DomainCondition(base.field_expr, base.operator, subdomain), *other_conditions]
 
 
 @nary_optimization

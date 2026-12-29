@@ -1,18 +1,20 @@
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
-import { Component, markup } from "@odoo/owl";
+import { Component, markup, t, useProps, usePlugin } from "@odoo/owl";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
+import { ORM } from "@web/core/orm_plugin";
 
 export class ForecastedButtons extends Component {
     static template = "stock.ForecastedButtons";
-    static props = {
-        action: Object,
-        resModel: { type: String, optional: true },
-        reloadReport: Function,
-    };
+
+    props = useProps({
+        action: t.object(),
+        resModel: t.string().optional(),
+        reloadReport: t.function(),
+    });
 
     setup() {
-        this.actionService = useService("action");
-        this.orm = useService("orm");
+        this.actionPlugin = usePlugin(ActionPlugin);
+        this.orm = usePlugin(ORM);
         this.context = this.props.action.context;
         this.productId = this.context.active_id;
         this.resModel = this.props.resModel || this.context.active_model || this.context.params?.active_model || 'product.template';
@@ -24,7 +26,7 @@ export class ForecastedButtons extends Component {
      * @param {Object | undefined} res
      */
     _onClose(res) {
-        return res?.special || !res?.noReload || this.props.reloadReport();
+        return res?.special || res?.dismiss || res?.noReload || this.props.reloadReport();
     }
 
     async _onClickReplenish() {
@@ -44,7 +46,7 @@ export class ForecastedButtons extends Component {
             target: 'new',
             context: context,
         };
-        return this.actionService.doAction(action, { onClose: this._onClose.bind(this) });
+        return this.actionPlugin.doAction(action, { onClose: this._onClose.bind(this) });
     }
 
     async _onClickUpdateQuantity() {
@@ -55,6 +57,6 @@ export class ForecastedButtons extends Component {
         if (action.help) {
             action.help = markup(action.help);
         }
-        return this.actionService.doAction(action, { onClose: this._onClose.bind(this) });
+        return this.actionPlugin.doAction(action, { onClose: this._onClose.bind(this) });
     }
 }

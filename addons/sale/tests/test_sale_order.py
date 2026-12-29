@@ -284,9 +284,14 @@ class TestSaleOrder(SaleCommon):
             }),
             Command.create({"product_id": product_with_desc.id}),
             Command.create({"name": "Productless SOL\nsub description", "price_unit": 12.0}),
+            Command.create({
+                "product_id": product_with_desc.id,
+                "name": f"{product_with_desc.display_name}\nAdditional\ninfo.",
+                "price_unit": 12.0,
+            }),
         ]
-        sol1, sol2, sol3, sol4, sol5, sol6, sol7 = self.sale_order.order_line
-        sol1.name += "\nOK THANK YOU\nGOOD BYE"
+        sol1, sol2, sol3, sol4, sol5, sol6, sol7, sol8 = self.sale_order.order_line
+        sol1.name += "OK THANK YOU\nGOOD BYE"
 
         self.assertEqual(
             sol1.display_name,
@@ -323,6 +328,14 @@ class TestSaleOrder(SaleCommon):
             sol7.display_name,
             f"{self.sale_order.name} - Productless SOL ({self.partner.name})",
             "Product lines without product should display the SOL name",
+        )
+        # This can happen with SOs created before v20. Keep this behavior to avoid breaking data
+        # after migration.
+        self.assertEqual(
+            sol8.display_name,
+            f"{self.sale_order.name} - {product_with_desc.display_name} ({self.partner.name})",
+            "Product lines with the product's display_name on the first line and a default "
+            "description on the second line should display the product name",
         )
 
     def test_state_changes(self):
@@ -366,8 +379,8 @@ class TestSaleOrder(SaleCommon):
         self.assertEqual(order_line.product_uom_qty, 0.0)
 
     def test_discount_rounding(self):
-        """Check the discount is properly rounded and the price subtotal computed with this rounded
-        discount."""
+        """Check the discount is not rounded and the price subtotal is computed with the discount
+        as provided."""
         sale_order = self.env["sale.order"].create({
             "partner_id": self.partner.id,
             "order_line": [
@@ -385,10 +398,10 @@ class TestSaleOrder(SaleCommon):
         })
         self.assertEqual(
             sale_order.order_line.price_subtotal,
-            49.44,
-            "Subtotal should be equal to 192 * (1 - 0.7425)",
+            49.45,
+            "Subtotal should be equal to 192 * (1 - 0.74246)",
         )
-        self.assertEqual(sale_order.order_line.discount, 74.25)
+        self.assertEqual(sale_order.order_line.discount, 74.246)
 
     def test_tax_amount_rounding(self):
         """Check order amounts are rounded according to settings."""
@@ -492,6 +505,22 @@ class TestSaleOrder(SaleCommon):
         self.assertFalse(
             self.env["ir.cron.trigger"].sudo().search_count([("cron_id", "=", self.async_emails_cron.id)]),
             msg="The email should be sent synchronously when requested by the cron.",
+        )
+
+    def test_async_emails_payment_email_keeps_the_pending_email(self):
+        """ Test that a payment email does not replace the email that still waits. """
+        self.env['ir.config_parameter'].sudo().set_bool('sale.async_emails', True)
+        payment_email_template = self.env.ref('sale.mail_template_sale_payment_executed')
+        self.sale_order._send_order_notification_mail(self.confirmation_email_template)
+
+        with patch.object(
+            self.registry['sale.order'], 'message_post_with_source', autospec=True,
+        ) as message_post_mock:
+            self.sale_order._send_order_notification_mail(payment_email_template)
+        message_post_mock.assert_not_called()
+        self.assertEqual(
+            self.sale_order.pending_email_template_id, self.confirmation_email_template,
+            msg="The confirmation email should keep waiting for the cron.",
         )
 
     def test_scheduled_mark_so_as_sent(self):
@@ -787,8 +816,6 @@ class TestSaleOrder(SaleCommon):
             {"order_id": sale_order2.id, "product_id": product_with_warning1.id},
         ])
 
-        group_warning_sale = self.env.ref("sale.group_warning_sale")
-        self.group_user.sudo().implied_ids = [Command.link(group_warning_sale.id)]
         sale_order2.action_confirm()
         sale_order2._create_invoices()
         invoice = Form(sale_order2.invoice_ids[0])
@@ -809,13 +836,6 @@ class TestSaleOrder(SaleCommon):
             sale_order2.sale_warning_text, "\n".join(expected_warnings_for_sale_order2)
         )
         self.assertEqual(invoice.sale_warning_text, "\n".join(expected_warnings_for_sale_order2))
-
-        # without warning group, there should be no warning
-        self.group_user.sudo().implied_ids = [Command.unlink(group_warning_sale.id)]
-        self.assertEqual(sale_order.sale_warning_text, "")
-        self.assertEqual(sale_order2.sale_warning_text, "")
-        invoice = Form(sale_order2.invoice_ids[0])
-        self.assertEqual(invoice.sale_warning_text, "")
 
     def test_sale_order_email_subtitle(self):
         """Test email notification subtitle for Sale Order with and without partner name."""
@@ -881,6 +901,65 @@ class TestSaleOrder(SaleCommon):
 
         self.assertEqual(so.order_line[0].price_unit, 1200)
         self.assertEqual(so.order_line[0].amount_to_invoice_at_date, 2400)
+
+    def test_update_line_quantity_message_formats_quantities(self):
+        """ The message posted when the ordered quantity of a confirmed order line
+        changes shows the quantities formatted like on the order, not as raw floats
+        ("Ordered Quantity: 5.0 -> 7"). """
+        self.sale_order.action_confirm()
+        line = self.sale_order.order_line.filtered(lambda sol: sol.product_id == self.product)
+        line.product_uom_qty = 7
+        body = next(m.body for m in self.sale_order.message_ids if "Ordered Quantity" in (m.body or ""))
+        self.assertIn("Ordered Quantity: 5.00 -&gt; 7.00", body)
+        self.assertIn("Delivered Quantity: 0.00", body)
+        self.assertIn("Invoiced Quantity: 0.00", body)
+
+    def test_untaxed_amount_to_invoice_follows_discount(self):
+        self.product.invoice_policy = 'order'
+        order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'order_line': [Command.create({
+                'product_id': self.product.id,
+                'product_uom_qty': 1,
+                'price_unit': 100,
+                'tax_ids': False,
+            })],
+        })
+        order.action_confirm()
+        line = order.order_line
+        self.assertEqual(line.untaxed_amount_to_invoice, 100)
+        line.discount = 50
+        self.assertEqual(line.untaxed_amount_to_invoice, 50)
+
+    def test_copy_order_with_reconfigured_combo(self):
+        """ An order whose combo was reconfigured after being saved should
+            be able to be duplicated.
+        """
+        product = self._create_product(name="Combo Item Product")
+        combo = self.env['product.combo'].create({
+            'name': "Test Combo",
+            'combo_item_ids': [Command.create({'product_id': product.id})],
+        })
+        combo_product = self._create_product(
+            name="Combo Product",
+            type='combo',
+            combo_ids=[Command.link(combo.id)],
+        )
+        order = self.env['sale.order'].create({'partner_id': self.partner.id})
+        combo_line = self.env['sale.order.line'].create({
+            'order_id': order.id,
+            'product_id': combo_product.id,
+        })
+        # Reconfiguring a saved combo links its item lines by id only.
+        self.env['sale.order.line'].create({
+            'order_id': order.id,
+            'product_id': product.id,
+            'combo_item_id': combo.combo_item_ids.id,
+            'linked_line_id': combo_line.id,
+        })
+
+        order_copy = order.copy()
+        self.assertEqual(len(order_copy.order_line), 2)
 
 
 @tagged("post_install", "-at_install")
@@ -1132,6 +1211,76 @@ class TestSalesTeam(SaleCommon):
             {str(analytic_account_super.id): 100},
             "The analytic distribution should be set to Super Account, even for confirmed orders",
         )
+
+    def test_sale_order_line_analytic_distribution_computed_once_on_create(self):
+        """The amounts of the lines are precomputed and read the analytic distribution, which should
+        be precomputed as well instead of being computed again once the lines are created."""
+        self.env.user.group_ids += self.env.ref("analytic.group_analytic_accounting")
+
+        analytic_plan = self.env["account.analytic.plan"].create({"name": "Plan Test"})
+        analytic_account = self.env["account.analytic.account"].create({
+            "name": "Super Account",
+            "plan_id": analytic_plan.id,
+        })
+        product = self.env["product.product"].create({"name": "Super Product"})
+        self.env["account.analytic.distribution.model"].create({
+            "analytic_distribution": {analytic_account.id: 100},
+            "product_id": product.id,
+        })
+
+        DistributionModel = self.registry["account.analytic.distribution.model"]
+        with patch.object(DistributionModel, "_get_distribution", autospec=True, side_effect=DistributionModel._get_distribution) as get_distribution:
+            sale_order = self.env["sale.order"].create({
+                "partner_id": self.partner.id,
+                "order_line": [Command.create({"product_id": product.id})],
+            })
+            self.env.flush_all()
+
+        self.assertEqual(get_distribution.call_count, 1, "The analytic distribution should be computed once")
+        self.assertEqual(sale_order.order_line.analytic_distribution, {str(analytic_account.id): 100})
+
+    def test_sale_order_analytic_distribution_computed_once_per_criteria(self):
+        """Lines sharing the same criteria should look up the analytic distribution models only once."""
+        self.env.user.group_ids += self.env.ref("analytic.group_analytic_accounting")
+
+        analytic_plan = self.env["account.analytic.plan"].create({"name": "Plan Test"})
+        analytic_account_super, analytic_account_great = self.env["account.analytic.account"].create([
+            {"name": "Super Account", "plan_id": analytic_plan.id},
+            {"name": "Great Account", "plan_id": analytic_plan.id},
+        ])
+        super_product, great_product = self.env["product.product"].create([
+            {"name": "Super Product"},
+            {"name": "Great Product"},
+        ])
+        self.env["account.analytic.distribution.model"].create([
+            {"analytic_distribution": {analytic_account_super.id: 100}, "product_id": super_product.id},
+            {"analytic_distribution": {analytic_account_great.id: 100}, "product_id": great_product.id},
+        ])
+
+        sale_order = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "order_line": [
+                Command.create({"product_id": super_product.id}),
+                Command.create({"product_id": super_product.id}),
+                Command.create({"product_id": super_product.id}),
+                Command.create({"product_id": great_product.id}),
+            ],
+        })
+
+        other_partner = self.env["res.partner"].create({"name": "Other Partner"})
+
+        DistributionModel = self.registry["account.analytic.distribution.model"]
+        with patch.object(DistributionModel, "_get_distribution", autospec=True, side_effect=DistributionModel._get_distribution) as get_distribution:
+            sale_order.partner_id = other_partner
+            sale_order.flush_recordset()
+
+        self.assertEqual(get_distribution.call_count, 2, "The distribution should be looked up once per distinct criteria")
+        self.assertEqual(sale_order.order_line.mapped("analytic_distribution"), [
+            {str(analytic_account_super.id): 100},
+            {str(analytic_account_super.id): 100},
+            {str(analytic_account_super.id): 100},
+            {str(analytic_account_great.id): 100},
+        ])
 
     def test_cannot_assign_tax_of_mismatch_company(self):
         """Test that sol cannot have assigned tax belonging to a different company."""

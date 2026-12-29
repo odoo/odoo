@@ -19,14 +19,20 @@ class SaleOrderLine(models.Model):
         """ Override of `website_sale` to hide the strikethrough price for events. """
         return super()._should_show_strikethrough_price() and not self.event_id
 
-    def _is_reorder_allowed(self):
-        return not self.event_id and super()._is_reorder_allowed()
+    def _is_custom_cart_line(self):
+        # Event ticket lines should not be modified during the ecommerce checkout.
+        return super()._is_custom_cart_line() or bool(self.event_id) or bool(self.event_ticket_id)
 
-    def _is_sellable(self):
-        """Override of `website_sale` to flag ticket lines and the additional products as not sellable.
-        This avoid having the cart update button for these lines.
-        """
-        return super()._is_sellable() and (
-            self.product_id.service_tracking != 'event' and
-            self.linked_line_id.product_id.service_tracking != 'event'
-        )
+    def _get_cart_line_data(self):
+        line_data = super()._get_cart_line_data()
+
+        # If the sale order line concerns an event, we want the "product" link to point to
+        # the event itself and not to the product on the ecommerce
+        if self.event_id:
+            event_slug = self.env["ir.http"]._slug(self.event_id)
+            line_data["website_url"] = f"/event/{event_slug}/register"
+
+        if self.event_slot_id:
+            line_data["short_summary"].append(self.event_slot_id.display_name)
+
+        return line_data

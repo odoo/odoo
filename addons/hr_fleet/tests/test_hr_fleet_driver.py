@@ -3,7 +3,7 @@
 from datetime import timedelta, date
 from odoo import fields
 from odoo.exceptions import ValidationError
-from odoo.tests import tagged, common
+from odoo.tests import common, freeze_time
 
 
 class TestHrFleetDriver(common.TransactionCase):
@@ -16,11 +16,7 @@ class TestHrFleetDriver(common.TransactionCase):
             'name': 'Test Employee'
         })
 
-        cls.test_user = cls.env['res.users'].create({
-            'login': 'test',
-            'name': 'The King',
-            'email': 'noop@example.com',
-        })
+        cls.test_user = cls.env.ref('base.test_user')
 
         cls.brand = cls.env["fleet.vehicle.model.brand"].create({
             "name": "Audi",
@@ -35,13 +31,15 @@ class TestHrFleetDriver(common.TransactionCase):
             "model_id": cls.model.id,
             "future_driver_id": cls.test_employee.work_contact_id.id,
             "plan_to_change_vehicle": False,
-            "fuel_type": "diesel"
+            "fuel_type": "diesel",
+            "co2": 90
         })
 
         cls.car2 = cls.env["fleet.vehicle"].create({
             "model_id": cls.model.id,
             "plan_to_change_vehicle": False,
-            "fuel_type": "diesel"
+            "fuel_type": "diesel",
+            "co2": 90
         })
 
     def test_driver_sync_with_employee(self):
@@ -70,7 +68,7 @@ class TestHrFleetDriver(common.TransactionCase):
         self.assertEqual(self.car2.driver_id.id, False)
 
     def test_driver_employee_multi_company(self):
-        other_company = self.env['res.company'].create({
+        other_company = self.add_company('base.test_company', {
             'name': 'Other Company'
         })
         test_employee2 = self.env['hr.employee'].with_company(other_company).create({
@@ -221,3 +219,37 @@ class TestHrFleetDriver(common.TransactionCase):
             'departure_reason_id': self.env.ref('hr.departure_fired').id,
         }]).action_register()
         self.assertFalse(self.car.driver_id, "Car was not unassigned after employee's departure")
+
+    def test_driver_employee_other_company(self):
+        other_company = self.add_company('base.test_company')
+        car = self.env['fleet.vehicle'].create({
+            'model_id': self.model.id,
+            'company_id': other_company.id,
+            'driver_id': self.test_employee.work_contact_id.id,
+            'future_driver_id': self.test_employee.work_contact_id.id,
+        })
+        self.assertEqual(car.driver_employee_id, self.test_employee)
+        self.assertEqual(car.future_driver_employee_id, self.test_employee)
+
+        assignation_log = self.env['fleet.vehicle.assignation.log'].search([('vehicle_id', '=', car.id)])
+        self.assertEqual(assignation_log.driver_employee_id, self.test_employee)
+
+    @freeze_time('2026-01-15 03:00:00')  # 2026-01-14 22:00 in New York
+    def test_change_driver_in_user_timezone(self):
+        """Changing the driver must close the previous assignation on the same (user-local) day
+        the new one starts, without raising an overlap error for users west of UTC."""
+        self.env.user.tz = 'America/New_York'
+        driver_a, driver_b = self.env['res.partner'].create([{'name': 'Driver A'}, {'name': 'Driver B'}])
+        vehicle = self.env['fleet.vehicle'].create({
+            'model_id': self.model.id,
+            'driver_id': driver_a.id,
+        })
+        log_a = vehicle.log_drivers
+        self.assertEqual(log_a.date_start, date(2026, 1, 14))
+
+        vehicle.driver_id = driver_b
+
+        log_b = vehicle.log_drivers - log_a
+        self.assertEqual(vehicle.driver_id, driver_b)
+        self.assertEqual(log_b.date_start, date(2026, 1, 14))
+        self.assertEqual(log_a.date_end, date(2026, 1, 14))

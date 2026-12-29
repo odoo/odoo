@@ -3,7 +3,6 @@ import { Component, onWillStart, proxy, useProps, t } from "@odoo/owl";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { ProductCard } from "@point_of_sale/app/components/product_card/product_card";
 import { QuantityButtons } from "@point_of_sale/app/components/buttons/quantity_buttons/quantity_buttons";
-import { useService } from "@web/core/utils/hooks";
 import { ProductProduct } from "@point_of_sale/app/models/product_product";
 import { PosOrderline } from "@point_of_sale/app/models/pos_order_line";
 import { ProductTemplate } from "@point_of_sale/app/models/product_template";
@@ -22,7 +21,7 @@ export class ComboConfiguratorPopup extends Component {
 
     setup() {
         this.pos = usePos();
-        this.ui = useService("ui");
+        this.ui = this.pos.ui;
 
         let combo = {};
         let selected = undefined;
@@ -176,22 +175,21 @@ export class ComboConfiguratorPopup extends Component {
     isConfirmButtonEnabled() {
         return Object.keys(this.state.qty).every((comboId) => {
             const combo = this.pos.models["product.combo"].get(comboId);
-            return combo.qty_free == 0 || this.totalQuantityForCombo(comboId) >= combo.qty_free;
+            return (
+                combo.included_qty == 0 || this.totalQuantityForCombo(comboId) >= combo.included_qty
+            );
         });
     }
 
     formattedComboPrice(comboItem) {
-        if (this.pos.currency.isZero(comboItem.extra_price)) {
+        const extraPrice = comboItem.extra_price;
+        if (this.pos.currency.isZero(extraPrice)) {
             return "";
         }
-        const priceSign = comboItem.extra_price > 0 ? "+" : "-";
-        return (
-            priceSign +
-            " " +
-            this.pos.formatCurrency(comboItem.extra_price, this.pos.currency.id, {
-                trailingZeros: false,
-            })
-        );
+        const formattedPrice = this.pos.formatCurrency(Math.abs(extraPrice), this.pos.currency.id, {
+            trailingZeros: false,
+        });
+        return extraPrice > 0 ? `+ ${formattedPrice}` : `- ${formattedPrice}`;
     }
 
     getSelectedComboItems() {
@@ -205,7 +203,7 @@ export class ComboConfiguratorPopup extends Component {
                 .forEach(([itemId, qty]) => {
                     const comboItemId = this.pos.models["product.combo.item"].get(itemId);
                     const comboId = comboItemId.combo_id.id;
-                    const comboFreeQty = comboItemId.combo_id.qty_free;
+                    const comboFreeQty = comboItemId.combo_id.included_qty;
 
                     if (!comboFreeQtyTracker[comboId]) {
                         comboFreeQtyTracker[comboId] = 0;
@@ -274,7 +272,6 @@ export class ComboConfiguratorPopup extends Component {
         const combo = combo_item.combo_id;
         if (
             !this.state.qty[combo.id][combo_item.id] &&
-            this.pos.isProductSnoozed(productTmpl) &&
             !(await this.pos.canAddProductToCurrentOrder(productTmpl))
         ) {
             return;
@@ -355,7 +352,7 @@ export class ComboConfiguratorPopup extends Component {
     }
 
     computeComboExtraPrice(combo) {
-        const extraQty = this.totalQuantityForCombo(combo.id) - combo.qty_free;
+        const extraQty = this.totalQuantityForCombo(combo.id) - combo.included_qty;
         const extraQtyPrice = extraQty > 0 ? extraQty * combo.base_price : 0;
 
         const comboChoicesExtraPrices = combo.combo_item_ids.reduce((acc, comboItem) => {
@@ -376,8 +373,10 @@ export class ComboConfiguratorPopup extends Component {
     }
 
     getSelectedComboItemsText(combo) {
-        return combo.qty_free > 1
-            ? `${Math.min(this.totalQuantityForCombo(combo.id), combo.qty_free)}/${combo.qty_free}`
+        return combo.included_qty > 1
+            ? `${Math.min(this.totalQuantityForCombo(combo.id), combo.included_qty)}/${
+                  combo.included_qty
+              }`
             : "1";
     }
 }

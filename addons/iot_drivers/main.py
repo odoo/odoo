@@ -99,6 +99,7 @@ class Manager(Thread):
             "ip": self.domain,
             "token": helpers.get_token(),
             "version": self.version,
+            "fetch_payload": True,
             "name": socket.gethostname(),  # TODO: remove when v18.0 is deprecated (backward compatibility)
             "l10n_eg_proxy_token": system.get_conf("proxy_access_token", "options"),
         }
@@ -204,7 +205,6 @@ class Manager(Thread):
                     wifi.reconnect(
                         system.get_conf("wifi_ssid"), system.get_conf("wifi_password"),
                     )
-                time.sleep(3)
 
                 current_time = time.time()
                 if abs(current_time - last_check_time) > 600:
@@ -219,7 +219,8 @@ class Manager(Thread):
             except Exception:
                 # No matter what goes wrong, the Manager loop needs to keep running
                 _logger.exception("Manager loop unexpected error")
+            finally:
+                time.sleep(3)
 
 
 manager = Manager()
-manager.start()

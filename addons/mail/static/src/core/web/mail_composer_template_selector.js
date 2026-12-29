@@ -1,13 +1,15 @@
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
-import { useService } from "@web/core/utils/hooks";
+import { ORM } from "@web/core/orm_plugin";
 import { Record } from "@web/model/relational_model/record";
 
-import { Component, onWillStart, proxy, types, useProps } from "@odoo/owl";
+import { Component, onWillStart, proxy, types, usePlugin, useProps } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class MailComposerTemplateSelector extends Component {
     static template = "mail.MailComposerTemplateSelector";
@@ -15,8 +17,9 @@ export class MailComposerTemplateSelector extends Component {
 
     setup() {
         this.props = useProps({ record: types.instanceOf(Record) });
-        this.action = useService("action");
-        this.orm = useService("orm");
+        this.action = usePlugin(ActionPlugin);
+        this.orm = usePlugin(ORM);
+        this.dialog = usePlugin(DialogPlugin);
         this.limit = 80;
 
         const { context } = this.props.record.evalContext;
@@ -92,7 +95,7 @@ export class MailComposerTemplateSelector extends Component {
     }
 
     onSelectTemplateSearchMoreBtnClick() {
-        this.env.services.dialog.add(SelectCreateDialog, {
+        this.dialog.add(SelectCreateDialog, {
             resModel: "mail.template",
             title: _t("Select a Template"),
             multiSelect: false,

@@ -3,7 +3,14 @@
 import { effect } from "@odoo/owl";
 import { isIterable } from "@web/../lib/hoot-dom/hoot_dom_utils";
 import { debounce, ensureArray, isNil } from "../hoot_utils";
-import { CONFIG_KEYS, CONFIG_SCHEMA, FILTER_KEYS, FILTER_SCHEMA, getConfigValues } from "./config";
+import {
+    CONFIG_KEYS,
+    CONFIG_SCHEMA,
+    EXCLUDE_PREFIX,
+    FILTER_KEYS,
+    FILTER_SCHEMA,
+    getConfigValues,
+} from "./config";
 
 /**
  * @typedef {{
@@ -142,6 +149,17 @@ export function createUrlFromId(specs, options) {
     return createUrl(nextParams);
 }
 
+/**
+ * Returns the "id" filter matching the given ID as it was in the initial URL (i.e.
+ * possibly a full name), since the current URL only contains IDs.
+ *
+ * @param {string} id
+ */
+export function getJobFilterName(id) {
+    const { parse } = FILTER_SCHEMA.id;
+    return searchParams.getAll("id").find((filter) => parse([filter])[0] === id) || id;
+}
+
 export function refresh() {
     history.go();
 }
@@ -163,8 +181,6 @@ export function setParams(params) {
 
     debouncedUpdateUrl();
 }
-
-export const EXCLUDE_PREFIX = "-";
 
 /** @type {Partial<HootConfig>} */
 export const urlParams = {};

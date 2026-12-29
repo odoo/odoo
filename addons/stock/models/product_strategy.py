@@ -44,17 +44,17 @@ class StockPutawayRule(models.Model):
         'product.product', 'Product', check_company=True,
         default=_default_product_id,
         index='btree_not_null',
-        domain="[('product_tmpl_id', '=', context.get('active_id', False))] if context.get('active_model') == 'product.template' else [('type', '!=', 'service')]",
+        ui_domain="[('product_tmpl_id', '=', context.get('active_id', False))] if context.get('active_model') == 'product.template' else [('type', '!=', 'service')]",
         ondelete='cascade')
     category_id = fields.Many2one('product.category', 'Product Category', index='btree_not_null',
         default=_default_category_id, domain=[('filter_for_stock_putaway_rule', '=', True)], ondelete='cascade')
     location_in_id = fields.Many2one(
         'stock.location', 'When product arrives in', check_company=True,
-        domain="[('child_ids', '!=', False)]",
+        ui_domain="[('child_ids', '!=', False)]",
         default=_default_location_id, required=True, ondelete='cascade', index=True)
     location_out_id = fields.Many2one(
         'stock.location', 'Store to sublocation', check_company=True,
-        domain="[('id', 'child_of', location_in_id)]",
+        ui_domain="[('id', 'child_of', location_in_id)]",
         required=True, ondelete='cascade')
     sequence = fields.Integer('Priority', help="Give to the more specialized category, a higher priority to have them in top of the list.")
     company_id = fields.Many2one(
@@ -130,7 +130,10 @@ class StockPutawayRule(models.Model):
             order='date desc'
         ).location_dest_id
 
-    def _get_putaway_location(self, product, quantity=0, package=None, packaging=None, qty_by_location=None):
+    def _get_putaway_location(
+        self, product, quantity=0, package=None, packaging=None, qty_by_location=None,
+        package_products=None, excluded_sml_ids=None,
+    ):
         # find package type on package or packaging
         package_type = self.env['stock.package.type']
         if package:
@@ -150,24 +153,33 @@ class StockPutawayRule(models.Model):
             if not putaway_rule.storage_category_id:
                 if location_out in checked_locations:
                     continue
-                if location_out._check_can_be_used(product, quantity, package, qty_by_location[location_out.id]):
+                if location_out._check_can_be_used(
+                    product, quantity, package, qty_by_location[location_out.id],
+                    package_products=package_products, excluded_sml_ids=excluded_sml_ids,
+                ):
                     return location_out
                 continue
             else:
-                child_locations = child_locations.filtered(lambda loc: loc.storage_category_id == putaway_rule.storage_category_id)
+                child_locations = child_locations.filtered(lambda loc: loc.storage_category_id == putaway_rule.storage_category_id and loc.id != location_out.id)
 
             # check if already have the product/package type stored
             for location in child_locations:
                 if location in checked_locations:
                     continue
                 if package_type:
-                    if location.quant_ids.filtered(lambda q: q.package_id and q.package_id.package_type_id == package_type):
-                        if location._check_can_be_used(product, quantity, package=package, location_qty=qty_by_location[location.id]):
+                    if location.quant_ids.filtered(lambda q: q.package_type_id == package_type):
+                        if location._check_can_be_used(
+                            product, quantity, package=package, location_qty=qty_by_location[location.id],
+                            package_products=package_products, excluded_sml_ids=excluded_sml_ids,
+                        ):
                             return location
                         else:
                             checked_locations.add(location)
                 elif product.uom_id.compare(qty_by_location[location.id], 0) > 0:
-                    if location._check_can_be_used(product, quantity, location_qty=qty_by_location[location.id]):
+                    if location._check_can_be_used(
+                        product, quantity, location_qty=qty_by_location[location.id],
+                        package_products=package_products, excluded_sml_ids=excluded_sml_ids,
+                    ):
                         return location
                     else:
                         checked_locations.add(location)
@@ -176,7 +188,10 @@ class StockPutawayRule(models.Model):
             for location in child_locations.filtered(lambda l: l.storage_category_id == putaway_rule.storage_category_id):
                 if location in checked_locations:
                     continue
-                if location._check_can_be_used(product, quantity, package, qty_by_location[location.id]):
+                if location._check_can_be_used(
+                    product, quantity, package, qty_by_location[location.id],
+                    package_products=package_products, excluded_sml_ids=excluded_sml_ids,
+                ):
                     return location
                 checked_locations.add(location)
 

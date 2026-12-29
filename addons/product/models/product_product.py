@@ -9,7 +9,7 @@ from odoo.fields import Domain
 from odoo.tools import float_compare, groupby, OrderedSet
 from odoo.tools.image import is_image_size_above
 from odoo.tools.misc import unique
-from odoo.tools.sql import SQL
+from odoo.tools.sql import SQL, escape_like_value
 
 
 class ProductProduct(models.Model):
@@ -25,6 +25,16 @@ class ProductProduct(models.Model):
         'product_template_attribute_value_ids',  # _get_variant_id_for_combination
     }
     _check_company_domain = models.check_company_domain_parent_of
+
+    @api.model
+    def default_get(self, fields):
+        res = super().default_get(fields)
+        if 'uom_id' in fields and not res.get('uom_id'):
+            # Since uom is required, always fallback on a default (if any) even when the context
+            # gives an empty default value. Delegating to the product template default_get override
+            # as it already handles erroneous `{'default_uom_id': False}` context value.
+            res['uom_id'] = self.env['product.template'].default_get(['uom_id']).get('uom_id', False)
+        return res
 
     # price_extra: catalog extra value only, sum of variant extra attributes
     price_extra = fields.Float(
@@ -63,7 +73,7 @@ class ProductProduct(models.Model):
         context={'display_attribute_name': False}
     )
     product_template_variant_value_ids = fields.Many2many(
-        string="Attributes",
+        string="Variant Values",
         comodel_name='product.template.attribute.value',
         relation='product_variant_combination',
         domain=[('attribute_line_id.value_count', '>', 1)],
@@ -79,7 +89,7 @@ class ProductProduct(models.Model):
     combination_indices = fields.Char(compute='_compute_combination_indices', store=True, index=True)
     is_product_variant = fields.Boolean(compute='_compute_is_product_variant')
     extra_uom_ids = fields.Many2many(
-        'uom.uom', string='Extra Packagings', domain="[('id', '!=', uom_id)]",
+        'uom.uom', string='Extra Packagings', ui_domain="[('id', '!=', uom_id)]",
         help="Variant-specific additional packagings for this product which can be used for sales")
 
     standard_price = fields.Float(
@@ -125,7 +135,7 @@ class ProductProduct(models.Model):
         string="Variant Tags",
         comodel_name='product.tag',
         relation='product_tag_product_product_rel',
-        domain="[('id', 'not in', product_tag_ids)]",
+        ui_domain="[('id', 'not in', product_tag_ids)]",
     )
     all_product_tag_ids = fields.Many2many('product.tag', compute='_compute_all_product_tag_ids', search='_search_all_product_tag_ids')
 
@@ -182,6 +192,16 @@ class ProductProduct(models.Model):
 
     catalog_is_in_order = fields.Boolean(search="_search_is_in_catalog_order", store=False)
 
+    _positive_weight = models.Constraint(
+        'CHECK(weight>=0.0)',
+        'Product weight must be positive.'
+    )
+
+    _positive_volume = models.Constraint(
+        'CHECK(volume>=0.0)',
+        'Product volume must be positive.'
+    )
+
     def _search_is_in_catalog_order(self, operator, value):  # noqa: ARG002
         if operator != "in":
             return NotImplemented
@@ -206,14 +226,16 @@ class ProductProduct(models.Model):
             record.can_image_variant_1024_be_zoomed = record.image_variant_1920 and is_image_size_above(record.image_variant_1920, record.image_variant_1024)
 
     def _set_template_field(self, template_field, variant_field):
-        for record in self:
+        # read all values first: writing on a template invalidates the variants' cache
+        values = [(record, record[template_field]) for record in self]
+        for record, value in values:
             if (
                 # We are trying to remove a field from the variant even though it is already
                 # not set on the variant, remove it from the template instead.
-                (not record[template_field] and not record[variant_field])
+                (not value and not record[variant_field])
                 # We are trying to add a field to the variant, but the template field is
                 # not set, write on the template instead.
-                or (record[template_field] and not record.product_tmpl_id[template_field])
+                or (value and not record.product_tmpl_id[template_field])
                 # There is only one variant, always write on the template.
                 or self.search_count([
                     ('product_tmpl_id', '=', record.product_tmpl_id.id),
@@ -221,9 +243,9 @@ class ProductProduct(models.Model):
                 ]) <= 1
             ):
                 record[variant_field] = False
-                record.product_tmpl_id[template_field] = record[template_field]
+                record.product_tmpl_id[template_field] = value
             else:
-                record[variant_field] = record[template_field]
+                record[variant_field] = value
 
     @api.depends('product_tmpl_id.pricelist_rule_ids')
     def _compute_pricelist_rule_ids(self):
@@ -332,11 +354,34 @@ class ProductProduct(models.Model):
         return domain
 
     def _build_duplicate_barcode_error_string(self, barcode, duplicate_products):
-        """Returns a single line for one duplicated barcode. Override to customise the message."""
+        """Returns a single line for one duplicated barcode. Override to customise the message.
+
+        When the duplicate is a *variant* with a distinguishing attribute combination
+        (e.g. "Ariel"), the product name and variant name are shown as separate labelled
+        parts. When it's a *template*, or a variant without a combination to distinguish,
+        only the plain product name is shown.
+        """
+        if duplicate_products._name == 'product.product':
+            product_list = []
+            for product in duplicate_products:
+                variant_name = product.product_template_attribute_value_ids._get_combination_name()
+                if variant_name:
+                    product_list.append(_(
+                        "product: %(product_name)s with variant: %(variant_name)s",
+                        product_name=product.product_tmpl_id.name,
+                        variant_name=variant_name,
+                    ))
+                else:
+                    product_list.append(_("product: %(product_name)s", product_name=product.name))
+        else:
+            product_list = [
+                _("product: %(name)s", name=product.name)
+                for product in duplicate_products
+            ]
         return _(
-            "- Barcode \"%(barcode)s\" already assigned to product(s): %(product_list)s",
+            "- Barcode \"%(barcode)s\" already assigned to %(product_list)s",
             barcode=barcode,
-            product_list=duplicate_products.mapped('display_name'),
+            product_list=product_list,
         )
 
     def _build_duplicate_barcode_error_note(self):
@@ -350,8 +395,37 @@ class ProductProduct(models.Model):
         )
 
         duplicates_as_str = "\n".join(
-            self._build_duplicate_barcode_error_string(barcode, duplicate_products._filtered_access('read'))
+            self._build_duplicate_barcode_error_string(barcode, ((duplicate_products - self) or duplicate_products)._filtered_access('read'))
             for barcode, duplicate_products in products_by_barcode
+        )
+
+        if duplicates_as_str:
+            duplicates_as_str += "\n\n" + self._build_duplicate_barcode_error_note()
+            raise ValidationError(_("Barcode(s) already assigned:\n\n%s", duplicates_as_str))
+
+    def _check_duplicated_template_barcodes(self, barcodes_within_company, company_id):
+        """Check that no *template* shares this variant's barcode, unless it is the
+        variant's own template mirroring it.
+
+        Only a template that has exactly this one variant is excluded: that's the one
+        case where `barcode` is intentionally identical on both records, kept in sync by
+        `product.template._compute_barcode`/`_set_barcode`. As soon as the template has
+        several variants, its `barcode` is independent, manually-set data, so this variant
+        sharing that barcode is a genuine duplicate and must still be reported.
+        """
+        domain = Domain(self._get_barcode_search_domain(barcodes_within_company, company_id))
+        mirrored_template_ids = self.product_tmpl_id.filtered(
+            lambda template: len(template.product_variant_ids) == 1
+        ).ids
+        domain &= Domain('id', 'not in', mirrored_template_ids)
+
+        templates_by_barcode = self.env['product.template'].sudo()._read_group(
+            domain, ['barcode'], ['id:recordset'],
+        )
+
+        duplicates_as_str = "\n".join(
+            self._build_duplicate_barcode_error_string(barcode, duplicate_templates._filtered_access('read'))
+            for barcode, duplicate_templates in templates_by_barcode
         )
 
         if duplicates_as_str:
@@ -363,14 +437,19 @@ class ProductProduct(models.Model):
         if self.env['product.uom'].sudo().search_count(packaging_domain, limit=1):
             raise ValidationError(_("A packaging already uses the barcode"))
 
-    @api.constrains('barcode')
     def _check_barcode_uniqueness(self):
         """ With GS1 nomenclature, products and packagings use the same pattern. Therefore, we need
-        to ensure the uniqueness between products' barcodes and packagings' ones"""
+        to ensure the uniqueness between products' barcodes and packagings' ones.
+        """
+        if self.env.context.get('skip_barcode_uniqueness_check'):
+            return
         # Barcodes should only be unique within a company
-        self_ctx = self.with_context(skip_preprocess_gs1=True)
+        self_ctx = self.with_context(skip_preprocess_gs1=True, skip_barcode_uniqueness_check=True)
+        self_ctx.flush_model()
+        self_ctx.env['product.template'].flush_model()
         for company_id, barcodes_within_company in self_ctx._get_barcodes_by_company():
             self_ctx._check_duplicated_product_barcodes(barcodes_within_company, company_id)
+            self_ctx._check_duplicated_template_barcodes(barcodes_within_company, company_id)
             self_ctx._check_duplicated_packaging_barcodes(barcodes_within_company, company_id)
 
     @api.constrains('company_id')
@@ -404,6 +483,7 @@ class ProductProduct(models.Model):
             template = product.product_tmpl_id
             if len(template.with_context(active_test=False).product_variant_ids) == 1 and not template.has_configurable_attributes:
                 template.list_price = product.lst_price
+                product.invalidate_recordset(['list_price'])
 
     @api.depends_context('partner_id')
     def _compute_product_code(self):
@@ -411,7 +491,10 @@ class ProductProduct(models.Model):
         for product in self:
             product.code = product.default_code
             if read_access:
-                for supplier_info in product.seller_ids:
+                allowed_sellers = product.sudo().seller_ids.filtered(
+                    lambda s: not s.company_id or s.company_id in self.env.companies
+                )
+                for supplier_info in allowed_sellers:
                     if supplier_info.partner_id.id == product.env.context.get('partner_id'):
                         if supplier_info.product_id and supplier_info.product_id != product:
                             # Supplier info specific for another variant.
@@ -460,6 +543,20 @@ class ProductProduct(models.Model):
             forecast[product.id]['outgoing_qty'] = 0
         return forecast
 
+    def _update_standard_price(self, extra_value=None, extra_quantity=None):
+        """ Simple moving average update, overriden by Stock._update_standard_price """
+        if extra_value is None or extra_quantity is None:
+            return
+        for product in self:
+            if product.uom_id.is_zero(extra_quantity):
+                continue
+            old_qty, old_cost = product.qty_available, product.standard_price
+            new_qty = old_qty + extra_quantity
+            if product.uom_id.compare(old_qty, 0.0) <= 0:
+                product.sudo().standard_price = extra_value / extra_quantity
+            elif not product.uom_id.is_zero(new_qty):
+                product.sudo().standard_price = (old_qty * old_cost + extra_value) / new_qty
+
     def _search_virtual_available(self, operator, value):
         return self._search_product_quantity(operator, value, 'virtual_available')
 
@@ -491,6 +588,7 @@ class ProductProduct(models.Model):
 
     @api.depends('product_tag_ids', 'additional_product_tag_ids')
     def _compute_all_product_tag_ids(self):
+        (self.product_tag_ids | self.additional_product_tag_ids).fetch(['sequence'])
         for product in self:
             product.all_product_tag_ids = (
                 product.product_tag_ids | product.additional_product_tag_ids
@@ -797,12 +895,12 @@ class ProductProduct(models.Model):
         return imported_product.exists() + products
 
     @api.model
-    def load(self, fields, data):
+    def load(self, fields, data, *, limit=None):
         if 'import_attribute_values' in fields and not self.env.context.get('from_template_import'):
             res = self.env['product.template'].load(fields, data)
             res['ids'] = self.search(Domain('product_tmpl_id', 'in', res['ids'])).ids
             return res
-        return super().load(fields, data)
+        return super().load(fields, data, limit=limit)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -810,7 +908,16 @@ class ProductProduct(models.Model):
             vals_list
         )
         # Make sure the `create_product_product` context is not kept, unless it was already set.
-        return products.with_env(self.env)
+        products = products.with_env(self.env)
+        if any('barcode' in vals or 'company_id' in vals for vals in vals_list):
+            products._check_barcode_uniqueness()
+        return products
+
+    def write(self, vals):
+        res = super().write(vals)
+        if 'barcode' in vals or 'company_id' in vals:
+            self._check_barcode_uniqueness()
+        return res
 
     def action_archive(self):
         records = self.filtered('active')
@@ -936,7 +1043,7 @@ class ProductProduct(models.Model):
             domain = Domain(domain) & Domain('categ_id', 'child_of', self.env.context['search_default_categ_id'])
         return super()._search(domain, *args, **kwargs)
 
-    @api.depends('name', 'default_code', 'product_tmpl_id')
+    @api.depends('name', 'default_code', 'product_tmpl_id', 'purchase_ok')
     @api.depends_context('display_default_code', 'seller_id', 'company_id', 'partner_id', 'formatted_display_name', 'lang')
     def _compute_display_name(self):
 
@@ -963,7 +1070,8 @@ class ProductProduct(models.Model):
         if partner_ids:
             # prefetch the fields used by the `display_name`
             supplier_info = self.env['product.supplierinfo'].sudo().search_fetch(
-                [('product_tmpl_id', 'in', product_template_ids), ('partner_id', 'in', partner_ids)],
+                [('product_tmpl_id', 'in', product_template_ids), ('partner_id', 'in', partner_ids),
+                 ('product_tmpl_id.purchase_ok', '=', True)],
                 ['product_tmpl_id', 'product_id', 'company_id', 'product_name', 'product_code'],
             )
             supplier_info_by_template = {}
@@ -1061,14 +1169,30 @@ class ProductProduct(models.Model):
     @api.model
     def name_search(self, name='', domain=None, operator='ilike', limit=100):
         if not name:
-            return super().name_search(name, domain, operator, limit)
+            domain = Domain(domain or Domain.TRUE)
+            favorite_products = self.search_fetch(
+                domain & Domain("is_favorite", "=", True), ["display_name"], limit=limit
+            )
+            limit_products = limit and limit - len(favorite_products)
+            products = favorite_products
+            if limit_products is None or limit_products > 0:
+                products |= self.search_fetch(
+                    domain & Domain("is_favorite", "=", False),
+                    ["display_name"],
+                    limit=limit_products,
+                )
+            return [(product.id, product.display_name) for product in products.sudo()]
         # search progressively by the most specific attributes
         positive_operators = ['=', 'ilike', '=ilike', 'like', '=like']
         is_positive = not operator in Domain.NEGATIVE_OPERATORS
         products = self.browse()
         domain = Domain(domain or Domain.TRUE)
         if operator in positive_operators:
-            products = self.search_fetch(domain & Domain('default_code', operator, name), ['display_name'], limit=limit) \
+            if operator == 'ilike':
+                code_domain = Domain('default_code', '=ilike', escape_like_value(name))
+            else:
+                code_domain = Domain('default_code', '=', name)
+            products = self.search_fetch(domain & code_domain, ['display_name'], limit=limit) \
                 or self.search_fetch(domain & Domain('barcode', '=', name), ['display_name'], limit=limit)
         if not products:
             if is_positive:
@@ -1161,7 +1285,7 @@ class ProductProduct(models.Model):
         sellers = self.seller_ids._get_filtered_supplier(self.env.company, self, params)
         return sellers.sorted(lambda s: (s.sequence, -s.min_qty, s.price, s.id))
 
-    def _get_filtered_sellers(self, partner_id=False, quantity=0.0, date=None, uom_id=False, params=False):
+    def _get_filtered_sellers(self, partner_id=False, quantity=0.0, date=None, uom_id=False, params=False, valid=True):
         self.ensure_one()
         if not date:
             date = fields.Date.context_today(self)
@@ -1187,10 +1311,12 @@ class ProductProduct(models.Model):
                 continue
             if seller.product_id and seller.product_id != self:
                 continue
+            if valid and not seller.is_valid:
+                continue
             sellers |= seller
         return sellers
 
-    def _select_seller(self, partner_id=False, quantity=0.0, date=None, uom_id=False, ordered_by='price_discounted', params=False):
+    def _select_seller(self, partner_id=False, quantity=0.0, date=None, uom_id=False, ordered_by='price_discounted', params=False, valid=True):
         # Always sort by discounted price but another field can take the primacy through the `ordered_by` param.
         sort_key = ('price_discounted', 'sequence', 'id')
         if ordered_by != 'price_discounted':
@@ -1207,8 +1333,12 @@ class ProductProduct(models.Model):
                 ),
             }
             return [vals.get(key, record[key]) for key in sort_key]
-        sellers = self._get_filtered_sellers(partner_id=partner_id, quantity=quantity, date=date, uom_id=uom_id, params=params)
-        return sellers.sorted(sort_function)[:1]
+        sellers = self._get_filtered_sellers(partner_id=partner_id, quantity=quantity, date=date, uom_id=uom_id, params=params, valid=valid)
+        res = self.env['product.supplierinfo']
+        for seller in sellers:
+            if not res or res.partner_id == seller.partner_id:
+                res |= seller
+        return res.sorted(sort_function)[:1]._get_seller_info()
 
     def _get_product_price_context(self, combination):
         self.ensure_one()
@@ -1269,21 +1399,14 @@ class ProductProduct(models.Model):
 
         return prices
 
-    @api.model
-    def get_empty_list_help(self, help_message):
-        self = self.with_context(
-            empty_list_help_document_name=_("product"),
-        )
-        return super().get_empty_list_help(help_message)
-
-    def get_product_multiline_description_sale(self):
-        """ Compute a multiline description of this product, in the context of sales
+    def get_product_multiline_description_sale(self, with_display_name=True):
+        """Compute a multiline description of this product, in the context of sales
         (do not use for purchases or other display reasons that don't intend to use "description_sale").
         It will often be used as the default description of a sale order line referencing this product.
         """
-        name = self.display_name
+        name = self.display_name if with_display_name else ""
         if self.description_sale:
-            name += '\n' + self.description_sale
+            name += ('\n' if name else '') + self.description_sale
 
         return name
 
@@ -1348,3 +1471,10 @@ class ProductProduct(models.Model):
 
     def _get_main_uom(self):
         return self.product_tmpl_id._get_main_uom()
+
+    @api.model
+    def search_panel_select_range(self, field_name, **kwargs):
+        result = super().search_panel_select_range(field_name, **kwargs)
+        if field_name == 'categ_id' and self.env.context.get('product_catalog_order_model') and 'values' in result:
+            result['values'].sort(key=lambda v: v.get('display_name', ''))
+        return result

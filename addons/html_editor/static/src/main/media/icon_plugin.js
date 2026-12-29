@@ -2,22 +2,18 @@ import { withSequence } from "@html_editor/utils/resource";
 import { Plugin } from "../../plugin";
 import { _t } from "@web/core/l10n/translation";
 import { MediaDialog } from "./media_dialog/media_dialog";
-import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
 import {
     ICON_SELECTOR,
     ICON_SIZE_CLASS_REGEX,
     getIconType,
     isElement,
     isIconElement,
-    isTextNode,
-    isZwnbsp,
 } from "@html_editor/utils/dom_info";
 import { closestElement } from "@html_editor/utils/dom_traversal";
 
 export class IconPlugin extends Plugin {
     static id = "icon";
     static dependencies = ["history", "selection", "color", "dialog"];
-    toolbarNamespace = "icon";
     /** @type {import("plugins").EditorResources} */
     resources = {
         user_commands: [
@@ -25,61 +21,56 @@ export class IconPlugin extends Plugin {
                 id: "resizeIcon1",
                 description: _t("Resize icon 1x"),
                 run: () => this.resizeIcon({ size: "1" }),
-                isAvailable: isHtmlContentSupported,
             },
             {
                 id: "resizeIcon2",
                 description: _t("Resize icon 2x"),
                 run: () => this.resizeIcon({ size: "2" }),
-                isAvailable: isHtmlContentSupported,
             },
             {
                 id: "resizeIcon3",
                 description: _t("Resize icon 3x"),
                 run: () => this.resizeIcon({ size: "3" }),
-                isAvailable: isHtmlContentSupported,
             },
             {
                 id: "resizeIcon4",
                 description: _t("Resize icon 4x"),
                 run: () => this.resizeIcon({ size: "4" }),
-                isAvailable: isHtmlContentSupported,
             },
             {
                 id: "resizeIcon5",
                 description: _t("Resize icon 5x"),
                 run: () => this.resizeIcon({ size: "5" }),
-                isAvailable: isHtmlContentSupported,
             },
             {
                 id: "toggleSpinIcon",
                 description: _t("Toggle icon spin"),
                 icon: "play_arrow",
                 run: this.toggleSpinIcon.bind(this),
-                isAvailable: isHtmlContentSupported,
             },
             {
                 id: "replaceIcon",
                 description: _t("Replace icon"),
                 run: this.openIconDialog.bind(this),
-                isAvailable: isHtmlContentSupported,
             },
         ],
-        toolbar_namespace_providers: [
-            (targetedNodes) => {
-                if (!targetedNodes.length) {
-                    return;
-                }
-                const textNodes = targetedNodes.filter(isTextNode);
-                if (textNodes.every(isZwnbsp) && targetedNodes.some(isIconElement)) {
-                    return this.toolbarNamespace;
-                }
-            },
-        ],
+        properties: [{ predicate: isIconElement, toolbar: "icon" }],
         toolbar_groups: [
-            withSequence(2, { id: "icon_size", namespaces: ["icon"] }),
-            withSequence(3, { id: "icon_spin", namespaces: ["icon"] }),
-            withSequence(3, { id: "icon_replace", namespaces: ["icon"] }),
+            withSequence(2, {
+                id: "icon_size",
+                description: _t("Icon size"),
+                namespaces: ["icon"],
+            }),
+            withSequence(3, {
+                id: "icon_spin",
+                description: _t("Icon animation"),
+                namespaces: ["icon"],
+            }),
+            withSequence(3, {
+                id: "icon_replace",
+                description: _t("Icon replacement"),
+                namespaces: ["icon"],
+            }),
         ],
         toolbar_items: [
             {
@@ -127,17 +118,10 @@ export class IconPlugin extends Plugin {
                 id: "icon_replace",
                 groupId: "icon_replace",
                 commandId: "replaceIcon",
+                opensUi: true,
                 icon: "image",
             },
         ],
-        would_feff_be_legit_predicates: (node) => {
-            if (
-                (node.previousSibling && isIconElement(closestElement(node.previousSibling))) ||
-                (node.nextSibling && isIconElement(closestElement(node.nextSibling)))
-            ) {
-                return true;
-            }
-        },
         /** Providers */
         selected_background_color_providers: withSequence(
             5,

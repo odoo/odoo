@@ -46,8 +46,7 @@
                     </div>
                     <group>
                         <group>
-                            <field name="project_id" invisible="1"/>
-                            <field name="color" invisible="1"/>
+                            <field name="project_id" invisible="1"/> <!-- project the update belongs to, filled from the context -->
                             <field name="status" widget="status_with_color"/>
                             <field name="progress" widget="progressbar"/>
                         </group>
@@ -85,7 +84,7 @@
                         <div class="d-flex align-items-center">
                             <span class="oi oi-fw oi-filled me-1" data-icon="calendar_today" title="Date"/><field name="date"/>
                             <div class="d-flex ms-auto align-items-center gap-1">
-                                <span t-attf-class="o_status_bubble o_color_bubble_{{ record.color.raw_value }}" t-att-title="record.status.value"></span>
+                                <span t-attf-class="o_status o_status_bubble o_color_bubble_{{ record.color.raw_value }}" t-att-title="record.status.value"></span>
                                 <field name="user_id" widget="many2one_avatar_user"/>
                             </div>
                         </div>
@@ -104,7 +103,6 @@
                 <field name="user_id" widget="many2one_avatar_user" class="fw-bolder" optional="show"/>
                 <field name="date" optional="show"/>
                 <field name="progress" string="Progress" widget="progressbar" optional="show"/>
-                <field name="color" column_invisible="True"/>
                 <field name="status" widget="status_with_color"/>
             </list>
         </field>

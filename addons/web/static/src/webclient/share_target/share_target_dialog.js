@@ -1,9 +1,11 @@
 import { Component, onWillDestroy, onWillStart, proxy, t, useProps } from "@odoo/owl";
+import { hasTouch } from "@web/core/browser/feature_detection";
 import { Dialog } from "@web/core/dialog/dialog";
 import { generatePdfThumbnail } from "@web/core/utils/pdfjs";
 import { ShareTargetItem } from "@web/webclient/share_target/share_target_item";
 import { useService } from "@web/core/utils/hooks";
 import { registry } from "@web/core/registry";
+import { SIZES } from "@web/core/ui/ui_utils";
 
 export class ShareTargetDialog extends Component {
     static template = "web.ShareTargetDialog";
@@ -18,6 +20,7 @@ export class ShareTargetDialog extends Component {
     setup() {
         super.setup();
         this.menu = useService("menu");
+        this.ui = useService("ui");
         this.shareTargetItems = registry
             .category("share_target_items")
             .getAll()
@@ -43,6 +46,14 @@ export class ShareTargetDialog extends Component {
         });
         URL.revokeObjectURL(this.state.previewFileUrl);
         this.state.previewFileUrl = `data:image/jpeg;base64,${thumbnail}`;
+    }
+
+    /**
+     * Same rule as the form views: show the field affordances (dropdown carets,
+     * input borders) when hovering is not possible.
+     */
+    get fieldHighlight() {
+        return this.ui.size < SIZES.SM || hasTouch();
     }
 
     get previewFile() {

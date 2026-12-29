@@ -26,16 +26,16 @@ class TestVNEDI(AccountTestInvoicingCommon):
 
         # Setup the default symbol and template.
         cls.template = '1/001'
-        cls.symbol = cls.env['l10n_vn_edi_viettel.sinvoice.symbol'].create({
+        cls.symbol = cls.env['l10n_vn.symbol'].create({
             'name': 'K24TUT',
             'invoice_template_code': cls.template,
         })
-        cls.c_symbol = cls.env['l10n_vn_edi_viettel.sinvoice.symbol'].create({
+        cls.c_symbol = cls.env['l10n_vn.symbol'].create({
             'name': 'C24TUT',
             'invoice_template_code': cls.template,
         })
         cls.env.company.write({
-            'l10n_vn_edi_symbol_id': cls.symbol.id,
+            'l10n_vn_symbol_id': cls.symbol.id,
         })
         # Setup a vietnamese address on the partner and company.
         cls.partner_a.write({
@@ -71,7 +71,7 @@ class TestVNEDI(AccountTestInvoicingCommon):
             products=self.product_a,
         )
         self.assertFalse(invoice.l10n_vn_edi_invoice_state)  # State should be False before posting.
-        self.assertEqual(invoice.l10n_vn_edi_invoice_symbol.id, self.symbol.id)
+        self.assertEqual(invoice.l10n_vn_symbol_id.id, self.symbol.id)
         invoice.action_post()
         self.assertEqual(invoice.l10n_vn_edi_invoice_state, 'ready_to_send')
 
@@ -102,7 +102,7 @@ class TestVNEDI(AccountTestInvoicingCommon):
                     'buyerName': 'partner_a',
                     'buyerLegalName': 'partner_a',
                     'buyerTaxCode': '0100109106-505',
-                    'buyerAddressLine': '121 Hang Bac Street, Hà Nội, Hà Nội Vietnam',
+                    'buyerAddressLine': '121 Hang Bac Street, Hà Nội, Hà Nội, Vietnam',
                     'buyerPhoneNumber': '38257670',
                     'buyerEmail': 'partner_a@gmail.com',
                     'buyerCityName': 'Hà Nội',
@@ -112,7 +112,7 @@ class TestVNEDI(AccountTestInvoicingCommon):
                 'sellerInfo': {
                     'sellerLegalName': 'company_1_data',
                     'sellerTaxCode': '0100109106-506',
-                    'sellerAddressLine': '3 Alley 45 Phan Dinh Phung, Quan Thanh Ward, Hà Nội Vietnam',
+                    'sellerAddressLine': '3 Alley 45 Phan Dinh Phung, Quan Thanh Ward, Hà Nội, Vietnam',
                     'sellerPhoneNumber': '62661275',
                     'sellerEmail': 'test_company@gmail.com',
                     'sellerDistrictName': 'Hà Nội',
@@ -122,7 +122,7 @@ class TestVNEDI(AccountTestInvoicingCommon):
                 'payments': [{'paymentMethodName': 'TM/CK'}],
                 'itemInfo': [{
                     'itemCode': 'BN/1035',
-                    'itemName': '[BN/1035] product_a',
+                    'itemName': 'product_a',
                     'unitName': 'Units',
                     'unitPrice': 1000.0,
                     'quantity': 1.0,
@@ -171,7 +171,7 @@ class TestVNEDI(AccountTestInvoicingCommon):
                     'buyerName': 'partner_a',
                     'buyerLegalName': 'partner_a',
                     'buyerTaxCode': '0100109106-505',
-                    'buyerAddressLine': '121 Hang Bac Street, Hà Nội, Hà Nội Vietnam',
+                    'buyerAddressLine': '121 Hang Bac Street, Hà Nội, Hà Nội, Vietnam',
                     'buyerPhoneNumber': '38257670',
                     'buyerEmail': 'partner_a@gmail.com',
                     'buyerCityName': 'Hà Nội',
@@ -181,7 +181,7 @@ class TestVNEDI(AccountTestInvoicingCommon):
                 'sellerInfo': {
                     'sellerLegalName': 'company_1_data',
                     'sellerTaxCode': '0100109106-506',
-                    'sellerAddressLine': '3 Alley 45 Phan Dinh Phung, Quan Thanh Ward, Hà Nội Vietnam',
+                    'sellerAddressLine': '3 Alley 45 Phan Dinh Phung, Quan Thanh Ward, Hà Nội, Vietnam',
                     'sellerPhoneNumber': '62661275',
                     'sellerEmail': 'test_company@gmail.com',
                     'sellerDistrictName': 'Hà Nội',
@@ -214,6 +214,74 @@ class TestVNEDI(AccountTestInvoicingCommon):
         )
 
     @freeze_time('2024-01-01')
+    def test_json_data_company_without_email(self):
+        """ SInvoice rejects False as seller email, even though the email is optional. """
+        self.env.company.email = False
+        invoice = self.init_invoice('out_invoice', products=self.product_a, taxes=self.tax_sale_a, post=True)
+        self.assertEqual(invoice._l10n_vn_edi_generate_invoice_json()['sellerInfo']['sellerEmail'], '')
+
+    @freeze_time('2024-01-01')
+    def test_json_data_studio_fields(self):
+        """ The buyer identifiers and the SInvoice fields added with Studio are sent in their block, overriding the defaults. """
+        studio_fields = {
+            'account.move': ['x_studio_sinvoice_payment_method_name'],
+            'account.move.line': ['x_studio_sinvoice_batch_no', 'x_studio_sinvoice_exp_date'],
+        }
+        self.env['ir.model.fields'].create([
+            {
+                'name': name,
+                'model': model,
+                'model_id': self.env['ir.model']._get_id(model),
+                'ttype': 'date' if name == 'x_studio_sinvoice_exp_date' else 'char',
+                'state': 'manual',
+            }
+            for model, names in studio_fields.items()
+            for name in names
+        ])
+
+        self.partner_a.additional_identifiers = {'VN_BUDGET_CODE': '1234567', 'OTHER': '0100109106'}
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_a.id,
+            'x_studio_sinvoice_payment_method_name': 'CK',
+            'invoice_line_ids': [Command.create({
+                'product_id': self.product_a.id,
+                'x_studio_sinvoice_batch_no': 'LOT-001',
+                'x_studio_sinvoice_exp_date': '2025-12-31',
+            })],
+        })
+        invoice.action_post()
+        json_data = invoice._l10n_vn_edi_generate_invoice_json()
+
+        actual = json_data['buyerInfo']
+        self.assertDictEqual(actual, actual | {'buyerBudgetCode': '1234567'})
+        self.assertNotIn('buyerForeignOrganizationId', actual)
+        self.assertEqual(json_data['payments'], [{'paymentMethodName': 'CK'}])
+        expected = {
+            'batchNo': 'LOT-001',
+            'expDate': '31/12/2025',
+        }
+        actual = json_data['itemInfo'][0]
+        self.assertDictEqual(actual, actual | expected)
+
+    @freeze_time('2024-01-01')
+    def test_json_data_buyer_id(self):
+        """ A foreign buyer is identified by their passport, or by their company ID for an organization. """
+        for country, identifiers, expected in (
+            ('base.fr', {'PASSPORT': 'B1234567'}, {'buyerIdType': '3', 'buyerIdNo': 'B1234567'}),
+            ('base.fr', {'FR_SIRET': '33417522101010'}, {'buyerForeignOrganizationId': '33417522101010'}),
+            ('base.us', {'OTHER': 'US-12345'}, {'buyerForeignOrganizationId': 'US-12345'}),
+        ):
+            buyer = self.env['res.partner'].create({
+                'name': 'Foreign buyer',
+                'country_id': self.env.ref(country).id,
+                'additional_identifiers': identifiers,
+            })
+            invoice = self.init_invoice(move_type='out_invoice', partner=buyer, products=self.product_a, post=True)
+            actual = invoice._l10n_vn_edi_generate_invoice_json()['buyerInfo']
+            self.assertDictEqual(actual, actual | expected)
+
+    @freeze_time('2024-01-01')
     def test_adjustment_invoice(self):
         """
         Create an invoice, then create an adjustment invoice from it. Ensure that when generating the data dict,
@@ -226,7 +294,7 @@ class TestVNEDI(AccountTestInvoicingCommon):
             post=True,
         )
         invoice.write({  # Would be set by sending it to the edi
-            'l10n_vn_edi_invoice_number': 'K24TUT01',
+            'l10n_vn_invoice_number': 'K24TUT01',
             'l10n_vn_edi_issue_date': fields.Datetime.now(),
             'l10n_vn_edi_invoice_state': 'sent',
         })
@@ -278,7 +346,7 @@ class TestVNEDI(AccountTestInvoicingCommon):
             post=True,
         )
         invoice.write({  # Would be set by sending it to the edi
-            'l10n_vn_edi_invoice_number': 'K24TUT01',
+            'l10n_vn_invoice_number': 'K24TUT01',
             'l10n_vn_edi_issue_date': fields.Datetime.now(),
             'l10n_vn_edi_invoice_state': 'sent',
         })
@@ -329,6 +397,20 @@ class TestVNEDI(AccountTestInvoicingCommon):
         self.assertEqual(json_data['generalInvoiceInfo']['exchangeRate'], "0.50")
 
     @freeze_time('2024-01-01')
+    def test_invoice_foreign_currency_manual_rate(self):
+        """ The rate sent to SInvoice must be the one of the invoice, even if it differs from the currency rates """
+        invoice = self.init_invoice(
+            move_type='out_invoice',
+            products=self.product_a,
+            taxes=self.tax_sale_a,
+            currency=self.other_currency,
+        )
+        invoice.invoice_currency_rate = 0.4  # 1 EUR = 2.50 VND, instead of 0.50 VND from the currency rates
+        invoice.action_post()
+        json_data = invoice._l10n_vn_edi_generate_invoice_json()
+        self.assertEqual(json_data['generalInvoiceInfo']['exchangeRate'], "2.50")
+
+    @freeze_time('2024-01-01')
     def test_send_and_print(self):
         """ Test the send & print settings and flows.
 
@@ -348,7 +430,7 @@ class TestVNEDI(AccountTestInvoicingCommon):
         self.assertRecordValues(
             invoice,
             [{
-                'l10n_vn_edi_invoice_number': 'K24TUT01',
+                'l10n_vn_invoice_number': 'K24TUT01',
                 'l10n_vn_edi_reservation_code': '123456',
                 'l10n_vn_edi_invoice_state': 'sent',
             }]
@@ -567,8 +649,8 @@ class TestVNEDI(AccountTestInvoicingCommon):
             active_ids=sale_order.ids,
             active_model='sale.order',
         ).create({
-            'advance_payment_method': 'fixed',
-            'fixed_amount': 150.0,
+            'advance_payment_method': 'downpayment',
+            'amount': 150.0,
         })
         downpayment_wizard.create_invoices()
 
@@ -654,6 +736,49 @@ class TestVNEDI(AccountTestInvoicingCommon):
         json_values = invoice._l10n_vn_edi_generate_invoice_json()
         itemInfo = json_values['itemInfo'][0]
         self.assertEqual(itemInfo['taxAmount'], 100.03, "Tax amount should be correctly rounded to 2 decimals.")
+
+    @freeze_time('2024-01-01')
+    def test_tax_percentage_from_tax_group(self):
+        """ A 0% tax is sent as 0; the VAT exemption, KKKTT, KTGTT and KTPVDC taxes are sent with the SInvoice
+        code of their tax group, each in its own tax breakdown. """
+        ChartTemplate = self.env['account.chart.template']
+        taxes = (
+            ChartTemplate.ref('tax_sale_vat0')
+            + ChartTemplate.ref('tax_sale_vat_exemption')
+            + ChartTemplate.ref('tax_unsaled_goods_and_services')
+            + ChartTemplate.ref('tax_sale_ktgtt')
+            + ChartTemplate.ref('tax_sale_ktpvdc')
+        )
+        invoice = self.init_invoice('out_invoice', amounts=[100.0, 200.0, 300.0, 400.0, 500.0], post=False)
+        for line, tax in zip(invoice.invoice_line_ids, taxes):
+            line.tax_ids = tax
+        invoice.action_post()
+        json_values = invoice._l10n_vn_edi_generate_invoice_json()
+        self.assertEqual([item['taxPercentage'] for item in json_values['itemInfo']], [0.0, -2, -1, -4, -5])
+        self.assertEqual(
+            sorted(breakdown['taxPercentage'] for breakdown in json_values['taxBreakdowns']),
+            [-5, -4, -2, -1, 0.0],
+        )
+
+    def test_check_invoice_configuration_taxes(self):
+        """ Sending is blocked when an invoice line has no tax or more than one tax. """
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_a.id,
+            'invoice_date': '2024-01-01',
+            'invoice_line_ids': [
+                Command.create({'name': name, 'product_id': self.product_a.id, 'price_unit': 100.0, 'tax_ids': [Command.set(taxes.ids)]})
+                for name, taxes in (
+                    ('Line with one tax', self.tax_sale_a),
+                    ('Line without tax', self.env['account.tax']),
+                    ('Line with two taxes', self.tax_sale_a + self.tax_sale_b),
+                )
+            ],
+        })
+        self.assertIn(
+            'Each invoice line must have exactly one tax. Please check the following lines: Line without tax, Line with two taxes',
+            invoice._l10n_vn_edi_check_invoice_configuration(),
+        )
 
     def test_unzip_single_zip_response(self):
         invoice = self.init_invoice(
@@ -762,7 +887,7 @@ class TestVNEDI(AccountTestInvoicingCommon):
             currency=self.other_currency,
         )
 
-        invoice.l10n_vn_edi_invoice_symbol = self.c_symbol
+        invoice.l10n_vn_symbol_id = self.c_symbol
         self._send_invoice(invoice)
 
         move_reversal = self.env['account.move.reversal'].with_context(active_model="account.move", active_ids=invoice.ids).create({
@@ -795,7 +920,7 @@ class TestVNEDI(AccountTestInvoicingCommon):
             post=True,
             currency=self.other_currency,
         )
-        invoice.l10n_vn_edi_invoice_symbol = self.c_symbol
+        invoice.l10n_vn_symbol_id = self.c_symbol
         self._send_invoice(invoice)
 
         move_reversal = self.env['account.move.reversal'].with_context(active_model="account.move", active_ids=invoice.ids).create({
@@ -819,3 +944,157 @@ class TestVNEDI(AccountTestInvoicingCommon):
             self.assertIn('has not been approved by the tax authorities', str(error.exception))
 
         self.assertEqual(invoice.l10n_vn_edi_invoice_state, 'sent')
+
+    def _get_sinvoice_file_attachments(self, invoice):
+        field_names = ('l10n_vn_edi_sinvoice_xml_file', 'l10n_vn_edi_sinvoice_pdf_file')
+        return tuple(
+            self.env['ir.attachment'].search([
+                ('res_model', '=', invoice._name),
+                ('res_id', '=', invoice.id),
+                ('res_field', '=', field_name),
+            ])
+            for field_name in field_names
+        )
+
+    def _send_and_print_again(self, invoice):
+        """Send & Print the invoice again with the SInvoice file fetches mocked.
+
+        Returns the two mocks, in the order (XML fetch, PDF fetch)."""
+        xml_file_data = {
+            'name': 'sinvoice.xml',
+            'raw': b'<invoice>test xml content</invoice>',
+            'mimetype': 'application/xml',
+            'res_field': 'l10n_vn_edi_sinvoice_xml_file',
+        }
+        pdf_file_data = {
+            'name': 'sinvoice.pdf',
+            'raw': b'%PDF-1.4 test pdf content',
+            'mimetype': 'application/pdf',
+            'res_field': 'l10n_vn_edi_sinvoice_pdf_file',
+        }
+        with patch(
+            'odoo.addons.l10n_vn_edi_viettel.models.account_move.AccountMove'
+            '._l10n_vn_edi_fetch_invoice_xml_file_data',
+            return_value=(xml_file_data, ''),
+        ) as fetch_xml, patch(
+            'odoo.addons.l10n_vn_edi_viettel.models.account_move.AccountMove'
+            '._l10n_vn_edi_fetch_invoice_pdf_file_data',
+            return_value=(pdf_file_data, ''),
+        ) as fetch_pdf:
+            wizard = self.env['account.move.send.wizard'].with_context(
+                active_model=invoice._name,
+                active_ids=invoice.ids,
+            ).create({})
+            wizard.action_send_and_print()
+        return fetch_xml, fetch_pdf
+
+    @freeze_time('2024-01-01')
+    def test_resend_does_not_fetch_stored_sinvoice_files(self):
+        invoice = self.init_invoice(
+            move_type='out_invoice',
+            products=self.product_a,
+            taxes=self.tax_sale_a,
+            post=True,
+        )
+        self._send_invoice(invoice)
+        messages_before = invoice.message_ids
+
+        fetch_xml, fetch_pdf = self._send_and_print_again(invoice)
+
+        fetch_xml.assert_not_called()
+        fetch_pdf.assert_not_called()
+        xml_attachments, pdf_attachments = self._get_sinvoice_file_attachments(invoice)
+        self.assertEqual(len(xml_attachments), 1)
+        self.assertEqual(len(pdf_attachments), 1)
+        json_attachment = invoice.l10n_vn_edi_sinvoice_file
+        new_messages = invoice.message_ids - messages_before
+        fetch_notes = new_messages.filtered(lambda msg: json_attachment in msg.attachment_ids)
+        self.assertFalse(fetch_notes)
+
+    @freeze_time('2024-01-01')
+    def test_resend_fetches_only_missing_sinvoice_file(self):
+        invoice = self.init_invoice(
+            move_type='out_invoice',
+            products=self.product_a,
+            taxes=self.tax_sale_a,
+            post=True,
+        )
+        self._send_invoice(invoice)
+        invoice.l10n_vn_edi_sinvoice_xml_file = None
+
+        fetch_xml, fetch_pdf = self._send_and_print_again(invoice)
+
+        fetch_xml.assert_called_once()
+        fetch_pdf.assert_not_called()
+        xml_attachments, pdf_attachments = self._get_sinvoice_file_attachments(invoice)
+        self.assertEqual(len(xml_attachments), 1)
+        self.assertEqual(xml_attachments.raw.content, b'<invoice>test xml content</invoice>')
+        self.assertEqual(len(pdf_attachments), 1)
+
+    @freeze_time('2024-01-01')
+    def test_empty_sinvoice_file_is_an_error(self):
+        invoice = self.init_invoice(
+            move_type='out_invoice',
+            products=self.product_a,
+            taxes=self.tax_sale_a,
+            post=True,
+        )
+        self._send_invoice(invoice)
+        invoice.l10n_vn_edi_sinvoice_xml_file = None
+        invoice.l10n_vn_edi_sinvoice_pdf_file = None
+
+        with patch(
+            'odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service.SInvoiceService._send_request',
+            return_value=({'fileToBytes': '', 'fileName': 'sinvoice.pdf'}, None),
+        ), patch('odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service.time.sleep'):
+            error = invoice._l10n_vn_edi_fetch_invoice_files()
+
+        self.assertEqual(len(error['errors']), 2)
+        xml_attachments, pdf_attachments = self._get_sinvoice_file_attachments(invoice)
+        self.assertFalse(xml_attachments)
+        self.assertFalse(pdf_attachments)
+
+    def test_sinvoice_reply_without_file_is_an_error(self):
+        invoice = self.init_invoice(
+            move_type='out_invoice',
+            products=self.product_a,
+            taxes=self.tax_sale_a,
+            post=True,
+        )
+        self._send_invoice(invoice)
+
+        with patch(
+            'odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service.SInvoiceService._send_request',
+            return_value=({}, None),
+        ), patch('odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service.time.sleep'):
+            xml_data, xml_error = invoice._l10n_vn_edi_fetch_invoice_xml_file_data()
+            pdf_data, pdf_error = invoice._l10n_vn_edi_fetch_invoice_pdf_file_data()
+
+        self.assertTrue(xml_error)
+        self.assertFalse(xml_data)
+        self.assertTrue(pdf_error)
+        self.assertFalse(pdf_data)
+
+    def test_non_zip_sinvoice_file_is_an_error(self):
+        invoice = self.init_invoice(
+            move_type='out_invoice',
+            products=self.product_a,
+            taxes=self.tax_sale_a,
+            post=True,
+        )
+        self._send_invoice(invoice)
+
+        html_bytes = b'<html>Service unavailable</html>'
+        html_response = {
+            'fileToBytes': base64.b64encode(html_bytes).decode('utf-8'),
+            'fileName': 'sinvoice.zip',
+        }, ""
+
+        with patch(
+            'odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service.SInvoiceService.get_invoice_file',
+            return_value=html_response,
+        ):
+            result, error = invoice._l10n_vn_edi_fetch_invoice_xml_file_data()
+
+        self.assertTrue(error)
+        self.assertFalse(result)

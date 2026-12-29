@@ -1,6 +1,6 @@
 import re
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import odoo.tests
 from odoo.tools.config import config
@@ -17,9 +17,10 @@ class TestWebsiteFontUrls(odoo.tests.HttpCase):
     as `<link rel="stylesheet">`tags in the page `<head>`.
     """
 
-    def setUp(self):
-        super().setUp()
-        self.website = self.env['website'].browse(self.ref('base.default_website'))
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.website = cls.env['website'].browse(cls.env.ref('base.default_website').id)
 
     # ------------------------------------------------------------------
     # Helpers
@@ -97,6 +98,35 @@ class TestWebsiteFontUrls(odoo.tests.HttpCase):
             self._get_font_urls(),
             [f'/web/content/{attachment.id}/google-font-Roboto'],
         )
+
+    def test_google_font_made_local_stores_each_file_once(self):
+        # A variable font lists the same file for every weight: download and
+        # store it once, else browsers fetch the same file once per weight.
+        # Like Montserrat: 5 subsets x 2 styles x 9 weights = 90 src, 10 files.
+        font_faces = ''.join(
+            f"/* {subset} */\n@font-face {{\n  font-family: 'Montserrat';\n"
+            f"  font-style: {style};\n  font-weight: {weight};\n"
+            f"  src: url(https://fonts.gstatic.com/s/montserrat/v31/{subset}-{style}.woff2) format('woff2');\n}}\n"
+            for style in ('normal', 'italic')
+            for weight in range(100, 1000, 100)
+            for subset in ('cyrillic-ext', 'cyrillic', 'vietnamese', 'latin-ext', 'latin')
+        )
+        requested = []
+
+        def fake_get(url, **kwargs):
+            requested.append(url)
+            return Mock(content=font_faces.encode() if 'fonts.googleapis.com' in url else url.encode())
+
+        with patch('requests.Session.get', side_effect=fake_get):
+            self._set_fonts({'google-local-fonts': "('Montserrat': '')"})
+
+        css = self.env['ir.attachment'].search([('name', '=', 'Montserrat (google-font)')])
+        files = self.env['ir.attachment'].search([('original_id', '=', css.id)])
+        src_ids = re.findall(r'/web/content/(\d+)/', css.raw.decode())
+        self.assertEqual(len(src_ids), 90)
+        self.assertEqual(len(files), 10)
+        self.assertEqual(len(requested), 11)  # 1 request for the CSS, 10 for the font files
+        self.assertEqual(set(src_ids), {str(file_id) for file_id in files.ids})
 
     def test_no_remote_font_returns_no_url(self):
         # SYSTEM_FONTS has no URL and no attachment: nothing to export.
@@ -178,3 +208,44 @@ class TestWebsiteFontUrls(odoo.tests.HttpCase):
         page = self.url_open('/').text
         self.assertNotIn('<link rel="preconnect" href="https://fonts.googleapis.com"/>', page)
         self.assertNotIn('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>', page)
+
+
+@odoo.tests.common.tagged('post_install', '-at_install')
+class TestWebsiteIconFont(odoo.tests.HttpCase):
+    """
+    Tests for `website._get_icon_font_family` and the
+    `website.icons_fonts_preload` template.
+
+    Only the icon font the website renders with is preloaded, the other Material
+    Symbols variants are never fetched by the visitor's browser.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.website = cls.env['website'].browse(cls.env.ref('base.default_website').id)
+
+    def _set_icon_font(self, value):
+        self.env['website.assets'].with_context(website_id=self.website.id).make_scss_customization(
+            '/website/static/src/scss/options/user_values.scss', {'icon-font-family': value})
+
+    def _preloaded_icon_fonts(self):
+        head = self.url_open('/').text.partition('</head>')[0]
+        return re.findall(r'web\.(material_symbols_\w+)\.min\.woff2', head)
+
+    def _get_icon_font_family(self):
+        return self.website.with_context(website_id=self.website.id)._get_icon_font_family()
+
+    def test_default_website_preloads_the_outlined_font(self):
+        self.assertFalse(self._get_icon_font_family())
+        self.assertEqual(self._preloaded_icon_fonts(), ['material_symbols_outlined'])
+
+    def test_website_preloads_the_selected_font_only(self):
+        for variant in ('Rounded', 'Sharp'):
+            with self.subTest(variant=variant):
+                self._set_icon_font(f"'Material Symbols {variant}'")
+                self.assertEqual(self._get_icon_font_family(), f'Material Symbols {variant}')
+                self.assertEqual(
+                    self._preloaded_icon_fonts(),
+                    [f'material_symbols_{variant.lower()}'],
+                )

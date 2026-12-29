@@ -1,20 +1,20 @@
-import { useService } from "@web/core/utils/hooks";
-import { onWillStart, proxy } from '@odoo/owl';
+import { onWillStart, proxy, usePlugin } from '@odoo/owl';
 import { SearchPanel } from "@web/search/search_panel/search_panel";
+import { ORM } from "@web/core/orm_plugin";
 
 
 export class StockOrderpointSearchPanel extends SearchPanel {
     static template = "stock.StockOrderpointSearchPanel";
 
     setup() {
-        this.orm = useService("orm");
+        this.orm = usePlugin(ORM);
         super.setup(...arguments);
         this.globalHorizonDays = proxy({value: 0});
         onWillStart(this.getHorizonParameter);
     }
 
     async getHorizonParameter() {
-        let res = await this.orm.call("stock.warehouse.orderpoint", "get_horizon_days", [0]);
+        let res = await this.orm.call("res.company", "get_horizon_days", [0]);
         this.globalHorizonDays.value = Math.abs(parseInt(res)) || 0;
     }
 

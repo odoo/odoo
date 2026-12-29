@@ -1,9 +1,9 @@
 import { useService } from "@web/core/utils/hooks";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
-import { browser } from "@web/core/browser/browser";
+import { location } from "@web/core/browser/browser";
 import { queryAll, queryFirst, queryOne } from "@odoo/hoot-dom";
-import { Component, proxy, signal, useListener } from "@odoo/owl";
+import { Component, proxy, signal, t, useListener, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { x2ManyCommands } from "@web/core/orm_plugin";
 import { tourRecorderState } from "./tour_recorder_state";
@@ -118,9 +118,9 @@ const useTourRecorderDraggable = makeDraggableHook({
 export class TourRecorder extends Component {
     static template = "web_tour.TourRecorder";
     static components = { Dropdown, DropdownItem };
-    static props = {
-        onClose: { type: Function },
-    };
+    props = useProps({
+        onClose: t.function(),
+    });
     static defaultState = {
         recording: false,
         url: "",
@@ -238,9 +238,7 @@ export class TourRecorder extends Component {
             [...this.state.editedElement.classList].includes("o-autocomplete--input") &&
             VALIDATING_KEYS.includes(ev.key)
         ) {
-            const selectedRow = queryFirst(".ui-state-active", {
-                root: this.state.editedElement.parentElement,
-            });
+            const selectedRow = queryFirst(".o-autocomplete--dropdown-menu .focus");
             this.state.steps.push({
                 trigger: `.o-autocomplete--dropdown-item > a:contains('${selectedRow.textContent}'), [data-icon='autorenew']`,
                 run: "click",
@@ -311,7 +309,7 @@ export class TourRecorder extends Component {
         tourRecorderState.setIsRecording(this.state.recording);
         this.state.editedElement = undefined;
         if (this.state.recording && !this.state.url) {
-            this.state.url = browser.location.pathname + browser.location.search;
+            this.state.url = location.pathname + location.search;
         }
     }
 

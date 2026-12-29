@@ -13,6 +13,11 @@ from odoo.tools.barcode import check_barcode_encoding
 from odoo.tools.float_utils import float_is_zero
 
 
+class PackageTypeNestingError(ValidationError):
+    """Exception raised when the user attempts to nest packages of the same type.
+       Displayed as a notification rather than an error popup."""
+
+
 class StockPackage(models.Model):
     """ Packages containing quants and/or other packages """
     _name = 'stock.package'
@@ -49,7 +54,14 @@ class StockPackage(models.Model):
     child_package_dest_ids = fields.One2many('stock.package', 'package_dest_id', 'Assigned Contained Packages')
     move_line_ids = fields.One2many('stock.move.line', compute="_compute_move_line_ids", search="_search_move_line_ids")
     picking_ids = fields.Many2many('stock.picking', string='Transfers', compute='_compute_picking_ids', search="_search_picking_ids", help="Transfers in which the Package is set as Destination Package")
+    weight = fields.Float(compute='_compute_weight', digits='Stock Weight', help="Total weight of all the products contained in the package.", recursive=True)
+    weight_uom_name = fields.Char(string='Weight unit of measure label', compute='_compute_weight_uom_name')
     shipping_weight = fields.Float(string='Shipping Weight', help="Total weight of the package.")
+    weight_is_kg = fields.Boolean("Technical field indicating whether weight uom is kg or not (i.e. lb)", compute="_compute_weight_is_kg")
+    weight_uom_rounding = fields.Float("Technical field indicating weight's number of decimal places", compute="_compute_weight_is_kg")
+    volume = fields.Float(compute='_compute_volume', digits='Stock Volume', help="Total volume of the package.", recursive=True)
+    volume_uom_name = fields.Char(string='Volume unit of measure label', compute='_compute_volume_uom_name')
+    shipping_volume = fields.Float(string='Shipping Volume', help="Total volume of the package.")
     valid_sscc = fields.Boolean('Package name is valid SSCC', compute='_compute_valid_sscc')
     pack_date = fields.Date('Pack Date', default=fields.Date.context_today)
     parent_path = fields.Char(index=True)
@@ -181,6 +193,43 @@ class StockPackage(models.Model):
             picking_ids.update(pickings_by_package.get(package.id, []))
             package.picking_ids = [Command.set(list(picking_ids))]
 
+    @api.depends('contained_quant_ids.product_id.weight', 'package_type_id.base_weight')
+    def _compute_weight(self):
+        for package in self:
+            weight = package.package_type_id.base_weight or 0.0
+            weight += sum(package.all_children_package_ids.mapped(lambda p: p.package_type_id.base_weight))
+            for quant in package.contained_quant_ids:
+                weight += quant.quantity * quant.product_id.weight
+            package.weight = weight
+
+    def _compute_weight_uom_name(self):
+        self.weight_uom_name = self.env['product.template']._get_weight_uom_name_from_ir_config_parameter()
+
+    def _compute_weight_is_kg(self):
+        self.weight_is_kg = False
+        uom_id = self.env['product.template']._get_weight_uom_id_from_ir_config_parameter()
+        if uom_id == self.env.ref('uom.product_uom_kgm', raise_if_not_found=False):
+            self.weight_is_kg = True
+        digits = self.env.ref("product.decimal_stock_weight").digits
+        self.weight_uom_rounding = 10 ** -digits
+
+    @api.depends('quant_ids.product_id.volume', 'package_type_id.packaging_length', 'package_type_id.width', 'package_type_id.height', 'child_package_ids.volume')
+    def _compute_volume(self):
+        volume_uom_id = self.env['product.template']._get_volume_uom_id_from_ir_config_parameter()
+        volume_factor = 1e-9 if volume_uom_id == self.env.ref('uom.product_uom_cubic_meter', raise_if_not_found=False) else 1.0
+        for package in self:
+            if package_type := package.package_type_id:
+                if volume := package_type.packaging_length * package_type.width * package_type.height * volume_factor:
+                    package.volume = volume
+                    continue
+
+            volume = sum(child_package.volume for child_package in package.child_package_ids)
+            volume += sum(quant.quantity * quant.product_id.volume for quant in package.quant_ids)
+            package.volume = volume
+
+    def _compute_volume_uom_name(self):
+        self.volume_uom_name = self.env['product.template']._get_volume_uom_name_from_ir_config_parameter()
+
     @api.depends('quant_ids.owner_id')
     def _compute_owner_id(self):
         for package in self:
@@ -274,6 +323,42 @@ class StockPackage(models.Model):
 
         return [('id', 'in', all_package_ids)]
 
+    @api.constrains('package_type_id', 'parent_package_id', 'child_package_ids', 'package_dest_id', 'child_package_dest_ids')
+    def _check_duplicate_package_types(self):
+        """Check that a package never (directly or indirectly) contains another package of the same type as itself."""
+        for package in self:
+            own_type = package.package_type_id
+            parent_and_destination_types = package._get_parent_packages().package_type_id
+            child_and_source_types = package._get_child_packages().package_type_id
+            if (own_type & (parent_and_destination_types | child_and_source_types)
+                or parent_and_destination_types & child_and_source_types):
+                raise PackageTypeNestingError(self.env._("Packages of the same type cannot be nested."))
+
+    def _check_nesting_package_type(self, package_type):
+        """Idem, but intended for generic checks (eg called from wizards) instead of a constraint."""
+        if not package_type:
+            return
+        if package_type & (self | self._get_parent_packages() | self._get_child_packages()).package_type_id:
+            raise PackageTypeNestingError(self.env._("Packages of the same type cannot be nested."))
+
+    # Normally each child->parent and source->destination chain is guaranteed to be cycle-free
+    # (as directed acyclic graphs), but both helpers below traverse two chains at once
+    # breadth-first (child & source, parent & destination). Swapping the positions of a
+    # container with its contained package (ie child becomes source, and parent becomes
+    # destination) will cross these two chains, leading to cycles. For this reason, we need to
+    # keep track of the packages we've traversed so far to avoid getting stuck in a loop.
+    def _get_parent_packages(self, seen=None):
+        seen = seen or self
+        if parents := (self.parent_package_id | self.package_dest_id) - seen:
+            return parents | parents._get_parent_packages(seen | parents)
+        return parents
+
+    def _get_child_packages(self, seen=None):
+        seen = seen or self
+        if children := (self.child_package_ids | self.child_package_dest_ids) - seen:
+            return children | children._get_child_packages(seen | children)
+        return children
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
@@ -289,9 +374,8 @@ class StockPackage(models.Model):
     def write(self, vals):
         if 'name' in vals and not vals.get('name'):
             # Recomputes the name according the sequence if the name was emptied.
-            package_type = self.env['stock.package.type'].browse(vals.get('package_type_id'))
             for package in self:
-                package_type = self.env['stock.package.type'].browse(vals.get('package_type_id', self.package_type_id.id))
+                package_type = self.env['stock.package.type'].browse(vals.get('package_type_id', package.package_type_id.id))
                 package.name = package_type._get_next_name_by_sequence()
             del vals['name']
         if 'location_id' in vals:
@@ -311,7 +395,26 @@ class StockPackage(models.Model):
             if vals['package_dest_id'] in current_children_dest_ids:
                 raise ValidationError(self.env._("A package can't have one of its contained packages as destination container."))
 
+        if 'package_dest_id' in vals:
+            # to correctly trigger the weight and volume computation on pickings when outermost_package_id change
+            self.picking_ids.mark_to_compute(['shipping_weight', 'shipping_volume'])
+
         return super().write(vals)
+
+    def _reset_shipping_weight_if_empty(self):
+        packages = self.filtered('shipping_weight')
+        if not packages:
+            return
+        [[packages_with_quants]] = self.env['stock.quant']._read_group(
+            [('package_id', 'child_of', packages.ids), ('quantity', '>', 0)],
+            aggregates=['package_id:recordset'],
+        )
+        non_empty_package_ids = {
+            int(package_id)
+            for parent_path in packages_with_quants.mapped('parent_path')
+            for package_id in parent_path.split('/')[:-1]
+        }
+        packages.filtered(lambda p: p.id not in non_empty_package_ids).shipping_weight = 0.0
 
     def unpack(self):
         """ Unpacks quants directly inside the container, and remove contained packages from this package.
@@ -330,15 +433,28 @@ class StockPackage(models.Model):
             picking.action_add_entire_packs(self.ids)
 
     def _pre_put_in_pack_hook(self, package_id=False, package_type_id=False, package_name=False, from_package_wizard=False):
-        if self.move_line_ids._should_display_put_in_pack_wizard(package_id, package_type_id, package_name, from_package_wizard):
+        confirm_put_in_pack = self.move_line_ids._should_display_put_in_pack_wizard(
+            package_id, package_type_id, package_name, from_package_wizard)
+        confirm_pack_in_pack = self._should_confirm_pack_in_pack(
+            package_id, package_type_id, package_name, from_package_wizard)
+        if confirm_put_in_pack:
             action = self.env["ir.actions.actions"]._for_xml_id("stock.action_put_in_pack_wizard")
-            action['context'] = {
-                **literal_eval(action.get('context', '{}')),
-                'default_package_ids': self.ids,
-                'default_location_dest_id': self.location_dest_id[:1].id,
-            }
-            return action
-        return False
+        elif confirm_pack_in_pack:
+            action = self.env["ir.actions.actions"]._for_xml_id("stock.action_pack_in_pack_wizard")
+        else:
+            return False
+        action['context'] = {
+            **literal_eval(action.get('context', '{}')),
+            'default_package_ids': self.ids,
+            'default_location_dest_id': self.location_dest_id[:1].id,
+            'confirm_pack_in_pack': confirm_pack_in_pack,
+        }
+        return action
+
+    def _should_confirm_pack_in_pack(self, package_id, package_type_id, package_name, from_package_wizard):
+        if from_package_wizard or package_id or package_type_id or package_name:
+            return False
+        return self.env.context.get('confirm_pack_in_pack', False)
 
     def _post_put_in_pack_hook(self):
         self.ensure_one()
@@ -413,7 +529,7 @@ class StockPackage(models.Model):
 
     def _check_move_lines_map_quant(self, move_lines):
         """ This method checks that all product (quants) of self (package) are well present in the `move_line_ids`. """
-        precision_digits = self.env['decimal.precision'].precision_get('Product Unit of Measure')
+        precision_digits = self.env['decimal.precision'].precision_get('Product Unit')
 
         def _keys_groupby(record):
             return record.product_id, record.lot_id
@@ -432,42 +548,81 @@ class StockPackage(models.Model):
         return all(float_is_zero(grouped_quants.get(key, 0) - grouped_ops.get(key, 0), precision_digits=precision_digits) for key in grouped_quants) \
            and all(float_is_zero(grouped_ops.get(key, 0) - grouped_quants.get(key, 0), precision_digits=precision_digits) for key in grouped_ops)
 
-    def _get_weight(self, picking_ids=False):
-        res = {}
-        if picking_ids:
-            package_weights = defaultdict(float)
-            # If we check the weight of an ongoing package, we may need to check its current child dest as well to known their own weight.
-            children_by_dest_pack, all_pack_ids = self._get_all_children_package_dest_ids()
-            base_weight_per_package_group = self.env['stock.package']._read_group(
-                domain=[('id', 'in', all_pack_ids)],
-                groupby=['id', 'package_type_id.base_weight']
-            )
-            base_weight_per_package = {pack.id: weight for pack, weight in base_weight_per_package_group}
+    @api.model
+    def _get_defined_volume_per_package(self, package_ids):
+        volume_uom_id = self.env['product.template']._get_volume_uom_id_from_ir_config_parameter()
+        volume_factor = 1e-9 if volume_uom_id == self.env.ref('uom.product_uom_cubic_meter', raise_if_not_found=False) else 1.0
 
-            res_groups = self.env['stock.move.line']._read_group(
-                [('result_package_id', 'in', all_pack_ids), ('product_id', '!=', False), ('picking_id', 'in', picking_ids)],
-                ['result_package_id', 'product_id', 'uom_id', 'quantity'],
-                ['__count'],
-            )
-            for result_package, product, uom_id, quantity, count in res_groups:
-                package_weights[result_package.id] += (
-                    count
-                    * uom_id._compute_quantity(quantity, product.uom_id)
-                    * product.weight
-                )
-        for package in self:
-            weight = package.package_type_id.base_weight or 0.0
-            if picking_ids:
-                res[package] = weight + package_weights[package.id]
-                for child_id in children_by_dest_pack.get(package, []):
-                    res[package] += base_weight_per_package.get(child_id, 0) + package_weights.get(child_id, 0)
-            else:
-                # Take the base_weight of every contained package, so we include package only containing packages
-                weight += sum(package.all_children_package_ids.mapped(lambda p: p.package_type_id.base_weight))
-                for quant in package.contained_quant_ids:
-                    weight += quant.quantity * quant.product_id.weight
-                res[package] = weight
-        return res
+        volume_per_pack = defaultdict(float)
+        volume_per_package_group = self.env['stock.package']._read_group(
+            domain=[('id', 'in', package_ids)],
+            groupby=['id', 'shipping_volume', 'package_type_id.packaging_length', 'package_type_id.width', 'package_type_id.height'],
+        )
+
+        for package, shipping_volume, packaging_length, width, height in volume_per_package_group:
+            base_volume = packaging_length * width * height * volume_factor
+            volume_per_pack[package.id] = shipping_volume or base_volume or 0
+        return volume_per_pack
+
+    @api.model
+    def _get_defined_weights_per_package(self, package_ids):
+        weights_per_pack = defaultdict(lambda: {'shipping_weight': 0, 'base_weight': 0})
+        weights_per_package_group = self.env['stock.package']._read_group(
+            domain=[('id', 'in', package_ids)],
+            groupby=['id', 'shipping_weight', 'package_type_id.base_weight'],
+        )
+
+        for package, shipping_weight, base_weight in weights_per_package_group:
+            weights_per_pack[package.id] = {'shipping_weight': shipping_weight or 0, 'base_weight': base_weight or 0}
+        return weights_per_pack
+
+    def _get_effective_weight_in_pickings(self, picking_ids, defined_weights_per_pack, content_weights_per_pick, ongoing_package_ids, done_children_by_pack=None):
+        """
+        Return the effective weight of this package in the given pickings.
+        :param picking_ids: the pickings in the scope of the calculation of shipping_weight
+        :param defined_weights_per_pack: {package_id: {'shipping_weight': float, 'base_weight': float}}
+        :param content_weights_per_pick: {picking_id: {package_id: float}} represent the weight of the
+            packages content on the pickings.
+        :param ongoing_package_ids: set of package_ids in scope and on ongoing pickings, used to decide
+            whether to navigate done children packages or child_package_dest_ids
+        :param done_children_by_pack: optional {package_id: stock.package} represent the direct children packages
+            per package in the pickings (used for done pickings only)
+        :return: effective weight of this package in the given pickings.
+        """
+        self.ensure_one()
+        if shipping_weight := defined_weights_per_pack[self.id]['shipping_weight']:
+            return shipping_weight
+        weight = defined_weights_per_pack[self.id]['base_weight']
+        weight += sum(content_weights_per_pick[pick_id][self.id] for pick_id in picking_ids.ids)
+        done_children = (done_children_by_pack or {}).get(self.id, self.env['stock.package'])
+        child_packages = self.child_package_dest_ids if self.id in ongoing_package_ids else done_children
+        for child_package in child_packages:
+            weight += child_package._get_effective_weight_in_pickings(picking_ids, defined_weights_per_pack, content_weights_per_pick, ongoing_package_ids, done_children_by_pack)
+        return weight
+
+    def _get_effective_volume_in_pickings(self, picking_ids, defined_volumes_per_pack, content_volumes_per_pick, ongoing_package_ids, done_children_by_pack=None):
+        """
+        Return the effective volume of this package in the given pickings.
+        :param picking_ids: the pickings in the scope of the calculation of shipping_volume
+        :param defined_volumes_per_pack: {package_id: float} represents the defined volume of the package either
+            by shipping_volume or by the package_type_id dimensions
+        :param content_volumes_per_pick: {picking_id: {package_id: float}} represent the volume of the
+            packages content on the pickings.
+        :param ongoing_package_ids: set of package_ids in scope and on ongoing pickings, used to decide
+            whether to navigate done children packages or child_package_dest_ids
+        :param done_children_by_pack: optional {package_id: stock.package} represent the direct children packages
+            per package in the pickings (used for done pickings only)
+        :return: effective volume of this package in the given pickings.
+        """
+        self.ensure_one()
+        if shipping_volume := defined_volumes_per_pack[self.id]:
+            return shipping_volume
+        volume = sum(content_volumes_per_pick[pick_id][self.id] for pick_id in picking_ids.ids)
+        done_children = (done_children_by_pack or {}).get(self.id, self.env['stock.package'])
+        child_packages = self.child_package_dest_ids if self.id in ongoing_package_ids else done_children
+        for child_package in child_packages:
+            volume += child_package._get_effective_volume_in_pickings(picking_ids, defined_volumes_per_pack, content_volumes_per_pick, ongoing_package_ids, done_children_by_pack)
+        return volume
 
     def _has_issues(self):
         self.ensure_one()
@@ -556,3 +711,19 @@ class StockPackage(models.Model):
         if self.package_dest_id:
             # If one level was added, need to check if the upper container is fully contained as well.
             self.package_dest_id._apply_package_dest_for_entire_packs(allowed_package_ids)
+
+    def _get_package_vals(self):
+        self.ensure_one()
+        return {
+                'location_id': self.location_id.id,
+                'location_dest_id': self.location_dest_id.id,
+                'move_line_ids': [Command.set(self.move_line_ids.filtered(lambda ml: ml.result_package_id == self).ids)],
+                'picking_ids': [Command.set(self.picking_ids.ids)],
+                'package_id': self.id,
+                'package_name': self.complete_name,
+                'parent_orig_id': self.parent_package_id.id,
+                'parent_orig_name': self.parent_package_id.complete_name,
+                'parent_dest_id': self.package_dest_id.id,
+                'parent_dest_name': self.package_dest_id.dest_complete_name,
+                'outermost_dest_id': self.outermost_package_id.id,
+            }

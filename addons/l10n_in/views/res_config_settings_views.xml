@@ -38,22 +38,23 @@
                                  documentation="/applications/finance/fiscal_localizations/india.html">
                             <field name="l10n_in_tcs_feature"/>
                         </setting>
-                        <setting string="Registered Under GST"
+                        <setting string="GST Registration Details"
                                  company_dependent="1"
-                                 help="Enable this if you have GST number except composition scheme.">
-                            <field name="l10n_in_is_gst_registered"/>
-                            <div invisible="not l10n_in_is_gst_registered">
-                                <div id="india_gst_number" class="row">
-                                    <label string="GST Number" for="l10n_in_gstin" class="col-lg-4 o_light_label"/>
-                                    <field name="l10n_in_gstin" required="l10n_in_is_gst_registered"/>
-                                </div>
+                                 help="Select the company's GST registration type (Regular or Composition). Leave empty for Unregistered.">
+                            <div id="india_gst_number" class="row">
+                                <label string="Registration Type" for="l10n_in_gst_registration_type" class="col-lg-4 o_light_label"/>
+                                <field name="l10n_in_gst_registration_type" required="l10n_in_gstin and country_code =='IN'" readonly="not is_root_company" placeholder="Unregistered"/>
+                                <label string="GST Number" for="l10n_in_gstin" class="col-lg-4 o_light_label" invisible="not l10n_in_gst_registration_type"/>
+                                <field name="l10n_in_gstin" required="l10n_in_gst_registration_type and country_code =='IN'" invisible="not l10n_in_gst_registration_type"/>
+                                <label string="Tax Rate" for="l10n_in_composition_tax_rate" class="col-lg-4 o_light_label" invisible="l10n_in_gst_registration_type != 'composition'"/>
+                                <field name="l10n_in_composition_tax_rate" required="l10n_in_gst_registration_type == 'composition' and country_code =='IN'" invisible="l10n_in_gst_registration_type != 'composition'"/>
                             </div>
                         </setting>
-                        <t invisible="not l10n_in_is_gst_registered">
+                        <t invisible="not l10n_in_gst_registration_type">
                             <setting id="gsp_selection" string="GSP" help="Select BVM as GSP Tera is Deprecated" documentation="/applications/finance/fiscal_localizations/india.html">
                                 <div class="text-muted">
                                     Changes to this configuration will be automatically applied to all Indian companies.
-                                    Please refer to the <a href="https://www.odoo.com/documentation/16.0/applications/finance/fiscal_localizations/india.html#nic-e-invoice-registration">documentation</a> for detailed guidance on accurate configuration.
+                                    Please refer to the <a href="/web/documentation/applications/finance/fiscal_localizations/india.html#nic-e-invoice-registration">documentation</a> for detailed guidance on accurate configuration.
                                     <div class="text-warning" invisible="l10n_in_gsp == 'bvm'">
                                         The current GSP is scheduled for deprecation soon.
                                         We strongly recommend switching to BVM GSP at the earliest to ensure uninterrupted service.
@@ -72,7 +73,7 @@
                                      groups="base.group_no_one">
                                 <field name="l10n_in_edi_production_env"/>
                                 <div class='mt8'
-                                    invisible="not l10n_in_edi_production_env or (not module_l10n_in_edi and not l10n_in_gstin_status_feature and not module_l10n_in_ewaybill and not l10n_in_gst_efiling_feature)">
+                                    invisible="not l10n_in_edi_production_env or (not module_l10n_in_edi and not l10n_in_gstin_status_feature and not module_l10n_in_ewaybill and not l10n_in_gst_registration_type)">
                                     <button name="l10n_in_edi_buy_iap"
                                             title="Costs 1 credit per transaction. Free 200 credits will be available for the first time."
                                             icon="arrow_forward"
@@ -85,7 +86,8 @@
                                      help="Connect to NIC (National Informatics Center) to submit invoices on posting."
                                      company_dependent="1"
                                      string="E-Invoicing"
-                                     documentation="/applications/finance/fiscal_localizations/india.html#india-e-invoicing">
+                                     documentation="/applications/finance/fiscal_localizations/india.html#india-e-invoicing"
+                                     invisible="l10n_in_gst_registration_type == 'composition'">
                                 <field name="module_l10n_in_edi"/>
                                 <div class="content-group" invisible="not module_l10n_in_edi">
                                     <div class="text-warning mt16 mb4">
@@ -105,12 +107,6 @@
                                     </div>
                                 </div>
                             </setting>
-                            <setting name="india_gstr"
-                                     help="Enable to access GST Reports &amp; return filing process"
-                                     company_dependent="1"
-                                     documentation="/applications/finance/fiscal_localizations/india.html#india-gstr">
-                                <field name="l10n_in_gst_efiling_feature" widget="upgrade_boolean"/>
-                            </setting>
                             <setting name="india_gstin_status_api_settings"
                                      string="Check GST Number Status"
                                      company_dependent="1"
@@ -120,7 +116,8 @@
                             </setting>
                             <setting name="india_gstr_api"
                                      help="This feature helps you to quickly create draft vendor bills using the data your vendor submitted during E-invoicing on the GST portal."
-                                     company_dependent="1">
+                                     company_dependent="1"
+                                     invisible="l10n_in_gst_registration_type == 'composition'">
                                 <field name="l10n_in_fetch_vendor_edi_feature" widget="upgrade_boolean"/>
                             </setting>
                             <setting string="Disable B2C HSN Reporting"
@@ -128,12 +125,14 @@
                                      help="Select this option to exclude HSN details from B2C supplies.
                                            This is allowed only if your aggregate turnover in the preceding
                                            financial year did not exceed ₹5 crore, in accordance
-                                           with Notification No. 78/2020 – Central Tax.">
+                                           with Notification No. 78/2020 – Central Tax."
+                                     invisible="l10n_in_gst_registration_type == 'composition'">
                                 <field name="l10n_in_disable_b2c_hsn_reporting"/>
                             </setting>
                             <setting string="HSN/SAC Validation"
                                      help="HSN/SAC Digit Validation for GST Compliance based on your Aggregate Annual Turnover (AATO)."
-                                     company_dependent="1">
+                                     company_dependent="1"
+                                     invisible="l10n_in_gst_registration_type == 'composition'">
                                 <field name="l10n_in_hsn_code_digit"/>
                             </setting>
                         </t>
@@ -176,6 +175,9 @@
                     Once enabled, the Audit Trail cannot be disabled for companies in India,
                     in accordance with the requirements of the Ministry of Corporate Affairs, Government of India.
                 </div>
+            </xpath>
+            <xpath expr="//div[@id='sale_tax']" position="attributes">
+                <attribute name="invisible" separator="or" add="l10n_in_gst_registration_type == 'composition'"/>
             </xpath>
         </field>
     </record>

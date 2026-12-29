@@ -18,7 +18,7 @@ class SaleOrder(models.Model):
         readonly=False,
         check_company=True,
         index="btree_not_null",
-        domain="""[
+        ui_domain="""[
             ('template_type', '=', 'quotation'),
             '|',
             ('company_id', '=', False),
@@ -59,7 +59,9 @@ class SaleOrder(models.Model):
     def _compute_journal_id(self):
         super()._compute_journal_id()
         for order in self.filtered("sale_order_template_id"):
-            order.journal_id = order.sale_order_template_id.journal_id
+            order.journal_id = order.sale_order_template_id.with_company(
+                order.company_id
+            ).journal_id
 
     # === ONCHANGE METHODS ===#
 
@@ -90,7 +92,11 @@ class SaleOrder(models.Model):
     @api.onchange("partner_id")
     def _onchange_partner_id(self):
         """Reload template for unsaved orders with unmodified lines & orders."""
-        if self._origin or not self.sale_order_template_id:
+        if (
+            self._origin
+            or not self.sale_order_template_id
+            or self.env.context.get("sale_onchange_first_call")
+        ):
             return
 
         def line_eqv(line, t_line):
@@ -136,9 +142,16 @@ class SaleOrder(models.Model):
         new_template = self.env["sale.order.template"].create(template_vals)
 
         # Assign the newly created template to the current SO
-        self.sale_order_template_id = new_template.id
+        with self.env.protecting([self._fields["sale_order_template_id"]], self):
+            self.sale_order_template_id = new_template.id
 
         return new_template.get_record_default_action()
+
+    def _get_order_creation_context(self):
+        context = super()._get_order_creation_context()
+        if default_template_id := self.env.context.get('default_sale_order_template_id'):
+            context['default_sale_order_template_id'] = default_template_id
+        return context
 
     # === TOOLING METHODS ===#
 
@@ -151,12 +164,15 @@ class SaleOrder(models.Model):
         """
         self.ensure_one()
         template_lines = [
-            Command.create(line._prepare_template_line_values()) for line in self.order_line
+            Command.create(line._prepare_template_line_values())
+            for line in self.order_line
+            if line._can_be_saved_as_template()
         ]
 
         return {
             "name": self.env._("Template from %s", self.name),
             "company_id": self.company_id.id,
+            "currency_id": self.currency_id.id,
             "journal_id": self.journal_id.id,
             "note": self.note,
             "require_signature": self.require_signature,

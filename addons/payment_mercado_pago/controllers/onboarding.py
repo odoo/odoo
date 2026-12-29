@@ -34,9 +34,7 @@ class MercadoPagoOnboardingController(Controller):
         csrf_token = data.get("csrf_token")  # Could be missing if authorization was cancelled.
         provider = self.env["payment.provider"].browse(provider_id).exists()
         if not provider or provider.code != "mercado_pago":
-            raise ValidationError(
-                self.env._("Could not find Mercado Pago provider %s", provider)
-            )
+            raise ValidationError(self.env._("Could not find Mercado Pago provider %s", provider))
 
         # Verify the CSRF token.
         if not request.validate_csrf(csrf_token):
@@ -53,6 +51,7 @@ class MercadoPagoOnboardingController(Controller):
         proxy_payload = {
             "authorization_code": authorization_code,
             "account_country_code": provider.mercado_pago_account_country_id.code.lower(),
+            "is_live": provider.is_live,
         }
         try:
             response_content = provider._send_api_request(
@@ -60,8 +59,12 @@ class MercadoPagoOnboardingController(Controller):
             )
         except ValidationError as e:
             return request.render(
-                "payment_mercado_pago.authorization_error",
-                {"error_message": str(e), "provider_url": redirect_url},
+                "payment.authorization_error",
+                qcontext={
+                    "provider_name": "Mercado Pago",
+                    "error_message": str(e),
+                    "provider_form_route": redirect_url,
+                },
             )
         # Backdate the access token expiry to refresh it before it expires, since the refresh token
         # would become unusable at that time (according to Mercado Pago's dev team).
@@ -76,9 +79,6 @@ class MercadoPagoOnboardingController(Controller):
             "mercado_pago_refresh_token": response_content["refresh_token"],
             "mercado_pago_access_token_expiry": expires_in,
             "mercado_pago_public_key": response_content["public_key"],
-            # Set the provider live
-            "is_live": True,
-            "is_published": True,
             "allow_tokenization": True,
         })
         # Set the currency to the one compatible with the seller account.

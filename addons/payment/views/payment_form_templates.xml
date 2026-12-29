@@ -8,6 +8,7 @@
                                      (through the `assign_token_route` parameter); default: `True`.
             - allow_token_deletion: Whether tokens can be deleted (archived); default: `False`.
             - default_token_id: The id of the token that should be pre-selected; default: `None`.
+            - show_amount_input: Whether the amount input is shown; default: `False`.
             - show_tokenize_input_mapping: For each provider, whether the tokenization checkbox is
                                            shown; used only in `payment` mode.
             - display_submit_button: Whether the submit button is displayed; default: `True`.
@@ -138,7 +139,7 @@
         <t t-set="inline_form_xml_id" t-value="provider_sudo.token_inline_form_view_id.xml_id"/>
         <div class="d-flex gap-3 align-items-start align-items-md-center">
             <!-- === Delete button === -->
-            <button t-if="allow_token_deletion"
+            <button aria-label="Delete" t-if="allow_token_deletion"
                     name="o_payment_delete_token"
                     t-att-class="'btn btn-link px-2 py-0 lh-lg z-1'
                                  + (' d-none' if mode != 'validation' else '')"
@@ -154,7 +155,7 @@
             <div class="row flex-column flex-md-row flex-grow-1 gap-lg-3 align-items-start
                         align-items-md-center"
             >
-                <div class="col col-lg-5">
+                <div class="col-md-auto">
                     <div t-att-class="'form-check mb-0'
                                       + (' ps-0' if not allow_token_selection else '')">
                         <!-- === Radio button === -->
@@ -195,24 +196,9 @@
                 <!-- === Token name (payment details) === -->
                 <div class="col">
                     <p t-out="token_sudo.display_name"
-                       t-att-class="'mb-0 small fw-bold text-break'
+                       t-att-class="'mb-0 small text-break text-md-end'
                                     + (' ms-4 ms-md-0' if allow_token_selection else '')"
                     />
-                </div>
-                <!-- === Provider name (only for desktop and tablet) === -->
-                <t t-set="hide_secured_by" t-value="False"/>
-                <div class="col d-none d-md-block">
-                    <p name="o_payment_secured_by_desktop" t-att-class="'mb-0 small text-600'
-                                    + (' ms-4 ms-md-0' if allow_token_selection else '')
-                                    + (' d-none' if hide_secured_by else '')"
-                    >
-                        <span><i class="oi" data-icon="lock"/> Secured by</span>
-                        <span t-out="dict(provider_sudo._fields['code']._description_selection(
-                                         provider_sudo.env
-                                     ))[provider_sudo.code]"
-                              class="text-break"
-                        />
-                    </p>
                 </div>
             </div>
             <!-- === Payment method logo === -->
@@ -220,25 +206,34 @@
                 <t t-call="payment.form_logo" logo_pm_sudo="token_sudo.payment_method_id"/>
             </div>
         </div>
+
+        <!-- === Amount input === -->
+        <t
+            t-if="show_amount_input and token_sudo.payment_method_id.allow_amount_selection"
+            t-call="payment.amount_input"
+            pm_sudo="token_sudo.payment_method_id"
+        />
+
         <!-- === Inline form === -->
-        <div t-if="inline_form_xml_id"
+        <t t-set="hide_secured_by" t-value="False"/>
+        <div t-if="inline_form_xml_id or not hide_secured_by"
              name="o_payment_inline_form"
              class="position-relative d-none"
         >
-            <t t-call="{{inline_form_xml_id}}"/>
+            <t t-if="inline_form_xml_id" t-call="{{inline_form_xml_id}}"/>
+            <!-- === Provider name === -->
+            <p name="o_payment_secured_by"
+               t-att-class="'mt-2 mb-0 small text-600 text-center text-sm-end'
+                            + (' d-none' if hide_secured_by else '')"
+            >
+                <span><i class="oi" data-icon="lock"/> Secured by</span>
+                <span t-out="dict(provider_sudo._fields['code']._description_selection(
+                                 provider_sudo.env
+                             ))[provider_sudo.code]"
+                      class="text-break"
+                />
+            </p>
         </div>
-        <!-- === Provider name (only for mobile) === -->
-        <p name="o_payment_secured_by_mobile"
-           t-att-class="'align-self-center d-block d-md-none mb-0 small text-600'
-                        + (' d-none' if hide_secured_by else '')"
-        >
-            <span><i class="oi" data-icon="lock"/> Secured by</span>
-            <span t-out="dict(provider_sudo._fields['code']._description_selection(
-                             provider_sudo.env
-                         ))[provider_sudo.code]"
-                  class="text-break"
-            />
-        </p>
     </template>
 
     <template id="payment.method_form" name="Payment Method Form">
@@ -249,7 +244,7 @@
         <t t-set="provider_sudo" t-value="pm_sudo.provider_id"/>
         <t t-set="is_test" t-value="not provider_sudo.is_live"/>
         <t t-set="is_unpublished" t-value="not provider_sudo.is_published"/>
-        <t t-set="pms_to_display_sudo" t-value="pm_sudo.brand_ids or pm_sudo"/>
+        <t t-set="pms_to_display_sudo" t-value="pm_sudo.brand_ids.filtered('active') or pm_sudo"/>
         <t t-set="inline_form_xml_id" t-value="provider_sudo.inline_form_view_id.xml_id"/>
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-0 p-0"
              for="o_payment_radio"
@@ -298,6 +293,8 @@
                     </div>
                 </div>
             </div>
+            <!-- === Amount input === -->
+            <t t-if="show_amount_input and pm_sudo.allow_amount_selection" t-call="payment.amount_input"/>
             <!-- === Help message === -->
             <div t-if="not is_html_empty(provider_sudo.pre_msg)"
                  class="w-100 mb-0 ms-4 small text-600"
@@ -374,6 +371,27 @@
         />
     </template>
 
+    <template id="payment.amount_input" name="Amount Input">
+        <!-- Parameters description:
+            - amount: The default amount to pay
+            - currency: The currency of the payment, as a `res.currency` record
+            - pm_sudo: The current payment method, as a sudoed `payment.method` recordset
+        -->
+        <div name="o_payment_amount" class="form-floating w-100 mb-0 d-none position-relative z-1">
+            <input
+                type="number"
+                t-attf-name="o_payment_amount_{{pm_sudo.id}}"
+                t-attf-id="o_payment_amount_{{pm_sudo.id}}"
+                class="form-control"
+                t-att-value="amount"
+                t-att-max="amount"
+                t-att-data-decimals="currency.decimal_places"
+                placeholder="0"
+            />
+            <label t-attf-for="o_payment_amount_{{pm_sudo.id}}">Amount</label>
+        </div>
+    </template>
+
     <template id="payment.submit_button" name="Submit Button">
         <!-- Parameters description:
             - submit_button_label: The label of the submit button (Optional). If passed, it
@@ -400,7 +418,7 @@
 
     <template id="payment.no_pms_available_warning">
         <div class="alert alert-warning">
-            <div t-if="env.is_system()">
+            <div t-if="env.su or env.user._is_system()">
                 <p t-if="providers_sudo">
                     None is configured for:
                     <t t-out="env.company.country_id.name"/>,
@@ -461,8 +479,8 @@
                 <div>
                     <strong>No payment methods are available</strong>
                 </div>
-                <div>
-                    <a href="/contactus">Contact</a> the website administrator.
+                <div name="o_payment_contact_admin">
+                    Contact the administrator.
                 </div>
             </t>
         </div>
@@ -471,7 +489,7 @@
     </template>
 
     <template id="payment.availability_report_button">
-        <a
+        <a aria-label="Availability report"
             t-if="env.user._is_system() and availability_report"
             role="button"
             data-bs-toggle="collapse"

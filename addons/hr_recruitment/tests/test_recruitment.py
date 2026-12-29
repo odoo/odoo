@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.fields import Domain
 from odoo.addons.mail.tests.common import MailCase
 from odoo.tests import tagged, TransactionCase, Form
@@ -12,7 +12,7 @@ class TestRecruitment(MailCase, TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
 
-        cls.company = cls.env['res.company'].create({
+        cls.company = cls.add_class_company('base.test_company_template', {
             'name': 'Company Test',
             'country_id': cls.env.ref('base.us').id,
         })
@@ -20,6 +20,8 @@ class TestRecruitment(MailCase, TransactionCase):
         cls.env.user.company_ids = [Command.set(cls.company.ids)]
 
         cls.Attachment = cls.env['ir.attachment']
+        # the applicants with a job position are applications, the others are talents
+        cls.similar_job = cls.env['hr.job'].create({'name': 'Similar Applicants Job'})
 
     def test_infer_applicant_lang_from_context(self):
         # Prerequisites
@@ -28,7 +30,7 @@ class TestRecruitment(MailCase, TransactionCase):
         self.env['ir.default'].set('res.partner', 'lang', 'en_US')
 
         # Creating an applicant will create a partner (email_from inverse)
-        applicant = self.env['hr.applicant'].sudo().with_context(lang='pl_PL').create({
+        applicant = self.env['hr.applicant'].sudo().with_context(lang='pl_PL', auto_create_partner=True).create({
             'partner_name': 'Test Applicant',
             'email_from': "test_aplicant@example.com"
         })
@@ -39,14 +41,17 @@ class TestRecruitment(MailCase, TransactionCase):
         dup1, dup2, no_dup = self.env['hr.applicant'].create([
             {
                 'partner_name': 'Application 1',
+                'job_id': self.similar_job.id,
                 'email_from': 'laurie.poiret@aol.ru',
             },
             {
                 'partner_name': 'Application 2',
+                'job_id': self.similar_job.id,
                 'email_from': 'laurie.POIRET@aol.ru',
             },
             {
                 'partner_name': 'Application 3',
+                'job_id': self.similar_job.id,
                 'email_from': 'laure.poiret@aol.ru',
             },
         ])
@@ -60,34 +65,41 @@ class TestRecruitment(MailCase, TransactionCase):
             {
                 'active': False,  # Refused/archived application should still count
                 'partner_name': 'Application A',
+                'job_id': self.similar_job.id,
                 'email_from': 'abc@odoo.com',
-                'partner_phone': '123',
+                'partner_phone': '123456',
             },
             {
                 'partner_name': 'Application B',
-                'partner_phone': '456',
+                'job_id': self.similar_job.id,
+                'partner_phone': '456789',
             },
             {
                 'partner_name': 'Application C',
+                'job_id': self.similar_job.id,
                 'email_from': 'def@odoo.com',
-                'partner_phone': '123',
+                'partner_phone': '123456',
             },
             {
                 'partner_name': 'Application D',
+                'job_id': self.similar_job.id,
                 'email_from': 'abc@odoo.com',
-                'partner_phone': '456',
+                'partner_phone': '456789',
             },
             {
                 'partner_name': 'Application E',
+                'job_id': self.similar_job.id,
                 'partner_phone': '',
             },
             {
                 'partner_name': 'Application F',
+                'job_id': self.similar_job.id,
                 'email_from': 'ghi@odoo.com',
-                'partner_phone': '789',
+                'partner_phone': '789123',
             },
             {
                 'partner_name': 'Application G',
+                'job_id': self.similar_job.id,
             },
         ])
         self.assertEqual(A.application_count, 3)  # A, C, D
@@ -97,6 +109,70 @@ class TestRecruitment(MailCase, TransactionCase):
         self.assertEqual(E.application_count, 0)  # Should not match with E and G as there is no data to use for matching.
         self.assertEqual(F.application_count, 1)  # F
 
+    def test_parallel_applications(self):
+        """Only the ongoing applications to a job position flag each other as parallel applications: not the talents,
+        nor the hired, refused or archived applications."""
+        job_1, job_2 = self.env['hr.job'].create([{'name': 'Parallel Job 1'}, {'name': 'Parallel Job 2'}])
+        parallel_1, parallel_2, ongoing, archived, talent, with_talent, hired, after_hired = self.env['hr.applicant'].create([
+            {'partner_name': 'Parallel 1', 'email_from': 'parallel@odoo.com', 'job_id': job_1.id},
+            {'partner_name': 'Parallel 2', 'email_from': 'PARALLEL@odoo.com', 'job_id': job_2.id},
+            {'partner_name': 'Ongoing', 'partner_phone': '+32 470 00 00 01', 'job_id': job_1.id},
+            {'partner_name': 'Archived', 'partner_phone': '+32 470 00 00 01', 'job_id': job_2.id, 'active': False},
+            {'partner_name': 'Talent', 'email_from': 'talent@odoo.com'},
+            {'partner_name': 'With Talent', 'email_from': 'talent@odoo.com', 'job_id': job_1.id},
+            {'partner_name': 'Hired', 'linkedin_profile': 'linkedin.com/in/hired', 'job_id': job_1.id,
+             'date_closed': fields.Datetime.now()},
+            {'partner_name': 'After Hired', 'linkedin_profile': 'linkedin.com/in/hired', 'job_id': job_2.id},
+        ])
+        self.assertTrue(parallel_1.has_parallel_applications)
+        self.assertTrue(parallel_2.has_parallel_applications)
+        for applicant in ongoing | archived | talent | with_talent | hired | after_hired:
+            self.assertFalse(applicant.has_parallel_applications, applicant.partner_name)
+
+        # Refusing the parallel application removes the flag of the other one
+        parallel_2.action_archive()
+        parallel_1.invalidate_recordset(['has_parallel_applications'])
+        self.assertFalse(parallel_1.has_parallel_applications)
+
+    def test_similar_applicants_matching_rules(self):
+        """Only meaningful data matches applicants: the LinkedIn profile name (whatever the URL around it), a phone number
+        longer than a country code, and the contact."""
+        partner = self.env['res.partner'].create({'name': 'Same Contact'})
+        linkedin_1, linkedin_2, linkedin_3, no_profile, no_slug, short_phone_1, short_phone_2, contact_1, contact_2 = \
+            self.env['hr.applicant'].create([
+                {'partner_name': 'L1', 'job_id': self.similar_job.id, 'linkedin_profile': 'https://www.linkedin.com/in/John-Doe/?trk=feed'},
+                {'partner_name': 'L2', 'job_id': self.similar_job.id, 'linkedin_profile': 'linkedin.com/in/john-doe#experience'},
+                {'partner_name': 'L3', 'job_id': self.similar_job.id, 'linkedin_profile': 'https://au.linkedin.com/in/john-doe?trk=keyword-landing-page'},
+                {'partner_name': 'L4', 'job_id': self.similar_job.id, 'linkedin_profile': 'https://www.linkedin.com/in/'},
+                {'partner_name': 'L5', 'job_id': self.similar_job.id, 'linkedin_profile': 'linkedin.com'},
+                {'partner_name': 'P1', 'job_id': self.similar_job.id, 'partner_phone': '+32'},
+                {'partner_name': 'P2', 'job_id': self.similar_job.id, 'partner_phone': '+32'},
+                {'partner_name': 'C1', 'job_id': self.similar_job.id, 'partner_id': partner.id, 'email_from': 'c1@example.com'},
+                {'partner_name': 'C2', 'job_id': self.similar_job.id, 'partner_id': partner.id, 'email_from': 'c2@example.com'},
+            ])
+        self.assertEqual((linkedin_1 | linkedin_2 | linkedin_3).mapped('linkedin_profile_name'), ['john-doe'] * 3)
+        self.assertEqual(linkedin_1.application_count, 3)
+        self.assertFalse(no_profile.linkedin_profile_name)
+        self.assertFalse(no_slug.linkedin_profile_name)
+        self.assertEqual(no_profile.application_count, 0)
+        self.assertEqual(short_phone_1.application_count, 0)
+        self.assertEqual(short_phone_2.application_count, 0)
+        self.assertEqual(contact_1.application_count, 2)
+        self.assertEqual(contact_2.application_count, 2)
+
+    def test_similar_applicants_talent_by_job(self):
+        """The job position tells the applications from the talents, even without talent pool: a talent is not counted
+        as an application, and an application is linked to the matching talent, never to itself."""
+        talent, application = self.env['hr.applicant'].create([
+            {'partner_name': 'Talent Without Pool', 'email_from': 'job.talent@example.com'},
+            {'partner_name': 'Application', 'email_from': 'job.talent@example.com', 'job_id': self.similar_job.id},
+        ])
+        self.assertEqual(application.application_count, 1)
+        application.link_applicant_to_talent()
+        self.assertEqual(application.pool_applicant_id, talent)
+        talent.link_applicant_to_talent()
+        self.assertFalse(talent.pool_applicant_id)
+
     def test_talent_pool_count(self):
         tp_A, tp_B = self.env["hr.talent.pool"].create([{"name": "Cool Pool"}, {"name": "Other Pool"}])
         t_A, t_B = self.env["hr.applicant"].create(
@@ -104,14 +180,14 @@ class TestRecruitment(MailCase, TransactionCase):
                 {
                     "partner_name": "Talent A",
                     "email_from": "abc@example.com",
-                    "partner_phone": "1234",
-                    "linkedin_profile": "linkedin/talent",
+                    "partner_phone": "123456",
+                    "linkedin_profile": "linkedin/in/talent",
                     "talent_pool_ids": [tp_A.id, tp_B.id],
                 },
                 {
                     "partner_name": "Talent B",
                     "email_from": "talent_b@example.com",
-                    "partner_phone": "9999",
+                    "partner_phone": "999999",
                     "talent_pool_ids": [tp_B.id],
                 },
             ]
@@ -127,8 +203,8 @@ class TestRecruitment(MailCase, TransactionCase):
                 {
                     "partner_name": "B",
                     "email_from": "def@example.com",
-                    "partner_phone": "6789",
-                    "linkedin_profile": "linkedin/b",
+                    "partner_phone": "456789",
+                    "linkedin_profile": "linkedin/in/b-applicant",
                     "pool_applicant_id": t_A.id,
                 },
                 {
@@ -137,17 +213,17 @@ class TestRecruitment(MailCase, TransactionCase):
                 },
                 {
                     "partner_name": "D",
-                    "partner_phone": "6789",
+                    "partner_phone": "456789",
                 },
                 {
                     "partner_name": "E",
-                    "linkedin_profile": "linkedin/b",
+                    "linkedin_profile": "linkedin/in/b-applicant",
                 },
                 {
                     "partner_name": "F",
                     "email_from": "not_linked@example.com",
-                    "partner_phone": "00000",
-                    "linkedin_profile": "linkedin/not_linked",
+                    "partner_phone": "000000",
+                    "linkedin_profile": "linkedin/in/not_linked",
                 },
                 {"partner_name": "G", "pool_applicant_id": t_B.id},
             ]
@@ -186,7 +262,7 @@ class TestRecruitment(MailCase, TransactionCase):
                 {
                     "partner_name": "Applicant 1 B",
                     "email_from": "otherTalentEmail@example.com",
-                    "partner_phone": "1234",
+                    "partner_phone": "123456",
                     "linkedin_profile": "linkedin.com/in/applicant",
                     "job_id": job.id,
                 },
@@ -197,7 +273,7 @@ class TestRecruitment(MailCase, TransactionCase):
                 },
                 {
                     "partner_name": "Applicant 1 D",
-                    "partner_phone": "1234",
+                    "partner_phone": "123456",
                     "job_id": job.id,
                 },
                 {
@@ -208,7 +284,7 @@ class TestRecruitment(MailCase, TransactionCase):
                 {
                     "partner_name": "A different applicant F",
                     "email_from": "differentEmail@example.com",
-                    "partner_phone": "9876",
+                    "partner_phone": "987654",
                     "linkedin_profile": "linkedin.com/in/NotAnApplicant",
                     "job_id": job.id,
                 },
@@ -262,7 +338,7 @@ class TestRecruitment(MailCase, TransactionCase):
             'email_from': 'test@thisisatest.com',
         }
         # First application, a partner should be created
-        self.env['hr.applicant'].create(applicant_data)
+        self.env['hr.applicant'].with_context(auto_create_partner=True).create(applicant_data)
         partner_count = self.env['res.partner'].search_count([('email', '=', 'test@thisisatest.com')])
         self.assertEqual(partner_count, 1)
         # Second application, no partner should be created
@@ -337,6 +413,29 @@ class TestRecruitment(MailCase, TransactionCase):
             app_2
         )
 
+    def test_applicant_refuse_duplicates_keeps_talent(self):
+        refuse_reason = self.env['hr.applicant.refuse.reason'].create([{'name': 'Fired'}])
+        pool = self.env['hr.talent.pool'].create({'name': 'Developers'})
+        talent = self.env['hr.applicant'].create({
+            'partner_name': 'Faruk Demo',
+            'email_from': 'refuse.duplicates@example.com',
+            'talent_pool_ids': [Command.set(pool.ids)],
+        })
+        applicant, duplicate = self.env['hr.applicant'].create([{
+            'partner_name': 'Faruk Demo',
+            'job_id': self.similar_job.id,
+            'email_from': 'refuse.duplicates@example.com',
+        } for _i in range(2)])
+        wizard = self.env['applicant.get.refuse.reason'].create({
+            'refuse_reason_id': refuse_reason.id,
+            'applicant_ids': [applicant.id],
+            'duplicates': True,
+        })
+        self.assertEqual(wizard.duplicate_applicant_ids, duplicate)
+        wizard.action_refuse_reason_apply()
+        self.assertTrue(talent.active)
+        self.assertFalse(duplicate.active)
+
     def test_applicant_refuse_single_editable_body(self):
         officer = self.env['res.users'].create({
             'name': 'Refuse Officer',
@@ -385,6 +484,49 @@ class TestRecruitment(MailCase, TransactionCase):
         message = applicant.message_ids[0]
         self.assertIn('object.partner_name kept as-is', message.body)
         self.assertNotIn('Dear Laurie Poiret', message.body)
+        # The applicant had no contact: it is created to send the refusal
+        self.assertEqual(applicant.partner_id.email, 'laurie.poiret@aol.ru')
+        self.assertEqual(message.partner_ids, applicant.partner_id)
+
+    def test_applicant_contact_created_when_needed(self):
+        existing_partner = self.env['res.partner'].create({'name': 'Laurie', 'email': 'laurie.poiret@aol.ru'})
+        new_applicant, known_applicant = self.env['hr.applicant'].create([
+            {'partner_name': 'New Applicant', 'email_from': 'new.applicant@example.com'},
+            {'partner_name': 'Laurie Poiret', 'email_from': 'laurie.poiret@aol.ru'},
+        ])
+        # Setting the email doesn't create a contact, it only links the existing one
+        self.assertFalse(new_applicant.partner_id)
+        self.assertEqual(known_applicant.partner_id, existing_partner)
+
+        # Going further (e.g. scheduling a meeting) creates it, unless the contact of the email exists
+        known_applicant.partner_id = False
+        new_applicant.action_create_meeting()
+        known_applicant.action_create_meeting()
+        self.assertRecordValues(new_applicant.partner_id, [{'name': 'New Applicant', 'email': 'new.applicant@example.com'}])
+        self.assertEqual(known_applicant.partner_id, existing_partner)
+        self.assertEqual(self.env['res.partner'].search_count([('email', '=', 'laurie.poiret@aol.ru')]), 1)
+
+    def test_template_email_links_applicant_contact(self):
+        """ A template email sent to an applicant without contact (e.g. on a stage change) links the applicant
+        to the contact of the recipient, found from the email whatever its case, or created. """
+        template = self.env.ref('hr_recruitment.email_template_data_applicant_interest')
+        stage = self.env['hr.recruitment.stage'].create({'name': 'Interested', 'template_id': template.id})
+        existing_partner = self.env['res.partner'].create({'name': 'Laurie', 'email': 'laurie.poiret@aol.ru'})
+        new_applicant, known_applicant = self.env['hr.applicant'].create([
+            {'partner_name': 'New Applicant', 'email_from': 'New.Applicant@Example.com'},
+            {'partner_name': 'Laurie Poiret', 'email_from': 'laurie.poiret@aol.ru'},
+        ])
+        known_applicant.partner_id = False
+        self.flush_tracking()
+
+        with self.mock_mail_gateway():
+            (new_applicant | known_applicant).stage_id = stage
+            self.flush_tracking()
+
+        self.assertEqual(new_applicant.partner_id.email_normalized, 'new.applicant@example.com')
+        self.assertEqual(known_applicant.partner_id, existing_partner)
+        self.assertEqual(self.env['res.partner'].search_count([('email_normalized', '=', 'new.applicant@example.com')]), 1)
+        self.assertEqual(self.env['res.partner'].search_count([('email_normalized', '=', 'laurie.poiret@aol.ru')]), 1)
 
     def test_archive_applicant_routing(self):
         app_1, app_2 = self.env['hr.applicant'].create([
@@ -399,35 +541,6 @@ class TestRecruitment(MailCase, TransactionCase):
         multi_action = (app_1 | app_2).archive_applicant()
         self.assertEqual(multi_action['res_model'], 'applicant.get.refuse.reason')
         self.assertEqual(set(multi_action['context']['default_applicant_ids']), {app_1.id, app_2.id})
-
-    def test_applicant_refuse_mail_from_template(self):
-        mail_template = self.env['mail.template'].create({
-            'name': 'Test template',
-            'model_id': self.env['ir.model']._get('hr.applicant').id,
-            'email_from': 'test@test.test',
-        })
-        refuse_reason = self.env['hr.applicant.refuse.reason'].create({
-            'name': 'Not good',
-        })
-        applicant = self.env['hr.applicant'].create({
-            'partner_name': 'Laurie Poiret',
-            'email_from': 'laurie.poiret@aol.ru',
-        })
-        applicant_get_refuse_reason = self.env['applicant.get.refuse.reason'].create([{
-            'refuse_reason_id': refuse_reason.id,
-            'applicant_ids': applicant.ids,
-            'duplicates': True,
-        }])
-        mail_values = applicant_get_refuse_reason._prepare_mail_values(applicant)
-        self.assertEqual(mail_values['email_from'], self.env.user.email_formatted)
-
-        refuse_reason_template = self.env['hr.applicant.refuse.reason'].create({
-            'name': 'Fired',
-            'template_id': mail_template.id,
-        })
-        applicant_get_refuse_reason.refuse_reason_id = refuse_reason_template
-        mail_values = applicant_get_refuse_reason._prepare_mail_values(applicant)
-        self.assertEqual(mail_values['email_from'], 'test@test.test')
 
     def test_copy_attachments_while_creating_employee(self):
         """
@@ -461,9 +574,9 @@ class TestRecruitment(MailCase, TransactionCase):
 
         A1, A2, A3 = self.env["hr.applicant"].create(
             [
-                {"partner_name": "test", "email_from": "test@example.com"},
-                {"partner_name": "test", "email_from": "test@example.com"},
-                {"partner_name": "test", "email_from": "test@example.com"},
+                {"partner_name": "test", "job_id": self.similar_job.id, "email_from": "test@example.com"},
+                {"partner_name": "test", "job_id": self.similar_job.id, "email_from": "test@example.com"},
+                {"partner_name": "test", "job_id": self.similar_job.id, "email_from": "test@example.com"},
             ]
         )
 
@@ -505,9 +618,9 @@ class TestRecruitment(MailCase, TransactionCase):
 
         A1, _, _ = self.env["hr.applicant"].create(
             [
-                {"partner_name": "test", "email_from": "test@example.com"},
-                {"partner_name": "test", "email_from": "test@example.com"},
-                {"partner_name": "test", "email_from": "test@example.com"},
+                {"partner_name": "test", "job_id": self.similar_job.id, "email_from": "test@example.com"},
+                {"partner_name": "test", "job_id": self.similar_job.id, "email_from": "test@example.com"},
+                {"partner_name": "test", "job_id": self.similar_job.id, "email_from": "test@example.com"},
             ]
         )
 
@@ -515,7 +628,7 @@ class TestRecruitment(MailCase, TransactionCase):
         self.assertEqual(len(res['domain'][0][2]), 3, "The list view should display 3 applications")
 
     def test_applicant_modify_email_number(self):
-        applicant = self.env['hr.applicant'].create({
+        applicant = self.env['hr.applicant'].with_context(auto_create_partner=True).create({
             'partner_name': 'Mary Applicant',
             'email_from': 'applicant@example.com',
             'partner_phone': '123456789',
@@ -533,6 +646,7 @@ class TestRecruitment(MailCase, TransactionCase):
         that partner's name & phone with the applicant's. Furthermore, theses changes should be logged on both
         the applicant and the partner views
         """
+        self.env = self.env(context={**self.env.context, 'lang': 'en_US'})
         partner = self.env['res.partner'].create({
             'name': 'A Partner',
             'email': 'a.partner@example.com',
@@ -542,6 +656,7 @@ class TestRecruitment(MailCase, TransactionCase):
         self.flush_tracking()
         with self.mock_mail_gateway(), self.mock_mail_app():
             applicant = self.env['hr.applicant'].create({
+                'partner_id': partner.id,
                 'partner_name': 'Some Applicant',
                 'email_from': 'a.partner@example.com',
                 'partner_phone': '987654321',
@@ -633,6 +748,23 @@ class TestRecruitment(MailCase, TransactionCase):
         )
         self.assertEqual(source.alias_id.alias_name, expected_alias_name)
 
+    def test_create_employee_from_applicant_other_company(self):
+        """
+        The employee created from an applicant must be in the company of the
+        application, with its working hours, and not in the current company of the user
+        """
+        company_b = self.env['res.company'].create({'name': 'Company B'})
+        self.env.user.company_ids |= company_b
+        job = self.env['hr.job'].create({'name': 'Job B', 'company_id': company_b.id})
+        applicant = self.env['hr.applicant'].create({'partner_name': 'Test Applicant', 'job_id': job.id})
+        self.assertEqual(applicant.company_id, company_b)
+
+        employee = self.env['hr.employee'].browse(applicant.create_employee_from_applicant()['res_id'])
+
+        self.assertNotEqual(self.env.company.resource_calendar_id, company_b.resource_calendar_id)
+        self.assertEqual(employee.company_id, company_b)
+        self.assertEqual(employee.resource_calendar_id, company_b.resource_calendar_id)
+
     def test_default_template_applicant_refuse_reason_when_archived(self):
         """
         Ensure that an archived email template linked to a refuse reason
@@ -688,3 +820,38 @@ class TestRecruitment(MailCase, TransactionCase):
         employee = self.env['hr.employee'].browse(action['res_id'])
         self.assertFalse(employee.work_email)
         self.assertEqual(employee.work_contact_id.email, employee.private_email)
+
+    def test_applicant_refuse_single_active_test(self):
+        """
+        Test that refusing a single applicant and sending an email does not crash
+        due to the applicant being archived before the email is sent.
+        """
+        template = self.env['mail.template'].create({
+            'name': 'Refuse Template',
+            'model_id': self.env['ir.model']._get('hr.applicant').id,
+            'subject': 'Update on your application',
+            'body_html': '<p>Sorry, <t t-out="object.partner_name"/>, not this time.</p>',
+        })
+        refuse_reason = self.env['hr.applicant.refuse.reason'].create({
+            'name': 'Not a fit',
+            'template_id': template.id,
+        })
+
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Test Applicant',
+            'email_from': 'test@example.com',
+        })
+
+        wizard = self.env['applicant.refuse.single'].with_context(
+            default_applicant_ids=applicant.ids
+        ).create({
+            'refuse_reason_id': refuse_reason.id,
+            'send_mail': True,
+        })
+
+        with self.mock_mail_gateway():
+            wizard.action_refuse_reason_apply()
+
+        self.assertFalse(applicant.active, "Applicant should be archived.")
+        self.assertEqual(applicant.refuse_reason_id, refuse_reason, "Refuse reason should be set.")
+        self.assertTrue(applicant.message_ids, "Refusal email should be posted to chatter.")

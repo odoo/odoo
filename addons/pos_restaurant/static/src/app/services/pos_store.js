@@ -33,14 +33,27 @@ patch(PosStore.prototype, {
     get openOrder() {
         if (this.config.module_pos_restaurant) {
             return (
-                this.models["pos.order"].find((o) => o.state === "draft" && o.isDirectSale) ||
-                this.addNewOrder()
+                this.models["pos.order"].find(
+                    (o) =>
+                        o.state === "draft" &&
+                        (o.isDirectSale || (this.floorPlan?.isEmpty() && o.isEmptyOrder()))
+                ) || this.addNewOrder()
             );
         }
         return super.openOrder;
     },
+    navigate(routeName) {
+        if (routeName === "FloorScreen" && this.floorPlan?.isEmpty()) {
+            return this.showDefault();
+        }
+        return super.navigate(...arguments);
+    },
     get defaultPage() {
-        if (this.config.module_pos_restaurant && this.config.default_screen === "tables") {
+        if (
+            this.config.module_pos_restaurant &&
+            this.config.default_screen === "tables" &&
+            !this.floorPlan?.isEmpty()
+        ) {
             return {
                 page: "FloorScreen",
                 params: {},
@@ -62,6 +75,10 @@ patch(PosStore.prototype, {
     createNewOrder() {
         const order = super.createNewOrder(...arguments);
 
+        if (this.floorPlan?.isEmpty() && order.isDirectSaleCandidate) {
+            order.floating_order_name = order.tracking_number;
+        }
+
         if (order.table_id) {
             order.setCustomerCount(order.table_id.seats);
         }
@@ -81,6 +98,22 @@ patch(PosStore.prototype, {
             }
         }
         return super.preSyncAllOrders(...arguments);
+    },
+    async postSyncAllOrders(orders) {
+        await super.postSyncAllOrders(...arguments);
+        // The server merges an order synced on a table into the open order of that table,
+        // the local order is left empty (its lines are moved) and must be removed
+        for (const order of orders.filter((o) => o.table_id && !o.finalized)) {
+            const mergedOrders = this.models["pos.order"].filter(
+                (o) => !o.isSynced && o.table_id?.id === order.table_id.id && !o.lines.length
+            );
+            for (const mergedOrder of mergedOrders) {
+                if (this.getOrder()?.uuid === mergedOrder.uuid) {
+                    this.setOrder(order);
+                }
+                this.removeOrder(mergedOrder, false); // Not synced so no need server delete
+            }
+        }
     },
     async setCustomerCount(o = false, removeEmptyOrder = true) {
         const currentOrder = o || this.getOrder();
@@ -132,24 +165,32 @@ patch(PosStore.prototype, {
             currentPreset?.use_guest &&
             !order.uiState.guestSetted
         ) {
+            const previousCount = order.getCustomerCount();
             await this.setCustomerCount(order, removeEmptyOrder);
             if (order.getCustomerCount() === 0 && order.table_id) {
                 order.setCustomerCount(order.table_id.seats);
+            }
+            const delta = order.getCustomerCount() - previousCount;
+            const originalOrder = order.originalSplittedOrder;
+            if (delta && originalOrder && !originalOrder.finalized) {
+                originalOrder.setCustomerCount(originalOrder.getCustomerCount() - delta);
+                this.addPendingOrder([originalOrder.id]);
             }
             order.uiState.guestSetted = true;
         }
     },
     async sendOrderInPreparationUpdateLastChange(order, opts = {}) {
+        const send = () => super.sendOrderInPreparationUpdateLastChange(order, opts);
         if (!opts.cancelled) {
             order.cleanCourses();
             const firstCourse = order.getFirstCourse();
             if (firstCourse && !firstCourse.fired) {
-                firstCourse.fired = true;
+                this.markCourseFired(firstCourse);
                 order.deselectCourse();
+                return await this.unfireCourseOnError(firstCourse, send);
             }
         }
-
-        return await super.sendOrderInPreparationUpdateLastChange(order, opts);
+        return await send();
     },
     handlePreparationOrder(destOrder, prepOrders) {
         for (const prepOrder of prepOrders) {
@@ -229,7 +270,6 @@ patch(PosStore.prototype, {
             sourceOrder.removeAllServiceFeeLines();
         }
         const mergedCourses = this.mergeCourses(sourceOrder, destOrder);
-        const sourceLastPrint = sourceOrder.lastPrints.at(-1);
         // Sum the guest counts from both orders
         const totalGuests = sourceOrder.getCustomerCount() + destOrder.getCustomerCount();
         destOrder.setCustomerCount(totalGuests);
@@ -273,6 +313,9 @@ patch(PosStore.prototype, {
                 break;
             }
         }
+        if (sourceOrder.pricelist_id?.id !== destOrder.pricelist_id?.id) {
+            destOrder.setPricelist(destOrder.pricelist_id);
+        }
         if (destOrder.courses) {
             // Ensure unassigned lines in destOrder are linked to the last course
             const lastCourse = destOrder.courses?.at(-1);
@@ -283,40 +326,6 @@ patch(PosStore.prototype, {
                     }
                 });
             }
-        }
-        const destLastPrint = destOrder.lastPrints.at(-1);
-        const combinedPrint = {
-            addedQuantity: [
-                ...(destLastPrint?.addedQuantity || []),
-                ...(sourceLastPrint?.addedQuantity || []),
-            ],
-            removedQuantity: [
-                ...(destLastPrint?.removedQuantity || []),
-                ...(sourceLastPrint?.removedQuantity || []),
-            ],
-            noteUpdate: [
-                ...(destLastPrint?.noteUpdate || []),
-                ...(sourceLastPrint?.noteUpdate || []),
-            ],
-            noteChange: destLastPrint?.noteChange || sourceLastPrint?.noteChange || false,
-        };
-        if (destLastPrint?.internal_note || sourceLastPrint?.internal_note) {
-            combinedPrint.internal_note =
-                destLastPrint?.internal_note || sourceLastPrint?.internal_note;
-        }
-        if (destLastPrint?.general_customer_note || sourceLastPrint?.general_customer_note) {
-            combinedPrint.general_customer_note =
-                destLastPrint?.general_customer_note || sourceLastPrint?.general_customer_note;
-        }
-        if (
-            combinedPrint.addedQuantity.length ||
-            combinedPrint.removedQuantity.length ||
-            combinedPrint.noteUpdate.length ||
-            combinedPrint.noteChange ||
-            combinedPrint.internal_note ||
-            combinedPrint.general_customer_note
-        ) {
-            destOrder.pushLastPrints(combinedPrint);
         }
         // Re-apply the fee on the merged base before syncing. The courses are only
         // settled above, so the fee can be pinned to the last one.
@@ -376,6 +385,20 @@ patch(PosStore.prototype, {
             this.navigate("FloorScreen");
         }
         return orderRemoved;
+    },
+    onDeleteOrderConfirmed(order) {
+        super.onDeleteOrderConfirmed(...arguments);
+        // Don't wait for the preparation tickets to be printed to navigate to floor screen (like when sending to the kitchen)
+        if (
+            this.config.module_pos_restaurant &&
+            this.selectedOrderUuid === order.uuid &&
+            this.router.currentScreen() === "ProductScreen"
+        ) {
+            this.navigate("FloorScreen");
+            if (!this.floorPlan?.isEmpty()) {
+                this.setOrder(null);
+            }
+        }
     },
     removeOrderShouldRedirect(order, hasBeenRemoved) {
         const wasCurrentOrder = this.selectedOrderUuid === order?.uuid;
@@ -443,13 +466,27 @@ patch(PosStore.prototype, {
     },
     //@override
     addNewOrder(data = {}) {
-        const order = super.addNewOrder(...arguments);
+        if (
+            this.config.module_pos_restaurant &&
+            this.router.currentScreen() === "ProductScreen" &&
+            !data.table_id &&
+            !data.is_refund &&
+            this.getOrder()?.finalized &&
+            this.selectedTable
+        ) {
+            // When a table isn't synchronized and paid from another device
+            // clicking on a table will re-create a direct sales.
+            // But the user might not be aware of this and expects the table
+            // to be linked to the new order.
+            data = { ...data, table_id: this.selectedTable };
+        }
+        const order = super.addNewOrder(data);
         if (this.config.module_pos_restaurant) {
             this.addPendingOrder([order.id]);
         }
         return order;
     },
-    createOrderIfNeeded(data) {
+    createOrderIfNeeded(data = {}) {
         if (this.config.module_pos_restaurant && !data["table_id"]) {
             let order = this.models["pos.order"].find(
                 (order) => order.isDirectSale && !order.isSynced
@@ -460,6 +497,13 @@ patch(PosStore.prototype, {
             return order;
         }
         return super.createOrderIfNeeded(...arguments);
+    },
+    async setTipOnOrder(order, tip, type = "fixed", value = false) {
+        const line = await super.setTipOnOrder(order, tip, type, value);
+        if (line && !line.course_id && order.hasCourses()) {
+            line.course_id = order.getSelectedCourse() ?? order.getLastCourse();
+        }
+        return line;
     },
     async addLineToCurrentOrder(vals, opts = {}, configure = true) {
         let currentCourse;
@@ -505,7 +549,7 @@ patch(PosStore.prototype, {
     },
     async reprintOrder() {
         const order = this.getOrder();
-        await this.sendOrderInPreparation(order, { explicitReprint: true });
+        await this.ticketPrinter.reprintOrderChanges({ order });
         this.showDefault();
     },
     async getServerOrders() {
@@ -528,6 +572,13 @@ patch(PosStore.prototype, {
             };
         }
         return super.getDefaultSearchDetails();
+    },
+    async openExistingOrder(order) {
+        const isOpened = await super.openExistingOrder(...arguments);
+        if (isOpened && this.config.module_pos_restaurant && order.table_id) {
+            await this.setTable(order.getTable(), order.uuid);
+        }
+        return isOpened;
     },
     async setTable(table, orderUuid = null) {
         this.deviceSync.readDataFromServer();
@@ -577,6 +628,13 @@ patch(PosStore.prototype, {
     },
     async handleSelectNamePreset(order) {
         if (this.config.module_pos_restaurant) {
+            if (
+                this.floorPlan?.isEmpty() &&
+                !order.partner_id &&
+                order.floating_order_name === order.tracking_number
+            ) {
+                return this.editFloatingOrderName(order);
+            }
             const orderPreset = order.preset_id;
             if (orderPreset && !order.floating_order_name && !order.table_id) {
                 order.floating_order_name = order.getPartner()?.name;
@@ -715,6 +773,20 @@ patch(PosStore.prototype, {
 
             // Transferring order to another order from FloorScreen
             if (this.router.currentScreen() === "FloorScreen") {
+                if (ev.target.closest(".new-order")) {
+                    try {
+                        this.ui.block();
+                        this.isOrderTransferMode = false;
+                        await this.transferOrderToFloatingOrder(orderUuid);
+                        this.navigate("ProductScreen", { orderUuid });
+                        document.removeEventListener("click", onClickWhileTransfer);
+                        closeNotification?.();
+                    } finally {
+                        this.ui.unblock();
+                    }
+                    return;
+                }
+
                 const tableElement = ev.target.closest(".table");
                 if (!tableElement) {
                     return;
@@ -722,8 +794,11 @@ patch(PosStore.prototype, {
 
                 try {
                     this.ui.block();
-                    this.isOrderTransferMode = false;
                     const table = this.getTableFromElement(tableElement);
+                    if (this.isOrderDeleting(table?.getOrder())) {
+                        return;
+                    }
+                    this.isOrderTransferMode = false;
                     if (table) {
                         const order = table.getOrder();
 
@@ -747,8 +822,11 @@ patch(PosStore.prototype, {
 
                 try {
                     this.ui.block();
-                    this.isOrderTransferMode = false;
                     const order = this.getOrderFromElement(orderElement);
+                    if (this.isOrderDeleting(order)) {
+                        return;
+                    }
+                    this.isOrderTransferMode = false;
                     if (order) {
                         if (order.uuid === orderUuid) {
                             return transferToItselfNotif();
@@ -806,6 +884,16 @@ patch(PosStore.prototype, {
             await this.setTable(destinationTable);
         }
     },
+    // Detach the order from its table so it becomes a floating order
+    async transferOrderToFloatingOrder(orderUuid) {
+        const order = this.models["pos.order"].getBy("uuid", orderUuid);
+        order.table_id = false;
+        if (!order.floating_order_name) {
+            order.floating_order_name = order.floatingOrderName;
+        }
+        this.setOrder(order);
+        await this.syncAllOrders({ orders: [order] });
+    },
     async mergeTableOrders(orderUuid, destinationTable) {
         const sourceOrder = this.models["pos.order"].getBy("uuid", orderUuid);
 
@@ -831,7 +919,9 @@ patch(PosStore.prototype, {
         );
     },
     setOrder(order) {
-        order?.ensureCourseSelection();
+        if (order?.uuid !== this.selectedOrderUuid) {
+            order?.ensureCourseSelection();
+        }
         super.setOrder(order);
     },
     addCourse({ backendCourse } = {}) {
@@ -866,9 +956,22 @@ patch(PosStore.prototype, {
         order.serviceFeeLines.forEach((line) => (line.course_id = order.getLastCourse()));
         return course;
     },
+    async unfireCourseOnError(course, send) {
+        try {
+            return await send();
+        } catch (error) {
+            course.fired = false;
+            course.fired_date = undefined;
+            throw error;
+        }
+    },
+    markCourseFired(course) {
+        course.fired = true;
+        course.fired_date = luxon.DateTime.now();
+    },
     async fireCourse(course) {
         const order = course.order_id;
-        course.fired = true;
+        this.markCourseFired(course);
         order.deselectCourse();
         await this.printCourseTicket(course);
         return true;
@@ -1019,10 +1122,6 @@ patch(PosStore.prototype, {
 
     set currentFloor(floor) {
         this.floorPlan?.selectFloorById(floor?.id);
-    },
-
-    get showEditPlanButton() {
-        return true;
     },
 
     get showSaveOrderButton() {

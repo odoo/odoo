@@ -1,7 +1,13 @@
-import { expect, press, test } from "@odoo/hoot";
-import { OfflinePlugin } from "@web/core/offline/offline_plugin";
-import { click, queryAllTexts, queryFirst, queryOne } from "@odoo/hoot-dom";
-import { animationFrame } from "@odoo/hoot-mock";
+import {
+    animationFrame,
+    click,
+    expect,
+    press,
+    queryAllTexts,
+    queryFirst,
+    queryOne,
+    test,
+} from "@odoo/hoot";
 import {
     clickSave,
     contains,
@@ -9,12 +15,14 @@ import {
     editSelectMenu,
     fields,
     getService,
+    makeMockServer,
     mockOffline,
     models,
     mountView,
     mountWithCleanup,
     onRpc,
 } from "@web/../tests/web_test_helpers";
+import { OfflinePlugin } from "@web/core/offline/offline_plugin";
 import { WebClient } from "@web/webclient/webclient";
 
 class Partner extends models.Model {
@@ -145,8 +153,8 @@ test("SelectionField, edition and on many2one field", async () => {
 
 test.tags("desktop");
 test("[Offline] SelectionField on many2one field", async () => {
-    const setOffline = mockOffline();
-    onRpc("web_save", () => expect.step(`web_save`));
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
+    onRpc("web_save_offline", () => expect.step(`web_save_offline`));
 
     Partner._onChanges.product_id = () => {};
     Partner._records[0].product_id = 37;
@@ -198,7 +206,11 @@ test("[Offline] SelectionField on many2one field", async () => {
     await setOffline(false);
 
     expect(getService(OfflinePlugin).isOffline()).toBe(false);
-    await expect.waitForSteps(["web_save"]); // We sync when the connection returns
+    await expect.waitForSteps([
+        "offline: /web/dataset/call_kw/partner/onchange",
+        "offline: /web/dataset/call_kw/partner/web_save",
+        "web_save_offline", // We sync when the connection returns
+    ]);
 });
 
 test("unset selection field with string keys", async () => {
@@ -463,7 +475,11 @@ test("SelectionField fallback to value when option not found", async () => {
         ],
         string: "Color",
     });
-    Partner._records[0].color = "unknown_value"; // Value not in selection list
+
+    // We cannot assign an invalid value from the '_records' since it would
+    // crash during mock server setup.
+    const { env } = await makeMockServer();
+    env["partner"][0].color = "unknown_value"; // Value not in selection list
 
     await mountView({
         type: "form",
@@ -487,7 +503,11 @@ test("SelectionField fallback to value in readonly mode", async () => {
         ],
         string: "Color",
     });
-    Partner._records[0].color = "deprecated_option";
+
+    // We cannot assign an invalid value from the '_records' since it would
+    // crash during mock server setup.
+    const { env } = await makeMockServer();
+    env["partner"][0].color = "deprecated_option";
 
     await mountView({
         type: "form",
@@ -511,7 +531,11 @@ test("SelectionField fallback in list view", async () => {
         ],
         string: "Color",
     });
-    Partner._records[0].color = "unknown_status";
+
+    // We cannot assign an invalid value from the '_records' since it would
+    // crash during mock server setup.
+    const { env } = await makeMockServer();
+    env["partner"][0].color = "unknown_status";
 
     await mountView({
         type: "list",

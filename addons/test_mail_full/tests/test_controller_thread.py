@@ -1,10 +1,11 @@
 from itertools import product
 
+from odoo.addons.bus.tests.common import pop_store_version
 from odoo.addons.mail.tests.common_controllers import MailControllerThreadCommon, MessagePostSubTestData
 from odoo.tests import tagged
 
 
-@tagged("-at_install", "post_install", "mail_controller")
+@tagged("mail_controller")
 class TestPortalThreadController(MailControllerThreadCommon):
 
     def test_message_post_portal_no_partner(self):
@@ -173,14 +174,18 @@ class TestPortalThreadController(MailControllerThreadCommon):
         )
 
     def test_mail_thread_data_portal(self):
-        """Test getting thread data through a portal record with no access."""
-        record = self.env["mail.test.portal.no.access"].create({"name": "Test"})
-        partner = self.env["res.partner"].create({"name": "Sign Partner"})
-        for user, route_kw in product(
+        """Test getting thread data through portal access params."""
+        customer = self.env["res.partner"].create({"name": "Customer"})
+        record_without_customer = self.env["mail.test.portal.no.access"].create({"name": "Test"})
+        record_with_customer = self.env["mail.test.portal"].create({"name": "Test", "partner_id": customer.id})
+        token, _, sign, _, partner = self._get_sign_token_params(record_without_customer)
+        customer_token = {"token": record_with_customer._portal_ensure_token()}
+        for user, (record, route_kw, exp_portal_partner) in product(
             (self.user_public, self.user_portal, self.user_employee),
             (
-                {"token": record._portal_ensure_token()},
-                {"hash": record._sign_token(partner.id), "pid": partner.id},
+                (record_without_customer, token, self.env["res.partner"]),
+                (record_with_customer, customer_token, customer),
+                (record_without_customer, sign, partner),
             ),
         ):
             with self.subTest(user=user.name, kw=route_kw):
@@ -190,20 +195,82 @@ class TestPortalThreadController(MailControllerThreadCommon):
                     {
                         "fetch_params": [
                             [
-                                "mail.thread",
+                                "/portal/chatter_init",
                                 {
-                                    "thread_model": record._name,
                                     "thread_id": record.id,
-                                    "request_list": ["followers"],
+                                    "thread_model": record._name,
                                     "access_params": route_kw,
                                 },
                             ]
                         ]
                     },
                 )
-                thread_data = result["mail.thread"][0]
-                self.assertNotIn("mail.followers", result)
-                self.assertNotIn("followersCount", thread_data)
-                self.assertFalse(thread_data["canPostOnReadonly"])
-                self.assertFalse(thread_data["hasReadAccess"])
-                self.assertFalse(thread_data["hasWriteAccess"])
+                pop_store_version(result)
+                self.assertEqual(
+                    result["mail.thread"],
+                    [
+                        {
+                            "can_react": user != self.user_public or bool(exp_portal_partner),
+                            "display_name": "Test",
+                            # employees can read mail.test.portal
+                            "hasReadAccess": user == self.user_employee and record is record_with_customer,
+                            "id": record.id,
+                            "model": record._name,
+                            "portal_partner": exp_portal_partner.id if user == self.user_public else False,
+                        },
+                    ],
+                )
+
+    def test_message_post_sanitizes_post_data(self):
+        """Only internal users with direct posting ACL can pass custom
+        `message_type`/`subtype_xmlid`; everyone else gets `comment`/`mail.mt_comment`."""
+        non_accessible_record = self.env["mail.test.portal.no.access"].create(
+            {"name": "Non accessible"}
+        )
+        token, _, sign, _, partner = self._get_sign_token_params(non_accessible_record)
+
+        def test_post_data(
+            user, exp_message_type, exp_subtype_xmlid, route_kw=None, exp_author=None
+        ):
+            return MessagePostSubTestData(
+                user,
+                True,
+                message_type="notification",
+                subtype_xmlid="mail.mt_note",
+                route_kw=route_kw,
+                exp_author=exp_author,
+                exp_message_type=exp_message_type,
+                exp_subtype_xmlid=exp_subtype_xmlid,
+            )
+
+        self._execute_message_post_subtests(
+            non_accessible_record,
+            [
+                test_post_data(
+                    exp_author=partner if user == self.user_public and route_kw is sign else None,
+                    exp_message_type="comment",
+                    exp_subtype_xmlid="mail.mt_comment",
+                    route_kw=route_kw,
+                    user=user,
+                )
+                for user, route_kw in product(
+                    (self.user_public, self.user_portal, self.user_employee),
+                    (token, sign),
+                )
+            ],
+        )
+        self._execute_message_post_subtests(
+            self.env["mail.test.rating.thread.read"].create({"name": "User accessible record"}),
+            [
+                test_post_data(
+                    exp_message_type="notification",
+                    exp_subtype_xmlid="mail.mt_note",
+                    user=self.user_employee,
+                ),
+                test_post_data(
+                    exp_message_type="comment",
+                    exp_subtype_xmlid="mail.mt_comment",
+                    user=self.user_portal,
+                ),
+            ],
+        )

@@ -39,10 +39,9 @@
         <field name="arch" type="xml">
             <form string="Product">
                 <sheet name="product_form">
-                    <field name='product_variant_count' invisible='1'/>
-                    <field name='is_product_variant' invisible='1'/>
-                    <field name='attribute_line_ids' invisible='1'/>
-                    <field name="company_id" invisible="1"/>
+                    <field name='product_variant_count' invisible='1'/> <!-- drives many invisible/readonly conditions throughout this form -->
+                    <field name='attribute_line_ids' invisible='1'/> <!-- kept for has_configurable_attributes/valid_product_template_attribute_line_ids computes -->
+                    <field name="company_id" invisible="1"/> <!-- technical company field driving cost_currency_id compute and multi-company logic -->
                     <div class="oe_button_box" name="button_box">
                         <!-- Dummy tag for organizing buttons, using position='replace' when inheriting -->
                         <span id="button_website" invisible="1"/>
@@ -54,7 +53,7 @@
                         </button>
                     </div>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
-                    <field name="id" invisible="True"/>
+                    <field name="id" invisible="True"/> <!-- record id read by context (product_template_id) and required="id" modifiers in this form -->
                     <div class="d-flex flex-column-reverse flex-md-row align-items-center gap-3">
                         <div class="w-100">
                             <div class="oe_title">
@@ -85,7 +84,7 @@
                         <page string="General Information" name="general_information">
                             <group>
                                 <group name="group_general">
-                                    <field name="active" invisible="1"/>
+                                    <field name="active" invisible="1"/> <!-- drives the web_ribbon "Archived" invisible="active" modifier above -->
                                     <field name="type" widget="radio" options="{'horizontal': True}"/>
                                     <field
                                         name="combo_ids"
@@ -103,7 +102,6 @@
                                         string=""
                                         invisible="not product_tooltip"
                                     />
-                                    <field name="show_qty_update_button" invisible="1"/>
                                     <field name="is_storable" invisible="type != 'consu' or is_storable"/>
                                     <label for="is_storable" invisible="type != 'consu'  or not is_storable"/>
                                     <div name="tracking_and_qty_no_stock" class="o_row w-100" invisible="type != 'consu' or not is_storable">
@@ -119,11 +117,6 @@
                                             <field name="qty_available" style="max-width: fit-content;"/>
                                             <field name="uom_name" class="ms-2 oe_inline" groups="uom.group_uom"/>
                                         </div>
-                                    </div>
-                                    <label id="free_qty_no_stock" for="free_qty" invisible="type != 'consu'  or not is_storable"/>
-                                    <div name="free_qty_no_stock" class="o_row w-100" invisible="type != 'consu' or not is_storable">
-                                        <field name="free_qty" style="max-width: fit-content;" readonly="True"/>
-                                        <field name="uom_name" class="ms-2 oe_inline" groups="uom.group_uom"/>
                                     </div>
                                 </group>
                                 <group name="group_standard_price">
@@ -150,7 +143,7 @@
                                             or (product_variant_count == 0 and is_dynamically_created)
                                         ))"
                                     >
-                                        
+
                                         <field
                                             name="standard_price"
                                             widget="monetary"
@@ -159,9 +152,9 @@
                                                 'field_digits': True,
                                             }"
                                         />
-                                        <span groups="uom.group_uom">per</span>
+                                        <span>per</span>
                                         <field
-                                            groups="uom.group_uom" name="uom_id" widget="many2one_uom"
+                                            name="uom_id" widget="many2one_uom"
                                             options="{'no_quick_create': True}"
                                         />
                                     </div>
@@ -176,9 +169,8 @@
                                         groups="base.group_multi_company"
                                         options="{'no_create': True}"
                                         placeholder="Visible to all"/>
-                                    <field name="currency_id" invisible="1"/>
-                                    <field name="cost_currency_id" invisible="1"/>
-                                    <field name="product_variant_id" invisible="1"/>
+                                    <field name="currency_id" invisible="1"/> <!-- currency for the list_price monetary widget in this group -->
+                                    <field name="cost_currency_id" invisible="1"/> <!-- currency for the standard_price monetary widget in this group -->
                                 </group>
                             </group>
                             <group name="internal_notes" string="Internal Notes">
@@ -232,7 +224,6 @@
                                 name="fixed_pricelist_rule_ids"
                                 context="{
                                     'default_compute_price': 'fixed',
-                                    'default_applied_on': '1_product',
                                     'form_view_ref': 'product.product_pricelist_item_product_template_form_view',
                                 }"
                             >
@@ -271,13 +262,13 @@
                                         name="fixed_price"
                                         string="Unit Price"
                                         widget="monetary"
-                                        options="{'currency_field': 'currency_id'}"
+                                        options="{'currency_field': 'currency_id', 'field_digits': True}"
                                     />
                                     <field name="company_id" groups="base.group_multi_company" optional="hide"/>
 
                                     <!-- Needed for rule edition & creation on product.product form -->
-                                    <field name="product_tmpl_id" column_invisible="True"/>
-                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="product_tmpl_id" column_invisible="True"/> <!-- needed for pricelist rule edition and creation on the product form -->
+                                    <field name="currency_id" column_invisible="True"/> <!-- currency for the fixed_price monetary column in this list -->
                                 </list>
                             </field>
                         </page>
@@ -462,8 +453,8 @@
                         readonly="1"
                     />
                     <!-- Currency, needed for monetary widgets to display the currency symbol -->
-                    <field name="currency_id" column_invisible="True"/>
-                    <field name="cost_currency_id" column_invisible="True"/>
+                    <field name="currency_id" column_invisible="True"/> <!-- currency for the lst_price monetary column in this list -->
+                    <field name="cost_currency_id" column_invisible="True"/> <!-- currency for the standard_price monetary column in this list -->
                     <field
                         name="lst_price"
                         optional="show"
@@ -487,23 +478,6 @@
                         optional="show"
                         readonly="1"
                         sum="Total On Hand"
-                    />
-                    <field
-                        name="free_qty"
-                        invisible="not is_storable"
-                        readonly="1"
-                        optional="show"
-                        sum="Total Free To Use"
-                    />
-                    <field
-                        string="Forecasted"
-                        name="virtual_available"
-                        decoration-danger="virtual_available &lt; 0"
-                        decoration-warning="virtual_available == 0"
-                        invisible="not is_storable"
-                        optional="hide"
-                        readonly="1"
-                        sum="Total Forecasted"
                     />
                     <field name="uom_id" groups="uom.group_uom" optional="show" readonly="1" options="{'no_open': True}"/>
                     <field
@@ -544,7 +518,6 @@
                         {
                             'default_product_id': id,
                             'default_compute_price': 'fixed',
-                            'default_applied_on': '1_product',
                             'form_view_ref': 'product.product_pricelist_item_product_product_form_view',
                         }
                     </attribute>
@@ -591,7 +564,7 @@
                     </div>
                 </div>
                 <field name="name" position="after">
-                    <field name="product_tmpl_id" readonly="1" invisible="1" required="id"/>
+                    <field name="product_tmpl_id" readonly="1" invisible="1" required="id"/> <!-- persisted template link required on the product variant form; hidden but validated via required -->
                 </field>
                 <field name="product_tag_ids" position="attributes">
                     <attribute name="string">Product Tags</attribute>
@@ -628,23 +601,40 @@
             <field name="arch" type="xml">
                 <form>
                     <sheet>
-                        <div class="d-flex flex-column flex-md-row align-items-center gap-3">
-                            <field name="image_1920" widget="image" options="{'convert_to_webp': True,'preview_image': 'image_128', 'zoom': True}"/>
-                            <group name="name" class="d-flex flex-column gap-md-0 w-100">
-                                <field name="company_id" invisible="1"/>
-                                <field name="currency_id" invisible="1"/>
-                                <field name="cost_currency_id" invisible="1"/>
-                                <label for="name" class="d-md-none"/>
-                                <h1>
-                                    <field name="name" placeholder="e.g. Cheese Burger"/>
-                                </h1>
-                                <field name="barcode" placeholder="e.g. 1234567890"/>
-                                <field name="list_price" widget="monetary"
-                                        options="{'currency_field': 'currency_id', 'field_digits': True}"/>
+                        <div class="d-flex flex-column-reverse flex-md-row align-items-center gap-3 align-items-md-start">
+                            <div class="w-100">
+                                <field name="company_id" invisible="1"/> <!-- technical field kept for multi-company logic -->
+                                <field name="currency_id" invisible="1"/> <!-- drives currency_field on list_price monetary widget below -->
+                                <field name="cost_currency_id" invisible="1"/> <!-- kept for cost_currency_id-based monetary widgets in inheriting views -->
                                 <field name="description" invisible="1"/>  <!-- Hide the description field for set data in product barcodelookup -->
                                 <field name="weight" invisible="1"/>       <!-- Hide the weight field for set data in product barcodelookup -->
                                 <field name="categ_id" invisible="1"/>     <!-- Hide the categ_id field set data in product barcodelookup -->
-                            </group>
+                                <div class="oe_title">
+                                    <h1>
+                                        <field name="name" placeholder="Classic T-Shirt"/>
+                                    </h1>
+                                </div>
+                                <group>
+                                    <field name="barcode" placeholder="e.g. 1234567890" class="d-flex"/>
+                                    <field
+                                        name="list_price"
+                                        string="Price"
+                                        widget="monetary"
+                                        options="{'currency_field': 'currency_id', 'field_digits': True}"
+                                    />
+                                </group>
+                            </div>
+                            <field
+                                name="image_1920"
+                                widget="image_with_media_dialog"
+                                options="{
+                                    'convert_to_webp': True,
+                                    'preview_image': 'image_128',
+                                    'size': [90, 90],
+                                    'zoom': True,
+                                    'img_class': 'border rounded h-100 object-fit-contain',
+                                }"
+                            />
                         </div>
                     </sheet>
                 </form>
@@ -698,7 +688,7 @@
                                 <field name="product_template_variant_value_ids" groups="product.group_product_variant" widget="many2many_tags" options="{'color_field': 'color'}"/>
                             </main>
                             <aside class="col-2">
-                                <field name="image_128" widget="image" options="{'img_class': 'o_image_64_contain mw-100'}" alt="Product"/>
+                                <field name="image_128" widget="image" options="{'img_class': 'o_image_64_contain mw-100'}" alt="Product" class="rounded"/>
                             </aside>
                         </t>
                     </templates>
@@ -756,11 +746,38 @@ action = {
         </field>
     </record>
 
+    <!-- Product catalog: creation of a product from the no content helper -->
+    <record id="product_product_action_catalog_create" model="ir.actions.act_window">
+        <field name="name">Create a product</field>
+        <field name="res_model">product.product</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="product_view_help_catalog" model="ir.ui.view">
+        <field name="name">product.view.help.catalog</field>
+        <field name="model">product.product</field>
+        <field name="arch" type="xml">
+            <help>
+                <p class="o_view_nocontent_smiling_face">
+                    No products could be found.<br/>
+                    <button name="%(product.product_product_action_catalog_create)d" type="action" class="btn-primary mt-2">
+                        Create a product
+                    </button>
+                </p>
+                <p>
+                    You must define a product for everything you sell or purchase,
+                    whether it's a storable product, a consumable or a service.
+                </p>
+            </help>
+        </field>
+    </record>
+
     <record id="product_view_kanban_catalog" model="ir.ui.view">
         <field name="name">product.view.kanban.catalog</field>
         <field name="model">product.product</field>
         <field name="arch" type="xml">
-            <kanban records_draggable="0" js_class="product_kanban_catalog" default_order="is_favorite desc, default_code, name, id">
+            <kanban records_draggable="0" js_class="product_kanban_catalog" help_id="%(product.product_view_help_catalog)d" default_order="is_favorite desc, default_code, name, id">
                 <field name="id"/>
                 <templates>
                     <t t-name="menu">

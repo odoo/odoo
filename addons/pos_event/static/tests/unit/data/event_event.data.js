@@ -1,5 +1,4 @@
-import { patch } from "@web/core/utils/patch";
-import { hootPosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
+import { registerPosModel } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import { models } from "@web/../tests/web_test_helpers";
 
 export class EventEvent extends models.ServerModel {
@@ -21,6 +20,11 @@ export class EventEvent extends models.ServerModel {
             "seats_max",
             "is_multi_slots",
             "event_slot_ids",
+            "description",
+            "date_begin",
+            "date_end",
+            "tag_ids",
+            "address_id",
         ];
     }
 
@@ -40,6 +44,10 @@ export class EventEvent extends models.ServerModel {
             seats_max: 10,
             is_multi_slots: true,
             event_slot_ids: [1],
+            description: "Welcome to India's biggest Tech and Buisness Event",
+            date_begin: "2019-03-10 11:00:00",
+            date_end: "2019-03-10 11:00:00",
+            tag_ids: [1],
         },
         {
             id: 2,
@@ -90,6 +98,22 @@ export class EventEvent extends models.ServerModel {
             event_slot_ids: [],
         },
         {
+            id: 6,
+            name: "Unlimited Multi Slot Event",
+            seats_available: 0,
+            seats_limited: false,
+            write_date: "2019-03-10 11:00:00",
+            event_ticket_ids: [6],
+            registration_ids: [],
+            question_ids: [4],
+            general_question_ids: [],
+            specific_question_ids: [],
+            badge_format: "A6",
+            seats_max: 0,
+            is_multi_slots: true,
+            event_slot_ids: [2],
+        },
+        {
             id: 5,
             name: "Normal Event",
             seats_available: 8,
@@ -112,4 +136,4 @@ export class EventEvent extends models.ServerModel {
     }
 }
 
-patch(hootPosModels, [...hootPosModels, EventEvent]);
+registerPosModel(EventEvent);

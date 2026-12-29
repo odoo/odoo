@@ -1,4 +1,4 @@
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 import { DataAttributeAction } from "@html_builder/core/core_builder_action_plugin";
 import { effect } from "@odoo/owl";
@@ -20,11 +20,17 @@ class DataAttributeChangeAction extends DataAttributeAction {
 
 export class SnippetVisibilityPlugin extends Plugin {
     static id = "mass_mailing.SnippetVisibility";
-    static shared = ["getModel"];
+    static shared = shared(["getModel"]);
 
     resources = {
         builder_actions: { DataAttributeChangeAction },
         system_attributes: "data-filter-domain",
+        clean_for_save_processors: (rootEl, { saveSnippet } = {}) => {
+            if (saveSnippet) {
+                rootEl.removeAttribute("data-filter-domain");
+            }
+            return rootEl;
+        },
     };
     setup() {
         this.mailingModelId = this.config.record.data.mailing_model_id.id;
@@ -51,4 +57,6 @@ export class SnippetVisibilityPlugin extends Plugin {
     }
 }
 
-registry.category("mass_mailing-plugins").add(SnippetVisibilityPlugin.id, SnippetVisibilityPlugin);
+registry
+    .category("mass_mailing-builder-plugins")
+    .add(SnippetVisibilityPlugin.id, SnippetVisibilityPlugin);

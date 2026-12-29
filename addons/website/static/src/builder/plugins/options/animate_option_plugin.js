@@ -1,23 +1,17 @@
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { withSequence } from "@html_editor/utils/resource";
 import { registry } from "@web/core/registry";
-import { getScrollingElement } from "@web/core/utils/scrolling";
 import { _t } from "@web/core/l10n/translation";
 import { AnimateText } from "./animate_text";
-import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
+import { unwrapContents } from "@html_editor/utils/dom";
 import { ancestors, closestElement, findFurthest } from "@html_editor/utils/dom_traversal";
+import { closestBlock } from "@html_editor/utils/blocks";
+import { containsAnyNonPhrasingContent, isVisibleTextNode } from "@html_editor/utils/dom_info";
 import { childNodeIndex, DIRECTIONS, nodeSize } from "@html_editor/utils/position";
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { EmphasizeAnimatedText } from "./emphasize_animated_text";
 import { handleImagesIfDataset } from "@html_builder/utils/image";
 import { applyFunDependOnSelectorAndExclude } from "@html_builder/plugins/utils";
-
-/**
- * @typedef { Object } AnimateOptionShared
- * @property { AnimateOptionPlugin['forceAnimation'] } forceAnimation
- * @property { AnimateOptionPlugin['getDirectionsItems'] } getDirectionsItems
- * @property { AnimateOptionPlugin['getEffectsItems'] } getEffectsItems
- */
 
 /**
  * @typedef {((editingElement: HTMLElement) => Promise<void>)[]} on_hover_animation_mode_cleaned_handlers
@@ -31,14 +25,14 @@ import { applyFunDependOnSelectorAndExclude } from "@html_builder/plugins/utils"
 
 export class AnimateOptionPlugin extends Plugin {
     static id = "animateOption";
-    static dependencies = ["history", "selection", "split"];
-    static shared = [
-        "forceAnimation",
+    static dependencies = ["dom", "history", "selection", "split", "properties"];
+    static shared = shared([
         "getDirectionsItems",
         "getEffectsItems",
         "hasAnimationEffect",
         "canHaveHoverEffect",
-    ];
+        "canHaveScrollEffect",
+    ]);
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         toolbar_items: [
@@ -53,31 +47,25 @@ export class AnimateOptionPlugin extends Plugin {
                     isActive: this.isAnimatedTextActive.bind(this),
                     animateOptionProps: { ...this.animateOptionProps, requireAnimation: true },
                 },
-                isAvailable: isHtmlContentSupported,
+                isAvailable: this.dependencies.dom.supportsHtmlContent,
                 isDisabled: this.isAnimatedTextDisabled.bind(this),
             },
         ],
-        toolbar_namespace_providers: [
-            withSequence(90, (targetedNodes, editableSelection) =>
-                closestElement(editableSelection.commonAncestorContainer, ".o_animated_text")
-                    ? "compact"
-                    : undefined
-            ),
+        properties: [
+            withSequence(20, {
+                predicate: (node) => closestElement(node, ".o_animated_text"),
+                toolbar: "compact",
+            }),
+            { predicate: ".o_animated_text", splittable: false },
         ],
         system_classes: ["o_animating"],
         builder_actions: {
             SetAnimationModeAction,
             SetAnimateIntensityAction,
-            ForceAnimationAction,
             SetAnimationEffectAction,
         },
         normalize_processors: this.normalize.bind(this),
         clean_for_save_processors: this.cleanForSave.bind(this),
-        is_node_splittable_predicates: (node) => {
-            if (node.classList?.contains("o_animated_text")) {
-                return false;
-            }
-        },
         lower_panel_entries: withSequence(10, { Component: EmphasizeAnimatedText }),
         // This is done to clean the dataset of the images saved in the db.
         on_will_save_handlers: () =>
@@ -95,8 +83,8 @@ export class AnimateOptionPlugin extends Plugin {
         ),
     };
 
-    setup() {
-        this.scrollingElement = getScrollingElement(this.document);
+    canHaveScrollEffect(el) {
+        return this.dependencies.properties.get(el, "scrollEffect", true);
     }
 
     async canHaveHoverEffect(el) {
@@ -177,53 +165,30 @@ export class AnimateOptionPlugin extends Plugin {
         );
     }
 
-    async forceAnimation(editingElement) {
-        editingElement.style.animationName = "dummy";
-        if (editingElement.classList.contains("o_animate_on_scroll")) {
-            // Trigger a DOM reflow.
-            void editingElement.offsetWidth;
-            editingElement.style.animationName = "";
-            this.window.dispatchEvent(new Event("resize"));
-        } else {
-            // Trigger a DOM reflow (Needed to prevent the animation from
-            // being launched twice when previewing the "Intensity" option).
-            await new Promise((resolve) => setTimeout(resolve));
-            editingElement.classList.add("o_animating");
-            this.scrollingElement.classList.add("o_wanim_overflow_xy_hidden");
-            editingElement.style.animationName = "";
-            editingElement.addEventListener(
-                "animationend",
-                () => {
-                    this.scrollingElement.classList.remove("o_wanim_overflow_xy_hidden");
-                    editingElement.classList.remove("o_animating");
-                },
-                { once: true }
-            );
-        }
-    }
-
     /**
      *
-     * @returns {{element: HTMLElement, onReset: Function}|{}}
+     * @returns {{elements: HTMLElement[], onReset: Function}|{}}
      */
     getAnimatedTextOrCreateDefault() {
-        const resetAnimatedText = (el) => {
+        const resetAnimatedText = (elements) => {
             const cursors = this.dependencies.selection.preserveSelection();
-            el.replaceWith(...el.childNodes);
+            for (const element of elements) {
+                unwrapContents(element);
+            }
             cursors.restore();
             this.dependencies.history.commit();
         };
 
-        const existingAnimatedTextEl = this.getAnimatedText();
-        if (existingAnimatedTextEl) {
-            return { element: existingAnimatedTextEl, onReset: resetAnimatedText };
+        const existingAnimatedTextEls = this.getAnimatedTexts();
+        if (existingAnimatedTextEls.length) {
+            return { elements: existingAnimatedTextEls, onReset: resetAnimatedText };
         }
         const savePoint = this.dependencies.history.makeSavePoint();
-        const { element: createdAnimatedTextEl, didRemoveOtherTextAnimation } =
+        const { elements: createdAnimatedTextEls, didRemoveOtherTextAnimation } =
             this.createDefaultTextAnimation();
-        if (createdAnimatedTextEl) {
+        if (createdAnimatedTextEls?.length) {
             return {
-                element: createdAnimatedTextEl,
+                elements: createdAnimatedTextEls,
                 onReset: didRemoveOtherTextAnimation ? resetAnimatedText : savePoint,
             };
         }
@@ -248,7 +213,9 @@ export class AnimateOptionPlugin extends Plugin {
         ]) {
             let needToMeetCommonAncestor =
                 node !== commonAncestor && node.parentNode !== commonAncestor;
-            let needToMeetAnimatedTextAncestor = !!closestElement(node, ".o_animated_text");
+            const animatedTextAncestor = closestElement(node, ".o_animated_text");
+            let needToMeetAnimatedTextAncestor =
+                !!animatedTextAncestor && commonAncestor.contains(animatedTextAncestor);
             let updatedCommonAncestor = needToMeetCommonAncestor ? undefined : commonAncestor;
 
             // Go up to the common ancestor of the selection, or to the
@@ -289,94 +256,136 @@ export class AnimateOptionPlugin extends Plugin {
         return commonAncestor;
     }
     /**
-     * Create a span with the default animation, on the selection
+     * Create spans with the default animation on the selected text.
      *
-     * @returns {{element: HTMLElement, didRemoveOtherTextAnimation: boolean}|{}}
+     * A span is created for each selected line within a block so it never
+     * contains block elements. Inline ancestors at the selection
+     * boundaries are split to keep each span limited to the selected content.
+     *
+     * @returns {{elements: HTMLElement[], didRemoveOtherTextAnimation: boolean}|{}}
      */
     createDefaultTextAnimation() {
-        /*
-        We need to create 1 element with the content of the selection to set the
-        text animation. This element must be the only animated text element for
-        the selected text
-
-        To be able to create 1 new element containing the selection, we need to
-        split the elements that are descendants of the common ancestor and that
-        contains one end of the selection.
-
-        To remove any other overlapping animation on text, we need to:
-        - remove the animation on the part of a splitted element that falls
-          inside the selection
-        - split ancestor animated text that fully contains the selection, to
-          remove the animation on the part containing the selection
-        - remove text animation inside of the created element
-
-        If these splits would split an unsplittable node, we abort
-        */
         const selection = this.dependencies.split.splitSelection();
-        const commonAncestor = this.splitForAnimatedText(selection);
-        if (!commonAncestor) {
+        const selectedTextNodes = this.dependencies.selection
+            .getTargetedNodes()
+            .filter((node) => node.nodeType === Node.TEXT_NODE && isVisibleTextNode(node));
+        const textNodeGroups = [];
+        for (const textNode of selectedTextNodes) {
+            const block = closestBlock(textNode);
+            if (!block) {
+                continue;
+            }
+            const lastTextNodeGroup = textNodeGroups.at(-1);
+            const startsNewGroup = !lastTextNodeGroup || lastTextNodeGroup.block !== block;
+            if (!startsNewGroup) {
+                const range = new Range();
+                range.setStartAfter(lastTextNodeGroup.textNodes.at(-1));
+                range.setEndBefore(textNode);
+            }
+            if (startsNewGroup) {
+                textNodeGroups.push({ block, textNodes: [textNode] });
+            } else {
+                lastTextNodeGroup.textNodes.push(textNode);
+            }
+        }
+        if (!textNodeGroups.length) {
             return {};
         }
-        const { startContainer, endContainer, direction } = selection;
 
-        const range = new Range();
-        range.setStartBefore(
-            findFurthest(startContainer, commonAncestor, () => true) || startContainer
-        );
-        range.setEndAfter(findFurthest(endContainer, commonAncestor, () => true) || endContainer);
-        const span = this.document.createElement("span");
-        range.surroundContents(span);
-        // Remove animated text inside the span and containing the span (the ancestors have been split so it only contains the span)
+        const animatedTextEls = [];
         let didRemoveOtherTextAnimation = false;
-        for (const node of [
-            ...span.querySelectorAll(".o_animated_text"),
-            ...ancestors(span, this.editable).filter((n) =>
-                n.classList.contains("o_animated_text")
-            ),
-        ]) {
-            node.replaceWith(...node.childNodes);
-            didRemoveOtherTextAnimation = true;
+        for (const { block, textNodes } of textNodeGroups) {
+            const startContainer = textNodes[0];
+            const endContainer = textNodes.at(-1);
+            const commonAncestor = this.splitForAnimatedText({
+                anchorNode: startContainer,
+                focusNode: endContainer,
+                commonAncestorContainer: block,
+            });
+            if (!commonAncestor) {
+                return {};
+            }
+
+            const range = new Range();
+            range.setStartBefore(
+                findFurthest(startContainer, commonAncestor, () => true) || startContainer
+            );
+            range.setEndAfter(
+                findFurthest(endContainer, commonAncestor, () => true) || endContainer
+            );
+            if (containsAnyNonPhrasingContent(range.cloneContents())) {
+                return {};
+            }
+
+            const span = this.document.createElement("span");
+            range.surroundContents(span);
+            // Remove animated text inside the span and containing the span.
+            for (const node of [
+                ...span.querySelectorAll(".o_animated_text"),
+                ...ancestors(span, this.editable).filter((n) =>
+                    n.classList.contains("o_animated_text")
+                ),
+            ]) {
+                unwrapContents(node);
+                didRemoveOtherTextAnimation = true;
+            }
+            span.classList.add("o_animated_text", "o_animate_preview");
+            span.classList.add("o_animate", "o_anim_fade_in"); // default animation
+            animatedTextEls.push(span);
         }
-        span.classList.add("o_animated_text", "o_animate_preview");
-        span.classList.add("o_animate", "o_anim_fade_in"); // default animation
+
+        const firstAnimatedTextEl = animatedTextEls[0];
+        const lastAnimatedTextEl = animatedTextEls.at(-1);
         this.dependencies.selection.setSelection(
-            direction === DIRECTIONS.RIGHT
+            selection.direction === DIRECTIONS.RIGHT
                 ? {
-                      anchorNode: span,
+                      anchorNode: firstAnimatedTextEl,
                       anchorOffset: 0,
-                      focusNode: span,
-                      focusOffset: nodeSize(span),
+                      focusNode: lastAnimatedTextEl,
+                      focusOffset: nodeSize(lastAnimatedTextEl),
                   }
                 : {
-                      anchorNode: span,
-                      anchorOffset: nodeSize(span),
-                      focusNode: span,
+                      anchorNode: lastAnimatedTextEl,
+                      anchorOffset: nodeSize(lastAnimatedTextEl),
+                      focusNode: firstAnimatedTextEl,
                       focusOffset: 0,
                   }
         );
         this.dependencies.history.commit();
 
-        return { element: span, didRemoveOtherTextAnimation };
+        return { elements: animatedTextEls, didRemoveOtherTextAnimation };
     }
     /**
-     * Returns the element that is an animated text that corresponds to the
-     * current selection (if there is any)
+     * Returns the animated text elements that correspond to the current
+     * selection.
      *
-     * @returns {HTMLElement?}
+     * @returns {HTMLElement[]}
      */
-    getAnimatedText() {
+    getAnimatedTexts() {
         const selection = this.dependencies.selection.getSelectionData().editableSelection;
+        const normalizeText = (text) => text.replace(/\s+/g, " ").trim();
+        const selectionText = normalizeText(selection.toString());
         const ancestor = closestElement(selection.commonAncestorContainer, ".o_animated_text");
         if (ancestor) {
-            const selectionText = selection.toString().replace(/\s+/g, " ").trim();
-            const ancestorText = ancestor.innerText.replace(/\s+/g, " ").trim();
+            const ancestorText = normalizeText(ancestor.innerText);
             if (selection.isCollapsed || selectionText === ancestorText) {
-                return ancestor;
+                return [ancestor];
             }
         }
+        if (selection.isCollapsed) {
+            return [];
+        }
+
+        const animatedTextEls = [...this.editable.querySelectorAll(".o_animated_text")].filter(
+            (element) => selection.intersectsNode(element)
+        );
+        const animatedText = normalizeText(
+            animatedTextEls.map((element) => element.innerText).join(" ")
+        );
+        return animatedTextEls.length && selectionText === animatedText ? animatedTextEls : [];
     }
     isAnimatedTextActive() {
-        return !!this.getAnimatedText();
+        return !!this.getAnimatedTexts().length;
     }
     isAnimatedTextDisabled() {
         return 2 <= this.dependencies.selection.getTargetedNodes().size;
@@ -440,16 +449,13 @@ export class SetAnimationModeAction extends BuilderAction {
     static dependencies = ["animateOption"];
     setup() {
         this.animationWithFadein = ["onAppearance", "onScroll"];
-        this.scrollingElement = getScrollingElement(this.document);
     }
     // todo: to remove after having the commit of louis
     isApplied() {
         return true;
     }
     async clean({ editingElement, value: effectName, nextAction }) {
-        this.scrollingElement.classList.remove("o_wanim_overflow_xy_hidden");
         editingElement.classList.remove(
-            "o_animating",
             "o_animate_both_scroll",
             "o_visible",
             "o_animated",
@@ -473,6 +479,7 @@ export class SetAnimationModeAction extends BuilderAction {
 
         const isNextAnimationFadein = this.animationWithFadein.includes(nextAction.value);
         if (!isNextAnimationFadein) {
+            editingElement.classList.remove("o_animate", "o_animate_on_scroll");
             this._removeEffectAndDirectionClasses(editingElement.classList);
             editingElement.style.setProperty("--wanim-intensity", "");
             editingElement.style.animationDuration = "";
@@ -480,7 +487,7 @@ export class SetAnimationModeAction extends BuilderAction {
         }
     }
 
-    async apply({ editingElement, value: effectName, params: { forceAnimation } }) {
+    async apply({ editingElement, value: effectName }) {
         const { hasAnimationEffect, getEffectsItems } = this.dependencies.animateOption;
         // Remove appearance-only effects when switching to "On Scroll" so the
         // default "Fade" effect can be applied.
@@ -501,9 +508,6 @@ export class SetAnimationModeAction extends BuilderAction {
             // included in translation. This implementation is a hack and could
             // be improved.
             await this.triggerAsync("on_hover_animation_mode_applied_handlers", editingElement);
-        }
-        if (forceAnimation) {
-            this.dependencies.animateOption.forceAnimation(editingElement);
         }
     }
     /**
@@ -542,7 +546,6 @@ export class SetAnimationModeAction extends BuilderAction {
 }
 export class SetAnimateIntensityAction extends BuilderAction {
     static id = "setAnimateIntensity";
-    static dependencies = ["animateOption"];
     getValue({ editingElement }) {
         const intensity = parseInt(
             this.window.getComputedStyle(editingElement).getPropertyValue("--wanim-intensity")
@@ -551,18 +554,6 @@ export class SetAnimateIntensityAction extends BuilderAction {
     }
     apply({ editingElement, value }) {
         editingElement.style.setProperty("--wanim-intensity", `${value}`);
-        this.dependencies.animateOption.forceAnimation(editingElement);
-    }
-}
-export class ForceAnimationAction extends BuilderAction {
-    static id = "forceAnimation";
-    static dependencies = ["animateOption"];
-    // todo: to remove after having the commit of louis
-    isActive() {
-        return true;
-    }
-    apply({ editingElement }) {
-        this.dependencies.animateOption.forceAnimation(editingElement);
     }
 }
 export class SetAnimationEffectAction extends BuilderAction {
@@ -591,7 +582,6 @@ export class SetAnimationEffectAction extends BuilderAction {
             editingElement.classList.add(directionClassName);
         }
         editingElement.classList.add(effectClassName);
-        this.dependencies.animateOption.forceAnimation(editingElement);
     }
 }
 

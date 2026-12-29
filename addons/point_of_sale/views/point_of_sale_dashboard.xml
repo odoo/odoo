@@ -51,11 +51,21 @@
 
     <!-- Dashboard -->
 
+    <record id="pos_config_view_help" model="ir.ui.view">
+        <field name="name">pos.config.help</field>
+        <field name="model">pos.config</field>
+        <field name="arch" type="xml">
+            <help class="o_pos_onboarding_scenarios_help">
+                <widget name="pos_onboarding_scenarios"/>
+            </help>
+        </field>
+    </record>
+
     <record id="view_pos_config_kanban" model="ir.ui.view">
         <field name="name">pos.config.kanban.view</field>
         <field name="model">pos.config</field>
         <field name="arch" type="xml">
-            <kanban create="false" can_open="0" class="o_pos_kanban" js_class="pos_config_kanban_view">
+            <kanban create="false" can_open="0" class="o_pos_kanban" help_id="%(point_of_sale.pos_config_view_help)d">
                 <field name="cash_control"/>
                 <field name="current_session_id"/>
                 <field name="current_session_state"/>
@@ -99,12 +109,12 @@
                     </t>
                     <t t-name="card" class="d-flex flex-column">
                         <div name="card_title" class="mb-1 ms-2">
-                            <div class="d-flex align-items-center gap-2 position-relative">
-                                <field name="name" class="fw-bold fs-4"/>
-                                <div t-if="record.pos_session_state.raw_value == 'opening_control'" class="badge rounded text-bg-info position-absolute start-50 translate-middle-x">Opening Control</div>
-                                <div t-if="!record.current_session_id.raw_value &amp;&amp; record.pos_session_username.value" class="badge rounded text-bg-info position-absolute start-50 translate-middle-x">Opened by <field name="pos_session_username"/></div>
-                                <div t-if="record.pos_session_state.raw_value == 'closing_control'" class="badge rounded text-bg-info position-absolute start-50 translate-middle-x">Closing Control</div>
-                                <div t-if="record.pos_session_state.raw_value == 'opened' and record.pos_session_duration.raw_value > 1" t-attf-class="badge rounded bg-#{record.pos_session_duration.raw_value > 3 and 'danger' or 'warning'} position-absolute start-50 translate-middle-x"
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="name" class="fw-bold fs-4 text-truncate"/>
+                                <div t-if="record.pos_session_state.raw_value == 'opening_control'" class="badge rounded text-bg-info flex-shrink-0 m-auto">Opening Control</div>
+                                <div t-if="!record.current_session_id.raw_value &amp;&amp; record.pos_session_username.value" class="badge rounded text-bg-info text-truncate">Opened by <field name="pos_session_username"/></div>
+                                <div t-if="record.pos_session_state.raw_value == 'closing_control'" class="badge rounded text-bg-info flex-shrink-0 m-auto">Closing Control</div>
+                                <div t-if="record.pos_session_state.raw_value == 'opened' and record.pos_session_duration.raw_value > 1" t-attf-class="badge rounded bg-#{record.pos_session_duration.raw_value > 3 and 'danger' or 'warning'} flex-shrink-0 m-auto"
                                         title="The session has been opened for an unusually long period. Please consider closing.">
                                         To Close
                                 </div>

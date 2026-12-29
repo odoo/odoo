@@ -1,0 +1,482 @@
+:root,
+:host {
+    --o-mail-Avatar-size: 32px;
+    --o-mail-Avatar-sizeSmall: 24px;
+    --o-mail-CallMenu-bgColor: #1F2937FF;
+    --o-mail-ChatBubble-sizeBig: 50px;
+    --o-mail-ChatWindow-width: 380px; /* same value as WINDOW */
+    --o-mail-Chatter-minWidth: 530px;
+    --o-mail-Composer-chatWindowVPadding: 7px;
+    --o-mail-FontSize-xs: 0.65rem;
+    --o-mail-Meeting-bgColor: #131313;
+    /* The views' color, also in discuss and the chat windows, which darken it */
+    --o-mail-Message-bubbleMixColor: var(--o-view-background-color);
+    --o-mail-Message-sidebarWidth: 48px;
+    --o-mail-Message-sidebarSmallWidth: 36px;
+    --o-mail-NavigableList-zIndex: 21;
+}
+
+.o-mail-emoji {
+    font-size: 121%;
+    line-height: var(--o-bs-display-line-height);
+}
+
+.o-bg-black {
+    background-color: rgba(0, 0, 0, var(--bg-opacity, 1));
+}
+
+.o-bg-body {
+    background-color: var(--body-bg) !important;
+}
+
+.o-discuss-badge {
+    --o-discuss-badge-bg: var(--o-success); /* sync with --o-navbar-badge-bg */
+    color: white !important;
+    background-color: var(--o-discuss-badge-bg) !important;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 4px;
+    min-width: calc(1lh + 2 * 3px); /* as wide as high: round with one digit */
+
+    &.o-muted {
+        --o-discuss-badge-bg: var(--mail-discuss-badge-mutedBg, color-mix(in srgb, var(--gray-500), var(--gray-600)));
+    }
+}
+
+.o-discuss-warningBadge {
+    background-color: var(--warning) !important;
+}
+
+/* Tint of the messages and thread previews with a bubble color */
+.o-mail-Message-bubble.o-blue,
+.o-mail-Message-bubbleTail.o-blue,
+.o-mail-ThreadPreview-popover:has(.o-mail-ThreadPreview.o-blue) {
+    --o-bubble-bg: color-mix(in srgb, var(--o-colors-bg-subtle-4) 50%, var(--o-mail-Message-bubbleMixColor));
+    --o-bubble-border-color: var(--o-colors-bg-subtle-4);
+    --o-bubble-color-base: var(--o-colors-border-4);
+}
+.o-mail-Message-bubble.o-green,
+.o-mail-Message-bubbleTail.o-green,
+.o-mail-ThreadPreview-popover:has(.o-mail-ThreadPreview.o-green) {
+    --o-bubble-bg: color-mix(in srgb, var(--o-colors-bg-subtle-10) 50%, var(--o-mail-Message-bubbleMixColor));
+    --o-bubble-border-color: var(--o-colors-bg-subtle-10);
+    --o-bubble-color-base: var(--o-colors-border-10);
+}
+.o-mail-Message-bubble.o-orange,
+.o-mail-Message-bubbleTail.o-orange,
+.o-mail-ThreadPreview-popover:has(.o-mail-ThreadPreview.o-orange) {
+    --o-bubble-bg: var(--o-colors-bg-subtle-2);
+    --o-bubble-border-color: var(--o-colors-bg-subtle-2);
+    --o-bubble-color-base: var(--o-colors-border-2);
+}
+
+.o-discuss-dropdownMenu {
+    --Dropdown_menu-margin-y: 0;
+
+    padding: var(--o-bs-dropdown-padding-y) var(--o-bs-dropdown-padding-x);
+
+    .popover-arrow {
+        --position-max: calc(100% - var(--o-bs-spacer-4));
+    }
+
+    .dropdown-item {
+        --dropdown-item-padding-y: var(--o-bs-dropdown-item-padding-y);
+        --dropdown-item-padding-x: var(--o-bs-dropdown-item-padding-x);
+        --dropdown-item-border-radius: calc((var(--o-bs-dropdown-border-radius) - var(--o-bs-dropdown-padding-x)));
+        --gradient: 0;
+
+        font-size: var(--o-bs-dropdown-font-size);
+
+        &:hover {
+            background-color: var(--o-bs-dropdown-link-hover-bg);
+        }
+    }
+}
+
+.o-discuss-ellipsisButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    padding: 0;
+    border-radius: 50%;
+    --btn-border-color: color-mix(in srgb, var(--dark) calc(var(--o-discuss-ellipsisButton-mutedBorderOpacity, .5) * 100%), transparent);
+    --btn-hover-border-color: var(--dark);
+    --btn-active-border-color: var(--o-action);
+    --btn-hover-color: var(--o-bs-light-contrast);
+    --btn-active-color: var(--o-bs-light-contrast);
+
+    &::before {
+        content: "more_horiz" / ""; /* empty alt text: keeps the ligature out of the accessible name */
+        font-size: var(--oi-size-lg); /* .oi-lg */
+        width: calc(var(--oi-fw-ratio) * 1em); /* .oi-fw */
+        text-align: center;
+    }
+}
+
+.o-discuss-mobileContextMenu {
+    top: auto !important;
+}
+
+.o-discuss-separator {
+    opacity: calc(var(--o-bs-hr-opacity) / 2);
+}
+
+.o-discuss-text-body {
+    color: var(--gray-700) !important;
+}
+
+.o-discuss-badge {
+    display: flex;
+    transform: translate(0, 0) !important; /* cancel systray style on badge */
+    font-size: calc(.78572 * var(--o-bs-font-size-base)) !important; /* roughly 11px, small but readable */
+    user-select: none;
+}
+
+.o-dvh-100 {
+    height: 100dvh;
+}
+
+.o-inset-0 {
+    inset: 0;
+}
+
+.o-min-dvh-100 {
+    min-height: 100dvh;
+}
+
+.o-min-height-0 {
+    min-height: 0;
+}
+
+.o-opacity-35 {
+    opacity: 35%;
+}
+
+.o-hover-text-underline:hover {
+    text-decoration: underline;
+}
+
+.o-gap-0_5 {
+    gap: calc(var(--o-bs-spacer-1) / 2) !important;
+}
+
+.o-gap-1_5 {
+    gap: calc((var(--o-bs-spacer-1) + var(--o-bs-spacer-2)) / 2) !important;
+}
+
+.o-gap-2_5 {
+    gap: calc((var(--o-bs-spacer-2) + var(--o-bs-spacer-3)) / 2) !important;
+}
+
+.o-m-2_5 {
+    margin: calc((var(--o-bs-spacer-2) + var(--o-bs-spacer-3)) / 2) !important;
+}
+
+.o-mx-0_5 {
+    margin-inline: calc(var(--o-bs-spacer-1) / 2) !important;
+}
+
+.o-mx-1_5 {
+    margin-inline: calc((var(--o-bs-spacer-1) + var(--o-bs-spacer-2)) / 2) !important;
+}
+
+.o-mx-2_5 {
+    margin-inline: calc((var(--o-bs-spacer-2) + var(--o-bs-spacer-3)) / 2) !important;
+}
+
+.o-my-0_5 {
+    margin-block: calc(var(--o-bs-spacer-1) / 2) !important;
+}
+
+.o-mt-0_5 {
+    margin-top: calc(var(--o-bs-spacer-1) / 2) !important;
+}
+
+.o-me-0_5 {
+    margin-right: calc(var(--o-bs-spacer-1) / 2) !important;
+}
+
+.o-me-1_5 {
+    margin-right: calc((var(--o-bs-spacer-1) + var(--o-bs-spacer-2)) / 2) !important;
+}
+
+.o-me-2_5 {
+    margin-right: calc((var(--o-bs-spacer-2) + var(--o-bs-spacer-3)) / 2) !important;
+}
+
+.o-me-3_5 {
+    margin-right: calc((var(--o-bs-spacer-3) + var(--o-bs-spacer-4)) / 2) !important;
+}
+
+.o-mb-0_5 {
+    margin-bottom: calc(var(--o-bs-spacer-1) / 2) !important;
+}
+
+.o-ms-0_5 {
+    margin-left: calc(var(--o-bs-spacer-1) / 2) !important;
+}
+
+.o-ms-1_5 {
+    margin-left: calc((var(--o-bs-spacer-1) + var(--o-bs-spacer-2)) / 2) !important;
+}
+
+.o-ms-4_5 {
+    margin-left: calc((var(--o-bs-spacer-4) + var(--o-bs-spacer-5)) / 2) !important;
+}
+
+.o-p-0_5 {
+    padding: calc(var(--o-bs-spacer-1) / 2) !important;
+}
+
+.o-p-1_5 {
+    padding: calc((var(--o-bs-spacer-1) + var(--o-bs-spacer-2)) / 2) !important;
+}
+
+.o-p-2_5 {
+    padding: calc((var(--o-bs-spacer-2) + var(--o-bs-spacer-3)) / 2) !important;
+}
+
+.o-px-0_5 {
+    padding-inline: calc(var(--o-bs-spacer-1) / 2) !important;
+}
+
+.o-px-1_5 {
+    padding-inline: calc((var(--o-bs-spacer-1) + var(--o-bs-spacer-2)) / 2) !important;
+}
+
+.o-px-2_5 {
+    padding-inline: calc((var(--o-bs-spacer-2) + var(--o-bs-spacer-3)) / 2) !important;
+}
+
+.o-px-3_5 {
+    padding-inline: calc((var(--o-bs-spacer-3) + var(--o-bs-spacer-4)) / 2) !important;
+}
+
+.o-py-0_5 {
+    padding-block: calc(var(--o-bs-spacer-1) / 2) !important;
+}
+
+.o-py-1_5 {
+    padding-block: calc((var(--o-bs-spacer-1) + var(--o-bs-spacer-2)) / 2) !important;
+}
+
+.o-py-2_5 {
+    padding-block: calc((var(--o-bs-spacer-2) + var(--o-bs-spacer-3)) / 2) !important;
+}
+
+.o-pt-0_5 {
+    padding-top: calc(var(--o-bs-spacer-1) / 2) !important;
+}
+
+.o-pt-2_5 {
+    padding-top: calc((var(--o-bs-spacer-2) + var(--o-bs-spacer-3)) / 2) !important;
+}
+
+.o-pe-0_5 {
+    padding-right: calc(var(--o-bs-spacer-1) / 2) !important;
+}
+
+.o-pe-1_5 {
+    padding-right: calc((var(--o-bs-spacer-1) + var(--o-bs-spacer-2)) / 2) !important;
+}
+
+.o-pe-2_5 {
+    padding-right: calc((var(--o-bs-spacer-2) + var(--o-bs-spacer-3)) / 2) !important;
+}
+
+.o-pb-2_5 {
+    padding-bottom: calc((var(--o-bs-spacer-2) + var(--o-bs-spacer-3)) / 2) !important;
+}
+
+.o-pb-3_5 {
+    padding-bottom: calc((var(--o-bs-spacer-3) + var(--o-bs-spacer-4)) / 2) !important;
+}
+
+.o-ps-0_5 {
+    padding-left: calc(var(--o-bs-spacer-1) / 2) !important;
+}
+
+.o-ps-1_5 {
+    padding-left: calc((var(--o-bs-spacer-1) + var(--o-bs-spacer-2)) / 2) !important;
+}
+
+.o-ps-2_5 {
+    padding-left: calc((var(--o-bs-spacer-2) + var(--o-bs-spacer-3)) / 2) !important;
+}
+
+.o-ps-3_5 {
+    padding-left: calc((var(--o-bs-spacer-3) + var(--o-bs-spacer-4)) / 2) !important;
+}
+
+.o-ps-4_5 {
+    padding-left: calc((var(--o-bs-spacer-4) + var(--o-bs-spacer-5)) / 2) !important;
+}
+
+.o-rounded-bubble,
+.o-rounded-top-bubble,
+.o-rounded-end-bubble,
+.o-rounded-bottom-bubble,
+.o-rounded-start-bubble {
+    --o-mail-rounded-bubble: calc((var(--o-bs-border-radius) + var(--o-bs-border-radius-lg)) * 7 / 8);
+}
+
+.o-rounded-bubble {
+    border-radius: var(--o-mail-rounded-bubble) !important;
+}
+
+.o-rounded-top-bubble {
+    border-top-left-radius: var(--o-mail-rounded-bubble) !important;
+    border-top-right-radius: var(--o-mail-rounded-bubble) !important;
+}
+
+.o-rounded-end-bubble {
+    border-top-right-radius: var(--o-mail-rounded-bubble) !important;
+    border-bottom-right-radius: var(--o-mail-rounded-bubble) !important;
+}
+
+.o-rounded-bottom-bubble {
+    border-bottom-right-radius: var(--o-mail-rounded-bubble) !important;
+    border-bottom-left-radius: var(--o-mail-rounded-bubble) !important;
+}
+
+.o-rounded-start-bubble {
+    border-bottom-left-radius: var(--o-mail-rounded-bubble) !important;
+    border-top-left-radius: var(--o-mail-rounded-bubble) !important;
+}
+
+.o-fs-small {
+    font-size: var(--o-font-size-base-small) !important;
+}
+
+.o-scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--gray-400) transparent;
+}
+
+.o-text-white {
+    color: #FFF !important;
+}
+
+.o-text-wrap-balance {
+    text-wrap: balance;
+}
+
+.o-xsmaller {
+    font-size: var(--o-mail-FontSize-xs);
+}
+
+.o-xxsmaller {
+    font-size: 0.5rem;
+}
+
+.o-yellow {
+    color: var(--yellow);
+}
+
+.o-mail-callBordered {
+    border: 1px solid color-mix(in srgb, var(--o-action) calc(var(--o-mail-callBordered-opacity, .35) * 100%), transparent) !important;
+    background-color: color-mix(in srgb, color-mix(in srgb, var(--white) 15%, var(--gray-100)) 97.5%, var(--o-action)) !important;
+}
+
+a.o_mail_redirect, a.o_channel_redirect, a.o-discuss-mention, a.o_message_redirect_transformed, a.o_record_redirect_transformed, .o-discuss-readonly-mention {
+    user-select: none;
+    border-radius: var(--o-bs-btn-border-radius-lg);
+    padding: 0rem 0.25rem;
+    margin: 0rem;
+    outline: 1px solid;
+    outline-offset: -1px;
+    font-weight: var(--o-bs-font-weight-bold);
+    display: inline-block;
+    color: var(--o-mail-mention-text-color, var(--o-bs-primary-text-emphasis)) !important;
+    background-color: color-mix(in srgb, var(--o-mail-mention-color, var(--o-text-color-primary)) 15%, transparent);
+    outline-color: color-mix(in srgb, var(--o-mail-mention-color, var(--o-text-color-primary)) 25%, transparent);
+}
+
+a.o_mail_redirect:hover, a.o_channel_redirect:hover, a.o_message_redirect_transformed:hover, a.o_record_redirect_transformed:hover,
+a.o_mail_redirect:active, a.o_channel_redirect:active, a.o-discuss-mention:active, a.o_message_redirect_transformed:active, a.o_record_redirect_transformed:active, .o-discuss-readonly-mention:active {
+    background-color: color-mix(in srgb, var(--o-mail-mention-color, var(--o-text-color-primary)) 25%, transparent);
+}
+
+a.o-discuss-mention, .o-discuss-readonly-mention {
+    cursor: default !important;
+}
+
+.o_mail_redirect.o-mail-partnerMention, .o-discuss-readonly-mention.o-mail-partnerMention {
+    --o-mail-partnerMention-padding-x: .5rem;
+    border-radius: var(--border-radius-pill);
+    padding-inline: var(--o-mail-partnerMention-padding-x);
+}
+
+/* Partner mentions with a notification: neutral until it is sent, then green once delivered or red when it failed. */
+.o-mail-partnerMention-pending {
+    --o-mail-mention-color: var(--gray-600);
+    --o-mail-mention-text-color: var(--gray-900);
+}
+
+.o-mail-partnerMention-sent {
+    --o-mail-mention-color: var(--o-text-color-success);
+    --o-mail-mention-text-color: var(--success-text-emphasis);
+}
+
+.o-mail-partnerMention-failed {
+    --o-mail-mention-color: var(--o-text-color-danger);
+    --o-mail-mention-text-color: var(--danger-text-emphasis);
+}
+
+/* inline and still rendered, so that it stays in the text of the mention */
+.o-mail-partnerMention-at {
+    font-size: 0;
+}
+
+.o-mail-partnerMention-avatar {
+    width: 1.25em;
+    height: 1.25em;
+    --o-mail-partnerMention-avatar-gap: calc((1lh - 1.25em) / 2);
+    /* centered in the line: "middle" puts it on the x-height, against the bottom of the mention */
+    margin-block: var(--o-mail-partnerMention-avatar-gap);
+    /* same gap at the start, so that it follows the rounded end of the mention */
+    margin-inline-start: calc(var(--o-mail-partnerMention-avatar-gap) - var(--o-mail-partnerMention-padding-x));
+    vertical-align: top;
+}
+
+.o-discuss-inCallIcon {
+    --o-mail-callBordered-opacity: .35; /* not inherited from a bordered parent */
+    color: var(--o-action);
+    aspect-ratio: 1;
+
+    &.o-muted {
+        border-color: var(--gray-400) !important;
+        color: var(--gray-700);
+    }
+}
+
+.o-mail-DiscussSystray {
+    --border-color: var(--o-gray-300) !important; /* cancel custom border color of dropdown */
+}
+
+.o-mail-systrayFullscreenDropdownMenu {
+    top: var(--o-navbar-height) !important;
+    height: calc(100% - var(--o-navbar-height)); /* no bottom-0 otherwise performance issue */
+    border-radius: 0 !important;
+}
+
+.o-disable-safari-native-long-press {
+    /* Prevent user selection so that this isn't accidentally triggered with long-press. */
+    -webkit-touch-callout: none; /* disable iOS Safari native selection UI */
+    -webkit-user-select: none; /* disable iOS Safari native selection UI */
+    user-select: none;
+}
+
+/* .o-opacity-hoberable class disable the opacity effect (see opacity-100-hover) on
+   device that dont support the hover effect (mainly touch device). */
+@media (hover: none) {
+    .o-opacity-hoverable {
+        opacity: 100 !important;
+    }
+}
+
+.o-mail-favorite {
+    color: var(--o-main-favorite-color);
+    filter: drop-shadow(1px 1px 0px #000000b0);
+}

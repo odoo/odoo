@@ -75,6 +75,7 @@ class TestPartner(MailCommon):
         return partner
 
     def test_address_tracking(self):
+        self.env = self.env(context={**self.env.context, 'lang': 'en_US'})
         self.env.company.name = 'YourCompany'
         company_partner = self.env.company.partner_id
         # use some wacky formatting to check inlining
@@ -158,6 +159,20 @@ class TestPartner(MailCommon):
             [bool(p["main_user_id"]) for p in partners_format],
             [True, True, True, True, False],
             "should return partners without users last",
+        )
+
+    @users('admin')
+    def test_display_name_show_email(self):
+        partner = self.env['res.partner'].create({'email': '"Pierre" <pierre@odoo.test>', 'name': 'Pierre'})
+        self.assertEqual(
+            partner.with_context(show_email=True).display_name,
+            'Pierre <pierre@odoo.test>',
+            'should show the normalized email instead of the full email value',
+        )
+        self.assertEqual(
+            partner.with_context(formatted_display_name=True, show_email=True).display_name,
+            'Pierre \t --pierre@odoo.test--',
+            'should show the normalized email instead of the full email value',
         )
 
     @users('admin')
@@ -499,7 +514,7 @@ class TestPartner(MailCommon):
     def test_log_portal_group(self):
         Users = self.env['res.users']
         subtype_note = self.env.ref('mail.mt_note')
-        group_portal, group_user = self.env.ref('base.group_portal'), self.env.ref('base.group_user_regular')
+        group_portal, group_user = self.env.ref('base.group_portal'), self.env.ref('base.group_user')
 
         # check at update
         new_user = Users.create({

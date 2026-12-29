@@ -1,5 +1,6 @@
 import { Store } from "@mail/../tests/mock_server/store";
 import { fields, getKwArgs, makeKwArgs, webModels } from "@web/../tests/web_test_helpers";
+import { isEmail } from "@web/core/utils/strings";
 
 /** @typedef {import("@web/../tests/web_test_helpers").ModelRecord} ModelRecord */
 
@@ -14,6 +15,7 @@ export class ResPartner extends webModels.ResPartner {
         string: "Main attachment",
     });
     is_in_call = fields.Boolean({ compute: "_compute_is_in_call" });
+    email_normalized = fields.Char({ compute: "_compute_email_normalized" });
     tz = fields.Char();
 
     _views = {
@@ -42,6 +44,15 @@ export class ResPartner extends webModels.ResPartner {
                     ["rtc_session_ids", "!=", false],
                     ["partner_id", "=", partner.id],
                 ]).length > 0;
+        }
+    }
+
+    _compute_email_normalized() {
+        for (const partner of this) {
+            // Mirror tools.email_normalize: keep only the address part, lowercased.
+            const match = (partner.email || "").match(/<([^<>]+)>\s*$/);
+            const address = (match ? match[1] : partner.email || "").trim();
+            partner.email_normalized = address.includes("@") ? address.toLowerCase() : false;
         }
     }
 
@@ -117,7 +128,7 @@ export class ResPartner extends webModels.ResPartner {
             [["name", "ilike", search || ""]],
             makeKwArgs({ limit: limit || 8 })
         );
-        store.add(ResRole.browse(roleIds), ["name", "user_ids_count"]);
+        store.add(ResRole.browse(roleIds), ["active", "name", "user_ids_count"]);
 
         return store.as_dict();
     }
@@ -190,7 +201,7 @@ export class ResPartner extends webModels.ResPartner {
             [["name", "ilike", searchLower || ""]],
             makeKwArgs({ limit: limit || 8 })
         );
-        store.add(ResRole.browse(roleIds), ["name", "user_ids_count"]);
+        store.add(ResRole.browse(roleIds), ["active", "name", "user_ids_count"]);
         return store.as_dict();
     }
 
@@ -218,14 +229,22 @@ export class ResPartner extends webModels.ResPartner {
         const ResUsers = this.env["res.users"];
 
         const channel = this.env["discuss.channel"].browse(channel_id)[0];
+        const memberPartnerIds = DiscussChannelMember.search([
+            ["channel_id", "in", [channel.id, channel.parent_channel_id]],
+        ]).map((memberId) => DiscussChannelMember.browse(memberId)[0].partner_id);
         let partnerIds = [];
         if (!domain?.length && channel) {
-            partnerIds = DiscussChannelMember.search([
-                ["channel_id", "in", [channel.id, channel.parent_channel_id]],
-            ]).map((memberId) => DiscussChannelMember.browse(memberId)[0].partner_id);
+            partnerIds = memberPartnerIds;
         } else {
             partnerIds = ResUsers.search(domain).map(
                 (userId) => ResUsers.browse(userId)[0].partner_id
+            );
+            partnerIds.push(
+                ...this.search([
+                    ["id", "in", memberPartnerIds],
+                    ["user_ids", "=", false],
+                    ...domain,
+                ])
             );
         }
         if (extraDomain?.length) {
@@ -257,7 +276,8 @@ export class ResPartner extends webModels.ResPartner {
         this._compute_main_user_id(); // compute not automatically triggering when necessary
         res.one("main_user_id", "_store_avatar_card_fields", { sudo: true });
         if (res.is_for_internal_users()) {
-            res.extend(["email", "phone", "tz"]);
+            res.extend(["email_normalized", "phone", "tz"]);
+            res.attr("email", undefined, { predicate: (p) => !p.email_normalized });
         }
     }
 
@@ -271,7 +291,8 @@ export class ResPartner extends webModels.ResPartner {
         res.from_method("_store_im_status_fields", { internal: true });
         this._compute_main_user_id(); // compute not automatically triggering when necessary
         res.one("main_user_id", "_store_main_user_fields", { sudo: true });
-        res.extend(["email", "tz"], { internal: true });
+        res.extend(["email_normalized", "tz"], { internal: true });
+        res.attr("email", undefined, { predicate: (p) => !p.email_normalized, internal: true });
     }
 
     /**
@@ -288,7 +309,17 @@ export class ResPartner extends webModels.ResPartner {
             kwargs.channel_id,
             kwargs.limit
         );
-        return { store_data: store.as_dict(), ...channel_invites };
+        let selectable_email = null;
+        if (!channel_invites.partner_ids.length && isEmail(kwargs.search_term)) {
+            const [channel] = this.env["discuss.channel"].browse(kwargs.channel_id);
+            if (
+                ["chat", "group"].includes(channel?.channel_type) ||
+                (channel?.channel_type === "channel" && !channel.group_public_id)
+            ) {
+                selectable_email = kwargs.search_term;
+            }
+        }
+        return { store_data: store.as_dict(), ...channel_invites, selectable_email };
     }
 
     /**
@@ -372,7 +403,7 @@ export class ResPartner extends webModels.ResPartner {
         const [partner] = this.browse(id);
         return MailNotification._filter([
             ["res_partner_id", "=", partner.id],
-            ["is_read", "=", false],
+            ["read_date", "=", false],
         ]).length;
     }
 

@@ -31,10 +31,6 @@ export class PaymentScreenStatus extends Component {
         return this.pos.formatCurrency(this.currentTip.amount);
     }
 
-    get changeText() {
-        return this.pos.formatCurrency(this.props.order.getChange());
-    }
-
     get isComplete() {
         return this.order.hasRemainingDue && this.order.orderHasZeroRemaining;
     }
@@ -52,6 +48,6 @@ export class PaymentScreenStatus extends Component {
     }
 
     get amountText() {
-        return this.pos.formatCurrency(this.order.remainingDueAmount);
+        return this.pos.formatCurrency(this.order.remainingDueAmount, this.order.orderCurrency.id);
     }
 }

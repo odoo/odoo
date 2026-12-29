@@ -170,15 +170,17 @@ class TestBatchPicking(TransactionCase):
         self.assertEqual(wave.user_id, self.user_demo)
 
     def test_creation_from_pickings(self):
-        """ Select all the picking_ids and create a wave from them """
-        action = self.env['ir.actions.actions']._for_xml_id('stock.stock_add_to_wave_action_stock_picking')
+        """ Select all the picking_ids and create a batch from them """
+        action = self.env['ir.actions.actions']._for_xml_id('stock.stock_picking_to_batch_action_stock_picking')
         action['context'] = {'active_model': 'stock.picking', 'active_ids': self.all_pickings.ids}
-        self.assertEqual(action.get('res_model'), 'stock.add.to.wave')
+        self.assertEqual(action.get('res_model'), 'stock.picking.to.batch')
         wizard_form = Form.from_action(self.env, action)
         wizard_form.mode = 'new'
         wizard = wizard_form.save()
         res = wizard.attach_pickings()
-        self.assertEqual(set(res['context']['picking_to_wave']), set(self.all_pickings.ids))
+        batch_id = int(res['params']['links'][0]['url'].split('/')[-1])
+        batch = self.env['stock.picking.batch'].browse(batch_id)
+        self.assertEqual(set(batch.picking_ids.ids), set(self.all_pickings.ids))
 
     def test_add_to_existing_wave_from_lines(self):
         res_dict = self.picking_client_1.move_line_ids.action_open_add_to_wave()
@@ -215,16 +217,16 @@ class TestBatchPicking(TransactionCase):
             ('is_wave', '=', True)
         ])
 
-        action = self.env['ir.actions.actions']._for_xml_id('stock.stock_add_to_wave_action_stock_picking')
+        action = self.env['ir.actions.actions']._for_xml_id('stock.stock_picking_to_batch_action_stock_picking')
         action['context'] = {'active_model': 'stock.picking', 'active_ids': self.all_pickings.ids}
-        self.assertEqual(action.get('res_model'), 'stock.add.to.wave')
+        self.assertEqual(action.get('res_model'), 'stock.picking.to.batch')
         wizard_form = Form.from_action(self.env, action)
         wizard_form.mode = 'existing'
-        wizard_form.wave_id = wave
+        wizard_form.batch_id = wave
         wizard = wizard_form.save()
         res = wizard.attach_pickings()
-        self.assertEqual(set(res['context']['picking_to_wave']), set(self.all_pickings.ids))
-        self.assertEqual(res['context']['active_wave_id'], wave.id)
+        self.assertEqual('The following batch transfer has been updated', res['params']['title'])
+        self.assertEqual(set(wave.picking_ids.ids), set(self.all_pickings.ids))
 
     def test_wave_split_picking(self):
         lines = self.picking_client_1.move_ids.filtered(lambda m: m.product_id == self.productB).move_line_ids
@@ -380,7 +382,7 @@ class TestBatchPicking(TransactionCase):
 
         with self.assertRaises(UserError):
             self.picking_client_1.company_id = self.env.company
-            self.picking_client_2.company_id = self.env['res.company'].create({'name': 'Company 2'})
+            self.picking_client_2.company_id = self.add_company('base.test_company', {'name': 'Company 2'})
             lines = (self.picking_client_1 | self.picking_client_2).move_line_ids
             res_dict = lines.action_open_add_to_wave()
             res_dict['context'] = {'active_model': 'stock.move.line', 'active_ids': lines.ids}
@@ -497,8 +499,7 @@ class TestBatchPicking(TransactionCase):
             that the picking stays unchanged (except for the 'picked' state of the move)
             and is removed from the transfer
         """
-        self.productA.tracking = 'none'
-        self.productB.tracking = 'none'
+        (self.productA | self.productB).tracking = False
         (picking_1, picking_2) = self.env['stock.picking'].create([
             {
             'picking_type_id': self.picking_type_in,
@@ -593,7 +594,7 @@ class TestBatchPicking(TransactionCase):
             Check that we can validate a wave transfer containing a picking without quantity.
             In that case, the picking remains unchanged and is removed from the wave
         """
-        (self.productA | self.productB).tracking = 'none'
+        (self.productA | self.productB).tracking = False
         self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 10.0)
         self.env['stock.quant']._update_available_quantity(self.productB, self.stock_location, 10.0)
         picking_1, picking_2 = self.env['stock.picking'].create([

@@ -2,7 +2,7 @@
 
 from unittest.mock import patch
 
-from odoo.fields import Command
+from odoo.fields import Command, Datetime
 from odoo.tests.common import JsonRpcException, tagged
 from odoo.tools import mute_logger
 
@@ -70,20 +70,60 @@ class WebsiteSaleCartPayment(PaymentHttpCommon, WebsiteSaleCommon):
         with self.assertRaises(JsonRpcException, msg="odoo.exceptions.ValidationError"):
             self.make_jsonrpc_request(url, route_kwargs)
 
+    def test_pay_cart_with_service_product_and_commitment_date(self):
+        """Test paying for a cart containing a service product with a commitment date."""
+        self.cart.partner_id.write(self.dummy_partner_address_values.copy())
+        self.cart.write({
+            "order_line": [Command.clear(), Command.create({"product_id": self.service_product.id})],
+            "commitment_date": Datetime.now(),
+        })
+        self.assertFalse(self.cart.carrier_id)
+
+        response = self.make_jsonrpc_request(
+            f"/shop/payment/transaction/{self.cart.id}",
+            {
+                "access_token": self.cart._portal_ensure_token(),
+                "provider_id": self.provider.id,
+                "payment_method_id": self.payment_method_id,
+                "token_id": None,
+                "flow": "direct",
+                "tokenization_requested": False,
+                "landing_route": "/shop/payment/validate",
+            },
+        )
+        self.assertEqual(response["state"], "draft")
+        self.assertFalse(response["state_message"])
+
     def test_payment_confirmation_mail(self):
         """Check that a salesperson gets assigned when sending payment confirmation mails."""
+        self._disable_post_process_patcher()
         salesperson = self.env.ref("base.user_admin")
         self.website.salesperson_id = salesperson
         self.cart.user_id = False
         self._update_transaction(self.tx, state="pending")
         with patch.object(self.env.registry["sale.order"], "_send_order_notification_mail") as mock:
-            self._run_post_processing(self.tx)
+            self._run_post_processing()
             self.assertEqual(mock.call_count, 1, "One payment confirmation mail should be sent")
             self.assertEqual(
                 self.cart.user_id,
                 salesperson,
                 "Salesperson should get assigned when sending payment confirmation mail",
             )
+
+    def test_line_items_urls_only_for_products_published_on_order_website(self):
+        """Test that the page URL is only added to the line items of the products published on
+        the website of the order."""
+        other_website = self.env["website"].create({"name": "Other Website"})
+        self.service_product.website_id = other_website
+        product_line, service_line = self.cart.order_line
+
+        line_items = self.tx._get_line_items()
+
+        self.assertEqual(
+            line_items[product_line]["url"],
+            f"{self.cart.get_base_url()}{self.product.website_url}",
+        )
+        self.assertNotIn("url", line_items[service_line])
 
     def _create_abandoned_order_with_transaction(self, tx_state):
         order = self.env["sale.order"].create({

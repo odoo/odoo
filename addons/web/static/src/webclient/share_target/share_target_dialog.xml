@@ -2,26 +2,32 @@
 <templates xml:space="preserve">
     <t t-name="web.ShareTargetDialog">
         <Dialog title.translate="Create...">
-            <div class="text-center w-100 p-2 gap-1">
-                <img class="w-75" t-att-src="this.state.previewFileUrl" t-att-alt="this.previewFile.name"/>
-                <div class="d-flex align-items-center justify-content-center py-1 ">
-                    <div class="o_image me-2 flex-shrink-0" t-att-data-mimetype="this.previewFile.type"/>
-                    <div class="text-truncate align-items-center fw-bold" t-out="this.previewFile.name"/>
+            <div class="o_share_target_dialog o_form_view d-flex flex-column gap-3" t-att-class="{ o_field_highlight: this.fieldHighlight }">
+                <div class="o_share_target_preview d-flex flex-column align-items-center gap-2">
+                    <img class="mw-100 rounded border" t-att-src="this.state.previewFileUrl" t-att-alt="this.previewFile.name"/>
+                    <div class="d-flex align-items-center justify-content-center mw-100">
+                        <div class="o_image me-2 flex-shrink-0" t-att-data-mimetype="this.previewFile.type"/>
+                        <div class="text-truncate fw-bold" t-out="this.previewFile.name"/>
+                    </div>
+                </div>
+
+                <div class="o_share_target_apps d-flex flex-wrap justify-content-center gap-2" role="radiogroup" aria-label="Create a">
+                    <t t-foreach="this.shareTargetItems" t-as="app" t-key="app.name">
+                        <t t-set="isSelected" t-value="this.isSelectedShareTarget(app.name)"/>
+                        <button type="button" role="radio" class="btn o_share_target_app d-flex align-items-center gap-1"
+                            t-att-class="{ active: isSelected }"
+                            t-att-aria-checked="isSelected ? 'true' : 'false'"
+                            t-on-click.stop="() => this.onSelectedApp(app.name)">
+                            <i t-if="isSelected" class="oi" data-icon="check" aria-hidden="true"/>
+                            <t t-out="app.name"/>
+                        </button>
+                    </t>
+                </div>
+
+                <div class="o_share_target_item">
+                    <t t-component="this.shareTargetItems[this.state.selectedShareTargetItemIndex]" files="this.props.files" />
                 </div>
             </div>
-
-            <div class="d-flex flex-wrap align-center justify-content-center gap-1 p-2">
-                <t t-foreach="this.shareTargetItems" t-as="app" t-key="app.name">
-                    <button class="btn btn-secondary" t-on-click.stop="() => this.onSelectedApp(app.name)"
-                        t-att-class="{
-                            'btn-primary active': this.isSelectedShareTarget(app.name)
-                        }">
-                        <t t-out="app.name"/>
-                    </button>
-                </t>
-            </div>
-
-            <t t-component="this.shareTargetItems[this.state.selectedShareTargetItemIndex]" files="this.props.files" />
 
             <t t-set-slot="footer">
                 <button class="btn btn-primary" t-on-click="(ev) => this.save(ev)" data-hotkey="S">

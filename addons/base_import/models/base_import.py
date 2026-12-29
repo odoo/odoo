@@ -406,9 +406,6 @@ class Base_ImportImport(models.TransientModel):
                     return handler(options)
             except ImportError as exc:
                 requires = exc.name_from or exc.name
-                if file_extension == 'xlsx':
-                    # if xlrd 2.x then xlrd.xlsx is not available
-                    requires = 'openpyxl or xlrd >= 1.0.0 < 2.0'
             except (ImportValidationError, ValueError):
                 raise
             except Exception as exc:  # noqa: BLE001
@@ -833,6 +830,23 @@ class Base_ImportImport(models.TransientModel):
             headers_types[(column_index, header_name)] = type_field
         return headers_types
 
+    def _get_exact_match_field(self, header, fields_tree):
+        """ Return the field whose technical name matches ``header``, else whose
+        label in the user language matches, else whose english label matches. """
+        folded_header = header.casefold()
+        for field in fields_tree:
+            if field['name'].casefold() == folded_header:
+                return field
+        for field in fields_tree:
+            if field['string'].casefold() == folded_header:
+                return field
+        IrModelFieldsUs = self.with_context(lang='en_US').env['ir.model.fields']
+        for field in fields_tree:
+            field_string_en = IrModelFieldsUs.get_field_string(field['model_name']).get(field['name'])
+            if field_string_en and field_string_en.casefold() == folded_header:
+                return field
+        return None
+
     def _get_mapping_suggestion(self, header, fields_tree, header_types, mapping_fields):
         """ Attempts to match a given header to a field of the imported model.
 
@@ -854,8 +868,9 @@ class Base_ImportImport(models.TransientModel):
             Mapping suggestion is found using the following heuristic:
 
             - first we check if there was a saved mapping by the user
-            - then try to make an exact match on the field technical name /
-              english label / translated label
+            - then try to make an exact match on the technical name of all the
+              fields, then on their translated label, then on their english
+              label (see :meth:`_get_exact_match_field`)
             - finally, try the "fuzzy match": word distance between the header
               title and the field technical name / english label / translated
               label, using the lowest result. The field used for the fuzzy match
@@ -908,20 +923,7 @@ class Base_ImportImport(models.TransientModel):
 
         if '/' not in header:
             IrModelFieldsUs = self.with_context(lang='en_US').env['ir.model.fields']
-            for field in fields_tree:
-                fname = field['name']
-                # exact match found based on the field technical name
-                if header.casefold() == fname.casefold():
-                    break
-                # match found using either user translation, either model defined field label
-                if header.casefold() == field['string'].casefold():
-                    break
-                field_strings_en = IrModelFieldsUs.get_field_string(field['model_name'])
-                if fname in field_strings_en and header.casefold() == field_strings_en[fname].casefold():
-                    break
-            else:
-                field = None
-
+            field = self._get_exact_match_field(header, fields_tree)
             if field:  # found an exact match, no need to go further
                 return {
                     'field_path': [field['name']],
@@ -1037,8 +1039,8 @@ class Base_ImportImport(models.TransientModel):
                     }
         """
         mapping_suggestions = {}
-        mapping_records = self.env['base_import.mapping'].search_read([('res_model', '=', self.res_model)], ['column_name', 'field_name'])
-        mapping_fields = {rec['column_name']: rec['field_name'] for rec in mapping_records}
+        mapping_records = self.env['base_import.mapping'].search_fetch([('res_model', '=', self.res_model)], ['column_name', 'field_name'])
+        mapping_fields = {rec.column_name: rec.field_name for rec in mapping_records}
         for index, header in enumerate(headers):
             match_field = self._get_mapping_suggestion(header, fields_tree, header_types[(index, header)], mapping_fields)
             mapping_suggestions[(index, header)] = match_field or None
@@ -1250,15 +1252,12 @@ class Base_ImportImport(models.TransientModel):
                 translated_fields.add(field.split(LANGUAGE_SEPARATOR, 1)[0])
 
         for field in filter(None, fields):
-            match field.split(LANGUAGE_SEPARATOR, 1):
-                case [f]:
-                    if f not in translated_fields:
-                        basemap.setdefault(f, len(import_fields))
-                        import_fields.append(f)
-                case [f, _]:
-                    if f not in basemap:
-                        basemap[f] = len(import_fields)
-                        import_fields.append(f)
+            f = field.split(LANGUAGE_SEPARATOR, 1)[0]
+            if f in translated_fields and f in basemap:
+                # translated field already has its slot (all its columns merge into one dict)
+                continue
+            basemap.setdefault(f, len(import_fields))
+            import_fields.append(f)
 
         if not import_fields:
             raise ImportValidationError(_("You must configure at least one field to import"))
@@ -1406,8 +1405,8 @@ class Base_ImportImport(models.TransientModel):
                 index = import_fields.index(name)
                 self._parse_date_from_data(data, index, name, field['type'], options)
             # Check if the field is in import_field and is a relational (followed by /)
-            # Also verify that the field name exactly match the import_field at the correct level.
-            elif any(name + '/' in import_field and name == import_field.split('/')[prefix.count('/')] for import_field in import_fields):
+            # Also verify that an import_field starts with the full path of the field, at any level.
+            elif field.get('relation') and any(import_field.startswith(name + '/') for import_field in import_fields):
                 # Recursive call with the relational as new model and add the field name to the prefix
                 self._parse_import_data_recursive(field['relation'], name + '/', data, import_fields, options)
             elif field['type'] in ('float', 'monetary') and name in import_fields:
@@ -1586,8 +1585,8 @@ class Base_ImportImport(models.TransientModel):
                 name_create_enabled_fields=name_create_enabled_fields,
                 import_set_empty_fields=options.get('import_set_empty_fields', []),
                 import_skip_records=options.get('import_skip_records', []),
-                _import_limit=import_limit)
-            import_result = model.load(import_fields, merged_data)
+            )
+            import_result = model.load(import_fields, merged_data, limit=import_limit)
             _logger.info('done importing data into model: %s', model._name)
 
             import_savepoint.close(rollback=dryrun)

@@ -32,13 +32,14 @@ class TestSalePrices(SaleCommon):
 
         cls.pricelist = cls._enable_pricelists()
         cls.sale_order.pricelist_id = cls.pricelist
-        cls._enable_discounts()
         cls.discount = 10  # %
 
         # Needed when run without demo data
         #   s.t. taxes creation doesn't fail
         belgium = cls.env.ref("base.be")
         cls.env.company.sudo().account_fiscal_country_id = belgium
+        # not mark_to_compute(): only refresh the country, without recomputing
+        # dependent fields like the tax group of the taxes
         for model in ("account.tax", "account.tax.group"):
             cls.env.add_to_compute(
                 cls.env[model]._fields["country_id"],
@@ -48,8 +49,8 @@ class TestSalePrices(SaleCommon):
     def _create_discount_pricelist_rule(self, **additional_values):
         return self.env["product.pricelist.item"].create({
             "pricelist_id": self.pricelist.id,
-            "compute_price": "percentage",
-            "percent_price": self.discount,
+            "compute_price": "discount",
+            "price_discount": self.discount,
             **additional_values,
         })
 
@@ -264,9 +265,9 @@ class TestSalePrices(SaleCommon):
             "name": "First pricelist",
             "item_ids": [
                 Command.create({
-                    "compute_price": "percentage",
+                    "compute_price": "discount",
                     "base": "list_price",
-                    "percent_price": 10,
+                    "price_discount": 10,
                     "applied_on": "3_global",
                     "name": "First discount",
                 })
@@ -276,10 +277,10 @@ class TestSalePrices(SaleCommon):
         self.pricelist.sudo().write({
             "item_ids": [
                 Command.create({
-                    "compute_price": "percentage",
+                    "compute_price": "discount",
                     "base": "pricelist",
                     "base_pricelist_id": base_pricelist.id,
-                    "percent_price": 10,
+                    "price_discount": 10,
                     "applied_on": "3_global",
                     "name": "Second discount",
                 })
@@ -322,9 +323,9 @@ class TestSalePrices(SaleCommon):
             "currency_id": currency_eur.id,
             "item_ids": [
                 Command.create({
-                    "compute_price": "percentage",
+                    "compute_price": "discount",
                     "base": "list_price",
-                    "percent_price": 10,
+                    "price_discount": 10,
                     "applied_on": "3_global",
                     "name": "First discount",
                 })
@@ -367,8 +368,8 @@ class TestSalePrices(SaleCommon):
             "item_ids": [
                 Command.create({
                     "applied_on": "3_global",
-                    "compute_price": "percentage",
-                    "percent_price": -10,
+                    "compute_price": "discount",
+                    "price_discount": -10,
                     "base": "pricelist",
                     "base_pricelist_id": pricelist_a.id,
                 })
@@ -461,14 +462,14 @@ class TestSalePrices(SaleCommon):
                 Command.create({
                     "base": "list_price",
                     "product_id": product_1.id,
-                    "compute_price": "percentage",
-                    "percent_price": 20,
+                    "compute_price": "discount",
+                    "price_discount": 20,
                 }),
                 Command.create({
                     "base": "standard_price",
                     "product_id": product_2.id,
-                    "compute_price": "percentage",
-                    "percent_price": 10,
+                    "compute_price": "discount",
+                    "price_discount": 10,
                 }),
             ],
         })
@@ -537,7 +538,7 @@ class TestSalePrices(SaleCommon):
 
         self.assertTrue(self.sale_order.pricelist_id)
         pricelist = sale_order.pricelist_id
-        pricelist.item_ids = [Command.create({"percent_price": 5.0, "compute_price": "percentage"})]
+        pricelist.item_ids = [Command.create({"price_discount": 5.0, "compute_price": "discount"})]
         sale_order._recompute_prices()
 
         self.assertTrue(all(line.discount == 5 for line in sale_order.order_line))
@@ -546,7 +547,15 @@ class TestSalePrices(SaleCommon):
         self.assertEqual(advantage_tax_excl, sale_order.amount_untaxed - so_amount)
         self.assertEqual(sale_order.amount_total, 0.95 * so_amount)
 
-        pricelist.item_ids = [Command.create({"price_discount": 5, "compute_price": "formula"})]
+        # A margin makes this more than a plain discount, so the reduction stays folded
+        # into the unit price.
+        pricelist.item_ids = [
+            Command.create({
+                "price_discount": 5,
+                "price_max_margin": 1000,
+                "compute_price": "discount",
+            })
+        ]
         sale_order._recompute_prices()
 
         self.assertTrue(all(line.discount == 0 for line in sale_order.order_line))
@@ -637,8 +646,8 @@ class TestSalePrices(SaleCommon):
             "item_ids": [
                 Command.create({
                     "applied_on": "3_global",
-                    "compute_price": "percentage",
-                    "percent_price": 54,
+                    "compute_price": "discount",
+                    "price_discount": 54,
                 })
             ]
         })
@@ -1131,8 +1140,9 @@ class TestSalePrices(SaleCommon):
 
     def test_show_discount(self):
         """
-        Test that discount is shown only when compute_price is percentage
-        If compute_price is formula, discount should be included in price.
+        Test that the discount is split out of the unit price only for a plain discount.
+        With rounding, a surcharge or margins on top, the reduction is no longer a round
+        percentage of the base price, so it stays folded into the unit price.
         """
         test_product_discount = self.env["product.product"].create({
             "name": "Test Product",
@@ -1160,15 +1170,16 @@ class TestSalePrices(SaleCommon):
                     "name": "Discount",
                     "applied_on": "1_product",
                     "product_tmpl_id": test_product_discount.product_tmpl_id.id,
-                    "compute_price": "percentage",
-                    "percent_price": 10,
+                    "compute_price": "discount",
+                    "price_discount": 10,
                 }),
                 Command.create({
-                    "name": "Formula",
+                    "name": "Discount with a surcharge",
                     "applied_on": "1_product",
                     "product_tmpl_id": test_product_incl_discount.product_tmpl_id.id,
-                    "compute_price": "formula",
+                    "compute_price": "discount",
                     "price_discount": 10,
+                    "price_surcharge": 5,
                 }),
             ],
         })
@@ -1181,6 +1192,8 @@ class TestSalePrices(SaleCommon):
         self.assertEqual(show_discount_line.price_unit, 100)
         self.assertEqual(show_discount_line.price_subtotal, show_discount_line.price_unit * 0.9)
         self.assertEqual(show_discount_line.discount, 10)
+        # 100 - 10% = 90, + 5.00 surcharge = 95, kept whole in the unit price.
+        self.assertEqual(included_discount_line.price_unit, 95)
         self.assertEqual(included_discount_line.price_unit, included_discount_line.price_subtotal)
         self.assertEqual(included_discount_line.discount, 0)
 
@@ -1192,8 +1205,8 @@ class TestSalePrices(SaleCommon):
                     "name": "Discount based on pricelist",
                     "applied_on": "1_product",
                     "product_tmpl_id": test_product_discount.product_tmpl_id.id,
-                    "compute_price": "percentage",
-                    "percent_price": 10,
+                    "compute_price": "discount",
+                    "price_discount": 10,
                     "base": "pricelist",
                     "base_pricelist_id": base_discount_pricelist.id,
                 })
@@ -1393,3 +1406,81 @@ class TestSalePrices(SaleCommon):
         order.pricelist_id = eur_pricelist
         order._recompute_prices()
         self.assertAlmostEqual(order.amount_total, (100 + 50 + 10) * eur_curr.rate, 2)
+
+    def test_productless_line_pricelist_recompute(self):
+        """Check the pricelist change doesn't reset the price_unit of a productless line."""
+        order = self._create_so(
+            order_line=[
+                Command.create({"product_id": self.product.id, "product_uom_qty": 3.0}),
+                Command.create({"name": "Productless Manual Service", "price_unit": 11}),
+            ]
+        )
+
+        fixed_price_pricelist = self.env["product.pricelist"].create({
+            "name": "Fixed Price Pricelist",
+            "item_ids": [
+                Command.create({
+                    "applied_on": "3_global",
+                    "compute_price": "fixed",
+                    "fixed_price": 1,
+                })
+            ],
+        })
+
+        order.pricelist_id = fixed_price_pricelist
+        order._onchange_pricelist_id_recompute_prices()
+
+        self.assertEqual(order.order_line[0].price_unit, 1)
+        self.assertEqual(order.order_line[1].price_unit, 11)
+
+
+@tagged("post_install", "-at_install")
+class TestSaleCurrencyWithoutPricelists(SaleCommon):
+    """Multi-currency sales flows must work without the pricelist feature."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+
+        cls.other_currency = cls.setup_other_currency("EUR", rates=[("2024-01-01", 2.0)])
+        cls.product.list_price = 100.0
+
+        with mute_logger("odoo.models.unlink"):
+            cls.env["res.currency.rate"].sudo().search([
+                ("currency_id", "=", cls.env.company.currency_id.id)
+            ]).unlink()
+
+    def test_multi_currency_does_not_enable_pricelists(self):
+        self.assertTrue(self.env.user.has_group("base.group_multi_currency"))
+        self.assertFalse(self.env.user.has_group("product.group_product_pricelist"))
+        self.assertFalse(self.env["product.pricelist"].search([]))
+
+    def test_price_unit_converted_to_order_currency(self):
+        order = self._create_so(currency_id=self.other_currency.id)
+
+        self.assertFalse(order.pricelist_id)
+        self.assertEqual(order.currency_id, self.other_currency)
+        self.assertEqual(order.currency_rate, 2.0)
+        self.assertEqual(order.order_line.price_unit, 200.0)
+
+    def test_currency_change_recomputes_prices(self):
+        with Form(self.env["sale.order"]) as order_form:
+            order_form.partner_id = self.partner
+            with order_form.order_line.new() as line_form:
+                line_form.product_id = self.product
+            order_form.currency_id = self.other_currency
+        order = order_form.record
+
+        self.assertEqual(order.currency_id, self.other_currency)
+        self.assertEqual(order.order_line.price_unit, 200.0)
+
+    def test_currency_change_keeps_discount(self):
+        with Form(self.env["sale.order"]) as order_form:
+            order_form.partner_id = self.partner
+            with order_form.order_line.new() as line_form:
+                line_form.product_id = self.product
+                line_form.discount = 10.0
+            order_form.currency_id = self.other_currency
+        order = order_form.record
+
+        self.assertRecordValues(order.order_line, [{"price_unit": 200.0, "discount": 10.0}])

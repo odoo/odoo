@@ -4,7 +4,8 @@ import { getCSSRules, toInline } from "./convert_inline";
 import { ColumnPlugin } from "@html_editor/main/column_plugin";
 import { MoveNodePlugin } from "@html_editor/main/movenode_plugin";
 import { user } from "@web/core/user";
-import { t, useProps } from "@odoo/owl";
+import { t, usePlugin, useProps } from "@odoo/owl";
+import { AllowedQwebExpressionsPlugin } from "@web/views/fields/allowed_qweb_expressions_plugin";
 
 const cssRulesByElement = new WeakMap();
 
@@ -13,6 +14,7 @@ export class HtmlMailField extends HtmlField {
         ...htmlFieldProps,
         disableMoveNodePlugin: t.boolean().optional(),
     });
+    allowedQwebExpressionsPlugin = usePlugin(AllowedQwebExpressionsPlugin);
 
     /**
      * @param {WeakMap} cssRulesByElement
@@ -25,6 +27,16 @@ export class HtmlMailField extends HtmlField {
         }
         const cssRules = cssRulesByElement.get(editor.editable);
         // Insert the cloned element inside an DOM so we can get its computed style.
+        // Keep the clone invisible and out of the flow, so it does not resize its container
+        // while images load. Only its content is used, so these styles do not reach the email.
+        Object.assign(el.style, {
+            position: "fixed",
+            top: "0",
+            left: "0",
+            width: `${editor.editable.getBoundingClientRect().width}px`,
+            visibility: "hidden",
+            pointerEvents: "none",
+        });
         editor.editable.after(el);
         el.classList.remove("odoo-editor-editable");
         await toInline(el, cssRules);
@@ -33,7 +45,9 @@ export class HtmlMailField extends HtmlField {
 
     async getEditorContent() {
         const el = await super.getEditorContent();
-        await HtmlMailField.getInlinedEditorContent(cssRulesByElement, this.editor, el);
+        if (!this.scope.isDestroyed()) {
+            await HtmlMailField.getInlinedEditorContent(cssRulesByElement, this.editor, el);
+        }
         return el;
     }
 
@@ -81,10 +95,9 @@ export class HtmlMailField extends HtmlField {
     }
 
     async loadAllowedExpressions(resModel) {
-        const getAllowedQwebExpressions = this.env.services["allowed_qweb_expressions"];
         [this.isTemplateEditor, this.allowedQwebExpressions] = await Promise.all([
             user.hasGroup("mail.group_mail_template_editor"),
-            getAllowedQwebExpressions(resModel),
+            this.allowedQwebExpressionsPlugin.getAllowedQwebExpressions(resModel),
         ]);
     }
 }

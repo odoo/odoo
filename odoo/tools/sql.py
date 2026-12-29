@@ -19,7 +19,6 @@ if typing.TYPE_CHECKING:
 import psycopg2
 from psycopg2.extensions import quote_ident
 
-from .func import deprecated
 from .misc import freehash, named_to_positional_printf
 
 _schema = logging.getLogger('odoo.schema')
@@ -345,20 +344,57 @@ def column_exists(cr: Cursor, tablename: str, columnname: str) -> bool:
     return cr.rowcount
 
 
-def create_column(cr: Cursor, tablename: str, columnname: str, columntype: str | SQL, comment: str | None = None):
-    """ Create a column with the given type. """
-    sql = SQL(
-        "ALTER TABLE %s ADD COLUMN %s %s",
+def column_collation(cr: Cursor, tablename: str, columnname: str) -> str | None:
+    """ Return the name of the collation of the given column, ``'default'``
+    for the default collation of the database, or ``None`` when the column
+    does not exist or its type is not collatable. """
+    cr.execute(SQL(
+        """ SELECT co.collname
+              FROM pg_attribute a
+              JOIN pg_class c ON a.attrelid = c.oid
+              JOIN pg_namespace nc ON c.relnamespace = nc.oid
+              JOIN pg_collation co ON a.attcollation = co.oid
+             WHERE nc.nspname = current_schema
+               AND c.relname = %s
+               AND a.attname = %s
+               AND NOT a.attisdropped """,
+        tablename, columnname,
+    ))
+    row = cr.fetchone()
+    return row[0] if row else None
+
+
+def create_column(
+    cr: Cursor,
+    tablename: str,
+    columnname: str,
+    columntype: str | SQL,
+    init_value: typing.Any = None,
+    comment: str | None = None,
+):
+    """ Create a column with the given type and optionally initialize existing rows. """
+    queries = [SQL(
+        "ALTER TABLE %s ADD COLUMN %s %s%s",
         SQL.identifier(tablename),
         SQL.identifier(columnname),
         columntype if isinstance(columntype, SQL) else SQL.identifier(columntype),
-    )
+        SQL(" DEFAULT %s", init_value) if init_value is not None else SQL(),
+    )]
+    if init_value is not None:
+        # PostgreSQL stores the value supplied through DEFAULT in attmissingval
+        # rather than rewriting existing rows. Dropping the default then leaves
+        # future inserts under ORM control.
+        queries.append(SQL(
+            "ALTER TABLE %s ALTER COLUMN %s DROP DEFAULT",
+            SQL.identifier(tablename),
+            SQL.identifier(columnname),
+        ))
     if comment:
-        sql = SQL("%s; %s", sql, SQL(
+        queries.append(SQL(
             "COMMENT ON COLUMN %s IS %s",
             SQL.identifier(tablename, columnname), comment,
         ))
-    cr.execute(sql)
+    cr.execute(SQL("; ").join(queries))
     _schema.debug("Table %r: added column %r of type %s", tablename, columnname, columntype)
 
 
@@ -532,47 +568,11 @@ def get_foreign_keys(cr: Cursor, tablename1: str, columnname1: str, tablename2: 
     return [r[0] for r in cr.fetchall()]
 
 
-@deprecated("Removed after 20.0")
-def fix_foreign_key(cr, tablename1, columnname1, tablename2, columnname2, ondelete):
-    """ Update the foreign keys between tables to match the given one, and
-        return ``True`` if the given foreign key has been recreated.
-    """
-    # Do not use 'information_schema' here, as those views are awfully slow!
-    deltype = _CONFDELTYPES.get(ondelete.upper(), 'a')
-    cr.execute(SQL(
-        """ SELECT con.conname, c2.relname, a2.attname, con.confdeltype as deltype
-              FROM pg_constraint as con, pg_class as c1, pg_class as c2,
-                   pg_attribute as a1, pg_attribute as a2
-             WHERE con.contype='f' AND con.conrelid=c1.oid AND con.confrelid=c2.oid
-               AND array_lower(con.conkey, 1)=1 AND con.conkey[1]=a1.attnum
-               AND array_lower(con.confkey, 1)=1 AND con.confkey[1]=a2.attnum
-               AND a1.attrelid=c1.oid AND a2.attrelid=c2.oid
-               AND c1.relname=%s AND a1.attname=%s
-               AND c1.relnamespace = current_schema::regnamespace """,
-        tablename1, columnname1,
-    ))
-    found = False
-    for fk in cr.fetchall():
-        if not found and fk[1:] == (tablename2, columnname2, deltype):
-            found = True
-        else:
-            drop_constraint(cr, tablename1, fk[0])
-    if found:
-        return False
-    add_foreign_key(cr, tablename1, columnname1, tablename2, columnname2, ondelete)
-    return True
-
-
 def index_exists(cr: Cursor, indexname: str) -> bool:
     """ Return whether the given index exists. """
     cr.execute(SQL("SELECT 1 FROM pg_indexes WHERE indexname=%s"
                    " AND schemaname = current_schema", indexname))
     return bool(cr.rowcount)
-
-
-@deprecated("Removed after 20.0")
-def check_index_exist(cr, indexname):
-    assert index_exists(cr, indexname), f"{indexname} does not exist"
 
 
 def index_definition(cr: Cursor, indexname: str) -> tuple[str, str | None] | tuple[None, None]:
@@ -656,25 +656,9 @@ def drop_view_if_exists(cr: Cursor, viewname: str):
         cr.execute(SQL("DROP MATERIALIZED VIEW %s CASCADE", SQL.identifier(viewname)))
 
 
-@deprecated("Since 20.0, use escape_like_value")
-def escape_psql(to_escape: str) -> str:
-    return escape_like_value(to_escape)
-
-
 def escape_like_value(to_escape: str) -> str:
     """ Escapes a string for injection into a LIKE statement. """
     return to_escape.replace('\\', r'\\').replace('%', r'\%').replace('_', r'\_')
-
-
-@deprecated("Removed after 20.0")
-def reverse_order(order):
-    """ Reverse an ORDER BY clause """
-    items = []
-    for item in order.split(','):
-        item = item.lower().split()
-        direction = 'asc' if item[1:] == ['desc'] else 'desc'
-        items.append('%s %s' % (item[0], direction))
-    return ', '.join(items)
 
 
 def increment_fields_skiplock(records, *fields):
@@ -797,3 +781,65 @@ def quoted_identifier(cr, name: str) -> SQL:
     """
     name = quote_ident(name, cr._cnx)
     return SQL(name)  # pylint: disable=sql-injection
+
+
+_TOKEN_SPECIFICATION = [
+    ('PAREN_OPEN', r'\('),
+    ('PAREN_CLOSE', r'\)'),
+    ('LINE_COMMENT', r'--[^\n]*'),
+    ('STATEMENT_TERMINATOR', r';'),
+    ('STRING_LITERAL', r"'[^']*'"),
+    ('QUOTED_IDENTIFIER', r'"[^"]*"'),
+    ('KEYWORD', r'''(?<![\w.])(?:
+                          and | or | with | select | from | where | having | limit | offset | exists
+                        | (?:group|order)\s+by | union(?:\s+all)? | values | returning
+                        | insert\s+into | delete\s+from | update | set
+                        | (?:(?:left|right|full|inner|cross)\s+)?(?:outer\s+)?join
+                    )(?![\w.])'''),
+]
+
+
+_TOKEN_REGEX = re.compile(
+    '|'.join(f'(?P<{name}>{pattern})' for name, pattern in _TOKEN_SPECIFICATION),
+    re.IGNORECASE | re.VERBOSE
+)
+
+
+def format_query(query: str) -> str:
+    """ This is a naive, best-effort SQL query formatter. The result is not meant to be "correct".
+    """
+    lines: list[str] = []
+    line = ''
+    depth = 0  # current parenthesis nesting level
+    end = 0  # end of the previous token in ``query``
+
+    for match in _TOKEN_REGEX.finditer(query):
+        kind = match.lastgroup
+        token = match.group()
+
+        # `finditer` leaps between tokens and we manually grab the raw text we skipped over.
+        line += query[end:match.start()]
+        end = match.end()
+
+        if kind == 'KEYWORD':
+            # start a new line
+            lines.append(line)
+            indent = depth + (token.lower() in ('and', 'or'))  # one level deeper for the conditions of a WHERE clause
+            line = 4 * indent * ' ' + ' '.join(token.split())
+
+        elif kind == 'PAREN_OPEN':
+            depth += 1
+            line += token
+
+        elif kind == 'PAREN_CLOSE':
+            depth -= 1
+            line += token
+
+        else:
+            line += token
+
+    line += query[end:]
+    lines.append(line)
+
+    result = '\n'.join(line.rstrip() for line in lines).strip()
+    return result if result.endswith(';') else result + ';'

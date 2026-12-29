@@ -4,7 +4,7 @@ import requests
 import json
 import logging
 
-from werkzeug import urls
+from urllib.parse import parse_qs, urlsplit
 
 from odoo import fields
 from odoo.addons.microsoft_calendar.utils.microsoft_event import MicrosoftEvent
@@ -87,7 +87,7 @@ class MicrosoftCalendarService():
             events += data.get('value', [])
 
         token_url = data.get('@odata.deltaLink')
-        next_sync_token = urls.url_parse(token_url).decode_query().get('$deltatoken', False) if token_url else None
+        next_sync_token = parse_qs(urlsplit(token_url).query, keep_blank_values=True).get('$deltatoken', [False])[0] if token_url else None
 
         return events, next_sync_token
 
@@ -200,7 +200,7 @@ class MicrosoftCalendarService():
     #####################################
 
     def is_authorized(self, user):
-        return bool(user.sudo().microsoft_calendar_rtoken)
+        return bool(user.sudo().microsoft_calendar_rtoken) and not user.sudo().microsoft_synchronization_stopped
 
     def _get_calendar_scope(self):
         return 'offline_access openid profile email User.Read Calendars.ReadWrite'

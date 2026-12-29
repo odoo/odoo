@@ -18,6 +18,7 @@ import uuid
 import warnings
 from contextlib import contextmanager, nullcontext
 from datetime import datetime, timedelta
+from urllib.parse import unquote, urlsplit
 from inspect import currentframe
 
 import psycopg2
@@ -28,7 +29,6 @@ import psycopg2.extras
 from psycopg2 import sql as psql
 from psycopg2.extensions import ISOLATION_LEVEL_REPEATABLE_READ
 from psycopg2.pool import PoolError
-from werkzeug import urls
 
 import odoo
 
@@ -66,17 +66,6 @@ except ImportError:
     def highlight_sql(sql_query: str) -> str:
         warnings.warn("Pygments needs to be installed in order to highlight SQL")
         return sql_query
-
-
-def undecimalize(value, cr) -> float | None:
-    if value is None:
-        return None
-    return float(value)
-
-
-DECIMAL_TO_FLOAT_TYPE = psycopg2.extensions.new_type((1700,), 'float', undecimalize)
-psycopg2.extensions.register_type(DECIMAL_TO_FLOAT_TYPE)
-psycopg2.extensions.register_type(psycopg2.extensions.new_array_type((1231,), 'float[]', DECIMAL_TO_FLOAT_TYPE))
 
 _logger = logging.getLogger(__name__)
 _logger_conn = _logger.getChild("connection")
@@ -382,10 +371,10 @@ class Cursor(_CursorProtocol):
             # (being) collected at this time.
             self._cnx.give_back(keep_in_pool=False)
 
-    def _format(self, query, params=None) -> str:
+    def _format(self, query, params=None, /, color_highlight=True) -> str:
         encoding = psycopg2.extensions.encodings[self.connection.encoding]
         formatted = self.mogrify(query, params).decode(encoding, 'replace')
-        if config.colors['sql']:
+        if color_highlight and config.colors['sql']:
             return highlight_sql(formatted)
         return formatted
 
@@ -562,7 +551,11 @@ class Cursor(_CursorProtocol):
         self.postrollback.clear()
         if self._closing:
             self._close()
+        if not self.postcommit:
+            return
         self.postcommit.run()
+        if not self.closed:
+            self.rollback()
 
     def rollback(self) -> None:
         """ Rollback the current transaction. """
@@ -579,6 +572,8 @@ class Cursor(_CursorProtocol):
             self._now = None
         if self._closing:
             self._close()
+        if not self.postrollback:
+            return
         try:
             self.postrollback.run()
         except Exception:
@@ -590,6 +585,9 @@ class Cursor(_CursorProtocol):
             self.prerollback.clear()
             self.postrollback.clear()
             self.rollback()
+        else:
+            if not self.closed:
+                self.rollback()
 
     def __getattr__(self, name):
         if self._closed and name == '_obj':
@@ -671,8 +669,8 @@ class ConnectionPool:
         """
         # find a connection, free idle and dead connections
         now = time.time()
-        check_all = self._check_free_at < now
-        self._check_free_at = now + MAX_IDLE_TIMEOUT / 10
+        if (check_all := self._check_free_at < now):
+            self._check_free_at = now + MAX_IDLE_TIMEOUT / 10
         close_used_before = now - MAX_IDLE_TIMEOUT
         selected_cnx = None
         for i, cnx in tools.reverse_enumerate(self._free_connections):
@@ -787,16 +785,33 @@ class Connection:
     def dbname(self) -> str:
         return self.__dbname
 
-    def cursor(self) -> Cursor:
+    def cursor(self, *, readonly: bool | None = None) -> Cursor:
+        """
+        Open a cursor.
+
+        :param readonly: Whether to open a read/write cursor or a
+            read-only one. When not set, it uses a read/write cursor on
+            the primary database, and a read-only one on the replica.
+        :raise ValueError: When trying to acquire a read/write cursor on
+            the read-only replica database.
+        """
+        if readonly is None:
+            readonly = self.__pool.readonly
+        elif self.__pool.readonly and not readonly:
+            e = "cannot open a read/write cursor on a read-only connection"
+            raise ValueError(e)
         _logger.debug('create cursor to %r', self.dsn)
         cnx = self.__pool.borrow(self.__dsn)
-        cnx.set_session(
-            # See the docstring of this class.
-            isolation_level=ISOLATION_LEVEL_REPEATABLE_READ,
-            readonly=self.__pool.readonly,
-            autocommit=False,
-        )
-        return Cursor(cnx, self.__dbname)
+        try:
+            cnx.set_session(
+                isolation_level=ISOLATION_LEVEL_REPEATABLE_READ,
+                readonly=readonly,
+                autocommit=False,
+            )
+            return Cursor(cnx, self.__dbname)
+        except BaseException:
+            cnx.give_back(keep_in_pool=False)
+            raise
 
     def __bool__(self):
         raise NotImplementedError()
@@ -820,11 +835,11 @@ def connection_info_for(db_or_uri: str, readonly=False) -> tuple[str, dict]:
     app_name = app_name.replace('{pid}', str(os.getpid()))[:63]
     if db_or_uri.startswith(('postgresql://', 'postgres://')):
         # extract db from uri
-        us = urls.url_parse(db_or_uri)  # type: ignore
+        us = urlsplit(db_or_uri)
         if len(us.path) > 1:
             db_name = us.path[1:]
         elif us.username:
-            db_name = us.username
+            db_name = unquote(us.username)
         else:
             db_name = us.hostname
         return db_name, {'dsn': db_or_uri, 'application_name': app_name}

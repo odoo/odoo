@@ -14,7 +14,7 @@ from odoo.fields import Domain
 from odoo.tools import email_normalize_all, float_round
 
 from odoo.addons.payment import utils as payment_utils
-from odoo.addons.payment.const import CURRENCY_MINOR_UNITS, SENSITIVE_KEYS
+from odoo.addons.payment.const import SENSITIVE_KEYS
 from odoo.addons.payment.logging import get_payment_logger
 
 _logger = get_payment_logger(__name__, sensitive_keys=SENSITIVE_KEYS)
@@ -72,7 +72,7 @@ class PaymentTransaction(models.Model):
     token_id = fields.Many2one(
         string="Payment Token",
         comodel_name="payment.token",
-        domain='[("provider_id", "=", "provider_id")]',
+        ui_domain='[("provider_id", "=", "provider_id")]',
         ondelete="restrict",
         readonly=True,
         index="btree_not_null",
@@ -166,7 +166,7 @@ class PaymentTransaction(models.Model):
     partner_lang = fields.Selection(string="Language", selection=_lang_get)
     partner_email = fields.Char(string="Email")
     partner_address = fields.Char(string="Address")
-    partner_zip = fields.Char(string="Zip")
+    partner_zip = fields.Char(string="Zip Code")
     partner_city = fields.Char(string="City")
     partner_state_id = fields.Many2one(string="State", comodel_name="res.country.state")
     partner_country_id = fields.Many2one(string="Country", comodel_name="res.country")
@@ -231,7 +231,7 @@ class PaymentTransaction(models.Model):
     @api.constrains("token_id")
     def _check_token_is_active(self):
         """Check that the token used to create the transaction is active."""
-        if self.token_id and not self.token_id.active:
+        if any(not token.active for token in self.token_id):
             raise ValidationError(
                 self.env._("Creating a transaction from an archived token is forbidden.")
             )
@@ -371,57 +371,34 @@ class PaymentTransaction(models.Model):
         }
 
     def action_capture(self):
-        """Open the partial capture wizard if it is supported by the related providers, otherwise
-        capture the transactions immediately.
+        """Open the capture wizard.
 
-        :return: The action to open the partial capture wizard, if supported.
-        :rtype: action.act_window|None
+        :return: The action to open the capture wizard.
+        :rtype: action.act_window
         """
         payment_utils.check_rights_on_recordset(self)
 
-        if any(tx.provider_id.sudo().support_manual_capture == "partial" for tx in self):
-            return {
-                "name": self.env._("Capture"),
-                "type": "ir.actions.act_window",
-                "view_mode": "form",
-                "res_model": "payment.capture.wizard",
-                "target": "new",
-                "context": {
-                    "active_model": "payment.transaction",
-                    # Consider also confirmed transactions to calculate the total authorized amount.
-                    "active_ids": self.filtered(lambda tx: tx.state in ["authorized", "done"]).ids,
-                    "payment_backend_action": True,
-                },
-            }
-        captured_txs_sudo = self.env["payment.transaction"].sudo()
-        for tx in self.filtered(lambda tx: tx.state == "authorized"):
-            # In sudo mode to read on provider fields.
-            captured_txs_sudo |= tx.sudo().with_context(payment_backend_action=True)._capture()
-        return captured_txs_sudo._build_action_feedback_notification()
-
-    def action_void(self):
-        """Check the state of the transaction and request to have them voided."""
-        payment_utils.check_rights_on_recordset(self)
-
-        if any(tx.state != "authorized" for tx in self):
-            raise ValidationError(self.env._("Only authorized transactions can be voided."))
-
-        voided_txs_sudo = self.env["payment.transaction"].sudo()
-        for tx in self:
-            # Consider all the confirmed partial capture (same operation as parent) child txs.
-            captured_amount = sum(
-                child_tx.amount
-                for child_tx in tx.child_transaction_ids.filtered(
-                    lambda t: t.state == "done" and t.operation == tx.operation
-                )
-            )
-            voided_txs_sudo |= (
-                tx
-                .sudo()  # In sudo mode to read on provider fields.
-                .with_context(payment_backend_action=True)
-                ._void(amount_to_void=tx.amount - captured_amount)
-            )
-        return voided_txs_sudo._build_action_feedback_notification()
+        return {
+            "name": self.env._("Capture"),
+            "type": "ir.actions.act_window",
+            "view_mode": "form",
+            "res_model": "payment.capture.wizard",
+            "target": "new",
+            "context": {
+                "active_model": "payment.transaction",
+                # Consider also confirmed transactions to calculate the total authorized amount.
+                "active_ids": self.filtered(lambda tx: tx.state in ["authorized", "done"]).ids,
+                "payment_backend_action": True,
+                "default_suggested_amount": (
+                    self.env.context.get("suggested_amount", 0.0)
+                    if all(
+                        tx.provider_id.sudo().support_manual_capture == "partial"
+                        for tx in self
+                    )
+                    else 0.0
+                ),
+            },
+        }
 
     def action_refund(self, amount_to_refund=None):
         """Check the state of the transactions and request their refund.
@@ -481,6 +458,8 @@ class PaymentTransaction(models.Model):
         self.with_context(
             payment_safe_write=True  # No API call was made; safe to replay
         )._set_done(state_message=self.env._("Manually confirmed by the user."))
+        # Post-process immediately, as the state change skipped the processing cron
+        self._try_post_process()
 
     def action_post_process(self):
         """Run the post-processing of the transactions.
@@ -488,10 +467,7 @@ class PaymentTransaction(models.Model):
         :return: A client action to soft-reload the view.
         :rtype: dict
         """
-        self.with_context(
-            # Post-processing is idempotent and can be rolled back in case of failure
-            payment_safe_write=True
-        )._post_process()
+        self._post_process_with_lock()
         return {"type": "ir.actions.client", "tag": "soft_reload"}
 
     # === LIFECYCLE METHODS - CREATION === #
@@ -695,6 +671,29 @@ class PaymentTransaction(models.Model):
         self.ensure_one()
         return dict()
 
+    def _get_line_items(self):
+        """Return the details of the items paid by the transaction.
+
+        The items are returned as a dict mapping each line of the paid documents (invoice line or
+        sales order line records) to a dict with the following keys:
+
+        - `name`: The name of the item.
+        - `description`: The description of the item.
+        - `sku`: The internal reference of the product, if any.
+        - `barcode`: The barcode of the product, if any.
+        - `quantity`: The quantity of the item.
+        - `total`: The total amount of the line, taxes included.
+        - `url`: The URL of the product page, if any (optional).
+        - `image_url`: The URL of the product image, if any (optional).
+
+        Note: `self.ensure_one()`
+
+        :return: The details of the items.
+        :rtype: dict
+        """
+        self.ensure_one()
+        return dict()
+
     # === LIFECYCLE METHODS - OUTBOUND REQUESTS === #
 
     def _charge_with_token(self):
@@ -713,6 +712,8 @@ class PaymentTransaction(models.Model):
             self.with_context(
                 payment_safe_write=True  # API request failed; safe to replay
             )._set_error(str(e))
+            # Post-process immediately, as the error path skipped the processing cron
+            self._try_post_process()
 
     def _send_payment_request(self):
         """Request the provider handling the transaction to send a token payment request.
@@ -749,6 +750,8 @@ class PaymentTransaction(models.Model):
             capture_tx.with_context(
                 payment_safe_write=True  # API request failed; safe to replay
             )._set_error(str(e))
+            # Post-process immediately, as the error path skipped the processing cron
+            capture_tx._try_post_process()
         return capture_tx
 
     def _send_capture_request(self):
@@ -783,6 +786,8 @@ class PaymentTransaction(models.Model):
             void_tx.with_context(
                 payment_safe_write=True  # API request failed; safe to replay
             )._set_error(str(e))
+            # Post-process immediately, as the error path skipped the processing cron
+            void_tx._try_post_process()
         return void_tx
 
     def _send_void_request(self):
@@ -817,6 +822,8 @@ class PaymentTransaction(models.Model):
             refund_tx.with_context(
                 payment_safe_write=True  # API request failed; safe to replay
             )._set_error(str(e))
+            # Post-process immediately, as the error path skipped the processing cron
+            refund_tx._try_post_process()
         return refund_tx
 
     def _send_refund_request(self):
@@ -962,9 +969,6 @@ class PaymentTransaction(models.Model):
         # Update the transaction with the payment data
         self._apply_updates(payment_data)
 
-        # Notify the client that processing completed
-        self._bus_send("payment.notify_transaction_processed", {})
-
         if self.state in {"authorized", "done"}:  # The payment was successful
             # Check that the payment data match the initial payment request
             self._validate_amount(payment_data)
@@ -1025,9 +1029,7 @@ class PaymentTransaction(models.Model):
         if self.operation == "refund":
             amount = -amount
         if precision_digits is None:
-            precision_digits = CURRENCY_MINOR_UNITS.get(
-                self.currency_id.name, self.currency_id.decimal_places
-            )
+            precision_digits = self.provider_id._get_currency_decimals(self.currency_id)
         tx_amount = float_round(
             self.amount, precision_digits=precision_digits, rounding_method="DOWN"
         )
@@ -1208,11 +1210,10 @@ class PaymentTransaction(models.Model):
                      transactions `to process`, `processed`, and `in wrong state`.
             :rtype: tuple(recordset)
             """
-            txs_to_process_ = transactions_.filtered(lambda _tx: _tx.state in allowed_states)
-            txs_already_processed_ = transactions_.filtered(lambda _tx: _tx.state == target_state)
-            txs_wrong_state_ = transactions_ - txs_to_process_ - txs_already_processed_
-
-            return txs_to_process_, txs_already_processed_, txs_wrong_state_
+            return transactions_.partitioned(
+                lambda _tx: _tx.state in allowed_states,
+                lambda _tx: _tx.state == target_state,
+            )
 
         txs_to_process, txs_already_processed, txs_wrong_state = classify_by_state(self)
         for tx in txs_already_processed:
@@ -1261,50 +1262,113 @@ class PaymentTransaction(models.Model):
 
     # === LIFECYCLE METHODS - POST-PROCESSING === #
 
+    @api.model
     def _cron_post_process(self):
-        """Trigger the post-processing of the transactions that were not handled by the client in
-        the `poll_status` controller method.
+        """Post-process the transactions that have not been post-processed yet.
 
-        :return: None
+        This method is the entry point of the post-processing cron, which serves as a safety net for
+        transactions whose post-processing previously failed.
+
+        :rtype: None
         """
-        txs_to_post_process = self
-        if not txs_to_post_process:
-            # Don't try forever to post-process a transaction that doesn't go through. Set the limit
-            # to 4 days because some providers (PayPal) need that much for the payment verification.
-            retry_limit_date = datetime.now() - relativedelta.relativedelta(days=4)
-            # Retrieve all transactions matching the criteria for post-processing
-            txs_to_post_process = self.search([
-                ("is_post_processed", "=", False),
-                ("last_state_change", ">=", retry_limit_date),
-            ])
+        # Leave transactions that still fail to be post-processed after 24h for manual intervention
+        retry_limit_date = datetime.now() - relativedelta.relativedelta(days=1)
+        txs_to_post_process = self.search([
+            ("is_post_processed", "=", False),
+            ("last_state_change", ">=", retry_limit_date),
+        ])
+        IrCron = self.env["ir.cron"]
+        IrCron._commit_progress(remaining=len(txs_to_post_process))
+
         for tx in txs_to_post_process:
-            tx = tx.with_prefetch()  # Restrict pre-fetching before cache invalidation
             try:
-                if not tx.is_post_processed:  # No other flow post-processed the tx since the search
-                    tx.with_context(
-                        # Post-processing is idempotent and can be rolled back in case of failure
-                        payment_safe_write=True
-                    )._post_process()
-                    self.env.cr.commit()
-            except psycopg2.OperationalError:
-                self.env.cr.rollback()  # Rollback and try later.
+                tx._post_process_with_lock()
+                remaining_time = IrCron._commit_progress(processed=1)
+            except psycopg2.OperationalError:  # Post-processing ran into a concurrent update
+                IrCron._rollback_progress()
+                remaining_time = IrCron._commit_progress(processed=0)  # Let the cron be rescheduled
             except Exception:
+                IrCron._rollback_progress()
                 _logger.exception(
-                    "An error occurred while post-processing transaction %s.", tx.reference
+                    "Failed to post-process transaction %s; retrying on the next run.", tx.reference
                 )
-                self.env.cr.rollback()
+                remaining_time = IrCron._commit_progress(processed=1)
+
+            if not remaining_time:  # The cron job might be killed soon
+                return
+
+    def _try_post_process(self):
+        """Try to post-process the transactions and defer to the cron in case of failure.
+
+        Use this method to synchronously post-process transactions whose state was updated without
+        going through the processing. The source transactions are also post-processed, as their
+        state may have changed as a side effect of their child transaction's state change.
+
+        If the post-processing fails, it is rolled back to a savepoint to preserve the caller's work
+        and is deferred to the post-processing cron. The client is notified either way, as it
+        doesn't prevent the customer from being redirected.
+
+        :rtype: None
+        """
+        try:
+            with self.env.cr.savepoint():  # Protect the caller's uncommitted work
+                (self | self.source_transaction_id)._post_process_with_lock()
+        except Exception:
+            _logger.exception(
+                "Failed to post-process transactions %s; deferring to the post-processing cron.",
+                ", ".join(self.mapped("reference")),
+            )
+            self.env.ref("payment.post_processing_cron")._trigger()
+        self._notify_status()
+
+    def _post_process_with_lock(self):
+        """Lock the transactions and post-process those that are not yet post-processed.
+
+        This method is the internal driver shared by the post-processing entry points. It guarantees
+        that each transaction is post-processed at most once even across concurrent flows, and skips
+        transactions that could not be locked. Error handling is left to the callers.
+
+        :return: The post-processed transactions
+        :rtype: payment.transaction
+        """
+        locked_txs = self.try_lock_for_update()
+        txs_to_post_process = locked_txs.filtered(lambda tx: not tx.is_post_processed)
+        txs_to_post_process.with_context(
+            # Post-processing should be idempotent and can be rolled back in case of failure
+            payment_safe_write=True
+        )._post_process()
+        return txs_to_post_process
 
     def _post_process(self):
         """Post-process the transactions.
 
         The generic post-processing only consists in flagging the transactions as post-processed.
-        For a module to add its own logic to the post-processing, it must overwrite this method and
-        apply its specific logic to the transactions, optionally after filtering them based on their
-        state.
 
-        :return: None
+        Override this method to run business logic on the outcome of a payment: filter transactions
+        based on their state, apply the app-specific logic, and call super.
+
+        :rtype: None
         """
         self.is_post_processed = True
+
+    def _notify_status(self):
+        """Notify the client of the current status of the transactions.
+
+        The status values include everything that the payment status page needs to decide whether
+        the customer can be redirected to the landing route.
+
+        :rtype: None
+        """
+        for tx in self:
+            tx._bus_send(
+                "payment.transaction_status",
+                {
+                    "reference": tx.reference,
+                    "provider_code": tx.provider_code,
+                    "state": tx.state,
+                    "landing_route": tx.landing_route,
+                },
+            )
 
     # === REQUEST HELPERS === #
 

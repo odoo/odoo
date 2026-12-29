@@ -1,26 +1,24 @@
 import { proxy } from "@odoo/owl";
-import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { _t } from "@web/core/l10n/translation";
 import { ColorSelector } from "./color_selector";
 import { isStylable, isTextNode } from "@html_editor/utils/dom_info";
 import { closestElement } from "@html_editor/utils/dom_traversal";
 import { isCSSColor, normalizeCSSColor, RGBA_REGEX } from "@web/core/utils/colors";
 import { withSequence } from "@html_editor/utils/resource";
+import { backgroundImageCssToParts } from "@html_editor/utils/image";
 
 const RGBA_OPACITY = 0.6;
 const HEX_OPACITY = "99";
 
 /**
- * @typedef { Object } ColorUIShared
  * @typedef {(() => string)[]} selected_background_color_providers
- * @property { ColorUIPlugin['getPropsForColorSelector'] } getPropsForColorSelector
  */
 
 export class ColorUIPlugin extends Plugin {
     static id = "colorUi";
-    static dependencies = ["color", "history", "selection"];
-    static shared = ["getPropsForColorSelector"];
+    static dependencies = ["color", "dom", "history", "selection"];
+    static shared = shared(["getPropsForColorSelector"]);
     /** @type {import("plugins").EditorResources} */
     resources = {
         toolbar_items: [
@@ -31,7 +29,7 @@ export class ColorUIPlugin extends Plugin {
                 description: _t("Apply Font Color"),
                 Component: ColorSelector,
                 props: this.getPropsForColorSelector("foreground"),
-                isAvailable: isHtmlContentSupported,
+                isAvailable: this.dependencies.dom.supportsHtmlContent,
                 isDisabled: (sel, nodes) => nodes.some((node) => !isStylable(node)),
             },
             {
@@ -40,7 +38,7 @@ export class ColorUIPlugin extends Plugin {
                 description: _t("Apply Background Color"),
                 Component: ColorSelector,
                 props: this.getPropsForColorSelector("background"),
-                isAvailable: isHtmlContentSupported,
+                isAvailable: this.dependencies.dom.supportsHtmlContent,
                 isDisabled: (sel, nodes) => nodes.some((node) => !isStylable(node)),
             },
         ],
@@ -128,6 +126,17 @@ export class ColorUIPlugin extends Plugin {
         for (const font of allFont) {
             if (isCSSColor(font.style[mode])) {
                 usedCustomColors.add(normalizeCSSColor(font.style[mode]));
+            } else {
+                const parts = backgroundImageCssToParts(font.style.backgroundImage);
+                if (!parts.url && parts.gradient) {
+                    const isTextGradient = font.classList.contains("text-gradient");
+                    if (
+                        (isTextGradient && mode === "color") ||
+                        (!isTextGradient && mode === "backgroundColor")
+                    ) {
+                        usedCustomColors.add(parts.gradient);
+                    }
+                }
             }
         }
         return usedCustomColors;
@@ -176,11 +185,20 @@ export class ColorUIPlugin extends Plugin {
         this.selectedColors.color = pending.color ?? fromDom.color;
     }
 
+    /**
+     * @returns { HTMLElement | null } the active tab button of the open color
+     * selector, if any.
+     */
+    getActiveColorTabEl() {
+        return document.querySelector(".o_font_color_selector .btn-tab.active");
+    }
+
     getBackgroundColorProcessor(backgroundColor) {
-        const activeTab = document
-            .querySelector(".o_font_color_selector button.active")
-            ?.innerHTML.trim();
-        if (backgroundColor.startsWith("rgba") && (!activeTab || activeTab === "Solid")) {
+        const activeTab = this.getActiveColorTabEl();
+        if (
+            backgroundColor.startsWith("rgba") &&
+            (!activeTab || activeTab.classList.contains("solid-tab"))
+        ) {
             // Buttons in the solid tab of color selector have no
             // opacity, hence to match selected color correctly,
             // we need to remove applied 0.6 opacity.
@@ -194,10 +212,8 @@ export class ColorUIPlugin extends Plugin {
     }
 
     applyBackgroundColorProcessor(brackgroundColor) {
-        const activeTab = document
-            .querySelector(".o_font_color_selector button.active")
-            ?.innerHTML.trim();
-        if (activeTab === "Solid" && brackgroundColor.startsWith("#")) {
+        const activeTab = this.getActiveColorTabEl();
+        if (activeTab?.classList.contains("solid-tab") && brackgroundColor.startsWith("#")) {
             // Apply default transparency to selected solid tab colors in background
             // mode to make text highlighting more usable between light and dark modes.
             brackgroundColor += HEX_OPACITY;

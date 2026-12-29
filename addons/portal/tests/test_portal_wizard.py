@@ -8,34 +8,35 @@ from odoo.tests.common import tagged, users
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
 class TestPortalWizard(MailCommon):
-    def setUp(self):
-        super(TestPortalWizard, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
         # for those tests, consider user_employee cannot manager partners for acl testse
-        self.user_employee.write({'group_ids': [(3, self.env.ref('base.group_partner_manager').id)]})
-        self.partner = self.env['res.partner'].create({
+        cls.user_employee.write({'group_ids': [(3, cls.env.ref('base.group_partner_manager').id)]})
+        cls.partner = cls.env['res.partner'].create({
             'name': 'Testing Partner',
             'email': 'testing_partner@example.com',
         })
 
-        self.public_user = mail_new_test_user(
-            self.env,
+        cls.public_user = mail_new_test_user(
+            cls.env,
             name='Public user',
             login='public_user',
             email='public_user@example.com',
             groups='base.group_public',
         )
 
-        self.portal_user = mail_new_test_user(
-            self.env,
+        cls.portal_user = mail_new_test_user(
+            cls.env,
             name='Portal user',
             login='portal_user',
             email='portal_user@example.com',
             groups='base.group_portal',
         )
 
-        self.internal_user = mail_new_test_user(
-            self.env,
+        cls.internal_user = mail_new_test_user(
+            cls.env,
             name='Internal user',
             login='internal_user',
             email='internal_user@example.com',
@@ -185,17 +186,24 @@ class TestPortalWizard(MailCommon):
         self.assertFalse(portal_user.user_id)
         self.assertFalse(portal_user.is_portal)
 
-        for _ in range(2):
-            portal_user.action_grant_access()
-            portal_user.invalidate_recordset()
-            self.assertTrue(portal_user.user_id.active)
-            self.assertTrue(portal_user.user_id._is_portal())
-            self.assertTrue(portal_user.is_portal)
-            self.assertTrue(self.partner.signup_type)
+        with self.mock_mail_gateway(mail_unlink_sent=True):
+            for _ in range(2):
+                portal_user.action_grant_access()
+                portal_user.invalidate_recordset()
+                self.assertTrue(portal_user.user_id.active)
+                self.assertTrue(portal_user.user_id._is_portal())
+                self.assertTrue(portal_user.is_portal)
+                self.assertTrue(self.partner.signup_type)
 
-            portal_user.action_revoke_access()
-            portal_user.invalidate_recordset()
-            self.assertFalse(portal_user.user_id.active)
-            self.assertTrue(portal_user.user_id._is_portal())
-            self.assertFalse(portal_user.is_portal)
-            self.assertFalse(self.partner.signup_type)
+                last_msg = portal_user.user_id.message_ids[0]
+                self.assertIn('Portal Access Granted', last_msg.body)
+
+                portal_user.action_revoke_access()
+                portal_user.invalidate_recordset()
+                self.assertFalse(portal_user.user_id.active)
+                self.assertTrue(portal_user.user_id._is_portal())
+                self.assertFalse(portal_user.is_portal)
+                self.assertFalse(self.partner.signup_type)
+
+                last_msg = portal_user.user_id.message_ids[0]
+                self.assertIn('Portal Access Revoked', last_msg.body)

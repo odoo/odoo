@@ -8,11 +8,11 @@ from collections import defaultdict
 from markupsafe import escape
 from psycopg2 import Error
 
-from odoo import _, api, fields, models
+from odoo import _, api, fields, models, SUPERUSER_ID
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 from odoo.models import TableSQL
-from odoo.tools import SQL
+from odoo.tools import SQL, float_round
 
 _logger = logging.getLogger(__name__)
 
@@ -25,12 +25,12 @@ class StockQuant(models.Model):
     _rec_names_search = ('location_id', 'lot_id', 'package_id', 'owner_id')
 
     def _domain_location_id(self):
-        if self.env.user.has_group('stock.group_stock_user'):
+        if self._is_inventory_user():
             return "[('usage', 'in', ['internal', 'transit'])] if context.get('inventory_mode') else []"
         return "[]"
 
     def _domain_lot_id(self):
-        if self.env.user.has_group('stock.group_stock_user'):
+        if self._is_inventory_user():
             return ("[] if not context.get('inventory_mode') else"
                 " [('product_id', '=', context.get('active_id', False))] if context.get('active_model') == 'product.product' else"
                 " [('product_id.product_tmpl_id', '=', context.get('active_id', False))] if context.get('active_model') == 'product.template' else"
@@ -63,16 +63,20 @@ class StockQuant(models.Model):
     warehouse_id = fields.Many2one('stock.warehouse', related='location_id.warehouse_id')
     storage_category_id = fields.Many2one(related='location_id.storage_category_id')
     cyclic_inventory_frequency = fields.Integer(related='location_id.cyclic_inventory_frequency')
+    lot_name = fields.Char(string="Lot or Serial Number", compute="_compute_lot_name", readonly=False)
     lot_id = fields.Many2one(
         'stock.lot', 'Lot/Serial Number', index=True,
         ondelete='restrict', check_company=True,
         domain=lambda self: self._domain_lot_id())
     lot_properties = fields.Properties(related='lot_id.lot_properties', definition='product_id.lot_properties_definition', readonly=True)
-    sn_duplicated = fields.Boolean(string="Duplicated Serial Number", compute='_compute_sn_duplicated', help="If the same SN is in another Quant")
+    sn_duplicated = fields.Boolean(string="Duplicated Serial Number", compute='_compute_sn_duplicated',
+        search='_search_sn_duplicated', help="If the same SN is in another Quant")
+    package_name = fields.Char(string="Package Name", compute="_compute_package_name", readonly=False)
     package_id = fields.Many2one(
         'stock.package', 'Package',
-        domain="['|', ('location_id', '=', location_id), '&', ('location_id', '=', False), ('quant_ids', '=', False)]",
+        ui_domain="['|', ('location_id', '=', location_id), '&', ('location_id', '=', False), ('quant_ids', '=', False)]",
         help='The package containing this quant', ondelete='restrict', check_company=True, index=True)
+    package_type_id = fields.Many2one('stock.package.type', related='package_id.package_type_id')
     owner_id = fields.Many2one(
         'res.partner', 'Owner',
         help='This is the owner of the quant', check_company=True,
@@ -116,7 +120,7 @@ class StockQuant(models.Model):
     is_outdated = fields.Boolean('Quantity has been moved since last count', compute='_compute_is_outdated', search='_search_is_outdated')
     user_id = fields.Many2one(
         'res.users', 'Assigned To', help="User assigned to do product count.",
-        domain=lambda self: [('all_group_ids', 'in', self.env.ref('stock.group_stock_user').id)])
+        ui_domain=lambda self: [('all_group_ids', 'in', self._get_inventory_user_groups().ids)])
 
     @api.depends('quantity', 'reserved_quantity')
     def _compute_available_quantity(self):
@@ -249,11 +253,39 @@ class StockQuant(models.Model):
     @api.depends('lot_id')
     def _compute_sn_duplicated(self):
         self.sn_duplicated = False
-        domain = [('tracking', '=', 'serial'), ('lot_id', 'in', self.lot_id.ids), ('quantity', '>', 0), ('location_id.usage', 'in', ['internal', 'transit'])]
+        lot_ids = self.lot_id.ids
+        if not lot_ids:
+            return
+        domain = [('tracking', '=', 'serial'), ('lot_id', 'in', lot_ids), ('quantity', '>', 0), ('location_id.usage', 'in', ['internal', 'transit'])]
         results = self._read_group(domain, ['lot_id'], having=[('__count', '>', 1)])
-        duplicated_sn_ids = [lot.id for [lot] in results]
-        quants_with_duplicated_sn = self.env['stock.quant'].search([('lot_id', 'in', duplicated_sn_ids)])
-        quants_with_duplicated_sn.sn_duplicated = True
+        duplicated_sn_ids = {lot.id for [lot] in results}
+        if duplicated_sn_ids:
+            self.filtered(lambda q: q.lot_id.id in duplicated_sn_ids).sn_duplicated = True
+
+    def _search_sn_duplicated(self, operator, value):
+        if operator != 'in':
+            return NotImplemented
+        duplicated_serial_numbers = self._read_group(
+            [
+                ('tracking', '=', 'serial'),
+                ('quantity', '>', 0),
+                ('location_id.usage', 'in', ['internal', 'transit']),
+            ],
+            ['lot_id'],
+            having=[('__count', '>', 1)],
+        )
+        duplicated_sn_ids = [duplicated_sn.id for [duplicated_sn] in duplicated_serial_numbers]
+        return [('lot_id', 'in', duplicated_sn_ids)]
+
+    @api.depends('lot_id')
+    def _compute_lot_name(self):
+        for quant in self:
+            quant.lot_name = quant.lot_id.name
+
+    @api.depends('package_id')
+    def _compute_package_name(self):
+        for quant in self:
+            quant.package_name = quant.package_id.name
 
     def _set_inventory_quantity(self):
         """ Inverse method to create stock move when `inventory_quantity` is set
@@ -284,18 +316,21 @@ class StockQuant(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """ Override to handle the "inventory mode" and create a quant as
-        superuser the conditions are met.
+        """ Override to handle the "inventory mode" and create a quant if
+        the conditions are met.
         """
         def _add_to_cache(quant):
             if 'quants_cache' in self.env.context:
-                self.env.context['quants_cache'][
-                    quant.product_id.id, quant.location_id.id, quant.lot_id.id, quant.package_id.id, quant.owner_id.id
-                ] |= quant
+                self.env.context['quants_cache'][quant.product_id.id, quant.location_id.id, quant.lot_id.id, quant.package_id.id, quant.owner_id.id] |= quant
+
+        if any(vals.get('lot_name') or vals.get('package_name') for vals in vals_list):
+            self._create_missing_packages_and_lots(vals_list)
 
         quants = self.env['stock.quant']
         is_inventory_mode = self._is_inventory_mode()
         allowed_fields = self._get_inventory_fields_create()
+        quants_to_apply = self.env['stock.quant']
+        quants_to_create = []
         for vals in vals_list:
             if is_inventory_mode and any(f in vals for f in ['inventory_quantity', 'inventory_quantity_auto_apply']):
                 if any(field for field in vals if not field.startswith('x_') and field not in allowed_fields):
@@ -305,30 +340,20 @@ class StockQuant(models.Model):
                     'inventory_quantity', False) or 0
                 # Create an empty quant or write on a similar one.
                 product = self.env['product.product'].browse(vals['product_id'])
-                location = self.env['stock.location'].browse(vals['location_id'])
+                location = self.env['stock.location'].browse(vals.get('location_id'))
                 lot_id = self.env['stock.lot'].browse(vals.get('lot_id'))
                 package_id = self.env['stock.package'].browse(vals.get('package_id'))
                 owner_id = self.env['res.partner'].browse(vals.get('owner_id'))
-                quant = self.env['stock.quant']
-                if not self.env.context.get('import_file'):
-                    # Merge quants later, to make sure one line = one record during batch import
-                    quant = self._gather(product, location, lot_id=lot_id, package_id=package_id, owner_id=owner_id, strict=True)
-                if lot_id:
-                    if self.env.context.get('import_file') and lot_id.product_id != product:
-                        lot_name = lot_id.name
-                        lot_id = self.env['stock.lot'].search([('product_id', '=', product.id), ('name', '=', lot_name)], limit=1)
-                        if not lot_id:
-                            company_id = location.company_id or self.env.company
-                            lot_id = self.env['stock.lot'].create({'name': lot_name, 'product_id': product.id, 'company_id': company_id.id})
-                        vals['lot_id'] = lot_id.id
-                    quant = quant.filtered(lambda q: q.lot_id)
+                quant = self._gather(product, location, lot_id=lot_id, package_id=package_id, owner_id=owner_id, strict=True, lot_strict=True)
                 if quant:
-                    quant = quant[0].sudo()
+                    quant = quant[0]
                 else:
-                    quant = self.sudo().create(vals)
+                    quant = self.create(vals)
                     _add_to_cache(quant)
-                if auto_apply:
-                    quant.write({'inventory_quantity_auto_apply': inventory_quantity})
+                # mimicking the behavior in `_set_inventory_quantity` to prevent empty moves from being generated
+                if auto_apply and quant.quantity != inventory_quantity:
+                    quant.inventory_quantity = inventory_quantity
+                    quants_to_apply |= quant
                 else:
                     # Set the `inventory_quantity` field to create the necessary move.
                     quant.inventory_quantity = inventory_quantity
@@ -338,15 +363,86 @@ class StockQuant(models.Model):
             else:
                 if 'inventory_quantity' not in vals:
                     vals['inventory_quantity_set'] = vals.get('inventory_quantity_set', False)
-                quant = super().create(vals)
+                quants_to_create.append(vals)
+        if quants_to_create:
+            for quant in super().create(quants_to_create):
                 _add_to_cache(quant)
                 quants |= quant
                 if self._is_inventory_mode() and quant.company_id:
                     quant._check_company()
+        if quants_to_apply:
+            quants_to_apply.filtered(lambda q: not q.is_outdated).action_apply_inventory()
         return quants
 
+    def _create_missing_packages_and_lots(self, vals_list):
+        # Iterating over values to gather all information for a batched lot and package lookup
+        lot_tuples, package_tuples, package_names, lot_names, product_ids = set(), set(), set(), set(), set()
+        company_id_by_location_id = {
+            None: self.env.company.id,
+        }
+        for vals in vals_list:
+            location_id = vals.get('location_id')
+            company_id = self.env['stock.location'].browse(location_id).company_id.id
+            company_id_by_location_id[location_id] = company_id
+            product_id = vals.get('product_id')
+            lot_name = vals.get('lot_name')
+            if product_id and lot_name:
+                lot_tuples.add((lot_name, product_id, company_id))
+                product_ids.add(product_id)
+                lot_names.add(lot_name)
+
+            package_name = vals.get('package_name')
+            if package_name:
+                package_tuples.add((package_name, company_id))
+                package_names.add(package_name)
+
+        existing_lot_ids = self.env['stock.lot'].search(Domain.AND([Domain('product_id', 'in', product_ids), Domain('name', 'in', lot_names)]))
+        lot_id_by_tuple = {(lot.name, lot.product_id.id, lot.company_id.id): lot for lot in existing_lot_ids}
+        existing_packages = self.env['stock.package'].search(Domain.AND([Domain('name', 'in', package_names)]))
+        package_id_by_tuple = {(package.name, package.company_id.id): package for package in existing_packages}
+
+        # Creating the missing lots and packages
+        lot_create_list = []
+        for lot_name, product_id, company_id in lot_tuples:
+            if (lot_name, product_id, company_id) not in lot_id_by_tuple and (lot_name, product_id, False) not in lot_id_by_tuple:
+                product = self.env['product.product'].browse(product_id)
+                if not product.tracking:
+                    raise UserError(_('You cannot create a lot number for untracked products. (%(product_name)s)', product_name=product.name))
+                lot_create_list.append({
+                    'name': lot_name,
+                    'product_id': product_id,
+                    'company_id': company_id
+                })
+        new_lot_ids = self.env['stock.lot'].create(lot_create_list)
+        lot_id_by_tuple |= {(lot.name, lot.product_id.id, lot.company_id.id): lot for lot in new_lot_ids}
+
+        package_create_list = []
+        for name, company_id in package_tuples:
+            if (name, company_id) not in package_id_by_tuple and (name, False) not in package_id_by_tuple:
+                package_create_list.append({
+                    'name': name,
+                    'company_id': company_id,
+                })
+        new_packages = self.env['stock.package'].create(package_create_list)
+        package_id_by_tuple |= {(package.name, package.company_id.id): package for package in new_packages}
+
+        # Updating the vals to include the correct lot_id and package_id
+        for vals in vals_list:
+            company_id = company_id_by_location_id.get(vals.get('location_id'), self.env.company.id)
+            product_id = vals.get('product_id')
+            lot_name = vals.get('lot_name')
+            if lot_name and product_id:
+                lot_id = lot_id_by_tuple.get((lot_name, product_id, company_id)) or lot_id_by_tuple.get((lot_name, product_id, False))
+                vals['lot_id'] = lot_id.id
+
+            package_name = vals.get('package_name')
+            if package_name:
+                package_id = package_id_by_tuple.get((package_name, company_id)) or package_id_by_tuple.get((package_name, False))
+                vals['package_id'] = package_id.id
+
     def _load_records_create(self, values):
-        """ Add default location if import file did not fill it"""
+        """ Add default location if import file did not fill it, and keep one quant
+        per line only when importing quants directly"""
         company_user = self.env.company
         warehouse = self.env['stock.warehouse'].search([('company_id', '=', company_user.id)], limit=1)
         for value in values:
@@ -373,7 +469,7 @@ class StockQuant(models.Model):
     def get_import_templates(self):
         return [{
             'label': _('Template for Inventory Adjustments'),
-            'template': '/stock/static/xlsx/stock_quant.xlsx'
+            'template': '/stock/xlsx/import_template',
         }]
 
     @api.model
@@ -394,7 +490,7 @@ class StockQuant(models.Model):
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_wrong_permission(self):
-        if not self.env.is_superuser():
+        if not self.env.su:
             if not self.env.user.has_group('stock.group_stock_manager'):
                 raise UserError(_("Quants are auto-deleted when appropriate. If you must manually delete them, please ask a stock manager to do it."))
             self = self.with_context(inventory_mode=True)
@@ -441,6 +537,8 @@ class StockQuant(models.Model):
         ctx = dict(self.env.context or {})
         if self.env.user.has_group('stock.group_stock_user') and not self.env.user.has_group('stock.group_stock_manager'):
             ctx['search_default_my_count'] = True
+        if template := self.env.ref('stock.stock_quant_export_template', raise_if_not_found=False):
+            ctx['stock_export_template_id'] = template.id
         view_id = self.env.ref('stock.view_stock_quant_tree_inventory_editable').id
         action = {
             'name': _('Physical Inventory'),
@@ -490,6 +588,7 @@ class StockQuant(models.Model):
             'single_product': self.env.context.get("single_product", False)
         }
         return {
+            'name': self.env._('Relocate'),
             'res_model': 'stock.quant.relocate',
             'views': [[False, 'form']],
             'target': 'new',
@@ -604,7 +703,7 @@ class StockQuant(models.Model):
                     continue
                 name = [record.location_id.display_name]
                 if record.lot_id:
-                    name.append(record.lot_id.name)
+                    name.append(record.lot_id.display_name)
                 if record.package_id:
                     name.append(record.package_id.display_name)
                 if record.owner_id:
@@ -667,7 +766,7 @@ class StockQuant(models.Model):
         query.having = SQL("SUM(quantity - reserved_quantity) > 0")
         query.order = SQL("available_qty DESC")
         qty_by_package = self.env.execute_query(
-            query.select(SQL('package_id'), SQL('SUM(quantity - reserved_quantity) AS available_qty')))
+            query.select(SQL('package_id'), SQL('SUM(quantity - reserved_quantity)::float AS available_qty')))
 
         # Items that do not belong to a package are added individually to the list, any empty packages get removed.
         pkg_found = False
@@ -779,7 +878,7 @@ class StockQuant(models.Model):
             return False
         raise UserError(_('Removal strategy %s not implemented.', removal_strategy))
 
-    def _get_gather_domain(self, product_id, location_id, lot_id=None, package_id=None, owner_id=None, strict=False):
+    def _get_gather_domain(self, product_id, location_id, lot_id=None, package_id=None, owner_id=None, strict=False, lot_strict=False):
         domains = [Domain('product_id', '=', product_id.id)]
         if not strict:
             if lot_id:
@@ -790,8 +889,11 @@ class StockQuant(models.Model):
                 domains.append(Domain('owner_id', '=', owner_id.id))
             domains.append(Domain('location_id', 'child_of', location_id.id))
         else:
+            lot_ids = [lot_id.id if lot_id else False]
+            if not lot_strict and lot_id:
+                lot_ids.append(False)
             domains.extend((
-                Domain('lot_id', 'in', [False, lot_id.id if lot_id else False]),
+                Domain('lot_id', 'in', lot_ids),
                 Domain('package_id', '=', package_id.id if package_id else False),
                 Domain('owner_id', '=', owner_id.id if owner_id else False),
                 Domain('location_id', '=', location_id.id),
@@ -800,12 +902,12 @@ class StockQuant(models.Model):
             domains.append(Domain('removal_date', '>=', self.env.context['with_expiration']) | Domain('removal_date', '=', False))
         return Domain.AND(domains)
 
-    def _gather(self, product_id, location_id, lot_id=None, package_id=None, owner_id=None, strict=False, qty=0):
+    def _gather(self, product_id, location_id, lot_id=None, package_id=None, owner_id=None, strict=False, lot_strict=False, qty=0):
         """ if records in self, the records are filtered based on the wanted characteristics passed to this function
             if not, a search is done with all the characteristics passed.
         """
         removal_strategy = self._get_removal_strategy(product_id, location_id)
-        domain = self._get_gather_domain(product_id, location_id, lot_id, package_id, owner_id, strict)
+        domain = self._get_gather_domain(product_id, location_id, lot_id, package_id, owner_id, strict, lot_strict)
         if removal_strategy == 'least_packages' and qty:
             domain = self._run_least_packages_removal_strategy_astar(domain, qty)
         order = self._get_removal_strategy_order(removal_strategy)
@@ -843,7 +945,7 @@ class StockQuant(models.Model):
         """
         self = self.sudo()
         quants = self._gather(product_id, location_id, lot_id=lot_id, package_id=package_id, owner_id=owner_id, strict=strict)
-        if product_id.tracking == 'none':
+        if not product_id.tracking:
             available_quantity = sum(quants.mapped('quantity')) - sum(quants.mapped('reserved_quantity'))
             if allow_negative:
                 return available_quantity
@@ -897,10 +999,12 @@ class StockQuant(models.Model):
         if not strict and uom_id and product_id.uom_id != uom_id:
             quantity_move_uom = product_id.uom_id._compute_quantity(quantity, uom_id, rounding_method='DOWN')
             quantity = uom_id._compute_quantity(quantity_move_uom, product_id.uom_id, rounding_method='HALF-UP')
-
+        # Products tracked with serial numbers cannot be reserved in fractional amounts. Rounding is necessary.
+        # If the reserved quantity is insufficient, we round down to provide all we have at hand as floor(reserved_quantity).
+        # Otherwise, we round up to make sure we can provide enough to cover the desired fractional amount.
         if product_id.tracking == 'serial':
-            if product_id.uom_id.compare(quantity, int(quantity)) != 0:
-                quantity = 0
+            quantity = min(float_round(quantity, precision_digits=0, rounding_method='UP'),
+                           float_round(available_quantity, precision_digits=0, rounding_method='DOWN'))
 
         reserved_quants = []
 
@@ -971,7 +1075,7 @@ class StockQuant(models.Model):
         if self.product_id and self.location_id:
             # Sanity check if a lot has been set.
             if self.lot_id:
-                if self.tracking == 'none' or self.product_id != self.lot_id.product_id:
+                if not self.tracking or self.product_id != self.lot_id.product_id:
                     vals['lot_id'] = None
 
             quant = self._gather(
@@ -1265,13 +1369,22 @@ class StockQuant(models.Model):
         "inventory session", meaning a mode where we need to create the stock.move
         record necessary to be consistent with the `inventory_quantity` field.
         """
-        return self.env.context.get('inventory_mode') and self.env.user.has_group('stock.group_stock_user')
+        return self.env.context.get('inventory_mode') and self._is_inventory_user()
+
+    @api.model
+    def _get_inventory_user_groups(self):
+        """ Users of these groups count inventory and can be assigned counts. """
+        return self.env.ref('stock.group_stock_user')
+
+    @api.model
+    def _is_inventory_user(self):
+        return bool(self.env.user.all_group_ids & self._get_inventory_user_groups())
 
     @api.model
     def _get_inventory_fields_create(self):
         """ Returns a list of fields user can edit when he want to create a quant in `inventory_mode`.
         """
-        return ['product_id', 'owner_id'] + self._get_inventory_fields_write()
+        return ['product_id', 'owner_id', 'lot_name', 'package_name'] + self._get_inventory_fields_write()
 
     @api.model
     def _get_inventory_fields_write(self):
@@ -1281,6 +1394,23 @@ class StockQuant(models.Model):
                   'inventory_date', 'user_id', 'inventory_quantity_set', 'is_outdated', 'lot_id',
                   'location_id', 'package_id']
         return fields
+
+    def _get_inventory_move_name(self, qty, user=None):
+        """ Build the default reference for an inventory move created from this quant.
+
+        :param qty: quantity of the move, used to pick between "Confirmed" and "Updated"
+        :param user: `res.users` to mention in the name, defaults to the quant's assigned user
+        """
+        self.ensure_one()
+        if user is None:
+            user = self.user_id
+        if self.uom_id.is_zero(qty):
+            name = _('Product Quantity Confirmed')
+        else:
+            name = _('Product Quantity Updated')
+        if user and user.id != SUPERUSER_ID:
+            name += f' ({user.display_name})'
+        return name
 
     def _get_inventory_move_values(self, qty, location_id, location_dest_id, package_id=False, package_dest_id=False):
         """ Called when user manually set a new quantity (via `inventory_quantity`)
@@ -1319,8 +1449,9 @@ class StockQuant(models.Model):
             })]
         }
         if self.env.context.get('inventory_name'):
-            res['inventory_name'] = self.env.context.get('inventory_name')
-
+            res['inventory_name'] = self.env.context['inventory_name']
+        else:
+            res['inventory_name'] = self._get_inventory_move_name(qty)
         return res
 
     def _set_view_context(self):
@@ -1397,7 +1528,7 @@ class StockQuant(models.Model):
         if self.product_id.valid_ean:
             barcode = self.product_id.barcode
             barcode = '01' + '0' * (14 - len(barcode)) + barcode
-        elif self.tracking == 'none' or not self.lot_id:
+        elif not self.tracking or not self.lot_id:
             return ''  # Doesn't make sense to generate a GS1 barcode for qty with no other data.
 
         # Quantity part.

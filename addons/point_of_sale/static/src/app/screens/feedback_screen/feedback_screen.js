@@ -22,7 +22,7 @@ export class FeedbackScreen extends Component {
 
     setup() {
         this.pos = usePos();
-        this.ui = useService("ui");
+        this.ui = this.pos.ui;
         this.dialog = useService("dialog");
         if (new URLSearchParams(window.location.search).get("post_validate") == 1) {
             // This means we got here from a backend redirect, so waitFor is always undefined
@@ -66,7 +66,7 @@ export class FeedbackScreen extends Component {
         if (this.isAutoSkip && !this.ignoreTimeout) {
             this.timeout.set(
                 setTimeout(() => {
-                    this.pos.orderDone(this.currentOrder);
+                    this.goNext();
                 }, this.pos.feedbackScreenAutoSkipDelay)
             );
         }
@@ -81,30 +81,34 @@ export class FeedbackScreen extends Component {
     }
 
     onClick(buttonClicked = false) {
-        if (!this.isAutoSkip || buttonClicked) {
-            if (this.loading()) {
-                return;
-            }
-            this.goNext();
-        } else {
+        if (!buttonClicked && this.isAutoSkip && !this.ignoreTimeout) {
+            // First click on the screen only stops the automatic skip
             this.stopAutomaticSkip();
+            return;
         }
+        if (this.loading()) {
+            return;
+        }
+        this.goNext();
     }
 
     stopAutomaticSkip() {
         if (!this.isAutoSkip) {
             return;
         }
-        if (this.timeout()) {
-            clearTimeout(this.timeout());
-            this.timeout.set(null);
-        } else {
-            this.ignoreTimeout = true;
-        }
+        clearTimeout(this.timeout());
+        this.timeout.set(null);
+        this.ignoreTimeout = true;
     }
 
     goNext() {
-        this.pos.orderDone(this.currentOrder);
+        this.currentOrder.setScreenData({ name: "" });
+        this.pos.searchProductWord = "";
+        const { page, params } = this.pos.defaultPage;
+        this.pos.navigate(
+            page,
+            page === "ProductScreen" ? { orderUuid: this.pos.getEmptyOrder().uuid } : params
+        );
     }
 
     get canPrintReceipt() {

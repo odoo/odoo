@@ -1,6 +1,8 @@
 import { PosOrderline } from "@point_of_sale/app/models/pos_order_line";
-import { formatCurrency } from "@point_of_sale/app/models/utils/currency";
+import { formatMonetary } from "@web/views/fields/formatters";
 import { patch } from "@web/core/utils/patch";
+import { parseFloat } from "@web/views/fields/parsers";
+import { accountTaxHelpers } from "@account/helpers/account_tax";
 
 patch(PosOrderline.prototype, {
     get orderDisplayProductName() {
@@ -25,7 +27,28 @@ patch(PosOrderline.prototype, {
         return down_payment_details?.map?.((detail) => ({
             product_uom_qty: detail.product_uom_qty,
             product_name: detail.product_name,
-            total: formatCurrency(detail.total, this.currency),
+            total: formatMonetary(detail.total, { currencyId: this.currency.id }),
         }));
+    },
+    setUnitPrice(price) {
+        if (!this.sale_order_line_id) {
+            return super.setUnitPrice(price);
+        }
+        // Keep the full unit price of the sale order line, as the sale order doesn't round it
+        this.price_unit = (isNaN(price) ? parseFloat("" + price) : Number(price)) || 0;
+    },
+    getBaseLine(opts = {}) {
+        const extraTaxData = this.extra_tax_data;
+        const quantity = "quantity" in opts ? opts.quantity : this.getQuantity();
+        const storedQty = extraTaxData?.quantity;
+        const signFlipped = storedQty && quantity && Math.sign(storedQty) !== Math.sign(quantity);
+        if (signFlipped) {
+            return super.getBaseLine({
+                ...opts,
+                extra_tax_data:
+                    accountTaxHelpers.reverse_quantity_base_line_extra_tax_data(extraTaxData),
+            });
+        }
+        return super.getBaseLine(opts);
     },
 });

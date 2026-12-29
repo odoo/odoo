@@ -4,11 +4,14 @@ from odoo.tools.translate import LazyTranslate
 
 _lt = LazyTranslate(__name__, default_lang="en_US")
 
+DEFAULT_SHOP_PRODUCTS_GRID_GAP = "16px"
+
 # Website configurator
 
 SHOP_PAGE_STYLE_MAPPING = {
     "classic_grid": {
         "title": _lt("Classic Grid"),
+        "preview_url": "/ecommerce_previews/classic_grid.html",
         "img_src": "/website_sale/static/src/img/configurator/shop/classic_grid.webp",
         "views": {"enable": [], "disable": []},
         "website_fields": {
@@ -33,6 +36,7 @@ SHOP_PAGE_STYLE_MAPPING = {
     },
     "modern_grid": {
         "title": _lt("Modern Grid"),
+        "preview_url": "/ecommerce_previews/modern_grid.html",
         "img_src": "/website_sale/static/src/img/configurator/shop/modern_grid.webp",
         "views": {
             "enable": [
@@ -68,6 +72,7 @@ SHOP_PAGE_STYLE_MAPPING = {
     },
     "showcase": {
         "title": _lt("Showcase"),
+        "preview_url": "/ecommerce_previews/showcase.html",
         "img_src": "/website_sale/static/src/img/configurator/shop/showcase.webp",
         "views": {
             "enable": [
@@ -102,6 +107,7 @@ SHOP_PAGE_STYLE_MAPPING = {
     },
     "chips_contained": {
         "title": _lt("Minimal Cards"),
+        "preview_url": "/ecommerce_previews/chips_contained.html",
         "img_src": "/website_sale/static/src/img/configurator/shop/chips_contained.webp",
         "views": {
             "enable": [
@@ -138,10 +144,11 @@ SHOP_PAGE_STYLE_MAPPING = {
     },
     "condensed_list": {
         "title": _lt("Condensed List"),
+        "preview_url": "/ecommerce_previews/condensed_list.html",
         "img_src": "/website_sale/static/src/img/configurator/shop/condensed_list.webp",
         "views": {
             "enable": [
-                "website_sale.filmstrip_categories_images",  # Category style
+                "website_sale.filmstrip_categories_images"  # Category style
             ],
             "disable": [],
         },
@@ -165,6 +172,7 @@ SHOP_PAGE_STYLE_MAPPING = {
     },
     "cards": {
         "title": _lt("Visual Cards"),
+        "preview_url": "/ecommerce_previews/cards.html",
         "img_src": "/website_sale/static/src/img/configurator/shop/cards.webp",
         "views": {
             "enable": [
@@ -202,12 +210,14 @@ SHOP_PAGE_STYLE_MAPPING = {
 PRODUCT_PAGE_STYLE_MAPPING = {
     "classic": {
         "title": _lt("Classic"),
+        "preview_url": "/ecommerce_previews/classic.html",
         "img_src": "/website_sale/static/src/img/configurator/product/classic.webp",
         "views": {"enable": [], "disable": []},
         "website_fields": {"product_page_image_roundness": "medium"},
     },
     "image_grid": {
         "title": _lt("Image Grid"),
+        "preview_url": "/ecommerce_previews/image_grid.html",
         "img_src": "/website_sale/static/src/img/configurator/product/image_grid.webp",
         "views": {"enable": [], "disable": []},
         "website_fields": {
@@ -221,6 +231,7 @@ PRODUCT_PAGE_STYLE_MAPPING = {
     },
     "large_grid": {
         "title": _lt("Showcase Grid"),
+        "preview_url": "/ecommerce_previews/large_grid.html",
         "img_src": "/website_sale/static/src/img/configurator/product/large_grid.webp",
         "views": {
             "enable": [
@@ -244,6 +255,7 @@ PRODUCT_PAGE_STYLE_MAPPING = {
     },
     "focused": {
         "title": _lt("Focused"),
+        "preview_url": "/ecommerce_previews/focused.html",
         "img_src": "/website_sale/static/src/img/configurator/product/focused.webp",
         "views": {
             "enable": [
@@ -266,6 +278,7 @@ PRODUCT_PAGE_STYLE_MAPPING = {
     },
     "functional": {
         "title": _lt("Functional"),
+        "preview_url": "/ecommerce_previews/functional.html",
         "img_src": "/website_sale/static/src/img/configurator/product/functional.webp",
         "views": {
             "enable": [
@@ -287,6 +300,7 @@ PRODUCT_PAGE_STYLE_MAPPING = {
     },
     "large_image": {
         "title": _lt("Large Image"),
+        "preview_url": "/ecommerce_previews/large_image.html",
         "img_src": "/website_sale/static/src/img/configurator/product/large_image.webp",
         "views": {
             "enable": [
@@ -309,31 +323,49 @@ PRODUCT_PAGE_STYLE_MAPPING = {
     },
 }
 
-SNIPPET_DEFAULTS = {
-    "website_sale.s_dynamic_snippet_products": {
-        "filter_xmlid": "website_sale.dynamic_filter_newest_products",
-        "template_key": "website_sale.dynamic_filter_template_product_product_products_item",
-        "data_attributes": {
-            "snippet": "s_dynamic_snippet_products",
-            "carousel-interval": "5000",
-            "product-category-id": "all",
-            "number-of-elements": "4",
-            "number-of-elements-small-devices": "2",
-            "show-variants": "true",
-        },
-        "add_classes": [
-            "o_wsale_products_opt_design_cards",
-            "o_wsale_products_opt_has_comparison",
-            {
-                "s_dynamic_snippet_title": "s_dynamic_snippet_title_aside col-lg-3 flex-lg-column"
-                " justify-content-lg-start"
-            },
-        ],
-        "remove_classes": [
-            "o_wsale_products_opt_design_thumbs",
-            "o_wsale_products_opt_has_description",
-        ],
+_COMMON_PRODUCT_SNIPPET = {
+    "filter_xmlid": "website_sale.dynamic_filter_newest_arrivals",
+    "template_key": "website_sale.dynamic_filter_template_product_product_products_item",
+    "data_attributes": {
+        "product-category-id": "all",
+        "number-of-elements": "4",
+        "number-of-elements-small-devices": "2",
+        "split-variants": "true",
     },
+    "add_classes": [
+        "o_wsale_products_opt_design_cards",
+        "o_wsale_products_opt_has_comparison",
+        {
+            "s_dynamic_snippet_title": (
+                "s_dynamic_snippet_title_aside col-lg-3 flex-lg-column justify-content-lg-start"
+            )
+        },
+    ],
+    "remove_classes": [
+        "o_wsale_products_opt_design_thumbs",
+        "o_wsale_products_opt_has_description",
+    ],
+}
+
+
+def _product_snippet(snippet_name, **extra_data_attributes):
+    return {
+        **_COMMON_PRODUCT_SNIPPET,
+        "data_attributes": {
+            **_COMMON_PRODUCT_SNIPPET["data_attributes"],
+            "snippet": snippet_name,
+            **extra_data_attributes,
+        },
+    }
+
+
+SNIPPET_DEFAULTS = {
+    "website_sale.s_dynamic_snippet_products_carousel": _product_snippet(
+        "s_dynamic_snippet_products_carousel", **{"carousel-interval": "5000"}
+    ),
+    "website_sale.s_dynamic_snippet_products_grid": _product_snippet(
+        "s_dynamic_snippet_products_grid", **{"grid-columns": "4", "mobile-columns": "2"}
+    ),
     "website_sale.s_dynamic_snippet_category_list": {
         "filter_xmlid": "website_sale.dynamic_filter_category_list",
         "template_key": (
@@ -385,3 +417,7 @@ SHOP_PATH = "/shop"
 DIRECT_MAPPED_ATTRIBUTE_IDENTIFIERS = {"color", "size", "material", "brand", "pattern"}
 
 MAX_EXPANDED_FILTER_SECTIONS = 4
+
+TAX_EXCLUDED_COUNTRIES = {"CA", "US"}
+
+DELIVERY_ESTIMATE_MARGIN_DAYS = 30

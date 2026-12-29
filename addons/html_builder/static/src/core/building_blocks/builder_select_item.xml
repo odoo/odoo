@@ -4,7 +4,7 @@
 <t t-name="html_builder.BuilderSelectItemInternal">
     <BuilderComponent>
         <div
-            t-attf-class="o-hb-select-dropdown-item d-flex flex-column cursor-pointer o-dropdown-item dropdown-item o-navigable #{ this.props.className }"
+            t-attf-class="o_hb_select_dropdown_item d-flex flex-column cursor-pointer o-dropdown-item dropdown-item o-navigable #{ this.props.className }"
             t-att-class="{'active': this.state.isActive}"
             t-att-data-action-id="this.info.actionId"
             t-att-data-action-param="this.info.actionParam"
@@ -28,6 +28,20 @@
             <t t-call-slot="default" />
         </div>
     </BuilderComponent>
+</t>
+
+<t t-name="html_builder.BuilderSelectItemWithEdit">
+    <div class="d-flex">
+        <div class="flex-grow-1">
+            <t t-out="0"/>
+        </div>
+        <a t-if="editAction"
+            class="oi oi-filled btn o_hb_theme_tab_link"
+            data-icon="edit"
+            title="Edit in Theme Tab"
+            aria-label="Edit in Theme Tab"
+            t-on-click="editAction.onClick"/>
+    </div>
 </t>
 
 </templates>

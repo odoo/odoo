@@ -38,6 +38,7 @@ class AccountJournal(models.Model):
     has_unhashed_entries = fields.Boolean(string='Unhashed Entries', compute='_compute_has_unhashed_entries')
     last_statement_id = fields.Many2one(comodel_name='account.bank.statement', compute='_compute_last_bank_statement')
 
+    @api.depends_context('allowed_company_ids')
     def _compute_current_statement_balance(self):
         query_result = self._get_journal_dashboard_bank_running_balance()
         for journal in self:
@@ -98,7 +99,10 @@ class AccountJournal(models.Model):
             else 'current'
         )
 
-        balances = dict(self.env['account.move.line'].sudo().with_context(currency_translation=currency_translation)._read_group(
+        balances = dict(self.env['account.move.line'].sudo().with_context(
+            currency_translation=currency_translation,
+            date_to=today,
+        )._read_group(
             domain=[
                 ('parent_state', '=', 'posted'),
                 ('date', '>=', fiscal_year['date_from']),
@@ -106,7 +110,6 @@ class AccountJournal(models.Model):
                 ('company_id', 'in', companies.ids),
                 ('account_id.account_type', 'in', (
                     'income',
-                    'income_other',
                     'expense',
                     'expense_direct_cost',
                     'expense_depreciation',
@@ -117,7 +120,6 @@ class AccountJournal(models.Model):
         ))
 
         income = -balances.get('income', 0)
-        other_income = -balances.get('income_other', 0)
         expenses = (
             balances.get('expense', 0)
             + balances.get('expense_direct_cost', 0)
@@ -126,7 +128,6 @@ class AccountJournal(models.Model):
 
         return {
             'income': income,
-            'other_income': other_income,
             'expenses': expenses,
         }
 
@@ -162,7 +163,7 @@ class AccountJournal(models.Model):
         return amounts
 
     @api.model
-    def _get_cashflow_kpi_amounts(self):
+    def _get_cashflow_kpi_amount(self):
         date_from = fields.Date.subtract(
             fields.Date.context_today(self),
             months=12,
@@ -171,19 +172,22 @@ class AccountJournal(models.Model):
             ('company_id', 'in', self.env.companies.ids),
             ('journal_id.type', 'in', ('bank', 'cash', 'credit')),
             ('date', '>=', date_from),
+            ('account_type', 'in', ('asset_cash', 'liability_credit_card')),
         ])
         table = query.table
 
         cash_in, cash_out = self.env.execute_query(query.select(
-            SQL("COALESCE(SUM(%(balance)s) FILTER (WHERE %(amount)s > 0 AND %(balance)s > 0), 0.0)", balance=table.consolidation_balance, amount=table.statement_line_id.amount),
-            SQL("COALESCE(SUM(-%(balance)s) FILTER (WHERE %(amount)s < 0 AND %(balance)s < 0), 0.0)", balance=table.consolidation_balance, amount=table.statement_line_id.amount),
+            SQL("COALESCE(SUM(%(balance)s) FILTER (WHERE %(amount)s > 0 AND %(balance)s > 0), 0.0)::float", balance=table.consolidation_balance, amount=table.statement_line_id.amount),
+            SQL("COALESCE(SUM(-%(balance)s) FILTER (WHERE %(amount)s < 0 AND %(balance)s < 0), 0.0)::float", balance=table.consolidation_balance, amount=table.statement_line_id.amount),
         ))[0]
-        return {'cash_in': cash_in, 'cash_out': cash_out}
+        return cash_in - cash_out
 
     @api.model
-    def get_account_dashboard_kpis(self):
-        if not self.env.user.has_group('account.group_account_basic'):
+    def get_account_dashboard_kpis(self, domain=None):
+        if not self.env.user.has_groups('account.group_account_basic,account.group_account_readonly'):
             raise AccessError(self.env._("You do not have access to the Accounting Dashboard."))
+        if self.env['ir.config_parameter'].sudo().get_bool('account.disable_dashboard_kpis'):
+            return []
 
         currency = self.env.company.currency_id
 
@@ -192,15 +196,19 @@ class AccountJournal(models.Model):
 
         profitability_amounts = self._get_profitability_kpi_amounts()
         income = profitability_amounts['income']
-        other_income = profitability_amounts['other_income']
         expenses = profitability_amounts['expenses']
 
+        invoice_analysis_action = self.env.ref('account.action_account_invoice_report_all')
         profit_and_loss_action = self.env.ref(
             'account_reports.action_account_report_pl',
             raise_if_not_found=False,
         )
-        partner_ledger_action = self.env.ref(
-            'account_reports.action_account_report_partner_ledger',
+        aged_receivable_action = self.env.ref(
+            'account_reports.action_account_report_ar',
+            raise_if_not_found=False,
+        )
+        aged_payable_action = self.env.ref(
+            'account_reports.action_account_report_ap',
             raise_if_not_found=False,
         )
         cashflow_analysis_action = self.env.ref(
@@ -209,72 +217,41 @@ class AccountJournal(models.Model):
         )
         invoice_layout_action = self.env.ref('account.action_base_document_layout_configurator')
 
-        def build_profit_and_loss_card(kpi_id, name, amount):
-            return {
-                'id': kpi_id,
-                'name': name,
-                'has_total': True,
-                'value': format_amount(amount),
-                'action_id': profit_and_loss_action.id if profit_and_loss_action else False,
-            }
-
         unpaid_amounts = self._get_sale_purchase_kpi_amounts()
         customer_unpaid = unpaid_amounts['sale']
         supplier_unpaid = -unpaid_amounts['purchase']
-        cashflow_amounts = self._get_cashflow_kpi_amounts()
+        cashflow_amount = self._get_cashflow_kpi_amount()
 
         cards = [
-            build_profit_and_loss_card(
-                'gross_margin',
-                self.env._('Gross Margin'),
-                income - expenses,
-            ),
-            build_profit_and_loss_card(
-                'revenue',
-                self.env._('Revenue'),
-                income,
-            ),
-            build_profit_and_loss_card(
-                'net_margin',
-                self.env._('Net Margin'),
-                income + other_income - expenses,
-            ),
-            build_profit_and_loss_card(
-                'expenses',
-                self.env._('Expenses'),
-                expenses,
-            ),
             {
-                'id': 'unpaid',
-                'name': self.env._('Unpaid'),
-                'has_total': False,
-                'values': [
-                    {
-                        'label': self.env._('Customers'),
-                        'value': format_amount(customer_unpaid),
-                    },
-                    {
-                        'label': self.env._('Suppliers'),
-                        'value': format_amount(supplier_unpaid),
-                    },
-                ],
-                'action_id': partner_ledger_action.id if partner_ledger_action else False,
+                'id': 'invoices',
+                'name': self.env._('Invoices'),
+                'value': format_amount(income),
+                'action_id': invoice_analysis_action.id,
             },
             {
-                'id': 'cashflow',
-                'name': self.env._('Cash Flow'),
-                'has_total': False,
-                'values': [
-                    {
-                        'label': self.env._('Cash In'),
-                        'value': format_amount(cashflow_amounts['cash_in'] or 0.0),
-                    },
-                    {
-                        'label': self.env._('Cash Out'),
-                        'value': format_amount(cashflow_amounts['cash_out'] or 0.0),
-                    },
-                ],
+                'id': 'expenses',
+                'name': self.env._('Expenses'),
+                'value': format_amount(expenses),
+                'action_id': profit_and_loss_action.id if profit_and_loss_action else False,
+            },
+            {
+                'id': 'cash',
+                'name': self.env._('Cash'),
+                'value': format_amount(cashflow_amount),
                 'action_id': cashflow_analysis_action.id if cashflow_analysis_action else False,
+            },
+            {
+                'id': 'receivable',
+                'name': self.env._('Receivable'),
+                'value': format_amount(customer_unpaid),
+                'action_id': aged_receivable_action.id if aged_receivable_action else False,
+            },
+            {
+                'id': 'payable',
+                'name': self.env._('Payable'),
+                'value': format_amount(supplier_unpaid),
+                'action_id': aged_payable_action.id if aged_payable_action else False,
             },
         ]
         if (
@@ -283,8 +260,7 @@ class AccountJournal(models.Model):
         ):
             cards.append({
                 'id': 'invoice_layout',
-                'name': self.env._('Invoice Layout'),
-                'has_total': False,
+                'name': self.env._('Setup Your Invoice Layout'),
                 'is_invoice_layout_card': True,
                 'image': '/web/static/img/mimetypes/document.svg',
                 'action_id': invoice_layout_action.id,
@@ -468,7 +444,7 @@ class AccountJournal(models.Model):
 
     def _graph_title_and_key(self):
         if self.type in ['sale', 'purchase']:
-            return ['', _('Residual amount')]
+            return ['', _('Total')]
         elif self.type == 'cash':
             return ['', _('Cash: Balance')]
         elif self.type == 'bank':
@@ -491,7 +467,7 @@ class AccountJournal(models.Model):
         query = """
             SELECT move.journal_id,
                    move.date,
-                   SUM(st_line.amount) AS amount
+                   SUM(st_line.amount)::float AS amount
               FROM account_bank_statement_line st_line
               JOIN account_move move ON move.id = st_line.move_id
              WHERE move.journal_id = ANY(%s)
@@ -552,16 +528,11 @@ class AccountJournal(models.Model):
                    move.company_id,
                    move.currency_id,
                    date_trunc('month', move.invoice_date)::date AS invoice_month,
-                   COALESCE(SUM(move.amount_total_signed - move.amount_residual_signed), 0) AS paid_amount_company,
-                   COALESCE(SUM(move.amount_residual_signed), 0) AS unpaid_amount_company,
+                   COALESCE(SUM(move.amount_total_signed), 0)::float AS total_amount_company,
                    COALESCE(SUM(
                        (CASE WHEN move.move_type = 'in_invoice' THEN -1 ELSE 1 END)
-                       * (move.amount_total - move.amount_residual)
-                   ), 0) AS paid_amount,
-                   COALESCE(SUM(
-                       (CASE WHEN move.move_type = 'in_invoice' THEN -1 ELSE 1 END)
-                       * move.amount_residual
-                   ), 0) AS unpaid_amount
+                       * move.amount_total
+                   ), 0)::float AS total_amount
               FROM account_move move
              WHERE move.journal_id = ANY(%(journal_ids)s)
                AND move.state = 'posted'
@@ -596,43 +567,30 @@ class AccountJournal(models.Model):
                 format_date(month, 'MMM', locale=locale)
                 for month in months
             ]
-            paid_values = []
-            unpaid_values = []
+            values = []
 
             for month in months:
-                paid_amount = 0.0
-                unpaid_amount = 0.0
+                total_amount = 0.0
                 for row in journal_data.get(month, []):
                     if currency == company_currency:
-                        paid_amount += row['paid_amount_company'] or 0.0
-                        unpaid_amount += row['unpaid_amount_company'] or 0.0
+                        total_amount += row['total_amount_company'] or 0.0
                     else:
                         document_currency = ResCurrency.browse(row['currency_id'])
-                        paid_amount += document_currency._convert(
-                            row['paid_amount'] or 0.0,
-                            currency,
-                            company_sudo,
-                            today,
-                        )
-                        unpaid_amount += document_currency._convert(
-                            row['unpaid_amount'] or 0.0,
+                        total_amount += document_currency._convert(
+                            row['total_amount'] or 0.0,
                             currency,
                             company_sudo,
                             today,
                         )
 
-                paid_values.append(currency.round(sign * paid_amount))
-                unpaid_values.append(currency.round(sign * unpaid_amount))
+                values.append(currency.round(sign * total_amount))
 
             result[journal.id] = [{
-                'type': 'monthly_paid_unpaid',
+                'type': 'monthly_total',
                 'labels': labels,
-                'paid_values': paid_values,
-                'unpaid_values': unpaid_values,
+                'values': values,
                 'title': graph_title,
                 'key': graph_key,
-                'paid_key': self.env._('Paid'),
-                'unpaid_key': self.env._('Unpaid'),
             }]
         return result
 
@@ -796,17 +754,8 @@ class AccountJournal(models.Model):
         sale_purchase_journals = self.filtered(lambda journal: journal.type in ('sale', 'purchase'))
         if not sale_purchase_journals:
             return
-        bills_field_list = [
-            SQL("account_move.journal_id"),
-            SQL("(CASE WHEN account_move.move_type IN ('out_refund', 'in_refund') THEN -1 ELSE 1 END) * account_move.amount_total AS amount_total"),
-            SQL("(CASE WHEN account_move.move_type IN ('in_invoice', 'in_refund', 'in_receipt') THEN -1 ELSE 1 END) * account_move.amount_total_signed AS amount_total_company"),
-            SQL("account_move.currency_id AS currency"),
-            SQL("account_move.move_type"),
-            SQL("account_move.invoice_date"),
-            SQL("account_move.company_id"),
-        ]
         # DRAFTS
-        sql = sale_purchase_journals._get_draft_sales_purchases_query().select(*bills_field_list)
+        sql = sale_purchase_journals._get_draft_sales_purchases_query().select(*self._get_bills_field_list())
         query_results_drafts = group_by_journal(self.env.execute_query_dict(sql))
 
         # WAITING AND LATE BILLS AND PAYMENTS
@@ -851,6 +800,15 @@ class AccountJournal(models.Model):
         ))
         is_sample_data_by_journal_id = {row[0]: not row[1] for row in self.env.cr.fetchall()}
 
+        all_sale_journals = self.env['account.journal'].search([
+            *self.env['account.journal']._check_company_domain(sale_purchase_journals.company_id),
+            ('type', '=', 'sale'),
+        ])
+        default_sale_journal_ids = {
+            company_journals[0].id
+            for company_journals in all_sale_journals.grouped('company_id').values()
+        }
+
         for journal in sale_purchase_journals:
             # User may have read access on the journal but not on the company
             currency = journal.currency_id or self.env['res.currency'].browse(journal.company_id.sudo().currency_id.id)
@@ -859,22 +817,26 @@ class AccountJournal(models.Model):
             (number_late, sum_late) = self._count_results_and_sum_amounts(late_query_results[journal.id], currency)
             (number_to_check, sum_to_check) = self._count_results_and_sum_amounts(to_check_vals[journal.id], currency)
 
+            show_invoice_guide = False
             if journal.type == 'purchase':
                 title_has_sequence_holes = _("Irregularities due to draft, cancelled or deleted bills with a sequence number since last lock date.")
                 drag_drop_settings = {
                     'image': '/account/static/src/img/bill.svg',
                     'text': _('Drop and let the AI process your bills automatically.'),
                 }
+                onboarding_action_data = {}
             else:
                 title_has_sequence_holes = _("Irregularities due to draft, cancelled or deleted invoices with a sequence number since last lock date.")
                 drag_drop_settings = {
                     'image': '/web/static/img/quotation.svg',
                     'text': _('Drop to import your invoices.'),
                 }
+                show_invoice_guide = journal.id in default_sale_journal_ids and is_sample_data_by_journal_id[journal.id]
+                onboarding_action_data = journal._get_onboarding_action_data() if show_invoice_guide else {}
 
             dashboard_data[journal.id].update({
                 'number_to_check': number_to_check,
-                'to_check_balance': currency.format(sum_to_check),
+                'to_check_balance': currency.format(sum_to_check * (1 if journal.type == 'sale' else -1)),
                 'title': _('Bills to pay') if journal.type == 'purchase' else _('Invoices owed to you'),
                 'number_draft': number_draft,
                 'number_waiting': number_waiting,
@@ -888,6 +850,8 @@ class AccountJournal(models.Model):
                 'is_sample_data': is_sample_data_by_journal_id[journal.id],
                 'has_entries': not is_sample_data_by_journal_id[journal.id],
                 'drag_drop_settings': drag_drop_settings,
+                'onboarding_action_data': onboarding_action_data,
+                'show_invoice_guide': show_invoice_guide,
             })
 
     def _fill_general_dashboard_data(self, dashboard_data):
@@ -924,7 +888,7 @@ class AccountJournal(models.Model):
         """ Populate journals with onboarding data if they have no entries"""
         journal_onboarding_map = {
             'sale': 'account_invoice',
-            'general': 'account_dashboard',
+            'general': 'account_return_dashboard',
         }
         onboarding_data = defaultdict(dict)
         onboarding_progresses = self.env['onboarding.progress'].sudo().search([
@@ -948,6 +912,18 @@ class AccountJournal(models.Model):
             ]
         for journal in self:
             dashboard_data[journal.id]['onboarding'] = onboarding_data[journal.company_id].get(journal_onboarding_map.get(journal.type))
+
+    @api.model
+    def _get_bills_field_list(self):
+        return [
+            SQL("account_move.journal_id"),
+            SQL("((CASE WHEN account_move.move_type IN ('out_refund', 'in_refund') THEN -1 ELSE 1 END) * account_move.amount_total)::float AS amount_total"),
+            SQL("((CASE WHEN account_move.move_type IN ('in_invoice', 'in_refund', 'in_receipt') THEN -1 ELSE 1 END) * account_move.amount_total_signed)::float AS amount_total_company"),
+            SQL("account_move.currency_id AS currency"),
+            SQL("account_move.move_type"),
+            SQL("account_move.invoice_date"),
+            SQL("account_move.company_id"),
+        ]
 
     def _get_draft_sales_purchases_query(self):
         return self.env['account.move']._search([
@@ -976,8 +952,8 @@ class AccountJournal(models.Model):
             SQL("company_id"),
             SQL("currency_id AS currency"),
             SQL("invoice_date_due < %s AS late", fields.Date.context_today(self)),
-            SQL("SUM(amount_residual_signed) AS amount_total_company"),
-            SQL("SUM((CASE WHEN move_type = 'in_invoice' THEN -1 ELSE 1 END) * amount_residual) AS amount_total"),
+            SQL("SUM(amount_residual_signed)::float AS amount_total_company"),
+            SQL("SUM((CASE WHEN move_type IN ('out_refund', 'in_invoice', 'in_receipt') THEN -1 ELSE 1 END) * amount_residual)::float AS amount_total"),
             SQL("COUNT(*)"),
             self._get_to_pay_select(),
         ]
@@ -996,8 +972,8 @@ class AccountJournal(models.Model):
             SQL("company_id"),
             SQL("currency_id AS currency"),
             SQL("invoice_date_due < %s AS late", fields.Date.context_today(self)),
-            SQL("SUM(amount_total_signed) AS amount_total_company"),
-            SQL("SUM((CASE WHEN move_type = 'in_invoice' THEN -1 ELSE 1 END) * amount_total) AS amount_total"),
+            SQL("SUM(amount_total_signed)::float AS amount_total_company"),
+            SQL("SUM((CASE WHEN move_type IN ('out_refund', 'in_invoice', 'in_receipt') THEN -1 ELSE 1 END) * amount_total)::float AS amount_total"),
             SQL("COUNT(*)"),
             SQL("TRUE AS to_pay")
         ]
@@ -1028,6 +1004,14 @@ class AccountJournal(models.Model):
             else:
                 total_amount += document_currency._convert(result.get('amount_total'), target_currency, document_company, date)
         return count, target_currency.round(total_amount)
+
+    def _get_onboarding_action_data(self):
+        """This method can be overridden by other localisations to give specific action for Sales Journal onboarding"""
+        self.ensure_one()
+        return {
+            'title': self.env._("Activate E-Invoicing"),
+            'action': self.env.ref('account.action_account_config')._get_action_dict(),
+        }
 
     def _get_journal_dashboard_bank_running_balance(self):
         # In order to not recompute everything from the start, we take the last
@@ -1082,8 +1066,8 @@ class AccountJournal(models.Model):
                    SUM(CASE
                        WHEN payment.payment_type = 'outbound' THEN -payment.amount
                        ELSE payment.amount
-                   END) AS amount_total,
-                   SUM(amount_company_currency_signed) AS amount_total_company
+                   END)::float AS amount_total,
+                   SUM(amount_company_currency_signed)::float AS amount_total_company
               FROM account_payment payment
               JOIN account_move move ON move.origin_payment_id = payment.id
               JOIN account_journal journal ON move.journal_id = journal.id
@@ -1110,8 +1094,8 @@ class AccountJournal(models.Model):
                    SUM(CASE
                        WHEN payment.payment_type = 'outbound' THEN -payment.amount
                        ELSE payment.amount
-                   END) AS amount_total,
-                   SUM(amount_company_currency_signed) AS amount_total_company
+                   END)::float AS amount_total,
+                   SUM(amount_company_currency_signed)::float AS amount_total_company
               FROM account_payment payment
               JOIN account_move move ON move.origin_payment_id = payment.id
              WHERE payment.is_matched IS NOT TRUE
@@ -1330,7 +1314,7 @@ class AccountJournal(models.Model):
         action_name = self.env.context.get('action_name', False)
         if not action_name:
             return False
-        ctx = dict(self.env.context, default_journal_id=self.id)
+        ctx = dict(self.env.context, default_journal_id=self.id, from_statement_view=True)
         if ctx.get('search_default_journal', False):
             ctx.update(search_default_journal_id=self.id)
             ctx['search_default_journal'] = False  # otherwise it will do a useless groupby in bank statements

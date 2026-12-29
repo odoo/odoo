@@ -33,9 +33,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-06-18 23:22+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"POT-Creation-Date: 2026-09-04 17:45+0000\n"
+"PO-Revision-Date: 2026-09-09 13:59+0000\n"
+"Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-master/"
 "event/fi/>\n"
 "Language: fi\n"
@@ -43,7 +43,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #. module: event
 #: model:ir.module.module,description:base.module_event
@@ -287,14 +287,6 @@ msgstr ""
 "kysely osallistujille, kun esitys on päättynyt</span>"
 
 #. module: event
-#: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
-msgid ""
-"<br/>\n"
-"                                        <span class=\"text-muted\">Show the "
-"live schedule on dedicated location screens</span>"
-msgstr ""
-
-#. module: event
 #: model_terms:event.event,description:event.event_0
 msgid ""
 "<em>If you wish to make a presentation, please send your topic proposal as "
@@ -303,6 +295,11 @@ msgid ""
 "community module, a case study, methodology feedback, technical, etc. Each "
 "presentation must be in English.</em>"
 msgstr ""
+"<em>Jos haluat pitää esityksen, lähetä aihe-ehdotuksesi mahdollisimman pian "
+"hyväksyttäväksi Famke Jenssensille osoitteeseen ngh [at] yrityksesi [dot] "
+"com. Esitys voi olla esimerkiksi yhteisömoduulin esittely, tapaustutkimus, "
+"menetelmäpalaute, teknien esitelmä, jne. Esitysten on oltava englanniksi.</"
+"em>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_kanban
@@ -346,6 +343,42 @@ msgstr ""
 "<i class=\"oi oi-filled\" data-icon=\"calendar_today\" title=\"Slot\"/>"
 
 #. module: event
+#: model_terms:ir.ui.view,arch_db:event.portal_my_events
+msgid ""
+"<i class=\"oi oi-fw\" data-icon=\"check\" aria-label=\"Attended\" "
+"title=\"Attended\" role=\"img\"/>\n"
+"                                <span class=\"d-none d-md-inline\"> "
+"Attended</span>"
+msgstr ""
+
+#. module: event
+#: model_terms:ir.ui.view,arch_db:event.portal_my_events
+msgid ""
+"<i class=\"oi oi-fw\" data-icon=\"check\" aria-label=\"Registered\" "
+"title=\"Registered\" role=\"img\"/>\n"
+"                                <span class=\"d-none d-md-inline\"> "
+"Registered</span>"
+msgstr ""
+
+#. module: event
+#: model_terms:ir.ui.view,arch_db:event.portal_my_events
+msgid ""
+"<i class=\"oi oi-fw\" data-icon=\"close\" aria-label=\"Cancelled\" "
+"title=\"Cancelled\" role=\"img\"/>\n"
+"                                <span class=\"d-none d-md-inline\"> "
+"Cancelled</span>"
+msgstr ""
+
+#. module: event
+#: model_terms:ir.ui.view,arch_db:event.portal_my_events
+msgid ""
+"<i class=\"oi oi-fw\" data-icon=\"schedule\" aria-label=\"Unconfirmed\" "
+"title=\"Unconfirmed\" role=\"img\"/>\n"
+"                                <span class=\"d-none d-md-inline\"> "
+"Unconfirmed</span>"
+msgstr ""
+
+#. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_registration_view_kanban
 msgid "<i class=\"oi\" data-icon=\"business\" title=\"Attendee Company\"/>"
 msgstr "<i class=\"oi\" data-icon=\"business\" title=\"Osallistuva yritys\"/>"
@@ -384,6 +417,9 @@ msgid ""
 "                                    Attendee answers\n"
 "                                </span>"
 msgstr ""
+"<span class=\"o_stat_text\">\n"
+"                                    Osallistujan vastaukset\n"
+"                                </span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
@@ -2785,7 +2821,7 @@ msgstr ""
 #. module: event
 #: model:ir.model.constraint,message:event.constraint_event_question_check_default_question_is_reusable
 msgid "A default question must be reusable."
-msgstr ""
+msgstr "Oletuskysymyksen on oltava uudelleenkäytettävä."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event_ticket__description
@@ -2830,6 +2866,11 @@ msgstr "A4 kokoontaitettava"
 #: model:ir.model.fields.selection,name:event.selection__event_event__badge_format__a6
 msgid "A6"
 msgstr "A6"
+
+#. module: event
+#: model:portal.entry,description:event.portal_events_client
+msgid "Access all your event tickets"
+msgstr ""
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_needaction
@@ -2892,7 +2933,7 @@ msgstr "Toimintotyyppi"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_stage_view_form
 msgid "Add a description that will appear as a tooltip for this stage"
-msgstr ""
+msgstr "Lisää kuvaus, joka näkyy tämän vaiheen työkaluvihjeenä"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_stage_view_form
@@ -2964,6 +3005,12 @@ msgid "Age"
 msgstr "Ikä"
 
 #. module: event
+#. odoo-python
+#: code:addons/event/controllers/portal.py:0
+msgid "All"
+msgstr ""
+
+#. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_form_view
 msgid "All Events"
 msgstr "Kaikki tapahtumat"
@@ -2995,6 +3042,8 @@ msgid ""
 "Allow this question to be selected and reused for any future event. Always "
 "true for default questions."
 msgstr ""
+"Salli tämän kysymyksen valinta ja uudelleenkäyttö tulevissa tapahtumissa. "
+"Aina totta oletuskysymyksissä."
 
 #. module: event
 #: model:event.event,name:event.event_6
@@ -3026,11 +3075,9 @@ msgstr "Vastaus"
 
 #. module: event
 #: model:ir.actions.act_window,name:event.action_event_registration_report
-#: model_terms:ir.ui.view,arch_db:event.event_question_view_list
 #: model_terms:ir.ui.view,arch_db:event.event_registration_answer_view_graph
 #: model_terms:ir.ui.view,arch_db:event.event_registration_answer_view_pivot
 #: model_terms:ir.ui.view,arch_db:event.event_registration_answer_view_tree
-#: model_terms:ir.ui.view,arch_db:event.view_event_form
 msgid "Answer Breakdown"
 msgstr "Vastausten erittely"
 
@@ -3121,7 +3168,10 @@ msgid "Attended on %(attended_date)s"
 msgstr "Osallistuttu %(attended_date)s"
 
 #. module: event
+#. odoo-python
+#: code:addons/event/controllers/portal.py:0
 #: model:ir.model.fields,field_description:event.field_event_mail_registration__registration_id
+#: model_terms:ir.ui.view,arch_db:event.portal_my_events
 #: model_terms:ir.ui.view,arch_db:event.view_event_registration_form
 msgid "Attendee"
 msgstr "Osallistuja"
@@ -3351,6 +3401,8 @@ msgid ""
 "Check this for order-level questions (e.g., 'Company Name') where the answer "
 "is the same for everyone."
 msgstr ""
+"Tarkista tämä tilaustason kysymyksissä (esim. 'Yrityksen nimi'), joissa "
+"vastaus on sama kaikille."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__event_type_id
@@ -3390,7 +3442,7 @@ msgstr ""
 #: model_terms:res.partner,website_description:event.res_partner_event_3
 #: model_terms:res.partner,website_description:event.res_partner_event_4
 msgid "Come see us live, we hope to meet you!"
-msgstr "Tule katsomaan meitä livenä, toivomme tapaavamme sinut!"
+msgstr "Tule tapaamaan meitä paikan päälle, toivomme tapaavamme sinut!"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
@@ -3466,7 +3518,7 @@ msgstr "Asetukset"
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 msgid "Confirm attendance?"
-msgstr ""
+msgstr "Vahvistaa läsnäolo?"
 
 #. module: event
 #. odoo-javascript
@@ -3566,8 +3618,11 @@ msgid "Culture"
 msgstr "Kulttuuri"
 
 #. module: event
+#. odoo-python
+#: code:addons/event/controllers/portal.py:0
 #: model:ir.model.fields,field_description:event.field_event_slot__date
 #: model_terms:ir.ui.view,arch_db:event.event_event_view_form_quick_create
+#: model_terms:ir.ui.view,arch_db:event.portal_my_events
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 msgid "Date"
 msgstr "Päivämäärä"
@@ -3586,12 +3641,12 @@ msgstr "Päivää"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
 msgid "Default Questions"
-msgstr ""
+msgstr "Oletuskysymykset"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_question__is_default
 msgid "Default question"
-msgstr ""
+msgstr "Oletuskysymys"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event_ticket__seats_max
@@ -3773,6 +3828,8 @@ msgstr "Virhe"
 
 #. module: event
 #. odoo-javascript
+#. odoo-python
+#: code:addons/event/controllers/portal.py:0
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 #: model:ir.model,name:event.model_event_event
 #: model:ir.model.fields,field_description:event.field_event_event__name
@@ -3784,6 +3841,7 @@ msgstr "Virhe"
 #: model_terms:ir.ui.view,arch_db:event.digest_digest_view_form
 #: model_terms:ir.ui.view,arch_db:event.event_event_view_activity
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
+#: model_terms:ir.ui.view,arch_db:event.portal_my_events
 #: model_terms:ir.ui.view,arch_db:event.view_event_search
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Event"
@@ -3869,7 +3927,7 @@ msgstr "Tapahtuman kysymyksen vastaus"
 #. module: event
 #: model:ir.ui.menu,name:event.event_question_menu
 msgid "Event Questions"
-msgstr ""
+msgstr "Tapahtuman kysymykset"
 
 #. module: event
 #: model:ir.model,name:event.model_event_registration
@@ -3992,7 +4050,7 @@ msgstr "Tapahtumatyyppi"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_question__event_type_ids
 msgid "Event Types"
-msgstr ""
+msgstr "Tapahtumatyypit"
 
 #. module: event
 #: model:ir.actions.act_window,name:event.event_registration_action_tree
@@ -4038,7 +4096,9 @@ msgstr "Tapahtuma: Muistutus"
 #: model:ir.model.fields,field_description:event.field_event_question__event_ids
 #: model:ir.ui.menu,name:event.event_main_menu
 #: model:ir.ui.menu,name:event.menu_event_event
+#: model:portal.entry,name:event.portal_events_client
 #: model:res.groups.privilege,name:event.res_groups_privilege_events
+#: model_terms:ir.ui.view,arch_db:event.portal_my_events
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:event.res_partner_view_tree
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
@@ -4187,7 +4247,7 @@ msgstr ""
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
 msgid "For each attendee"
-msgstr ""
+msgstr "Jokaiselle osallistujalle"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__seats_max
@@ -4350,7 +4410,7 @@ msgstr "Aloitussivu"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_slot_form
 msgid "Hour range"
-msgstr ""
+msgstr "Tuntiväli"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__interval_unit__hours
@@ -4485,7 +4545,7 @@ msgstr "Käynnissä"
 #. module: event
 #: model:ir.model.fields,help:event.field_event_question__is_default
 msgid "Include by default in new events."
-msgstr ""
+msgstr "Sisällytä oletuksena uusiin tapahtumiin."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__date_tz
@@ -4590,12 +4650,12 @@ msgstr "On yhden päivän"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__is_ongoing
 msgid "Is Ongoing"
-msgstr "On meneillään"
+msgstr "On käynnissä"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_question__is_reusable
 msgid "Is Reusable"
-msgstr ""
+msgstr "On uudelleenkäytettävä"
 
 #. module: event
 #. odoo-python
@@ -4622,7 +4682,7 @@ msgstr "Matti Meikäläinen"
 #. module: event
 #: model_terms:event.event,description:event.event_2
 msgid "John Doe's avatar"
-msgstr ""
+msgstr "John Doen avatar"
 
 #. module: event
 #: model_terms:event.event,description:event.event_1
@@ -4741,7 +4801,7 @@ msgstr "Rajoita ilmoittautumisia"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__limit_max_per_order
 msgid "Limit per Order"
-msgstr ""
+msgstr "Tilauskohtainen raja"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__event_url
@@ -4762,12 +4822,6 @@ msgstr "Live-tila"
 #: model:event.event,name:event.event_3
 msgid "Live Music Festival"
 msgstr "Elävän musiikin festivaali"
-
-#. module: event
-#: model:ir.model.fields,field_description:event.field_res_config_settings__module_website_event_track_location_display
-#: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
-msgid "Location Display"
-msgstr ""
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__notification_type__mail
@@ -4883,6 +4937,8 @@ msgid ""
 "Maximum of this product per order.\n"
 "Set to 0 to ignore this rule"
 msgstr ""
+"Tämän tuotteen tilauskohtainen enimmäismäärä.\n"
+"Aseta arvoksi 0 ohittaaksesi tämän säännön"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_view_tree_from_event
@@ -4899,7 +4955,7 @@ msgstr "Mediatyyppi"
 #: model:ir.model.fields,field_description:event.field_event_event__message_has_error
 #: model:ir.model.fields,field_description:event.field_event_registration__message_has_error
 msgid "Message Delivery error"
-msgstr "Ongelma viestin toimituksessa"
+msgstr "Viestin toimitusvirhe"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_ids
@@ -4965,7 +5021,7 @@ msgstr "Uusi"
 #: code:addons/event/static/src/views/event_slot/calendar/event_slot_calendar_controller.js:0
 #: code:addons/event/static/src/views/event_slot/list/event_slot_list_controller.js:0
 msgid "New Slot"
-msgstr ""
+msgstr "Uusi aika"
 
 #. module: event
 #. odoo-python
@@ -5025,7 +5081,7 @@ msgstr "Ei vielä osanottajia!"
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.event_question_action
 msgid "No questions yet! Please create one."
-msgstr ""
+msgstr "Ei vielä kysymyksiä! Luo ensimmäinen."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__barcode_nomenclature_id
@@ -5033,14 +5089,20 @@ msgid "Nomenclature"
 msgstr "Nimikkeistö"
 
 #. module: event
-#: model_terms:ir.ui.view,arch_db:event.event_question_view_search
-msgid "Not Reusable"
+#. odoo-python
+#: code:addons/event/controllers/portal.py:0
+msgid "None"
 msgstr ""
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
+msgid "Not Reusable"
+msgstr "Ei uudelleenkäytettävä"
+
+#. module: event
+#: model_terms:ir.ui.view,arch_db:event.event_question_view_search
 msgid "Not mandatory"
-msgstr ""
+msgstr "Ei pakollinen"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__note
@@ -5141,7 +5203,7 @@ msgstr "Kerran per tilaus"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
 msgid "Once per order"
-msgstr ""
+msgstr "Kerran per tilaus"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
@@ -5230,6 +5292,12 @@ msgstr "Osallistuja"
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Partner"
 msgstr "Kumppani"
+
+#. module: event
+#. odoo-python
+#: code:addons/event/controllers/portal.py:0
+msgid "Past"
+msgstr ""
 
 #. module: event
 #: model:event.question,title:event.event_question_phone
@@ -5352,7 +5420,7 @@ msgstr "Testi tilaisuuksista"
 #: model:ir.model.fields,field_description:event.field_event_event__rating_ids
 #: model:ir.model.fields,field_description:event.field_event_registration__rating_ids
 msgid "Ratings"
-msgstr "Arviointi"
+msgstr "Arvostelut"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_event__kanban_state__done
@@ -5467,6 +5535,10 @@ msgid ""
 "- there are seats available on event\n"
 "- the tickets are sellable (if ticketing is used)"
 msgstr ""
+"Ilmoittautuminen on käynnissä jos:\n"
+"- tapahtuma ei ole päättynyt tai peruutettu\n"
+"- tapahtumassa on vapaita paikkoja\n"
+"- liput ovat myytäviä (jos lipunmyynti on otettu käyttöön)"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__event_registrations_started
@@ -5517,7 +5589,7 @@ msgstr "Responsiivinen HTML koko sivun lippu"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
 msgid "Reusable"
-msgstr ""
+msgstr "Uudelleenkäytettävä"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_formatted_event_address
@@ -5585,7 +5657,7 @@ msgstr "Aikatauluta sähköpostit"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
 msgid "Search Event Question"
-msgstr ""
+msgstr "Hae tapahtuman kysymystä"
 
 #. module: event
 #: model_terms:event.event,description:event.event_5
@@ -5688,7 +5760,7 @@ msgstr "Lähetetään osallistujille tapahtumaan rekisteröitymisen jälkeen"
 #: model:ir.model.fields,field_description:event.field_event_type__sequence
 #: model:ir.model.fields,field_description:event.field_event_type_ticket__sequence
 msgid "Sequence"
-msgstr "Järjestys"
+msgstr "Sekvenssi"
 
 #. module: event
 #: model:ir.actions.act_window,name:event.action_event_configuration
@@ -5737,7 +5809,7 @@ msgstr "Ajan valinta on pakollista, kun tapahtumalla on useita aikaikkunoita."
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 msgid "Slot(s)"
-msgstr ""
+msgstr "Aika/ajat"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_mail__mail_slot_ids
@@ -5848,7 +5920,10 @@ msgid "Stats"
 msgstr "Tilastot"
 
 #. module: event
+#. odoo-python
+#: code:addons/event/controllers/portal.py:0
 #: model:ir.model.fields,field_description:event.field_event_registration__state
+#: model_terms:ir.ui.view,arch_db:event.portal_my_events
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Status"
 msgstr "Tila"
@@ -5913,7 +5988,7 @@ msgstr "Varatut paikat"
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 #: model_terms:ir.ui.view,arch_db:event.view_event_search
 msgid "Template"
-msgstr "Malli"
+msgstr "Mallipohja"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_question__question_type__text_box
@@ -6016,6 +6091,8 @@ msgid ""
 "The limit per order cannot be greater than %(limit_orderable)s. Please check "
 "ticket %(ticket_name)s"
 msgstr ""
+"Tilauksen enimmäismäärä ei saa ylittää %(limit_orderable)s. Tarkista lippu %"
+"(ticket_name)s"
 
 #. module: event
 #. odoo-python
@@ -6024,6 +6101,8 @@ msgid ""
 "The limit per order cannot be greater than the maximum seats number. Please "
 "check ticket %(ticket_name)s"
 msgstr ""
+"Tilauksen enimmäismäärä ei voi olla paikkamäärää suurempi. Tarkista lippu %"
+"(ticket_name)s"
 
 #. module: event
 #. odoo-python
@@ -6031,6 +6110,7 @@ msgstr ""
 msgid ""
 "The limit per order must be positive. Please check ticket %(ticket_name)s"
 msgstr ""
+"Tilauskohtaisen rajan on oltava positiivinen. Tarkista lippu %(ticket_name)s"
 
 #. module: event
 #. odoo-javascript
@@ -6064,6 +6144,11 @@ msgid ""
 msgstr ""
 "Rekisteröintejä on enemmän kuin sallittu määrä: tapahtuma merkitään "
 "loppuunmyydyksi ja ylimääräiset rekisteröinnit jäävät voimaan."
+
+#. module: event
+#: model_terms:ir.ui.view,arch_db:event.portal_my_events
+msgid "There are no event registrations."
+msgstr ""
 
 #. module: event
 #. odoo-python
@@ -6175,7 +6260,7 @@ msgstr "Tämä saattaa liittyä mallipohjaan %(template_link)s."
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_form
 msgid "This question is used by"
-msgstr ""
+msgstr "Tätä kysymystä käyttää"
 
 #. module: event
 #. odoo-javascript
@@ -6210,6 +6295,7 @@ msgstr "Lippuohjeet"
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 #: model:ir.model.fields,field_description:event.field_event_registration__event_ticket_id
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_form_view
+#: model_terms:ir.ui.view,arch_db:event.portal_my_events
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Ticket Type"
 msgstr "Lipputyyppi"
@@ -6240,7 +6326,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 msgid "Ticket was first scanned on"
-msgstr ""
+msgstr "Lippu skannattiin ensimmäisen kerran"
 
 #. module: event
 #. odoo-python
@@ -6343,12 +6429,12 @@ msgstr ""
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_type_mail__interval_type
 msgid "Trigger"
-msgstr "Liipaisin"
+msgstr "Laukaisin"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail__interval_type
 msgid "Trigger "
-msgstr "Liipaisin "
+msgstr "Laukaisin "
 
 #. module: event
 #: model:event.tag.category,name:event.event_tag_category_3
@@ -6404,7 +6490,7 @@ msgstr "Ymmärää useita moduuleita;"
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 msgid "Undo"
-msgstr ""
+msgstr "Peru"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail__interval_unit
@@ -6416,6 +6502,12 @@ msgstr "Yksikkö"
 #: model_terms:ir.ui.view,arch_db:event.view_event_slot_tree
 msgid "Until"
 msgstr "Päättyen"
+
+#. module: event
+#. odoo-python
+#: code:addons/event/controllers/portal.py:0
+msgid "Upcoming"
+msgstr ""
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_search
@@ -6589,7 +6681,7 @@ msgstr "Et voi muuttaa kysymystyyppiä kysymykselle, jolla on jo vastauksia!"
 #. odoo-python
 #: code:addons/event/models/event_question.py:0
 msgid "You cannot delete a default question."
-msgstr ""
+msgstr "Et voi poistaa oletuskysymystä."
 
 #. module: event
 #. odoo-python
@@ -6598,6 +6690,8 @@ msgid ""
 "You cannot delete a question that has already been answered by attendees. "
 "You can archive it instead."
 msgstr ""
+"Et voi poistaa kysymystä, johon osallistujat ovat jo vastanneet. Sen sijaan "
+"voit arkistoida sen."
 
 #. module: event
 #. odoo-python
@@ -6670,9 +6764,15 @@ msgstr "esim. VIP-lippu"
 
 #. module: event
 #. odoo-python
+#: code:addons/event/controllers/portal.py:0
+msgid "event_begin_date"
+msgstr ""
+
+#. module: event
+#. odoo-python
 #: code:addons/event/models/event_event.py:0
 msgid "event_id"
-msgstr ""
+msgstr "event_id"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_form
@@ -6750,21 +6850,9 @@ msgstr "huomenna"
 msgid "{{ object.event_id.name }}: {{ object.event_date_range }}"
 msgstr "{{ object.event_id.name }}: {{ object.event_date_range }}"
 
-#~ msgid "%s (copy)"
-#~ msgstr "%s (kopio)"
-
-#~ msgid ""
-#~ "<i class=\"oi mt-1 me-2 text-center ps-1\" data-icon=\"location_on\" "
-#~ "title=\"Location\"/>"
-#~ msgstr ""
-#~ "<i class=\"oi mt-1 me-2 text-center ps-1\" data-icon=\"location_on\" "
-#~ "title=\"Sijainti\"/>"
-
-#~ msgid "Key"
-#~ msgstr "Avain"
-
-#~ msgid ""
-#~ "The finest OpenWood furnitures are coming to your house in a brand new "
-#~ "collection"
-#~ msgstr ""
-#~ "Hienoimmat OpenWood-huonekalut saapuvat kotiisi upouudessa mallistossa"
+msgid ""
+"<i class=\"oi mt-1 me-2 text-center ps-1\" data-icon=\"location_on\" "
+"title=\"Location\"/>"
+msgstr ""
+"<i class=\"oi mt-1 me-2 text-center ps-1\" data-icon=\"location_on\" "
+"title=\"Sijainti\"/>"

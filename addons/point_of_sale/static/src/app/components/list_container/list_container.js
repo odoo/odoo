@@ -1,8 +1,9 @@
-import { Component, useProps, signal, t, useEffect, xml } from "@odoo/owl";
+import { Component, useProps, signal, t, onMounted, onPatched, xml, usePlugin } from "@odoo/owl";
 import { useIsChildLarger } from "@point_of_sale/app/hooks/hooks";
 import { useService } from "@web/core/utils/hooks";
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
+import { PosUiPlugin } from "@point_of_sale/app/plugins/pos_ui_plugin";
 
 class ListContainerDialog extends Component {
     static components = { Dialog };
@@ -43,9 +44,10 @@ export class ListContainer extends Component {
                     <div t-if="!this.props.forceSmall" t-foreach="this.props.items" t-as="item" t-key="item_index" t-att-class="{'invisible order-2': this.shouldBeInvisible(item_index)}">
                         <t t-call-slot="default" item="item"/>
                     </div>
-                    <button t-if="this.sizing.isLarger or this.props.forceSmall" t-on-click="this.toggle"
+                    <button t-if="this.sizing.isLarger or this.props.forceSmall" t-ref="this.moreButton" t-on-click="this.toggle"
                         class="btn btn-lg btn-secondary order-1 flex-shrink-0 fw-bolder lh-lg"
-                        t-att-class="this.props.forceSmall ? '' : 'px-3 fw-bold'">
+                        t-att-class="this.props.forceSmall ? '' : 'px-0 fw-bold'"
+                        t-att-style="this.props.forceSmall ? '' : 'width: 4rem;'">
                         <i t-if="this.props.forceSmall" class="oi oi-fw" data-icon="arrow_drop_down"/>
                         <t t-else="">+<t t-out="this.hiddenCount"/></t>
                     </button>
@@ -54,19 +56,14 @@ export class ListContainer extends Component {
         </div>
     `;
     container = signal.ref();
+    moreButton = signal.ref();
     setup() {
-        this.sizing = useIsChildLarger(this.container);
-        this.ui = useService("ui");
+        this.sizing = useIsChildLarger(this.container, this.moreButton);
+        this.ui = usePlugin(PosUiPlugin);
         this.dialog = useService("dialog");
 
-        useEffect(() => {
-            if (!this.container()) {
-                return;
-            }
-            if (this.props.items.length >= 0) {
-                this.sizing.reload();
-            }
-        });
+        onMounted(this.sizing.reload);
+        onPatched(this.sizing.reload);
     }
     shouldBeInvisible(itemIndex) {
         return itemIndex >= this.sizing.maxItems;

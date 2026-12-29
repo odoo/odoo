@@ -16,7 +16,8 @@ import {
     advanceTime,
 } from "@odoo/hoot-dom";
 import { animationFrame } from "@odoo/hoot-mock";
-import { contains, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { contains, onRpc } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 
 describe.current.tags("desktop");
 
@@ -58,14 +59,12 @@ test("should delete text forward", async () => {
     expect(p).toHaveInnerHTML("abcef");
 });
 
-test("unsplittable node predicates should not crash when called with text node argument", async () => {
+test("isUnsplittable should not crash when called with text node argument", async () => {
     const { getEditor } = await setupHTMLBuilder(`<p>abc</p>`);
     const editor = getEditor();
     const textNode = editor.editable.querySelector("p").firstChild;
     expect(isTextNode(textNode)).toBe(true);
-    expect(() =>
-        editor.resources.is_node_splittable_predicates.forEach((p) => p(textNode))
-    ).not.toThrow();
+    expect(() => editor.shared.split.isUnsplittable(textNode)).not.toThrow();
 });
 
 test("should set contenteditable to false on .o_not_editable elements", async () => {
@@ -177,15 +176,15 @@ test("Reset transform button should appear after transforming image", async () =
     await expectElementCount(".transfo-container", 1);
     const rotateBtn = queryOne(".transfo-controls [data-icon='rotate_right']");
     const btnRect = rotateBtn.getBoundingClientRect(rotateBtn);
-    await manuallyDispatchProgrammaticEvent(rotateBtn, "mousedown", {
+    await manuallyDispatchProgrammaticEvent(rotateBtn, "pointerdown", {
         clientX: btnRect.left + 5,
         clientY: btnRect.top + 5,
     });
-    await manuallyDispatchProgrammaticEvent(rotateBtn, "mousemove", {
+    await manuallyDispatchProgrammaticEvent(rotateBtn, "pointermove", {
         clientX: btnRect.left + 50,
         clientY: btnRect.top + 50,
     });
-    await manuallyDispatchProgrammaticEvent(rotateBtn, "mouseup", {
+    await manuallyDispatchProgrammaticEvent(rotateBtn, "pointerup", {
         clientX: btnRect.left + 50,
         clientY: btnRect.top + 50,
     });
@@ -249,7 +248,7 @@ describe("toolbar dropdowns", () => {
     });
 
     test("font size dropdown should close only after click", async () => {
-        patchWithCleanup(FontSizePlugin.prototype, {
+        patch(FontSizePlugin.prototype, {
             get fontSizeItems() {
                 return [{ name: "test", className: "test-font-size" }];
             },

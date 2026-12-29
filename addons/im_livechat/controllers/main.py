@@ -73,10 +73,6 @@ class LivechatController(http.Controller):
         info = channel.get_livechat_info(username=username)
         return request.render('im_livechat.loader', {'info': info}, headers=[('Content-Type', 'application/javascript')])
 
-    def _process_extra_channel_params(self, **kwargs):
-        # non_persisted_channel_params, persisted_channel_params
-        return {}, {}
-
     def _get_guest_name(self):
         return _("Visitor")
 
@@ -112,7 +108,9 @@ class LivechatController(http.Controller):
 
         chatbot_script = operator_info['chatbot_script']
         is_chatbot_script = operator_info['operator_model'] == 'chatbot.script'
-        non_persisted_channel_params, persisted_channel_params = self._process_extra_channel_params(**kwargs)
+        non_persisted_channel_params, persisted_channel_params = self.env['discuss.channel']._process_extra_channel_params(
+            livechat_channel=livechat_channel, **kwargs
+        )
 
         if not persisted:
             channel_id = -1  # only one temporary thread at a time, id does not matter.
@@ -153,19 +151,20 @@ class LivechatController(http.Controller):
                 ),
             )
         else:
+            lang = request.env["res.lang"].search(
+                [("code", "=", request.cookies.get("frontend_lang"))]
+            )
             if request.env.user._is_public():
                 guest = guest.sudo()._get_or_create_guest(
                     guest_name=self._get_guest_name(),
                     country_code=request.geoip.country_code,
                     timezone=request.env["mail.guest"]._get_timezone_from_request(request),
+                    lang=lang,
                 )
                 livechat_channel = livechat_channel.with_context(guest=guest)
                 request.update_context(guest=guest)
             channel_vals = livechat_channel._get_livechat_discuss_channel_vals(**operator_info)
             channel_vals.update(**persisted_channel_params)
-            lang = request.env["res.lang"].search(
-                [("code", "=", request.cookies.get("frontend_lang"))]
-            )
             channel_vals.update({"country_id": country.id, "livechat_lang_id": lang.id})
             channel = request.env['discuss.channel'].with_context(
                 lang=request.env['chatbot.script']._get_chatbot_language()
@@ -185,8 +184,8 @@ class LivechatController(http.Controller):
                 channel,
                 lambda res: (
                     res.from_method("_store_channel_fields"),
-                    res.attr("isLoaded", not is_chatbot_script),
-                    res.attr("scrollUnread", False),
+                    res.attr("isLoaded", not is_chatbot_script, version=False),
+                    res.attr("scrollUnread", False, version=False),
                 ),
             )
         if not request.env.user._is_public():

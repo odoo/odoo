@@ -37,7 +37,7 @@ export class BinaryField extends Component {
             fileName = value.filename || "";
         }
         if (!fileName && !(value && !this.props.useReplaceButton)) {
-            return false;
+            return "";
         }
         return fileName.slice(0, MAX_FILENAME_SIZE_BYTES);
     }

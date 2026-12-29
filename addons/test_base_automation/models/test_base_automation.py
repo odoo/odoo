@@ -49,6 +49,13 @@ class BaseAutomationLeadTest(models.Model):
             else:
                 record.deadline = record.create_date + relativedelta.relativedelta(days=3)
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        leads = super().create(vals_list)
+        if self.env.context.get('test_base_automation_read_stage_on_create'):
+            leads.mapped('stage_id')
+        return leads
+
     def write(self, vals):
         result = super().write(vals)
         # force recomputation of field 'deadline' via 'employee': the action
@@ -123,10 +130,11 @@ class Test_Base_AutomationTask(models.Model):
             if not task.project_id:
                 task.project_id = task.parent_id.project_id
 
-    @api.depends('trigger_hours')
+    @api.depends('trigger_hours', 'project_id')
     def _compute_effective_hours(self):
         for task in self:
-            task.effective_hours = task.trigger_hours
+            # reading 'project_id' nests its computation inside this one
+            task.effective_hours = task.trigger_hours if task.project_id else 0.0
 
     @api.depends('effective_hours')
     def _compute_remaining_hours(self):
@@ -135,6 +143,31 @@ class Test_Base_AutomationTask(models.Model):
                 task.remaining_hours = 0.0
             else:
                 task.remaining_hours = task.allocated_hours - task.effective_hours
+
+
+class Test_Base_AutomationSlot(models.Model):
+    """ The allocated hours and the allocated percentage depend on each other, like on planning shifts. """
+    _name = 'test_base_automation.slot'
+    _description = 'test_base_automation.slot'
+
+    duration = fields.Float()
+    allocated_hours = fields.Float(compute='_compute_allocated_hours', store=True, readonly=False)
+    allocated_percentage = fields.Float(default=100, compute='_compute_allocated_percentage', store=True, readonly=False)
+
+    @api.depends('duration', 'allocated_percentage')
+    def _compute_allocated_hours(self):
+        # the percentage keeps its value when the hours follow the duration
+        self.env.remove_to_compute(self._fields['allocated_percentage'], self)
+        for slot in self:
+            slot.allocated_hours = slot.duration * slot.allocated_percentage / 100
+
+    @api.depends('allocated_hours')
+    def _compute_allocated_percentage(self):
+        # the percentage follows the hours only once these are computed
+        hours_field = self._fields['allocated_hours']
+        for slot in self:
+            if slot.duration and not self.env.is_to_compute(hours_field, slot):
+                slot.allocated_percentage = 100 * slot.allocated_hours / slot.duration
 
 
 class Test_Base_AutomationStage(models.Model):
@@ -156,6 +189,21 @@ class BaseAutomationLeadThreadTest(models.Model):  # noqa: F811
     _description = "Threaded Lead Test"
 
     partner_id = fields.Many2one("res.partner", related="user_id.partner_id")
+
+
+class ReadOnlyTest(models.Model):
+    _name = "test_base_automation.readonly.test"
+    _description = "Automated Rule Read-Only Test"
+
+    name = fields.Char()
+    tag_id = fields.Many2one('test_base_automation.tag')
+    tag_name = fields.Char(compute='_compute_tag_name', store=True, compute_sudo=False)
+    date_automation_last = fields.Datetime(readonly=True)
+
+    @api.depends('tag_id.name')
+    def _compute_tag_name(self):
+        for record in self:
+            record.tag_name = record.tag_id.name
 
 
 class BaseAutomationModelWithRecnameChar(models.Model):

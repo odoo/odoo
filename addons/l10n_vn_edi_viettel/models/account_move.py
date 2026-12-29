@@ -4,10 +4,29 @@ import base64
 import textwrap
 import uuid
 
-from odoo import _, api, fields, models, SUPERUSER_ID
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import float_round, float_repr
+from odoo.tools import BinaryBytes, float_round, float_repr
 from odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service import SInvoiceService
+
+SINVOICE_BUYER_ID_TYPES = {
+    'VN_CCCD': '1',
+    'PASSPORT': '3',
+}
+SINVOICE_PAYMENT_STUDIO_FIELDS = {
+    'x_studio_sinvoice_payment_method_name': 'paymentMethodName',
+}
+SINVOICE_ITEM_STUDIO_FIELDS = {
+    'x_studio_sinvoice_batch_no': 'batchNo',
+    'x_studio_sinvoice_exp_date': 'expDate',
+}
+# taxPercentage sent to SInvoice for the taxes of these groups, instead of their rate
+SINVOICE_TAX_GROUP_PERCENTAGES = {
+    'tax_group_KKKTT': -1,  # not declared and paid
+    'tax_group_exemption': -2,  # not subject to VAT
+    'tax_group_KTGTT': -4,
+    'tax_group_KTPVDC': -5,
+}
 
 
 class AccountMove(models.Model):
@@ -36,19 +55,6 @@ class AccountMove(models.Model):
         export_string_translation=False,
         copy=False,
     )
-    l10n_vn_edi_invoice_symbol = fields.Many2one(
-        string='SInvoice Symbol',
-        comodel_name='l10n_vn_edi_viettel.sinvoice.symbol',
-        compute='_compute_l10n_vn_edi_invoice_symbol',
-        readonly=False,
-        store=True,
-    )
-    l10n_vn_edi_invoice_number = fields.Char(
-        string='SInvoice Number',
-        help='Invoice Number as appearing on SInvoice.',
-        copy=False,
-        readonly=True,
-    )
     l10n_vn_edi_reservation_code = fields.Char(
         string='Secret Code',
         help='Secret code that can be used by a customer to lookup an invoice on SInvoice.',
@@ -61,38 +67,14 @@ class AccountMove(models.Model):
         copy=False,
         readonly=True,
     )
-    l10n_vn_edi_sinvoice_file_id = fields.Many2one(
-        comodel_name='ir.attachment',
-        compute=lambda self: self._compute_linked_attachment_id('l10n_vn_edi_sinvoice_file_id', 'l10n_vn_edi_sinvoice_file'),
-        depends=['l10n_vn_edi_sinvoice_file'],
-        copy=False,
-        readonly=True,
-        export_string_translation=False,
-    )
     l10n_vn_edi_sinvoice_file = fields.Binary(
         string='SInvoice json File',
         copy=False,
         readonly=True,
         export_string_translation=False,
     )
-    l10n_vn_edi_sinvoice_xml_file_id = fields.Many2one(
-        comodel_name='ir.attachment',
-        compute=lambda self: self._compute_linked_attachment_id('l10n_vn_edi_sinvoice_xml_file_id', 'l10n_vn_edi_sinvoice_xml_file'),
-        depends=['l10n_vn_edi_sinvoice_xml_file'],
-        copy=False,
-        readonly=True,
-        export_string_translation=False,
-    )
     l10n_vn_edi_sinvoice_xml_file = fields.Binary(
         string='SInvoice xml File',
-        copy=False,
-        readonly=True,
-        export_string_translation=False,
-    )
-    l10n_vn_edi_sinvoice_pdf_file_id = fields.Many2one(
-        comodel_name='ir.attachment',
-        compute=lambda self: self._compute_linked_attachment_id('l10n_vn_edi_sinvoice_pdf_file_id', 'l10n_vn_edi_sinvoice_pdf_file'),
-        depends=['l10n_vn_edi_sinvoice_pdf_file'],
         copy=False,
         readonly=True,
         export_string_translation=False,
@@ -131,7 +113,7 @@ class AccountMove(models.Model):
     )
     l10n_vn_edi_reversed_entry_invoice_number = fields.Char(
         string='Revered Entry SInvoice Number',  # Need string here to avoid same label warning
-        related='reversed_entry_id.l10n_vn_edi_invoice_number',
+        related='reversed_entry_id.l10n_vn_invoice_number',
         export_string_translation=False,
     )
 
@@ -153,16 +135,6 @@ class AccountMove(models.Model):
                 invoice.l10n_vn_edi_invoice_state = 'payment_state_to_update'
             else:
                 invoice.l10n_vn_edi_invoice_state = invoice.l10n_vn_edi_invoice_state
-
-    @api.depends('company_id', 'journal_id')
-    def _compute_l10n_vn_edi_invoice_symbol(self):
-        """ Use the property l10n_vn_edi_symbol to set a default invoice symbol. """
-        for invoice in self:
-            if invoice.country_code == 'VN':
-                # Use journal's default symbol, fallback to company symbol if not set
-                invoice.l10n_vn_edi_invoice_symbol = invoice.journal_id.l10n_vn_edi_default_symbol_id or invoice.company_id.l10n_vn_edi_symbol_id
-            else:
-                invoice.l10n_vn_edi_invoice_symbol = False
 
     def _get_fields_to_detach(self):
         # EXTENDS account
@@ -186,8 +158,8 @@ class AccountMove(models.Model):
 
         with SInvoiceService(access_token=access_token, vat=self.company_id.vat, env=self.env) as sinvoice:
             zip_data, error = sinvoice.get_invoice_file(
-                self.l10n_vn_edi_invoice_symbol.invoice_template_code,
-                self.l10n_vn_edi_invoice_number,
+                self.l10n_vn_symbol_id.invoice_template_code,
+                self.l10n_vn_invoice_number,
                 'ZIP',
             )
             if error:
@@ -215,8 +187,8 @@ class AccountMove(models.Model):
 
         with SInvoiceService(access_token=access_token, vat=self.company_id.vat, env=self.env) as sinvoice:
             file_data, error = sinvoice.get_invoice_file(
-                self.l10n_vn_edi_invoice_symbol.invoice_template_code,
-                self.l10n_vn_edi_invoice_number,
+                self.l10n_vn_symbol_id.invoice_template_code,
+                self.l10n_vn_invoice_number,
                 'PDF',
             )
         if error:
@@ -231,43 +203,37 @@ class AccountMove(models.Model):
     def _l10n_vn_edi_fetch_invoice_files(self):
         """
         Fetches the SInvoice XML and PDF data from the SInvoice server if self is a sent invoice.
-        The files are saved in the l10n_vn_edi_sinvoice_pdf_file_id and l10n_vn_edi_sinvoice_xml_file_id.
+        The files are saved in the l10n_vn_edi_sinvoice_pdf_file and l10n_vn_edi_sinvoice_xml_file.
         """
 
         if self.l10n_vn_edi_invoice_state != 'sent':
             raise UserError(_("Please send the invoice to SInvoice before fetching the tax invoice files."))
 
-        xml_data, xml_error_message = self._l10n_vn_edi_fetch_invoice_xml_file_data()
-        pdf_data, pdf_error_message = self._l10n_vn_edi_fetch_invoice_pdf_file_data()
+        # A stored SInvoice file never changes; fetching it again would only attach a duplicate.
+        xml_data, xml_error_message = {}, ''
+        if not self.l10n_vn_edi_sinvoice_xml_file:
+            xml_data, xml_error_message = self._l10n_vn_edi_fetch_invoice_xml_file_data()
+        pdf_data, pdf_error_message = {}, ''
+        if not self.l10n_vn_edi_sinvoice_pdf_file:
+            pdf_data, pdf_error_message = self._l10n_vn_edi_fetch_invoice_pdf_file_data()
 
         # Not using _link_invoice_documents for these because it depends on _need_invoice_document and I can't get it to work
         # well while allowing users to download the files before sending.
-        attachments_data = []
+        attachment_ids = []
         for file, error in [(xml_data, xml_error_message), (pdf_data, pdf_error_message)]:
             if error or not file:
                 continue
-            attachments_data.append({
-                'name': file['name'],
-                'raw': file['raw'],
-                'mimetype': file['mimetype'],
-                'res_model': self._name,
-                'res_id': self.id,
-                'res_field': file['res_field'],
-            })
+            self.sudo()[file['res_field']] = BinaryBytes(file['raw'], filename=file['name'])
+            attachment_ids.append(self[file['res_field']].attachment_id)
 
-        if attachments_data:
-            attachments = self.env['ir.attachment'].with_user(SUPERUSER_ID).create(attachments_data)
-            self.invalidate_recordset(fnames=[
-                'l10n_vn_edi_sinvoice_xml_file_id',
-                'l10n_vn_edi_sinvoice_xml_file',
-                'l10n_vn_edi_sinvoice_pdf_file_id',
-                'l10n_vn_edi_sinvoice_pdf_file',
-            ])
+        if attachment_ids:
+            if sinvoice_file := self.l10n_vn_edi_sinvoice_file:
+                attachment_ids.append(sinvoice_file.attachment_id)
 
             # Log the new attachment in the chatter for reference. Make sure to add the JSON file.
             self.with_context(no_new_invoice=True).message_post(
                 body=_('Invoice sent to SInvoice'),
-                attachment_ids=attachments.ids + self.l10n_vn_edi_sinvoice_file_id.ids,
+                attachment_ids=attachment_ids,
             )
 
         if xml_error_message or pdf_error_message:
@@ -306,15 +272,15 @@ class AccountMove(models.Model):
                     sinvoice_status = 'unpaid' if invoice_data['status'] == 'Chưa thanh toán' else 'paid'
 
                 issue_date_ms = SInvoiceService.format_date(invoice.l10n_vn_edi_issue_date)
-                template_code = invoice.l10n_vn_edi_invoice_symbol.invoice_template_code
+                template_code = invoice.l10n_vn_symbol_id.invoice_template_code
 
                 if invoice.payment_state in {'in_payment', 'paid'} and sinvoice_status == 'unpaid':
                     _resp, error_message = sinvoice.update_payment_status(
-                        invoice.l10n_vn_edi_invoice_number, issue_date_ms, template_code
+                        invoice.l10n_vn_invoice_number, issue_date_ms, template_code
                     )
                 elif invoice.payment_state not in {'in_payment', 'paid'} and sinvoice_status == 'paid':
                     _resp, error_message = sinvoice.cancel_payment_status(
-                        invoice.l10n_vn_edi_invoice_number, issue_date_ms
+                        invoice.l10n_vn_invoice_number, issue_date_ms
                     )
                 else:
                     continue
@@ -362,9 +328,9 @@ class AccountMove(models.Model):
         commercial_partner_phone = commercial_partner.phone and SInvoiceService.format_phone_number(commercial_partner.phone)
         if commercial_partner_phone and not commercial_partner_phone.isdecimal():
             errors.append(_('Phone number for partner %s must only contain digits or +.', commercial_partner.display_name))
-        if not self.l10n_vn_edi_invoice_symbol:
+        if not self.l10n_vn_symbol_id:
             errors.append(_('The invoice symbol must be provided.'))
-        if self.l10n_vn_edi_invoice_symbol and not self.l10n_vn_edi_invoice_symbol.invoice_template_code:
+        if self.l10n_vn_symbol_id and not self.l10n_vn_symbol_id.invoice_template_code:
             errors.append(_("The invoice symbol's template must be provided."))
         if self.move_type == 'out_refund' and (not self.reversed_entry_id or not self.reversed_entry_id._l10n_vn_edi_is_sent()):
             errors.append(_('You can only send a credit note linked to a previously sent invoice.'))
@@ -375,6 +341,12 @@ class AccountMove(models.Model):
             rate = vnd.with_context(date=self.invoice_date or self.date).rate
             if not vnd.active or rate == 1:
                 errors.append(_('Please make sure that the VND currency is enabled, and that the exchange rates are set.'))
+        product_lines = self.invoice_line_ids.filtered(lambda line: line.display_type == 'product')
+        if lines_with_wrong_taxes := product_lines.filtered(lambda line: len(line.tax_ids) != 1):
+            errors.append(_(
+                'Each invoice line must have exactly one tax. Please check the following lines: %s',
+                ', '.join(line.name or line.product_id.display_name or '' for line in lines_with_wrong_taxes),
+            ))
         return errors
 
     def _l10n_vn_edi_send_invoice(self, invoice_json_data):
@@ -414,7 +386,7 @@ class AccountMove(models.Model):
 
         self.write({
             'l10n_vn_edi_reservation_code': invoice_data.get('reservationCode'),
-            'l10n_vn_edi_invoice_number': invoice_data.get('invoiceNo'),
+            'l10n_vn_invoice_number': invoice_data.get('invoiceNo'),
             'l10n_vn_edi_invoice_state': 'sent',
         })
 
@@ -441,8 +413,8 @@ class AccountMove(models.Model):
         self.ensure_one()
         invoice_data = {
             'transactionUuid': str(uuid.uuid4()),
-            'templateCode': self.l10n_vn_edi_invoice_symbol.invoice_template_code,
-            'invoiceSeries': self.l10n_vn_edi_invoice_symbol.name,
+            'templateCode': self.l10n_vn_symbol_id.invoice_template_code,
+            'invoiceSeries': self.l10n_vn_symbol_id.name,
             # This timestamp is important as it is used to check the chronological order of Invoice Numbers.
             # Since this xml is generated upon posting, just like the invoice number, using now() should keep that order
             # correct in most case.
@@ -457,12 +429,15 @@ class AccountMove(models.Model):
         # When invoicing in a foreign currency, we need to provide the rate, or it will default to 1.
         if self.currency_id.name != 'VND':
             # Sinvoice only allow upto 2 decimal place for exchange rate
-            exchange_rate = self.env['res.currency']._get_conversion_rate(
-                from_currency=self.currency_id,
-                to_currency=self.env.ref('base.VND'),
-                company=self.company_id,
-                date=self.invoice_date or self.date,
-            )
+            if self.company_currency_id.name == 'VND':
+                exchange_rate = 1 / self.invoice_currency_rate
+            else:
+                exchange_rate = self.env['res.currency']._get_conversion_rate(
+                    from_currency=self.currency_id,
+                    to_currency=self.env.ref('base.VND'),
+                    company=self.company_id,
+                    date=self.invoice_date or self.date,
+                )
             invoice_data['exchangeRate'] = float_repr(float_round(exchange_rate, 2), 2)
 
         adjustment_origin_invoice = None
@@ -475,9 +450,9 @@ class AccountMove(models.Model):
             invoice_data.update({
                 'adjustmentType': '5' if self.move_type == 'out_refund' else '3',  # Adjustment or replacement
                 'adjustmentInvoiceType': self.l10n_vn_edi_adjustment_type or '',
-                'originalInvoiceId': adjustment_origin_invoice.l10n_vn_edi_invoice_number,
+                'originalInvoiceId': adjustment_origin_invoice.l10n_vn_invoice_number,
                 'originalInvoiceIssueDate': SInvoiceService.format_date(adjustment_origin_invoice.l10n_vn_edi_issue_date),
-                'originalTemplateCode': adjustment_origin_invoice.l10n_vn_edi_invoice_symbol.invoice_template_code,
+                'originalTemplateCode': adjustment_origin_invoice.l10n_vn_symbol_id.invoice_template_code,
                 'additionalReferenceDesc': self.l10n_vn_edi_agreement_document_name,
                 'additionalReferenceDate': SInvoiceService.format_date(self.l10n_vn_edi_agreement_document_date),
             })
@@ -508,6 +483,20 @@ class AccountMove(models.Model):
                 'buyerBankAccount': self.partner_bank_id.account_number,
             })
 
+        for identifier, id_type in SINVOICE_BUYER_ID_TYPES.items():
+            if id_no := self.commercial_partner_id._get_additional_identifier(identifier):
+                buyer_information.update({'buyerIdType': id_type, 'buyerIdNo': id_no})
+                break
+        if budget_code := self.commercial_partner_id._get_additional_identifier('VN_BUDGET_CODE'):
+            buyer_information['buyerBudgetCode'] = budget_code
+        # The company ID of a Vietnamese buyer is not a foreign organization ID, and the VAT is already sent as buyerTaxCode.
+        partner = self.commercial_partner_id
+        if partner.country_code != 'VN' and (identifier := partner._pick_preferred_identifier(
+            partner._get_all_identifiers(enrich=True),
+            filter_func=lambda key, value, metadata: metadata.get('category') == 'EN',
+            sort_key=lambda key, value, metadata: metadata.get('sequence', 100),
+        )):
+            buyer_information['buyerForeignOrganizationId'] = identifier['value']
         json_values['buyerInfo'] = buyer_information
 
     def _l10n_vn_edi_add_seller_information(self, json_values):
@@ -520,7 +509,7 @@ class AccountMove(models.Model):
             'sellerTaxCode': self.company_id.vat,
             'sellerAddressLine': seller_address,
             'sellerPhoneNumber': company_phone or '',
-            'sellerEmail': self.company_id.email,
+            'sellerEmail': self.company_id.email or '',
             'sellerDistrictName': self.company_id.state_id.name,
             'sellerCountryCode': self.company_id.country_id.code,
             'sellerWebsite': self.company_id.website,
@@ -549,7 +538,21 @@ class AccountMove(models.Model):
             # According to VN laws, if the payment method has not been determined, we can fill in TM/CK.
             # TM is for bank transfer, CK is for cash payment.
             'paymentMethodName': 'TM/CK',
+            **self._l10n_vn_edi_get_studio_values(self, SINVOICE_PAYMENT_STUDIO_FIELDS),
         }]
+
+    def _l10n_vn_edi_get_tax_percentage(self, tax):
+        """ Return the taxPercentage sent to SInvoice for the given tax: the SInvoice code of its tax group for the
+        special cases (see SINVOICE_TAX_GROUP_PERCENTAGES), -2 (not subject to VAT) for lines without tax, else the
+        tax rate (a 0% tax is sent as 0). """
+        self.ensure_one()
+        if not tax:
+            return -2
+        ChartTemplate = self.env['account.chart.template'].with_company(self.company_id)
+        for tax_group_xmlid, tax_percentage in SINVOICE_TAX_GROUP_PERCENTAGES.items():
+            if tax.tax_group_id == ChartTemplate.ref(tax_group_xmlid, raise_if_not_found=False):
+                return tax_percentage
+        return tax.amount
 
     def _l10n_vn_edi_add_item_information(self, json_values):
         """ Create and return the items information for the current invoice. """
@@ -565,7 +568,7 @@ class AccountMove(models.Model):
         for line in self.invoice_line_ids.filtered(lambda ln: ln.display_type in code_map):
             # For credit notes amount, we send negative values (reduces the amount of the original invoice)
             sign = 1 if self.move_type == 'out_invoice' else -1
-            item_name = line.name.replace('\n', ' ')
+            item_name = line.with_context(display_default_code=False).label.replace('\n', ' ')
             item_information = {
                 'itemCode': line.product_id.code or '',
                 'itemName': textwrap.shorten(item_name, width=500, placeholder='...'),
@@ -574,10 +577,8 @@ class AccountMove(models.Model):
                 'quantity': line.quantity,
                 # This amount should be without discount applied.
                 'itemTotalAmountWithoutTax': line.currency_id.round(line.price_unit * line.quantity),
-                # In Vietnam a line will always have only one tax.
-                # Values are either: -2 (no tax), -1 (not declaring/paying taxes), 0,5,8,10 (the tax %)
-                # Most use cases will be -2 or a tax percentage, so we limit the support to these.
-                'taxPercentage': line.tax_ids and line.tax_ids[0].amount or -2,
+                # In Vietnam a line always has exactly one tax (checked before sending).
+                'taxPercentage': self._l10n_vn_edi_get_tax_percentage(line.tax_ids[:1]),
                 'taxAmount': line.currency_id.round(line.price_total - line.price_subtotal),
                 'discount': line.discount,
                 'itemTotalAmountAfterDiscount': line.price_subtotal,
@@ -602,6 +603,7 @@ class AccountMove(models.Model):
                     'adjustmentTaxAmount': item_information['taxAmount'],
                     'isIncreaseItem': False,
                 })
+            item_information.update(self._l10n_vn_edi_get_studio_values(line, SINVOICE_ITEM_STUDIO_FIELDS))
             if line.display_type == 'line_note':
                 item_information = {'selection': item_information['selection'], 'itemName': item_information['itemName']}
             items_information.append(item_information)
@@ -614,7 +616,7 @@ class AccountMove(models.Model):
 
         def grouping_key_generator(base_line, tax_data):
             # Requirement is to generate a tax breakdown per taxPercentage
-            return {'tax_percentage': tax_data['tax'].amount or -2}
+            return {'tax_percentage': self._l10n_vn_edi_get_tax_percentage(tax_data['tax'])}
 
         tax_breakdowns = []
 
@@ -634,7 +636,7 @@ class AccountMove(models.Model):
         """ Fetch the tax code assigned by sinvoice for this invoice. """
         self.ensure_one()
 
-        if not self.l10n_vn_edi_invoice_number.startswith('C'):
+        if not self.l10n_vn_invoice_number.startswith('C'):
             raise UserError(_("This invoice uses a symbol without the tax authority's code. There is no code to be fetched."))
 
         access_token, error = self.company_id._l10n_vn_edi_get_access_token()
@@ -662,7 +664,22 @@ class AccountMove(models.Model):
         sent_statuses = {'sent', 'payment_state_to_update', 'adjusted', 'replaced'}
         return self.l10n_vn_edi_invoice_state in sent_statuses
 
-    def _get_mail_thread_data_attachments(self):
-        res = super()._get_mail_thread_data_attachments()
-        # attachments with 'res_field' are excluded, and we want this in the chatter for audit/... purposes.
-        return res | self.l10n_vn_edi_sinvoice_file_id
+    def _l10n_vn_edi_get_studio_values(self, record, studio_fields):
+        """ SInvoice expects strings, so only the char, selection and date Studio fields are sent, dates as dd/mm/yyyy. """
+        return {
+            key: value.strftime('%d/%m/%Y') if field.type == 'date' else value
+            for field_name, key in studio_fields.items()
+            if (field := record._fields.get(field_name)) and field.type in ('char', 'selection', 'date') and (value := record[field_name])
+        }
+
+    def _get_invoice_files(self):
+        invoice_files = super()._get_invoice_files()
+        # we want the json file in the chatter for audit/... purposes.
+        if json_file := self.l10n_vn_edi_sinvoice_file:
+            invoice_files.append({'file': json_file, 'send': False, 'chatter': True})
+        # we require these to be downloadable for a better UX. It was also said that the xml and pdf files are
+        # important files that needs to be shared with the customer.
+        for sinvoice_file in (self.l10n_vn_edi_sinvoice_xml_file, self.l10n_vn_edi_sinvoice_pdf_file):
+            if sinvoice_file:
+                invoice_files.append({'file': sinvoice_file, 'send': True, 'chatter': True})
+        return invoice_files

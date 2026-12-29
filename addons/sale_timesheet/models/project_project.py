@@ -44,7 +44,7 @@ class ProjectProject(models.Model):
              "You can also define the hourly company cost of your employees for their timesheets on this project specifically. It will bypass the timesheet cost set on the employee.")
     timesheet_product_id = fields.Many2one(
         'product.product', string='Timesheet Product',
-        domain="""[
+        ui_domain="""[
             ('type', '=', 'service'),
             ('invoice_policy', '=', 'delivery'),
             ('service_type', '=', 'timesheet'),
@@ -122,7 +122,7 @@ class ProjectProject(models.Model):
     def _compute_warning_employee_rate(self):
         self.warning_employee_rate = False
 
-    @api.depends('sale_line_employee_ids.sale_line_id', 'sale_line_id')
+    @api.depends('sale_line_id')
     def _compute_partner_id(self):
         billable_projects = self.filtered('allow_billable')
         for project in billable_projects:
@@ -147,9 +147,8 @@ class ProjectProject(models.Model):
 
     @api.depends('sale_line_employee_ids.sale_line_id', 'allow_billable')
     def _compute_sale_order_count(self):
-        billable_projects = self.filtered('allow_billable')
+        billable_projects, non_billable_projects = self.partitioned('allow_billable')
         super(ProjectProject, billable_projects)._compute_sale_order_count()
-        non_billable_projects = self - billable_projects
         non_billable_projects.sale_order_line_count = 0
         non_billable_projects.sale_order_count = 0
         non_billable_projects.sale_order_amount_total = 0
@@ -175,13 +174,27 @@ class ProjectProject(models.Model):
         return res
 
     def _update_timesheets_sale_line_id(self):
-        for project in self.filtered(lambda p: p.allow_billable and p.allow_timesheets):
-            timesheet_ids = project.mapped('timesheet_ids').filtered(lambda t: not t.is_so_line_edited and t._is_updatable_timesheet())
-            if not timesheet_ids:
+        projects = self.filtered(lambda p: p.allow_billable and p.allow_timesheets)
+        if not projects:
+            return
+        timesheets_per_project = self.env['account.analytic.line']._read_group(
+            [
+                ('project_id', 'in', projects.ids),
+                '|', ('task_id', '=', False), ('task_id.sale_line_id', '!=', False),
+                ('is_so_line_edited', '=', False),
+            ],
+            ['project_id'],
+            ['id:recordset'],
+        )
+        for project, timesheets in timesheets_per_project:
+            timesheets_per_employee = timesheets.filtered(lambda t: t._is_updatable_timesheet()).grouped('employee_id')
+            if not timesheets_per_employee:
                 continue
-            for employee_id in project.sale_line_employee_ids.filtered(lambda l: l.project_id == project).employee_id:
-                sale_line_id = project.sale_line_employee_ids.filtered(lambda l: l.project_id == project and l.employee_id == employee_id).sale_line_id
-                timesheet_ids.filtered(lambda t: t.employee_id == employee_id).sudo().so_line = sale_line_id
+            for mapping in project.sale_line_employee_ids:
+                timesheets_to_update = timesheets_per_employee.get(
+                    mapping.employee_id, self.env['account.analytic.line']
+                ).filtered(lambda t: t.so_line != mapping.sale_line_id)
+                timesheets_to_update.sudo().so_line = mapping.sale_line_id
 
     def action_view_timesheet(self):
         self.ensure_one()
@@ -207,18 +220,6 @@ class ProjectProject(models.Model):
                 'search_default_project_id': [self.id]
             }
         }
-
-    def action_billable_time_button(self):
-        self.ensure_one()
-        action = self.env["ir.actions.actions"]._for_xml_id("sale_timesheet.timesheet_action_from_sales_order_item")
-        action.update({
-            'context': {
-                'search_default_groupby_billable_type': True,
-                'default_project_id': self.id,
-            },
-            'domain': [('project_id', '=', self.id)],
-        })
-        return action
 
     def action_project_timesheets(self):
         action = super().action_project_timesheets()

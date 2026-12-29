@@ -140,7 +140,7 @@ class IrAccess(models.Model):
         xids = self._get_external_ids()
         for access in self:
             access.is_standard = any(
-                not xid.startswith(('__export__', '__custom__'))
+                not xid.startswith(('__export__', '__custom__', 'studio_customization'))
                 for xid in xids[access.id]
             )
 
@@ -152,7 +152,7 @@ class IrAccess(models.Model):
                     WHERE d.model = %s AND d.res_id = %s AND d.module NOT IN %s
                 )
             """,
-            table._model._name, table.id, ('__export__', '__custom__'),
+            table._model._name, table.id, ('__export__', '__custom__', 'studio_customization'),
         )
 
     def _compute_for(self, operation: str):
@@ -241,12 +241,11 @@ class IrAccess(models.Model):
             self._clear_caches()
         return result
 
-    def unlink(self):
+    @api.ondelete(at_uninstall=True)
+    def _unlink_clear_caches(self):
         # process all pending recomputations with current access rights
         self.env._recompute_all()
-        result = super().unlink()
-        self._clear_caches()
-        return result
+        return self._clear_caches
 
     def _clear_caches(self):
         """ Invalidate all the caches related to access rights. """
@@ -413,6 +412,7 @@ class IrAccess(models.Model):
         _logger.info(
             "Access Denied for operation: %s on record ids: %r, uid: %s, model: %s",
             operation, records.ids[:6], self.env.uid, records._name,
+            stack_info=_logger.isEnabledFor(logging.DEBUG),
         )
         self = self.with_context(self.env.user.context_get())  # noqa: PLW0642
 

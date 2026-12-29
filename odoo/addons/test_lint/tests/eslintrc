@@ -21,7 +21,6 @@
         "valid-typeof": ["error"],
         "no-restricted-syntax": [
             "error",
-            "PrivateIdentifier",
             {
                 "selector": "ClassDeclaration[superClass.name='Component']:not(:has(ClassBody.body > PropertyDefinition[key.name='template'][static='true']))",
                 "message": "Component should declare static template"
@@ -72,5 +71,10 @@
         "Offcanvas": "readonly",
         "Popover": "readonly",
         "Tooltip": "readonly"
-    }
+    },
+    "overrides": [
+        { "files": ["**/bus_worker_script.js"], "env": { "worker": true } },
+        { "files": ["**/tick_worker.js", "**/voip/static/src/worker/init.js"], "env": { "worker": true } },
+        { "files": ["**/service_worker.js"], "env": { "serviceworker": true } }
+    ]
 }

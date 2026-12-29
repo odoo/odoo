@@ -2,6 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import json
+import logging
 
 import requests
 from werkzeug import http, datastructures
@@ -16,11 +17,14 @@ from odoo.exceptions import AccessDenied, AccessError, UserError
 from odoo.addons.auth_signup.models.res_users import SignupError
 
 
+_logger = logging.getLogger(__name__)
+
+
 class ResUsers(models.Model):
     _inherit = 'res.users'
 
     oauth_provider_id = fields.Many2one('auth.oauth.provider', string='OAuth Provider')
-    oauth_uid = fields.Char(string='OAuth User ID', help="Oauth Provider user_id", copy=False)
+    oauth_uid = fields.Char(string='OAuth User ID', help="OAuth Provider user_id", copy=False)
     oauth_access_token = fields.Char(string='OAuth Access Token Store', readonly=True, copy=False, prefetch=False, groups=fields.NO_ACCESS)
     has_oauth_access_token = fields.Boolean(string='Has OAuth Access Token', compute='_compute_has_oauth_access_token')
 
@@ -44,8 +48,8 @@ class ResUsers(models.Model):
             raise AccessError(self.env._('You do not have permissions to remove the access token'))
         self.sudo().oauth_access_token = False
 
-    def _auth_oauth_rpc(self, endpoint, access_token):
-        if self.env['ir.config_parameter'].sudo().get_bool('auth_oauth.authorization_header'):
+    def _auth_oauth_rpc(self, provider, endpoint, access_token):
+        if provider.access_token_method == 'header':
             response = requests.get(endpoint, headers={'Authorization': 'Bearer %s' % access_token}, timeout=10)
         else:
             response = requests.get(endpoint, params={'access_token': access_token}, timeout=10)
@@ -63,11 +67,32 @@ class ResUsers(models.Model):
     def _auth_oauth_validate(self, provider, access_token):
         """ return the validation data corresponding to the access token """
         oauth_provider = self.env['auth.oauth.provider'].browse(provider)
-        validation = self._auth_oauth_rpc(oauth_provider.validation_endpoint, access_token)
+        validation = self._auth_oauth_rpc(oauth_provider, oauth_provider.validation_endpoint, access_token)
         if validation.get("error"):
             raise Exception(validation['error'])
+
+        # Audience check
+        # Odoo.com and Google expose shared user identifiers, so validate the
+        # client ID returned in `audience` and `azp`, respectively. Facebook
+        # `id` and Azure `sub` are app-scoped, so tokens issued to another
+        # client cannot match an existing linked user.
+        for audience_key in (
+            'audience',  # odoo.com
+            'azp',  # google.com
+        ):
+            if audience_key not in validation:
+                continue
+            if validation[audience_key] != oauth_provider.client_id:
+                _logger.info(
+                    'OAuth2: access token audience mismatch for provider %s '
+                    '(key: %s)',
+                    oauth_provider.display_name, audience_key,
+                )
+                raise AccessDenied()
+            break
+
         if oauth_provider.data_endpoint:
-            data = self._auth_oauth_rpc(oauth_provider.data_endpoint, access_token)
+            data = self._auth_oauth_rpc(oauth_provider, oauth_provider.data_endpoint, access_token)
             validation.update(data)
         # unify subject key, pop all possible and get most sensible. When this
         # is reworked, BC should be dropped and only the `sub` key should be
@@ -91,7 +116,7 @@ class ResUsers(models.Model):
         oauth_uid = validation['user_id']
         email = validation.get('email', 'provider_%s_user_%s' % (provider, oauth_uid))
         name = validation.get('name', email)
-        return {
+        values = {
             'name': name,
             'login': email,
             'email': email,
@@ -100,6 +125,10 @@ class ResUsers(models.Model):
             'oauth_access_token': params['access_token'],
             'active': True,
         }
+        tz = self.env.context.get('signup_tz')
+        if tz:
+            values['tz'] = tz
+        return values
 
     @api.model
     def _auth_oauth_signin(self, provider, validation, params):
@@ -134,11 +163,6 @@ class ResUsers(models.Model):
 
     @api.model
     def auth_oauth(self, provider, params):
-        # Advice by Google (to avoid Confused Deputy Problem)
-        # if validation.audience != OUR_CLIENT_ID:
-        #   abort()
-        # else:
-        #   continue with the process
         access_token = params.get('access_token')
         validation = self._auth_oauth_validate(provider, access_token)
 

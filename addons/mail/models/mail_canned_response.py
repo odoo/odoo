@@ -52,8 +52,7 @@ class MailCannedResponse(models.Model):
     @api.depends_context('uid')
     @api.depends("create_uid")
     def _compute_is_editable(self):
-        creating = self.filtered(lambda c: not c.id)
-        updating = self - creating
+        creating, updating = self.partitioned(lambda c: not c.id)
         editable = creating._filtered_access("create") + updating._filtered_access("write")
         editable.is_editable = True
         (self - editable).is_editable = False
@@ -69,9 +68,27 @@ class MailCannedResponse(models.Model):
         self._broadcast()
         return res
 
-    def unlink(self):
+    @api.ondelete(at_uninstall=False)
+    def _unlink_broadcast(self):
         self._broadcast(delete=True)
-        return super().unlink()
+
+    @api.model
+    def _update_last_used(self, canned_response_ids):
+        canned_response_ids = tuple(cid for cid in canned_response_ids if isinstance(cid, int))
+        if not canned_response_ids:
+            return
+        # Avoid serialization errors since last used update is not
+        # essential and should not block message post.
+        self.env.cr.execute("""
+            UPDATE mail_canned_response SET last_used=%(last_used)s
+            WHERE id IN (
+                SELECT id from mail_canned_response WHERE id IN %(ids)s
+                FOR NO KEY UPDATE SKIP LOCKED
+            )
+        """, {
+            'last_used': fields.Datetime.now(),
+            'ids': canned_response_ids,
+        })
 
     def _broadcast(self, /, *, delete=False):
         stores = Store.Stores()

@@ -25,6 +25,29 @@ export class DataResponse extends Record {
         return this.insert({ id: ++this._lastId });
     }
 
+    setup() {
+        super.setup(...arguments);
+        this.onChange(
+            () => [this._resolve],
+            function onChangeResolve(_resolve) {
+                if (!_resolve) {
+                    return;
+                }
+                const result = Object.fromEntries(
+                    [...this.Model._.fields.keys()].map((name) => [name, this[name]])
+                );
+                for (const [name, value] of Object.entries(result)) {
+                    if (Array.isArray(value)) {
+                        result[name] = [...value];
+                    }
+                }
+                this._resultResolvers.resolve(result);
+                this.delete();
+            },
+            { immediate: true }
+        );
+    }
+
     /** @type {number} */
     id;
     /**
@@ -39,21 +62,7 @@ export class DataResponse extends Record {
      *
      * @type {boolean}
      */
-    _resolve = fields.Attr(undefined, {
-        /** @this {import("models").DataResponse} */
-        onUpdate() {
-            if (this._resolve) {
-                const result = { ...this };
-                for (const [name, value] of Object.entries(result)) {
-                    if (Array.isArray(value)) {
-                        result[name] = [...value];
-                    }
-                }
-                this._resultResolvers.resolve(result);
-                this.delete();
-            }
-        },
-    });
+    _resolve = undefined;
     /**
      * Promise that is resolved with the data when the data request is complete.
      * @type {PromiseWithResolvers<InstanceFields<DataResponse>>}
@@ -70,11 +79,10 @@ export class DataResponse extends Record {
     channels = fields.Many("discuss.channel");
     /** @type {number} */
     count;
-    /** @type {boolean} */
-    is_fully_loaded;
     message = fields.One("mail.message");
     messages = fields.Many("mail.message");
     partners = fields.Many("res.partner");
+    role = fields.One("res.role");
 }
 
 DataResponse.register();

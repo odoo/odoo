@@ -55,7 +55,7 @@
                         t-set="ribbon"
                         t-value="product_template._get_ribbon(
                             price_vals=data,
-                            variant=product_variant,
+                            variant=product_variant if not data.get('hide_variants') else None,
                         )"
                     />
                     <t
@@ -65,6 +65,7 @@
                         product_href="product.website_url"
                         product_image_title="product.display_name"
                         show_ribbons="True"
+                        show_variant_images="not data.get('hide_variants')"
                     />
                     <div t-if="data.get('is_sample')" class="oe_product_image position-relative flex-grow-0 overflow-hidden">
                         <a href="#" class="oe_product_image_link position-relative">
@@ -80,8 +81,9 @@
                         t-att-data-product-selected="product.is_product_variant"
                         t-att-data-product-template-id="product_template.id"
                         title="Remove from recently viewed"
+                        aria-label="Remove from recently viewed"
                     >
-                        <i class="oi" data-icon="close_small" role="presentation"/>
+                        <i class="oi" data-icon="close_small" role="img" aria-hidden="true"/>
                     </button>
                     <div class="o_wsale_product_information flex-grow-1 flex-shrink-1">
                         <t
@@ -92,13 +94,28 @@
                         />
                         <div class="o_wsale_product_sub justify-content-between gap-2">
                             <!-- Price(s) -->
-                            <div aria-label="Price information">
+                            <div class="product_price" aria-label="Price information">
                                 <t t-call="website_sale.price_dynamic_filter_template_product_product"/>
                             </div>
                             <!-- Actions -->
                             <div class="oe_website_sale o_wsale_product_btn">
                                 <div class="o_wsale_product_action_row">
-                                    <t t-if="(product_variant or product)._website_show_quick_add()">
+                                    <t t-if="data.get('prevent_sale')">
+                                        <a
+                                            title="Contact us"
+                                            aria-label="Contact us"
+                                            t-att-href="website._get_contact_us_url(product.display_name)"
+                                            class="o_wsale_product_btn_primary btn btn-outline-primary"
+                                        >
+                                            <i class="oi oi-fw oi-filled"  data-icon="mail" role="img" aria-hidden="true"/>
+                                            <span class="o_label small ms-1">Contact Us</span>
+                                        </a>
+                                    </t>
+                                    <t
+                                        t-elif="(
+                                            product_variant if not data.get('hide_variants') else product
+                                        )._website_show_quick_add(price=data.get('price'))"
+                                    >
                                         <button
                                             name="add_to_cart"
                                             class="o_wsale_product_btn_primary btn"
@@ -110,19 +127,8 @@
                                             t-att-data-show-quantity="is_view_active('website_sale.product_quantity')"
                                         >
                                             <!-- Avoid whitespaces undesired gaps -->
-                                            <i class="oi oi-fw" data-icon="shopping_cart" role="presentation"/><span class="o_label small ms-1">Add to Cart</span>
+                                            <i class="oi oi-fw" data-icon="shopping_cart" role="img" aria-hidden="true"/><span class="o_label small ms-1">Add to Cart</span>
                                         </button>
-                                    </t>
-                                    <t t-elif="data.get('prevent_sale')">
-                                        <a
-                                            title="Contact us"
-                                            aria-label="Contact us"
-                                            t-att-href="website._get_contact_us_url(product.display_name)"
-                                            class="o_wsale_product_btn_primary btn btn-outline-primary"
-                                        >
-                                            <i class="oi oi-fw oi-filled"  data-icon="mail" role="presentation"/>
-                                            <span class="o_label small ms-1">Contact Us</span>
-                                        </a>
                                     </t>
                                     <t
                                         t-call="website_sale.comparison_button"
@@ -177,7 +183,7 @@
         <!-- Assets -->
         <asset id="website_sale.s_dynamic_snippet_products_000_scss" name="Dynamic snippet products 000 SCSS">
             <bundle>web.assets_frontend</bundle>
-            <path>website_sale/static/src/snippets/s_dynamic_snippet_products/000.scss</path>
+            <path>website_sale/static/src/snippets/s_dynamic_snippet_products/000.css</path>
         </asset>
 
 </odoo>

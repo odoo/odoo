@@ -10,10 +10,7 @@
 This is the base module to manage the accounting chart for Taiwan in Odoo.
 ==============================================================================
     """,
-    'depends': [
-        'account',
-        'base_address_extended',
-    ],
+    'depends': ['account'],
     'auto_install': ['account'],
     'data': [
         'data/res_currency_data.xml',
@@ -22,6 +19,7 @@ This is the base module to manage the accounting chart for Taiwan in Odoo.
         'data/tax_report_401.xml',
         'data/tax_report_403.xml',
         'data/tax_report_404.xml',
+        'views/res_config_settings_views.xml',
     ],
     'demo': [
         'demo/demo_company.xml',

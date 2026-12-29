@@ -25,6 +25,13 @@ class AccountMoveSend(models.AbstractModel):
     def _display_attachments_widget(self, edi_format, sending_methods):
         return 'it_edi_send' in sending_methods or super()._display_attachments_widget(edi_format, sending_methods)
 
+    @api.model
+    def _l10n_it_edi_needs_xml(self, move, move_data):
+        return (
+            ('it_edi_send' in move_data['extra_edis'] and not move.l10n_it_edi_attachment_file)
+            or (move_data['invoice_edi_format'] == 'it_edi_xml' and move._l10n_it_edi_ready_for_xml_export())
+        )
+
     # -------------------------------------------------------------------------
     # ALERTS
     # -------------------------------------------------------------------------
@@ -32,7 +39,7 @@ class AccountMoveSend(models.AbstractModel):
     def _get_alerts(self, moves, moves_data):
         # EXTENDS 'account'
         alerts = super()._get_alerts(moves, moves_data)
-        if it_moves := moves.filtered(lambda m: 'it_edi_send' in moves_data[m]['extra_edis']):
+        if it_moves := moves.filtered(lambda m: self._l10n_it_edi_needs_xml(m, moves_data[m])):
             if it_alerts := it_moves._l10n_it_edi_export_data_check():
                 alerts.update(**it_alerts)
 
@@ -56,37 +63,23 @@ class AccountMoveSend(models.AbstractModel):
     # SENDING METHODS
     # -------------------------------------------------------------------------
 
-    def _get_invoice_extra_attachments(self, invoice):
-        # EXTENDS 'account'
-        return super()._get_invoice_extra_attachments(invoice) + self.env['ir.attachment'].search([
-            ('res_model', '=', 'account.move'),
-            ('res_field', '=', 'l10n_it_edi_attachment_file'),
-            ('res_id', 'in', invoice.ids),
-        ])
-
     def _hook_invoice_document_before_pdf_report_render(self, invoice, invoice_data):
         # EXTENDS 'account'
         super()._hook_invoice_document_before_pdf_report_render(invoice, invoice_data)
-        if (
-                ('it_edi_send' in invoice_data['extra_edis'] and not invoice.l10n_it_edi_attachment_file)
-                or (invoice_data['invoice_edi_format'] == 'it_edi_xml' and invoice._l10n_it_edi_ready_for_xml_export())
-        ):
-            if errors := invoice._l10n_it_edi_export_data_check():
-                invoice_data['error'] = {
-                    'error_title': _("Errors occurred while creating the e-invoice file:"),
-                    'errors': [error['message'] for error in errors.values()],
-                }
+        if self._l10n_it_edi_needs_xml(invoice, invoice_data) and (errors := {
+            k: v
+            for k, v in invoice._l10n_it_edi_export_data_check().items()
+            if v.get('level') != 'info'
+        }):
+            invoice_data['error'] = {
+                'error_title': _("Errors occurred while creating the e-invoice file:"),
+                'errors': [error['message'] for error in errors.values()],
+            }
 
     def _hook_invoice_document_after_pdf_report_render(self, invoice, invoice_data):
         # EXTENDS 'account'
         super()._hook_invoice_document_after_pdf_report_render(invoice, invoice_data)
-        if (
-            invoice_data.get('pdf_attachment_values')
-            and (
-                ('it_edi_send' in invoice_data['extra_edis'] and not invoice.l10n_it_edi_attachment_file)
-                or (invoice_data['invoice_edi_format'] == 'it_edi_xml' and invoice._l10n_it_edi_ready_for_xml_export())
-            )
-        ):
+        if invoice_data.get('pdf_attachment_values') and self._l10n_it_edi_needs_xml(invoice, invoice_data):
             pdf_values = invoice_data['pdf_attachment_values']
             invoice_data['l10n_it_edi_values'] = invoice._l10n_it_edi_get_attachment_values(
                 pdf_values=pdf_values,
@@ -120,6 +113,8 @@ class AccountMoveSend(models.AbstractModel):
 
         # Eventually update attachments with signed data
         for move, move_data in moves_data.items():
+            if move not in moves:
+                continue
             if move.l10n_it_edi_attachment_file:
                 attachment_name = move.l10n_it_edi_attachment_name
             elif attachment := move_data.get('l10n_it_edi_values'):
@@ -135,19 +130,7 @@ class AccountMoveSend(models.AbstractModel):
         # EXTENDS 'account'
         super()._link_invoice_documents(invoices_data)
 
-        move_ids_to_names = {}
         for move, data in invoices_data.items():
             if values := data.get('l10n_it_edi_values'):
-                move.l10n_it_edi_attachment_file = BinaryBytes(values['raw'])
+                move.l10n_it_edi_attachment_file = BinaryBytes(values['raw'], filename=values['name'])
                 move.l10n_it_edi_attachment_name = values['name']
-                move.invalidate_recordset(fnames=['l10n_it_edi_attachment_name', 'l10n_it_edi_attachment_file'])
-                move_ids_to_names[move.id] = values['name']
-
-        if move_ids_to_names:
-            attachments = self.env['ir.attachment'].search([
-                ('res_model', '=', 'account.move'),
-                ('res_field', '=', 'l10n_it_edi_attachment_file'),
-                ('res_id', 'in', list(move_ids_to_names)),
-            ])
-            for attachment in attachments:
-                attachment.name = move_ids_to_names.get(attachment.res_id)

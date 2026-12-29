@@ -100,8 +100,10 @@ export class Widget extends Component {
         const classNames = {
             o_widget: true,
             [`o_widget_${this.props.name}`]: true,
-            [this.props.className]: Boolean(this.props.className),
         };
+        for (const cls of [this.props.className].flat()) {
+            Object.assign(classNames, typeof cls === "object" ? cls : { [cls]: Boolean(cls) });
+        }
         if (this.widget.additionalClasses) {
             for (const cls of this.widget.additionalClasses) {
                 classNames[cls] = true;
@@ -110,13 +112,13 @@ export class Widget extends Component {
         return classNames;
     }
     get widgetProps() {
-        const record = this.props.record;
+        const { record, dynamicProps } = this.props;
 
-        let readonlyFromModifiers = false;
+        let readonlyFromModifiers = !record;
         let propsFromNode = {};
         if (this.props.widgetInfo) {
             const widgetInfo = this.props.widgetInfo;
-            readonlyFromModifiers = evaluateBooleanExpr(
+            readonlyFromModifiers ||= evaluateBooleanExpr(
                 widgetInfo.attrs.readonly,
                 record.evalContextWithVirtualIds
             );
@@ -124,12 +126,12 @@ export class Widget extends Component {
                 readonly: readonlyFromModifiers,
             };
             propsFromNode = this.widget.extractProps
-                ? this.widget.extractProps(widgetInfo, dynamicInfo)
+                ? this.widget.extractProps(widgetInfo, dynamicInfo, dynamicProps)
                 : {};
         }
         return {
             record,
-            readonly: !record.isInEdition || readonlyFromModifiers || false,
+            readonly: !record?.isInEdition || readonlyFromModifiers || false,
             ...propsFromNode,
         };
     }

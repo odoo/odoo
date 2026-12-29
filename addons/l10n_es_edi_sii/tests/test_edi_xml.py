@@ -41,6 +41,69 @@ class TestEdiXmls(TestEsEdiCommon):
     def _mock_sii_webservice_batch(self, document, communication_type, info_list):
         return {doc: (True, {'csv': 'MOCK_CSV', 'response_message': 'Correcto'}) for doc in document}
 
+    def _create_posted_sii_invoice(self):
+        """ Posted customer invoice for which the SII is required. """
+        invoice = self._create_invoice_es(
+            partner_id=self.partner_b.id,
+            invoice_line_ids=[{'tax_ids': [Command.set(self._get_tax_by_xml_id('s_iva21b').ids)]}],
+        )
+        invoice.action_post()
+        return invoice
+
+    def _create_posted_sii_invoice_already_sent(self):
+        """ Posted customer invoice already accepted by the SII. """
+        invoice = self._create_posted_sii_invoice()
+        self.env['l10n_es_edi_sii.document'].sudo().create({
+            'move_id': invoice.id,
+            'state': 'accepted',
+            'csv': 'CSV-SENT',
+        })
+        invoice.invalidate_recordset(['l10n_es_edi_sii_state'])
+        return invoice
+
+    def _generate_and_send_with_sii_mocked(self, invoices, **kwargs):
+        """ Send the invoices like the sending wizards do, without calling the real SII nor rendering the PDF.
+        :return: the mock of the SII web service, to check whether it was called.
+        """
+        with (
+            patch(
+                'odoo.addons.l10n_es_edi_sii.models.l10n_es_edi_sii_document.L10nEsEdiSiiDocument._post_to_agency',
+                autospec=True,
+                side_effect=self._mock_sii_webservice_batch,
+            ) as post_to_agency_mock,
+            patch.object(self.env.registry['account.move.send'], '_prepare_invoice_pdf_report'),
+        ):
+            self.env['account.move.send']._generate_and_send_invoices(invoices, **kwargs)
+        return post_to_agency_mock
+
+    def test_invoice_type_reverts_to_f1_when_growing_past_simplified_limit(self):
+        """A simplified invoice (F2) for a VAT-registered EU customer must revert to F1 once it
+        grows past the simplified-invoice limit."""
+        invoice = self._create_invoice_es(
+            partner_id=self.partner_a.id,  # BE, has a VAT number
+            invoice_line_ids=[{'price_unit': 100.0, 'tax_ids': [Command.set(self._get_tax_by_xml_id('s_iva21b').ids)]}],
+            l10n_es_invoice_type='F2',
+        )
+        self.assertEqual(invoice.l10n_es_invoice_type, 'F2')
+
+        invoice.invoice_line_ids = [Command.create({
+            'product_id': self.product_a.id,
+            'price_unit': 1000.0,
+            'tax_ids': [Command.set(self._get_tax_by_xml_id('s_iva21b').ids)],
+        })]
+        self.assertEqual(invoice.l10n_es_invoice_type, 'F1')
+
+    def test_invoice_type_manual_value_not_overridden_without_country(self):
+        """A manually-set refund reason for a customer with no country set (so the VAT/amount
+        heuristic never applies at all) must not be touched, regardless of amount."""
+        refund = self._create_invoice_es(
+            move_type='out_refund',
+            partner_id=self.partner_b.id,  # has a VAT number but no country_id set
+            invoice_line_ids=[{'price_unit': 1000.0, 'tax_ids': [Command.set(self._get_tax_by_xml_id('s_iva21b').ids)]}],
+            l10n_es_invoice_type='R1',
+        )
+        self.assertEqual(refund.l10n_es_invoice_type, 'R1')
+
     def test_sii_send_batches_multiple_documents(self):
         invoice_1 = self._create_invoice_es(
             partner_id=self.partner_b.id,
@@ -69,7 +132,7 @@ class TestEdiXmls(TestEsEdiCommon):
         refund = self._create_invoice_es(
             move_type='out_refund', partner_id=self.partner_b.id,
             invoice_line_ids=[{'tax_ids': [Command.set(self._get_tax_by_xml_id('s_iva21b').ids)]}],
-            l10n_es_sii_refund_reason='R1',
+            l10n_es_invoice_type='R1',
         )
         moves = invoice | refund
         moves.action_post()
@@ -100,6 +163,54 @@ class TestEdiXmls(TestEsEdiCommon):
 
         self.assertEqual(bills.mapped('l10n_es_edi_sii_state'), ['sent', 'sent'])
         self.assertEqual(len(bills.l10n_es_edi_sii_document_ids.attachment_id), 1)
+
+    # -------------------------------------------------------------------------
+    # SENDING WIZARDS: the SII is never sent along with the email
+    # -------------------------------------------------------------------------
+
+    def test_sii_is_applicable_but_not_a_default(self):
+        """ The SII can be sent for these invoices, but never by default (e.g. along with the email). """
+        invoice = self._create_posted_sii_invoice()
+        sent_invoice = self._create_posted_sii_invoice_already_sent()
+
+        all_extra_edis = self.env['account.move.send']._get_all_extra_edis()
+        self.assertTrue(all_extra_edis['es_edi_sii']['is_applicable'](invoice))
+        self.assertTrue(all_extra_edis['es_edi_sii_resend']['is_applicable'](sent_invoice))
+
+        for move in invoice | sent_invoice:
+            with self.subTest(move=move.name):
+                settings = self.env['account.move.send']._get_default_sending_settings(move, sending_methods=['manual'])
+                self.assertFalse(set(settings['extra_edis']) & {'es_edi_sii', 'es_edi_sii_resend'})
+
+    def test_batch_wizard_summary_excludes_sii(self):
+        """ The summary of the batch wizard (list view) must not announce a sending to the SII. """
+        invoices = self._create_posted_sii_invoice() | self._create_posted_sii_invoice()
+
+        wizard = self.env['account.move.send.batch.wizard'].with_context(
+            active_model='account.move', active_ids=invoices.ids,
+        ).create({})
+
+        self.assertFalse({'es_edi_sii', 'es_edi_sii_resend'} & set(wizard.summary_data))
+
+    def test_sending_without_extra_edis_does_not_send_to_sii(self):
+        """ When the user doesn't ask for it, the SII is not sent (it has its own dedicated button). """
+        invoice = self._create_posted_sii_invoice()
+
+        post_to_agency_mock = self._generate_and_send_with_sii_mocked(invoice, sending_methods=['manual'])
+
+        post_to_agency_mock.assert_not_called()
+        self.assertEqual(invoice.l10n_es_edi_sii_state, 'to_send')
+
+    def test_sending_with_explicit_sii_sends_to_sii(self):
+        """ When the user explicitly asks for it (checkbox of the single invoice wizard), the SII is sent. """
+        invoice = self._create_posted_sii_invoice()
+
+        post_to_agency_mock = self._generate_and_send_with_sii_mocked(
+            invoice, sending_methods=['manual'], extra_edis=['es_edi_sii'],
+        )
+
+        post_to_agency_mock.assert_called_once()
+        self.assertEqual(invoice.l10n_es_edi_sii_state, 'sent')
 
     def test_010_out_invoice_s_iva10b_s_iva21s(self):
         """ Invoice with goods and services as they need to be reported in different sections for customer invoices. """
@@ -153,6 +264,85 @@ class TestEdiXmls(TestEsEdiCommon):
                 'ImporteTotal': 110.0,
             },
         })
+
+    def test_012_out_invoice_foreign_partner_passport_uses_idtype_03(self):
+        """ Wiring check: a non-EU partner with a Pasaporte set must reach the SII JSON as IDOtro/03,
+        and (having an IDOtro) must use the per-operation-type desglose branch. """
+        partner_passport = self.env['res.partner'].create({
+            'name': 'Foreign Partner (Passport)',
+            'country_id': self.env.ref('base.us').id,
+            'l10n_es_passport': 'X1234567',
+        })
+        invoice = self._create_invoice_es(
+            partner_id=partner_passport.id,
+            invoice_line_ids=[
+                {'price_unit': 100.0, 'tax_ids': [Command.set(self._get_tax_by_xml_id('s_iva10b').ids)]},
+                {'price_unit': 200.0, 'tax_ids': [Command.set(self._get_tax_by_xml_id('s_iva21s').ids)]},
+            ],
+        )
+        with patch(
+            'odoo.addons.l10n_es_edi_sii.models.l10n_es_edi_sii_document.L10nEsEdiSiiDocument._post_to_agency',
+            autospec=True,
+            side_effect=self._mock_sii_webservice,
+        ):
+            json_file = self._send_sii_and_get_json(invoice)
+        factura = json_file['FacturaExpedida']
+        self.assertEqual(factura['Contraparte']['IDOtro'], {
+            'IDType': '03',
+            'ID': 'X1234567',
+            'CodigoPais': 'US',
+        })
+        self.assertIn('DesgloseTipoOperacion', factura['TipoDesglose'])
+
+    def test_013_out_invoice_eu_partner_without_vat_is_not_idtype_02(self):
+        """ Regression guard at the full-invoice level: an EU partner without VAT must not be
+        reported as IDOtro/02. Forced non-simplified: below `l10n_es_simplified_invoice_limit`
+        a no-VAT EU partner otherwise auto-flags the invoice as simplified, which omits
+        'Contraparte' entirely (see test_014) - not what we want to check here. """
+        partner_eu_no_vat = self.env['res.partner'].create({
+            'name': 'EU Partner (no VAT)',
+            'country_id': self.env.ref('base.be').id,
+        })
+        invoice = self._create_invoice_es(
+            partner_id=partner_eu_no_vat.id,
+            l10n_es_invoice_type='F1',
+            invoice_line_ids=[
+                {'price_unit': 100.0, 'tax_ids': [Command.set(self._get_tax_by_xml_id('s_iva10b').ids)]},
+            ],
+        )
+        self.assertEqual(invoice.l10n_es_invoice_type, 'F1')
+        with patch(
+            'odoo.addons.l10n_es_edi_sii.models.l10n_es_edi_sii_document.L10nEsEdiSiiDocument._post_to_agency',
+            autospec=True,
+            side_effect=self._mock_sii_webservice,
+        ):
+            json_file = self._send_sii_and_get_json(invoice)
+        id_otro = json_file['FacturaExpedida']['Contraparte']['IDOtro']
+        self.assertNotEqual(id_otro['IDType'], '02')
+        self.assertEqual(id_otro, {'IDType': '06', 'ID': 'NO_DISPONIBLE', 'CodigoPais': 'BE'})
+
+    def test_014_out_invoice_eu_partner_without_vat_below_limit_is_auto_simplified(self):
+        """ Documents existing (pre-task) behavior: a low-amount invoice to a no-VAT EU partner is
+        auto-flagged simplified, so 'Contraparte' (and thus the new IDOtro logic) never appears.
+        Caught this while writing test_013 - worth pinning down explicitly. """
+        partner_eu_no_vat = self.env['res.partner'].create({
+            'name': 'EU Partner (no VAT, small amount)',
+            'country_id': self.env.ref('base.be').id,
+        })
+        invoice = self._create_invoice_es(
+            partner_id=partner_eu_no_vat.id,
+            invoice_line_ids=[
+                {'price_unit': 100.0, 'tax_ids': [Command.set(self._get_tax_by_xml_id('s_iva10b').ids)]},
+            ],
+        )
+        self.assertTrue(invoice.l10n_es_invoice_type in ('F2', 'R5'))
+        with patch(
+            'odoo.addons.l10n_es_edi_sii.models.l10n_es_edi_sii_document.L10nEsEdiSiiDocument._post_to_agency',
+            autospec=True,
+            side_effect=self._mock_sii_webservice,
+        ):
+            json_file = self._send_sii_and_get_json(invoice)
+        self.assertNotIn('Contraparte', json_file['FacturaExpedida'])
 
     def test_020_out_invoice_s_iva10b_s_iva0_ns(self):
         """ The ns tax is a special case with l10n_es_type ignore and should not appear in what we send"""
@@ -297,7 +487,7 @@ class TestEdiXmls(TestEsEdiCommon):
                 {'price_unit': 100.0, 'tax_ids': [(6, 0, self._get_tax_by_xml_id('s_iva10b').ids)]},
                 {'price_unit': 200.0, 'tax_ids': [(6, 0, self._get_tax_by_xml_id('s_iva21s').ids)]},
             ],
-            l10n_es_sii_refund_reason='R1'
+            l10n_es_invoice_type='R1'
         )
         with patch(
             'odoo.addons.l10n_es_edi_sii.models.l10n_es_edi_sii_document.L10nEsEdiSiiDocument._post_to_agency',
@@ -425,7 +615,7 @@ class TestEdiXmls(TestEsEdiCommon):
                 {'price_unit': 100.0, 'tax_ids': [(6, 0, self._get_tax_by_xml_id('s_iva0_sp_i').ids)]},
                 {'price_unit': 200.0, 'tax_ids': [(6, 0, self._get_tax_by_xml_id('s_iva0_g_i').ids)]},
             ],
-            l10n_es_sii_refund_reason='R1'
+            l10n_es_invoice_type='R1'
         )
         with patch(
             'odoo.addons.l10n_es_edi_sii.models.l10n_es_edi_sii_document.L10nEsEdiSiiDocument._post_to_agency',
@@ -475,7 +665,10 @@ class TestEdiXmls(TestEsEdiCommon):
         })
 
     def test_070_out_invoice_s_iva_e_s_iva0_g_e(self):
-        """ Export of service (no sujeto por reglas de localization) and export of goods (exempt)"""
+        """ Export of service (no sujeto por reglas de localization) and export of goods (exempt).
+        The AEAT rejects the key 02 alone with a not subject operation (1252) and the key 01 alone
+        with the exemption cause E2 (1301): the key 01 is sent with 02 as additional key.
+        """
         invoice = self._create_invoice_es(
             partner_id=self.partner_a.id,
             invoice_line_ids=[
@@ -498,7 +691,8 @@ class TestEdiXmls(TestEsEdiCommon):
             'PeriodoLiquidacion': {'Ejercicio': '2019', 'Periodo': '01'},
             'FacturaExpedida': {
                 'TipoFactura': 'F1',
-                'ClaveRegimenEspecialOTrascendencia': '02',
+                'ClaveRegimenEspecialOTrascendencia': '01',
+                'ClaveRegimenEspecialOTrascendenciaAdicional1': '02',
                 'DescripcionOperacion': 'manual',
                 'TipoDesglose': {
                     'DesgloseTipoOperacion': {
@@ -529,6 +723,48 @@ class TestEdiXmls(TestEsEdiCommon):
             },
         })
 
+    def test_075_out_invoice_s_iva_e(self):
+        """ Export of service only (no sujeto por reglas de localization): the key 02 (export) does not apply"""
+        invoice = self._create_invoice_es(
+            partner_id=self.partner_a.id,
+            invoice_line_ids=[
+                {'price_unit': 100.0, 'tax_ids': [(6, 0, self._get_tax_by_xml_id('s_iva_e').ids)]},
+            ],
+        )
+        with patch(
+            'odoo.addons.l10n_es_edi_sii.models.l10n_es_edi_sii_document.L10nEsEdiSiiDocument._post_to_agency',
+            autospec=True,
+            side_effect=self._mock_sii_webservice,
+        ):
+            json_file = self._send_sii_and_get_json(invoice)
+        self.assertEqual(json_file, {
+            'IDFactura': {
+                'IDEmisorFactura': {'NIF': '59962470K'},
+                'NumSerieFacturaEmisor': 'INV/2019/00001',
+                'FechaExpedicionFacturaEmisor': '01-01-2019',
+            },
+            'PeriodoLiquidacion': {'Ejercicio': '2019', 'Periodo': '01'},
+            'FacturaExpedida': {
+                'TipoFactura': 'F1',
+                'ClaveRegimenEspecialOTrascendencia': '01',
+                'DescripcionOperacion': 'manual',
+                'TipoDesglose': {
+                    'DesgloseTipoOperacion': {
+                        'PrestacionServicios': {
+                            'NoSujeta': {
+                                'ImporteTAIReglasLocalizacion': 100.0,
+                            },
+                        },
+                    },
+                },
+                'ImporteTotal': 100.0,
+                'Contraparte': {
+                    'IDOtro': {'ID': 'BE0477472701', 'IDType': '02'},
+                    'NombreRazon': 'partner_a',
+                },
+            },
+        })
+
     def test_080_out_refund_s_iva0_sp_i_s_iva0_g_i(self):
         """Customer refund of an intracom good and service"""
         invoice = self._create_invoice_es(
@@ -538,7 +774,7 @@ class TestEdiXmls(TestEsEdiCommon):
                 {'price_unit': 100.0, 'tax_ids': [(6, 0, self._get_tax_by_xml_id('s_iva0_sp_i').ids)]},
                 {'price_unit': 200.0, 'tax_ids': [(6, 0, self._get_tax_by_xml_id('s_iva0_g_i').ids)]},
             ],
-            l10n_es_sii_refund_reason='R1'
+            l10n_es_invoice_type='R1'
         )
         with patch(
             'odoo.addons.l10n_es_edi_sii.models.l10n_es_edi_sii_document.L10nEsEdiSiiDocument._post_to_agency',
@@ -597,7 +833,7 @@ class TestEdiXmls(TestEsEdiCommon):
                 {'price_unit': 200.0, 'tax_ids': [(6, 0, self._get_tax_by_xml_id('s_iva0_sp_i').ids)]},
                 {'price_unit': 400.0, 'tax_ids': [(6, 0, self._get_tax_by_xml_id('s_iva0_g_i').ids)]},
             ],
-            l10n_es_sii_refund_reason='R1'
+            l10n_es_invoice_type='R1'
         )
         with patch(
             'odoo.addons.l10n_es_edi_sii.models.l10n_es_edi_sii_document.L10nEsEdiSiiDocument._post_to_agency',
@@ -706,7 +942,7 @@ class TestEdiXmls(TestEsEdiCommon):
             partner_id=self.partner_b.id,
             l10n_es_registration_date='2019-01-02',
             invoice_line_ids=[{'price_unit': 100.0, 'tax_ids': [(6, 0, self._get_tax_by_xml_id('p_iva10_bc').ids)]}],
-            l10n_es_sii_refund_reason='R4'
+            l10n_es_invoice_type='R4'
         )
         with patch(
             'odoo.addons.l10n_es_edi_sii.models.l10n_es_edi_sii_document.L10nEsEdiSiiDocument._post_to_agency',
@@ -1001,7 +1237,7 @@ class TestEdiXmls(TestEsEdiCommon):
                     'tax_ids': [(6, 0, (self._get_tax_by_xml_id('p_iva10_bc') + self._get_tax_by_xml_id('p_irpf1')).ids)],
                 },
             ],
-            l10n_es_sii_refund_reason='R4'
+            l10n_es_invoice_type='R4'
         )
         with patch(
             'odoo.addons.l10n_es_edi_sii.models.l10n_es_edi_sii_document.L10nEsEdiSiiDocument._post_to_agency',
@@ -1053,7 +1289,7 @@ class TestEdiXmls(TestEsEdiCommon):
                     'tax_ids': [(6, 0, (self._get_tax_by_xml_id('p_iva10_bc') + self._get_tax_by_xml_id('p_irpf1')).ids)],
                 },
             ],
-            l10n_es_sii_refund_reason='R4'
+            l10n_es_invoice_type='R4'
         )
         with patch(
             'odoo.addons.l10n_es_edi_sii.models.l10n_es_edi_sii_document.L10nEsEdiSiiDocument._post_to_agency',
@@ -1203,7 +1439,7 @@ class TestEdiXmls(TestEsEdiCommon):
                     'tax_ids': [(6, 0, self._get_tax_by_xml_id('p_iva21_ic_bc').ids)],
                 },
             ],
-            l10n_es_sii_refund_reason='R4'
+            l10n_es_invoice_type='R4'
         )
         with patch(
             'odoo.addons.l10n_es_edi_sii.models.l10n_es_edi_sii_document.L10nEsEdiSiiDocument._post_to_agency',
@@ -1289,7 +1525,7 @@ class TestEdiXmls(TestEsEdiCommon):
                         ],
                     },
                 },
-                'CuotaDeducible': 0.0,
+                'CuotaDeducible': 24.0,
             },
             'PeriodoLiquidacion': {'Periodo': '01', 'Ejercicio': '2019'},
         })
@@ -1315,3 +1551,40 @@ class TestEdiXmls(TestEsEdiCommon):
         ):
             json_file = self._send_sii_and_get_json(invoice)
             self.assertEqual(json_file.get('PeriodoLiquidacion'), {'Periodo': '2T', 'Ejercicio': '2019'})
+
+    def test_foreign_vat_excluded_from_importe_total(self):
+        """ Foreign VAT (no_sujeto_loc taxes, e.g. OSS) has no field in the tax breakdown (TipoDesglose),
+        so it must not be part of the ImporteTotal either.
+        """
+        partner_pt_b2c = self.env['res.partner'].create({
+            'name': 'partner_pt_b2c',
+            'country_id': self.env.ref('base.pt').id,
+        })
+        taxes = self.env['account.tax'].create([
+            {
+                'name': f'PT VAT 23% {tax_scope}',
+                'amount': 23.0,
+                'type_tax_use': 'sale',
+                'l10n_es_type': 'no_sujeto_loc',
+                'tax_scope': tax_scope,
+            }
+            for tax_scope in ('service', 'consu')
+        ])
+        with patch(
+            'odoo.addons.l10n_es_edi_sii.models.l10n_es_edi_sii_document.L10nEsEdiSiiDocument._post_to_agency',
+            autospec=True,
+            side_effect=self._mock_sii_webservice,
+        ):
+            for partner, invoice_type in ((partner_pt_b2c, 'F2'), (self.partner_a, 'F1')):
+                with self.subTest(partner=partner.name):
+                    invoice = self._create_invoice_es(
+                        partner_id=partner.id,
+                        invoice_line_ids=[
+                            {'price_unit': 100.0, 'tax_ids': [Command.set(tax.ids)]}
+                            for tax in taxes
+                        ],
+                    )
+                    self.assertEqual(invoice.l10n_es_invoice_type, invoice_type)
+
+                    json_file = self._send_sii_and_get_json(invoice)
+                    self.assertEqual(json_file['FacturaExpedida']['ImporteTotal'], 200.0)

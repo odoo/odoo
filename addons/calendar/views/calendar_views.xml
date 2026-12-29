@@ -6,14 +6,15 @@
         <field name="name">calendar.event.type</field>
         <field name="model">calendar.event.type</field>
         <field name="arch" type="xml">
-            <list string="Meeting Types" sample="1" editable="bottom">
-                <field name="name"/>
+            <list string="Tags" sample="1" editable="bottom">
+                <field name="name" string="Event Tag"/>
+                <field name="color" widget="color_picker"/>
             </list>
         </field>
     </record>
 
     <record id="action_calendar_event_type" model="ir.actions.act_window">
-        <field name="name">Meeting Types</field>
+        <field name="name">Tags</field>
         <field name="res_model">calendar.event.type</field>
         <field name="view_id" ref="view_calendar_event_type_tree"/>
     </record>
@@ -24,7 +25,6 @@
         <field name="model">calendar.alarm</field>
         <field name="arch" type="xml">
             <list string="Calendar Alarm" sample="1">
-                <field name="name" column_invisible="True"/>
                 <field name="alarm_type"/>
                 <field name="duration" string="Duration" width="75px"/>
                 <field name="interval"/>
@@ -39,7 +39,7 @@
             <form string="Calendar Alarm">
                 <sheet>
                     <group>
-                        <field name="name" invisible="1"/>
+                        <field name="name" invisible="1"/> <!-- required name silently built by the _onchange_duration_interval onchange, kept writable so the value is saved -->
                         <field name="alarm_type" widget="badges_selection" colspan="2" nolabel="1"/>
                         <label for="duration" string="Reminder"/>
                         <div class="d-flex gap-2">
@@ -57,11 +57,37 @@
         </field>
     </record>
 
+    <record id="calendar_alarm_view_kanban" model="ir.ui.view">
+        <field name="name">calendar.alarm.view.kanban</field>
+        <field name="model">calendar.alarm</field>
+        <field name="arch" type="xml">
+            <kanban string="Calendar Alarm" sample="1">
+                <templates>
+                    <t t-name="card">
+                        <h5><field name="name"/></h5>
+                        <div name="calendar_alarm_template_details">
+                            <field name="mail_template_id" invisible="not mail_template_id"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="calendar_alarm_view_search" model="ir.ui.view"> 
+        <field name="name">calendar.alarm.view.search</field>
+        <field name="model">calendar.alarm</field>
+        <field name="arch" type="xml">
+            <search>
+                <filter name="group_by_alarm_type" string="Type" context="{'group_by': 'alarm_type'}"/>
+            </search>
+        </field>
+    </record>
+
     <record id="action_calendar_alarm" model="ir.actions.act_window">
         <field name="name">Reminders</field>
         <field name="res_model">calendar.alarm</field>
-        <field name="view_mode">list,form</field>
-        <field name="view_id" ref="view_calendar_alarm_tree"/>
+        <field name="view_mode">kanban,list,form</field>
     </record>
 
     <!-- Calendar Events : Views and Actions  -->
@@ -87,8 +113,7 @@
                 <field name="show_as" optional="hide" readonly="recurrency"/>
                 <field name="location" optional="show" readonly="recurrency" width="250px"/>
                 <field name="description" optional="hide" readonly="recurrency"/>
-                <field name="allday" column_invisible="True"/>
-                <field name="message_needaction" column_invisible="True"/>
+                <field name="is_draft" column_invisible="1"/> <!--Required to check if cancellation emails must be sent.-->
             </list>
         </field>
     </record>
@@ -98,9 +123,15 @@
         <field name="model">calendar.event</field>
         <field name="priority" eval="1"/>
         <field name="arch" type="xml">
-            <form string="Meetings" class="o_calendar_event_form_view" js_class="calendar_form">
+            <form string="Meetings" class="o_calendar_event_form_view" js_class="calendar_event_form">
                 <header>
-                    <button name="action_open_composer" class="btn btn-primary" type="object" string="Send email" invisible="not user_can_edit"/>
+                    <button name="action_open_composer" class="btn btn-primary" type="object" string="Send email" invisible="is_draft or not user_can_edit"/>
+                    <button invisible="not is_draft"
+                            string="Confirm"
+                            type="object"
+                            name="action_confirm"
+                            confirm="Attendees will be notified upon confirmation."
+                            class="btn btn-primary"/>
                 </header>
                 <div invisible="not recurrence_id" class="alert alert-info oe_edit_only" role="status">
                     <label for="recurrence_update" class="me-2">Edit recurring event</label>
@@ -112,8 +143,10 @@
                 </div>
                 <sheet>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
-                    <field name="active" invisible="1"/>
-                    <field name="user_can_edit" invisible="1"/>
+                    <widget name="web_ribbon" title="Draft" bg_color="text-bg-500" invisible="not active or not is_draft"/>
+                    <field name="active" invisible="1"/> <!-- drives invisible of the Archived and Cancelled web_ribbon widgets -->
+                    <field name="is_draft" invisible="1"/> <!--Required to compute the names of the activities.-->
+                    <field name="user_can_edit" invisible="1"/> <!-- drives readonly of almost every field of this form and invisible of its buttons and attendees page -->
                     <field name="invalid_email_partner_ids" invisible="1"/> <!-- this field will be used in
                         many2many_attendees widget -->
                     <div class="oe_title">
@@ -126,8 +159,8 @@
                         <group>
                             <field name="start_date" widget="daterange" options="{'end_date_field': 'stop_date'}" invisible="not allday" required="allday" readonly="not user_can_edit"/>
                             <field name="start" widget="daterange" options="{'end_date_field': 'stop'}" invisible="allday" required="not allday" readonly="not user_can_edit"/>
-                            <field name="stop_date" required="allday" invisible="1"/>
-                            <field name="stop" required="not allday" invisible="1" />
+                            <field name="stop_date" required="allday" invisible="1"/> <!-- end date of the start_date daterange widget (end_date_field option) -->
+                            <field name="stop" required="not allday" invisible="1" /> <!-- end datetime of the start daterange widget (end_date_field option) -->
                             <field name="unavailable_partner_ids" invisible="1" /> <!-- this field will be used in many2many_attendees widget -->
                             <label for="duration"/>
                             <div class="d-flex gap-2">
@@ -143,11 +176,11 @@
                             <div name="videocall_location_div" class="d-flex flex-nowrap align-items-baseline">
                                 <field name="videocall_location" string="Video Link" widget="CopyClipboardChar"
                                     force_save="1" class="d-inline-flex text-truncate" readonly="videocall_source == 'discuss' or not user_can_edit"/>
-                                <button name="clear_videocall_location" type="object" class="btn btn-link py-0"
+                                <button aria-label="Clear meeting" name="clear_videocall_location" type="object" class="btn btn-link py-0"
                                     invisible="not videocall_location or not user_can_edit" context="{'recurrence_update': recurrence_update}">
                                     <i title="Clear meeting" data-tooltip="Clear meeting" class="oi" data-icon="close"/>
                                 </button>
-                                <button name="action_join_video_call" class="btn btn-link py-0" type="object"
+                                <button aria-label="Join video call" name="action_join_video_call" class="btn btn-link py-0" type="object"
                                     invisible="not videocall_location or not user_can_edit">
                                     <i title="Join Video Call" data-tooltip="Join video call" class="oi" data-icon="login"/>
                                 </button>
@@ -156,10 +189,10 @@
                                     <span class="mx-1"><i class="oi me-1" data-icon="add"/>Video conference</span>
                                 </button>
                             </div>
-                            <field name="res_record"/>
-                            <field name="res_model" invisible="1"/>
-                            <field name="videocall_source" invisible="1"/>
-                            <field name="access_token" invisible="1" force_save="1"/>
+                            <field name="res_record" readonly="not user_can_edit"/>
+                            <field name="res_model" invisible="1"/> <!-- used by hr_holidays.view_calendar_event_form_inherit to hide the fields of the time off events -->
+                            <field name="videocall_source" invisible="1"/> <!-- drives readonly of videocall_location -->
+                            <field name="access_token" invisible="1" force_save="1"/> <!-- set by the front-end only video call actions, force_save to persist the generated token -->
                         </group>
                         <group>
                             <field name="current_status" class="o_calendar_form_status_selection_badge" string="Going?"
@@ -171,9 +204,9 @@
                                 <field name="privacy" class="oe_inline me-2" readonly="not user_can_edit" nolabel="1" options="{'placeholder_field': 'privacy_placeholder'}"
                                     help="Set whether you're available for other simultaneous events and the privacy of this event to others. Manage your default privacy in your user preferences."/>
                             </div>
-                            <field name="should_show_status" invisible="1"/>
+                            <field name="should_show_status" invisible="1"/> <!-- drives required/readonly/invisible of current_status -->
                             <div class="w-100 py-2" colspan="2">
-                                <div class="d-flex flex-nowrap gap-2 fw-normal w-100">
+                                <div class="d-flex flex-nowrap gap-2 fw-normal w-100" id="attendees_buttons_container">
                                     <span><field name="attendees_count" class="w-auto oe_inline" nolabel="1"/> guests</span>
                                     <span class="text-muted" invisible="not accepted_count and not tentative_count and not declined_count and not awaiting_count">
                                         <span invisible="not accepted_count" class="me-1">
@@ -189,12 +222,14 @@
                                             <field name="awaiting_count" class="w-auto oe_inline" nolabel="1"/> Awaiting
                                         </span>
                                     </span>
-                                    <div name="send_buttons" class="d-flex gap-2 pt-2 pb-3" invisible="not attendees_count">
-                                        <button name="action_open_composer" class="btn btn-sm btn-secondary" help="Send Email to attendees" type="object" string="EMAIL" icon="mail" icon_class="oi-filled" invisible="not user_can_edit"/>
-                                    </div>
+                                    <button name="action_open_composer"
+                                        class="btn btn-sm btn-secondary"
+                                        help="Send Email to attendees"
+                                        type="object" string="EMAIL"
+                                        icon="mail" icon_class="oi-filled"
+                                        invisible="not attendees_count or not user_can_edit"/>
                                 </div>
                             </div>
-                            <label for="partner_ids" class="d-none d-touch-block" invisible="not accepted_count and not tentative_count and not declined_count and not awaiting_count"/>
                             <field name="partner_ids" widget="many2manyattendee_email"
                                 placeholder="Add attendees..."
                                 options="{'no_quick_create': True}"
@@ -213,6 +248,7 @@
                                 <group>
                                     <field name="user_id" widget="many2one_avatar_user" readonly="not user_can_edit"/>
                                     <field name="categ_ids" widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color', 'no_create_edit': True}" readonly="not user_can_edit"/>
+                                    <field name="calendar_id" invisible="user_id != uid" readonly="not user_can_edit or recurrence_id and recurrence_update != 'all_events'" options="{'no_open': True}"/>
                                     <field name="description"
                                         string="Calendar description"
                                         options="{'height': 120}"
@@ -222,9 +258,9 @@
                                 </group>
                                 <group>
                                     <field name="alarm_ids" widget="many2many_tags" options="{'no_quick_create': True, 'on_tag_click': 'open_form'}" readonly="not user_can_edit"/>
-                                    <field name="recurrence_id" invisible="1" />
-                                    <field name="rrule_type" invisible="1" />
-                                    <field name="recurrency" widget="boolean_toggle" readonly="not user_can_edit"/>
+                                    <field name="recurrence_id" invisible="1" /> <!-- drives invisible of the recurrence update warning and readonly of calendar_id -->
+                                    <field name="rrule_type" invisible="1" /> <!-- drives invisible/required of the custom recurrence widgets below -->
+                                    <field name="recurrency" invisible="is_draft" widget="boolean_toggle" readonly="not user_can_edit"/>
                                     <field name="rrule_type_ui" invisible="not recurrency" required="recurrency" readonly="not user_can_edit"/>
                                     <label for="interval" class="fw-bold text-900" invisible="not recurrency or rrule_type_ui != 'custom'"/>
                                     <div class="d-flex gap-1" invisible="not recurrency or rrule_type_ui != 'custom'">
@@ -233,7 +269,6 @@
                                     </div>
                                     <span class="fw-bold text-nowrap" invisible="rrule_type_ui not in ['weekly', 'custom'] or (rrule_type_ui == 'custom' and rrule_type != 'weekly')">Repeat on</span>
                                     <div invisible="rrule_type_ui not in ['weekly', 'custom'] or (rrule_type_ui == 'custom' and rrule_type != 'weekly')" ><widget name="calendar_week_days" readonly="not user_can_edit"/></div>
-                                    <field name="recurrence_id" invisible="1" />
 
                                     <label string="Day of Month" for="month_by" class="fw-bold text-900" style="width: fit-content;" invisible="rrule_type_ui not in ['monthly', 'custom'] or (rrule_type_ui == 'custom' and rrule_type != 'monthly')"/>
                                     <div class="d-flex gap-2" invisible="rrule_type_ui not in ['monthly', 'custom'] or (rrule_type_ui == 'custom' and rrule_type != 'monthly')">
@@ -264,7 +299,7 @@
                                 </group>
                             </group>
                         </page>
-                        <page name="page_invitations" string="Invitations" groups="base.group_no_one" invisible="not user_can_edit">
+                        <page name="page_invitations" string="Invitations" groups="base.group_no_one" invisible="is_draft or not user_can_edit">
                             <button name="action_sendmail" type="object" string="Send Invitations" icon="mail" icon_class="oi-filled" class="oe_link"/>
                             <field name="attendee_ids" widget="one2many" mode="list,kanban" readonly="1">
                                 <list string="Invitation details" editable="top" create="false" delete="false">
@@ -305,7 +340,9 @@
         <field name="model">calendar.event</field>
         <field name="priority" eval="2"/>
         <field name="arch" type="xml">
-            <form string="Meetings" class="o_calendar_event_form_quick_create" js_class="calendar_quick_create_form_view">
+            <form string="Meetings"
+                class="o_calendar_event_form_quick_create o_calendar_event_form_quick_create_width"
+                js_class="calendar_event_quick_create_form_view">
                 <div class="o_unavailability_alert alert alert-warning border-0 d-flex flex-wrap m-0 mb-3" role="alert"
                     invisible="not unavailable_partner_ids or allday">
                     <span class="me-1">Not available at the selected time:</span>
@@ -329,7 +366,7 @@
                     when it changes-->
                     <!--field is also used for custom behavior in default_get, check before removing-->
                     <i class="oi oi-filled mt-1" data-icon="schedule" title="Dates"/>
-                    <field name="duration" invisible="1" force_save="1"/>
+                    <field name="duration" invisible="1" force_save="1"/> <!-- last computed duration kept by the front-end and posted with start, also read in default_get -->
                     <field name="start" nolabel="1" class="text-nowrap flex-grow-1"
                         widget="daterange" options="{'end_date_field': 'stop'}"
                         placeholder="Dates"
@@ -341,12 +378,10 @@
                         invisible="not allday"
                     />
                     <span class="text-nowrap w-auto">
-                        <!-- This is needed so that show_as can be set as 'free' when creating all day events -->
-                        <field name="show_as" invisible="1"/>
-                        <label for="allday" string="All day" class="fw-normal me-md-2"/>
+                        <label for="allday" string="All day" class="fw-normal me-2"/>
                         <field name="allday" nolabel="1"/>
                     </span>
-                    <field name="stop" invisible="1"/>
+                    <field name="stop" invisible="1"/> <!-- end datetime of the start daterange widget (end_date_field option) -->
                 </div>
                 <div class="o_outlined d-flex align-items-baseline mb-2 gap-2">
                     <i class="oi oi-filled" data-icon="person" title="Participants"/>
@@ -362,11 +397,11 @@
                     <field name="location" nolabel="1" class="w-100"
                         placeholder="Room or Location"
                     />
-                    <!--fields set via the fake front-end only actions must be force saved (see calendar_form)-->
-                    <field name="recurrence_update" invisible="1"/>
-                    <field name="access_token" force_save="1" invisible="1"/>
-                    <field name="videocall_location" force_save="1" invisible="1"/>
-                    <field name="videocall_source" force_save="1" invisible="1"/>
+                    <!--fields set via the fake front-end only actions must be force saved (see calendar_event_form)-->
+                    <field name="recurrence_update" invisible="1"/> <!-- passed in the context of the set_discuss_videocall_location button -->
+                    <field name="access_token" force_save="1" invisible="1"/> <!-- set by the front-end only video call actions, force_save to persist the generated token -->
+                    <field name="videocall_location" force_save="1" invisible="1"/> <!-- drives invisible of the video conference button and of the videocall url block below, force_save to persist the url set by the front-end only action -->
+                    <field name="videocall_source" force_save="1" invisible="1"/> <!-- set with videocall_location by the front-end only video call action, force_save to persist it -->
                     <button name="set_discuss_videocall_location" type="object" class="btn btn-link visible text-nowrap"
                         invisible="videocall_location" context="{'recurrence_update': recurrence_update}">
                         <span class="oi me-1" data-icon="add"/>Video conference
@@ -375,7 +410,7 @@
                 <div class="o_outlined d-flex align-items-baseline mb-2 gap-2" invisible="not videocall_location">
                     <i class="oi oi-filled" data-icon="videocam" title="Videocall URL"/>
                     <field name="videocall_location" class="w-100 text-truncate" nolabel="1" widget="CopyClipboardChar"/>
-                    <button name="clear_videocall_location" class="btn btn-link btn-link-inline"><i class="oi" data-icon="close" title="Remove"/></button>
+                    <button aria-label="Remove" name="clear_videocall_location" class="btn btn-link btn-link-inline"><i class="oi" data-icon="close" title="Remove"/></button>
                 </div>
                 <div class="o_outlined d-flex align-items-baseline mb-2 gap-2">
                     <i class="oi oi-filled" data-icon="lock" title="Visibility"/>
@@ -385,6 +420,10 @@
                 <div class="o_outlined d-flex align-items-baseline mb-2 gap-2">
                     <i class="oi oi-filled" data-icon="circle" title="Show as"/>
                     <field name="show_as" nolabel="1" class="w-100"/>
+                </div>
+                <div class="o_outlined d-flex align-items-baseline mb-2 gap-2" invisible="not calendar_is_displayed">
+                    <i class="oi" data-icon="calendar_today" title="Calendar"/>
+                    <field name="calendar_id" string="Calendar" nolabel="1" class="w-100" options="{'no_open': True}" placeholder="No calendar"/>
                 </div>
                 <div class="o_outlined d-flex align-items-start mb-2 gap-2">
                     <i class="oi oi-filled" data-icon="sticky_note_2" title="Notes"/>
@@ -404,11 +443,13 @@
                 event_limit="5"
                 quick_create="true"
                 quick_create_view_id="%(calendar.view_calendar_event_form_quick_create)d"
-                color="partner_ids">
+                color="calendar_color">
+                <field name="calendar_color" invisible="1"/>
                 <field name="attendees_count" invisible="1"/>
                 <field name="accepted_count" invisible="1"/>
                 <field name="declined_count" invisible="1"/>
                 <field name="user_can_edit" invisible="1"/>
+                <field name="is_draft" invisible="1"/> <!--Used to change the opacity of the draft events.-->
                 <field name="is_highlighted" invisible="1"/>
                 <field name="privacy" invisible="1"/>
                 <field name="effective_privacy" invisible="1"/>
@@ -419,8 +460,8 @@
                 <field name="location" invisible="not location" options="{'icon': 'location_on', 'icon_class': 'oi-fw'}"/>
                 <field name="partner_ids" options="{'block': True, 'icon': 'group', 'icon_class': 'oi-filled'}"
                        filters="1" widget="many2manyattendeeexpandable" write_model="calendar.filters"
-                       write_field="partner_id" filter_field="partner_checked" avatar_field="avatar_128"
-                       string="Calendars" invisible="not partner_ids"
+                       write_field="partner_id" filter_field="active" avatar_field="avatar_128"
+                       string="Meet with" invisible="not partner_ids"
                 />
                 <field name="videocall_location" widget="CopyClipboardURL" text="Join Video Call"
                        options="{'icon': 'videocam', 'icon_class': 'oi-filled'}" invisible="not videocall_location"/>
@@ -429,6 +470,9 @@
                 <field name="alarm_ids" invisible="not alarm_ids" options="{'icon': 'notifications'}"/>
                 <field name="categ_ids" invisible="not categ_ids" options="{'icon': 'label', 'color_field': 'color', 'on_tag_click': 'edit_color'}"/>
                 <field name="partner_id" string="Organizer" options="{'icon': 'person'}"/>
+                <field name="calendar_id" filters="1" write_model="calendar.user" write_field="calendar_id"
+                       filter_field="is_filter_checked" color="filter_color" options="{'icon': 'calendar_today', 'no_open': True}"
+                       string="Calendar" readonly="user_id != uid" invisible="not calendar_id or not calendar_is_displayed"/>
                 <field name="description" class="text-wrap" invisible="not display_description" options="{'icon': 'sticky_note_2', 'icon_class': 'oi-filled'}"/>
             </calendar>
         </field>
@@ -457,6 +501,7 @@
                 <filter string="Public" name="public" domain="[('privacy', '=', 'public')]"/>
                 <filter string="Private" name="private" domain="[('privacy', '=', 'private')]"/>
                 <filter string="Only Internal Users" name="confidential" domain="[('privacy', '=', 'confidential')]"/>
+                <filter string="Draft" name="draft" domain="[('is_draft', '=', True)]"/>
                 <separator/>
                 <filter string="Recurrent" name="recurrent" domain="[('recurrency', '=', True)]"/>
                 <separator/>
@@ -560,8 +605,7 @@
         parent="calendar.mail_menu_calendar"
         name="Configuration"
         sequence="40"
-        action="calendar.action_calendar_event"
-        groups="base.group_system,base.group_no_one"/>
+        action="calendar.action_calendar_event"/>
 
     <menuitem
         id="menu_calendar_settings"
@@ -576,7 +620,15 @@
         parent="calendar_menu_config"
         name="Reminders"
         sequence="50"
-        action="action_calendar_alarm"/>
+        action="action_calendar_alarm"
+        groups="base.group_system"/>
+
+    <menuitem 
+        id="calendar_submenu_event_type"
+        parent="calendar_menu_config"
+        name="Tags"
+        sequence="55"
+        action="action_calendar_event_type"/>
 
     <menuitem
         id="menu_calendar_configuration"
@@ -595,5 +647,13 @@
         id="menu_calendar_alarm"
         parent="menu_calendar_configuration"
         action="action_calendar_alarm"/>
+
+    <menuitem
+        id="menu_calendar_calendars"
+        parent="calendar_menu_config"
+        name="Calendars"
+        sequence="46"
+        action="action_calendar_calendar"
+        groups="base.group_user"/>
 
 </odoo>

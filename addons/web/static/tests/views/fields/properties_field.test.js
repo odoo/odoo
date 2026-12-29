@@ -412,6 +412,43 @@ test("properties: access to parent", async () => {
 });
 
 /**
+ * The edit mode can be turned on after the setup of the field, in which case
+ * the write access on the definition record should still be checked.
+ */
+test("properties: edit mode enabled after the setup", async () => {
+    onRpc("has_access", () => true);
+
+    patchWithCleanup(PropertiesField.prototype, {
+        setup() {
+            super.setup();
+            this.state.isInEditMode = true;
+        },
+    });
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: /* xml */ `
+            <form>
+                <sheet>
+                    <group>
+                        <field name="company_id"/>
+                        <field name="properties"/>
+                    </group>
+                </sheet>
+            </form>`,
+    });
+
+    await click(".o_property_field:first-child .o_field_property_open_popover");
+    await animationFrame();
+
+    expect(".o_field_property_definition_type input").toHaveValue("Text", {
+        message: "the definition popover must be editable, not readonly",
+    });
+});
+
+/**
  * Test the creation of a new property.
  */
 test("properties: add a new property", async () => {
@@ -810,13 +847,13 @@ test("properties: tags", async () => {
     await click(".o_property_field_value .o_input_dropdown input");
     await animationFrame();
     // Check that he newly created tags are available
-    const dropdownItemsSelector = ".o_property_field_value .o_input_dropdown .dropdown-item";
+    const dropdownItemsSelector = ".o-autocomplete--dropdown-menu .dropdown-item";
     expect(queryAllTexts(dropdownItemsSelector)).toEqual(["A", "B", "C"], {
         message: "Should be able to selected the created tags",
     });
 
     // Select one tag in the list
-    await click(".o_property_field_value .ui-menu-item:nth-child(2)");
+    await click(".o-autocomplete--dropdown-menu .ui-menu-item:nth-child(2)");
     await animationFrame();
 
     expect(queryAllTexts(".o_property_field_value .o_tag")).toEqual(["B"], {
@@ -847,7 +884,7 @@ test("properties: tags", async () => {
     // Change the tag color
     await click(".o_tag:nth-child(2)", { root: popover });
     await animationFrame();
-    await click(".o_tag_popover .o_colorlist_item_color_11");
+    await click(".o_tag_popover button.o_colorlist_color_11");
     await animationFrame();
     expect(queryFirst(".o_tag:nth-child(2)", { root: popover })).toHaveClass("o_tag_color_11", {
         message: "Should have changed the tag color",
@@ -938,11 +975,11 @@ test("properties: many2one", async () => {
     // Choose the "User" model
     await click(".o_field_property_definition_model input", { root: popover });
     await animationFrame();
-    expect(queryAllTexts(".o_field_property_definition_model .ui-menu-item")).toEqual([
+    expect(queryAllTexts(".o-autocomplete--dropdown-menu .ui-menu-item")).toEqual([
         "Partner",
         "User",
     ]);
-    await click(".o_field_property_definition_model .ui-menu-item:nth-child(2)", { root: popover });
+    await click(".o-autocomplete--dropdown-menu .ui-menu-item:nth-child(2)");
     await animationFrame();
     expect(".o_field_property_definition_model input").toHaveValue("User", {
         message: "Should have selected the User model",
@@ -951,7 +988,7 @@ test("properties: many2one", async () => {
     // Choose a many2one value
     await click(".o_field_property_definition_value input", { root: popover });
     await animationFrame();
-    await click(".o_field_property_definition_value .ui-menu-item:nth-child(3)", { root: popover });
+    await click(".o-autocomplete--dropdown-menu .ui-menu-item:nth-child(3)");
     await animationFrame();
     expect(".o_field_property_definition_value input").toHaveValue("Eve", {
         message: "Should have selected the third user",
@@ -964,7 +1001,7 @@ test("properties: many2one", async () => {
     await animationFrame();
     await edit("New User");
     await runAllTimers();
-    await click(".o_property_field:nth-child(2) .o_m2o_dropdown_option_create .dropdown-item");
+    await click(".o_m2o_dropdown_option_create .dropdown-item");
     await animationFrame();
     expect(".o_property_field:nth-child(2) .o_property_field_value input").toHaveValue(
         "Created:New User",
@@ -1014,9 +1051,7 @@ test("properties: a relational property with an unevaluable domain shows no reco
         // Selecting the model triggers the matching-records count, which fails here.
         await click(".o_field_property_definition_model input", { root: popover });
         await animationFrame();
-        await click(".o_field_property_definition_model .ui-menu-item:first-child", {
-            root: popover,
-        });
+        await click(".o-autocomplete--dropdown-menu .ui-menu-item:first-child");
         await animationFrame();
 
         expect(".o_property_field_popover").toHaveCount(1, {
@@ -1087,12 +1122,12 @@ test("properties: many2many", async () => {
     // Choose the "User" model
     await click(".o_field_property_definition_model input", { root: popover });
     await animationFrame();
-    expect(queryAllTexts(".o_field_property_definition_model .ui-menu-item")).toEqual([
+    expect(queryAllTexts(".o-autocomplete--dropdown-menu .ui-menu-item")).toEqual([
         "Partner",
         "User",
     ]);
 
-    await click(".o_field_property_definition_model .ui-menu-item:nth-child(2)", { root: popover });
+    await click(".o-autocomplete--dropdown-menu .ui-menu-item:nth-child(2)");
     await animationFrame();
     expect(".o_field_property_definition_model input").toHaveValue("User", {
         message: "Should have selected the User model",
@@ -1103,14 +1138,14 @@ test("properties: many2many", async () => {
     // Add Eve in the list
     await click(".o_property_field:nth-child(2) input");
     await animationFrame();
-    await click(".o_property_field:nth-child(2) .ui-menu-item:nth-child(3)");
+    await click(".o-autocomplete--dropdown-menu .ui-menu-item:nth-child(3)");
     await animationFrame();
     expect(getSelectedUsers()).toEqual(["Eve"], { message: "Should have selected the third user" });
 
     // Add Bob in the list
     await click(".o_property_field:nth-child(2) input");
     await animationFrame();
-    await click(".o_property_field:nth-child(2) .ui-menu-item:nth-child(2)");
+    await click(".o-autocomplete--dropdown-menu .ui-menu-item:nth-child(2)");
     await animationFrame();
     expect(getSelectedUsers()).toEqual(["Eve", "Bob"], {
         message: "Should have selected the second user",
@@ -1122,7 +1157,7 @@ test("properties: many2many", async () => {
     await click(".o_property_field:nth-child(2) input");
     await edit("New User");
     await runAllTimers();
-    await click(".o_property_field:nth-child(2) .o_m2o_dropdown_option_create");
+    await click(".o_m2o_dropdown_option_create");
     await animationFrame();
     expect(getSelectedUsers()).toEqual(["Eve", "Bob", "Created:New User"], {
         message: "Should have created a new user",
@@ -1243,7 +1278,7 @@ test("properties: many2one 'Search more...' +  internal link save keeps data", a
     // Opening the "Search more..." modal
     await click(".o_field_property_definition_value input", { root: popover });
     await animationFrame();
-    await click(".o_m2o_dropdown_option_search_more", { root: popover });
+    await click(".o_m2o_dropdown_option_search_more");
     await animationFrame();
 
     // Checking the model loaded
@@ -1256,13 +1291,13 @@ test("properties: many2one 'Search more...' +  internal link save keeps data", a
     // Switching the co-model of the property field
     await click(".o_field_property_definition_model input", { root: popover });
     await animationFrame();
-    await click(".o_field_property_definition_model .ui-menu-item:nth-child(2)", { root: popover });
+    await click(".o-autocomplete--dropdown-menu .ui-menu-item:nth-child(2)");
     await animationFrame();
 
     // Opening the "Search more..." modal
     await click(".o_field_property_definition_value input", { root: popover });
     await animationFrame();
-    await click(".o_m2o_dropdown_option_search_more", { root: popover });
+    await click(".o_m2o_dropdown_option_search_more");
     await animationFrame();
     // Checking the model loaded
     expect.verifySteps(["res.users"]);
@@ -1338,7 +1373,7 @@ test("properties: date(time) property manipulations", async () => {
     // check initial properties
     expect("[property-name=property_1] .o_property_field_value input").toHaveValue("01/01/2019");
     expect("[property-name=property_2] .o_property_field_value input").toHaveValue(
-        "01/01/2019 11:00:00"
+        "01/01/2019 11:00:00 AM"
     );
 
     // edit date property
@@ -1357,7 +1392,7 @@ test("properties: date(time) property manipulations", async () => {
     await click(getPickerCell("31"));
     await animationFrame();
     await editTime("12:05");
-    expect("[property-name=property_2] input").toHaveValue("12/31/2018 12:05:00");
+    expect("[property-name=property_2] input").toHaveValue("12/31/2018 12:05:00 PM");
 
     // save
     expect.verifySteps([]);
@@ -1420,7 +1455,7 @@ test("properties: name reset", async () => {
 
     // select the "User" model
     await click(".o_field_property_definition_model input");
-    await contains(".o_field_property_definition_model .ui-menu-item:nth-child(2)").click();
+    await contains(".o-autocomplete--dropdown-menu .ui-menu-item:nth-child(2)").click();
     await animationFrame();
     await addPropertyDefinition();
 
@@ -1443,7 +1478,7 @@ test("properties: name reset", async () => {
     await animationFrame();
     await changeType("many2one");
     await click(".o_field_property_definition_model input");
-    await contains(".o_field_property_definition_model .ui-menu-item:nth-child(2)").click();
+    await contains(".o-autocomplete--dropdown-menu .ui-menu-item:nth-child(2)").click();
     await animationFrame();
     const propertyName = queryAttribute(".o_property_field:nth-child(2)", "property-name");
     expect(propertyName.endsWith("_html")).toEqual(false);
@@ -1455,7 +1490,7 @@ test("properties: name reset", async () => {
     // restore the model "User", and check that the name has been restored
     await contains(".o_property_field:nth-child(2) .o_field_property_open_popover").click();
     await contains(".o_field_property_definition_model input").click();
-    await contains(".o_field_property_definition_model .ui-menu-item:nth-child(2)").click();
+    await contains(".o-autocomplete--dropdown-menu .ui-menu-item:nth-child(2)").click();
     await addPropertyDefinition();
     expect(".o_property_field:nth-child(2)").toHaveAttribute("property-name", propertyName);
 
@@ -1562,7 +1597,7 @@ test("properties: kanban view with date and datetime property fields", async () 
         "01/01/2019"
     );
     expect(".o_kanban_record:nth-child(5) .o_card_property_field:nth-child(2) span").toHaveText(
-        "01/01/2019 11:00:00"
+        "01/01/2019 11:00:00 AM"
     );
 });
 
@@ -2112,6 +2147,35 @@ test("properties: discard changes", async () => {
     expect(".o_property_field:first-child input").toHaveValue("char value");
 });
 
+test("properties: quick successive changes are all saved", async () => {
+    Partner._onChanges.properties = () => {};
+    const onchangeDef = Promise.withResolvers();
+    onRpc("onchange", async () => {
+        await onchangeDef.promise;
+    });
+    onRpc("has_access", () => true);
+    onRpc("web_save", ({ args }) => {
+        expect.step(args[1].properties.map((property) => property.value));
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: /* xml */ `
+            <form>
+                <field name="company_id"/>
+                <field name="properties"/>
+            </form>`,
+    });
+    // the second change is made while the onchange of the first is pending
+    await contains(".o_property_field:first-child input").edit("char updated");
+    await contains(".o_property_field:nth-child(2) select").select("a");
+    onchangeDef.resolve();
+    await animationFrame();
+    await clickSave();
+    expect.verifySteps([["char updated", "a", undefined, undefined]]);
+});
+
 // ---------------------------------------------------
 // Test the properties groups
 // ---------------------------------------------------
@@ -2272,6 +2336,42 @@ test("properties: open section by default", async () => {
     await animationFrame();
 
     expect(getGroups()).toEqual([[["SEPARATOR 1", "property_1"]], [["SEPARATOR 3", "property_3"]]]);
+});
+
+test.tags("mobile");
+test("properties: labels of folded properties are hidden on mobile", async () => {
+    onRpc("has_access", () => true);
+    ResCompany._records[0].definitions = [
+        { name: "property_1", string: "Separator 1", type: "separator", fold_by_default: false },
+        { name: "property_2", string: "Property 2", type: "char" },
+    ];
+    delete Partner._records[1].properties.property_1; // remove char value
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 2,
+        arch: /* xml */ `
+            <form>
+                <sheet>
+                    <group>
+                        <field name="company_id"/>
+                        <field name="properties"/>
+                    </group>
+                </sheet>
+            </form>`,
+    });
+
+    expect("[property-name='property_2']").not.toHaveClass("o_property_folded");
+    expect("[property-name='property_2'] .o_field_property_label").toBeVisible();
+    expect("[property-name='property_2'] .o_property_field_value").toBeVisible();
+
+    await click("div[property-name='property_1'] .o_field_property_group_label");
+    await animationFrame();
+
+    expect("[property-name='property_2']").toHaveClass("o_property_folded");
+    expect("[property-name='property_2'] .o_field_property_label").not.toBeVisible();
+    expect("[property-name='property_2'] .o_property_field_value").not.toBeVisible();
 });
 
 test.tags("desktop");

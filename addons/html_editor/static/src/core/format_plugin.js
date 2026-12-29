@@ -1,20 +1,27 @@
 import { prepareUpdate } from "@html_editor/utils/dom_state";
 import { withSequence } from "@html_editor/utils/resource";
 import { callbacksForCursorUpdate } from "@html_editor/utils/selection";
+import { isMacOS } from "@web/core/browser/feature_detection";
 import { _t } from "@web/core/l10n/translation";
-import { Plugin } from "../plugin";
+import { Plugin, shared } from "../plugin";
 import { closestBlock, isBlock } from "../utils/blocks";
+import {
+    BG_CLASSES_REGEX,
+    COLOR_COMBINATION_CLASSES_REGEX,
+    TEXT_CLASSES_REGEX,
+} from "../utils/color";
 import { cleanTextNode, fillEmpty, splitTextNode, unwrapContents } from "../utils/dom";
 import {
+    hasClassesSubset,
     hasPseudoElementContent,
     hasSameClasses,
     hasSameStyleAttributes,
     isBold,
     isContentEditable,
-    isContentEditableAncestor,
     isElement,
     isEmpty,
     isEmptyBlock,
+    isEmptyTextNode,
     isItalic,
     isPhrasingContent,
     isSelfClosingElement,
@@ -31,23 +38,14 @@ import {
     childNodes,
     closestElement,
     descendants,
+    findFurthest,
     findUpTo,
     selectElements,
 } from "../utils/dom_traversal";
 import { FORMATTABLE_TAGS, removeStyle } from "../utils/formatting";
 import { boundariesIn, leftPos, rightPos } from "../utils/position";
-import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
 
 const NOT_A_NUMBER = /[^\d]/g;
-
-/**
- * @typedef {Object} FormatShared
- * @property { FormatPlugin['canFormatContent'] } canFormatContent
- * @property { FormatPlugin['getOrCreateZws'] } getOrCreateZws
- * @property { FormatPlugin['mergeAdjacentInlines'] } mergeAdjacentInlines
- * @property { FormatPlugin['removeSelectionFormats'] } removeSelectionFormats
- * @property { FormatPlugin['requestFormat'] } requestFormat
- */
 
 /**
  * @typedef {Object} FormatSpec
@@ -63,6 +61,9 @@ const NOT_A_NUMBER = /[^\d]/g;
 
 /**
  * @typedef {FormatSpec[]} format_specs
+ * @typedef {CSSSelector[]} redundant_format_selectors
+ * Elements to unwrap on normalize when they are redundant.
+ *
  * @typedef {(() => void)[]} before_format_handlers
  * @typedef {(() => void)[]} on_all_formats_removed_handlers
  * @typedef {(() => void)[]} on_format_requested_handlers
@@ -73,8 +74,7 @@ const NOT_A_NUMBER = /[^\d]/g;
  *
  * @typedef {((node: Node, formatName: string, options: { applyStyle: boolean, formatProps: object }) => Node | undefined)[]} formattable_node_providers
  * @typedef {((selection: EditorSelection) => boolean | undefined)[]} can_format_content_predicates
- * @typedef {((className: string) => boolean | undefined)[]} is_format_class_predicates
- * @typedef {((node: Node) => boolean | undefined)[]} is_formattable_node_predicates
+ * @typedef {((className: string, targetClassName?: string) => boolean | undefined)[]} is_format_class_predicates
  * @typedef {((node: Node) => boolean | undefined)[]} can_remove_format_predicates
  * @typedef {((node: Node, blockNode: Node) => boolean | undefined)[]} is_node_in_same_block_segment_predicates
  *
@@ -88,16 +88,18 @@ const NOT_A_NUMBER = /[^\d]/g;
 
 export class FormatPlugin extends Plugin {
     static id = "format";
-    static dependencies = ["selection", "history", "input", "split", "delete"];
+    static dependencies = ["dom", "selection", "history", "input", "split", "delete", "properties"];
     // TODO ABD: refactor to handle Knowledge comments inside this plugin without sharing mergeAdjacentInlines.
-    static shared = [
+    static shared = shared([
         "areSimilarElements",
         "canFormatContent",
+        "distributeFormats",
         "getOrCreateZws",
         "mergeAdjacentInlines",
         "removeSelectionFormats",
         "requestFormat",
-    ];
+        "getPendingIntents",
+    ]);
     /** @type {import("plugins").EditorResources} */
     resources = {
         user_commands: [
@@ -133,11 +135,11 @@ export class FormatPlugin extends Plugin {
                 id: "removeFormat",
                 description: (sel, nodes) =>
                     nodes && this.canRemoveFormat(nodes)
-                        ? _t("Remove Format (Ctrl + Space)")
+                        ? _t("Remove Format")
                         : _t("Selection has no format"),
                 icon: "ink_eraser",
                 run: this.removeAllFormats.bind(this),
-                isAvailable: isHtmlContentSupported,
+                isAvailable: this.dependencies.dom.supportsHtmlContent,
             },
         ],
         shortcuts: [
@@ -145,13 +147,14 @@ export class FormatPlugin extends Plugin {
             { hotkey: "control+i", commandId: "formatItalic" },
             { hotkey: "control+u", commandId: "formatUnderline" },
             { hotkey: "control+5", commandId: "formatStrikethrough" },
-            { hotkey: "control+space", commandId: "removeFormat" },
+            // On macOS, ⌘ + Space opens Spotlight and never reaches the editor.
+            ...(isMacOS() ? [] : [{ hotkey: "control+space", commandId: "removeFormat" }]),
         ],
-        toolbar_groups: withSequence(20, { id: "decoration" }),
+        toolbar_groups: withSequence(20, { id: "decoration", description: _t("Decoration") }),
         toolbar_items: [
             {
                 id: "bold",
-                description: _t("Bold (Ctrl + B)"),
+                description: _t("Bold"),
                 groupId: "decoration",
                 namespaces: ["compact", "expanded", "text", "table"],
                 commandId: "formatBold",
@@ -160,7 +163,7 @@ export class FormatPlugin extends Plugin {
             },
             {
                 id: "italic",
-                description: _t("Italic (Ctrl + I)"),
+                description: _t("Italic"),
                 groupId: "decoration",
                 namespaces: ["compact", "expanded", "text", "table"],
                 commandId: "formatItalic",
@@ -169,7 +172,7 @@ export class FormatPlugin extends Plugin {
             },
             {
                 id: "underline",
-                description: _t("Underline (Ctrl + U)"),
+                description: _t("Underline"),
                 groupId: "decoration",
                 namespaces: ["compact", "expanded", "text", "table"],
                 commandId: "formatUnderline",
@@ -178,7 +181,7 @@ export class FormatPlugin extends Plugin {
             },
             {
                 id: "strikethrough",
-                description: _t("Strikethrough (Ctrl + 5)"),
+                description: _t("Strikethrough"),
                 groupId: "decoration",
                 commandId: "formatStrikethrough",
                 isActive: () =>
@@ -256,13 +259,19 @@ export class FormatPlugin extends Plugin {
         ],
         /** Handlers */
         on_beforeinput_handlers: withSequence(20, this.onBeforeInput.bind(this)),
+        // Runs before the history starts, so the ZWS is not recorded.
+        on_editor_started_handlers: withSequence(5, this.fillEmptyInlines.bind(this)),
         on_selectionchange_handlers: this.clearPendingFormats.bind(this),
-        before_insert_handlers: this.beforeInsert.bind(this),
+        on_will_insert_handlers: this.onWillInsert.bind(this),
         on_deleted_handlers: this.convertEmptyFormatToPendingIntent.bind(this),
 
         /** Processors */
-        clean_for_save_processors: this.cleanForSave.bind(this),
-        normalize_processors: this.normalize.bind(this),
+        clean_for_save_processors: [
+            this.cleanForSave.bind(this),
+            // Runs last, so the other processors can still read data-oe-zws-empty-inline.
+            withSequence(Infinity, this.removeEmptyInlineZWS.bind(this)),
+        ],
+        normalize_processors: [this.normalize.bind(this), this.unwrapRedundantElements.bind(this)],
 
         /** Predicates */
         is_char_tangible_for_keyboard_navigation_predicates: (_, char) => {
@@ -275,6 +284,27 @@ export class FormatPlugin extends Plugin {
     setup() {
         this.activeFormats = {};
         this.formatSpecs = this.getResource("format_specs");
+        this.orphanedZws = new Set();
+    }
+
+    fillEmptyInlines() {
+        // Give the elements saved empty with data-oe-zws-empty-inline, and the
+        // empty inline fields, a ZWS so the cursor can go in, if they are
+        // editable.
+        for (const element of selectElements(
+            this.editable,
+            "[data-oe-zws-empty-inline]:empty, [data-oe-field]"
+        )) {
+            if (!element.isContentEditable) {
+                continue;
+            }
+            if (element.hasAttribute("data-oe-zws-empty-inline")) {
+                // fillEmpty skips elements that already have the attribute.
+                element.append(this.document.createTextNode("\u200B"));
+            } else if (!isVisible(element) && !isBlock(element)) {
+                fillEmpty(element);
+            }
+        }
     }
 
     getFormatSpec(formatName) {
@@ -378,9 +408,9 @@ export class FormatPlugin extends Plugin {
     getFormattableNodes(targetedNodes = this.dependencies.selection.getTargetedNodes()) {
         const systemNodesSelector = this.getResource("system_node_selectors").join(", ");
         return targetedNodes.filter((node) => {
-            const predicatesResult = this.checkPredicates("is_formattable_node_predicates", node);
-            if (predicatesResult !== undefined) {
-                return predicatesResult;
+            const formattable = this.dependencies.properties.get(node, "formattable");
+            if (formattable !== undefined) {
+                return formattable;
             }
             if (systemNodesSelector && closestElement(node, systemNodesSelector)) {
                 return false;
@@ -423,8 +453,13 @@ export class FormatPlugin extends Plugin {
      */
     isFormatActive(format, targetedNodes = this.dependencies.selection.getTargetedNodes()) {
         const isFormatted = this.getFormatSpec(format).isFormatted;
+        const formattableNodes = this.getFormattableNodes(targetedNodes);
+        const selection = this.dependencies.selection.getSelectionData().deepEditableSelection;
+        if (!formattableNodes.length && selection.isCollapsed) {
+            return isFormatted(selection.anchorNode, { editable: this.editable });
+        }
         let hasFormatted = false;
-        for (const node of this.getFormattableNodes(targetedNodes)) {
+        for (const node of formattableNodes) {
             if (isFormatted(node, { editable: this.editable })) {
                 hasFormatted = true;
             } else if (!/^\s+$/.test(node.nodeValue)) {
@@ -484,7 +519,6 @@ export class FormatPlugin extends Plugin {
     }
 
     formatSelection(formatName, { applyStyle, formatProps, commit = true } = {}) {
-        this.dependencies.selection.selectAroundNonEditable();
         const selection = this.dependencies.split.splitSelection();
         if (typeof applyStyle === "undefined") {
             applyStyle = !this.isFormatActive(formatName);
@@ -506,14 +540,14 @@ export class FormatPlugin extends Plugin {
                 this.getFormattableNodes(targetedNodes).flatMap((node) => {
                     let target;
                     for (const provider of this.getResource("formattable_node_providers")) {
-                        target = provider(node, formatName, { applyStyle, formatProps });
+                        target = provider(node, { applyStyle, formatProps, formatSpec });
                         if (target) {
                             break;
                         }
                     }
                     if (
                         target &&
-                        (this.checkPredicates("is_formattable_node_predicates", target) ?? true) &&
+                        this.dependencies.properties.get(target, "formattable", true) &&
                         // Format can only be applied to block if it can
                         // be neutralized.
                         (!isBlock(target) || formatSpec.addNeutralStyle)
@@ -541,6 +575,7 @@ export class FormatPlugin extends Plugin {
             if (isTextNode(node) || node.nodeName === "BR") {
                 const { inlineAncestor, parentNode } = this.splitInlineAncestors(node, {
                     formatName,
+                    formatProps,
                     cursor,
                 });
                 const firstBlockOrClassHasFormat = formatSpec.isFormatted(parentNode, formatProps);
@@ -605,23 +640,19 @@ export class FormatPlugin extends Plugin {
             isTextNode(unformattedNodes[0]) &&
             unformattedNodes[0].textContent === "\u200B"
         ) {
-            const [anchorNode, anchorOffset, focusNode, focusOffset] = [
-                ...leftPos(unformattedNodes[0]),
-                ...rightPos(unformattedNodes[0]),
-            ];
-            this.dependencies.selection.setSelection({
-                anchorNode,
-                anchorOffset,
-                focusNode,
-                focusOffset,
-            });
+            const zws = unformattedNodes[0];
+            this.dependencies.selection.setSelection(
+                { anchorNode: zws, anchorOffset: zws.length },
+                { normalize: false }
+            );
+            this.orphanedZws.add(zws);
         }
         if (commit) {
             this.dependencies.history.commit();
         }
     }
 
-    splitInlineAncestors(node, { formatName, cursor }) {
+    splitInlineAncestors(node, { formatName, formatProps, cursor }) {
         let inlineAncestor;
         /** @type { Node } */
         let currentNode = node;
@@ -633,7 +664,11 @@ export class FormatPlugin extends Plugin {
         const isClassListSplittable = (classList) =>
             [...classList].every(
                 (className) =>
-                    this.checkPredicates("is_format_class_predicates", className) ?? false
+                    this.checkPredicates(
+                        "is_format_class_predicates",
+                        className,
+                        formatProps?.className
+                    ) ?? false
             );
 
         while (parentNode && !isBlock(parentNode)) {
@@ -653,16 +688,6 @@ export class FormatPlugin extends Plugin {
                     currentNode = newLastAncestorInlineFormat;
                 }
                 parentNode = currentNode.parentElement;
-            } else if (
-                this.dependencies.split.isUnsplittable(parentNode) &&
-                this.dependencies.selection.areNodeContentsFullySelected(parentNode) &&
-                !isContentEditableAncestor(parentNode)
-            ) {
-                // Special case: if the parent node is unsplittable and
-                // fully selected, we should make sure the span is applied
-                // outside of it.
-                inlineAncestor = parentNode;
-                break;
             } else {
                 break;
             }
@@ -671,6 +696,18 @@ export class FormatPlugin extends Plugin {
     }
 
     normalize(root) {
+        for (const zws of this.orphanedZws) {
+            this.orphanedZws.delete(zws);
+            if (!zws.isConnected) {
+                continue;
+            }
+            const cursor = this.dependencies.selection.preserveSelection();
+            const restore = prepareUpdate(...leftPos(zws), ...rightPos(zws));
+            cleanTextNode(zws, "\u200B", cursor);
+            restore();
+            cursor.restore();
+        }
+
         for (const el of selectElements(root, "[data-oe-zws-empty-inline]")) {
             if (isVisible(el)) {
                 // The element has some meaningful text. Remove the ZWS in it.
@@ -711,6 +748,15 @@ export class FormatPlugin extends Plugin {
         return root;
     }
 
+    removeEmptyInlineZWS(root, { preserveSelection = false } = {}) {
+        // The ZWS is only needed while editing, so don't save it. The attribute
+        // is kept so the ZWS is put back on load.
+        for (const element of selectElements(root, "[data-oe-zws-empty-inline]")) {
+            this.cleanZWS(element, { preserveSelection });
+        }
+        return root;
+    }
+
     cleanElement(element, { preserveSelection }) {
         if (isVisible(element)) {
             // The element has some meaningful text. Remove the ZWS in it.
@@ -718,7 +764,12 @@ export class FormatPlugin extends Plugin {
             this.cleanZWS(element, { preserveSelection });
             return;
         }
-        if (this.dependencies.delete.isUnremovable(element)) {
+        // Removing the element would also remove the unremovable nodes inside it.
+        if (
+            [element, ...descendants(element)].some((node) =>
+                this.dependencies.delete.isUnremovable(node)
+            )
+        ) {
             return;
         }
         if (
@@ -822,7 +873,7 @@ export class FormatPlugin extends Plugin {
         this.activeFormats = {};
     }
 
-    beforeInsert() {
+    onWillInsert() {
         const selection = this.dependencies.selection.getEditableSelection();
         if (!selection.isCollapsed) {
             return;
@@ -833,7 +884,9 @@ export class FormatPlugin extends Plugin {
     onBeforeInput(ev) {
         if (
             ev.inputType.startsWith("format") &&
-            !isHtmlContentSupported(this.dependencies.selection.getEditableSelection())
+            !this.dependencies.dom.supportsHtmlContent(
+                this.dependencies.selection.getEditableSelection()
+            )
         ) {
             ev.preventDefault();
         }
@@ -871,7 +924,7 @@ export class FormatPlugin extends Plugin {
     shouldBeMergedWithPreviousSibling(node) {
         const isMergeable = (node) =>
             FORMATTABLE_TAGS.includes(node.nodeName) &&
-            (this.checkPredicates("is_node_splittable_predicates", node) ?? true);
+            !this.dependencies.split.isUnsplittable(node);
         const previousSibling = node.previousSibling;
         return (
             !isSelfClosingElement(node) &&
@@ -926,16 +979,203 @@ export class FormatPlugin extends Plugin {
         );
     }
 
+    /**
+     * Unwraps the elements of `redundant_format_selectors` that are redundant.
+     *
+     * @param {HTMLElement} root
+     * @returns {HTMLElement} root
+     */
+    unwrapRedundantElements(root) {
+        const selector = this.getResource("redundant_format_selectors").join(", ");
+        if (!selector) {
+            return root;
+        }
+        // Check all elements first, then unwrap. Unwrapping changes the DOM,
+        // so checking after each unwrap would make the browser recompute the
+        // styles every time.
+        const redundantElements = [...selectElements(root, selector)].filter((el) =>
+            this.isRedundantElement(el)
+        );
+        if (!redundantElements.length) {
+            return root;
+        }
+        const cursors = this.dependencies.selection.preserveSelection();
+        for (const el of redundantElements) {
+            cursors.update(callbacksForCursorUpdate.unwrap(el));
+            unwrapContents(el);
+        }
+        cursors.restore();
+        return root;
+    }
+
+    /**
+     * Checks if a node is redundant based on its closest element with same tag,
+     * or based on its parent's visual formatting / styles.
+     *
+     * @param {Node} node - The DOM node to evaluate.
+     * @returns {boolean} True if the node is redundant, false otherwise.
+     */
+    isRedundantElement(node) {
+        // Ignore invalid nodes, non-elements, nodes without a parent, or nodes outside the document.
+        if (
+            !node ||
+            node.nodeType !== Node.ELEMENT_NODE ||
+            !node.parentElement ||
+            !node.isConnected
+        ) {
+            return false;
+        }
+
+        // Semantic formatting tags without attributes whose visual formatting is
+        // already inherited from their parent.
+        if (!node.hasAttributes()) {
+            const formatSpec = this.formatSpecs.find((spec) => spec.isTag?.(node));
+            if (formatSpec) {
+                return formatSpec.isFormatted(node.parentElement);
+            }
+            // Other tags without attributes are only redundant inside the same tag.
+            return !!closestElement(node.parentElement, node.tagName);
+        }
+
+        // Check if inline styles or color classes are already provided by ancestors.
+        if (node.tagName === "SPAN" || node.tagName === "FONT") {
+            const hasStyle = node.hasAttribute("style");
+            const hasClass = node.hasAttribute("class");
+
+            // Only handle nodes with style or class, not exotic attributes (e.g. id).
+            const expectedAttrCount = (hasStyle ? 1 : 0) + (hasClass ? 1 : 0);
+            if (node.attributes.length !== expectedAttrCount) {
+                return false;
+            }
+
+            // Check if inline styles match the parent's computed styles.
+            // Bolder font weights stack numerically, so judge a format style
+            // (bold, italic, ...) as boolean: the node and its parent must have it.
+            let styleRedundant = !hasStyle;
+            const formatSpec = this.formatSpecs.find((spec) => spec.isTag && spec.hasStyle(node));
+            if (formatSpec) {
+                styleRedundant =
+                    formatSpec.isFormatted(node) && formatSpec.isFormatted(node.parentElement);
+            } else if (hasStyle) {
+                const parentElement = node.parentElement;
+                const nodeStyle = getComputedStyle(node);
+                const parentStyle = getComputedStyle(parentElement);
+                styleRedundant = [...node.style].every((styleKey) => {
+                    const nodeStyleValue = nodeStyle.getPropertyValue(styleKey);
+                    return (
+                        nodeStyleValue && nodeStyleValue === parentStyle.getPropertyValue(styleKey)
+                    );
+                });
+            }
+
+            // Check if color classes are covered by a closer ancestor span/font.
+            let classRedundant = !hasClass;
+            if (hasClass) {
+                const COLOR_CLASS_REGEXES = [
+                    TEXT_CLASSES_REGEX,
+                    BG_CLASSES_REGEX,
+                    COLOR_COMBINATION_CLASSES_REGEX,
+                ];
+                const nodeClasses = [...node.classList];
+                // All classes must be recognized color classes.
+                if (
+                    !nodeClasses.every((nodeClass) =>
+                        COLOR_CLASS_REGEXES.some((colorRegex) => colorRegex.test(nodeClass))
+                    )
+                ) {
+                    return false;
+                }
+                const blockBoundary = closestBlock(node);
+                let ancestor = node.parentElement;
+                while (ancestor && ancestor !== blockBoundary) {
+                    if (ancestor.tagName === "SPAN" || ancestor.tagName === "FONT") {
+                        const ancestorClasses = [...ancestor.classList];
+                        // Check if this node overrides a color class of the ancestor.
+                        const isOverridingAncestor = nodeClasses.some((nodeClass) => {
+                            const sameTypeRegex = COLOR_CLASS_REGEXES.find((colorRegex) =>
+                                colorRegex.test(nodeClass)
+                            );
+                            return ancestorClasses.some(
+                                (ancestorClass) =>
+                                    ancestorClass !== nodeClass &&
+                                    sameTypeRegex?.test(ancestorClass)
+                            );
+                        });
+                        if (isOverridingAncestor) {
+                            return false;
+                        } else if (
+                            hasClassesSubset(
+                                node.getAttribute("class"),
+                                ancestor.getAttribute("class")
+                            )
+                        ) {
+                            classRedundant = true;
+                            break;
+                        }
+                    }
+                    ancestor = ancestor.parentElement;
+                }
+            }
+            return styleRedundant && classRedundant;
+        }
+
+        return false;
+    }
+
+    /**
+     * Moves the format tags wrapping the element (bold, italic, underline,
+     * strikethrough) inside it, so that they apply to its content and can be
+     * removed from it: `<s>a<a>b</a>c</s>` becomes
+     * `<s>a</s><a><s>b</s></a><s>c</s>`. Only the formats inside the closest
+     * block or unsplittable ancestor (e.g. a QWeb directive) are moved.
+     *
+     * @param {HTMLElement} element
+     */
+    distributeFormats(element) {
+        const isFormat = (node) => this.formatSpecs.some((spec) => spec.isTag?.(node));
+        const limitAncestor = closestElement(
+            element.parentElement,
+            (ancestor) => isBlock(ancestor) || this.dependencies.split.isUnsplittable(ancestor)
+        );
+        const outerFormat = findFurthest(element.parentElement, limitAncestor, isFormat);
+        if (!outerFormat) {
+            return;
+        }
+        const cursors = this.dependencies.selection.preserveSelection();
+        // Remove the empty text nodes around the element, so that the split
+        // leaves no empty format.
+        for (const node of childNodes(element.parentElement).filter(isEmptyTextNode)) {
+            cursors.update(callbacksForCursorUpdate.remove(node));
+            node.remove();
+        }
+        const formats = this.dependencies.split.splitAroundUntil(element, outerFormat);
+        cursors.update(callbacksForCursorUpdate.unwrap(element));
+        unwrapContents(element);
+        cursors.update(callbacksForCursorUpdate.before(formats, element));
+        formats.before(element);
+        cursors.update(callbacksForCursorUpdate.append(element, formats));
+        element.append(formats);
+        cursors.restore();
+    }
+
     canFormatContent(selection) {
         const predicatesResult = this.checkPredicates("can_format_content_predicates", selection);
         if (predicatesResult !== undefined) {
-            return predicatesResult && isHtmlContentSupported(selection);
+            return predicatesResult && this.dependencies.dom.supportsHtmlContent(selection);
         }
         const { anchorNode, focusNode } = selection;
         if (anchorNode === focusNode && !isContentEditable(anchorNode)) {
             return false;
         }
-        return isHtmlContentSupported(selection);
+        return this.dependencies.dom.supportsHtmlContent(selection);
+    }
+
+    /**
+     * Returns the pending format intent for a collapsed selection.
+     * @returns {{ applyStyle: boolean, formatProps?: Object }}
+     */
+    getPendingIntents() {
+        return this.activeFormats;
     }
 }
 

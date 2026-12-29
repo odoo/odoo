@@ -5,7 +5,7 @@ from dateutil.relativedelta import relativedelta
 from datetime import datetime
 
 from odoo import api, fields, models, _
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 from odoo.addons.fleet.models.fleet_vehicle_model import FUEL_TYPES
 
@@ -48,7 +48,7 @@ class FleetVehicle(models.Model):
     active = fields.Boolean('Active', default=True, tracking=True)
     manager_id = fields.Many2one(
         'res.users', 'Fleet Manager',
-        domain=lambda self: f"[('share', '=', False), ('company_id', 'in', {self.env.companies.ids}), ('all_group_ids', 'in', {self.env.ref('fleet.fleet_group_user').id})]",
+        ui_domain=lambda self: f"[('share', '=', False), ('company_ids', 'in', company_id), ('all_group_ids', 'in', {self.env.ref('fleet.fleet_group_user').id})]",
         tracking=True,
     )
     company_id = fields.Many2one(
@@ -69,7 +69,7 @@ class FleetVehicle(models.Model):
     future_driver_id = fields.Many2one('res.partner', 'Future Driver', tracking=True, help='Next Driver Address of the vehicle', copy=False, check_company=True)
     model_id = fields.Many2one('fleet.vehicle.model', 'Model',
         tracking=True, index=True)
-    brand_id = fields.Many2one('fleet.vehicle.model.brand', 'Brand', related="model_id.brand_id", store=True, readonly=False)
+    brand_id = fields.Many2one('fleet.vehicle.model.brand', 'Brand', compute='_compute_brand_id', store=True, readonly=False, index='btree_not_null')
     log_drivers = fields.One2many('fleet.vehicle.assignation.log', 'vehicle_id', string='Assignment Logs')
     log_services = fields.One2many('fleet.vehicle.log.services', 'vehicle_id', 'Services Logs')
     log_contracts = fields.One2many('fleet.vehicle.log.contract', 'vehicle_id', 'Contracts')
@@ -77,18 +77,15 @@ class FleetVehicle(models.Model):
     service_count = fields.Integer(compute="_compute_count_all", string='Services')
     odometer_count = fields.Integer(compute="_compute_count_all", string='Odometer')
     history_count = fields.Integer(compute="_compute_count_all", string="Drivers History Count")
-    next_assignation_date = fields.Date('Available From', help="The date from which this vehicle becomes available for assignment. Leave empty if it's available immediately.",
-        tracking=True)
     order_date = fields.Date('Order Date', tracking=True)
-    acquisition_date = fields.Date('Registration Date', required=False, default=fields.Date.context_today,
-        tracking=True, help='Date of vehicle registration')
+    acquisition_date = fields.Date('Registration Date', required=False, tracking=True, help='Date of vehicle registration')
     write_off_date = fields.Date('Cancellation Date', tracking=True, help="Date when the vehicle's license plate has been cancelled/removed.")
-    contract_date_start = fields.Date(string="First Contract Date", default=fields.Date.context_today, tracking=True)
+    contract_date_start = fields.Date(string="First Contract Date", tracking=True)
     color = fields.Char(help='Color of the vehicle', tracking=True)
     state_id = fields.Many2one('fleet.vehicle.state', 'State',
         default=_get_default_state, group_expand='_read_group_expand_full',
         tracking=True,
-        help='Current state of the vehicle', ondelete="set null")
+        help='Current state of the vehicle', ondelete="set null", index=True)
     location = fields.Char(help='Location of the vehicle (garage, ...)')
     seats = fields.Integer('Seating Capacity', help='Number of seats of the vehicle',
         compute='_compute_seats', store=True, readonly=False)
@@ -123,7 +120,7 @@ class FleetVehicle(models.Model):
             or guideline under which a vehicle's emissions are measured.")
     category_id = fields.Many2one('fleet.vehicle.model.category', 'Category', compute='_compute_category', store=True,
         readonly=False, tracking=True)
-    image_128 = fields.Image(related='model_id.image_128', readonly=True)
+    image_128 = fields.Image(related='brand_id.image_128', readonly=True)
     contract_renewal_due_soon = fields.Boolean(compute='_compute_contract_reminder', search='_search_contract_renewal_due_soon',
         string='Has Contracts to renew')
     contract_renewal_overdue = fields.Boolean(compute='_compute_contract_reminder', search='_search_get_overdue_contract_reminder',
@@ -138,7 +135,8 @@ class FleetVehicle(models.Model):
     car_value = fields.Float(string="Catalog Value (Tax Incl.)", tracking=True)
     net_car_value = fields.Float(string="Purchase Value")
     residual_value = fields.Float()
-    plan_to_change_vehicle = fields.Boolean(tracking=True)
+    plan_to_change_vehicle = fields.Boolean(string="Make Vehicle Available", tracking=True,
+        help="This will allow this vehicle to be selectable for the Salary Configurator")
     vehicle_type = fields.Selection(related='model_id.vehicle_type')
     frame_type = fields.Selection([('diamant', 'Diamant'), ('trapez', 'Trapez'), ('wave', 'Wave')], string="Bike Frame Type")
     electric_assistance = fields.Boolean(compute='_compute_electric_assistance', store=True, readonly=False)
@@ -150,6 +148,7 @@ class FleetVehicle(models.Model):
     ], compute='_compute_service_activity')
     vehicle_properties = fields.Properties('Properties', definition='model_id.vehicle_properties_definition', copy=True)
     vehicle_range = fields.Integer(string="Range",
+        compute='_compute_vehicle_range', store=True, readonly=False,
         help="Range represents the maximum distance a vehicle can travel on a full charge (for EVs) or \
             a full tank (for fuel-powered vehicles)")
     range_unit = fields.Selection([('km', 'km'), ('mi', 'mi')],
@@ -236,16 +235,26 @@ class FleetVehicle(models.Model):
     def _compute_seats(self):
         self._load_fields_from_model(['seats'])
 
-    @api.depends('model_id.brand_id.name', 'model_id.name', 'license_plate')
+    @api.depends('brand_id.name', 'model_id.name', 'license_plate')
     def _compute_vehicle_name(self):
         for record in self:
             name_parts = []
             if record.license_plate:
                 name_parts.append(record.license_plate)
-            if model := record.model_id:
-                name_parts.append(f"{model.brand_id.name or ''}/{model.name or ''}".strip('/'))
+            if record.brand_id or record.model_id:
+                name_parts.append(f"{record.brand_id.name or ''}/{record.model_id.name or ''}".strip('/'))
 
             record.name = (name_parts and ": ".join(name_parts)) or self.env._("Unnamed Vehicle")
+
+    @api.depends('model_id')
+    def _compute_brand_id(self):
+        for record in self:
+            record.brand_id = record.model_id.brand_id or record.brand_id
+
+    @api.onchange('brand_id')
+    def _onchange_brand_id(self):
+        if self.model_id.brand_id != self.brand_id:
+            self.model_id = False
 
     @api.depends('range_unit')
     def _compute_co2_emission_unit(self):
@@ -254,6 +263,12 @@ class FleetVehicle(models.Model):
                 record.co2_emission_unit = 'g/km'
             else:
                 record.co2_emission_unit = 'g/mi'
+
+    @api.constrains('fuel_type', 'co2')
+    def _check_co2(self):
+        for car in self:
+            if car.co2 <= 0 and car.fuel_type and car.fuel_type not in ('electric', 'hydrogen'):
+                raise ValidationError(self.env._('The CO₂ Emissions must be positive unless the fuel type is electric or hydrogen.'))
 
     def _get_odometer(self):
         FleetVehicalOdometer = self.env['fleet.vehicle.odometer']
@@ -383,16 +398,13 @@ class FleetVehicle(models.Model):
     def create(self, vals_list):
         to_update_drivers_cars = set()
         to_update_drivers_bikes = set()
-        state_waiting_list = self.env.ref('fleet.fleet_vehicle_state_waiting_list', raise_if_not_found=False)
         for vals in vals_list:
             if vals.get('future_driver_id'):
-                state_id = vals.get('state_id')
                 model_id = self.env['fleet.vehicle.model'].browse(vals['model_id'])
-                if not state_waiting_list or state_waiting_list.id != state_id:
-                    if model_id.vehicle_type == 'bike':
-                        to_update_drivers_bikes.add(vals['future_driver_id'])
-                    elif model_id.vehicle_type == 'car':
-                        to_update_drivers_cars.add(vals['future_driver_id'])
+                if model_id.vehicle_type == 'bike':
+                    to_update_drivers_bikes.add(vals['future_driver_id'])
+                elif model_id.vehicle_type == 'car':
+                    to_update_drivers_cars.add(vals['future_driver_id'])
         if to_update_drivers_cars:
             self.search([
                 ('driver_id', 'in', to_update_drivers_cars),
@@ -424,15 +436,14 @@ class FleetVehicle(models.Model):
                     ("driver_id", "=", vehicle.driver_id.id),
                 ], order="write_date desc", limit="1")
                 if not driver_assignation.date_end:
-                    driver_assignation.date_end = datetime.today().date()
+                    driver_assignation.date_end = fields.Date.context_today(vehicle)
                 vehicle.create_driver_history(vals)
 
         if 'future_driver_id' in vals and vals['future_driver_id']:
             future_driver = vals['future_driver_id']
-            state_waiting_list = self.env.ref('fleet.fleet_vehicle_state_waiting_list', raise_if_not_found=False)
             state_new_request = self.env.ref('fleet.fleet_vehicle_state_new_request', raise_if_not_found=False)
-            vehicle_types = set(self.filtered(lambda vehicle: not state_waiting_list or\
-                                vals.get('state_id', vehicle.state_id.id) not in [state_waiting_list.id, state_new_request.id]).mapped('vehicle_type'))
+            vehicle_types = set(self.filtered(lambda vehicle:
+                                vals.get('state_id', vehicle.state_id.id) != state_new_request.id).mapped('vehicle_type'))
             if vehicle_types:
                 vehicle_read_group = dict(self.env['fleet.vehicle']._read_group(
                     domain=[('driver_id', '=', future_driver), ('vehicle_type', 'in', vehicle_types), ('id', 'not in', self.ids)],

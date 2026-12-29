@@ -5,40 +5,82 @@ import {
     useEmbeddedState,
 } from "@html_editor/others/embedded_component_utils";
 import { ReadonlyEmbeddedVideoComponent } from "@html_editor/others/embedded_components/core/video/readonly_video";
-import { Component, onMounted, onWillDestroy, onWillUnmount, signal, useListener } from "@odoo/owl";
+import {
+    Component,
+    onMounted,
+    onWillDestroy,
+    onWillUnmount,
+    signal,
+    t,
+    useListener,
+    useProps,
+} from "@odoo/owl";
+import { hasTouch } from "@web/core/browser/feature_detection";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 
-export class EmbeddedVideoComponent extends ReadonlyEmbeddedVideoComponent {
-    static template = "html_editor.EmbeddedVideo";
-    static props = {
-        // The embedded video can be initialized either with:
-        // the platform and videoId props
-        //  OR
-        // the src prop
-        platform: { type: String, optional: true },
-        videoId: { type: String, optional: true },
-        // 'src' should be 'embedUrl' to keep consistency,
-        // but we can't to ensure retro compatibility.
-        src: { type: String, optional: true },
-        baseUrl: { type: String, optional: true },
-        params: { type: Object, optional: true },
-        host: { type: HTMLElement },
-        createOverlay: { type: Function, optional: true },
-        focusEditable: { type: Function, optional: true },
-        commit: { type: Function, optional: true },
-        openVideoSelectorDialog: { type: Function, optional: true },
-    };
+export class VideoSettings extends Component {
+    static template = "html_editor.VideoSettings";
+    static components = { Dropdown, DropdownItem };
+    props = useProps({
+        videoBlock: t.instanceOf(HTMLElement),
+        overlay: t.object().optional(),
+        replaceVideo: t.function(),
+        removeVideo: t.function(),
+        focusEditable: t.function(),
+        dropdown: t.object(),
+    });
 
-    iframeRef = signal.ref();
+    menuRef = signal.ref();
+
+    setup() {
+        if (!hasTouch()) {
+            onMounted(() => {
+                this.menuRef()?.addEventListener("pointerleave", () => {
+                    if (!this.props.dropdown.isOpen) {
+                        this.props.overlay.close();
+                    }
+                });
+            });
+
+            useListener(document, "pointerdown", () => {
+                if (this.props.dropdown.isOpen) {
+                    return;
+                }
+                this.props.overlay.close();
+            });
+        }
+
+        onWillUnmount(() => {
+            if (!this.props.videoBlock.isConnected) {
+                this.props.focusEditable();
+            }
+        });
+    }
+}
+
+export class EmbeddedVideoComponent extends ReadonlyEmbeddedVideoComponent {
+    static template = "html_editor.EditableEmbeddedVideo";
+    static components = { VideoSettings };
+
+    videoEmbedProps = useProps({
+        host: t.instanceOf(HTMLElement),
+        createOverlay: t.function().optional(),
+        focusEditable: t.function().optional(),
+        commit: t.function().optional(),
+        openVideoSelectorDialog: t.function().optional(),
+    });
+
+    playerRef = signal.ref();
 
     setup() {
         super.setup();
-        this.videoBlock = this.props.host;
+        this.videoBlock = this.videoEmbedProps.host;
+        this.hasTouch = hasTouch();
         this.state = useEmbeddedState(this.videoBlock);
 
-        if (!this.state.platform || !this.state.videoId) {
+        if (!this.state.platform) {
             if (!this.props.src) {
                 console.error("Video data missing to mount video embedded Component");
                 return;
@@ -55,46 +97,52 @@ export class EmbeddedVideoComponent extends ReadonlyEmbeddedVideoComponent {
         }
 
         this.dropdown = useDropdownState();
-
-        this.videoSettingsOverlay = this.props.createOverlay(VideoSettings, {
-            positionOptions: {
-                position: "right-start",
+        this.videoSettingsProps = {
+            videoBlock: this.videoBlock,
+            replaceVideo: () => {
+                this.videoEmbedProps.openVideoSelectorDialog((media) => {
+                    this.replaceVideo(media);
+                }, this.playerRef());
             },
-            className: "video-overlay",
-            closeOnPointerdown: false,
-        });
+            removeVideo: () => {
+                this.videoBlock.remove();
+                this.videoEmbedProps.commit();
+            },
+            focusEditable: this.videoEmbedProps.focusEditable,
+            dropdown: this.dropdown,
+        };
 
-        useListener(this.videoBlock, "pointerenter", () => {
-            this.videoSettingsOverlay.open({
-                target: this.videoBlock,
-                props: {
-                    videoBlock: this.videoBlock,
-                    overlay: this.videoSettingsOverlay,
-                    replaceVideo: () => {
-                        this.props.openVideoSelectorDialog((media) => {
-                            this.replaceVideo(media);
-                        }, this.iframeRef());
-                    },
-                    removeVideo: () => {
-                        this.videoBlock.remove();
-                        this.props.commit();
-                    },
-                    focusEditable: this.props.focusEditable,
-                    dropdown: this.dropdown,
+        // On touch devices, the video settings are rendered by the template.
+        if (!this.hasTouch) {
+            this.videoSettingsOverlay = this.videoEmbedProps.createOverlay(VideoSettings, {
+                positionOptions: {
+                    position: "right-start",
                 },
+                className: "video-overlay",
+                closeOnPointerdown: false,
             });
-        });
 
-        useListener(this.videoBlock, "pointerleave", (e) => {
-            if (this.dropdown.isOpen || e.relatedTarget?.closest(".video-overlay")) {
-                return;
-            }
-            this.videoSettingsOverlay.close();
-        });
+            useListener(this.videoBlock, "pointerenter", () => {
+                this.videoSettingsOverlay.open({
+                    target: this.videoBlock,
+                    props: {
+                        ...this.videoSettingsProps,
+                        overlay: this.videoSettingsOverlay,
+                    },
+                });
+            });
 
-        onWillDestroy(() => {
-            this.videoSettingsOverlay?.close();
-        });
+            useListener(this.videoBlock, "pointerleave", (e) => {
+                if (this.dropdown.isOpen || e.relatedTarget?.closest(".video-overlay")) {
+                    return;
+                }
+                this.videoSettingsOverlay.close();
+            });
+
+            onWillDestroy(() => {
+                this.videoSettingsOverlay.close();
+            });
+        }
     }
 
     get embedUrl() {
@@ -119,7 +167,7 @@ export class EmbeddedVideoComponent extends ReadonlyEmbeddedVideoComponent {
             delete this.videoBlock.dataset.isVertical;
         }
         this.videoBlock.classList.toggle("media_iframe_video_size_for_vertical", isVertical);
-        this.props.focusEditable();
+        this.videoEmbedProps.focusEditable();
     }
 }
 
@@ -129,41 +177,3 @@ export const videoEmbedding = {
     getProps: (host) => ({ host, ...getEmbeddedProps(host) }),
     getStateChangeManager: (config) => new StateChangeManager(config),
 };
-
-export class VideoSettings extends Component {
-    static template = "html_editor.VideoSettings";
-    static components = { Dropdown, DropdownItem };
-    static props = {
-        videoBlock: { type: HTMLElement },
-        overlay: { type: Object },
-        replaceVideo: { type: Function },
-        removeVideo: { type: Function },
-        focusEditable: { type: Function },
-        dropdown: { type: Object },
-    };
-
-    menuRef = signal.ref();
-
-    setup() {
-        onMounted(() => {
-            this.menuRef()?.addEventListener("pointerleave", () => {
-                if (!this.props.dropdown.isOpen) {
-                    this.props.overlay.close();
-                }
-            });
-        });
-
-        useListener(document, "pointerdown", (ev) => {
-            if (this.props.dropdown.isOpen) {
-                return;
-            }
-            this.props.overlay.close();
-        });
-
-        onWillUnmount(() => {
-            if (!this.props.videoBlock.isConnected) {
-                this.props.focusEditable();
-            }
-        });
-    }
-}

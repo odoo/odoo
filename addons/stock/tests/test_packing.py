@@ -1,9 +1,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import Command
+from odoo.addons.stock.models.stock_package import PackageTypeNestingError
 from odoo.addons.stock.tests.common import TestStockCommon
 from odoo.exceptions import UserError
 from odoo.tests import Form, tagged
+from odoo.tools.safe_eval import expr_eval
 
 
 class TestPackingCommon(TestStockCommon):
@@ -19,9 +21,11 @@ class TestPackingCommon(TestStockCommon):
         cls.warehouse_1.delivery_steps = 'pick_pack_ship'
         cls.picking_type_int.reservation_method = 'manual'
         cls.picking_type_out.reservation_method = 'at_confirm'
-        cls.pack_type_box, cls.pack_type_pallet = cls.env['stock.package.type'].create([
+        cls.pack_type_box, cls.pack_type_pallet, cls.pack_type_container, cls.pack_type_crate = cls.env['stock.package.type'].create([
             {'name': 'Test Box', 'sequence_code': 'TBOX'},
             {'name': 'Test Pallet', 'sequence_code': 'TPAL'},
+            {'name': 'Test Container', 'sequence_code': 'TCON'},
+            {'name': 'Test Crate', 'sequence_code': 'TCRA'},
         ])
 
 
@@ -1764,6 +1768,17 @@ class TestPacking(TestPackingCommon):
         # check that the package is now in the Customer location
         self.assertEqual(pack.location_id, delivery.location_dest_id)
 
+    def test_clear_package_name_batch_without_type(self):
+        """A package without a type must not use the sequence of another package's type."""
+        pack_box, pack_no_type = self.env['stock.package'].create([
+            {'name': 'Custom Box', 'package_type_id': self.pack_type_box.id},
+            {'name': 'Custom Package'},
+        ])
+        (pack_box | pack_no_type).write({'name': False})
+        self.assertTrue(pack_box.name.startswith('TBOX'))
+        self.assertTrue(pack_no_type.name)
+        self.assertFalse(pack_no_type.name.startswith('TBOX'))
+
 
 @tagged('post_install', '-at_install')
 class TestPackagePropagation(TestPackingCommon):
@@ -1792,7 +1807,6 @@ class TestPackagePropagation(TestPackingCommon):
         self.productA = self.env['product.product'].create({
             'name': 'productA',
             'is_storable': True,
-            'tracking': 'none',
         })
         self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 2)
         self.env['stock.rule'].run([
@@ -1832,7 +1846,7 @@ class TestPackagePropagation(TestPackingCommon):
         """If a picking completely moves the products of a package, you want to pass it as result_package_id.
         On the other hand, if the quantity of the same pack is split between several pickings, you want to leave the result_package_id empty.
         NOTE: this test uses internal transfers instead of outgoing ones, due to a dependency with `stock_picking_batch` module
-        (`auto_batch` being enabled for certain types of stock pickings).
+        (`batch_creation_type` being set to `auto` for certain types of stock pickings).
         """
         # Storable product : 30 qty in a package.
         package = self.env['stock.package'].create({'name': 'packtest'})
@@ -1952,15 +1966,17 @@ class TestPackagePropagation(TestPackingCommon):
         self.assertEqual(pack.package_dest_id, container)
 
     def test_remove_part_of_entire_pack(self):
-        """ Checks that removing quantity from an entire pack removes its `is_entire_pack` flag for all of its move lines,
-            while keeping the other ones untouched.
+        """ Checks that editing or deleting a move line of an entire pack removes its `is_entire_pack` flag
+            for all of its move lines, while keeping the other ones untouched.
         """
-        pack1, pack2 = self.env['stock.package'].create([{
+        pack1, pack2, pack3 = self.env['stock.package'].create([{
             'name': name,
-        } for name in ['pack1', 'pack2']])
+        } for name in ['pack1', 'pack2', 'pack3']])
         self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 5, package_id=pack1)
         self.env['stock.quant']._update_available_quantity(self.productB, self.stock_location, 3, package_id=pack1)
         self.env['stock.quant']._update_available_quantity(self.productB, self.stock_location, 1, package_id=pack2)
+        self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 2, package_id=pack3)
+        self.env['stock.quant']._update_available_quantity(self.productB, self.stock_location, 2, package_id=pack3)
 
         delivery = self.env['stock.picking'].create({
             'picking_type_id': self.picking_type_out.id,
@@ -1968,14 +1984,23 @@ class TestPackagePropagation(TestPackingCommon):
             'location_dest_id': self.customer_location.id,
         })
 
-        delivery.action_add_entire_packs((pack1 | pack2).ids)
-        self.assertEqual(delivery.move_line_ids.mapped('is_entire_pack'), [True, True, True])
+        delivery.action_add_entire_packs((pack1 | pack2 | pack3).ids)
+        self.assertEqual(delivery.move_line_ids.mapped('is_entire_pack'), [True, True, True, True, True])
 
         # Remove some quantity from one move line. The package should not be considered as 'entire' for both move lines.
         pack1_ml = delivery.move_line_ids.filtered(lambda ml: ml.package_id == pack1)
         pack1_ml[0].quantity = 1
         self.assertEqual(pack1_ml.mapped('is_entire_pack'), [False, False])
-        self.assertTrue(delivery.move_line_ids.filtered(lambda ml: ml.package_id == pack2).is_entire_pack)
+        self.assertEqual(
+            delivery.move_line_ids.filtered(lambda ml: ml.package_id in pack2 | pack3).mapped('is_entire_pack'),
+            [True, True, True],
+        )
+
+        # Delete the move line of one product of pack3. The package should not be considered as 'entire' for the other one.
+        delivery.move_line_ids.filtered(lambda ml: ml.package_id == pack3 and ml.product_id == self.productA).unlink()
+        self.assertRecordValues(delivery.move_line_ids.filtered(lambda ml: ml.package_id == pack3), [
+            {'product_id': self.productB.id, 'is_entire_pack': False},
+        ])
 
     def test_pack_in_pack_already_packed(self):
         """ Checks that if a package is already in another pack and we call put in pack again on it, it replaces its destination
@@ -2020,10 +2045,166 @@ class TestPackagePropagation(TestPackingCommon):
 
         # Now put both boxes in another pallet, the original pallet and the container should not be set anymore.
         boxes.action_put_in_pack(package_name='Better Pallet')
-        self.assertEqual(boxes.package_dest_id.name, 'Better Pallet')
-        self.assertEqual(boxes.package_dest_id.picking_ids, receipt)
+        better_pallet = boxes.package_dest_id
+        self.assertEqual(better_pallet.name, 'Better Pallet')
+        self.assertEqual(better_pallet.picking_ids, receipt)
         self.assertFalse((pallet | container).package_dest_id)
         self.assertFalse((pallet | container).picking_ids)
+
+        # Put it in another container and make sure the direct parent pallet stays intact.
+        better_pallet.action_put_in_pack(package_name='Better Container')
+        better_container = boxes.outermost_package_id
+        self.assertEqual(boxes.package_dest_id, better_pallet)
+        self.assertEqual(better_container.name, 'Better Container')
+        self.assertEqual(set(boxes._get_all_package_dest_ids()), set((boxes | better_pallet | better_container).ids))
+
+    def test_pack_in_pack_of_same_type(self):
+        """
+        Check that packages cannot be placed into packages of the same type as themselves.
+        """
+        package_types = [self.pack_type_box, self.pack_type_pallet, self.pack_type_container]
+        source_packages = self.env['stock.package'].create([
+            {'name': f'Source {package_type.name}', 'package_type_id': package_type.id}
+            for package_type in package_types])
+        destination_packages = self.env['stock.package'].create([
+            {'name': f'Destination {package_type.name}', 'package_type_id': package_type.id}
+            for package_type in package_types])
+
+        # Nest the first set of packages [container #2 [pallet #1 [box #0]]]
+        source_packages[0].parent_package_id = source_packages[1]
+        source_packages[1].parent_package_id = source_packages[2]
+        self.assertEqual(source_packages[0].complete_name, 'Source Test Container > Source Test Pallet > Source Test Box')
+
+        # Try putting each of the source packages into the destination packages.
+        for i in range(3):
+            source = source_packages[i]
+            parent = source.parent_package_id
+            for j in range(3):
+                # Assignment should fail if there's any intersection between a package's own type,
+                # its parents' types or its children's types.
+                if i >= j:
+                    with self.assertRaises(PackageTypeNestingError,
+                                           msg="Parent package mustn't have the same type as one of its children."):
+                        source.parent_package_id = destination_packages[j]
+                    with self.assertRaises(PackageTypeNestingError,
+                                           msg="Package assignment with nested duplicate types must fail."):
+                        source.action_put_in_pack(package_id=destination_packages[j].id)
+                    with self.assertRaises(PackageTypeNestingError,
+                                           msg="Package type assignment with nested duplicate types must fail."):
+                        source.action_put_in_pack(package_type_id=package_types[j].id)
+                # Otherwise it should work as expected.
+                else:
+                    source.action_put_in_pack(package_type_id=package_types[j].id)
+                    source.action_put_in_pack(package_id=destination_packages[j].id)
+                    source.parent_package_id = destination_packages[j]
+                    # Revert
+                    source.action_remove_package()
+                    source.parent_package_id = parent
+
+        self.assertEqual(source_packages[0].complete_name, 'Source Test Container > Source Test Pallet > Source Test Box')
+
+    def test_multi_level_package_weight(self):
+        self.warehouse_1.delivery_steps = 'ship_only'
+        self.productA.weight = 2
+        self.productB.weight = 5
+        sbox_type, bbox_type, pallet_type = self.env['stock.package.type'].create([{
+            'name': name,
+            'base_weight': weight,
+        } for (name, weight) in [('Smol Box', 1), ('Big Box', 4), ('pallet', 10)]])
+        boxA, boxB, big_box, pallet = self.env['stock.package'].create([{
+            'package_type_id': pack_type.id
+        } for pack_type in [sbox_type, sbox_type, bbox_type, pallet_type]])
+
+        # Content of packages:
+        # Pallet              (base  10kg) -> 46kg
+        # └ 1x Product B      (1*5 =  5kg)
+        # └ Big Box           (base   4kg) -> 31kg
+        #   └ Box A           (base   1kg) -> 11kg
+        #     └ 5x Product A  (5*2 = 10kg)
+        #   └ Box B           (base   1kg) -> 16kg
+        #     └ 3x Product B  (3*5 = 15kg)
+        self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 5, package_id=boxA)
+        self.env['stock.quant']._update_available_quantity(self.productB, self.stock_location, 3, package_id=boxB)
+        self.env['stock.quant']._update_available_quantity(self.productB, self.stock_location, 1, package_id=pallet)
+        (boxA | boxB).parent_package_id = big_box
+        big_box.parent_package_id = pallet
+
+        self.assertEqual(boxA.weight, 11)
+        self.assertEqual(boxB.weight, 16)
+        self.assertEqual(big_box.weight, 31)
+        self.assertEqual(pallet.weight, 46)
+
+        # Now check that the weight is correctly computed for ongoing pickings
+        delivery = self.env['stock.picking'].create({
+            'picking_type_id': self.picking_type_out.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+            'move_ids': [
+                Command.create({
+                    'location_id': self.stock_location.id,
+                    'location_dest_id': self.customer_location.id,
+                    'product_id': self.productA.id,
+                    'product_uom_qty': 2,
+                }),
+                Command.create({
+                    'location_id': self.stock_location.id,
+                    'location_dest_id': self.customer_location.id,
+                    'product_id': self.productB.id,
+                    'product_uom_qty': 2,
+                }),
+            ],
+        })
+        delivery.action_confirm()
+        res_boxA = delivery.move_ids[0].move_line_ids.action_put_in_pack(package_type_id=sbox_type.id)
+        res_boxB = delivery.move_ids[1].move_line_ids.action_put_in_pack(package_type_id=sbox_type.id)
+        res_big_box = delivery.move_ids.move_line_ids.action_put_in_pack(package_type_id=bbox_type.id)
+        res_pallet = delivery.move_ids.move_line_ids.action_put_in_pack(package_type_id=pallet_type.id)
+
+        # computed weight on package form stays the same
+        self.assertEqual(boxA.weight, 11)
+        self.assertEqual(boxB.weight, 16)
+        self.assertEqual(big_box.weight, 31)
+        self.assertEqual(pallet.weight, 46)
+
+        delivery.button_validate()
+        self.assertEqual(res_boxA.weight, 5)      # 1 + 2 * 2 = 5kg
+        self.assertEqual(res_boxB.weight, 11)     # 1 + 2 * 5 = 11kg
+        self.assertEqual(res_big_box.weight, 20)  # 4 + 5 + 11 = 20kg
+        self.assertEqual(res_pallet.weight, 30)   # 10 + 20 = 30kg
+
+    def test_delivery_shipping_weight_with_package_before_validation(self):
+        """Check that package and picking shipping weights are correctly computed
+        on delivery pickings when products are put into a package.
+        """
+        self.productA.weight = 2.4
+        self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 1)
+        picking_ship = self.env['stock.picking'].create({
+            'picking_type_id': self.picking_type_out.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+            'move_ids': [Command.create({
+                'product_id': self.productA.id,
+                'quantity': 1,
+                'location_id': self.stock_location.id,
+                'location_dest_id': self.customer_location.id
+            })],
+        })
+        picking_ship.action_confirm()
+        self.assertEqual(picking_ship.shipping_weight, self.productA.weight)
+        sbox_type = self.env['stock.package.type'].create([{
+            'name': "S Box",
+            'base_weight': 1,
+        }])
+        picking_ship.action_put_in_pack(package_type_id=sbox_type.id)
+        package = picking_ship.move_line_ids.result_package_id
+        self.assertEqual(picking_ship.shipping_weight, self.productA.weight + sbox_type.base_weight,
+                        "When the package is created, the picking shipping weight is updated with the package weight.")
+        self.assertFalse(package.quant_ids, "No quant should be linked to the package yet.")
+        picking_ship.button_validate()
+        self.assertEqual(picking_ship.state, 'done')
+        self.assertTrue(package.quant_ids)
+        self.assertEqual(package.weight, self.productA.weight + sbox_type.base_weight, "As the package contains quants, its weight is correctly computed from them.")
+        self.assertEqual(picking_ship.shipping_weight, self.productA.weight + sbox_type.base_weight)
 
     def test_package_shipping_weight(self):
         """
@@ -2037,6 +2218,8 @@ class TestPackagePropagation(TestPackingCommon):
         self.productA.weight = 2
         self.pack_type_box.base_weight = 5
         self.pack_type_pallet.base_weight = 10
+        self.pack_type_crate.base_weight = 20
+        self.pack_type_container.base_weight = 40
         box, box2, pallet, pallet2 = self.env['stock.package'].create([{
             'package_type_id': pack_type.id,
         } for pack_type in [self.pack_type_box, self.pack_type_box, self.pack_type_pallet, self.pack_type_pallet]])
@@ -2068,14 +2251,13 @@ class TestPackagePropagation(TestPackingCommon):
         self.assertEqual(delivery2.shipping_weight, 17)
 
         # Changing the package type should update the weight
-        delivery2.move_line_ids.result_package_id.package_type_id = self.pack_type_pallet
-        self.assertEqual(delivery2.shipping_weight, 22)
-        # Weight should also update when doing pack-ception shenanigans
-        delivery2.action_put_in_pack()
-        delivery2.move_line_ids.result_package_id.outermost_package_id.package_type_id = self.pack_type_pallet
+        delivery2.move_line_ids.result_package_id.package_type_id = self.pack_type_crate
         self.assertEqual(delivery2.shipping_weight, 32)
+        # Weight should also update when doing pack-ception shenanigans
+        delivery2.action_put_in_pack(package_type_id=self.pack_type_container.id)
+        self.assertEqual(delivery2.shipping_weight, 72)
         delivery2.move_line_ids.result_package_id.outermost_package_id.package_type_id = self.pack_type_box
-        self.assertEqual(delivery2.shipping_weight, 27)
+        self.assertEqual(delivery2.shipping_weight, 37)
 
     def test_package_removal(self):
         """ Checks that the button 'Remove' in the package view in pickings behaves as expected:
@@ -2225,3 +2407,255 @@ class TestPackagePropagation(TestPackingCommon):
         self.assertFalse(pack2.quant_ids)
         self.assertEqual(pack2.location_id, self.stock_location)
         self.assertEqual(pack2.company_id, self.stock_location.company_id)
+
+    def test_put_in_pack_destination_package(self):
+        """Test that a package created through 'Put in Pack' can be selected again as a destination package."""
+        self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 1)
+        self.env['stock.quant']._update_available_quantity(self.productB, self.stock_location, 1)
+        delivery = self.env['stock.picking'].create({
+            'picking_type_id': self.warehouse_1.out_type_id.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+            'move_ids': [
+                Command.create({
+                    'product_id': self.productA.id,
+                    'product_uom_qty': 1.0,
+                }),
+                Command.create({
+                    'product_id': self.productB.id,
+                    'product_uom_qty': 1.0,
+                }),
+            ],
+        })
+        delivery.action_confirm()
+        package = delivery.move_line_ids[0].with_context(delivery.action_detailed_operations()['context']).action_put_in_pack()
+        self.assertFalse(package.location_id, 'location_id should not be set')
+        domain = expr_eval(
+            self.env['stock.move.line']._fields['result_package_id'].ui_domain
+            .replace('location_dest_id)', f'{delivery.move_line_ids.location_dest_id.id})')
+            .replace('package_id)', f'{delivery.move_line_ids.package_id.id})'),
+        )
+        self.assertIn(package, self.env['stock.package'].search(domain))
+        delivery.move_line_ids[1].result_package_id = package
+        self.assertRecordValues(delivery.move_line_ids, [
+            {'result_package_id': package.id},
+            {'result_package_id': package.id},
+        ])
+
+    def test_package_computed_volume(self):
+        """ Checks that the package volume is correctly computed based on its type dimensions if a type
+        exists(and none of them is zero). Otherwise, it's based on the volumes of the contents inside it.
+        """
+        # dimensions in mm by default
+        self.pack_type_box.write({
+            'packaging_length': 2000,
+            'width': 3000,
+            'height': 4000,
+        })
+        pack = self.env['stock.package'].create({
+            'name': 'PACK1',
+            'package_type_id': self.pack_type_box.id,
+        })
+        self.productA.volume = 3.0
+        self.productB.volume = 5.0
+        self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 2, package_id=pack)
+        self.env['stock.quant']._update_available_quantity(self.productB, self.stock_location, 3, package_id=pack)
+
+        # volume is in m3 by default
+        self.assertEqual(pack.volume, 24, "The package's volume should be the volume of the package_type.")
+
+        # no package type, volume defaults to quant_ids volumes
+        pack.package_type_id = False
+        self.assertEqual(pack.volume, 2 * 3 + 3 * 5, "The package's volume should be the volume of the quant_ids.")
+
+        # package type volume is 0 (one or more dimension is 0), volume defaults to quant_ids volumes
+        self.pack_type_pallet.write({
+            'packaging_length': 2000,
+            'width': 3000,
+            'height': 0,
+        })
+        pack.package_type_id = self.pack_type_pallet.id
+        self.assertEqual(pack.volume, 2 * 3 + 3 * 5, "The package's volume should be the volume of the quant_ids.")
+
+        # create another pack and put some product inside it and make it a child pack for pack
+        child_pack = self.env['stock.package'].create({
+            'name': 'CHILD_PACK',
+            'package_type_id': self.pack_type_box.id,
+        })
+        self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 2, package_id=child_pack)
+        child_pack.parent_package_id = pack.id
+
+        # package_type volume of pack is 0, volume of pack defaults to child_pack volume + quant_ids volume
+        self.assertEqual(pack.volume, 24 + (2 * 3 + 3 * 5),
+            "The package's volume should be the volume of the inner package + quant_ids volume.")
+
+    def test_picking_volume_with_packages(self):
+        """Test the correctness of pickings' Shipping Volume calculations when using packages.
+        The picking's shipping volume should consider the volume of the products outside packages
+        and the volume of the outermost packages. In case the outermost package's volume was 0,
+        the volume of whatever inside the package is taken into calculations and so on.
+        """
+        self.productA.volume = 1.0
+        self.productB.volume = 2.0
+        self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 50)
+        self.env['stock.quant']._update_available_quantity(self.productB, self.stock_location, 50)
+
+        delivery = self.PickingObj.create({
+            'picking_type_id': self.picking_type_out.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+            'move_ids': [Command.create({
+                'product_id': self.productA.id,
+                'product_uom_qty': 10,
+                'uom_id': self.productA.uom_id.id,
+            })],
+        })
+
+        # check shipping_volume is correct without packages
+        delivery.action_confirm()
+        self.assertEqual(delivery.shipping_volume, 10.0)
+
+        # check shipping_volume is correct with a package of volume = 0
+        delivery.action_put_in_pack()
+        self.assertEqual(delivery.shipping_volume, 10.0)
+
+        # add another product after putting the first in pack
+        self.MoveObj.create({
+            'product_id': self.productB.id,
+            'product_uom_qty': 10,
+            'uom_id': self.productB.uom_id.id,
+            'picking_id': delivery.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+        })
+
+        # check shipping_volume is correct with 2 products, 1 in a package and the other is not.
+        delivery.action_assign()
+        self.assertEqual(delivery.shipping_volume, 30.0)
+
+        # default dimensions (length) are in mm but volume is in m3
+        self.pack_type_box.write({
+            'packaging_length': 2000,
+            'width': 3000,
+            'height': 4000,
+        })
+        pack = self.env['stock.package'].create({
+            'name': 'PACK_B',
+            'package_type_id': self.pack_type_box.id,
+        })
+
+        # check shipping_volume is correct with 2 products in 2 different packages.
+        # the second package's volume is now 24 not 20 because of the package_type volume.
+        delivery.action_put_in_pack(package_id=pack.id)
+        self.assertEqual(delivery.shipping_volume, 34)
+
+        outer_pack_type_1 = self.env['stock.package.type'].create({
+            'name': 'BOX_OUTER_1',
+            'packaging_length': 3000,
+            'width': 3000,
+            'height': 4000,
+        })
+        outer_pack_1 = self.env['stock.package'].create({
+            'name': 'PACK_OUTER_1',
+            'package_type_id': outer_pack_type_1.id,
+        })
+
+        # check shipping_volume is correct with 2 packages put in another package.
+        # note that the picking's shipping_volume is the outermost package's volume.
+        delivery.action_put_in_pack(package_id=outer_pack_1.id)
+        self.assertEqual(delivery.shipping_volume, 36)
+
+        # check shipping_volume is correct when the package's shipping_volume is set.
+        # if package's shipping_volume is set, it overrides the computed volume of the package.
+        outer_pack_1.shipping_volume = 40.0
+        self.assertEqual(delivery.shipping_volume, 40.0)
+
+        # we will put the outer pack in another outer pack and then change the type
+        # of the inner pack to check that shipping_volume of the picking doesn't change.
+        self.pack_type_pallet.write({
+            'packaging_length': 3000,
+            'width': 2000,
+            'height': 7000,
+        })
+        outer_pack_2 = self.env['stock.package'].create({
+            'name': 'PACK_OUTER_2',
+            'package_type_id': self.pack_type_pallet.id,
+        })
+
+        # check the new shipping_volume after adding an extra outer package
+        delivery.action_put_in_pack(package_id=outer_pack_2.id)
+        self.assertEqual(delivery.shipping_volume, 42)
+
+        # we will set the outer package's shipping_volume (the first outer package) and
+        # it shouldn't change the picking's volume as the outermost package's volume didn't change.
+        outer_pack_1.shipping_volume = 40
+        self.assertEqual(delivery.shipping_volume, 42)
+
+        # we will set the outermost package's volume to 0 (by removing the package_type) and
+        # check if the picking's volume opt out to what's inside (the first outer package's volume)
+        outer_pack_2.package_type_id = False
+        self.assertEqual(delivery.shipping_volume, 40)
+
+        # we will go a step further and set the first outer package's volume to 0.
+        # the picking's volume should opt out to what's inside (the volume of the 2 packages)
+        outer_pack_1.shipping_volume = 0.0
+        outer_pack_1.package_type_id = False
+        self.assertEqual(delivery.shipping_volume, 34)
+
+    def test_picking_volume_with_packages_with_quant_ids(self):
+        """Test the correctness of pickings' Shipping Volume calculations when using packages.
+        Shipping volume of a picking should only consider what the picking reflects on the
+        move_lines when moving a whole package that has quant_ids not necessarily all quant_ids.
+        """
+        self.pack_type_box.write({
+            'packaging_length': 0,
+            'width': 3000,
+            'height': 4000,
+        })
+        pack = self.env['stock.package'].create({
+            'name': 'PACK_1',
+            'package_type_id': self.pack_type_box.id,
+        })
+
+        self.productA.volume = 1.0
+        self.productB.volume = 2.0
+        self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 2, package_id=pack)
+        self.env['stock.quant']._update_available_quantity(self.productB, self.stock_location, 3, package_id=pack)
+
+        # package's volume opt out to its quant_ids as the type volume = 0
+        self.assertEqual(pack.volume, 8)
+        delivery = self.PickingObj.create({
+            'picking_type_id': self.picking_type_out.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+        })
+        delivery.action_add_entire_packs(pack.id)
+        delivery.action_confirm()
+        self.assertEqual(delivery.shipping_volume, 8)
+        self.assertEqual(len(delivery.move_ids), 2, "There should be a move per product")
+
+        # remove the result_package_id from the move containing productB and assign it another package
+        self.pack_type_pallet.write({
+            'packaging_length': 3000,
+            'width': 2000,
+            'height': 7000,
+        })
+        pack2 = self.env['stock.package'].create({
+            'name': 'PACK_2',
+            'package_type_id': self.pack_type_pallet.id,
+        })
+        delivery.move_line_ids.filtered(lambda ml: ml.product_id == self.productB).result_package_id = pack2
+
+        # check that picking shipping_volume is considering productA on the first package (not all its quant_ids)
+        # as productA is the one in the picking + the volume of the second package (volume is now based on the package_type)
+        self.assertEqual(delivery.shipping_volume, 2 + 42)
+
+    def test_create_package_type_as_stock_manager(self):
+        """Check that a stock manager without settings rights can create a package type and change its prefix."""
+        package_type = self.env['stock.package.type'].create({
+            'name': 'Custom Box',
+            'sequence_code': 'CBOX',
+        })
+        self.assertRecordValues(package_type.sequence_id, [{'code': 'CBOX', 'prefix': 'CBOX'}])
+        package_type.sequence_code = 'CUSTBOX'
+        self.assertRecordValues(package_type.sequence_id, [{'code': 'CUSTBOX', 'prefix': 'CUSTBOX'}])

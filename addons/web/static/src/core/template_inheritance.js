@@ -229,7 +229,8 @@ function modifyAttributes(target, operation) {
 
         if (value) {
             target.setAttribute(attributeName, value);
-            if (!(add || remove)) {
+            // directives (t-if, t-foreach, ...) are code, not translatable text
+            if (!(add || remove) && !attributeName.startsWith("t-")) {
                 target.setAttribute(`t-translation-context-${attributeName}`, translationContext);
             }
         } else {

@@ -48,9 +48,8 @@
                         </div>
                         <group>
                             <group>
-                                <field name="active" invisible="1"/>
-                                <field name="company_id" invisible="1"/>
-                                <field name="picking_type_code_domain" invisible="1"/>
+                                <field name="active" invisible="1"/> <!-- drives invisible on web_ribbon widget above -->
+                                <field name="company_id" invisible="1"/> <!-- kept for context to filter/default company-dependent fields below -->
                                 <field name="action"/>
                                 <field name="picking_type_id" options="{'no_quick_create': True}"/>
                                 <field name="location_src_id" options="{'no_create': True}" required="action in ['pull', 'push', 'pull_push']"/>
@@ -72,15 +71,14 @@
                             <group name="apply_on" string="Applicability">
                                 <field name="route_id"/>
                                 <field name="warehouse_id" invisible="action == 'push'" groups="base.group_no_one"/>
-                                <field name="route_company_id" invisible="1"/>
                                 <field name="company_id" options="{'no_create': True}" required="action == 'push'" groups="base.group_multi_company" placeholder="Visible to all"/>
                                 <field name="sequence" string="Sequence" groups="base.group_no_one"/>
                             </group>
                             <group string="Options" invisible="action not in ['pull', 'push', 'pull_push']">
-                                <field name="partner_address_id" invisible="action == 'push'"/>
+                                <field name="partner_address_id"/>
                                 <field name="propagate_cancel" invisible="action == 'push'"/>
                                 <label for="delay"/>
-                                <div><field name="delay" class="oe_inline"/> days</div>
+                                <div class="d-flex d-md-block justify-content-between align-items-baseline gap-1"><field name="delay" class="oe_inline"/> days</div>
                             </group>
                         </group>
                         <field name="push_domain" invisible="action not in ['push', 'pull_push']" widget="domain" options="{'model': 'stock.move'}"/>
@@ -102,7 +100,6 @@
                     <attribute name="groups">base.group_multi_company,base.group_no_one</attribute>
                 </xpath>
                 <xpath expr="//form" position="inside">
-                    <field name="route_company_id" invisible="1"/>
                 </xpath>
             </field>
         </record>

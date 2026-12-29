@@ -430,19 +430,32 @@ class test_string_field(ImporterCase):
             [
                 ['foobar'],
                 ['foobarbaz'],
-                ['Með suð í eyrum við spilum endalaust'],
-                ["People 'get' types. They use them all the time. Telling someone he can't pound a nail with a banana doesn't much surprise him."],
             ],
         )
-        self.assertEqual(len(result['ids']), 4)
+        self.assertEqual(len(result['ids']), 2)
         self.assertFalse(result['messages'])
         self.assertEqual(
             [
                 "foobar",
                 "foobarbaz",
-                "Með suð í eyrum ",
-                "People 'get' typ",
             ],
+            values(self.read()),
+        )
+
+    @mute_logger('odoo.sql_db')
+    def test_imported_too_long(self):
+        result = self.import_(
+            ['value'],
+            [
+                ['foobar'],
+                ['foobarbaz'],
+                ['Með suð í eyrum við spilum endalaust'],
+            ],
+        )
+        self.assertEqual(result['ids'], False)
+        self.assertEqual(result['messages'][0]['rows']['from'], 2, "Failed row at index 2")
+        self.assertIn('too long', result['messages'][0]['message'])
+        self.assertFalse(
             values(self.read()),
         )
 
@@ -897,6 +910,14 @@ class test_m2o(ImporterCase):
             "encountered when we attempted to create one: Cannot create new 'export.with.required.field' "
             "records from their name alone. Please create those records manually and try importing again.",
         )
+
+    @mute_logger('odoo.sql_db')
+    def test_name_create_enabled_m2o_failed_row(self):
+        # the records created for the file stay for the rows after a failed one
+        self.model = self.env['export.one2many.child']
+        context = {'name_create_enabled_fields': {'m2o': True}}
+        result = self.import_(['m2o', 'value'], [['101', '1'], ['101', '2' * 12], ['101', '3']], context=context)
+        self.assertEqual([message['rows'] for message in result['messages']], [{'from': 1, 'to': 1}])
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
@@ -1811,5 +1832,5 @@ class CheckSavepoint(ImporterCase):
             data = [[str(i)] for i in range(100)] + [[str(i)] for i in range(20)]
             self.import_(['value'], data)
             self.assertLess(sp_mock.call_count, 100, "Too many savepoints in the same transaction, load method should not create a savepoint for each record")
-            self.assertEqual(sp_mock.call_count, 2, "Too many savepoints in the same transaction")
+            self.assertEqual(sp_mock.call_count, 3, "Too many savepoints in the same transaction")
             self.assertGreater(sp_flush.call_count, 120, "We should flush after each record to bind errors to the record")

@@ -20,7 +20,10 @@ class UtmMixin(models.AbstractModel):
         return [
             (model.model, model.name)
             for model
-            in self.env['ir.model'].sudo().search_fetch([('transient', '=', False)])
+            in self.env['ir.model'].sudo().search_fetch(
+                [('transient', '=', False)], ['model', 'name']
+            )
+            if model.model in self.env
         ]
 
     campaign_id = fields.Many2one('utm.campaign', 'Campaign', index='btree_not_null',
@@ -39,7 +42,7 @@ class UtmMixin(models.AbstractModel):
         values = super(UtmMixin, self).default_get(fields)
 
         # We ignore UTM for salesmen, except some requests that could be done as superuser_id to bypass access rights.
-        if not self.env.is_superuser() and self.env.user.has_group('sales_team.group_sale_salesman'):
+        if not self.env.su and self.env.user.has_group('sales_team.group_sale_salesman'):
             return values
 
         for _url_param, field_name, cookie_name in self.env['utm.mixin'].tracking_fields():
@@ -152,7 +155,11 @@ class UtmMixin(models.AbstractModel):
         search_domain = Domain.OR(Domain('name', 'ilike', name) for name in names_without_counter)
         if skip_record_ids:
             search_domain &= Domain('id', 'not in', skip_record_ids)
-        existing_names = {vals['name'] for vals in self.env[model_name].search_read(search_domain, ['name'])}
+        # Archived records keep their name and the unique constraint still applies to them
+        existing_names = {
+            vals['name']
+            for vals in self.env[model_name].with_context(active_test=False).search_read(search_domain, ['name'])
+        }
 
         # Counter for each names, based on the names list given in argument
         # and the record names in database

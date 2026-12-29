@@ -14,11 +14,18 @@
     }
 }
 
+.o_colorpicker_gradient_section:has(button) {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.25rem;
+    padding: 0.5rem;
+}
+
 .o_custom_gradient_button[style*="background-image"] {
     background: unset;
 }
 
-// custom gradients
+/* custom gradients */
 .custom-gradient-configurator {
     .gradient-checkers {
         background-image: url('/web/static/img/transparent.png');
@@ -28,6 +35,7 @@
     }
     .gradient-preview {
         padding: 10px 0;
+        border: 1px solid $o-we-fg-darker;
         cursor: copy;
     }
     .gradient-colors {
@@ -70,13 +78,10 @@
         outline: none;
 
         &::-webkit-slider-thumb {
-            box-shadow: 0 0 0 1px var(--bg, $white), 0 0 0 3px var(--o-color-picker-active-color, $o-enterprise-action-color);
+            box-shadow: 0 0 0 1px var(--o-color-picker-bg, $white), 0 0 0 3px var(--o-color-picker-active-color, $o-enterprise-action-color);
         }
         &::-moz-range-thumb {
-            box-shadow: 0 0 0 1px var(--bg, $white), 0 0 0 3px var(--o-color-picker-active-color, $o-enterprise-action-color);
-        }
-        &::-ms-thumb {
-            box-shadow: 0 0 0 1px var(--bg, $white), 0 0 0 3px var(--o-color-picker-active-color, $o-enterprise-action-color);
+            box-shadow: 0 0 0 1px var(--o-color-picker-bg, $white), 0 0 0 3px var(--o-color-picker-active-color, $o-enterprise-action-color);
         }
     }
 

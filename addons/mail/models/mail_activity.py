@@ -8,12 +8,12 @@ from datetime import datetime, timedelta
 from dateutil.relativedelta import MO, relativedelta
 
 from odoo import api, fields, models, _
-from odoo.exceptions import AccessError, MissingError
+from odoo.exceptions import AccessError, MissingError, UserError
 from odoo.fields import Domain
 from odoo.tools import OrderedSet, is_html_empty
 from odoo.tools.constants import IN_MAX
 from odoo.tools.misc import clean_context, format_date, groupby
-from odoo.addons.base.models.ir_attachment import condition_values
+from odoo.addons.base.models.ir_attachment import allow_sudo_search, condition_values
 from odoo.addons.mail.tools.discuss import Store
 from .mail_message import MAX_COMODELS_FOR_DOMAIN, MAX_SEARCH_LIMIT, _find_allowed_doc_ids, exists_in_cache
 
@@ -32,6 +32,9 @@ class MailActivity(models.Model):
     _order = 'date_deadline ASC, id ASC'
     _rec_name = 'summary'
     _access_domain_heavy = True
+
+    def _valid_field_parameter(self, field, name):
+        return super()._valid_field_parameter(field, name) or name == 'allow_sudo_search'
 
     @api.model
     def default_get(self, fields):
@@ -58,12 +61,16 @@ class MailActivity(models.Model):
     # owner
     res_model_id = fields.Many2one(
         'ir.model', 'Document Model',
+        allow_sudo_search=True,
         index=True, ondelete='cascade', required=False)
     res_model = fields.Char(
         'Related Document Model',
+        allow_sudo_search=True,
         index=True, related='res_model_id.model', precompute=True, store=True, readonly=True)
     res_model_name = fields.Char(string='Model', related='res_model_id.display_name')
-    res_id = fields.Many2oneReference(string='Related Document ID', index=True, model_field='res_model')
+    res_id = fields.Many2oneReference(string='Related Document ID', index=True, model_field='res_model', allow_sudo_search=True,
+        ondelete=lambda s, model: 'cascade' if isinstance(model, s.env.registry['mail.activity.mixin']) else 'ignore',
+    )
     res_name = fields.Char(
         'Document Name', compute='_compute_res_name', compute_sudo=True, store=True,
         readonly=True)
@@ -91,25 +98,26 @@ class MailActivity(models.Model):
     # activity
     activity_type_id = fields.Many2one(
         'mail.activity.type', string='Activity Type',
-        domain="['|', ('res_model', '=', False), ('res_model', '=', res_model)]", ondelete='restrict', index='btree_not_null',
+        ui_domain="['|', ('res_model', '=', False), ('res_model', '=', res_model)]", ondelete='restrict', index='btree_not_null',
+        allow_sudo_search=True,
         default=_default_activity_type)
-    activity_category = fields.Selection(related='activity_type_id.category', readonly=True)
+    activity_category = fields.Selection(related='activity_type_id.category', readonly=True, allow_sudo_search=True)
     activity_decoration = fields.Selection(related='activity_type_id.decoration_type', readonly=True)
     icon = fields.Char('Icon', related='activity_type_id.icon', readonly=True)
-    activity_plan_id = fields.Many2one('mail.activity.plan', string='Plan', ondelete='set null', copy=False)
-    activity_template_id = fields.Many2one('mail.activity.plan.template', string='Generated From',
+    activity_plan_id = fields.Many2one('mail.activity.plan', string='Plan', ondelete='set null', copy=False, allow_sudo_search=True)
+    activity_template_id = fields.Many2one('mail.activity.plan.template', string='Generated From', allow_sudo_search=True,
                                            index='btree_not_null')
     phone = fields.Char('Phone', compute='_compute_phone', readonly=False, store=True)
     summary = fields.Char('Summary', compute='_compute_summary', precompute=True, store=True, readonly=False)
     note = fields.Html('Note', sanitize_style=True, compute='_compute_note', precompute=True, store=True, readonly=False)
     date_deadline = fields.Date('Due Date', index=True, required=True,
-        compute='_compute_date_deadline', precompute=True, store=True, readonly=False)
-    date_done = fields.Date('Done Date', compute='_compute_date_done', store=True)
+        compute='_compute_date_deadline', precompute=True, store=True, readonly=False, allow_sudo_search=True)
+    date_done = fields.Date('Done Date', compute='_compute_date_done', store=True, allow_sudo_search=True)
     feedback = fields.Text('Feedback')
     automated = fields.Boolean(
-        'Automated activity', readonly=True,
+        'Automated activity', readonly=True, allow_sudo_search=True,
         help='Indicates this activity has been created automatically and not by any user.')
-    technical_usage = fields.Selection(selection=[('none', 'Non Technical')], default='none', readonly=True, help="Technical identifier")
+    technical_usage = fields.Selection(selection=[('none', 'Non Technical')], default='none', readonly=True, help="Technical identifier", allow_sudo_search=True)
     # Attachments are linked to a document through model / res_id and to the activity through this field.
     attachment_ids = fields.Many2many(
         'ir.attachment', 'activity_attachment_rel',
@@ -120,8 +128,11 @@ class MailActivity(models.Model):
     # description
     user_id = fields.Many2one(
         'res.users', 'Assigned to',
+        allow_sudo_search=True,
         index=True, required=False, ondelete='cascade',
-        compute='_compute_user_id', precompute=True, store=True, readonly=False)
+        compute='_compute_user_id', precompute=True, store=True, readonly=False,
+        domain=lambda self: [('share', '=', False), ('role', '!=', 'light_user')],
+    )
     role_id = fields.Many2one(
         'res.role', 'Role',
         index='btree_not_null', required=False, ondelete='set null',
@@ -136,7 +147,7 @@ class MailActivity(models.Model):
     mail_template_ids = fields.Many2many(related='activity_type_id.mail_template_ids', readonly=True)
     # access
     can_write = fields.Boolean(compute='_compute_can_write') # used to hide buttons if the current user has no access
-    active = fields.Boolean(default=True)
+    active = fields.Boolean(default=True, allow_sudo_search=True)
 
     # if model: valid res_id
     _check_res_id_is_set_if_model = models.Constraint(
@@ -166,11 +177,16 @@ class MailActivity(models.Model):
 
     @api.depends('res_model', 'res_id')
     def _compute_res_name(self):
-        free = self.filtered(lambda a: not a.res_model or not a.res_id)
-        free.res_name = False
-        for activity in (self - free):
-            activity.res_name = activity.res_model and \
-                self.env[activity.res_model].browse(activity.res_id).display_name
+        linked = self.filtered(lambda activity: activity.res_model and activity.res_id)
+        for res_model, activities in linked.grouped('res_model').items():
+            records = self.env[res_model].browse(set(activities.mapped('res_id')))
+            records_per_id = records.grouped('id')
+            for activity in activities:
+                try:
+                    activity.res_name = records_per_id[activity.res_id].display_name
+                except MissingError:
+                    activity.res_name = False
+        (self - linked).res_name = False
 
     @api.depends('active', 'date_deadline')
     def _compute_state(self):
@@ -201,21 +217,27 @@ class MailActivity(models.Model):
         phone_numbers_by_activity = {}
         data_by_model = self.filtered("res_model")._classify_by_model()
         for model, data in data_by_model.items():
+            if model not in self.env:
+                continue
             records = self.env[model].browse(data["record_ids"])
             for record, activity in zip(records, data["activities"]):
                 try:
-                    phone = record.phone if "phone" in record else False
+                    phone = self._get_phone_number_from_record(record)
                     if not phone:
                         recipient = next(
                             iter(record._mail_get_partners(introspect_fields=True)[record.id]),
                             self.env["res.partner"],
                         )
-                        phone = recipient.phone
+                        phone = self._get_phone_number_from_record(recipient) if recipient else False
                 # cascade-deleted records might make this crash, be defensive
                 except MissingError:
                     phone = False
                 phone_numbers_by_activity[activity] = phone
         return phone_numbers_by_activity
+
+    def _get_phone_number_from_record(self, record):
+        """Hook for phone modules to find the phone number of ``record``."""
+        return record.phone if "phone" in record else False
 
     @api.model
     def _compute_state_from_date(self, date_deadline, tz=False):
@@ -316,6 +338,21 @@ class MailActivity(models.Model):
     # ORM overrides
     # ------------------------------------------------------
 
+    def _get_todo_activities_by_user(self, timestamp=None):
+        """Return active and due activities per responsible, in their own timezone."""
+        timestamp = fields.Datetime.now() if timestamp is None else timestamp
+        todo_activities_by_user = {}
+        for user, user_activities in self.grouped('user_id').items():
+            if not user:
+                continue
+            today = fields.Date.context_today(
+                self.with_context(tz=user.tz or 'UTC'), timestamp=timestamp,
+            )
+            todo_activities_by_user[user] = user_activities.filtered(
+                lambda activity: activity.active and activity.date_deadline <= today
+            )
+        return todo_activities_by_user
+
     @api.model_create_multi
     def create(self, vals_list):
         activities = super(MailActivity, self).create(vals_list)
@@ -333,8 +370,7 @@ class MailActivity(models.Model):
         else:
             activities_to_notify = activities.filtered(lambda act: act.user_id != self.env.user)
         if activities_to_notify:
-            to_sudo = activities_to_notify.filtered(lambda act: act.user_id.partner_id not in readable_user_partners)
-            other = activities_to_notify - to_sudo
+            to_sudo, other = activities_to_notify.partitioned(lambda act: act.user_id.partner_id not in readable_user_partners)
             to_sudo.sudo().action_notify()
             other.action_notify()
 
@@ -348,21 +384,18 @@ class MailActivity(models.Model):
                 self.env[model].browse(res_ids).message_subscribe(partner_ids=pids)
 
         # send notifications about activity creation
-        today = fields.Date.context_today(activities)
-        todo_activities = activities.filtered(lambda act: act.active and act.date_deadline <= today and act.user_id)
-        if todo_activities:
-            for user, user_activities in todo_activities.grouped('user_id').items():
+        for user, user_activities in activities._get_todo_activities_by_user().items():
+            if user_activities:
                 user._bus_send("mail.activity/updated", {"activity_created": True, "count_diff": len(user_activities)})
         return activities
 
     def write(self, vals):
-        today = fields.Date.context_today(self)
+        timestamp = fields.Datetime.now()
 
         def get_user_todo_activity_count(activities):
             return {
-                user: len(user_activities.filtered(lambda a: a.active and a.date_deadline <= today))
-                for user, user_activities in activities.grouped('user_id').items()
-                if user
+                user: len(user_activities)
+                for user, user_activities in activities._get_todo_activities_by_user(timestamp).items()
             }
 
         original_user_todo_activity_count = None
@@ -401,12 +434,11 @@ class MailActivity(models.Model):
 
         return res
 
-    def unlink(self):
-        todo_activities = self.filtered(lambda act: act.active and act.date_deadline <= fields.Date.today() and act.user_id)
-        if todo_activities:
-            for user, user_activities in todo_activities.grouped('user_id').items():
+    @api.ondelete(at_uninstall=False)
+    def _unlink_notify_activities(self):
+        for user, user_activities in self._get_todo_activities_by_user().items():
+            if user_activities:
                 user._bus_send("mail.activity/updated", {"activity_deleted": True, "count_diff": -len(user_activities)})
-        return super().unlink()
 
     @api.model
     def _search(self, domain, offset=0, limit=None, order=None, *, bypass_access=False, **kwargs):
@@ -463,13 +495,34 @@ class MailActivity(models.Model):
         if 0 < len(res_model_names) <= MAX_COMODELS_FOR_DOMAIN:
             return super()._search(domain, offset, limit, order, bypass_access=bypass_access, **kwargs)
 
-        self_sudo = self.sudo()
-        if self._active_name and not kwargs.get('active_test', True):  # user set active_test=False
-            domain &= Domain(self._active_name, 'in', [True, False])
+        active_test = kwargs.get('active_test', True)
         ordered = bool(order)
+        fields_to_fetch = [self._fields[name] for name in SECURITY_FIELDS]
+        base_domain = domain.map_conditions(lambda c: c if allow_sudo_search(self, c.field_expr) else Domain.TRUE)
+        if base_domain == domain:
+            domain = Domain.TRUE
+        if not allow_sudo_search(self, order):
+            query = super()._search(
+                base_domain,
+                order='res_model nulls first, res_id, id',
+                limit=MAX_SEARCH_LIMIT,
+                active_test=active_test,
+                bypass_access=True,
+            )
+            records = self._fetch_query(query, fields_to_fetch)
+            if len(records) == MAX_SEARCH_LIMIT:  # avoid out of memory
+                raise UserError(self.env._("Cannot search, too many activities"))
+            until = None if limit is None else offset + limit
+            return records._filtered_access('read').filtered(domain).sorted(order)[offset:until]._as_query(ordered)
         if limit is None:
-            records = self_sudo.search_fetch(domain, SECURITY_FIELDS, order=order).sudo(False)
-            return records._filtered_access('read')[offset:]._as_query(ordered)
+            query = super()._search(
+                base_domain,
+                order=order,
+                active_test=active_test,
+                bypass_access=True,
+            )
+            records = self._fetch_query(query, fields_to_fetch)
+            return records._filtered_access('read').filtered(domain)[offset:]._as_query(ordered)
         # Fetch by small batches
         looping_offset = 0
         limit += offset
@@ -478,14 +531,16 @@ class MailActivity(models.Model):
             # By default, order by model to batch access checks.
             order = 'res_model nulls first, id'
         while len(result) < limit:
-            records = self_sudo.search_fetch(
-                domain,
-                SECURITY_FIELDS,
+            query = super()._search(
+                base_domain,
                 offset=looping_offset,
                 limit=IN_MAX,
                 order=order,
-            ).sudo(False)
-            result.extend(records._filtered_access('read')._ids)
+                active_test=active_test,
+                bypass_access=True,
+            )
+            records = self._fetch_query(query, fields_to_fetch)
+            result.extend(records._filtered_access('read').filtered(domain)._ids)
             if len(records) < IN_MAX:
                 # There are no more records
                 break
@@ -496,57 +551,31 @@ class MailActivity(models.Model):
         assert self.env.su
         if domain_operator != 'in':
             return NotImplemented
+        env = self.sudo(False).with_context(active_test=False).env
         domain = self.env.context.get('search_domain')
         if not isinstance(domain, Domain):
             domain = Domain.TRUE
-        self = self.sudo(False)  # noqa: PLW0642
+        else:
+            domain = domain.optimize_dynamic(self.with_env(env)).map_conditions(lambda c: c if allow_sudo_search(self, c.field_expr) else Domain.TRUE)
 
         res_model_names = condition_values(self, 'res_model', domain)
         if operation != 'read' or res_model_names is None:
-            records = self.sudo().with_context(active_test=False).search_fetch(
-                domain, SECURITY_FIELDS, order='id', limit=MAX_SEARCH_LIMIT)
+            query = self.with_env(env)._search(
+                domain,
+                order='id',
+                limit=MAX_SEARCH_LIMIT,
+                bypass_access=True,
+            )
+            fields_to_fetch = [self._fields[name] for name in SECURITY_FIELDS]
+            records = self._fetch_query(query, fields_to_fetch)
             if len(records) == MAX_SEARCH_LIMIT:  # avoid out of memory
-                raise ValueError(self.env._("Cannot search, too many activities"))
+                raise UserError(self.env._("Cannot search, too many activities"))
             records = records.sudo(False)._filtered_access(operation)
             # [('id', 'any!', query_with_ids)] is optimized in sec_domain
             return Domain('id', 'any!', records._as_query(ordered=False))
 
         # search by model and res_id
-        sec_domain = Domain.FALSE
-        env = self.with_context(active_test=False).env
-        for res_model_name in res_model_names:
-            if res_model_name not in env:
-                continue
-            comodel = env[res_model_name]
-            codomain = Domain('res_model', '=', comodel._name)
-            comodel_res_ids = condition_values(self, 'res_id', domain.map_conditions(
-                lambda cond: codomain & cond if cond.field_expr == 'res_model' else cond
-            ))
-            # similar implementation to what is in mail.message._search
-            comodel_domain = Domain.FALSE
-            comodel_domain_remaining = Domain.TRUE
-            for domain_operation, doc_operation in comodel._mail_get_operation_for_mail_message_operation('read'):
-                domain_operation, comodel_domain_remaining = (
-                    comodel_domain_remaining & domain_operation,
-                    comodel_domain_remaining & ~domain_operation,
-                )
-                comodel_rule = comodel._access_domain(doc_operation)
-                if comodel_rule.is_false():
-                    continue
-                if doc_operation == 'read':
-                    comodel_rule = Domain.TRUE  # covered by the search below
-                comodel_domain |= (domain_operation & comodel_rule)
-            if comodel_res_ids is not None:
-                comodel_domain &= Domain('id', 'in', comodel_res_ids)
-            comodel_domain = comodel_domain.optimize_full(comodel.sudo())
-            query = comodel._search(comodel_domain)
-            if query.is_empty():
-                continue
-            if query.where_clause:
-                codomain &= Domain('res_id', 'any!', query)
-            sec_domain |= codomain
-
-        return sec_domain
+        return self._mail_search_res_access_domain(domain, res_model_names, 'res_model')
 
     @api.depends('summary', 'activity_type_id')
     def _compute_display_name(self):
@@ -654,11 +683,6 @@ class MailActivity(models.Model):
         )._action_done(feedback=feedback, attachment_ids=attachment_ids)
         return messages[0].id if messages else False
 
-    def action_done_schedule_next(self):
-        """ Wrapper without feedback because web button add context as
-        parameter, therefore setting context to feedback """
-        return self.action_feedback_schedule_next()
-
     def action_feedback_schedule_next(self, feedback=False, attachment_ids=None):
         ctx = dict(
             clean_context(self.env.context),
@@ -728,9 +752,9 @@ class MailActivity(models.Model):
                     activities_to_remove += activity
 
                 message_attachments = activity_attachments.get(activity.id) or self.env['ir.attachment']
-                attachment_ids = (attachment_ids or []) + message_attachments.ids
-                if attachment_ids:
-                    activity.attachment_ids = attachment_ids
+                activity_attachment_ids = (attachment_ids or []) + message_attachments.ids
+                if activity_attachment_ids:
+                    activity.attachment_ids = activity_attachment_ids
 
                 # Moving the attachments in the message
                 # TODO: Fix void res_id on attachment when you create an activity with an image
@@ -817,7 +841,7 @@ class MailActivity(models.Model):
         res.one("create_uid", lambda res: res.one("partner_id", ["name"]))
         res.extend(["date_deadline", "date_done", "display_name", "icon", "note"])
         res.extend(["phone", "res_id", "res_model", "state", "summary"])
-        res.one("role_id", ["name"])
+        res.one("role_id", ["active", "name"])
         res.one("user_id", lambda res: res.one("partner_id", "_store_partner_fields"))
         res.many("attachment_ids", ["name"])
         res.many("mail_template_ids", ["name"])
@@ -887,8 +911,7 @@ class MailActivity(models.Model):
             activity_domain.append(('res_id', 'in', DocModel._search(domain or [], offset, limit, DocModel._order) if is_filtered else []))
         all_activities = Activity.with_context(active_test=not fetch_done).search(
             activity_domain, order='date_done DESC, date_deadline ASC')
-        all_ongoing = all_activities.filtered('active')
-        all_completed = all_activities.filtered(lambda act: not act.active)
+        all_ongoing, all_completed = all_activities.partitioned('active')
 
         # 2. Get attachment of completed activities
         if all_completed:

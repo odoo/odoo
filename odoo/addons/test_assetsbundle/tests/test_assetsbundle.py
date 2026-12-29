@@ -26,7 +26,7 @@ GETMTINE = os.path.getmtime
 # ruff: noqa: S320
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestAddonPaths(TransactionCase):
     def test_operations(self):
         asset_paths = AssetPaths()
@@ -126,7 +126,7 @@ class FileTouchable(AddonManifestPatched):
         return patch('os.path.getmtime', lambda filename: self.touches.get(filename) or GETMTINE(filename))
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestJavascriptAssetsBundle(FileTouchable):
     @classmethod
     def setUpClass(cls):
@@ -670,7 +670,7 @@ class TestJavascriptAssetsBundle(FileTouchable):
 </html>"""))
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestXMLAssetsBundle(FileTouchable):
 
     def _get_asset(self, bundle, rtl=False, debug_assets=False):
@@ -788,7 +788,7 @@ class TestAssetsBundleInBrowser(HttpCase):
         )
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestAssetsBundleWithIRAMock(FileTouchable):
     def setUp(self):
         super(TestAssetsBundleWithIRAMock, self).setUp()
@@ -859,7 +859,7 @@ class TestAssetsBundleWithIRAMock(FileTouchable):
 
 
 @tagged('assets_manifest')
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestAssetsManifest(AddonManifestPatched):
 
     def make_asset_view(self, asset_key, t_call_assets_attrs=None):
@@ -1076,6 +1076,19 @@ class TestAssetsManifest(AddonManifestPatched):
             '''
         )
 
+    def test_06_4_replace_renamed_stylesheet(self):
+        # a customization still targets the `.scss` path a stylesheet had
+        # before it was renamed to `.css`
+        self.env['ir.asset'].create({
+            'name': 'test_cssfile1 customization',
+            'bundle': 'test_assetsbundle.bundle2',
+            'directive': 'replace',
+            'target': 'test_assetsbundle/static/src/css/test_cssfile1.scss',
+            'path': 'test_assetsbundle/static/src/scss/test_file1.scss',
+        })
+        files = self.env['ir.asset']._get_asset_paths('test_assetsbundle.bundle2', {})
+        self.assertEqual([path for path, *_ in files], ['/test_assetsbundle/static/src/scss/test_file1.scss'])
+
     def test_07_remove(self):
         self.env['ir.asset'].create({
             'name': 'test_jsfile4',
@@ -1120,6 +1133,15 @@ class TestAssetsManifest(AddonManifestPatched):
             "['test_assetsbundle/static/src/js/test_doesntexist.js'] not found" in str(cm.exception)
         )
 
+    def test_08_1_remove_renamed_stylesheet(self):
+        self.env['ir.asset'].create({
+            'name': 'test_cssfile1 removal',
+            'bundle': 'test_assetsbundle.bundle2',
+            'directive': 'remove',
+            'path': 'test_assetsbundle/static/src/css/test_cssfile1.scss',
+        })
+        self.assertEqual(self.env['ir.asset']._get_asset_paths('test_assetsbundle.bundle2', {}), [])
+
     def test_09_remove_wholeglob(self):
         self.env['ir.asset'].create({
             'name': 'test_jsfile4',
@@ -1131,6 +1153,40 @@ class TestAssetsManifest(AddonManifestPatched):
         # indeed everything in the bundle matches the glob, so there is no attachment
         self.assertFalse(bundle.javascripts)
         self.assertFalse(bundle.get_links())
+
+    def test_09_1_remove_bundle(self):
+        self.env['ir.asset'].create({
+            'name': 'remove manifest6',
+            'bundle': 'test_assetsbundle.manifest5',
+            'directive': 'remove',
+            'path': 'test_assetsbundle.manifest6',
+        })
+        files = self.env['ir.asset']._get_asset_paths('test_assetsbundle.manifest5', {})
+        self.assertEqual([path for path, *_ in files], [
+            '/test_assetsbundle/static/src/js/test_jsfile1.js',
+            '/test_assetsbundle/static/src/js/test_jsfile2.js',
+            '/test_assetsbundle/static/src/js/test_jsfile4.js',
+        ])
+
+    def test_09_2_remove_bundle_not_included(self):
+        self.env['ir.asset'].create({
+            'name': 'remove bundle2',
+            'bundle': 'test_assetsbundle.manifest4',
+            'directive': 'remove',
+            'path': 'test_assetsbundle.bundle2',
+        })
+        with self.assertRaisesRegex(ValueError, "not found in bundle test_assetsbundle.manifest4"):
+            self.env['ir.asset']._get_asset_paths('test_assetsbundle.manifest4', {})
+
+    def test_09_3_remove_bundle_circular(self):
+        self.env['ir.asset'].create({
+            'name': 'remove manifest6',
+            'bundle': 'test_assetsbundle.manifest4',
+            'directive': 'remove',
+            'path': 'test_assetsbundle.manifest6',
+        })
+        with self.assertRaisesRegex(Exception, "Circular assets bundle declaration"):
+            self.env['ir.asset']._get_asset_paths('test_assetsbundle.manifest4', {})
 
     def test_10_prepend(self):
         self.env['ir.asset'].create({
@@ -1715,11 +1771,18 @@ class TestAssetsManifest(AddonManifestPatched):
         self.assertStringEqual(
             css_content,
             '''
+            @import url("https://www.example.com/?a=0;b");
+            @import url("https://www.example.com/?a=1;b");
+            @import url('https://www.example.com/?a=2;b');
+            @import url(https://www.example.com/?a=3);
+            @import "https://www.example.com/?a=4;b";
+            @import 'https://www.example.com/?a=5;b' screen;
+
             /* /test_assetsbundle/static/src/css/test_cssfile3.css */
             .rule4{color: green;}
 
             /* /test_assetsbundle/static/src/css/test_cssfile1.css */
-            .rule1{color: black;}.rule2{color: yellow;}.rule3{color: red;}
+               .rule0{background:url("/test_assetsbundle/static/src/css/i.png")}    .rule1{color: black;}.rule2{color: yellow;}.rule3{color: red;}
 
             /* /test_assetsbundle/static/src/css/test_cssfile2.css */
             .rule4{color: blue;}
@@ -1954,9 +2017,10 @@ class TestAssetsManifest(AddonManifestPatched):
 @tagged('-at_install', 'post_install')
 class AssetsNodeOrmCacheUsage(TransactionCase):
 
-    def setUp(self):
-        super().setUp()
-        self.env.transaction.invalidate_ormcache('assets')
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env.transaction.invalidate_ormcache('assets')
 
     def cache_keys(self):
         keys = list(self.env.transaction.ormcaches__['assets'])

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+from lxml import html
 
 from odoo.addons.base.tests.common import HttpCaseWithUserDemo
 from odoo.addons.mass_mailing.tests.common import MassMailCommon
@@ -61,7 +62,11 @@ class TestMailingUi(MassMailCommon, HttpCaseWithUserDemo):
         self.assertTrue(mailing)
         self.assertIn('data-snippet="s_title"', mailing.body_arch)
         self.assertTrue(mailing.body_arch.startswith('<div'))
-        self.assertIn('data-snippet="s_title"', mailing.body_html)
+        body = html.fromstring(mailing.body_html)
+        self.assertTrue(
+            body.xpath("//h1[normalize-space(.)='Your Title']"),
+            "Expected an <h1> containing 'Your Title'",
+        )
         self.assertTrue(mailing.body_html.startswith('<table'))
 
     def test_mailing_editor_theme_tour(self):
@@ -81,3 +86,12 @@ class TestMailingUi(MassMailCommon, HttpCaseWithUserDemo):
 
     def test_mass_mailing_dynamic_placeholder_tour(self):
         self.start_tour("/odoo", 'mass_mailing_dynamic_placeholder_tour', login="demo")
+
+    def test_mailing_form_tour(self):
+        mailing = self.env['mailing.mailing'].create({
+            'subject': 'Sent mailing',
+            'state': 'done',
+        })
+        self.start_tour(
+            f"/odoo/mailing.mailing/{mailing.id}", 'mailing_form_tour', login="user_marketing"
+        )

@@ -18,7 +18,7 @@ from odoo.addons.microsoft_account.models.microsoft_service import TIMEOUT
 
 _logger = logging.getLogger(__name__)
 
-MAX_RECURRENT_EVENT = 720
+MAX_RECURRENT_EVENT = 730
 
 # API requests are sent to Microsoft Calendar after the current transaction ends.
 # This ensures changes are sent to Microsoft only if they really happened in the Odoo database.
@@ -38,13 +38,15 @@ def after_commit(func):
         @self.env.cr.postcommit.add
         def called_after():
             db_registry = Registry(dbname)
-            with db_registry.cursor() as cr:
-                env = api.Environment(cr, uid, context)
-                try:
-                    func(self.with_env(env), *args, **kwargs)
-                except Exception as e:
-                    _logger.warning("Could not sync record now: %s" % self)
-                    _logger.exception(e)
+            try:
+                with db_registry.cursor() as cr:
+                    env = api.Environment(cr, uid, context)
+                    try:
+                        func(self.with_env(env), *args, **kwargs)
+                    except Exception:
+                        _logger.exception("Could not sync record now: %s", self)
+            except Exception:
+                _logger.exception("Could not commit sync of record: %s", self)
 
     return wrapped
 
@@ -79,11 +81,21 @@ class MicrosoftCalendarSync(models.AbstractModel):
                     if not vals.get('active', True):
                         # We need to delete the event. Cancel is not sufficient. Errors may occur.
                         record._microsoft_delete(record._get_organizer(), record.microsoft_id, timeout=timeout)
+                    # We currently only support syncing events from primary calendars.
+                    elif 'calendar_id' in vals and vals.get('calendar_id') != record._get_event_user_m().primary_calendar_id.id:
+                        record._microsoft_delete(record._get_organizer(), record.microsoft_id, timeout=timeout)
+                        record.write({
+                            'microsoft_id': False,
+                            'ms_universal_event_id': False,
+                            'need_sync_m': False,
+                        })
                     elif fields_to_sync:
                         values = record._microsoft_values(fields_to_sync)
                         if not values:
                             continue
                         record._microsoft_patch(record._get_organizer(), record.microsoft_id, values, timeout=timeout)
+                elif vals.get('is_draft') is False:
+                    record._microsoft_insert(record._microsoft_values(self._get_microsoft_synced_fields()), timeout=timeout)
 
         return result
 
@@ -98,7 +110,9 @@ class MicrosoftCalendarSync(models.AbstractModel):
             timeout = self._get_microsoft_graph_timeout()
 
             for record in records:
-                if record.need_sync_m and record.active:
+                # We currently only support syncing events from primary calendars.
+                if (record.need_sync_m and record.active and record.calendar_id and not record._is_draft()
+                        and record.calendar_id == record._get_event_user_m().primary_calendar_id):
                     record._microsoft_insert(record._microsoft_values(self._get_microsoft_synced_fields()), timeout=timeout)
         return records
 
@@ -112,19 +126,19 @@ class MicrosoftCalendarSync(models.AbstractModel):
         """
         return self.filtered(lambda e: e.ms_universal_event_id)
 
-    def unlink(self):
-        synced = self._get_synced_events()
+    @api.ondelete(at_uninstall=False)
+    def _unlink_synced_events(self):
         if self.env.user._get_microsoft_sync_status() != "sync_paused":
-            for ev in synced:
+            synced = self._get_synced_events()
+            for ev in synced.filtered('microsoft_id'):
                 ev._microsoft_delete(ev._get_organizer(), ev.microsoft_id)
-        return super().unlink()
 
     def _write_from_microsoft(self, microsoft_event, vals):
         self.with_context(dont_notify=True).write(vals)
 
     @api.model
     def _create_from_microsoft(self, microsoft_event, vals_list):
-        return self.with_context(dont_notify=True, skip_contact_description=True).create(vals_list)
+        return self.with_context(dont_notify=True, skip_contact_description=True, microsoft_calendar_from_sync=True).create(vals_list)
 
     def _sync_odoo2microsoft(self):
         if not self:
@@ -139,19 +153,37 @@ class MicrosoftCalendarSync(models.AbstractModel):
         updated_records = records_to_sync._get_synced_events()
         new_records = records_to_sync - updated_records
 
-        for record in cancelled_records._get_synced_events():
+        for record in cancelled_records._get_synced_events().filtered('microsoft_id'):
             record._microsoft_delete(record._get_organizer(), record.microsoft_id)
         for record in new_records:
             values = record._microsoft_values(self._get_microsoft_synced_fields())
             sender_user = record._get_event_user_m()
-            if record._is_microsoft_insertion_blocked(sender_user):
+            if record._is_microsoft_insertion_blocked(sender_user) or record._is_draft():
+                continue
+            # An occurrence of an Outlook recurrence is owned by Outlook: inserting it
+            # would create a new meeting organized by the syncing user and Outlook
+            # would send invitations to every attendee.
+            if record._name == 'calendar.event' and record.microsoft_recurrence_master_id:
+                _logger.warning(
+                    "Event %s not inserted in Outlook: it belongs to the Outlook recurrence %s but has no Outlook id",
+                    record.id, record.microsoft_recurrence_master_id,
+                )
                 continue
             if isinstance(values, dict):
                 record._microsoft_insert(values)
             else:
                 for value in values:
                     record._microsoft_insert(value)
-        for record in updated_records.filtered('need_sync_m'):
+        updated_records = updated_records.filtered('need_sync_m')
+        missing_id_records = updated_records.filtered(lambda record: not record.microsoft_id)
+        if missing_id_records:
+            _logger.warning(
+                "Skipping Outlook synchronization for Odoo records %s: events have ms_universal_event_id "
+                "but are missing microsoft_id. This is an undefined state that should be resolved manually "
+                "or by resetting synchronization.",
+                missing_id_records.ids,
+            )
+        for record in updated_records - missing_id_records:
             values = record._microsoft_values(self._get_microsoft_synced_fields())
             if not values:
                 continue
@@ -160,7 +192,10 @@ class MicrosoftCalendarSync(models.AbstractModel):
     def _cancel_microsoft(self):
         self.microsoft_id = False
         self.ms_universal_event_id = False
-        self.unlink()
+        # When we move an event to a secondary calendar, we remove it from outlook. This returns a canceled event record
+        # on the next sync. In this case, we still keep the event in odoo. Only delete it if it's still in a synced
+        # primary calendar.
+        self.filtered(lambda e: e.calendar_id.calendar_user_ids.filtered(lambda cu: cu.is_primary)).unlink()
 
     def _sync_recurrence_microsoft2odoo(self, microsoft_events, new_events=None):
         recurrent_masters = new_events.filter(lambda e: e.is_recurrence()) if new_events else []
@@ -181,7 +216,7 @@ class MicrosoftCalendarSync(models.AbstractModel):
             )
             recurrents -= to_create
             base_values = dict(
-                self.env['calendar.event']._microsoft_to_odoo_values(recurrent_master, default_values, with_ids=True),
+                self.env['calendar.event']._microsoft_to_odoo_values(recurrent_master, default_values, with_ids=True, create=True),
                 need_sync_m=False
             )
             to_create_values = []
@@ -191,7 +226,7 @@ class MicrosoftCalendarSync(models.AbstractModel):
                 if recurrent_event.type == 'occurrence':
                     value = self.env['calendar.event']._microsoft_to_odoo_recurrence_values(recurrent_event, base_values)
                 else:
-                    value = self.env['calendar.event']._microsoft_to_odoo_values(recurrent_event, default_values)
+                    value = self.env['calendar.event']._microsoft_to_odoo_values(recurrent_event, default_values, with_ids=True, create=True)
 
                 to_create_values += [dict(value, need_sync_m=False)]
 
@@ -204,9 +239,11 @@ class MicrosoftCalendarSync(models.AbstractModel):
         # the seriesMaster then keeps the iCalUId of the former single event. Those
         # single events are now represented by the recurrences, so remove them to
         # avoid leaving duplicates next to the recurrences' first occurrences.
-        if new_recurrence:
+        # UIDs may be missing for birthday events; empty UIDs would match unrelated, unsynchronized events.
+        recurrence_uids = [uid for uid in new_recurrence.mapped('ms_universal_event_id') if uid]
+        if recurrence_uids:
             duplicate_singles = self.env['calendar.event'].search([
-                ('ms_universal_event_id', 'in', new_recurrence.mapped('ms_universal_event_id')),
+                ('ms_universal_event_id', 'in', recurrence_uids),
                 ('recurrence_id', '=', False),
             ])
             duplicate_singles.microsoft_id = False
@@ -232,7 +269,9 @@ class MicrosoftCalendarSync(models.AbstractModel):
                         recurrent_event, {'need_sync_m': False}
                     )
                 else:
-                    value = self.env['calendar.event']._microsoft_to_odoo_values(recurrent_event, default_values)
+                    value = self.env['calendar.event']._microsoft_to_odoo_values(
+                        recurrent_event, default_values={'need_sync_m': False}, with_ids=True
+                    )
                 existing_event = recurrence_id.calendar_event_ids.filtered(
                     lambda e: e._is_matching_timeslot(value['start'], value['stop'], recurrent_event.isAllDay)
                 )
@@ -259,7 +298,10 @@ class MicrosoftCalendarSync(models.AbstractModel):
         update_events = self.env['calendar.event']
         for e in events_to_update:
             if e.type == "exception":
-                event_values = self.env['calendar.event']._microsoft_to_odoo_values(e)
+                # Keep the Outlook ids: when the exception does not match an existing
+                # occurrence (e.g. its time slot changed), `_apply_recurrence` creates it
+                # from these values and the new event must stay linked to Outlook.
+                event_values = self.env['calendar.event']._microsoft_to_odoo_values(e, with_ids=True)
             elif e.type == "occurrence":
                 event_values = self.env['calendar.event']._microsoft_to_odoo_recurrence_values(e)
             else:
@@ -298,7 +340,7 @@ class MicrosoftCalendarSync(models.AbstractModel):
 
         # create new events and reccurrences
         odoo_values = [
-            dict(self._microsoft_to_odoo_values(e, with_ids=True), need_sync_m=False)
+            dict(self._microsoft_to_odoo_values(e, with_ids=True, create=True), need_sync_m=False)
             for e in (new - new_recurrence)
         ]
         synced_events = self.with_context(dont_notify=True, skip_contact_description=True)._create_from_microsoft(new, odoo_values)
@@ -306,9 +348,10 @@ class MicrosoftCalendarSync(models.AbstractModel):
         synced_events |= updated_events
 
         # remove cancelled events and recurrences
+        # Deleted events may be returned without an iCalUId.
         cancelled_recurrences = self.env['calendar.recurrence'].search([
             '|',
-            ('ms_universal_event_id', 'in', cancelled.uids),
+            ('ms_universal_event_id', 'in', [uid for uid in cancelled.uids if uid]),
             ('microsoft_id', 'in', cancelled.ids),
         ])
         cancelled_events = self.browse([
@@ -443,6 +486,9 @@ class MicrosoftCalendarSync(models.AbstractModel):
                 # saves the event's id of the last user who synced the event (who might be or not the current user).
                 status, event = microsoft_service._get_single_event(self.ms_universal_event_id, token=token)
                 if status and event and event.get('value') and len(event.get('value')) == 1:
+                    # Outlook refuses any answer to a meeting cancelled by its organizer.
+                    if event.get('value')[0].get('isCancelled'):
+                        return
                     # Send the attendee answer with its own ms_organizer_event_id.
                     res = microsoft_service.answer(
                         event.get('value')[0].get('id'),
@@ -461,7 +507,7 @@ class MicrosoftCalendarSync(models.AbstractModel):
 
     @api.model
     def _microsoft_to_odoo_values(
-        self, microsoft_event: MicrosoftEvent, default_reminders=(), default_values=None, with_ids=False
+        self, microsoft_event: MicrosoftEvent, default_reminders=(), default_values=None, with_ids=False, create=False
     ):
         """
         Implements this method to return a dict of Odoo values corresponding
@@ -554,3 +600,7 @@ class MicrosoftCalendarSync(models.AbstractModel):
         future record synchronization for the original owner.
         """
         raise NotImplementedError()
+
+    def _is_draft(self):
+        """Required to block the insertion to Microsoft of the record if it is a draft event."""
+        return False

@@ -1,6 +1,9 @@
+import { closeStream } from "@mail/utils/common/misc";
+
 import { Component, signal, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { PermissionPromptDialog } from "@web/core/permission_prompt_dialog/permission_prompt_dialog";
+import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
 
 export class CallPermissionDialog extends Component {
@@ -18,8 +21,51 @@ export class CallPermissionDialog extends Component {
         });
         /** @type {import("@odoo/owl").Signal<Element>} */
         this.rootRef = signal();
+        this.singleMediaElementRef = signal.ref(Element);
+        this.userMediaElementRef = signal.ref(Element);
         this.rtc = useService("discuss.rtc");
-        this.ui = useService("ui");
+        this.lang = user.lang || document.documentElement.lang || "en-US";
+        // Keep <usermedia> mounted if permissions change before its stream event fires.
+        this.showUserMediaElement =
+            this.rtc.supportsMediaCaptureElement("usermedia") &&
+            this.props.suggestAllMedias &&
+            this.rtc.cameraPermission !== "granted" &&
+            this.rtc.microphonePermission !== "granted";
+    }
+
+    async onUserMediaStream() {
+        /** @type {MediaStream} */
+        const stream = this.userMediaElementRef().stream;
+        closeStream(stream);
+        this.rtc.microphonePermission = "granted";
+        this.rtc.cameraPermission = "granted";
+        await Promise.all([this.props.useMicrophone(), this.props.useCamera()]);
+        this.props.close();
+    }
+
+    async onSingleMediaTrack() {
+        const track = this.singleMediaElementRef().track;
+        track.stop();
+        if (this.props.media === "camera") {
+            this.rtc.cameraPermission = "granted";
+            await this.props.useCamera();
+        } else {
+            this.rtc.microphonePermission = "granted";
+            await this.props.useMicrophone();
+        }
+        this.props.close();
+    }
+
+    /** @param {Event} event */
+    async onMediaCaptureError(event) {
+        const elementName = event.currentTarget.localName;
+        if (elementName === "usermedia") {
+            await this.onClickUseMicAndCamera();
+        } else if (elementName === "camera") {
+            await this.onClickUseCamera();
+        } else {
+            await this.onClickUseMicrophone();
+        }
     }
 
     async onClickUseMicrophone() {
@@ -49,7 +95,7 @@ export class CallPermissionDialog extends Component {
     }
 
     get secondaryActionText() {
-        return this.props.media === "camera" ? _t("Use Camera") : _t("Use Microphone");
+        return this.props.media === "camera" ? _t("Use camera") : _t("Use microphone");
     }
 
     get permissionPrompt() {
@@ -63,6 +109,9 @@ export class CallPermissionDialog extends Component {
     }
 
     get permissionNote() {
-        return _t("You can still turn off your %s anytime.", this.props.media);
+        if (this.props.media === "microphone") {
+            return _t("You can still turn off your microphone anytime.");
+        }
+        return _t("You can still turn off your camera anytime.");
     }
 }

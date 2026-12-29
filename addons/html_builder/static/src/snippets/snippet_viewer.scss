@@ -10,7 +10,7 @@
         scrollbar-gutter: stable both-edges;
     }
     .o_snippets_preview_row {
-        position: absolute; // Needed for RTL
+        position: absolute; /* Needed for RTL */
         transform: scale(0.3);
         transform-origin: top left;
         width: 333%;
@@ -25,6 +25,13 @@
             margin: 0 calc(#{$-snippet-margin-x} / var(--SnippetViewer-zoom)) calc(#{$-snippet-margin-bottom} / var(--SnippetViewer-zoom));
             background-color: var(--body-bg);
             cursor: pointer;
+
+            @media (forced-colors: active) {
+                &:focus-visible {
+                    --o-forced-colors-active-outline-width: 6px;
+                    --o-forced-colors-active-outline-offset: 10px;
+                }
+            }
 
             [data-snippet="s_carousel"],
             [data-snippet="s_carousel_intro"],
@@ -62,7 +69,7 @@
             .o_three_quarter_height {
                 aspect-ratio: 6 / 3;
             }
-            // This is kept for compatibility
+            /* This is kept for compatibility */
             .o_half_screen_height {
                 aspect-ratio: 8 / 3;
             }
@@ -87,8 +94,8 @@
                     }
                 }
 
-                // Force visibility on root snippets if desktop/mobile invisible
-                // and on conditionally visible elements
+                /* Force visibility on root snippets if desktop/mobile invisible
+                   and on conditionally visible elements */
                 &.o_snippet_desktop_invisible, &.o_snippet_mobile_invisible, &.o_conditional_hidden, & .o_conditional_hidden {
                     display: block !important;
 
@@ -99,20 +106,23 @@
             }
             &[data-label]:not([data-label=""])::before {
                 content: attr(data-label);
-                @include o-position-absolute(0, 0);
+                position: absolute;
+                top: 0;
+                right: 0;
                 z-index: 1;
                 transform-origin: top right;
                 transform: scale(calc(3.4 / var(--SnippetViewer-zoom)));
-                font-family: $o-we-font-family;
-                font-size: $o-we-sidebar-font-size;
-                background-color: $o-we-toolbar-color-accent;
+                font-family: var(--o-we-font-family);
+                font-size: var(--o-we-sidebar-font-size);
+                background-color: var(--o-we-toolbar-color-accent);
                 color: white;
                 padding: 6px 12px;
                 border-bottom-left-radius: 5px;
             }
             &::after {
                 content: "";
-                @include o-position-absolute(0, 0, 0, 0);
+                position: absolute;
+                inset: 0;
                 outline: 6px solid transparent;
                 pointer-events: none;
                 z-index: 1;
@@ -120,7 +130,7 @@
             &:hover, &:focus-visible {
                 box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.2);
                 &::after {
-                    outline: calc(6px / var(--SnippetViewer-zoom)) solid $o-we-handles-accent-color;
+                    outline: calc(6px / var(--SnippetViewer-zoom)) solid var(--o-we-handles-accent-color);
                 }
             }
             &.o_snippet_preview_install {
@@ -138,18 +148,20 @@
                 }
 
                 &:focus-within > .o_snippet_preview_install_btn {
-                    outline: 6px solid $o-we-handles-accent-color;
+                    outline: 6px solid var(--o-we-handles-accent-color);
                 }
 
                 > .o_snippet_preview_install_btn {
                     z-index: 1;
-                    @include o-position-absolute(auto, 0, 0, 0);
+                    position: absolute;
+                    bottom: 0;
+                    inset-inline: 0;
                     opacity: 0;
                     transform: scale(calc(3.33 / var(--SnippetViewer-zoom)));
                     width: max-content;
                     font-size: 14px;
-                    font-family: $o-we-font-family;
-                    background-color: $o-we-color-info;
+                    font-family: var(--o-we-font-family);
+                    background-color: var(--o-we-color-info);
                     transition: 0.3s;
                 }
             }
@@ -170,7 +182,7 @@
         .o_custom_snippet_edit {
             > * {
                 font-size: 50px;
-                font-family: $o-we-font-family;
+                font-family: var(--o-we-font-family);
             }
             .btn:hover {
                 color: rgba(0, 0, 0, 0.8);
@@ -178,7 +190,7 @@
         }
     }
 
-    &.o_add_snippets_preview--dark {
+    &.o_add_snippets_preview_dark {
         .o_custom_snippet_edit {
             --body-color: #{$white};
 

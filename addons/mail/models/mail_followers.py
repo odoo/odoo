@@ -23,12 +23,17 @@ class MailFollowers(models.Model):
     # Note. There is no integrity check on model names for performance reasons.
     # However, followers of unlinked models are deleted by models themselves
     # (see 'ir.model' inheritance).
+
+    # index=False on purpose: covered by the composite indexes
+    # _res_model_res_id_idx and _mail_followers_res_partner_res_model_id_uniq.
     res_model = fields.Char(
-        'Related Document Model Name', required=True, index=True)
+        'Related Document Model Name', required=True, index=False)
     res_id = fields.Many2oneReference(
-        'Related Document ID', index=True, help='Id of the followed resource', model_field='res_model')
+        'Related Document ID', index=False, help='Id of the followed resource', model_field='res_model',
+        ondelete=lambda s, model: 'cascade' if isinstance(model, s.env.registry['mail.thread']) else 'ignore',
+    )
     partner_id = fields.Many2one(
-        'res.partner', string='Related Partner', index=True, ondelete='cascade', required=True)
+        'res.partner', string='Related Partner', index=False, ondelete='cascade', required=True)
     subtype_ids = fields.Many2many(
         'mail.message.subtype', string='Subtype',
         help="Message subtypes followed, meaning subtypes that will be pushed onto the user's Wall.")
@@ -37,9 +42,10 @@ class MailFollowers(models.Model):
     is_active = fields.Boolean('Is Active', related='partner_id.active')
 
     _mail_followers_res_partner_res_model_id_uniq = models.Constraint(
-        'unique(res_model,res_id,partner_id)',
+        'unique(partner_id,res_model,res_id)',
         'Error, a partner cannot follow twice the same object.',
     )
+    _res_model_res_id_idx = models.Index('(res_model, res_id)')
 
     @api.depends("partner_id")
     def _compute_display_name(self):
@@ -133,6 +139,8 @@ class MailFollowers(models.Model):
               ``'portal'``, ``'customer'``, ``'internal user'``);
             * ``uid`` -- linked ``res.users`` ID. If several users exist,
               preference is given to internal user, then share users.
+            * ``uids`` -- IDs of all active ``res.users`` of the partner,
+              internal users first, then by ID (``uid`` is the first one).
 
         :rtype: dict
         """
@@ -184,8 +192,9 @@ class MailFollowers(models.Model):
            COALESCE(sub_user.share, FALSE) as ushare,
            COALESCE(sub_user.notification_type, 'email') as notif,
            sub_user.groups as groups,
+           sub_user.uids as uids,
            sub_followers.res_id as res_id,
-           sub_followers.is_follower as _insert_followerslower
+           sub_followers.is_follower as is_follower
       FROM res_partner partner
       JOIN sub_followers ON sub_followers.pid = partner.id
                         AND (sub_followers.internal IS NOT TRUE OR partner.partner_share IS NOT TRUE)
@@ -193,7 +202,11 @@ class MailFollowers(models.Model):
         SELECT users.id AS uid,
                users.share AS share,
                users.notification_type AS notification_type,
-               ARRAY_AGG(groups_rel.gid) FILTER (WHERE groups_rel.gid IS NOT NULL) AS groups
+               ARRAY_AGG(groups_rel.gid) FILTER (WHERE groups_rel.gid IS NOT NULL) AS groups,
+               ARRAY_AGG(users.id) OVER (
+                   ORDER BY users.share ASC NULLS FIRST, users.id ASC
+                   ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+               ) AS uids
           FROM res_users users
      LEFT JOIN res_groups_users_rel groups_rel ON groups_rel.uid = users.id
          WHERE users.partner_id = partner.id AND users.active
@@ -211,7 +224,6 @@ class MailFollowers(models.Model):
             res = self.env.cr.fetchall()
         # partner_ids and records: no sub query for followers but check for follower status
         elif pids and records:
-            params = []
             query = """
     SELECT partner.id as pid,
            partner.active as active,
@@ -223,6 +235,7 @@ class MailFollowers(models.Model):
            COALESCE(sub_user.share, FALSE) as ushare,
            COALESCE(sub_user.notification_type, 'email') as notif,
            sub_user.groups as groups,
+           sub_user.uids as uids,
            ARRAY_AGG(fol.res_id) FILTER (WHERE fol.res_id IS NOT NULL) AS res_ids
       FROM res_partner partner
  LEFT JOIN mail_followers fol ON fol.partner_id = partner.id
@@ -232,7 +245,11 @@ class MailFollowers(models.Model):
         SELECT users.id AS uid,
                users.share AS share,
                users.notification_type AS notification_type,
-               ARRAY_AGG(groups_rel.gid) FILTER (WHERE groups_rel.gid IS NOT NULL) AS groups
+               ARRAY_AGG(groups_rel.gid) FILTER (WHERE groups_rel.gid IS NOT NULL) AS groups,
+               ARRAY_AGG(users.id) OVER (
+                   ORDER BY users.share ASC NULLS FIRST, users.id ASC
+                   ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+               ) AS uids
           FROM res_users users
      LEFT JOIN res_groups_users_rel groups_rel ON groups_rel.uid = users.id
          WHERE users.partner_id = partner.id AND users.active
@@ -248,7 +265,8 @@ class MailFollowers(models.Model):
            sub_user.uid,
            sub_user.share,
            sub_user.notification_type,
-           sub_user.groups
+           sub_user.groups,
+           sub_user.uids
 """
             params = [records._name, tuple(records.ids), tuple(pids)]
             self.env.cr.execute(query, tuple(params))
@@ -277,6 +295,7 @@ class MailFollowers(models.Model):
            COALESCE(sub_user.share, FALSE) as ushare,
            COALESCE(sub_user.notification_type, 'email') as notif,
            sub_user.groups as groups,
+           sub_user.uids as uids,
            0 as res_id,
            FALSE as is_follower
       FROM res_partner partner
@@ -284,7 +303,11 @@ class MailFollowers(models.Model):
         SELECT users.id AS uid,
                users.share AS share,
                users.notification_type AS notification_type,
-               ARRAY_AGG(groups_rel.gid) FILTER (WHERE groups_rel.gid IS NOT NULL) AS groups
+               ARRAY_AGG(groups_rel.gid) FILTER (WHERE groups_rel.gid IS NOT NULL) AS groups,
+               ARRAY_AGG(users.id) OVER (
+                   ORDER BY users.share ASC NULLS FIRST, users.id ASC
+                   ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+               ) AS uids
           FROM res_users users
      LEFT JOIN res_groups_users_rel groups_rel ON groups_rel.uid = users.id
          WHERE users.partner_id = partner.id AND users.active
@@ -300,7 +323,8 @@ class MailFollowers(models.Model):
            sub_user.uid,
            sub_user.share,
            sub_user.notification_type,
-           sub_user.groups
+           sub_user.groups,
+           sub_user.uids
 """
             params = [tuple(pids)]
             self.env.cr.execute(query, tuple(params))
@@ -312,7 +336,7 @@ class MailFollowers(models.Model):
         doc_infos = dict((res_id, {}) for res_id in res_ids)
         for (
             partner_id, is_active, email_normalized, lang, name,
-            pshare, uid, ushare, notif, groups, res_id, is_follower
+            pshare, uid, ushare, notif, groups, uids, res_id, is_follower
         ) in res:
             to_update = [res_id] if res_id else res_ids
             # add transitive closure of implied groups; note that the field
@@ -335,6 +359,7 @@ class MailFollowers(models.Model):
                     'notif': notif,
                     'share': pshare,
                     'uid': uid,
+                    'uids': uids or [],
                     'ushare': ushare,
                 }
                 # additional information
@@ -528,8 +553,8 @@ class MailFollowers(models.Model):
     # --------------------------------------------------
 
     def _store_follower_fields(self, res: Store.FieldList):
-        res.extend(["display_name", "email", "is_active", "name"])
+        res.extend(["display_name", "is_active", "name"])
         # sudo: res.partner - can read partners of found followers, in particular allows
         # by-passing multi-company ACL for portal partners
         res.one("partner_id", "_store_partner_fields", sudo=True)
-        res.one("thread", [], as_thread=True)
+        res.one("thread", [], as_thread=True, version=lambda f: f.write_date)

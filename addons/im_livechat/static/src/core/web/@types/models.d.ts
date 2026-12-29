@@ -1,6 +1,7 @@
 declare module "models" {
     export interface LivechatChannel {
         join: (param0: { notify: boolean }) => Promise<void>;
+        joinLeaveTitle: () => string;
         joinTitle: Readonly<string>;
         leave: (param0: { notify: boolean }) => Promise<void>;
         leaveTitle: Readonly<string>;
@@ -10,8 +11,5 @@ declare module "models" {
         livechatChannels: ReturnType<Store['makeCachedFetchData']>;
         livechatSelfExpertises: ReturnType<Store['makeCachedFetchData']>;
         livechatStatusButtons: Readonly<object[]>;
-    }
-    export interface Thread {
-        hasFetchedLivechatSessionData: boolean;
     }
 }

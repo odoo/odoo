@@ -26,6 +26,10 @@ This module adds a custom Sales Team for the Point of Sale. This enables you to 
     'assets': {
         'point_of_sale._assets_pos': [
             'pos_sale/static/src/**/*',
+            ('remove', 'pos_sale/static/src/backend/**/*'),
+        ],
+        'web.assets_backend': [
+            'pos_sale/static/src/backend/**/*',
         ],
         'web.assets_tests': [
             'pos_sale/static/tests/tours/**/*',
@@ -34,7 +38,6 @@ This module adds a custom Sales Team for the Point of Sale. This enables you to 
             'pos_sale/static/tests/unit/**/*',
         ],
     },
-    'post_init_hook': '_pos_sale_post_init',
     'author': 'Odoo S.A.',
     'license': 'LGPL-3',
 }

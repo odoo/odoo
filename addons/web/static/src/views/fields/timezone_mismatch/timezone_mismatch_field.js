@@ -80,6 +80,7 @@ export class TimezoneMismatchField extends SelectionField {
 export const timezoneMismatchField = {
     ...selectionField,
     component: TimezoneMismatchField,
+    displayName: _t("Timezone Mismatch"),
     additionalClasses: ["d-flex"],
     supportedOptions: [
         ...(selectionField.supportedOptions || []),

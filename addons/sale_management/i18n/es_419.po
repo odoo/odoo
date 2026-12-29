@@ -9,9 +9,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:40+0000\n"
-"PO-Revision-Date: 2026-06-19 04:40+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"PO-Revision-Date: 2026-09-10 21:07+0000\n"
+"Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
 "odoo-master/sale_management/es_419/>\n"
 "Language: es_419\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #. module: sale_management
 #: model:ir.module.module,description:base.module_sale_management
@@ -56,6 +56,36 @@ msgid ""
 "* My Quotations\n"
 "* Monthly Turnover (Graph)\n"
 msgstr ""
+"\n"
+"Gestiona cotizaciones y órdenes de ventas\n"
+"==================================\n"
+"\n"
+"Esta aplicación te permite gestionar tus objetivos de venta de forma eficaz "
+"y eficiente al\n"
+"dar seguimiento a todas las órdenes de venta y su historial.\n"
+"\n"
+"Gestiona todo el flujo de trabajo de ventas:\n"
+"\n"
+"* **Cotización** -> **Orden de venta** -> **Factura**\n"
+"\n"
+"Preferencias (solo con Gestión de almacenes instalada)\n"
+"------------------------------------------------------\n"
+"\n"
+"Si también instalaste Gestión de almacenes, puedes gestionar las siguientes "
+"preferencias:\n"
+"\n"
+"* Envío: elige si la entrega será completa o parcial\n"
+"* Facturación: elige cómo se pagarán las facturas\n"
+"* Incoterms: términos de comercio internacional\n"
+"\n"
+"Con este módulo puedes personalizar el reporte de órdenes de venta y "
+"facturas con\n"
+"categorías, subtotales o saltos de página.\n"
+"\n"
+"El tablero de gerente de ventas incluirá\n"
+"------------------------------------------------\n"
+"* Mis cotizaciones \n"
+"* Volumen de ventas mensual (gráfico)\n"
 
 #. module: sale_management
 #. odoo-python
@@ -72,7 +102,7 @@ msgstr "Activo"
 #. odoo-javascript
 #: code:addons/sale_management/static/src/fields/sale_order_line_field/sale_order_line_field.xml:0
 msgid "Add Section"
-msgstr ""
+msgstr "Agregar sección"
 
 #. module: sale_management
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
@@ -116,9 +146,20 @@ msgid "Attribute Values"
 msgstr ""
 
 #. module: sale_management
+#. odoo-javascript
+#: code:addons/sale_management/static/src/components/product_catalog/kanban_controller.js:0
+msgid "Back to Template"
+msgstr ""
+
+#. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__user_has_access
 msgid "Can User access"
 msgstr "El usuario puede acceder"
+
+#. module: sale_management
+#: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
+msgid "Catalog"
+msgstr ""
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__collapse_composition
@@ -167,7 +208,7 @@ msgstr "Creado el"
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__currency_id
 msgid "Currency"
-msgstr ""
+msgstr "Moneda"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__product_custom_attribute_value_ids
@@ -194,12 +235,12 @@ msgstr "Resumen"
 #. module: sale_management
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
 msgid "Disc %"
-msgstr ""
+msgstr "% de desc."
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__discount
 msgid "Discount (%)"
-msgstr ""
+msgstr "Descuento (%)"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_digest_digest__display_name
@@ -215,6 +256,11 @@ msgstr "Nombre en pantalla"
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__display_type
 msgid "Display Type"
 msgstr "Mostrar tipo"
+
+#. module: sale_management
+#: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
+msgid "Enter a Description"
+msgstr ""
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__product_no_variant_attribute_value_ids
@@ -249,7 +295,7 @@ msgstr ""
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__has_productless_lines
 msgid "Has Productless Lines"
-msgstr ""
+msgstr "Tiene líneas sin productos"
 
 #. module: sale_management
 #. odoo-python
@@ -300,7 +346,7 @@ msgstr "Facturación"
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__mandatory_product
 msgid "Is Product Mandatory"
-msgstr ""
+msgstr "El producto es obligatorio"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__is_configurable_product
@@ -310,12 +356,17 @@ msgstr ""
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__journal_id
 msgid "Journal"
-msgstr ""
+msgstr "Diario"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_digest_digest__kpi_all_sale_total_value
 msgid "Kpi All Sale Total Value"
 msgstr "Valor total de todos los KPI de ventas"
+
+#. module: sale_management
+#: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__label
+msgid "Label"
+msgstr ""
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__write_uid
@@ -338,25 +389,25 @@ msgstr "Líneas"
 #. module: sale_management
 #: model:ir.model.constraint,message:sale_management.constraint_sale_order_template_line_accountable_product_id_required
 msgid "Missing required UoM on accountable sale quote line."
-msgstr ""
+msgstr "Falta la UdM necesaria en la línea de cotización de venta contable."
 
 #. module: sale_management
 #. odoo-javascript
 #: code:addons/sale_management/static/src/views/components/template_dropdown.xml:0
 msgid "New"
-msgstr ""
+msgstr "Nueva"
 
 #. module: sale_management
 #. odoo-javascript
 #: code:addons/sale_management/static/src/views/components/template_dropdown.xml:0
 msgid "New Quotation"
-msgstr ""
+msgstr "Nueva cotización"
 
 #. module: sale_management
 #. odoo-javascript
 #: code:addons/sale_management/static/src/fields/sale_order_line_field/sale_order_line_field.xml:0
 msgid "New Section"
-msgstr ""
+msgstr "Nueva sección"
 
 #. module: sale_management
 #: model:ir.model.fields.selection,name:sale_management.selection__sale_order_template_line__display_type__line_note
@@ -531,7 +582,7 @@ msgstr "Guardar como plantilla"
 #. module: sale_management
 #: model:ir.actions.server,name:sale_management.model_sale_order_action_create_quotation_template
 msgid "Save as template"
-msgstr ""
+msgstr "Guardar como plantilla"
 
 #. module: sale_management
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_search
@@ -628,7 +679,7 @@ msgstr "Subsección"
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__tax_ids
 msgid "Taxes"
-msgstr ""
+msgstr "Impuestos"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order__sale_order_template_id
@@ -640,7 +691,7 @@ msgstr "Plantilla"
 #. odoo-python
 #: code:addons/sale_management/models/sale_order.py:0
 msgid "Template from %s"
-msgstr ""
+msgstr "Plantilla de %s"
 
 #. module: sale_management
 #: model:ir.actions.act_window,name:sale_management.sale_order_template_action
@@ -681,8 +732,8 @@ msgid ""
 "This e-mail template will be sent on confirmation. Leave empty to send "
 "nothing."
 msgstr ""
-"Se enviará esta plantilla de correo electrónico en el momento de la "
-"confirmación. Si se deja vacía, no se enviará nada."
+"Esta plantilla de correo electrónico se enviará al confirmar. Deja el campo "
+"vacío para no enviar nada."
 
 #. module: sale_management
 #: model:digest.tip,name:sale_management.digest_tip_sale1_management_0
@@ -710,7 +761,7 @@ msgstr "Unidad"
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__price_unit
 msgid "Unit Price"
-msgstr ""
+msgstr "Precio unitario"
 
 #. module: sale_management
 #. odoo-javascript
@@ -807,22 +858,6 @@ msgstr "días"
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
 msgid "e.g. Standard Consultancy Package"
 msgstr "Por ejemplo, Paquete estándar de consultoría"
-
-#~ msgid "Online Payment"
-#~ msgstr "Pago en línea"
-
-#~ msgid "Prepayment percentage"
-#~ msgstr "Porcentaje de pago anticipado"
-
-#~ msgid ""
-#~ "Request an online payment to the customer in order to confirm orders "
-#~ "automatically."
-#~ msgstr ""
-#~ "Solicite al cliente que pague en línea para confirmar órdenes "
-#~ "automáticamente."
-
-#~ msgid "of"
-#~ msgstr "de"
 
 #~ msgid "Config Settings"
 #~ msgstr "Ajustes de configuración"

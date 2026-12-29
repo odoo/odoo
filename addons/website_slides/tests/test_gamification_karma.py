@@ -11,10 +11,11 @@ from odoo.tools import mute_logger
 @tagged('at_install', '-post_install')  # LEGACY at_install, fails post install
 class TestKarmaGain(common.SlidesCase):
 
-    def setUp(self):
-        super(TestKarmaGain, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.channel_2 = self.env['slide.channel'].with_user(self.user_officer).create({
+        cls.channel_2 = cls.env['slide.channel'].with_user(cls.user_officer).create({
             'name': 'Test Channel 2',
             'channel_type': 'training',
             'promote_strategy': 'most_voted',
@@ -25,15 +26,15 @@ class TestKarmaGain(common.SlidesCase):
             'karma_gen_channel_rank': 10,
         })
 
-        self.slide_2_0, self.slide_2_1 = self.env['slide.slide'].with_user(self.user_officer).create([
+        cls.slide_2_0, cls.slide_2_1 = cls.env['slide.slide'].with_user(cls.user_officer).create([
             {'name': 'How to travel through space and time',
-             'channel_id': self.channel_2.id,
+             'channel_id': cls.channel_2.id,
              'slide_category': 'document',
              'is_published': True,
              'completion_time': 2.0,
             },
             {'name': 'How to duplicate yourself',
-             'channel_id': self.channel_2.id,
+             'channel_id': cls.channel_2.id,
              'slide_category': 'document',
              'is_published': True,
              'completion_time': 2.0,
@@ -130,7 +131,7 @@ class TestKarmaGain(common.SlidesCase):
         self.assertEqual(len(channel_partners), 4)
 
         # Set courses as completed and update karma
-        with self.assertQueryCount(66):  # com 55
+        with self.assertQueryCount(58):  # com 58
             channel_partners._post_completion_update_hook()
 
         computed_karma = self.channel.karma_gen_channel_finish + self.channel_2.karma_gen_channel_finish
@@ -149,7 +150,7 @@ class TestKarmaGain(common.SlidesCase):
             self.assertEqual(user_trackings[1].origin_ref, self.channel)
 
         # now, remove the membership in batch, on multiple users - karma should not move as we only archive membership
-        with self.assertQueryCount(9):
+        with self.assertQueryCount(12):
             (self.channel | self.channel_2)._remove_membership(users.partner_id.ids)
 
         for user in users:

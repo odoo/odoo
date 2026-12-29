@@ -13,6 +13,7 @@ from odoo.exceptions import ValidationError
 from odoo.tests import new_test_user, tagged
 
 from odoo.addons.l10n_it_edi.tests.common import TestItEdi
+from odoo.addons.base.tests.files import PDF_RAW
 from odoo.addons.account_edi_proxy_client.tests.test_account_edi_proxy_client import TestAccountEdiProxyUser
 
 import logging
@@ -253,11 +254,6 @@ class TestItEdiImport(TestItEdi, TestAccountEdiProxyUser):
                 'quantity': 5.0,
                 'price_unit': 1.0,
                 'credit': 5.0,
-            }, {
-                'display_type': 'line_section',
-                'quantity': 0.0,
-                'price_unit': 0.0,
-                'credit': 0.0,
             }],
         }])
 
@@ -464,6 +460,24 @@ class TestItEdiImport(TestItEdi, TestAccountEdiProxyUser):
         ])
         self.assertEqual(len(attachments), 1)
 
+    def test_receive_bill_on_invoice_with_lines(self):
+        """ Posting a FatturaPA file in the chatter of an invoice that already has lines must not decode it """
+        bill = self._assert_import_invoice('IT01234567890_FPR01.xml', [{
+            'move_type': 'in_invoice',
+            'amount_untaxed': 5.0,
+        }])
+        existing_lines = bill.invoice_line_ids
+
+        with tools.file_open(f'{self.module}/tests/import_xmls/IT01234567890_FPR01.xml', mode='rb') as fd:
+            attachment = self.env['ir.attachment'].create({
+                'name': 'IT01234567890_FPR01.xml',
+                'raw': fd.read(),
+            })
+        bill.message_post(message_type='comment', attachment_ids=attachment.ids)
+
+        self.assertEqual(bill.invoice_line_ids, existing_lines)
+        self.assertTrue(bill.message_ids.filtered(lambda m: m.body and "The invoice already contains lines." in m.body))
+
     def test_receive_bill_with_global_discount(self):
         applied_xml = """
             <xpath expr="//FatturaElettronicaBody/DatiGenerali/DatiGeneraliDocumento" position="inside">
@@ -573,6 +587,42 @@ class TestItEdiImport(TestItEdi, TestAccountEdiProxyUser):
 
         alpha_partner.invalidate_recordset(['is_company'])
         self.assertFalse(alpha_partner.is_company)
+
+    def test_receive_bill_bank_account_riba(self):
+        """ When importing a RiBa (MP12) vendor bill, our company's IBAN must not be added to the vendor's bank accounts. """
+        vendor = self.env['res.partner'].create({
+            'name': "SOCIETA' ALPHA SRL",
+            'vat': 'IT00313371213',
+            'l10n_it_codice_fiscale': '00313371213',
+            'country_id': self.env.ref('base.it').id,
+            'is_company': True,
+        })
+        vendor_bank = self.env['res.partner.bank'].create({
+            'partner_id': vendor.id,
+            'account_number': 'IT94W0333201600000001112418',
+        })
+        invoice = self._assert_import_invoice('IT01234567889_FPR03.xml', [{}], f"""
+            <xpath expr="//FatturaElettronicaBody/DatiPagamento/DettaglioPagamento/ModalitaPagamento" position="replace">
+                <ModalitaPagamento>MP12</ModalitaPagamento>
+            </xpath>
+            <xpath expr="//FatturaElettronicaBody/DatiPagamento/DettaglioPagamento" position="inside">
+                <IBAN>{self.test_bank.account_number}</IBAN>
+            </xpath>
+        """)
+        self.assertEqual(invoice.partner_id, vendor)
+        self.assertEqual(vendor.bank_ids, vendor_bank)
+        self.assertEqual(invoice.partner_bank_id, vendor_bank)
+
+    def test_receive_bill_bank_account_own_iban(self):
+        """ If the IBAN in the XML is one of our own company accounts, it must not be duplicated on the vendor. """
+        invoice = self._assert_import_invoice('IT01234567889_FPR03.xml', [{}], f"""
+            <xpath expr="//FatturaElettronicaBody/DatiPagamento/DettaglioPagamento" position="inside">
+                <IBAN>{self.test_bank.account_number}</IBAN>
+            </xpath>
+        """)
+        self.assertFalse(invoice.partner_bank_id)
+        self.assertFalse(invoice.partner_id.bank_ids)
+        self.assertEqual(self.env['res.partner.bank'].search([('account_number', '=', self.test_bank.account_number)]), self.test_bank)
 
     def test_import_due_date_on_issued_invoice(self):
         """ DataScadenzaPagamento and CodicePagamento populate
@@ -696,7 +746,7 @@ class TestItEdiImport(TestItEdi, TestAccountEdiProxyUser):
                     'quantity': 5.0,
                     'name': 'DESCRIZIONE DELLA FORNITURA',
                     'price_unit': 1.0,
-                    'discount': -10.0,
+                    'discount': -10.000000000000014,
                 },
             ],
         }], applied_xml)
@@ -739,7 +789,7 @@ class TestItEdiImport(TestItEdi, TestAccountEdiProxyUser):
         """Ensure that a user having only group_account_invoice can compute field l10n_it_edi_is_self_invoice"""
         user = new_test_user(self.env, login='jag', groups='account.group_account_invoice')
         move = self.env['account.move'].create({'move_type': 'in_invoice'})
-        move.with_user(user).read(['l10n_it_edi_is_self_invoice'])  # should not raise
+        move.with_user(user).fetch(['l10n_it_edi_is_self_invoice'])  # should not raise
 
     def test_l10n_it_payment_method_correctly_imported(self):
         self._assert_import_invoice('IT01234567890_FPR01.xml', [{
@@ -1096,3 +1146,87 @@ class TestItEdiImport(TestItEdi, TestAccountEdiProxyUser):
                 self.vat_0_N1_purchase,
             ]
         )
+
+    def test_import_vendor_bill_no_vat_seller(self):
+        """Do not match an existing partner with vat='/' when the seller has no IdFiscaleIVA"""
+
+        self.env['res.partner'].create({
+            'name': 'Decoy Partner',
+            'vat': '/',
+            'company_id': self.company.id,
+        })
+        existing_partners = self.env['res.partner'].search([])
+
+        # Strip IdFiscaleIVA from the seller so _l10n_it_edi_get_partner_info returns vat='/'
+        applied_xml = """
+            <xpath expr="//CedentePrestatore/DatiAnagrafici/IdFiscaleIVA" position="replace"/>
+            <xpath expr="//CedentePrestatore/DatiAnagrafici/CodiceFiscale" position="replace">
+                <CodiceFiscale>MRTMTT91D08F205J</CodiceFiscale>
+            </xpath>
+        """
+        invoice = self._assert_import_invoice(
+            'IT01234567888_FPR01.xml',
+            [{'move_type': 'in_invoice'}],
+            applied_xml,
+        )
+
+        self.assertNotIn(
+            invoice.partner_id, existing_partners,
+            "A FatturaPA seller with no VAT number must not match any existing partner "
+            "(including partners with '/' as a placeholder VAT). A new partner should be created.",
+        )
+
+    def test_import_customer_invoice_destination_code_and_pec(self):
+        """ Customer's Destination Code (SDI) and PEC are automatically populated
+        when importing an issued customer invoice, but placeholders are ignored,
+        existing values are never overwritten, and reverse charge self-invoices
+        do not update the partner.
+        """
+        customer = self.italian_partner_a
+        customer.write({'l10n_it_pa_index': False, 'l10n_it_pec_email': False})
+
+        # 1. Fill empty SDI and PEC on customer invoice import
+        applied_xml = """
+            <xpath expr="//FatturaElettronicaHeader/DatiTrasmissione/CodiceDestinatario" position="replace">
+                <CodiceDestinatario>ABC1234</CodiceDestinatario>
+                <PECDestinatario>customer@pec.it</PECDestinatario>
+            </xpath>
+            <xpath expr="//CessionarioCommittente/DatiAnagrafici/CodiceFiscale" position="replace">
+                <CodiceFiscale>93026890017</CodiceFiscale>
+            </xpath>
+        """
+        self._assert_import_invoice('IT01234567890_FPR01.xml', [{'partner_id': customer.id}], applied_xml, move_type='out_invoice')
+        self.assertEqual(customer.l10n_it_pa_index, 'ABC1234')
+        self.assertEqual(customer.l10n_it_pec_email, 'customer@pec.it')
+
+        # 2. Existing values are never overwritten
+        applied_xml_new_vals = """
+            <xpath expr="//FatturaElettronicaHeader/DatiTrasmissione/CodiceDestinatario" position="replace">
+                <CodiceDestinatario>NEW7890</CodiceDestinatario>
+                <PECDestinatario>new@pec.it</PECDestinatario>
+            </xpath>
+            <xpath expr="//CessionarioCommittente/DatiAnagrafici/CodiceFiscale" position="replace">
+                <CodiceFiscale>93026890017</CodiceFiscale>
+            </xpath>
+        """
+        self._assert_import_invoice('IT01234567890_FPR01.xml', [{'partner_id': customer.id}], applied_xml_new_vals, move_type='out_invoice')
+        self.assertEqual(customer.l10n_it_pa_index, 'ABC1234')
+        self.assertEqual(customer.l10n_it_pec_email, 'customer@pec.it')
+
+    def test_generate_pdf_when_xml_does_not_provide_one(self):
+
+        report_cls = self.env.registry['ir.actions.report']
+        pre_render_qweb_pdf = report_cls._pre_render_qweb_pdf
+
+        def _pre_render_qweb_pdf(self, *args, **kwargs):
+            return pre_render_qweb_pdf(self.with_context(force_report_rendering=True), *args, **kwargs)
+
+        def _run_pdf_engine_without_processing(*args, **kwargs):
+            return PDF_RAW
+
+        with (
+            patch.object(report_cls, '_pre_render_qweb_pdf', _pre_render_qweb_pdf),
+            patch.object(report_cls, '_run_pdf_engine_without_processing', _run_pdf_engine_without_processing),
+        ):
+            invoice = self._assert_import_invoice('IT01234567890_FPR01.xml', [{'move_type': 'in_invoice'}])
+            self.assertEqual(invoice.message_main_attachment_id.mimetype, 'application/pdf')

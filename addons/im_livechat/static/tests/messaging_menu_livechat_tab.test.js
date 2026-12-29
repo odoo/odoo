@@ -3,6 +3,7 @@ import { waitForChannels } from "@bus/../tests/bus_test_helpers";
 import { defineLivechatModels } from "@im_livechat/../tests/livechat_test_helpers";
 
 import {
+    assertMessagingMenuFilter,
     click,
     contains,
     openMessagingMenu,
@@ -12,6 +13,7 @@ import {
 } from "@mail/../tests/mail_test_helpers";
 
 import { describe, expect, test } from "@odoo/hoot";
+import { waitFor } from "@odoo/hoot-dom";
 
 import { Command, mockService, serverState } from "@web/../tests/web_test_helpers";
 
@@ -28,12 +30,44 @@ test("live chat tab displays kanban action when empty", async () => {
     mockService("action", { doAction: (action) => expect.step(action) });
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.LIVECHAT);
-    await contains(".o-mail-MessagingMenuEmpty .fw-bold:text('No Livechat Session!')");
-    await contains(
-        ".o-mail-MessagingMenuEmpty :text('Engage with visitors to convert leads or offer services.')"
+    await waitFor(".o-mail-MessagingMenuEmpty .fw-bold:text('No Livechat Session!'):count(1)");
+    await waitFor(
+        ".o-mail-MessagingMenuEmpty :text('Engage with visitors to convert leads or offer services.'):count(1)"
     );
     await click(".o-mail-MessagingMenuEmpty button:text(Connect)");
     await expect.waitForSteps(["im_livechat.im_livechat_channel_action"]);
+});
+
+test("live chat tab does not invite to connect when already in a live chat channel", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write([serverState.userId], {
+        group_ids: pyEnv["res.groups"]
+            .search_read([["id", "=", serverState.groupLivechatId]])
+            .map(({ id }) => id),
+    });
+    pyEnv["im_livechat.channel"].create({ name: "Support", user_ids: [serverState.userId] });
+    await start();
+    await openMessagingMenu(MENU_ACTIVE_IDS.LIVECHAT);
+    await contains(".o-mail-MessagingMenuEmpty .fw-bold:text('No Livechat Session!')");
+    await contains(".o-mail-MessagingMenuEmpty button:text(Connect)", { count: 0 });
+});
+
+test("live chat tab opens the live chat channels in a dialog", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write([serverState.userId], {
+        group_ids: pyEnv["res.groups"]
+            .search_read([["id", "=", serverState.groupLivechatId]])
+            .map(({ id }) => id),
+    });
+    mockService("action", {
+        doAction: (action) =>
+            expect.step(`${action.xml_id} ${action.target} ${action.context.dialog_size}`),
+        loadAction: async (xmlId) => ({ xml_id: xmlId, target: "current" }),
+    });
+    await start();
+    await openMessagingMenu(MENU_ACTIVE_IDS.LIVECHAT);
+    await click("button[title='Join or leave live chat channels']:text('Channel')");
+    await expect.waitForSteps(["im_livechat.im_livechat_channel_action new extra-large"]);
 });
 
 test("live chat tab display live chat channels", async () => {
@@ -88,13 +122,13 @@ test("live chat tab has a need help filter", async () => {
     ]);
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.LIVECHAT);
-    await contains(".o-mail-NotificationItem", { count: 2 });
-    await contains(".o-mail-NotificationItem:has(:text('Visitor #1'))");
-    await contains(".o-mail-NotificationItem:has(:text('Visitor #2'))");
+    await waitFor(".o-mail-NotificationItem:count(2)");
+    await waitFor(".o-mail-NotificationItem:has(:text('Visitor #1')):count(1)");
+    await waitFor(".o-mail-NotificationItem:has(:text('Visitor #2')):count(1)");
     await click("button:text('Help needed')");
     await waitForChannels(["im_livechat.looking_for_help"]);
-    await contains(".o-mail-NotificationItem", { count: 1 });
-    await contains(".o-mail-NotificationItem:has(:text('Visitor #1'))");
+    await waitFor(".o-mail-NotificationItem:count(1)");
+    await waitFor(".o-mail-NotificationItem:has(:text('Visitor #1')):count(1)");
 });
 
 test("live chat tab has an unread filter", async () => {
@@ -141,16 +175,15 @@ test("live chat tab has an unread filter", async () => {
     });
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.LIVECHAT);
-    await contains(".o-mail-NotificationItem", { count: 2 });
-    await contains(".o-mail-NotificationItem:has(:text('Visitor #1'))");
-    await contains(".o-mail-NotificationItem:has(:text('Visitor #2'))");
-    await click("button:text('Unread')");
-    await contains("button.o-active:text('Unread')");
-    await contains(".o-mail-NotificationItem", { count: 1 });
-    await contains(".o-mail-NotificationItem:has(:text('Visitor #1'))");
-    await click("button:text('All')");
-    await contains("button.o-active:text('All')");
-    await contains(".o-mail-NotificationItem", { count: 2 });
-    await contains(".o-mail-NotificationItem:has(:text('Visitor #1'))");
-    await contains(".o-mail-NotificationItem:has(:text('Visitor #2'))");
+    await assertMessagingMenuFilter("Unread", ["Visitor #1"], ["Visitor #1", "Visitor #2"]);
+});
+
+test("light user's messaging menu only has the discuss tabs", async () => {
+    serverState.isRegularUser = false;
+    await start();
+    await openMessagingMenu();
+    await waitFor(".o-mail-MessagingMenu-tab:count(3)");
+    await waitFor(".o-mail-MessagingMenu-tab[data-id='chat']:count(1)");
+    await waitFor(".o-mail-MessagingMenu-tab[data-id='channel']:count(1)");
+    await waitFor(".o-mail-MessagingMenu-tab[data-id='meeting']:count(1)");
 });

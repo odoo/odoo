@@ -1,5 +1,8 @@
 import { Store } from "@mail/../tests/mock_server/store";
-import { storeHandlerRegistry } from "@mail/../tests/mock_server/store_handler";
+import {
+    registerStoreHandler,
+    storeHandlerRegistry,
+} from "@mail/../tests/mock_server/store_handler";
 import { markup } from "@odoo/owl";
 import {
     authenticate,
@@ -198,7 +201,10 @@ async function load_attachments(request) {
     return {
         count: attachmentIds.length,
         store_data: new Store()
-            .add(IrAttachment.browse(attachmentIds), "_store_attachment_fields")
+            .add(IrAttachment.browse(attachmentIds), (r) => {
+                r.from_method("_store_attachment_fields");
+                r.from_method("_store_thread_message_fields");
+            })
             .as_dict(),
     };
 }
@@ -350,23 +356,16 @@ registerRoute("/discuss/channel/sub_channel/fetch", discuss_channel_sub_channel_
 async function discuss_channel_sub_channel_fetch(request) {
     /** @type {import("mock_models").DiscussChannel} */
     const DiscussChannel = this.env["discuss.channel"];
-    /** @type {import("mock_models").MailMessage} */
-    const MailMessage = this.env["mail.message"];
     const { parent_channel_id, before, limit } = await parseRequestParams(request);
     const domain = [["parent_channel_id", "=", parent_channel_id]];
     if (before) {
         domain.push(["id", "<", before]);
     }
     const subChannels = DiscussChannel.search(domain, makeKwArgs({ limit, order: "id DESC" }));
-    const store = new Store().add(DiscussChannel.browse(subChannels), "_store_channel_fields");
-    const lastMessageIds = [];
-    for (const channel of subChannels) {
-        const lastMessageId = Math.max(channel.message_ids);
-        if (lastMessageId) {
-            lastMessageIds.push(lastMessageId);
-        }
-    }
-    store.add(MailMessage.browse(lastMessageIds), "_store_message_fields");
+    const channels = DiscussChannel.browse(subChannels);
+    const store = new Store()
+        .add(channels, "_store_channel_fields")
+        .add(channels._get_last_messages(), "_store_message_fields");
     return {
         store_data: store.as_dict(),
         sub_channel_ids: subChannels,
@@ -609,7 +608,9 @@ export async function mail_message_post(request) {
         allowedParams.push("parent_id", "special_mentions");
     }
     if (post_data.role_ids?.length) {
-        const userIds = this.env["res.users"].search([["role_ids", "in", post_data.role_ids]]);
+        // archived roles notify nobody
+        const roleIds = this.env["res.role"].search([["id", "in", post_data.role_ids]]);
+        const userIds = this.env["res.users"].search([["role_ids", "in", roleIds]]);
         const partnerIds = this.env["res.partner"].search([["user_ids", "in", userIds]]);
         post_data.partner_ids = [...new Set([...(post_data.partner_ids || []), ...partnerIds])];
     }
@@ -653,6 +654,10 @@ async function mail_message_reaction(request) {
 registerRoute("/mail/message/translate", translate);
 /** @type {RouteCallback} */
 async function translate(request) {}
+
+registerStoreHandler("/mail/message/translate/languages", function store_translate_languages() {}, {
+    audience: "everyone",
+});
 
 registerRoute("/mail/message/update_content", mail_message_update_content);
 /** @type {RouteCallback} */
@@ -804,13 +809,100 @@ async function read_subscription_data(request) {
         subtypeDomain.unshift("&", ["internal", "=", false]);
     }
     const subtypes = MailMessageSubtype.search(subtypeDomain);
+    const store = new Store()
+        .add(MailMessageSubtype.browse(subtypes), ["name", "parent_id"])
+        .add(MailFollowers.browse(follower_id), ["subtype_ids"]);
+    const Model = this.env[follower.res_model];
+    const record = Model.browse(follower.res_id);
+    const relationSubtype = MailMessageSubtype._filter([["parent_id", "!=", false]]).find(
+        (subtype) =>
+            MailMessageSubtype.browse(subtype.parent_id)[0].res_model === follower.res_model
+    );
+    let parentRecord;
+    if (relationSubtype?.relation_field) {
+        const parentModel = Model._fields[relationSubtype.relation_field].relation;
+        const parentId = record[0][relationSubtype.relation_field];
+        parentRecord = parentId && this.env[parentModel].browse(parentId);
+    }
+    store.add(parentRecord, "_store_model_name_fields", { as_thread: true });
+    store.add(record, "_store_model_name_fields", { as_thread: true });
     return {
-        store_data: new Store()
-            .add(MailMessageSubtype.browse(subtypes), ["name"])
-            .add(MailFollowers.browse(follower_id), ["subtype_ids"])
-            .as_dict(),
+        store_data: store.as_dict(),
         subtype_ids: subtypes, // Not sorted for simplicity.
+        parent_id: parentRecord?.length ? parentRecord[0].id : null,
+        parent_model: parentRecord?.length ? parentRecord._name : null,
     };
+}
+
+registerRoute("/mail/rtc/session/notify_call_members", session_call_notify);
+/** @type {RouteCallback} */
+async function session_call_notify(request) {
+    /** @type {import("mock_models").DiscussChannelRtcSession} */
+    const DiscussChannelRtcSession = this.env["discuss.channel.rtc.session"];
+    /** @type {import("mock_models").ResPartner} */
+    const ResPartner = this.env["res.partner"];
+
+    const { peer_notifications } = await parseRequestParams(request);
+    const [partner, guest] = ResPartner._get_current_persona();
+    const notificationsBySessionId = new Map();
+    for (const [senderSessionId, targetSessionIds, content] of peer_notifications) {
+        const [session] = DiscussChannelRtcSession.browse(senderSessionId);
+        if (
+            !session ||
+            (session.guest_id && session.guest_id !== guest?.id) ||
+            (session.partner_id && session.partner_id !== partner?.id)
+        ) {
+            continue;
+        }
+        if (!notificationsBySessionId.has(session.id)) {
+            notificationsBySessionId.set(session.id, []);
+        }
+        notificationsBySessionId.get(session.id).push([targetSessionIds, content]);
+    }
+    for (const [sessionId, notifications] of notificationsBySessionId) {
+        DiscussChannelRtcSession._notify_peers(sessionId, notifications);
+    }
+}
+
+registerRoute("/mail/thread/followers", mail_thread_followers);
+/** @type {RouteCallback} */
+async function mail_thread_followers(request) {
+    /** @type {import("mock_models").MailFollowers} */
+    const MailFollowers = this.env["mail.followers"];
+
+    const {
+        thread_id,
+        thread_model,
+        exclude_ids,
+        limit = 20,
+        search_term,
+    } = await parseRequestParams(request);
+    const threadDomain = [
+        ["res_id", "=", thread_id],
+        ["res_model", "=", thread_model],
+    ];
+    const domain = [...threadDomain, ["partner_id", "!=", this.env.user.partner_id]];
+    if (search_term) {
+        domain.push("|", ["name", "ilike", search_term], ["email", "ilike", search_term]);
+    }
+    if (exclude_ids?.length) {
+        domain.push(["id", "not in", exclude_ids]);
+    }
+    const followerIds = MailFollowers.search(
+        domain,
+        makeKwArgs({ limit, order: "name ASC, id ASC" })
+    );
+    const store = new Store().add(MailFollowers.browse(followerIds), "_store_follower_fields");
+    const result = { follower_ids: followerIds };
+    if (!exclude_ids?.length || followerIds.length < limit) {
+        store.add(
+            this.env[thread_model].browse(thread_id),
+            { followersCount: MailFollowers.search_count(threadDomain) },
+            { as_thread: true }
+        );
+    }
+    result.store_data = store.as_dict();
+    return result;
 }
 
 registerRoute("/mail/rtc/session/update_and_broadcast", session_update_and_broadcast);
@@ -823,17 +915,15 @@ async function session_update_and_broadcast(request) {
 
     const { session_id, values } = await parseRequestParams(request);
     const [session] = DiscussChannelRtcSession.search_read([["id", "=", session_id]]);
+    if (!session) {
+        return;
+    }
     const [currentChannelMember] = DiscussChannelMember.search_read([
         ["id", "=", session.channel_member_id[0]],
     ]);
-    if (session && currentChannelMember.partner_id[0] === serverState.partnerId) {
+    if (currentChannelMember.partner_id[0] === serverState.partnerId) {
         DiscussChannelRtcSession._update_and_broadcast(session.id, values);
     }
-}
-
-registerRoute("mail/thread/update_suggested_recipents", mail_thread_update_suggested_recipients);
-async function mail_thread_update_suggested_recipients(request) {
-    return [];
 }
 
 registerRoute("/mail/store", mail_store);
@@ -842,6 +932,10 @@ export async function mail_store(request) {
     const args = await parseRequestParams(request);
     return processRequest.call(this, args.fetch_params).as_dict();
 }
+
+export const searchHelpers = {
+    _store_search_channels_extra_fields() {},
+};
 
 registerRoute("/discuss/search", search);
 /** @type {RouteCallback} */
@@ -894,6 +988,7 @@ async function search(request) {
         ["is_self", "=", true],
     ]);
     store.add(DiscussChannelMember.browse(channelMemberIds), (res) => res.attr("is_favorite"));
+    searchHelpers._store_search_channels_extra_fields(store, DiscussChannel.browse(channelIds));
     ResPartner._search_for_channel_invite(store, term, undefined, limit);
     return store.as_dict();
 }
@@ -932,6 +1027,26 @@ async function mail_thread_subscribe(request) {
             fields_params: { request_list: ["followers", "suggestedRecipients"] },
         })
         .as_dict();
+}
+
+registerRoute("/mail/set_status_message", mail_set_status_message);
+/** @type {RouteCallback} */
+async function mail_set_status_message(request) {
+    /** @type {import("mock_models").BusBus} */
+    const BusBus = this.env["bus.bus"];
+    /** @type {import("mock_models").ResUsers} */
+    const ResUsers = this.env["res.users"];
+    const { text } = await parseRequestParams(request);
+    if (typeof text !== "string") {
+        throw new Error("Unexpected status message");
+    }
+    ResUsers.write([this.env.uid], { status_message: text.trim().slice(0, 100) || false });
+    const users = ResUsers.browse(this.env.uid);
+    BusBus._sendone(
+        [users[0], "presence"],
+        "mail.record/insert",
+        new Store().add(users, ["status_message"]).as_dict()
+    );
 }
 
 function processRequest(fetchParams) {
@@ -984,17 +1099,11 @@ function processRequest(fetchParams) {
             .map((member) => member.id);
         store.add(DiscussChannelMember.browse(selfMemberIds), ["is_favorite"]);
         if (store.add_channels_last_message) {
-            const lastMessageIds = channelIds
-                .map(
-                    (channelId) =>
-                        MailMessage._filter([
-                            ["model", "=", "discuss.channel"],
-                            ["res_id", "=", channelId],
-                        ]).sort((a, b) => b.id - a.id)[0]
-                )
-                .filter(Boolean)
-                .map((message) => message.id);
-            store.add(MailMessage.browse(lastMessageIds), "_store_message_fields");
+            store.add(
+                DiscussChannel.browse(channelIds)._get_last_messages(),
+                "_store_message_fields"
+            );
+            store.add(DiscussChannel.browse(channelIds), { last_message_fetched: true });
         }
         if (store.add_channels_last_needaction) {
             const lastNeedactionMessageIds = channelIds
@@ -1014,15 +1123,10 @@ function processRequest(fetchParams) {
     return store;
 }
 
-export function _resolve_messages(
-    store,
-    fetch_params,
-    { add_to_store = true, filter = () => true } = {}
-) {
+export function _resolve_messages(store, fetch_params, { add_to_store = true } = {}) {
     /** @type {import("mock_models").MailMessage} */
     const MailMessage = this.env["mail.message"];
     const res = MailMessage._message_fetch(makeKwArgs(fetch_params));
-    res.messages = res.messages.filter(filter.bind(this));
     const messageIds = res.messages.map((message) => message.id);
     if (add_to_store) {
         for (const messageId of messageIds) {

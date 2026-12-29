@@ -1,10 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import Command
-from odoo.tests.common import HttpCase, new_test_user
+from odoo.tests.common import TransactionCase, new_test_user
 
 
-class TestDiscussMentionSuggestions(HttpCase):
+class TestDiscussMentionSuggestions(TransactionCase):
     def test_mention_suggestions_group_restricted_channel(self):
         user_admin = self.env.ref("base.user_admin")
         user_group = self.env.ref("base.group_user")
@@ -23,7 +23,7 @@ class TestDiscussMentionSuggestions(HttpCase):
             ],
         })
         # a channel that does suggest Sales User, as the R&D check is a negative assert
-        self.env["discuss.channel"].with_user(user_admin).create({
+        sales_channel = self.env["discuss.channel"].with_user(user_admin).create({
             "name": "Sales Channel",
             "channel_type": "channel",
             "channel_member_ids": [
@@ -31,8 +31,18 @@ class TestDiscussMentionSuggestions(HttpCase):
                 Command.create({"partner_id": user_admin.partner_id.id}),
             ],
         })
-        self.start_tour(
-            f"/odoo/discuss?active_id=discuss.channel_{rd_channel.id}",
-            "discuss_mention_suggestions_group_restricted_channel.js",
-            login="admin",
-        )
+
+        def suggested_names(channel, search):
+            store = self.env["res.partner"].with_user(user_admin).get_mention_suggestions_from_channel(
+                channel.id, search,
+            )._build_result()
+            return [partner["name"] for partner in store.get("res.partner", [])]
+
+        # channel member not in R&D group
+        self.assertIn("Consultant User", suggested_names(rd_channel, "Consultant User"))
+        # non-channel member in R&D group
+        self.assertIn("Dev User", suggested_names(rd_channel, "Dev User"))
+        # neither a member nor in R&D group
+        self.assertNotIn("Sales User", suggested_names(rd_channel, "Sales User"))
+        # no group restricts the channel
+        self.assertIn("Sales User", suggested_names(sales_channel, "Sales User"))

@@ -8,24 +8,18 @@ import {
     isProtected,
     isProtecting,
 } from "@html_editor/utils/dom_info";
-import { Plugin } from "../plugin";
+import { Plugin, shared } from "../plugin";
 import { fillEmpty } from "@html_editor/utils/dom";
 import {
     BASE_CONTAINER_CLASS,
     baseContainerGlobalSelector,
     createBaseContainer,
+    SUPPORTED_BASE_CONTAINER_NAMES,
 } from "../utils/base_container";
 import { withSequence } from "@html_editor/utils/resource";
 import { selectElements } from "@html_editor/utils/dom_traversal";
 import { childNodeIndex } from "@html_editor/utils/position";
-import { callbacksForCursorUpdate } from "@html_editor/utils/selection";
-
-/**
- * @typedef { Object } BaseContainerShared
- * @property { BaseContainerPlugin['createBaseContainer'] } createBaseContainer
- * @property { BaseContainerPlugin['getDefaultNodeName'] } getDefaultNodeName
- * @property { BaseContainerPlugin['isCandidateForBaseContainer'] } isCandidateForBaseContainer
- */
+import { callbacksForCursorUpdate, getSelection } from "@html_editor/utils/selection";
 
 /**
  * @typedef {((node: Node) => boolean | undefined)[]} is_valid_for_base_container_predicates
@@ -33,11 +27,15 @@ import { callbacksForCursorUpdate } from "@html_editor/utils/selection";
 
 export class BaseContainerPlugin extends Plugin {
     static id = "baseContainer";
-    static shared = ["createBaseContainer", "getDefaultNodeName", "isCandidateForBaseContainer"];
+    static shared = shared([
+        "createBaseContainer",
+        "getDefaultNodeName",
+        "isCandidateForBaseContainer",
+    ]);
     static defaultConfig = {
         baseContainers: ["P", "DIV"],
     };
-    static dependencies = ["selection"];
+    static dependencies = ["selection", "properties"];
     /** @type {import("plugins").EditorResources} */
     resources = {
         clean_for_save_processors: this.cleanForSave.bind(this),
@@ -51,20 +49,19 @@ export class BaseContainerPlugin extends Plugin {
             }
             this.cleanEmptyStructuralContainers();
         },
-        is_node_splittable_predicates: (node) => {
-            if (
+        properties: {
+            predicate: (node) =>
                 node.nodeName === "DIV" &&
-                !this.isCandidateForBaseContainerAllowUnsplittable(node)
-            ) {
-                return false;
-            }
+                (!this.config.baseContainers.includes(node.tagName) ||
+                    !this.isCandidateForBaseContainerAllowUnsplittable(node)),
+            splittable: false,
         },
         is_valid_for_base_container_predicates: [
             (node) => {
                 if (
                     !node ||
                     node.nodeType !== Node.ELEMENT_NODE ||
-                    !this.config.baseContainers.includes(node.tagName) ||
+                    !SUPPORTED_BASE_CONTAINER_NAMES.includes(node.tagName) ||
                     isProtected(node) ||
                     isProtecting(node) ||
                     isMediaElement(node)
@@ -75,7 +72,7 @@ export class BaseContainerPlugin extends Plugin {
             (element, options) => {
                 if (
                     !options?.allowUnsplittable &&
-                    !(this.checkPredicates("is_node_splittable_predicates", element) ?? true)
+                    !this.dependencies.properties.get(element, "splittable", true)
                 ) {
                     return false;
                 }
@@ -91,6 +88,7 @@ export class BaseContainerPlugin extends Plugin {
             },
         ],
         system_classes: [BASE_CONTAINER_CLASS],
+        paste_odoo_editor_html_processors: this.convertBaseContainers.bind(this),
     };
 
     createBaseContainer({ nodeName = this.getDefaultNodeName(), children } = {}) {
@@ -111,7 +109,7 @@ export class BaseContainerPlugin extends Plugin {
     }
 
     cleanEmptyStructuralContainers() {
-        const node = this.document.getSelection().anchorNode;
+        const node = getSelection(this.editable).anchorNode;
 
         if (!isElement(node) || !isEmpty(node)) {
             return;
@@ -120,12 +118,9 @@ export class BaseContainerPlugin extends Plugin {
         const closestEditable = (n) =>
             isContentEditable(n.parentElement) ? closestEditable(n.parentElement) : n;
 
-        const isUnsplittable = !(
-            this.checkPredicates("is_node_splittable_predicates", node) ?? true
-        );
         const isCandidateForBase = this.isCandidateForBaseContainerAllowUnsplittable(node);
 
-        if (isUnsplittable || !isCandidateForBase) {
+        if (!this.dependencies.properties.get(node, "splittable", true) || !isCandidateForBase) {
             return;
         }
 
@@ -133,7 +128,7 @@ export class BaseContainerPlugin extends Plugin {
         if (
             anchorNode === closestEditable(node) ||
             !this.config.baseContainers.includes(anchorNode.nodeName) ||
-            !(this.checkPredicates("is_node_removable_predicates", anchorNode) ?? true)
+            this.dependencies.properties.get(anchorNode, "removable", true) !== true
         ) {
             return;
         }
@@ -167,19 +162,21 @@ export class BaseContainerPlugin extends Plugin {
      * Evaluate if an element would be eligible to become a baseContainer
      * without considering unsplittable.
      *
-     * This function is only meant to be used during `is_node_splittable_predicates` to
-     * avoid an infinite loop:
+     * This function is only meant to be used while evaluating the `splittable`
+     * property, to avoid an infinite loop:
      * Considering a `DIV`,
-     * - During `is_node_splittable_predicates`, one predicate should return false
-     *   if the `DIV` is NOT a baseContainer candidate (Odoo specification),
-     *   therefore `is_valid_for_base_container_predicates` should be evaluated.
+     * - For the `splittable` property, one declaration should mark the
+     *   `DIV` as unsplittable if it is NOT a baseContainer candidate (Odoo
+     *   specification), therefore `is_valid_for_base_container_predicates`
+     *   should be evaluated.
      * - During `is_valid_for_base_container_predicates`, one predicate should
      *   return false if the `DIV` is unsplittable, because a node has to be
      *   splittable to use the featureSet associated with paragraphs.
-     * Each resource has to call the other. To avoid the issue, during
-     * `is_node_splittable_predicates`, the baseContainer predicate will execute
-     * all predicates for `is_valid_for_base_container_predicates` except the one
-     * using `is_node_splittable_predicates`, since it is already being evaluated.
+     * Each one has to evaluate the other. To avoid the issue, while evaluating
+     * the `splittable` property, the baseContainer declaration executes
+     * all predicates for `is_valid_for_base_container_predicates` except the
+     * one using the `splittable` property, since it is already being
+     * evaluated.
      *
      * In simpler terms:
      * A `DIV` is unsplittable by default;
@@ -248,5 +245,29 @@ export class BaseContainerPlugin extends Plugin {
             }
         }
         return element;
+    }
+
+    convertBaseContainers(fragment) {
+        if (this.config.baseContainers && !this.config.baseContainers.includes("DIV")) {
+            for (const div of fragment.querySelectorAll("div")) {
+                if (this.isCandidateForBaseContainerAllowUnsplittable(div)) {
+                    const paragraph = this.document.createElement("p");
+                    paragraph.append(...div.childNodes);
+                    div.replaceWith(paragraph);
+                    // Duplicated from DomPlugin because it depends on BaseContainerPlugin.
+                    const ignoredClasses = new Set(this.getResource("system_classes"));
+                    const ignoredAttrs = new Set(this.getResource("system_attributes"));
+                    for (const attr of div.attributes) {
+                        if (attr.name === "class") {
+                            const classes = new Set(div.classList).difference(ignoredClasses);
+                            paragraph.classList.add(...classes);
+                        } else if (!ignoredAttrs.has(attr.name)) {
+                            paragraph.setAttribute(attr.name, attr.value);
+                        }
+                    }
+                }
+            }
+        }
+        return fragment;
     }
 }

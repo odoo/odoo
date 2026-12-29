@@ -6,18 +6,13 @@ import {
     getColor,
     randomColor,
 } from "./chart_option_utils";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
-
-/**
- * @typedef { Object } ChartOptionShared
- * @property { ChartOptionPlugin['isPieChart'] } isPieChart
- */
 
 export class ChartOptionPlugin extends Plugin {
     static id = "chartOptionPlugin";
     static dependencies = ["history"];
-    static shared = ["isPieChart"];
+    static shared = shared(["isPieChart"]);
 
     /** @type {import("plugins").WebsiteResources} */
     resources = {
@@ -57,7 +52,7 @@ export class BaseChartAction extends BuilderAction {
     getMaxValue(editingElement) {
         const datasets = this.getData(editingElement).datasets;
         let dataValues;
-        if (!editingElement.dataset.stacked) {
+        if (editingElement.dataset.stacked !== "true") {
             dataValues = datasets.flatMap((set) => set.data.map((data) => parseInt(data) || 0));
         } else {
             dataValues = datasets.reduce((acc, set) => {
@@ -257,24 +252,22 @@ export class UpdateLabelNameAction extends BaseChartAction {
 export class setMinMaxAction extends BaseChartAction {
     static id = "setMinMax";
     getValue({ editingElement, params: { mainParam: type } }) {
-        if (type === "min") {
-            return parseInt(editingElement.dataset.ticksMin) || "";
-        }
-        if (type === "max") {
-            return parseInt(editingElement.dataset.ticksMax) || "";
-        }
+        const value = parseFloat(
+            type === "min" ? editingElement.dataset.ticksMin : editingElement.dataset.ticksMax
+        );
+        return isNaN(value) ? "" : value;
     }
     apply({ editingElement, value, params: { mainParam: type } }) {
         let minValue, maxValue;
         let noMin = false;
         let noMax = false;
         if (type === "min") {
-            minValue = parseInt(value);
-            maxValue = parseInt(editingElement.dataset.ticksMax);
+            minValue = parseFloat(value);
+            maxValue = parseFloat(editingElement.dataset.ticksMax);
         }
         if (type === "max") {
-            maxValue = parseInt(value);
-            minValue = parseInt(editingElement.dataset.ticksMin);
+            maxValue = parseFloat(value);
+            minValue = parseFloat(editingElement.dataset.ticksMin);
         }
         if (isNaN(minValue)) {
             noMin = true;

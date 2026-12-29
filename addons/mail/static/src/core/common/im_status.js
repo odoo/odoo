@@ -1,12 +1,41 @@
 import { Component, t } from "@odoo/owl";
 import { Typing } from "@mail/discuss/typing/common/typing";
 import { attClassObjectToString } from "@mail/utils/common/format";
-import { propComputed } from "@mail/utils/common/hooks";
+import { propComputed, usePropsPlus } from "@mail/utils/common/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 
+/** @typedef {import("registries").ImStatusData} ImStatusData */
+
 export const imStatusDataRegistry = registry.category("mail.im_status_data");
+
+/**
+ * @param {Object} param0
+ * @param {import("models").ChannelMember} [param0.member]
+ * @param {import("models").MailGuest|import("models").ResPartner} param0.persona
+ * @param {import("models").ResUsers} [param0.user]
+ * @returns {ImStatusData}
+ */
+export function getImStatusData({ member, persona, user }) {
+    const data = imStatusDataRegistry.getAll().find((r) => r.condition({ member, persona, user }));
+    return /** @type {ImStatusData} */ (
+        Object.fromEntries(
+            ["icon", "iconClass", "title"].map((key) => {
+                const value =
+                    typeof data[key] === "function"
+                        ? data[key]({ member, persona, user })
+                        : data[key];
+                return [
+                    key,
+                    typeof value === "string" || value instanceof String
+                        ? value
+                        : value[persona.imStatusUI] ?? value.default,
+                ];
+            })
+        )
+    );
+}
 
 imStatusDataRegistry.add(
     "mail",
@@ -22,7 +51,7 @@ imStatusDataRegistry.add(
         iconClass: {
             online: "oi-filled",
             away: "",
-            busy: "",
+            busy: "oi-filled",
             offline: "",
             default: "",
         },
@@ -42,7 +71,7 @@ imStatusDataRegistry.add(
     {
         condition: ({ persona }) => persona?.isBot,
         icon: "favorite",
-        iconClass: "oi-filled o-pt-0_5",
+        iconClass: "oi-filled o-imStatus-bot",
         title: _t("User is a bot"),
     },
     { sequence: 90 }
@@ -55,64 +84,61 @@ export class ImStatus extends Component {
     setup() {
         super.setup();
         this.store = useService("mail.store");
-        this.className = propComputed("className", t.string().optional(""));
-        this.member = propComputed(
-            "member",
-            t.instanceOf(this.store["discuss.channel.member"]).optional()
-        );
-        this.personaProp = propComputed(
-            "persona",
-            t
-                .or([
-                    t.instanceOf(this.store["res.partner"]),
-                    t.instanceOf(this.store["mail.guest"]),
-                ])
-                .optional()
-        );
-        this.size = propComputed("size", t.string().optional("lg"));
-        this.style = propComputed("style", t.string().optional(""));
-        this.typing = propComputed("typing", t.boolean().optional(true));
-        this.userProp = propComputed("user", t.instanceOf(this.store["res.users"]).optional());
+        this.props = usePropsPlus({
+            className: propComputed(t.string().optional("")),
+            member: propComputed(t.instanceOf(this.store["discuss.channel.member"]).optional()),
+            persona: propComputed(
+                t
+                    .or([
+                        t.instanceOf(this.store["res.partner"]),
+                        t.instanceOf(this.store["mail.guest"]),
+                    ])
+                    .optional()
+            ),
+            size: propComputed(t.string().optional("lg")),
+            style: propComputed(t.string().optional("")),
+            typing: propComputed(t.boolean().optional(true)),
+            user: propComputed(t.instanceOf(this.store["res.users"]).optional()),
+        });
         this.attClassObjectToString = attClassObjectToString;
     }
 
     get persona() {
-        return this.userProp()?.partner_id || this.personaProp() || this.member()?.persona;
+        return (
+            this.props.user()?.partner_id || this.props.persona() || this.props.member()?.persona
+        );
     }
 
     get showTypingIndicator() {
-        return this.typing() && this.member()?.isTypingUi;
+        return this.props.typing() && this.props.member()?.isTypingUi;
     }
 
     get class() {
         return attClassObjectToString({
-            [`o-mail-ImStatus d-flex ${this.colorClass} ${this.className()}`]: true,
+            [`o-mail-ImStatus d-flex ${this.colorClass} ${this.props.className()}`]: true,
             [`rounded-circle bg-transparent ${this.iconClass}`]: !this.showTypingIndicator,
             "rounded-pill": this.showTypingIndicator,
         });
     }
 
     get activeImStatusData() {
-        return imStatusDataRegistry
-            .getAll()
-            .find((r) =>
-                r.condition({ member: this.member(), persona: this.persona, user: this.user })
-            );
+        return getImStatusData({
+            member: this.props.member(),
+            persona: this.persona,
+            user: this.user,
+        });
     }
 
     get icon() {
-        const data = this.activeImStatusData;
-        return data.icon[this.persona.imStatusUI] || data.icon.default || data.icon;
+        return this.activeImStatusData.icon;
     }
 
     get iconClass() {
-        const data = this.activeImStatusData;
-        return data.iconClass[this.persona.imStatusUI] || data.iconClass.default || data.iconClass;
+        return this.activeImStatusData.iconClass;
     }
 
     get title() {
-        const data = this.activeImStatusData;
-        return data.title[this.persona.imStatusUI] || data.title.default || data.title;
+        return this.activeImStatusData.title;
     }
 
     get colorClass() {
@@ -125,13 +151,13 @@ export class ImStatus extends Component {
             case "busy":
                 return "text-danger";
             case "offline":
-                return "text-700 opacity-75";
+                return "o-imStatus-offline text-700 opacity-75";
             default:
                 return "opacity-75";
         }
     }
 
     get user() {
-        return this.userProp() || this.persona?.main_user_id;
+        return this.props.user() || this.persona?.main_user_id;
     }
 }

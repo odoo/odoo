@@ -1,7 +1,7 @@
 from odoo.tests import tagged, common
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestFillTemporal(common.TransactionCase):
     """Test for fill temporal.
 
@@ -10,9 +10,10 @@ class TestFillTemporal(common.TransactionCase):
     """
     maxDiff = None
 
-    def setUp(self):
-        super().setUp()
-        self.Model = self.env['test_read_group.fill_temporal']
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Model = cls.env['test_read_group.fill_temporal']
 
     def test_date_range_and_flag(self):
         """Simple date range test, the flag is also tested.

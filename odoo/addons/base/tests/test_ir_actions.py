@@ -37,7 +37,6 @@ class TestServerActionsBase(TransactionCaseWithUserDemo):
             'name': 'TestingCountry',
             'code': 'TY',
             'address_format': 'SuperFormat',
-            'name_position': 'before',
         })
         self.test_partner = self.env['res.partner'].create({
             'city': 'OrigCity',
@@ -64,7 +63,7 @@ class TestServerActionsBase(TransactionCaseWithUserDemo):
         self.res_country_model = Model.search([('model', '=', 'res.country')])
         self.res_country_name_field = Fields.search([('model', '=', 'res.country'), ('name', '=', 'name')])
         self.res_country_code_field = Fields.search([('model', '=', 'res.country'), ('name', '=', 'code')])
-        self.res_country_name_position_field = Fields.search([('model', '=', 'res.country'), ('name', '=', 'name_position')])
+        self.res_country_zip_applicability_field = Fields.search([('model', '=', 'res.country'), ('name', '=', 'zip_applicability')])
         self.res_partner_category_model = Model.search([('model', '=', 'res.partner.category')])
         self.res_partner_category_name_field = Fields.search([('model', '=', 'res.partner.category'), ('name', '=', 'name')])
 
@@ -96,7 +95,7 @@ except Exception:
         })
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestServerActions(TestServerActionsBase):
     def test_00_server_action(self):
         with self.assertLogs('odoo.addons.base.models.ir_actions.server_action_safe_eval',
@@ -206,7 +205,7 @@ ZeroDivisionError: division by zero""" % self.test_server_action.id
         self.action.write({
             'state': 'object_copy',
             'crud_model_id': self.res_partner_model.id,
-            'resource_ref': self.test_partner,
+            'resource_ref': f'{self.test_partner._name},{self.test_partner.id}',
         })
         partner = self.env['res.partner'].search([('name', 'ilike', self.test_partner.name)])
         self.assertEqual(len(partner), 1)
@@ -219,7 +218,7 @@ ZeroDivisionError: division by zero""" % self.test_server_action.id
         self.action.write({
             'state': 'object_copy',
             'crud_model_id': self.res_partner_model.id,
-            'resource_ref': self.test_partner,
+            'resource_ref': f'{self.test_partner._name},{self.test_partner.id}',
             'link_field_id': self.res_partner_parent_field.id,
         })
         run_res = self.action.with_context(self.context).run()
@@ -232,7 +231,7 @@ ZeroDivisionError: division by zero""" % self.test_server_action.id
         self.action.write({
             'state': 'object_copy',
             'crud_model_id': self.res_partner_model.id,
-            'resource_ref': self.test_partner,
+            'resource_ref': f'{self.test_partner._name},{self.test_partner.id}',
             'link_field_id': self.res_partner_children_field.id,
         })
         run_res = self.action.with_context(self.context).run()
@@ -300,14 +299,14 @@ ZeroDivisionError: division by zero""" % self.test_server_action.id
     def test_35_crud_write_selection(self):
         # Don't want to use res.partner because no 'normal selection field' exists there
         # we'll use a speficic action for this test instead of the one from the test setup
-        # Do: update country name_position field
-        selection_value = self.res_country_name_position_field.selection_ids.filtered(lambda s: s.value == 'after')
+        # Do: update country zip_applicability field
+        selection_value = self.res_country_zip_applicability_field.selection_ids.filtered(lambda s: s.value == 'not_applicable')
         action = self.env['ir.actions.server'].create({
             'name': 'TestAction',
             'model_id': self.res_country_model.id,
             'model_name': 'res.country',
             'state': 'object_write',
-            'update_path': 'name_position',
+            'update_path': 'zip_applicability',
             'selection_value': selection_value.id,
         })
         action._set_selection_value()  # manual onchange
@@ -319,7 +318,7 @@ ZeroDivisionError: division by zero""" % self.test_server_action.id
         run_res = action.with_context(context).run()
         self.assertFalse(run_res, 'ir_actions_server: update record action correctly finished should return False')
         # Test: country updated
-        self.assertEqual(self.test_country.name_position, 'after')
+        self.assertEqual(self.test_country.zip_applicability, 'not_applicable')
 
     def test_36_crud_write_m2m_ops(self):
         """ Test that m2m operations work as expected """
@@ -330,7 +329,7 @@ ZeroDivisionError: division by zero""" % self.test_server_action.id
             'state': 'object_write',
             'update_path': 'category_id',
             'update_m2m_operation': 'set',
-            'resource_ref': categ_1,
+            'resource_ref': f'{categ_1._name},{categ_1.id}',
         })
         run_res = self.action.with_context(self.context).run()
         self.assertFalse(run_res, 'ir_actions_server: update record action correctly finished should return False')
@@ -342,7 +341,7 @@ ZeroDivisionError: division by zero""" % self.test_server_action.id
             'state': 'object_write',
             'update_path': 'category_id',
             'update_m2m_operation': 'add',
-            'resource_ref': categ_2,
+            'resource_ref': f'{categ_2._name},{categ_2.id}',
         })
         run_res = self.action.with_context(self.context).run()
         self.assertFalse(run_res, 'ir_actions_server: update record action correctly finished should return False')
@@ -355,7 +354,7 @@ ZeroDivisionError: division by zero""" % self.test_server_action.id
             'state': 'object_write',
             'update_path': 'category_id',
             'update_m2m_operation': 'remove',
-            'resource_ref': categ_1,
+            'resource_ref': f'{categ_1._name},{categ_1.id}',
         })
         run_res = self.action.with_context(self.context).run()
         self.assertFalse(run_res, 'ir_actions_server: update record action correctly finished should return False')
@@ -408,6 +407,21 @@ ZeroDivisionError: division by zero""" % self.test_server_action.id
                 'value': 'DoesNotMatter',
             })
             self.action.flush_recordset(['update_path', 'update_field_id'])
+
+    def test_38_field_path_traversal_property(self):
+        """ Test that a property reached through a relation is updated on the related record """
+        definition = self.env['properties.base.definition']._get_definition_for_property_field('res.partner', 'properties')
+        definition.properties_definition = [{'name': 'tier', 'type': 'char', 'string': 'Tier'}]
+        company = self.env['res.partner'].create({'name': 'TestingCompany', 'is_company': True})
+        self.test_partner.parent_id = company
+        self.action.write({
+            'state': 'object_write',
+            'update_path': 'parent_id.properties.tier',
+            'value': 'Gold',
+        })
+        self.action.with_context(self.context).run()
+        self.assertEqual(company.properties['tier'], 'Gold', 'the property of the related record should be updated')
+        self.assertFalse(self.test_partner.properties['tier'], 'the property of the starting record should be untouched')
 
     def test_39_boolean_update(self):
         """ Test that boolean fields can be updated """
@@ -669,3 +683,18 @@ ZeroDivisionError: division by zero""" % self.test_server_action.id
             'value': '20.99',
         })
         self.assertEqual(self.action._eval_value()[self.action.id], 20.99)
+
+
+class TestActWindowActions(TransactionCase):
+
+    def test_action_can_expand(self):
+        # A non-transient model
+        action = self.env['ir.actions.act_window'].create({
+            'name': 'Test Action',
+            'res_model': 'res.partner',
+        })
+        self.assertTrue(action.can_expand)
+
+        # A transient model
+        action.res_model = 'base.language.install'
+        self.assertFalse(action.can_expand)

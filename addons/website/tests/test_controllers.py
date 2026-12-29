@@ -3,6 +3,7 @@
 import json
 from urllib.parse import parse_qs
 
+import lxml.html
 from urllib3.util import parse_url
 from werkzeug.test import EnvironBuilder
 from werkzeug.urls import url_encode
@@ -50,12 +51,43 @@ class TestControllers(tests.HttpCase):
         res = self.url_open(url=suggested_links_url, json={'params': {'needle': '/', 'limit': 10}})
         resp = json.loads(res.content)
         assert 'result' in resp
-        suggested_links = resp['result']
-        last_modified_history = next(o for o in suggested_links['others'] if o["title"] == "Last modified pages")
-        last_modified_values = map(lambda o: o['value'], last_modified_history['values'])
+        urls = [o['value'] for o in resp['result']['links']]
+        self.assertEqual(set(urls[:5]), set(last_5_url_edited))
+        self.assertEqual(len(urls), len(set(urls)), "Each URL is suggested once")
 
-        matching_pages = set(map(lambda o: o['value'], suggested_links['matching_pages']))
-        self.assertEqual(set(last_modified_values), set(last_5_url_edited) - matching_pages)
+    def test_suggested_links_order_when_typing(self):
+        self.authenticate('admin', 'admin')
+        for url in ('/contactus-team', '/contactus-form'):
+            self.env['website.page'].create({
+                'name': 'Contact %s' % url,
+                'type': 'qweb',
+                'arch': '<div>content</div>',
+                'key': 'test.%s' % url[1:],
+                'url': url,
+                'is_published': True,
+            })
+
+        def get_suggested_urls(recent_url=None):
+            res = self.make_jsonrpc_request('/website/get_suggested_links', {
+                'needle': '/contactus', 'limit': 15, 'recent_url': recent_url,
+            })
+            return [link['value'] for link in res['links']]
+
+        urls = get_suggested_urls()
+        self.assertEqual(urls[0], '/contactus')
+        self.assertEqual(urls, sorted(urls, key=lambda url: (len(url), url)))
+
+        # The recently used URL that matches comes before the shortest one.
+        urls = get_suggested_urls(recent_url='/contactus-team')
+        self.assertEqual(urls[:2], ['/contactus-team', '/contactus'])
+
+    def test_suggested_links_translated(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        self.env.ref('base.default_website').language_ids |= self.env.ref('base.lang_fr')
+        self.authenticate('admin', 'admin')
+        self.opener.cookies.set('frontend_lang', 'fr_FR')
+        res = self.make_jsonrpc_request('/website/get_suggested_links', {'needle': '/fr/contact'})
+        self.assertIn('/fr/contactus', [link['value'] for link in res['links']])
 
     def test_02_client_action_iframe_url(self):
         urls = [
@@ -194,9 +226,9 @@ class TestControllers(tests.HttpCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.text, "{'message': 'Succeeded'}")
 
-    def test_07_get_alt_images(self):
+    def test_07_get_media_elements(self):
         test_view = self.env["ir.ui.view"].create({
-            "name": "Image Template Test View",
+            "name": "Media Template Test View",
             "type": "qweb",
             "arch_db": """
                 <template>
@@ -208,6 +240,10 @@ class TestControllers(tests.HttpCase):
                         <img src="/static/image2.jpg" alt="Static 2" role="presentation" />
                         <img src="/static/image3.png" />
                         <img src="/static/image4.png" role="presentation" />
+                        <div class="media_iframe_video" data-embed-url="//www.youtube.com/embed/abc">
+                            <div class="media_iframe_video_size"></div>
+                        </div>
+                        <div class="media_iframe_video" data-oe-expression="//player.vimeo.com/video/123" data-video-description="Vimeo"></div>
                     </div>
                 </template>
             """,
@@ -215,16 +251,27 @@ class TestControllers(tests.HttpCase):
         models = [{"model": "ir.ui.view", "id": test_view.id, "field": "arch"}]
 
         with MockRequest(self.env, website=self.env.ref('base.default_website')):
-            result = Website().get_alt_images(models)
+            result = Website().get_media_elements(models)
             parsed_result = json.loads(result)
 
-            expected_srcs = ["/static/image1.jpg", "/static/image3.png", "/static/image4.png"]
-            actual_srcs = [img["src"] for img in parsed_result]
+            expected_media = [
+                ("img", "/static/image1.jpg"),
+                ("img", "/static/image3.png"),
+                ("img", "/static/image4.png"),
+                ("video", "//www.youtube.com/embed/abc"),
+                ("video", "//player.vimeo.com/video/123"),
+            ]
+            actual_media = [(media["type"], media["src"]) for media in parsed_result]
 
             self.assertEqual(
-                expected_srcs,
-                actual_srcs,
-                "XPath should filter out dynamic images, include only static",
+                expected_media,
+                actual_media,
+                "XPath should filter out dynamic images, include only static images and videos",
+            )
+            self.assertEqual(
+                [media["description"] for media in parsed_result if media["type"] == "video"],
+                ["", "Vimeo"],
+                "Video descriptions should be read from data-video-description",
             )
 
     def test_website_force_domain_redirect(self):
@@ -292,3 +339,80 @@ class TestControllers(tests.HttpCase):
         res_login = self.url_open('/web/login')
         self.assertEqual(res_login.status_code, 200)
         self.assertNotIn('meta name="robots" content="noindex', res_login.text)
+
+    @mute_logger('odoo.addons.http_routing.models.ir_http', 'odoo.http')
+    def test_error_page_flag(self):
+        tests.new_test_user(self.env, 'internal_user', groups='base.group_user')
+        self.env['website.page'].create({
+            'name': 'Direct 404',
+            'type': 'qweb',
+            'key': 'website.test_error_page_flag',
+            'arch': '<t t-call="website.page_404"/>',
+            'url': '/test-error-page-flag',
+            'is_published': True,
+        })
+        for login, url, status, template_xpath, is_error_page in [
+            ("admin", "/", 200, "/html[starts-with(@data-main-object, 'website.page(')]", False),
+            # Preview of a system page, from the controller
+            ("admin", "/website/http_error/403", 200, "//*[@id='oe_structure_403_layout_1']", True),
+            # 404 of a non designer, from the exception handler only
+            ("internal_user", "/does-not-exist", 404, "//section[contains(@class, 's_hero_404_ghost')]", True),
+            # 404 page rendered directly, from the template only
+            ("admin", "/test-error-page-flag", 200, "//section[contains(@class, 's_hero_404_ghost')]", True),
+        ]:
+            with self.subTest(login=login, url=url):
+                self.authenticate(login, login)
+                res = self.url_open(url, allow_redirects=False)
+                self.assertEqual(res.status_code, status)
+                html = lxml.html.fromstring(res.content)
+                self.assertTrue(html.xpath(template_xpath))
+                self.assertEqual(html.get("data-is-error-page"), "True" if is_error_page else None)
+
+    def _update_broken_links(self, **link):
+        admin_env = self.env(user=self.env.ref('base.user_admin'))
+        with MockRequest(admin_env, website=self.env.ref('base.default_website')):
+            Website().update_broken_links([{
+                'res_model': 'ir.ui.view',
+                'field': 'arch',
+                'remove': False,
+                **link,
+            }])
+
+    def test_update_broken_links_all_languages(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        view = self.env['ir.ui.view'].create({
+            'name': 'Broken Link Test View',
+            'type': 'qweb',
+            'website_id': self.env.ref('base.default_website').id,
+            'arch': '<div><a role="menuitem" href="/broken">Link</a></div>',
+        })
+        view.update_field_translations('arch_db', {'fr_FR': {'Link': 'Lien'}})
+        # Edit the default language with a delayed translation in French.
+        view.with_context(delay_translations=True).arch = '<div><a role="menuitem" href="/broken">New link</a></div>'
+        self.assertIn('_fr_FR', view._get_stored_translations('arch_db'))
+
+        self._update_broken_links(res_id=view.id, oldLink='/broken', newLink='/fixed')
+
+        translations = view._get_stored_translations('arch_db')
+        self.assertEqual(set(translations), {'en_US', 'fr_FR', '_fr_FR'})
+        for lang, value in translations.items():
+            self.assertIn('href="/fixed"', value, f"The link should be fixed in {lang}")
+            self.assertNotIn('/broken', value, f"The link should be fixed in {lang}")
+        self.assertIn('Lien', view.with_context(lang='fr_FR').arch)
+        self.assertIn('New link', view.with_context(lang='fr_FR', check_translations=True).arch)
+
+    def test_update_broken_links_with_anchor(self):
+        view = self.env['ir.ui.view'].create({
+            'name': 'Broken Link Test View',
+            'type': 'qweb',
+            'website_id': self.env.ref('base.default_website').id,
+            'arch': '<div><a href="/broken#section">Link</a><a href="/broken#other">Other</a></div>',
+        })
+        # The dialog sends the link without its anchor.
+        self._update_broken_links(res_id=view.id, oldLink='/broken', newLink='/fixed')
+        self.assertIn('href="/fixed#section"', view.arch)
+        self.assertIn('href="/fixed#other"', view.arch)
+
+        # The anchor of the new link replaces the stored one.
+        self._update_broken_links(res_id=view.id, oldLink='/fixed', newLink='/new#top')
+        self.assertEqual(view.arch.count('href="/new#top"'), 2)

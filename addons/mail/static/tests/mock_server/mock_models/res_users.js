@@ -26,6 +26,8 @@ export class ResUsers extends webModels.ResUsers {
     _init_store_data(store) {
         /** @type {import("mock_models").DiscussChannel} */
         const DiscussChannel = this.env["discuss.channel"];
+        /** @type {import("mock_models").MailActivityType} */
+        const MailActivityType = this.env["mail.activity.type"];
         /** @type {import("mock_models").MailGuest} */
         const MailGuest = this.env["mail.guest"];
         /** @type {import("mock_models").ResPartner} */
@@ -37,6 +39,10 @@ export class ResUsers extends webModels.ResUsers {
         store.add_global_values((res) => {
             res.attr("action_discuss_id", DISCUSS_ACTION_ID);
             res.attr("channel_types_with_seen_infos", DiscussChannel._types_allowing_seen_infos());
+            res.attr(
+                "emailActivityTypeId",
+                MailActivityType._filter([["name", "=", "Email"]])[0]?.id ?? false
+            );
             res.attr("hasGifPickerFeature", true);
             res.attr("hasLinkPreviewFeature", true);
             res.attr("hasMessageTranslationFeature", true);
@@ -55,7 +61,8 @@ export class ResUsers extends webModels.ResUsers {
                 res.one("self_user", "_store_init_fields", {
                     value: ResUsers.browse(this.env.user.id),
                 });
-            } else if (this.env.cookie.get("dgid")) {
+            }
+            if (this.env.cookie.get("dgid")) {
                 res.one(
                     "self_guest",
                     (r) => {
@@ -169,6 +176,7 @@ export class ResUsers extends webModels.ResUsers {
         res.attr("share");
         res.one("partner_id", "_store_avatar_card_fields");
         res.attr("is_public", (u) => this._is_public(u.id));
+        res.attr("status_message", undefined, { internal: true });
         res.from_method("_store_im_status_fields", { internal: true });
     }
 
@@ -184,6 +192,7 @@ export class ResUsers extends webModels.ResUsers {
 
     _store_main_user_fields(res) {
         res.extend(["active", "partner_id", "share"]);
+        res.attr("status_message", undefined, { internal: true });
     }
 
     _store_init_fields(res) {
@@ -194,7 +203,7 @@ export class ResUsers extends webModels.ResUsers {
             r.from_method("_store_avatar_fields");
         });
         res.attr("is_admin", () => this._is_admin());
-        res.extend(["notification_type", "share", "signature"]);
+        res.extend(["notification_type", "share", "signature", "status_message"]);
         /** @type {import("mock_models").ResUsersSettings} */
         const ResUsersSettings = this.env["res.users.settings"];
         // mock simplification: res_users_settings_id is computed on the server

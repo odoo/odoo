@@ -3,8 +3,8 @@
     <t t-name="website.PlacesAutoComplete">
         <AutoCompleteWithPages
             sources="this.sources"
-            targetDropdown="this.props.targetDropdown"
-            menuCssClass="'o_website_ui_autocomplete pac-container'"
+            dropdownTarget="this.props.dropdownTarget"
+            menuClass="'o_website_ui_autocomplete pac-container'"
         >
             <t t-set-slot="option" t-slot-scope="optionScope">
                 <span class="pac-icon pac-icon-marker"/>

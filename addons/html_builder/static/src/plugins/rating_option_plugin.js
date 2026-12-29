@@ -6,7 +6,7 @@ import { clamp } from "@web/core/utils/numbers";
 
 export class RatingOptionPlugin extends Plugin {
     static id = "ratingOption";
-    static dependencies = ["history", "media"];
+    static dependencies = ["history", "media", "builderActions"];
     /** @type {import("plugins").BuilderResources} */
     resources = {
         so_content_addition_selectors: [".s_rating"],
@@ -17,15 +17,38 @@ export class RatingOptionPlugin extends Plugin {
             TotalIconsNumberAction,
         },
     };
+
+    setup() {
+        // Update the score by clicking directly on the icons
+        this.addDomListener(this.editable, "click", (ev) => {
+            const clickedIconEl = ev.target.closest(".s_rating_icons i");
+            if (clickedIconEl) {
+                this.onRatingClick(clickedIconEl);
+            }
+        });
+    }
+
+    onRatingClick(clickedIconEl) {
+        const ratingEl = clickedIconEl.closest(".s_rating");
+        const clickedScore = [...getAllIcons(ratingEl)].indexOf(clickedIconEl) + 1;
+        // Clicking the icon of the current score sets the score to 0
+        const newScore = clickedScore === getActiveIcons(ratingEl).length ? 0 : clickedScore;
+        this.dependencies.builderActions.applyAction("activeIconsNumber", {
+            editingElement: ratingEl,
+            value: newScore,
+        });
+    }
 }
 
 export class SetIconsAction extends BuilderAction {
     static id = "setIcons";
     apply({ editingElement, params: { mainParam: iconParam } }) {
         editingElement.dataset.ratingIcon = iconParam;
-        renderIcons(editingElement);
         delete editingElement.dataset.activeCustomIcon;
         delete editingElement.dataset.inactiveCustomIcon;
+        delete editingElement.dataset.activeCustomIconFilled;
+        delete editingElement.dataset.inactiveCustomIconFilled;
+        renderIcons(editingElement);
     }
     isApplied({ editingElement, params: { mainParam: iconParam } }) {
         return getIconType(editingElement) === iconParam;
@@ -64,13 +87,19 @@ export class CustomIconAction extends BuilderAction {
         const activeIconEls = getActiveIcons(editingElement);
         const inactiveIconEls = getInactiveIcons(editingElement);
         const iconEls = isCustomActive ? activeIconEls : inactiveIconEls;
-        iconEls.forEach((iconEl) => (iconEl.dataset.icon = customIcon));
+        const isFilled = savedIconEl.classList.contains("oi-filled");
+        iconEls.forEach((iconEl) => {
+            iconEl.dataset.icon = customIcon;
+            iconEl.classList.toggle("oi-filled", isFilled);
+        });
         const oiActiveCustomIcons =
             activeIconEls.length > 0 ? activeIconEls[0].getAttribute("data-icon") : customIcon;
         const oiInactiveCustomIcons =
             inactiveIconEls.length > 0 ? inactiveIconEls[0].getAttribute("data-icon") : customIcon;
         editingElement.dataset.activeCustomIcon = oiActiveCustomIcons;
         editingElement.dataset.inactiveCustomIcon = oiInactiveCustomIcons;
+        const filledKey = isCustomActive ? "activeCustomIconFilled" : "inactiveCustomIconFilled";
+        editingElement.dataset[filledKey] = isFilled;
         editingElement.dataset.ratingIcon = "dark_mode";
     }
 }
@@ -116,7 +145,10 @@ function createIcons({ editingElement, nbActiveIcons, nbTotalIcons }) {
     [...iconEls].forEach((iconEl) => iconEl.remove());
     for (let i = 0; i < nbTotalIcons; i++) {
         const targetEl = i < nbActiveIcons ? activeIconEl : inactiveIconEl;
-        targetEl.appendChild(document.createElement("i"));
+        const starEl = document.createElement("i");
+        starEl.role = "presentation";
+        starEl.setAttribute("aria-hidden", "true");
+        targetEl.appendChild(starEl);
         targetEl.appendChild(document.createTextNode(" "));
     }
     renderIcons(editingElement);
@@ -150,14 +182,22 @@ function getInactiveIcons(editingElement) {
 }
 function renderIcons(editingElement) {
     const iconType = getIconType(editingElement);
+    const activeIconName = getActiveCustomIcons(editingElement) || iconType;
+    const inactiveIconName = getInactiveCustomIcons(editingElement) || iconType;
+    // A group with no picked fill keep it's default: filled if active, else hollow.
+    const activeIconClass =
+        editingElement.dataset.activeCustomIconFilled === "false" ? "oi" : "oi oi-filled";
+    const inactiveIconClass =
+        editingElement.dataset.inactiveCustomIconFilled === "true" ? "oi oi-filled" : "oi";
+
     const activeIconEls = getActiveIcons(editingElement);
     const inactiveIconEls = getInactiveIcons(editingElement);
     activeIconEls.forEach((activeIconEl) => {
-        activeIconEl.className = "oi oi-filled";
-        activeIconEl.dataset.icon = iconType;
+        activeIconEl.className = activeIconClass;
+        activeIconEl.dataset.icon = activeIconName;
     });
     inactiveIconEls.forEach((inactiveIconEl) => {
-        inactiveIconEl.className = "oi";
-        inactiveIconEl.dataset.icon = iconType;
+        inactiveIconEl.className = inactiveIconClass;
+        inactiveIconEl.dataset.icon = inactiveIconName;
     });
 }

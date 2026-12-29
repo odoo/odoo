@@ -14,28 +14,29 @@ class TestPingenSend(AccountTestInvoicingCommon, HttpCase):
 
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super(TestPingenSend, self).setUp()
-        self.pingen_url = "https://stage-api.pingen.com/document/upload/token/30fc3947dbea4792eb12548b41ec8117/"
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.pingen_url = "https://stage-api.pingen.com/document/upload/token/30fc3947dbea4792eb12548b41ec8117/"
         with freeze_time('2018-12-11'):
-            self.sample_invoice = self._create_invoice_one_line(
-                product_id=self.env.ref("product.product_product_4").id,
+            cls.sample_invoice = cls._create_invoice_one_line(
+                product_id=cls.env.ref("product.product_product_4").id,
                 price_unit=42,
                 quantity=1,
-                partner_id=self.env.ref("base.res_partner_2").id,
-                currency_id=self.env.ref('base.EUR').id,
+                partner_id=cls.env.ref("base.res_partner_2").id,
+                currency_id=cls.env.ref('base.EUR').id,
                 post=True,
             )
-        self.sample_invoice.partner_id.vat = "BE000000000"
-        self.letter = self.env['snailmail.letter'].create({
-            'partner_id': self.sample_invoice.partner_id.id,
+        cls.sample_invoice.partner_id.vat = "BE000000000"
+        cls.letter = cls.env['snailmail.letter'].create({
+            'partner_id': cls.sample_invoice.partner_id.id,
             'model': 'account.move',
-            'res_id': self.sample_invoice.id,
-            'user_id': self.env.user.id,
-            'company_id': self.sample_invoice.company_id.id,
-            'report_template': self.env.ref('account.account_invoices').id
+            'res_id': cls.sample_invoice.id,
+            'user_id': cls.env.user.id,
+            'company_id': cls.sample_invoice.company_id.id,
+            'report_template': cls.env.ref('account.account_invoices').id
         })
-        self.data = {
+        cls.data = {
             'data': json.dumps({
                 'speed': 1,
                 'color': 1,

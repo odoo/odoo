@@ -90,10 +90,6 @@ spirit. To be successful, you will have solid solving problem skills.''')
                 continue
             job.website_url = f'/jobs/{self.env["ir.http"]._slug(job)}'
 
-    def set_open(self):
-        self.write({'website_published': False, 'publish_on': False})
-        return super().set_open()
-
     def get_backend_menu_id(self):
         return self.env.ref('hr_recruitment.menu_hr_recruitment_root').id
 
@@ -184,11 +180,12 @@ spirit. To be successful, you will have solid solving problem skills.''')
             # for fully remote roles).
             return None
         base_url = self.get_base_url()
+        job_url = self._get_localized_absolute_url()
         vals = {
             '@type': 'JobPosting',
-            '@id': f'{base_url}{self.website_url}/#jobposting',
+            '@id': f'{job_url}/#jobposting',
             'title': self.name,
-            'url': f'{base_url}{self.website_url}',
+            'url': job_url,
             'description': text_from_html(self.website_description, True),
             'directApply': True,
             'hiringOrganization': {

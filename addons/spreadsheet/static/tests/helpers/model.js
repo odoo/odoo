@@ -1,5 +1,5 @@
 import { animationFrame } from "@odoo/hoot-mock";
-import { Model } from "@odoo/o-spreadsheet";
+import { Model, owlPlugins } from "@odoo/o-spreadsheet";
 import { OdooDataProvider } from "@spreadsheet/data_sources/odoo_data_provider";
 import {
     defineActions,
@@ -8,10 +8,14 @@ import {
     getTestApp,
     makeTestApp,
     onRpc,
+    patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
 import { setCellContent } from "./commands";
 import { addRecordsFromServerData, addViewsFromServerData } from "./data";
 import { markRaw } from "@odoo/owl";
+import { makeOwlPluginManager } from "./owl_plugins";
+
+const { ModelPlugin } = owlPlugins;
 
 /**
  * @typedef {import("@spreadsheet/../tests/helpers/data").ServerData} ServerData
@@ -26,6 +30,27 @@ export function setupDataSourceEvaluation(model) {
 }
 
 /**
+ * @param {object} params
+ * @param {boolean} [params.createMockApp]
+ * @param {Array} [params.providedPlugins] owl plugins to provide
+ * @param {Array} [params.owlPluginsConfig] config of the owl plugins
+ */
+export function makeSpreadsheetActionTestEnv(model, params) {
+    let getPlugin = undefined;
+    if (params.createMockApp) {
+        ({ getPlugin } = makeOwlPluginManager(params.providedPlugins || [], {
+            model,
+            ...params.owlPluginsConfig,
+        }));
+    }
+
+    return {
+        model: getPlugin ? getPlugin(ModelPlugin).model : undefined,
+        getPlugin,
+    };
+}
+
+/**
  * Create a spreadsheet model with a mocked server environnement
  *
  * @param {object} params
@@ -33,6 +58,9 @@ export function setupDataSourceEvaluation(model) {
  * @param {object} [params.modelConfig]
  * @param {ServerData} [params.serverData] Data to be injected in the mock server
  * @param {function} [params.mockRPC] Mock rpc function
+ * @param {boolean} [params.createMockApp]
+ * @param {Array} [params.providedPlugins] owl plugins to provide
+ * @param {Array} [params.owlPluginsConfig] config of the owl plugins
  * @returns {Promise<{ model: OdooSpreadsheetModel, env: Object }>}
  */
 export async function createModelWithDataSource(params = {}) {
@@ -49,13 +77,18 @@ export async function createModelWithDataSource(params = {}) {
         },
     });
     markRaw(model);
-    env.model = model;
-    // if (params.serverData) {
-    //     await addRecordsFromServerData(params.serverData);
-    // }
+    Object.assign(
+        env,
+        makeSpreadsheetActionTestEnv(model, {
+            createMockApp: params.createMockApp ?? true,
+            providedPlugins: params.providedPlugins,
+            owlPluginsConfig: params.owlPluginsConfig,
+        })
+    );
+
     setupDataSourceEvaluation(model);
     await animationFrame(); // initial async formulas loading
-    return { model, env };
+    return { model, env, getPlugin: env.getPlugin };
 }
 
 /**
@@ -88,6 +121,12 @@ export async function makeSpreadsheetMockEnv(params = {}) {
     if (!getTestApp()) {
         await makeTestApp();
     }
+    patchWithCleanup(owlPlugins.GridRenderer.prototype, {
+        getBoxesWithAnimations(boxes) {
+            // disable animations for tests, as they won't work with hoot patched `requestAnimationFrame`
+            return boxes;
+        },
+    });
 }
 
 export function createModelFromGrid(grid) {
@@ -98,4 +137,15 @@ export function createModelFromGrid(grid) {
         }
     }
     return model;
+}
+
+export async function makeOwlPluginManagerWithNewModel(
+    providedPlugins = [],
+    owlPluginsConfig = {}
+) {
+    if (!owlPluginsConfig.model) {
+        const { model } = await createModelWithDataSource({ createMockApp: false });
+        owlPluginsConfig.model = model;
+    }
+    return makeOwlPluginManager(providedPlugins, owlPluginsConfig);
 }

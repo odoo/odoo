@@ -1,13 +1,13 @@
 import { proxy } from "@odoo/owl";
 import { BuilderAction } from "@html_builder/core/builder_action";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 
 export class ProductsRibbonOptionPlugin extends Plugin {
     static id = 'productsRibbonOptionPlugin';
-    static shared = [
+    static shared = shared([
         'getRibbonsObject',
         'setRibbonObject',
         'addRibbon',
@@ -20,7 +20,7 @@ export class ProductsRibbonOptionPlugin extends Plugin {
         'loadInfo',
         'getCount',
         'isVariantMode',
-    ];
+    ]);
     count = proxy({ value: 0 });
 
     resources = {
@@ -240,9 +240,7 @@ export class ProductsRibbonOptionPlugin extends Plugin {
                 .getAttribute("data-oe-id")
         );
         const productVariantID = parseInt(
-            editingElement
-                .querySelector('[data-oe-model="product.product"]')
-                .getAttribute("data-oe-id")
+            editingElement.querySelector('.js_product [data-product-id]')?.dataset?.productId
         );
         const ribbons = editingElement.ownerDocument.querySelectorAll(
             `[data-ribbon-id="${ribbonId}"], [data-template-ribbon-id="${ribbonId}"]`
@@ -261,11 +259,9 @@ export class ProductsRibbonOptionPlugin extends Plugin {
                 const productArticle = ribbonElement.closest('article.oe_product_cart');
                 const templateElement = productArticle?.querySelector('[data-oe-model="product.template"]');
                 templateId = templateElement ? parseInt(templateElement.getAttribute('data-oe-id')) : null;
-                const variantElement = productArticle?.querySelector(
-                    '[data-oe-model="product.product"]'
-                );
+                const variantElement = productArticle?.querySelector('[data-product-id]');
                 variantId = variantElement
-                    ? parseInt(variantElement.getAttribute("data-oe-id"))
+                    ? parseInt(variantElement.dataset.productId)
                     : null;
             }
             if (templateId && !isNaN(templateId)) {
@@ -372,9 +368,7 @@ export class SetRibbonAction extends BuilderAction {
         const variantMode = this.ribbonOptions.isVariantMode(editingElement);
         if (variantMode) {
             const productVariantID = parseInt(
-                editingElement
-                    .querySelector('[data-oe-model="product.product"]')
-                    .getAttribute("data-oe-id")
+                editingElement.querySelector('.js_product [data-product-id]')?.dataset?.productId
             );
             this.ribbonOptions.addProductVariantsRibbons({
                 recordId: productVariantID,
@@ -419,9 +413,7 @@ export class CreateRibbonAction extends BuilderAction {
         const ribbonId = Date.now();
         if (variantMode) {
             const productVariantId = parseInt(
-                editingElement
-                    .querySelector('[data-oe-model="product.product"]')
-                    .getAttribute("data-oe-id")
+                editingElement.querySelector('.js_product [data-product-id]')?.dataset?.productId
             );
             this.ribbonOptions.addProductVariantsRibbons({
                 recordId: productVariantId,

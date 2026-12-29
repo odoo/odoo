@@ -1,5 +1,5 @@
 import { describe, test, expect } from "@odoo/hoot";
-import { getFilledOrder, setupPosEnv } from "../utils";
+import { createOrderWithPrice, getFilledOrder, setupMultiCurrency, setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 
 definePosModels();
@@ -20,8 +20,6 @@ test("uiState", async () => {
         },
         requiredPartnerDetails: {},
         tip: { type: false, value: false },
-        last_general_customer_note: "",
-        last_internal_note: "",
     });
 });
 
@@ -82,8 +80,8 @@ test("updateLastOrderChange", async () => {
     firstLine.setNote("Internal line note");
     firstLine.setCustomerNote("Customer line note");
     order.updateLastOrderChange();
-    expect(order.uiState.last_general_customer_note).toBe("Customer note");
-    expect(order.uiState.last_internal_note).toBe("Internal note");
+    expect(order.last_general_customer_note).toBe("Customer note");
+    expect(order.last_internal_note).toBe("Internal note");
     expect(firstLine.uiState.last_internal_note).toBe("Internal line note");
     expect(firstLine.uiState.last_customer_note).toBe("Customer line note");
 
@@ -218,6 +216,16 @@ test("removeOrderline", async () => {
     expect(order.general_customer_note).toBe("");
 });
 
+test("removeOrderline with tips enabled and no tip product loaded", async () => {
+    const store = await setupPosEnv();
+    store.config.iface_tipproduct = true;
+    store.config.tip_product_id = false;
+    const order = await getFilledOrder(store);
+    const line = order.lines[0];
+    order.removeOrderline(line);
+    expect(order.lines).not.toInclude(line);
+});
+
 test("addPaymentline", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);
@@ -265,7 +273,7 @@ test("preventRoundingErrorsCombo", async () => {
     store.models["product.product"].get(8).taxes_id = [1];
     store.models["product.product"].get(9).taxes_id = [1];
     store.models["pos.preset"].get(1).pricelist_id = false;
-    store.models["product.combo"].get(1).qty_free = 3;
+    store.models["product.combo"].get(1).included_qty = 3;
     store.models["product.combo"].get(1).base_price = 10;
     const comboProduct1 = store.models["product.combo.item"].get(1);
     const comboProduct2 = store.models["product.combo.item"].get(2);
@@ -429,16 +437,6 @@ test("isCustomerRequired", async () => {
         expect(order.isCustomerRequired).toBe(true);
         order.to_invoice = false;
     }
-    {
-        // split payment (customer account)
-        const customerAccountMethod = posStore.models["pos.payment.method"].get(3);
-        order.addPaymentline(customerAccountMethod);
-        expect(order.isCustomerRequired).toBe(true);
-        order.partner_id = existingPartner;
-        expect(order.isCustomerRequired).toBe(false);
-        order.partner_id = false;
-        order.removePaymentline(order.payment_ids[0]);
-    }
     expect(order.isCustomerRequired).toBe(false);
 });
 
@@ -515,7 +513,7 @@ test("priceDoesntChangeWhenChangingPreset", async () => {
     const store = await setupPosEnv();
     store.models["pos.preset"].get(1).pricelist_id = false;
     const otherPreset = store.models["pos.preset"].get(2);
-    store.models["product.combo"].get(1).qty_free = 2;
+    store.models["product.combo"].get(1).included_qty = 2;
     const comboProduct1 = store.models["product.combo.item"].get(1);
     const comboProductExtra = store.models["product.combo.item"].get(2);
     const comboProduct2 = store.models["product.combo.item"].get(3);
@@ -612,56 +610,61 @@ test("finalized", async () => {
     expect(order.finalized).toBe(true);
 });
 
-describe("print history", () => {
-    test("lastPrints", async () => {
-        const store = await setupPosEnv();
+test("comboLineSplitFollowsChoicesSequence", async () => {
+    const store = await setupPosEnv();
+    store.models["pos.preset"].get(1).pricelist_id = false;
+    store.models["product.product"].get(7).lst_price = 100;
+    const chairsCombo = store.models["product.combo"].get(1);
+    const desksCombo = store.models["product.combo"].get(2);
+    chairsCombo.included_qty = 2;
+    chairsCombo.qty_max = 2;
+    const template = store.models["product.template"].get(7);
+    // The chairs choice is displayed last but comes first in the configurator payload (by id)
+    template.combo_ids = [desksCombo.id, chairsCombo.id];
+    const chair = store.models["product.combo.item"].get(1);
+    const desk = store.models["product.combo.item"].get(3);
+
+    const checkComboLines = async (basePrice, expectedLines) => {
+        chairsCombo.base_price = basePrice;
+        desksCombo.base_price = basePrice;
         const order = store.addNewOrder();
-
-        order.print_history = false;
-        expect(order.lastPrints).toEqual([]);
-
-        order.print_history = [
+        await store.addLineToOrder(
             {
-                addedQuantity: [{ product_id: 1, quantity: 2 }],
-                noteChange: [{ product_id: 1, note: "New note" }],
-                noteUpdate: [{ product_id: 1, note: "Updated note" }],
-                removedQuantity: [{ product_id: 1, quantity: -1 }],
+                product_tmpl_id: template,
+                payload: [
+                    [
+                        { combo_item_id: chair, qty: 2 },
+                        { combo_item_id: desk, qty: 1 },
+                    ],
+                ],
+                qty: 1,
             },
-        ];
-        expect(order.lastPrints).toEqual([
-            {
-                addedQuantity: [{ product_id: 1, quantity: 2 }],
-                noteChange: [{ product_id: 1, note: "New note" }],
-                noteUpdate: [{ product_id: 1, note: "Updated note" }],
-                removedQuantity: [{ product_id: 1, quantity: -1 }],
-            },
-        ]);
-    });
+            order
+        );
+        const getComboLines = () =>
+            order.lines[0].combo_line_ids.map((line) => [
+                line.combo_item_id.id,
+                line.qty,
+                Math.round(line.price_unit * 100) / 100,
+            ]);
+        expect(getComboLines()).toEqual(expectedLines);
+        // The prices are recomputed when the pricelist is set
+        order.setPricelist(order.pricelist_id);
+        expect(getComboLines()).toEqual(expectedLines);
+    };
 
-    test("pushLastPrints", async () => {
-        const store = await setupPosEnv();
-        const order = store.addNewOrder();
-        const printData = {
-            addedQuantity: [{ product_id: 1, quantity: 2 }],
-            noteChange: [{ product_id: 1, note: "New note" }],
-            noteUpdate: [{ product_id: 1, note: "Updated note" }],
-            removedQuantity: [{ product_id: 1, quantity: -1 }],
-            quanity: 5,
-            categoryCount: 3,
-        };
-
-        order.pushLastPrints(printData);
-        expect(order.lastPrints).toEqual([
-            {
-                addedQuantity: [{ product_id: 1, quantity: 2 }],
-                noteChange: [{ product_id: 1, note: "New note" }],
-                noteUpdate: [{ product_id: 1, note: "Updated note" }],
-                removedQuantity: [{ product_id: 1, quantity: -1 }],
-                internal_note: undefined,
-                general_customer_note: undefined,
-            },
-        ]);
-    });
+    // The last chair absorbs the rounding difference
+    await checkComboLines(10, [
+        [desk.id, 1, 33.33],
+        [chair.id, 1, 33.33],
+        [chair.id, 1, 33.34],
+    ]);
+    // Choices with a free product have a 0 base price: the last chair gets the combo price
+    await checkComboLines(0, [
+        [desk.id, 1, 0],
+        [chair.id, 1, 0],
+        [chair.id, 1, 100],
+    ]);
 });
 
 test("Ignore attribute always extra price with combo", async () => {
@@ -695,4 +698,203 @@ test("Ignore attribute always extra price with combo", async () => {
     );
     order.setOrderPrices();
     expect(order.amount_total).toBe(comboProduct.lst_price);
+});
+
+describe("multi-currency payments", () => {
+    // 1 Ⓐ = 15 $ and 1 $ = 15 Ⓑ, see setupMultiCurrency
+    const setup = async (price) => {
+        const store = await setupPosEnv();
+        const currencies = setupMultiCurrency(store);
+        const order = await createOrderWithPrice(store, price);
+        const card = store.models["pos.payment.method"].get(2);
+        return { store, order, card, ...currencies };
+    };
+
+    describe("getRemainingDueCurrency", () => {
+        test("without payment, the total converted in the currency", async () => {
+            const { order, usd, xtb, xta } = await setup(136.57);
+
+            expect(order.getRemainingDueCurrency(usd)).toBe(136.57);
+            expect(order.getRemainingDueCurrency(xtb)).toBe(2048.55);
+            expect(order.getRemainingDueCurrency(xta)).toBe(9.1);
+        });
+
+        test("lines in the same currency count for their own amount", async () => {
+            const { order, card, usd, xtb } = await setup(9.11);
+            const line = order.addPaymentline(card, { currency: xtb }).data;
+            line.setAmount(100, xtb);
+
+            expect(line.amount).toBe(6.67);
+            // Not 2.44 $ converted back (36.60 Ⓑ)
+            expect(order.getRemainingDueCurrency(xtb)).toBe(36.65);
+            expect(order.getRemainingDueCurrency(usd)).toBe(2.44);
+        });
+
+        test("lines in another currency are converted", async () => {
+            const { order, card, xtb, xta } = await setup(136.57);
+            order.addPaymentline(card).data.setAmount(100);
+
+            // 36.57 $ left converted once (2.438 Ⓐ), not 9.10 Ⓐ - 6.67 Ⓐ (100 $) = 2.43 Ⓐ
+            expect(order.getRemainingDueCurrency(xta)).toBe(2.44);
+            expect(order.getRemainingDueCurrency(xtb)).toBe(548.55);
+        });
+
+        test("ignores lines not done and change lines", async () => {
+            const { order, card, xta } = await setup(136.57);
+            const line = order.addPaymentline(card, { currency: xta }).data;
+            line.setAmount(5, xta);
+
+            line.payment_status = "pending";
+            expect(order.getRemainingDueCurrency(xta)).toBe(9.1);
+
+            line.payment_status = "done";
+            expect(order.getRemainingDueCurrency(xta)).toBe(4.1);
+
+            line.is_change = true;
+            expect(order.getRemainingDueCurrency(xta)).toBe(9.1);
+        });
+
+        test("negative when the order is overpaid", async () => {
+            const { order, card, xta } = await setup(136.57);
+            order.addPaymentline(card, { currency: xta }).data.setAmount(10, xta);
+
+            expect(order.getRemainingDueCurrency(xta)).toBe(-0.9);
+        });
+    });
+
+    test("getDefaultAmountDueToPayIn", async () => {
+        const { order, card, usd, xtb } = await setup(9.11);
+        order.addPaymentline(card, { currency: xtb }).data.setAmount(100, xtb);
+
+        expect(order.getDefaultAmountDueToPayIn(card)).toBe(2.44);
+        expect(order.getDefaultAmountDueToPayIn(card, usd)).toBe(2.44);
+        expect(order.getDefaultAmountDueToPayIn(card, xtb)).toBe(36.65);
+    });
+
+    describe("addPaymentline in a foreign currency", () => {
+        for (const [price, amountCurrency] of [
+            [136.57, 9.1], // 9.104666... Ⓐ = 136.50 $
+            [136.6, 9.11], // 9.106666... Ⓐ = 136.65 $
+            [136.65, 9.11],
+        ]) {
+            test(`pays exactly a $${price} order`, async () => {
+                const { order, card, xta } = await setup(price);
+                const line = order.addPaymentline(card, { currency: xta }).data;
+
+                expect(line.foreign_currency_id.id).toBe(xta.id);
+                expect(line.amount_currency).toBe(amountCurrency);
+                expect(line.amount).toBe(price);
+                expect(order.amountPaid).toBe(price);
+                expect(order.remainingDue).toBe(0);
+                expect(order.change).toBe(0);
+                expect(order.getRemainingDueCurrency(xta)).toBe(0);
+            });
+        }
+
+        test("pays the rest after a partial payment in the same currency", async () => {
+            const { order, card, xtb } = await setup(9.11);
+            order.addPaymentline(card, { currency: xtb }).data.setAmount(100, xtb);
+            const line = order.addPaymentline(card, { currency: xtb }).data;
+
+            expect(line.amount_currency).toBe(36.65);
+            expect(line.amount).toBe(2.44);
+            expect(order.amountPaid).toBe(9.11);
+            expect(order.remainingDue).toBe(0);
+            expect(order.change).toBe(0);
+        });
+
+        test("pays the rest after two lines in the same currency", async () => {
+            const { order, card, xta } = await setup(136.57);
+            const line1 = order.addPaymentline(card, { currency: xta }).data;
+            line1.setAmount(5, xta);
+
+            expect(line1.amount).toBe(75);
+
+            const line2 = order.addPaymentline(card, { currency: xta }).data;
+
+            expect(line2.amount_currency).toBe(4.1);
+            // 4.10 Ⓐ = 61.50 $, booked as the 61.57 $ left to pay
+            expect(line2.amount).toBe(61.57);
+            expect(order.amountPaid).toBe(136.57);
+            expect(order.remainingDue).toBe(0);
+            expect(order.change).toBe(0);
+        });
+
+        test("pays the rest after a payment in the POS currency", async () => {
+            const { order, card, xta } = await setup(136.57);
+            order.addPaymentline(card).data.setAmount(100);
+            const line = order.addPaymentline(card, { currency: xta }).data;
+
+            expect(line.amount_currency).toBe(2.44);
+            // 2.44 Ⓐ = 36.60 $, booked as the 36.57 $ left to pay
+            expect(line.amount).toBe(36.57);
+            expect(order.amountPaid).toBe(136.57);
+            expect(order.remainingDue).toBe(0);
+            expect(order.change).toBe(0);
+        });
+
+        test("no company currency amount on a line of 0 in the foreign currency", async () => {
+            const { order, card, xta } = await setup(136.57);
+            order.addPaymentline(card).data.setAmount(136.5);
+            // 0.07 $ left = 0.0047 Ⓐ, rounded to 0.00 Ⓐ
+            const line = order.addPaymentline(card, { currency: xta }).data;
+
+            expect(line.amount_currency).toBe(0);
+            // Displayed as `amount_currency || amount` in Ⓐ (payment_lines.js,
+            // generate_printer_data.js): a non-zero amount would show 0.07 $ as 0.07 Ⓐ
+            expect(line.amount).toBe(0);
+        });
+
+        test("pays a refund exactly", async () => {
+            const { order, card, xta } = await setup(136.57);
+            order.lines[0].setQuantity(-1);
+            const line = order.addPaymentline(card, { currency: xta }).data;
+
+            expect(order.totalDue).toBe(-136.57);
+            expect(line.amount_currency).toBe(-9.1);
+            expect(line.amount).toBe(-136.57);
+            expect(order.remainingDue).toBe(0);
+            expect(order.change).toBe(0);
+        });
+    });
+
+    describe("remainingDueAmount", () => {
+        test("in the POS currency", async () => {
+            const { order, card } = await setup(136.57);
+            const line = order.addPaymentline(card).data;
+            line.setAmount(100);
+
+            expect(order.remainingDueAmount).toBe(36.57);
+
+            line.setAmount(150);
+            expect(order.remainingDueAmount).toBe(-13.43);
+        });
+
+        test("remaining in the currency of the first payment line", async () => {
+            const { order, card, xtb } = await setup(9.11);
+            order.addPaymentline(card, { currency: xtb }).data.setAmount(100, xtb);
+
+            expect(order.hasRemainingDue).toBe(true);
+            expect(order.remainingDueAmount).toBe(36.65);
+        });
+
+        test("change in the currency of the first payment line", async () => {
+            const { order, card, xta } = await setup(136.57);
+            const line = order.addPaymentline(card, { currency: xta }).data;
+            line.setAmount(10, xta);
+
+            expect(line.amount).toBe(150);
+            expect(order.change).toBe(-13.43);
+            expect(order.hasRemainingDue).toBe(false);
+            expect(order.remainingDueAmount).toBe(-0.9);
+        });
+
+        test("zero when paid in full in a foreign currency", async () => {
+            const { order, card, xta } = await setup(136.57);
+            order.addPaymentline(card, { currency: xta });
+
+            expect(order.hasRemainingDue).toBe(false);
+            expect(order.remainingDueAmount).toBe(0);
+        });
+    });
 });

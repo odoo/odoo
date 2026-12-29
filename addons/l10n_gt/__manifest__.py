@@ -15,12 +15,16 @@ taxes and the Quetzal currency.""",
     'author': 'José Rodrigo Fernández Menegazzo',
     'website': 'https://www.odoo.com/documentation/latest/applications/finance/fiscal_localizations.html',
     'depends': [
-        'base_address_extended',
         'account',
+        'l10n_account_withholding_tax',
     ],
     'auto_install': ['account'],
     'data': [
-        'data/res.city.csv'
+        'data/res.city.csv',
+        'views/account_tax_views.xml',
+        'views/product_views.xml',
+        'views/res_partner_views.xml',
+        'wizard/account_payment_register_views.xml',
     ],
     'demo': [
         'demo/demo_company.xml',

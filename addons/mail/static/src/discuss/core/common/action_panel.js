@@ -1,18 +1,34 @@
-import { useSubEnv } from "@web/owl2/utils";
 import { attClassObjectToString } from "@mail/utils/common/format";
-import { Component, signal, t, useProps } from "@odoo/owl";
+import { useAncestors } from "@mail/core/common/ancestor_plugin";
+import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
+import { Component, signal, t, usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { ResizablePanel } from "@web/core/resizable_panel/resizable_panel";
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useBackButton, useService } from "@web/core/utils/hooks";
+
+/** @see import("@mail/core/common/action").PanelCloseOptions */
+const panelCloseOptionsSchema = t.object({ closeAll: t.boolean().optional() });
 
 export class ActionPanel extends Component {
     static template = "mail.ActionPanel";
     static components = { ResizablePanel };
     setup() {
         super.setup();
-        this.props = useProps({
-            close: t.function([]).optional(),
+        this.ancestors = useAncestors({
+            inActionPanel: {
+                /** @param {import("@mail/core/common/action").PanelCloseOptions} [options] */
+                close: (options) => this.props.close?.(options),
+            },
+            inDiscussCallTheme: false,
+        });
+        this.props = usePropsPlus({
+            close: t.function([panelCloseOptionsSchema.optional()]).optional(),
             contentPadding: t.boolean().optional(true),
+            /** Content element, either owned by the parent (`contentRef` prop) or local. */
+            contentRef: propStatic(
+                t.signal(t.instanceOf(HTMLDivElement)).optional(() => signal.ref())
+            ),
             icon: t.string().optional(),
             iconClass: t.string().optional(),
             initialWidth: t.number().optional(),
@@ -20,14 +36,8 @@ export class ActionPanel extends Component {
             resizable: t.boolean().optional(true),
             title: t.string().optional(),
         });
-        /** Content element, either owned by the parent (`contentRef` prop) or local. */
-        this.contentRef = useProps.static(
-            "contentRef",
-            t.signal(t.instanceOf(HTMLDivElement)).optional(() => signal.ref())
-        );
         this.store = useService("mail.store");
-        this.ui = useService("ui");
-        useSubEnv({ inDiscussActionPanel: true });
+        this.ui = usePlugin(UIPlugin);
         useBackButton(
             () => this.props.close(),
             () => this.props.close
@@ -35,17 +45,18 @@ export class ActionPanel extends Component {
     }
 
     get backButtonTitle() {
-        return this.env.hasPreviousActionPanel?.()
+        return this.ancestors.inMeetingView?.hasPreviousActionPanel
             ? _t("Back to previous panel")
             : _t("Close panel");
     }
 
     get classNames() {
         return attClassObjectToString({
-            "o-mail-ActionPanel overflow-auto o-scrollbar-thin d-flex flex-column flex-shrink-0 position-relative py-2 pt-0 h-100 bg-inherit": true,
-            "o-mail-ActionPanel-chatter": this.env.inChatter,
-            "o-chatWindow": this.env.inChatWindow,
-            "px-2": !this.env.inChatter && !this.env.inMeetingChat,
+            "o-mail-ActionPanel rounded-4 overflow-auto o-scrollbar-thin d-flex flex-column position-relative py-2 pt-0 h-100 bg-inherit": true,
+            "flex-shrink-0": !this.env.inDialog,
+            "o-mail-ActionPanel-chatter": this.ancestors.inChatter,
+            "o-chatWindow": this.ancestors.inChatWindow,
+            "px-2": this.ancestors.inDiscussApp || this.ancestors.inChatWindow,
             rounded: !this.props.resizable,
         });
     }
@@ -55,6 +66,11 @@ export class ActionPanel extends Component {
     }
 
     get initialWidth() {
-        return this.props.initialWidth;
+        return this.ancestors.inDiscussContent?.panelWidth() ?? this.props.initialWidth;
+    }
+
+    /** @param {number} width */
+    onResize(width) {
+        this.ancestors.inDiscussContent?.setPanelWidth(width);
     }
 }

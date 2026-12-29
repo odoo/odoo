@@ -543,7 +543,7 @@ test("replace an image with a caption", async () => {
         // TODO: fix the weird final selection
         contentAfter: unformat(
             `<figure>
-                <img src="/web/static/img/logo2.png" alt="" data-attachment-id="1" class="img img-fluid o_we_custom_image o_attachment_pending_record_id">
+                <img src="/web/static/img/logo2.png" alt="" data-attachment-id="1" class="img img-fluid o_we_custom_image">
                 <figcaption>Hello</figcaption>
             </figure>
             <h1>[]Heading</h1>`
@@ -625,7 +625,7 @@ test("edit caption after replacing image", async () => {
         },
         contentAfter: unformat(
             `<figure>
-                [<img src="/web/static/img/logo2.png" alt="" data-attachment-id="1" class="img img-fluid o_we_custom_image o_attachment_pending_record_id">]
+                [<img src="/web/static/img/logo2.png" alt="" data-attachment-id="1" class="img img-fluid o_we_custom_image">]
                 <figcaption>abc</figcaption>
             </figure>
             <h1>Heading</h1>`
@@ -999,10 +999,10 @@ test("should drag and drop image with its caption(1)", async () => {
             <figure contenteditable="false">
                 <img class="img-fluid test-image o_editable_media" src="${base64Img}" data-caption-id="${captionId}" data-caption="${caption}">
                 <figcaption contenteditable="false" class="mt-2" placeholder="${caption}">
-                    <span class="o_caption_editable" contenteditable="true" data-caption-id="1">Hello[]</span>
+                    <span class="o_caption_editable" contenteditable="true" data-caption-id="1">Hello</span>
                 </figcaption>
             </figure>
-            <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
+            <p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]<br></p>
         `)
     );
 });
@@ -1052,10 +1052,10 @@ test("should drag and drop image with its caption(2)", async () => {
             <figure contenteditable="false">
                 <img class="img-fluid test-image o_editable_media" src="${base64Img}" data-caption-id="${captionId}" data-caption="${caption}">
                 <figcaption contenteditable="false" class="mt-2" placeholder="${caption}">
-                    <span class="o_caption_editable" contenteditable="true" data-caption-id="1">Hello[]</span>
+                    <span class="o_caption_editable" contenteditable="true" data-caption-id="1">Hello</span>
                 </figcaption>
             </figure>
-            <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>
+            <p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]<br></p>
         `)
     );
 });
@@ -1448,6 +1448,34 @@ test("should toggle caption on an image with display:block (add and remove capti
     );
 });
 
+test("figure should follow the wrap and size of its captioned image", async () => {
+    await setupEditorWithEmbeddedCaption(`
+        <figure>
+            <img class="img-fluid test-image" src="${base64Img}">
+            <figcaption>Hello</figcaption>
+        </figure>
+    `);
+    await click("img");
+    await waitFor(".o-we-toolbar");
+    await click(".o-we-toolbar button[title^='Set image alignment']");
+    await animationFrame();
+    await click(".o-we-toolbar-dropdown .btn[title='Wrap text']");
+    await animationFrame();
+    expect("figure").toHaveClass("float-start");
+
+    await click(".o-we-toolbar [data-group-id='image_actions'] .dropdown-toggle");
+    await animationFrame();
+    await click(".image_size_selector .dropdown-item:contains('50%')");
+    expect(queryOne("figure").style.width).toBe("50%");
+
+    await click(".o-we-toolbar button[title^='Set image alignment']");
+    await animationFrame();
+    await click(".o-we-toolbar-dropdown .btn[title='Inline']");
+    await animationFrame();
+    expect("figure").not.toHaveClass("float-start");
+    expect(queryOne("figure").style.width).toBe("");
+});
+
 test.tags("focus required");
 test("should select whole editable on 'ctrl+a' when image with caption is selected", async () => {
     const captionId = 1;
@@ -1754,4 +1782,21 @@ test("should ignore figure with multiple images", async () => {
             </figure>`
         ),
     });
+});
+
+test.tags("focus required");
+test("loading an image with a caption within a figure nested within a figure embeds it", async () => {
+    const { editor } = await setupEditorWithEmbeddedCaption(`
+        <figure>
+            <figure>
+                <img class="img-fluid test-image" src="${base64Img}">
+                <figcaption>Hello</figcaption>
+            </figure>
+        </figure>
+    `);
+    const image = queryOne("img");
+    expect(image.getAttribute("data-caption")).toBe("Hello");
+    const span = queryOne("figure > figcaption > span.o_caption_editable");
+    expect(span.textContent).toBe("Hello");
+    expect(editor.document.activeElement).toBe(span);
 });

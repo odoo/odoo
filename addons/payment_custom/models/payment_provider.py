@@ -31,7 +31,7 @@ class PaymentProvider(models.Model):
     partner_bank_id = fields.Many2one(
         string="Bank Account",
         comodel_name="res.partner.bank",
-        domain='[("partner_id", "=", company_partner_id)]',
+        ui_domain='[("partner_id", "=", company_partner_id)]',
         compute="_compute_partner_bank_id",
         store=True,
         readonly=False,
@@ -50,11 +50,9 @@ class PaymentProvider(models.Model):
 
     def copy_data(self, default=None):
         vals_list = super().copy_data(default=default)
-        if self.custom_mode != "wire_transfer":
-            return vals_list
-
-        for vals in vals_list:
-            vals["is_live"] = True
+        for provider, vals in zip(self, vals_list):
+            if provider.custom_mode == "wire_transfer":
+                vals["is_live"] = True
         return vals_list
 
     def _get_default_payment_method_codes(self):

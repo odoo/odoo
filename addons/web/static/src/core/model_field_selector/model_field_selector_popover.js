@@ -1,5 +1,4 @@
-import { onWillRender } from "@web/owl2/utils";
-import { Component, onWillStart, proxy, signal, t, useEffect, useProps } from "@odoo/owl";
+import { Component, computed, onMounted, onPatched, onWillStart, proxy, signal, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { sortBy } from "@web/core/utils/arrays";
 import { KeepLast } from "@web/core/utils/concurrency";
@@ -53,12 +52,16 @@ class Page {
     }
 
     get title() {
-        const prefix = this.previousPage?.previousPage ? "... > " : "";
         const title = this.previousPage?.selectedField?.string || "";
-        if (prefix.length || title.length) {
-            return `${prefix}${title}`;
+        if (title.length) {
+            return title;
         }
         return _t("Select a field");
+    }
+
+    get previousPageName() {
+        const name = this.previousPage?.previousPage?.selectedField?.string;
+        return name ? _t("Back to %s", name) : _t("Back to Fields");
     }
 
     focus(direction) {
@@ -114,7 +117,7 @@ export const modelFieldSelectorPopoverProps = {
         ),
     sort: t.function().optional(),
     followRelation: t.or([t.boolean(), t.function()]).optional(true),
-    showDebugInput: t.boolean().optional(),
+    isBottomSheet: t.boolean().optional(false),
     isDebugMode: t.boolean().optional(false),
     path: t.any().optional(),
     readProperty: t.boolean().optional(),
@@ -127,6 +130,16 @@ export class ModelFieldSelectorPopover extends Component {
     static template = "web.ModelFieldSelectorPopover";
     props = useProps(modelFieldSelectorPopoverProps);
     rootRef = signal.ref();
+    followRelationFn = computed(() => {
+        const { followRelation } = this.props;
+        if (followRelation instanceof Function) {
+            return followRelation;
+        }
+        if (followRelation) {
+            return () => {};
+        }
+        return () => false;
+    });
 
     setup() {
         this.fieldService = useService("field");
@@ -138,58 +151,64 @@ export class ModelFieldSelectorPopover extends Component {
             this.state.page = await this.loadPages(this.props.resModel, this.props.path);
         });
 
-        onWillRender(() => {
-            const followRelation = this.props.followRelation;
-            if (followRelation instanceof Function) {
-                this._followRelation = followRelation;
-            } else if (followRelation) {
-                this._followRelation = () => {};
-            } else {
-                this._followRelation = () => false;
-            }
-        });
-
+        this.isFocusFromPointer = false;
         let focusedPage;
-        useEffect(() => {
+        let focusedFieldNames;
+        let focusedFieldName;
+        // after the render, so that the focus class is on the newly focused item
+        const scrollToFocusedItem = () => {
             const root = this.rootRef();
-            if (!root) {
+            const { page } = this.state;
+            const isNewPage = page !== focusedPage;
+            if (
+                !root ||
+                (!isNewPage &&
+                    page.fieldNames === focusedFieldNames &&
+                    page.focusedFieldName === focusedFieldName)
+            ) {
                 return;
             }
-            // re-run whenever the active item moves (page change, navigation or search)
-            const page = this.state.page;
-            void page?.focusedFieldName;
+            focusedFieldNames = page.fieldNames;
+            focusedFieldName = page.focusedFieldName;
             const focusedElement = root.querySelector(
-                ".o_model_field_selector_popover_item.active"
+                ".o_model_field_selector_popover_item.focus"
             );
-            if (focusedElement) {
+            if (focusedElement && !this.isFocusFromPointer) {
                 // current page can be empty (e.g. after a search)
-                focusedElement.scrollIntoView({ block: "center" });
+                // center the initial item, then only scroll when the focus leaves the view
+                focusedElement.scrollIntoView({ block: isNewPage ? "center" : "nearest" });
             }
-            if (page !== focusedPage) {
+            this.isFocusFromPointer = false;
+            if (isNewPage) {
                 focusedPage = page;
-                if (this.props.showSearchInput) {
-                    const searchInput = root.querySelector(
-                        ".o_model_field_selector_popover_search .o_input"
-                    );
-                    searchInput.focus();
-                }
+                this.focusSearchInput();
             }
-        });
+        };
+        onMounted(scrollToFocusedItem);
+        onPatched(scrollToFocusedItem);
+    }
+
+    focusSearchInput() {
+        if (this.props.isBottomSheet) {
+            // on touch devices, focusing the input would open the virtual keyboard
+            return;
+        }
+        this.rootRef()?.querySelector(".o_model_field_selector_input")?.focus();
     }
 
     get fieldNames() {
         return this.state.page.fieldNames;
     }
 
-    get showDebugInput() {
-        return this.props.showDebugInput ?? this.props.isDebugMode;
-    }
-
     canFollowRelationFor(fieldDef) {
         if (fieldDef.type === "properties") {
             return true;
         }
-        return this._followRelation?.({ fieldDef }) ?? fieldDef.relation;
+        return this.followRelationFn()({ fieldDef }) ?? fieldDef.relation;
+    }
+
+    getFollowRelationLabel(itemName) {
+        return _t("Go to %s", itemName);
     }
 
     filter(fieldDefs, path, resModel) {
@@ -221,11 +240,6 @@ export class ModelFieldSelectorPopover extends Component {
     goToPreviousPage() {
         this.keepLast.add(Promise.resolve());
         this.openPage(this.state.page.previousPage);
-    }
-
-    async loadNewPath(path) {
-        const newPage = await this.keepLast.add(this.loadPages(this.props.resModel, path));
-        this.openPage(newPage);
     }
 
     async loadPages(resModel, path) {
@@ -288,14 +302,12 @@ export class ModelFieldSelectorPopover extends Component {
         this.props.close(true);
     }
 
-    onDebugInputKeydown(ev) {
-        switch (ev.key) {
-            case "Enter": {
-                ev.preventDefault();
-                ev.stopPropagation();
-                this.loadNewPath(ev.currentTarget.value);
-                break;
-            }
+    onItemMouseMove(fieldName) {
+        const { page } = this.state;
+        if (page.focusedFieldName !== fieldName) {
+            // the pointed item is already visible: don't scroll the list under the pointer
+            this.isFocusFromPointer = true;
+            page.focusedFieldName = fieldName;
         }
     }
 
@@ -334,6 +346,10 @@ export class ModelFieldSelectorPopover extends Component {
                 break;
             }
             case "Enter": {
+                if (ev.target.closest("button")) {
+                    // let the focused button handle its own action
+                    break;
+                }
                 const focusedFieldName = this.state.page.focusedFieldName;
                 if (focusedFieldName) {
                     const fieldDef = this.state.page.fieldDefs[focusedFieldName];

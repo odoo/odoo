@@ -1,14 +1,9 @@
 import { selectElements } from "@html_editor/utils/dom_traversal";
-import { Plugin } from "../plugin";
-
-/**
- * @typedef { Object } SanitizeShared
- * @property { SanitizePlugin['sanitize'] } sanitize
- */
+import { Plugin, shared } from "../plugin";
 
 export class SanitizePlugin extends Plugin {
     static id = "sanitize";
-    static shared = ["sanitize"];
+    static shared = shared(["sanitize"]);
     /** @type {import("plugins").EditorResources} */
     resources = {
         clean_for_save_processors: this.cleanForSave.bind(this),
@@ -20,6 +15,16 @@ export class SanitizePlugin extends Plugin {
             throw new Error("DOMPurify is not available");
         }
         this.DOMPurify = DOMPurify(this.window);
+        this.DOMPurify.addHook("uponSanitizeAttribute", (node, data) => {
+            if (
+                data.attrName === "name" &&
+                ["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(node.tagName) &&
+                node.closest("form") &&
+                node.closest(".s_website_form")
+            ) {
+                data.forceKeepAttr = true;
+            }
+        });
     }
     /**
      * Sanitizes in place an html element. Current implementation uses the
@@ -37,6 +42,11 @@ export class SanitizePlugin extends Plugin {
             ADD_TAGS: ["#document-fragment", "fake-el", "t"],
             ADD_ATTR: ["contenteditable", "t-field", "t-out", "t-esc"],
             ...config,
+            FORBID_ATTR: [
+                ...(config.FORBID_ATTR || []),
+                "data-tooltip-template",
+                "data-tooltip-info",
+            ],
         });
         for (const cb of this.getResource("after_sanitize_processors")) {
             elem = cb(elem);

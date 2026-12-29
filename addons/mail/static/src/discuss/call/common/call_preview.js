@@ -1,5 +1,4 @@
-import { useLayoutEffect } from "@web/owl2/utils";
-import { Action, ACTION_TAGS } from "@mail/core/common/action";
+import { Action, ACTION_TAGS, PANEL_CONTAINER_TYPE } from "@mail/core/common/action";
 import { ActionList } from "@mail/core/common/action_list";
 import {
     cameraOnAction,
@@ -9,32 +8,52 @@ import {
 } from "@mail/discuss/call/common/call_actions";
 import { CallPermissionDialog } from "@mail/discuss/call/common/call_permission_dialog";
 import { CallSettingsDialog } from "@mail/discuss/call/common/call_settings";
+import { CameraPreview } from "@mail/discuss/call/common/camera_preview";
 import { DeviceSelect } from "@mail/discuss/call/common/device_select";
-import { closeStream } from "@mail/utils/common/misc";
+import { closeStream, hasRtcSupport } from "@mail/utils/common/misc";
+import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
 import {
     Component,
     computed,
     onWillDestroy,
+    onWillUnmount,
     proxy,
     signal,
-    status,
     types,
     useOnChange,
+    usePlugin,
     useProps,
+    useScope,
 } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 export class CallPreview extends Component {
     static template = "mail.CallPreview";
-    static components = { ActionList, DeviceSelect };
+    static components = { ActionList, CameraPreview, DeviceSelect };
+    /** id of the latest microphone request, older ones are discarded */
+    micRequestId = 0;
 
     audioRef = signal.ref();
-    videoRef = signal.ref();
+    /**
+     * The preview has no panel of its own: the quick settings open theirs in a dropdown above it.
+     *
+     * @type {import("@mail/core/common/action_list").ActionPanelContainer}
+     */
+    panelContainer = {
+        type: PANEL_CONTAINER_TYPE.DROPDOWN,
+        position: "top-end",
+        menuClass: "p-1 overflow-x-hidden",
+    };
+
+    scope = useScope();
 
     setup() {
+        this.ancestors = useAncestors();
         this.props = useProps({
             activateCamera: types.number().optional(),
             activateMicrophone: types.number().optional(),
@@ -48,44 +67,30 @@ export class CallPreview extends Component {
                 ])
                 .optional(),
         });
-        this.dialog = useService("dialog");
-        this.notification = useService("notification");
+        this.dialog = usePlugin(DialogPlugin);
         this.rtc = useService("discuss.rtc");
         this.store = useService("mail.store");
-        this.ui = useService("ui");
-        this.state = proxy({ audioStream: null, blurManager: null, videoStream: null });
-        useLayoutEffect(
-            (videoEl, audioEl, audioStream, videoStream, blurStream) => {
+        this.ui = usePlugin(UIPlugin);
+        this.state = proxy({ audioStream: null, isCameraActive: false });
+        useOnChange(
+            () => [this.audioRef(), this.state.audioStream],
+            (audioEl, audioStream) => {
                 if (audioEl && !audioEl.srcObject && audioStream) {
                     audioEl.srcObject = audioStream;
                 }
-                if (videoEl && !videoEl.srcObject && videoStream) {
-                    videoEl.srcObject = blurStream ?? videoStream;
-                }
-            },
-            () => [
-                this.videoRef(),
-                this.audioRef(),
-                this.state.audioStream,
-                this.state.videoStream,
-                this.state.blurManager?.stream,
-            ]
+            }
         );
-        if (this.hasRtcSupport) {
+        useOnChange(
+            () => [this.state.isCameraActive],
+            (isCameraActive) => this.props.onSettingsChanged?.({ camera: isCameraActive }),
+            { initialRun: false }
+        );
+        if (hasRtcSupport()) {
             useOnChange(
                 () => [this.rtc.microphonePermission],
                 (microphonePermission) => {
                     if (microphonePermission !== "granted") {
                         this.disableMicrophone();
-                    }
-                },
-                { initialRun: false }
-            );
-            useOnChange(
-                () => [this.rtc.cameraPermission],
-                (cameraPermission) => {
-                    if (cameraPermission !== "granted") {
-                        this.disableCamera();
                     }
                 },
                 { initialRun: false }
@@ -101,16 +106,6 @@ export class CallPreview extends Component {
                 { initialRun: false }
             );
             useOnChange(
-                () => [this.store.settings.cameraInputDeviceId],
-                () => {
-                    if (this.state.videoStream) {
-                        closeStream(this.state.videoStream);
-                        this.enableCamera();
-                    }
-                },
-                { initialRun: false }
-            );
-            useOnChange(
                 () => [this.store.settings.audioOutputDeviceId],
                 (deviceId) => {
                     this.audioRef()
@@ -119,67 +114,45 @@ export class CallPreview extends Component {
                 },
                 { initialRun: false }
             );
-            useOnChange(
-                () => [this.store.settings.useBlur],
-                (useBlur) => {
-                    if (useBlur) {
-                        this.enableBlur();
-                    } else {
-                        this.disableBlur();
-                    }
-                },
-                { initialRun: false }
-            );
-            useOnChange(
-                () => [
-                    this.store.settings.edgeBlurAmount,
-                    this.store.settings.backgroundBlurAmount,
-                ],
-                (edgeBlurAmount, backgroundBlurAmount) => {
-                    if (this.state.blurManager) {
-                        this.state.blurManager.edgeBlur = edgeBlurAmount;
-                        this.state.blurManager.backgroundBlur = backgroundBlurAmount;
-                    }
-                },
-                { initialRun: false }
-            );
+            onWillUnmount(() => {
+                // A media element with an active srcObject is kept alive by the
+                // browser once detached, retaining this component through it.
+                const audioEl = this.audioRef();
+                if (audioEl) {
+                    audioEl.srcObject = null;
+                    audioEl.load();
+                }
+            });
             onWillDestroy(() => {
                 closeStream(this.state.audioStream);
-                closeStream(this.state.videoStream);
             });
-            useLayoutEffect(
+            useOnChange(
+                () => [this.props.activateCamera],
                 (activateCamera) => {
-                    if (activateCamera > 0 && !this.state.videoStream) {
+                    if (activateCamera > 0 && !this.state.isCameraActive) {
                         this.enableCamera();
                     }
-                },
-                () => [this.props.activateCamera]
+                }
             );
-            useLayoutEffect(
+            useOnChange(
+                () => [this.props.activateMicrophone],
                 (activateMicrophone) => {
                     if (activateMicrophone > 0 && !this.state.audioStream) {
                         this.enableMicrophone();
                     }
-                },
-                () => [this.props.activateMicrophone]
+                }
             );
         }
     }
 
-    get hasRtcSupport() {
-        return Boolean(
-            navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaStream
-        );
-    }
-
     get inWelcomePageMobile() {
-        return this.env.inWelcomePage && this.ui.isSmall;
+        return this.ancestors.inWelcomePage && this.ui.isSmall();
     }
 
     actions = computed(() => {
         const cameraOnActionUpdated = {
             ...cameraOnAction,
-            isActive: () => this.state.videoStream,
+            isActive: () => this.state.isCameraActive,
             name: ({ action }) => (action.isActive ? _t("Turn camera off") : _t("Turn camera on")),
             onSelected: () => this.toggleCamera(),
             tags: (...args) => {
@@ -197,7 +170,7 @@ export class CallPreview extends Component {
             onSelected: () => this.toggleMic(),
         };
         const videoBlurAction = {
-            condition: () => this.state.videoStream !== null,
+            condition: () => this.state.isCameraActive,
             icon: () => "image",
             iconClass: () => "oi oi-fw",
             isActive: ({ store }) => store.settings.useBlur,
@@ -208,10 +181,22 @@ export class CallPreview extends Component {
             },
             tags: ({ action }) => (action.isActive ? [ACTION_TAGS.SUCCESS] : []),
         };
+        const videoMirrorAction = {
+            condition: () => this.state.isCameraActive,
+            icon: () => "swap_horiz",
+            iconClass: () => "oi oi-fw",
+            isActive: ({ store }) => store.settings.useCameraMirror,
+            name: ({ action }) =>
+                action.isActive ? _t("Stop mirroring camera") : _t("Mirror camera"),
+            onSelected: ({ store }) => {
+                store.settings.useCameraMirror = !store.settings.useCameraMirror;
+            },
+            tags: ({ action }) => (action.isActive ? [ACTION_TAGS.SUCCESS] : []),
+        };
         const callAudioActions = [
             new Action({
                 id: "toggle-microphone",
-                owner: this,
+                ancestors: this.ancestors,
                 definition: muteActionUpdated,
                 store: this.store,
             }),
@@ -219,7 +204,7 @@ export class CallPreview extends Component {
         const callVideoActions = [
             new Action({
                 id: "toggle-camera",
-                owner: this,
+                ancestors: this.ancestors,
                 definition: cameraOnActionUpdated,
                 store: this.store,
             }),
@@ -228,8 +213,14 @@ export class CallPreview extends Component {
             callVideoActions.push(
                 new Action({
                     id: "video-blur",
-                    owner: this,
+                    ancestors: this.ancestors,
                     definition: videoBlurAction,
+                    store: this.store,
+                }),
+                new Action({
+                    id: "video-mirror",
+                    ancestors: this.ancestors,
+                    definition: videoMirrorAction,
                     store: this.store,
                 })
             );
@@ -237,7 +228,7 @@ export class CallPreview extends Component {
             callAudioActions.push(
                 new Action({
                     id: "audio-settings",
-                    owner: this,
+                    ancestors: this.ancestors,
                     definition: quickActionSettings,
                     store: this.store,
                 })
@@ -245,7 +236,7 @@ export class CallPreview extends Component {
             callVideoActions.push(
                 new Action({
                     id: "video-settings",
-                    owner: this,
+                    ancestors: this.ancestors,
                     definition: quickVideoSettings,
                     store: this.store,
                 })
@@ -256,19 +247,21 @@ export class CallPreview extends Component {
     });
 
     async enableMicrophone() {
+        const micRequestId = ++this.micRequestId;
         if (
             this.rtc.microphonePermission !== "granted" &&
             !(await this.rtc.askForBrowserPermission({ audio: true }))
         ) {
             return;
         }
-        this.state.audioStream = await navigator.mediaDevices.getUserMedia({
+        const audioStream = await navigator.mediaDevices.getUserMedia({
             audio: this.store.settings.audioConstraints,
         });
-        if (status(this) === "destroyed") {
-            closeStream(this.state.audioStream);
+        if (this.scope.isDestroyed() || micRequestId !== this.micRequestId) {
+            closeStream(audioStream);
             return;
         }
+        this.state.audioStream = audioStream;
         if (this.audioRef()) {
             this.audioRef().srcObject = this.state.audioStream;
         }
@@ -276,6 +269,7 @@ export class CallPreview extends Component {
     }
 
     disableMicrophone() {
+        this.micRequestId++;
         closeStream(this.state.audioStream);
         this.state.audioStream = null;
         if (this.audioRef()) {
@@ -289,7 +283,7 @@ export class CallPreview extends Component {
             this.disableMicrophone();
             return;
         }
-        if (this.rtc.microphonePermission === "prompt") {
+        if (this.rtc.shouldShowMediaPermissionDialog("microphone")) {
             this.dialog.add(CallPermissionDialog, {
                 media: "microphone",
                 useMicrophone: () => this.enableMicrophone(),
@@ -300,46 +294,20 @@ export class CallPreview extends Component {
         await this.enableMicrophone();
     }
 
-    async enableCamera() {
-        if (
-            this.rtc.cameraPermission !== "granted" &&
-            !(await this.rtc.askForBrowserPermission({ video: true }))
-        ) {
-            return;
-        }
-        this.state.videoStream = await navigator.mediaDevices.getUserMedia({
-            video: this.store.settings.cameraConstraints,
-        });
-        if (status(this) === "destroyed") {
-            closeStream(this.state.videoStream);
-            return;
-        }
-        if (this.videoRef()) {
-            this.videoRef().srcObject = this.state.videoStream;
-        }
-        this.props.onSettingsChanged?.({ camera: true });
-        if (this.store.settings.useBlur) {
-            await this.enableBlur();
-        }
+    enableCamera() {
+        this.state.isCameraActive = true;
     }
 
     disableCamera() {
-        closeStream(this.state.videoStream);
-        this.state.videoStream = null;
-        this.state.blurManager?.close();
-        this.state.blurManager = undefined;
-        if (this.videoRef()) {
-            this.videoRef().srcObject = null;
-        }
-        this.props.onSettingsChanged?.({ camera: false });
+        this.state.isCameraActive = false;
     }
 
     async toggleCamera() {
-        if (this.state.videoStream) {
+        if (this.state.isCameraActive) {
             this.disableCamera();
             return;
         }
-        if (this.rtc.cameraPermission === "prompt") {
+        if (this.rtc.shouldShowMediaPermissionDialog("camera")) {
             this.dialog.add(CallPermissionDialog, {
                 media: "camera",
                 useMicrophone: () => this.enableMicrophone(),
@@ -347,41 +315,16 @@ export class CallPreview extends Component {
             });
             return;
         }
-        await this.enableCamera();
-    }
-
-    async enableBlur() {
-        this.store.settings.useBlur = true;
-        if (!this.videoRef()) {
-            return;
-        }
-        try {
-            this.state.blurManager = await this.rtc.applyBlurEffect(this.state.videoStream);
-            this.videoRef().srcObject = await this.state.blurManager.stream;
-        } catch (_e) {
-            this.notification.add(_e.message, { type: "warning" });
-            this.disableBlur();
-        }
-    }
-
-    disableBlur() {
-        this.store.settings.useBlur = false;
-        if (this.videoRef()) {
-            this.videoRef().srcObject = this.state.videoStream;
-        }
-        this.state.blurManager?.close();
-        this.state.blurManager = undefined;
-    }
-
-    toggleBlur() {
-        if (this.state.blurManager) {
-            this.disableBlur();
-            return;
-        }
-        this.enableBlur();
+        this.enableCamera();
     }
 
     onClickSettings() {
         this.dialog.add(CallSettingsDialog, {});
+    }
+
+    onCameraStateChange(isCameraActive) {
+        if (this.state.isCameraActive !== isCameraActive) {
+            this.state.isCameraActive = isCameraActive;
+        }
     }
 }

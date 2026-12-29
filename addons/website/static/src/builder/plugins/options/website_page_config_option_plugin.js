@@ -1,28 +1,19 @@
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 import { rgbaToHex } from "@web/core/utils/colors";
 import { BuilderAction } from "@html_builder/core/builder_action";
 
-/**
- * @typedef { Object } WebsitePageConfigOptionShared
- * @property { WebsitePageConfigOptionPlugin['setDirty'] } setDirty
- * @property { WebsitePageConfigOptionPlugin['setFooterVisible'] } setFooterVisible
- * @property { WebsitePageConfigOptionPlugin['getVisibilityItem'] } getVisibilityItem
- * @property { WebsitePageConfigOptionPlugin['getFooterVisibility'] } getFooterVisibility
- * @property { WebsitePageConfigOptionPlugin['doesPageOptionExist'] } doesPageOptionExist
- */
-
 export class WebsitePageConfigOptionPlugin extends Plugin {
     static id = "websitePageConfigOptionPlugin";
     static dependencies = ["history", "visibility", "builderActions"];
-    static shared = [
+    static shared = shared([
         "setDirty",
         "setFooterVisible",
         "getVisibilityItem",
         "getFooterVisibility",
         "doesPageOptionExist",
         "getTarget",
-    ];
+    ]);
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         builder_actions: {
@@ -180,11 +171,11 @@ export class WebsitePageConfigOptionPlugin extends Plugin {
 }
 export class BaseWebsitePageConfigAction extends BuilderAction {
     static id = "baseWebsitePageConfig";
-    static dependencies = ["websitePageConfigOptionPlugin", "domObserver", "visibility"];
+    static dependencies = ["websitePageConfigOptionPlugin", "visibility", "history"];
     setup() {
         this.websitePageConfig = this.dependencies.websitePageConfigOptionPlugin;
         this.visibility = this.dependencies.visibility;
-        this.domObserver = this.dependencies.domObserver;
+        this.history = this.dependencies.history;
         this.headerVisibilityHandlers = this.getVisibilityHandlers("header");
         this.breadcrumbVisibilityHandlers = this.getVisibilityHandlers("breadcrumb");
     }
@@ -270,7 +261,7 @@ export class SetWebsiteHeaderVisibilityAction extends BaseWebsitePageConfigActio
     static id = "setWebsiteHeaderVisibility";
     apply({ editingElement, value: headerPositionValue, isPreviewing }) {
         const lastValue = this.websitePageConfig.getVisibilityItem("header");
-        this.domObserver.applyCustomMutation({
+        this.history.stageCustomOperation({
             apply: () => this.headerVisibilityHandlers[headerPositionValue](),
             revert: () => this.headerVisibilityHandlers[lastValue](),
         });
@@ -288,7 +279,7 @@ export class SetWebsiteBreadcrumbVisibilityAction extends BaseWebsitePageConfigA
     }
     apply({ value, isPreviewing }) {
         const lastValue = this.websitePageConfig.getVisibilityItem("breadcrumb");
-        this.domObserver.applyCustomMutation({
+        this.history.stageCustomOperation({
             apply: () => this.breadcrumbVisibilityHandlers[value](),
             revert: () => this.breadcrumbVisibilityHandlers[lastValue](),
         });

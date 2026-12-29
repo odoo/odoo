@@ -1,22 +1,23 @@
 import { _t } from "@web/core/l10n/translation";
-import { x2ManyCommands } from "@web/core/orm_plugin";
+import { ORM, x2ManyCommands } from "@web/core/orm_plugin";
 import { Dialog } from "@web/core/dialog/dialog";
-import { useService, useAutofocus } from "@web/core/utils/hooks";
+import { useAutofocus } from "@web/core/utils/hooks";
 import { registry } from "@web/core/registry";
 import { parseInteger } from "@web/views/fields/parsers";
 import { getId } from "@web/model/relational_model/utils";
-import { Component, onMounted, onWillStart, signal } from "@odoo/owl";
+import { Component, onMounted, onWillStart, signal, t, useProps, usePlugin } from "@odoo/owl";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
 import { user } from "@web/core/user";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 export class GenerateDialog extends Component {
     static template = "stock.generate_serial_dialog";
     static components = { Dialog };
-    static props = {
-        mode: { type: String },
-        move: { type: Object },
-        close: { type: Function },
-    };
+    props = useProps({
+        mode: t.string(),
+        move: t.object(),
+        close: t.function(),
+    });
 
     nextSerial = signal.ref();
     nextSerialCount = signal.ref();
@@ -26,7 +27,7 @@ export class GenerateDialog extends Component {
 
     setup() {
         this.size = "md";
-        this.orm = useService("orm");
+        this.orm = usePlugin(ORM);
         if (this.props.mode === "generate") {
             if (this.isLotTracking) {
                 this.title = _t("Generate Lot numbers");
@@ -47,12 +48,14 @@ export class GenerateDialog extends Component {
         });
         onMounted(() => {
             if (this.props.mode === "generate") {
-                this.nextSerialCount().value = this.props.move.data.product_uom_qty || 2;
                 if (this.nextCustomSerialNumber) {
                     this.nextSerial().value = this.nextCustomSerialNumber;
                 }
                 if (this.isLotTracking) {
                     this.totalReceived().value = this.props.move.data.quantity;
+                    this.nextSerialCount().value = this.props.move.data.product_uom_qty || 2;
+                } else {
+                    this.nextSerialCount().value = Math.ceil(this.props.move.data.product_qty) || 2;
                 }
             }
         });
@@ -63,27 +66,12 @@ export class GenerateDialog extends Component {
     }
 
     async _onGenerateCustomSerial() {
-        const product = (
-            await this.orm.searchRead(
-                "product.product",
-                [["id", "=", this.props.move.data.product_id.id]],
-                ["lot_sequence_id"]
-            )
-        )[0];
-        this.sequence = product.lot_sequence_id;
-        if (product.lot_sequence_id) {
-            this.sequence = (
-                await this.orm.searchRead(
-                    "ir.sequence",
-                    [["id", "=", this.sequence[0]]],
-                    ["number_next", "number_next_actual"]
-                )
-            )[0];
-            this.nextCustomSerialNumber = await this.orm.call("ir.sequence", "get_next_char", [
-                this.sequence.id,
-                this.sequence.number_next,
-            ]);
-        }
+        const productId = this.props.move.data.product_id.id;
+        this.nextCustomSerialNumber = (
+            await this.orm.read("product.product", [productId], ["next_serial"], {
+                context: { complete_next_serial: true },
+            })
+        )[0].next_serial;
     }
 
     async _onGenerate() {
@@ -108,7 +96,7 @@ export class GenerateDialog extends Component {
                 default_quantity: qtyToProcess,
                 default_uom_id:
                     this.props.move.data.has_tracking === "lot"
-                        ? this.props.move.data.product_uom?.id
+                        ? this.props.move.data.uom_id?.id
                         : undefined,
             },
             this.props.mode,
@@ -147,10 +135,10 @@ export class GenerateDialog extends Component {
 
 class GenerateSerials extends Component {
     static template = "stock.GenerateSerials";
-    static props = { ...standardWidgetProps };
+    props = useProps(standardWidgetProps);
 
     setup() {
-        this.dialog = useService("dialog");
+        this.dialog = usePlugin(DialogPlugin);
     }
 
     openDialog(ev) {
@@ -163,9 +151,9 @@ class GenerateSerials extends Component {
 
 class ImportLots extends Component {
     static template = "stock.ImportLots";
-    static props = { ...standardWidgetProps };
+    props = useProps(standardWidgetProps);
     setup() {
-        this.dialog = useService("dialog");
+        this.dialog = usePlugin(DialogPlugin);
     }
 
     openDialog(ev) {

@@ -5,6 +5,7 @@ import logging
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
+from odoo.tools.business_data import NO_FLAG_COUNTRIES
 
 _logger = logging.getLogger(__name__)
 
@@ -19,13 +20,7 @@ FLAG_MAPPING = {
     "RE": "fr",
     "MF": "fr",
     "UM": "us",
-    "XI": "uk",
 }
-
-NO_FLAG_COUNTRIES = [
-    "AQ", #Antarctica
-    "SJ", #Svalbard + Jan Mayen : separate jurisdictions : no dedicated flag
-]
 
 EUROPEAN_ECONOMIC_AREA_COUNTRY_CODES = {
     # EU Member States
@@ -60,7 +55,8 @@ class ResCountry(models.CachedModel):
     name = fields.Char(
         string='Country Name', required=True, translate=True)
     code = fields.Char(
-        string='Country Code', size=2,
+        string='Country Code',
+        size=2,
         required=True,
         help='The ISO country code in two chars. \nYou can use this field for quick search.')
     address_format = fields.Text(string="Layout in Reports",
@@ -71,7 +67,7 @@ class ResCountry(models.CachedModel):
              "\n%(state_code)s: the code of the state"
              "\n%(country_name)s: the name of the country"
              "\n%(country_code)s: the code of the country",
-        default='%(street)s\n%(street2)s\n%(city)s %(state_code)s %(zip)s\n%(country_name)s')
+        default='%(street)s\n%(street2)s\n%(zip)s %(city)s\n%(country_name)s')
     address_view_id = fields.Many2one(
         comodel_name='ir.ui.view', string="Input View",
         domain=[('model', '=', 'res.partner'), ('type', '=', 'form')],
@@ -84,20 +80,20 @@ class ResCountry(models.CachedModel):
         compute="_compute_image_url", string="Flag",
         help="Url of static flag image",
     )
-    phone_code = fields.Integer(string='Country Calling Code')
+    phone_code = fields.Integer(string="Phone Prefix")
     country_group_ids = fields.Many2many('res.country.group', 'res_country_res_country_group_rel',
                          'res_country_id', 'res_country_group_id', string='Country Groups')
     country_group_codes = fields.Json(compute="_compute_country_group_codes")
     state_ids = fields.One2many('res.country.state', 'country_id', string='States')
-    name_position = fields.Selection([
-            ('before', 'Before Address'),
-            ('after', 'After Address'),
-        ], string="Customer Name Position", default="before",
-        help="Determines where the customer/company name should be placed, i.e. after or before the address.")
     vat_label = fields.Char(string='Vat Label', translate=True, prefetch=True, help="Use this field if you want to change vat label.")
 
     state_required = fields.Boolean(default=False)
-    zip_required = fields.Boolean(default=True)
+    zip_applicability = fields.Selection(
+        string="Zip",
+        selection=[("required", "Required"), ("optional", "Optional"), ("not_applicable", "Not Applicable")],
+        default="required",
+        required=True,
+    )
 
     _name_uniq = models.Constraint(
         'unique (name)',
@@ -106,6 +102,10 @@ class ResCountry(models.CachedModel):
     _code_uniq = models.Constraint(
         'unique (code)',
         "The code of the country must be unique!",
+    )
+    _code_check = models.Constraint(
+        'check (length(code) = 2 and upper(code) = code)',
+        "The code of the country must be 2 letters and uppercase.",
     )
 
     @api.model

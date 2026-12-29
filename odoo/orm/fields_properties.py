@@ -9,7 +9,7 @@ import uuid
 from collections import abc, defaultdict
 from operator import attrgetter
 
-from odoo.exceptions import AccessError, UserError, MissingError
+from odoo.exceptions import AccessError, MissingError, UserError
 from odoo.tools import SQL, OrderedSet, is_list_of, html_sanitize, sql
 from odoo.tools.misc import frozendict, has_list_types
 
@@ -18,7 +18,7 @@ from .fields import Field, _logger
 from .fields_temporal import BaseDate
 from .models import BaseModel
 from .query import Query
-from .utils import COLLECTION_TYPES, SQL_OPERATORS, parse_field_expr, regex_alphanumeric
+from .utils import COLLECTION_TYPES, SQL_OPERATORS, RegistrySetupError, parse_field_expr, regex_alphanumeric
 
 if typing.TYPE_CHECKING:
     from .query import FieldSQL, TableSQL
@@ -31,7 +31,7 @@ def check_property_field_value_name(property_name):
         raise ValueError(f"Wrong property field value name {property_name!r}.")
 
 
-class Properties(Field):
+class Properties(Field['Property', dict]):
     """ Field that contains a list of properties (aka "sub-field") based on
     a definition defined on a container. Properties are pseudo-fields, acting
     like Odoo fields but without being independently stored in database.
@@ -88,6 +88,12 @@ class Properties(Field):
         'separator',
     )
 
+    def _get_attrs(self, model_class, name):
+        attrs = super()._get_attrs(model_class, name)
+        if not attrs.get('store', True):
+            attrs['precompute'] = False
+        return attrs
+
     def _setup_attrs__(self, model_class, name):
         super()._setup_attrs__(model_class, name)
         self._setup_definition_attrs(model_class)
@@ -95,7 +101,8 @@ class Properties(Field):
     def _setup_definition_attrs(self, model_class):
         if self.definition:
             # determine definition_record and definition_record_field
-            assert self.definition.count(".") == 1
+            if self.definition.count(".") != 1:
+                raise RegistrySetupError(f"{self}: definition={self.definition!r} should be of the form 'many2one_field.properties_definition_field'")
             self.definition_record, self.definition_record_field = self.definition.rsplit('.', 1)
 
             if not self.related:
@@ -111,9 +118,9 @@ class Properties(Field):
             definition_record_field.properties_fields += (self,)
         return super().setup(model)
 
-    def setup_related(self, model):
-        super().setup_related(model)
-        if self.inherited_field and not self.definition:
+    def _setup(self, model):
+        super()._setup(model)
+        if self.related and self.inherited_field and not self.definition:
             self.definition = self.inherited_field.definition
             self._setup_definition_attrs(model)
 
@@ -125,7 +132,7 @@ class Properties(Field):
     #           'aa34746a6851ee4e': 1337,
     #       }
     #
-    def convert_to_column(self, value, record, values=None, validate=True):
+    def convert_to_column(self, value, record, values=None, validate=True) -> str | None:
         if not value:
             return None
 
@@ -198,10 +205,10 @@ class Properties(Field):
     #           'value': [1337, 'Bob'],
     #       }]
     #
-    def convert_to_read(self, value, record, use_display_name=True):
+    def convert_to_read(self, value, record, use_display_name=True) -> list[dict | typing.Literal[False]]:
         return self.convert_to_read_multi([value], record, use_display_name)[0]
 
-    def convert_to_read_multi(self, values, records, use_display_name=True):
+    def convert_to_read_multi(self, values: list[Property], records: BaseModel, use_display_name: bool = True) -> list[dict]:
         if not records:
             return values
         assert len(values) == len(records)
@@ -747,7 +754,7 @@ class Properties(Field):
                 SQL("%s->>0 = %s", sql_property, property_alias),
             )
 
-            return property_alias
+            return SQLWithSelection("%s", property_alias, selection_keys=options)
 
         elif property_type == 'many2one':
             comodel = model.env.get(definition.get('comodel'))
@@ -904,6 +911,15 @@ class SQLWithProperty(sql.LiteralSQL):
     __getattr__ = __getitem__
 
 
+class SQLWithSelection(sql.LiteralSQL):
+    """ SQL expression of a selection property, with the keys of its options
+    in the order of its definition.
+    """
+    def __init__(self, code, /, *args, selection_keys, **kw):
+        super().__init__(code, *args, **kw)
+        self.selection_keys = selection_keys
+
+
 class Property(abc.Mapping):
     """Represent a collection of properties of a record.
 
@@ -974,14 +990,13 @@ class Property(abc.Mapping):
         return hash(frozendict(self._values))
 
 
-class PropertiesDefinition(Field):
+class PropertiesDefinition(Field[list[dict], list[dict]]):
     """ Field used to define the properties definition (see :class:`~odoo.fields.Properties`
     field). This field is used on the container record to define the structure
     of expected properties on subrecords. It is used to check the properties
     definition. """
     type = 'properties_definition'
     _column_type = ('jsonb', 'jsonb')
-    copy = True                         # containers may act like templates, keep definitions to ease usage
     readonly = False
     prefetch = True
     properties_fields: tuple[Property, ...] = ()  # List of Properties fields using that definition
@@ -1006,6 +1021,19 @@ class PropertiesDefinition(Field):
         if not self._setup_done:
             self.properties_fields = ()  # reset in case of re-setup
         return super().setup(model)
+
+    def copy(self, record):
+        """ Return the definition of ``record`` with new property names.
+
+        The names identify the properties (e.g. in the values stored on the
+        children), so the duplicated container must not share them with the
+        original one, otherwise both definitions would be mixed up.
+        """
+        definition = [
+            {**property_definition, 'name': Properties.generate_property_name()}
+            for property_definition in record[self.name]
+        ]
+        return self.convert_to_write(definition, record)
 
     def set_properties_visibility(self, definition, property_names, hidden: bool):
         """
@@ -1048,7 +1076,7 @@ class PropertiesDefinition(Field):
         flush_group()
         return new_def
 
-    def convert_to_column(self, value, record, values=None, validate=True):
+    def convert_to_column(self, value, record, values=None, validate=True) -> str | None:
         """Convert the value before inserting it in database.
 
         This method accepts a list properties definition.
@@ -1167,6 +1195,10 @@ class PropertiesDefinition(Field):
     def convert_to_write(self, value, record):
         return value
 
+    def convert_to_export(self, value, record):
+        # record format -> export format (the JSON the import reads back)
+        return json.dumps(value) if value else ''
+
     def _validate_properties_definition(self, properties_definition, env):
         """Raise an error if the property definition is not valid."""
         allowed_keys = self.ALLOWED_KEYS + env["base"]._additional_allowed_keys_properties_definition()
@@ -1189,8 +1221,6 @@ class PropertiesDefinition(Field):
                     ', '.join(invalid_keys),
                 )
 
-            check_property_field_value_name(property_definition['name'])
-
             required_keys = set(self.REQUIRED_KEYS) - property_definition_keys
             if required_keys:
                 raise ValueError(
@@ -1202,6 +1232,7 @@ class PropertiesDefinition(Field):
             property_name = property_definition.get('name')
             if not property_name or property_name in properties_names:
                 raise ValueError(f'The property name {property_name!r} is not set or duplicated.')
+            check_property_field_value_name(property_name)
             properties_names.add(property_name)
 
             if property_type == 'html' and not property_name.endswith('_html'):

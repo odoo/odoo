@@ -1,5 +1,6 @@
-import base64
 from unittest.mock import patch
+
+from lxml import etree
 
 from odoo.addons.l10n_ro_edi.tests.common import TestROEdiCommon
 from odoo.tests import tagged
@@ -79,6 +80,41 @@ class TestRoEdi(TestROEdiCommon):
         self.assertEqual(len(invoice.l10n_ro_edi_document_ids), 1)
         self.assertEqual(invoice.l10n_ro_edi_document_ids.state, "invoice_validated")
 
+    def test_fetch_status_stores_raw_signature_attachment(self):
+        """The semnatura file returned by the SPV is plain XML bytes, not base64 (see
+        _request_ciusro_download_answer). Regression test for a bug where the code wrongly ran
+        base64.b64decode() on that already-decoded content, which crashes with a
+        binascii.Error: Incorrect padding as soon as the XML doesn't happen to contain a number
+        of base64-alphabet
+        """
+        invoice = self.create_invoice()
+        self.send_invoice_with_mock(invoice, {"key_loading": "AA"})
+
+        signature_xml = (
+            b'<?xml version="1.0" encoding="UTF-8"?>\n'
+            b'<ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#">\n'
+            b'  <ds:SignatureValue>MIIFYzCCBEugAwIBAgIQA==</ds:SignatureValue>\n'
+            b'</ds:Signature>\n'
+        )
+        with patch(
+            'odoo.addons.l10n_ro_edi.models.account_move._request_ciusro_fetch_status',
+            return_value={"key_download": "DL_AA", "state_status": "ok"},
+        ), patch(
+            'odoo.addons.l10n_ro_edi.models.account_move._request_ciusro_download_answer',
+            return_value={
+                "signature": {
+                    "attachment_raw": signature_xml,
+                    "key_signature": "KEY_SIG_AA",
+                    "key_certificate": "KEY_CERT_AA",
+                },
+                "invoice": {"name": invoice.name},
+            },
+        ):
+            invoice._l10n_ro_edi_fetch_invoice_sent_documents()
+
+        self.assertEqual(invoice.l10n_ro_edi_state, "invoice_validated")
+        self.assertEqual(bytes(invoice.l10n_ro_edi_document_ids.attachment), signature_xml)
+
     def test_resend_after_refusal_synchronize_skips_old_refusal(self):
         """Test that when an invoice is refused and resent without receiving an index (server timeout),
         the subsequent synchronize correctly validates it via name matching and skips the old refusal message.
@@ -143,7 +179,7 @@ class TestRoEdi(TestROEdiCommon):
                     "id": "MSG_BB",
                     "answer": {
                         "signature": {
-                            "attachment_raw": base64.b64encode(b"<xml>signature_bb</xml>"),
+                            "attachment_raw": b"<xml>signature_bb</xml>",
                             "key_signature": "KEY_SIG_BB",
                             "key_certificate": "KEY_CERT_BB",
                         },
@@ -157,7 +193,7 @@ class TestRoEdi(TestROEdiCommon):
                     "id": "MSG_AA",
                     "answer": {
                         "signature": {
-                            "attachment_raw": base64.b64encode(b"<xml>sig_aa</xml>"),
+                            "attachment_raw": b"<xml>sig_aa</xml>",
                             "key_signature": "KEY_SIG_AA",
                             "key_certificate": "KEY_CERT_AA",
                         },
@@ -180,3 +216,59 @@ class TestRoEdi(TestROEdiCommon):
         self.assertFalse(
             invoice.l10n_ro_edi_document_ids.filtered(lambda d: d.state == "invoice_refused")
         )
+
+    def test_automatic_sending_foreign_customer_not_sent_to_spv(self):
+        """Invoices sent automatically to a non-Romanian customer must not be sent to the SPV. """
+        self.partner_a.write({
+            "country_id": self.env.ref("base.sa").id,
+            "state_id": self.env.ref("base.state_sa_004").id,
+            "city": "test",
+            "street": "test",
+            "vat": "300000000000003",
+        })
+        invoice = self.create_invoice(partner_id=self.partner_a.id)
+
+        with patch(
+            'odoo.addons.l10n_ro_edi.models.account_move._request_ciusro_send_invoice',
+            return_value={"key_loading": "AA"},
+        ) as mock_send:
+            self.env['account.move.send']._generate_and_send_invoices(
+                invoice,
+                allow_raising=False,
+                allow_fallback_pdf=True,
+            )
+            mock_send.assert_not_called()
+            self.assertFalse(invoice.l10n_ro_edi_state)
+
+    def test_send_wizard_foreign_customer_spv_optional(self):
+        """When sending manually to a non-Romanian customer, sending to the SPV is optional (unchecked by default)."""
+        invoice_ro = self.create_invoice()
+        wizard = self._create_account_move_send_wizard_single(invoice_ro)
+        self.assertTrue(wizard.extra_edi_checkboxes['ro_edi']['checked'])
+
+        self.partner_a.write({
+            "country_id": self.env.ref("base.sa").id,
+            "state_id": self.env.ref("base.state_sa_004").id,
+            "city": "test",
+            "street": "test",
+            "vat": "300000000000003",
+        })
+        invoice = self.create_invoice(partner_id=self.partner_a.id)
+        wizard = self._create_account_move_send_wizard_single(invoice)
+        self.assertFalse(wizard.extra_edi_checkboxes['ro_edi']['checked'])
+
+    def test_export_foreign_customer_vat_without_prefix(self):
+        """A foreign VAT without country prefix must be exported with it, otherwise the SPV checks it as a Romanian CUI."""
+        self.partner_a.write({
+            "country_id": self.env.ref("base.sa").id,
+            "state_id": self.env.ref("base.state_sa_004").id,
+            "city": "test",
+            "street": "test",
+            "vat": "300000000000003",
+        })
+        invoice = self.create_invoice(partner_id=self.partner_a.id)
+        xml, _errors = self.env['account.edi.xml.ubl_ro']._export_invoice(invoice)
+        customer_party = etree.fromstring(xml).find('.//{*}AccountingCustomerParty/{*}Party')
+        self.assertEqual(customer_party.findtext('{*}PartyTaxScheme/{*}CompanyID'), 'SA300000000000003')
+        self.assertEqual(customer_party.findtext('{*}PartyTaxScheme/{*}TaxScheme/{*}ID'), 'VAT')
+        self.assertEqual(customer_party.findtext('{*}PartyLegalEntity/{*}CompanyID'), 'SA300000000000003')

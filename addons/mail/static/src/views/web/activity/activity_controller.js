@@ -1,9 +1,10 @@
 import { _t } from "@web/core/l10n/translation";
 
-import { Component, proxy } from "@odoo/owl";
+import { Component, proxy, t, usePlugin, useProps } from "@odoo/owl";
 
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
-import { useModel } from "@web/model/model";
+import { useModelWithSampleData } from "@web/model/model";
 import { extractFieldsFromArchInfo } from "@web/model/relational_model/utils";
 import { CogMenu } from "@web/search/cog_menu/cog_menu";
 import { Layout } from "@web/search/layout";
@@ -11,25 +12,29 @@ import { SearchBar } from "@web/search/search_bar/search_bar";
 import { usePager } from "@web/search/pager_hook";
 import { standardViewProps } from "@web/views/standard_view_props";
 import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class ActivityController extends Component {
     static components = { Layout, SearchBar, CogMenu };
-    static props = {
+    props = useProps({
         ...standardViewProps,
-        Model: Function,
-        Renderer: Function,
-        archInfo: Object,
-    };
+        Model: t.function(),
+        Renderer: t.function(),
+        archInfo: t.object(),
+    });
     static template = "mail.ActivityController";
 
     setup() {
         this.archInfo = this.props.archInfo;
-        this.model = proxy(useModel(this.props.Model, this.modelParams));
+        this.model = proxy(
+            useModelWithSampleData(this.props.Model, this.modelParams, this.modelOptions)
+        );
 
-        this.dialog = useService("dialog");
-        this.action = useService("action");
+        this.dialog = usePlugin(DialogPlugin);
+        this.action = usePlugin(ActionPlugin);
         this.store = useService("mail.store");
-        this.ui = useService("ui");
+        this.ui = usePlugin(UIPlugin);
         usePager(() => {
             const { count, hasLimitedCount, limit, offset } = this.model.root;
             return {
@@ -92,27 +97,9 @@ export class ActivityController extends Component {
         });
     }
 
-    openActivityFormView(resId, activityTypeId) {
-        this.action.doAction(
-            {
-                type: "ir.actions.act_window",
-                res_model: "mail.activity",
-                views: [[false, "form"]],
-                view_mode: "form",
-                view_type: "form",
-                res_id: false,
-                target: "new",
-                context: {
-                    default_res_id: resId,
-                    default_res_model: this.props.resModel,
-                    default_activity_type_id: activityTypeId,
-                    dialog_size: "large",
-                },
-            },
-            {
-                onClose: () => this.model.load(this.getSearchProps()),
-            }
-        );
+    async scheduleActivityOnCell(resId, activityTypeId) {
+        await this.store.scheduleActivity(this.props.resModel, [resId], activityTypeId);
+        await this.model.load(this.getSearchProps());
     }
 
     sendMailTemplate(templateID, activityTypeID) {
@@ -144,7 +131,7 @@ export class ActivityController extends Component {
             groupedActivities: this.model.activityData.grouped_activities,
             scheduleActivity: this.scheduleActivity.bind(this),
             onReloadData: () => this.model.load(this.getSearchProps()),
-            onEmptyCell: this.openActivityFormView.bind(this),
+            onEmptyCell: this.scheduleActivityOnCell.bind(this),
             onSendMailTemplate: this.sendMailTemplate.bind(this),
             openRecord: this.openRecord.bind(this),
         };

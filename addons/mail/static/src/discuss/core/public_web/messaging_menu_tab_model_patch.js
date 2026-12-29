@@ -4,6 +4,9 @@ import { fields } from "@mail/model/export";
 
 import { patch } from "@web/core/utils/patch";
 
+/** Local storage key of `DiscussChannel.draftPreview`. */
+const DRAFT_PREVIEW_KEY = /^discuss\.channel,(\d+):draftPreview$/;
+
 /** @type {import("models").MessagingMenuTab} */
 const messagingMenuTabPatch = {
     setup() {
@@ -27,10 +30,29 @@ const messagingMenuTabPatch = {
          * @type {(c1: import("models").DiscussChannel, c2: import("models").DiscussChannel) => number}
          */
         this.compareChannels = undefined;
+        /**
+         * Section of a channel of this tab. When the listed channels belong to several
+         * sections, the title of each section is shown above its first channel, so the
+         * comparator should keep the channels of a section together. Without a filter or a
+         * search, a foldable section always shows its title, and a section with a `limit`
+         * lists that many channels before a button showing the others.
+         *
+         * @type {((channel: import("models").DiscussChannel) => {
+         *   id: string,
+         *   title: string,
+         *   isFoldable?: boolean,
+         *   limit?: number,
+         * })|undefined}
+         */
+        this.getChannelSection = undefined;
+        /** @type {string[]} */
+        this.foldedChannelSectionIds = this.localStorage([]);
+        /** Last thread opened in Discuss from this tab, re-opened when the tab is selected again. */
+        this.lastDiscussThread = fields.One("mail.thread");
     },
 
     /**
-     * @param {import("@mail/core/public_web/messaging_menu/messaging_menu_tab_model").MessagingMenuTabFilter} [filter]
+     * @param {import("models").MessagingMenuTabFilter} [filter]
      * @param {import("models").DiscussChannel[]} [channels]
      */
     getSortedChannels(filter, channels = this.channels) {
@@ -51,10 +73,36 @@ const messagingMenuTabPatch = {
         return this.channelsWithCounter.length + unloadedUnreadCount + this.extraCounter;
     },
 
+    /** @override */
     _computeLoadMoreExcludeIds() {
-        return this.recordType === "discuss.channel"
-            ? this.channels.map((c) => c.id)
-            : super._computeLoadMoreExcludeIds();
+        if (this.recordType !== "discuss.channel") {
+            return super._computeLoadMoreExcludeIds();
+        }
+        // Exclude channels whose last message is known or loaded by Discuss.
+        return this.channels
+            .filter(
+                (c) =>
+                    c.last_message_fetched ||
+                    c.thread.eq(this.store.discuss.thread) ||
+                    c.thread.isLoaded
+            )
+            .map((c) => c.id);
+    },
+
+    /** @override */
+    _fetchPage(filterIds, params) {
+        if (this.recordType !== "discuss.channel") {
+            return super._fetchPage(...arguments);
+        }
+        // Drafts only live in this browser: the server needs their ids to load them first.
+        const draftIds = [];
+        for (let i = 0; i < localStorage.length; i++) {
+            const id = localStorage.key(i).match(DRAFT_PREVIEW_KEY)?.[1];
+            if (id) {
+                draftIds.push(Number(id));
+            }
+        }
+        return super._fetchPage(filterIds, { ...params, draft_ids: draftIds });
     },
 };
 patch(MessagingMenuTab.prototype, messagingMenuTabPatch);

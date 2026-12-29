@@ -15,9 +15,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-06-19 00:44+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"PO-Revision-Date: 2026-09-09 13:55+0000\n"
+"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/hr/da/"
 ">\n"
 "Language: da\n"
@@ -25,7 +25,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #. module: hr
 #. odoo-python
@@ -796,7 +796,6 @@ msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__additional_note
-#: model:ir.model.fields,field_description:hr.field_hr_version__additional_note
 #: model:ir.model.fields,field_description:hr.field_res_users__additional_note
 msgid "Additional Note"
 msgstr "Yderligere bemærkninger"
@@ -1150,7 +1149,7 @@ msgstr "Baggrund i projektledelse"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__barcode
 #: model:ir.model.fields,field_description:hr.field_res_users__barcode
 msgid "Badge ID"
-msgstr "ID-kort"
+msgstr "Badge-ID"
 
 #. module: hr
 #: model:ir.model,name:hr.model_res_partner_bank
@@ -1335,12 +1334,6 @@ msgstr ""
 #: model:ir.actions.act_window,name:hr.res_users_action_my
 msgid "Change my Preferences"
 msgstr "Redigér mine præferencer"
-
-#. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/components/employee_chat/employee_chat.xml:0
-msgid "Chat"
-msgstr "Chat"
 
 #. module: hr
 #: model:hr.job,name:hr.job_cto
@@ -2122,12 +2115,6 @@ msgid "Discover our products."
 msgstr "Udforsk vores produkter."
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/components/employee_chat/employee_chat.xml:0
-msgid "Discuss"
-msgstr ""
-
-#. module: hr
 #: model:ir.model,name:hr.model_discuss_channel
 msgid "Discussion Channel"
 msgstr "Diskussionskanal"
@@ -2164,6 +2151,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_mail_activity_plan_template__display_name
 #: model:ir.model.fields,field_description:hr.field_mail_activity_schedule__display_name
 #: model:ir.model.fields,field_description:hr.field_mail_alias__display_name
+#: model:ir.model.fields,field_description:hr.field_publisher_warranty_contract__display_name
 #: model:ir.model.fields,field_description:hr.field_res_company__display_name
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:hr.field_res_partner__display_name
@@ -2173,7 +2161,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_resource_calendar_leaves__display_name
 #: model:ir.model.fields,field_description:hr.field_resource_resource__display_name
 msgid "Display Name"
-msgstr "Vis navn"
+msgstr "Visningsnavn"
 
 #. module: hr
 #. odoo-javascript
@@ -3146,6 +3134,7 @@ msgstr "Personalechef (HR)"
 #: model:ir.model.fields,field_description:hr.field_mail_activity_plan_template__id
 #: model:ir.model.fields,field_description:hr.field_mail_activity_schedule__id
 #: model:ir.model.fields,field_description:hr.field_mail_alias__id
+#: model:ir.model.fields,field_description:hr.field_publisher_warranty_contract__id
 #: model:ir.model.fields,field_description:hr.field_res_company__id
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__id
 #: model:ir.model.fields,field_description:hr.field_res_partner__id
@@ -4065,7 +4054,6 @@ msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__note
-#: model_terms:ir.ui.view,arch_db:hr.hr_version_list_view
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Note"
 msgstr "Notat"
@@ -4764,7 +4752,7 @@ msgstr "Dokumenteret succes med innovationer"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
-msgid "Provide additional information about this version..."
+msgid "Provide additional information about this employee..."
 msgstr ""
 
 #. module: hr
@@ -4782,6 +4770,11 @@ msgstr "Offentlig fødselsdato"
 #: model:ir.model,name:hr.model_hr_employee_public
 msgid "Public Employee"
 msgstr "Offentlig ansat"
+
+#. module: hr
+#: model:ir.model,name:hr.model_publisher_warranty_contract
+msgid "Publisher Warranty Contract"
+msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
@@ -5442,8 +5435,8 @@ msgid ""
 "The Badge ID must be alphanumeric without any accents and no longer than 18 "
 "characters."
 msgstr ""
-"Navneskiltet skal være alfanumerisk, må ikke indeholde accenter og skal "
-"bestå af færre end 18 tegn."
+"Badge-ID'et skal være alfanumerisk, må ikke indeholde accenter og skal bestå "
+"af færre end 18 tegn."
 
 #. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_employee_barcode_uniq
@@ -5451,7 +5444,7 @@ msgid ""
 "The Badge ID must be unique, this one is already assigned to another "
 "employee."
 msgstr ""
-"ID-kortet skal være entydigt. Det valgte kort bruges allerede af en anden "
+"Badge-ID'et skal være entydigt. Det valgte kort bruges allerede af en anden "
 "medarbejder."
 
 #. module: hr
@@ -5903,6 +5896,7 @@ msgstr "Ulæste beskeder"
 #: code:addons/hr/static/src/components/hr_presence_status/hr_presence_status.js:0
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Unspecified"
 msgstr ""
 
@@ -6047,6 +6041,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__user_partner_id
 msgid "User's partner"
 msgstr "Brugers partner"
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
+msgid "Usual Work Location"
+msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_job_view_kanban
@@ -6780,8 +6779,8 @@ msgstr "arbejde"
 msgid "work_permit_name"
 msgstr "work_permit_name"
 
-#~ msgid "%s (copy)"
-#~ msgstr "%s (kopi)"
+#~ msgid "Chat"
+#~ msgstr "Chat"
 
 #~ msgid ""
 #~ "<i class=\"oi oi-fw me-2 text-primary\" data-icon=\"luggage\" title=\"Job "
@@ -6796,34 +6795,3 @@ msgstr "work_permit_name"
 #~ msgstr ""
 #~ "<i class=\"oi oi-fw me-2 text-primary\" data-icon=\"work\" "
 #~ "title=\"Kontrakt\"/>"
-
-#~ msgid "Create User"
-#~ msgstr "Opret bruger"
-
-#~ msgid "More..."
-#~ msgstr "Mere ..."
-
-#~ msgid "This employee already has an user."
-#~ msgstr "Denne medarbejder har allerede en bruger."
-
-#~ msgid "User Creation Notification"
-#~ msgstr "Meddelelse om oprettelse af bruger"
-
-#~ msgid "User already exists for Those Employees %s"
-#~ msgstr "Bruger findes allerede for disse medarbejdere %s"
-
-#~ msgid "Users %s creation successful"
-#~ msgstr "Oprettelse af bruger %s gennemført"
-
-#~ msgid "You need to set the work email address for %s"
-#~ msgstr "Du skal angive arbejdsmailen for %s"
-
-#~ msgid ""
-#~ "You're about to invite new users. %s users will be created with the "
-#~ "default user template's rights. Adding new users may increase your "
-#~ "subscription cost. Do you wish to continue?"
-#~ msgstr ""
-#~ "Du er ved at invitere nye brugere. %s brugere oprettes med de "
-#~ "standardadgangsrettigheder, der er angivet i standardbrugertemplatet. Vær "
-#~ "opmærksom på, at dine abonnementsomkostninger kan øges ved tilføjelse af "
-#~ "nye brugere. Ønsker du at fortsætte?"

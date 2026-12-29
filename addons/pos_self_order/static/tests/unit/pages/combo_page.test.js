@@ -6,6 +6,23 @@ import { definePosSelfModels } from "../data/generate_model_definitions";
 
 definePosSelfModels();
 
+test("combo choices follow the POS product sequence and is_favorite", async () => {
+    const store = await setupSelfPosEnv();
+    const comboProduct = store.models["product.template"].get(7);
+    const [firstItem, secondItem] = comboProduct.combo_ids[0].combo_item_ids;
+    firstItem.product_id.product_tmpl_id.update({ pos_sequence: 20 });
+    secondItem.product_id.product_tmpl_id.update({ pos_sequence: 10 });
+
+    const comp = await mountWithCleanup(ComboPage, {
+        props: { productTemplate: comboProduct },
+    });
+
+    expect(comp.comboItems.map((item) => item.id)).toEqual([secondItem.id, firstItem.id]);
+
+    firstItem.product_id.product_tmpl_id.update({ is_favorite: true });
+    expect(comp.comboItems.map((item) => item.id)).toEqual([firstItem.id, secondItem.id]);
+});
+
 test("onChoiceClicked and selectItem", async () => {
     const store = await setupSelfPosEnv();
     const models = store.models;
@@ -75,7 +92,7 @@ test("isNextEnabled", async () => {
     const store = await setupSelfPosEnv();
     const models = store.models;
     const comboProduct = models["product.template"].get(7);
-    models["product.combo"].get(1).qty_free = 1;
+    models["product.combo"].get(1).included_qty = 1;
     const comp = await mountWithCleanup(ComboPage, {
         props: { productTemplate: comboProduct },
     });
@@ -153,4 +170,22 @@ test("'is_custom' is configurable in combo 'mobile' mode", async () => {
     comp.selectItem(item2);
     expect(comp.isNextEnabled()).toBe(false);
     expect(!!comp.hasAttribute(productWithCustomAttr)).toBe(true);
+});
+
+test("getComboPrice takes quantity into account without any combo choice", async () => {
+    const store = await setupSelfPosEnv();
+    const models = store.models;
+    const comboProduct = models["product.template"].get(7);
+    models["product.combo"].get(1).included_qty = 0;
+    models["product.combo"].get(2).included_qty = 0;
+    const comp = await mountWithCleanup(ComboPage, {
+        props: { productTemplate: comboProduct },
+    });
+
+    const unitPrice = store.getProductDisplayPrice(comboProduct);
+    expect(comp.getComboSelection()).toHaveLength(0);
+    expect(comp.getComboPrice()).toBe(unitPrice);
+
+    comp.state.qty = 3;
+    expect(comp.getComboPrice()).toBe(unitPrice * 3);
 });

@@ -152,7 +152,8 @@ export default class OrderPaymentValidation {
 
         this.pos.customerDisplay.send({ processingValidation: true });
         try {
-            // 1. Save order to server.
+            // 1. Default the source to pos, keeping the original one (e.g. self-order) if already set.
+            this.order.source = this.order.source || "pos";
             const syncOrderResult = await this.pos.syncAllOrders({ throw: true });
             if (!syncOrderResult) {
                 return false;

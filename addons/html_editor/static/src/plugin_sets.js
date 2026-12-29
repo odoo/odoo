@@ -12,6 +12,7 @@ import { InputPlugin } from "./core/input_plugin";
 import { LineBreakPlugin } from "./core/line_break_plugin";
 import { NoInlineRootPlugin } from "./core/no_inline_root_plugin";
 import { OverlayPlugin } from "./core/overlay_plugin";
+import { PropertiesPlugin } from "./core/properties_plugin";
 import { ProtectedNodePlugin } from "./core/protected_node_plugin";
 import { SanitizePlugin } from "./core/sanitize_plugin";
 import { SelectionPlugin } from "./core/selection_plugin";
@@ -34,7 +35,6 @@ import { HintPlugin } from "./main/hint_plugin";
 import { InlineCodePlugin } from "./main/inline_code";
 import { LinkPastePlugin } from "./main/link/link_paste_plugin";
 import { LinkPlugin } from "./main/link/link_plugin";
-import { OdooLinkSelectionPlugin } from "./main/link/link_selection_odoo_plugin";
 import { LinkSelectionPlugin } from "./main/link/link_selection_plugin";
 import { ListPlugin } from "./main/list/list_plugin";
 import { LocalOverlayPlugin } from "./main/local_overlay_plugin";
@@ -70,8 +70,6 @@ import { ToggleBlockPlugin } from "@html_editor/others/embedded_components/plugi
 import { EmbeddedVideoPlugin } from "@html_editor/others/embedded_components/plugins/video_plugin/embedded_video_plugin";
 import { CaptionPlugin } from "@html_editor/others/embedded_components/plugins/caption_plugin/caption_plugin";
 import { SyntaxHighlightingPlugin } from "@html_editor/others/embedded_components/plugins/syntax_highlighting_plugin/syntax_highlighting_plugin";
-import { QWebPlugin } from "./others/qweb_plugin";
-import { EditorVersionPlugin } from "./core/editor_version_plugin";
 import { ImagePostProcessPlugin } from "./main/media/image_post_process_plugin";
 import { DoubleClickImagePreviewPlugin } from "./main/media/dblclick_image_preview_plugin";
 import { StylePlugin } from "./core/style_plugin";
@@ -84,6 +82,7 @@ import { DomObserverPlugin } from "./core/dom_observer_plugin";
 import { TableBorderPlugin } from "./main/table/table_border_plugin";
 import { ContrastPlugin } from "./main/font/contrast_plugin";
 import { DatePlugin } from "./others/embedded_components/plugins/date_plugin/date_plugin";
+import { EmbeddedWhiteboardPlugin } from "./others/embedded_components/plugins/embedded_whiteboard_plugin/embedded_whiteboard_plugin";
 
 export const CORE_PLUGINS = [
     LegacyCompatibilityPlugin,
@@ -101,6 +100,7 @@ export const CORE_PLUGINS = [
     LineBreakPlugin,
     NoInlineRootPlugin,
     OverlayPlugin,
+    PropertiesPlugin,
     ProtectedNodePlugin,
     SanitizePlugin,
     SelectionPlugin,
@@ -150,7 +150,6 @@ export const MAIN_PLUGINS = [
     LinkPastePlugin,
     FeffPlugin,
     LinkSelectionPlugin,
-    OdooLinkSelectionPlugin,
     PowerButtonsPlugin,
     MoveNodePlugin,
     LocalOverlayPlugin,
@@ -179,16 +178,10 @@ export const EMBEDDED_COMPONENT_PLUGINS = [
     EmbeddedVideoPlugin,
     CaptionPlugin,
     SyntaxHighlightingPlugin,
+    // TODO make it an opt-in plugin ?
+    EmbeddedWhiteboardPlugin,
 ];
 
 export const NO_EMBEDDED_COMPONENTS_FALLBACK_PLUGINS = [VideoPlugin];
-
-export const EXTRA_PLUGINS = [
-    ...COLLABORATION_PLUGINS,
-    ...MAIN_PLUGINS,
-    ...EMBEDDED_COMPONENT_PLUGINS,
-    EditorVersionPlugin,
-    QWebPlugin,
-];
 
 export const TOUCH_EXCLUDED_PLUGINS = [MoveNodePlugin, ResizePlugin];

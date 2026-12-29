@@ -138,6 +138,10 @@
             <field name="auto_show_allocation_report" position="attributes">
                 <attribute name="invisible" add="code != 'mrp_operation'" separator="and"/>
             </field>
+            <xpath expr="//group[@name='second']/group[@name='stock_packages']" position="attributes">
+                <attribute name="invisible" separator="and" add="code != 'mrp_operation'"/>
+            </xpath>
+
             <xpath expr="//page[@name='hardware']" position="after">
                 <page name="mrp_hardware" string="Hardware" invisible="code != 'mrp_operation'">
                     <group>
@@ -146,34 +150,47 @@
                             <label for="auto_print_done_mrp_product_labels" string="Product Labels"/>
                             <div class="o_row">
                                 <field name="auto_print_done_mrp_product_labels" string="Product Labels"/>
-                                <label for="mrp_product_label_to_print" string="Print labels as:" invisible="not auto_print_done_mrp_product_labels" class="fw-bold"/>
                                 <field name="mrp_product_label_to_print" invisible="not auto_print_done_mrp_product_labels"/>
                             </div>
                             <label for="auto_print_done_mrp_lot" string="Lot/SN Labels" groups="stock.group_production_lot"/>
                             <div class="o_row" groups="stock.group_production_lot">
                                 <field name="auto_print_done_mrp_lot" string="Lot/SN Labels"/>
-                                <label for="done_mrp_lot_label_to_print" string="Print labels as:" invisible="not auto_print_done_mrp_lot" class="fw-bold"/>
                                 <field name="done_mrp_lot_label_to_print" invisible="not auto_print_done_mrp_lot"/>
                             </div>
+                            <field name="auto_print_packages" string="Package Content" groups="stock.group_tracking_lot"/>
                             <field name="auto_print_mrp_reception_report" string="Allocation Report" invisible="not auto_show_allocation_report"/>
-                            <field name="auto_print_mrp_reception_report_labels" string="Allocation Report Labels" invisible="not auto_show_allocation_report"/>
                         </group>
                         <group string="">
                             <div colspan="2">
                                 Odoo opens a PDF preview by default. If you want to print instantly,
                                 install the IoT App on a computer that is on the same local network as the
                                 barcode operator and configure the routing of the reports.
-                                <widget name="documentation_link" path="/applications/productivity/iot/devices/printer.html" label="Documentation" icon="arrow_forward"/>
+                                <a
+                                    href="/web/documentation/applications/productivity/iot/devices/printer.html"
+                                    class="o_doc_link"
+                                    target="_blank"
+                                    aria-label="Documentation"
+                                >
+                                    <span>Documentation</span>
+                                    <i class="oi ps-1" data-icon="arrow_forward" aria-hidden="true"/>
+                                </a>
                             </div>
                         </group>
                         <group string='Print when "Create new Lot/SN"' groups="stock.group_production_lot">
                             <label for="auto_print_generated_mrp_lot" string="Lot/SN Label"/>
                             <div class="o_row">
                                 <field name="auto_print_generated_mrp_lot" string="Lot/SN Label"/>
-                                <label for="generated_mrp_lot_label_to_print" string="Print labels as:" invisible="not auto_print_generated_mrp_lot" class="fw-bold"/>
                                 <field name="generated_mrp_lot_label_to_print" invisible="not auto_print_generated_mrp_lot"/>
                             </div>
                         </group>
+                    </group>
+                    <group string='Print on "Put in Pack"' groups="stock.group_tracking_lot">
+                            <label for="auto_print_package_label" string="Package Label"/>
+                            <div class="o_row">
+                                <field name="auto_print_package_label" string="Package Label"/>
+                                <label for="package_label_to_print" string="Print label as:" invisible="not auto_print_package_label" class="fw-bold"/>
+                                <field name="package_label_to_print" invisible="not auto_print_package_label"/>
+                            </div>
                     </group>
                 </page>
             </xpath>
@@ -181,7 +198,7 @@
     </record>
 
     <record id="action_picking_tree_mrp_operation" model="ir.actions.act_window">
-        <field name="name">Manufacturings</field>
+        <field name="name">Manufacturing Orders</field>
         <field name="res_model">mrp.production</field>
         <field name="path">manufacturings</field>
         <field name="view_mode">list,kanban,form,calendar,activity</field>
@@ -191,7 +208,7 @@
     </record>
 
     <record id="action_picking_tree_mrp_operation_graph" model="ir.actions.act_window">
-        <field name="name">Manufacturings</field>
+        <field name="name">Manufacturing Orders</field>
         <field name="res_model">mrp.production</field>
         <field name="view_mode">list,kanban,form,calendar,activity</field>
         <field name="domain"></field>
@@ -199,7 +216,7 @@
         <field name="search_view_id" ref="mrp.view_mrp_production_filter"/>
     </record>
 
-    <menuitem id="mrp_operation_picking" name="Manufacturings" parent="stock.menu_stock_transfers"
+    <menuitem id="mrp_operation_picking" name="Manufacturing Orders" parent="stock.menu_stock_transfers"
         action="action_picking_tree_mrp_operation" sequence="25"
         groups="stock.group_stock_manager,stock.group_stock_user"/>
 </odoo>

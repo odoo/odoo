@@ -7,23 +7,11 @@
     >
         <t t-set="alert_class" position="after">
             <t
-                t-if="tx_sudo.state == 'pending' and tx_sudo.provider_id.custom_mode == 'on_site'"
+                t-if="tx_sudo._filtered_pending_pay_on_delivery()"
                 t-set="alert_class"
                 t-value="'alert-success'"
             />
         </t>
-        <div id="o_custom_payment_details" position="replace">
-            <t t-if="tx_sudo.provider_id.custom_mode == 'on_site'">
-                <div class="mt-2 mb-3">
-                    <div class="o_body_carrier_message">
-                        <t t-out="order.carrier_id.website_description"/>
-                    </div>
-                </div>
-            </t>
-            <t t-else="">
-                <t>$0</t> <!-- Replaced by old content. -->
-            </t>
-        </div>
     </template>
 
     <template id="product_page_click_and_collect" inherit_id="website_sale.cta_wrapper">
@@ -37,13 +25,11 @@
                     'countryCode': country_code,
                     'showSelectStoreButton': show_select_store_button,
                     'selectedLocationData': selected_location_data or {},
-                    'inStoreStockData': combination_info.get('in_store_stock_data', {}),
-                    'deliveryStockData': combination_info.get('delivery_stock_data', {}),
-                    'deliveryMethodId': delivery_method.id,
-                    'deliveryMethodType': delivery_method.delivery_type,
-                    'deliveryMethodName': delivery_method.name,
+                    'inStoreData': combination_info.get('in_store_data', {}),
+                    'deliveryData': combination_info.get('delivery_data', {}),
+                    'isInStoreSelected': is_in_store_selected,
                 })"
-                t-attf-class="d-flex o_not_editable mb-4 #{'w-100' if not is_50_pc else 'w-100 w-sm-75'}"
+                t-attf-class="d-flex o_not_editable w-100 mb-4"
             />
         </xpath>
     </template>

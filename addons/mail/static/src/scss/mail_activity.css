@@ -1,0 +1,34 @@
+/* Kanban View */
+.o_kanban_record{
+    .o_kanban_inline_block {
+        display: inline-block;
+    }
+}
+
+.o_activity_details {
+    .o_outlined { /* See .o_calendar_event_form_quick_create */
+        > i {
+            color: var(--o-gray-600);
+            text-align: center;
+            width: 1rem;
+        }
+    }
+    .note-editable {
+        border: 0;
+        padding: 0 !important;
+    }
+
+    /* This ensures that the editor box in "log notes" will always be at least 4 lines high */
+    .embedded-editor-height-4 .note-editable {
+        min-height: 6em;
+    }
+}
+
+/* Form View */
+.o_activity_type_note .note-editable {
+    padding-left: 0;
+}
+
+.o_activity_type_delay_from input {
+    field-sizing: content;
+}

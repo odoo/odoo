@@ -1,12 +1,10 @@
 import { onWillRender } from "@web/owl2/utils";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
 import { useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
 import { useLongPress } from "@point_of_sale/app/hooks/long_press_hook";
 import { useBarcodeReader } from "@point_of_sale/app/hooks/barcode_reader_hook";
 import { _t } from "@web/core/l10n/translation";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
-import { user } from "@web/core/user";
 import {
     Component,
     onMounted,
@@ -18,6 +16,7 @@ import {
     signal,
     usePlugin,
 } from "@odoo/owl";
+import { SoundEffectsPlugin } from "@mail/core/common/sound_effects_plugin";
 import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buffer_plugin";
 import { CategorySelector } from "@point_of_sale/app/components/category_selector/category_selector";
 import { Input } from "@point_of_sale/app/components/inputs/input/input";
@@ -42,6 +41,7 @@ import { OptionalProductPopup } from "@point_of_sale/app/components/popups/optio
 import { useRouterParamsChecker } from "@point_of_sale/app/hooks/pos_router_hook";
 import { debounce } from "@web/core/utils/timing";
 import { useSortable } from "@web/core/utils/sortable_owl";
+import { localization } from "@web/core/l10n/localization";
 
 const { DateTime } = luxon;
 
@@ -67,9 +67,9 @@ export class ProductScreen extends Component {
 
     setup() {
         this.pos = usePos();
-        this.ui = useService("ui");
-        this.dialog = useService("dialog");
-        this.notification = useService("notification");
+        this.ui = this.pos.ui;
+        this.dialog = this.pos.dialog;
+        this.notification = this.pos.notification;
         this.numberBuffer = usePlugin(PosNumberBufferPlugin);
         this.state = proxy({
             quantityByProductTmplId: {},
@@ -88,7 +88,8 @@ export class ProductScreen extends Component {
         onWillRender(() => {
             // If its a shared order it can be paid from another POS
             if (this.currentOrder?.state !== "draft" && !this.isValidatingOrder) {
-                this.pos.addNewOrder();
+                const { table_id, preset_id } = this.currentOrder ?? {};
+                this.pos.addNewOrder({ table_id, preset_id });
             }
         });
 
@@ -107,8 +108,8 @@ export class ProductScreen extends Component {
             this.pos.searchProductDBState = null;
         });
 
-        this.barcodeReader = useService("barcode_reader");
-        this.sound = useService("mail.sound_effects");
+        this.barcodeReader = this.pos.barcodeReader;
+        this.soundEffects = usePlugin(SoundEffectsPlugin);
 
         useBarcodeReader({
             product: this._barcodeProductAction.bind(this),
@@ -118,6 +119,7 @@ export class ProductScreen extends Component {
             client: this._barcodePartnerAction.bind(this),
             discount: this._barcodeDiscountAction.bind(this),
             gs1: this._barcodeGS1Action.bind(this),
+            order: this._barcodeOrderAction.bind(this),
         });
 
         this.numberBuffer.use({
@@ -140,18 +142,14 @@ export class ProductScreen extends Component {
             ),
         });
 
-        this.canReorderProducts = false;
-        Promise.resolve(user.checkAccessRight("product.template", "write")).then((hasAccess) => {
-            this.canReorderProducts = hasAccess;
-        });
-
         useSortable({
             ref: this.productsRootRef,
             elements: ".product-sortable",
             cursor: "move",
             tolerance: 10,
             connectGroups: false,
-            enable: () => this.canReorderProducts,
+            enable: () =>
+                this.pos.accessRight.canReorderProducts && this.pos.accessRight.canSortProducts,
             preventDrag: (element) => isNaN(Number(element.dataset.productId)),
             onDragStart: () => {
                 this.longPressHandlers.onMouseUp();
@@ -220,9 +218,9 @@ export class ProductScreen extends Component {
 
     getNumpadButtons() {
         const colorClassMap = {
-            [this.env.services.localization.decimalPoint]: "o_colorlist_item_numpad_color_6",
-            Backspace: "o_colorlist_item_numpad_color_1",
-            "-": "o_colorlist_item_numpad_color_3",
+            [localization.decimalPoint]: "o_colorlist_numpad o_colorlist_color_6",
+            Backspace: "o_colorlist_numpad o_colorlist_color_1",
+            "-": "o_colorlist_numpad o_colorlist_color_3",
         };
 
         const order = this.currentOrder;
@@ -241,23 +239,27 @@ export class ProductScreen extends Component {
                 value: "discount",
                 text: _t("%"),
                 disabled:
-                    !this.pos.config.manual_discount ||
-                    this.pos.cashier._role === "minimal" ||
+                    this.pos.accessRight.disableLinediscount ||
                     order?.getSelectedOrderline()?.isServiceFeeLine(),
             },
             {
                 value: "price",
                 text: _t("Price"),
                 disabled:
-                    !this.pos.cashierHasPriceControlRights() ||
-                    this.pos.cashier._role === "minimal",
+                    this.pos.accessRight.disablePriceButton ||
+                    order?.getSelectedOrderline()?.isPartOfCombo(),
             },
-            BACKSPACE,
+            {
+                ...BACKSPACE,
+                disabled:
+                    this.pos.accessRight.disableBackSpaceButton &&
+                    !order.getSelectedOrderline()?.isDirty(),
+            },
         ]).map((button) => ({
             ...button,
             disabled:
                 button.disabled ||
-                (button.value === SWITCHSIGN.value && this.pos.cashier._role === "minimal") ||
+                (button.value === SWITCHSIGN.value && !this.pos.accessRight.canSwitchSign) ||
                 (order?.getSelectedOrderline()?.isServiceFeeLine() &&
                     order?.preset_id?.service_fee_type === "percent"),
             class: `
@@ -360,11 +362,11 @@ export class ProductScreen extends Component {
     async _barcodeProductAction(code) {
         const product = await this._getProductByBarcode(code);
         if (!product) {
-            this.sound.play("scan-error");
+            this.soundEffects.play("scan-error");
             this.barcodeReader.showNotFoundNotification(code);
             return;
         }
-        this.sound.play("beep");
+        this.soundEffects.play("beep");
 
         if (!(await this.pos.canAddProductToCurrentOrder(product.product_tmpl_id))) {
             return;
@@ -391,16 +393,32 @@ export class ProductScreen extends Component {
         }
         return partner;
     }
+    async _barcodeOrderAction(code) {
+        const uuid = this.pos.getScannedOrderUuid(code.code);
+        const order = await this.pos.loadScannedOrder(uuid);
+        if (!order) {
+            this.soundEffects.play("scan-error");
+            this.barcodeReader.showNotFoundNotification(code);
+            return;
+        }
+        this.soundEffects.play("beep");
+        this.pos.ui.stopCameraScan();
+        if (order.finalized) {
+            this.pos.navigate("TicketScreen", { orderUuid: order.uuid, autoSelectOrder: false });
+        } else {
+            await this.pos.openExistingOrder(order);
+        }
+    }
     async _barcodePartnerAction(code) {
         const partner = await this._getPartnerByBarcode(code);
         if (partner) {
-            this.sound.play("beep");
+            this.soundEffects.play("beep");
             if (this.currentOrder.getPartner() !== partner) {
                 this.pos.setPartnerToCurrentOrder(partner);
             }
             return;
         }
-        this.sound.play("scan-error");
+        this.soundEffects.play("scan-error");
         this.barcodeReader.showNotFoundNotification(code);
     }
     _barcodeDiscountAction(code) {
@@ -421,13 +439,13 @@ export class ProductScreen extends Component {
         const product = await this._getProductByBarcode(productBarcode);
 
         if (!product) {
-            this.sound.play("scan-error");
+            this.soundEffects.play("scan-error");
             this.barcodeReader.showNotFoundNotification(
                 parsed_results.find((element) => element.type === "product")
             );
             return;
         }
-        this.sound.play("beep");
+        this.soundEffects.play("beep");
 
         if (!(await this.pos.canAddProductToCurrentOrder(product.product_tmpl_id))) {
             return;
@@ -441,6 +459,14 @@ export class ProductScreen extends Component {
             product.uom_id.id == qty.rule.associated_uom_id[0]
         ) {
             vals.qty = qty.value;
+        } else {
+            const uoms = this.pos.models["product.uom"];
+            const packaging =
+                uoms.getBy("barcode", productBarcode.code) ||
+                uoms.getBy("barcode", productBarcode.code.replace(/^0+/, ""));
+            if (packaging) {
+                vals.qty = packaging.uom_id.factor / product.product_tmpl_id.uom_id.factor;
+            }
         }
 
         const line = await this.pos.addLineToCurrentOrder(
@@ -457,9 +483,9 @@ export class ProductScreen extends Component {
         this.dialog.add(ControlButtonsPopup);
     }
 
-    switchPane() {
-        this.pos.scanning = false;
-        this.pos.switchPane();
+    toggleProductMobileScreenDisplayMode() {
+        this.pos.ui.stopCameraScan();
+        this.pos.ui.toggleProductMobileScreenDisplayMode();
     }
 
     getProductImage(product) {

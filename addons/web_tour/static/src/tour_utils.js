@@ -81,9 +81,7 @@ export const stepUtils = {
                     const buttonOutSideDropdownMenu = queryFirst(
                         `.o_statusbar_buttons button:enabled:contains('${innerTextButton}')`
                     );
-                    const node = queryFirst(
-                        ".o_statusbar_buttons button:has([data-icon='more_vert'])"
-                    );
+                    const node = queryFirst(".o_statusbar_buttons button.dropdown-toggle-split");
                     if (!buttonOutSideDropdownMenu && node) {
                         await click(node);
                     }
@@ -95,90 +93,6 @@ export const stepUtils = {
                 run: "click",
             }
         );
-        return steps;
-    },
-
-    /**
-     * Steps to search a many2one field, then either select the matching
-     * existing record or create the typed value on the fly - both on desktop
-     * (dropdown suggestion, or inline "Create and edit" option) and mobile
-     * (the "Search: <label>" dialog, listing matching records and needing an
-     * explicit tap on "Create" before the creation form opens).
-     *
-     * @param {string} trigger - CSS selector of the many2one input
-     * @param {string} label - human-readable name of the record (e.g.
-     *      "customer", "product"), used to match the mobile dialog titles
-     *      and in the steps' tooltip content
-     * @param {string} searchText - text to type in the many2one input
-     * @param {Object<string, string>} fields - values to fill in the
-     *      creation dialog, keyed by field name, in fill order (e.g.
-     *      { name: "Agrolait", email: "agrolait@example.com" }); ignored
-     *      when selectExisting is true
-     * @param {boolean} [selectExisting=false] - select the matching existing
-     *      record instead of creating a new one
-     */
-    searchOrCreateMany2X(trigger, label, searchText, fields, selectExisting = false) {
-        const dialogSearch = `.o_dialog:has(.modal-title:contains('search: ${label}'))`;
-        const steps = [
-            {
-                isActive: ["desktop"],
-                trigger,
-                content: _t("Search or create %s.", label),
-                tooltipPosition: "right",
-                run: `edit ${searchText}`,
-            },
-            {
-                isActive: ["mobile"],
-                trigger,
-                content: _t("Search or create %s.", label),
-                run: `click`,
-            },
-        ];
-        if (selectExisting) {
-            steps.push(
-                {
-                    isActive: ["desktop"],
-                    trigger: `.o-autocomplete--dropdown-item:contains('${searchText}')`,
-                    content: _t("Select this %s.", label),
-                    run: "click",
-                },
-                {
-                    isActive: ["mobile"],
-                    trigger: `${dialogSearch} .o_kanban_record:contains('${searchText}')`,
-                    content: _t("Select this %s.", label),
-                    run: "click",
-                }
-            );
-            return steps;
-        }
-        const dialogCreate = `.o_dialog:has(.modal-title:contains('create ${label}'))`;
-        steps.push(
-            {
-                isActive: ["desktop"],
-                trigger: ".o_m2o_dropdown_option_create_edit",
-                content: _t("Create and edit the %s.", label),
-                tooltipPosition: "right",
-                run: "click",
-            },
-            {
-                isActive: ["mobile"],
-                trigger: `${dialogSearch} .o_create_button`,
-                content: _t("Create the %s.", label),
-                run: "click",
-            }
-        );
-        for (const [fieldName, value] of Object.entries(fields)) {
-            steps.push({
-                trigger: `${dialogCreate} .o_field_widget[name='${fieldName}'] input, ${dialogCreate} .o_field_widget[name='${fieldName}'] textarea`,
-                content: _t("Enter the %s.", fieldName),
-                run: `edit ${value}`,
-            });
-        }
-        steps.push({
-            trigger: `${dialogCreate} .o_form_button_save`,
-            content: _t("Save the %s.", label),
-            run: "click",
-        });
         return steps;
     },
 
@@ -235,7 +149,6 @@ export const stepUtils = {
     discardForm() {
         return [
             {
-                isActive: ["auto"],
                 content: "discard the form",
                 trigger: ".o_form_button_cancel",
                 run: "click",
@@ -250,7 +163,6 @@ export const stepUtils = {
 
     goToUrl(url) {
         return {
-            isActive: ["auto"],
             content: `Navigate to ${url}`,
             trigger: "body",
             run: `goToUrl ${url}`,

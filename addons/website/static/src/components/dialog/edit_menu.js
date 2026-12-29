@@ -62,6 +62,7 @@ export class MenuDialog extends Component {
     props = useProps({
         name: t.string().optional(),
         url: t.string().optional(),
+        urlPrefix: t.string().optional(),
         isMegaMenu: t.boolean().optional(),
         hasChildren: t.boolean().optional(),
         save: t.function(),
@@ -76,6 +77,8 @@ export class MenuDialog extends Component {
 
         this.urlInputRef = signal.ref(HTMLInputElement);
         this.urlInputEdited = !!this.props.url;
+        const { urlPrefix = "" } = this.props;
+        this.shortUrlPrefix = urlPrefix.replace(/^(.{11}).{3,}(.{11})$/s, "$1..$2");
 
         this.state = proxy({
             pageNotFound: false,
@@ -90,16 +93,21 @@ export class MenuDialog extends Component {
         const updatePageNotFound = (url) =>
             keepLast.add(checkUrlExists(url)).then((exists) => (this.state.pageNotFound = !exists));
         const debouncedUpdatePageNotFound = useDebounced(updatePageNotFound, 500);
-        useEffect(() => debouncedUpdatePageNotFound(this.state.url));
+        // With a prefix, the input only holds the end of the URL, so the
+        // check would look up the wrong page.
+        if (!this.props.urlPrefix) {
+            useEffect(() => debouncedUpdatePageNotFound(this.state.url));
+        }
 
         const app = useApp();
         useEffect(() => {
             const input = this.urlInputRef();
-            if (!input) {
+            if (!input || this.props.urlPrefix) {
                 return;
             }
             const options = {
                 body: this.website.pageDocument.body,
+                websiteId: this.website.currentWebsite?.id,
                 position: "bottom-fit",
                 classes: {
                     "ui-autocomplete": "o_edit_menu_autocomplete",
@@ -116,6 +124,9 @@ export class MenuDialog extends Component {
 
     getUrl() {
         let url = this.state.url;
+        if (this.props.urlPrefix) {
+            return url && this.props.urlPrefix + url;
+        }
         if (!this.state.isMegaMenu) {
             try {
                 url = toRelativeIfSameDomain(url);
@@ -149,7 +160,7 @@ export class MenuDialog extends Component {
         this.state.invalidName = false;
         if (!this.urlInputEdited && !this.state.isMegaMenu) {
             const title = ev.target.value;
-            this.state.url = title ? "/" + wUtils.slugify(title) : "";
+            this.state.url = (title && !this.props.urlPrefix ? "/" : "") + wUtils.slugify(title);
         }
     }
 }
@@ -200,25 +211,15 @@ export class EditMenuDialog extends Component {
 
         this.state = proxy({ rootMenu: {} });
 
-        onWillStart(async () => {
-            const menu = await this.orm.call(
-                "website.menu",
-                "get_tree",
-                [this.website.currentWebsite.id, this.props.rootID],
-                { context: { lang: this.website.currentWebsite.metadata.lang } }
-            );
-            await this.markPageNotFound(menu);
-            this.state.rootMenu = menu;
-            this.map = new Map();
-            this.populate(this.map, this.state.rootMenu);
-            this.toDelete = [];
-        });
+        onWillStart(() => this.loadMenus());
 
         useNestedSortable({
             ref: this.menuEditor,
             handle: "div",
             nest: true,
             maxLevels: 2,
+            onDragStart: () => this.menuEditor().classList.add("o_menu_editor_dragging"),
+            onDragEnd: () => this.menuEditor().classList.remove("o_menu_editor_dragging"),
             onDrop: this._moveMenu.bind(this),
             isAllowed: this._isAllowedMove.bind(this),
             useElementSize: true,
@@ -236,6 +237,20 @@ export class EditMenuDialog extends Component {
             },
             preventDrag: (el) => el.querySelector(":scope > button"),
         });
+    }
+
+    async loadMenus() {
+        const menu = await this.orm.call(
+            "website.menu",
+            "get_tree",
+            [this.website.currentWebsite.id, this.props.rootID],
+            { context: { lang: this.website.currentWebsite.metadata.lang } }
+        );
+        await this.markPageNotFound(menu);
+        this.state.rootMenu = menu;
+        this.map = new Map();
+        this.populate(this.map, this.state.rootMenu);
+        this.toDelete = [];
     }
 
     populate(map, menu) {
@@ -306,6 +321,7 @@ export class EditMenuDialog extends Component {
     addMenu() {
         this.dialogs.add(MenuDialog, {
             url: "",
+            urlPrefix: this.state.rootMenu.url_prefix,
             save: (name, url, isMegaMenu) => {
                 const newMenu = proxy({
                     fields: {
@@ -323,15 +339,19 @@ export class EditMenuDialog extends Component {
                 this.state.rootMenu.children.push(newMenu);
                 this.map.set(newMenu.fields["id"], newMenu);
                 this.checkMenuUrlExists(newMenu, url);
+                this.lastChosenUrl = isMegaMenu ? this.lastChosenUrl : url;
             },
         });
     }
 
     editMenu(id) {
         const menuToEdit = this.map.get(id);
+        // The server applies the prefix to every menu it has not saved yet.
+        const urlPrefix = (typeof id === "string" && this.state.rootMenu.url_prefix) || "";
         this.dialogs.add(MenuDialog, {
             name: menuToEdit.fields["name"],
-            url: menuToEdit.fields["url"],
+            url: menuToEdit.fields["url"].replace(urlPrefix, ""),
+            urlPrefix,
             isMegaMenu: menuToEdit.fields["is_mega_menu"],
             hasChildren: menuToEdit.children.length > 0,
             save: (name, url, isMegaMenu) => {
@@ -341,6 +361,7 @@ export class EditMenuDialog extends Component {
                 menuToEdit.page_not_found = false;
                 menuToEdit.is_homepage = !isMegaMenu && menuToEdit.is_homepage;
                 this.checkMenuUrlExists(menuToEdit, url);
+                this.lastChosenUrl = isMegaMenu ? this.lastChosenUrl : url;
             },
         });
     }
@@ -373,6 +394,15 @@ export class EditMenuDialog extends Component {
     }
 
     async onClickSave(goToWebsite = true, url) {
+        await this.saveMenus();
+        if (this.props.save) {
+            this.props.save(url);
+        } else if (goToWebsite) {
+            this.website.goToWebsite();
+        }
+    }
+
+    async saveMenus() {
         const data = [];
         this.map.forEach((menu, id) => {
             if (this.state.rootMenu.fields["id"] !== id) {
@@ -399,28 +429,61 @@ export class EditMenuDialog extends Component {
             ],
             { context: { lang: this.website.currentWebsite.metadata.lang } }
         );
-        if (this.props.save) {
-            this.props.save(url);
-        } else if (goToWebsite) {
-            this.website.goToWebsite();
+        // Only remember the URL of an added or edited menu once it is saved.
+        if (this.lastChosenUrl) {
+            wUtils.setRecentlyUsedUrl(this.lastChosenUrl, this.website.currentWebsite.id);
         }
     }
 
     async createPage(id) {
-        const menu = this.map.get(id);
-        let url = menu.fields["url"];
-        url = url.startsWith("/") ? url : "/" + url;
-        this.dialogs.add(AddPageDialog, {
-            onAddPage: ({ createdUrl }) => {
-                if (createdUrl) {
-                    menu.fields["url"] = createdUrl;
+        if (this.isCreatingPage) {
+            return;
+        }
+        this.isCreatingPage = true;
+        try {
+            let menu = this.map.get(id);
+            if (typeof id === "string") {
+                const indexPath = [];
+                for (let menuId = id; menuId !== this.state.rootMenu.fields["id"]; ) {
+                    const parentId =
+                        this.map.get(menuId).fields["parent_id"] ||
+                        this.state.rootMenu.fields["id"];
+                    const siblings = this.map.get(parentId).children;
+                    indexPath.unshift(siblings.findIndex((m) => m.fields["id"] === menuId));
+                    menuId = parentId;
                 }
-                this.onClickSave(false, createdUrl ?? url);
-            },
-            websiteId: this.website.currentWebsite.id,
-            forcedURL: url,
-            goToPage: !this.props.save,
-            pageTitle: menu.fields["name"],
-        });
+                await this.saveMenus();
+                await this.loadMenus();
+                menu = indexPath.reduce(
+                    (parent, index) => parent.children[index],
+                    this.state.rootMenu
+                );
+            }
+            let url = menu.fields["url"];
+            url = url.startsWith("/") ? url : "/" + url;
+            this.dialogs.add(
+                AddPageDialog,
+                {
+                    onAddPage: ({ createdUrl }) => {
+                        if (createdUrl) {
+                            menu.fields["url"] = createdUrl;
+                        }
+                        this.onClickSave(false, createdUrl ?? url);
+                    },
+                    websiteId: this.website.currentWebsite.id,
+                    forcedURL: url,
+                    goToPage: !this.props.save,
+                    pageTitle: menu.fields["name"],
+                },
+                {
+                    onClose: () => {
+                        this.isCreatingPage = false;
+                    },
+                }
+            );
+        } catch (error) {
+            this.isCreatingPage = false;
+            throw error;
+        }
     }
 }

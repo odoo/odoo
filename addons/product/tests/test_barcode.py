@@ -75,9 +75,9 @@ class TestProductBarcode(TransactionCase):
         try:
             self.env['product.product'].create(batch)
         except ValidationError as exc:
-            assert 'Barcode "3" already assigned to product(s): BC3 and BC4' in exc.args[0]
-            assert 'Barcode "4" already assigned to product(s): BC5 and BC6' in exc.args[0]
-            assert 'Barcode "1" already assigned to product(s): BC1' in exc.args[0]
+            assert 'Barcode "3" already assigned to product: BC3 and product: BC4' in exc.args[0]
+            assert 'Barcode "4" already assigned to product: BC5 and product: BC6' in exc.args[0]
+            assert 'Barcode "1" already assigned to product: BC1' in exc.args[0]
 
     def test_delete_packaging_and_use_its_barcode_in_product(self):
         """ Test that the barcode of the packaging can be used when the packaging is removed from the product."""
@@ -105,7 +105,7 @@ class TestProductBarcode(TransactionCase):
     def test_duplicated_barcodes_are_allowed_for_different_companies(self):
         """Barcode needs to be unique only withing the same company"""
         company_a = self.env.company
-        company_b = self.env['res.company'].create({'name': 'CB'})
+        company_b = self.add_company('base.test_company', {'name': 'CB'})
 
         allowed_products = [
             # Allowed, barcode doesn't exist yet
@@ -143,7 +143,7 @@ class TestProductBarcode(TransactionCase):
         Barcode validation should be triggered and a duplicated barcode should be detected.
         """
         company_a = self.env.company
-        company_b = self.env['res.company'].create({'name': 'CB'})
+        company_b = self.add_company('base.test_company', {'name': 'CB'})
 
         variant_1 = self.template.product_variant_ids[0]
         variant_2 = self.template.product_variant_ids[1]

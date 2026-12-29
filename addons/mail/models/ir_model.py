@@ -10,13 +10,13 @@ class IrModel(models.Model):
     _order = 'is_mail_thread DESC, name ASC'
 
     is_mail_thread = fields.Boolean(
-        string="Has Mail Thread", default=False,
+        string="Has Email Thread", default=False,
     )
     is_mail_activity = fields.Boolean(
-        string="Has Mail Activity", default=False,
+        string="Has Email Activity", default=False,
     )
     is_mail_blacklist = fields.Boolean(
-        string="Has Mail Blacklist", default=False,
+        string="Has Email Blacklist", default=False,
     )
 
     @api.ondelete(at_uninstall=False)
@@ -27,17 +27,20 @@ class IrModel(models.Model):
         models = tuple(self.mapped('model'))
         model_ids = tuple(self.ids)
 
-        query = "DELETE FROM mail_activity WHERE res_model_id IN %s"
-        self.env.cr.execute(query, [model_ids])
+        def delete_remaining_mail_data():
+            query = "DELETE FROM mail_activity WHERE res_model_id IN %s"
+            self.env.cr.execute(query, [model_ids])
 
-        query = "DELETE FROM mail_activity_type WHERE res_model IN %s"
-        self.env.cr.execute(query, [models])
+            query = "DELETE FROM mail_activity_type WHERE res_model IN %s"
+            self.env.cr.execute(query, [models])
 
-        query = "DELETE FROM mail_followers WHERE res_model IN %s"
-        self.env.cr.execute(query, [models])
+            query = "DELETE FROM mail_followers WHERE res_model IN %s"
+            self.env.cr.execute(query, [models])
 
-        query = "DELETE FROM mail_message WHERE model in %s"
-        self.env.cr.execute(query, [models])
+            query = "DELETE FROM mail_message WHERE model in %s"
+            self.env.cr.execute(query, [models])
+
+        return delete_remaining_mail_data
 
     def write(self, vals):
         if self and ('is_mail_thread' in vals or 'is_mail_activity' in vals or 'is_mail_blacklist' in vals):
@@ -95,18 +98,6 @@ class IrModel(models.Model):
             for fname in tracked_field_names:
                 if fname in model_definition["fields"]:
                     model_definition["fields"][fname]["tracking"] = True
-            if isinstance(self.env[model_name], self.env.registry['mail.activity.mixin']):
-                model_definition["has_activities"] = True
-        return model_definitions
-
-    def _get_model_definitions(self, model_names_to_fetch):
-        model_definitions = super()._get_model_definitions(model_names_to_fetch)
-        for model_name, model_definition in model_definitions.items():
-            inherit_mail_thread = issubclass(self.env.registry[model_name], self.env.registry['mail.thread'])
-            tracked_field_names = self.env[model_name]._track_get_fields() if inherit_mail_thread else []
-            for fname, field in model_definition["fields"].items():
-                if fname in tracked_field_names:
-                    field['tracking'] = True
             if isinstance(self.env[model_name], self.env.registry['mail.activity.mixin']):
                 model_definition["has_activities"] = True
         return model_definitions

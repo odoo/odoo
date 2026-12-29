@@ -1,4 +1,4 @@
-import { Reactive } from "@web/core/utils/reactive";
+import { proxy } from "@odoo/owl";
 import { uuid } from "@web/core/utils/strings";
 import { History } from "./utils/history";
 import { registry } from "@web/core/registry";
@@ -22,16 +22,18 @@ import { applyDefaults, convertObjectUrlToDataUrl } from "./utils/utils";
 
 const DEFAULT_TABLE_COLOR_KEY = "green";
 const DEFAULT_SEATS_NUMBER = 2;
-export class FloorPlanStore extends Reactive {
+export class FloorPlanStore {
     constructor() {
-        super();
         this.selectedFloor = null;
         this.editMode = false;
         this.storedFloorPlanStyle = localStorage.getItem("floorPlanStyle");
+        return proxy(this);
     }
 
     init(pos) {
         this.pos = pos;
+        this.ui = this.pos.ui;
+        this.dialog = this.pos.dialog;
         const selectedFloorUuid = this.selectedFloor?.uuid;
         const { floor_plan: plan } = this.pos.config;
         const settings = plan.settings || {};
@@ -159,7 +161,7 @@ export class FloorPlanStore extends Reactive {
 
     isKanban() {
         return !this.storedFloorPlanStyle
-            ? !!this.ui.isSmall
+            ? !!this.ui.isSmall()
             : this.storedFloorPlanStyle === "kanban";
     }
 
@@ -305,7 +307,7 @@ export class FloorPlanStore extends Reactive {
             ...shapeData,
             uuid: uuid(),
             id: null,
-            seats: DEFAULT_SEATS_NUMBER,
+            seats: shapeData.seats ?? DEFAULT_SEATS_NUMBER,
             table_number: tableNumber,
             shape: shape,
         };
@@ -932,7 +934,7 @@ export class FloorPlanStore extends Reactive {
     }
 
     isContentEditableTextEnabled() {
-        return this.ui.size > SIZES.XS;
+        return this.ui.size() > SIZES.XS;
     }
 
     restoreFloor(data) {
@@ -1009,12 +1011,9 @@ export class FloorPlanStore extends Reactive {
 }
 
 export const floorPlanStoreService = {
-    dependencies: ["ui", "dialog"],
-    async start(env, { ui, dialog }) {
-        const store = new FloorPlanStore();
-        store.ui = ui;
-        store.dialog = dialog;
-        return store;
+    dependencies: [],
+    async start() {
+        return new FloorPlanStore();
     },
 };
 

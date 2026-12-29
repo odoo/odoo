@@ -7,7 +7,7 @@
             <form string="Accrual Level">
                 <sheet>
                     <div colspan="2">
-                        <field name="can_modify_value_type" invisible="1"/>
+                        <field name="can_modify_value_type" invisible="1"/> <!-- drives readonly of added_value_type -->
                     </div>
                     <div class="o_accrual_level_form">
                         <group class="o_accrual" string="Accrual Level Options">
@@ -18,14 +18,22 @@
                                 <field nolabel="1" class="me-1 o_hr_narrow_field-4" name="added_value_type"
                                        readonly="not can_modify_value_type"/>
                                 <field nolabel="1" class="o_hr_narrow_field" name="frequency"/>
-                                <span name="weekly" invisible="frequency != 'weekly'">
-                                    on
-                                    <field nolabel="1" name="week_day" class="o_hr_narrow_field-6" required="frequency == 'weekly'" placeholder="select a weekday"/>
+                                <span name="weekly" invisible="frequency != 'weekly'" class="d-inline-flex align-items-center gap-2 ms-2">
+                                    <field nolabel="1" name="weekly_option"
+                                        widget="radio_followed_by_element"
+                                        options="{'links': {'date': 'weekly_date'}, 'observe': 'weekly_option'}"/>
+                                    <span id="weekly_date" class="ms-1 d-inline-flex align-items-center gap-1">
+                                        <field nolabel="1" name="week_day" class="o_hr_narrow_field-6" required="frequency == 'weekly'" placeholder="select a weekday"/>
+                                    </span>
                                 </span>
-                                <span name="monthly" invisible="frequency != 'monthly'">
-                                    on the
-                                    <field nolabel="1" name="first_day" class="o_hr_narrow_field-3" required="frequency == 'monthly'" placeholder="select a day"/>
-                                    of the month.
+                                <span name="monthly" invisible="frequency != 'monthly'" class="d-inline-flex align-items-center gap-2 ms-2">
+                                    <field nolabel="1" name="monthly_option"
+                                        widget="radio_followed_by_element"
+                                        options="{'links': {'date': 'monthly_date'}, 'observe': 'monthly_option'}"/>
+                                    <span id="monthly_date" class="d-inline-flex align-items-center gap-1">
+                                        <field nolabel="1" name="first_day" class="ms-1 o_hr_narrow_field-3" required="frequency == 'monthly'" placeholder="select a day"/>
+                                        of the month.
+                                    </span>                                    
                                 </span>
                                 <span name="bimonthly" invisible="frequency != 'bimonthly'" style="width: 100%">
                                     on the
@@ -44,11 +52,15 @@
                                     of
                                     <field nolabel="1" name="second_month" class="o_hr_narrow_field-5" placeholder="select a month" required="frequency == 'biyearly'"/>
                                 </span>
-                                <span name="yearly" invisible="frequency != 'yearly'">
-                                    on the
-                                    <field nolabel="1" name="yearly_day" class="o_hr_narrow_field-3" widget="day_selection" month_field="yearly_month" required="frequency == 'yearly'" placeholder="select a day"/>
-                                    of
-                                    <field nolabel="1" name="yearly_month" class="o_hr_narrow_field-5" required="frequency == 'yearly'" placeholder="select a month"/>
+                                <span name="yearly" invisible="frequency != 'yearly'" class="d-inline-flex align-items-center gap-2 ms-2">
+                                    <field nolabel="1" name="yearly_option"
+                                        widget="radio_followed_by_element"
+                                        options="{'links': {'date': 'yearly_date'}, 'observe': 'yearly_option'}"/>
+                                    <span id="yearly_date" class="d-inline-flex align-items-center gap-1">
+                                        <field nolabel="1" name="yearly_day" class="ms-1 o_hr_narrow_field-3" widget="day_selection" month_field="yearly_month" required="frequency == 'yearly'" placeholder="select a day"/>
+                                        of
+                                        <field nolabel="1" name="yearly_month" class="o_hr_narrow_field-5" required="frequency == 'yearly'" placeholder="select a month"/>
+                                    </span>
                                 </span>
                             </span>
                             <span name="yearly_gain" class="text-muted">
@@ -88,7 +100,7 @@
                                            widget="radio_followed_by_element"
                                            options="{'links': {'limited': 'carryover_options_limited'}, 'observe': 'carryover_options'}"/>
                                     <span id="carryover_options_limited" readonly="1">
-                                        <field nolabel="1" class="ms-1 me-1 o_field_accrual" name="postpone_max_days"/>
+                                        <field nolabel="1" class="ms-1 me-1 o_field_accrual" name="max_carriedover_duration"/>
                                         <field nolabel="1" class="o_field_accrual" name="added_value_type" readonly="1"/>
                                     </span>
                                 </span>
@@ -108,7 +120,7 @@
                             <span>
                                 <field nolabel="1" class="ms-1" name="cap_accrued_time_yearly"/>
                                 <span invisible="not cap_accrued_time_yearly">
-                                    Accrual will stop until next carry-over date if accrued time's reach
+                                    Accrual will stop until next carry-over date if the accrued time reaches
                                     <field nolabel="1" class="me-1 o_field_accrual" name="maximum_leave_yearly"
                                            widget="float_without_trailing_zeros"/>
                                     <field nolabel="1" class="o_field_accrual" name="added_value_type" readonly="1"/>.
@@ -118,7 +130,7 @@
                             <span>
                                 <field nolabel="1" class="ms-1" name="cap_accrued_time"/>
                                 <span invisible="not cap_accrued_time">
-                                    The plan will be on hold if the balance reach
+                                    The plan will be on hold if the balance reaches
                                     <field nolabel="1" class="me-1 o_field_accrual" name="maximum_leave"
                                            widget="float_without_trailing_zeros"/>
                                     <field nolabel="1" class="o_field_accrual" name="added_value_type" readonly="1"/> of available time.
@@ -154,8 +166,8 @@
         <field name="model">hr.leave.accrual.plan</field>
         <field name="arch" type="xml">
             <form string="Accrual Plan" class="o_accrual_plan_form">
-                <field name="active" invisible="1"/>
-                <field name="show_transition_mode" invisible="1"/>
+                <field name="active" invisible="1"/> <!-- drives invisible of the Archived web_ribbon widget -->
+                <field name="show_transition_mode" invisible="1"/> <!-- drives invisible of the transition mode label and block -->
                 <sheet>
                     <div class="oe_button_box" name="button_box" invisible="not id">
                         <button name="action_open_accrual_plan_employees" type="object" class="oe_stat_button"
@@ -170,8 +182,12 @@
                                 <div class="oe_title w-50">
                                     <label class="fw-bold" for="name" string="Title"/>
                                     <h1><field name="name" placeholder="e.g. Seniority Plan, PTO, RTT, ..." required="id"/></h1>
-                                    <group groups="base.group_multi_company">
-                                        <field name="company_id" options="{'no_create': True}"  groups="base.group_multi_company" placeholder="Visible to all"/>
+                                    <group>
+                                        <field name="work_entry_type_id" widget="many2one_work_entry_type" class="o_hr_medium_field" required="1"/>
+                                        <field name="company_id"
+                                            options="{'no_create': True}"
+                                            groups="base.group_multi_company"
+                                            placeholder="Visible to all"/>
                                     </group>
                                 </div>
                                 <group string="Configuration" class="mt-0 o_accrual">

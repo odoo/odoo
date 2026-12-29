@@ -1,10 +1,10 @@
 /** @ts-check */
 
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { helpers } from "@odoo/o-spreadsheet";
 import { waitForDataLoaded } from "@spreadsheet/helpers/model";
 import { animationFrame } from "@odoo/hoot-mock";
 
-const { toCartesian, toZone, lettersToNumber, deepCopy, UuidGenerator } = spreadsheet.helpers;
+const { toCartesian, toZone, lettersToNumber, deepCopy, UuidGenerator } = helpers;
 
 /**
  * @typedef {import("@spreadsheet").GlobalFilter} GlobalFilter
@@ -381,8 +381,12 @@ export function addChartFigureToCarousel(
     sheetId = model.getters.getActiveSheetId()
 ) {
     return model.dispatch("ADD_FIGURES_CHART_TO_CAROUSEL", {
-        carouselFigureId: carouselId,
+        carouselId,
         chartFigureIds: [chartFigureId],
         sheetId,
     });
+}
+
+export function lockSheet(model, sheetId = model.getters.getActiveSheetId()) {
+    return model.dispatch("LOCK_SHEET", { sheetId });
 }

@@ -55,12 +55,12 @@ def _select_nextval(cr, seq_name):
 
 
 def _update_nogap(self, number_increment):
-    self.flush_recordset(['number_next'])
     number_next = self.number_next
-    self.env.cr.execute("SELECT number_next FROM %s WHERE id=%%s FOR UPDATE NOWAIT" % self._table, [self.id])
-    self.env.cr.execute("UPDATE %s SET number_next=number_next+%%s WHERE id=%%s " % self._table, (number_increment, self.id))
     self.invalidate_recordset(['number_next'])
+    self.env.cr.execute(SQL("SELECT number_next FROM %s WHERE id=%s FOR UPDATE NOWAIT", self._table_sql, self.id))
+    self.env.cr.execute(SQL("UPDATE %s SET number_next = number_next + %s WHERE id = %s", self._table_sql, number_increment, self.id))
     return number_next
+
 
 def _predict_nextval(self, seq_id):
     """Predict next value for PostgreSQL sequence without consuming it"""
@@ -118,7 +118,7 @@ class IrSequence(models.Model):
         '''
         if not self.use_date_range:
             return self
-        sequence_date = sequence_date or fields.Date.context_today(self)
+        sequence_date = fields.Date.to_date(sequence_date or fields.Date.context_today(self))
         seq_date = self.env['ir.sequence.date_range'].search(
             [('sequence_id', '=', self.id), ('date_from', '<=', sequence_date), ('date_to', '>=', sequence_date)], limit=1)
         if seq_date:
@@ -178,9 +178,9 @@ class IrSequence(models.Model):
                 _create_sequence(self.env.cr, "ir_sequence_%03d" % seq.id, seq.number_increment or 1, seq.number_next or 1)
         return seqs
 
-    def unlink(self):
+    @api.ondelete(at_uninstall=True)
+    def _unlink_drop_sequences(self):
         _drop_sequences(self.env.cr, ["ir_sequence_%03d" % x.id for x in self])
-        return super().unlink()
 
     def write(self, vals):
         new_implementation = vals.get('implementation')
@@ -198,16 +198,23 @@ class IrSequence(models.Model):
                         _alter_sequence(self.env.cr, "ir_sequence_%03d" % seq.id, number_increment=i)
                         seq.date_range_ids._alter_sequence(number_increment=i)
                 else:
+                    # The no_gap implementation uses the stored next numbers:
+                    # keep the ones of the PostgreSQL sequences being dropped.
+                    number_next = _predict_nextval(self, "%03d" % seq.id)
                     _drop_sequences(self.env.cr, ["ir_sequence_%03d" % seq.id])
+                    if 'number_next' not in vals:
+                        seq.number_next = number_next
                     for sub_seq in seq.date_range_ids:
+                        number_next = _predict_nextval(self, "%03d_%03d" % (seq.id, sub_seq.id))
                         _drop_sequences(self.env.cr, ["ir_sequence_%03d_%03d" % (seq.id, sub_seq.id)])
+                        sub_seq.number_next = number_next
             else:
                 if new_implementation in ('no_gap', None):
                     pass
                 else:
                     _create_sequence(self.env.cr, "ir_sequence_%03d" % seq.id, i, n)
                     for sub_seq in seq.date_range_ids:
-                        _create_sequence(self.env.cr, "ir_sequence_%03d_%03d" % (seq.id, sub_seq.id), i, n)
+                        _create_sequence(self.env.cr, "ir_sequence_%03d_%03d" % (seq.id, sub_seq.id), i, sub_seq.number_next)
         res = super().write(vals)
         # DLE P179
         self.flush_model(vals.keys())
@@ -280,9 +287,11 @@ class IrSequence(models.Model):
             return self._next_do()
         # date mode
         dt = sequence_date or self.env.context.get('ir_sequence_date', fields.Datetime.now())
-        seq_date = self.env['ir.sequence.date_range'].search([('sequence_id', '=', self.id), ('date_from', '<=', dt), ('date_to', '>=', dt)], limit=1)
+        # compare date ranges on the date only, the time would exclude the last day
+        range_date = fields.Date.to_date(dt)
+        seq_date = self.env['ir.sequence.date_range'].search([('sequence_id', '=', self.id), ('date_from', '<=', range_date), ('date_to', '>=', range_date)], limit=1)
         if not seq_date:
-            seq_date = self._create_date_range_seq(dt)
+            seq_date = self._create_date_range_seq(range_date)
         ir_sequence_date = dt.replace(tzinfo=None) if isinstance(dt, datetime) else dt
         return seq_date.with_context(ir_sequence_date_range=seq_date.date_from, ir_sequence_date=ir_sequence_date)._next()
 
@@ -323,7 +332,9 @@ class IrSequenceDate_Range(models.Model):
         '''Return number from ir_sequence row when no_gap implementation,
         and number from postgres sequence when standard implementation.'''
         for seq in self:
-            if seq.sequence_id.implementation != 'standard':
+            if not seq.id:
+                seq.number_next_actual = 0
+            elif seq.sequence_id.implementation != 'standard':
                 seq.number_next_actual = seq.number_next
             else:
                 seq_id = "%03d_%03d" % (seq.sequence_id.id, seq.id)
@@ -371,9 +382,9 @@ class IrSequenceDate_Range(models.Model):
                 _create_sequence(self.env.cr, "ir_sequence_%03d_%03d" % (main_seq.id, seq.id), main_seq.number_increment, seq.number_next_actual or 1)
         return seqs
 
-    def unlink(self):
+    @api.ondelete(at_uninstall=True)
+    def _unlink_drop_sequences(self):
         _drop_sequences(self.env.cr, ["ir_sequence_%03d_%03d" % (x.sequence_id.id, x.id) for x in self])
-        return super().unlink()
 
     def write(self, vals):
         if vals.get('number_next'):

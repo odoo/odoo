@@ -63,9 +63,9 @@ up a management by affair.
             'hr_timesheet/static/tests/**/*.test.js',
         ],
         'project.webclient': [
-            'hr_timesheet/static/src/services/**/*',
+            'hr_timesheet/static/src/utils/**/*',
             'hr_timesheet/static/src/components/**/*',
-            'hr_timesheet/static/src/scss/timesheets_task_form.scss'
+            'hr_timesheet/static/src/scss/timesheets_task_form.css'
         ],
     },
     'author': 'Odoo S.A.',

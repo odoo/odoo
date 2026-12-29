@@ -77,10 +77,10 @@ class MailGuest(models.Model):
                     guest_name=guest.name,
                 )
 
-    def _get_guest_from_token(self, token=""):
+    def _get_guest_from_token(self, token=None):
         """Returns the guest record for the given token, if applicable."""
         guest = self.env["mail.guest"]
-        parts = token.split(self._cookie_separator)
+        parts = (token or "").split(self._cookie_separator)
         if len(parts) == 2:
             guest_id, guest_access_token = parts
             # sudo: mail.guest: guests need sudo to read their access_token
@@ -97,12 +97,12 @@ class MailGuest(models.Model):
             return guest.sudo(False).with_context(guest=guest)
         return self.env['mail.guest']
 
-    def _get_or_create_guest(self, *, guest_name, country_code, timezone):
+    def _get_or_create_guest(self, *, guest_name, country_code, timezone, lang=None):
         if not (guest := self._get_guest_from_context()):
             guest = self.create(
                 {
                     "country_id": self.env["res.country"].search([("code", "=", country_code)]).id,
-                    "lang": get_lang(self.env).code,
+                    "lang": (lang or get_lang(self.env)).code,
                     "name": guest_name,
                     "timezone": timezone,
                 }
@@ -155,12 +155,23 @@ class MailGuest(models.Model):
         return generate_text_avatar_svg(avatar_initials(self.name), str(self.id))
 
     def _store_avatar_fields(self, res: Store.FieldList):
-        res.attr("avatar_128_access_token", lambda g: g._get_avatar_128_access_token())
+        res.attr(
+            "avatar_128_access_token", lambda g: g._get_avatar_128_access_token(), version=False,
+        )
         res.extend(["name", "write_date"])
 
+    def _get_im_status_version(self):
+        """Version of `im_status`: the last poll of the presence, which only moves forward."""
+        self.ensure_one()
+        # sudo: mail.presence - can access presence of accessible guest
+        guest = self.sudo()
+        return guest.presence_ids.last_poll or guest.create_date
+
     def _store_im_status_fields(self, res: Store.FieldList):
-        res.attr("im_status")
-        res.attr("im_status_access_token", lambda g: g._get_im_status_access_token())
+        res.attr("im_status", version=lambda g: g._get_im_status_version())
+        res.attr(
+            "im_status_access_token", lambda g: g._get_im_status_access_token(), version=False,
+        )
 
     def _set_auth_cookie(self):
         """Add a cookie to the response to identify the guest. Every route

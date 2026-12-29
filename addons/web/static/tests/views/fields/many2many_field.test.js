@@ -781,6 +781,115 @@ test("many2many list (editable): edition", async () => {
     ]);
 });
 
+test("many2many list (editable): edit and remove a linked record", async () => {
+    Partner._records[0].timmy = [1, 2];
+    PartnerType._records.push({ id: 15, name: "bronze", color: 6 });
+    PartnerType._views = { list: '<list><field name="name"/></list>', search: "<search/>" };
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        expect(args[1]).toEqual({ timmy: [[3, 1]] });
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        arch: `<form><field name="timmy"><list editable="bottom"><field name="name"/></list></field></form>`,
+        resId: 1,
+    });
+    expect(queryAllTexts(".o_data_row .o_data_cell")).toEqual(["gold", "silver"]);
+
+    // link a record
+    await contains(".o_field_x2many_list_row_add button").click();
+    await contains(".modal .o_data_row .o_data_cell").click();
+    expect(queryAllTexts(".o_data_row .o_data_cell")).toEqual(["gold", "silver", "bronze"]);
+
+    // edit it
+    await contains(".o_data_row:eq(2) .o_data_cell").click();
+    await contains(".o_selected_row div[name=name] input").edit("new name", { confirm: "blur" });
+    expect(queryAllTexts(".o_data_row .o_data_cell")).toEqual(["gold", "silver", "new name"]);
+
+    // remove it, and remove an initial record
+    await contains(".o_list_record_remove:eq(2)").click();
+    expect(queryAllTexts(".o_data_row .o_data_cell")).toEqual(["gold", "silver"]);
+    await contains(".o_list_record_remove:eq(0)").click();
+    expect(queryAllTexts(".o_data_row .o_data_cell")).toEqual(["silver"]);
+
+    // add the initial record back, and remove it again
+    await contains(".o_field_x2many_list_row_add button").click();
+    await contains(".modal .o_data_row:contains(gold) .o_data_cell").click();
+    expect(queryAllTexts(".o_data_row .o_data_cell")).toEqual(["silver", "gold"]);
+    await contains(".o_list_record_remove:eq(1)").click();
+    expect(queryAllTexts(".o_data_row .o_data_cell")).toEqual(["silver"]);
+
+    await clickSave();
+    expect.verifySteps(["web_save"]);
+    expect(queryAllTexts(".o_data_row .o_data_cell")).toEqual(["silver"]);
+});
+
+test("many2many list (editable): edit, remove and add back a record", async () => {
+    Partner._records[0].timmy = [1, 2];
+    PartnerType._views = { list: '<list><field name="name"/></list>', search: "<search/>" };
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        expect(args[1]).toEqual({
+            timmy: [[3, 1], [4, 1], [1, 1, { name: "new name" }]],
+        });
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        arch: `<form><field name="timmy"><list editable="bottom"><field name="name"/></list></field></form>`,
+        resId: 1,
+    });
+    expect(queryAllTexts(".o_data_row .o_data_cell")).toEqual(["gold", "silver"]);
+
+    // edit a record
+    await contains(".o_data_row:eq(0) .o_data_cell").click();
+    await contains(".o_selected_row div[name=name] input").edit("new name", { confirm: "blur" });
+    expect(queryAllTexts(".o_data_row .o_data_cell")).toEqual(["new name", "silver"]);
+
+    // remove it
+    await contains(".o_list_record_remove:eq(0)").click();
+    expect(queryAllTexts(".o_data_row .o_data_cell")).toEqual(["silver"]);
+
+    // add it back: the change is kept, and saved
+    await contains(".o_field_x2many_list_row_add button").click();
+    await contains(".modal .o_data_row .o_data_cell").click();
+    expect(queryAllTexts(".o_data_row .o_data_cell")).toEqual(["silver", "new name"]);
+
+    await clickSave();
+    expect.verifySteps(["web_save"]);
+    expect(queryAllTexts(".o_data_row .o_data_cell")).toEqual(["silver", "new name"]);
+});
+
+test("many2many list (editable): onchange updating and linking back a removed record", async () => {
+    Partner._fields.timmy = fields.Many2many({ relation: "partner.type", onChange: () => {} });
+    Partner._records[0].timmy = [1, 2];
+    onRpc("onchange", () => ({
+        value: { timmy: [[1, 1, { name: "from onchange" }], [4, 1]] },
+    }));
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        expect(args[1]).toEqual({
+            timmy: [[3, 1], [1, 1, { name: "from onchange" }], [4, 1]],
+        });
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        arch: `<form><field name="timmy"><list editable="bottom"><field name="name"/></list></field></form>`,
+        resId: 1,
+    });
+    expect(queryAllTexts(".o_data_row .o_data_cell")).toEqual(["gold", "silver"]);
+
+    // remove a record: the onchange updates it and links it back
+    await contains(".o_list_record_remove:eq(0)").click();
+    expect(queryAllTexts(".o_data_row .o_data_cell")).toEqual(["silver", "from onchange"]);
+
+    await clickSave();
+    expect.verifySteps(["web_save"]);
+    expect(queryAllTexts(".o_data_row .o_data_cell")).toEqual(["silver", "from onchange"]);
+});
+
 test("many2many: create & delete attributes (both true)", async () => {
     Partner._records[0].timmy = [1, 2];
 
@@ -1461,9 +1570,10 @@ test("many2many concurrency edition", async () => {
     await contains(".o_data_row .o_list_record_remove").click();
     await contains(".o_data_row .o_list_record_remove").click();
     await contains(".o_field_x2many_list_row_add button").click();
-    await contains(".modal .o_data_row td.o_data_cell:eq(0)").click();
+    // the dialog opens once the pending onchange is done
+    expect(".modal").toHaveCount(0);
     def.resolve();
-    await animationFrame();
+    await contains(".modal .o_data_row td.o_data_cell:eq(0)").click();
     expect(".o_data_row").toHaveCount(3);
 });
 
@@ -1673,6 +1783,53 @@ test("default_get, onchange, onchange on m2m", async () => {
     });
 
     await contains(".o_field_widget[name=int_field] input").edit(2);
+});
+
+test("onchange replacing a new record of a many2many", async () => {
+    Partner._fields.int_field = fields.Integer({ onChange: function () {} });
+
+    onRpc("onchange", ({ args }) => {
+        if (!args[2].length) {
+            return { value: { timmy: [[0, 0, { name: "first" }]] } };
+        }
+        // the server unlinks the new record by its virtual id and creates another one
+        const [[, virtualId]] = args[1].timmy;
+        return {
+            value: {
+                timmy: [
+                    [3, virtualId],
+                    [0, 0, { name: "second" }],
+                ],
+            },
+        };
+    });
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        expect(args[1].timmy.map(([command, , values]) => [command, values])).toEqual([
+            [0, { name: "second" }],
+        ]);
+    });
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        arch: `
+            <form>
+                <field name="int_field"/>
+                <field name="timmy">
+                    <list>
+                        <field name="name"/>
+                    </list>
+                </field>
+            </form>`,
+    });
+    expect(queryAllTexts(".o_data_cell")).toEqual(["first"]);
+
+    await contains(".o_field_widget[name=int_field] input").edit(2);
+    expect(queryAllTexts(".o_data_cell")).toEqual(["second"]);
+
+    await clickSave();
+    expect.verifySteps(["web_save"]);
 });
 
 test("many2many list add *many* records, remove, re-add", async () => {
@@ -2051,8 +2208,8 @@ test("highlight search in many2many", async () => {
     });
     await contains(".o_field_widget[name=p] input").edit("rec", { confirm: false });
     await runAllTimers();
-    expect(`.o-autocomplete.dropdown li a > span`).toHaveCount(2);
-    expect(`.o-autocomplete.dropdown li:eq(0) a > span`).toHaveInnerHTML(`
+    expect(`.o-autocomplete--dropdown-menu li a > span`).toHaveCount(2);
+    expect(`.o-autocomplete--dropdown-menu li:eq(0) a > span`).toHaveInnerHTML(`
     <span>
         first
         <span class="text-primary fw-bold">
@@ -2060,7 +2217,7 @@ test("highlight search in many2many", async () => {
         </span>
         ord
     </span>`);
-    expect(`.o-autocomplete.dropdown li:eq(1) a > span`).toHaveInnerHTML(`
+    expect(`.o-autocomplete--dropdown-menu li:eq(1) a > span`).toHaveInnerHTML(`
     <span>
         second
         <span class="text-primary fw-bold">
@@ -2102,4 +2259,46 @@ test("test view button warning on opening unsaved record", async () => {
     await contains(".o_list_record_open_form_view button").click();
 
     expect.verifySteps(["notification"]);
+});
+
+test("add a record with a context depending on a pending onchange of the parent", async () => {
+    PartnerType._views = {
+        list: '<list><field name="name"/></list>',
+        search: '<search><field name="name"/></search>',
+    };
+    Partner._onChanges = {
+        foo(record) {
+            record.int_field = 14;
+        },
+    };
+    const def = Promise.withResolvers();
+    onRpc("partner", "onchange", async ({ args }) => {
+        if (args[2].includes("foo")) {
+            await def.promise;
+        }
+    });
+    onRpc("partner.type", "web_search_read", ({ kwargs }) => {
+        expect.step(`web_search_read (abc: ${kwargs.context.abc})`);
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="foo"/>
+                <field name="int_field"/>
+                <field name="timmy" context="{'abc': int_field}">
+                    <list><field name="name"/></list>
+                </field>
+            </form>`,
+    });
+    await contains("[name=foo] input").edit("trigger onchange");
+    await contains(".o_field_x2many_list_row_add button").click();
+    expect(".o_dialog").toHaveCount(0);
+
+    def.resolve();
+    await animationFrame();
+    expect(".o_dialog").toHaveCount(1);
+    expect.verifySteps(["web_search_read (abc: 14)"]);
 });

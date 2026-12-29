@@ -1,7 +1,8 @@
 
 .o_we_crop_widget {
     background-color: rgba(128, 128, 128, 0.5);
-    @include o-position-absolute(0, 0, 0, 0);
+    position: absolute;
+    inset: 0;
     /* This value must be higher than dialog z-index in bootstrap */
     z-index: 1056;
     overflow: auto;
@@ -19,10 +20,14 @@
         display: flex;
         flex-wrap: wrap;
         bottom: 1rem;
+        pointer-events: none;
+        left: 0;
+        right: 0;
+        justify-content: center;
 
         input[type=radio] {
-            // Hide radios visually but keep them focusable for keyboard
-            // navigation.
+            /* Hide radios visually but keep them focusable for keyboard */
+            /* navigation. */
             position: absolute;
             opacity: 0;
             pointer-events: none;
@@ -33,9 +38,14 @@
             margin: 0.1rem;
         }
 
+        .btn {
+            --gradient: none;
+        }
+
         button, label {
             cursor: pointer !important;
             padding: 0.2rem 0.3rem;
+            pointer-events: auto;
         }
 
         label {
@@ -50,9 +60,9 @@
         button:not(.btn), label, label:active {
             margin: 0;
             border: none;
-            border-right: 1px solid $o-we-bg;
-            background-color: $o-we-bg;
-            color: $o-we-color;
+            border-right: 1px solid $o-we-bg-light;
+            background-color: $o-we-bg-light;
+            color: $o-we-fg-light;
 
             &:first-child {
                 border-top-left-radius: 0.25rem;
@@ -68,7 +78,7 @@
 
         button:focus-visible, label:focus-within {
             box-shadow: unset;
-            outline: 1px solid $o-we-color;
+            outline: 1px solid $o-we-fg-light;
             z-index: 1;
         }
     }

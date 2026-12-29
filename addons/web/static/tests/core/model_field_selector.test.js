@@ -1,8 +1,8 @@
 import { render } from "@web/owl2/utils";
 import { expect, test } from "@odoo/hoot";
-import { queryAllTexts } from "@odoo/hoot-dom";
-import { animationFrame, runAllTimers } from "@odoo/hoot-mock";
-import { Component, proxy, useProps, xml } from "@odoo/owl";
+import { press, queryAllTexts } from "@odoo/hoot-dom";
+import { advanceTime, animationFrame, freezeTime, runAllTimers } from "@odoo/hoot-mock";
+import { Component, proxy, xml } from "@odoo/owl";
 import {
     clickPrev,
     followRelation,
@@ -18,7 +18,9 @@ import {
     fields,
     models,
     mountWithCleanup,
+    isSmall,
     onRpc,
+    patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
 
 import { ModelFieldSelector } from "@web/core/model_field_selector/model_field_selector";
@@ -79,7 +81,6 @@ test("creating a field chain from scratch", async () => {
                 update="(path) => this.onUpdate(path)"
             />
         `;
-        props = useProps();
         setup() {
             this.path = "";
         }
@@ -93,7 +94,6 @@ test("creating a field chain from scratch", async () => {
     const fieldSelector = await mountWithCleanup(Parent);
 
     await openModelFieldSelectorPopover();
-    expect("input.o_input[placeholder='Search...']").toBeFocused();
     expect(".o_model_field_selector_popover").toHaveCount(1);
 
     // The field selector popover should contain the list of "partner"
@@ -125,14 +125,16 @@ test("creating a field chain from scratch", async () => {
     });
     await contains(".o_model_field_selector_popover_item_name:last").click();
     expect(".o_model_field_selector_popover").toHaveCount(0);
-    expect(getValueFromDOM()).toBe("Product -> Product Name");
+    expect(getValueFromDOM()).toBe(
+        isSmall() ? "Product -> Product Name" : "... -> Product Name"
+    );
     expect.verifySteps(["update: product_id.name"]);
 
     // Remove the current selection and recreate it again
     await openModelFieldSelectorPopover();
     await contains(".o_model_field_selector_popover_prev_page").click();
-    await contains(".o_model_field_selector_popover_close").click();
-    expect.verifySteps(["update: product_id"]);
+    await press("escape");
+    await expect.waitForSteps(["update: product_id"]);
 
     await openModelFieldSelectorPopover();
     expect(
@@ -142,7 +144,9 @@ test("creating a field chain from scratch", async () => {
     await followRelation();
     await contains(".o_model_field_selector_popover_item_name:last").click();
     expect(".o_model_field_selector_popover").toHaveCount(0);
-    expect(getValueFromDOM()).toBe("Product -> Product Name");
+    expect(getValueFromDOM()).toBe(
+        isSmall() ? "Product -> Product Name" : "... -> Product Name"
+    );
     expect.verifySteps(["update: product_id.name"]);
 });
 
@@ -166,7 +170,7 @@ test("default field chain should set the page data correctly", async () => {
         "Last Modified on",
         "Product",
     ]);
-    expect(".o_model_field_selector_popover_item:last").toHaveClass("active");
+    expect(".o_model_field_selector_popover_item:last").toHaveClass("focus");
 });
 
 test("use the filter option", async () => {
@@ -321,7 +325,6 @@ test("Using back button in popover", async () => {
                 update="(path) => this.onUpdate(path)"
             />
         `;
-        props = useProps();
         setup() {
             this.path = "partner_id.foo";
         }
@@ -332,7 +335,9 @@ test("Using back button in popover", async () => {
     }
 
     await mountWithCleanup(Parent);
-    expect(getModelFieldSelectorValues()).toEqual(["Partner", "Foo"]);
+    expect(getModelFieldSelectorValues()).toEqual(
+        isSmall() ? ["Partner", "Foo"] : ["...", "Foo"]
+    );
     expect(".o_model_field_selector i.o_model_field_selector_warning").toHaveCount(0);
 
     await openModelFieldSelectorPopover();
@@ -459,43 +464,6 @@ test("cannot follow relations", async () => {
     expect(getModelFieldSelectorValues()).toEqual(["Product"]);
 });
 
-test("Edit path in popover debug input", async () => {
-    Partner._fields.partner_id = fields.Many2one({
-        string: "Partner",
-        relation: "partner",
-    });
-
-    class Parent extends Component {
-        static components = { ModelFieldSelector };
-        static template = xml`
-            <ModelFieldSelector
-                readonly="false"
-                resModel="'partner'"
-                path="this.path"
-                isDebugMode="true"
-                update="(pathInfo) => this.onUpdate(pathInfo)"
-            />
-        `;
-        props = useProps();
-        setup() {
-            this.path = "foo";
-        }
-        onUpdate(path) {
-            this.path = path;
-            render(this);
-        }
-    }
-
-    await mountWithCleanup(Parent);
-    expect(getModelFieldSelectorValues()).toEqual(["Foo"]);
-
-    await openModelFieldSelectorPopover();
-    await contains(".o_model_field_selector_popover .o_model_field_selector_debug").edit(
-        "partner_id.bar"
-    );
-    expect(getModelFieldSelectorValues()).toEqual(["Partner", "Bar"]);
-});
-
 test("title on first four pages", async () => {
     class Turtle extends models.Model {
         mother_id = fields.Many2one({
@@ -517,12 +485,6 @@ test("title on first four pages", async () => {
 
     await followRelation();
     expect(getTitle()).toBe("Mother");
-
-    await followRelation();
-    expect(getTitle()).toBe("... > Mother");
-
-    await followRelation();
-    expect(getTitle()).toBe("... > Mother");
 });
 
 test("start on complex path and click prev", async () => {
@@ -549,28 +511,36 @@ test("start on complex path and click prev", async () => {
     await openModelFieldSelectorPopover();
     // viewing third page
     // mother is selected on that page
-    expect(getTitle()).toBe("... > Father");
+    expect(getTitle()).toBe("Father");
     expect(getFocusedFieldName()).toBe("Mother");
-    expect(getModelFieldSelectorValues()).toEqual(["Mother", "Father", "Mother"]);
+    expect(getModelFieldSelectorValues()).toEqual(
+        isSmall() ? ["Mother", "Father", "Mother"] : ["...", "Mother"]
+    );
 
     // select Father on third page and go to next page
     // no selection on fourth page --> first item is focused
     await followRelation();
-    expect(getTitle()).toBe("... > Father");
+    expect(getTitle()).toBe("Father");
     expect(getFocusedFieldName()).toBe("Created on");
-    expect(getModelFieldSelectorValues()).toEqual(["Mother", "Father", "Father"]);
+    expect(getModelFieldSelectorValues()).toEqual(
+        isSmall() ? ["Mother", "Father", "Father"] : ["...", "Father"]
+    );
 
     // go back to third page. Nothing has changed
     await clickPrev();
-    expect(getTitle()).toBe("... > Father");
+    expect(getTitle()).toBe("Father");
     expect(getFocusedFieldName()).toBe("Father");
-    expect(getModelFieldSelectorValues()).toEqual(["Mother", "Father", "Father"]);
+    expect(getModelFieldSelectorValues()).toEqual(
+        isSmall() ? ["Mother", "Father", "Father"] : ["...", "Father"]
+    );
 
     // go back to second page. Nothing has changed.
     await clickPrev();
     expect(getTitle()).toBe("Mother");
     expect(getFocusedFieldName()).toBe("Father");
-    expect(getModelFieldSelectorValues()).toEqual(["Mother", "Father"]);
+    expect(getModelFieldSelectorValues()).toEqual(
+        isSmall() ? ["Mother", "Father"] : ["...", "Father"]
+    );
 
     // go back to first page. Nothing has changed.
     await clickPrev();
@@ -584,7 +554,6 @@ test("support of invalid paths (allowEmpty=false)", async () => {
     class Parent extends Component {
         static components = { ModelFieldSelector };
         static template = xml`<ModelFieldSelector resModel="'partner'" readonly="false" path="this.state.path" />`;
-        props = useProps();
         setup() {
             this.state = proxy({ path: `` });
         }
@@ -616,12 +585,12 @@ test("support of invalid paths (allowEmpty=false)", async () => {
 
     parent.state.path = `foo.a`;
     await animationFrame();
-    expect(getModelFieldSelectorValues()).toEqual(["Foo", "a"]);
+    expect(getModelFieldSelectorValues()).toEqual(isSmall() ? ["Foo", "a"] : ["...", "a"]);
     expect(".o_model_field_selector_warning").toHaveCount(1);
 
     parent.state.path = `a.foo`;
     await animationFrame();
-    expect(getModelFieldSelectorValues()).toEqual(["a", "foo"]);
+    expect(getModelFieldSelectorValues()).toEqual(isSmall() ? ["a", "foo"] : ["...", "foo"]);
     expect(".o_model_field_selector_warning").toHaveCount(1);
 });
 
@@ -629,7 +598,6 @@ test("support of invalid paths (allowEmpty=true)", async () => {
     class Parent extends Component {
         static components = { ModelFieldSelector };
         static template = xml`<ModelFieldSelector resModel="'partner'" readonly="false" path="this.state.path" allowEmpty="true" />`;
-        props = useProps();
         setup() {
             this.state = proxy({ path: `` });
         }
@@ -661,90 +629,132 @@ test("support of invalid paths (allowEmpty=true)", async () => {
 
     parent.state.path = `foo.a`;
     await animationFrame();
-    expect(getModelFieldSelectorValues()).toEqual(["Foo", "a"]);
+    expect(getModelFieldSelectorValues()).toEqual(isSmall() ? ["Foo", "a"] : ["...", "a"]);
     expect(".o_model_field_selector_warning").toHaveCount(1);
 
     parent.state.path = `a.foo`;
     await animationFrame();
-    expect(getModelFieldSelectorValues()).toEqual(["a", "foo"]);
+    expect(getModelFieldSelectorValues()).toEqual(isSmall() ? ["a", "foo"] : ["...", "foo"]);
     expect(".o_model_field_selector_warning").toHaveCount(1);
-});
-
-test("debug input", async () => {
-    expect.assertions(10);
-    let num = 1;
-    class Parent extends Component {
-        static components = { ModelFieldSelector };
-        static template = xml`<ModelFieldSelector resModel="'partner'" readonly="false" isDebugMode="true" path="this.state.path" update.bind="this.update"/>`;
-        props = useProps();
-        setup() {
-            this.state = proxy({ path: `` });
-        }
-        update(path, fieldInfo) {
-            if (num === 1) {
-                expect(path).toBe("a");
-                expect(fieldInfo).toEqual({
-                    fieldDef: null,
-                    resModel: "partner",
-                });
-                num++;
-            } else {
-                expect(path).toBe("foo");
-                expect(fieldInfo).toEqual({
-                    resModel: "partner",
-                    fieldDef: {
-                        string: "Foo",
-                        readonly: false,
-                        required: false,
-                        searchable: true,
-                        sortable: true,
-                        store: true,
-                        groupable: true,
-                        type: "char",
-                        name: "foo",
-                    },
-                });
-            }
-        }
-    }
-
-    await mountWithCleanup(Parent);
-    expect(getModelFieldSelectorValues()).toEqual(["-"]);
-    expect(".o_model_field_selector_warning").toHaveCount(1);
-
-    await openModelFieldSelectorPopover();
-    await contains(".o_model_field_selector_debug").edit("a", { confirm: false });
-    await contains(".o_model_field_selector_popover_search").click();
-    expect(getModelFieldSelectorValues()).toEqual(["a"]);
-    expect(".o_model_field_selector_warning").toHaveCount(1);
-
-    await contains(".o_model_field_selector_popover_close").click();
-
-    await openModelFieldSelectorPopover();
-    await contains(".o_model_field_selector_debug").edit("foo");
-    expect(getModelFieldSelectorValues()).toEqual(["Foo"]);
-    expect(".o_model_field_selector_warning").toHaveCount(0);
-
-    await contains(".o_model_field_selector_popover_close").click();
 });
 
 test("focus on search input", async () => {
     class Parent extends Component {
         static components = { ModelFieldSelector };
         static template = xml`<ModelFieldSelector resModel="'partner'" readonly="false" path="this.state.path" update.bind="this.update"/>`;
-        props = useProps();
         setup() {
             this.state = proxy({ path: `foo` });
         }
         update() {}
     }
 
+    const expectInputFocused = () => {
+        const input = ".o_model_field_selector_popover_search .o_model_field_selector_input";
+        if (isSmall()) {
+            // not in the bottom sheet, as it would open the virtual keyboard
+            expect(input).not.toBeFocused();
+        } else {
+            expect(input).toBeFocused();
+        }
+    };
+
     await mountWithCleanup(Parent);
     await openModelFieldSelectorPopover();
-    expect(".o_model_field_selector_popover_search .o_input").toBeFocused();
+    expectInputFocused();
 
     await followRelation();
-    expect(".o_model_field_selector_popover_search .o_input").toBeFocused();
+    expectInputFocused();
+});
+
+test("scroll to the focused item", async () => {
+    patchWithCleanup(Element.prototype, {
+        scrollIntoView(options) {
+            if (this.matches(".o_model_field_selector_popover_item")) {
+                expect.step(`${this.dataset.name} ${options.block}`);
+            }
+        },
+    });
+    await mountWithCleanup(ModelFieldSelector, {
+        props: {
+            readonly: false,
+            path: "foo",
+            resModel: "partner",
+            isDebugMode: false,
+            update() {},
+        },
+    });
+
+    // new page: the focused (selected) item is centered
+    await openModelFieldSelectorPopover();
+    expect(getFocusedFieldName()).toBe("Foo");
+    expect.verifySteps(["foo center"]);
+
+    // keyboard navigation: only scroll when the item leaves the view
+    // (the bottom sheet doesn't focus the input, the user has to tap it)
+    await contains(".o_model_field_selector_popover_search input").click();
+    await press("ArrowDown");
+    await animationFrame();
+    expect(getFocusedFieldName()).toBe("Id");
+    expect.verifySteps(["id nearest"]);
+
+    await press("ArrowDown");
+    await animationFrame();
+    await press("ArrowDown");
+    await animationFrame();
+    expect(getFocusedFieldName()).toBe("Product");
+    expect.verifySteps(["write_date nearest", "product_id nearest"]);
+
+    // search: the focused item stays the same, but the list around it changes
+    freezeTime();
+    await contains(".o_model_field_selector_popover_search input").edit("prod", {
+        confirm: false,
+    });
+    await advanceTime(250);
+    expect(getFocusedFieldName()).toBe("Product");
+    expect.verifySteps(["product_id nearest"]);
+
+    // following a relation opens a new page
+    await followRelation();
+    expect(getFocusedFieldName()).toBe("Created on");
+    expect.verifySteps(["create_date center"]);
+
+    // going back opens a new page too
+    await clickPrev();
+    expect(getFocusedFieldName()).toBe("Product");
+    expect.verifySteps(["product_id center"]);
+});
+
+test.tags("desktop");
+test("don't scroll to the item focused by the pointer", async () => {
+    patchWithCleanup(Element.prototype, {
+        scrollIntoView(options) {
+            if (this.matches(".o_model_field_selector_popover_item")) {
+                expect.step(`${this.dataset.name} ${options.block}`);
+            }
+        },
+    });
+    await mountWithCleanup(ModelFieldSelector, {
+        props: {
+            readonly: false,
+            path: "foo",
+            resModel: "partner",
+            isDebugMode: false,
+            update() {},
+        },
+    });
+    await openModelFieldSelectorPopover();
+    expect.verifySteps(["foo center"]);
+
+    // the pointed item is already visible: don't scroll
+    await contains(".o_model_field_selector_popover_item[data-name=write_date]").hover();
+    expect(getFocusedFieldName()).toBe("Last Modified on");
+    expect.verifySteps([]);
+
+    // keyboard navigation after the pointer moved: scroll again
+    await press("ArrowDown");
+    await animationFrame();
+    expect(getFocusedFieldName()).toBe("Product");
+    expect.verifySteps(["product_id nearest"]);
 });
 
 test("support properties", async () => {
@@ -761,7 +771,6 @@ test("support properties", async () => {
                 update="(path, fieldInfo) => this.onUpdate(path)"
             />
         `;
-        props = useProps();
         setup() {
             this.path = "foo";
         }
@@ -801,16 +810,16 @@ test("support properties", async () => {
     expect('.o_model_field_selector_popover_item[data-name="xphone_prop_2"]').toHaveCount(1);
     expect('.o_model_field_selector_popover_item[data-name="xpad_prop_1"]').toHaveCount(1);
     expect(getDisplayedFieldNames()).toEqual([
-        "P1 (xphone)\nxphone_prop_1 (boolean)",
-        "P1 (xpad)\nxpad_prop_1 (date)",
-        "P2 (xphone)\nxphone_prop_2 (char)",
+        "P1 (xphone)",
+        "P1 (xpad)",
+        "P2 (xphone)",
     ]);
 
     await contains(
         '.o_model_field_selector_popover_item[data-name="xphone_prop_2"] .o_model_field_selector_popover_item_name'
     ).click();
     expect.verifySteps(["properties.xphone_prop_2"]);
-    expect(".o_model_field_selector_value").toHaveText("PropertiesP2");
+    expect(".o_model_field_selector_value span:last").toHaveText("P2");
     expect(".o_model_field_selector_warning").toHaveCount(0);
 });
 
@@ -829,7 +838,6 @@ test("search on field string and name in debug mode", async () => {
                 isDebugMode="true"
             />
         `;
-        props = useProps();
     }
     await mountWithCleanup(Parent);
     await openModelFieldSelectorPopover();
@@ -838,8 +846,8 @@ test("search on field string and name in debug mode", async () => {
     ).edit("uct", { confirm: false });
     await runAllTimers();
     expect(getDisplayedFieldNames()).toEqual([
-        "Product\nproduct_id (many2one)",
-        "Some string\nucit (char)",
+        "Product",
+        "Some string",
     ]);
 });
 
@@ -856,7 +864,6 @@ test("clear button (allowEmpty=true)", async () => {
                 update="(path, fieldInfo) => this.onUpdate(path)"
             />
         `;
-        props = useProps();
         setup() {
             this.path = "baaarrr";
         }
@@ -894,59 +901,6 @@ test("clear button (allowEmpty=true)", async () => {
     expect(".o_model_field_selector_warning").toHaveCount(0);
     expect(".o_model_field_selector [data-icon='close']").toHaveCount(0);
     expect.verifySteps([`path is ""`]);
-});
-
-test("Modify path in popover debug input and click away", async () => {
-    class Parent extends Component {
-        static components = { ModelFieldSelector };
-        static template = xml`
-            <ModelFieldSelector
-                readonly="false"
-                resModel="'partner'"
-                path="this.path"
-                isDebugMode="true"
-                update.bind="this.update"
-            />
-        `;
-        props = useProps();
-        setup() {
-            this.path = "foo";
-        }
-        update(path) {
-            this.path = path;
-            expect.step(path);
-            render(this);
-        }
-    }
-
-    await mountWithCleanup(Parent);
-    expect(getModelFieldSelectorValues()).toEqual(["Foo"]);
-
-    await openModelFieldSelectorPopover();
-    await contains(".o_model_field_selector_popover .o_model_field_selector_debug").edit(
-        "foooooo",
-        { confirm: false }
-    );
-    expect(getModelFieldSelectorValues()).toEqual(["Foo"]);
-
-    await contains(".o_model_field_selector_popover_close").click();
-    expect(getModelFieldSelectorValues()).toEqual(["foooooo"]);
-    expect.verifySteps(["foooooo"]);
-});
-
-test("showDebugInput = false", async () => {
-    await mountWithCleanup(ModelFieldSelector, {
-        props: {
-            readonly: false,
-            path: "product_id",
-            resModel: "partner",
-            isDebugMode: true,
-            showDebugInput: false,
-        },
-    });
-
-    await openModelFieldSelectorPopover();
-    expect(".o_model_field_selector_debug").toHaveCount(0);
 });
 
 test("models with a m2o of the same name should show the correct page data", async () => {

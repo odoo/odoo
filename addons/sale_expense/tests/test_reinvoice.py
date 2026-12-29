@@ -1,18 +1,19 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import Command
-from odoo.addons.hr_expense.tests.common import TestExpenseCommon
-from odoo.addons.sale.tests.common import TestSaleCommon
 from odoo.tests import tagged
+
+from odoo.addons.account_hr_expense.tests.common import TestAccountExpenseCommon
+from odoo.addons.sale.tests.common import TestSaleCommon
 
 
 @tagged('-at_install', 'post_install')
-class TestReInvoice(TestExpenseCommon, TestSaleCommon):
+class TestReInvoice(TestAccountExpenseCommon, TestSaleCommon):
     """
     Test that expenses, when linked to a sale order and invoiced are correctly re-invoiced on the sale order.
     It should cover the following rules:
         - Lines are never grouped together (even if re-invoiced at sale price and with a re-invoice delivered policy)
-        - When posting the move of an expense, it creates the corresponding SOLs with the correct expense quantity
+        - When posting the move of an expense, it creates the corresponding SOLs with the correct quantity
         - The amount of analytic account linked do not impact the quantities on the SOLs
         - The quantities ordered and delivered are reset to 0 when:
             - the expense move has been reset to draft
@@ -186,18 +187,18 @@ class TestReInvoice(TestExpenseCommon, TestSaleCommon):
         """
         CASE 1: Creation of the expenses moves. The sale order lines are created.
         """
-        self.post_expenses_with_wizard(self.sale_expense_all)
+        self.post_expenses(self.sale_expense_all)
 
         self.assertRecordValues(self.expense_sale_order.order_line, [
             # [0] Line not created from a re-invoiced, should never be changed
             {'qty_delivered': 0.0, 'product_uom_qty': 3.0, 'is_expense': False, 'expense_ids': []},
             # [1-6] Expenses Lines: created with the correct quantities and linked to the expense
-            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True,  'expense_ids': [self.sale_exp_order_sale_1.id]},
-            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True,  'expense_ids': [self.sale_exp_order_sale_2.id]},
-            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True,  'expense_ids': [self.sale_exp_deliv_sale_3.id]},
-            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True,  'expense_ids': [self.sale_exp_deliv_sale_4.id]},
-            {'qty_delivered': 5.0, 'product_uom_qty': 5.0, 'is_expense': True,  'expense_ids': [self.sale_exp_deliv_cost_5.id]},
-            {'qty_delivered': 6.0, 'product_uom_qty': 6.0, 'is_expense': True,  'expense_ids': [self.sale_exp_order_cost_6.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True, 'expense_ids': [self.sale_exp_order_sale_1.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True, 'expense_ids': [self.sale_exp_order_sale_2.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True, 'expense_ids': [self.sale_exp_deliv_sale_3.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True, 'expense_ids': [self.sale_exp_deliv_sale_4.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True, 'expense_ids': [self.sale_exp_deliv_cost_5.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True, 'expense_ids': [self.sale_exp_order_cost_6.id]},
         ])
 
     def test_expenses_reinvoice_case_2_reset_expense_to_draft(self):
@@ -205,7 +206,7 @@ class TestReInvoice(TestExpenseCommon, TestSaleCommon):
         CASE 2: Reset to draft of the expenses, the quantities of the corresponding SOL are set to 0
         """
         # CASE 1 steps
-        self.post_expenses_with_wizard(self.sale_expense_all)
+        self.post_expenses(self.sale_expense_all)
 
         # CASE 2 steps
         self.sale_expense_all.account_move_id.button_draft()
@@ -229,7 +230,7 @@ class TestReInvoice(TestExpenseCommon, TestSaleCommon):
         CASE 3: Re-Approve and Re-Post the expense after a reset, creating new SOLs with the correct quantities
         """
         # CASE 1 steps
-        self.post_expenses_with_wizard(self.sale_expense_all)
+        self.post_expenses(self.sale_expense_all)
 
         # CASE 2 steps
         self.sale_expense_all.account_move_id.button_draft()
@@ -239,7 +240,7 @@ class TestReInvoice(TestExpenseCommon, TestSaleCommon):
         # CASE 3 steps
         self.sale_expense_all.action_submit()
         self.sale_expense_all._do_approve()  # Skip duplicate wizard
-        self.post_expenses_with_wizard(self.sale_expense_all)
+        self.post_expenses(self.sale_expense_all)
 
         self.assertRecordValues(self.expense_sale_order.order_line, [
             # [0] Line not created from a re-invoiced, should never be changed
@@ -256,8 +257,8 @@ class TestReInvoice(TestExpenseCommon, TestSaleCommon):
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_order_sale_2.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_sale_3.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_sale_4.id]},
-            {'qty_delivered': 5.0, 'product_uom_qty': 5.0, 'expense_ids': [self.sale_exp_deliv_cost_5.id]},
-            {'qty_delivered': 6.0, 'product_uom_qty': 6.0, 'expense_ids': [self.sale_exp_order_cost_6.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_cost_5.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_order_cost_6.id]},
         ])
 
     def test_expenses_reinvoice_case_4_reset_expense_move_to_draft(self):
@@ -265,7 +266,7 @@ class TestReInvoice(TestExpenseCommon, TestSaleCommon):
         CASE 4: Reset to draft of the expenses move, the quantities of the corresponding SOL are set to 0
         """
         # CASE 1 steps
-        self.post_expenses_with_wizard(self.sale_expense_all)
+        self.post_expenses(self.sale_expense_all)
 
         # CASE 4 steps
         self.sale_expense_all.account_move_id.button_draft()
@@ -287,13 +288,13 @@ class TestReInvoice(TestExpenseCommon, TestSaleCommon):
         CASE 5: Re-Post the expenses move, creating new SOLs with the correct quantities
         """
         # CASE 1 steps
-        self.post_expenses_with_wizard(self.sale_expense_all)
+        self.post_expenses(self.sale_expense_all)
 
         # CASE 4 steps
         self.sale_expense_all.account_move_id.button_draft()
 
         # CASE 5 steps
-        self.sale_expense_all.account_move_id.action_post()
+        self.post_expenses(self.sale_expense_all)
 
         self.assertRecordValues(self.expense_sale_order.order_line, [
             # [0] Line not created from a re-invoiced, should never be changed
@@ -310,8 +311,8 @@ class TestReInvoice(TestExpenseCommon, TestSaleCommon):
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_order_sale_2.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_sale_3.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_sale_4.id]},
-            {'qty_delivered': 5.0, 'product_uom_qty': 5.0, 'expense_ids': [self.sale_exp_deliv_cost_5.id]},
-            {'qty_delivered': 6.0, 'product_uom_qty': 6.0, 'expense_ids': [self.sale_exp_order_cost_6.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_cost_5.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_order_cost_6.id]},
         ])
 
     def test_expenses_reinvoice_case_6_reverse_expense_move(self):
@@ -319,7 +320,7 @@ class TestReInvoice(TestExpenseCommon, TestSaleCommon):
         CASE 6: Reverse the expenses move, the quantities of the corresponding SOL are reset to 0
         """
         # CASE 1 steps
-        self.post_expenses_with_wizard(self.sale_expense_all)
+        self.post_expenses(self.sale_expense_all)
 
         # CASE 6 steps
         self.sale_expense_all.account_move_id._reverse_moves()
@@ -363,8 +364,8 @@ class TestReInvoice(TestExpenseCommon, TestSaleCommon):
 
         sale_expense_copies_all.action_submit()
         sale_expense_copies_all._do_approve()  # Skip duplicate wizard
-        self.post_expenses_with_wizard(sale_expense_original_all)
-        self.post_expenses_with_wizard(sale_expense_copies_all)  # To ensure there are two different moves
+        self.post_expenses(sale_expense_original_all)
+        self.post_expenses(sale_expense_copies_all)  # To ensure there are two different moves
 
         # Check that all the expenses can be found on the sale order
         self.assertRecordValues(self.expense_sale_order.order_line, [
@@ -375,15 +376,15 @@ class TestReInvoice(TestExpenseCommon, TestSaleCommon):
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_order_sale_2.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_sale_3.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_sale_4.id]},
-            {'qty_delivered': 5.0, 'product_uom_qty': 5.0, 'expense_ids': [self.sale_exp_deliv_cost_5.id]},
-            {'qty_delivered': 6.0, 'product_uom_qty': 6.0, 'expense_ids': [self.sale_exp_order_cost_6.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_cost_5.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_order_cost_6.id]},
             # [7-12] Copy Lines: Created with the correct quantities
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_order_sale_1_copy.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_order_sale_2_copy.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_deliv_sale_3_copy.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_deliv_sale_4_copy.id]},
-            {'qty_delivered': 5.0, 'product_uom_qty': 5.0, 'expense_ids': [sale_exp_deliv_cost_5_copy.id]},
-            {'qty_delivered': 6.0, 'product_uom_qty': 6.0, 'expense_ids': [sale_exp_order_cost_6_copy.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_deliv_cost_5_copy.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_order_cost_6_copy.id]},
         ])
 
         # Reset the six expenses to draft and check that only them are unlinked
@@ -403,8 +404,8 @@ class TestReInvoice(TestExpenseCommon, TestSaleCommon):
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_order_sale_2_copy.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_deliv_sale_3_copy.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_deliv_sale_4_copy.id]},
-            {'qty_delivered': 5.0, 'product_uom_qty': 5.0, 'expense_ids': [sale_exp_deliv_cost_5_copy.id]},
-            {'qty_delivered': 6.0, 'product_uom_qty': 6.0, 'expense_ids': [sale_exp_order_cost_6_copy.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_deliv_cost_5_copy.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_order_cost_6_copy.id]},
         ])
 
     def test_expenses_reinvoice_analytic_distribution(self):
@@ -440,7 +441,7 @@ class TestReInvoice(TestExpenseCommon, TestSaleCommon):
 
         expense.action_submit()
         expense.action_approve()
-        self.post_expenses_with_wizard(expense)
+        self.post_expenses(expense)
 
         self.assertRecordValues(sale_order.order_line, [
             # Original SO line:
@@ -523,7 +524,7 @@ class TestReInvoice(TestExpenseCommon, TestSaleCommon):
 
         expense.action_submit()
         expense._do_approve()
-        self.post_expenses_with_wizard(expense)
+        self.post_expenses(expense)
 
         self.assertRecordValues(sale_order.order_line, [
             # Original SO line:
@@ -554,7 +555,7 @@ class TestReInvoice(TestExpenseCommon, TestSaleCommon):
 
         expense.action_submit()
         expense._do_approve()
-        expense.action_post()
+        self.post_expenses(expense)
 
         self.assertRecordValues(self.expense_sale_order.order_line, [
             # Original SO line:
@@ -562,3 +563,43 @@ class TestReInvoice(TestExpenseCommon, TestSaleCommon):
             # Expense line:
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'price_unit': 1045.7, 'price_total': 1176.4, 'price_subtotal': 1045.7, 'is_expense': True},
         ])
+
+    def test_expense_reinvoice_match_bill_sol(self):
+        """
+        Tests that an expense matched to a bill will create a SOL like it does when not matched
+        """
+        bill = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'partner_id': self.partner_a.id,
+            'invoice_date': '2016-01-01',
+            'invoice_line_ids': [Command.create({
+                'name': 'Unrelated bill line',
+                'product_id': self.company_data['product_order_sales_price'].id,
+                'quantity': 2,
+                'price_unit': 999.0,
+            })],
+        })
+        bill.action_post()
+
+        expense = self.create_expenses({
+            'name': 'matched to bill',
+            'date': '2016-01-03',
+            'product_id': self.company_data['service_order_cost_price'].id,
+            'quantity': 5,
+            'employee_id': self.expense_employee.id,
+            'sale_order_id': self.expense_sale_order.id,
+            'payment_mode': 'company_account',
+            'has_existing_bill': True,
+        })
+        expense.action_submit()
+        expense._do_approve()
+        self.post_expenses(expense)
+
+        self.assertRecordValues(self.expense_sale_order.order_line, [
+            {'qty_delivered': 0.0, 'product_uom_qty': 3.0, 'price_unit': 235.0, 'price_total': 705.0, 'price_subtotal': 705.0, 'is_expense': False},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'price_unit': 1045.7, 'price_total': 1176.4, 'price_subtotal': 1045.7, 'is_expense': True},
+        ])
+        self.assertEqual(expense.sale_order_line_id, self.expense_sale_order.order_line[-1])
+
+        expense.sale_order_line_id.write({'qty_delivered_method': expense.sale_order_line_id.qty_delivered_method})
+        self.assertEqual(expense.sale_order_line_id.qty_delivered, 1.0)

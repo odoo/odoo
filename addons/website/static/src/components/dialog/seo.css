@@ -1,0 +1,143 @@
+.oe_seo_configuration {
+    --seo__preview-title-color: #1a0dab; /* Google Search color */
+
+    .modal-body {
+        @media (prefers-reduced-motion: no-preference) {
+            scroll-behavior: smooth;
+        }
+    }
+
+    .o_seo_overview {
+        margin: calc(var(--modal-padding) * -1) calc(var(--modal-padding) * -1) 0;
+        padding: var(--modal-padding);
+    }
+
+    #language-box {
+        padding-right: 25px;
+        background-color: white;
+    }
+
+    select {
+        background-position: bottom 50% right 1em;
+    }
+
+    .o_seo_og_image {
+        --seoImage__meta-img-size: calc(var(--o-bs-spacer-5) * 2);
+
+        .o_meta_img, .o_meta_img_upload {
+            width: var(--seoImage__meta-img-size);
+            height: var(--seoImage__meta-img-size);
+            transition: var(--o-bs-transition-base);
+            transition-property: border-color, color;
+
+            &:focus-visible {
+                outline: calc(var(--o-bs-border-width) * 2) solid var(--o-action);
+            }
+        }
+
+        .o_meta_img {
+            border: var(--o-bs-border-width) solid var(--border-color);
+
+            &:hover, &.o_active_image {
+                border-color: var(--o-action);
+            }
+
+            .o-custom-label {
+                background: color-mix(in srgb, var(--gray-800) 60%, transparent);
+            }
+
+            .o_meta_img_check {
+                border-bottom-left-radius: var(--border-radius);
+            }
+        }
+
+        .o_meta_img_upload {
+            --border-style: dashed;
+
+            color: var(--seoImage__meta-img-upload-color, var(--o-bs-text-muted));
+
+            &:hover, &:focus-visible {
+                --border-color: var(--o-action);
+                --seoImage__meta-img-upload-color: var(--o-action);
+            }
+        }
+
+        .o_meta_active_img {
+            height: 240px;
+            object-fit: cover;
+        }
+    }
+
+    div.oe_seo_preview_g {
+        list-style: none;
+        font-family: arial, sans-serif;
+
+        .o_seo_preview_r {
+            color:var(--seo__preview-title-color);
+            font-size: 20px;
+            line-height: 32px;
+        }
+
+        .o_seo_preview_s {
+            font-size: 14px;
+            line-height: 22px;
+            .o_seo_preview_kv {
+                font-size: 12px;
+                line-height: 14px;
+            }
+        }
+
+        .o_seo_preview_g {
+            background-color: rgba(0,0,0,0.05);
+            border-radius: 8px;
+            width: 92px;
+            height: 92px;
+        }
+
+        .o_seo_preview_l {
+            height: 28px;
+            width: 28px;
+        }
+    }
+
+    .o_seo_mentioned_keyword, [data-icon="help"] {
+        cursor: help;
+    }
+
+    .o_seo_images_check {
+        .o_seo_keyword_i {
+            height: 100%;
+            width: 100%;
+            object-fit: cover;
+        }
+
+        .o_seo_checks_overlay {
+            z-index: 5;
+            background-color: color-mix(in srgb, var(--o-view-background-color) 50%, transparent);
+            backdrop-filter: blur(1.4px);
+        }
+    }
+    .o-img-thumbnail {
+        width: 70px;
+        height: 70px;
+    }
+
+    .o_iframe_preview {
+        width: 70px;
+        height: 70px;
+        background: black;
+
+        iframe {
+            width: 350px;
+            height: 350px;
+            transform: scale(0.2);
+            transform-origin: top left;
+        }
+    }
+
+    /* We don't use a specific class here to highlight the fact that the */
+    /* variable is tied to the bootstrap class. */
+    select.btn-outline-primary:focus option {
+        color: var(--btn-color);
+    }
+}

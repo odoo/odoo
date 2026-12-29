@@ -2,6 +2,7 @@ import { describe, expect, test } from "@odoo/hoot";
 import { setupEditor, testEditor } from "../_helpers/editor";
 import {
     cleanTextNode,
+    cleanTrailingBR,
     fillEmpty,
     removeInvisibleWhitespace,
     makeContentsInline,
@@ -11,6 +12,7 @@ import { getContent } from "../_helpers/selection";
 import { parseHTML } from "@html_editor/utils/html";
 import { unformat } from "../_helpers/format";
 import { queryOne } from "@odoo/hoot-dom";
+import { QWebPlugin } from "@html_editor/others/qweb_plugin";
 
 describe("splitAroundUntil", () => {
     test("should split a slice of text from its inline ancestry (1)", async () => {
@@ -261,6 +263,34 @@ describe("makeContentsInline", () => {
     });
 });
 
+describe("cleanTrailingBR", () => {
+    test("should remove the trailing BR of a block", async () => {
+        const { el } = await setupEditor("<p>abc<br></p>");
+        cleanTrailingBR(el.querySelector("p"));
+        expect(el.innerHTML).toBe("<p>abc</p>");
+    });
+    test("should keep the BR of an empty block", async () => {
+        const { el } = await setupEditor("<p><br></p>");
+        cleanTrailingBR(el.querySelector("p"));
+        expect(el.innerHTML).toBe("<p><br></p>");
+    });
+    test("should keep the second BR of a double trailing BR", async () => {
+        const { el } = await setupEditor("<p>abc<br><br></p>");
+        cleanTrailingBR(el.querySelector("p"));
+        expect(el.innerHTML).toBe("<p>abc<br><br></p>");
+    });
+    test("should keep the BR at the end of an inline followed by text", async () => {
+        const { el } = await setupEditor("<p><strong>abc<br></strong>def<br></p>");
+        cleanTrailingBR(el.querySelector("strong"));
+        expect(el.innerHTML).toBe("<p><strong>abc<br></strong>def<br></p>");
+    });
+    test("should remove the BR at the end of an inline ending its block", async () => {
+        const { el } = await setupEditor("<p><strong>abc<br></strong></p>");
+        cleanTrailingBR(el.querySelector("strong"));
+        expect(el.innerHTML).toBe("<p><strong>abc</strong></p>");
+    });
+});
+
 describe("wrapInlinesInBlocks", () => {
     test("should wrap text node in P", async () => {
         const { editor } = await setupEditor("");
@@ -342,7 +372,7 @@ describe("wrapInlinesInBlocks", () => {
         );
     });
     test("wrap block with display style inline in div", async () => {
-        // Second part should be wrapped automatically during initElementForEdition
+        // Second part should be wrapped automatically when the editor starts
         const { el, editor } = await setupEditor(
             `<div><br></div><div contenteditable="false" style="display: inline;">inline</div>`
         );
@@ -378,7 +408,7 @@ describe("wrapInlinesInBlocks", () => {
         );
     });
     test("wrap a mix of inline elements in div", async () => {
-        // Second part should be wrapped automatically during initElementForEdition
+        // Second part should be wrapped automatically when the editor starts
         const { el, editor } = await setupEditor(
             `<div><br></div>text<div contenteditable="false" style="display: inline;">inline</div><span class="a">span</span>`
         );
@@ -399,7 +429,7 @@ describe("wrapInlinesInBlocks", () => {
             unformat(`
                 <div class="o-paragraph">text</div>
                 <div>
-                    <div contenteditable="false" style="display: inline;">inline</div><span class="a">span</span>[]
+                    <div contenteditable="false" style="display: inline;">inline</div><span class="a">span[]</span>
                 </div>
                 <p data-selection-placeholder=""><br></p>
                 <div>
@@ -412,7 +442,7 @@ describe("wrapInlinesInBlocks", () => {
         );
     });
     test("wrap a mix of inline elements in div with br", async () => {
-        // Second part should be wrapped automatically during initElementForEdition
+        // Second part should be wrapped automatically when the editor starts
         const { el, editor } = await setupEditor(
             `<div>[]<br></div>text<br><div contenteditable="false" style="display: inline;">inline</div><br><span class="a">span</span>`
         );
@@ -435,7 +465,7 @@ describe("wrapInlinesInBlocks", () => {
                     <div contenteditable="false" style="display: inline;">inline</div>
                 </div>
                 <p>
-                    <span class="a">span</span>[]
+                    <span class="a">span[]</span>
                 </p>
                 <div class="o-paragraph">text</div>
                 <div>
@@ -467,6 +497,13 @@ describe("wrapInlinesInBlocks", () => {
         div.innerHTML = "text<span></span>more";
         editor.shared.dom.wrapInlinesInBlocks(div);
         expect(div.innerHTML).toBe("<p>textmore</p>");
+    });
+    test("should keep t-set descendants of removed invisible nodes", async () => {
+        const { editor } = await setupEditor("", { config: { includePlugins: [QWebPlugin] } });
+        const div = document.createElement("div");
+        div.innerHTML = 'text<span><t t-set="x" t-value="1"></t></span>more';
+        editor.shared.dom.wrapInlinesInBlocks(div);
+        expect(div.innerHTML).toBe('<div>text<t t-set="x" t-value="1"></t>more</div>');
     });
 });
 

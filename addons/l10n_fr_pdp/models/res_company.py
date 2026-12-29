@@ -8,6 +8,7 @@ from odoo.tools.sql import SQL
 
 from odoo.addons.iap.tools import iap_tools
 from odoo.addons.l10n_fr_pdp.tools.demo_utils import handle_demo
+from odoo.addons.l10n_fr_pdp.utils import drom_com_territories
 
 PDP_identifier_re = re.compile(r'^([0-9]{9})(_[0-9]{14})?(_.+)?$')
 
@@ -38,7 +39,7 @@ class ResCompany(models.Model):
         groups='base.group_user',
     )
     l10n_fr_pdp_registered = fields.Boolean(
-        string="Approved Platform Registerd",
+        string="Approved Platform Registered",
         compute="_compute_l10n_fr_pdp_registered",
         groups='base.group_user',
     )
@@ -54,11 +55,11 @@ class ResCompany(models.Model):
             ('simplified_monthly', "Simplified VAT Regime (Monthly)"),
             ('simplified_bimonthly', "Franchised VAT Regime (Bimonthly)"),
         ],
-        string="Flow 10 Report Periodicity",
+        string="Flow 10 Report Frequency",
         default='normal_monthly',
         required=True,
         help="""Legal reporting period for transaction and payments flows according to the TVA regime table.
-        Real Monthly Normal Regime : transactions reported by decade, payments reported monthly
+        Real Monthly Normal Regime : transactions reported every 10 days, payments reported monthly
         Real Normal Quarterly Regime : transactions reported monthly, payments reported monthly
         Simplified VAT Regime (Monthly) : transactions reported monthly, payments reported monthly
         Franchised VAT Regime (Bimonthly) : transactions reported bimonthly, payments reported bimonthly
@@ -88,6 +89,58 @@ class ResCompany(models.Model):
         string="Authentication IAP UUID",
         groups='account.group_account_invoice',
     )
+
+    l10n_fr_pdp_manual_late_payment_penalties_rate = fields.Float(
+        string="Late Payment Penalties Rate",
+        default=10.0,
+        digits=(16, 2),
+    )
+    l10n_fr_pdp_late_payment_penalties_automatic = fields.Boolean(
+        string="Update Late Payment Penalties Automatically",
+        default=True,
+    )
+    l10n_fr_pdp_late_payment_penalties_applicable = fields.Boolean(
+        compute='_compute_l10n_fr_pdp_late_payment_penalties_applicable',
+    )
+
+    @api.depends('account_fiscal_country_id')
+    def _compute_l10n_fr_pdp_late_payment_penalties_applicable(self):
+        for company in self:
+            territory_type = drom_com_territories.get_territory_type(company.account_fiscal_country_id.code)
+            company.l10n_fr_pdp_late_payment_penalties_applicable = (
+                territory_type in drom_com_territories.E_INVOICING_ZONES
+            )
+
+    @api.model
+    def _l10n_fr_pdp_get_semester_start(self, reference_date=None):
+        reference_date = fields.Date.to_date(reference_date or fields.Date.today())
+        return reference_date.replace(
+            month=1 if reference_date.month <= 6 else 7,
+            day=1,
+        )
+
+    def _l10n_fr_pdp_get_late_payment_penalties_rates(self, period_starts):
+        self.ensure_one()
+        if not self.l10n_fr_pdp_late_payment_penalties_automatic or self._get_peppol_edi_mode() == 'demo':
+            return dict.fromkeys(period_starts, self.l10n_fr_pdp_manual_late_payment_penalties_rate)
+
+        return self.env['l10n_fr_pdp.late.payment.penalty.rate']._get_rates(self, period_starts)
+
+    def _l10n_fr_pdp_uses_french_terminology(self):
+        self.ensure_one()
+        return self.account_fiscal_country_id.code in {'FR', 'GP', 'MQ', 'RE'}
+
+    def _get_einvoicing_network_name(self):
+        self.ensure_one()
+        if self._l10n_fr_pdp_uses_french_terminology():
+            return self.env._("the Approved Platform")
+        return super()._get_einvoicing_network_name()
+
+    def _get_einvoicing_identifier_name(self):
+        self.ensure_one()
+        if self._l10n_fr_pdp_uses_french_terminology():
+            return self.env._("French e-invoicing identifier")
+        return super()._get_einvoicing_identifier_name()
 
     @api.depends('partner_id.routing_identifier')
     def _compute_pdp_identifier(self):
@@ -127,9 +180,10 @@ class ResCompany(models.Model):
         )
         if not companies:
             return
+        parents = self.parent_id if self else self.env['res.company']
         account_ids = self.env['account.account'].search([
             ('account_type', 'in', ['asset_receivable', 'liability_payable']),
-            ('company_ids', 'parent_of', companies.ids),
+            ('company_ids', 'in', (companies | parents).ids),
         ]).ids
         date_company_conditions = SQL(
             '(%s)',
@@ -180,12 +234,11 @@ class ResCompany(models.Model):
             'l10n_fr_pdp_send_to_ppf': True,
             'l10n_fr_pdp_annuaire_start_date': False,
         })
-        super()._reset_peppol_configuration()
+        super()._reset_peppol_configuration(soft=soft)
 
-    def _peppol_supported_document_types(self):
-        """Returns a flattened dictionary of all supported document types."""
+    def _pdp_supported_document_types(self):
+        """Returns a flattened dictionary of French PDP supported document types."""
         return {
-            **super()._peppol_supported_document_types(),
             'urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100::CrossDomainAcknowledgementAndResponse##urn:peppol:france:billing:cdv:1.0::D22B': "French CDAR (Lifecycle Messages)",
             'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2::Invoice##urn:cen.eu:en16931:2017::2.1': "UBL V2.1 Invoice",
             'urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2::CreditNote##urn:cen.eu:en16931:2017::2.1': "UBL V2.1 CreditNote",
@@ -198,6 +251,10 @@ class ResCompany(models.Model):
             'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100::CrossIndustryInvoice##urn:cen.eu:en16931:2017#compliant#urn:peppol:france:billing:cius:1.0::D22B': "UN/CEFACT EN16931 French CIUS",
             'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100::CrossIndustryInvoice##urn:cen.eu:en16931:2017#conformant#urn:peppol:france:billing:extended:1.0::D22B': "UN/CEFACT EN16931 French CTC Extended",
         }
+
+    def _peppol_allows_document_reception(self):
+        self.ensure_one()
+        return super()._peppol_allows_document_reception() and self.country_code != 'FR'
 
     @handle_demo
     def _l10n_fr_pdp_update_pilot_phase(self, value):
@@ -269,3 +326,8 @@ class ResCompany(models.Model):
                     'auth_done',
                     {'pdp_registration_id': pdp_registration.id},
                 )
+
+    def _action_open_pdp_form(self):
+        self.ensure_one()
+        registration_wizard = self.env['pdp.registration'].create({'company_id': self.id})
+        return registration_wizard._action_open_pdp_form()

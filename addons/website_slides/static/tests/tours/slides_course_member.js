@@ -16,20 +16,44 @@ function checkProgressBar(pc) {
 
 /**
  * Global use case:
- * an user (either employee, website restricted editor or portal) joins a public
-    course;
+ * a visitor opens their invitation to a public course, only seeing its
+    previews, and logs in as the invited portal user;
+ * they join the course;
  * they have access to the full course content when they are a member of the
     course;
  * they use fullscreen player to complete the course;
- * they rate the course;
+ * they review the course, then edit and delete their review;
  */
 registry.category("web_tour.tours").add("course_member", {
     steps: () => [
-        // eLearning: go on free course and join it
+        // eLearning: open the invitation as a visitor, log in and join the course
         {
-            trigger: 'a:contains("Basics of Gardening - Test")',
+            trigger: ".o_wslides_identification_banner",
+        },
+        {
+            trigger:
+                '.o_wslides_slides_list_slide:contains("Gardening: The Know-How"):not(:has(.o_wslides_js_slides_list_slide_link))',
+        },
+        {
+            trigger: ".o_wslides_identification_banner a.o_underline:contains(Log in)",
             run: "click",
             expectUnloadPage: true,
+        },
+        {
+            trigger: 'input[id="password"]',
+            run: "edit portal",
+        },
+        {
+            trigger: 'button:contains("Log in")',
+            run: "click",
+            expectUnloadPage: true,
+        },
+        {
+            trigger: 'a:contains("Gardening: The Know-How")',
+        },
+        {
+            trigger:
+                '.o_wslides_slides_list_slide:contains("Home Gardening"):not(:has(.o_wslides_js_slides_list_slide_link))',
         },
         // Chatter is lazy loading. Wait for it.
         {
@@ -159,49 +183,279 @@ registry.category("web_tour.tours").add("course_member", {
             expectUnloadPage: true,
         },
         {
-            trigger: 'button[data-bs-target="#ratingpopupcomposer"]:contains("Add Review")',
+            trigger: "span:contains(Add Review)",
             run: "click",
+        },
+        {
+            trigger: ".modal.modal_shown.show div.o_portal_chatter_composer textarea",
+            run: "edit First review",
+        },
+        {
+            trigger:
+                ".modal.modal_shown.show button.o_portal_chatter_composer_btn:contains(Post review)",
+            run: "click",
+        },
+        {
+            trigger: ".o_wslides_course_header .o_website_rating_static[title='4 stars on 5']",
+        },
+        {
+            trigger: "a[id=review-tab]:contains(Reviews (1))",
+            run: "click",
+        },
+        {
+            trigger:
+                "#chatterRoot:shadow .o-mail-Chatter .o_website_rating_card_container .o_website_rating_table_row[data-star='4'][title='100%']",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message:contains(First review)",
+            run: "hover",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message [title='Expand']",
+            run: "click",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message-moreMenu",
+        },
+        {
+            trigger: "#chatterRoot:shadow button[name='delete']",
+            run: "click",
+        },
+        {
+            trigger: "#chatterRoot:shadow .modal button:contains(Delete)",
+            run: "click",
+        },
+        {
+            trigger:
+                "#chatterRoot:shadow .o-mail-Chatter .o_website_rating_card_container .text-muted:text(0 reviews)",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Chatter:contains(No reviews yet.)",
+        },
+        {
+            trigger: ".o_wslides_course_header .o_website_rating_static[title='0 stars on 5']",
+        },
+        {
+            trigger: "a[id=review-tab]:contains(Reviews):not(:contains(1))",
+            run: "click",
+        },
+        {
+            trigger: "span:contains(Add Review)",
+            run: "click",
+        },
+        {
+            trigger: ".modal.modal_shown.show div.o_portal_chatter_composer textarea",
+            run: "edit Second review",
         },
         {
             trigger: ".modal.modal_shown .modal-body i[data-icon='star'].oi-filled:eq(2)",
             run: "click",
         },
         {
-            trigger: ".modal.modal_shown .modal-body textarea",
-            run: "edit This is a great course. Top!",
-        },
-        {
-            trigger: ".modal.modal_shown button:contains(review)",
+            trigger:
+                ".modal.modal_shown.show button.o_portal_chatter_composer_btn:contains(Post review)",
             run: "click",
         },
         {
-            content: "Wait the first review is closed before send the second",
-            trigger: "body:not(:has(.modal:visible))",
-        },
-        // eLearning: edit the review
-        {
-            trigger: 'button[data-bs-target="#ratingpopupcomposer"]:contains("Edit Review")',
-            run: "click",
+            trigger: ".o_wslides_course_header .o_website_rating_static[title='3 stars on 5']",
         },
         {
-            trigger: ".modal.modal_shown .modal-body i[data-icon='star']:eq(1)",
-            run: "click",
-        },
-        {
-            trigger: ".modal.modal_shown .modal-body textarea",
-            run: "edit This is a great course. I highly recommend it!",
-        },
-        {
-            trigger: ".modal.modal_shown button:contains(review)",
-            run: "click",
-        },
-        {
-            trigger: 'a[id="review-tab"]',
+            trigger: "a[id=review-tab]:contains(Reviews (1))",
             run: "click",
         },
         {
             trigger:
-                "#chatterRoot:shadow .o-mail-Message:contains('This is a great course. I highly recommend it!')",
+                "#chatterRoot:shadow .o-mail-Chatter .o_website_rating_card_container .o_website_rating_table_row[data-star='3'][title='100%']",
+        },
+        {
+            trigger:
+                "#chatterRoot:shadow .o-mail-Message:contains(Second review) .o_website_rating_static[title='3 stars on 5']",
+        },
+        // If it fails here, it means that empty messages are also being fetched.
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Chatter .o-mail-Message:count(1)",
+        },
+        {
+            trigger: "span:contains(Edit Review)",
+            run: "click",
+        },
+        {
+            trigger: "div.o_portal_chatter_composer textarea:value(Second review)",
+            run: "edit Second review is edited in rating composer",
+        },
+        {
+            trigger: ".modal.modal_shown .modal-body i[data-icon='star'].oi-filled:eq(1)",
+            run: "click",
+        },
+        {
+            trigger:
+                ".modal.modal_shown.show button.o_portal_chatter_composer_btn:contains(Update review)",
+            run: "click",
+        },
+        {
+            trigger: ".o_wslides_course_header .o_website_rating_static[title='2 stars on 5']",
+        },
+        {
+            trigger: "a[id=review-tab]:contains(Reviews (1))",
+            run: "click",
+        },
+        {
+            trigger:
+                "#chatterRoot:shadow .o-mail-Chatter .o_website_rating_card_container .o_website_rating_table_row[data-star='2'][title='100%']",
+        },
+        {
+            trigger:
+                "#chatterRoot:shadow .o-mail-Message:contains(Second review is edited in rating composer) .o_website_rating_static[title='2 stars on 5']",
+            run: "hover",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message [title='Expand']",
+            run: "click",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message-moreMenu",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message-moreMenu [name='edit']",
+            run: "click",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message .o-mail-Composer-html",
+            run: "editor Second review is edited in message composer",
+        },
+        {
+            trigger:
+                "#chatterRoot:shadow .o-mail-Message .o-mail-Composer-mainActions button[title='More Actions']",
+            run: "click",
+        },
+        {
+            trigger: "#chatterRoot:shadow .dropdown-item:contains('Attach Files')",
+            async run({ inputFiles }) {
+                const file = new File(["test"], "test.txt", { type: "text/plain" });
+                await inputFiles("#chatterRoot:shadow .o-mail-Composer .o_input_file", [file]);
+            },
+        },
+        {
+            trigger:
+                "#chatterRoot:shadow .o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:not(.o-isUploading):contains(test.txt)",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message button:contains(save)",
+            run: "click",
+        },
+        {
+            trigger:
+                "#chatterRoot:shadow .o-mail-Message:not(:has(.o-mail-Composer)):contains('Second review is edited in message composer')",
+        },
+        {
+            trigger: "span:contains(Edit Review)",
+            run: "click",
+        },
+        {
+            trigger:
+                "div.o_portal_chatter_composer textarea:value(Second review is edited in message composer)",
+            run: "edit Second review is editable in rating composer after editing in message composer.",
+        },
+        {
+            trigger:
+                "div.o_portal_chatter_composer .o_portal_chatter_attachment a:contains(test.txt)",
+        },
+        {
+            trigger:
+                ".modal.modal_shown.show button.o_portal_chatter_composer_btn:contains(Update review)",
+            run: "click",
+        },
+        {
+            trigger:
+                "#chatterRoot:shadow .o-mail-Message:contains(Second review is editable in rating composer after editing in message composer)",
+            run: "hover",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message [title='Expand']",
+            run: "click",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message-moreMenu",
+        },
+        {
+            trigger: "#chatterRoot:shadow button[name='delete']",
+            run: "click",
+        },
+        {
+            trigger: "#chatterRoot:shadow .modal button:contains(Delete)",
+            run: "click",
+        },
+        {
+            trigger:
+                "#chatterRoot:shadow .o-mail-Chatter .o_website_rating_card_container .text-muted:text(0 reviews)",
+        },
+        {
+            trigger: "span:contains(Add Review)",
+            run: "click",
+        },
+        {
+            trigger: ".modal.modal_shown.show .o-mail-Composer-starCard:has(input[value='4'])",
+        },
+        {
+            trigger:
+                ".modal.modal_shown.show button.o_portal_chatter_composer_btn:contains(Post review)",
+            run: "click",
+        },
+        {
+            trigger:
+                "#chatterRoot:shadow .o-mail-Message:not(:has(.o-mail-Message-body)) .o_website_rating_static[title='4 stars on 5']",
+            run: "hover",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message [title='Expand']",
+            run: "click",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message-moreMenu",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message-moreMenu [name='edit']",
+            run: "click",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message .o-mail-Composer-html",
+            run: "editor Fill the message body",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message button:contains(save)",
+            run: "click",
+        },
+        {
+            trigger:
+                "#chatterRoot:shadow .o-mail-Message[data-persistent]:not(:has(.o-mail-Composer)) .o-mail-Message-body:contains(Fill the message body)",
+        },
+        {
+            trigger:
+                "#chatterRoot:shadow .o-mail-Message .o-mail-Message-body:contains(Fill the message body)",
+            run: "hover",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message [title='Expand']",
+            run: "click",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message-moreMenu",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message-moreMenu [name='edit']",
+            run: "click",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message .o-mail-Composer-html",
+            run: "editor",
+        },
+        {
+            trigger: "#chatterRoot:shadow .o-mail-Message button:contains(save)",
+            run: "click",
+        },
+        {
+            trigger:
+                "#chatterRoot:shadow .o-mail-Message .o-mail-Message-body:not(:has(Fill the message body)):contains( (edited))",
         },
     ],
 });

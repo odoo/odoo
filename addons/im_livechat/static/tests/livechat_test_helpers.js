@@ -1,17 +1,13 @@
 import { IrWebSocket } from "@im_livechat/../tests/mock_server/mock_models/ir_websocket";
 
-import {
-    insertText,
-    mailModels,
-    startServer,
-    triggerHotkey,
-} from "@mail/../tests/mail_test_helpers";
-import {
-    defineModels,
-    serverState,
-    patchWithCleanup,
-    MockServer,
-} from "@web/../tests/web_test_helpers";
+import { mailModels, startServer, triggerHotkey } from "@mail/../tests/mail_test_helpers";
+import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
+import { defineModels, serverState, MockServer } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
+import { ChatbotMessage } from "./mock_server/mock_models/chatbot_message";
+import { ChatbotScript } from "./mock_server/mock_models/chatbot_script";
+import { ChatbotScriptAnswer } from "./mock_server/mock_models/chatbot_script_answer";
+import { ChatbotScriptStep } from "./mock_server/mock_models/chatbot_script_step";
 import { DiscussChannel } from "./mock_server/mock_models/discuss_channel";
 import { DiscussChannelMember } from "./mock_server/mock_models/discuss_channel_member";
 import { LivechatChannel } from "./mock_server/mock_models/im_livechat_channel";
@@ -39,12 +35,16 @@ export function defineLivechatModels() {
  * @param {string} text
  */
 export async function postLivechatMessage(text) {
-    await insertText(".o-mail-Composer-input:enabled", text);
+    await insertTextInComposer(".o-mail-Composer", text);
     await triggerHotkey("Enter");
 }
 
 export const livechatModels = {
     ...mailModels,
+    ChatbotMessage,
+    ChatbotScript,
+    ChatbotScriptAnswer,
+    ChatbotScriptStep,
     DiscussChannel,
     DiscussChannelMember,
     LivechatChannel,
@@ -71,15 +71,13 @@ export async function loadDefaultEmbedConfig() {
     const livechatChannelId = pyEnv["im_livechat.channel"].create({
         user_ids: [serverState.userId],
     });
-    patchWithCleanup(session, {
+    patch(session, {
         livechatData: {
             can_load_livechat: true,
             serverUrl: window.origin,
             options: {
-                header_background_color: "#875A7B",
-                button_background_color: "#875A7B",
-                title_color: "#FFFFFF",
-                button_text_color: "#FFFFFF",
+                primary_color: "#875A7B",
+                secondary_color: "#4EA7F2",
                 button_text: "Need help? Chat with us.",
                 default_message: "Hello, how may I help you?",
                 channel_name: "YourWebsite.com",

@@ -226,7 +226,7 @@ class TestPurchase(AccountTestInvoicingCommon):
         self.assertEqual(po.order_line[0].date_planned, fields.Datetime.today())
         activity = self.env['mail.activity'].search([
             ('summary', '=', 'Date Updated'),
-            ('res_model_id', '=', 'purchase.order'),
+            ('res_model', '=', 'purchase.order'),
             ('res_id', '=', po.id),
         ])
         self.assertTrue(activity)
@@ -511,30 +511,24 @@ class TestPurchase(AccountTestInvoicingCommon):
         product = self.env['product.product'].create({
             'name': 'product_test',
         })
-        # create a purchase order in the company A
-        self.env['purchase.order'].with_company(company_a).create({
+        # add a vendor pricelist for each company
+        self.env['product.supplierinfo'].create([{
+            'product_tmpl_id': product.product_tmpl_id.id,
             'partner_id': self.partner_a.id,
-            'order_line': [(0, 0, {
-                'product_id': product.id,
-                'product_qty': 1,
-                'uom_id': self.env.ref('uom.product_uom_unit').id,
-                'price_unit': 1,
-            })],
-        }).button_confirm()
+            'price': 1,
+            'company_id': company_a.id,
+        }, {
+            'product_tmpl_id': product.product_tmpl_id.id,
+            'partner_id': self.partner_b.id,
+            'price': 2,
+            'company_id': company_b.id,
+        }])
 
+        product = product.with_context(allowed_company_ids=[company_a.id])
         self.assertEqual(product.seller_ids.partner_id, self.partner_a)
         self.assertEqual(product.seller_ids.company_id, company_a)
 
         # switch to the company B
-        self.env['purchase.order'].with_company(company_b).create({
-            'partner_id': self.partner_b.id,
-            'order_line': [(0, 0, {
-                'product_id': product.id,
-                'product_qty': 1,
-                'uom_id': self.env.ref('uom.product_uom_unit').id,
-                'price_unit': 2,
-            })],
-        }).button_confirm()
         product = product.with_context(allowed_company_ids=[company_b.id])
         self.env.invalidate_all()
         self.assertEqual(product.seller_ids.partner_id, self.partner_b)
@@ -546,9 +540,105 @@ class TestPurchase(AccountTestInvoicingCommon):
         self.assertEqual(product.seller_ids.partner_id, self.partner_a)
         self.assertEqual(product.seller_ids.company_id, company_a)
 
+    def test_last_po_line_fallback_with_multicompany(self):
+        """
+        Check that the price resolved from the purchase history of a product is
+        company-specific when there is no vendor pricelist: the same vendor
+        falls back on the last confirmed price of each company.
+        """
+        company_a = self.company_data['company']
+        company_b = self.company_data_2['company']
+        product = self.env['product.product'].create({
+            'name': 'product_test',
+        })
+        # confirm an order for the same vendor with a different price in each company
+        for company, price in [(company_a, 1), (company_b, 2)]:
+            self.env['purchase.order'].with_company(company).create({
+                'partner_id': self.partner_a.id,
+                'order_line': [Command.create({
+                    'product_id': product.id,
+                    'product_qty': 1,
+                    'price_unit': price,
+                })],
+            }).button_confirm()
+
+        self.assertFalse(product.seller_ids, "Confirming an order should not create a vendor pricelist")
+
+        seller_a = product._get_last_po_seller_info(self.partner_a, company_a)
+        self.assertEqual(seller_a['price'], 1)
+
+        seller_b = product._get_last_po_seller_info(self.partner_a, company_b)
+        self.assertEqual(seller_b['price'], 2)
+
+    def test_price_include_price_exclude_with_multicompany(self):
+        """
+        Check that price tax included and price tax excluded are computed correctly in a multicompany context.
+        """
+        company_tax_excluded = self.company_data['company']
+        company_tax_included = self.company_data_2['company']
+        company_tax_included.account_price_include = 'tax_included'
+        product = self.env['product.product'].create({
+            'name': 'product_test',
+            'standard_price': 100.0,
+        })
+        product.with_company(company_tax_included).standard_price = 100.0
+
+        po_form = Form(self.env['purchase.order'].with_company(company_tax_included))
+        po_form.partner_id = self.partner_a
+        with po_form.order_line.new() as po_line:
+            po_line.product_id = product
+            po_line.product_qty = 1
+        po_tax_included = po_form.save()
+        po_tax_included.button_confirm()
+
+        self.assertRecordValues(po_tax_included, [{
+            'amount_tax': 13.04,
+            'amount_untaxed': 86.96,
+            'amount_total': 100.00,
+        }])
+
+        po_form = Form(self.env['purchase.order'].with_company(company_tax_excluded))
+        po_form.partner_id = self.partner_a
+        with po_form.order_line.new() as po_line:
+            po_line.product_id = product
+            po_line.product_qty = 1
+        po_tax_excluded = po_form.save()
+        po_tax_excluded.button_confirm()
+
+        self.assertRecordValues(po_tax_excluded, [{
+            'amount_tax': 15.00,
+            'amount_untaxed': 100.00,
+            'amount_total': 115.00,
+        }])
+
+    def test_price_include_tax_mapped_by_fiscal_position_on_branch(self):
+        """Check that a branch using its parent company's taxes removes a price-included tax replaced by
+        the fiscal position from the product cost, like its parent company does."""
+        company = self.env.company
+        branch = self.env['res.company'].create({
+            'name': 'Branch',
+            'country_id': company.country_id.id,
+            'parent_id': company.id,
+        })
+        self.tax_purchase_a.price_include_override = 'tax_included'
+        self.product_a.with_company(branch).standard_price = 800.0
+
+        po_parent, po_branch = self.env['purchase.order'].create([{
+            'partner_id': self.partner_a.id,
+            'company_id': po_company.id,
+            'fiscal_position_id': self.fiscal_pos_a.id,
+            'order_line': [Command.create({'product_id': self.product_a.id})],
+        } for po_company in (company, branch)])
+
+        self.assertRecordValues((po_parent + po_branch).order_line, [
+            {'price_unit': 695.65, 'tax_ids': self.tax_purchase_b.ids, 'price_total': 800.0},
+            {'price_unit': 695.65, 'tax_ids': self.tax_purchase_b.ids, 'price_total': 800.0},
+        ])
+
     def test_discount_po_line_vendorpricelist(self):
-        """ Set a discount in VendorPriceList and check if that discount comes in po line and if vendor select
-            a product which is not present in vendorPriceList then it should be created.
+        """ Set a discount in VendorPriceList and check if that discount comes in po line.
+            If the vendor has no pricelist for the product, the discount of the last
+            confirmed po line should be used instead.
         """
         po = Form(self.env['purchase.order'])
         po.partner_id = self.partner_a
@@ -565,10 +655,20 @@ class TestPurchase(AccountTestInvoicingCommon):
             ('product_tmpl_id', '=', self.product_a.product_tmpl_id.id),
         ], limit=1)
 
-        self.assertTrue(supplierinfo_id)
-        self.assertEqual(supplierinfo_id.discount, 20)
+        self.assertFalse(supplierinfo_id, "Confirming an order should not create a vendor pricelist")
 
-        # checking the same discount
+        # without a pricelist, the discount comes from the last confirmed po line
+        po0 = Form(self.env['purchase.order'])
+        po0.partner_id = self.partner_a
+        with po0.order_line.new() as po_line:
+            po_line.product_id = self.product_a
+            po_line.product_qty = 1
+        po0 = po0.save()
+
+        self.assertEqual(po0.order_line[0].price_unit, 100)
+        self.assertEqual(po0.order_line[0].discount, 20)
+
+        # checking pricelist discount
         self.env['product.supplierinfo'].create({
             'partner_id': self.partner_b.id,
             'product_tmpl_id': self.product_a.product_tmpl_id.id,
@@ -586,6 +686,44 @@ class TestPurchase(AccountTestInvoicingCommon):
 
         self.assertEqual(po1.order_line[0].price_unit, 100)
         self.assertEqual(po1.order_line[0].discount, 30)
+
+    def test_last_po_line_fallback(self):
+        """ Without a vendor pricelist, a new po line takes its price and expected
+            arrival from the most recently confirmed order of that vendor.
+        """
+        def confirm_po(partner, price, days=0):
+            po = self.env['purchase.order'].create({
+                'partner_id': partner.id,
+                'order_line': [Command.create({
+                    'product_id': self.product_a.id,
+                    'product_qty': 1,
+                    'price_unit': price,
+                    'date_planned': fields.Datetime.now() + timedelta(days=days),
+                })],
+            })
+            po.button_confirm()
+            return po
+
+        confirm_po(self.partner_a, 80, days=5)
+        po_old = confirm_po(self.partner_a, 50)
+        po_old.date_approve -= timedelta(days=10)
+        confirm_po(self.partner_b, 60)
+
+        # the most recently confirmed order wins, even if an older order was created later
+        po = self.env['purchase.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({'product_id': self.product_a.id, 'product_qty': 1})],
+        })
+        self.assertEqual(po.order_line.price_unit, 80)
+        # the delay of the last po line gives the expected arrival
+        self.assertEqual((po.order_line.date_planned - po.date_order).days, 5)
+
+        # the fallback is vendor-specific
+        po = self.env['purchase.order'].create({
+            'partner_id': self.partner_b.id,
+            'order_line': [Command.create({'product_id': self.product_a.id, 'product_qty': 1})],
+        })
+        self.assertEqual(po.order_line.price_unit, 60)
 
     def test_orderline_supplierinfo_description(self):
         supplierinfo_vals = {
@@ -625,12 +763,12 @@ class TestPurchase(AccountTestInvoicingCommon):
             line.product_id = self.product_a
             line.product_qty = 1
         po = po_form.save()
-        self.assertEqual(po.order_line.name, '[Code 1] Name 1')
+        self.assertEqual(po.order_line.label, '[Code 1] Name 1')
 
-        with po_form.order_line.edit(0) as line:
+        with po_form.order_line.new() as line:
             line.product_id = self.product_b
         po = po_form.save()
-        self.assertEqual(po.order_line.name, '[Code 3] Name 3')
+        self.assertEqual(po.order_line[1].label, '[Code 3] Name 3')
 
     def test_purchase_order_line_product_taxes_on_branch(self):
         """ Check taxes populated on PO lines from product on branch company.
@@ -765,12 +903,12 @@ class TestPurchase(AccountTestInvoicingCommon):
             po_line.product_qty = 10
         po = po_form.save()
         self.assertEqual(po.order_line.price_unit, 5)
-        self.assertEqual(po.order_line.name, '[Vendor A] product_a')
+        self.assertEqual(po.order_line.label, '[Vendor A] product_a')
         self.assertEqual(po.order_line.product_qty, 10)
         self.assertEqual(po.order_line.date_planned, fields.Datetime.now() + timedelta(days=5))
         po.partner_id = self.partner_b
         self.assertEqual(po.order_line.price_unit, 10)
-        self.assertEqual(po.order_line.name, '[Vendor B] product_a')
+        self.assertEqual(po.order_line.label, '[Vendor B] product_a')
         self.assertEqual(po.order_line.product_qty, 10)
         self.assertEqual(po.order_line.date_planned, fields.Datetime.now() + timedelta(days=6))
 
@@ -1015,7 +1153,7 @@ class TestPurchase(AccountTestInvoicingCommon):
             po_line.product_id = self.product_a
         po = po_form.save()
         self.assertEqual(po.order_line.product_qty, 10.0)
-        self.assertEqual(po.order_line.name, '[HHH] product_a')
+        self.assertEqual(po.order_line.label, '[HHH] product_a')
 
     def test_purchase_order_uom(self):
         fuzzy_drink = self.env['product.product'].create({
@@ -1265,7 +1403,7 @@ class TestPurchase(AccountTestInvoicingCommon):
             'order_line': [Command.create({
                     'product_id': self.product_a.id,
                     'product_qty': 1,
-                    'name': "[Code 1] Name 1\nSome Variant: Some Value: Some Text"
+                    'name': "Some Variant: Some Value: Some Text"
                 }), Command.create({
                     'product_id': self.product_a.id,
                     'product_qty': 1,
@@ -1277,24 +1415,39 @@ class TestPurchase(AccountTestInvoicingCommon):
             ],
         })
 
-        self.assertEqual(po.order_line[0].name, "[Code 1] Name 1\nSome Variant: Some Value: Some Text")
-        self.assertEqual(po.order_line[1].name, "[Code 1] Name 1")
+        self.assertEqual(
+            po.order_line[0].label,
+            "[Code 1] Name 1\nSome Variant: Some Value: Some Text",
+        )
+        self.assertEqual(po.order_line[1].label, "[Code 1] Name 1")
         self.assertEqual(po.order_line[2].name, custom_desc)
         po.partner_id = self.partner.id
-        self.assertEqual(po.order_line[0].name, "product_a\nSome Variant: Some Value: Some Text")
-        self.assertEqual(po.order_line[1].name, "product_a")
+        self.assertEqual(
+            po.order_line[0].label,
+            "product_a\nSome Variant: Some Value: Some Text",
+        )
+        self.assertEqual(po.order_line[1].label, "product_a")
         self.assertEqual(po.order_line[2].name, custom_desc)
         po.partner_id = self.partner_b.id
-        self.assertEqual(po.order_line[0].name, "[Code 2] Name 2\nSome Variant: Some Value: Some Text")
-        self.assertEqual(po.order_line[1].name, "[Code 2] Name 2")
+        self.assertEqual(
+            po.order_line[0].label,
+            "[Code 2] Name 2\nSome Variant: Some Value: Some Text",
+        )
+        self.assertEqual(po.order_line[1].label, "[Code 2] Name 2")
         self.assertEqual(po.order_line[2].name, custom_desc)
         po.partner_id = partner_c.id
-        self.assertEqual(po.order_line[0].name, "product_a\nSome Variant: Some Value: Some Text")
-        self.assertEqual(po.order_line[1].name, "product_a")
+        self.assertEqual(
+            po.order_line[0].label,
+            "product_a\nSome Variant: Some Value: Some Text",
+        )
+        self.assertEqual(po.order_line[1].label, "product_a")
         self.assertEqual(po.order_line[2].name, custom_desc)
         po.partner_id = self.partner_a.id
-        self.assertEqual(po.order_line[0].name, "[Code 1] Name 1\nSome Variant: Some Value: Some Text")
-        self.assertEqual(po.order_line[1].name, "[Code 1] Name 1")
+        self.assertEqual(
+            po.order_line[0].label,
+            "[Code 1] Name 1\nSome Variant: Some Value: Some Text",
+        )
+        self.assertEqual(po.order_line[1].label, "[Code 1] Name 1")
         self.assertEqual(po.order_line[2].name, custom_desc)
 
     def test_supplier_info_uom_on_variant(self):
@@ -1381,9 +1534,8 @@ class TestPurchase(AccountTestInvoicingCommon):
         self.assertEqual(po.order_line.qty_received, 0)
 
     def test_variant_level_pricelist_with_different_characteristics(self):
-        """Check that confirming a PO with product variants creates vendor pricelist lines
-        at the template level when all variants share the same characteristics, and at the
-        variant level when price or lead time differs between variants.
+        """Check that confirming a PO with product variants does not create any vendor
+        pricelist, and that each variant falls back on its own last confirmed po line.
         """
         color_attributes = self.env['product.attribute'].create({
             'name': 'Color',
@@ -1398,20 +1550,7 @@ class TestPurchase(AccountTestInvoicingCommon):
         })
         variants = product_sofa.product_variant_ids
 
-        # PO with same price for both variants → template-level pricelist should be created.
-        po_form = Form(self.env['purchase.order'])
-        po_form.partner_id = self.partner_a
-        for variant in variants:
-            with po_form.order_line.new() as line:
-                line.product_id = variant
-                line.price_unit = 200
-        po = po_form.save()
-        po.button_confirm()
-        self.assertRecordValues(product_sofa.seller_ids, [
-            {'product_id': False, 'partner_id': self.partner_a.id, 'price': 200, 'delay': 0},
-        ])
-
-        # PO with different prices/delays → variant-level pricelist should be created.
+        # PO with different prices/delays per variant
         po_form = Form(self.env['purchase.order'])
         po_form.partner_id = self.partner_b
         for i, variant in enumerate(variants):
@@ -1421,11 +1560,14 @@ class TestPurchase(AccountTestInvoicingCommon):
                 line.date_planned = fields.Datetime.now() + timedelta(days=i + 1)
         po = po_form.save()
         po.button_confirm()
-        self.assertRecordValues(product_sofa.seller_ids, [
-            {'product_id': False, 'partner_id': self.partner_a.id, 'price': 200, 'delay': 0},
-            {'product_id': variants[0].id, 'partner_id': self.partner_b.id, 'price': 100, 'delay': 1},
-            {'product_id': variants[1].id, 'partner_id': self.partner_b.id, 'price': 110, 'delay': 2},
-        ])
+
+        self.assertFalse(product_sofa.seller_ids, "Confirming an order should not create a vendor pricelist")
+
+        # each variant falls back on its own last confirmed po line
+        for i, variant in enumerate(variants):
+            seller_info = variant._get_last_po_seller_info(self.partner_b, po.company_id)
+            self.assertEqual(seller_info['price'], 100 + i * 10)
+            self.assertEqual(seller_info['delay'], i + 1)
 
     @freeze_time('2026-05-12 20:00:00')
     def test_supplierinfo_date_timezone_aware(self):
@@ -1471,6 +1613,33 @@ class TestPurchase(AccountTestInvoicingCommon):
             "The price should come from the May 13-31 entry, not the "
             "May 1-12 entry that matches the wrong UTC date.",
         )
+
+    def test_import_keeps_imported_price_unit(self):
+        self.product_a.seller_ids = [Command.create({'partner_id': self.partner_a.id, 'price': 50.0})]
+        order = self.env['purchase.order'].create({'partner_id': self.partner_a.id})
+
+        self.env['purchase.order'].with_context(import_file=True).load(
+            ['.id', 'partner_id/.id', 'order_line/product_id/.id',
+             'order_line/product_qty', 'order_line/price_unit'],
+            [[str(order.id), str(self.partner_a.id), str(self.product_a.id), '1', '10.0']],
+        )
+
+        self.assertEqual(order.order_line.price_unit, 10.0)
+
+    def test_prevent_partner_deletion(self):
+        """Check that alt PO correctly copies the original PO values"""
+        subcontractor, client = self.env["res.partner"].create([
+            {"name": "subcontractor"},
+            {"name": "client"},
+        ])
+
+        po = self.env["purchase.order"].create([{
+            "partner_id": subcontractor.id,
+            "dest_address_id": client.id,
+        }])
+        po.button_confirm()
+        with self.assertRaises(UserError):
+            client.unlink()
 
 
 @tagged('at_install', '-post_install')

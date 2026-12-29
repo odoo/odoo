@@ -1,15 +1,24 @@
+import base64
+import hashlib
 import re
-import time
 from unittest.mock import Mock, patch
 
 import ldap
 
 from odoo.exceptions import AccessDenied
 from odoo.http import request_var
-from odoo.http.session import Session
+from odoo.http.requestlib import HTTPRequest, Request
+from odoo.http.session import Session, get_default_session
 from odoo.tests import Form, tagged, users
 
 from odoo.addons.base.tests.common import HttpCaseWithUserDemo
+
+
+def _hash_password(password):
+    salt = b"salt"
+    digest = hashlib.sha1(password.encode() + salt).digest()
+    password = base64.b64encode(digest + salt).decode()
+    return f"{{SSHA}}{password}"
 
 
 @tagged("-at_install", "post_install")
@@ -39,12 +48,16 @@ class TestAuthLDAP(HttpCaseWithUserDemo):
         def modify_s(dn, changes):
             ldap_connection_mock._users[dn]["password"] = changes[0][2].decode()
 
+        def passwd_s(dn, old_password, new_password):
+            ldap_connection_mock._users[dn]["password"] = _hash_password(new_password)
+
         def simple_bind_s(dn, password):
-            if ldap_connection_mock._users.get(dn, {}).get("password") != password:
+            if ldap_connection_mock._users.get(dn, {}).get("password") != _hash_password(password):
                 raise ldap.INVALID_CREDENTIALS()
 
         ldap_connection_mock.search_st.side_effect = search_st
         ldap_connection_mock.modify_s.side_effect = modify_s
+        ldap_connection_mock.passwd_s.side_effect = passwd_s
         ldap_connection_mock.simple_bind_s.side_effect = simple_bind_s
 
         cls.ldap_connection_mock = ldap_connection_mock
@@ -52,6 +65,11 @@ class TestAuthLDAP(HttpCaseWithUserDemo):
 
     def setUp(self):
         super().setUp()
+        request = Request(HTTPRequest(environ={"REMOTE_ADDR": "127.0.0.1"}))
+        request.env = self.env
+        request.session = Session(get_default_session(), "auth_ldap_test")
+        request_reset = request_var.set(request)
+        self.addCleanup(request_var.reset, request_reset)
 
         # Reset the LDAP users between unit tests, so each unit test does not have to take care of the users cleanup
         self.ldap_connection_mock._users = {
@@ -59,27 +77,24 @@ class TestAuthLDAP(HttpCaseWithUserDemo):
             # Not the account linked to the admin user in the odoo database
             "cn=admin,dc=example,dc=org": {
                 "uid": "admin",
-                "password": "admin",
+                "password": _hash_password("admin"),
             },
             # The user linked to the admin user in the odoo databae
             "uid=admin,dc=example,dc=org": {
                 "uid": "admin",
-                "password": "xyz",
+                "password": _hash_password("xyz"),
             },
             # The user linked to the demo user in the odoo databae
             "uid=demo,dc=example,dc=org": {
                 "uid": "demo",
-                "password": "foo",
+                "password": _hash_password("foo"),
             },
         }
 
-    def mock_check_identity(self):
-        fake_req = Mock(
-            httprequest=Mock(environ={"REMOTE_ADDR": "123.123.123.123"}),
-            session=Session({"identity-check-last": time.time()}, "foo"),
-        )
-        request_reset = request_var.set(fake_req)
-        self.addCleanup(request_var.reset, request_reset)
+    def resolve_identity_check(self, env, action, password):
+        self.assertEqual(action["res_model"], "res.users.identitycheck")
+        identity_check = env[action["res_model"]].browse(action["res_id"])
+        return identity_check.with_context(password=password).run_check()
 
     def test_auth_ldap(self):
         def _get_ldap_dicts(self):
@@ -155,9 +170,8 @@ class TestAuthLDAP(HttpCaseWithUserDemo):
         )
         self.assertEqual(result["uid"], self.env.uid)
 
-        # Bypass the check identity dialog
-        # When a user tries to change its password, he gets presented with the check identity dialog
-        self.mock_check_identity()
+        action = self.env.user.preference_change_password()
+        self.resolve_identity_check(self.env, action, "foo")
 
         # User changes his password through the preferences menu / change password wizard form
         with Form(self.env["change.password.own"]) as form:
@@ -171,7 +185,7 @@ class TestAuthLDAP(HttpCaseWithUserDemo):
         # The password must have been updated in the LDAP server
         self.assertEqual(
             self.ldap_connection_mock._users[f"uid={self.env.user.login},dc=example,dc=org"]["password"],
-            "bar",
+            _hash_password("bar"),
         )
 
         # Check the user can connect with the new password
@@ -193,6 +207,35 @@ class TestAuthLDAP(HttpCaseWithUserDemo):
         [password] = self.env.cr.fetchone()
         self.assertFalse(password, "The local password should not have been set")
 
+    def test_local_user_change_own_password(self):
+        # Simulate a locally authenticated user created through signup whose login matches an LDAP entry.
+        # Changing the local password must not change the LDAP entry's password.
+        other_user = self.env["res.users"].sudo().create({
+            "login": "other_user",
+            "name": "Other User",
+            "password": "local-password",
+        })
+        self.ldap_connection_mock._users["uid=other_user,dc=example,dc=org"] = {
+            "uid": "other_user",
+            "password": _hash_password("ldap-password"),
+        }
+        local_env = self.env(user=other_user)
+        action = local_env.user.preference_change_password()
+        self.resolve_identity_check(local_env, action, "local-password")
+
+        with Form(local_env["change.password.own"]) as form:
+            form.new_password = "new-local-password"
+            form.confirm_password = "new-local-password"
+        form.record.change_password()
+
+        self.env.cr.execute("SELECT password FROM res_users WHERE id = %s", [other_user.id])
+        [hashed] = self.env.cr.fetchone()
+        self.assertTrue(self.env["res.users"]._crypt_context().verify("new-local-password", hashed))
+        self.assertEqual(
+            self.ldap_connection_mock._users["uid=other_user,dc=example,dc=org"]["password"],
+            _hash_password("ldap-password"),
+        )
+
     @users("admin")
     def test_admin_change_users_password(self):
         """Tests that, when an admin changes the password of users linked to LDAP accounts,
@@ -207,13 +250,9 @@ class TestAuthLDAP(HttpCaseWithUserDemo):
             )
             self.assertEqual(result["uid"], user.id)
 
-        # Bypass the check identity dialog.
-        # When an admin loads the action to change the password of users,
-        # he gets presented with the check identity dialog.
-        self.mock_check_identity()
-
         # Trigger the change password action on multiple users
         action = (self.user_demo + self.user_admin).action_change_password_wizard()
+        action = self.resolve_identity_check(self.env, action, "xyz")
         self.assertEqual(
             action["res_model"],
             "change.password.wizard",
@@ -238,7 +277,7 @@ class TestAuthLDAP(HttpCaseWithUserDemo):
         for user, new_password in [(self.user_demo, "bar"), (self.user_admin, "123")]:
             self.assertEqual(
                 self.ldap_connection_mock._users[f"uid={user.login},dc=example,dc=org"]["password"],
-                new_password,
+                _hash_password(new_password),
             )
 
         # Check the users can connect with their new passwords

@@ -6,11 +6,11 @@ export class DiscussCategory extends Record {
     setup() {
         super.setup(...arguments);
         this.onChange(
-            () => [this.busChannel, this.store.env.services.bus_service],
-            function subscribeToBusChannel(busChannel, busService) {
-                if (busService && busChannel) {
-                    busService.addChannel(busChannel);
-                    return () => busService.deleteChannel(busChannel);
+            () => [this.busChannel],
+            function subscribeToBusChannel(busChannel) {
+                if (busChannel) {
+                    this.store.bus.addChannel(busChannel);
+                    return () => this.store.bus.deleteChannel(busChannel);
                 }
             }
         );

@@ -47,7 +47,9 @@ patch(NavBar.prototype, {
             const websiteItems = websiteSystrayRegistry
                 .getEntries()
                 .map(([key, value], index) => ({ key, ...value, index }))
-                .filter((item) => ("isDisplayed" in item ? item.isDisplayed(this.env) : true))
+                .filter((item) =>
+                    "isDisplayed" in item ? this.scope.run(() => item.isDisplayed()) : true
+                )
                 .reverse();
             // Do not override the regular Odoo navbar if the only visible
             // elements are the debug items.
@@ -84,5 +86,17 @@ patch(NavBar.prototype, {
             return this.websiteCustomMenus.open(menu);
         }
         return super.onNavBarDropdownItemSelection(menu);
+    },
+
+    /**
+     * @override
+     */
+    async _onMenuClicked(menu) {
+        const websiteMenu = this.websiteCustomMenus.get(menu.xmlid);
+        if (websiteMenu) {
+            this._closeAppMenuSidebar();
+            return this.websiteCustomMenus.open(menu);
+        }
+        return super._onMenuClicked(menu);
     },
 });

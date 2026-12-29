@@ -1,20 +1,30 @@
-import { useService } from "@web/core/utils/hooks";
-import { registry } from "@web/core/registry";
+import { computed, t, useProps, usePlugin } from "@odoo/owl";
 import {
     PopoverComponent,
     PopoverWidgetField,
+    popoverComponentProps,
     popoverWidgetField,
 } from "@stock/widgets/popover_widget";
+import { registry } from "@web/core/registry";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class StockRescheculingPopoverComponent extends PopoverComponent {
-    setup(){
-        this.action = useService("action");
+    props = useProps({
+        ...popoverComponentProps,
+        late_elements: t.array().optional(),
+        delay_alert_date: t.string().optional(),
+    });
+
+    setup() {
+        super.setup();
+
+        this.action = usePlugin(ActionPlugin);
     }
 
-    openElement(ev){
+    openElement(ev) {
         this.action.doAction({
-            res_model: ev.currentTarget.getAttribute('element-model'),
-            res_id: parseInt(ev.currentTarget.getAttribute('element-id')),
+            res_model: ev.currentTarget.getAttribute("element-model"),
+            res_id: parseInt(ev.currentTarget.getAttribute("element-id")),
             views: [[false, "form"]],
             type: "ir.actions.act_window",
             view_mode: "form",
@@ -24,16 +34,14 @@ export class StockRescheculingPopoverComponent extends PopoverComponent {
 
 export class StockRescheculingPopover extends PopoverWidgetField {
     static components = {
-        Popover: StockRescheculingPopoverComponent
+        Popover: StockRescheculingPopoverComponent,
     };
-    setup(){
-        super.setup();
-        this.color = this.jsonValue.color || 'text-danger';
-        this.icon = this.jsonValue.icon || 'warning';
-    }
 
-    showPopup(ev){
-        if (!this.jsonValue.late_elements){
+    color = computed(() => this.jsonValue().color || "text-danger");
+    icon = computed(() => this.jsonValue().icon || "warning");
+
+    showPopup(ev) {
+        if (!this.jsonValue().late_elements) {
             return;
         }
         super.showPopup(ev);

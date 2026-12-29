@@ -159,7 +159,7 @@ test("render ActionMenus in form view", async () => {
     ]);
 
     // select CogMenu
-    await contains(`div.o_control_panel_breadcrumbs_actions i[data-icon="more_vert"]`).click();
+    await contains(`.o_cp_action_menus i[data-icon="more_vert"]`).click();
 
     // select Print dropdown
     await contains(`button.o-dropdown:contains(Print)`).click();
@@ -176,7 +176,7 @@ test("render ActionMenus in form view", async () => {
     await contains(`button.o_form_button_save`).click();
     expect(`.o_pager_counter`).toHaveText("2 / 2");
     expect.verifySteps(["onchange", "web_save"]);
-    await contains(`div.o_control_panel_breadcrumbs_actions i[data-icon="more_vert"]`).click();
+    await contains(`.o_cp_action_menus i[data-icon="more_vert"]`).click();
     await contains(`button.o-dropdown:contains(Print)`).click();
     expect(queryAllTexts(`.o-dropdown--menu-submenu span.o-dropdown-item`)).toEqual([
         "Some Report always visible",
@@ -187,7 +187,7 @@ test("render ActionMenus in form view", async () => {
     // switch back to first record
     await contains(`.o_pager_previous`).click();
     expect(`.o_pager_counter`).toHaveText("1 / 2");
-    await contains(`div.o_control_panel_breadcrumbs_actions i[data-icon="more_vert"]`).click();
+    await contains(`.o_cp_action_menus i[data-icon="more_vert"]`).click();
     await contains(`button.o-dropdown:contains(Print)`).click();
     expect(queryAllTexts(`.o-dropdown--menu-submenu span.o-dropdown-item`)).toEqual([
         "Some Report always visible",
@@ -323,7 +323,7 @@ test("separator rendered only to separate group", async () => {
 });
 
 test("[Offline] render ActionMenus in form view", async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountView({
         type: "form",
         resModel: "foo",
@@ -343,11 +343,14 @@ test("[Offline] render ActionMenus in form view", async () => {
     await setOffline(true);
 
     // select CogMenu
-    await contains(`div.o_control_panel_breadcrumbs_actions button[aria-label='Actions menu']`).click();
+    await contains(`.o_cp_action_menus button[aria-label='Actions menu']`).click();
 
     expect(queryAllTexts(`.o-dropdown--menu span.o-dropdown-item`)).toEqual([
         "No report available.",
         "Duplicate",
         "Delete",
+    ]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/ir.actions.report/get_valid_action_reports",
     ]);
 });

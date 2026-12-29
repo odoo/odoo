@@ -100,8 +100,8 @@ class TestSaleToInvoice(TestSaleCommon):
         self._check_order_search(self.sale_order, [("invoice_ids", "=", False)], self.sale_order)
         # Let's do an invoice for a deposit of 100
         downpayment = self.InvoiceWizard.create({
-            "advance_payment_method": "fixed",
-            "fixed_amount": 50,
+            "advance_payment_method": "downpayment",
+            "amount": 50,
         })
         # Create two $50 invoices
         downpayment.create_invoices()
@@ -174,8 +174,8 @@ class TestSaleToInvoice(TestSaleCommon):
         self._check_order_search(self.sale_order, [("invoice_ids", "=", False)], self.sale_order)
         # Let's do an invoice for a deposit of 10%
         downpayment = self.InvoiceWizard.create({
-            "advance_payment_method": "percentage",
-            "amount": 10,
+            "advance_payment_method": "downpayment",
+            "percentage": 0.10,
         })
         downpayment.create_invoices()
         self._check_order_search(
@@ -220,7 +220,7 @@ class TestSaleToInvoice(TestSaleCommon):
             self
             .env["sale.advance.payment.inv"]
             .with_context(context)
-            .create({"advance_payment_method": "fixed", "fixed_amount": 50})
+            .create({"advance_payment_method": "downpayment", "amount": 50})
         )
         downpayment.create_invoices()
         # Let's do the invoice for the remaining amount
@@ -266,8 +266,8 @@ class TestSaleToInvoice(TestSaleCommon):
         # Let's do an invoice for a down payment of 50
         self.env["sale.advance.payment.inv"].with_context(context).create({
             "sale_order_ids": [Command.set(sale_order.ids)],
-            "advance_payment_method": "fixed",
-            "fixed_amount": 50,
+            "advance_payment_method": "downpayment",
+            "amount": 50,
         }).create_invoices()
         dp_line = sale_order.order_line.filtered(
             lambda sol: sol.is_downpayment and not sol.display_type
@@ -313,11 +313,11 @@ class TestSaleToInvoice(TestSaleCommon):
             self
             .env["sale.advance.payment.inv"]
             .with_context(context)
-            .create({"advance_payment_method": "fixed", "fixed_amount": 50})
+            .create({"advance_payment_method": "downpayment", "amount": 50})
         )
         # Create invoice
         downpayment.create_invoices()
-        self.assertEqual(downpayment.amount, 0.0, "The down payment amount should be 0.0")
+        self.assertEqual(downpayment.percentage, 0.0, "The down payment percentage should be 0.0")
 
     def test_downpayment_percentage_tax_icl(self):
         """Test invoice with a percentage downpayment and an included tax.
@@ -327,7 +327,10 @@ class TestSaleToInvoice(TestSaleCommon):
         # Confirm the SO
         self.sale_order.action_confirm()
         # Let's do an invoice for a deposit of 100
-        payment = self.InvoiceWizard.create({"advance_payment_method": "percentage", "amount": 50})
+        payment = self.InvoiceWizard.create({
+            "advance_payment_method": "downpayment",
+            "percentage": 0.50,
+        })
         payment.create_invoices()
 
         self.assertEqual(
@@ -370,8 +373,8 @@ class TestSaleToInvoice(TestSaleCommon):
 
         # Create an invoice for a Down payment of 100
         self.InvoiceWizard.create({
-            "advance_payment_method": "fixed",
-            "fixed_amount": 100,
+            "advance_payment_method": "downpayment",
+            "amount": 100,
         }).create_invoices()
 
         # Ensure the downpayment line on the sale order is correctly set to 100
@@ -409,28 +412,44 @@ class TestSaleToInvoice(TestSaleCommon):
             "The downpayment line amount should be equal to the sum of the invoice and credit note amount",
         )
 
+        payment = self.env['sale.advance.payment.inv'].with_context(self.context).create({})
+        payment.create_invoices()
+        invoice = max(self.sale_order.invoice_ids)
+        invoice_downpayment_line = invoice.invoice_line_ids.filtered('is_downpayment')
+        self.assertEqual(len(invoice_downpayment_line), 1,
+                         "The downpayment line should exist in the final invoice.")
+        self.assertEqual(invoice_downpayment_line.quantity, -1,
+                         "The downpayment line qty should be -1 for the final invoice.")
+        self.assertEqual(invoice_downpayment_line.price_unit, downpayment_line.price_unit,
+                         "The downpayment line price unit should match the price unit on the sale order.")
+
     def test_downpayment_reference_after_reverse_and_create_invoice(self):
         """Test that the down payment line shows the re-issued invoice reference
         after a "Reverse and Create Invoice" on the down payment invoice."""
         self.sale_order.action_confirm()
 
-        payment = self.env["sale.advance.payment.inv"].with_context(self.context).create({
-            "advance_payment_method": "fixed",
-            "fixed_amount": 100,
-        })
+        payment = (
+            self
+            .env["sale.advance.payment.inv"]
+            .with_context(self.context)
+            .create({"advance_payment_method": "downpayment", "amount": 100})
+        )
         payment.create_invoices()
         downpayment_line = self.sale_order.order_line.filtered(
-            lambda l: l.is_downpayment and not l.display_type)
+            lambda l: l.is_downpayment and not l.display_type
+        )
         downpayment_invoice = downpayment_line.invoice_lines.move_id
         downpayment_invoice.action_post()
 
-        move_reversal = self.env["account.move.reversal"].with_context(
-            active_model="account.move",
-            active_ids=downpayment_invoice.ids,
-        ).create({
-            "date": downpayment_invoice.date,
-            "journal_id": downpayment_invoice.journal_id.id,
-        })
+        move_reversal = (
+            self
+            .env["account.move.reversal"]
+            .with_context(active_model="account.move", active_ids=downpayment_invoice.ids)
+            .create({
+                "date": downpayment_invoice.date,
+                "journal_id": downpayment_invoice.journal_id.id,
+            })
+        )
         new_invoice = self.env["account.move"].browse(move_reversal.modify_moves()["res_id"])
         new_invoice.action_post()
 
@@ -873,7 +892,7 @@ class TestSaleToInvoice(TestSaleCommon):
             invoice.invoice_line_ids,
             [
                 {
-                    "name": "Meal Menu x 3",
+                    "label": "Meal Menu x 3",
                     "display_type": "line_section",
                     "product_id": False,
                     "quantity": 3,
@@ -881,7 +900,7 @@ class TestSaleToInvoice(TestSaleCommon):
                     "sequence": 0,
                 },
                 {
-                    "name": "Horse-meat burger",
+                    "label": "Horse-meat burger",
                     "display_type": "product",
                     "product_id": product_a.id,
                     "quantity": 3,
@@ -889,7 +908,7 @@ class TestSaleToInvoice(TestSaleCommon):
                     "sequence": 1,
                 },
                 {
-                    "name": "French fries",
+                    "label": "French fries",
                     "display_type": "product",
                     "product_id": product_b.id,
                     "quantity": 3,
@@ -950,16 +969,14 @@ class TestSaleToInvoice(TestSaleCommon):
         move_form.save()
 
         # Default uom rounding to 0.01
-        qty_invoiced_field = sol_prod_deliver._fields.get("qty_invoiced")
-        sol_prod_deliver.env.add_to_compute(qty_invoiced_field, sol_prod_deliver)
+        sol_prod_deliver.mark_to_compute(["qty_invoiced"])
         self.assertEqual(sol_prod_deliver.qty_invoiced, quantity)
 
         # If rounding of used uom is different from decimal precision, it's the decimal precision
         # that is used for 'qty_invoiced'. No rounding is done.
         self.env["decimal.precision"].search([("name", "=", "Product Unit")]).digits = 1
         expected_qty = 5.1
-        qty_invoiced_field = sol_prod_deliver._fields.get("qty_invoiced")
-        sol_prod_deliver.env.add_to_compute(qty_invoiced_field, sol_prod_deliver)
+        sol_prod_deliver.mark_to_compute(["qty_invoiced"])
         self.assertEqual(sol_prod_deliver.qty_invoiced, expected_qty)
 
     def test_multi_company_invoice(self):
@@ -991,7 +1008,7 @@ class TestSaleToInvoice(TestSaleCommon):
             self
             .env["sale.advance.payment.inv"]
             .with_context(no_journal_ctxt)
-            .create({"advance_payment_method": "percentage", "amount": 50})
+            .create({"advance_payment_method": "downpayment", "percentage": 0.50})
         )
         payment.create_invoices()
         self.assertEqual(
@@ -1005,7 +1022,7 @@ class TestSaleToInvoice(TestSaleCommon):
             self
             .env["sale.advance.payment.inv"]
             .with_context(context_for_downpayment)
-            .create({"advance_payment_method": "fixed", "fixed_amount": 50})
+            .create({"advance_payment_method": "downpayment", "amount": 50})
         )
         downpayment.create_invoices()
         self.assertEqual(
@@ -1208,7 +1225,7 @@ class TestSaleToInvoice(TestSaleCommon):
         """
         self.sale_order.order_line.product_uom_qty = 2.0
         # TODO?: validate invoice and register payments
-        self.sale_order.order_line.read(["name", "price_unit", "product_uom_qty", "price_total"])
+        self.sale_order.order_line.fetch(["name", "price_unit", "product_uom_qty", "price_total"])
 
         self.assertEqual(self.sale_order.amount_total, 1240.0, "Sale: total amount is wrong")
         self.sale_order.order_line._compute_product_updatable()
@@ -1387,7 +1404,8 @@ class TestSaleToInvoice(TestSaleCommon):
         line.qty_delivered = 15
         self.assertEqual(line.qty_invoiced, 10)
         self.assertEqual(line.untaxed_amount_invoiced, 300)
-        self.assertEqual(sale_order.amount_to_invoice, 150)
+        # 10 of the 20 ordered units are invoiced, whatever was delivered.
+        self.assertEqual(sale_order.with_context(credit_limit=True).amount_to_invoice, 300)
 
     def test_salesperson_in_invoice_followers(self):
         """Test if the salesperson is in the followers list of invoice created from SO."""
@@ -1573,20 +1591,106 @@ class TestSaleToInvoice(TestSaleCommon):
 
         self.assertEqual(so.amount_to_invoice, 180.0, "The amount to invoice should be 180.0")
 
-    def test_invoice_line_name_has_product_name(self):
-        """Testing that when invoicing a sales order, the invoice line name ALWAYS contains the
-        product name."""
+    def test_amount_to_invoice_down_payment(self):
+        """Test that amount_to_invoice is correct after a down payment is created and
+        the final invoice is posted."""
+        so = self.env["sale.order"].create({
+            "partner_id": self.partner_a.id,
+            "order_line": [
+                Command.create({
+                    "product_id": self.company_data["product_order_no"].id,
+                    "product_uom_qty": 2,
+                    "price_unit": 100,
+                })
+            ],
+        })
+        so.action_confirm()
+
+        downpayment_wizard = self.env["sale.advance.payment.inv"].create({
+            "advance_payment_method": "downpayment",
+            "percentage": 0.20,
+            "sale_order_ids": [Command.set(so.ids)],
+        })
+        downpayment_wizard.create_invoices()
+        downpayment_invoice = so.invoice_ids
+
+        self.assertTrue(downpayment_invoice._is_downpayment())
+        downpayment_invoice.action_post()
+
+        self.assertEqual(
+            so.amount_to_invoice, 160.0, "Amount to invoice should be 160 after 20% down payment"
+        )
+
+        final_wizard = self.env["sale.advance.payment.inv"].create({
+            "sale_order_ids": [Command.set(so.ids)],
+        })
+        final_wizard.create_invoices()
+        final_invoice = so.invoice_ids.filtered(lambda m: not m._is_downpayment())
+        final_invoice.action_post()
+
+        self.assertEqual(
+            so.amount_to_invoice,
+            0.0,
+            "Amount to invoice should be 0 after final invoice is posted.",
+        )
+
+    def test_amount_to_invoice_upsell(self):
+        """Test that amount_to_invoice correctly handles Services & Materials upsell lines."""
+        product_to_upsell = self.env["product.product"].create({
+            "name": "Upsell Product",
+            "type": "consu",
+            "is_storable": True,
+            "invoice_policy": "delivery",
+            "reinvoice_policy": "sales_price",
+            "list_price": 100.0,
+        })
+
+        so = self.env["sale.order"].create({
+            "partner_id": self.partner_a.id,
+            "order_line": [
+                Command.create({
+                    "product_id": self.company_data["product_order_no"].id,
+                    "product_uom_qty": 1,
+                    "price_unit": 500,
+                    "tax_ids": [Command.set(self.company_data["default_tax_sale"].ids)],
+                })
+            ],
+        })
+        so.action_confirm()
+
+        aal = (
+            self
+            .env["account.analytic.line"]
+            .with_context(from_services_and_material=True)
+            .create({
+                "name": "Upsell Product",
+                "unit_amount": 5,
+                "product_id": product_to_upsell.id,
+                "order_id": so.id,
+            })
+        )
+
+        upsell_sol = aal.so_line
+
+        self.assertTrue(upsell_sol)
+        self.assertEqual(upsell_sol.product_uom_qty, 0)
+        self.assertEqual(upsell_sol.qty_delivered, 5)
+
+        self.assertEqual(upsell_sol.amount_to_invoice, 575.0)
+        self.assertEqual(so.amount_to_invoice, 1150.0)
+
+        invoice = so._create_invoices()
+        invoice.action_post()
+
+        self.assertEqual(upsell_sol.amount_to_invoice, 0.0)
+        self.assertEqual(so.amount_to_invoice, 0.0)
+
+    def test_invoice_line_copies_description(self):
+        """Testing that when invoicing a sales order, the invoice line name copies the description."""
         so = self.sale_order
 
-        # Use only invoicable on order products
-        so.order_line[1].product_id = so.order_line[0].product_id
-        so.order_line[3].product_id = so.order_line[2].product_id
-
         # Adapt the SOL names to test the different cases
-        so.order_line[0].name = "just a description"
-        so.order_line[1].name = so.order_line[1].product_id.display_name
-        so.order_line[2].name = f"{so.order_line[2].product_id.display_name} with more description"
-        so.order_line[3].name = "product"
+        so.order_line[0].name = "A description"
 
         # Invoice the sale order
         so.action_confirm()
@@ -1595,23 +1699,8 @@ class TestSaleToInvoice(TestSaleCommon):
         # Check the invoice line names
         self.assertEqual(
             inv.invoice_line_ids[0].name,
-            f"{so.order_line[0].product_id.display_name}\n{so.order_line[0].name}",
-            "When the description doesn't contain the product name, it should be added to the invoice line name",
-        )
-        self.assertEqual(
-            inv.invoice_line_ids[1].name,
-            f"{so.order_line[1].name}",
-            "When the description is the product name, the invoice line name should only be the description",
-        )
-        self.assertEqual(
-            inv.invoice_line_ids[2].name,
-            f"{so.order_line[2].name}",
-            "When description contains the product name, the invoice line name should only be the description",
-        )
-        self.assertEqual(
-            inv.invoice_line_ids[3].name,
-            f"{so.order_line[3].product_id.display_name}\n{so.order_line[3].name}",
-            "When the product name contains the description, the invoice line name should contain the product name and the description",
+            so.order_line[0].name,
+            "Description should be added to the invoice line name",
         )
 
     def test_credit_note_automatic_matching(self):
@@ -1739,7 +1828,7 @@ class TestSaleToInvoice(TestSaleCommon):
                 "active_id": sale_order.id,
                 "default_journal_id": self.company_data["default_journal_sale"].id,
             })
-            .create({"advance_payment_method": "percentage", "amount": 10})
+            .create({"advance_payment_method": "downpayment", "amount": 10})
         )
         action_values = wizard.create_invoices()
 
@@ -1769,14 +1858,14 @@ class TestSaleToInvoice(TestSaleCommon):
 
             # Let's do 2 invoices for a deposit of 50 each
             downpayment = self.env["sale.advance.payment.inv"].create({
-                "advance_payment_method": "fixed",
-                "fixed_amount": 50,
+                "advance_payment_method": "downpayment",
+                "amount": 50,
                 "sale_order_ids": sale_order,
             })
             downpayment.create_invoices()
             downpayment2 = self.env["sale.advance.payment.inv"].create({
-                "advance_payment_method": "fixed",
-                "fixed_amount": 50,
+                "advance_payment_method": "downpayment",
+                "amount": 50,
                 "sale_order_ids": sale_order,
             })
             downpayment2.create_invoices()
@@ -2187,3 +2276,98 @@ class TestSaleToInvoice(TestSaleCommon):
                 }
             ],
         )
+
+    def test_productless_sol_delivery_policy_amount_to_invoice(self):
+        """The untaxed amount to invoice of a productless line follows the company invoicing policy,
+        like its quantity to invoice."""
+        self.env.company.sale_invoice_policy = "delivery"
+        order = self.env["sale.order"].create({
+            "partner_id": self.partner_a.id,
+            "order_line": [
+                Command.create({
+                    "name": "Productless SOL",
+                    "product_uom_qty": 5,
+                    "price_unit": 100,
+                    "tax_ids": False,
+                }),
+            ],
+        })
+        order.action_confirm()
+        line = order.order_line
+        self.assertEqual(line.invoice_policy, "delivery")
+        self.assertRecordValues(line, [{"qty_to_invoice": 0.0, "untaxed_amount_to_invoice": 0.0}])
+
+        line.qty_delivered = 2
+        self.assertRecordValues(line, [{"qty_to_invoice": 2.0, "untaxed_amount_to_invoice": 200.0}])
+
+        order._create_invoices().action_post()
+        self.assertRecordValues(line, [{
+            "qty_invoiced": 2.0,
+            "untaxed_amount_invoiced": 200.0,
+            "untaxed_amount_to_invoice": 0.0,
+        }])
+
+    def test_invoice_line_name_partner_specific_code_not_duplicated(self):
+        """Preserve an existing description containing a customer-specific product code."""
+        product = self.company_data['product_order_no']
+        self.env['product.supplierinfo'].create({
+            'partner_id': self.partner_a.id,
+            'product_tmpl_id': product.product_tmpl_id.id,
+            'product_code': 'CUSTOM-CODE',
+        })
+        so = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({'product_id': product.id, 'product_uom_qty': 1})],
+        })
+        # Existing descriptions may still contain the product name and code.
+        so.order_line.name = product.with_context(partner_id=self.partner_a.id).display_name
+        so.action_confirm()
+        invoice = so._create_invoices()
+        self.assertEqual(
+            invoice.invoice_line_ids.name, so.order_line.name,
+            "Invoicing shouldn't duplicate the product name when the order line "
+            "already used a partner-specific product code",
+        )
+
+    def test_invoice_line_name_standard_code_not_duplicated(self):
+        """Preserve an existing description containing the standard product name."""
+        product = self.company_data['product_order_no']
+        self.env['product.supplierinfo'].create({
+            'partner_id': self.partner_a.id,
+            'product_tmpl_id': product.product_tmpl_id.id,
+            'product_code': 'CUSTOM-CODE',
+        })
+        so = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({'product_id': product.id, 'product_uom_qty': 1})],
+        })
+        so.order_line.name = product.display_name
+        self.assertNotIn('CUSTOM-CODE', so.order_line.name)
+        so.action_confirm()
+        invoice = so._create_invoices()
+        self.assertEqual(invoice.invoice_line_ids.name, so.order_line.name)
+
+    def test_invoice_line_name_partner_specific_code_other_company(self):
+        """Product codes defined for the customer in another company must not
+        be used when invoicing, as the order line never used them.
+        """
+        product = self.company_data['product_order_no']
+        other_company = self.env['res.company'].create({'name': 'Other Company'})
+        self.env['product.supplierinfo'].create([{
+            'partner_id': self.partner_a.id,
+            'product_tmpl_id': product.product_tmpl_id.id,
+            'product_code': code,
+            'company_id': company.id,
+        } for code, company in (('CUSTOM-CODE', self.env.company), ('OTHER-CODE', other_company))])
+        so = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({'product_id': product.id, 'product_uom_qty': 1})],
+        })
+        # Preserve an existing description using the product name for this company.
+        so.order_line.name = product.with_context(
+            partner_id=self.partner_a.id, company_id=so.company_id.id,
+        ).display_name
+        self.assertNotIn('OTHER-CODE', so.order_line.name)
+        so.action_confirm()
+        invoice = so._create_invoices()
+        self.assertEqual(invoice.invoice_line_ids.name, so.order_line.name)

@@ -2,51 +2,33 @@
 <templates xml:space="preserve">
     <div t-name="hr_holidays.TimeOffCard" class="o_timeoff_card d-flex justify-content-center">
         <t t-set="data" t-value="this.props.data"/>
-        <t t-set="duration" t-value="this.props.requires_allocation ? data.virtual_remaining_leaves : data.virtual_leaves_taken"/>
+        <t t-set="duration" t-value="this.props.requiresAllocation ? data.virtual_remaining_leaves : data.virtual_leaves_taken"/>
         <t t-set="parsed_duration" t-value="this.formatDuration(duration)"/>
-        <div class="d-inline-flex flex-row align-items-center justify-content-center bg-gradient-lg rounded px-4 py-2 gap-2 cursor-pointer o_timeoff_card_inner"
-             t-attf-class="bg-color-{{this.getColor()}}-light"
+        <div class="d-inline-flex flex-row align-items-baseline align-items-md-center justify-content-center rounded px-2 px-md-3 px-lg-4 py-2 py-md-3 gap-1 gap-md-2 cursor-pointer o_timeoff_card_inner"
+             t-attf-class="{{this.getColor()}} bg-gradient-{{this.isDarkTheme ? 'sm' : 'lg'}}"
             role="button"
             t-on-click.stop="(ev) => this.onClickInfo(ev)">
-            <span class="o_timeoff_duration font-monospace">
+            <span class="o_timeoff_duration">
                 <span t-att-style="data.holds_changes ? 'color: #B6D369;' : ''">
                     <t t-out="parsed_duration"/>
                 </span>
             </span>
             <div class="d-flex flex-column align-items-start justify-content-center" >
-                <span class="o_timeoff_name">
+                <span class="o_timeoff_name mb-md-1 fw-semibold">
                     <t t-out="this.props.name"/>
-                    <t name="duration_unit">
-                        <t t-if="data.unit_of_measure == 'hour'"> Hours</t>
-                        <t t-else=""> Days</t>
-                    </t>
                 </span>
-                <span t-if="this.props.requires_allocation and data.closest_allocation_expire !== false"
-                    t-att-class="'o_timeoff_validity' + (this.warning() ? ' text-warning' : '')">
+                <span t-if="this.props.requiresAllocation and data.closest_allocation_expire !== false"
+                    t-att-class="'o_timeoff_validity d-none d-md-block' + (this.warning() ? ' text-warning' : '')">
                     Validity <t t-out="data.closest_allocation_expire"/>
                     <i t-if="this.warning()" class="oi ms-1" data-icon="warning"/>
                 </span>
-                <span t-else="" class="o_timeoff_validity">
-                    <t t-if="this.props.requires_allocation" name="duration_type">Available</t>
+                <span t-else="" class="o_timeoff_validity d-none d-md-block">
+                    <t t-if="this.props.requiresAllocation" name="duration_type">Available</t>
                     <t t-else="">Taken</t>
                 </span>
             </div>
         </div>
     </div>
-
-    <t t-name="hr_holidays.TimeOffCardMobile">
-        <t t-set="data" t-value="this.props.data"/>
-        <t t-set="duration" t-value="this.props.requires_allocation ? data.virtual_remaining_leaves : data.virtual_leaves_taken" />
-
-        <span class="float-end o_timeoff_card_mobile">
-            <t t-if="this.props.requires_allocation" name="duration_type">
-                <strong t-out="duration" class="o_timeoff_green text-success"/> / <span t-out="data.max_leaves"/> <t t-if="data.unit_of_measure == 'hour'">Hours</t><t t-else="">Days</t> <span class="o_timeoff_green text-success">Available</span>
-            </t>
-            <t t-else="">
-                <strong t-out="duration"/> <t t-if="data.unit_of_measure == 'hour'">Hours</t><t t-else="">Days</t> <span class="text-primary">Taken</span>
-            </t>
-        </span>
-    </t>
 
     <t t-name="hr_holidays.TimeOffCardPopover">
         <ul class="list-unstyled p-3 mb-0">
@@ -57,8 +39,8 @@
                     <t t-else=""> days</t>
                 </span>
             </li>
-            <li class="d-flex justify-content-between" t-if="this.props.accrual_bonus != 0">
-                Accrual (Future): <span class="ps-1" t-out="this.props.accrual_bonus"/>
+            <li class="d-flex justify-content-between" t-if="this.props.accrual_diff != 0">
+                Accrual (Future): <span class="ps-1" t-out="this.props.accrual_diff"/>
                 <t t-if="this.props.unit_of_measure == 'hour'"> hours</t>
                 <t t-else=""> days</t>
             </li>

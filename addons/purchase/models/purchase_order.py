@@ -6,7 +6,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from dateutil.relativedelta import relativedelta
-from markupsafe import escape, Markup
+from markupsafe import Markup
 from werkzeug.urls import url_encode
 
 from odoo import api, fields, models, _
@@ -118,12 +118,12 @@ class PurchaseOrder(models.Model):
         copy=False,
         tracking=True)
     lock_confirmed_po = fields.Selection(related="company_id.po_lock")
-    order_line = fields.One2many('purchase.order.line', 'order_id', string='Order Lines', copy=True)
+    order_line = fields.One2many('purchase.order.line', 'order_id', string='Order Lines', copy=True, bypass_search_access=True)
     acknowledged = fields.Boolean(
         'Acknowledged', copy=False, tracking=True,
         help="It indicates that the vendor has acknowledged the receipt of the purchase order.")
     note = fields.Html('Terms and Conditions')
-
+    tag_ids = fields.Many2many('purchase.order.tag', string='Tags')
     partner_bill_count = fields.Integer(related='partner_id.supplier_invoice_count')
     bill_matched_ratio = fields.Float(compute='_compute_bill_matched_ratio', string='Bill Matched Ratio')
     invoice_count = fields.Integer(compute="_compute_invoice", string='Bill Count', copy=False, default=0, store=True)
@@ -144,7 +144,7 @@ class PurchaseOrder(models.Model):
     amount_total = fields.Monetary(string='Total', store=True, readonly=True, compute='_amount_all')
     amount_total_cc = fields.Monetary(string="Total in currency", store=True, readonly=True, compute="_amount_all", currency_field="company_currency_id")
 
-    fiscal_position_id = fields.Many2one('account.fiscal.position', string='Fiscal Position', domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]")
+    fiscal_position_id = fields.Many2one('account.fiscal.position', string='Fiscal Position', ui_domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]")
     tax_country_id = fields.Many2one(
         comodel_name='res.country',
         compute='_compute_tax_country_id',
@@ -165,7 +165,7 @@ class PurchaseOrder(models.Model):
         readonly=False,
         required=True,
     )
-    payment_term_id = fields.Many2one('account.payment.term', 'Payment Terms', domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]")
+    payment_term_id = fields.Many2one('account.payment.term', 'Payment Terms', ui_domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]")
     incoterm_id = fields.Many2one('account.incoterms', 'Incoterm',
         compute="_compute_incoterm_id", store=True, readonly=False,
         help="International Commercial Terms are a series of predefined commercial terms used in international transactions.")
@@ -464,7 +464,13 @@ class PurchaseOrder(models.Model):
                     seq_date = fields.Datetime.context_timestamp(self, fields.Datetime.to_datetime(vals['date_order']))
                 vals['name'] = self_comp.env['ir.sequence'].next_by_code('purchase.order', sequence_date=seq_date) or '/'
             orders |= super(PurchaseOrder, self_comp).create(vals)
+        orders.filtered(lambda po: po.state == 'purchase')._check_approval_allowed()
         return orders
+
+    def write(self, vals):
+        if vals.get('state') == 'purchase':
+            self.filtered(lambda po: po.state != 'purchase')._check_approval_allowed()
+        return super().write(vals)
 
     @api.ondelete(at_uninstall=False)
     def _unlink_if_cancelled(self):
@@ -479,7 +485,7 @@ class PurchaseOrder(models.Model):
         new_pos = super().copy(default=default)
         for line in new_pos.order_line:
             if line.product_id:
-                line.date_planned = line._get_date_planned(line.selected_seller_id)
+                line.date_planned = line._get_date_planned(line._get_seller_info())
         return new_pos
 
     def _must_delete_date_planned(self, field_name):
@@ -713,7 +719,6 @@ class PurchaseOrder(models.Model):
             if error_msg:
                 raise UserError(error_msg)
             order.order_line._validate_analytic_distribution()
-            order._add_supplier_to_product()
             # Deal with double validation process
             if order._approval_allowed():
                 order.button_approve()
@@ -747,7 +752,7 @@ class PurchaseOrder(models.Model):
                 diff = line.date_planned - previous_date_order
                 line.date_planned = self.date_order + diff if diff.days >= 0 else self.date_order
             else:
-                line.date_planned = line._get_date_planned(line.selected_seller_id)
+                line.date_planned = line._get_date_planned(line.selected_seller_id._get_seller_info())
 
     def _confirmation_error_message(self):
         """ Return whether order can be confirmed or not if not then return error message. """
@@ -762,73 +767,6 @@ class PurchaseOrder(models.Model):
 
         return False
 
-    def _prepare_supplier_info(self, partner, line, price, currency):
-        # Prepare supplierinfo data when adding a product
-        product = line.product_id
-        return {
-            'partner_id': partner.id,
-            'sequence': max(product.seller_ids.mapped('sequence')) + 1 if product.seller_ids else 1,
-            'min_qty': 1.0,
-            'price': price,
-            'currency_id': currency.id,
-            'discount': line.discount,
-            'delay': max(0, (line.date_planned.date() - fields.Datetime.now().date()).days),
-            'product_tmpl_id': product.product_tmpl_id.id,
-            'product_id': product.id if product.product_variant_count > 1 else False,
-        }
-
-    def _add_supplier_to_product(self):
-        # Add the partner in the supplier list of the product if the supplier is not registered for
-        # this product. We limit to 10 the number of suppliers for a product to avoid the mess that
-        # could be caused for some generic products ("Miscellaneous").
-        supplierinfo_by_template = {}
-        # Do not add a contact as a supplier
-        partner = self.partner_id if not self.partner_id.parent_id else self.partner_id.parent_id
-        allowed_partners = partner | self.partner_id
-        for line in self.order_line:
-            product = line.product_id
-            is_variant = product.product_variant_count > 1
-            already_seller = any(s.partner_id in allowed_partners and (not is_variant or s.product_id == product) for s in product.seller_ids)
-            if product and not already_seller and len(product.seller_ids) <= 10:
-                price = line.price_unit
-                # Compute the price for the template's UoM, because the supplier's UoM is related to that UoM.
-                if product.product_tmpl_id.uom_id != line.uom_id:
-                    default_uom = product.product_tmpl_id.uom_id
-                    price = line.uom_id._compute_price(price, default_uom)
-
-                supplierinfo = self._prepare_supplier_info(partner, line, price, line.currency_id)
-                # In case the order partner is a contact address, a new supplierinfo is created on
-                # the parent company. In this case, we keep the product name and code.
-                if line.selected_seller_id:
-                    supplierinfo['product_name'] = line.selected_seller_id.product_name
-                    supplierinfo['product_code'] = line.selected_seller_id.product_code
-
-                # Group supplier values per template to batch-create supplierinfo records
-                supplierinfo_list = supplierinfo_by_template.setdefault(product.product_tmpl_id, [])
-
-                product_ids = {s.get('product_id') for s in supplierinfo_list}
-                if not supplierinfo_list or supplierinfo.get('product_id') not in product_ids:
-                    supplierinfo_list.append(supplierinfo)
-
-        all_supplierinfo_vals = []
-        for template, supplierinfo_list in supplierinfo_by_template.items():
-            # If all variant suppliers have the same price and delay,
-            # create a single template-level supplier instead of multiple variant records.
-            reference_supplier = supplierinfo_list[0]
-            if len(supplierinfo_list) > 1 and all(
-                s.get('price') == reference_supplier.get('price') and s.get('delay') == reference_supplier.get('delay') for s in supplierinfo_list
-            ):
-                supplierinfo_list = [{**reference_supplier, 'product_id': False}]
-            # Skip creation if a template-level supplier already exists for this partner.
-            already_seller = any(s.partner_id in allowed_partners and not s.product_id for s in template.seller_ids)
-            if already_seller and not supplierinfo_list[0].get('product_id'):
-                continue
-            all_supplierinfo_vals.extend(supplierinfo_list)
-
-        if all_supplierinfo_vals:
-            # supplier info should be added regardless of the user access rights
-            self.env['product.supplierinfo'].sudo().create(all_supplierinfo_vals)
-
     def action_bill_matching(self):
         self.ensure_one()
         return {
@@ -839,7 +777,7 @@ class PurchaseOrder(models.Model):
                 'partner_id': self.partner_id.id,
             },
             'domain': [
-                ('partner_id', 'in', (self.partner_id | self.partner_id.commercial_partner_id).ids),
+                ('partner_id.commercial_partner_id', '=', self.partner_id.commercial_partner_id.id),
                 ('company_id', 'in', self.env.company.ids),
                 '|', '|',
                 ('purchase_order_id', '=', self.id),
@@ -988,23 +926,46 @@ class PurchaseOrder(models.Model):
             if oldest_rfq:
                 # Merge RFQs into the oldest purchase order
                 rfqs -= oldest_rfq
-                for rfq_line in rfqs.order_line:
-                    existing_line = oldest_rfq.order_line.filtered(lambda l: l.display_type not in ['line_section', 'line_subsection', 'line_note'] and
-                                                                                l.product_id == rfq_line.product_id and
-                                                                                l.uom_id == rfq_line.uom_id and
-                                                                                l.analytic_distribution == rfq_line.analytic_distribution and
-                                                                                l.discount == rfq_line.discount and
-                                                                                abs(l.date_planned - rfq_line.date_planned).total_seconds() <= 86400  # 24 hours in seconds
-                                                                        )
-                    if len(existing_line) > 1:
-                        existing_line[0].product_qty += sum(existing_line[1:].mapped('product_qty'))
-                        existing_line[1:].unlink()
-                        existing_line = existing_line[0]
+                # Only lines before the first section are merged, as we can't know which sections belong together
+                unsectioned_lines = self.env['purchase.order.line']
+                lines_to_merge = {}
+                for rfq in oldest_rfq + rfqs:
+                    for rfq_line in rfq.order_line:
+                        if rfq_line.display_type in ['line_section', 'line_subsection']:
+                            break
+                        if rfq == oldest_rfq:
+                            unsectioned_lines += rfq_line
+                            continue
+                        existing_line = unsectioned_lines.filtered(
+                            lambda line: not line.display_type
+                            and line.product_id == rfq_line.product_id
+                            and line.uom_id == rfq_line.uom_id
+                            and line.analytic_distribution == rfq_line.analytic_distribution
+                            and line.discount == rfq_line.discount
+                            and line.name == rfq_line.name
+                            and line.price_unit == rfq_line.price_unit
+                            and abs(line.date_planned - rfq_line.date_planned).total_seconds() <= 86400  # 24 hours in seconds
+                        )
+                        if len(existing_line) > 1:
+                            existing_line[0].product_qty += sum(existing_line[1:].mapped('product_qty'))
+                            unsectioned_lines -= existing_line[1:]
+                            existing_line[1:].unlink()
+                            existing_line = existing_line[0]
 
-                    if existing_line:
-                        existing_line._merge_po_line(rfq_line)
-                    else:
-                        rfq_line.order_id = oldest_rfq
+                        if existing_line:
+                            lines_to_merge[rfq_line] = existing_line
+                        else:
+                            unsectioned_lines += rfq_line
+                section_lines = (oldest_rfq + rfqs).order_line - unsectioned_lines - self.env['purchase.order.line'].concat(lines_to_merge)
+
+                # Keep a copy of the moved lines on their cancelled RFQ, before merging the quantities
+                ((unsectioned_lines + section_lines) - oldest_rfq.order_line).copy()
+                for rfq_line, existing_line in lines_to_merge.items():
+                    existing_line._merge_po_line(rfq_line)
+                oldest_rfq.write({'order_line': [
+                    Command.update(line.id, {'order_id': oldest_rfq.id, 'sequence': sequence})
+                    for sequence, line in enumerate(unsectioned_lines + section_lines, start=10)
+                ]})
 
                 # Merge source documents and vendor references
                 all_origin = rfqs.mapped('origin')
@@ -1100,7 +1061,7 @@ class PurchaseOrder(models.Model):
         return result
 
     @api.model
-    def retrieve_dashboard(self):
+    def retrieve_dashboard(self, domain=None):
         """ This function returns the values to populate the custom dashboard in
             the purchase order views.
         """
@@ -1155,11 +1116,11 @@ class PurchaseOrder(models.Model):
         rfq_late_group = self.env['purchase.order']._read_group(rfq_late_domain, groupby, aggregate)
         _update('late', result, rfq_late_group)
 
-        rfq_not_acknowledge = [('state', 'in', ['purchase', 'done']), ('acknowledged', '=', False)]
+        rfq_not_acknowledge = [('state', '=', 'purchase'), ('acknowledged', '=', False)]
         rfq_not_acknowledge_group = self.env['purchase.order']._read_group(rfq_not_acknowledge, groupby, aggregate)
         _update('not_acknowledged', result, rfq_not_acknowledge_group)
 
-        rfq_late_receipt = [('state', 'in', ['purchase', 'done']), ('is_late', '=', True)]
+        rfq_late_receipt = [('state', '=', 'purchase'), ('is_late', '=', True)]
         rfq_late_receipt_group = self.env['purchase.order']._read_group(rfq_late_receipt, groupby, aggregate)
         _update('late_receipt', result, rfq_late_receipt_group)
 
@@ -1184,6 +1145,7 @@ class PurchaseOrder(models.Model):
         avg_my_deliveries_seconds = my_deliveries_seconds / my_deliveries_count if my_deliveries_count else 0
         result['global']['days_to_order'] = float_repr(avg_global_deliveries_seconds / 60 / 60 / 24, precision_digits=2)
         result['my']['days_to_order'] = float_repr(avg_my_deliveries_seconds / 60 / 60 / 24, precision_digits=2)
+        result['multiuser'] = result['global'] != result['my']
 
         return result
 
@@ -1220,7 +1182,8 @@ class PurchaseOrder(models.Model):
                 email_layout_xmlid="mail.mail_notification_layout_with_responsible_signature",
                 email_values={'email_to': self.env.user.email, 'recipient_ids': []},
             )
-            return {'toast_message': escape(_("A sample email has been sent to %s.", self.env.user.email))}
+            return {'toast_message': _("A sample email has been sent to %s.", self.env.user.email)}
+        return {'toast_message': _("Failed to send the email."), 'toast_type': "danger"}
 
     def _send_reminder_open_composer(self,template_id):
         self.ensure_one()
@@ -1283,15 +1246,12 @@ class PurchaseOrder(models.Model):
             'precision': self.env['decimal.precision'].precision_get('Product Unit'),
             'product_catalog_digits': self.order_line._fields['price_unit'].get_digits(self.env),
             'is_purchase_document': True,
-            'search_default_seller_ids': self.partner_id.name,
+            'search_default_sold_by_vendor_id': self.partner_id.id,
             'partner_id': self.partner_id.id,
         }
 
     def _get_catalog_currency(self):
         return self.currency_id or super()._get_catalog_currency()
-
-    def _get_product_catalog_domain(self):
-        return super()._get_product_catalog_domain() & Domain('purchase_ok', '=', True)
 
     def _is_readonly(self) -> bool:
         """ Return whether the purchase order is read-only or not based on the state.
@@ -1310,12 +1270,12 @@ class PurchaseOrder(models.Model):
             **self._get_product_catalog_seller_data(product, **kwargs),
         }
 
-    def _get_product_catalog_uom_data(self, product, *args, **kwargs) -> dict:
-        res = super()._get_product_catalog_uom_data(product, *args, **kwargs)
+    def _get_product_catalog_uom_data(self, product, uom, **kwargs) -> dict:
+        res = super()._get_product_catalog_uom_data(product, uom, **kwargs)
         if 'availableUoms' not in res:  # UoM not enabled
             return res
 
-        available_uoms = product._get_available_uoms() | product.seller_ids.uom_id
+        available_uoms = product._get_available_uoms() | product.seller_ids.uom_id | uom
         res['availableUoms'] = available_uoms.read(["name", "factor"])
         return res
 
@@ -1340,7 +1300,7 @@ class PurchaseOrder(models.Model):
         product_infos = {}
         # Check if there is a price and a minimum quantity for the order's vendor.
         if self.partner_id:
-            seller = product._select_seller(
+            seller_info = product._select_seller(
                 partner_id=self.partner_id,
                 quantity=None,
                 uom_id=uom,
@@ -1348,18 +1308,18 @@ class PurchaseOrder(models.Model):
                 ordered_by='min_qty',
                 params={'order_id': self, 'force_uom': kwargs.get('force_uom', False)}
             )
-            if seller:
-                seller_price = seller.currency_id._convert(
-                    from_amount=seller.price_discounted,
+            if seller_info:
+                seller_price = seller_info['currency_id']._convert(
+                    from_amount=seller_info['price_discounted'],
                     to_currency=self.currency_id,
                     round=False
                 )
-                target_uom = uom or seller.uom_id
+                target_uom = uom or seller_info['uom_id']
                 product_infos.update(
                     self._get_product_catalog_uom_data(product, target_uom, **kwargs),
                     price=product.uom_id._compute_price(seller_price, target_uom),
-                    min_qty=seller.min_qty,
-                    sellerUomFactor=seller.uom_id.factor / product.uom_id.factor,
+                    min_qty=seller_info['min_qty'],
+                    sellerUomFactor=seller_info['uom_id'].factor / product.uom_id.factor,
                 )
         return product_infos
 
@@ -1408,6 +1368,10 @@ class PurchaseOrder(models.Model):
                     self.date_order))
             or self.env.user.has_group('purchase.group_purchase_manager'))
 
+    def _check_approval_allowed(self):
+        if not self.env.su and not all(order._approval_allowed() for order in self):
+            raise UserError(_("Only a purchase manager can approve this purchase order."))
+
     def get_localized_date_planned(self, date_planned=False):
         """Returns the localized date planned in the timezone of the order's user or the
         company's partner or UTC if none of them are set."""
@@ -1430,7 +1394,7 @@ class PurchaseOrder(models.Model):
         # create or update the activity
         activity = self.env['mail.activity'].search([
             ('summary', '=', _('Date Updated')),
-            ('res_model_id', '=', 'purchase.order'),
+            ('res_model', '=', 'purchase.order'),
             ('res_id', '=', self.id),
             ('user_id', '=', self.user_id.id)], limit=1)
         if activity:

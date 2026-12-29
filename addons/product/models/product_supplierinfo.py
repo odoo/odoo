@@ -40,9 +40,10 @@ class ProductSupplierinfo(models.Model):
         required=True)
     date_start = fields.Date('Start Date', help="Start date for this vendor price")
     date_end = fields.Date('End Date', help="End date for this vendor price")
+    is_valid = fields.Boolean('Valid', compute='_compute_is_valid')
     product_id = fields.Many2one(
         'product.product', 'Product Variant', check_company=True,
-        domain="[('product_tmpl_id', '=', product_tmpl_id)] if product_tmpl_id else []",
+        ui_domain="[('product_tmpl_id', '=', product_tmpl_id)] if product_tmpl_id else []",
         compute='_compute_product_id', store=True, readonly=False, precompute=True,
         help="If not set, the vendor price will apply to all variants of this product.")
     product_tmpl_id = fields.Many2one(
@@ -92,6 +93,15 @@ class ProductSupplierinfo(models.Model):
         if self.product_id and self.product_id not in self.product_tmpl_id.product_variant_ids:
             self.product_id = False
 
+    @api.depends('date_start', 'date_end')
+    def _compute_is_valid(self):
+        today = fields.Date.context_today(self)
+        for supplierinfo in self:
+            supplierinfo.is_valid = (
+                (not supplierinfo.date_start or supplierinfo.date_start <= today)
+                and (not supplierinfo.date_end or supplierinfo.date_end >= today)
+            )
+
     @api.constrains('date_start', 'date_end')
     def _check_dates(self):
         invalid_suppliers = self.filtered(lambda r: r.date_end and r.date_start and r.date_end < r.date_start)
@@ -99,6 +109,22 @@ class ProductSupplierinfo(models.Model):
             raise ValidationError(_(
                 "End date can't be earlier than the start date. Please check dates for vendor pricelist: %s", ', '.join(invalid_suppliers.mapped('partner_id.name'))
             ))
+
+    def _get_seller_info(self):
+        if not self:
+            return {}
+        self.ensure_one()
+        return {
+            'supplierinfo': self,
+            'partner_id': self.partner_id,
+            'price': self.price,
+            'discount': self.discount,
+            'price_discounted': self.price_discounted,
+            'currency_id': self.currency_id,
+            'uom_id': self.uom_id,
+            'min_qty': self.min_qty,
+            'delay': self.delay,
+        }
 
     @api.model
     def get_import_templates(self):

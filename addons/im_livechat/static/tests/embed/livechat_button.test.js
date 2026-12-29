@@ -2,16 +2,12 @@ import {
     defineLivechatModels,
     loadDefaultEmbedConfig,
 } from "@im_livechat/../tests/livechat_test_helpers";
-import {
-    click,
-    contains,
-    setupChatHub,
-    start,
-    startServer,
-} from "@mail/../tests/mail_test_helpers";
+import { click, setupChatHub, start, startServer } from "@mail/../tests/mail_test_helpers";
 import { storeHandlerRegistry } from "@mail/../tests/mock_server/store_handler";
 import { describe, test } from "@odoo/hoot";
-import { Command, patchWithCleanup, serverState } from "@web/../tests/web_test_helpers";
+import { waitFor, waitForNone } from "@odoo/hoot-dom";
+import { Command, serverState } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 import { openClosePersistedChannel } from "./im_livechat_embed_shared_tests";
 
 describe.current.tags("desktop");
@@ -21,12 +17,16 @@ test("open/close temporary channel", async () => {
     await startServer();
     await loadDefaultEmbedConfig();
     await start({ authenticateAs: false, waitUntilSubscribe: false });
+    await waitFor(".o-livechat-LivechatButton[aria-label='Chat with us']:count(1)");
+    await waitFor(
+        ".o-livechat-LivechatButton [data-icon='mode_comment'][aria-hidden='true']:count(1)"
+    );
     await click(".o-livechat-LivechatButton");
-    await contains(".o-mail-ChatWindow");
-    await contains(".o-livechat-LivechatButton", { count: 0 });
+    await waitFor(".o-mail-ChatWindow:count(1)");
+    await waitForNone(".o-livechat-LivechatButton");
     await click("[title*='Close Chat Window']");
-    await contains(".o-mail-ChatWindow", { count: 0 });
-    await contains(".o-livechat-LivechatButton", { count: 1 });
+    await waitForNone(".o-mail-ChatWindow");
+    await waitFor(".o-livechat-LivechatButton:count(1)");
 });
 
 test("open/close persisted channel", openClosePersistedChannel);
@@ -34,15 +34,15 @@ test("open/close persisted channel", openClosePersistedChannel);
 test("livechat not available", async () => {
     await startServer();
     await loadDefaultEmbedConfig();
-    patchWithCleanup(storeHandlerRegistry.handlers, {
+    patch(storeHandlerRegistry.handlers, {
         store_init_livechat(store) {
             super.store_init_livechat(...arguments);
             store.add_global_values({ livechat_available: false });
         },
     });
     await start({ authenticateAs: false, waitUntilSubscribe: false });
-    await contains(".o-mail-ChatHub");
-    await contains(".o-livechat-LivechatButton", { count: 0 });
+    await waitFor(".o-mail-ChatHub:count(1)");
+    await waitForNone(".o-livechat-LivechatButton");
 });
 
 test("clicking on notification opens the chat", async () => {
@@ -51,7 +51,7 @@ test("clicking on notification opens the chat", async () => {
     const btnAndTextRuleId = pyEnv["im_livechat.channel.rule"].create({
         action: "display_button_and_text",
     });
-    patchWithCleanup(storeHandlerRegistry.handlers, {
+    patch(storeHandlerRegistry.handlers, {
         store_init_livechat(store) {
             super.store_init_livechat(...arguments);
             store.add(pyEnv["im_livechat.channel.rule"].browse(btnAndTextRuleId), {
@@ -61,10 +61,16 @@ test("clicking on notification opens the chat", async () => {
         },
     });
     await start({ authenticateAs: false, waitUntilSubscribe: false });
+    await waitFor(
+        ".o-livechat-LivechatButton:not([aria-label]):has(:text('Need help? Chat with us.')):count(1)"
+    );
+    await waitFor(
+        ".o-livechat-LivechatButton [data-icon='mode_comment'][aria-hidden='true']:count(1)"
+    );
     await click(".o-livechat-LivechatButton-notification", {
         text: "Need help? Chat with us.",
     });
-    await contains(".o-mail-ChatWindow");
+    await waitFor(".o-mail-ChatWindow:count(1)");
 });
 
 test("can start a new live chat when acting as an agent in active live chats", async () => {
@@ -80,6 +86,6 @@ test("can start a new live chat when acting as an agent in active live chats", a
     });
     setupChatHub({ opened: [channelId] });
     await start();
-    await contains(".o-mail-ChatWindow");
-    await contains(".o-livechat-LivechatButton");
+    await waitFor(".o-mail-ChatWindow:count(1)");
+    await waitFor(".o-livechat-LivechatButton:count(1)");
 });

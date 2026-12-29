@@ -31,7 +31,6 @@
     "curly": ["error", "all"],
     "no-restricted-syntax": [
       "error",
-      "PrivateIdentifier",
       {
         "selector": "CallExpression[callee.name='useEffect'][arguments.length>1]",
         "message": "Owl 3 useEffect takes a single callback: the dependency argument is silently ignored. Read the signals inside the callback, or use useOnChange."
@@ -75,5 +74,10 @@
     "Offcanvas": "readonly",
     "Popover": "readonly",
     "Tooltip": "readonly"
-  }
+  },
+  "overrides": [
+    { "files": ["**/bus_worker_script.js"], "env": { "worker": true } },
+    { "files": ["**/tick_worker.js"], "env": { "worker": true } },
+    { "files": ["**/service_worker.js"], "env": { "serviceworker": true } }
+  ]
 }

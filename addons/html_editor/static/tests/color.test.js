@@ -1,11 +1,18 @@
 import { after, before, describe, expect, test } from "@odoo/hoot";
+import { defineStyle } from "@web/../tests/web_test_helpers";
 import { setupEditor, testEditor } from "./_helpers/editor";
 import { unformat } from "./_helpers/format";
-import { insertText, setColor } from "./_helpers/user_actions";
+import {
+    deleteBackward,
+    insertText,
+    setColor,
+    simulateArrowKeyPress,
+} from "./_helpers/user_actions";
 import { execCommand } from "./_helpers/userCommands";
 import { getContent } from "./_helpers/selection";
-import { animationFrame, press } from "@odoo/hoot-dom";
+import { animationFrame, dblclick, press, tick } from "@odoo/hoot-dom";
 import { QWebPlugin } from "@html_editor/others/qweb_plugin";
+import { closestElement } from "@html_editor/utils/dom_traversal";
 
 const redToBlueGradient = "linear-gradient(rgb(255, 0, 0), rgb(0, 0, 255))";
 const greenToBlueGradient = "linear-gradient(rgb(0, 255, 0), rgb(0, 0, 255))";
@@ -21,8 +28,11 @@ test("should apply a color to a slice of text in a span in a font", async () => 
 
 test("should apply a color to the qweb tag (1)", async () => {
     await testEditor({
-        contentBefore: `<div><p t-out="'Test'" contenteditable="false">[Test]</p></div>`,
-        stepFunction: setColor("rgb(255, 0, 0)", "color"),
+        contentBefore: `<div><p t-out="'Test'" contenteditable="false">Test</p></div>`,
+        stepFunction: async (editor) => {
+            await dblclick("p[t-out]");
+            setColor("rgb(255, 0, 0)", "color")(editor);
+        },
         contentAfter: `<div>[<p t-out="'Test'" style="color: rgb(255, 0, 0);">Test</p>]</div>`,
         config: { includePlugins: [QWebPlugin] },
     });
@@ -30,8 +40,11 @@ test("should apply a color to the qweb tag (1)", async () => {
 
 test("should apply a color to the qweb tag (2)", async () => {
     await testEditor({
-        contentBefore: `<div><p t-field="record.display_name" contenteditable="false">[Test]</p></div>`,
-        stepFunction: setColor("rgb(255, 0, 0)", "color"),
+        contentBefore: `<div><p t-field="record.display_name" contenteditable="false">Test</p></div>`,
+        stepFunction: async (editor) => {
+            await dblclick("p[t-field]");
+            setColor("rgb(255, 0, 0)", "color")(editor);
+        },
         contentAfter: `<div>[<p t-field="record.display_name" style="color: rgb(255, 0, 0);">Test</p>]</div>`,
         config: { includePlugins: [QWebPlugin] },
     });
@@ -74,6 +87,199 @@ test("should get ready to type without color after removing format on a collapse
     expect(getContent(el)).toBe(
         '<p>ab<font style="color: rgb(255, 0, 0);">cd</font>x[]<font style="color: rgb(255, 0, 0);">ef</font>gh</p>'
     );
+});
+
+test("should get ready to type without format after removing format on a collapsed selection", async () => {
+    const { el, editor } = await setupEditor(
+        '<p>ab<strong><font style="color: rgb(255, 0, 0);">cd[]ef</font></strong>gh</p>'
+    );
+    execCommand(editor, "removeFormat");
+    expect(getContent(el)).toBe(
+        '<p>ab<strong><font style="color: rgb(255, 0, 0);">cd[]ef</font></strong>gh</p>'
+    );
+    await insertText(editor, "x");
+    expect(getContent(el)).toBe(
+        '<p>ab<strong><font style="color: rgb(255, 0, 0);">cd</font></strong>x[]<strong><font style="color: rgb(255, 0, 0);">ef</font></strong>gh</p>'
+    );
+});
+
+test("should get ready to type without color after removing format when cursor is at the end of block", async () => {
+    const { el, editor } = await setupEditor(
+        '<p><font style="color: rgb(255, 0, 0);">abc[]</font></p>'
+    );
+    execCommand(editor, "removeFormat");
+    expect(getContent(el)).toBe('<p><font style="color: rgb(255, 0, 0);">abc[]</font></p>');
+    await insertText(editor, "x");
+    expect(getContent(el)).toBe('<p><font style="color: rgb(255, 0, 0);">abc</font>x[]</p>');
+});
+
+test("should get ready to type without color and background color after removing format on a collapsed selection", async () => {
+    const { el, editor } = await setupEditor(
+        '<p>ab<font style="color: rgb(255, 0, 0); background-color: rgb(0, 255, 0);">cd[]ef</font>gh</p>'
+    );
+    execCommand(editor, "removeFormat");
+    expect(getContent(el)).toBe(
+        '<p>ab<font style="color: rgb(255, 0, 0); background-color: rgb(0, 255, 0);">cd[]ef</font>gh</p>'
+    );
+    await insertText(editor, "x");
+    expect(getContent(el)).toBe(
+        '<p>ab<font style="color: rgb(255, 0, 0); background-color: rgb(0, 255, 0);">cd</font>x[]<font style="color: rgb(255, 0, 0); background-color: rgb(0, 255, 0);">ef</font>gh</p>'
+    );
+});
+
+test("should get ready to type without color after removing format on empty colored paragraph", async () => {
+    const { el, editor } = await setupEditor(
+        '<p><font style="color: rgb(255, 0, 0);">a[]</font></p>'
+    );
+    deleteBackward(editor);
+    expect(getContent(el)).toBe(
+        `<p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]<br></p>`
+    );
+    execCommand(editor, "removeFormat");
+    await insertText(editor, "x");
+    expect(getContent(el)).toBe("<p>x[]</p>");
+});
+
+test("should get ready to type without color after removing format on empty background colored paragraph", async () => {
+    const { el, editor } = await setupEditor(
+        '<p><font style="background-color: rgb(255, 0, 0);">a[]</font></p>'
+    );
+    deleteBackward(editor);
+    expect(getContent(el)).toBe(
+        `<p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]<br></p>`
+    );
+    execCommand(editor, "removeFormat");
+    await insertText(editor, "x");
+    expect(getContent(el)).toBe("<p>x[]</p>");
+});
+
+test("should get ready to type without color after removing format on empty colored and background colored paragraph", async () => {
+    const { el, editor } = await setupEditor(
+        '<p><font style="color: rgb(255, 0, 0); background-color: rgb(229, 255, 0);">a[]</font></p>'
+    );
+    deleteBackward(editor);
+    expect(getContent(el)).toBe(
+        `<p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]<br></p>`
+    );
+    execCommand(editor, "removeFormat");
+    await insertText(editor, "x");
+    expect(getContent(el)).toBe("<p>x[]</p>");
+});
+
+test("removeFormat should not remove color when typing after a cursor movement (2)", async () => {
+    const { el, editor } = await setupEditor(
+        '<p><font style="color: rgb(255, 0, 0);">a[]b</font></p>'
+    );
+    setColor("rgb(0, 0, 255)", "color")(editor);
+    execCommand(editor, "removeFormat");
+    await simulateArrowKeyPress(editor, "ArrowRight");
+    await tick();
+    await insertText(editor, "x");
+    expect(getContent(el)).toBe('<p><font style="color: rgb(255, 0, 0);">abx[]</font></p>');
+});
+
+test("removeFormat should not remove color when typing after a cursor movement", async () => {
+    const { el, editor } = await setupEditor(
+        '<p><font style="color: rgb(255, 0, 0);">a[]b</font></p>'
+    );
+    execCommand(editor, "removeFormat");
+    await simulateArrowKeyPress(editor, "ArrowRight");
+    await tick();
+    await insertText(editor, "x");
+    expect(getContent(el)).toBe('<p><font style="color: rgb(255, 0, 0);">abx[]</font></p>');
+});
+
+test("reset caret color to default when format is removed with a collapsed cursor", async () => {
+    defineStyle(`
+        :root {
+            --body-color: rgb(0, 0, 0);
+        }
+    `);
+    const { editor } = await setupEditor('<p><font style="color: rgb(255, 0, 0);">a[]b</font></p>');
+    execCommand(editor, "removeFormat");
+    let selection = editor.shared.selection.getEditableSelection();
+    expect(closestElement(selection.anchorNode)).toHaveStyle("caret-color: rgb(0, 0, 0)");
+    await simulateArrowKeyPress(editor, "ArrowRight");
+    await tick(); // Selection change
+
+    selection = editor.shared.selection.getEditableSelection();
+    expect(closestElement(selection.anchorNode)).toHaveStyle("caret-color: rgb(255, 0, 0)");
+});
+
+test("caret color should be preserved when deleting a colored text", async () => {
+    const { editor, el } = await setupEditor(
+        '<p><font style="color: rgb(255, 0, 0);">ab[]</font></p>'
+    );
+    deleteBackward(editor);
+    deleteBackward(editor);
+    expect(getContent(el)).toBe(
+        `<p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]<br></p>`
+    );
+    let selection = editor.shared.selection.getEditableSelection();
+    expect(closestElement(selection.anchorNode)).toHaveStyle("caret-color: rgb(255, 0, 0)");
+    await insertText(editor, "x");
+
+    selection = editor.shared.selection.getEditableSelection();
+    expect(getContent(el)).toBe('<p><font style="color: rgb(255, 0, 0);">x[]</font></p>');
+    expect(closestElement(selection.anchorNode)).toHaveStyle("caret-color: rgb(255, 0, 0)");
+});
+
+test("caret color should be preserved when deleting a colored text (2)", async () => {
+    const { editor, el } = await setupEditor(
+        '<p><font style="color: rgb(255, 0, 0);">ab</font><font style="color: rgb(255, 255, 0);">cd[]</font></p>'
+    );
+    deleteBackward(editor);
+    deleteBackward(editor);
+    expect(getContent(el)).toBe('<p><font style="color: rgb(255, 0, 0);">ab</font>[]</p>');
+    let selection = editor.shared.selection.getEditableSelection();
+    expect(closestElement(selection.anchorNode)).toHaveStyle("caret-color: rgb(255, 255, 0)");
+    await insertText(editor, "x");
+
+    selection = editor.shared.selection.getEditableSelection();
+    expect(getContent(el)).toBe(
+        '<p><font style="color: rgb(255, 0, 0);">ab</font><font style="color: rgb(255, 255, 0);">x[]</font></p>'
+    );
+    expect(closestElement(selection.anchorNode)).toHaveStyle("caret-color: rgb(255, 255, 0)");
+});
+
+test("caret color should be set to normal when remove format", async () => {
+    defineStyle(`
+        :root {
+            --body-color: rgb(0, 0, 0);
+        }
+    `);
+    const { editor, el } = await setupEditor(
+        '<p><font style="color: rgb(255, 0, 0);">ab[]</font></p>'
+    );
+    deleteBackward(editor);
+    deleteBackward(editor);
+    expect(getContent(el)).toBe(
+        `<p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]<br></p>`
+    );
+    let selection = editor.shared.selection.getEditableSelection();
+    expect(closestElement(selection.anchorNode)).toHaveStyle("caret-color: rgb(255, 0, 0)");
+    execCommand(editor, "removeFormat");
+
+    selection = editor.shared.selection.getEditableSelection();
+    expect(closestElement(selection.anchorNode)).toHaveStyle("caret-color: rgb(0, 0, 0)");
+});
+
+test("caret color should be preserved when deleting a text colored with a class", async () => {
+    defineStyle(`
+        :root {
+            --o-color-1: rgb(113, 75, 103);
+        }
+    `);
+    const { editor, el } = await setupEditor('<p><font class="text-o-color-1">ab[]</font></p>');
+    deleteBackward(editor);
+    deleteBackward(editor);
+    let selection = editor.shared.selection.getEditableSelection();
+    expect(closestElement(selection.anchorNode)).toHaveStyle(`caret-color: rgb(113, 75, 103)`);
+    await insertText(editor, "x");
+
+    selection = editor.shared.selection.getEditableSelection();
+    expect(getContent(el)).toBe('<p><font class="text-o-color-1">x[]</font></p>');
+    expect(closestElement(selection.anchorNode)).toHaveStyle(`caret-color: rgb(113, 75, 103)`);
 });
 
 test("collapsed remove-format defers color removal when the color is on an ancestor", async () => {
@@ -306,6 +512,15 @@ test("should remove font tag if font-color and background-color both are removed
             setColor("", "backgroundColor")(editor);
         },
         contentAfter: "<p>[abcabc]</p>",
+    });
+});
+
+test("should preserve color tag when removing font color if it has other styles", async () => {
+    await testEditor({
+        contentBefore:
+            '<p><span style="font-size: 36px; color: rgb(255, 0, 0);">[abcabc]</span></p>',
+        stepFunction: setColor("", "color"),
+        contentAfter: '<p><span style="font-size: 36px;">[abcabc]</span></p>',
     });
 });
 
@@ -614,6 +829,254 @@ test("should keep font element on top of underline/strike (2)", async () => {
         ),
         contentAfter:
             '<p><font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(255, 174, 127) 0%, rgb(109, 204, 0) 100%);"><u><s>[abc]</s></u></font></p>',
+    });
+});
+
+test("should keep font element on top of underline/strike (3)", async () => {
+    await testEditor({
+        contentBefore: "<p><u><s>[a]bc</s></u></p>",
+        stepFunction: setColor("red", "color"),
+        contentAfter: '<p><font style="color: red;"><u><s>[a]</s></u></font><u><s>bc</s></u></p>',
+    });
+});
+
+test("should keep font element on top of underline/strike (4)", async () => {
+    await testEditor({
+        contentBefore: "<p><u><s><a>[a]</a>bc</s></u></p>",
+        stepFunction: setColor("red", "color"),
+        contentAfter:
+            '<p><a><font style="color: red;"><u><s>[a]</s></u></font></a><u><s>bc</s></u></p>',
+    });
+});
+
+test("should keep font element on top of underline/strike (5)", async () => {
+    await testEditor({
+        contentBefore: "<p><u><a><s>[a]bc</s></a></u></p>",
+        stepFunction: setColor("red", "color"),
+        contentAfter:
+            '<p><a><font style="color: red;"><u><s>[a]</s></u></font><u><s>bc</s></u></a></p>',
+    });
+});
+
+test("should keep font element on top of underline/strike (6)", async () => {
+    await testEditor({
+        contentBefore: "<p><s><u><a>a[b</a></u></s>c]</p>",
+        stepFunction: setColor("red", "color"),
+        contentAfter:
+            '<p><a><s><u>a</u></s><font style="color: red;"><s><u>[b</u></s></font></a><font style="color: red;">c]</font></p>',
+    });
+});
+
+test("should keep font element on top of underline/strike (7)", async () => {
+    await testEditor({
+        contentBefore: "<p><s><u><a>[ab</a></u>c]d</s></p>",
+        stepFunction: setColor("red", "color"),
+        contentAfter:
+            '<p><a><font style="color: red;"><s><u>[ab</u></s></font></a><font style="color: red;"><s>c]</s></font><s>d</s></p>',
+    });
+});
+
+test("should keep font element on top of underline/strike (8)", async () => {
+    await testEditor({
+        contentBefore: unformat(`
+                <p>
+                    <s>a
+                        <span class="oe_unbreakable">b
+                            <u>c
+                                <span class="oe_unbreakable">[d]</span>
+                            </u>e
+                        </span>
+                    </s>
+                </p>
+        `),
+        stepFunction: setColor("red", "color"),
+        contentAfter: unformat(`
+            <p>
+                <s>a</s>
+                <span class="oe_unbreakable">
+                    <s>b<u>c</u></s>
+                    <font style="color: red;"><s><u><span class="oe_unbreakable">[d]</span></u></s></font>
+                    <s>e</s>
+                </span>
+            </p>
+        `),
+    });
+});
+
+test("should keep font element on top of underline/strike (9)", async () => {
+    await testEditor({
+        contentBefore: unformat(`
+                <p>
+                    <s>a
+                        <span class="oe_unbreakable">b
+                            <u>[c]
+                                <span class="oe_unbreakable">d</span>
+                            </u>e
+                        </span>
+                    </s>
+                </p>
+        `),
+        stepFunction: setColor("red", "color"),
+        contentAfter: unformat(`
+            <p>
+                <s>a</s>
+                <span class="oe_unbreakable">
+                    <s>b</s>
+                    <font style="color: red;"><s><u>[c]</u></s></font>
+                    <s>
+                        <u>
+                            <span class="oe_unbreakable">d</span>
+                        </u>
+                    e</s>
+                </span>
+            </p>
+        `),
+    });
+});
+
+test("should keep font element on top of underline/strike (10)", async () => {
+    await testEditor({
+        contentBefore: unformat(`
+                <p>
+                    <s>a
+                        <span class="oe_unbreakable">b
+                            <u>[c
+                                <span class="oe_unbreakable">d</span>
+                            </u>e]
+                        </span>
+                    </s>
+                </p>
+        `),
+        stepFunction: setColor("red", "color"),
+        contentAfter: unformat(`
+            <p>
+                <s>a</s>
+                <span class="oe_unbreakable">
+                    <s>b</s>
+                    <font style="color: red;">
+                        <s>
+                            <u>[c
+                                <span class="oe_unbreakable">d</span>
+                            </u>e]
+                        </s>
+                    </font>
+                </span>
+            </p>
+        `),
+    });
+});
+
+test("should keep font element on top of underline/strike (11)", async () => {
+    await testEditor({
+        contentBefore: unformat(`
+                <p>
+                    <u>a
+                        <span class="oe_unbreakable">[b]</span>
+                    c</u>
+                </p>
+        `),
+        stepFunction: setColor("red", "color"),
+        contentAfter: unformat(`
+            <p>
+                <u>a</u>
+                <font style="color: red;">
+                    <u>
+                        <span class="oe_unbreakable">[b]</span>
+                    </u>
+                </font>
+                <u>c</u>
+            </p>
+        `),
+    });
+});
+
+test("should keep font element on top of underline/strike (12)", async () => {
+    await testEditor({
+        contentBefore: unformat(`
+                <p>
+                    <s>
+                        <span class="oe_unbreakable">a</span>
+                        [b]
+                    </s>
+                </p>
+        `),
+        stepFunction: setColor("red", "color"),
+        contentAfter: unformat(`
+            <p>
+                <s><span class="oe_unbreakable">a</span></s>
+                <font style="color: red;"><s>[b]</s></font>
+            </p>
+        `),
+    });
+});
+
+test("should keep font element on top of underline/strike (13)", async () => {
+    await testEditor({
+        contentBefore: unformat(`
+                <p>
+                    <s>a
+                        <span>
+                            <span class="oe_unbreakable">[b]</span>
+                        </span>
+                    c</s>
+                </p>
+        `),
+        stepFunction: setColor("red", "color"),
+        contentAfter: unformat(`
+            <p>
+                <s>a</s>
+                <font style="color: red;">
+                    <s>
+                        <span>
+                            <span class="oe_unbreakable">[b]</span>
+                        </span>
+                    </s>
+                </font>
+                <s>c</s>
+            </p>
+        `),
+    });
+});
+
+test("should keep font element on top of underline/strike (14)", async () => {
+    await testEditor({
+        contentBefore: unformat(`
+                <p>
+                    <s>[a
+                        <span class="oe_unbreakable">b</span>
+                    c]</s>
+                </p>
+        `),
+        stepFunction: setColor("red", "color"),
+        contentAfter: unformat(`
+            <p>
+                <font style="color: red;">
+                    <s>[a
+                        <span class="oe_unbreakable">b</span>
+                    c]</s>
+                </font>
+            </p>
+        `),
+    });
+});
+
+test("should keep font element on top of underline/strike (15)", async () => {
+    await testEditor({
+        contentBefore: unformat(`
+                <p>
+                    <s>a
+                        <span class="oe_unbreakable">[b]</span>
+                    c</s>
+                </p>
+        `),
+        stepFunction: setColor("red", "backgroundColor"),
+        contentAfter: unformat(`
+            <p>
+                <s>a</s>
+                <font style="background-color: red;"><s><span class="oe_unbreakable">[b]</span></s></font>
+                <s>c</s>
+            </p>
+        `),
     });
 });
 
@@ -1100,28 +1563,28 @@ test("should not apply color to selection placeholder nodes", async () => {
     expect(getContent(el)).toBe(
         unformat(`
             <p data-selection-placeholder="">[<br></p>
-            <table class="o_selected_table">
+            <div class="o_table_wrapper"><table class="o_selected_table">
                 <tbody>
                     <tr>
                         <td class="o_selected_td">1</td>
                     </tr>
                 </tbody>
-            </table>
-            <p data-selection-placeholder="">]<br></p>
+            </table></div>
+            <p data-selection-placeholder="" style="margin: -9px 0px 8px;">]<br></p>
         `)
     );
     setColor("#FF0000", "color")(editor);
     expect(getContent(el)).toBe(
         unformat(`
             <p data-selection-placeholder="">[<br></p>
-            <table class="o_selected_table">
+            <div class="o_table_wrapper"><table class="o_selected_table">
                 <tbody>
                     <tr>
                         <td class="o_selected_td"><font style="color: rgb(255, 0, 0);">1</font></td>
                     </tr>
                 </tbody>
-            </table>
-            <p data-selection-placeholder="">]<br></p>
+            </table></div>
+            <p data-selection-placeholder="" style="margin: -9px 0px 8px;">]<br></p>
         `)
     );
 });

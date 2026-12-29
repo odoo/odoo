@@ -16,7 +16,15 @@
                     <span class="oi" data-icon="info" t-att-title="this.props.info"/>
                 </t>
                 <t t-if="this.labelString and this.props.documentation">
-                    <DocumentationLink path="this.props.documentation" icon="'help'"/>
+                    <a
+                        t-att-href="this.documentationUrl()"
+                        class="o_doc_link me-2"
+                        target="_blank"
+                        title="Documentation"
+                        aria-label="Documentation"
+                    >
+                        <i class="oi" data-icon="help" aria-hidden="true"/>
+                    </a>
                 </t>
                 <t t-if="this.displayCompanyDependentIcon">
                     <span class="oi oi-lg" data-icon="business" title="Values set here are company-specific."/>

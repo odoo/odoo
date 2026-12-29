@@ -19,6 +19,7 @@ class AccountPaymentRegister(models.TransientModel):
         ],
         copy=False,
     )
+    available_withhold_values = fields.Json(compute='_compute_available_withhold_values')
     withholding_line_ids = fields.One2many(
         string="Withholding Lines",
         comodel_name='account.payment.register.withholding.line',
@@ -42,7 +43,7 @@ class AccountPaymentRegister(models.TransientModel):
         comodel_name='account.account',
         string="Outstanding Account",
         copy=False,
-        domain="['|', ('account_type', 'in', ('asset_current', 'liability_current')), ('id', '=', withholding_default_account_id)]",
+        ui_domain="['|', ('account_type', 'in', ('asset_current', 'liability_current')), ('id', '=', withholding_default_account_id)]",
         check_company=True,
         compute="_compute_withholding_outstanding_account_id",
         store=True,
@@ -64,19 +65,26 @@ class AccountPaymentRegister(models.TransientModel):
             else:
                 moves = self.env['account.move']
 
-            withholding_residual = sum(moves.mapped('withholding_residual_amount_currency'))
-            withholding_net_residual = sum(moves.mapped('withholding_net_residual_amount_currency'))
-
-            if withholding_residual > 0:
-                res['withhold'] = 'withhold_pay' if withholding_net_residual else 'withhold'
-            else:
-                res['withhold'] = 'payment'
+            res['withhold'] = self._get_default_withhold(moves)
 
         return res
+
+    @api.model
+    def _get_default_withhold(self, moves):
+        """ Return the withholding mode the wizard defaults to when registering a payment on the given documents. """
+        withholding_residual = sum(moves.mapped('withholding_residual_amount_currency'))
+        withholding_net_residual = sum(moves.mapped('withholding_net_residual_amount_currency'))
+
+        if withholding_residual > 0:
+            return 'withhold_pay' if withholding_net_residual else 'withhold'
+        return 'payment'
 
     # --------------------------------
     # Compute, inverse, search methods
     # --------------------------------
+
+    def _compute_available_withhold_values(self):
+        self.available_withhold_values = self._fields['withhold'].get_values(self.env)
 
     @api.depends('withholding_line_ids.amount', 'amount')
     def _compute_withholding_net_amount(self):
@@ -225,13 +233,15 @@ class AccountPaymentRegister(models.TransientModel):
 
     @api.depends('withhold')
     def _compute_journal_id(self):
-        super()._compute_journal_id()
         for wizard in self:
             if wizard.withhold == 'withhold':
                 wizard.journal_id = self.env['account.journal'].search([
                     *self.env['account.journal']._check_company_domain(wizard.company_id),
                     ('type', '=', 'general'),
                 ], limit=1)
+            elif not wizard.journal_id or wizard.journal_id.type == 'general':
+                # Compute if not set or not withhold only and general journal set (most likely from previous setting).
+                super(AccountPaymentRegister, wizard)._compute_journal_id()
 
     @api.depends("withholding_line_ids.withholding_sequence_id")
     def _compute_withholding_hide_name(self):

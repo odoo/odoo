@@ -106,7 +106,7 @@ class CrmLead(models.Model):
         compute='_compute_name', readonly=False, store=True)
     user_id = fields.Many2one(
         'res.users', string='Salesperson', default=lambda self: self.env.user,
-        domain="[('share', '=', False)]",
+        ui_domain="[('share', '=', False)]",
         check_company=True, index=True, tracking=True)
     user_company_ids = fields.Many2many(
         'res.company', compute='_compute_user_company_ids',
@@ -129,12 +129,13 @@ class CrmLead(models.Model):
     # Pipeline management
     priority = fields.Selection(
         crm_stage.AVAILABLE_PRIORITIES, string='Priority', index=True,
+        order_by_key=True,
         default=crm_stage.AVAILABLE_PRIORITIES[0][0])
     stage_id = fields.Many2one(
         'crm.stage', string='Stage', index=True, tracking=True,
         compute='_compute_stage_id', readonly=False, store=True,
         copy=False, group_expand='_read_group_stage_ids', ondelete='restrict',
-        domain="['|', ('team_ids', '=', False), ('team_ids', 'in', team_id)]")
+        ui_domain="['|', ('team_ids', '=', False), ('team_ids', 'in', team_id)]")
     tag_ids = fields.Many2many(
         'crm.tag', 'crm_tag_rel', 'lead_id', 'tag_id', string='Tags',
         help="Classify and analyze your lead/opportunity categories like: Training, Service")
@@ -210,7 +211,7 @@ class CrmLead(models.Model):
     state_id = fields.Many2one(
         "res.country.state", string='State',
         compute='_compute_partner_address_values', readonly=False, store=True,
-        domain="[('country_id', '=?', country_id)]", tracking=64)
+        ui_domain="[('country_id', '=?', country_id)]", tracking=64)
     country_id = fields.Many2one(
         'res.country', string='Country',
         compute='_compute_partner_address_values', readonly=False, store=True, index=True, tracking=65)
@@ -357,8 +358,7 @@ class CrmLead(models.Model):
     @api.depends('create_date', 'date_open')
     def _compute_day_open(self):
         """ Compute difference between create date and open date """
-        leads = self.filtered(lambda l: l.date_open and l.create_date)
-        others = self - leads
+        leads, others = self.partitioned(lambda l: l.date_open and l.create_date)
         others.day_open = None
         for lead in leads:
             date_create = fields.Datetime.from_string(lead.create_date).replace(microsecond=0)
@@ -368,8 +368,7 @@ class CrmLead(models.Model):
     @api.depends('create_date', 'date_closed')
     def _compute_day_close(self):
         """ Compute difference between current date and log date """
-        leads = self.filtered(lambda l: l.date_closed and l.create_date)
-        others = self - leads
+        leads, others = self.partitioned(lambda l: l.date_closed and l.create_date)
         others.day_close = None
         for lead in leads:
             date_create = fields.Datetime.from_string(lead.create_date)
@@ -803,8 +802,7 @@ class CrmLead(models.Model):
             result = super().write(vals)
         else:
             # stage change between two won stages: does not change the date_closed
-            leads_already_won = self.filtered(lambda lead: lead.stage_id.is_won)
-            remaining = self - leads_already_won
+            leads_already_won, remaining = self.partitioned(lambda lead: lead.stage_id.is_won)
             if remaining:
                 result = super(CrmLead, remaining).write(vals)
             if leads_already_won:
@@ -968,7 +966,8 @@ class CrmLead(models.Model):
                 vals['user_id'] = False
         return vals_list
 
-    def unlink(self):
+    @api.ondelete(at_uninstall=True)
+    def _unlink_update_meetings(self):
         """ Update meetings when removing opportunities, otherwise you have
         a link to a record that does not lead anywhere. """
         meetings = self.env['calendar.event'].search([
@@ -976,11 +975,11 @@ class CrmLead(models.Model):
             ('res_model', '=', self._name),
         ])
         if meetings:
-            meetings.write({
+            return lambda: meetings.write({
                 'res_id': False,
                 'res_model_id': False,
             })
-        return super().unlink()
+        return None
 
     @api.model
     def _read_group_stage_ids(self, stages, domain):
@@ -1180,9 +1179,9 @@ class CrmLead(models.Model):
             and self.date_closed and (self.date_closed - self.create_date).total_seconds() > 60:
             return _('Wow, that was fast. That deal didn’t stand a chance!')
         # use duration tracking field to determine if the task jumped from first to last stage
-        # only takes into accounts stages on which the lead has spent at least a minute,
-        # to only account for valid stage movements
-        elif len(stage_ids := [int(stage_id) for stage_id, duration in self.duration_tracking.items() if stage_id.isdigit() and duration >= 60]) == 1:
+        # only takes into accounts stages on which the lead has spent at least a minute
+        # (durations are stored in minutes), to only account for valid stage movements
+        elif len(stage_ids := [int(stage_id) for stage_id, duration in self.duration_tracking.items() if stage_id.isdigit() and duration >= 1]) == 1:
             first_stage = self.env['crm.stage'].search([
                 '|', ('team_ids', 'in', False), ('team_ids', 'in', self.team_id.id),
             ], order='sequence ASC', limit=1)
@@ -1354,68 +1353,30 @@ class CrmLead(models.Model):
         }
 
     @api.model
-    def get_empty_list_help(self, help_message):
-        """Customize the help message to mention team membership or available alias.
+    def get_help_data(self, domain):
+        """ Data of the help views (see `crm_lead_view_help`):
 
-        When all the conditions below are met, the returned message will invite
-        users to join a team. Sales Managers will also be given a link to the
-        teams' configuration so they can immediately join one on their own.
-
-        * There are crm teams in the db,
-        * The user is not a member of any team, and
-        * The passed `help_message` is empty, or the context key
-          `crm_lead_prioritize_team_help` is truthy
-
-        Otherwise,
-
-        * Passed non-empty `help_message` is returned as-is,
-        * When `help_message` is empty, a simple message mentioning leads or
-          opportunities based on the context's `default_type` is generated.
-          Additionally, the generated message returned will mention the
-          possibility to create records via an alias if there is one set.
+        * no_team: there are crm teams in the db, but the user is not a member
+          of any of them (they are invited to join one),
+        * alias_email: otherwise, the email of the alias of a team (the
+          one of a team of the user, using leads, if any).
         """
-        help_title, sub_title = "", ""
-        if self.env.context.get('default_type') == 'lead':
-            help_title = _('Create a new lead')
-        else:
-            help_title = _('Create an opportunity to start playing with your pipeline.')
-        new_help_message = f"<p class='o_view_nocontent_smiling_face'>{help_title}</p>"
-        message_empty = is_html_empty(help_message)
-        if (
-            not self.env.user.sale_team_id
-            and (message_empty or self.env.context.get('crm_lead_prioritize_team_help'))
-            and self.env['crm.team'].search_count([], limit=1)
-        ):
-            sub_title = _("As you are a member of no Sales Team, you are showed the Pipeline of "
-                          "<b>all teams by default.</b>")
-            if self.env.user.has_group('sales_team.group_sale_manager'):
-                suffix = _(
-                    'To work with the CRM, you should <a name="%d" type="action" tabindex="-1">join a Team.</a>',
-                    self.env.ref('sales_team.crm_team_action_config').id
-                )
-            else:
-                suffix = _("To work with the CRM, you should be added to a Team.")
-            return new_help_message + f"<p>{sub_title} {suffix}</p>"
-
-        if not message_empty:
-            return help_message
-
-        alias_domain = [
-            ('company_id', 'in', [self.env.company.id, False]),
-            ('alias_id.alias_name', '!=', False),
-            ('alias_id.alias_name', '!=', ''),
-            ('alias_id.alias_model_id.model', '=', 'crm.lead'),
-        ]
-        # sort by use_leads, then by our membership of the team
-        alias_records = self.env['crm.team'].search(alias_domain).sorted(
-            lambda r: (r.use_leads, self.env.user in r.member_ids), reverse=True
-        )
-        alias_record = alias_records[0] if alias_records else None
-        if alias_record and alias_record.alias_domain and alias_record.alias_name:
-            sub_title = Markup(_('Use the <i>New</i> button, or send an email to %(email_link)s to test the email gateway.')) % {
-                'email_link': Markup("<b><a href='mailto:%s'>%s</a></b>") % (alias_record.alias_email, alias_record.alias_email),
-            }
-        return super().get_empty_list_help(f'{new_help_message}<p class="oe_view_nocontent_alias">{sub_title}</p>')
+        no_team = not self.env.user.sale_team_id and bool(self.env['crm.team'].search_count([], limit=1))
+        alias_email = False
+        if not no_team:
+            alias_domain = [
+                ('company_id', 'in', [self.env.company.id, False]),
+                ('alias_id.alias_name', '!=', False),
+                ('alias_id.alias_name', '!=', ''),
+                ('alias_id.alias_model_id', '=', self.env['ir.model']._get_id('crm.lead')),
+            ]
+            # sort by use_leads, then by our membership of the team
+            alias_records = self.env['crm.team'].search(alias_domain).sorted(
+                lambda r: (r.use_leads, self.env.user in r.member_ids), reverse=True,
+            )
+            if alias_records and alias_records[0].alias_domain and alias_records[0].alias_name:
+                alias_email = alias_records[0].alias_email
+        return {'no_team': no_team, 'alias_email': alias_email}
 
     # ------------------------------------------------------------
     # BUSINESS
@@ -1528,7 +1489,7 @@ class CrmLead(models.Model):
         if len(self.ids) <= 1:
             raise UserError(_('Select at least two Leads/Opportunities from the list to merge them.'))
 
-        if max_length and len(self.ids) > max_length and not self.env.is_superuser():
+        if max_length and len(self.ids) > max_length and not self.env.su:
             raise UserError(_("To prevent data loss, Leads and Opportunities can only be merged by groups of %(max_length)s.", max_length=max_length))
 
         opportunities = self._sort_by_confidence_level(reverse=True)
@@ -1646,6 +1607,8 @@ class CrmLead(models.Model):
         opportunities.activity_ids.write({
             'res_id': self.id,
         })
+        # need to invalidate manually because res_id is an integer
+        (self + opportunities).invalidate_recordset(['activity_ids'])
 
         return True
 
@@ -2285,10 +2248,11 @@ class CrmLead(models.Model):
             result[-1][field]['lost_total'] += frequency['lost_count']
 
         # Get all won, lost and total count for all records in frequencies per team_id
+        first_stage = self.env['crm.stage'].search([('team_ids', '=', False)], order='sequence, id', limit=1)
         for team_id in result:
             result[team_id]['team_won'], \
             result[team_id]['team_lost'], \
-            result[team_id]['team_total'] = self._pls_get_won_lost_total_count(result[team_id])
+            result[team_id]['team_total'] = self._pls_get_won_lost_total_count(result[team_id], first_stage)
 
         save_team_id = None
         p_won, p_lost = 1, 1
@@ -2636,19 +2600,19 @@ class CrmLead(models.Model):
 
     # Compute Automated Probability Tools
     # -----------------------------------
-    def _pls_get_won_lost_total_count(self, team_results):
+    def _pls_get_won_lost_total_count(self, team_results, first_stage):
         """ Get all won and all lost + total :
                first stage can be used to know how many lost and won there is
                as won count are equals for all stage
                and first stage is always incremented in lost_count
         :param team_results:
+        :param first_stage: first ``crm.stage`` in sequence not linked to any team
         :return: won count, lost count and total count for all records in frequencies
         """
         # TODO : check if we need to handle specific team_id stages [for lost count] (if first stage in sequence is team_specific)
-        first_stage_id = self.env['crm.stage'].search([('team_ids', '=', False)], order='sequence, id', limit=1)
-        if str(first_stage_id.id) not in team_results.get('stage_id', []):
+        if str(first_stage.id) not in team_results.get('stage_id', []):
             return 0, 0, 0
-        stage_result = team_results['stage_id'][str(first_stage_id.id)]
+        stage_result = team_results['stage_id'][str(first_stage.id)]
         return stage_result['won'], stage_result['lost'], stage_result['won'] + stage_result['lost']
 
     # PLS: Rebuild Frequency Table Tools
@@ -2659,8 +2623,8 @@ class CrmLead(models.Model):
         pls_fields = leads_pls_fields.copy()
         frequencies = dict((field, {}) for field in pls_fields)
 
-        stage_ids = self.env['crm.stage'].search_read([], ['sequence', 'name', 'id'], order='sequence, id')
-        stage_sequences = {stage['id']: stage['sequence'] for stage in stage_ids}
+        stage_ids = self.env['crm.stage'].search_fetch([], ['sequence', 'name', 'id'], order='sequence, id')
+        stage_sequences = {stage.id: stage.sequence for stage in stage_ids}
 
         # Increment won / lost frequencies by criteria (field / value couple)
         for values in lead_values:
@@ -2685,10 +2649,10 @@ class CrmLead(models.Model):
                 if value or field in ('email_state', 'phone_state'):
                     if field == 'stage_id':
                         if won_count:  # increment all stages if won
-                            stages_to_increment = [stage['id'] for stage in stage_ids]
+                            stages_to_increment = [stage.id for stage in stage_ids]
                         else:  # increment only current + previous stages if lost
                             current_stage_sequence = stage_sequences[value]
-                            stages_to_increment = [stage['id'] for stage in stage_ids if stage['sequence'] <= current_stage_sequence]
+                            stages_to_increment = [stage.id for stage in stage_ids if stage.sequence <= current_stage_sequence]
                         for stage_id in stages_to_increment:
                             frequencies = self._pls_increment_frequency_dict(frequencies, field, stage_id, won_count, lost_count)
                     else:

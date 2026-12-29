@@ -35,7 +35,7 @@ class TestSaleCouponProgramRules(TestSaleCouponCommon):
         cls.carrier = cls.env["delivery.carrier"].create({
             "name": "The Poste",
             "fixed_price": 20.0,
-            "delivery_type": "base_on_rule",
+            "delivery_type": "in_house",
             "product_id": cls.product_delivery_poste.id,
         })
         cls.env["delivery.price.rule"].create([
@@ -83,7 +83,7 @@ class TestSaleCouponProgramRules(TestSaleCouponCommon):
         delivery_wizard = Form(
             self.env["choose.delivery.carrier"].with_context({
                 "default_order_id": order.id,
-                "default_carrier_id": self.env["delivery.carrier"].search([])[1],
+                "default_carrier_id": self.carrier.id,
             })
         )
         choose_delivery_carrier = delivery_wizard.save()
@@ -187,13 +187,13 @@ class TestSaleCouponProgramRules(TestSaleCouponCommon):
             0,
         )
         self.assertEqual(order.amount_total, 960 * 0.9)
-        order.carrier_id = self.env["delivery.carrier"].search([])[1]
+        order.carrier_id = self.carrier.id
 
         # I add delivery cost in Sales order
         delivery_wizard = Form(
             self.env["choose.delivery.carrier"].with_context({
                 "default_order_id": order.id,
-                "default_carrier_id": self.env["delivery.carrier"].search([])[1],
+                "default_carrier_id": self.carrier.id,
             })
         )
         choose_delivery_carrier = delivery_wizard.save()
@@ -210,7 +210,7 @@ class TestSaleCouponProgramRules(TestSaleCouponCommon):
         delivery_wizard = Form(
             self.env["choose.delivery.carrier"].with_context({
                 "default_order_id": order.id,
-                "default_carrier_id": self.env["delivery.carrier"].search([])[1],
+                "default_carrier_id": self.carrier.id,
             })
         )
         choose_delivery_carrier = delivery_wizard.save()
@@ -338,11 +338,11 @@ class TestSaleCouponProgramRules(TestSaleCouponCommon):
             "reward_ids": [Command.create({"reward_type": "shipping", "required_points": 100})],
         })
         # Add points to a partner to trigger the promotion
-        self.env["loyalty.card"].create({
+        card = self.env["loyalty.card"].create({
             "program_id": loyalty_program.id,
             "partner_id": self.partner.id,
-            "points": 250,
         })
+        card._adjust_points({card: 250}, "Initial balance")
         order = self._create_so(order_line=[])
         # Check if we can claim the free shipping reward
         order._update_programs_and_rewards()
@@ -516,11 +516,8 @@ class TestSaleCouponProgramRules(TestSaleCouponCommon):
             ],
         })
 
-        coupon = self.env["loyalty.card"].create({
-            "program_id": program.id,
-            "points": 20,
-            "code": "GIFT_CARD",
-        })
+        coupon = self.env["loyalty.card"].create({"program_id": program.id, "code": "GIFT_CARD"})
+        coupon._adjust_points({coupon: 20}, "Initial balance")
 
         order = self.env["sale.order"].create({
             "partner_id": self.partner.id,
@@ -533,3 +530,45 @@ class TestSaleCouponProgramRules(TestSaleCouponCommon):
         rewards = order._get_claimable_rewards()[coupon]
         msg = "The discount reward should still be applicable as only the shipping one was claimed."
         self.assertEqual(rewards, discount_reward, msg)
+
+    def test_free_shipping_max_amount_foreign_currency(self):
+        """The maximum amount of a free shipping reward is expressed in the program
+        currency and must be converted to the currency of the order.
+        """
+        foreign_currency = self.setup_other_currency("EUR", rates=[("2000-01-01", 2.0)])
+        foreign_pricelist = self._create_pricelist(currency_id=foreign_currency.id)
+        program = self.env["loyalty.program"].create({
+            "name": "Free shipping (max 10 USD)",
+            "trigger": "auto",
+            "rule_ids": [Command.create({"minimum_amount": 0})],
+            "reward_ids": [
+                Command.create({"reward_type": "shipping", "discount_max_amount": 10.0})
+            ],
+        })
+        self.assertEqual(program.currency_id, self.env.company.currency_id)
+        carrier = self.env["delivery.carrier"].create({
+            "name": "Fixed 20",
+            "delivery_type": "in_house",
+            "fixed_price": 20.0,
+            "product_id": self.product_delivery_poste.id,
+        })
+        order = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "pricelist_id": foreign_pricelist.id,
+            "order_line": [Command.create({"product_id": self.product_A.id})],
+        })
+        self.assertEqual(order.currency_id, foreign_currency)
+        delivery_wizard = Form(
+            self.env["choose.delivery.carrier"].with_context(
+                default_order_id=order.id, default_carrier_id=carrier.id
+            )
+        )
+        delivery_wizard.save().button_confirm()
+        delivery_line = order.order_line.filtered("is_delivery")
+        self.assertEqual(delivery_line.price_unit, 40.0, "20 USD is 40 EUR")
+
+        self._auto_rewards(order, program)
+        reward_line = order.order_line.filtered(
+            lambda line: line.reward_id.reward_type == "shipping"
+        )
+        self.assertEqual(reward_line.price_unit, -20.0, "10 USD is 20 EUR")

@@ -28,11 +28,8 @@ class PosConfig(models.Model):
     def _default_sale_journal(self):
         return self.env['account.journal']._ensure_company_account_journal()
 
-    def _default_invoice_journal(self):
-        return self.env['account.journal'].search([
-            *self.env['account.journal']._check_company_domain(self.env.company),
-            ('type', '=', 'sale'),
-        ], limit=1)
+    def _default_closing_journal(self):
+        return self.env['account.journal']._ensure_company_closing_journal()
 
     def _default_payment_methods(self):
         """ Should only default to payment methods that are compatible to this config's company and currency.
@@ -68,8 +65,8 @@ class PosConfig(models.Model):
         return self.sudo()._get_or_create_default_partner()
 
     name = fields.Char(string='Point of Sale', required=True, translate=True, help="An internal identification of the point of sale.")
-    preparation_printer_ids = fields.Many2many('pos.printer', 'pos_config_printer_rel', 'config_id', 'printer_id', string="Preparation Printers", domain="[('use_type', '=', 'preparation')]")
-    receipt_printer_ids = fields.Many2many('pos.printer', 'pos_config_receipt_printer_rel', 'config_id', 'printer_id', string="Receipt Printers", domain="[('use_type', '=', 'receipt')]")
+    preparation_printer_ids = fields.Many2many('pos.printer', 'pos_config_printer_rel', 'config_id', 'printer_id', string="Preparation Printers", domain=[('use_type', '=', 'preparation')])
+    receipt_printer_ids = fields.Many2many('pos.printer', 'pos_config_receipt_printer_rel', 'config_id', 'printer_id', string="Receipt Printers", domain=[('use_type', '=', 'receipt')])
     use_order_printer = fields.Boolean('Order Printer')
     is_installed_account_accountant = fields.Boolean(string="Is the Full Accounting Installed",
         compute="_compute_is_installed_account_accountant")
@@ -77,8 +74,16 @@ class PosConfig(models.Model):
         'account.journal', string='Point of Sale Journal',
         domain=[('type', '=', 'sale')],
         check_company=True,
-        help="Accounting journal used to post POS session receipts and invoices.",
+        help="Journal used for customer invoices and refunds credit notes. ",
         default=_default_sale_journal,
+        ondelete='restrict')
+    closing_journal_id = fields.Many2one(
+        'account.journal', string='Closing Journal',
+        domain=[('type', '=', 'sale')],
+        required=True,
+        check_company=True,
+        help="Journal used specifically for PoS session closing and reverse entries",
+        compute='_compute_closing_journal_id', store=True, readonly=False, precompute=True,
         ondelete='restrict')
     default_partner_id = fields.Many2one(
         'res.partner',
@@ -160,6 +165,7 @@ class PosConfig(models.Model):
     module_pos_avatax = fields.Boolean("AvaTax PoS Integration", help="Use automatic taxes mapping with Avatax in PoS")
     module_pos_discount = fields.Boolean("Global Discounts")
     module_pos_appointment = fields.Boolean("Online Booking")
+    module_pos_deposit = fields.Boolean("Deposit Management")
     use_header_or_footer = fields.Boolean("Custom Header & Footer")
     module_pos_hr = fields.Boolean(help="Show employee login screen")
     amount_authorized_diff = fields.Float('Amount Authorized Difference',
@@ -176,8 +182,6 @@ class PosConfig(models.Model):
     )
     company_has_template = fields.Boolean(string="Company has chart of accounts", compute="_compute_company_has_template")
     current_user_id = fields.Many2one('res.users', string='Current Session Responsible', compute='_compute_current_session_user')
-    other_devices = fields.Boolean(string="Other Devices", help="Connect printers to your PoS.")
-    preparation_devices = fields.Boolean(string="Preparation devices", help="Connect preparation printers to print to the bar, kitchen,...")
     rounding_method = fields.Many2one('account.cash.rounding', string="Rounding Method")
     cash_rounding = fields.Boolean(string="Total Rounding")
     only_round_cash_method = fields.Boolean(string="Only apply rounding on cash")
@@ -186,7 +190,7 @@ class PosConfig(models.Model):
     auto_validate_electronic_payment = fields.Boolean(default=True, help="Automatically validates orders paid with an electronic payment (terminals, qr codes, ...).")
     trusted_config_ids = fields.Many2many("pos.config", relation="pos_config_trust_relation", column1="is_trusting",
                                           column2="is_trusted", string="Trusted Point of Sale Configurations",
-                                          domain="[('company_id', '=', company_id)]")
+                                          ui_domain="[('company_id', '=', company_id)]")
     access_token = fields.Char("Access Token", default=lambda self: uuid4().hex[:16])
     show_product_images = fields.Boolean(string="Show Product Images", help="Show product images in the Point of Sale interface.", default=True)
     show_category_images = fields.Boolean(string="Show Category Images", help="Show category images in the Point of Sale interface.", default=True)
@@ -197,7 +201,7 @@ class PosConfig(models.Model):
         help="Display the breakdown of sales lines by product in the automatically generated closing entry.")
     last_data_change = fields.Datetime(string='Last Write Date', readonly=True, compute='_compute_local_data_integrity', store=True)
     fallback_nomenclature_id = fields.Many2one('barcode.nomenclature', string="Fallback Nomenclature")
-    use_custom_receipt_info = fields.Boolean(string="Customise info", default=False, help="Fill in if your shop does not have the same info as your company")
+    use_custom_receipt_info = fields.Boolean(string="Customize info", default=False, help="Fill in if your shop does not have the same info as your company")
     custom_email = fields.Char(string="Email", readonly=False)
     email = fields.Char(string="Receipt email", compute="_compute_custom_info", store=True, readonly=False)
     custom_website = fields.Char(string="Website", readonly=False)
@@ -221,12 +225,12 @@ class PosConfig(models.Model):
         string='Download Invoice',
         help="Automatically download the invoice PDF when an order is invoiced.",
     )
+    welcome_message = fields.Char(string='Customer Message', help="Set the message that will be displayed on the PoS customer display")
 
     def _get_next_order_refs(self, device_identifier='0'):
         next_number = self.order_backend_seq_id._next()
         year_2_digits = str(datetime.now().year)[-2:]
-        tracking_number = f"{int(next_number) % 1000}"
-        return f"{year_2_digits}{device_identifier}-{self.id}-{next_number}", tracking_number
+        return f"{year_2_digits}{device_identifier}-{self.id}-{next_number}", False
 
     def notify_synchronisation(self, session_id, device_identifier, records={}):
         self._notify_synchronisation(session_id, device_identifier, records)
@@ -245,6 +249,7 @@ class PosConfig(models.Model):
         if len(models) == 0:
             self._notify('SYNCHRONISATION', {
                 'static_records': {},
+                'deleted_record_ids': deleted_record_ids,
                 'session_id': session_id,
                 'device_identifier': device_identifier,
                 'records': records,
@@ -273,6 +278,11 @@ class PosConfig(models.Model):
                 'login_number': 0,
                 'records': records,
             })
+
+    def _get_paid_orders_config_domain(self):
+        """Domain on pos.order matching configs whose paid orders are visible from this config."""
+        self.ensure_one()
+        return Domain('config_id', 'in', (self | self.trusted_config_ids).ids)
 
     def read_config_open_orders(self, domain, record_ids=[]):
         delete_record_ids = {}
@@ -306,6 +316,10 @@ class PosConfig(models.Model):
         }
 
     @api.model
+    def load_pos_data_force_loading(self):
+        return True
+
+    @api.model
     def _load_pos_data_domain(self, data):
         return [('id', '=', data['pos.session'].config_id.id)]
 
@@ -326,6 +340,7 @@ class PosConfig(models.Model):
         record['_has_cash_move_perm'] = self.env.user._has_cash_move_permission()
         record['_has_cash_delete_perm'] = self.env.user._has_cash_delete_permission()
         record["_unit_uom_id"] = self.env.ref('uom.product_uom_unit').id
+        record['_limited_partner_count'] = config._get_limited_partner_count()
 
         session = config.current_session_id
         last_opening = config._get_opening_balance() if session else 0.0
@@ -372,6 +387,14 @@ class PosConfig(models.Model):
         account_accountant = self.env['ir.module.module'].sudo().search([('name', '=', 'account_accountant'), ('state', '=', 'installed')])
         for pos_config in self:
             pos_config.is_installed_account_accountant = account_accountant and account_accountant.id
+
+    @api.depends('company_id')
+    def _compute_closing_journal_id(self):
+        for config in self:
+            if not config.closing_journal_id:
+                config.closing_journal_id = config.with_company(
+                    config.company_id,
+                )._default_closing_journal()
 
     @api.depends('journal_id.currency_id', 'journal_id.company_id.currency_id', 'company_id', 'company_id.currency_id')
     def _compute_currency(self):
@@ -424,12 +447,12 @@ class PosConfig(models.Model):
 
         self.env.cr.execute("""
             SELECT o.config_id,
-                   DATE(o.date_order AT TIME ZONE 'UTC') AS order_date,
-                   SUM(o.amount_total) AS total
+                   DATE(o.date_order) AS order_date,
+                   SUM(o.amount_total)::float AS total
               FROM pos_order o
              WHERE o.config_id = ANY(%s)
                AND o.state IN ('done', 'paid', 'invoiced')
-               AND DATE(o.date_order AT TIME ZONE 'UTC') >= (CURRENT_DATE - INTERVAL '6 days')
+               AND o.date_order >= (NOW() AT TIME ZONE 'UTC')::date - 6
           GROUP BY o.config_id, order_date
         """, (self.ids,))
         rows = {}
@@ -469,9 +492,8 @@ class PosConfig(models.Model):
         }
 
         all_paid_orders = session.order_ids.filtered(lambda o: o.state in ['paid', 'done'])
-        refund_orders = all_paid_orders.filtered(lambda o: o.is_refund_or_negative())
+        refund_orders, non_refund_orders = all_paid_orders.partitioned(lambda o: o.is_refund_or_negative())
         draft_orders = session.order_ids.filtered(lambda o: o.state == 'draft')
-        non_refund_orders = all_paid_orders - refund_orders
 
         # calculate total refunded amount per original order for refund count check
         refund_totals = defaultdict(float)
@@ -490,7 +512,7 @@ class PosConfig(models.Model):
             statistics['orders']['paid'] = {
                 'amount': total_paid,
                 'count': paid_order_count,
-                'display': f"{currency.format(total_paid)} ({paid_order_count} {'order' if paid_order_count == 1 else 'orders'})",
+                'display': f"{currency.format(total_paid)} ({paid_order_count} {self.env._('order') if paid_order_count == 1 else self.env._('orders')})",
             }
 
         if draft_orders:
@@ -499,7 +521,7 @@ class PosConfig(models.Model):
             statistics['orders']['draft'] = {
                 'amount': total_draft,
                 'count': count_draft,
-                'display': f"{currency.format(total_draft)} ({count_draft} {'order' if count_draft == 1 else 'orders'})",
+                'display': f"{currency.format(total_draft)} ({count_draft} {self.env._('order') if count_draft == 1 else self.env._('orders')})",
             }
 
         return statistics
@@ -543,12 +565,7 @@ class PosConfig(models.Model):
     @api.depends('payment_method_ids.account_bank_statement_id.balance_end')
     def _compute_current_cash_register_balance(self):
         for pos_config in self:
-            cash_method = pos_config.payment_method_ids.filtered(lambda pm: pm.type == 'cash')
-            if cash_method:
-                balance = cash_method.journal_id.current_statement_balance
-                pos_config.current_cash_register_balance = balance
-            else:
-                pos_config.current_cash_register_balance = 0
+            pos_config.current_cash_register_balance = pos_config._get_opening_balance()
 
     @api.depends('session_ids')
     def _compute_current_session_user(self):
@@ -649,7 +666,7 @@ class PosConfig(models.Model):
                     raise ValidationError(_("You cannot share open orders with configuration that does not use the same currency."))
 
     def _check_header_footer(self, values):
-        if not self.env.is_admin() and {'use_header_or_footer', 'receipt_header', 'receipt_footer'} & values.keys():
+        if not (self.env.su or self.env.user._is_admin()) and {'use_header_or_footer', 'receipt_header', 'receipt_footer'} & values.keys():
             raise AccessError(_('Only administrators can edit receipt headers and footers'))
 
     def _check_company_has_fiscal_country(self):
@@ -661,6 +678,9 @@ class PosConfig(models.Model):
         """Get or create the default PoS partner for the current company."""
         partner = self.env.ref('point_of_sale.default_session_closing_partner', raise_if_not_found=False)
         default_receivable = self.env.company.account_default_pos_receivable_account_id
+        # The closing invoice puts its payment_term lines on this account, so it must be receivable
+        if default_receivable.account_type != 'asset_receivable':
+            default_receivable = self.env.company.receivable_account_id
 
         if not partner:
             partner = self.env['res.partner'].create({
@@ -689,8 +709,8 @@ class PosConfig(models.Model):
 
         pos_configs = super().create(vals_list)
         pos_configs._create_sequences()
-        pos_configs.sudo()._check_modules_to_install()
-        pos_configs.sudo()._check_groups_implied()
+        pos_configs._check_modules_to_install()
+        pos_configs._check_groups_implied()
         pos_configs._update_preparation_printers_menuitem_visibility()
         # If you plan to add something after this, use a new environment. The one above is no longer valid after the modules install.
         return pos_configs
@@ -754,7 +774,7 @@ class PosConfig(models.Model):
         return not cash_method.config_ids.filtered(lambda config: config != self)
 
     @api.depends('use_pricelist', 'pricelist_id', 'available_pricelist_ids', 'payment_method_ids', 'limit_categories',
-        'iface_available_categ_ids', 'module_pos_hr', 'module_pos_discount', 'iface_tipproduct', 'default_preset_id',
+        'iface_available_categ_ids', 'module_pos_hr', 'module_pos_discount', 'module_pos_deposit', 'iface_tipproduct', 'default_preset_id',
         'module_pos_appointment', 'set_tip_after_payment', 'cash_rounding', 'rounding_method', 'only_round_cash_method')
     def _compute_local_data_integrity(self):
         self.last_data_change = self.env.cr.now()
@@ -777,17 +797,28 @@ class PosConfig(models.Model):
         if ('use_order_printer' in vals and not vals['use_order_printer']):
             vals['preparation_printer_ids'] = [fields.Command.clear()]
 
-        bypass_payment_method_ids_forbidden_change = self.env.context.get('bypass_payment_method_ids_forbidden_change', False)
-
         self._preprocess_x2many_vals_from_settings_view(vals)
         vals = self._keep_new_vals(vals)
+
+        if 'payment_method_ids' in vals:
+            for config in self:
+                opened_session = config.session_ids.filtered(lambda s: s.state != 'closed')
+                if not opened_session:
+                    continue
+                new_ids = set(config._fields['payment_method_ids'].convert_to_cache(vals['payment_method_ids'], config))
+                removed_pms = config.payment_method_ids.filtered(lambda pm: pm.id not in new_ids)
+                if removed_pms:
+                    raise UserError(_(
+                        "You cannot remove %(pms)s from %(config)s while it has an open session.",
+                        pms=', '.join(removed_pms.mapped('name')),
+                        config=config.name,
+                    ))
+
         opened_session = self.mapped('session_ids').filtered(lambda s: s.state != 'closed')
         if opened_session:
             forbidden_fields = []
             for key in self._get_forbidden_change_fields():
                 if key in vals:
-                    if bypass_payment_method_ids_forbidden_change and key == 'payment_method_ids':
-                        continue
                     # Allow activating a pos config even if it has an open session, but don't allow deactivating it.
                     if key == 'active' and vals['active']:
                         continue
@@ -806,9 +837,9 @@ class PosConfig(models.Model):
             if config.use_presets and config.default_preset_id and config.default_preset_id.id not in config.available_preset_ids.ids:
                 config.available_preset_ids |= config.default_preset_id
 
-        self.sudo()._set_fiscal_position()
-        self.sudo()._check_modules_to_install()
-        self.sudo()._check_groups_implied()
+        self._set_fiscal_position()
+        self._check_modules_to_install()
+        self._check_groups_implied()
         if 'use_order_printer' in vals:
             self._update_preparation_printers_menuitem_visibility()
         return result
@@ -878,22 +909,26 @@ class PosConfig(models.Model):
         return new_vals
 
     def _get_forbidden_change_fields(self):
-        return ['module_pos_restaurant', 'payment_method_ids', 'active']
+        return ['module_pos_restaurant', 'active']
 
-    def unlink(self):
+    @api.ondelete(at_uninstall=True)
+    def _unlink_sequences(self):
         # Delete the pos.config records first then delete the sequences linked to them
-        sequences_to_delete = self.order_line_seq_id | self.device_seq_id
-        res = super().unlink()
-        sequences_to_delete.unlink()
-        return res
+        return (self.order_line_seq_id | self.device_seq_id).unlink
+
+    def _check_pos_manager_access(self):
+        if not (self.env.su or self.env.user._is_admin() or self.env.user.has_group('point_of_sale.group_pos_manager')):
+            raise AccessError(_("Only Point of Sale managers can modify a Point of Sale configuration."))
 
     # TODO-JCB: Maybe we can move this logic in `_reset_default_on_vals`
     def _set_fiscal_position(self):
         for config in self:
             if config.tax_regime_selection and config.default_fiscal_position_id and (config.default_fiscal_position_id.id not in config.fiscal_position_ids.ids):
-                config.fiscal_position_ids = [(4, config.default_fiscal_position_id.id)]
+                self._check_pos_manager_access()
+                config.sudo().fiscal_position_ids = [(4, config.default_fiscal_position_id.id)]
             elif not config.tax_regime_selection and config.fiscal_position_ids.ids:
-                config.fiscal_position_ids = [(5, 0, 0)]
+                self._check_pos_manager_access()
+                config.sudo().fiscal_position_ids = [(5, 0, 0)]
 
     def _check_modules_to_install(self):
         # determine modules to install
@@ -908,6 +943,7 @@ class PosConfig(models.Model):
             modules = self.env['ir.module.module'].sudo().search([('name', 'in', expected)])
             modules = modules.filtered(lambda module: module.state not in STATES)
             if modules:
+                self._check_pos_manager_access()
                 modules.button_immediate_install()
                 # just in case we want to do something if we install a module. (like a refresh ...)
                 return True
@@ -920,7 +956,11 @@ class PosConfig(models.Model):
                 if field.type in ('boolean', 'selection') and hasattr(field, 'implied_group'):
                     field_group_xmlids = getattr(field, 'group', 'base.group_user').split(',')
                     field_groups = self.env['res.groups'].concat(self.env.ref(it) for it in field_group_xmlids)
-                    field_groups.write({'implied_ids': [(4, self.env.ref(field.implied_group).id)]})
+                    implied_group = self.env.ref(field.implied_group)
+                    field_groups = field_groups.filtered(lambda group: implied_group not in group.implied_ids)
+                    if field_groups:
+                        self._check_pos_manager_access()
+                        field_groups.sudo().write({'implied_ids': [(4, implied_group.id)]})
 
     def execute(self):
         return {
@@ -1005,7 +1045,8 @@ class PosConfig(models.Model):
         """
         Unlink all snoozes that don't have an end_time when the session is closed
         """
-        snoozes = self.pos_snooze_ids.search([
+        snoozes = self.env['pos.snooze'].search([
+            ('pos_config_id', 'in', self.ids),
             '|',
             ('end_time', '=', False),
             ('end_time', '<', datetime.now()),
@@ -1059,8 +1100,9 @@ class PosConfig(models.Model):
             WHERE (
                 partner.company_id=%s OR partner.company_id IS NULL
             )
+            AND partner.active
             ORDER BY  COALESCE(pm.order_count, 0) DESC,
-                      NAME limit %s offset %s;
+                      NAME, partner.id limit %s offset %s;
         """, self.company_id.id, self._get_limited_partner_count(), offset))
 
     def action_pos_config_modal_edit(self):
@@ -1102,6 +1144,7 @@ class PosConfig(models.Model):
             'access_token': self.access_token,
             'has_bg_img': bool(self.customer_display_bg_img),
             'company_id': self.company_id.id,
+            'welcome_message': self.welcome_message,
         }
 
     @api.model
@@ -1163,7 +1206,7 @@ class PosConfig(models.Model):
         journal_domain = [
             *self.env['account.journal']._check_company_domain(self.env.company),
             ('type', '=', 'bank'),
-            ('currency_id', '=', False),
+            ('currency_id', 'in', [False, self.env.company.currency_id.id]),
         ]
         bank_pm = self.env['pos.payment.method'].search([
             *self.env['pos.payment.method']._check_company_domain(self.env.company),
@@ -1418,7 +1461,8 @@ class PosConfig(models.Model):
         cash_pm = self.sudo()._get_cash_payment_method()
         if not cash_pm:
             return 0
-        amount = cash_pm.journal_id.current_statement_balance
+        journal = cash_pm.journal_id
+        amount = journal.with_company(journal.company_id).current_statement_balance
         return amount or 0
 
     def _get_cash_payment_method(self):
@@ -1436,13 +1480,10 @@ class PosConfig(models.Model):
         self.ensure_one()
         # Ensure rounding method record is set on the invoice if needed
         rounding_method = self.env['account.cash.rounding']
-        only_cash = self.only_round_cash_method
-        available_type = ['cash'] if only_cash else ['cash', 'bank']
-        use_rounding = orders.payment_ids.filtered_domain([
-            ('payment_method_id.type', 'in', available_type),
-            ('pos_order_id.amount_difference', '!=', 0),
-        ])
-        if self.cash_rounding and use_rounding:
+        domain = Domain([('pos_order_id.amount_difference', '!=', 0)])
+        if self.only_round_cash_method:
+            domain = Domain.AND([domain, [('payment_method_id.type', 'in', ['cash'])]])
+        if self.cash_rounding and orders.payment_ids.filtered_domain(domain):
             rounding_method = self.rounding_method
 
         return rounding_method

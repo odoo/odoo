@@ -2,9 +2,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import logging
 import math
+from itertools import zip_longest
 
 from odoo import Command, models, fields, api, _
 from odoo.exceptions import UserError, ValidationError, LockError
+from odoo.tools import consteq, hmac
 
 _logger = logging.getLogger(__name__)
 
@@ -18,12 +20,11 @@ class PosOrder(models.Model):
         ('mobile', 'Self-Order Mobile'),
         ('kiosk', 'Self-Order Kiosk')
     ])
-
-    def write(self, vals):
-        if 'table_id' in vals and vals['table_id'] and self.self_ordering_table_id:
-            # Clear stale self-order table link when the order is transferred to a new table.
-            vals['self_ordering_table_id'] = vals['table_id']
-        return super().write(vals)
+    self_ordering_lang_id = fields.Many2one(
+        comodel_name='res.lang',
+        string='Self-Ordering Language',
+        readonly=True,
+    )
 
     @api.model
     def _load_pos_self_data_domain(self, data):
@@ -91,16 +92,21 @@ class PosOrder(models.Model):
     def _should_send_to_preparation(self):
         """
         Determine whether the order should be sent to preparation based
-        on its payment status and the config's payment method configuration.
+        on its payment status and the config's payment method configuration
+        or the pay-after setting.
         """
+        if self.config_id.self_ordering_pay_after != 'each' and self.source == 'mobile':
+            return True
+
         return not self.config_id.has_valid_self_payment_method() or super()._should_send_to_preparation()
 
     def _send_payment_result(self, payment_result):
         self.ensure_one()
+        order_fields = [field for field in self._load_pos_self_data_fields(self.config_id) if field != 'partner_id']
         self.config_id._notify('PAYMENT_STATUS', {
             'payment_result': payment_result,
             'data': {
-                'pos.order': self.read(self._load_pos_self_data_fields(self.config_id), load=False),
+                'pos.order': self.read(order_fields, load=False),
                 'pos.order.line': self.lines.read(self.lines._load_pos_self_data_fields(self.config_id), load=False),
                 'pos.payment': self.payment_ids.read(self.payment_ids._load_pos_self_data_fields(self.config_id), load=False),
             },
@@ -112,7 +118,7 @@ class PosOrder(models.Model):
     def _load_pos_self_data_fields(self, config):
         return ['id', 'uuid', 'name', 'display_name', 'access_token', 'date_order', 'amount_total', 'amount_paid', 'amount_return', 'user_id', 'amount_tax', 'lines', 'pricelist_id', 'company_id', 'country_code', 'sequence_number', 'session_id',
                 'config_id', 'currency_id', 'currency_rate', 'is_refund', 'has_refundable_lines', 'state', 'account_move', 'preset_id', 'floating_order_name', 'general_customer_note', 'internal_note', 'nb_print', 'pos_reference', 'fiscal_position_id', 'payment_ids', 'to_invoice',
-                'preset_time', 'is_singly_invoiced', 'is_globally_invoiced', 'is_tipped', 'tip_amount', 'ticket_code', 'tracking_number', 'email', 'mobile', 'table_id', 'course_ids',
+                'preset_time', 'is_singly_invoiced', 'is_globally_invoiced', 'is_tipped', 'tip_amount', 'ticket_code', 'tracking_number', 'email', 'mobile', 'table_id',
                 'table_stand_number', 'self_ordering_table_id', 'create_date', 'write_date', 'source', 'partner_id', 'customer_count']
 
     @api.model
@@ -155,6 +161,31 @@ class PosOrder(models.Model):
                 ptav.product_tmpl_id != product.product_tmpl_id for ptav in attribute_values
             ):
                 raise UserError(_("Invalid product attribute"))
+
+            # Only the values of the ordered variant, and the template's active no_variant values,
+            # may be attached: a sibling variant's value would add its price_extra to this line.
+            no_variant_lines = product.product_tmpl_id.attribute_line_ids.filtered(lambda ptal: ptal.attribute_id.create_variant == 'no_variant')
+            valid_ptavs = product.product_template_attribute_value_ids | no_variant_lines.product_template_value_ids._only_active()
+            if command == Command.UPDATE:
+                # A value archived since the line was ordered stays valid on that line,
+                # otherwise updating the line would change what was ordered and its price.
+                valid_ptavs |= existing_lines.filtered(lambda existing_line: existing_line.id == id_to_use).attribute_value_ids
+            if attribute_values - valid_ptavs:
+                raise UserError(_("Invalid product attribute"))
+
+            # Only 'multi' attributes accept several values; any other no_variant
+            # attribute must carry at most one value per line.
+            for attribute_line in no_variant_lines.filtered(lambda ptal: ptal.attribute_id.display_type != 'multi'):
+                if len(attribute_values & attribute_line.product_template_value_ids) > 1:
+                    raise UserError(_("Invalid product configuration"))
+
+            # Reject combinations forbidden by the template's exclusion rules
+            # (e.g. a no_variant value marked incompatible with the variant).
+            combination = product.product_template_attribute_value_ids | attribute_values
+            exclusions = product.product_tmpl_id._get_own_attribute_exclusions()
+            excluded_ids = {ptav_id for ptav in combination for ptav_id in exclusions.get(ptav.id, [])}
+            if excluded_ids & set(combination.ids):
+                raise UserError(_("Invalid product configuration"))
 
             return [command, id_to_use, {
                 'combo_id': line_data.get('combo_id'),
@@ -202,6 +233,51 @@ class PosOrder(models.Model):
             **{field: payment_line.get(field) for field in safe_fields}
         }]]
 
+    def _allocate_self_order_courses(self):
+        """Put the new lines in the course of their product category, like the POS does. A line
+        whose categories have no course follows the line before it, or the first course of the
+        order if no line before it has one. The first course is fired: the order reaches the
+        kitchen as soon as it is sent."""
+        for order in self.filtered('config_id.use_course_allocation'):
+            order_course = self.env['restaurant.order.course']
+            lines_without_course = self.env['pos.order.line']
+            # Combo items follow their combo, so only the top lines decide the course
+            for line in order.lines.filtered(lambda line: not line.combo_parent_id).sorted('id'):
+                if line.course_id:
+                    order_course = line.course_id
+                    continue
+
+                pos_course = line.product_id.pos_categ_ids.course_id.sorted()[:1]
+                if pos_course:
+                    order_course = order.course_ids.filtered(lambda course: course.course_id == pos_course)[:1]
+                    if not order_course:
+                        order_course = self.env['restaurant.order.course'].create({
+                            'order_id': order.id,
+                            'course_id': pos_course.id,
+                            'name': pos_course.name,
+                            'index': pos_course.sequence,
+                        })
+
+                lines_without_course |= line | line.combo_line_ids
+                if order_course:
+                    lines_without_course.course_id = order_course
+                    lines_without_course = self.env['pos.order.line']
+
+            if not order.course_ids.filtered('fired'):
+                order.course_ids.sorted('index')[:1].fired = True
+
+    @api.model
+    def _get_self_order_floating_name(self, pos_config, order, device_type, table, tracking_number, prefix=""):
+        if device_type == 'kiosk':
+            return f"Table tracker {order['table_stand_number']}" if order.get('table_stand_number') else f"Kiosk Order {tracking_number}"
+        if not table and order.get('floating_order_name'):
+            return order.get('floating_order_name')
+        elif not table:
+            return f"Self-Order {tracking_number}"
+        if pos_config.self_ordering_service_mode == 'dynamic_qr':
+            return f"T {table.table_number} - {tracking_number}"
+        return f"Self-Order T {table.table_number}"
+
     @api.model
     def _check_pos_order(self, pos_config, order, device_type, table=None):
         company = pos_config.company_id
@@ -229,47 +305,26 @@ class PosOrder(models.Model):
                 raise UserError(_("Error while creating the order. Please try again."))
             order['session_id'] = pos_config.current_session_id.id
 
-        existing_order = pos_config.env['pos.order']._get_open_order(order)
-        if not existing_order.exists():
-            pos_reference, tracking_number = pos_config._get_next_order_refs()
-            prefix = f"K{pos_config.id}-" if device_type == "kiosk" else "S"
-
-            if not floating_order_name:
-                if device_type == 'kiosk':
-                    floating_order_name = f"Table tracker {order['table_stand_number']}" if order.get('table_stand_number') else f"Kiosk Order {tracking_number}"
-                elif table:
-                    floating_order_name = f"Self-Order T {table.table_number}"
-                else:
-                    floating_order_name = f"Self-Order {tracking_number}"
-
-            tracking_number = f"{prefix}{tracking_number}"
-        else:
-            pos_reference = existing_order.pos_reference
-            floating_order_name = existing_order.floating_order_name
-            tracking_number = existing_order.tracking_number
-
         fiscal_position_id = preset_id.fiscal_position_id if preset_id else pos_config.default_fiscal_position_id
         pricelist_id = preset_id.pricelist_id if preset_id else pos_config.pricelist_id
         lines = [self._check_pos_order_lines(pos_config, order, line, fiscal_position_id) for line in order.get('lines', [])]
         lines = [line for line in lines if len(line)]
         payment_lines = self._check_pos_order_payment(device_type, order, order.get("payment_ids"))
         payment_lines = [line for line in payment_lines if len(line)]
-        partner_id = order.get('partner_id')
-        partner = pos_config.env['res.partner'].browse(partner_id) if partner_id else None
+        partner = self._get_self_partner_from_token(pos_config, order.get('partner_id')) if order.get('partner_id') else False
+        lang = pos_config.self_ordering_available_language_ids.filtered(lambda lg: lg.code == pos_config.env.lang)[:1]
+        lang = lang or pos_config.self_ordering_default_language_id
 
         if order.get('id') and order.get('uuid') and isinstance(order['id'], int):
-            exists = pos_config.env['pos.order'].search_count([
-                ('id', '=', order['id']),
-                ('uuid', '=', order['uuid']),
-            ])
-            if not exists:
+            existing_order = pos_config.env['pos.order'].browse(order['id'])
+            if not existing_order.exists() or existing_order.uuid != order['uuid']:
                 raise UserError(_("The order ID isn't linked to the order UUID. This is a sign of a tampered payload."))
+            if not partner:
+                partner = existing_order.partner_id
 
-        return {
+        result = {
             'id': order.get('id'),
-            'table_stand_number': order.get('table_stand_number'),
             'customer_count': order.get('customer_count'),
-            'self_ordering_table_id': table.id if table else False,
             'date_order': str(fields.Datetime.now()),
             'amount_difference': order.get('amount_difference'),
             'amount_tax': order.get('amount_tax'),
@@ -278,21 +333,20 @@ class PosOrder(models.Model):
             'amount_return': order.get('amount_return'),
             'company_id': company.id,
             'pricelist_id': pricelist_id.id if pricelist_id else False,
-            'partner_id': order.get('partner_id'),
+            'partner_id': partner.id if partner else False,
             'sequence_number': order.get('sequence_number'),
             'session_id': pos_config.current_session_id.id,
             'fiscal_position_id': fiscal_position_id.id if fiscal_position_id else False,
             'preset_id': preset_id.id if preset_id else False,
             'preset_time': order.get('preset_time'),
-            'tracking_number': tracking_number,
             'source': 'kiosk' if device_type == 'kiosk' else 'mobile',
+            'self_ordering_lang_id': lang.id,
             'email': partner.email if partner else order.get('email'),
             'mobile': partner.phone if partner else order.get('mobile'),
             'state': 'draft',
             'floating_order_name': floating_order_name,
             'general_customer_note': order.get('general_customer_note'),
             'nb_print': order.get('nb_print'),
-            'pos_reference': pos_reference,
             'to_invoice': order.get('to_invoice'),
             'is_tipped': order.get('is_tipped'),
             'tip_amount': order.get('tip_amount'),
@@ -303,6 +357,17 @@ class PosOrder(models.Model):
             'payment_ids': payment_lines,
             'relations_uuid_mapping': order.get('relations_uuid_mapping', {}),
         }
+
+        if pos_config.self_ordering_mode == 'kiosk':
+            result['table_stand_number'] = order.get('table_stand_number')
+
+        if (table and pos_config.self_ordering_service_mode == 'table'):
+            result['table_stand_number'] = order.get('table_stand_number')
+            result['self_ordering_table_id'] = table.id
+            if pos_config.self_ordering_pay_after == 'meal':
+                result['table_id'] = table.id
+
+        return result
 
     def _check_combo_lines(self):
         """
@@ -341,16 +406,37 @@ class PosOrder(models.Model):
                 if child.order_id != self or child.combo_parent_id != line:
                     raise UserError(_("Invalid combo line"))
 
+    @api.model
+    def _get_self_partner_token(self, pos_config, partner_id):
+        return hmac(self.env(su=True), 'pos-self-order-partner', (pos_config.id, partner_id))
+
+    @api.model
+    def _get_signed_self_partner_id(self, pos_config, partner_id):
+        return f"{partner_id}-{self._get_self_partner_token(pos_config, partner_id)}"
+
+    @api.model
+    def _get_self_partner_from_token(self, pos_config, signed_partner):
+        if not isinstance(signed_partner, str) or "-" not in signed_partner:
+            return False
+        raw_id, _sep, token = signed_partner.partition("-")
+        try:
+            partner_id = int(raw_id)
+        except ValueError:
+            return False
+        if not consteq(token, self._get_self_partner_token(pos_config, partner_id)):
+            return False
+        partner = pos_config.env['res.partner'].sudo().browse(partner_id)
+        return partner if partner.exists() else False
+
     def recompute_prices(self):
         self.ensure_one()
         self._check_combo_lines()
         company = self.company_id
         tip_product = self.config_id.tip_product_id
 
-        service_fee_lines = self.lines.filtered(
+        _service_fee_lines, other_lines = self.lines.partitioned(
             lambda line: line.product_id == self.preset_id.service_fee_product_id,
         )
-        other_lines = self.lines - service_fee_lines
 
         # First process regular lines so service fee can derive taxes from them
         for line in other_lines:
@@ -418,17 +504,20 @@ class PosOrder(models.Model):
             return
 
         service_fee_product = preset.service_fee_product_id
+        existing_service_fee_lines = self.lines.filtered(
+            lambda line: line.product_id == service_fee_product,
+        )
         applicable_lines = self.lines.filtered(
             lambda line: line.product_id != service_fee_product
-            and line.product_id != self.config_id.tip_product_id
-            and not line.combo_parent_id,
+            and line.product_id != self.config_id.tip_product_id,
         )
 
         if not applicable_lines:
+            existing_service_fee_lines.unlink()
             return
 
         # Build base lines from applicable order lines to derive the correct taxes
-        base_lines = [line._prepare_base_line_for_taxes_computation() for line in applicable_lines]
+        base_lines = applicable_lines._prepare_base_lines_for_taxes_computation()
 
         # For 'pre_discount', ignore discounts when computing service fee
         if preset.service_fee_based_on == 'pre_discount':
@@ -442,10 +531,10 @@ class PosOrder(models.Model):
         if preset.service_fee_type == 'percent':
             amount *= 100
 
-        # Group base lines individually (line by line) so each produces its own
+        # Group base lines by tax so each tax group produces its own
         # service fee contribution with the correct tax breakdown
         def grouping_function(base_line):
-            return {'line_id': base_line['id']}
+            return {'product_id': service_fee_product}
 
         service_fee_base_lines = self.env['account.tax']._reduce_base_lines_to_target_amount(
             base_lines=base_lines,
@@ -455,25 +544,25 @@ class PosOrder(models.Model):
             grouping_function=grouping_function,
         )
 
-        # Update existing service fee lines: each gets the price_unit
-        # and tax_ids from its corresponding reduced base line
-        existing_service_fee_lines = self.lines.filtered(
-            lambda line: line.product_id == service_fee_product,
-        )
-        for service_fee_line, bl in zip(existing_service_fee_lines, service_fee_base_lines):
-            tax_ids = self.env['account.tax']
-            for tax_data in bl['tax_details']['taxes_data']:
-                tax_ids |= tax_data['tax']
-            tax_ids_after_fp = self.fiscal_position_id.map_tax(tax_ids)
-            taxes = tax_ids_after_fp.compute_all(
-                bl['price_unit'], self.currency_id, 1,
-                product=service_fee_product,
-                partner=self.partner_id,
-            )
+        surplus_lines = self.env['pos.order.line']
+        for bl, service_fee_line in zip_longest(service_fee_base_lines, existing_service_fee_lines):
+            if not bl:
+                surplus_lines |= service_fee_line
+                continue
+            if not service_fee_line:
+                service_fee_line = self.env['pos.order.line'].sudo().create({
+                    'order_id': self.id,
+                    'product_id': service_fee_product.id,
+                    'price_subtotal': 0.0,
+                    'price_subtotal_incl': 0.0,
+                    'full_product_name': service_fee_product.name,
+                })
+            service_fee_line.qty = 1
+            service_fee_line.price_type = 'automatic'
             service_fee_line.price_unit = bl['price_unit']
-            service_fee_line.tax_ids = tax_ids
-            service_fee_line.price_subtotal = taxes['total_excluded']
-            service_fee_line.price_subtotal_incl = taxes['total_included']
+            service_fee_line.tax_ids = bl['tax_ids']
+            self._compute_line_subtotals(service_fee_line)
+        surplus_lines.unlink()
 
     def _compute_combo_price(self, parent_line):
         """
@@ -497,7 +586,7 @@ class PosOrder(models.Model):
 
         for combo, child_lines in child_lines_by_combo.items():
             free_count = 0
-            max_free = combo.qty_free
+            max_free = combo.included_qty
 
             for line in child_lines:
                 qty_per_line = line.qty / line.combo_parent_id.qty if line.combo_parent_id.qty else line.qty
@@ -517,7 +606,7 @@ class PosOrder(models.Model):
                 line.qty / line.combo_parent_id.qty
                 if line.combo_parent_id.qty
                 else line.qty
-            ) for line in child_line_free if line.combo_item_id.combo_id.qty_free > 0
+            ) for line in child_line_free if line.combo_item_id.combo_id.included_qty > 0
         )
         remaining_total = parent_lst_price
 

@@ -5,20 +5,24 @@ from odoo.tests import HttpCase, tagged
 from odoo.tools import mute_logger
 
 from unittest.mock import patch
+from urllib.parse import urlsplit
+
+from odoo.addons.website.tests.common import set_url_code
 
 
 @tagged('-at_install', 'post_install')
 class TestRedirect(HttpCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        set_url_code(cls.env.ref('base.lang_fr'))
 
-    def setUp(self):
-        super(TestRedirect, self).setUp()
-
-        self.user_portal = self.env['res.users'].with_context({'no_reset_password': True}).create({
+        cls.user_portal = cls.env['res.users'].with_context({'no_reset_password': True}).create({
             'name': 'Test Website Portal User',
             'login': 'portal_user',
             'password': 'portal_user',
             'email': 'portal_user@mail.com',
-            'group_ids': [(6, 0, [self.env.ref('base.group_portal').id])]
+            'group_ids': [(6, 0, [cls.env.ref('base.group_portal').id])]
         })
 
     def test_01_redirect_308_model_converter(self):
@@ -312,6 +316,9 @@ class TestRedirect(HttpCase):
 
         # 1. Accessing nonexisting record: raise 404
         url_rec1 = '/test_website/200/another-random-slug-%d' % rec_unpublished.id
+        # The prefix may be 'fr' or 'fr_FR' depending on whether another version
+        # of French has already been installed.
+        fr_prefix = '/' + lang_fr.url_code
         r = self.url_open(url_rec1)
         self.assertEqual(r.status_code, 404)
 
@@ -330,13 +337,13 @@ class TestRedirect(HttpCase):
 
         # 3. Accessing translated nonexisting record (without exact slug matching) with redirect to an unslugified url:
         # expecting 301 to slugified record. E.g. /shop/1 => /shop/2 ==> /shop/old-prod-1 -> /shop/new-prod-2
-        r = self.url_open('/fr' + url_rec1, allow_redirects=False)
+        r = self.url_open(fr_prefix + url_rec1, allow_redirects=False)
         self.assertEqual(r.status_code, 301)
-        self.assertURLEqual(r.headers.get('Location'), '/fr/test_website/200/nom-publi%%C3%%A9-%d' % rec_published.id)
+        self.assertURLEqual(r.headers.get('Location'), fr_prefix + '/test_website/200/nom-publi%%C3%%A9-%d' % rec_published.id)
 
-        r = self.url_open('/fr' + url_rec1, allow_redirects=True)
+        r = self.url_open(fr_prefix + url_rec1, allow_redirects=True)
         self.assertEqual(r.status_code, 200)
-        self.assertURLEqual(r.url, '/fr/test_website/200/nom-publi%%C3%%A9-%d' % rec_published.id)
+        self.assertURLEqual(r.url, fr_prefix + '/test_website/200/nom-publi%%C3%%A9-%d' % rec_published.id)
 
     @mute_logger('odoo.http')
     def test_09_redirect_absolute_url(self):
@@ -443,3 +450,74 @@ class TestRedirect(HttpCase):
         resp = self.url_open("/foo?oups=1&bar=2", allow_redirects=False)
         self.assertEqual(resp.status_code, 301)
         self.assertURLEqual(resp.headers.get('Location'), "/new-page-11?oups=1&bar=2")
+
+
+@tagged('-at_install', 'post_install')
+class TestRedirectPortal(HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.user_admin = cls.env.ref('base.user_admin')
+        cls.customer = cls.env['res.partner'].create({
+            'country_id': cls.env.ref('base.fr').id,
+            'email': 'mdelvaux34@example.com',
+            'lang': 'en_US',
+            'name': 'Mathias Delvaux',
+        })
+        cls.record_portal = cls.env['test.website.mail.portal'].create({
+            'name': 'Test Portal Record',
+            'partner_id': cls.customer.id,
+            'user_id': cls.user_admin.id,
+        })
+        for group_name, group_func, group_data in cls.record_portal.sudo()._notify_get_recipients_groups(
+            cls.env['mail.message'], False
+        ):
+            if group_name == 'portal_customer' and group_func(cls.customer):
+                cls.record_access_url = group_data['button_access']['url']
+                break
+        else:
+            raise AssertionError('Record access URL not found')
+        cls.website = cls.env.ref('base.default_website')
+        # Other active variants of the tested languages would change the nearest language
+        cls.website.language_ids = cls.env.ref('base.lang_en')
+
+    @mute_logger('odoo.addons.base.models.ir_model')
+    def test_customer_access_not_logged_language_redirection(self):
+        """Check that the customer is redirected to a page in their language."""
+        self._setup_website_customer_lang('en_US')
+        res = self.url_open(self.record_access_url)
+        self.assertEqual(urlsplit(res.url).path, f'/my/website_test_portal/{self.record_portal.id}')
+
+        for lang_code in ('fr_FR', 'es_ES'):
+            with self.subTest(lang_code=lang_code):
+                lang = self._setup_website_customer_lang(lang_code)
+                # Language not enabled in the current website: no redirection to customer language to avoid 404
+                self.website.language_ids -= lang
+                self.opener.cookies.clear()
+                res = self.url_open(self.record_access_url)
+                self.assertEqual(urlsplit(res.url).path, f'/my/website_test_portal/{self.record_portal.id}')
+                # Language enabled in the current website: redirection to customer language
+                self.website.language_ids += lang
+                self.opener.cookies.clear()
+                res = self.url_open(self.record_access_url)
+                # Using url_code: it's short/full depending on active lang (e.g. "fr_FR" if fr_BE was active before)
+                self.assertEqual(urlsplit(res.url).path,
+                                 f'/{lang.url_code}/my/website_test_portal/{self.record_portal.id}')
+
+    @mute_logger('odoo.addons.base.models.ir_model')
+    def test_customer_access_not_logged_nearest_language_redirection(self):
+        """Check redirection to nearest site language if customer's language isn't enabled (fr_BE -> fr_FR)."""
+        lang_fr = self._setup_website_customer_lang('fr_FR')
+        lang_fr_be = self._setup_website_customer_lang('fr_BE')
+        self.website.language_ids -= lang_fr_be
+        res = self.url_open(self.record_access_url)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(urlsplit(res.url).path, f'/{lang_fr.url_code}/my/website_test_portal/{self.record_portal.id}')
+
+    def _setup_website_customer_lang(self, lang_code):
+        """ Activate language for the website and set it to the customer. """
+        lang = self.env['res.lang']._activate_lang(lang_code)
+        self.website.language_ids += lang
+        self.customer.lang = lang_code
+        return lang

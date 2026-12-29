@@ -62,13 +62,14 @@ class TestBLAccessRights(common.TestMassMailCommon):
 class TestBLConsistency(common.TestMassMailCommon):
     _base_list = ['Arya.Stark@example.com', 'ned.stark@example.com']
 
-    def setUp(self):
-        super(TestBLConsistency, self).setUp()
-        self.bl_rec = self.env['mail.blacklist'].create([
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.bl_rec = cls.env['mail.blacklist'].create([
             {'email': 'Not A Stark <john.snow@example.com>'},
         ])
 
-        self.bl_previous = self.env['mail.blacklist'].search([])
+        cls.bl_previous = cls.env['mail.blacklist'].search([])
 
     @users('user_marketing')
     def test_bl_check_case_add(self):

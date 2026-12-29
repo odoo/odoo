@@ -5,12 +5,18 @@ from textwrap import dedent
 from unittest import SkipTest
 from unittest.mock import patch
 
+from freezegun import freeze_time
+
 try:
     from markdown2 import markdown
 except ImportError:
     markdown = None
 
 import odoo
+from odoo.tests import JsonRpcException
+from odoo.tools import mute_logger
+
+from odoo.addons.bus.tests.common import BusResult
 from odoo.addons.mail.controllers.attachment import AttachmentController
 from odoo.addons.mail.tests.common_controllers import MailControllerAttachmentCommon
 from odoo.http.stream import STATIC_CACHE_LONG
@@ -18,6 +24,90 @@ from odoo.http.stream import STATIC_CACHE_LONG
 
 @odoo.tests.tagged("-at_install", "post_install", "mail_controller")
 class TestAttachmentController(MailControllerAttachmentCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        admin_record, readonly_record = cls.env["mail.test.access"].create(
+            [
+                {"access": "admin", "name": "Admin"},
+                {"access": "internal_ro", "name": "Read only"},
+            ],
+        )
+        cls.admin_attachment, cls.deleted_attachment, cls.readonly_attachment = cls.env[
+            "ir.attachment"
+        ].create(
+            [
+                {"name": "Admin", "res_id": admin_record.id, "res_model": admin_record._name},
+                {"name": "Deleted"},
+                {
+                    "name": "Read only",
+                    "res_id": readonly_record.id,
+                    "res_model": readonly_record._name,
+                },
+            ],
+        )
+        cls.deleted_attachment.unlink()
+        channel = cls.env["discuss.channel"]._create_channel(name="Channel", group_id=None)
+        channel._add_members(guests=cls.guest)
+        cls.channel_attachment = cls.env["ir.attachment"].create(
+            {"name": "Channel", "res_id": channel.id, "res_model": channel._name},
+        )
+        channel.message_post(
+            attachment_ids=cls.channel_attachment.ids,
+            message_type="comment",
+            subtype_xmlid="mail.mt_comment",
+        )
+
+    def test_attachment_delete_message_access(self):
+        """Test that deleting an attachment of a message the user can read raises AccessError,
+        while it raises NotFound for internal notes hidden to portal users, even when they
+        can read the record"""
+        thread = self.env["mail.test.access"].create({"access": "logged_ro", "name": "Test"})
+        for subtype_xmlid, exp_error in (
+            ("mail.mt_comment", "odoo.exceptions.AccessError"),
+            ("mail.mt_note", "werkzeug.exceptions.NotFound"),
+        ):
+            with self.subTest(subtype_xmlid=subtype_xmlid):
+                attachment = self.env["ir.attachment"].create({"name": "sample attachment"})
+                thread.message_post(
+                    attachment_ids=attachment.ids,
+                    body="Hello",
+                    message_type="comment",
+                    partner_ids=self.user_portal.partner_id.ids,
+                    subtype_xmlid=subtype_xmlid,
+                )
+                self._authenticate_pseudo_user(self.user_portal)
+                with self.assertRaises(JsonRpcException) as e:
+                    self._delete_attachment(attachment, token=False)
+                self.assertEqual(str(e.exception), exp_error)
+
+    def test_attachment_delete_channel_message_access(self):
+        """Test that deleting an attachment of a channel message raises AccessError for
+        members, while it raises NotFound for non-members"""
+        chat = self.env["discuss.channel"].create({"name": "Group", "channel_type": "group"})
+        chat._add_members(guests=self.guest, users=self.user_admin)
+        non_member = self.env["mail.guest"].create({"name": "Non member"})
+        for guest, exp_error in (
+            (self.guest, "odoo.exceptions.AccessError"),
+            (non_member, "werkzeug.exceptions.NotFound"),
+        ):
+            with self.subTest(guest=guest.name):
+                attachment = self.env["ir.attachment"].create({
+                    "name": "sample attachment",
+                    "res_id": 0,
+                    "res_model": "mail.compose.message",
+                })
+                chat.message_post(
+                    attachment_ids=attachment.ids,
+                    body="Hello",
+                    message_type="comment",
+                    subtype_xmlid="mail.mt_comment",
+                )
+                self._authenticate_pseudo_user(guest)
+                with self.assertRaises(JsonRpcException) as e:
+                    self._delete_attachment(attachment, token=False)
+                self.assertEqual(str(e.exception), exp_error)
+
     def test_independent_attachment_delete(self):
         """Test access to delete an attachment whether or not limited `ownership_token` is sent"""
         self._execute_subtests_delete(self.all_users, token=True, allowed=True)
@@ -26,6 +116,7 @@ class TestAttachmentController(MailControllerAttachmentCommon):
             (self.guest, self.user_employee, self.user_portal, self.user_public),
             token=False,
             allowed=False,
+            exp_error="werkzeug.exceptions.NotFound",
         )
 
     def test_attachment_delete_linked_to_thread(self):
@@ -44,6 +135,7 @@ class TestAttachmentController(MailControllerAttachmentCommon):
             token=False,
             allowed=False,
             thread=thread,
+            exp_error="werkzeug.exceptions.NotFound",
         )
 
     def test_attachment_delete_kept_on_message(self):
@@ -79,6 +171,68 @@ class TestAttachmentController(MailControllerAttachmentCommon):
                 self.assertNotIn(attachment, thread._get_mail_thread_data_attachments())
                 self.assertNotIn("o-mail-Message-edited", message.body)
 
+    def test_attachment_delete_not_found_or_access_error(self):
+        """Test a 404 notifies the user or guest to remove an attachment they cannot read,
+        while one they can read without being allowed to delete it raises AccessError and
+        stays on screen."""
+        not_found, access_error = "werkzeug.exceptions.NotFound", "odoo.exceptions.AccessError"
+        for pseudo_user, attachment, exp_error, channels in (
+            (self.user_employee, self.admin_attachment, not_found, [self.user_employee]),
+            (self.user_employee, self.deleted_attachment, not_found, [self.user_employee]),
+            (self.user_employee, self.readonly_attachment, access_error, []),
+            (self.guest, self.deleted_attachment, not_found, [self.guest]),
+            (self.guest, self.channel_attachment, access_error, []),
+        ):
+            self._authenticate_pseudo_user(pseudo_user)
+            notifications = [
+                BusResult(channel, "ir.attachment/delete", {"id": attachment.id})
+                for channel in channels
+            ]
+            with (
+                self.subTest(user=pseudo_user.name, attachment_id=attachment.id),
+                self.assertBus(notifications),
+                mute_logger("odoo.http"),
+            ):
+                res = self.url_open(
+                    "/mail/attachment/delete",
+                    json={"params": {"access_token_by_attachment_id": {attachment.id: None}}},
+                )
+                self.assertEqual(res.json()["error"]["data"]["name"], exp_error)
+
+    def test_attachment_delete_not_found_several(self):
+        """Test a 404 on several attachments notifies the user or guest to remove only those
+        they cannot read, not those they can read or own."""
+        pending_attachment = self.env["ir.attachment"].create({"name": "Pending"})
+        for pseudo_user, token_by_attachment_id in (
+            (
+                self.user_employee,
+                {self.deleted_attachment.id: None, self.readonly_attachment.id: None},
+            ),
+            (self.guest, {self.deleted_attachment.id: None, self.channel_attachment.id: None}),
+            (
+                self.guest,
+                {
+                    self.deleted_attachment.id: None,
+                    pending_attachment.id: pending_attachment._get_ownership_token(),
+                },
+            ),
+        ):
+            self._authenticate_pseudo_user(pseudo_user)
+            notification = BusResult(
+                pseudo_user,
+                "ir.attachment/delete",
+                {"id": self.deleted_attachment.id},
+            )
+            with (
+                self.subTest(user=pseudo_user.name, attachment_ids=list(token_by_attachment_id)),
+                self.assertBus(notification),
+            ):
+                res = self.url_open(
+                    "/mail/attachment/delete",
+                    json={"params": {"access_token_by_attachment_id": token_by_attachment_id}},
+                )
+                self.assertEqual(res.json()["error"]["code"], 404)
+
     def test_upload_multi_company(self):
         record = self.user_employee.partner_id
         record.company_id = self.user_employee.company_id
@@ -110,6 +264,68 @@ class TestAttachmentController(MailControllerAttachmentCommon):
                     self._upload_attachment(record, kwargs)
                 )
                 self.assertEqual(attachment.company_id, expected_company)
+
+    def test_attachment_delete_marks_message_edited_once(self):
+        """Test removing the attachments of an edited message keeps one edited span in its body,
+        holding the date of the last change."""
+        thread = self.env["mail.test.simple"].create({"name": "Test"})
+        self._authenticate_pseudo_user(self.user_employee)
+        IrAttachment = self.env["ir.attachment"].with_user(self.user_employee)
+        edited_span = '<span class="o-mail-Message-edited" data-o-datetime="%(datetime)s"></span>'
+        for body, expected_body in (
+            ("Edited", "<p>Edited %(edited_span)s</p>"),
+            ("", "%(edited_span)s"),
+        ):
+            attachments = IrAttachment.create([
+                {"name": name, "res_id": 0, "res_model": "mail.compose.message"} for name in "AB"
+            ])
+            message = thread.with_user(self.user_employee).message_post(
+                attachment_ids=attachments.ids,
+                body="Posted",
+                message_type="comment",
+            )
+            with self.subTest(body=body):
+                with freeze_time("2025-04-08 10:00:00"):
+                    self.make_jsonrpc_request(
+                        "/mail/message/update_content",
+                        {
+                            "message_id": message.id,
+                            "update_data": {
+                                "attachment_ids": attachments.ids,
+                                "attachment_tokens": [
+                                    a._get_ownership_token() for a in attachments
+                                ],
+                                "body": body,
+                            },
+                        },
+                    )
+                for datetime, attachment in zip(
+                    ("2025-04-08 11:00:00", "2025-04-08 12:00:00"),
+                    attachments,
+                ):
+                    with freeze_time(datetime):
+                        self._delete_attachment(attachment, token=True)
+                    self.assertEqual(
+                        message.body,
+                        expected_body % {"edited_span": edited_span % {"datetime": datetime}},
+                    )
+
+    def test_delete_non_comment_message_attachment(self):
+        msg = self.env["mail.message"].with_user(self.user_employee).create({
+            "message_type": "notification",
+            "body": 'taratata <img src="data:image/png;base64,iV/+OkI=" width="2"> <img src="data:image/png;base64,iV/+OkI=" width="2">',
+            "model": "res.partner",
+            "res_id": self.partner_admin.id,
+        })
+
+        self.assertEqual(len(msg.attachment_ids), 1)
+        attachment = msg.attachment_ids[0]
+        self.make_jsonrpc_request("/mail/attachment/delete", params={
+            "access_token_by_attachment_id": {
+                attachment.id: attachment._get_ownership_token()
+            }
+        })
+        self.assertFalse(msg.attachment_ids)
 
     def test_attachment_render_text_headers(self):
         """Test cache control, content-type, and security headers for text rendering."""

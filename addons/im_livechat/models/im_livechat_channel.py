@@ -38,10 +38,16 @@ class Im_LivechatChannel(models.Model):
     button_text = fields.Char('Text of the Button', default=_default_button_text, translate=True)
     default_message = fields.Char('Welcome Message', default=_default_default_message,
         help="This is an automated 'welcome' message that your visitor will see when they initiate a new conversation.", translate=True)
-    header_background_color = fields.Char(default="#875A7B", help="Default background color of the channel header once open")
-    title_color = fields.Char(default="#FFFFFF", help="Default title color of the channel once open")
-    button_background_color = fields.Char(default="#875A7B", help="Default background color of the Livechat button")
-    button_text_color = fields.Char(default="#FFFFFF", help="Default text color of the Livechat button")
+    primary_color = fields.Char(
+        help="Main color of the live chat, used for elements such as the button and the window header.",
+    )
+    secondary_color = fields.Char(
+        help="Accent color of the live chat, used for elements such as the operator's messages.",
+    )
+    default_primary_color = fields.Char(compute="_compute_default_colors")
+    default_secondary_color = fields.Char(compute="_compute_default_colors")
+    # Other modules add their source, e.g. "website" in website_livechat.
+    default_colors_source = fields.Selection([("default", "Default")], compute="_compute_default_colors")
     max_sessions_mode = fields.Selection(
         [("unlimited", "Unlimited"), ("limited", "Limited")],
         default="unlimited",
@@ -93,9 +99,68 @@ class Im_LivechatChannel(models.Model):
             user_context["im_livechat_channel_id"] = self.id
         return super().web_read(specification)
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        channels = super().create(vals_list)
+        channels._bus_update_name()
+        for channel in channels:
+            channel._bus_update_membership(channel.user_ids)
+        return channels
+
+    def write(self, vals):
+        old_users_by_channel = {channel: channel.user_ids for channel in self}
+        res = super().write(vals)
+        for channel, old_users in old_users_by_channel.items():
+            new_users = channel.user_ids
+            channel._bus_update_membership((old_users - new_users) | (new_users - old_users))
+        if "name" in vals:
+            self._bus_update_name()
+        return res
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_notify_operators(self):
+        group_livechat_user = self.env.ref("im_livechat.im_livechat_group_user")
+        Store(bus_channel=group_livechat_user).delete(self)
+
+    def _bus_update_name(self):
+        group_livechat_user = self.env.ref("im_livechat.im_livechat_group_user")
+        Store(bus_channel=group_livechat_user).add(self, ["name"])
+
+    def _bus_update_membership(self, users):
+        for user in users:
+            Store(bus_channel=user).add(
+                self.with_user(user),
+                # sudo: im_livechat.channel - users can know the channels they joined or left
+                lambda res: (
+                    res.attr("are_you_inside", sudo=True, version=False),
+                    res.attr("name", sudo=True),
+                ),
+            )
+
+    @api.depends_context("uid")
+    @api.depends("user_ids")
     def _are_you_inside(self):
         for channel in self:
             channel.are_you_inside = self.env.user in channel.user_ids
+
+    def _compute_default_colors(self):
+        for channel in self:
+            default_colors = channel._get_default_colors()
+            channel.default_primary_color = default_colors["primary_color"]
+            channel.default_secondary_color = default_colors["secondary_color"]
+            channel.default_colors_source = default_colors["source"]
+
+    def _get_default_colors(self):
+        """Colors used when the channel has none, and where they come from."""
+        return {"primary_color": "#71639e", "secondary_color": "#4ea7f2", "source": "default"}
+
+    def _get_livechat_colors(self):
+        """Colors the live chat shows: the chosen ones if set, the default ones otherwise."""
+        default_colors = self._get_default_colors()
+        return {
+            "primary_color": self.primary_color or default_colors["primary_color"],
+            "secondary_color": self.secondary_color or default_colors["secondary_color"],
+        }
 
     @api.depends("channel_ids.livechat_end_dt")
     def _compute_ongoing_sessions_count(self):
@@ -292,13 +357,11 @@ class Im_LivechatChannel(models.Model):
             raise AccessError(_("Only Live Chat operators can join Live Chat channels"))
         # sudo: im_livechat.channel - operators can join channels
         self.sudo().user_ids = [Command.link(self.env.user.id)]
-        Store(bus_channel=self.env.user).add(self, ["are_you_inside", "name"])
 
     def action_quit(self):
         self.ensure_one()
         # sudo: im_livechat.channel - users can leave channels
         self.sudo().user_ids = [Command.unlink(self.env.user.id)]
-        Store(bus_channel=self.env.user).add(self.sudo(), ["are_you_inside", "name"])
 
     def action_view_rating(self):
         """ Action to display the rating relative to the channel, so all rating of the
@@ -342,8 +405,8 @@ class Im_LivechatChannel(models.Model):
             chatbot_script=chatbot_script,
             operator_partner=operator_partner,
             operator_model=operator_model,
-            **kwargs
-        ))]
+            **kwargs,
+        ))] if operator_partner else []
         guest = self.env["mail.guest"]._get_guest_from_context()
         if guest and self.env.user._is_public():
             members_to_add.append(
@@ -604,10 +667,7 @@ class Im_LivechatChannel(models.Model):
         self.ensure_one()
 
         return {
-            'header_background_color': self.header_background_color,
-            'button_background_color': self.button_background_color,
-            'title_color': self.title_color,
-            'button_text_color': self.button_text_color,
+            **self._get_livechat_colors(),
             'button_text': self.button_text,
             'default_message': self.default_message,
             "channel_name": self.name,
@@ -676,6 +736,15 @@ class Im_LivechatChannelRule(models.Model):
         help="The rule will only be applied for these countries. Example: if you select 'Belgium' and 'United States' and that you set the action to 'Hide', the chat button will be hidden on the specified URL from the visitors located in these 2 countries. This feature requires GeoIP installed on your server.")
     sequence = fields.Integer('Matching order', default=10,
         help="Given the order to find a matching rule. If 2 rules are matching for the given url/country, the one with the lowest sequence will be chosen.")
+
+    @api.constrains("regex_url")
+    def _check_regex_url(self):
+        for rule in self:
+            if rule.regex_url:
+                try:
+                    re.compile(rule.regex_url)
+                except re.error:
+                    raise ValidationError(_("The URL Regex '%(regex)s' is not valid.", regex=rule.regex_url))
 
     def match_rule(self, channel_id, url, country_id=False):
         """ determine if a rule of the given channel matches with the given url

@@ -2,7 +2,7 @@
 <templates id="template" xml:space="preserve">
 
     <t t-name="point_of_sale.PartnerLine">
-        <t t-if="this.ui.isSmall">
+        <t t-if="this.ui.isSmall()">
             <div class="partner-info d-flex flex-column p-1 border-bottom" role="button" t-att-class="{'selected': this.props.isSelected}" t-att-data-id="this.props.partner.id"
                 t-on-click="() => this.props.onClickPartner(this.props.partner)">
                 <div class="d-flex justify-content-between align-items-center p-1">
@@ -10,10 +10,10 @@
                         <b t-out="this.props.partner.name or ''" />
                         <div class="company-field text-bg-muted" t-out="this.props.partner.parent_name or ''" />
                     </div>
-                    <div t-if="this.pos.cashier._role !== 'minimal'" class="d-flex justify-content-between align-items-center">
+                    <div t-if="this.pos.accessRight.canEditDetails" class="d-flex justify-content-between align-items-center">
                         <div class="partner-line-balance-mobile" t-if="this.props.isBalanceDisplayed" />
-                        <Dropdown>
-                            <button class="btn btn-ligth oi" data-icon="menu"/>
+                        <Dropdown t-if="this.dropdown.isOpen" state="this.dropdown">
+                            <button aria-label="More options" class="btn btn-ligth oi" data-icon="menu"/>
                             <t t-set-slot="content">
                                 <DropdownItem onSelected="() => this.props.onClickEdit(this.props.partner)">
                                     Edit Details
@@ -23,6 +23,7 @@
                                 </DropdownItem>
                             </t>
                         </Dropdown>
+                        <button aria-label="More options" t-else="" class="btn btn-ligth oi dropdown o-dropdown dropdown-toggle" data-icon="menu" t-on-click.stop="() => this.dropdown.open()"/>
                     </div>
                 </div>
                 <div class="partner-line-adress p-1" t-if="this.props.partner.address" t-out="this.props.partner.address" />
@@ -67,22 +68,23 @@
                         <span>UNSELECT</span>
                     </button>
                 </td>
-                <td class="edit-partner-button-cell align-middle">
-                    <t t-if="this.pos.cashier._role !== 'minimal'">
-                        <Dropdown>
-                            <button class="btn btn-light btn-lg lh-lg border float-end">
-                                <i class="oi oi-fw" data-icon="menu"/>
-                            </button>
-                            <t t-set-slot="content">
-                                <DropdownItem onSelected="() => this.props.onClickEdit(this.props.partner)">
-                                    Edit Details
-                                </DropdownItem>
-                                <DropdownItem onSelected="() => this.props.onClickOrders(this.props.partner)">
-                                    All Orders
-                                </DropdownItem>
-                            </t>
-                        </Dropdown>
-                    </t>
+                <td t-if="this.pos.accessRight.canEditDetails" class="edit-partner-button-cell align-middle">
+                    <Dropdown t-if="this.dropdown.isOpen" state="this.dropdown">
+                        <button aria-label="More options" class="btn btn-light btn-lg lh-lg border float-end">
+                            <i class="oi oi-fw" data-icon="menu"/>
+                        </button>
+                        <t t-set-slot="content">
+                            <DropdownItem onSelected="() => this.props.onClickEdit(this.props.partner)">
+                                Edit Details
+                            </DropdownItem>
+                            <DropdownItem onSelected="() => this.props.onClickOrders(this.props.partner)">
+                                All Orders
+                            </DropdownItem>
+                        </t>
+                    </Dropdown>
+                    <button aria-label="More options" t-else="" class="btn btn-light btn-lg lh-lg border float-end dropdown o-dropdown dropdown-toggle" t-on-click.stop="() => this.dropdown.open()">
+                        <i class="oi oi-fw" data-icon="menu"/>
+                    </button>
                 </td>
             </tr>
         </t>

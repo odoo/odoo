@@ -49,7 +49,7 @@ export class Form extends Interaction {
         },
         "input[type=file]": { "t-on-change": this.changeFile },
         "input.o_add_files_button": { "t-on-click": this.clickAddFilesButton },
-        ".s_website_form_field[data-type=binary]": { "t-on-click": this.clickFileDelete }, // delegate on ".o_file_delete"
+        ".o_file_delete": { "t-on-click": this.clickFileDelete },
         ".s_website_form_field": {
             "t-on-input": this.debounced(this.onFieldInput, 300),
             "t-att-class": (el) => ({ "d-none": !this.isFieldVisible(el) }),
@@ -278,7 +278,7 @@ export class Form extends Interaction {
                     maxDate: isDateTime ? limits.maxDate?.endOf("day") : limits.maxDate,
                 },
             });
-            this.disableDateTimePickers.push(picker.destroy);
+            this.disableDateTimePickers.push(picker.destroy.bind(picker));
             // Disable virtual keyboard to fix popover display issues on small
             // screens
             inputEl.setAttribute("inputmode", "none");
@@ -393,7 +393,11 @@ export class Form extends Interaction {
                 return;
             }
             const inputElement = this.el.querySelector(`[name="${CSS.escape(key)}"]`);
-            if (inputElement && inputElement.type !== "file") {
+            if (
+                inputElement &&
+                inputElement.type !== "file" &&
+                !this.hasOnlyPhonePrefix(inputElement, value)
+            ) {
                 formFields.push({ name: key, value: value });
             }
         });
@@ -660,6 +664,12 @@ export class Form extends Interaction {
                     }
                 } else if (inputEl.type === "file" && !this.isFileInputValid(inputEl)) {
                     return true;
+                } else if (
+                    inputEl.required &&
+                    !inputEl.disabled &&
+                    this.hasOnlyPhonePrefix(inputEl)
+                ) {
+                    return true;
                 } else if (this.requirementFunction(fieldEl) === false) {
                     this.updateStatusInline(
                         fieldEl.dataset.errorMessage || this.defaultMessage(fieldEl),
@@ -708,11 +718,17 @@ export class Form extends Interaction {
             }
             if (invalidInputs.length || errorFields[fieldName]) {
                 fieldEl.classList.add("o_has_error");
+                const isCheckboxGroup =
+                    inputEls.filter((el) => el.required && el.type === "checkbox").length > 1;
                 for (const controlEl of controlEls) {
                     controlEl.classList.add("is-invalid");
                     controlEl.setAttribute("aria-invalid", "true");
                     if (!controlEl.hasAttribute("aria-errormessage")) {
-                        this.updateStatusInline(controlEl.validationMessage, controlEl, true);
+                        const message =
+                            isCheckboxGroup && controlEl.type === "checkbox"
+                                ? _t("Please select at least one option.")
+                                : controlEl.validationMessage;
+                        this.updateStatusInline(message, controlEl, true);
                     }
                 }
                 if (typeof errorFields[fieldName] === "string") {
@@ -806,6 +822,23 @@ export class Form extends Interaction {
                 "beforeend"
             );
         }
+    }
+
+    /**
+     * Checks if the input is a phone holding only the country code that was
+     * prefilled from the visitor's location, i.e. nothing was entered.
+     *
+     * @param {HTMLElement} inputEl
+     * @param {string} [value] the value to check instead of the input's one,
+     *     e.g. the one of another input with the same name
+     * @returns {boolean}
+     */
+    hasOnlyPhonePrefix(inputEl, value = inputEl.value) {
+        return (
+            inputEl.type === "tel" &&
+            !!session.geoip_phone_code &&
+            value.trim() === `+${session.geoip_phone_code}`
+        );
     }
 
     /**
@@ -1116,6 +1149,12 @@ export class Form extends Interaction {
     }
 
     isInputVisible(inputEl) {
+        // The "Other" input shares its name with its select/radio field, so it
+        // must stay disabled while hidden, otherwise its value is submitted
+        // along with the selected option.
+        if (inputEl.matches(".o_other_input.d-none")) {
+            return false;
+        }
         return this.isFieldVisible(inputEl.closest(".s_website_form_field"));
     }
 
@@ -1224,10 +1263,7 @@ export class Form extends Interaction {
      * @param {Event} ev
      */
     clickFileDelete(ev) {
-        if (!ev.target.closest(".o_file_delete")) {
-            return;
-        }
-        const fileBlockEl = ev.target.closest(".o_file_block");
+        const fileBlockEl = ev.currentTarget.closest(".o_file_block");
         const fieldEl = fileBlockEl.closest(".s_website_form_field");
         const fileInputEl = fieldEl.querySelector("input[type=file]");
         const fileDetails = fileBlockEl.fileDetails;

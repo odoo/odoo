@@ -48,7 +48,7 @@ class LoyaltyProgram(models.Model):
         string="Pricelist",
         help="This program is specific to this pricelist set.",
         comodel_name="product.pricelist",
-        domain="[('currency_id', '=', currency_id)]",
+        ui_domain="[('currency_id', '=', currency_id)]",
     )
 
     total_order_count = fields.Integer(
@@ -100,7 +100,7 @@ class LoyaltyProgram(models.Model):
         selection=[
             ("coupons", "Coupons"),
             ("gift_card", "Gift Card"),
-            ("loyalty", "Loyalty Cards"),
+            ("loyalty", "Reward Cards"),
             ("promotion", "Promotions"),
             ("ewallet", "eWallet"),
             ("promo_code", "Discount Code"),
@@ -164,6 +164,7 @@ class LoyaltyProgram(models.Model):
         readonly=False,
         default="Points",
     )
+    expire_after = fields.Integer()
     is_nominative = fields.Boolean(compute="_compute_is_nominative")
     is_payment_program = fields.Boolean(compute="_compute_is_payment_program")
 
@@ -185,6 +186,9 @@ class LoyaltyProgram(models.Model):
     _check_max_usage = models.Constraint(
         "CHECK (limit_usage = False OR max_usage > 0)",
         "Max usage must be strictly positive if a limit is used.",
+    )
+    _check_expire_after = models.Constraint(
+        "CHECK (expire_after >= 0)", "The points validity cannot be negative."
     )
 
     @api.constrains("currency_id", "pricelist_ids")
@@ -293,7 +297,7 @@ class LoyaltyProgram(models.Model):
             "coupons": _lt("Coupons"),
             "promotion": _lt("Promos"),
             "gift_card": _lt("Gift Cards"),
-            "loyalty": _lt("Loyalty Cards"),
+            "loyalty": _lt("Reward Cards"),
             "ewallet": _lt("eWallets"),
             "promo_code": _lt("Discounts"),
             "buy_x_get_y": _lt("Promos"),
@@ -393,10 +397,10 @@ class LoyaltyProgram(models.Model):
                 ],
             },
             "loyalty": {
-                "applies_on": "both",
+                "applies_on": "future",
                 "trigger": "auto",
                 "portal_visible": True,
-                "portal_point_name": self.env._("Loyalty point(s)"),
+                "portal_point_name": self.env._("Reward point(s)"),
                 "rule_ids": [Command.clear(), Command.create({"reward_point_mode": "money"})],
                 "reward_ids": [
                     Command.clear(),
@@ -516,7 +520,9 @@ class LoyaltyProgram(models.Model):
             grouped_programs[program.program_type] |= program
         for program_type, programs in grouped_programs.items():
             if program_type in program_type_defaults:
-                programs.write(program_type_defaults[program_type])
+                # this enables to clear reward_ids
+                programs = programs.with_context(loyalty_skip_reward_check=True)
+                programs.update(program_type_defaults[program_type])
 
     @api.depends("currency_id", "program_type")
     def _compute_portal_point_name(self):
@@ -592,68 +598,9 @@ class LoyaltyProgram(models.Model):
 
         return res
 
-    @api.model
-    def get_program_templates(self):
-        """Return the templates to be used for promotional programs."""
-        ctx_menu_type = self.env.context.get("menu_type")
-        if ctx_menu_type == "gift_ewallet":
-            return {
-                "gift_card": {
-                    "title": self.env._("Gift Card"),
-                    "description": self.env._(
-                        "Sell gift cards that people can use to buy products."
-                    ),
-                    "icon": "gift_card",
-                },
-                "ewallet": {
-                    "title": self.env._("eWallet"),
-                    "description": self.env._(
-                        "Add money to your eWallet to pay for future orders."
-                    ),
-                    "icon": "ewallet",
-                },
-            }
-        return {
-            "promotion": {
-                "title": self.env._("Promotional Program"),
-                "description": self.env._("Automatic promo: 10% off on orders higher than $50"),
-                "icon": "promotional_program",
-            },
-            "promo_code": {
-                "title": self.env._("Promo Code"),
-                "description": self.env._("Get 10% off on some products, with a code"),
-                "icon": "promo_code",
-            },
-            "buy_x_get_y": {
-                "title": self.env._("Buy X Get Y"),
-                "description": self.env._("Buy 2 products and get a third one for free"),
-                "icon": "2_plus_1",
-            },
-            "next_order_coupons": {
-                "title": self.env._("Next Order Coupon"),
-                "description": self.env._("Send a coupon after an order, valid for next purchase"),
-                "icon": "coupons",
-            },
-            "loyalty": {
-                "title": self.env._("Loyalty Card"),
-                "description": self.env._("Win points with each purchase, and claim gifts"),
-                "icon": "loyalty_cards",
-            },
-            "coupons": {
-                "title": self.env._("Coupon"),
-                "description": self.env._("Generate and share unique coupons with your customers"),
-                "icon": "coupons",
-            },
-            "fidelity": {
-                "title": self.env._("Fidelity Card"),
-                "description": self.env._("Buy 10 products to get 10$ off on the 11th one"),
-                "icon": "fidelity_cards",
-            },
-        }
-
-    @api.model
     def create_from_template(self, template_id):
-        """Create the program from the template id defined in `get_program_templates`.
+        """Create the program from the given template id (see `_get_template_values`). Called on
+        an empty recordset by the loyalty help view (see `loyalty_program_view_help`).
 
         Returns an action leading to that new record.
         """
@@ -695,7 +642,7 @@ class LoyaltyProgram(models.Model):
                 **program_type_defaults["ewallet"],
             },
             "loyalty": {
-                "name": self.env._("Loyalty Cards"),
+                "name": self.env._("Reward Cards"),
                 "program_type": "loyalty",
                 **program_type_defaults["loyalty"],
             },
@@ -725,7 +672,7 @@ class LoyaltyProgram(models.Model):
                 **program_type_defaults["next_order_coupons"],
             },
             "fidelity": {
-                "name": self.env._("Fidelity Cards"),
+                "name": self.env._("Reward Cards"),
                 "program_type": "loyalty",
                 "applies_on": "both",
                 "trigger": "auto",

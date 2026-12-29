@@ -13,6 +13,7 @@ patch(PosOrderline.prototype, {
     },
     /**
      * Get the total price on the order line, taking qty, combos and taxes into account
+     * mirror of *models/pos_order_line.py* PosOrderLine._get_loyalty_price
      * @returns {number}
      */
     get linePriceTaxIncluded() {
@@ -24,6 +25,7 @@ patch(PosOrderline.prototype, {
     },
     /**
      * Get the total price on the order line, taking into account combos and qty, excluding taxes
+     * mirror of *models/pos_order_line.py* PosOrderLine._get_loyalty_price
      * @returns {number}
      */
     get linePriceTaxExcluded() {
@@ -121,7 +123,7 @@ patch(PosOrderline.prototype, {
         if (this.is_reward_line && ["gift_card", "ewallet"].includes(programType)) {
             return false;
         }
-        return super.isGlobalDiscountApplicable?.() ?? true;
+        return super.isGlobalDiscountApplicable();
     },
     /**
      * A trigger-product line sells a payment instrument (gift card / eWallet top-up), not

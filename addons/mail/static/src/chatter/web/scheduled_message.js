@@ -1,15 +1,18 @@
 import { AttachmentList } from "@mail/core/common/attachment_list";
+import { useSearchHighlight } from "@mail/core/common/message_search_plugin";
 import { RelativeTime } from "@mail/core/common/relative_time";
 import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
+import { useMentionPreview } from "@mail/core/web/mention_preview_hook";
 import { groupAttachments } from "@mail/utils/common/attachments";
 import { toggleFn } from "@mail/utils/common/signal";
 
-import { Component, signal, types, useProps } from "@odoo/owl";
+import { Component, signal, types, usePlugin, useProps } from "@odoo/owl";
 
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { useService } from "@web/core/utils/hooks";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 export const SCHEDULED_MESSAGE_TRUNCATE_THRESHOLD = 50; // arbitrary, ~ 1 line on large screen
 
@@ -32,7 +35,9 @@ export class ScheduledMessage extends Component {
         this.readMore = signal(false);
         this.toggleFn = toggleFn;
         this.avatarCard = usePopover(AvatarCard);
-        this.dialogService = useService("dialog");
+        this.previewMention = useMentionPreview();
+        this.dialog = usePlugin(DialogPlugin);
+        this.maybeHighlight = useSearchHighlight();
     }
 
     get isShort() {
@@ -67,6 +72,9 @@ export class ScheduledMessage extends Component {
     }
 
     onClick(ev) {
+        if (this.previewMention(ev)) {
+            return;
+        }
         this.props.scheduledMessage.store.handleClickOnLink(ev, this.props.scheduledMessage.thread);
     }
 
@@ -76,7 +84,7 @@ export class ScheduledMessage extends Component {
     }
 
     onClickAuthor(ev) {
-        if (!this.avatarCard.isOpen) {
+        if (!this.avatarCard.isOpen()) {
             this.avatarCard.open(ev.currentTarget, {
                 id: this.props.scheduledMessage.author_id.id,
                 model: "res.partner",
@@ -85,7 +93,7 @@ export class ScheduledMessage extends Component {
     }
 
     onClickCancel() {
-        this.dialogService.add(ConfirmationDialog, {
+        this.dialog.add(ConfirmationDialog, {
             body: _t("Are you sure you want to cancel the scheduled message?"),
             cancel: () => {},
             cancelLabel: _t("Close"),

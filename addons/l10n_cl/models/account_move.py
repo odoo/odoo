@@ -38,7 +38,7 @@ class AccountMove(models.Model):
             domain = [('country_id.code', '=', 'CL')]
             if self.move_type in ['in_invoice', 'out_invoice']:
                 domain += [('internal_type', 'in', ['invoice', 'debit_note', 'invoice_in'])]
-            elif self.move_type in ['in_refund', 'out_refund']:
+            elif self.is_refund():
                 domain += [('internal_type', '=', 'credit_note')]
             if self.company_id.partner_id.l10n_cl_sii_taxpayer_type == '1':
                 domain += [('code', '!=', '71')]  # Companies with VAT Affected doesn't have "Boleta de honorarios Electrónica"
@@ -74,8 +74,8 @@ class AccountMove(models.Model):
             country_id = rec.partner_id.country_id
             latam_document_type_code = rec.l10n_latam_document_type_id.code
             if (rec.journal_id.type == 'purchase' and tax_payer_type == '4' and country_id.code != 'CL' and
-                latam_document_type_code == '61' and
-               '46' in rec.l10n_cl_reference_ids.mapped('l10n_cl_reference_doc_type_selection')):
+                latam_document_type_code == '61' and 'l10n_cl_reference_ids' in rec._fields and
+               '46' in rec.l10n_cl_reference_ids.mapped('l10n_cl_reference_doc_type_id.code')):
                 continue
             if (not tax_payer_type or not vat) and (country_id.code == "CL" and latam_document_type_code
                                                   and latam_document_type_code not in ['35', '38', '39', '41']):
@@ -186,6 +186,39 @@ class AccountMove(models.Model):
         if self.journal_id.country_code == 'CL':
             return self.journal_id.type == 'purchase' and not self.l10n_latam_document_type_id._is_doc_type_vendor()
         return super()._is_manual_document_number()
+
+    def _l10n_cl_normalize_currency_name(self, currency_name):
+        currency_dict = {
+            'AED': 'DIRHAM',
+            'ARS': 'PESO',
+            'AUD': 'DOLAR AUST',
+            'BOB': 'BOLIVIANO',
+            'BRL': 'CRUZEIRO REAL',
+            'CAD': 'DOLAR CAN',
+            'CHF': 'FRANCO SZ',
+            'CLP': 'PESO CL',
+            'CNY': 'RENMINBI',
+            'COP': 'PESO COL',
+            'ECS': 'SUCRE',
+            'EUR': 'EURO',
+            'GBP': 'LIBRA EST',
+            'HKD': 'DOLAR HK',
+            'INR': 'RUPIA',
+            'JPY': 'YEN',
+            'MXN': 'PESO MEX',
+            'NOK': 'CORONA NOR',
+            'NZD': 'DOLAR NZ',
+            'PEN': 'NUEVO SOL',
+            'PYG': 'GUARANI',
+            'SEK': 'CORONA SC',
+            'SGD': 'DOLAR SIN',
+            'TWD': 'DOLAR TAI',
+            'USD': 'DOLAR USA',
+            'UYU': 'PESO URUG',
+            'VEF': 'BOLIVAR',
+            'ZAR': 'RAND',
+        }
+        return currency_dict.get(currency_name, 'OTRAS MONEDAS')
 
     def _l10n_cl_get_amounts(self):
         """

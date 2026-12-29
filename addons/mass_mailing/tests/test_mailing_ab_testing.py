@@ -12,24 +12,25 @@ from odoo import fields
 @tagged('post_install', '-at_install')
 class TestMailingABTestingCommon(MassMailCommon):
 
-    def setUp(self):
-        super().setUp()
-        self.mailing_list = self._create_mailing_list_of_x_contacts(150)
-        self.ab_testing_mailing_1 = self.env['mailing.mailing'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.mailing_list = cls._create_mailing_list_of_x_contacts(150)
+        cls.ab_testing_mailing_1 = cls.env['mailing.mailing'].create({
             'subject': 'A/B Testing V1',
-            'contact_list_ids': self.mailing_list.ids,
+            'contact_list_ids': cls.mailing_list.ids,
             'ab_testing_enabled': True,
             'ab_testing_pc': 10,
             'ab_testing_schedule_datetime': datetime.now(),
         })
-        self.ab_testing_mailing_2 = self.ab_testing_mailing_1.copy({
+        cls.ab_testing_mailing_2 = cls.ab_testing_mailing_1.copy({
             'subject': 'A/B Testing V2',
             'ab_testing_pc': 20,
         })
-        self.ab_testing_campaign = self.ab_testing_mailing_1.campaign_id
-        self.ab_testing_mailing_ids = self.ab_testing_mailing_1 + self.ab_testing_mailing_2
-        self.env.flush_all()
-        self.env.invalidate_all()
+        cls.ab_testing_campaign = cls.ab_testing_mailing_1.campaign_id
+        cls.ab_testing_mailing_ids = cls.ab_testing_mailing_1 + cls.ab_testing_mailing_2
+        cls.env.flush_all()
+        cls.env.invalidate_all()
 
 class TestMailingABTesting(TestMailingABTestingCommon):
 

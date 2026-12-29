@@ -27,12 +27,10 @@ class TestProcurement(TestMrpCommon):
         self.bom_3.bom_line_ids.filtered(lambda x: x.product_id == self.product_5).unlink()
         self.bom_1.bom_line_ids.filtered(lambda x: x.product_id == self.product_1).unlink()
         # Update route
-        self.warehouse_1.mto_pull_id.route_id.active = True
         self.warehouse_1.mto_pull_id.procure_method = "make_to_order"
         self.warehouse_1.manufacture_mto_pull_id.procure_method = "make_to_order"
-        route_manufacture = self.warehouse_1.manufacture_pull_id.route_id.id
-        route_mto = self.warehouse_1.mto_pull_id.route_id.id
-        self.product_4.write({'route_ids': [(6, 0, [route_manufacture, route_mto])]})
+        self.route_mto.active = True
+        self.product_4.route_ids = [Command.link(self.route_mto.id)]
         # Create production order
         # -------------------------
         # Product6 Unit 24
@@ -214,11 +212,11 @@ class TestProcurement(TestMrpCommon):
 
     def test_link_date_mo_moves(self):
         """ Check link of shedule date for manufaturing with date stock move."""
-
+        self.route_manufacture.product_selectable = True
         # create a product with manufacture route
         product_1 = self.env['product.product'].create({
             'name': 'AAA',
-            'route_ids': [Command.link(self.warehouse_1.manufacture_pull_id.route_id.id)],
+            'route_ids': [Command.set([self.route_manufacture.id])],
         })
 
         component_1 = self.env['product.product'].create({
@@ -302,9 +300,10 @@ class TestProcurement(TestMrpCommon):
 
     def test_finished_move_cancellation(self):
         """Check state of finished move on cancellation of raw moves. """
+        self.route_manufacture.product_selectable = True
         product_bottle = self.env['product.product'].create({
             'name': 'Plastic Bottle',
-            'route_ids': [Command.link(self.warehouse_1.manufacture_pull_id.route_id.id)],
+            'route_ids': [Command.set([self.route_manufacture.id])],
         })
 
         component_mold = self.env['product.product'].create({
@@ -344,11 +343,10 @@ class TestProcurement(TestMrpCommon):
         """Ensure that a procurement request using a product with an empty BoM
         will create an empty MO in draft state that can be completed afterwards.
         """
-        route_manufacture = self.warehouse_1.manufacture_pull_id.route_id.id
-        route_mto = self.warehouse_1.mto_pull_id.route_id.id
+        self.route_manufacture.product_selectable = True
         product = self.env['product.product'].create({
             'name': 'Clafoutis',
-            'route_ids': [(6, 0, [route_manufacture, route_mto])]
+            'route_ids': [Command.set([self.route_manufacture.id])],
         })
         self.env['mrp.bom'].create({
             'product_id': product.id,
@@ -530,15 +528,10 @@ class TestProcurement(TestMrpCommon):
         """Test to ensure that a Manufacturing Order is created in 'draft' state
         via MTSO route when BoM has no components or operations.
         """
-        route_manufacture = self.warehouse_1.manufacture_pull_id.route_id
-        # Set up MTSO route.
-        route_mto = self.warehouse_1.mto_pull_id.route_id
-        route_mto.rule_ids.procure_method = "mts_else_mto"
 
         # Create a product with a BoM that has no components or operations.
         product = self.env['product.product'].create({
             'name': 'Product',
-            'route_ids': [Command.link(route_manufacture.id), Command.link(route_mto.id)],
         })
         self.env['mrp.bom'].create({
             'product_id': product.id,
@@ -579,17 +572,14 @@ class TestProcurement(TestMrpCommon):
         7. Check daily demand fluctuations for products entering or leaving production."""
 
         self.picking_type_out.reservation_method = 'at_confirm'
-        route_manufacture = self.warehouse_1.manufacture_pull_id.route_id
 
         product_1 = self.env['product.product'].create({
             'name': 'Cake',
             'is_storable': True,
-            'route_ids': [(6, 0, [route_manufacture.id])]
         })
         product_2 = self.env['product.product'].create({
             'name': 'Cake Mix',
             'is_storable': True,
-            'route_ids': [(6, 0, [route_manufacture.id])]
         })
         product_3 = self.env['product.product'].create({
             'name': 'Flour',
@@ -620,7 +610,6 @@ class TestProcurement(TestMrpCommon):
         product_4 = self.env['product.product'].create({
             'name': 'Flavor Enchancer',
             'is_storable': True,
-            'route_ids': [(6, 0, [route_manufacture.id])]
         })
         product_5 = self.env['product.product'].create({
             'name': 'MSG',
@@ -778,10 +767,7 @@ class TestProcurement(TestMrpCommon):
         product = self.env['product.product'].create({
             'name': 'product',
             'is_storable': True,
-            'route_ids': [
-                Command.link(self.warehouse_1.mto_pull_id.route_id.id),
-                Command.link(self.warehouse_1.manufacture_pull_id.route_id.id),
-            ],
+            'route_ids': [Command.set([mto_route.id])],
         })
         component = self.env['product.product'].create({
             'name': 'component',
@@ -834,23 +820,17 @@ class TestProcurement(TestMrpCommon):
         self.assertEqual(self.env['stock.route'].search_count([]), routes_count)
 
     def test_rr_with_dependance_between_bom(self):
-        route_mto = self.warehouse_1.mto_pull_id.route_id
-        route_mto.active = True
-        route_manufacture = self.warehouse_1.manufacture_pull_id.route_id
         product_1 = self.env['product.product'].create({
             'name': 'Product A',
             'is_storable': True,
-            'route_ids': [(6, 0, [route_manufacture.id])]
         })
         product_2 = self.env['product.product'].create({
             'name': 'Product B',
             'is_storable': True,
-            'route_ids': [(6, 0, [route_manufacture.id, route_mto.id])]
         })
         product_3 = self.env['product.product'].create({
             'name': 'Product C',
             'is_storable': True,
-            'route_ids': [(6, 0, [route_manufacture.id])]
         })
         product_4 = self.env['product.product'].create({
             'name': 'Product D',
@@ -945,7 +925,6 @@ class TestProcurement(TestMrpCommon):
         }, {
             'name': 'finished',
             'is_storable': True,
-            'route_ids': [(6, 0, manu_route.ids)],
         }])
 
         bom01_form = Form(self.env['mrp.bom'])
@@ -1112,6 +1091,37 @@ class TestProcurement(TestMrpCommon):
         # comp3 (2 + 2 extra) = 4
         self.assertEqual(sorted(mo.picking_ids.move_ids.mapped('product_uom_qty')), [1, 2, 4, 5, 6], 'Comp qty do not match expected')
 
+    def test_merge_mo_with_auto_replenished_component(self):
+        finished, component = self.env['product.product'].create([
+            {'name': 'Finished', 'is_storable': True},
+            {'name': 'Subassembly', 'is_storable': True},
+        ])
+        bom = self.env['mrp.bom'].create({
+            'product_tmpl_id': finished.product_tmpl_id.id,
+            'bom_line_ids': [Command.create({'product_id': component.id, 'product_qty': 1})],
+        })
+        self.env['mrp.bom'].create({
+            'product_tmpl_id': component.product_tmpl_id.id,
+            'bom_line_ids': [Command.create({'product_id': self.product_1.id, 'product_qty': 1})],
+        })
+        self.env['stock.warehouse.orderpoint'].create({
+            'location_id': self.stock_location.id,
+            'product_id': component.id,
+            'product_min_qty': 0,
+            'product_max_qty': 0,
+        })
+        mos = self.env['mrp.production'].create([
+            {'product_id': finished.id, 'bom_id': bom.id, 'product_qty': qty} for qty in (20, 10)
+        ])
+        mos.action_confirm()
+        component_mos = self.env['mrp.production'].search([('product_id', '=', component.id)])
+        self.assertEqual(sum(component_mos.mapped('product_qty')), 30)
+
+        merged_mo = self.env['mrp.production'].browse(mos.action_merge()['res_id'])
+        self.assertEqual(merged_mo.state, 'confirmed')
+        component_mos = self.env['mrp.production'].search([('product_id', '=', component.id), ('state', '!=', 'cancel')])
+        self.assertEqual(sum(component_mos.mapped('product_qty')), 30)
+
     def test_pbm_and_additionnal_components(self):
         """
         2-steps manufacturring.
@@ -1146,17 +1156,36 @@ class TestProcurement(TestMrpCommon):
         self.assertRecordValues(mo.move_raw_ids, expected_vals)
         self.assertRecordValues(mo.picking_ids.move_ids, expected_vals)
 
+    def test_pbm_component_added_before_picking_type_change(self):
+        """ A component added to a draft MO before switching its operation type
+        to another 2-steps warehouse should be picked in that warehouse. """
+        self.warehouse_1.manufacture_steps = 'pbm'
+        # setup: creating a warehouse writes res.groups (implied_ids) via _check_multiwarehouse_group
+        warehouse_2 = self.env['stock.warehouse'].sudo().create({
+            'name': 'Warehouse 2',
+            'code': 'WH2',
+            'manufacture_steps': 'pbm',
+        })
+        product = self.env['product.product'].create({'name': 'Custom product'})
+        mo_form = Form(self.env['mrp.production'])
+        mo_form.product_id = product
+        mo_form.picking_type_id = self.warehouse_1.manu_type_id
+        with mo_form.move_raw_ids.new() as raw_line:
+            raw_line.product_id = self.product_2
+            raw_line.product_uom_qty = 1.0
+        mo_form.picking_type_id = warehouse_2.manu_type_id
+        mo = mo_form.save()
+        mo.action_confirm()
+        self.assertEqual(mo.picking_ids.picking_type_id, warehouse_2.pbm_type_id)
+
     @freeze_time("2025-11-3")
     def test_consecutive_pickings(self):
         """ Test that when we generate several procurements for a product in a raw
             we do not create demand for the same quantities several times """
 
-        route_manufacture = self.warehouse_1.manufacture_pull_id.route_id
-
         # Create a product with manufacture route
         product_1 = self.env['product.product'].create({
             'name': 'AAA',
-            'route_ids': [(6, 0, [route_manufacture.id])],
         })
 
         component_1 = self.env['product.product'].create({
@@ -1182,7 +1211,6 @@ class TestProcurement(TestMrpCommon):
             'product_id': product_1.id,
             'product_min_qty': 0.0,
             'product_max_qty': 0.0,
-            'route_id': route_manufacture.id,
         })
 
         # Create 3 pickings and confirm them one by one
@@ -1217,11 +1245,8 @@ class TestProcurement(TestMrpCommon):
     def test_mo_split_with_batch_size_mto(self):
         """ Check the MO is split with the correct product_qty when we apply a batch size in BoM
             and run the procurement using a MTO, MTSO, or replenishment."""
-        self.route_mto.write({'active': True})
-        self.product_4.route_ids = [
-            Command.link(self.route_mto.id),
-            Command.link(self.route_manufacture.id),
-        ]
+        self.route_mto.active = True
+        self.product_4.route_ids = [Command.link(self.route_mto.id)]
         self.bom_1.write({
             'enable_batch_size': True,
             'batch_size': 200.0,
@@ -1303,10 +1328,7 @@ class TestProcurement(TestMrpCommon):
         self.product_1.is_storable = True
         self.route_mto.active = True
         self.route_mto.rule_ids.procure_method = 'mts_else_mto'
-        self.product_1.route_ids = [
-            Command.link(self.route_mto.id),
-            Command.link(self.route_manufacture.id),
-        ]
+        self.product_1.route_ids = [Command.link(self.route_mto.id)]
         self.env['stock.quant']._update_available_quantity(self.product_1, self.warehouse_1.lot_stock_id, 10)
         self.env['mrp.bom'].create({
             'product_tmpl_id': self.product_1.product_tmpl_id.id,
@@ -1342,11 +1364,8 @@ class TestProcurement(TestMrpCommon):
         """
         self.productA.write({'uom_id': self.uom_dozen})
 
-        self.route_mto.write({'active': True})
-        self.productA.route_ids = [
-            Command.link(self.route_mto.id),
-            Command.link(self.route_manufacture.id),
-        ]
+        self.route_mto.active = True
+        self.productA.route_ids = [Command.link(self.route_mto.id)]
 
         self.env['mrp.bom'].create({
             'product_tmpl_id': self.productA.product_tmpl_id.id,
@@ -1633,3 +1652,138 @@ class TestProcurement(TestMrpCommon):
         self.assertEqual(mos[1].move_raw_ids.lot_ids, child_mos[1].lot_producing_ids)
         self.assertEqual(mos[2].state, 'confirmed')
         self.assertEqual(mos[2].move_raw_ids.lot_ids, child_mos[2].lot_producing_ids)
+
+    def test_mto_mo_with_kit_component_and_operation(self):
+        """ A MO triggered by MTO whose BoM has an operation and a kit as
+        component should not leave an orphan draft move for the kit's
+        component. """
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
+        mto_route = warehouse.mto_pull_id.route_id
+        mto_route.active = True
+        manufacture_route = warehouse.manufacture_pull_id.route_id
+        manufacture_route.product_selectable = True
+        parent, finished, kit, component = self.env['product.product'].create([{
+            'name': 'Parent',
+        }, {
+            'name': 'Finished',
+            'is_storable': True,
+            'route_ids': [Command.set((mto_route | manufacture_route).ids)],
+        }, {
+            'name': 'Kit',
+        }, {
+            'name': 'Component',
+        }])
+        parent_bom, _finished_bom, _kit_bom = self.env['mrp.bom'].create([{
+            'product_tmpl_id': parent.product_tmpl_id.id,
+            'bom_line_ids': [Command.create({'product_id': finished.id, 'product_qty': 1})],
+        }, {
+            'product_tmpl_id': finished.product_tmpl_id.id,
+            'bom_line_ids': [Command.create({'product_id': kit.id, 'product_qty': 1})],
+            'operation_ids': [Command.create({'name': 'Assembly', 'workcenter_id': self.workcenter_1.id})],
+        }, {
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': component.id, 'product_qty': 1})],
+        }])
+
+        parent_mo = self.env['mrp.production'].create({'bom_id': parent_bom.id})
+        parent_mo.action_confirm()
+        mo = parent_mo._get_children()
+        self.assertEqual(mo.product_id, finished)
+        self.assertEqual(self.env['stock.move'].search([('product_id', '=', component.id)]), mo.move_raw_ids)
+
+    def test_pbm_mtso_child_mo_separate_pickings(self):
+        """ 2-steps manufacturing with the Pre-Production -> Production rule set
+        to 'mts_else_mto': each MO of a MTO chain should get its own components
+        picking. """
+        self.warehouse_1.manufacture_steps = 'pbm'
+        self.warehouse_1.pbm_route_id.rule_ids.filtered(
+            lambda r: r.location_src_id == self.warehouse_1.pbm_loc_id,
+        ).procure_method = 'mts_else_mto'
+        self.route_mto.active = True
+        self.productB.route_ids = [Command.link(self.route_mto.id)]
+        bom_a, _bom_b = self.env['mrp.bom'].create([{
+            'product_tmpl_id': self.productA.product_tmpl_id.id,
+            'bom_line_ids': [
+                Command.create({'product_id': self.productB.id, 'product_qty': 1}),
+                Command.create({'product_id': self.productC.id, 'product_qty': 1}),
+            ],
+        }, {
+            'product_tmpl_id': self.productB.product_tmpl_id.id,
+            'bom_line_ids': [Command.create({'product_id': self.productD.id, 'product_qty': 1})],
+        }])
+
+        mo = self.env['mrp.production'].create({'bom_id': bom_a.id})
+        mo.action_confirm()
+        child_mo = mo._get_children()
+        self.assertEqual(child_mo.product_id, self.productB)
+        self.assertEqual(mo.picking_ids.move_ids.product_id, self.productB | self.productC)
+        self.assertEqual(child_mo.picking_ids.move_ids.product_id, self.productD)
+
+    def test_orderpoint_merge_into_mo_being_confirmed(self):
+        """ The auto orderpoints of a multi-level BoM create MOs that are
+        confirmed together. The need of one MO can be merged into another one
+        that is still being confirmed: its components (and their picking in 2
+        steps) must follow, and the orderpoints of its components must be run
+        again for the merged quantity. """
+        warehouse = self.warehouse_1
+        route_manufacture = warehouse.manufacture_pull_id.route_id
+        route_manufacture.product_selectable = True
+        component = self.env['product.product'].create({'name': 'Component', 'is_storable': True})
+        semi, final_1, final_2 = self.env['product.product'].create([{
+            'name': name,
+            'is_storable': True,
+            'route_ids': [Command.link(route_manufacture.id)],
+        } for name in ('Semi', 'Final 1', 'Final 2')])
+        self.env['mrp.bom'].create([{
+            'product_tmpl_id': product.product_tmpl_id.id,
+            'bom_line_ids': [Command.create({'product_id': line_product.id, 'product_qty': qty})],
+        } for product, line_product, qty in (
+            (semi, component, 2),
+            (final_1, semi, 1),
+            (final_2, final_1, 1),
+        )])
+        self.env['stock.quant']._update_available_quantity(component, warehouse.lot_stock_id, 1000)
+        self.env['stock.warehouse.orderpoint'].create([{
+            'product_id': product.id,
+            'location_id': warehouse.lot_stock_id.id,
+        } for product in (semi, final_1, final_2)])
+
+        for steps, procure_method in (
+            ('mrp_one_step', False),
+            ('pbm', 'make_to_order'),
+            ('pbm', 'mts_else_mto'),
+        ):
+            with self.subTest(steps=steps, procure_method=procure_method):
+                warehouse.manufacture_steps = steps
+                if procure_method:
+                    warehouse.pbm_route_id.rule_ids.filtered(
+                        lambda r: r.location_src_id == warehouse.pbm_loc_id).procure_method = procure_method
+                delivery = self.env['stock.picking'].create({
+                    'picking_type_id': warehouse.out_type_id.id,
+                    'move_ids': [Command.create({
+                        'product_id': product.id,
+                        'product_uom_qty': qty,
+                    }) for product, qty in ((final_1, 3), (final_2, 50))],
+                })
+                delivery.action_confirm()
+
+                productions = self.env['mrp.production'].search([
+                    ('product_id', 'in', (semi | final_1 | final_2).ids),
+                    ('state', '!=', 'cancel'),
+                ])
+                # The need of Final 2 for Final 1 has its own reference, so it gets its own MO
+                final_1_mos = productions.filtered(lambda mo: mo.product_id == final_1).sorted('product_qty')
+                semi_mo = productions.filtered(lambda mo: mo.product_id == semi)
+                self.assertRecordValues(final_1_mos | semi_mo, [
+                    {'state': 'confirmed', 'product_qty': 3},
+                    {'state': 'confirmed', 'product_qty': 50},
+                    {'state': 'confirmed', 'product_qty': 53},
+                ])
+                self.assertEqual(final_1_mos.move_raw_ids.mapped('product_uom_qty'), [3, 50])
+                self.assertEqual(semi_mo.move_raw_ids.product_uom_qty, 106)
+                if steps == 'pbm':
+                    self.assertEqual(sum(final_1_mos.picking_ids.move_ids.mapped('product_uom_qty')), 53)
+                    self.assertEqual(semi_mo.picking_ids.move_ids.product_uom_qty, 106)
+                delivery.action_cancel()
+                productions.action_cancel()

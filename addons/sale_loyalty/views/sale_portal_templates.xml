@@ -71,7 +71,7 @@
         <div t-if="has_issued or has_cost" class="d-flex flex-column gap-1">
             <t t-if="not hide_heading">
                 <hr/>
-                <strong class="smaller text-uppercase text-muted">Loyalty Card</strong>
+                <strong class="smaller text-uppercase text-muted">Reward Card</strong>
             </t>
             <t t-if="has_issued and has_cost">
                 <div class="d-flex justify-content-between align-items-baseline">
@@ -125,7 +125,7 @@
         <xpath expr="//div[@id='provide_feedback']" position="before">
             <div t-if="loyalty_data and (loyalty_data['issued'] or loyalty_data['cost'])"
                  class="d-lg-none mt-4 p-3 rounded-3 border d-print-none">
-                <h4>Loyalty Card</h4>
+                <h4>Reward Card</h4>
                 <t t-call="sale_loyalty.sale_order_portal_loyalty_content" hide_heading="True"/>
             </div>
         </xpath>

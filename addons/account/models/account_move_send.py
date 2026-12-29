@@ -5,7 +5,9 @@ from markupsafe import Markup
 
 from odoo import Command, _, api, models, modules, tools
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import OrderedSet
 
+from odoo.addons.account.tools import after_commit
 
 _logger = logging.getLogger(__name__)
 
@@ -102,6 +104,15 @@ class AccountMoveSend(models.AbstractModel):
             )
             vals['mail_attachments_widget'] = get_setting('mail_attachments_widget', default_value=mail_attachments_widget)
         return vals
+
+    @api.model
+    def _get_applicable_sending_methods(self, move, move_data=None):
+        sending_settings = move_data or self._get_default_sending_settings(move)
+        return [
+            sending_method
+            for sending_method in sending_settings['sending_methods']
+            if self._is_applicable_to_move(sending_method, move, **sending_settings)
+        ]
 
     # -------------------------------------------------------------------------
     # ALERTS
@@ -243,7 +254,7 @@ class AccountMoveSend(models.AbstractModel):
         * mimetype:         str: The mimetype of the attachment.
         * placeholder       bool: Should be true to prevent download / deletion.
         """
-        if move.invoice_pdf_report_id:
+        if move.invoice_pdf_report_file:
             return []
         filename = move._get_invoice_report_filename(report=pdf_report)
         return [{
@@ -288,7 +299,10 @@ class AccountMoveSend(models.AbstractModel):
 
     @api.model
     def _get_invoice_extra_attachments(self, move):
-        return move.invoice_pdf_report_id
+        """ Returns the attachments of the files sent along with the move (see `_get_invoice_files`). """
+        return self.env['ir.attachment'].browse([
+            invoice_file['file'].attachment_id for invoice_file in move._get_invoice_files() if invoice_file['send']
+        ])
 
     @api.model
     def _get_invoice_extra_attachments_data(self, move):
@@ -402,7 +416,19 @@ class AccountMoveSend(models.AbstractModel):
         :param invoice:         An account.move record.
         :param invoice_data:    The collected data for the invoice so far.
         """
-        return
+        # Rendering the invoice report raises when its QR-code can't be generated, which would
+        # break the whole batch: report the error on the invoice instead, so that it is skipped
+        # (and the error logged in its chatter when sending from the cron).
+        if (
+            invoice.display_qr_code
+            and self.env['ir.actions.report']._is_invoice_report(invoice_data.get('pdf_report'))
+            and (qr_code_errors := invoice._get_qr_code_errors())
+        ):
+            qr_method_name = dict(invoice.partner_bank_id.get_available_qr_methods_in_sequence())[invoice._get_qr_code_method()]
+            invoice_data['error'] = {
+                'error_title': self.env._('Errors occurred during the generation of the "%s" QR-code.', qr_method_name),
+                'errors': [qr_code_errors],
+            }
 
     @api.model
     def _prepare_invoice_pdf_report(self, invoices_data):
@@ -411,15 +437,14 @@ class AccountMoveSend(models.AbstractModel):
         :param invoice_data:    The collected data for the invoice so far.
         """
 
-        company_id = next(iter(invoices_data)).company_id
         grouped_invoices_by_report = defaultdict(dict)
         for invoice, invoice_data in invoices_data.items():
-            grouped_invoices_by_report[invoice_data['pdf_report']][invoice] = invoice_data
+            grouped_invoices_by_report[invoice_data['pdf_report'], invoice.company_id][invoice] = invoice_data
 
-        for pdf_report, group_invoices_data in grouped_invoices_by_report.items():
+        for (pdf_report, _company), group_invoices_data in grouped_invoices_by_report.items():
             ids = [inv.id for inv in group_invoices_data]
 
-            content, report_type = self.env['ir.actions.report'].with_company(company_id)._pre_render_qweb_pdf(pdf_report.report_name, res_ids=ids)
+            content, report_type = self.env['ir.actions.report']._pre_render_qweb_pdf(pdf_report.report_name, res_ids=ids)
             content_by_id = self.env['ir.actions.report']._get_splitted_report(pdf_report.report_name, content, report_type)
             if len(content_by_id) == 1 and False in content_by_id:
                 raise ValidationError(_("Cannot identify the invoices in the generated PDF: %s", ids))
@@ -441,7 +466,7 @@ class AccountMoveSend(models.AbstractModel):
         :param invoice_data:    The collected data for the invoice so far.
         """
         pdf_report = invoice_data['pdf_report']
-        content, report_type = self.env['ir.actions.report'].with_company(invoice.company_id)._pre_render_qweb_pdf(pdf_report.report_name, invoice.ids, data={'proforma': True})
+        content, report_type = self.env['ir.actions.report']._pre_render_qweb_pdf(pdf_report.report_name, invoice.ids, data={'proforma': True})
         content_by_id = self.env['ir.actions.report']._get_splitted_report(pdf_report.report_name, content, report_type)
 
         invoice_data['proforma_pdf_attachment_values'] = {
@@ -479,7 +504,6 @@ class AccountMoveSend(models.AbstractModel):
         for invoice, invoice_data in invoices_data.items():
             if attachment := res_id_to_attachment.get(invoice.id):
                 invoice.message_main_attachment_id = attachment
-                invoice.invalidate_recordset(fnames=['invoice_pdf_report_id', 'invoice_pdf_report_file'])
                 invoice.is_move_sent = True
 
     @api.model
@@ -513,7 +537,9 @@ class AccountMoveSend(models.AbstractModel):
                 continue
 
             try:
-                move.journal_id._notify_invoice_subscribers(
+                move.journal_id.with_context(
+                    einvoice_notification_author_id=move_data.get('author_partner_id')
+                )._notify_invoice_subscribers(
                     invoice=move,
                     mail_params={
                         'attachment_ids': [
@@ -589,7 +615,7 @@ class AccountMoveSend(models.AbstractModel):
         # We must ensure the newly created PDF are added. At this point, the PDF has been generated but not added
         # to 'mail_attachments_widget'.
         mail_attachments_widget = move_data.get('mail_attachments_widget')
-        seen_attachment_ids = set()
+        seen_attachment_ids = OrderedSet()
         to_exclude = {x['name'] for x in mail_attachments_widget if x.get('skip')}
         for attachment_data in self._get_invoice_extra_attachments_data(move) + mail_attachments_widget:
             if attachment_data['name'] in to_exclude and not attachment_data.get('manual'):
@@ -745,7 +771,7 @@ class AccountMoveSend(models.AbstractModel):
         batches = []
         pdf_to_generate = {}
         for invoice, invoice_data in invoices_data_pdf.items():
-            if not invoice_data.get('error') and not invoice.invoice_pdf_report_id:  # we don't regenerate pdf if it already exists
+            if not invoice_data.get('error') and not invoice.invoice_pdf_report_file:  # we don't regenerate pdf if it already exists
                 pdf_to_generate[invoice] = invoice_data
 
                 if (len(pdf_to_generate) > int(batch_size)):
@@ -759,7 +785,7 @@ class AccountMoveSend(models.AbstractModel):
             self._prepare_invoice_pdf_report(batch)
 
         for invoice, invoice_data in invoices_data_pdf.items():
-            if not invoice_data.get('error') and not invoice.invoice_pdf_report_id:
+            if not invoice_data.get('error') and not invoice.invoice_pdf_report_file:
                 self._hook_invoice_document_after_pdf_report_render(invoice, invoice_data)
 
         # Cleanup the error if we don't want to block the regular pdf generation.
@@ -795,7 +821,7 @@ class AccountMoveSend(models.AbstractModel):
         :param invoices_data:   The collected data for invoices so far.
         """
         for invoice, invoice_data in invoices_data.items():
-            if not invoice.invoice_pdf_report_id and invoice_data.get('error'):
+            if not invoice.invoice_pdf_report_file and invoice_data.get('error'):
                 invoice_data.pop('error')
                 self._prepare_invoice_proforma_pdf_report(invoice, invoice_data)
                 self._hook_invoice_document_after_pdf_report_render(invoice, invoice_data)
@@ -814,6 +840,38 @@ class AccountMoveSend(models.AbstractModel):
         ) if 'sending_methods' in custom_settings else True
 
     @api.model
+    def _generate_and_send_invoices_post_commit(self, moves, **kwargs):
+        """ Generate and send the moves once the current transaction is committed.
+        The moves are flagged as being sent in the current transaction, so that the ones that could not
+        be sent after the commit (locked or failing) are processed later by the sending cron.
+        :param moves: account.move to process
+        :param kwargs: see `_generate_and_send_invoices`
+        """
+        moves.filtered(lambda m: not m.sending_data).sending_data = {
+            'author_user_id': self.env.user.id,
+            'author_partner_id': self.env.user.partner_id.id,
+        }
+        self._generate_and_send_pending_invoices(moves, **kwargs)
+
+    @api.model
+    @after_commit
+    def _generate_and_send_pending_invoices(
+        self, moves, from_cron=False, allow_raising=True, allow_fallback_pdf=False, **custom_settings
+    ):
+        moves = moves.try_lock_for_update().filtered('sending_data')
+        if not moves:
+            return
+        if allow_fallback_pdf:
+            moves.is_move_sent = True
+        self._generate_and_send_invoices(
+            moves,
+            from_cron=from_cron,
+            allow_raising=allow_raising,
+            allow_fallback_pdf=allow_fallback_pdf,
+            **custom_settings,
+        )
+
+    @api.model
     def _generate_and_send_invoices(self, moves, from_cron=False, allow_raising=True, allow_fallback_pdf=False, **custom_settings):
         """ Generate and send the moves given custom_settings if provided, else their default configuration set on related partner/company.
         :param moves: account.move to process
@@ -830,8 +888,25 @@ class AccountMoveSend(models.AbstractModel):
             for move in moves
         }
 
+        moves_without_sending_method = self.env['account.move']
+        if from_cron:
+            moves_without_sending_method = moves.filtered(
+                lambda move: not moves_data[move]['extra_edis']
+                and not self._get_applicable_sending_methods(move, moves_data[move])
+            )
+
         # Generate all invoice documents (PDF and electronic documents if relevant).
         self._generate_invoice_documents(moves_data, allow_fallback_pdf=allow_fallback_pdf)
+
+        for move in moves_without_sending_method:
+            if not moves_data[move].get('error'):
+                moves_data[move]['error'] = {
+                    'error_title': _("Invoice generated but not sent."),
+                    'errors': [_(
+                        "No valid sending method could be applied, so this invoice was not sent automatically. "
+                        "Please configure a sending method and send it manually."
+                    )],
+                }
 
         # Manage errors.
         errors = {move: move_data for move, move_data in moves_data.items() if move_data.get('error')}

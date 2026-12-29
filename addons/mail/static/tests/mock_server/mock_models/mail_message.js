@@ -1,6 +1,6 @@
 import { Store } from "@mail/../tests/mock_server/store";
 
-import { fields, getKwArgs, models, serverState } from "@web/../tests/web_test_helpers";
+import { fields, getKwArgs, makeKwArgs, models, serverState } from "@web/../tests/web_test_helpers";
 import { Domain } from "@web/core/domain";
 import { serializeDateTime } from "@web/core/l10n/dates";
 
@@ -11,9 +11,10 @@ const { DateTime } = luxon;
 export class MailMessage extends models.ServerModel {
     _name = "mail.message";
 
-    author_id = fields.Generic({ default: () => serverState.partnerId });
+    author_id = fields.Many2one({ default: () => serverState.partnerId });
+    channel_id = fields.Many2one({ compute: "_compute_channel_id", relation: "discuss.channel" });
     date = fields.Datetime({ default: () => serializeDateTime(DateTime.now()) });
-    pinned_at = fields.Generic({ default: false });
+    pinned_at = fields.Datetime({ default: false });
 
     /** @type {typeof models.Model["prototype"]["create"]} */
     create(vals) {
@@ -25,6 +26,13 @@ export class MailMessage extends models.ServerModel {
             }
         }
         return super.create(vals);
+    }
+
+    _compute_channel_id() {
+        for (const message of this) {
+            message.channel_id =
+                message.model === "discuss.channel" && message.res_id ? message.res_id : false;
+        }
     }
 
     /** @param {DomainListRepr} [domain] */
@@ -40,7 +48,7 @@ export class MailMessage extends models.ServerModel {
 
         const notifDomain = [
             ["res_partner_id", "=", this.env.user.partner_id],
-            ["is_read", "=", false],
+            ["read_date", "=", false],
         ];
         if (domain) {
             const messages = this._filter(domain);
@@ -51,7 +59,7 @@ export class MailMessage extends models.ServerModel {
         const notifications = MailNotification._filter(notifDomain);
         MailNotification.write(
             notifications.map((notification) => notification.id),
-            { is_read: true }
+            { read_date: serializeDateTime(DateTime.now()) }
         );
         const messageIds = [];
         for (const notification of notifications) {
@@ -74,10 +82,7 @@ export class MailMessage extends models.ServerModel {
         return messageIds;
     }
 
-    _store_message_fields(
-        res,
-        { format_reply = true, chatter_fields, inbox_fields = false, followers } = {}
-    ) {
+    _store_message_fields(res, { format_reply = true, inbox_fields = false } = {}) {
         /** @type {import("mock_models").MailFollowers} */
         const MailFollowers = this.env["mail.followers"];
         /** @type {import("mock_models").MailThread} */
@@ -125,6 +130,13 @@ export class MailMessage extends models.ServerModel {
         });
         // keep "record_name" and "res_id" for iOS app
         res.extend(["record_name", "res_id"]);
+        const hasPoll = (m) => m.started_poll_ids.length || m.ended_poll_ids.length;
+        res.many("started_poll_ids", "_store_poll_fields", {
+            fields_params: { with_start_message_id: false },
+            predicate: hasPoll,
+            sudo: true,
+        });
+        res.many("ended_poll_ids", "_store_poll_fields", { predicate: hasPoll, sudo: true });
         res.attr("subject");
         res.one("subtype_id", ["description"], { sudo: true });
         res.attr("write_date");
@@ -160,8 +172,11 @@ export class MailMessage extends models.ServerModel {
                 const threadModel = r.records?._name;
                 // sudo: mail.thread - if mentionned in a non accessible thread, name is allowed
                 r.attr("display_name", (t) => t.name ?? t.display_name, { sudo: true });
-                r.attr("has_mail_thread", () =>
-                    Boolean(this.env[threadModel]?._inherit?.includes("mail.thread"))
+                r.attr(
+                    "has_mail_thread",
+                    () =>
+                        threadModel !== "discuss.channel" &&
+                        Boolean(this.env[threadModel]?._inherit?.includes("mail.thread"))
                 );
                 r.attr("module_icon", () => "/base/static/description/icon.png", {
                     predicate: () => inbox_fields,
@@ -212,7 +227,7 @@ export class MailMessage extends models.ServerModel {
         this._store_extra_fields(res, { format_reply });
 
         // discuss override: call history and parent message (format_reply)
-        res.many("call_history_ids", ["duration_hour", "end_dt"], {
+        res.many("call_history_ids", ["duration_hour", "end_dt", "has_recording"], {
             predicate: (m) => m.body && m.body.includes('data-oe-type="call"'),
         });
     }
@@ -225,7 +240,7 @@ export class MailMessage extends models.ServerModel {
                 (message.needaction ||
                     MailNotification.search([
                         ["mail_message_id", "=", message.id],
-                        ["is_read", "=", false],
+                        ["read_date", "=", false],
                         ["res_partner_id", "=", this.env.user.partner_id],
                     ]).length)
         );
@@ -238,7 +253,7 @@ export class MailMessage extends models.ServerModel {
             this.env.user &&
                 MailNotification.search([
                     ["mail_message_id", "=", message.id],
-                    ["is_read", "=", true],
+                    ["read_date", "!=", false],
                     ["res_partner_id", "=", this.env.user.partner_id],
                 ]).length
         );
@@ -272,10 +287,55 @@ export class MailMessage extends models.ServerModel {
 
     _store_extra_fields(res, { format_reply } = {}) {
         if (format_reply) {
+            /** @type {import("mock_models").DiscussChannel} */
+            const DiscussChannel = this.env["discuss.channel"];
+            const topChannelIds = DiscussChannel.browse(
+                this.filter((m) => m.model === "discuss.channel").map((m) => m.res_id)
+            )
+                .filter(
+                    (channel) =>
+                        ["channel", "group"].includes(channel.channel_type) &&
+                        !channel.parent_channel_id
+                )
+                .map((channel) => channel.id);
+            const channelMessageIds = this.filter(
+                (m) => m.model === "discuss.channel" && topChannelIds.includes(m.res_id)
+            ).map((m) => m.id);
+            if (channelMessageIds.length) {
+                const subChannels = DiscussChannel.browse(
+                    DiscussChannel.search([["from_message_id", "in", channelMessageIds]])
+                );
+                const subChannelIdByMessageId = Object.fromEntries(
+                    subChannels.map((channel) => [channel.from_message_id, channel.id])
+                );
+                res.one("linkedSubChannel", ["name"], {
+                    predicate: (m) => channelMessageIds.includes(m.id),
+                    value: (m) => DiscussChannel.browse(subChannelIdByMessageId[m.id] ?? []),
+                });
+                /** @type {import("mock_models").MailMessage} */
+                const MailMessage = this.env["mail.message"];
+                const lastMessageIdByChannelId = {};
+                for (const message of MailMessage.browse(
+                    MailMessage.search([
+                        ["model", "=", "discuss.channel"],
+                        ["res_id", "in", subChannels.map((channel) => channel.id)],
+                    ])
+                )) {
+                    lastMessageIdByChannelId[message.res_id] = Math.max(
+                        lastMessageIdByChannelId[message.res_id] ?? 0,
+                        message.id
+                    );
+                }
+                res.many("sub_channel_last_messages", "_store_message_fields", {
+                    only_data: true,
+                    predicate: (m) => m.id === channelMessageIds[0],
+                    value: MailMessage.browse(Object.values(lastMessageIdByChannelId)),
+                });
+            }
             // discuss override: parent message of channel messages
             res.one("parent_id", "_store_message_fields", {
                 fields_params: { format_reply: false },
-                predicate: (m) => m.model === "discuss.channel",
+                predicate: (m) => m.channel_id,
                 sudo: true,
             });
         }
@@ -303,7 +363,7 @@ export class MailMessage extends models.ServerModel {
         const messages = this.browse(ids);
         const notifications = MailNotification._filter([
             ["res_partner_id", "=", this.env.user.partner_id],
-            ["is_read", "=", false],
+            ["read_date", "=", false],
             ["mail_message_id", "in", messages.map((messages) => messages.id)],
         ]);
         if (notifications.length === 0) {
@@ -311,7 +371,7 @@ export class MailMessage extends models.ServerModel {
         }
         MailNotification.write(
             notifications.map((notification) => notification.id),
-            { is_read: true }
+            { read_date: serializeDateTime(DateTime.now()) }
         );
         // simulate compute that should be done based on notifications
         for (const message of messages) {
@@ -345,7 +405,7 @@ export class MailMessage extends models.ServerModel {
         }
         MailNotification.write(
             notifications.map((e) => e.id),
-            { is_read: false, read_date: false }
+            { read_date: false }
         );
         for (const message of messages) {
             BusBus._sendone(
@@ -398,8 +458,8 @@ export class MailMessage extends models.ServerModel {
         const ResUsers = this.env["res.users"];
 
         const [message] = this.search_read([["id", "=", id]]);
-        if (message.model === "discuss.channel") {
-            return DiscussChannel.search_read([["id", "=", message.res_id]])[0];
+        if (message.channel_id) {
+            return DiscussChannel.search_read([["id", "=", message.channel_id]])[0];
         }
         if (ResUsers._is_public(this.env.uid)) {
             MailGuest._get_guest_from_context();
@@ -538,7 +598,17 @@ export class MailMessage extends models.ServerModel {
      * @param {number} [limit=30]
      * @returns {Object[]}
      */
-    _message_fetch(domain, thread, search_term, is_notification, before, after, around, limit) {
+    _message_fetch(
+        domain,
+        thread,
+        search_term,
+        search_filter,
+        before,
+        after,
+        around,
+        exclude_ids,
+        limit
+    ) {
         /** @type {import("mock_models").IrAttachment} */
         const IrAttachment = this.env["ir.attachment"];
         /** @type {import("mock_models").MailMessageSubtype} */
@@ -547,23 +617,28 @@ export class MailMessage extends models.ServerModel {
             domain,
             thread,
             search_term,
-            is_notification,
+            search_filter,
             before,
             after,
             around,
+            exclude_ids,
             limit = 30,
         } = getKwArgs(
             arguments,
             "domain",
             "thread",
             "search_term",
-            "is_notification",
+            "search_filter",
             "before",
             "after",
             "around",
+            "exclude_ids",
             "limit"
         ));
         const res = {};
+        if (exclude_ids?.length) {
+            domain = domain.concat([["id", "not in", exclude_ids]]);
+        }
         if (thread) {
             domain = domain.concat([
                 ["res_id", "=", parseInt(thread[0].id)],
@@ -571,40 +646,62 @@ export class MailMessage extends models.ServerModel {
                 ["message_type", "!=", "user_notification"],
             ]);
         }
-        if (is_notification === true) {
-            domain.push(["message_type", "=", "notification"]);
-        } else if (is_notification === false) {
-            domain.push(["message_type", "!=", "notification"]);
+        if (search_filter === "messages") {
+            domain.push(
+                [
+                    "subtype_id",
+                    "=",
+                    MailMessageSubtype._filter([["subtype_xmlid", "=", "mail.mt_comment"]])[0].id,
+                ],
+                ["message_type", "in", ["comment", "email"]]
+            );
+        } else if (search_filter === "notes") {
+            domain.push(
+                [
+                    "subtype_id",
+                    "=",
+                    MailMessageSubtype._filter([["subtype_xmlid", "=", "mail.mt_note"]])[0].id,
+                ],
+                ["message_type", "=", "comment"]
+            );
+        } else if (search_filter === "activities") {
+            domain.push([
+                "subtype_id",
+                "=",
+                MailMessageSubtype._filter([["subtype_xmlid", "=", "mail.mt_activities"]])[0].id,
+            ]);
+        } else if (search_filter === "changes") {
+            domain.push(["message_type", "=", "tracking"]);
         }
         if (search_term) {
             domain = new Domain(domain || []);
             search_term = search_term.replace(" ", "%");
+            // Escape <, >, and & for body search to match html_sanitize storage
+            // Equivalent to Python's html.escape(searchTerm, quote=False)
+            const html_search_term = search_term
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
             const subtypeIds = MailMessageSubtype.search([["description", "ilike", search_term]]);
             const irAttachmentIds = IrAttachment.search([["name", "ilike", search_term]]);
-            const authorIds = this.env["res.partner"].search([["name", "ilike", search_term]]);
+            const authorIds = this.env["res.partner"].search(
+                [["name", "ilike", search_term]],
+                makeKwArgs({ context: { active_test: false } })
+            );
             const guestIds = this.env["mail.guest"].search([["name", "ilike", search_term]]);
             let message_domain = Domain.or([
-                [["body", "ilike", search_term]],
+                [["body", "ilike", html_search_term]],
                 [["attachment_ids", "in", irAttachmentIds]],
                 [["author_id", "in", authorIds]],
                 [["author_guest_id", "in", guestIds]],
                 [["subject", "ilike", search_term]],
                 [["subtype_ids", "in", subtypeIds]],
             ]);
-            if (thread && is_notification !== false) {
-                const messageIds = this.search([
-                    ["res_id", "=", parseInt(thread[0].id)],
-                    ["model", "=", thread._name],
-                ]);
-                message_domain = Domain.or([
-                    message_domain,
-                    new Domain([["id", "in", messageIds]]),
-                ]);
-            }
+            const poll_message_ids = this._message_fetch_poll_messages(domain, search_term).map(
+                (m) => m.id
+            );
+            message_domain = Domain.or([message_domain, [["id", "in", poll_message_ids]]]);
             domain = Domain.and([domain, message_domain]).toList();
-        }
-        if (search_term || is_notification !== undefined) {
-            res.count = this.search_count(domain);
         }
         if (around !== undefined) {
             const messagesBefore = this._filter(domain.concat([["id", "<=", around]])).sort(
@@ -623,51 +720,53 @@ export class MailMessage extends models.ServerModel {
         if (before) {
             domain.push(["id", "<", before]);
         }
-        if (after) {
+        if (after !== undefined) {
             domain.push(["id", ">", after]);
         }
-        const messages = this._filter(domain).sort((m1, m2) => m2.id - m1.id);
-        // pick at most 'limit' messages
+        // pick at most 'limit' messages, the closest to 'after' if given
+        const messages = this._filter(domain).sort((m1, m2) =>
+            after !== undefined ? m1.id - m2.id : m2.id - m1.id
+        );
         messages.length = Math.min(messages.length, limit);
-        res.messages = messages;
+        res.messages = after !== undefined ? messages.reverse() : messages;
         return res;
     }
 
-    _get_tracking_values_domain(search_term) {
-        let numeric_term = false;
-        const epsilon = 1e-9;
-        numeric_term = parseFloat(search_term);
-        const field_names = [
-            "old_value_char",
-            "new_value_char",
-            "old_value_text",
-            "new_value_text",
-            "old_value_datetime",
-            "new_value_datetime",
-        ];
-        let domain = Domain.or(
-            field_names.map((field_name) => new Domain([[field_name, "ilike", search_term]]))
+    _message_fetch_poll_messages(domain, search_term) {
+        /** @type {import("mock_models").MailPoll} */
+        const MailPoll = this.env["mail.poll"];
+        /** @type {import("mock_models").MailPollOption} */
+        const MailPollOption = this.env["mail.poll.option"];
+
+        const optionIds = MailPollOption.search([["option_label", "ilike", search_term]]);
+        const start_poll_domain = Domain.or([
+            [["poll_question", "ilike", search_term]],
+            [["option_ids", "in", optionIds]],
+        ]);
+        const end_poll_domain = Domain.or([
+            [["poll_question", "ilike", search_term]],
+            [["winning_option_id", "in", optionIds]],
+        ]);
+        const messageIds = this.search(domain.toList());
+        const startPollIds = MailPoll.search(
+            Domain.and([
+                Domain.or([
+                    [["start_message_id", "in", messageIds]],
+                    [["end_message_id", "in", messageIds]],
+                ]),
+                start_poll_domain,
+            ]).toList()
         );
-        if (numeric_term) {
-            const float_domain = Domain.or(
-                ["old_value_float", "new_value_float"].map(
-                    (fieldName) =>
-                        new Domain([
-                            [fieldName, ">=", numeric_term - epsilon],
-                            [fieldName, "<=", numeric_term + epsilon],
-                        ])
-                )
-            );
-            domain = Domain.or([domain, float_domain]);
-        }
-        if (Number.isInteger(numeric_term)) {
-            domain = Domain.or([
-                domain,
-                new Domain([["old_value_integer", "=", numeric_term]]),
-                new Domain([["new_value_integer", "=", numeric_term]]),
-            ]);
-        }
-        return domain;
+        const startPolls = MailPoll.browse(startPollIds);
+        const endPolls = MailPoll.browse(
+            MailPoll.search(Domain.and([[["id", "in", startPollIds]], end_poll_domain]).toList())
+        );
+        return this.browse([
+            ...new Set([
+                ...Array.from(startPolls, (poll) => poll.start_message_id),
+                ...Array.from(endPolls, (poll) => poll.end_message_id),
+            ]),
+        ]);
     }
 
     _linked_message_ids(message) {

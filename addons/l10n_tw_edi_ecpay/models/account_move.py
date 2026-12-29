@@ -19,13 +19,6 @@ class AccountMove(models.Model):
     # Fields declaration
     # ------------------
 
-    l10n_tw_edi_file_id = fields.Many2one(
-        comodel_name="ir.attachment",
-        compute=lambda self: self._compute_linked_attachment_id("l10n_tw_edi_file_id", "l10n_tw_edi_file"),
-        depends=["l10n_tw_edi_file"],
-        copy=False,
-        export_string_translation=False,
-    )
     l10n_tw_edi_file = fields.Binary(
         string="Ecpay JSON File",
         copy=False,
@@ -175,10 +168,11 @@ class AccountMove(models.Model):
     def _compute_show_reset_to_draft_button(self):
         # EXTEND 'account'
         super()._compute_show_reset_to_draft_button()
-        if self.move_type == "out_invoice":
-            self.filtered(lambda m: m.l10n_tw_edi_state and m.l10n_tw_edi_state != "invalid").show_reset_to_draft_button = False
-        elif self.move_type == "out_refund":
-            self.filtered(lambda m: m.l10n_tw_edi_refund_state).show_reset_to_draft_button = False
+        for move in self:
+            if move.move_type == 'out_invoice' and move.l10n_tw_edi_state and move.l10n_tw_edi_state != 'invalid':
+                move.show_reset_to_draft_button = False
+            if move.move_type == 'out_refund' and move.l10n_tw_edi_refund_state:
+                move.show_reset_to_draft_button = False
 
     def _need_cancel_request(self):
         # EXTENDS 'account'
@@ -214,7 +208,7 @@ class AccountMove(models.Model):
             "l10n_tw_edi_invoice_create_date": False,
             "l10n_tw_edi_invalidate_reason": False,
         })
-        invoices_to_reset.l10n_tw_edi_file_id.unlink()
+        invoices_to_reset.l10n_tw_edi_file = False
         return res
 
     @api.depends("l10n_tw_edi_love_code", "l10n_tw_edi_carrier_type", "partner_id")
@@ -260,9 +254,11 @@ class AccountMove(models.Model):
     # ----------------
     # Business methods
     # ----------------
-    def _get_mail_thread_data_attachments(self):
-        res = super()._get_mail_thread_data_attachments()
-        return res | self.l10n_tw_edi_file_id
+    def _get_invoice_files(self):
+        invoice_files = super()._get_invoice_files()
+        if json_file := self.l10n_tw_edi_file:
+            invoice_files.append({'file': json_file, 'send': False, 'chatter': True})
+        return invoice_files
 
     # API methods
     def _l10n_tw_edi_check_tax_type_on_invoice_lines(self):
@@ -418,7 +414,10 @@ class AccountMove(models.Model):
         if (self.l10n_tw_edi_is_print or self.partner_id.vat) and not self.partner_id.address_inline:
             errors.append(self.env._("Please fill in the customer address for printing Ecpay invoice."))
 
-        if not self.partner_id.email and not self.partner_id.phone:
+        if self.l10n_tw_edi_is_b2b:
+            if not self.commercial_partner_id.email and not self.partner_id.email:
+                errors.append(self.env._("Please fill in the company email for B2B Ecpay invoice creation."))
+        elif not self.partner_id.email and not self.partner_id.phone:
             errors.append(self.env._("Please fill in the customer email or phone number for Ecpay invoice creation."))
 
         if self.partner_id.phone:
@@ -460,8 +459,10 @@ class AccountMove(models.Model):
     def _l10n_tw_edi_prepare_item_list(self, json_data, is_allowance=False):
         self.ensure_one()
         item_list = []
+        base_lines = []
         sale_amount = 0
         tax_amount = 0
+        has_negative_lines = False
         AccountTax = self.env['account.tax']
         tax_type, _, _ = self._l10n_tw_edi_determine_tax_types()
         for index, line in enumerate(self.invoice_line_ids.filtered(lambda line: line.display_type == "product"), start=1):
@@ -469,6 +470,7 @@ class AccountMove(models.Model):
             if is_allowance and self.reversed_entry_id.currency_id == self.currency_id:
                 base_line['rate'] = self.reversed_entry_id.invoice_currency_rate  # replace the rate by the original invoice's rate
             AccountTax._add_tax_details_in_base_line(base_line, self.company_id)
+            base_lines.append(base_line)
 
             twd_excluded_amount = base_line['tax_details']['raw_total_excluded']
             twd_included_amount = base_line['tax_details']['raw_total_included']
@@ -477,6 +479,8 @@ class AccountMove(models.Model):
             if self.l10n_tw_edi_is_b2b:
                 item_price = float_round(twd_excluded_amount / quantity, precision_rounding=0.01)
                 item_amount = float_round(twd_excluded_amount, precision_rounding=0.01)
+                if item_price < 0:
+                    has_negative_lines = True
             else:
                 if not is_allowance and line.tax_ids and not line.tax_ids[0].price_include:
                     item_price = float_round(twd_excluded_amount / quantity, precision_rounding=0.01)
@@ -502,7 +506,7 @@ class AccountMove(models.Model):
                     "OriginalInvoiceNumber": self.l10n_tw_edi_ecpay_invoice_id,
                     "OriginalInvoiceDate": convert_utc_time_to_tw_time(self.l10n_tw_edi_invoice_create_date),
                     "OriginalSequenceNumber": line.l10n_tw_edi_ecpay_item_sequence,
-                    "ItemName": line.name[:100],
+                    "ItemName": line.label[:100],
                     "ItemCount": quantity,
                     "ItemPrice": item_price,
                     "ItemAmount": item_amount,
@@ -510,7 +514,7 @@ class AccountMove(models.Model):
             else:
                 item_list.append({
                     "ItemSeq": line.l10n_tw_edi_ecpay_item_sequence,
-                    "ItemName": line.name[:100],
+                    "ItemName": line.label[:100],
                     "ItemCount": quantity,
                     "ItemWord": line.product_uom_id.name[:6] if line.product_uom_id else False,
                     "ItemPrice": item_price,
@@ -520,9 +524,13 @@ class AccountMove(models.Model):
                 })
             if self.l10n_tw_edi_is_b2b:
                 sale_amount += item_amount
-                tax_amount += base_line["tax_details"]["taxes_data"][0]["raw_tax_amount"]
             else:
                 sale_amount += item_amount_taxed
+
+            if self.l10n_tw_edi_is_b2b:
+                # Only B2B reports TaxAmount/ItemTax to ECPay. Round per tax record here,
+                # like the invoice itself does, so the totals actually match it.
+                AccountTax._round_base_lines_tax_details(base_lines, self.company_id)
 
         # Sale amount adjustment
         amount_on_invoice = self.amount_untaxed_signed if self.l10n_tw_edi_is_b2b and tax_type != "4" else self.amount_total_signed
@@ -562,7 +570,12 @@ class AccountMove(models.Model):
                 json_data["AllowanceAmount"] = self.company_id.currency_id.round(sale_amount)
 
         if self.l10n_tw_edi_is_b2b:
-            json_data["TaxAmount"] = self.company_id.currency_id.round(tax_amount) if tax_type != "4" else 0
+            per_line_tax_amounts = [base_line['tax_details']['taxes_data'][0]['tax_amount'] for base_line in base_lines]
+            json_data["TaxAmount"] = sum(per_line_tax_amounts) if tax_type != "4" else 0
+            if has_negative_lines:
+                # ECPay derives ItemTax itself for positive lines; negative lines (e.g. down payments) need it set explicitly.
+                for index, tax_amount in enumerate(per_line_tax_amounts):
+                    item_list[index]["ItemTax"] = tax_amount
 
     def _l10n_tw_edi_generate_invoice_json(self):
         self.ensure_one()
@@ -659,28 +672,60 @@ class AccountMove(models.Model):
 
         return json_data
 
-    def _l10n_tw_edi_send_create_buyer(self):
+    def _l10n_tw_edi_send_create_buyer(self, action="Add"):
         """
-        Create a buyer before issuing B2B invoices
+        Create or update a buyer before issuing B2B invoices
         """
+        commercial_partner = self.commercial_partner_id
         buyer_json_data = {
             "MerchantID": self.company_id.sudo().l10n_tw_edi_ecpay_merchant_id,
-            "Action": "Add",
+            "Action": action,
             "Type": "1",
-            "Identifier": self.partner_id.commercial_partner_id.vat,
-            "CompanyName": self.partner_id.commercial_partner_id.name,
-            "TradingSlang": self.partner_id.commercial_partner_id.vat,
+            "Identifier": commercial_partner.vat,
+            "CompanyName": commercial_partner.name,
+            "TradingSlang": commercial_partner.vat,
             "ExchangeMode": "0",
-            "EmailAddress": self.partner_id.commercial_partner_id.email,
+            "EmailAddress": commercial_partner.email or self.partner_id.email,
         }
 
-        if address := self.partner_id.commercial_partner_id.address_inline:
+        if address := commercial_partner.address_inline:
             buyer_json_data["Address"] = address
-        if number := self.partner_id.commercial_partner_id.phone:
+        if contact_address := self.partner_id.address_inline:
+            buyer_json_data["ContactAddress"] = contact_address
+        if number := commercial_partner.phone or self.partner_id.phone:
             buyer_json_data["TelephoneNumber"] = self._reformat_phone_number(number)
+        # Ecpay keeps a single buyer per tax ID, so the customer number must be the company's one.
+        # A reference longer than what Ecpay accepts is used for something else and would block the invoicing.
+        if (customer_number := commercial_partner.ref) and len(customer_number) <= 20:
+            buyer_json_data["CustomerNumber"] = customer_number
+        if self.partner_id.parent_id:
+            buyer_json_data["SalesName"] = self.partner_id.name
 
         return call_ecpay_api("/MaintainMerchantCustomerData", buyer_json_data, self.company_id,
                               self.l10n_tw_edi_is_b2b)
+
+    def _l10n_tw_edi_sync_buyer(self):
+        """
+        Create the buyer on the Ecpay platform, or update it if it already exists
+        """
+        # Try to update the buyer first before attempting to create it.
+        response_data = self._l10n_tw_edi_send_create_buyer(action="Update")
+        # 6160050: the buyer is not registered yet - we need to create it.
+        if int(response_data.get("RtnCode")) == 6160050:
+            response_data = self._l10n_tw_edi_send_create_buyer()
+        rtn_code = int(response_data.get("RtnCode"))
+        # 6160054, 6160056: the customer number is already used by another buyer.
+        if rtn_code in (6160054, 6160056):
+            return [self.env._(
+                "The reference of the customer %(customer)s is invalid or already used by another customer on Ecpay.",
+                customer=self.commercial_partner_id.display_name,
+            )]
+        # 1: the buyer has been successfully updated or created - can continue with invoicing
+        # 6160052: the buyer has been created concurrently - can continue with invoicing
+        # Other codes: indicate an error - don't proceed with invoicing
+        if rtn_code not in (1, 6160052):
+            return response_data.get("RtnMsg").split("\r\n")
+        return []
 
     def _l10n_tw_edi_send(self, json_content):
         """
@@ -689,14 +734,6 @@ class AccountMove(models.Model):
         self.ensure_one()
         # Ensure to lock the records that will be sent, to avoid risking sending them twice.
         self.env["res.company"]._with_locked_records(self)
-
-        if self.l10n_tw_edi_is_b2b:
-            response_data = self._l10n_tw_edi_send_create_buyer()
-            # 1: New buyer successfully created - can continue with invoicing
-            # 6160052: Buyer already exists - can continue with invoicing
-            # Other codes: Indicate error - don't proceed with invoicing
-            if int(response_data.get("RtnCode")) not in (1, 6160052):
-                return response_data.get("RtnMsg").split("\r\n")
 
         response_data = call_ecpay_api("/Issue", json_content, self.company_id, self.l10n_tw_edi_is_b2b)
         if int(response_data.get("RtnCode")) != 1:

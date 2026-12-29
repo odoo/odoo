@@ -20,7 +20,7 @@
                         <i class="oi" data-icon="east"/>
                         Connect your Gmail account
                     </button>
-                    <button type="object"
+                    <button aria-label="Edit Settings" type="object"
                         name="open_google_gmail_uri" class="btn-link px-0 ms-2"
                         invisible="smtp_authentication != 'gmail' or not google_gmail_refresh_token">
                         <i class="oi oi-filled" data-icon="settings" title="Edit Settings"/>
@@ -28,9 +28,19 @@
                 </div>
             </field>
             <field name="smtp_authentication_info" position="after">
-                <widget name="documentation_link" path="/applications/general/email_communication/email_servers.html?highlight=outgoing email server#use-a-default-from-email-address"
-                    invisible="smtp_authentication != 'gmail'" label="Read More"/>
+                <a
+                    invisible="smtp_authentication != 'gmail'"
+                    href="/web/documentation/applications/general/email_communication/email_servers.html?highlight=outgoing email server#use-a-default-from-email-address"
+                    class="o_doc_link"
+                    target="_blank"
+                    aria-label="Read More"
+                >
+                    Read More
+                </a>
             </field>
+            <xpath expr="//field[@name='smtp_user']" position="attributes">
+                <attribute name="required" separator="or" add="smtp_authentication == 'gmail'"/>
+            </xpath>
         </field>
     </record>
 </odoo>

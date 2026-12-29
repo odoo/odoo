@@ -18,7 +18,8 @@
                 <list string="Contacts" sample="1" multi_edit="1">
                     <field name="create_date" optional="hide"/>
                     <field name="avatar_128" widget="image" options="{'size': [24, 24], 'img_class': 'o_avatar rounded border object-fit-contain'}" width="30" nolabel="1"/>
-                    <field name="display_name" string="Name"/>
+                    <field name="complete_name" string="Name"/>
+                    <field name="display_name" string="Name" column_invisible="True"/> <!-- Needed for customized views -->
                     <field name="vat" optional="hide" readonly="1"/>
                     <field name="email" optional="show"/>
                     <field name="phone" class="o_force_ltr" optional="show"/>
@@ -48,7 +49,7 @@
                         <field name="parent_id"
                             widget="res_partner_many2one"
                             placeholder="Company Name..."
-                            domain="[('parent_id', '=', False)]" context="{'show_vat': True, 'default_user_id': user_id}"/>
+                            domain="[('parent_id', '=', False)]" context="{'show_identifier': True, 'default_user_id': user_id}"/>
                     </div>
                     <group>
                         <field name="function" placeholder="e.g. Sales Director"/>
@@ -104,7 +105,7 @@
                 <form string="Partners">
                 <div class="alert alert-warning oe_edit_only" role="alert" name="warning_tax" invisible="not same_vat_partner_id">
                     Potential duplicates:
-                    <field name="same_vat_partner_id" context="{'show_address': False, 'show_vat': False}"/>
+                    <field name="same_vat_partner_id" context="{'show_address': False, 'show_identifier': False}"/>
                     (Same <field name="vat_label"/>)
                 </div>
                 <sheet>
@@ -161,11 +162,11 @@
                             </div>
                             <div name="identifiers" class="o_wrap_label">
                                 <label for="vat"/>
-                                <div id="vat_div" class="o_row d-flex">
+                                <div id="vat_div" class="o_outlined o_row d-flex">
                                     <field name="vat" nolabel="1" placeholder="e.g. BE0477472701"/>
                                     <field name="additional_identifiers" widget="additional_identifiers_button" nolabel="1"/>
                                 </div>
-                                <field name="additional_identifiers" widget="additional_identifiers_list_partner_autocomplete" colspan="2" nolabel="1"/>
+                                <field name="additional_identifiers" widget="additional_identifiers_list" colspan="2" nolabel="1"/>
                             </div>
                         </group>
                         <group>
@@ -210,7 +211,7 @@
                                                         <field name="phone"/>
                                                     </div>
                                                     <div invisible="not function">
-                                                        <i class="oi oi-fw me-1" data-icon="luggage" title="Position"/>
+                                                        <i class="oi oi-fw oi-filled me-1" data-icon="work" title="Position"/>
                                                         <field name="function"/>
                                                     </div>
                                                     <div t-if="record.type.raw_value != 'contact' and (record.city.raw_value or record.country_id.raw_value)">
@@ -259,7 +260,7 @@
                                                 </div>
                                                 <label for="function" class="d-md-none" invisible="type != 'contact'"/>
                                                 <div class="d-flex align-items-baseline w-md-50 gap-2" invisible="type != 'contact'">
-                                                    <i class="oi d-none d-md-block" data-icon="luggage" title="Position"/>
+                                                    <i class="oi oi-filled d-none d-md-block" data-icon="work" title="Position"/>
                                                     <field name="function" placeholder="Job title"/>
                                                 </div>
                                             </group>

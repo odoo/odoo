@@ -1,10 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+import binascii
 
 from urllib.parse import quote
 
 from odoo import api, models, fields
-from odoo.tools.image import binary_to_image
-from odoo.exceptions import UserError
+from PIL import Image
 
 SUPPORTED_IMAGE_MIMETYPES = {
     'image/gif': '.gif',
@@ -58,7 +58,7 @@ class IrAttachment(models.Model):
                     attachment.image_src = '/web/image/%s-redirect/%s' % (attachment.id, name)
             else:
                 # Adding unique in URLs for cache-control
-                unique = attachment.checksum[:8]
+                unique = attachment.checksum[:8] if attachment.checksum else '0'
                 if attachment.url:
                     # For attachments-by-url, unique is used as a cachebuster. They
                     # currently do not leverage max-age headers.
@@ -68,16 +68,19 @@ class IrAttachment(models.Model):
                     name = quote(attachment.name)
                     attachment.image_src = '/web/image/%s-%s/%s' % (attachment.id, unique, name)
 
-    @api.depends('raw')
+    @api.depends('mimetype', 'raw')
     def _compute_image_size(self):
         for attachment in self:
-            try:
-                image = binary_to_image(attachment.raw or b'')
-                attachment.image_width = image.width
-                attachment.image_height = image.height
-            except UserError:
-                attachment.image_width = 0
-                attachment.image_height = 0
+            width = height = 0
+            if (attachment.mimetype or '').startswith('image/'):
+                try:
+                    with attachment.raw.open() as stream, Image.open(stream) as image:
+                        width, height = image.size
+                except (OSError, binascii.Error):
+                    pass
+
+            attachment.image_width = width
+            attachment.image_height = height
 
     def _get_media_info(self):
         """Return a dict with the values that we need on the media dialog."""
@@ -100,3 +103,6 @@ class IrAttachment(models.Model):
         - Non admin user uploading an unsplash image (bypass binary/url check)
         """
         return False
+
+    def _get_mimetype_exempt_groups(self):
+        return []

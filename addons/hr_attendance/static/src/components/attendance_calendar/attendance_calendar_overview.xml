@@ -1,20 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="hr_attendance.AttendanceCalendarOverview">
-        <div class="o_attendance_info_bar">
-            <div class="o_attendance_info_card">
-                <strong class="o_attendance_info_label">Worked Time</strong>
-                <div class="o_attendance_info_value text-primary">
-                    <span class="o_attendance_info_number"><t t-out="this.floatTime(this.state.workedHours)"/></span>
-                </div>
-            </div>
-
-            <div t-if="this.displayExtraHours" class="o_attendance_info_card">
-                <strong class="o_attendance_info_label">Extra Time</strong>
-                <div class="o_attendance_info_value text-primary">
-                    <span class="o_attendance_info_number"><t t-out="this.floatTime(this.state.extraHours)"/></span>
-                    <span class="o_attendance_info_unit">Hours</span>
-                </div>
+        <div class="o_attendance_info_bar px-3">
+            <div class="d-flex flex-row py-2 gap-3 overflow-x-auto">
+                <t t-foreach="this.state.entries" t-as="entry" t-key="entry_index">
+                    <div class="o_attendance_entry_card d-inline-flex flex-row align-items-center justify-content-center bg-gradient-lg rounded px-4 py-2 bg-color-1-light">
+                        <div class="d-flex flex-row flex-wrap justify-content-center align-items-baseline row-gap-1 column-gap-2 text-nowrap">
+                            <span class="o_attendance_entry_duration">
+                                <t t-out="this.formatDuration({ hours: entry.worked_hours })"/>
+                            </span>
+                            <span class="o_attendance_entry_name"><t t-out="entry.name"/></span>
+                        </div>
+                    </div>
+                </t>
             </div>
         </div>
     </t>

@@ -26,6 +26,8 @@ class AccountInvoiceReport(models.Model):
         ('in_invoice', 'Vendor Bill'),
         ('out_refund', 'Customer Credit Note'),
         ('in_refund', 'Vendor Credit Note'),
+        ('out_receipt', 'Sales Receipt'),
+        ('in_receipt', 'Purchase Receipt'),
         ], readonly=True)
     state = fields.Selection([
         ('draft', 'Draft'),
@@ -82,10 +84,11 @@ class AccountInvoiceReport(models.Model):
         today = fields.Date.context_today(self)
         self.env['account.move.line'].check_access('read')
         query = self.env['account.move.line'].sudo().with_context(date_to=today)._search([
-            ('move_type', 'in', ('out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt')),
+            ('move_type', 'in', self._fields['move_type'].get_values(self.env)),
             ('account_id', '!=', False),
             ('display_type', '=', 'product'),
         ])
+        query.add_where(SQL("%s = %s", query.table._sudo().move_id.company_id, query.table.company_id))
         return query.subselect(*self._select_list(query.table))
 
     def _select_list(self, table: TableSQL):
@@ -163,7 +166,10 @@ class ReportAccountReport_Invoice(models.AbstractModel):
         qr_code_urls = {}
         for invoice in docs:
             if invoice.display_qr_code:
-                new_code_url = invoice._generate_qr_code(silent_errors=data['report_type'] == 'html')
+                # When the QR-code can't be generated, print and send raise the error so that the
+                # configuration gets fixed, while the customer portal shows the invoice without it.
+                silent_errors = data['report_type'] == 'html' or data.get('proforma')
+                new_code_url = invoice._generate_qr_code(silent_errors=silent_errors)
                 if new_code_url:
                     qr_code_urls[invoice.id] = new_code_url
 

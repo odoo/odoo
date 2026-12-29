@@ -3,6 +3,7 @@ import { AttendeeCalendarCommonRenderer } from "@calendar/views/attendee_calenda
 import { patch } from "@web/core/utils/patch";
 import { renderToFragment } from "@web/core/utils/render";
 import { useCalendarPopover } from "@web/views/calendar/hooks/calendar_popover_hook";
+import { getBadgeColorClass, getColor } from "@web/views/calendar/utils";
 import { useService } from "@web/core/utils/hooks";
 
 /**
@@ -42,14 +43,17 @@ patch(AttendeeCalendarCommonRenderer.prototype, {
      */
     eventClassNames({ el, event }) {
         if (!event.extendedProps?.isActivity) {
-            return super.eventClassNames({ el, event });
+            return super.eventClassNames(...arguments);
         }
         const record = this.props.model.activities[event.id];
+        const color = record && (getColor(record.colorIndex) || 0);
         return [
             "o_event",
             "o_activity_event",
             "o_event_allday",
-            ...(record ? [`o_calendar_color_${record.colorIndex}`] : []),
+            ...(record
+                ? ["o_calendar_color", `o_colorlist_color_${color}`, getBadgeColorClass(color)]
+                : []),
         ];
     },
 
@@ -95,7 +99,7 @@ patch(AttendeeCalendarCommonRenderer.prototype, {
                 /** @type {ReturnType<typeof import("./attendee_calendar_activity_list_popover_item").onViewMeetingType>["type"]} */
                 onViewMeeting: (ev, { eventAtRender }) => {
                     const el = document.querySelector(
-                        `.fc-event[data-event-id="${eventAtRender.id}"]`
+                        `.o_calendar_event[data-event-id="${eventAtRender.id}"]`
                     );
                     const record = this.props.model.records[eventAtRender.id];
                     if (el && record) {
@@ -104,7 +108,9 @@ patch(AttendeeCalendarCommonRenderer.prototype, {
                     }
                 },
             },
-            `o_cw_popover o_cw_activity_popover card o_calendar_color_${activityEvent.colorIndex}`
+            `o_calendar_popover o_calendar_activity_popover card o_calendar_color o_colorlist_color_${
+                getColor(activityEvent.colorIndex) || 0
+            } ${getBadgeColorClass(getColor(activityEvent.colorIndex) || 0)}`
         );
     },
 

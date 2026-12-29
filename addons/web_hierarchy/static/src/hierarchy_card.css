@@ -1,0 +1,20 @@
+.o_hierarchy_node_container {
+    width: 250px;
+    min-height: 130px;
+
+    > * {
+        height: 100%;
+    }
+
+    .o_hierarchy_node:hover {
+        cursor: pointer;
+    }
+
+    .o_hierarchy_node_color:where(.o_colorlist_color_0) {
+        background-color: var(--gray-200);
+    }
+
+    .o_hierarchy_node_color:where(:not(.o_colorlist_color_0)) {
+        background: color-mix(in srgb, var(--o-colorlist-color) 20%, transparent);
+    }
+}

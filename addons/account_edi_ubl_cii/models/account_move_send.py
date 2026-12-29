@@ -76,13 +76,31 @@ class AccountMoveSend(models.AbstractModel):
     # ATTACHMENTS
     # -------------------------------------------------------------------------
 
-    def _get_invoice_extra_attachments(self, move):
-        # EXTENDS 'account'
-        return super()._get_invoice_extra_attachments(move) + move.ubl_cii_xml_id
+    @api.model
+    def _is_xml_embedded_in_pdf(self, move):
+        """ Check if the invoice PDF really contains the Factur-X/ZUGFeRD XML.
+        The PDF isn't regenerated when it already exists so
+        it can be a plain one made before the XML embedding
+        (check _hook_invoice_document_after_pdf_report_render)
+        """
+        pdf_content = move.invoice_pdf_report_file.content
+        if b'%PDF-' not in pdf_content[:1024]:
+            return False
+        try:
+            reader = OdooPdfFileReader(io.BytesIO(pdf_content), strict=False)
+            return 'factur-x.xml' in (name.lower() for name, _data in reader.get_attachments())
+        except Exception:  # noqa: BLE001
+            return False
 
     def _get_placeholder_mail_attachments_data(self, move, invoice_edi_format=None, extra_edis=None, pdf_report=None):
         # EXTENDS 'account'
         results = super()._get_placeholder_mail_attachments_data(move, invoice_edi_format=invoice_edi_format, extra_edis=extra_edis, pdf_report=pdf_report)
+        if invoice_edi_format in ('facturx', 'zugferd') and (not move.invoice_pdf_report_file or self._is_xml_embedded_in_pdf(move)):
+            # The XML is embedded in the PDF itself and never added as a separate attachment
+            # (see _get_invoice_files), so no placeholder for it. If the PDF is already
+            # there without the XML, the XML is sent separately, so the placeholder stays.
+            return results
+
         sending_method = self.env.context.get('sending_method')
         if move.with_context(sending_method=sending_method or {})._need_ubl_cii_xml(invoice_edi_format):
             builder = move.partner_id.commercial_partner_id._get_edi_builder(invoice_edi_format)
@@ -180,8 +198,7 @@ class AccountMoveSend(models.AbstractModel):
             return
 
         # Read pdf content.
-        pdf_values = (not self.env.context.get('custom_template_facturx') and invoice.invoice_pdf_report_id) or \
-            invoice_data.get('pdf_attachment_values') or invoice_data['proforma_pdf_attachment_values']
+        pdf_values = invoice_data.get('pdf_attachment_values') or invoice_data['proforma_pdf_attachment_values']
         reader_buffer = io.BytesIO(pdf_values['raw'])
         reader = OdooPdfFileReader(reader_buffer, strict=False)
 
@@ -192,12 +209,15 @@ class AccountMoveSend(models.AbstractModel):
         writer.add_attachment('factur-x.xml', xml_facturx, subtype='text/xml', afrelationship='/Alternative')
 
         # PDF-A.
+        # An explicit facturx/zugferd format must always be PDF/A-3, whatever the company country is
         if ((invoice_data.get('ubl_cii_xml_options', {}).get('ubl_cii_format') in ('facturx', 'zugferd')
-                or (invoice.commercial_partner_id.country_code in ('FR', 'DE')
-                    and not invoice.commercial_partner_id._get_additional_identifier('DE_LTW')))
-            and invoice.country_code in ('FR', 'DE')
-            and not writer.is_pdfa
-        ):
+                or (
+                    invoice.commercial_partner_id.country_code in ('FR', 'DE')
+                    and not invoice.commercial_partner_id._get_additional_identifier('DE_LTW')
+                    and invoice.country_code in ('FR', 'DE')
+                ))
+                and not writer.is_pdfa
+            ):
             try:
                 writer.convert_to_pdfa()
             except Exception:
@@ -254,13 +274,19 @@ class AccountMoveSend(models.AbstractModel):
             return
 
         anchor_index = tree.index(anchor_elements[0])
-        pdf_values = invoice.invoice_pdf_report_id or invoice_data.get('pdf_attachment_values') or invoice_data['proforma_pdf_attachment_values']
+        if invoice_pdf := invoice.invoice_pdf_report_file:
+            pdf_values = {'name': invoice_pdf.filename, 'raw': invoice_pdf, 'mimetype': invoice_pdf.mimetype}
+        else:
+            pdf_values = invoice_data.get('pdf_attachment_values') or invoice_data['proforma_pdf_attachment_values']
 
         edi_model = invoice_data["ubl_cii_xml_options"]["builder"]
         doc_type_code_node = edi_model._get_document_type_code_node(invoice, invoice_data)
         vals = {'invoice': invoice}
         edi_model._add_invoice_config_vals(vals)
         nsmap = edi_model._get_document_nsmap(vals)
+
+        document_description = edi_model._get_document_description()
+        document_description_node = {'_text': document_description} if document_description else None
 
         attachments_to_embed = [
             {
@@ -278,6 +304,7 @@ class AccountMoveSend(models.AbstractModel):
             'raw': bytes(pdf_values['raw']),
             'mimetype': pdf_values['mimetype'],
             'document_type_node': doc_type_code_node,
+            'document_description_node': document_description_node,
         })
 
         for attachment_values in attachments_to_embed:
@@ -285,6 +312,7 @@ class AccountMoveSend(models.AbstractModel):
                 '_tag': 'cac:AdditionalDocumentReference',
                 'cbc:ID': {'_text': attachment_values['filename']},
                 'cbc:DocumentTypeCode': attachment_values.get('document_type_node'),
+                'cbc:DocumentDescription': attachment_values.get('document_description_node'),
                 'cac:Attachment': {
                     'cbc:EmbeddedDocumentBinaryObject': {
                         '_text': base64.b64encode(attachment_values['raw']).decode(),
@@ -309,6 +337,4 @@ class AccountMoveSend(models.AbstractModel):
             if invoice_data.get('ubl_cii_xml_attachment_values')
         ]
         if attachments_vals:
-            attachments = self.env['ir.attachment'].with_user(SUPERUSER_ID).create(attachments_vals)
-            res_ids = [a.res_id for a in attachments if a.res_id]
-            self.env['account.move'].browse(res_ids).invalidate_recordset(fnames=['ubl_cii_xml_id', 'ubl_cii_xml_file'])
+            self.env['ir.attachment'].with_user(SUPERUSER_ID).create(attachments_vals)

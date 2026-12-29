@@ -99,6 +99,7 @@ class Session(MutableMapping):
         'is_new',
         'should_rotate',
         'sid',
+        'version',
     )
 
     def __init__(self, data, sid, /, new: bool = False):
@@ -109,6 +110,7 @@ class Session(MutableMapping):
         self.is_new = new
         self.should_rotate: bool = False
         self.sid = sid
+        self.version: tuple[int, int] | None = None
 
     def __getitem__(self, item):
         return self.__data[item]
@@ -249,23 +251,37 @@ def authenticate(session: Session, env: Environment, credential: dict) -> dict:
     session.uid = None
     session['pre_login'] = credential['login']
     session['pre_uid'] = pre_uid
+    session['auth_method'] = auth_info.get('auth_method')
+    session['auth_detail'] = auth_info.get('auth_detail')
 
     # if 2FA is disabled we finalize immediately
     user = env['res.users'].browse(pre_uid)
-    if auth_info.get('mfa') == 'skip' or not user._mfa_url():
-        finalize(session, env)
+    if auth_info.get('mfa') == 'skip':  # The first factor exempts the user from MFA
+        finalize(session, env, mfa_method='skip')
+    elif not user._mfa_url():  # The user has no second factor configured
+        finalize(session, env, mfa_method='none')
 
     if request and request.session is session and request.db == env.registry.db_name:
         request.env = env(user=session.uid, context=session.context)
-        request.update_context(lang=get_lang(request.env(user=pre_uid)).code)
+        request.update_context(
+            lang=get_lang(request.env(user=pre_uid)).code,
+            host_id=env.context.get('host_id'),
+            website_id=env.context.get('website_id'),
+        )
 
     return auth_info
 
 
-def finalize(session: Session, env: Environment) -> None:
+def finalize(session: Session, env: Environment, *, mfa_method: str, mfa_detail: str | None = None) -> None:
     """
     Finalizes a partial session, should be called on MFA validation
     to convert a partial / pre-session into a logged-in one.
+
+    :param str mfa_method: the second factor verified to finalize the session
+        (a value of the ``res.device.mfa_method`` selection), ``'none'``
+        if the user has no second factor configured, ``'skip'`` if the first
+        factor exempts the user from it.
+    :param str mfa_detail: optional, non-secret detail about the second factor.
     """
     login = session.pop('pre_login')
     uid = session.pop('pre_uid')
@@ -280,7 +296,21 @@ def finalize(session: Session, env: Environment) -> None:
         'uid': uid,
         'context': user_context,
         'session_token': env.user._compute_session_token(session.sid),
+        'mfa_method': mfa_method,
+        'mfa_detail': mfa_detail,
+        # The session data survives the login rotation, so drop the devices of
+        # the previous login. Otherwise the new session would not log its own
+        # device on the next request.
+        # (Partial sessions, with `pre_uid`, never track devices.)
+        '_devices': {},
     })
+    env.user._after_session_login()
+    _logger.info(
+        "Session finalized for uid %s (login: %s): auth_method=%s (%s), mfa_method=%s (%s)",
+        uid, login,
+        session.get('auth_method') or '-', session.get('auth_detail') or '-',
+        mfa_method, mfa_detail or '-',
+    )
 
 
 def logout(session: Session, *, keep_db: bool = False) -> None:
@@ -536,7 +566,10 @@ class SessionStore:
             with open(self.get_session_path(sid), encoding='utf-8') as f:
                 try:
                     data = json.load(f)
-                    return self.session_cls(data, sid, new=False)
+                    session = self.session_cls(data, sid, new=False)
+                    st = os.fstat(f.fileno())
+                    session.version = (st.st_mtime_ns, st.st_ino)
+                    return session
                 except ValueError:
                     _logger.debug("Could not load session data. Use empty session.", exc_info=True)
                     # The session file exists on the filesystem (the sid must be retained)
@@ -582,11 +615,10 @@ class SessionStore:
         else:
             self.delete(session)
             session.sid = self.generate_key()
-            if hasattr(threading.current_thread(), 'sess_id'):
+            if req_ident := getattr(threading.current_thread(), 'req_ident', False):
                 _logger.info(
-                    'Session rotated: %s -> %s', threading.current_thread().sess_id, session.sid[:8]
+                    'Session rotated: %s -> %s', req_ident[1], session.sid[:8]
                 )
-            threading.current_thread().sess_id = session.sid[:8]
         if session.uid:
             assert env, "saving this session requires an environment"
             update_session_token(session, env)
@@ -649,9 +681,52 @@ class SessionStore:
                 del session['gc_previous_sessions']
                 self.save(session)
 
+    def refresh(self, sessions: Iterable[Session]) -> dict[str, Session]:
+        """
+        Get the latest version of each session, keyed by the given sid.
+
+        A rotated session is replaced by its latest successor (``next_sid``).
+        Sessions that are deleted or expired (``deletion_time``) are left out.
+        Old rotated sessions are garbage collected (``delete_old_sessions``).
+
+        A session is only loaded again when its file changed since it was
+        loaded, else the given session itself is returned.
+        """
+        now = time.time()
+        refreshed_by_sid = {}
+        for session in sessions:
+            sid = session.sid
+            if sid in refreshed_by_sid:
+                continue
+            try:
+                # open+fstat instead of stat: close to open consistency.
+                # NFS clients cache file attributes (acregmin/acregmax)
+                # which could hide a delete from another node sharing
+                # `session_dir`. Opening forces a revalidation.
+                with open(self.get_session_path(sid), 'rb', buffering=0) as file:
+                    st = os.fstat(file.fileno())
+                    # ``save`` always writes a new file (mkstemp+os.replace),
+                    # the inode tiebreaks two writes on the same mtime.
+                    if session.version != (st.st_mtime_ns, st.st_ino):
+                        session = self.get(sid)
+            except (OSError, ValueError):
+                continue  # session no longer exists
+            while next_sid := session.get('next_sid'):
+                session = self.get(next_sid)
+            if session.is_new:
+                continue  # session has just been deleted from disk
+            self.delete_old_sessions(session)
+            if session.get('deletion_time', float('inf')) > now:
+                refreshed_by_sid[sid] = session
+        return refreshed_by_sid
+
 
 @functools.cache
 def session_store():
+    return _session_store()
+
+
+def _session_store():  # can be patched
     _logger.debug('HTTP sessions stored in: %s', config.session_dir)
     return SessionStore(path=config.session_dir)
 

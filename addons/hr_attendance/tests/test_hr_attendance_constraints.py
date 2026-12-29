@@ -3,7 +3,9 @@
 from freezegun import freeze_time
 import time
 
-from odoo.tests.common import tagged, TransactionCase
+from odoo.exceptions import ValidationError
+from odoo.tests.common import TransactionCase, new_test_user, tagged, users, warmup
+from odoo.tools import format_datetime
 
 
 @tagged('jesaispas')
@@ -13,8 +15,9 @@ class TestHrAttendance(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super(TestHrAttendance, cls).setUpClass()
+        cls.env.company.country_id = cls.env.ref('base.us').id
         cls.attendance = cls.env['hr.attendance']
-        cls.test_employee = cls.env['hr.employee'].create({'name': "Jacky", 'ruleset_id': False})
+        cls.test_employee = cls.env['hr.employee'].create({'name': "Jacky"})
         # demo data contains set up for cls.test_employee
         cls.open_attendance = cls.attendance.create({
             'employee_id': cls.test_employee.id,
@@ -29,6 +32,16 @@ class TestHrAttendance(TransactionCase):
                 'check_in': time.strftime('%Y-%m-10 12:00'),
                 'check_out': time.strftime('%Y-%m-10 11:00'),
             })
+
+    def test_attendance_check_out_before_check_in_alone(self):
+        # the only attendance of the employee: the clean error, not a crash of the overlap check
+        employee = self.env['hr.employee'].create({'name': "Alone"})
+        attendance = self.attendance.create({
+            'employee_id': employee.id,
+            'check_in': time.strftime('%Y-%m-10 12:00'),
+        })
+        with self.assertRaisesRegex(ValidationError, 'cannot be earlier'):
+            attendance.check_out = time.strftime('%Y-%m-10 11:00')
 
     def test_attendance_no_check_out(self):
         # Make sure no second attandance without check_out can be created
@@ -64,6 +77,21 @@ class TestHrAttendance(TransactionCase):
                 'check_out': time.strftime('%Y-%m-10 11:30'),
             })
 
+    def test_overlap_error_names_conflicting_check_in(self):
+        employee = self.env['hr.employee'].create({'name': "Overlap"})
+        existing = self.attendance.create({
+            'employee_id': employee.id,
+            'check_in': '2024-02-05 07:30:00',
+            'check_out': '2024-02-05 12:00:00',
+        })
+        with self.assertRaises(ValidationError) as error:
+            self.attendance.create({
+                'employee_id': employee.id,
+                'check_in': '2024-02-05 10:00:00',
+                'check_out': '2024-02-05 13:00:00',
+            })
+        self.assertIn(format_datetime(self.env, existing.check_in, dt_format=False), str(error.exception))
+
     @freeze_time("2024-02-05 11:00:00")
     def test_attendance_in_the_future(self):
         employee = self.env['hr.employee'].create({'name': "Test"})
@@ -86,16 +114,112 @@ class TestHrAttendance(TransactionCase):
         self.assertEqual(employee.attendance_state, 'checked_out')
 
     def test_time_format_attendance(self):
-        self.env.user.tz = 'UTC'
-        self.env['res.lang']._activate_lang('en_US')
-        lang = self.env['res.lang']._lang_get(self.env.user.lang)
-        lang.time_format = "%I:%M:%S %p"  # here "%I:%M:%S %p" represents AM:PM format
+        # on a working day of the employee: a weekend day or a day before the first version
+        # (created today) would be counted as overtime by the default time rule
+        self.test_employee.version_id.date_version = '2024-01-01'
         attendance_id = self.attendance.create({
             'employee_id': self.test_employee.id,
-            'check_in': time.strftime('%Y-%m-28 08:00'),
-            'check_out': time.strftime('%Y-%m-28 09:00'),
+            'check_in': '2024-02-05 08:00',  # a Monday
+            'check_out': '2024-02-05 09:00',
         })
-        self.assertEqual(attendance_id.display_name, "01:00 (08:00:00 AM-09:00:00 AM)")
-        lang.time_format = "%H:%M:%S"
-        attendance_id._compute_display_name()
-        self.assertEqual(attendance_id.display_name, "01:00 (08:00:00-09:00:00)")
+        self.assertEqual(attendance_id.display_name, "1h")
+
+    def test_overlap_same_check_in(self):
+        """Two attendances of an employee starting at the same time overlap."""
+        self.attendance.create({
+            'employee_id': self.test_employee.id,
+            'check_in': '2024-02-05 08:00:00',
+            'check_out': '2024-02-05 12:00:00',
+        })
+        with self.assertRaises(ValidationError):
+            self.attendance.create({
+                'employee_id': self.test_employee.id,
+                'check_in': '2024-02-05 08:00:00',
+                'check_out': '2024-02-05 09:00:00',
+            })
+
+    def test_overlap_within_same_batch(self):
+        """Attendances created together are checked against each other. The employee has no
+        attendance yet, as the open one of ``test_employee`` would raise on its own."""
+        employee = self.env['hr.employee'].create({'name': "Batch"})
+        for vals_list in [
+            [  # two closed attendances overlapping each other
+                {'check_in': '2024-02-05 08:00:00', 'check_out': '2024-02-05 12:00:00'},
+                {'check_in': '2024-02-05 11:00:00', 'check_out': '2024-02-05 13:00:00'},
+            ],
+            [  # two open attendances
+                {'check_in': '2024-02-05 08:00:00'},
+                {'check_in': '2024-02-06 08:00:00'},
+            ],
+        ]:
+            with self.subTest(vals_list=vals_list), self.assertRaises(ValidationError):
+                self.attendance.create([dict(vals, employee_id=employee.id) for vals in vals_list])
+
+    def test_overlap_boundaries(self):
+        """An attendance may start exactly when the previous one ends, but not a second before,
+        and may last zero seconds. The employee has no attendance yet, as the open one of
+        ``test_employee`` is always read by the check."""
+        employee = self.env['hr.employee'].create({'name': "Boundaries"})
+        self.attendance.create({
+            'employee_id': employee.id,
+            'check_in': '2024-02-05 08:00:00',
+            'check_out': '2024-02-05 12:00:00',
+        })
+        with self.assertRaises(ValidationError):
+            self.attendance.create({
+                'employee_id': employee.id,
+                'check_in': '2024-02-05 11:59:59',
+                'check_out': '2024-02-05 13:00:00',
+            })
+        self.attendance.create({
+            'employee_id': employee.id,
+            'check_in': '2024-02-05 12:00:00',
+            'check_out': '2024-02-05 13:00:00',
+        })
+        self.attendance.create({
+            'employee_id': employee.id,
+            'check_in': '2024-02-05 14:00:00',
+            'check_out': '2024-02-05 14:00:00',
+        })
+
+    def test_overlap_in_distant_periods_of_batch(self):
+        """The attendances of a batch far apart in time are each checked against their own period."""
+        self.attendance.create({
+            'employee_id': self.test_employee.id,
+            'check_in': '2026-02-05 08:00:00',
+            'check_out': '2026-02-05 12:00:00',
+        })
+        with self.assertRaises(ValidationError):
+            self.attendance.create([{
+                'employee_id': self.test_employee.id,
+                'check_in': '2024-02-05 08:00:00',
+                'check_out': '2024-02-05 12:00:00',
+            }, {
+                'employee_id': self.test_employee.id,
+                'check_in': '2026-02-05 11:00:00',
+                'check_out': '2026-02-05 13:00:00',
+            }])
+
+
+@tagged('post_install', '-at_install')
+class TestHrAttendancePerformance(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        new_test_user(cls.env, login='hr_attendance_officer', groups='hr_attendance.group_hr_attendance_user')
+        employees = cls.env['hr.employee'].create([{'name': f"Employee {i}"} for i in range(10)])
+        cls.attendances = cls.env['hr.attendance'].create([{
+            'employee_id': employee.id,
+            'check_in': f'2024-02-0{day} 08:00:00',
+            'check_out': f'2024-02-0{day} 12:00:00',
+        } for employee in employees for day in range(1, 6)])
+
+    @users('hr_attendance_officer')
+    @warmup
+    def test_check_validity_query_count(self):
+        """The overlap check runs the same number of queries for one attendance as for a batch."""
+        for size in (1, len(self.attendances)):
+            attendances = self.env['hr.attendance'].browse(self.attendances.ids[:size])
+            with self.subTest(size=size), self.assertQueryCount(hr_attendance_officer=2):  # fetch the batch + search the conflicts
+                attendances._check_validity()

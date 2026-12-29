@@ -14,13 +14,14 @@ def validate_thread_with_hash_pid(thread, _hash, pid):
 
 
 def validate_thread_with_token(thread, token):
-    return token and consteq(token, thread[thread._mail_post_token_field])
+    return token and consteq(token, thread[thread._mail_post_token_field] or '')
 
 
 def get_portal_partner(thread, _hash, pid, token):
+    if not thread.env.user._is_public():
+        return thread.env["res.partner"]
     if validate_thread_with_hash_pid(thread, _hash, pid):
         return thread.env["res.partner"].sudo().browse(int(pid))
     if validate_thread_with_token(thread, token):
-        if partner := thread._mail_get_partners()[thread.id][:1]:
-            return partner
+        return thread._mail_get_partners()[thread.id][:1]
     return thread.env["res.partner"]

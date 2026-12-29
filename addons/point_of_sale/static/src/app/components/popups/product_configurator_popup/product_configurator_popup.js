@@ -14,6 +14,7 @@ export const BaseProductAttributeProps = {
     customValue: t.string(),
     setCustomValue: t.function(),
     allSelectedValues: t.array(t.instanceOf(ProductTemplateAttributeValue)),
+    showExtraPrice: t.function(),
 };
 
 export class BaseProductAttribute extends Component {
@@ -106,6 +107,7 @@ export class ProductConfiguratorPopup extends Component {
         hideAlwaysVariants: t.boolean().optional(),
         forceVariantValue: t.array().optional(),
         line: t.instanceOf(PosOrderline).optional(),
+        comboItem: t.object().optional(),
     });
 
     setup() {
@@ -113,8 +115,8 @@ export class ProductConfiguratorPopup extends Component {
         this.state = proxy({
             attributes:
                 this.props.line?.selectedAttributes ||
-                this.props.productTemplate.attribute_line_ids.reduce((acc, attribute) => {
-                    acc[attribute.attribute_id.id] = {
+                this.attributes.reduce((acc, attribute) => {
+                    acc[attribute.id] = {
                         selected: [],
                         custom_value: "",
                     };
@@ -128,32 +130,20 @@ export class ProductConfiguratorPopup extends Component {
     }
 
     get attributes() {
-        return this.props.productTemplate.attribute_line_ids;
+        // Archived lines are loaded along with the archived variants still using them
+        return this.props.productTemplate.attribute_line_ids.filter(
+            (line) => line.active !== false
+        );
     }
 
     get selectedValues() {
-        return this.props.productTemplate.attribute_line_ids
-            .map((attrLine) => this.state.attributes[attrLine.attribute_id.id]?.selected || [])
+        return this.attributes
+            .map((attrLine) => this.state.attributes[attrLine.id]?.selected || [])
             .flat();
     }
 
     get product() {
-        let product = null;
-        const hasVariants = this.attributes.some(
-            (line) => line.attribute_id.create_variant !== "no_variant"
-        );
-
-        if (hasVariants) {
-            const selectedAttributeValuesIds = this.selectedValues.map(({ id }) => id);
-            product = this.props.productTemplate.product_variant_ids.find(
-                (product) =>
-                    product.product_template_variant_value_ids?.length > 0 &&
-                    product.product_template_variant_value_ids.every(({ id }) =>
-                        selectedAttributeValuesIds.includes(id)
-                    )
-            );
-        }
-        return product;
+        return this.props.productTemplate.getVariantForCombination(this.selectedValues);
     }
 
     initAttributes() {
@@ -168,7 +158,8 @@ export class ProductConfiguratorPopup extends Component {
                               (att) => att.attribute_line_id.id == value.attribute_line_id.id
                           )
                         : false;
-                    this.state.attributes[value.attribute_id.id].selected = forceVariant || value;
+                    this.state.attributes[value.attribute_line_id.id].selected =
+                        forceVariant || value;
                 });
                 break;
             }
@@ -206,25 +197,25 @@ export class ProductConfiguratorPopup extends Component {
 
     setSelected(attribute) {
         return (selected) => {
-            if (!this.state.attributes[attribute.attribute_id.id]) {
-                this.state.attributes[attribute.attribute_id.id] = {
+            if (!this.state.attributes[attribute.id]) {
+                this.state.attributes[attribute.id] = {
                     selected: {},
                     custom_value: "",
                 };
             }
-            this.state.attributes[attribute.attribute_id.id].selected = selected;
+            this.state.attributes[attribute.id].selected = selected;
         };
     }
 
     setCustomValue(attribute) {
         return (custom_value) => {
-            if (!this.state.attributes[attribute.attribute_id.id]) {
-                this.state.attributes[attribute.attribute_id.id] = {
+            if (!this.state.attributes[attribute.id]) {
+                this.state.attributes[attribute.id] = {
                     selected: {},
                     custom_value: "",
                 };
             }
-            this.state.attributes[attribute.attribute_id.id].custom_value = custom_value;
+            this.state.attributes[attribute.id].custom_value = custom_value;
         };
     }
 
@@ -249,6 +240,10 @@ export class ProductConfiguratorPopup extends Component {
             selectedValuesIds.length > 0 &&
             this.props.productTemplate._isArchivedCombination(selectedValuesIds)
         );
+    }
+
+    isDeletedCombination() {
+        return this.props.productTemplate.isDeletedCombination(this.selectedValues);
     }
 
     isValidCombination() {
@@ -293,6 +288,33 @@ export class ProductConfiguratorPopup extends Component {
             .reduce((acc, val) => acc + val.price_extra, 0);
     }
 
+    showExtraPrice = (value) => {
+        if (!value.price_extra) {
+            return false;
+        }
+        // Combo items add their extras on top of the combo price, always.
+        if (this.props.comboItem || value.attribute_id.create_variant === "no_variant") {
+            return true;
+        }
+        const pricelist = this.pos.getOrder()?.pricelist_id;
+        const selectedIds = this.selectedValues
+            .filter((val) => val.attribute_line_id.id !== value.attribute_line_id.id)
+            .map(({ id }) => id);
+        selectedIds.push(value.id);
+        const variant = this.props.productTemplate.product_variant_ids.find(
+            (product) =>
+                product.product_template_variant_value_ids?.length > 0 &&
+                product.product_template_variant_value_ids.every(({ id }) =>
+                    selectedIds.includes(id)
+                )
+        );
+        if (!pricelist || !variant) {
+            return true;
+        }
+        const rule = pricelist.findBestRule(pricelist.getRulesByProductId(variant.id), 1);
+        return !(rule && rule.compute_price === "fixed");
+    };
+
     confirm() {
         this.props.getPayload(this.computePayload());
         this.props.close();
@@ -300,11 +322,9 @@ export class ProductConfiguratorPopup extends Component {
 
     get validAttributeLineIds() {
         if (this.props.hideAlwaysVariants) {
-            return this.props.productTemplate.attribute_line_ids.filter(
-                (line) => line.attribute_id.create_variant !== "always"
-            );
+            return this.attributes.filter((line) => line.attribute_id.create_variant !== "always");
         } else {
-            return this.props.productTemplate.attribute_line_ids;
+            return this.attributes;
         }
     }
 }

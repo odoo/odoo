@@ -1,0 +1,33 @@
+.accordion.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.accordion-header {
+    margin-left: 1px;
+    
+    &:not(.no-caret) {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+
+        &:before {
+            content: "arrow_drop_down";
+            /* eslint-disable-next-line css/font-family-fallbacks -- icon font */
+            font-family: 'Material Symbols Outlined';
+            display: inline-block;
+
+            transform: rotate(-90deg);
+            transition: .25s ease-in-out;
+        }
+
+        &.open:before {
+            transform: rotate(0deg);
+        }
+    }
+}
+
+.accordion-content-container {
+    overflow: auto;
+    transition: max-height 0.25s ease-in-out;
+}

@@ -18,14 +18,6 @@ export class LunchListRenderer extends LunchRendererMixin(ListRenderer) {
         LunchDashboard,
     };
 
-    setup() {
-        super.setup();
-        const { locationId } = this.env.searchModel.lunchState;
-        if (!locationId) {
-            this.props.list.records = [];
-        }
-    }
-
     onCellClicked(record, column) {
         this.openOrderLine(record.resId);
     }
@@ -33,10 +25,7 @@ export class LunchListRenderer extends LunchRendererMixin(ListRenderer) {
 
 class LunchListController extends ListController {
     get modelOptions() {
-        return {
-            ...super.modelOptions,
-            lazy: false,
-        };
+        return { lazy: false };
     }
 }
 

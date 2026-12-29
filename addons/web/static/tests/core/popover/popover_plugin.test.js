@@ -1,7 +1,7 @@
 import { Component, onWillStart, useProps, xml } from "@odoo/owl";
 import { test, expect, beforeEach, getFixture } from "@odoo/hoot";
 import { getService, mountWithCleanup } from "@web/../tests/web_test_helpers";
-import { animationFrame } from "@odoo/hoot-mock";
+import { animationFrame, tick } from "@odoo/hoot-mock";
 import { MainComponentsContainer } from "@web/core/main_components_container";
 import { click, press } from "@odoo/hoot-dom";
 import { PopoverPlugin } from "@web/core/popover/popover_plugin";
@@ -16,7 +16,6 @@ beforeEach(async () => {
 test("simple use", async () => {
     class Comp extends Component {
         static template = xml`<div id="comp">in popover</div>`;
-        props = useProps();
     }
 
     expect(".o_popover").toHaveCount(0);
@@ -37,7 +36,6 @@ test("simple use", async () => {
 test("close on click away", async () => {
     class Comp extends Component {
         static template = xml`<div id="comp">in popover</div>`;
-        props = useProps();
     }
 
     getService(PopoverPlugin).add(target, Comp);
@@ -57,7 +55,6 @@ test("close on click away when loading", async () => {
     const def = Promise.withResolvers();
     class Comp extends Component {
         static template = xml`<div id="comp">in popover</div>`;
-        props = useProps();
         setup() {
             onWillStart(async () => {
                 await def.promise;
@@ -84,11 +81,33 @@ test("close on click away when loading", async () => {
     expect(".o_popover #comp").toHaveCount(0);
 });
 
+test("close on click away triggered by a hotkey", async () => {
+    class Comp extends Component {
+        static template = xml`<div id="comp">in popover</div>`;
+    }
+
+    await mountWithCleanup(`
+        <button id="target">Target</button>
+        <button data-hotkey="h">Outside</button>
+    `);
+    getService(PopoverPlugin).add(target.querySelector("#target"), Comp);
+    await animationFrame();
+
+    expect(".o_popover").toHaveCount(1);
+    expect(".o_popover #comp").toHaveCount(1);
+
+    await press("alt+h");
+    await tick();
+    await animationFrame();
+
+    expect(".o_popover").toHaveCount(0);
+    expect(".o_popover #comp").toHaveCount(0);
+});
+
 test.tags("desktop");
 test("close on 'Escape' keydown", async () => {
     class Comp extends Component {
         static template = xml`<div id="comp">in popover</div>`;
-        props = useProps();
     }
 
     getService(PopoverPlugin).add(target, Comp);
@@ -107,7 +126,6 @@ test("close on 'Escape' keydown", async () => {
 test("do not close on click away", async () => {
     class Comp extends Component {
         static template = xml`<div id="comp">in popover</div>`;
-        props = useProps();
     }
 
     const remove = getService(PopoverPlugin).add(target, Comp, {}, { closeOnClickAway: false });
@@ -132,7 +150,6 @@ test("do not close on click away", async () => {
 test("close callback", async () => {
     class Comp extends Component {
         static template = xml`<div id="comp">in popover</div>`;
-        props = useProps();
     }
 
     function onClose() {
@@ -170,7 +187,6 @@ test("sub component triggers close", async () => {
 test("close popover if target is removed", async () => {
     class Comp extends Component {
         static template = xml`<div id="comp">in popover</div>`;
-        props = useProps();
     }
 
     const popoverTarget = document.createElement("div");
@@ -195,7 +211,6 @@ test("close and do not crash if target parent does not exist", async () => {
 
     class Comp extends Component {
         static template = xml`<div id="comp">in popover</div>`;
-        props = useProps();
     }
 
     function onClose() {
@@ -211,12 +226,10 @@ test("close and do not crash if target parent does not exist", async () => {
 test("keep popover if target sibling is removed", async () => {
     class Comp extends Component {
         static template = xml`<div id="comp">in popover</div>`;
-        props = useProps();
     }
 
     class Sibling extends Component {
         static template = xml`<div id="sibling">Sibling</div>`;
-        props = useProps();
     }
 
     await mountWithCleanup(Sibling, { noMainContainer: true });

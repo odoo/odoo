@@ -3,45 +3,51 @@ import { ActivityAssignPopover } from "@mail/core/web/activity_assign_popover";
 import { ActivityMailTemplate } from "@mail/core/web/activity_mail_template";
 import { ActivityMarkAsDone } from "@mail/core/web/activity_markasdone_popover";
 import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
-import { propComputed } from "@mail/utils/common/hooks";
+import { useMentionPreview } from "@mail/core/web/mention_preview_hook";
+import { propComputed, propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
-import { Component, computed, t, useProps } from "@odoo/owl";
+import { Component, computed, t, usePlugin } from "@odoo/owl";
 
+import { CopyButton } from "@web/core/copy_button/copy_button";
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { useService } from "@web/core/utils/hooks";
-import { pick } from "@web/core/utils/objects";
 import { FileUploader } from "@web/views/fields/file_handler";
 import { callPhoneNumber, getPhoneHref } from "@web/core/phone/phone_call";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class Activity extends Component {
-    static components = { ActivityMailTemplate, FileUploader };
+    static components = { ActivityMailTemplate, CopyButton, FileUploader };
     static template = "mail.Activity";
 
     setup() {
         super.setup();
+        this.action = usePlugin(ActionPlugin);
         this.store = useService("mail.store");
-        this.activity = propComputed("activity", t.instanceOf(this.store["mail.activity"]));
-        this.onActivityChanged = useProps.static("onActivityChanged", t.function([]));
-        this.reloadParentView = useProps.static("reloadParentView", t.function([]));
+        this.props = usePropsPlus({
+            activity: propComputed(t.instanceOf(this.store["mail.activity"])),
+            onActivityChanged: propStatic(t.function([])),
+            reloadParentView: propStatic(t.function([])),
+        });
         this.assignPopover = usePopover(ActivityAssignPopover, { position: "bottom" });
         this.markDonePopover = usePopover(ActivityMarkAsDone, { position: "right" });
         this.avatarCard = usePopover(AvatarCard);
+        this.previewMention = useMentionPreview();
         this.thread = computed(() =>
             this.store["mail.thread"].insert({
-                model: this.activity().res_model,
-                id: this.activity().res_id,
+                model: this.props.activity().res_model,
+                id: this.props.activity().res_id,
             })
         );
         this.attachmentUploader = useAttachmentUploader(this.thread);
     }
 
     get displayName() {
-        return this.activity().summary || this.activity().display_name;
+        return this.props.activity().summary || this.props.activity().display_name;
     }
 
     get hasMailButton() {
-        const activity = this.activity();
+        const activity = this.props.activity();
         return (
             activity.state !== "done" &&
             activity.activity_type_id?.id === (this.store.emailActivityTypeId ?? false) && // type is the built-in email type
@@ -50,29 +56,26 @@ export class Activity extends Component {
     }
 
     get tooltipInfo() {
-        const activity = this.activity();
+        const activity = this.props.activity();
         return JSON.stringify({
             activity: {
-                activity_type_id: pick(activity.activity_type_id || {}, "name"),
                 dateCreateFormatted: activity.dateCreateFormatted,
                 dateDeadlineFormatted: activity.dateDeadlineFormatted,
                 create_uid_name: activity.create_uid?.name,
-                user_id_name: activity.user_id?.name,
-                role_id_name: activity.role_id?.name,
             },
         });
     }
 
     get delay() {
-        return this.store.daysUntil(this.activity().date_deadline);
+        return this.store.daysUntil(this.props.activity().date_deadline);
     }
 
     get phoneHref() {
-        return getPhoneHref(this.activity().phone);
+        return getPhoneHref(this.props.activity().phone);
     }
 
     onClickPhoneNumber(ev) {
-        const activity = this.activity();
+        const activity = this.props.activity();
         return callPhoneNumber(
             this.env,
             {
@@ -86,13 +89,13 @@ export class Activity extends Component {
     }
 
     onClickAssign(ev) {
-        if (this.assignPopover.isOpen) {
+        if (this.assignPopover.isOpen()) {
             this.assignPopover.close();
             return;
         }
         this.assignPopover.open(ev.currentTarget, {
-            activity: this.activity,
-            onActivityChanged: this.onActivityChanged,
+            activity: this.props.activity,
+            onActivityChanged: this.props.onActivityChanged,
         });
     }
 
@@ -100,12 +103,11 @@ export class Activity extends Component {
      * For activity of type email, open email composer and send message then mark activity as done.
      */
     async onClickMail() {
-        const activity = this.activity();
+        const activity = this.props.activity();
         const thread = this.thread();
-        const recipients = [
-            ...thread.suggestedRecipients,
-            ...thread.additionalRecipients
-        ].filter((r) => r.partner_id);
+        const recipients = [...thread.suggestedRecipients, ...thread.additionalRecipients].filter(
+            (r) => r.partner_id
+        );
         this.action.doAction(
             {
                 type: "ir.actions.act_window",
@@ -136,43 +138,43 @@ export class Activity extends Component {
                     }
                     // Mark done
                     await activity.markAsDone();
-                    this.onActivityChanged(thread);
+                    this.props.onActivityChanged(thread);
                 },
             }
         );
     }
 
     onClickMarkAsDone(ev) {
-        if (this.markDonePopover.isOpen) {
+        if (this.markDonePopover.isOpen()) {
             this.markDonePopover.close();
             return;
         }
         this.markDonePopover.open(ev.currentTarget, {
-            activity: this.activity,
+            activity: this.props.activity,
             hasHeader: true,
-            onActivityChanged: this.onActivityChanged,
+            onActivityChanged: this.props.onActivityChanged,
         });
     }
 
     async onFileUploaded(data) {
-        const activity = this.activity();
+        const activity = this.props.activity();
         const thread = this.thread();
         const { id: attachmentId } = await this.attachmentUploader.uploadData(data, {
             activity,
         });
         await activity.markAsDone([attachmentId]);
-        this.onActivityChanged(thread);
+        this.props.onActivityChanged(thread);
         await thread.fetchNewMessages();
     }
 
     onClickAvatar(ev) {
-        if (!this.activity().user_id) {
+        if (!this.props.activity().user_id) {
             return;
         }
         const target = ev.currentTarget;
-        if (!this.avatarCard.isOpen) {
+        if (!this.avatarCard.isOpen()) {
             this.avatarCard.open(target, {
-                id: this.activity().user_id.id,
+                id: this.props.activity().user_id.id,
                 model: "res.users",
             });
         }
@@ -180,14 +182,17 @@ export class Activity extends Component {
 
     async edit() {
         const thread = this.thread();
-        await this.activity().edit();
-        this.onActivityChanged(thread);
+        await this.props.activity().edit();
+        this.props.onActivityChanged(thread);
     }
 
     /**
      * @param {MouseEvent} ev
      */
     onClick(ev) {
+        if (this.previewMention(ev)) {
+            return;
+        }
         this.store.handleClickOnLink(ev, this.thread());
     }
 }

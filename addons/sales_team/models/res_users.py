@@ -7,7 +7,7 @@ class ResUsers(models.Model):
     _inherit = 'res.users'
 
     crm_team_ids = fields.Many2many(
-        'crm.team', 'crm_team_member', 'user_id', 'crm_team_id', string='Sales Teams',
+        'crm.team', string='Sales Teams',
         check_company=True, copy=False, readonly=True,
         compute='_compute_crm_team_ids', search='_search_crm_team_ids')
     crm_team_member_ids = fields.One2many('crm.team.member', 'user_id', string='Sales Team Members')
@@ -22,13 +22,14 @@ class ResUsers(models.Model):
             user.crm_team_ids = user.crm_team_member_ids.crm_team_id
 
     def _search_crm_team_ids(self, operator, value):
-        # Equivalent to `[('crm_team_member_ids.crm_team_id', operator, value)]`,
+        # Equivalent to searching on active teams to which the user belongs,
         # but we inline the ids directly to simplify final queries and improve performance,
         # as it's part of a few ir.rules.
         # If we're going to inject too many `ids`, we fall back on the default behavior
         # to avoid a performance regression.
         IN_MAX = 10_000
-        domain = [('crm_team_member_ids.crm_team_id', operator, value)]
+        # Only active memberships count, as in `_compute_crm_team_ids`.
+        domain = [('crm_team_member_ids', 'any', [('crm_team_id', operator, value), ('active', '=', True)])]
         user_ids = self.env['res.users'].with_context(active_test=False)._search(domain, limit=IN_MAX).get_result_ids()
         if len(user_ids) < IN_MAX:
             return [('id', 'in', user_ids)]

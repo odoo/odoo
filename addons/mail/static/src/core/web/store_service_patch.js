@@ -1,11 +1,11 @@
-import { Store } from "@mail/core/common/store_service";
+import { usePlugin } from "@odoo/owl";
+import { Store, StorePlugin } from "@mail/core/common/store_plugin";
 import { MENU_TABS } from "@mail/core/public_web/messaging_menu/messaging_menu_model";
-import { fields } from "@mail/model/export";
-import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 let unread_store;
 
@@ -50,15 +50,18 @@ const StorePatch = {
         this.activity_counter_bus_id = 0;
         this.activities_to_assign_count = undefined;
         /** @type {Object[]} */
-        this.activity_groups = fields.Attr(undefined, {
-            onUpdate() {
+        this.activity_groups = undefined;
+        this.onChange(
+            () => [this.activity_groups],
+            function onChangeActivityGroups() {
                 this.onUpdateActivityGroups();
             },
-        });
+            { immediate: true }
+        );
         this.messagingMenuSystrayState = this.computed(
             () =>
                 this.MessagingMenuUIState.get("mail.systray") ??
-                this.MessagingMenuUIState.insert({ id: "mail.systray", activeTab: MENU_TABS.CHATS })
+                this.MessagingMenuUIState.insert({ id: "mail.systray", activeTab: MENU_TABS.CHAT })
         );
     },
     initialize() {
@@ -72,7 +75,7 @@ const StorePatch = {
         super.onStarted(...arguments);
         try {
             // useful for synchronizing activity data between multiple tabs
-            this.activityBroadcastChannel = new browser.BroadcastChannel("mail.activity.channel");
+            this.activityBroadcastChannel = new window.BroadcastChannel("mail.activity.channel");
             this.activityBroadcastChannel.onmessage =
                 this._onActivityBroadcastChannelMessage.bind(this);
         } catch {
@@ -111,7 +114,7 @@ const StorePatch = {
                 : {}),
         };
         await new Promise((resolve) =>
-            this.env.services.action.doAction(
+            this.action.doAction(
                 {
                     type: "ir.actions.act_window",
                     name:
@@ -135,8 +138,9 @@ const StorePatch = {
     },
     updateAppBadge() {
         if (window.idbKeyval) {
-            saveUnreadCounter(this.globalCounter);
-            Promise.resolve(navigator.setAppBadge?.(this.globalCounter)).catch(() => {}); // FIXME: Illegal invocation error in HOOT
+            const counter = this.messagingMenu.globalCounter;
+            saveUnreadCounter(counter);
+            Promise.resolve(navigator.setAppBadge?.(counter)).catch(() => {}); // FIXME: Illegal invocation error in HOOT
         }
     },
     /**
@@ -170,15 +174,18 @@ const StorePatch = {
         await this.store.fetchStoreData("remove_all_bookmarks");
     },
     async markNeedactionMessagesAsRead() {
-        const { orm, notification } = this.env.services;
-        const readMessageIds = await orm.silent.call("mail.message", "mark_all_as_read");
-        // Everything was read: the "Unread" filter view is now empty and fully loaded.
+        const readMessageIds = await this.orm.silent.call("mail.message", "mark_all_as_read");
+        // Everything was read: any filter combination including "notification_unread" is
+        // now empty and fully loaded.
         const notificationTab = this.store.messagingMenu.notificationTab;
-        notificationTab.loadStatusByFilterId = {
-            ...notificationTab.loadStatusByFilterId,
-            notification_unread: "loaded",
-        };
-        const close = notification.add(
+        for (const [key, loader] of notificationTab.loaderByFilterKey) {
+            if (key.split("__").includes("notification_unread")) {
+                loader.markFullyLoaded();
+            }
+        }
+        const unreadFilter = notificationTab.filters.find(({ id }) => id === "notification_unread");
+        notificationTab.getLoader(unreadFilter).markFullyLoaded();
+        const close = this.notification.add(
             readMessageIds.length === 1
                 ? _t("1 item marked as read")
                 : _t("%(amount)s items marked as read", { amount: readMessageIds.length }),
@@ -189,7 +196,9 @@ const StorePatch = {
                         name: _t("Undo"),
                         icon: "undo",
                         onClick: () => {
-                            orm.silent.call("mail.message", "mark_as_unread", [readMessageIds]);
+                            this.orm.silent.call("mail.message", "mark_as_unread", [
+                                readMessageIds,
+                            ]);
                             close();
                         },
                     },
@@ -198,13 +207,21 @@ const StorePatch = {
         );
     },
     handleClickOnLink(ev, thread) {
-        const model = ev.target.dataset.oeModel;
-        const id = Number(ev.target.dataset.oeId);
+        const target = ev.composedPath()[0];
+        const model = target.dataset.oeModel;
+        const id = Number(target.dataset.oeId);
         const isLinkHandledBySuper = super.handleClickOnLink(...arguments);
-        if (!isLinkHandledBySuper && ev.target.tagName === "A" && id && model) {
+        if (
+            !isLinkHandledBySuper &&
+            target.tagName === "A" &&
+            id &&
+            model &&
+            // a record link opens its url, with its action
+            !target.classList.contains("o_record_redirect")
+        ) {
             ev.preventDefault();
             Promise.resolve(
-                this.env.services.action.doAction({
+                this.action.doAction({
                     type: "ir.actions.act_window",
                     res_model: model,
                     views: [[false, "form"]],
@@ -220,7 +237,14 @@ const StorePatch = {
 };
 patch(Store.prototype, StorePatch);
 
-registry.category("actions").add("mail.store_insert", function storeInsertAction(env, action) {
+patch(StorePlugin.prototype, {
+    setup() {
+        super.setup(...arguments);
+        this.store.action = usePlugin(ActionPlugin);
+    },
+});
+
+registry.category("actions").add("mail.store_insert", function storeInsertAction(action) {
     const store = useService("mail.store");
     store.insert(action.params.store_values);
     return action.params.next_action;

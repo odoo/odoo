@@ -5,6 +5,7 @@ from . import account_journal
 from . import account_move_line
 from . import account_payment
 from . import account_tax
+from . import account_withholding_line
 from . import company
 from . import iap_account
 from . import product_template
@@ -15,4 +16,5 @@ from . import res_partner
 from . import uom_uom
 from . import account_account
 from . import l10n_in_pan_entity
-from . import l10n_in_report_handler
+
+from . import res_groups

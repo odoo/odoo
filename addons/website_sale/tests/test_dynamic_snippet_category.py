@@ -17,30 +17,31 @@ class TestDynamicSnippetCategory(WebsiteSaleCommon):
 
     _test_user_name = 'Test Sales & Product Manager'
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        Category = self.env["product.public.category"]
-        self.category1, self.category2, self.category3 = Category.create([
+        Category = cls.env["product.public.category"]
+        cls.category1, cls.category2, cls.category3 = Category.create([
             {"name": "Published Category"},
             {"name": "Published Category 2"},
             {"name": "Unpublished Category"},
         ])
-        self.child_category = Category.create({
+        cls.child_category = Category.create({
             "name": "Child category",
-            "parent_id": self.category1.id,
+            "parent_id": cls.category1.id,
         })
-        self.env["product.template"].create({
+        cls.env["product.template"].create({
             "name": "Test Product",
             "public_categ_ids": [
-                Command.link(self.category1.id),
-                Command.link(self.category2.id),
-                Command.link(self.child_category.id),
+                Command.link(cls.category1.id),
+                Command.link(cls.category2.id),
+                Command.link(cls.child_category.id),
             ],
             "website_published": True,
         })
-        self.website_sale = WebsiteSale()
-        self.website = self.website.with_user(self.env.ref("base.user_admin"))
+        cls.website_sale = WebsiteSale()
+        cls.website = cls.website.with_user(cls.env.ref("base.user_admin"))
 
     def test_snippet_categories_sample(self):
         sample = self.env.ref("website_sale.dynamic_filter_category_list").sudo()._prepare_sample(7)

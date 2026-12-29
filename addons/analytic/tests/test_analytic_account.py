@@ -76,7 +76,7 @@ class TestAnalyticAccount(AnalyticCommon):
 
         kwargs = {'applicability': 'optional'}
         plans_json = self.env['account.analytic.plan'].get_relevant_plans(**kwargs)
-        self.assertEqual(2, len(plans_json) - self.analytic_plan_offset, "All root plans should be available")
+        self.assertEqual(2, len(plans_json) - self.analytic_plan_forced_offset, "All root plans should be available")
 
     def test_analytic_distribution_model(self):
         """ Test the distribution returned from the distribution model """
@@ -92,6 +92,17 @@ class TestAnalyticAccount(AnalyticCommon):
             "company_id": self.company.id,
         })
         self.assertEqual(distribution_json, {str(self.analytic_account_2.id): 100}, "Distribution 2 should be given")
+
+    def test_analytic_distribution_model_does_not_alter_criteria(self):
+        """ The criteria are used as cache keys by the callers, they must not be modified """
+        partner_category = self.env['res.partner.category'].create({'name': 'partner_categ'})
+        criteria = {
+            "partner_id": self.partner_a.id,
+            "company_id": self.company.id,
+            "partner_category_id": partner_category.ids,
+        }
+        self.env['account.analytic.distribution.model']._get_distribution(criteria)
+        self.assertEqual(criteria["partner_category_id"], partner_category.ids)
 
     def test_order_analytic_distribution_model(self):
         """ Test the distribution returned with company field"""

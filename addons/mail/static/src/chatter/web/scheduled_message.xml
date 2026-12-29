@@ -6,13 +6,13 @@
         <div class="o-mail-Message-core position-relative d-flex flex-shrink-0">
             <div class="o-mail-Message-sidebar d-flex flex-shrink-0">
                 <div class="o-mail-Message-avatarContainer position-relative bg-view" t-on-click="ev => this.onClickAuthor(ev)">
-                    <img class="o-mail-Message-avatar w-100 h-100 rounded o_redirect cursor-pointer object-fit-cover" t-att-src="this.props.scheduledMessage.author_id.avatarUrl"/>
+                    <img class="o-mail-Message-avatar w-100 h-100 rounded o_redirect cursor-pointer object-fit-cover" t-att-src="this.props.scheduledMessage.author_id.avatarUrl" alt="" aria-hidden="true"/>
                 </div>
             </div>
             <div class="w-100 min-w-0">
                 <div class="o-mail-Message-header d-flex flex-wrap align-items-baseline mb-1 lh-1">
                     <span class="o-mail-Message-author cursor-pointer o-hover-text-underline" t-on-click="ev => this.onClickAuthor(ev)">
-                        <strong class="me-1 text-truncate o_redirect cursor-pointer" t-out="this.props.scheduledMessage.author_id.name"/>
+                        <strong class="me-1 text-truncate o_redirect cursor-pointer" t-out="this.maybeHighlight(this.props.scheduledMessage.author_id.name)"/>
                     </span>
                     <small class="o-mail-Message-date text-muted opacity-75" t-att-title="this.scheduledDate">
                         <i class="oi mx-1" data-icon="send"/>
@@ -31,10 +31,10 @@
                                 <div t-on-click="this.onClick"
                                     t-attf-class="position-relative text-break o-mail-Message-body #{this.props.scheduledMessage.is_note ? 'p-1' : 'mb-0 py-2 px-3 align-self-start'}">
                                     <t t-if="this.props.scheduledMessage.subject and !this.props.scheduledMessage.isSubjectThreadName">
-                                        <em class="mb-1 me-2">Subject: <t t-out="this.props.scheduledMessage.subject"/></em>
+                                        <em class="mb-1 me-2">Subject: <t t-out="this.maybeHighlight(this.props.scheduledMessage.subject)"/></em>
                                     </t>
-                                    <t t-if="this.isShort or this.readMore()" t-out="this.props.scheduledMessage.body || ''"/>
-                                    <p t-else="" t-out="this.truncatedMessage"/>
+                                    <t t-if="this.isShort or this.readMore()" t-out="this.maybeHighlight(this.props.scheduledMessage.body || '')"/>
+                                    <p t-else="" t-out="this.maybeHighlight(this.truncatedMessage)"/>
                                     <button t-if="!this.isShort" t-attf-class="btn btn-link #{this.readMore() ? '' : 'ps-0'}" t-on-click="this.toggleFn(this.readMore)">
                                         <t t-if="this.readMore()">
                                             Read Less
@@ -53,13 +53,13 @@
                     </div>
                 </div>
                 <div class="o-mail-Scheduled-Message-buttons ps-1 d-flex">
-                    <span class="btn btn-link btn-success p-0 me-3" t-if="this.props.scheduledMessage.editable" t-on-click="this.onClickSendNow">
+                    <span class="btn btn-hover-success p-0 me-3" t-if="this.props.scheduledMessage.editable" t-on-click="this.onClickSendNow">
                         <i class="oi oi-filled" data-icon="send"/> Send Now
                     </span>
-                    <span class="btn btn-link text-action p-0 me-3" t-if="this.props.scheduledMessage.editable" t-on-click="this.onClickEdit">
+                    <span class="btn btn-hover-action text-action p-0 me-3" t-if="this.props.scheduledMessage.editable" t-on-click="this.onClickEdit">
                         <i class="oi oi-filled" data-icon="edit"/> Edit
                     </span>
-                    <span class="btn btn-link btn-danger p-0" t-if="this.props.scheduledMessage.deletable" t-on-click="this.onClickCancel">
+                    <span class="btn btn-hover-danger p-0" t-if="this.props.scheduledMessage.deletable" t-on-click="this.onClickCancel">
                         <i class="oi" data-icon="close"/> Cancel
                     </span>
                 </div>

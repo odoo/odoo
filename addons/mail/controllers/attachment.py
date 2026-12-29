@@ -1,10 +1,12 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import base64
+import binascii
 import io
 import logging
 import zipfile
 
+import psycopg2
 from werkzeug.exceptions import BadRequest, NotFound, UnsupportedMediaType
 
 from odoo import _, http
@@ -67,6 +69,9 @@ class AttachmentController(ThreadController):
         thread = self._get_thread_with_access_for_post(thread_model, thread_id, **kwargs)
         if not thread:
             raise NotFound()
+        user, guest = request.env["res.users"]._get_current_persona()
+        if thread_model == "discuss.channel" and not user and not guest:
+            raise NotFound()
         vals = {
             "name": ufile.filename,
             "raw": ufile.read(),
@@ -127,16 +132,50 @@ class AttachmentController(ThreadController):
             for attachment_id, access_token in access_token_by_attachment_id.items()
         }
         attachments = request.env["ir.attachment"].browse(access_token_by_attachment_id.keys()).exists()
+        messages = request.env["mail.message"].sudo().search([("attachment_ids", "in", attachments.ids)])
         is_allowed = len(attachments) == len(access_token_by_attachment_id) and (
             attachments._has_attachments_ownership(
                 [access_token_by_attachment_id[attachment.id] for attachment in attachments]
             )
         )
         if not is_allowed:
-            for attachment_id in access_token_by_attachment_id:
-                request.env.user._bus_send("ir.attachment/delete", {"id": attachment_id})
-            raise NotFound()
-        messages = request.env["mail.message"].sudo().search([("attachment_ids", "in", attachments.ids)])
+            visible = attachments.filtered(
+                lambda attachment: attachment._has_attachments_ownership(
+                    [access_token_by_attachment_id[attachment.id]],
+                )
+                or attachment.has_access("read")
+                or any(
+                    self._get_message_with_access(message.id)
+                    for message in messages
+                    if attachment in message.attachment_ids
+                ),
+            )
+            if removed_ids := [
+                attachment_id
+                for attachment_id in access_token_by_attachment_id
+                if attachment_id not in visible.ids
+            ]:
+                user, guest = request.env["res.users"]._get_current_persona()
+                if target := user or guest:
+                    # Notify from a new cursor, as NotFound rolls the request back.
+                    @request.env.cr.postrollback.add
+                    def notify_delete():
+                        try:
+                            with target.env.registry.cursor() as cr:
+                                for attachment_id in removed_ids:
+                                    target.with_env(target.env(cr=cr))._bus_send(
+                                        "ir.attachment/delete",
+                                        {"id": attachment_id},
+                                    )
+                        except psycopg2.Error:
+                            logger.warning(
+                                "Could not notify the deletion of attachments %s",
+                                removed_ids,
+                                exc_info=True,
+                            )
+
+                raise NotFound()
+            raise AccessError(self.env._("You are not allowed to delete this attachment."))
         attachments_by_message = {message: attachments & message.attachment_ids for message in messages}
         posted = attachments & messages.attachment_ids
         orphans = attachments - posted
@@ -146,7 +185,7 @@ class AttachmentController(ThreadController):
                 message_attachments.sudo()._unlink_from_thread_and_notify(message)
                 continue
             thread = request.env[message.model].browse(message.res_id)
-            thread._message_update_content(message, body=message.body)  # marks the message edited
+            thread._message_update_content(message, body=message.body, strict=False)  # marks the message edited
             # sudo: ir.attachment: access is validated with _has_attachments_ownership
             message_attachments.sudo()._delete_and_notify(message)
         # sudo: ir.attachment: access is validated with _has_attachments_ownership
@@ -161,13 +200,14 @@ class AttachmentController(ThreadController):
         """
         ids_list = list(map(int, file_ids.split(',')))
         attachments = request.env['ir.attachment'].browse(ids_list)
+        attachments.check_access('read')
         return self._make_zip(zip_name, attachments)
 
     @http.route(
         "/mail/attachment/pdf_first_page/<int:attachment_id>",
         auth="public",
         methods=["GET"],
-        readonly=True,
+        replica=True,
         type="http",
     )
     @add_guest_to_context
@@ -201,8 +241,11 @@ class AttachmentController(ThreadController):
         if attachment_sudo.mimetype != "application/pdf" and not attachment_sudo.mimetype.startswith('video/'):
             raise UserError(request.env._("Only PDF and videos files can have thumbnail."))
         if thumbnail:
-            thumbnail = BinaryBytes(base64.b64decode(thumbnail))
-        else:
+            try:
+                thumbnail = BinaryBytes(base64.b64decode(thumbnail, validate=True))
+            except binascii.Error:
+                thumbnail = None
+        if not thumbnail:
             with file_open("web/static/img/mimetypes/unknown.svg", "rb") as f:
                 thumbnail = BinaryBytes(f.read())
         attachment_sudo.thumbnail = thumbnail
@@ -229,7 +272,7 @@ class AttachmentController(ThreadController):
         "/mail/attachment/render_text/<int:attachment_id>",
         type="http",
         auth="public",
-        readonly=True,
+        replica=True,
     )
     def mail_attachment_render_text(self, attachment_id, access_token=None, head=False, unique=False, **kwargs):
         """Render the text content for preview and thumbnail.

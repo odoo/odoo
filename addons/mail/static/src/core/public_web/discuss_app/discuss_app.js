@@ -1,24 +1,27 @@
 import { EffectPlugin } from "@web/core/effects/effect_plugin";
-import { useMessageScrolling } from "@mail/utils/common/hooks";
-import { useSubEnv } from "@web/owl2/utils";
+import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
+import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
 import {
     Component,
     computed,
     onMounted,
     onWillUnmount,
+    providePlugins,
     signal,
     t,
+    untrack,
     useListener,
     useOnChange,
     usePlugin,
-    useProps,
 } from "@odoo/owl";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
 
 import { DiscussContent } from "@mail/core/public_web/discuss_content";
 import { MessagingMenu } from "@mail/core/public_web/messaging_menu/messaging_menu";
+import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { ResizablePanel } from "@web/core/resizable_panel/resizable_panel";
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
 
 export class Discuss extends Component {
@@ -34,19 +37,24 @@ export class Discuss extends Component {
     setup() {
         super.setup();
         this.store = useService("mail.store");
-        this.props = useProps({
+        this.props = usePropsPlus({
+            channel: propStatic(
+                t.signal(t.instanceOf(this.store["discuss.channel"])).optional(() => signal(null))
+            ),
             hasSidebar: t.boolean().optional(true),
-            thread: t.instanceOf(this.store["mail.thread"]).optional(),
         });
         this.menuState = computed(() => this.store.discuss.sidebarState);
-        this.messageHighlight = useMessageScrolling({ thread: () => this.thread });
-        this.orm = useService("orm");
+        providePlugins([MessageHighlightPlugin], { thread: () => this.thread });
         this.effect = usePlugin(EffectPlugin);
-        this.ui = useService("ui");
-        useSubEnv({
-            inDiscussApp: true,
-            messageHighlight: this.messageHighlight,
-        });
+        this.ui = usePlugin(UIPlugin);
+        this.isNotificationCards = computed(
+            () =>
+                !this.ui.isSmall() &&
+                this.props.hasSidebar &&
+                this.store.discuss.hasRestoredThread &&
+                Boolean(this.store.messagingMenu.notificationTab?.eq(this.menuState().activeTab))
+        );
+        useAncestors({ inDiscussApp: true });
         useListener(
             window,
             "keydown",
@@ -66,7 +74,7 @@ export class Discuss extends Component {
         );
         if (this.store.inPublicPage) {
             useOnChange(
-                () => [this.thread, this.ui.isSmall],
+                () => [this.thread, this.ui.isSmall()],
                 (thread, isSmall) => {
                     if (!thread) {
                         return;
@@ -91,6 +99,16 @@ export class Discuss extends Component {
     }
 
     get thread() {
-        return this.props.thread || this.store.discuss.thread;
+        return this.props.channel()?.thread || this.store.discuss.thread;
+    }
+
+    /** Untracked: the panel only reads it when mounted, resizing must not render discuss. */
+    getSidebarInitialWidth() {
+        return untrack(() => this.store.discuss.sidebarWidth);
+    }
+
+    /** Untracked: the panel only reads it when mounted, folding must not render discuss. */
+    getSidebarInitialFolded() {
+        return untrack(() => this.store.discuss.isSidebarCollapseEnabled);
     }
 }

@@ -5,9 +5,10 @@ import {
     waitForEndOfOperation,
 } from "@html_builder/../tests/helpers";
 import { beforeEach, describe, expect, test } from "@odoo/hoot";
-import { animationFrame, click, queryAll, queryOne, waitFor } from "@odoo/hoot-dom";
-import { contains, dataURItoBlob, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { animationFrame, click, press, queryAll, queryOne, waitFor } from "@odoo/hoot-dom";
+import { contains, dataURItoBlob, onRpc } from "@web/../tests/web_test_helpers";
 import { uniqueId } from "@web/core/utils/functions";
+import { patch } from "@web/core/utils/patch";
 import {
     defineWebsiteModels,
     setupWebsiteBuilder,
@@ -24,7 +25,7 @@ async function setupWbsiteBuilderWithImageWall() {
 }
 
 async function addImage() {
-    await contains("[data-action-id='addImage']").click();
+    await contains("[data-action-id='addImage']:not([data-action-param])").click();
     // We use "click" instead of contains.click because contains wait for
     // the image to be visible. In this test we don't want to wait ~800ms
     // for the image to be visible but we can still click on it
@@ -69,7 +70,7 @@ describe("Add image", () => {
         await contains(":iframe .o_masonry_col img[data-index='1']").click();
         await waitSidebarUpdated();
         await unfoldAllOptionsGroups();
-        expect("[data-action-id='addImage']").toHaveCount(1);
+        expect("[data-action-id='addImage']:not([data-action-param])").toHaveCount(1);
         await addImage();
         await waitFor(":iframe .o_masonry_col img[data-index='6']");
 
@@ -93,6 +94,7 @@ describe("Add image", () => {
     test("Adding an image in gallery doesn't show a hidden pause button", async () => {
         const { waitSidebarUpdated } = await setupWebsiteBuilderWithSnippet("s_image_gallery", {
             loadIframeBundles: true,
+            loadIframeBuilderTemplates: true,
         });
         await contains(":iframe .s_image_gallery").click();
         await waitSidebarUpdated();
@@ -107,6 +109,7 @@ describe("Add image", () => {
     test("Adding an image in gallery doesn't hide a visible pause button", async () => {
         const { waitSidebarUpdated } = await setupWebsiteBuilderWithSnippet("s_image_gallery", {
             loadIframeBundles: true,
+            loadIframeBuilderTemplates: true,
         });
         await contains(":iframe .s_image_gallery").click();
         await waitSidebarUpdated();
@@ -119,49 +122,92 @@ describe("Add image", () => {
         expect(":iframe .carousel-inner > .carousel-item").toHaveCount(4);
         expect(":iframe .o_carousel_pause").toBeVisible();
     });
+
+    for (const [snippet, imageSelector] of [
+        ["s_images_wall", ":iframe .o_masonry_col img"],
+        ["s_image_gallery", ":iframe .carousel-item img"],
+    ]) {
+        test(`Replace all images in ${snippet}`, async () => {
+            const builder = await setupWebsiteBuilderWithSnippet(snippet, {
+                loadIframeBuilderTemplates: true,
+            });
+            const originalImageEls = queryAll(imageSelector);
+            originalImageEls.forEach((imgEl) => (imgEl.src = dummyBase64Img));
+            builder.getEditor().shared.history.commit();
+            await contains(":iframe .s_image_gallery").click();
+            await builder.waitSidebarUpdated();
+            await unfoldAllOptionsGroups();
+            await contains("[data-action-id='addImage'][data-action-param*='replaceAll']").click();
+            expect(imageSelector).toHaveCount(originalImageEls.length);
+            await click(".o_existing_attachment_cell .o_button_area");
+            await contains(".modal-footer button:not([disabled]):contains(Add)").click();
+            await waitFor(`${imageSelector}[src^='data:image/webp;base64']`);
+            expect(imageSelector).toHaveCount(1);
+            expect(originalImageEls.every((imgEl) => !imgEl.isConnected)).toBe(true);
+        });
+    }
 });
 
-// TODO Re-enable once interactions run within iframe in hoot tests.
-test.skip("Remove all images in gallery", async () => {
-    await setupWebsiteBuilder(
-        `
-        <section class="s_image_gallery o_masonry" data-columns="2">
-            <div class="container">
-                <div class="o_masonry_col col-lg-6">
-                    <img class="first_img img img-fluid d-block rounded" data-index="1" src='${dummyBase64Img}'>
-                </div>
-                <div class="o_masonry_col col-lg-6">
-                    <img class="a_nice_img img img-fluid d-block rounded" data-index="5"  src='${dummyBase64Img}'>
-                </div>
-            </div>
-        </section>
-        `
-    );
-    await contains(":iframe .first_img").click();
-    expect("[data-action-id='removeAllImages']").toHaveCount(1);
-    await contains("[data-action-id='removeAllImages']").click();
-
-    expect(":iframe .s_image_gallery img").toHaveCount(0);
-    expect(":iframe .o_add_images").toHaveCount(1);
-    await contains(":iframe .o_add_images").click();
-    expect(".o_select_media_dialog").toHaveCount(1);
-});
-
-test("Empty image gallery is removed on save", async () => {
-    const resultSave = [];
-    onRpc("ir.ui.view", "save", ({ args }) => {
-        resultSave.push(args[1]);
-        return true;
-    });
-    await setupWebsiteBuilderWithSnippet("s_image_gallery");
-    await contains(":iframe .s_image_gallery").click();
+test("Cancel replacing all images in gallery", async () => {
+    const { waitSidebarUpdated } = await setupWbsiteBuilderWithImageWall();
+    await contains(":iframe .o_masonry_col img[data-index='1']").click();
+    await waitSidebarUpdated();
     await unfoldAllOptionsGroups();
-    await contains("[data-action-id='removeAllImages']").click();
-    expect(":iframe .s_image_gallery img:not(.o_carousel_controllers img)").toHaveCount(0);
-    await contains(".o-snippets-top-actions button:contains(Save)").click();
-    expect(resultSave.length).toBe(1);
-    expect(resultSave[0]).not.toInclude("s_image_gallery");
+    const imageEls = queryAll(":iframe .s_image_gallery img");
+    await contains("[data-action-id='addImage'][data-action-param*='replaceAll']").click();
+    expect(".o_select_media_dialog").toHaveCount(1);
+    expect(":iframe .s_image_gallery img").toHaveCount(imageEls.length);
+    await contains(".modal-footer button:contains(Discard)").click();
+    expect(queryAll(":iframe .s_image_gallery img")).toEqual(imageEls);
 });
+
+for (const [snippet, imageSelector] of [
+    ["s_images_wall", ":iframe .o_masonry_col img"],
+    ["s_image_gallery", ":iframe .carousel-item img"],
+]) {
+    test(`The last image in ${snippet} cannot be removed`, async () => {
+        const builder = await setupWebsiteBuilderWithSnippet(snippet, {
+            loadIframeBuilderTemplates: true,
+        });
+        queryAll(imageSelector).forEach((imgEl) => (imgEl.src = dummyBase64Img));
+        builder.getEditor().shared.history.commit();
+        while (queryAll(imageSelector).length > 1) {
+            await contains(`${imageSelector}:visible`).click();
+            await contains("[data-container-title='Image'] .oe_snippet_remove").click();
+        }
+        await contains(`${imageSelector}:visible`).click();
+        await builder.waitSidebarUpdated();
+        await unfoldAllOptionsGroups();
+        expect("[data-container-title='Image'] .oe_snippet_remove").toHaveAttribute("disabled");
+        expect("[data-action-id='addImage'][data-action-param*='replaceAll']").toBeEnabled();
+        expect(":iframe .o_empty_gallery_alert").toHaveCount(0);
+
+        await contains(`${imageSelector}:visible`).click();
+        await press("Delete");
+        await animationFrame();
+        expect(imageSelector).toHaveCount(1);
+        expect(":iframe .s_image_gallery").toHaveCount(1);
+    });
+
+    test(`Empty ${snippet} is removed on save`, async () => {
+        const resultSave = [];
+        onRpc("ir.ui.view", "save", ({ args }) => {
+            resultSave.push(args[1]);
+            return true;
+        });
+        const builder = await setupWebsiteBuilderWithSnippet(snippet, {
+            loadIframeBuilderTemplates: true,
+        });
+        expect(queryAll(imageSelector).length).toBeGreaterThan(0);
+        queryAll(imageSelector).forEach((imgEl) => imgEl.remove());
+        builder.getEditor().shared.history.commit();
+        expect(imageSelector).toHaveCount(0);
+        expect(":iframe .s_image_gallery").toHaveCount(1);
+        await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
+        expect(resultSave.length).toBe(1);
+        expect(resultSave[0]).not.toInclude("s_image_gallery");
+    });
+}
 
 test("Rapidly remove an image from the gallery", async () => {
     await setupWbsiteBuilderWithImageWall();
@@ -214,9 +260,9 @@ test("Change gallery restore the container to the cloned equivalent image", asyn
     // The container include the new image equivalent to the old selected image
     expectOptionContainerToInclude(queryOne(":iframe img[data-index='1']"));
 
-    await contains(".o-snippets-top-actions [data-icon='undo']").click();
+    await contains(".o_hb_snippets_top_actions [data-icon='undo']").click();
     expectOptionContainerToInclude(queryOne(":iframe img[data-index='1']"));
-    await contains(".o-snippets-top-actions [data-icon='redo']").click();
+    await contains(".o_hb_snippets_top_actions [data-icon='redo']").click();
     expectOptionContainerToInclude(queryOne(":iframe img[data-index='1']"));
 });
 
@@ -244,10 +290,10 @@ test("Change gallery layout when images have a link", async () => {
 
 test("Dropping multiple image galleries should produce unique IDs", async () => {
     await setupWebsiteBuilder("");
-    patchWithCleanup(uniqueId, { nextId: 0 });
+    patch(uniqueId, { nextId: 0 });
 
     const imageSnippetButtonSelector =
-        ".o-website-builder_sidebar  #snippet_groups .o_snippet[name='Images'] button";
+        ".o_website_builder_sidebar  #snippet_groups .o_snippet[name='Images'] button";
     for (let i = 0; i < 2; i++) {
         await contains(imageSnippetButtonSelector).click();
         await confirmAddSnippet("s_image_gallery");
@@ -261,10 +307,10 @@ test("Dropping multiple image galleries should produce unique IDs", async () => 
 
 test("Cloning an image gallery should produce a unique ID", async () => {
     await setupWebsiteBuilder("");
-    patchWithCleanup(uniqueId, { nextId: 0 });
+    patch(uniqueId, { nextId: 0 });
 
     const imageSnippetButtonSelector =
-        ".o-website-builder_sidebar  #snippet_groups .o_snippet[name='Images'] button";
+        ".o_website_builder_sidebar  #snippet_groups .o_snippet[name='Images'] button";
     await contains(imageSnippetButtonSelector).click();
     await confirmAddSnippet("s_image_gallery");
     await waitForEndOfOperation();
@@ -315,14 +361,14 @@ test("Changing layout of an image gallery to grid should remove size option on i
 test("Click the outline option for the image gallery thumbnails", async () => {
     await setupWebsiteBuilderWithSnippet("s_image_gallery");
     await contains(":iframe .s_image_gallery").click();
-    await contains(".options-container [data-label='Indicators'] .dropdown-toggle").click();
+    await contains(".o_hb_options_container [data-label='Indicators'] .dropdown-toggle").click();
     await contains(
         ".o-dropdown--menu [data-action-param='s_image_gallery_indicators_squared']"
     ).click();
     expect(":iframe section.o_slideshow").not.toHaveClass("s_image_gallery_indicators_outline");
     await contains("[data-class-action='s_image_gallery_indicators_outline'] .o-checkbox").click();
     expect(":iframe section.o_slideshow").toHaveClass("s_image_gallery_indicators_outline");
-    await contains(".options-container [data-label='Indicators'] .dropdown-toggle").click();
+    await contains(".o_hb_options_container [data-label='Indicators'] .dropdown-toggle").click();
     await contains(
         ".o-dropdown--menu [data-action-param='s_image_gallery_indicators_dots']"
     ).click();

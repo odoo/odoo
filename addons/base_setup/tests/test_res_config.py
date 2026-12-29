@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from unittest.mock import patch
@@ -9,17 +8,18 @@ def just_raise(*args):
     raise Exception("We should not be here.")
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestResConfig(TransactionCase):
 
-    def setUp(self):
-        super(TestResConfig, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.user = self.env.ref('base.user_admin')
-        self.company = self.env['res.company'].create({'name': 'oobO'})
-        self.user.write({'company_ids': [(4, self.company.id)], 'company_id': self.company.id})
-        Settings = self.env['res.config.settings'].with_user(self.user.id)
-        self.config = Settings.create({})
+        cls.user = cls.env.ref('base.user_admin')
+        cls.company = cls.env['res.company'].create({'name': 'oobO'})
+        cls.user.write({'company_ids': [(4, cls.company.id)], 'company_id': cls.company.id})
+        Settings = cls.env['res.config.settings'].with_user(cls.user.id)
+        cls.config = Settings.create({})
 
     def test_multi_company_res_config_group(self):
         # Enable/Disable a group in a multi-company environment
@@ -95,3 +95,18 @@ class TestResConfig(TransactionCase):
         with patch('odoo.addons.base.models.ir_module.IrModuleModule.button_immediate_install', new=just_raise):
             with self.assertRaisesRegex(Exception, "We should not be here."):
                 self.config.execute()
+
+    def test_no_uninstall_module_installed_by_set_values(self):
+        """A module installed as a side effect of set_values() (e.g. by loading a chart template)
+           has an unchecked box in the settings, which must not be read as a request to uninstall it.
+        """
+        config_fields = self.config._get_classified_fields()
+        module = next(m for m in config_fields['module'] if m.state == 'uninstalled')
+        self.assertFalse(self.config[f'module_{module.name}'])
+
+        def set_values(settings):
+            module.state = 'installed'
+
+        with patch.object(self.env.registry['res.config.settings'], 'set_values', set_values), \
+             patch('odoo.addons.base.models.ir_module.IrModuleModule.button_immediate_uninstall', new=just_raise):
+            self.config.execute()

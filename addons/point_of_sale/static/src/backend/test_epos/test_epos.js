@@ -1,9 +1,11 @@
-import { Component, useProps } from "@odoo/owl";
+import { Component, useProps, t } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { initLNA, getLNATargetAddressSpace } from "@point_of_sale/app/utils/init_lna";
+
+const PRINTER_FIELDS = ["printer_ip", "name", "printer_type", "use_lna", "paper_size"];
 
 const EPSON_ERRORS = {
     DeviceNotFound: _t(
@@ -23,7 +25,10 @@ const EPSON_ERRORS = {
 
 export class TestEPos extends Component {
     static template = `point_of_sale.TestEPosButton`;
-    props = useProps(standardWidgetProps);
+    props = useProps({
+        ...standardWidgetProps,
+        printer_type: t.string().optional(),
+    });
 
     setup() {
         super.setup();
@@ -47,11 +52,7 @@ export class TestEPos extends Component {
 
     async getPrinterDataEPos(printer_id) {
         if (printer_id) {
-            const response = await this.orm.read(
-                "pos.printer",
-                [printer_id],
-                ["printer_ip", "name", "printer_type", "use_lna", "paper_size"]
-            );
+            const response = await this.orm.read("pos.printer", [printer_id], PRINTER_FIELDS);
             return response[0];
         } else {
             const data = this.props.record.data;
@@ -67,8 +68,11 @@ export class TestEPos extends Component {
     }
 
     async _testSinglePrinter() {
+        const { record } = this.props;
+        // Kanban: the printer fields are not loaded, read them by id
+        const loaded = PRINTER_FIELDS.every((field) => field in record.data);
         try {
-            await this._printTo();
+            await this._printTo(loaded ? null : record.resId);
         } catch {
             this.notification.add(
                 _t("You need to add an IP address or choose an IoT device before testing."),
@@ -81,15 +85,9 @@ export class TestEPos extends Component {
     }
 
     async _testAllPrinters() {
-        const printersIds = this.props.record.data.receipt_printer_ids?._currentIds || [];
-        if (!printersIds.length) {
-            this.notification.add(_t("No receipt printers configured for this POS."), {
-                type: "warning",
-            });
-            return;
-        }
-
-        for (const p_id of printersIds) {
+        const fieldName = this.props.printer_type || "receipt_printer_ids";
+        const printerIds = this.props.record.data[fieldName]?.currentIds || [];
+        for (const p_id of printerIds) {
             await this._printTo(p_id);
         }
     }
@@ -173,5 +171,8 @@ export class TestEPos extends Component {
 
 export const TestEPosWidget = {
     component: TestEPos,
+    extractProps: ({ options }) => ({
+        printer_type: options?.printer_type,
+    }),
 };
 registry.category("view_widgets").add("point_of_sale_test_epos", TestEPosWidget);

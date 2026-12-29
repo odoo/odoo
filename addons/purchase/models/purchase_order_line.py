@@ -5,7 +5,8 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import DEFAULT_SERVER_DATETIME_FORMAT, get_lang
+from odoo.fields import Domain
+from odoo.tools import DEFAULT_SERVER_DATETIME_FORMAT, frozendict, get_lang
 from odoo.tools.float_utils import float_compare, float_round
 
 
@@ -18,10 +19,11 @@ class PurchaseOrderLine(models.Model):
     ]
     _description = 'Purchase Order Line'
     _order = 'order_id, sequence, id'
+    _rec_names_search = ('name', 'order_id.name')
 
     name = fields.Text(
-        string='Description', required=True, compute='_compute_price_unit_and_date_planned_and_name', store=True, readonly=False)
-    translated_product_name = fields.Text(compute='_compute_translated_product_name')
+        string='Description', compute='_compute_price_unit_and_date_planned_and_name', store=True, readonly=False)
+    label = fields.Text(string="Label", compute="_compute_label", inverse="_inverse_label")
     sequence = fields.Integer(string='Sequence', default=10)
     product_qty = fields.Float(string='Quantity', digits='Product Unit', required=True)
     product_uom_qty = fields.Float(string='Total Quantity', compute='_compute_product_uom_qty', store=True)
@@ -32,7 +34,7 @@ class PurchaseOrderLine(models.Model):
     discount = fields.Float(
         string="Discount (%)",
         compute='_compute_price_unit_and_date_planned_and_name',
-        digits='Discount',
+        min_display_digits='Discount', aggregator='avg',
         store=True, readonly=False)
     tax_ids = fields.Many2many(
         comodel_name='account.tax',
@@ -44,7 +46,7 @@ class PurchaseOrderLine(models.Model):
     )
     document_tax_mode = fields.Selection(related='order_id.document_tax_mode')
     allowed_uom_ids = fields.Many2many('uom.uom', compute='_compute_allowed_uom_ids')
-    uom_id = fields.Many2one('uom.uom', string='Unit', domain="[('id', 'in', allowed_uom_ids)]", ondelete='restrict')
+    uom_id = fields.Many2one('uom.uom', string='Unit', ui_domain="[('id', 'in', allowed_uom_ids)]", ondelete='restrict')
     product_id = fields.Many2one('product.product', string='Product', domain=[('purchase_ok', '=', True)], change_default=True, index='btree_not_null', ondelete='restrict')
     product_type = fields.Selection(related='product_id.type', readonly=True)
     price_unit = fields.Float(
@@ -96,6 +98,22 @@ class PurchaseOrderLine(models.Model):
     )
 
     amount_to_invoice_at_date = fields.Float(string='Amount', compute='_compute_amount_to_invoice_at_date')
+
+    accrual_move_ids = fields.Many2many(
+        comodel_name='account.move',
+        relation='purchase_order_line_accrual_move_rel',
+        column1='order_line_id',
+        column2='move_id',
+        string="Accrual Entries",
+        copy=False,
+        help="Accrual entries generated for this line, so it isn't accrued again while one is "
+             "still standing (posted, not yet reversed or cancelled).",
+    )
+
+    prepaid_expense = fields.Boolean(
+        string='Prepaid Expense', search='_search_prepaid_expense', store=False)
+    bill_to_receive = fields.Boolean(
+        string='Bill to Receive', search='_search_bill_to_receive', store=False)
 
     partner_id = fields.Many2one('res.partner', related='order_id.partner_id', string='Partner', readonly=True, store=True, index='btree_not_null')
     currency_id = fields.Many2one(related='order_id.currency_id', string='Currency')
@@ -222,7 +240,7 @@ class PurchaseOrderLine(models.Model):
     @api.depends('price_subtotal', 'product_qty', 'qty_to_invoice')
     def _compute_price_subtotal_to_invoice(self):
         for line in self:
-            line.price_subtotal_to_invoice = line.price_subtotal / line.product_qty * line.qty_to_invoice
+            line.price_subtotal_to_invoice = line.price_subtotal / line.product_qty * line.qty_to_invoice if line.product_qty else 0
 
     @api.depends('product_qty', 'qty_invoiced')
     def _compute_qty_to_invoice_raw(self):
@@ -247,9 +265,9 @@ class PurchaseOrderLine(models.Model):
             for inv_line in line._get_invoice_lines():
                 if inv_line.move_id.state not in ['cancel'] or inv_line.move_id.payment_state == 'invoicing_legacy':
                     if inv_line.move_id.move_type == 'in_invoice':
-                        invoiced_qties[line] += inv_line.product_uom_id._compute_quantity(inv_line.quantity, line.uom_id)
+                        invoiced_qties[line] += inv_line.product_uom_id._compute_quantity(inv_line.quantity, line.uom_id, round=False)
                     elif inv_line.move_id.move_type == 'in_refund':
-                        invoiced_qties[line] -= inv_line.product_uom_id._compute_quantity(inv_line.quantity, line.uom_id)
+                        invoiced_qties[line] -= inv_line.product_uom_id._compute_quantity(inv_line.quantity, line.uom_id, round=False)
         return invoiced_qties
 
     def _get_invoice_lines(self):
@@ -321,29 +339,86 @@ class PurchaseOrderLine(models.Model):
     def _compute_selected_seller_id(self):
         for line in self:
             if line.product_id:
-                params = line._get_select_sellers_params()
-                seller = line.product_id._select_seller(
-                    partner_id=line.partner_id,
-                    quantity=abs(line.product_qty),
-                    date=fields.Date.context_today(line, timestamp=line.order_id.date_order),
-                    uom_id=line.uom_id,
-                    params=params)
-                line.selected_seller_id = seller.id if seller else False
+                line.selected_seller_id = line._get_seller_info().get('supplierinfo')
             else:
                 line.selected_seller_id = False
 
-    @api.depends('price_unit_discounted', 'qty_invoiced_at_date', 'qty_received_at_date', 'product_qty')
+    @api.depends('price_unit_discounted', 'qty_invoiced_at_date', 'qty_received_at_date')
     @api.depends_context('accrual_entry_date')
     def _compute_amount_to_invoice_at_date(self):
         for line in self:
             line.amount_to_invoice_at_date = line._get_qty_to_invoice_at_date() * line.price_unit_discounted
 
     def _get_qty_to_invoice_at_date(self):
-        """Return the quantity to invoice at the accrual date, respecting the product's purchase method."""
+        """Return the quantity to invoice at the accrual date."""
         self.ensure_one()
-        if self.product_id.purchase_method == 'purchase':
-            return self.product_qty - self.qty_invoiced_at_date
         return self.qty_received_at_date - self.qty_invoiced_at_date
+
+    def _get_accrual_domain(self, date=False):
+        """ Reused by account.accrued.orders.wizard and stock_account's Stock Valuation report.
+        When `date` is given, also restrict to lines that need an accrual entry as of it: the
+        ones currently out of sync, or that were out of sync as of `date` but have since been
+        settled (nothing left to accrue today). Extended by `purchase_stock`, which can also
+        detect a receipt-side mismatch via stock moves.
+        Lines with an accrual entry still active as of `date` are left out, their mismatch was
+        already accounted for.
+        """
+        domain = Domain([
+            ('state', '=', 'purchase'),
+            ('display_type', '=', False),
+            ('is_downpayment', '=', False),
+        ])
+        accrual_entry_date = date or fields.Date.to_date(self.env.context.get('accrual_entry_date')) or fields.Date.context_today(self)
+        domain &= Domain(
+            'accrual_move_ids',
+            'any' if self.env.context.get('already_accrued') else 'not any',
+            self.env['account.move']._get_active_accrual_domain(accrual_entry_date),
+        )
+        if date:
+            domain &= Domain.OR([
+                [('qty_to_invoice', '!=', 0)],
+                [
+                    ('order_id.invoice_status', '=', 'invoiced'),
+                    ('order_id.receipt_status', 'in', ('pending', 'partial')),
+                ],
+                [('invoice_lines.move_id.date', '>', date)],
+            ])
+        return domain
+
+    def _search_prepaid_expense(self, operator, value):
+        if operator != 'in':
+            return NotImplemented
+        return [('id', 'in', self._get_accrual_line_ids('prepaid').ids)]
+
+    def _search_bill_to_receive(self, operator, value):
+        if operator != 'in':
+            return NotImplemented
+        return [('id', 'in', self._get_accrual_line_ids('bill_to_receive').ids)]
+
+    @api.model
+    def _get_accrual_line_ids(self, mode=False, date=False, extra_domain=None):
+        """ Order lines whose invoiced and received quantities are out of sync, i.e. that need
+        an accrual entry as of `date` (today if not given). `mode` splits the result by the
+        direction of the mismatch: 'prepaid' (invoiced ahead of receipt) or 'bill_to_receive'
+        (received ahead of invoicing). Reused by the `prepaid_expense`/`bill_to_receive` filters
+        and by `res.company._get_accrual_candidate_lines`.
+        """
+        if not date:
+            date = fields.Date.to_date(self.env.context.get('accrual_entry_date'))
+        accrual_entry_date = date or fields.Date.context_today(self)
+        # The date is also put in the context for the stock overrides using no date in _get_accrual_domain
+        domain = self.with_context(accrual_entry_date=fields.Date.to_string(accrual_entry_date))._get_accrual_domain(accrual_entry_date)
+        if extra_domain:
+            domain &= extra_domain
+        order_lines = self.env['purchase.order.line'].search(domain)
+        # Applied after the search: flushing pending computations with this
+        # context would corrupt the stored quantities with at-date values.
+        order_lines = order_lines.with_context(accrual_entry_date=fields.Date.to_string(accrual_entry_date))
+        if mode == 'prepaid':
+            order_lines = order_lines.filtered(lambda l: l.amount_to_invoice_at_date < 0)
+        elif mode == 'bill_to_receive':
+            order_lines = order_lines.filtered(lambda l: l.amount_to_invoice_at_date > 0)
+        return order_lines
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -352,17 +427,15 @@ class PurchaseOrderLine(models.Model):
                 values.update(product_id=False, price_unit=0, product_uom_qty=0, uom_id=False, date_planned=False)
             else:
                 values.update(self._prepare_add_missing_fields(values))
-            if values.get('price_unit') and not values.get('technical_price_unit'):
+            # keeping technical_price_unit apart flags an imported price as
+            # manually set, so a later recompute does not replace it
+            if values.get('price_unit') and not values.get('technical_price_unit') \
+                    and not self.env.context.get('import_file'):
                 values['technical_price_unit'] = values['price_unit']
 
         lines = super().create(vals_list)
         for line in lines:
-            if line.qty_received_method == 'manual' and line.product_id.is_storable:
-                qty_received = line.uom_id._compute_quantity(line.qty_received, line.product_id.uom_id)
-                line.product_id.sudo().with_company(line.company_id).with_context(
-                    skip_qty_available_update=True
-                ).qty_available += qty_received
-            if line.product_id and line.order_id.state == 'purchase':
+            if line.product_id and line.order_id.state == 'purchase' and not self.env.context.get('skip_intercompany_sync'):
                 msg = _("Extra line with %s ", line.product_id.display_name)
                 line.order_id.message_post(body=msg)
         return lines
@@ -372,7 +445,7 @@ class PurchaseOrderLine(models.Model):
         if 'display_type' in values and self.filtered(lambda line: line.display_type != values.get('display_type')):
             raise UserError(_("You cannot change the type of a purchase order line. Instead you should delete the current line and create a new line of the proper type."))
 
-        if any(field in values for field in ('product_qty', 'price_unit')):
+        if any(field in values for field in ('product_qty', 'price_unit')) and not self.env.context.get('skip_intercompany_sync'):
             precision = self.env['decimal.precision'].precision_get('Product Unit')
             for line in self:
                 if line.order_id.state != 'purchase':
@@ -397,12 +470,6 @@ class PurchaseOrderLine(models.Model):
 
         if 'qty_received' in values:
             for line in self:
-                if line.qty_received_method == 'manual' and line.product_id.is_storable:
-                    delta_qty_received = values['qty_received'] - line.qty_received
-                    delta_qty_received = line.uom_id._compute_quantity(delta_qty_received, line.product_id.uom_id)
-                    line.product_id.sudo().with_company(line.company_id).with_context(
-                        skip_qty_available_update=True
-                    ).qty_available += delta_qty_received
                 line._track_qty_received(values['qty_received'])
         return super().write(values)
 
@@ -414,41 +481,45 @@ class PurchaseOrderLine(models.Model):
                 raise UserError(_('Cannot delete a purchase order line which is in state “%s”.', state_description.get(line.state)))
 
     @api.model
-    def _get_date_planned(self, seller, po=False):
+    def _get_date_planned(self, seller_info, po=False):
         """Return the datetime value to use as Schedule Date (``date_planned``) for
            PO Lines that correspond to the given product.seller_ids,
            when ordered at `date_order_str`.
 
-           :param Model seller: used to fetch the delivery delay (if no seller
-                                is provided, the delay is 0)
+           :param dict seller_info: used to fetch the delivery delay
+                                    (if empty, the delay is 0)
            :param Model po: purchase.order, necessary only if the PO line is
                             not yet attached to a PO.
            :rtype: datetime
            :return: desired Schedule Date for the PO line
         """
         date_order = po.date_order if po else self.order_id.date_order
+        delay = seller_info.get('delay', 0)
         if date_order:
-            return date_order + relativedelta(days=seller.delay if seller else 0)
+            return date_order + relativedelta(days=delay)
         else:
-            return datetime.today() + relativedelta(days=seller.delay if seller else 0)
+            return datetime.today() + relativedelta(days=delay)
 
     @api.depends('product_id', 'order_id.partner_id')
     def _compute_analytic_distribution(self):
+        cache = {}
         for line in self:
             if not line.display_type:
-                distribution = self.env['account.analytic.distribution.model']._get_distribution({
+                arguments = frozendict({
                     "product_id": line.product_id.id,
                     "product_categ_id": line.product_id.categ_id.id,
                     "partner_id": line.order_id.partner_id.id,
                     "partner_category_id": line.order_id.partner_id.category_id.ids,
                     "company_id": line.company_id.id,
                 })
-                line.analytic_distribution = distribution or line.analytic_distribution
+                if arguments not in cache:
+                    cache[arguments] = self.env['account.analytic.distribution.model']._get_distribution(arguments)
+                line.analytic_distribution = cache[arguments] or line.analytic_distribution
 
     @api.onchange('product_id')
     def onchange_product_id(self):
         # TODO: Remove when onchanges are replaced with computes
-        if not self.product_id:
+        if not self.product_id or self.env.context.get("first_onchange_call"):
             return
         if self.env.context.get('origin_po_id') and self.product_qty:
             self._compute_tax_id()
@@ -488,40 +559,21 @@ class PurchaseOrderLine(models.Model):
         for line in self:
             if not line.product_id or line.invoice_lines or not line.company_id or self.env.context.get('skip_uom_conversion') or (line.technical_price_unit != line.price_unit):
                 continue
-            params = line._get_select_sellers_params()
 
-            if line.selected_seller_id or not line.date_planned:
-                line.date_planned = line._get_date_planned(line.selected_seller_id).strftime(DEFAULT_SERVER_DATETIME_FORMAT)
+            seller_info = line._get_seller_info()
 
-            # record product names to avoid resetting custom descriptions
-            default_names = []
-            display_names = []
-            vendors = line.product_id._prepare_sellers(params=params)
-            product_ctx = {'seller_id': None, 'partner_id': None, 'lang': get_lang(line.env, line.partner_id.lang).code}
-            line_without_seller = line.product_id.with_context(product_ctx)
-            default_names.append(line._get_product_purchase_description(line_without_seller))
-            for vendor in vendors:
-                product_ctx = {'seller_id': vendor.id, 'lang': get_lang(line.env, line.partner_id.lang).code}
-                default_names.append(line._get_product_purchase_description(line.product_id.with_context(product_ctx)))
-                display_names.append(line.product_id.with_context(product_ctx).display_name)
-            if not line.name or line.name in default_names:
-                product_ctx = {'seller_id': line.selected_seller_id.id, 'lang': get_lang(line.env, line.partner_id.lang).code}
+            if seller_info or not line.date_planned:
+                line.date_planned = line._get_date_planned(seller_info).strftime(DEFAULT_SERVER_DATETIME_FORMAT)
+
+            if not line.name:
+                product_ctx = {'lang': get_lang(line.env, line.partner_id.lang).code}
                 line.name = line._get_product_purchase_description(line.product_id.with_context(product_ctx))
-            else:
-                # Checks that the product vendor and vendor name are correct
-                for vendor, display_name in zip(vendors, display_names):
-                    if line.name.startswith(display_name):
-                        if not line.selected_seller_id:
-                            line.name = line_without_seller.display_name + line.name[len(display_name):]
-                        elif vendor.id != line.selected_seller_id.id:
-                            line.name = display_names[vendors.ids.index(line.selected_seller_id.id)] + line.name[len(display_name):]
-                        break
 
-            # If not seller, use the standard price. It needs a proper currency conversion.
-            if not line.selected_seller_id:
-                unavailable_seller = line.product_id.seller_ids.filtered(
-                    lambda s: s.partner_id == line.order_id.partner_id)
-                if not unavailable_seller and line.price_unit and line.uom_id == line._origin.uom_id:
+            supplier_taxes = line.product_id.supplier_taxes_id._filter_taxes_by_company(line.company_id)
+            # If no seller, use the standard price. It needs a proper currency conversion.
+            if not seller_info:
+                if line.price_unit and line.uom_id == line._origin.uom_id and line.partner_id == line._origin.partner_id \
+                        and not line.product_id._has_vendor_pricelist(line.partner_id, line.company_id):
                     # Avoid to modify the price unit if there is no price list for this partner and
                     # the line has already one to avoid to override unit price set manually.
                     continue
@@ -529,7 +581,7 @@ class PurchaseOrderLine(models.Model):
                 po_line_uom = line.uom_id or line.product_id.uom_id
                 price_unit = line.env['account.tax']._fix_tax_included_price_company(
                     line.product_id.uom_id._compute_price(line.product_id.standard_price, po_line_uom),
-                    line.product_id.supplier_taxes_id,
+                    supplier_taxes,
                     line.tax_ids,
                     line.company_id,
                     document_tax_mode=line.document_tax_mode,
@@ -543,22 +595,22 @@ class PurchaseOrderLine(models.Model):
                 )
                 line._reset_price_unit(line.product_id._adapt_price_unit_to_document_tax_mode(
                     price_unit,
-                    line.product_id.supplier_taxes_id,
+                    supplier_taxes,
                     line.uom_id,
                     line.document_tax_mode,
                     ),
                 )
 
-            elif line.selected_seller_id:
-                price_unit = line.env['account.tax']._fix_tax_included_price_company(line.selected_seller_id.price, line.product_id.supplier_taxes_id, line.tax_ids, line.company_id, document_tax_mode=line.document_tax_mode) if line.selected_seller_id else 0.0
-                price_unit = line.selected_seller_id.currency_id._convert(price_unit, line.currency_id, line.company_id, line.date_order or fields.Date.context_today(line), False)
+            else:
+                price_unit = line.env['account.tax']._fix_tax_included_price_company(seller_info['price'], supplier_taxes, line.tax_ids, line.company_id, document_tax_mode=line.document_tax_mode)
+                price_unit = seller_info['currency_id']._convert(price_unit, line.currency_id, line.company_id, line.date_order or fields.Date.context_today(line), False)
                 line.price_unit = line.technical_price_unit = line.product_id._adapt_price_unit_to_document_tax_mode(
-                    line.selected_seller_id.uom_id._compute_price(price_unit, line.uom_id),
-                    line.product_id.supplier_taxes_id,
+                    seller_info['uom_id']._compute_price(price_unit, line.uom_id),
+                    supplier_taxes,
                     line.uom_id,
                     line.document_tax_mode,
                 )
-                line.discount = line.selected_seller_id.discount or 0.0
+                line.discount = seller_info['discount'] or 0.0
 
     def _reset_price_unit(self, price_unit):
         self.ensure_one()
@@ -567,12 +619,45 @@ class PurchaseOrderLine(models.Model):
             'technical_price_unit': price_unit,
         })
 
-    @api.depends('product_id')
-    def _compute_translated_product_name(self):
+    @api.depends("product_id", "selected_seller_id", "partner_id.lang", "name")
+    def _compute_label(self):
         for line in self:
-            line.translated_product_name = line.product_id.with_context(
-                lang=line.partner_id.lang,
-            ).display_name
+            if not line.product_id:
+                line.label = line.name
+                continue
+
+            product_display_name = line._get_product_display_name()
+            if not line.name:
+                line.label = product_display_name
+            elif line.name.splitlines()[0] == product_display_name:
+                # If description already holds the product name, use it as label
+                line.label = line.name
+            else:
+                line.label = product_display_name + "\n" + line.name
+
+    def _inverse_label(self):
+        for line in self:
+            display_name = line._get_product_display_name()
+
+            if display_name and line.label:
+                line.name = (
+                    line.label
+                    .removeprefix(display_name)
+                    .removeprefix("\n")
+                )
+            else:
+                line.name = line.label
+
+    def _get_product_display_name(self):
+        self.ensure_one()
+        if not self.product_id:
+            return ""
+
+        product = self.product_id.with_context(
+            seller_id=self.selected_seller_id.id,
+            lang=get_lang(self.env, self.partner_id.lang).code,
+        )
+        return product.display_name
 
     @api.depends('uom_id', 'product_qty', 'product_id.uom_id')
     def _compute_product_uom_qty(self):
@@ -691,13 +776,16 @@ class PurchaseOrderLine(models.Model):
 
     def _get_product_purchase_description(self, product_lang):
         self.ensure_one()
-        name = product_lang.display_name
-        if product_lang.description_purchase:
-            name += '\n' + product_lang.description_purchase
-        product_lang_no_variant_attribute_value_ids = self.with_context(product_lang.env.context).product_no_variant_attribute_value_ids
+        name = product_lang.description_purchase or ""
+        product_lang_no_variant_attribute_value_ids = self.with_context(
+            product_lang.env.context
+        ).product_no_variant_attribute_value_ids
         for no_variant_attribute_value in product_lang_no_variant_attribute_value_ids:
-            name += "\n" + no_variant_attribute_value.attribute_id.name + ': ' + no_variant_attribute_value.name
-
+            if name:
+                name += "\n"
+            name += (
+                f"{no_variant_attribute_value.attribute_id.name}: {no_variant_attribute_value.name}"
+            )
         return name
 
     def _prepare_account_move_line(self, move=False):
@@ -707,7 +795,7 @@ class PurchaseOrderLine(models.Model):
 
         res = {
             'display_type': self.display_type or 'product',
-            'name': self.env['account.move.line']._get_journal_items_full_name(self.name, self.product_id.display_name),
+            'name': self.name,
             'product_id': self.product_id.id,
             'product_uom_id': self.uom_id.id,
             'quantity': -self.qty_to_invoice if move and move.move_type == 'in_refund' else self.qty_to_invoice,
@@ -742,46 +830,44 @@ class PurchaseOrderLine(models.Model):
         # _select_seller is used if the supplier have different price depending
         # the quantities ordered.
         today = fields.Date.context_today(self)
-        seller = product_id.with_company(company_id)._select_seller(
+        seller_info = product_id.with_company(company_id)._select_seller(
             partner_id=partner_id,
             quantity=product_qty if values.get('force_uom') else uom_po_qty,
             date=max(fields.Date.context_today(self, timestamp=po.date_order), today),
             uom_id=product_uom if values.get('force_uom') else product_id.uom_id,
             params={'force_uom': values.get('force_uom')}
         )
-        if seller and (seller.uom_id or seller.product_tmpl_id.uom_id) != product_uom:
-            uom_po_qty = product_id.uom_id._compute_quantity(uom_po_qty, seller.uom_id, rounding_method='HALF-UP')
+        seller_uom = seller_info.get('uom_id', product_uom)
+        if seller_info and seller_uom != product_uom:
+            uom_po_qty = product_id.uom_id._compute_quantity(uom_po_qty, seller_uom, rounding_method='HALF-UP')
 
         tax_domain = self.env['account.tax']._check_company_domain(company_id)
         product_taxes = product_id.supplier_taxes_id.filtered_domain(tax_domain)
         taxes = po.fiscal_position_id.map_tax(product_taxes)
 
-        if seller:
-            price_unit = (seller.uom_id._compute_price(seller.price, product_uom) if product_uom else seller.price)
+        if seller_info:
+            price_unit = (seller_uom._compute_price(seller_info['price'], product_uom) if product_uom else seller_info['price'])
             price_unit = self.env['account.tax']._fix_tax_included_price_company(
             price_unit, product_taxes, taxes, company_id, self.document_tax_mode)
         else:
             price_unit = 0
-        if price_unit and seller and po.currency_id and seller.currency_id != po.currency_id:
-            price_unit = seller.currency_id._convert(
+        if price_unit and seller_info and po.currency_id and seller_info['currency_id'] != po.currency_id:
+            price_unit = seller_info['currency_id']._convert(
                 price_unit, po.currency_id, po.company_id, po.date_order)
 
         product_lang = product_id.with_prefetch().with_context(
             lang=partner_id.lang,
             partner_id=partner_id.id,
         )
-        name = product_lang.with_context(seller_id=seller.id).display_name
-        if product_lang.description_purchase:
-            name += '\n' + product_lang.description_purchase
 
-        date_planned = self.order_id.date_planned or self._get_date_planned(seller, po=po)
-        discount = seller.discount or 0.0
+        date_planned = self.order_id.date_planned or self._get_date_planned(seller_info, po=po)
+        discount = seller_info.get('discount') or 0.0
 
         return {
-            'name': name,
+            'name': product_lang.description_purchase or '',
             'product_qty': product_qty if product_uom else uom_po_qty,
             'product_id': product_id.id,
-            'uom_id': product_uom.id or seller.uom_id.id,
+            'uom_id': product_uom.id or seller_uom.id,
             'price_unit': price_unit,
             'date_planned': date_planned,
             'tax_ids': [(6, 0, taxes.ids)],
@@ -840,7 +926,6 @@ class PurchaseOrderLine(models.Model):
 
     def _merge_po_line(self, rfq_line):
         self.product_qty += rfq_line.product_qty
-        self.price_unit = min(self.price_unit, rfq_line.price_unit)
 
     def _get_select_sellers_params(self):
         self.ensure_one()
@@ -849,9 +934,14 @@ class PurchaseOrderLine(models.Model):
             "force_uom": True,
         }
 
-    def _get_rounding(self):
+    def _get_seller_info(self):
         self.ensure_one()
-        return self.uom_id.rounding
+        return self.product_id._select_seller(
+            partner_id=self.partner_id,
+            quantity=abs(self.product_qty),
+            date=fields.Date.context_today(self, timestamp=self.order_id.date_order),
+            uom_id=self.uom_id,
+            params=self._get_select_sellers_params())
 
     def _get_section_totals(self):
         section_lines = self.order_id.order_line.filtered(self._is_line_in_section)

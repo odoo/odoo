@@ -7,8 +7,6 @@ import { registry } from "@web/core/registry";
 registry.category("web_tour.tours").add("PosLoyaltyValidity1", {
     steps: () =>
         [
-            // First tour should not get any automatic rewards
-
             Chrome.startPoS(),
             Dialog.confirm("Open Register"),
 

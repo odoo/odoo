@@ -2,7 +2,7 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 from collections import defaultdict
-from odoo.tools import SQL, is_html_empty
+from odoo.tools import SQL, is_html_empty, sql
 from odoo.tools.translate import adapt_translated_field_value
 from datetime import date
 from odoo.fields import Domain
@@ -14,10 +14,16 @@ class ProductTemplate(models.Model):
 
     @api.model
     def _default_pos_sequence(self):
-        self.env.cr.execute('SELECT MAX(pos_sequence) FROM %s' % self._table)
-        max_sequence = self.env.cr.fetchone()[0]
+        start_sequence = 1
+        # Schema initialization may evaluate the default before adding the column.
+        if self.env.context.get('module') and not sql.column_exists(self.env.cr, self._table, 'pos_sequence'):
+            return start_sequence
+        q = models.Query(self)
+        max_sequence = self.env.execute_query(
+            q.select(SQL("MAX(%s)", q.table.pos_sequence))
+        )[0][0]
         if max_sequence is None:
-            return 1
+            return start_sequence
         return max_sequence + 1
 
     available_in_pos = fields.Boolean(string='Available in POS', help='Check if you want this product to appear in the Point of Sale.', default=False)
@@ -167,7 +173,7 @@ class ProductTemplate(models.Model):
 
         data['product.template'] = {
             **result,
-            'records': products._filtered_access('read'),
+            'records': products.with_context(active_test=True)._filtered_access('read'),
         }
 
         return data
@@ -327,8 +333,14 @@ class ProductTemplate(models.Model):
             pricelists = config.available_pricelist_ids
         else:
             pricelists = config.pricelist_id
-        price_per_pricelist_id = pricelists._price_get(template_or_variant, quantity) if pricelists else False
-        pricelist_list = [{'name': pl.name, 'price': price_per_pricelist_id[pl.id]} for pl in pricelists]
+
+        pricelist_list = [
+            {
+                'name': pl.name,
+                'price': pl._get_product_price(template_or_variant, quantity)
+            }
+            for pl in pricelists
+        ]
 
         # Suppliers
         supplier_list = []

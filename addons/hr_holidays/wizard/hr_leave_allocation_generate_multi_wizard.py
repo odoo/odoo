@@ -13,6 +13,7 @@ class HrLeaveAllocationGenerateMultiWizard(models.TransientModel):
     _name = 'hr.leave.allocation.generate.multi.wizard'
     _inherit = ['hr.mixin']
     _description = 'Generate time off allocations for multiple employees'
+    _check_company_auto = True
 
     def _get_employee_domain(self):
         domain = (
@@ -41,8 +42,11 @@ class HrLeaveAllocationGenerateMultiWizard(models.TransientModel):
     allowed_work_entry_type_ids = fields.Many2many(
         'hr.work.entry.type', compute='_compute_allowed_work_entry_type_ids')
     unit_of_measure = fields.Selection(related="work_entry_type_id.unit_of_measure")
-    employee_ids = fields.Many2many('hr.employee', string='Employees', domain=lambda self: self._get_employee_domain())
-    company_id = fields.Many2one('res.company', default=lambda self: self.env.company, required=True)
+    employee_ids = fields.Many2many(
+        'hr.employee', string='Employees', domain=lambda self: self._get_employee_domain(), check_company=True)
+    company_id = fields.Many2one(
+        'res.company', default=lambda self: self.env.company, required=True,
+        domain=lambda self: [('id', 'in', self.env.companies.ids)])
     accrual_plan_id = fields.Many2one('hr.leave.accrual.plan')
     date_from = fields.Date('Start Date', default=fields.Date.context_today, required=True)
     date_to = fields.Date('End Date')
@@ -52,11 +56,10 @@ class HrLeaveAllocationGenerateMultiWizard(models.TransientModel):
     def _compute_allowed_work_entry_type_ids(self):
         for wizard in self:
             country = wizard.company_id.country_id or self.env.company.country_id
-            if not country or not self.env['hr.work.entry.type'].search_count([('country_id', '=', country.id)], limit=1):
-                domain = [('country_id', '=', False)]
-            else:
-                domain = [('country_id', '=', country.id)]
-            domain = Domain.AND([wizard._domain_work_entry_type_id(), domain])
+            domain = Domain.AND([
+                wizard._domain_work_entry_type_id(),
+                [('country_id', '=', country.id)]
+            ])
             wizard.allowed_work_entry_type_ids = self.env['hr.work.entry.type'].search(domain)
 
     @api.depends('work_entry_type_id', 'duration')
@@ -93,6 +96,13 @@ class HrLeaveAllocationGenerateMultiWizard(models.TransientModel):
             'notes': self.notes
         } for employee in employees]
 
+    @api.onchange('company_id')
+    def _onchange_company_id(self):
+        # the allocations of a group request are all in its company, with a time type of its country
+        self.employee_ids = self.employee_ids.filtered(lambda employee: employee.company_id == self.company_id)
+        if self.work_entry_type_id not in self.allowed_work_entry_type_ids:
+            self.work_entry_type_id = False
+
     def action_generate_allocations(self):
         self.ensure_one()
         employees = self.employee_ids or self.env['hr.employee'].search(self._get_employee_domain())
@@ -101,14 +111,16 @@ class HrLeaveAllocationGenerateMultiWizard(models.TransientModel):
             allocations = self.env['hr.leave.allocation'].with_context(
                 mail_notify_force_send=False,
                 mail_activity_automation_skip=True,
+                allocation_skip_auto_approve=True,
             ).create(vals_list)
             accrual_allocations = allocations.filtered('accrual_plan_id')
             if not self.duration:
                 for date_to, allocation in accrual_allocations.grouped('date_to').items():
                     date_to = min(date_to, date.today()) if date_to else False
-                    update_vals = allocation._get_initialize_accrual_plan_values(self.date_from)
+                    update_vals = allocation._get_init_accrual_plan_values()
+                    update_vals['date_from'] = self.date_from
                     allocation.update(update_vals)
-                    allocation._process_accrual_plans(date_to)
+                    allocation._update_accrual(date_to)
             allocations.filtered(lambda c: c.validation_type not in ('no_validation', 'hr')).action_approve()
             if self.env.user.has_group('hr_holidays.group_hr_holidays_user'):
                 allocations.filtered(lambda c: c.validation_type == 'hr').action_approve()

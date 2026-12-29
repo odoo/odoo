@@ -8,7 +8,7 @@ class PosOrderReceipt(models.AbstractModel):
 
     def _order_receipt_generate_line_data(self):
         lines_data = super()._order_receipt_generate_line_data()
-        for line, line_data in zip(self.lines, lines_data):
+        for line, line_data in zip(self._get_receipt_lines(), lines_data):
             line_data['show_old_unit_price'] = self._show_old_unit_price(line)
         return lines_data
 
@@ -37,7 +37,5 @@ class PosOrderReceipt(models.AbstractModel):
             # `event_ticket_id` field is provided by `pos_event`, so it may not exist.
             and not (hasattr(line, 'event_ticket_id') and line.event_ticket_id)
             and line.product_id not in loyalty_trigger_products
-            # `sale_order_origin_id` field is provided by `pos_sale`, so it may not exist.
-            and not (hasattr(line, 'sale_order_origin_id') and line.sale_order_origin_id)
             and line.product_id != discount_product
         )

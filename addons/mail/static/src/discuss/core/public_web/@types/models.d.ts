@@ -5,14 +5,12 @@ declare module "models" {
         createSubChannel: (param0: { initialMessage: Message, name: string }) => Promise<void>;
         hasSubChannelFeature: Readonly<boolean>;
         inChathubOnNewMessage: Readonly<boolean>;
-        isLocallyPinned: boolean;
         lastSubChannelLoaded: DiscussChannel;
         loadMoreSubChannels: (param0: { searchTerm: string }) => Promise<void>;
         loadSubChannelsDone: boolean;
         messagingMenuTabs: MessagingMenuTab[];
         messagingMenuTabsWithCounter: MessagingMenuTab[];
         notifyDescriptionToServer: (description: string) => Promise<unknown>;
-        notifyMessageToUser: (message: Message) => Promise<void>;
         primaryMessagingMenuTab: MessagingMenuTab;
     }
     export interface MessagingMenu {
@@ -23,7 +21,12 @@ declare module "models" {
     export interface MessagingMenuTab {
         channels: DiscussChannel[];
         channelsWithCounter: DiscussChannel[];
+        compareChannels: (c1: DiscussChannel, c2: DiscussChannel) => number;
+        foldedChannelSectionIds: string[];
+        getChannelSection: ((channel: DiscussChannel) => { id: string, title: string, isFoldable?: boolean, limit?: number }) | undefined;
+        getSortedChannels: (filter: MessagingMenuTabFilter, channels: DiscussChannel[]) => DiscussChannel[];
         includesChannel: (channel: DiscussChannel) => boolean;
+        lastDiscussThread: Thread;
     }
     export interface Store {
         channels: ReturnType<Store['makeCachedFetchData']>;

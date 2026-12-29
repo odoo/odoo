@@ -48,6 +48,7 @@ import { OfflinePlugin } from "@web/core/offline/offline_plugin";
  *  fields: Record<string, Field>;
  *  activeFields: Record<string, FieldInfo>;
  *  fieldsToAggregate: string[];
+ *  searchOrderBy?: SearchParams["orderBy"];
  *  isMonoRecord: boolean;
  *  isRoot: boolean;
  *  resIds?: number[];
@@ -75,6 +76,7 @@ import { OfflinePlugin } from "@web/core/offline/offline_plugin";
  *  defaultGroupBy?: string[];
  *  maxGroupByDepth?: number;
  *  multiEdit?: boolean;
+ *  allowTranslate?: boolean;
  *  groupByInfo?: Record<string, unknown>;
  *  activeIdsLimit?: number;
  *  useSendBeaconToSaveUrgently?: boolean;
@@ -164,6 +166,7 @@ export class RelationalModel extends Model {
         this.maxGroupByDepth = params.maxGroupByDepth;
         this.groupByInfo = params.groupByInfo || {};
         this.multiEdit = params.multiEdit;
+        this.allowTranslate = params.allowTranslate ?? true;
         this.activeIdsLimit = params.activeIdsLimit || Number.MAX_SAFE_INTEGER;
         this.specialDataCaches = markRaw(params.state?.specialDataCaches || {});
         this.useSendBeaconToSaveUrgently = params.useSendBeaconToSaveUrgently || false;
@@ -439,7 +442,7 @@ export class RelationalModel extends Model {
         config.context = "context" in params ? params.context : config.context;
         config.context = { ...config.context };
         if (currentConfig.isMonoRecord) {
-            config.resId = "resId" in params ? params.resId : config.resId;
+            config.resId = ("resId" in params ? params.resId : config.resId) || false;
             config.resIds = "resIds" in params ? params.resIds : config.resIds;
             if (!config.resIds) {
                 config.resIds = config.resId ? [config.resId] : [];
@@ -466,10 +469,16 @@ export class RelationalModel extends Model {
             });
 
             // orderBy
-            config.orderBy = "orderBy" in params ? params.orderBy : config.orderBy;
-            // re-apply previous orderBy if not given (or no order)
-            if (!config.orderBy.length) {
-                config.orderBy = currentConfig.orderBy || [];
+            config.orderBy = config.orderBy || [];
+            // Apply the search orderBy (e.g. from a favorite) only when it changes.
+            // Otherwise keep the local sort (column click), even after coming back
+            // from a breadcrumb.
+            if ("orderBy" in params) {
+                const previous = orderByToString(currentConfig.searchOrderBy || []);
+                if (orderByToString(params.orderBy) !== previous) {
+                    config.orderBy = params.orderBy;
+                }
+                config.searchOrderBy = params.orderBy;
             }
             // apply default order if no order
             if (this.defaultOrderBy && !config.orderBy.length) {
@@ -778,6 +787,22 @@ export class RelationalModel extends Model {
         return orm.webSearchRead(config.resModel, config.domain, kwargs);
     }
 
+    _displayOnchangeWarning(warning) {
+        Promise.resolve(this.hooks.onWillDisplayOnchangeWarning(warning)).then(() => {
+            const { type, title, message, className, sticky } = warning;
+            if (type === "dialog") {
+                this.dialog.add(WarningDialog, { title, message });
+            } else {
+                this.notification.add(message, {
+                    className,
+                    sticky,
+                    title,
+                    type: "warning",
+                });
+            }
+        });
+    }
+
     /**
      * Marks the current config as available offline.
      *
@@ -836,19 +861,7 @@ export class RelationalModel extends Model {
             throw e;
         }
         if (response.warning) {
-            Promise.resolve(this.hooks.onWillDisplayOnchangeWarning(response.warning)).then(() => {
-                const { type, title, message, className, sticky } = response.warning;
-                if (type === "dialog") {
-                    this.dialog.add(WarningDialog, { title, message });
-                } else {
-                    this.notification.add(message, {
-                        className,
-                        sticky,
-                        title,
-                        type: "warning",
-                    });
-                }
-            });
+            this._displayOnchangeWarning(response.warning);
         }
         return response.value;
     }

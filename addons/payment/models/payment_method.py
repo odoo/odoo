@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 
 from odoo.addons.payment import utils as payment_utils
@@ -13,7 +13,7 @@ class PaymentMethod(models.Model):
     _description = "Payment Method"
     _order = "active desc, sequence, name"
 
-    name = fields.Char(string="Name", required=True, translate=True)
+    name = fields.Char(string="Name", required=True, translate=True, copy=True)
     code = fields.Char(
         string="Code", help="The technical code of this payment method.", required=True
     )
@@ -61,7 +61,8 @@ class PaymentMethod(models.Model):
         store=True,
     )
 
-    # Feature support fields.
+    # === FEATURE SUPPORT FIELDS === #
+
     support_tokenization = fields.Boolean(
         string="Tokenization",
         help="Tokenization is the process of saving the payment details as a token that can later"
@@ -108,6 +109,12 @@ class PaymentMethod(models.Model):
         " customers.",
         comodel_name="res.currency",
         context={"active_test": False},
+    )
+
+    # === CONFIGURATION FIELDS === #
+
+    allow_amount_selection = fields.Boolean(
+        string="Amount Selection", help="Allow splitting payments across several payment methods."
     )
 
     # === SQL CONSTRAINTS === #
@@ -195,11 +202,6 @@ class PaymentMethod(models.Model):
 
         return super().write(vals)
 
-    @api.ondelete(at_uninstall=False)
-    def _unlink_if_not_default_payment_method(self):
-        if any(pm.code == "unknown" for pm in self):
-            raise UserError(self.env._("You cannot delete the default payment method."))
-
     def _can_return_content(self, field_name=None, access_token=None):
         """Override of `BaseModel` to allow showing payment method images to public users.
 
@@ -264,11 +266,3 @@ class PaymentMethod(models.Model):
         return self.sorted(
             key=lambda pm: (pm.provider_id.sequence, pm.provider_id.name, pm.sequence, pm.name)
         )
-
-    def _is_postpaid(self):
-        """Return whether the payment method is postpaid.
-
-        :return: Whether the payment method is postpaid
-        :rtype: bool
-        """
-        return False

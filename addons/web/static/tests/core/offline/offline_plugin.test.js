@@ -1,4 +1,4 @@
-import { Component, proxy, useProps, xml } from "@odoo/owl";
+import { Component, proxy, xml } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
 import { rpc } from "@web/core/network/rpc";
 
@@ -111,7 +111,6 @@ test("offlineUI: disable interactive elements except [data-available-offline]", 
                 <button type="button" class="button_available_offline" data-available-offline=""> Don't disable this button </button>
             </div>
         `;
-        props = useProps();
     }
 
     await mountWithCleanup(Root);
@@ -137,7 +136,6 @@ test("offlineUI: don't disable already disabled elements", async () => {
                 <input type="checkbox" class="checkbox" disabled="disabled"/>
             </div>
         `;
-        props = useProps();
     }
 
     await mountWithCleanup(Root);
@@ -168,7 +166,6 @@ test("offlineUI: react to [data-available-offline] attribute changes", async () 
                 </button>
             </div>
         `;
-        props = useProps();
 
         setup() {
             this.state = proxy({
@@ -448,7 +445,7 @@ test("scheduleORM", async () => {
 test("syncORM ConnectionLost", async () => {
     // If a ConnectionLost is detected when syncing,
     // we should stop the syncing and don't put the scheduledORM as in error.
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     const def = Promise.withResolvers();
 
     onRpc("partner", "create", async () => {
@@ -497,7 +494,10 @@ test("syncORM ConnectionLost", async () => {
 
     // SyncORM !
     // Only the first should be try to be sync, as we go offline in the middle of the first sync
-    await expect.waitForSteps(["partner create was called: returned connection lost"]);
+    await expect.waitForSteps([
+        "partner create was called: returned connection lost",
+        "offline: /web/dataset/call_kw/partner/create",
+    ]);
 
     expect(getService(OfflinePlugin).syncingORM()).toBe(false);
 

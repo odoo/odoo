@@ -60,6 +60,9 @@
             <t t-snippet="website.s_carousel_intro" string="Carousel Intro" group="intro" label="Carousel">
                 <keywords>gallery, galleries, carousels, slider, slideshow, pictures, photos, image-slider, rotating, swipe, transition, media-carousel, movement</keywords>
             </t>
+            <t t-snippet="website.s_card_slider" string="Card Slider" group="intro" label="Carousel">
+                <keywords>gallery, carousel, slider, slideshow, picture, photo, image-slider, rotating, swipe, transition, media-carousel, movement</keywords>
+            </t>
             <t t-snippet="website.s_adventure" string="Adventure" group="intro">
                 <keywords>journey, exploration, travel, outdoor, excitement, quest, start, onboarding, discovery, discoveries, thrill</keywords>
             </t>
@@ -110,6 +113,12 @@
             </t>
             <t t-snippet="website.s_hero_maintenance" string="Hero Maintenance" group="intro">
                 <keywords>heroes, headline, headers, centered, maintenance, under maintenance, coming soon, fullscreen, social media, status page, offline, temporary</keywords>
+            </t>
+            <t t-snippet="website.s_hero_404_box" string="Hero 404 Error Box" group="intro">
+                <keywords>heroes, headline, headers, centered, 404, error, page not found, not found, fullscreen, missing page, dead link, lost, oops,  back to home</keywords>
+            </t>
+            <t t-snippet="website.s_hero_404_ghost" string="Hero 404 Error Ghost" group="intro">
+                <keywords>heroes, headline, headers, centered, 404, error, page not found, not found, fullscreen, missing page, dead link, lost, oops,  back to home</keywords>
             </t>
             <t t-snippet="website.s_hero_minimalist" string="Hero Minimalist" group="intro">
                 <keywords>heroes, minimalist, headline, headers, introduction, home, pictures, photos, split layout, two column, large image, tagline, landing page</keywords>
@@ -218,6 +227,12 @@
             </t>
             <t t-snippet="website.s_numbers_charts" string="Numbers Charts" group="content">
                 <keywords>graphs, tables, diagrams, pie, plot, bars, metrics, figures, data-visualization, statistics, stats, analytics, infographic, skills, report</keywords>
+            </t>
+            <t t-snippet="website.s_text_chart" string="Text - Chart" group="content">
+                <keywords>content, articles, story, stories, combination, graphs, tables, diagrams, pie, doughnut, plot, bars, metrics, figures, data-visualization, statistics, stats, analytics, infographic, report</keywords>
+            </t>
+            <t t-snippet="website.s_chart_text" string="Chart - Text" group="content">
+                <keywords>content, articles, story, stories, combination, graphs, tables, diagrams, line, plot, bars, metrics, figures, data-visualization, statistics, stats, analytics, infographic, report</keywords>
             </t>
             <t t-snippet="website.s_numbers" string="Numbers" group="content">
                 <keywords>statistics, stats, KPIs, metrics, dashboards, analytics, highlights, figures, skills, achievements, benchmarks, milestones, indicators, data, measurements, reports, trends, results, analytics, summaries, summary</keywords>
@@ -347,6 +362,12 @@
             <t t-snippet="website.s_masonry_block_quad_template" string="Masonry" group="images">
                 <keywords>masonry, grids, columns, pictures, photos, albums, showcase, visuals, portfolios, mosaic, collages, arrangement, collections, visual-grid</keywords>
             </t>
+            <t t-snippet="website.s_masonry_block_featured_template" string="Masonry" group="images">
+                <keywords>masonry, grids, columns, pictures, photos, albums, showcase, visuals, portfolios, mosaic, collages, arrangement, collections, visual-grid</keywords>
+            </t>
+            <t t-snippet="website.s_masonry_block_collage_template" string="Masonry" group="images">
+                <keywords>masonry, grids, columns, pictures, photos, albums, showcase, visuals, portfolios, mosaic, collages, arrangement, collections, visual-grid</keywords>
+            </t>
             <t t-snippet="website.s_quadrant" string="Quadrant" group="images">
                 <keywords>four sections, columns, grids, divisions, split, segments, pictures, illustration, media, photos, tiles, arrangement, gallery, galleries, images-grid, mixed, collections, stacking, visual-grid, showcase, visuals, portfolios, thumbnails, engage, call to action, cta, showcase</keywords>
             </t>
@@ -420,6 +441,9 @@
             </t>
             <t t-snippet="website.s_references_tiles" string="References Tiles" group="people">
                 <keywords>customers, clients, sponsors, partners, logos, brands, supporters, collaborators, associations, trusted, references, tiles</keywords>
+            </t>
+            <t t-snippet="website.s_references_carousel" string="References Carousel" group="people" label="Scroll">
+                <keywords>customers, clients, sponsors, partners, logos, brands, supporters, collaborators, associations, trusted, references, carousel, marquee, scroll, animated</keywords>
             </t>
             <t t-snippet="website.s_quotes_carousel" string="Quotes" group="people" label="Carousel">
                 <keywords>cite, testimonials, endorsements, reviews, feedback, statements, references, sayings, comments, appreciations, citations, carousels</keywords>
@@ -581,9 +605,13 @@
                 t-image-preview="/website/static/src/img/snippets_previews/s_facebook_preview.webp">
                 <keywords>social media, fb, feed</keywords>
             </t>
-            <t t-snippet="website.s_whatsapp" string="Whatsapp" group="social" label="Whatsapp"
+            <t t-snippet="website.s_whatsapp" string="WhatsApp" group="social" label="WhatsApp"
                     t-image-preview="/website/static/src/img/snippets_previews/s_whatsapp.webp">
                     <keywords>cta, whatsapp, social, e-commerce, selling-points, prompt, forms, chatbots, call-to-action, assistants, assistance, customers, 24, 7, support, talk</keywords>
+            </t>
+            <t t-snippet="website.s_store_locator" string="Store Locator" group="social" label="Map"
+                t-image-preview="/website/static/src/img/snippets_previews/s_store_locator_preview.webp">
+                <keywords>store locator, partner, locations, find us, map, stores</keywords>
             </t>
             <t t-set="google_maps_api_key" t-value="env.website.google_maps_api_key"/>
             <t t-if="debug or not google_maps_api_key" t-snippet="website.s_map" string="Map" group="social" label="Map"
@@ -613,13 +641,13 @@
             <t t-snippet="website.s_icon_list" string="Icon List" t-thumbnail="/website/static/src/img/snippets_thumbs/s_icon_list.svg" t-grid-column-span="4"/>
             <t t-snippet="website.s_rating" string="Rating" t-thumbnail="/website/static/src/img/snippets_thumbs/s_rating.svg" t-grid-column-span="3"/>
             <t t-snippet="website.s_card" string="Card" t-thumbnail="/website/static/src/img/snippets_thumbs/s_card.svg"/>
+            <t t-snippet="website.s_searchbar_input" string="Search" t-thumbnail="/website/static/src/img/snippets_thumbs/s_searchbar_inline.svg" t-forbid-sanitize="form" t-grid-column-span="5"/>
             <t t-snippet="website.s_share" string="Share" t-thumbnail="/website/static/src/img/snippets_thumbs/s_share.svg"/>
             <t t-snippet="website.s_social_media" string="Social Media" t-thumbnail="/website/static/src/img/snippets_thumbs/s_social_media.svg"/>
             <t t-snippet="website.s_facebook_page" string="Facebook" t-thumbnail="/website/static/src/img/snippets_thumbs/s_facebook_page.svg"
                 t-drag-image-preview="/website/static/src/img/snippets_previews/s_facebook_preview.webp"/>
             <t t-snippet="website.s_instagram_page" string="Instagram" t-thumbnail="/website/static/src/img/snippets_thumbs/s_instagram_page.svg"
                 t-drag-image-preview="/website/static/src/img/snippets_previews/s_instagram_preview.webp"/>
-            <t t-snippet="website.s_searchbar_input" string="Search" t-thumbnail="/website/static/src/img/snippets_thumbs/s_searchbar_inline.svg" t-forbid-sanitize="form" t-grid-column-span="5"/>
             <t id="mass_mailing_newsletter_hook"/>
             <t id="mail_group_hook"/>
             <t t-snippet="website.s_text_highlight" string="Text Highlight" t-thumbnail="/website/static/src/img/snippets_thumbs/s_text_highlight.svg"/>
@@ -629,6 +657,7 @@
             <t t-snippet="website.s_cta_badge" string="CTA Badge" t-thumbnail="/website/static/src/img/snippets_thumbs/s_cta_badge.svg" t-grid-column-span="5"/>
             <t t-snippet="website.s_avatars" string="Avatars" t-thumbnail="/website/static/src/img/snippets_thumbs/s_avatars.svg" t-grid-column-span="4"/>
             <t t-snippet="website.s_blockquote" string="Blockquote" t-thumbnail="/website/static/src/img/snippets_thumbs/s_blockquote.svg" t-grid-column-span="5"/>
+            <t t-snippet="website.s_animated_number" string="Animated Number" t-thumbnail="/website/static/src/img/snippets_thumbs/s_animated_number.svg" t-grid-column-span="4"/>
             <!--
             Note: this inner snippet is still allowed to be dropped as a
             main snippet. Indeed, this handles the fact that the snippet
@@ -675,7 +704,9 @@
         <t t-install="website_sale" string="Donation" group="contact_and_forms"
             t-image-preview="/website/static/src/img/snippets_previews/s_donation_preview.png"/>
         <t t-install="website_sale" string="Products Carousel" group="ecommerce"
-            t-image-preview="/website/static/src/img/snippets_previews/s_dynamic_snippet_products_preview.webp"/>
+            t-image-preview="/website/static/src/img/snippets_previews/s_dynamic_snippet_products_carousel_preview.webp"/>
+        <t t-install="website_sale" string="Products Grid" group="ecommerce"
+            t-image-preview="/website/static/src/img/snippets_previews/s_dynamic_snippet_products_grid_preview.webp"/>
     </xpath>
     <xpath expr="//snippets[@id='snippet_content']" position="inside">
         <t id="newsletter_snippet" t-install="mass_mailing" string="Newsletter" t-thumbnail="/website/static/src/img/snippets_thumbs/s_newsletter_subscribe_form.svg"/>

@@ -12,12 +12,13 @@ from odoo.tests.common import users
 @tagged('website_visitor', 'is_query_count')
 class TestWebsiteVisitor(TestCrmCommon, WebsiteVisitorTestsCommon):
 
-    def setUp(self):
-        super(TestWebsiteVisitor, self).setUp()
-        self.test_partner = self.env['res.partner'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.test_partner = cls.env['res.partner'].create({
             'name': 'Test Customer',
             'email': '"Test Customer" <test@test.example.com>',
-            'country_id': self.env.ref('base.be').id,
+            'country_id': cls.env.ref('base.be').id,
             'phone': '+32456001122'
         })
 

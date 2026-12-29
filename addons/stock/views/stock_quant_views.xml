@@ -39,7 +39,7 @@
                     <filter name="to_count" string="To Count" domain="[('inventory_date', '&lt;=', 'today')]"/>
                     <filter name="to_apply" string="To Apply" domain="[('inventory_quantity_set', '=', True)]"/>
                     <separator/>
-                    <filter name="conflicts" string="Conflicts" domain="[('is_outdated', '=', True)]"/>
+                    <filter name="conflicts" string="Conflicts" domain="['|', ('is_outdated', '=', True), ('sn_duplicated', '=', True)]"/>
                     <separator/>
                     <filter name="negative" string="Negative Stock" domain="[('quantity', '&lt;', 0.0)]"/>
                     <separator/>
@@ -49,10 +49,12 @@
                     <filter string='Product' name="productgroup" context="{'group_by': 'product_id'}"/>
                     <filter string='Product Category' name="productcategorygroup" context="{'group_by': 'product_categ_id'}"/>
                     <filter string='Location' name="locationgroup" domain="[]" context="{'group_by': 'location_id'}"/>
+                    <filter string='Warehouse' name="warehouse" domain="[]" context="{'group_by': 'warehouse_id'}" groups="stock.group_stock_multi_warehouses"/>
                     <filter string='Storage Category' name="storagecategorygroup" domain="[]" context="{'group_by': 'storage_category_id'}"/>
                     <filter string='Owner' name="owner" context="{'group_by': 'owner_id'}" groups="stock.group_tracking_owner"/>
                     <filter string='Lot/Serial Number' name="Lot_Serial_number" context="{'group_by': 'lot_id'}" groups="stock.group_production_lot"/>
                     <filter string='Package' name="package" domain="[]" context="{'group_by': 'package_id'}" groups="stock.group_tracking_lot"/>
+                    <filter string='Package Type' name="package_type" domain="[]" context="{'group_by': 'package_type_id'}" groups="stock.group_tracking_lot"/>
                     <filter string='Company' name="company" domain="[]" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
                </group>
             </search>
@@ -68,8 +70,6 @@
                 <sheet>
                     <group>
                         <group>
-                            <field name="tracking" invisible="1"/>
-                            <field name="company_id" invisible="1"/>
                             <field name="product_id" readonly="0" options="{'no_create': True}"/>
                             <field name="location_id" readonly="0" options="{'no_create': True}"/>
                             <field name="lot_id" groups="stock.group_production_lot"
@@ -115,15 +115,19 @@
                 <header>
                     <button name="action_stock_quant_relocate" string="Relocate" type="object" groups="stock.group_stock_manager" invisible="context.get('hide_location', False)" context="{'action_ref': 'stock.action_view_quants'}"/>
                 </header>
-                <field name="create_date" column_invisible="True"/>
-                <field name="write_date" column_invisible="True"/>
-                <field name="id" column_invisible="True"/>
-                <field name="tracking" column_invisible="True"/>
-                <field name="company_id" column_invisible="True"/>
+                <field name="create_date" column_invisible="True"/> <!-- compared to write_date by InventoryReportListModel JS to detect duplicate quant creation -->
+                <field name="write_date" column_invisible="True"/> <!-- compared to create_date by InventoryReportListModel JS to detect duplicate quant creation -->
+                <field name="id" column_invisible="True"/> <!-- used by readonly conditions on sibling fields in this list -->
                 <field name="location_id"
                        column_invisible="context.get('hide_location', False)"
                        readonly="id"
+                       groups="!stock.group_stock_manager"
                        options="{'no_create': True}"/>
+                <field name="location_id"
+                       column_invisible="context.get('hide_location', False)"
+                       readonly="id"
+                       groups="stock.group_stock_manager"
+                       options="{'no_quick_create': True}"/>
                 <field name="storage_category_id" optional="hide"/>
                 <field name="product_id"
                        readonly="context.get('single_product', False) or id" force_save="1"
@@ -225,7 +229,7 @@
     </record>
 
     <record model="ir.actions.act_window" id="stock_quant_action"> <!-- Used in dashboard -->
-        <field name="name">Detailed Stock</field>
+        <field name="name">Detailed Inventory</field>
         <field name="context">
         {
             'search_default_internal_loc': 1,
@@ -247,22 +251,21 @@ No Stock On Hand. This analysis gives you an overview of the current stock level
         <field name="model">stock.quant</field>
         <field name="arch" type="xml">
             <form string="Create Stock">
-                <div class="alert alert-warning" role="alert" invisible="context.get('readonly_form')">
+                <div class="alert alert-warning" role="alert">
                 You are going to pick products that are not referenced
 in this location. That leads to a negative stock.
                 </div>
                 <group>
                     <group>
-                        <field name="location_id" invisible="1"/>
-                        <field name="company_id" invisible="1"/>
-                        <field name="product_id" invisible="1"/>
-                        <field name="product_id" force_save="1" invisible="1"/>
+                        <field name="location_id" invisible="1"/> <!-- holds default_location_id from context, read by lot_id/location_id below -->
+                        <field name="product_id" invisible="1"/> <!-- holds default_product_id from context, used by lot_id domain/context -->
+                        <field name="product_id" force_save="1" invisible="1"/> <!-- persisted via force_save so product_id is saved though never shown editable -->
                         <field name="lot_id" domain="[('product_id', '=', product_id)]"
-                            groups="stock.group_production_lot" readonly="context.get('readonly_form')"
+                            groups="stock.group_production_lot" invisible="tracking not in ('serial', 'lot')"
                             context="{'default_product_id': product_id, 'active_picking_id': context.get('active_picking_id')}"/>
-                        <field name="location_id" groups="stock.group_stock_multi_locations" readonly="context.get('readonly_form')"/>
-                        <field name="package_id" groups="stock.group_tracking_lot" invisible="context.get('readonly_form')"/>
-                        <field name="owner_id" groups="stock.group_tracking_owner" invisible="context.get('readonly_form')"/>
+                        <field name="location_id" groups="stock.group_stock_multi_locations"/>
+                        <field name="package_id" groups="stock.group_tracking_lot"/>
+                        <field name="owner_id" groups="stock.group_tracking_owner"/>
                     </group>
                 </group>
             </form>
@@ -275,7 +278,7 @@ in this location. That leads to a negative stock.
         <field name="model">stock.quant</field>
         <field eval="10" name="priority"/>
         <field name="arch" type="xml">
-            <list default_order="location_id, inventory_date, product_id, package_id, lot_id, owner_id" decoration-warning='is_outdated' multi_edit="1" editable="bottom" create="1" edit="1" import="1" js_class="inventory_report_list" sample="1">
+            <list default_order="location_id, inventory_date, product_id, package_id, lot_id, owner_id" decoration-warning='is_outdated' multi_edit="1" editable="top" create="1" edit="1" import="1" js_class="inventory_report_list" sample="1">
                 <header>
                     <button name="action_apply_all" string="Apply All" type="object"
                             class="btn btn-primary"
@@ -286,15 +289,22 @@ in this location. That leads to a negative stock.
                     <button name="action_reset" type="object" string="Clear" groups="stock.group_stock_manager"/>
                     <button name="stock.action_stock_request_count" groups="stock.group_stock_manager" type="action" string="Request a Count"/>
                 </header>
-                <field name="create_date" column_invisible="True"/>
-                <field name="write_date" column_invisible="True"/>
-                <field name="id" column_invisible="True"/>
-                <field name="is_outdated" column_invisible="True"/>
-                <field name="sn_duplicated" column_invisible="True"/>
-                <field name="tracking" column_invisible="True"/>
-                <field name="inventory_quantity_set" column_invisible="True"/>
-                <field name="company_id" column_invisible="True"/>
-                <field name="location_id" domain="[('usage', 'in', ['internal', 'transit'])]" column_invisible="context.get('hide_location', False)" readonly="id" options="{'no_create': True}"/>
+                <field name="create_date" column_invisible="True"/> <!-- compared to write_date by InventoryReportListModel JS to detect duplicate quant creation -->
+                <field name="write_date" column_invisible="True"/> <!-- compared to create_date by InventoryReportListModel JS to detect duplicate quant creation -->
+                <field name="id" column_invisible="True"/> <!-- used by readonly conditions on sibling fields in this list -->
+                <field name="inventory_quantity_set" column_invisible="True"/> <!-- drives invisible on inventory_diff_quantity and the Apply/Clear buttons -->
+                <field name="location_id"
+                       domain="[('usage', 'in', ['internal', 'transit'])]"
+                       column_invisible="context.get('hide_location', False)"
+                       readonly="id"
+                       groups="!stock.group_stock_manager"
+                       options="{'no_create': True}"/>
+                <field name="location_id"
+                       domain="[('usage', 'in', ['internal', 'transit'])]"
+                       column_invisible="context.get('hide_location', False)"
+                       readonly="id"
+                       groups="stock.group_stock_manager"
+                       options="{'no_quick_create': True}"/>
                 <field name="cyclic_inventory_frequency" column_invisible="context.get('hide_location', False)" options="{'no_create': True}" optional="hidden"/>
                 <field name="product_id" readonly="context.get('single_product', False) or id" force_save="1" options="{'no_create': True}"/>
                 <field name="product_categ_id" optional="hide"/>
@@ -315,7 +325,7 @@ in this location. That leads to a negative stock.
                 <field name="uom_id" groups="uom.group_uom"/>
                 <field name='company_id' groups="base.group_multi_company" optional="hide"/>
                 <field name="lot_properties" optional="hide"/>
-                <button name="action_inventory_history" type="object" class="btn btn-link text-info" icon="history" string="History"/>
+                <button name="action_inventory_history" type="object" class="btn btn-hover-info" icon="history" string="History"/>
                 <button name="action_apply_inventory" type="object" string="Apply" class="btn btn-link" icon="save" invisible="not inventory_quantity_set"/>
                 <button name="action_clear_inventory_quantity" type="object" string="Clear" class="btn text-warning" icon="close" invisible="not inventory_quantity_set"/>
             </list>
@@ -359,7 +369,7 @@ in this location. That leads to a negative stock.
     </record>
 
     <menuitem id="menu_action_inventory_tree" name="Physical Inventory" parent="menu_stock_adjustments" sequence="10" action="action_view_inventory_tree"/>
-    <menuitem id="menu_valuation" name="Detailed Stock"
+    <menuitem id="menu_valuation" name="Detailed Inventory"
               parent="stock.menu_warehouse_report" sequence="150"
               action="action_view_quants" groups="stock.group_stock_multi_locations,stock.group_tracking_owner,base.group_no_one"/>
 </odoo>

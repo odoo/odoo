@@ -1,27 +1,36 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import UTC
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from dateutil.relativedelta import relativedelta
 from freezegun import freeze_time
+from werkzeug.exceptions import NotFound
 
 from odoo import fields
+from odoo.exceptions import ValidationError
 from odoo.tests.common import HttpCase, new_test_user, tagged, users
 from odoo.tools.misc import mute_logger
 
-from odoo.addons.bus.tests.common import BusResult
+from odoo.addons.bus.tests.common import BusResult, pop_store_version
+from odoo.addons.mail.controllers.discuss.rtc import _check_jwt
 from odoo.addons.mail.tests.common import MailCommon
+from odoo.addons.mail.tools import discuss, jwt
 from odoo.addons.mail.tools.discuss import Store
 
 
 @tagged("RTC")
 class TestChannelRTC(MailCommon, HttpCase):
+    sfu_key = "u6bsUQEWrHdKIuYplirRnbBmLbrKV5PxKG7DtA71mng="
+
     @classmethod
     @freeze_time("2023-03-15 12:34:56")
     def setUpClass(cls):
         super().setUpClass()
         # clean up before test to avoid unexpected side effects
         cls.env["discuss.channel.rtc.session"].sudo().search([]).unlink()
+        cls.env["ir.config_parameter"].set_str("mail.sfu_server_key", cls.sfu_key)
         cls.env["mail.presence"]._update_presence(cls.guest)
         # ensure the pre-created records have the right env because all tests
         # are executed as employee and setUpClass as admin
@@ -77,10 +86,26 @@ class TestChannelRTC(MailCommon, HttpCase):
         cls.member_of_employee_in_group_b = cls.channel_group_b.self_member_id
 
     @users("employee")
+    def test_00_get_derived_sfu_key(self):
+        channel_key = discuss.get_derived_sfu_key(self.env, 42)
+        self.assertEqual(channel_key, discuss.get_derived_sfu_key(self.env, 42))
+        self.assertNotEqual(channel_key, discuss.get_derived_sfu_key(self.env, 43))
+
+    @users("employee")
     @mute_logger("odoo.models.unlink")
     @freeze_time("2023-03-15 12:34:56")
     def test_01_join_call(self):
         """Join call should remove existing sessions, remove invitation, create a new session, and return data."""
+        self.patch(
+            self.env.registry["discuss.channel"],
+            "_has_recording_feature",
+            lambda channel: False,
+        )
+        self.patch(
+            self.env.registry["discuss.channel"],
+            "_has_transcription_feature",
+            lambda channel: False,
+        )
         self.member_of_employee_in_channel_internal.sudo()._rtc_join_call()
         initial_rtc_session = self.member_of_employee_in_channel_internal.sudo().rtc_session_ids
 
@@ -173,6 +198,7 @@ class TestChannelRTC(MailCommon, HttpCase):
             self.member_of_employee_in_channel_internal.sudo()._rtc_join_call(store)
             res = store._build_result()
         rtc_session = self.member_of_employee_in_channel_internal.sudo().rtc_session_ids
+        pop_store_version(res)
         self.assertEqual(
             res,
             {
@@ -198,12 +224,355 @@ class TestChannelRTC(MailCommon, HttpCase):
                     self._res_for_user(self.user_employee, internal=True),
                 ),
                 "Rtc": {
+                    "can_record_audio": False,
+                    "can_record_transcription": False,
+                    "can_record_video": False,
                     "iceServers": False,
                     "localSession": rtc_session.id,
                     "serverInfo": None,
                 },
             },
         )
+
+    def test_02_recording_permissions_internal_only(self):
+        self.patch(
+            self.env.registry["discuss.channel"],
+            "_has_transcription_feature",
+            lambda channel: False,
+        )
+        portal_user = new_test_user(
+            self.env,
+            "recording_portal_user",
+            groups="base.group_portal",
+            email="recording_portal_user@example.com",
+            partner_id=self.partner_employee.id,
+        )
+        disabled_permissions = dict.fromkeys(
+            ("audioRecording", "transcription", "videoRecording"),
+            False,
+        )
+        with patch.object(
+            self.env.registry["discuss.channel"],
+            "_has_recording_feature",
+            return_value=False,
+        ):
+            self.assertEqual(
+                self.member_of_employee_in_group_a._get_recording_permissions(
+                    self.user_employee,
+                ),
+                disabled_permissions,
+            )
+        with patch.object(
+            self.env.registry["discuss.channel"],
+            "_has_recording_feature",
+            new=lambda channel: channel == self.channel_group_a,
+        ):
+            self.assertEqual(
+                self.member_of_employee_in_group_a._get_recording_permissions(
+                    self.user_employee,
+                ),
+                {
+                    "audioRecording": True,
+                    "transcription": False,
+                    "videoRecording": True,
+                },
+            )
+            self.assertEqual(
+                self.member_of_employee_in_group_a._get_recording_permissions(
+                    self.user_employee,
+                    False,
+                ),
+                disabled_permissions,
+            )
+            self.assertEqual(
+                self.member_of_employee_in_group_b._get_recording_permissions(
+                    self.user_employee,
+                ),
+                disabled_permissions,
+            )
+            self.assertEqual(
+                self.member_of_employee_in_group_a._get_recording_permissions(
+                    portal_user,
+                ),
+                disabled_permissions,
+            )
+            self.assertEqual(
+                self.member_of_employee_in_group_a._get_recording_permissions(
+                    self.env["res.users"],
+                ),
+                disabled_permissions,
+            )
+        self.assertFalse(portal_user.partner_id.partner_share)
+
+    def test_03_transcription_without_media_storage(self):
+        disabled_permissions = dict.fromkeys(
+            ("audioRecording", "transcription", "videoRecording"),
+            False,
+        )
+        with patch.object(
+            self.env.registry["discuss.channel"],
+            "_has_recording_feature",
+            return_value=False,
+        ):
+            with patch.object(
+                self.env.registry["discuss.channel"],
+                "_has_transcription_feature",
+                new=lambda channel: channel == self.channel_group_a,
+            ):
+                self.assertEqual(
+                    self.member_of_employee_in_group_a._get_recording_permissions(
+                        self.user_employee,
+                    ),
+                    {
+                        "audioRecording": False,
+                        "transcription": True,
+                        "videoRecording": False,
+                    },
+                )
+                self.assertEqual(
+                    self.member_of_employee_in_group_b._get_recording_permissions(
+                        self.user_employee,
+                    ),
+                    disabled_permissions,
+                )
+                self.assertEqual(
+                    self.member_of_employee_in_group_a._get_recording_permissions(
+                        self.env.ref("base.public_user"),
+                    ),
+                    disabled_permissions,
+                )
+                call = self.env["discuss.call.history"].create(
+                    {
+                        "channel_id": self.channel_group_a.id,
+                        "start_dt": fields.Datetime.now(),
+                    },
+                )
+                self.assertEqual(
+                    self.channel_group_a._get_recording_address(),
+                    f"{self.channel_group_a.get_base_url()}/mail/rtc/recording/{call.id}",
+                )
+
+    def test_04_transcription_route_is_unavailable_without_ai(self):
+        if "ai" in self.env["ir.module.module"]._installed():
+            self.skipTest("The AI module provides the transcription route.")
+        call_start = fields.Datetime.now()
+        call = self.env["discuss.call.history"].create(
+            {
+                "channel_id": self.channel_group_a.id,
+                "start_dt": call_start,
+            },
+        )
+        call_start_ms = int(call_start.replace(tzinfo=UTC).timestamp() * 1000)
+        token = jwt.sign(
+            {"iat": int(call_start.replace(tzinfo=UTC).timestamp())},
+            discuss.get_derived_sfu_key(self.env, call.channel_id.id),
+            ttl=60,
+            algorithm=jwt.Algorithm.HS256,
+        )
+        response = self.url_open(
+            f"/mail/rtc/recording/{call.id}/transcribe",
+            data=b"audio",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "audio/ogg",
+            },
+            params={
+                "start_ms": call_start_ms + 1_000,
+                "end_ms": call_start_ms + 3_000,
+            },
+        )
+        self.assertEqual(response.status_code, 404)
+        call.invalidate_recordset(["artifact_ids"])
+        self.assertFalse(call.artifact_ids)
+
+    def test_05_recording_routing_rejects_session_token(self):
+        call_start = fields.Datetime.now()
+        call = self.env["discuss.call.history"].create(
+            {
+                "channel_id": self.channel_group_a.id,
+                "start_dt": call_start,
+            },
+        )
+        token = jwt.sign(
+            {"session_id": 1},
+            discuss.get_derived_sfu_key(self.env, call.channel_id.id),
+            ttl=60,
+            algorithm=jwt.Algorithm.HS256,
+        )
+        routing_response = self.url_open(
+            f"/mail/rtc/recording/{call.id}/routing",
+            method="POST",
+            headers={"Authorization": f"Bearer {token}"},
+            params={"start_ms": 1_000, "end_ms": 3_000},
+        )
+        self.assertEqual(routing_response.status_code, 404)
+
+    def test_06_recording_jwt_returns_user(self):
+        now = fields.Datetime.now()
+        request = SimpleNamespace(
+            env=self.env,
+            httprequest=SimpleNamespace(headers={}),
+        )
+        for user_claims, valid in (
+            ({"user_id": self.user_employee.id}, True),
+            ({}, True),
+            ({"user_id": True}, False),
+            ({"user_id": "1"}, False),
+            ({"user_id": None}, False),
+            ({"user_id": 0}, False),
+            ({"user_id": -1}, False),
+            ({"partner_id": self.partner_employee.id}, False),
+        ):
+            with self.subTest(user_claims=user_claims):
+                claims = {
+                    "iat": int(now.replace(tzinfo=UTC).timestamp()),
+                    **user_claims,
+                }
+                token = jwt.sign(
+                    claims,
+                    discuss.get_derived_sfu_key(self.env, self.channel_group_a.id),
+                    ttl=60,
+                    algorithm=jwt.Algorithm.HS256,
+                )
+                request.httprequest.headers["Authorization"] = f"Bearer {token}"
+                if valid:
+                    self.assertEqual(_check_jwt(request, self.channel_group_a), claims)
+                    with self.assertRaises(NotFound):
+                        _check_jwt(request, self.channel_group_b)
+                else:
+                    with self.assertRaises(NotFound):
+                        _check_jwt(request, self.channel_group_a)
+
+    @users("employee")
+    def test_07_sfu_provisioning_preserves_recording_identity(self):
+        rtc_sessions = self.env["discuss.channel.rtc.session"].sudo()
+        for member, user in (
+            (self.member_of_employee_in_group_a, self.user_employee),
+            (self.member_of_test_user_in_group_a, self.test_user),
+            (self.member_of_guest_in_group_a, self.env.ref("base.public_user")),
+        ):
+            rtc_sessions += (
+                rtc_sessions.with_user(user)
+                .sudo()
+                .create(
+                    {
+                        "channel_member_id": member.id,
+                    },
+                )
+            )
+        params = self.env["ir.config_parameter"].sudo()
+        params.set_bool("mail.use_call_server", True)
+        params.set_bool("mail.use_sfu_server", True)
+        params.set_str("mail.sfu_server_url", "https://sfu.example.com")
+        with patch(
+            "odoo.addons.mail.models.discuss.discuss_channel_member.requests.get",
+        ) as get_channel:
+            get_channel.return_value.json.return_value = {
+                "uuid": "sfu-channel-uuid",
+                "url": "https://sfu.example.com",
+            }
+            self.member_of_employee_in_group_a.sudo()._join_sfu()
+        authorization = get_channel.call_args.kwargs["headers"]["Authorization"]
+        claims = jwt.verify(
+            authorization.removeprefix("Bearer "),
+            self.sfu_key,
+            algorithm=jwt.Algorithm.HS256,
+        )
+        channel_key = discuss.get_derived_sfu_key(self.env, self.channel_group_a.id)
+        self.assertEqual(claims["key"], channel_key)
+        for rtc_session, user, label in (
+            (rtc_sessions[0], self.user_employee, self.partner_employee.name),
+            (rtc_sessions[1], self.test_user, self.test_partner.name),
+            (rtc_sessions[2], self.env["res.users"], self.guest.name),
+        ):
+            with self.subTest(session=rtc_session.id):
+                server_info = (
+                    self.member_of_employee_in_group_a.sudo()._get_rtc_server_info(
+                        rtc_session,
+                    )
+                )
+                client_claims = jwt.verify(
+                    server_info["jsonWebToken"],
+                    channel_key,
+                    algorithm=jwt.Algorithm.HS256,
+                )
+                self.assertEqual(client_claims["session_id"], rtc_session.id)
+                self.assertEqual(
+                    client_claims.get("user_id"),
+                    user.id if user else None,
+                )
+                self.assertEqual("user_id" in client_claims, bool(user))
+                self.assertNotIn("partner_id", client_claims)
+                self.assertEqual(client_claims["label"], label)
+
+    @users("employee")
+    def test_08_omit_recording_address_when_recording_features_missing(self):
+        self.patch(
+            self.env.registry["discuss.channel"],
+            "_has_recording_feature",
+            lambda channel: False,
+        )
+        member = self.member_of_employee_in_group_b.sudo()
+        member._rtc_join_call()
+        params = self.env["ir.config_parameter"].sudo()
+        params.set_bool("mail.use_call_server", True)
+        params.set_bool("mail.use_sfu_server", True)
+        params.set_str("mail.sfu_server_url", "https://sfu.example.com")
+        member.channel_id.write(
+            {
+                "sfu_channel_uuid": "stale-channel",
+                "sfu_server_url": "https://sfu.example.com",
+            },
+        )
+        with patch.object(
+            self.env.registry["discuss.channel"],
+            "_has_transcription_feature",
+            return_value=False,
+        ):
+            with patch(
+                "odoo.addons.mail.models.discuss.discuss_channel_member.requests.get",
+            ) as get_channel:
+                get_channel.return_value.json.return_value = {
+                    "uuid": "solo-recording-channel",
+                    "url": "https://sfu.example.com",
+                }
+                member._join_sfu()
+                get_channel.assert_not_called()
+                self.assertFalse(member.channel_id.sfu_channel_uuid)
+                self.assertFalse(member.channel_id.sfu_server_url)
+                member._join_sfu(force=True)
+        get_channel.assert_called_once()
+        self.assertIsNone(get_channel.call_args.kwargs["params"]["recordingAddress"])
+        self.assertEqual(member.channel_id.sfu_channel_uuid, "solo-recording-channel")
+        self.assertEqual(member.channel_id.sfu_server_url, "https://sfu.example.com")
+        self.assertTrue(member._get_rtc_server_info(member.rtc_session_ids))
+
+    @users("employee")
+    def test_09_sfu_identity_uses_joining_user(self):
+        other_user = new_test_user(
+            self.env,
+            "recording_other_user",
+            partner_id=self.partner_employee.id,
+        )
+        member = self.member_of_employee_in_group_b.with_user(other_user).sudo()
+        member._rtc_join_call()
+        member.channel_id.write(
+            {
+                "sfu_channel_uuid": "recording-channel",
+                "sfu_server_url": "https://sfu.example.com",
+            },
+        )
+        session = member.rtc_session_ids
+        server_info = (
+            member.with_user(self.user_employee).sudo()._get_rtc_server_info(session)
+        )
+        claims = jwt.verify(
+            server_info["jsonWebToken"],
+            discuss.get_derived_sfu_key(self.env, member.channel_id.id),
+            algorithm=jwt.Algorithm.HS256,
+        )
+        self.assertEqual(session.partner_id, self.partner_employee)
+        self.assertEqual(claims["user_id"], other_user.id)
 
     @users("employee")
     @mute_logger("odoo.models.unlink")
@@ -531,50 +900,7 @@ class TestChannelRTC(MailCommon, HttpCase):
         def notifications():
             rtc_session = self.member_of_test_user_in_group_a.sudo().rtc_session_ids
             return [
-                BusResult(
-                    self.test_user,
-                    "mail.record/insert",
-                    {
-                        "discuss.channel.member": [
-                            self._res_for_member(
-                                self.member_of_test_user_in_group_a,
-                                rtc_inviting_session_id=False,
-                            ),
-                        ],
-                    },
-                ),
-                BusResult(
-                    self.channel_group_a,
-                    "mail.record/insert",
-                    {
-                        "discuss.channel": [
-                            {
-                                "id": self.channel_group_a.id,
-                                "invited_member_ids": [
-                                    ("DELETE", self.member_of_test_user_in_group_a.ids),
-                                ],
-                            },
-                        ],
-                        "discuss.channel.member": [
-                            self._res_for_member(self.member_of_test_user_in_group_a),
-                        ],
-                        "res.partner": self._filter_partners_fields(
-                            self._res_for_partner(self.test_partner),
-                        ),
-                    },
-                ),
-                BusResult(
-                    (self.channel_group_a, "internal_users"),
-                    "mail.record/insert",
-                    {
-                        "res.partner": self._filter_partners_fields(
-                            self._res_for_partner(self.test_partner, common=False, internal=True),
-                        ),
-                        "res.users": self._filter_users_fields(
-                            self._res_for_user(self.test_user, internal=True),
-                        ),
-                    },
-                ),
+                *self._invitation_cancelled_notifications(self.member_of_test_user_in_group_a),
                 BusResult(
                     self.channel_group_a,
                     "mail.record/insert",
@@ -616,47 +942,7 @@ class TestChannelRTC(MailCommon, HttpCase):
         def notifications_2():
             rtc_session = self.member_of_guest_in_group_a.sudo().rtc_session_ids
             return [
-                BusResult(
-                    self.guest,
-                    "mail.record/insert",
-                    {
-                        "discuss.channel.member": [
-                            self._res_for_member(
-                                self.member_of_guest_in_group_a,
-                                rtc_inviting_session_id=False,
-                            ),
-                        ],
-                    },
-                ),
-                BusResult(
-                    self.channel_group_a,
-                    "mail.record/insert",
-                    {
-                        "discuss.channel": [
-                            {
-                                "id": self.channel_group_a.id,
-                                "invited_member_ids": [
-                                    ("DELETE", self.member_of_guest_in_group_a.ids),
-                                ],
-                            },
-                        ],
-                        "discuss.channel.member": [
-                            self._res_for_member(self.member_of_guest_in_group_a),
-                        ],
-                        "mail.guest": [
-                            self._res_for_guest(self.guest),
-                        ],
-                    },
-                ),
-                BusResult(
-                    (self.channel_group_a, "internal_users"),
-                    "mail.record/insert",
-                    {
-                        "mail.guest": [
-                            self._res_for_guest(self.guest, common=False, internal=True),
-                        ],
-                    },
-                ),
+                *self._invitation_cancelled_notifications(self.member_of_guest_in_group_a),
                 BusResult(
                     self.channel_group_a,
                     "mail.record/insert",
@@ -696,103 +982,11 @@ class TestChannelRTC(MailCommon, HttpCase):
     @mute_logger("odoo.models.unlink")
     @freeze_time("2023-03-15 12:34:56")
     def test_21_leave_call_should_cancel_pending_invitations(self):
-        self.channel_group_a._add_members(guests=self.guest)
         self.member_of_employee_in_group_a.sudo()._rtc_join_call()
-        with self.assertBus(
-            [
-                BusResult(
-                    self.test_user,
-                    "mail.record/insert",
-                    {
-                        "discuss.channel.member": [
-                            self._res_for_member(
-                                self.member_of_test_user_in_group_a,
-                                rtc_inviting_session_id=False,
-                            ),
-                        ],
-                    },
-                ),
-                BusResult(
-                    self.channel_group_a,
-                    "mail.record/insert",
-                    {
-                        "discuss.channel": [
-                            {
-                                "id": self.channel_group_a.id,
-                                "invited_member_ids": [
-                                    ("DELETE", self.member_of_test_user_in_group_a.ids),
-                                ],
-                            },
-                        ],
-                        "discuss.channel.member": [
-                            self._res_for_member(self.member_of_test_user_in_group_a),
-                        ],
-                        "res.partner": self._filter_partners_fields(
-                            self._res_for_partner(self.test_partner),
-                        ),
-                    },
-                ),
-                BusResult(
-                    (self.channel_group_a, "internal_users"),
-                    "mail.record/insert",
-                    {
-                        "res.partner": self._filter_partners_fields(
-                            self._res_for_partner(self.test_partner, common=False, internal=True),
-                        ),
-                        "res.users": self._filter_users_fields(
-                            self._res_for_user(self.test_user, internal=True),
-                        ),
-                    },
-                ),
-            ],
-        ):
+        with self.assertBus(self._invitation_cancelled_notifications(self.member_of_test_user_in_group_a)):
             self.member_of_test_user_in_group_a.sudo()._rtc_leave_call()
 
-        with self.assertBus(
-            [
-                BusResult(
-                    self.guest,
-                    "mail.record/insert",
-                    {
-                        "discuss.channel.member": [
-                            self._res_for_member(
-                                self.member_of_guest_in_group_a,
-                                rtc_inviting_session_id=False,
-                            ),
-                        ],
-                    },
-                ),
-                BusResult(
-                    self.channel_group_a,
-                    "mail.record/insert",
-                    {
-                        "discuss.channel": [
-                            {
-                                "id": self.channel_group_a.id,
-                                "invited_member_ids": [
-                                    ("DELETE", self.member_of_guest_in_group_a.ids),
-                                ],
-                            },
-                        ],
-                        "discuss.channel.member": [
-                            self._res_for_member(self.member_of_guest_in_group_a),
-                        ],
-                        "mail.guest": [
-                            self._res_for_guest(self.guest),
-                        ],
-                    },
-                ),
-                BusResult(
-                    (self.channel_group_a, "internal_users"),
-                    "mail.record/insert",
-                    {
-                        "mail.guest": [
-                            self._res_for_guest(self.guest, common=False, internal=True),
-                        ],
-                    },
-                ),
-            ],
-        ):
+        with self.assertBus(self._invitation_cancelled_notifications(self.member_of_guest_in_group_a)):
             self.member_of_guest_in_group_a.sudo()._rtc_leave_call()
 
     @users("employee")
@@ -1188,12 +1382,79 @@ class TestChannelRTC(MailCommon, HttpCase):
         )
         self.assertEqual(unused_ids, outdated_rtc_sessions.ids)
         self.assertFalse(outdated_rtc_sessions.exists())
+        # joining a call whose sessions are all inactive ends it and starts a new one
+        current_rtc_sessions._write({"write_date": fields.Datetime.now() - relativedelta(days=2)})
+        current_rtc_sessions.invalidate_recordset(["write_date"])
+        self.member_of_test_user_in_group_a.sudo()._rtc_join_call()
+        call_history = self.channel_group_a.sudo().call_history_ids
+        self.assertEqual(len(call_history), 2)
+        self.assertEqual(len(call_history.filtered("end_dt")), 1)
 
     @freeze_time("2023-03-15 12:34:56")
     def test_70_call_invitation_ui(self):
         self.member_of_employee_in_group_a.sudo()._rtc_join_call()
         self._reset_bus()
         self.start_tour("/odoo", "discuss_call_invitation.js", login="test_user")
+
+    @users("employee")
+    def test_71_call_invitation_must_belong_to_member_channel(self):
+        admin_channels = self.env["discuss.channel"].with_user(self.user_admin)
+        private_channel = admin_channels.create({"name": "Private call", "channel_type": "group"})
+        # sudo: discuss.channel.rtc.session - a session in a channel the employee cannot access
+        Session = self.env["discuss.channel.rtc.session"].sudo()
+        session = Session.create({"channel_member_id": private_channel.channel_member_ids.id})
+        channel = self.env["discuss.channel"]._create_channel(
+            name="Accessible channel",
+            group_id=self.env.ref("base.group_user").id,
+        )
+        self_member = channel.channel_member_ids.filtered(lambda m: m.is_self)
+        with self.assertRaises(ValidationError):
+            self_member.write({"rtc_inviting_session_id": session.id})
+        with self.assertRaises(ValidationError):
+            self.env["discuss.channel.member"].create(
+                {
+                    "channel_id": channel.id,
+                    "partner_id": self.partner_admin.id,
+                    "rtc_inviting_session_id": session.id,
+                },
+            )
+
+    @users("employee")
+    def test_80_set_volume_setting_of_guest(self):
+        settings = self.env["res.users.settings"]._find_or_create_for_user(self.env.user)
+        settings.set_volume_setting(False, 0.7, guest_id=self.guest.id)
+        self.assertEqual(settings.volume_settings_ids.guest_id, self.guest)
+        self.assertEqual(settings.volume_settings_ids.volume, 0.7)
+
+    def _invitation_cancelled_notifications(self, member):
+        if member.guest_id:
+            persona = {"mail.guest": [self._res_for_guest(member.guest_id)]}
+            internal = {"mail.guest": [self._res_for_guest(member.guest_id, common=False, internal=True)]}
+        else:
+            persona = {"res.partner": self._filter_partners_fields(self._res_for_partner(member.partner_id))}
+            internal = {
+                "res.partner": self._filter_partners_fields(
+                    self._res_for_partner(member.partner_id, common=False, internal=True),
+                ),
+                "res.users": self._filter_users_fields(self._res_for_user(member.partner_id.user_ids, internal=True)),
+            }
+        return [
+            BusResult(
+                member.guest_id or member.partner_id.user_ids,
+                "mail.record/insert",
+                {"discuss.channel.member": [self._res_for_member(member, rtc_inviting_session_id=False)]},
+            ),
+            BusResult(
+                member.channel_id,
+                "mail.record/insert",
+                {
+                    "discuss.channel": [{"id": member.channel_id.id, "invited_member_ids": [("DELETE", member.ids)]}],
+                    "discuss.channel.member": [self._res_for_member(member)],
+                    **persona,
+                },
+            ),
+            BusResult((member.channel_id, "internal_users"), "mail.record/insert", internal),
+        ]
 
     def _res_for_guest(self, guest, common=True, internal=False):
         res = {"id": guest.id}

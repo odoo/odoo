@@ -3,7 +3,7 @@
 
 from freezegun import freeze_time
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form
 from odoo.tests.common import TransactionCase
@@ -19,7 +19,8 @@ class TestSubcontractingBasic(TransactionCase):
         """ Checks the creation and presence of the subcontracting location. """
         self.assertTrue(self.env.company.subcontracting_location_id)
         self.assertTrue(self.env.company.subcontracting_location_id.active)
-        company2 = self.env['res.company'].create({'name': 'Test Company'})
+        company2 = self.env['res.company'].create({'name': 'Test Company -'})  # don't use company fixture, testing company creation
+        self.assertEqual(company2.create_date, self.env.cr.now())
         self.assertTrue(company2.subcontracting_location_id)
         self.assertTrue(self.env.company.subcontracting_location_id != company2.subcontracting_location_id)
 
@@ -217,13 +218,10 @@ class TestSubcontractingFlows(TestMrpSubcontractingCommon):
         resupply_sub_on_order_route.product_selectable = True
         (self.comp1 + self.comp2).write({'route_ids': [(6, None, [resupply_sub_on_order_route.id])]})
 
-        # Tick "manufacture" and MTO on self.comp2
-        mto_route = self.env.ref('stock.route_warehouse0_mto')
+        # Tick MTO on self.comp2
+        mto_route = self.warehouse.mto_pull_id.route_id
         mto_route.active = True
-        manufacture_route = self.env['stock.route'].search([('name', '=', 'Manufacture')])
-        (mto_route + manufacture_route).product_selectable = True
-        self.comp2.write({'route_ids': [(4, manufacture_route.id, None)]})
-        self.comp2.write({'route_ids': [(4, mto_route.id, None)]})
+        self.comp2.route_ids = [Command.link(mto_route.id)]
 
         # Create a receipt picking from the subcontractor
         picking_form = Form(self.env['stock.picking'])
@@ -279,12 +277,10 @@ class TestSubcontractingFlows(TestMrpSubcontractingCommon):
         """
         # Required for `location_id` to be visible in the view
         self.env.user.group_ids += self.env.ref('stock.group_stock_multi_locations')
-        # Tick "manufacture" and MTO on self.comp2
-        mto_route = self.env.ref('stock.route_warehouse0_mto')
+        # Tick MTO on self.comp2
+        mto_route = self.warehouse.mto_pull_id.route_id
         mto_route.active = True
-        manufacture_route = self.env['stock.route'].search([('name', '=', 'Manufacture')])
-        (mto_route + manufacture_route).product_selectable = True
-        self.comp2.write({'route_ids': [(6, None, [manufacture_route.id, mto_route.id])]})
+        self.comp2.route_ids = [Command.link(mto_route.id)]
         picking_type_in = self.env.ref('stock.picking_type_in')
         self.env.ref('mrp_subcontracting.route_resupply_subcontractor_mto').active = False
 
@@ -979,7 +975,6 @@ class TestSubcontractingFlows(TestMrpSubcontractingCommon):
     def test_replenish_with_subcontracting_bom(self):
         """ Checks that a subcontracting bom cannot trigger a 'Manufacture' replenish.
         """
-        self.warehouse.route_ids.filtered(lambda r: r.get_external_id()).product_selectable = False
         self.assertEqual(self.finished.bom_ids.type, 'subcontract')
         self.finished.seller_ids.unlink()
         replenish_wizard = self.env['product.replenish'].create({
@@ -1028,14 +1023,20 @@ class TestSubcontractingFlows(TestMrpSubcontractingCommon):
         # Change consumption by removing the second line
         action = receipt.move_ids.action_show_subcontract_details()
         mo = self.env['mrp.production'].browse(action['res_id'])
-        line_to_remove = mo.move_line_raw_ids[0]
+        line_to_remove = mo.move_line_raw_ids[1]
         alternate_product = self.env['product.product'].create({'name': 'Alternate product', 'is_storable': True})
-        with Form.from_action(self.env, mo.move_raw_ids[0].action_show_details()) as move_form:
-            move_form.move_line_ids.remove(0)
-            with move_form.move_line_ids.new() as ml:
+        self.env['stock.quant']._update_available_quantity(alternate_product, self.subcontractor_partner1.property_stock_subcontractor, 1)
+        portal_view = self.env.ref('mrp_subcontracting.mrp_production_subcontracting_portal_form_view')
+        with Form(mo.with_context(action['context']), view=portal_view.id) as mo_form:
+            mo_form.move_line_raw_ids.remove(1)
+            with mo_form.move_line_raw_ids.new() as ml:
                 ml.product_id = alternate_product
                 ml.quantity = 1
 
+        self.assertFalse(self.env['stock.move.line'].search([
+            ('move_id', '=', False),
+            ('product_id', '=', alternate_product.id),
+        ]))
         receipt.button_validate()
         self.assertTrue(any(ml.product_id == alternate_product for ml in mo.move_line_raw_ids))
         self.assertFalse(line_to_remove.exists())
@@ -1214,10 +1215,45 @@ class TestSubcontractingFlows(TestMrpSubcontractingCommon):
         self.assertEqual(avail_qty_comp2, -1)
         self.assertEqual(avail_qty_finished, 1)
 
+    def test_flow_tracked_picked_receipt_edit_lot(self):
+        """ The receipt of a lot-tracked subcontracted product, whose component is resupplied on
+        order, is picked before its lot is set on the existing move line in the detailed operations.
+        Validating the receipt produces the subcontracted product and consumes the components.
+        """
+        self.finished.tracking = 'lot'
+        resupply_route = self.env.ref('mrp_subcontracting.route_resupply_subcontractor_mto')
+        resupply_route.product_selectable = True
+        self.comp1.route_ids = [Command.link(resupply_route.id)]
+        self.env['stock.quant']._update_available_quantity(self.comp1, self.warehouse.lot_stock_id, 1)
+        picking_receipt = self.env['stock.picking'].create({
+            'picking_type_id': self.warehouse.in_type_id.id,
+            'partner_id': self.subcontractor_partner1.id,
+            'move_ids': [Command.create({
+                'product_id': self.finished.id,
+                'product_uom_qty': 1.0,
+            })],
+        })
+        picking_receipt.action_confirm()
+        self.env['mrp.production'].search([('bom_id', '=', self.bom.id)]).picking_ids.button_validate()
+
+        picking_receipt.move_ids.picked = True
+        lot = self.env['stock.lot'].create({'name': 'lot1', 'product_id': self.finished.id})
+        with Form.from_action(self.env, picking_receipt.move_ids.action_show_details()) as move_form:
+            with move_form.move_line_ids.edit(0) as move_line:
+                move_line.lot_id = lot
+        picking_receipt.button_validate()
+
+        mo = self.env['mrp.production'].search([('bom_id', '=', self.bom.id)])
+        self.assertRecordValues(mo, [{'state': 'done', 'lot_producing_ids': lot.ids}])
+        self.assertRecordValues(mo.move_raw_ids, [
+            {'product_id': self.comp1.id, 'quantity': 1.0, 'state': 'done'},
+            {'product_id': self.comp2.id, 'quantity': 1.0, 'state': 'done'},
+        ])
+
     def test_flow_tracked_only_finished(self):
         """ Test when only the finished product is tracked """
         self.finished.tracking = "serial"
-        self.comp1.tracking = "none"
+        self.comp1.tracking = False
         nb_finished_product = 3
         # Create a receipt picking from the subcontractor
         picking_form = Form(self.env['stock.picking'])
@@ -1416,6 +1452,41 @@ class TestSubcontractingFlows(TestMrpSubcontractingCommon):
         picking_receipt.button_validate()
         self.assertEqual(picking_receipt.state, 'done')
 
+    def test_validate_receipt_with_expired_component_lot(self):
+        """
+        Check that validating a receipt marks its recorded productions as done even if
+        they consume an expired lot: the confirmation of expired lots can't be shown there.
+        """
+        if self.env.ref('base.module_mrp_product_expiry').state != 'installed':
+            self.skipTest("mrp_product_expiry module is not installed")
+        self.comp2.write({'tracking': 'lot', 'use_expiration_date': True})
+        expired_lot = self.env['stock.lot'].create({
+            'name': 'expired_lot',
+            'product_id': self.comp2.id,
+            'expiration_date': fields.Datetime.now() - relativedelta(days=1),
+        })
+        receipt = self.env['stock.picking'].create({
+            'picking_type_id': self.ref('stock.picking_type_in'),
+            'partner_id': self.subcontractor_partner1.id,
+            'move_ids': [Command.create({
+                'product_id': self.finished.id,
+                'product_uom_qty': 5,
+            })],
+        })
+        receipt.action_confirm()
+        action = receipt.action_show_subcontract_details()
+        production = self.env['mrp.production'].browse(action['res_id'])
+        portal_view = self.env.ref('mrp_subcontracting.mrp_production_subcontracting_portal_form_view')
+        with Form(production.with_context(action['context']), view=portal_view.id) as mo_form:
+            with mo_form.move_line_raw_ids.new() as ml:
+                ml.product_id = self.comp2
+                ml.lot_id = expired_lot
+                ml.quantity = 5
+
+        receipt.button_validate()
+        self.assertEqual(receipt.state, 'done')
+        self.assertEqual(production.state, 'done')
+
     def test_flow_subcontracting_portal(self):
         # Create a receipt picking from the subcontractor
         self.finished.tracking = 'lot'
@@ -1516,34 +1587,75 @@ class TestSubcontractingFlows(TestMrpSubcontractingCommon):
         self.assertEqual(mo.move_line_raw_ids[1].lot_id, serial3)
         self.assertEqual(mo.move_line_raw_ids[2].quantity, 2)
 
+    def test_portal_consumed_quantity_kept_on_receipt_validation(self):
+        """ The consumption recorded by the subcontractor from the portal, including 0, must be
+        kept when the receipt is validated instead of being reset to the BoM quantity.
+        """
+        portal_user = self.env['res.users'].create({
+            'name': 'portal user (subcontractor)',
+            'partner_id': self.subcontractor_partner1.id,
+            'login': 'subcontractor',
+            'group_ids': [Command.set([self.env.ref('base.group_portal').id])],
+        })
+        resupply_route = self.env.ref('mrp_subcontracting.route_resupply_subcontractor_mto')
+        resupply_route.product_selectable = True
+        self.comp1.route_ids = [Command.link(resupply_route.id)]
+        self.env['stock.quant']._update_available_quantity(self.comp1, self.warehouse.lot_stock_id, 5)
+        self.env['stock.quant']._update_available_quantity(self.comp2, self.subcontractor_partner1.property_stock_subcontractor, 5)
+        receipt = self.env['stock.picking'].create({
+            'picking_type_id': self.warehouse.in_type_id.id,
+            'partner_id': self.subcontractor_partner1.id,
+            'move_ids': [Command.create({'product_id': self.finished.id, 'product_uom_qty': 5.0})],
+        })
+        receipt.action_confirm()
+        mo = receipt._get_subcontract_production()
+        mo.picking_ids.filtered(lambda p: p.picking_type_id == self.warehouse.subcontracting_resupply_type_id).button_validate()
+
+        # From the portal, comp1 consumption is lowered to 2 and comp2 is not consumed at all
+        action = receipt.with_user(portal_user).action_show_subcontract_details()
+        portal_view = self.env.ref('mrp_subcontracting.mrp_production_subcontracting_portal_form_view')
+        with Form(mo.with_user(portal_user).with_context(action['context']), view=portal_view.id) as mo_form:
+            for index in range(len(mo_form.move_line_raw_ids)):
+                with mo_form.move_line_raw_ids.edit(index) as move_line:
+                    move_line.quantity = 2.0 if move_line.product_id == self.comp1 else 0.0
+
+        receipt.button_validate()
+
+        self.assertEqual(mo.state, 'done')
+        self.assertRecordValues(mo.move_raw_ids, [
+            {'product_id': self.comp1.id, 'quantity': 2.0, 'state': 'done'},
+            {'product_id': self.comp2.id, 'quantity': 0.0, 'state': 'cancel'},
+        ])
+
 
 class TestSubcontractingSerialMassReceipt(TransactionCase):
 
-    def setUp(self):
-        super().setUp()
-        self.subcontractor = self.env['res.partner'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.subcontractor = cls.env['res.partner'].create({
             'name': 'Subcontractor',
         })
-        self.resupply_route = self.env['stock.route'].search([('name', '=', 'Resupply Subcontractor on Order')])
-        self.resupply_route.product_selectable = True
-        self.raw_material = self.env['product.product'].create({
+        cls.resupply_route = cls.env['stock.route'].search([('name', '=', 'Resupply Subcontractor on Order')])
+        cls.resupply_route.product_selectable = True
+        cls.raw_material = cls.env['product.product'].create({
             'name': 'Component',
             'is_storable': True,
-            'route_ids': [Command.link(self.resupply_route.id)],
+            'route_ids': [Command.link(cls.resupply_route.id)],
         })
-        self.finished = self.env['product.product'].create({
+        cls.finished = cls.env['product.product'].create({
             'name': 'Finished',
             'is_storable': True,
             'tracking': 'serial'
         })
-        self.bom = self.env['mrp.bom'].create({
-            'product_id': self.finished.id,
-            'product_tmpl_id': self.finished.product_tmpl_id.id,
+        cls.bom = cls.env['mrp.bom'].create({
+            'product_id': cls.finished.id,
+            'product_tmpl_id': cls.finished.product_tmpl_id.id,
             'product_qty': 1.0,
             'type': 'subcontract',
-            'subcontractor_ids': [Command.link(self.subcontractor.id)],
+            'subcontractor_ids': [Command.link(cls.subcontractor.id)],
             'bom_line_ids': [
-                Command.create({'product_id': self.raw_material.id, 'product_qty': 1}),
+                Command.create({'product_id': cls.raw_material.id, 'product_qty': 1}),
             ]
         })
 
@@ -1745,7 +1857,8 @@ class TestSubcontractingSerialMassReceipt(TransactionCase):
             {'name': 'TEST0000001'},
             {'name': 'TEST0000002'},
         ])
-        self.assertEqual(self.finished.serial_prefix_format + self.finished.next_serial, 'TEST0000003')
+        self.assertEqual(self.finished.next_serial, '0000003')
+        self.assertEqual(self.finished.with_context(complete_next_serial=True).next_serial, 'TEST0000003')
 
         second_receipt, second_mo = self.generate_subcontracting_receipt_and_mo(5, warehouse)
         second_serials_wizard = Form.from_action(self.env, second_mo.action_generate_serial())
@@ -1811,6 +1924,7 @@ class TestSubcontractingSerialMassReceipt(TransactionCase):
             {'name': '03-02-0000002'},
         ])
         self.assertEqual(self.finished.next_serial, '0000003')
+        self.assertEqual(self.finished.with_context(complete_next_serial=True).next_serial, '03-02-0000003')
 
     def test_subcontract_move_lines_are_linked_to_picking(self):
         """Test to ensure that when we generate mass serial numbers for a
@@ -1867,7 +1981,6 @@ class TestSubcontractingSerialMassReceipt(TransactionCase):
         receipt.move_line_ids[1].write({
             'quantity': 1,
             'expiration_date': '2025-08-10',
-            'removal_date': '2025-08-02',
             'lot_id': sn2.id,
         })
         expiry_action = receipt.button_validate()

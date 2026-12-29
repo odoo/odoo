@@ -11,6 +11,8 @@ class AnalyticCommon(BaseCommon):
         super().setUpClass()
 
         cls.analytic_plan_offset = len(cls.env['account.analytic.plan'].get_relevant_plans())
+        # Forcing the applicability also includes the existing plans unavailable by default (e.g. demo data)
+        cls.analytic_plan_forced_offset = len(cls.env['account.analytic.plan'].get_relevant_plans(applicability='optional'))
         cls.analytic_plan_1, cls.analytic_plan_2 = cls.env['account.analytic.plan'].create([
             {
                 'name': 'Plan 1',
@@ -31,14 +33,6 @@ class AnalyticCommon(BaseCommon):
             {'name': 'Account 3', 'plan_id': cls.analytic_plan_2.id, 'company_id': False},
             {'name': 'Account 4', 'plan_id': cls.analytic_plan_2.id, 'company_id': False}
         ])
-
-    @classmethod
-    def setup_independent_company(cls, **kwargs):
-        # OVERRIDE
-        company = super().setup_independent_company(**kwargs)
-        if not company:
-            company = cls._create_company(name='analytic', **kwargs)
-        return company
 
     @classmethod
     def get_default_groups(cls):

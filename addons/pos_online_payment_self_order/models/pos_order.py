@@ -75,9 +75,6 @@ class PosOrder(models.Model):
         return res
 
     def _send_notification_online_payment_status(self, status):
-        if status == 'success':
-            self._send_order()
-
         self.config_id._notify("ONLINE_PAYMENT_STATUS", {
             'status': status,  # progress, success, fail
             'order_id': self.id,

@@ -18,7 +18,7 @@ class AccountWithholdingLine(models.AbstractModel):
     # Fields declaration
     # ------------------
 
-    name = fields.Char(string="Sequence Number")
+    name = fields.Char(string="Sequence Number", copy=True)
     placeholder_value = fields.Char(help="Populated by the comodel during edition of the line.")
     placeholder_type = fields.Selection(
         selection=[
@@ -49,7 +49,7 @@ class AccountWithholdingLine(models.AbstractModel):
         check_company=True,
         required=True,
         index=True,
-        domain="[('type_tax_use', '=', type_tax_use), ('is_withholding_tax', '=', True)]",
+        ui_domain="[('is_withholding_tax', '=', True), '|', ('type_tax_use', '=', type_tax_use), ('parent_tax_ids.type_tax_use', '=', type_tax_use)]",
     )
     withholding_sequence_id = fields.Many2one(related='tax_id.withholding_sequence_id')
     source_base_amount_currency = fields.Monetary(currency_field='source_currency_id')
@@ -111,6 +111,7 @@ class AccountWithholdingLine(models.AbstractModel):
         index=True,
         store=True,
     )
+    country_code = fields.Char(related='company_id.account_fiscal_country_id.code')
     comodel_company_currency_id = fields.Many2one(
         related='company_id.currency_id',
     )
@@ -165,7 +166,7 @@ class AccountWithholdingLine(models.AbstractModel):
             company = line.company_id
             date = line.comodel_date
             comp_curr = line.comodel_company_currency_id
-            line_curr = line.comodel_currency_id
+            line_curr = line.comodel_currency_id or comp_curr
             if not source_curr:
                 rate = 1.0
                 base_amount = line.base_amount
@@ -216,7 +217,7 @@ class AccountWithholdingLine(models.AbstractModel):
         support installments, early payment discounts,...
         """
         for line in self:
-            line_curr = line.comodel_currency_id
+            line_curr = line.comodel_currency_id or line.comodel_company_currency_id
             if line.source_currency_id:
                 percentage_paid_factor = line.comodel_percentage_paid_factor
                 line.base_amount = line_curr.round(line.original_base_amount * percentage_paid_factor)
@@ -228,7 +229,7 @@ class AccountWithholdingLine(models.AbstractModel):
         a ratio calculated from the current base amount and the original base amount.
         """
         for line in self:
-            line_curr = line.comodel_currency_id
+            line_curr = line.comodel_currency_id or line.comodel_company_currency_id
             if line.original_base_amount:
                 line.amount = line_curr.round(line.original_tax_amount * line.base_amount / line.original_base_amount)
             else:
@@ -274,13 +275,13 @@ class AccountWithholdingLine(models.AbstractModel):
         for sequence, lines in lines_per_sequence.items():
             if sequence:
                 for i, line in enumerate(lines):
-                    line.write({
+                    line.update({
                         'placeholder_value': sequence.get_next_char(sequence.number_next_actual + i),
                         'previous_placeholder_type': line.placeholder_type,
                     })
             else:
                 for line in lines:
-                    line.write({
+                    line.update({
                         'placeholder_value': None,
                         'previous_placeholder_type': line.placeholder_type,
                     })
@@ -427,10 +428,16 @@ class AccountWithholdingLine(models.AbstractModel):
 
     @api.model
     def _get_withholding_tax_domain(self, company, payment_type):
-        """ Construct and return a domain that will filter withholding taxes available for this company and payment type. """
+        """ Construct and return a domain that will filter withholding taxes available for this company and payment type.
+        Withholding taxes of type 'none' are included when they are a component of a group tax of the matching type.
+        """
         filter_domain = models.check_company_domain_parent_of(self, company)
         payment_type = 'purchase' if payment_type == 'outbound' else 'sale'
-        return Domain.AND([filter_domain, Domain('type_tax_use', '=', payment_type), Domain('is_withholding_tax', '=', True)])
+        return Domain.AND([
+            filter_domain,
+            Domain('is_withholding_tax', '=', True),
+            Domain('type_tax_use', '=', payment_type) | Domain('parent_tax_ids.type_tax_use', '=', payment_type),
+        ])
 
     def _need_update_withholding_lines_placeholder(self):
         """ Determines if the lines' placeholders needs update or not. """

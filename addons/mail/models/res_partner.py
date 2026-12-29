@@ -21,6 +21,7 @@ class ResPartner(models.Model):
     # override to add and order tracking
     name = fields.Char(tracking=1)
     email = fields.Char(tracking=1)
+    email_normalized = fields.Char(index='btree_not_null')
     phone = fields.Char(tracking=2)
     parent_id = fields.Many2one(tracking=3)
     user_id = fields.Many2one(tracking=4)
@@ -29,16 +30,19 @@ class ResPartner(models.Model):
     # we need this to be readable inline as tracking messages use inline HTML nodes
     contact_address_inline = fields.Char(tracking=True)
 
+    def _get_display_name_email(self):
+        return self.email_normalized or super()._get_display_name_email()
+
     # pseudo computes
 
     def _get_needaction_count(self):
         """ compute the number of needaction of the current partner """
         self.ensure_one()
-        self.env['mail.notification'].flush_model(['is_read', 'res_partner_id'])
+        self.env['mail.notification'].flush_model(['read_date', 'res_partner_id'])
         self.env.cr.execute("""
             SELECT count(*) as needaction_count
             FROM mail_notification R
-            WHERE R.res_partner_id = %s AND (R.is_read = false OR R.is_read IS NULL)""", (self.id,))
+            WHERE R.res_partner_id = %s AND R.read_date IS NULL""", (self.id,))
         return self.env.cr.dictfetchall()[0].get('needaction_count')
 
     # ------------------------------------------------------------
@@ -227,7 +231,9 @@ class ResPartner(models.Model):
         return limited_field_access_token(self, "id", scope="mail.message_mention")
 
     def _store_avatar_fields(self, res: Store.FieldList):
-        res.attr("avatar_128_access_token", lambda p: p._get_avatar_128_access_token())
+        res.attr(
+            "avatar_128_access_token", lambda p: p._get_avatar_128_access_token(), version=False,
+        )
         res.attr("write_date")
 
     def _store_im_status_fields(self, res: Store.FieldList):
@@ -235,24 +241,26 @@ class ResPartner(models.Model):
         res.many("user_ids", "_store_im_status_fields", sudo=True)
 
     def _store_mention_fields(self, res: Store.FieldList):
-        res.attr("mention_token", lambda p: p._get_mention_token())
+        res.attr("mention_token", lambda p: p._get_mention_token(), version=False)
 
     def _store_avatar_card_fields(self, res: Store.FieldList):
         res.extend(["name", "partner_share"])
         self._store_avatar_fields(res)
         res.from_method("_store_im_status_fields", internal=True)
         # sudo: can access avatar card fields of user of accessible partner
-        res.one("main_user_id", "_store_avatar_card_fields", sudo=True)
+        res.one("main_user_id", "_store_avatar_card_fields", sudo=True, version=False)
         if res.is_for_internal_users():
-            res.extend(["email", "phone", "tz"])
+            res.extend(["email_normalized", "phone", "tz"])
+            res.attr("email", predicate=lambda p: not p.email_normalized)
 
     def _store_partner_fields(self, res: Store.FieldList):
         res.extend(["active", "is_company", "name", "partner_share"])
         self._store_avatar_fields(res)
         res.from_method("_store_im_status_fields", internal=True)
         # sudo: to access portal user of another company in chatter
-        res.one("main_user_id", "_store_main_user_fields", sudo=True)
-        res.extend(["email", "tz"], internal=True)
+        res.one("main_user_id", "_store_main_user_fields", sudo=True, version=False)
+        res.extend(["email_normalized", "tz"], internal=True)
+        res.attr("email", predicate=lambda p: not p.email_normalized, internal=True)
 
     @api.readonly
     @api.model
@@ -272,7 +280,11 @@ class ResPartner(models.Model):
         )
         try:
             roles = self.env["res.role"].search([("name", "ilike", search)], limit=8)
-            store.add(roles, ["name", "user_ids_count"])
+            # Counts the role members: no write_date reflects it.
+            store.add(
+                roles,
+                lambda res: (res.attr("active"), res.attr("name"), res.attr("user_ids_count", version=False)),
+            )
         except AccessError:
             pass
         return store

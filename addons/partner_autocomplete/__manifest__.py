@@ -14,7 +14,7 @@ Auto-complete partner companies' data
     ],
     'data': [
         'views/res_company_views.xml',
-        'views/res_config_settings_views.xml',
+        'views/res_partner_views.xml',
         'data/iap_service_data.xml',
     ],
     'auto_install': True,
@@ -24,9 +24,6 @@ Auto-complete partner companies' data
             'partner_autocomplete/static/src/scss/*',
             'partner_autocomplete/static/src/js/*',
             'partner_autocomplete/static/src/xml/*',
-        ],
-        'web.jsvat_lib': [
-            'partner_autocomplete/static/lib/**/*',
         ],
         'web.assets_unit_tests': [
             'partner_autocomplete/static/tests/**/*',

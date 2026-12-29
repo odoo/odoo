@@ -64,17 +64,20 @@ export class ProductCatalogKanbanRecord extends KanbanRecord {
     }
 
     _updateProductCatalogData(result) {
-        this.productCatalogData.price = parseFloat(result.price);
+        if (result.price) {
+            this.productCatalogData.price = parseFloat(result.price);
+        }
     }
 
     _updateQuantityAndGetPrice() {
         // Chain RPC calls to ensure that each request is completed before starting the next one.
         // This prevents race conditions and ensures the server processes updates sequentially.
-        this._pendingUpdate = this._pendingUpdate.then(() => rpc(
+        const update = this._pendingUpdate.then(() => rpc(
             "/product/catalog/update_order_line_info",
             this._getUpdateQuantityAndGetPriceParams(),
         ));
-        return this._pendingUpdate;
+        this._pendingUpdate = update.catch(() => {});
+        return update;
     }
 
     _getUpdateQuantityAndGetPriceParams() {

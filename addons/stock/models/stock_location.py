@@ -1,13 +1,14 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import calendar
+import re
 
 from collections import defaultdict, OrderedDict
 from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.fields import Domain
+from odoo.fields import Command, Domain
 
 
 class StockLocation(models.Model):
@@ -18,6 +19,7 @@ class StockLocation(models.Model):
     _order = 'complete_name, id'
     _rec_names_search = ('complete_name', 'barcode')
     _check_company_auto = True
+    _check_company_domain = models.check_company_domain_parent_of
 
     @api.model
     def default_get(self, fields):
@@ -100,17 +102,21 @@ class StockLocation(models.Model):
     )
     _parent_path_id_idx = models.Index("(parent_path, id)")
 
-    @api.depends('name', 'location_id.complete_name', 'usage')
-    @api.depends_context('formatted_display_name', 'show_empty')
+    @api.depends('name', 'location_id.complete_name')
+    @api.depends_context('formatted_display_name', 'show_empty', 'short_name')
     def _compute_display_name(self):
         super()._compute_display_name()
         formatted_display_name = self.env.context.get('formatted_display_name')
+        short_name = self.env.context.get('short_name')
+        if short_name and not formatted_display_name:
+            return  # Locations' `display_name` doesn't need further computation.
         for location in self:
-            has_parent = location.location_id and location.usage != 'view'
-            if formatted_display_name and has_parent:
-                location.display_name = f"--{location.location_id.complete_name}/--{location.name}"
-            elif has_parent:
-                location.display_name = f"{location.location_id.complete_name}/{location.name}"
+            has_parent = location.location_id
+            if not short_name and has_parent:
+                if formatted_display_name:
+                    location.display_name = f"--{location.location_id.complete_name} / --{location.name}"
+                else:
+                    location.display_name = f"{location.location_id.complete_name} / {location.name}"
             if formatted_display_name and self.env.context.get('show_empty') and location.is_empty:
                 location.display_name += self.env._("\t--Empty--")
 
@@ -124,11 +130,11 @@ class StockLocation(models.Model):
             location.net_weight = weight_by_location[location]['net_weight']
             location.forecast_weight = weight_by_location[location]['forecast_weight']
 
-    @api.depends('name', 'location_id.complete_name', 'usage')
+    @api.depends('name', 'location_id.complete_name')
     def _compute_complete_name(self):
         for location in self:
-            if location.location_id and location.usage != 'view':
-                location.complete_name = '%s/%s' % (location.location_id.complete_name, location.name)
+            if location.location_id:
+                location.complete_name = '%s / %s' % (location.location_id.complete_name, location.name)
             else:
                 location.complete_name = location.name
 
@@ -228,8 +234,12 @@ class StockLocation(models.Model):
                 if location.company_id.id != values['company_id']:
                     raise UserError(_("Changing the company of this record is forbidden at this point, you should rather archive it and create a new one."))
         if 'usage' in values and values['usage'] == 'view':
-            if self.mapped('quant_ids'):
-                raise UserError(_("This location's usage cannot be changed to view as it contains products."))
+            for location in self.filtered('quant_ids'):
+                raise UserError(self.env._(
+                    "%(name)s still has stocks.\n"
+                    "1. Empty/transfer the stock to its sublocations.\n"
+                    "2. Set %(name)s as \"Virtual\".",
+                    name=location.complete_name))
         if 'usage' in values:
             modified_locations = self.filtered(lambda l: l.usage != values['usage'])
             reserved_quantities = self.env['stock.quant'].search_count([
@@ -266,18 +276,19 @@ class StockLocation(models.Model):
         self.invalidate_model(['warehouse_id'])
         return res
 
-    def unlink(self):
-        return super(StockLocation, self.search([('id', 'child_of', self.ids)])).unlink()
+    def _delete_extra(self):
+        yield from super()._delete_extra()
+        yield self.search([('id', 'child_of', self.ids)])  # kind of ondelete cascade
 
     @api.model
     def name_create(self, name):
         if name:
-            name_split = name.split('/')
+            name_split = re.split(r' ?/ ?', name)
             parent_location = self.env['stock.location'].search([
-                ('complete_name', '=', '/'.join(name_split[:-1])),
+                ('complete_name', '=', ' / '.join(name_split[:-1])),
             ], limit=1)
             new_location = self.create({
-                'name': name.split('/')[-1],
+                'name': name_split[-1],
                 'location_id': parent_location.id if parent_location else False,
             })
             return new_location.id, new_location.display_name
@@ -289,15 +300,32 @@ class StockLocation(models.Model):
         self.invalidate_model(['warehouse_id'])
         return res
 
-    def _get_putaway_strategy(self, product, quantity=0, package=None, packaging=None, additional_qty=None):
+    def action_open_sublocations(self):
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id('stock.action_location_form')
+        action['context'] = {
+            'search_default_sublocations': 1,
+            'default_location_id': self.id,
+        }
+        return action
+
+    def _get_putaway_strategy(
+        self, product, quantity=0, package=None, packaging=None, additional_qty=None,
+        package_products=None, locations=None, excluded_sml_ids=None,
+    ):
         """Returns the location where the product has to be put, if any compliant
         putaway strategy is found. Otherwise returns self.
         The quantity should be in the default UOM of the product, it is used when
         no package is specified.
+
+        :param package_products: the products contained in the package to put away,
+            for a package with a type, where `product` is not set
+        :param locations: candidate locations, defaults to the child internal locations
+        :param excluded_sml_ids: ids of the move lines to ignore when computing
+            the occupation of the locations
         """
         self = self._check_access_putaway()
-        products = self.env.context.get('products', self.env['product.product'])
-        products |= product
+        products = (package_products or self.env['product.product']) | product
         # find package type on package or packaging
         package_type = self.env['stock.package.type']
         if package:
@@ -323,21 +351,21 @@ class StockLocation(models.Model):
                                              reverse=True)
 
         putaway_location = None
-        locations = self.env.context.get("locations")
         if not locations:
             locations = self.child_internal_location_ids
+        excluded_sml_ids = excluded_sml_ids or set()
         if putaway_rules:
             # get current product qty (qty in current quants and future qty on assigned ml) of all child locations
             qty_by_location = defaultdict(lambda: 0)
             if locations.storage_category_id:
                 if package and package.package_type_id:
                     move_line_data = self.env['stock.move.line']._read_group([
-                        ('id', 'not in', list(self.env.context.get('exclude_sml_ids', set()))),
+                        ('id', 'not in', list(excluded_sml_ids)),
                         ('result_package_id.package_type_id', '=', package_type.id),
                         ('state', 'not in', ['draft', 'cancel', 'done']),
                     ], ['location_dest_id'], ['result_package_id:count_distinct'])
                     quant_data = self.env['stock.quant']._read_group([
-                        ('package_id.package_type_id', '=', package_type.id),
+                        ('package_type_id', '=', package_type.id),
                         ('location_id', 'in', locations.ids),
                     ], ['location_id'], ['package_id:count_distinct'])
                     qty_by_location.update({location_dest.id: count for location_dest, count in move_line_data})
@@ -345,25 +373,27 @@ class StockLocation(models.Model):
                         qty_by_location[location.id] += count
                 else:
                     move_line_data = self.env['stock.move.line']._read_group([
-                        ('id', 'not in', list(self.env.context.get('exclude_sml_ids', set()))),
+                        ('id', 'not in', list(excluded_sml_ids)),
                         ('product_id', '=', product.id),
                         ('location_dest_id', 'in', locations.ids),
                         ('state', 'not in', ['draft', 'done', 'cancel'])
-                    ], ['location_dest_id'], ['quantity:array_agg', 'uom_id:recordset'])
+                    ], ['location_dest_id'], ['quantity_product_uom:sum'])
                     quant_data = self.env['stock.quant']._read_group([
                         ('product_id', '=', product.id),
                         ('location_id', 'in', locations.ids),
                     ], ['location_id'], ['quantity:sum'])
 
                     qty_by_location.update({location.id: quantity_sum for location, quantity_sum in quant_data})
-                    for location_dest, quantity_list, uoms in move_line_data:
-                        current_qty = sum(ml_uom._compute_quantity(float(qty), product.uom_id) for qty, ml_uom in zip(quantity_list, uoms))
-                        qty_by_location[location_dest.id] += current_qty
+                    for location_dest, quantity_sum in move_line_data:
+                        qty_by_location[location_dest.id] += quantity_sum
 
             if additional_qty:
                 for location_id, qty in additional_qty.items():
                     qty_by_location[location_id] += qty
-            putaway_location = putaway_rules._get_putaway_location(product, quantity, package, packaging, qty_by_location)
+            putaway_location = putaway_rules._get_putaway_location(
+                product, quantity, package, packaging, qty_by_location,
+                package_products=package_products, excluded_sml_ids=excluded_sml_ids,
+            )
 
         if not putaway_location:
             putaway_location = locations[0] if locations and self.usage == 'view' else self
@@ -410,7 +440,10 @@ class StockLocation(models.Model):
     def _check_access_putaway(self):
         return self
 
-    def _check_can_be_used(self, product, quantity=0, package=None, location_qty=0):
+    def _check_can_be_used(
+        self, product, quantity=0, package=None, location_qty=0,
+        package_products=None, excluded_sml_ids=None,
+    ):
         """Check if product/package can be stored in the location. Quantity
         should in the default uom of product, it's only used when no package is
         specified."""
@@ -422,9 +455,8 @@ class StockLocation(models.Model):
                 return False
             # check if only allow same product
             if self.storage_category_id.allow_new_product == "same":
-                # In case it's a package, `product` is not defined, so try to get
-                # the package products from the context
-                product = product or self.env.context.get('products')
+                # In case it's a package, use `package_products` when `product` is not defined
+                product = product or package_products
                 if (positive_quant and positive_quant.product_id != product) or len(product) > 1:
                     return False
                 if self.env['stock.move.line'].search_count([
@@ -433,7 +465,7 @@ class StockLocation(models.Model):
                     ('location_dest_id', '=', self.id),
                 ], limit=1):
                     return False
-            forecast_weight = self._get_weight(self.env.context.get('exclude_sml_ids', set()))[self]['forecast_weight']
+            forecast_weight = self._get_weight(excluded_sml_ids)[self]['forecast_weight']
             # check if enough space
             if package and package.package_type_id:
                 # check weight
@@ -469,8 +501,9 @@ class StockLocation(models.Model):
         return self._child_of(inter_comp_location)
 
     def _get_weight(self, excluded_sml_ids=False):
-        """Returns a dictionary with the net and forecasted weight of the location.
-        param excluded_sml_ids: set of stock.move.line ids to exclude from the computation
+        """Returns a dictionary with the net weight, forecasted weight and forecasted product
+        quantities of the location.
+        :param excluded_sml_ids: set of stock.move.line ids to exclude from the computation
         """
         if not excluded_sml_ids:
             excluded_sml_ids = set()
@@ -499,14 +532,22 @@ class StockLocation(models.Model):
             weight = quantity_sum * product.weight
             result[loc]['net_weight'] += weight
             result[loc]['forecast_weight'] += weight
+            result[loc][product] += quantity_sum
 
         for loc, product, quantity_product_uom_sum in outgoing_move_lines:
             result[loc]['forecast_weight'] -= quantity_product_uom_sum * product.weight
+            result[loc][product] -= quantity_product_uom_sum
 
         for dest_loc, product, quantity_product_uom_sum in incoming_move_lines:
             result[dest_loc]['forecast_weight'] += quantity_product_uom_sum * product.weight
+            result[dest_loc][product] += quantity_product_uom_sum
 
         return result
+
+    @api.model
+    def search_panel_select_range(self, field_name, **kwargs):
+        recordset = self.with_context(short_name=True) if field_name == 'location_id' else self
+        return super(StockLocation, recordset).search_panel_select_range(field_name, **kwargs)
 
 
 class StockRoute(models.Model):
@@ -536,23 +577,13 @@ class StockRoute(models.Model):
     warehouse_domain_ids = fields.One2many('stock.warehouse', compute='_compute_warehouses')
     warehouse_ids = fields.Many2many(
         'stock.warehouse', 'stock_route_warehouse', 'route_id', 'warehouse_id',
-        'Warehouses', copy=False, domain="[('id', 'in', warehouse_domain_ids)]")
+        'Warehouses', copy=False, ui_domain="[('id', 'in', warehouse_domain_ids)]")
 
     @api.depends('company_id')
     def _compute_warehouses(self):
         for loc in self:
             domain = [('company_id', '=', loc.company_id.id)] if loc.company_id else []
             loc.warehouse_domain_ids = self.env['stock.warehouse'].search(domain)
-
-    @api.onchange('company_id')
-    def _onchange_company(self):
-        if self.company_id:
-            self.warehouse_ids = self.warehouse_ids.filtered(lambda w: w.company_id == self.company_id)
-
-    @api.onchange('warehouse_selectable')
-    def _onchange_warehouse_selectable(self):
-        if not self.warehouse_selectable:
-            self.warehouse_ids = [(5, 0, 0)]
 
     def write(self, vals):
         if 'active' in vals:
@@ -561,7 +592,32 @@ class StockRoute(models.Model):
                 rules.action_unarchive()
             else:
                 rules.action_archive()
-        return super().write(vals)
+        warehouse_vals = []
+        if 'warehouse_ids' in vals:
+            old_warehouses = {route.id: route.warehouse_ids for route in self}
+        if 'warehouse_selectable' in vals and not vals.get('warehouse_selectable'):
+            warehouse_vals = [Command.clear()]
+        if vals.get('company_id') and not warehouse_vals:
+            warehouse_vals = [Command.unlink(wh.id) for wh in self.sudo().warehouse_ids if wh.company_id.id != vals.get('company_id')]
+        if warehouse_vals:
+            # Need to sudo this as warehouses could be defined in other companies, but wouldn't be cleared.
+            self.sudo().with_context(bypass_global_route_sync=True).write({'warehouse_ids': warehouse_vals})
+        res = super().write(vals)
+        if 'warehouse_ids' in vals and not self.env.context.get('bypass_global_route_sync'):
+            changed_warehouses = {
+                route: (old_warehouses[route.id] - route.warehouse_ids) | (route.warehouse_ids - old_warehouses[route.id])
+                for route in self
+            }
+            warehouse_ids_to_sync = set()
+            for route, warehouses in changed_warehouses.items():
+                for warehouse in warehouses:
+                    if warehouse.id in warehouse_ids_to_sync:
+                        continue
+                    if any(warehouse[rule].route_id == route for rule in warehouse._get_global_route_rules_values()):
+                        warehouse_ids_to_sync.add(warehouse.id)
+            for warehouse in self.env['stock.warehouse'].browse(warehouse_ids_to_sync):
+                warehouse._create_or_update_global_routes_rules()
+        return res
 
     @api.constrains('company_id')
     def _check_company_consistency(self):

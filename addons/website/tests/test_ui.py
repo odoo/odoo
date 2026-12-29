@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import json
+from unittest.mock import patch
 
 from werkzeug.urls import url_encode
 
@@ -8,7 +9,7 @@ import odoo.tests
 from odoo import http
 from odoo.addons.base.tests.common import HttpCaseWithUserDemo
 from odoo.addons.html_editor.controllers.main import HTML_Editor
-from odoo.addons.website.tests.common import HttpCaseWithWebsiteUser
+from odoo.addons.website.tests.common import HttpCaseWithWebsiteUser, set_url_code
 from odoo.fields import Command
 from odoo.tools import mute_logger
 
@@ -149,7 +150,7 @@ class TestUiHtmlEditor(HttpCaseWithUserDemo):
     def test_html_editor_scss(self):
         self.user_demo.write({
             'group_ids': [(6, 0, [
-                self.env.ref('base.group_user_regular').id,
+                self.env.ref('base.group_user').id,
                 self.env.ref('website.group_website_designer').id
             ])]
         })
@@ -180,6 +181,11 @@ class TestUiHtmlEditor(HttpCaseWithUserDemo):
         # Mocked for the previews in the media dialog
         mock_media_library_search.routing_type = 'json'
         HTML_Editor.media_library_search = http.route(['/html_editor/media_library_search'], type='jsonrpc', auth='user', website=True)(mock_media_library_search)
+
+        # The routing map is cached (the "routing" ormcache) with the controller endpoints
+        # baked in. When it was already built with the original method, the patch above
+        # is ignored.
+        self.env.transaction.invalidate_ormcache("routing")
 
         self.start_tour(self.env['website'].get_client_action_url('/', True), 'website_media_dialog_undraw', login='admin')
 
@@ -214,6 +220,11 @@ class TestUiHtmlEditorWithExternal(HttpCaseWithUserDemo):
 
 @odoo.tests.tagged('-at_install', 'post_install')
 class TestUiTranslate(odoo.tests.HttpCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        set_url_code(cls.env.ref('base.lang_fr'))
+
     def test_admin_tour_rte_translator(self):
         self.env['res.lang'].create({
             'name': 'Parseltongue',
@@ -385,6 +396,34 @@ class TestUiTranslate(odoo.tests.HttpCase):
 
         self.start_tour(self.env['website'].get_client_action_url('/', True), 'translate_table_of_content_snippet', login='admin')
 
+    def test_create_page_from_template_in_language(self):
+        lang_en = self.env.ref('base.lang_en')
+        lang_fr = self.env.ref('base.lang_fr')
+        self.env['res.lang']._activate_lang(lang_fr.code)
+        default_website = self.env.ref('base.default_website')
+        default_website.write({
+            'default_lang_id': lang_en.id,
+            'language_ids': [(6, 0, (lang_en + lang_fr).ids)],
+        })
+
+        arch = """
+            <t t-name="website.page_template_in_language">
+                <t t-call="website.layout"><div id="wrap"><h1>Some content in English</h1></div></t>
+            </t>
+        """
+        view = self.env["ir.ui.view"].create({"name": "Translated page template", "type": "qweb", "arch": arch})
+        view.update_field_translations('arch_db', {lang_fr.code: {'Some content in English': 'Du contenu en français'}})
+        self.env["website.page"].create(
+            {
+                "name": "Translated page template",
+                "url": "/translated_page_template",
+                "view_id": view.id,
+                "is_published": True,
+                "is_new_page_template": True,
+            },
+        )
+        self.start_tour(self.env['website'].get_client_action_url("/", False), "create_page_from_template_in_language", login="admin")
+
 
 @odoo.tests.common.tagged('post_install', '-at_install')
 class TestUi(HttpCaseWithWebsiteUser):
@@ -527,9 +566,6 @@ class TestUi(HttpCaseWithWebsiteUser):
     def test_20_snippet_editor_panel_options(self):
         self.start_tour(self.env["website"].get_client_action_url('/', True), 'snippet_editor_panel_options', login='admin')
 
-    def test_21_website_start_cloned_snippet(self):
-        self.start_tour(self.env["website"].get_client_action_url('', True), 'website_start_cloned_snippet', login='admin')
-
     def test_22_website_gray_color_palette(self):
         self.start_tour(self.env["website"].get_client_action_url('/', True), 'website_gray_color_palette', login='admin')
 
@@ -623,9 +659,6 @@ class TestUi(HttpCaseWithWebsiteUser):
 
     def test_update_column_count(self):
         self.start_tour(self.env['website'].get_client_action_url('/', True), 'website_update_column_count', login="admin")
-
-    def test_website_text_highlights(self):
-        self.start_tour(self.env['website'].get_client_action_url('/', True), 'text_highlights', login='admin')
 
     def test_website_extra_items_no_dirty_page(self):
         """
@@ -779,13 +812,32 @@ class TestUi(HttpCaseWithWebsiteUser):
             'name': 'googleFontMetadata',
             'type': 'binary',
             'mimetype': 'application/json',
-            'raw': b'{"familyMetadataList":[{"family":"First test font"}, {"family":"Second test font"}]}',
+            'raw': json.dumps({'familyMetadataList': [
+                {'family': 'First test font', 'fonts': {'300': {}}},
+                {'family': 'Second test font', 'fonts': {'300': {}, '400': {}, '700': {}}},
+                {'family': 'Third test font', 'fonts': {'400i': {}}},
+                # Enough fonts to load a second batch in the list.
+                *({'family': f'Extra test font {i}', 'fonts': {'400': {}}} for i in range(1, 9)),
+            ]}).encode(),
             'public': True,
         })
-        self.start_tour(self.env['website'].get_client_action_url('/', True), "website_font_family", login="admin")
+        # The default proxy returns an empty Google Fonts CSS. Serve a local
+        # font for the light variant so the tour can check it is loaded.
+        font_css = (
+            '@font-face { font-family: "First test font"; font-weight: 300; '
+            f'src: url("{self.base_url()}/web/static/fonts/google/Roboto/Roboto-Light.ttf"); }}'
+        )
+        original_fetch_proxy = self.fetch_proxy
 
-    def test_website_seo_notification(self):
-        self.start_tour(self.env['website'].get_client_action_url("/", False), "website_seo_notification", login="admin")
+        def fetch_proxy(url):
+            if 'https://fonts.googleapis.com/css2?family=First%20test%20font:ital,wght@0,300&' in url:
+                response = self.make_fetch_proxy_response(font_css)
+                response['responseHeaders'].append({'name': 'content-type', 'value': 'text/css'})
+                return response
+            return original_fetch_proxy(url)
+
+        with patch.object(self, 'fetch_proxy', fetch_proxy):
+            self.start_tour(self.env['website'].get_client_action_url('/', True), "website_font_family", login="admin")
 
     def test_website_add_snippet_dialog(self):
         self.start_tour(self.env['website'].get_client_action_url("/", True), "website_add_snippet_dialog", login="admin")
@@ -859,7 +911,7 @@ class TestUi(HttpCaseWithWebsiteUser):
         )
         self.start_tour(self.env["website"].get_client_action_url('/', True), 'background_color_gradient_precedence', login='admin')
 
-    def test_website_optimize_seo_with_multiple_fields(self):
+    def test_website_seo_content_checks(self):
         model_id = self.env["ir.model"]._get_id("website")
 
         self.env["ir.model.fields"].create(
@@ -891,6 +943,7 @@ class TestUi(HttpCaseWithWebsiteUser):
         arch = """
             <t t-name="website.seo_test_page">
                 <t t-call="website.layout">
+                    <h1>Title</h1><h3>Skipped level</h3><h2>Section</h2>
                     <div class="container"><div class="row">
                         <div class="col-6"><div id="zone_left"  t-field="website.x_zone_left"/></div>
                         <div class="col-6"><div id="zone_right" t-field="website.x_zone_right"/></div>
@@ -916,7 +969,7 @@ class TestUi(HttpCaseWithWebsiteUser):
         )
         self.start_tour(
             self.env["website"].get_client_action_url("/optimize_seo_test_page"),
-            "website.test_website_seo_with_duplicate_images_across_html_fields",
+            "website.test_website_seo_content_checks",
             login="admin",
         )
 
@@ -951,3 +1004,33 @@ class TestUi(HttpCaseWithWebsiteUser):
             'header_over_the_content_bg_blur_option',
             login='admin',
         )
+
+    def test_website_img_width_height(self):
+        self.env['res.lang'].create({
+            'name': 'Parseltongue',
+            'code': 'pa_GB',
+            'iso_code': 'pa_GB',
+            'url_code': 'pa_GB',
+        })
+        self.start_tour(
+            self.env['website'].get_client_action_url('/', True),
+            'website_img_width_height',
+            login='admin',
+        )
+
+    def test_seo_video_description_check(self):
+        website = self.env.ref('base.default_website')
+        homepage = website.with_context(website_id=website.id).viewref('website.homepage')
+        homepage.arch = """
+            <t t-name="website.homepage">
+                <t t-call="website.layout">
+                    <div id="wrap" class="oe_structure">
+                        <div class="media_iframe_video" data-embed-url="https://www.youtube.com/embed/Dpq87YCHmJc">
+                            <div class="css_editable_mode_display"/>
+                            <div class="media_iframe_video_size"/>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        """
+        self.start_tour(website.get_client_action_url('/'), 'seo_video_description_check', login='admin')

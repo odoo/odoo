@@ -4,13 +4,12 @@ import operator as py_operator
 from ast import literal_eval
 from collections import defaultdict
 from collections.abc import Iterable
-from datetime import date, datetime, time
 from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
-from odoo.tools import SQL
+from odoo.tools import SQL, float_round
 from odoo.tools.barcode import check_barcode_encoding
 
 PY_OPERATORS = {
@@ -50,6 +49,7 @@ class ProductProduct(models.Model):
     qty_available = fields.Float(
         'Quantity On Hand', compute='_compute_quantities', search='_search_qty_available',
         inverse='_inverse_qty_available', digits='Product Unit', compute_sudo=False, store=False,
+        company_dependent=False,
         help="Current quantity of products.\n"
              "In a context with a single Stock Location, this includes "
              "goods stored at this Location, or any of its children.\n"
@@ -150,19 +150,15 @@ class ProductProduct(models.Model):
         self.outgoing_qty = 0.0
         self.virtual_available = 0.0
         self.free_qty = 0.0
-        for product in products:
-            product.with_context(skip_qty_available_update=True).update({key: val for key, val in res[product.id].items() if val})
+        for product in products.with_context(skip_qty_available_update=True):
+            product.update({key: val for key, val in res[product.id].items() if val})
 
     def _compute_quantities_dict(self, lot_id, owner_id, package_id, from_date=False, to_date=False):
         domain_quant_loc, domain_move_in_loc, domain_move_out_loc, domain_move_in_loc_done, domain_move_out_loc_done = self._get_domain_locations()
         domain_quant = [('product_id', 'in', self.ids)] + domain_quant_loc
         dates_in_the_past = False
         # only to_date as to_date will correspond to qty_available
-        original_value = to_date
-        to_date = fields.Datetime.to_datetime(to_date)
-        if (isinstance(original_value, date) and not isinstance(original_value, datetime)) or \
-            (isinstance(original_value, str) and len(original_value) == 10):
-            to_date = datetime.combine(to_date.date(), time.max)
+        to_date = self.env.company._to_datetime_upper_bound(to_date)
 
         if to_date and to_date < fields.Datetime.now():
             dates_in_the_past = True
@@ -291,6 +287,8 @@ class ProductProduct(models.Model):
                     warehouse = self.env['stock.warehouse'].search(
                         [('company_id', '=', self.env.company.id)], limit=1
                     )
+                if not warehouse:
+                    warehouse._warehouse_redirect_warning()
                 self.env['stock.quant'].with_context(inventory_mode=True, from_inverse_qty=True).create({
                     'product_id': product.id,
                     'location_id': warehouse.lot_stock_id.id,
@@ -330,6 +328,38 @@ class ProductProduct(models.Model):
         """
         self.ensure_one()
         return []
+
+    def _get_whole_serial_quantity(self, quantity, uom):
+        """Return `quantity` rounded to a whole number expressed in `uom` for reserving quantities
+        of products tracked with serial numbers, so that the product is neither reserved in
+        fractional amounts, nor underreserved, nor overshot to a backorder. Returns `False` if the
+        quantity correction is inapplicable.
+
+        :param float quantity: Quantity to check
+        :param uom.uom uom: UoM of the resulting value
+        :return: Rounded result or False
+        :rtype: int | Literal[False]
+        """
+        if self.tracking != 'serial':
+            return False
+        product_uom = self.uom_id
+        # Although we can't provide fractional amounts, we opt to round up the quantities to make
+        # sure the minimum required amount is provided.
+        whole_quantity = float_round(uom._compute_quantity(quantity, product_uom),
+                                     precision_digits=0, rounding_method='UP')
+        # There's a chance a whole number of serials lands on a round number in a coarser UoM, and
+        # rounding it up would yield one SN too many, potentially triggering consumption warnings
+        # and backorders, so we do a round trip conversion.
+        # 0,13 six-packs demanded -> 0,78 units -> 1 unit -> 0,16 six-packs supplied
+        rounded_quantity = product_uom._compute_quantity(whole_quantity, uom, rounding_method='DOWN')
+        rounded_whole_quantity = float_round(uom._compute_quantity(rounded_quantity, product_uom),
+                                             precision_digits=0, rounding_method='UP')
+        # The provided quantity is safely whole. We don't have anything to return.
+        if product_uom.compare(whole_quantity, rounded_whole_quantity) \
+           or not uom.compare(rounded_quantity, quantity):
+            return False
+        # The quantity needs to be reset to the rounded value.
+        return rounded_quantity
 
     def _get_description(self, picking_type_id):
         """ Hook function meant to be overridden. """
@@ -479,9 +509,18 @@ class ProductProduct(models.Model):
         return self._search_product_quantity(operator, value, 'qty_available')
 
     def _search_free_qty(self, operator, value):
+        if not ({'from_date', 'to_date'} & set(self.env.context.keys())):
+            product_ids = self._search_field_by_quants(
+                operator, value, self.env.context.get('lot_id'), self.env.context.get('owner_id'),
+                self.env.context.get('package_id'), field="free_qty"
+            )
+            return [('id', 'in', product_ids)]
         return self._search_product_quantity(operator, value, 'free_qty')
 
     def _search_qty_available_new(self, operator, value, lot_id=False, owner_id=False, package_id=False):
+        return self._search_field_by_quants(operator, value, lot_id, owner_id, package_id)
+
+    def _search_field_by_quants(self, operator, value, lot_id=False, owner_id=False, package_id=False, field="qty_available"):
         ''' Optimized method which doesn't search on stock.moves, only on stock.quants. '''
         op = PY_OPERATORS.get(operator)
         if not op:
@@ -499,17 +538,18 @@ class ProductProduct(models.Model):
             domain_quant.append(('owner_id', '=', owner_id))
         if package_id:
             domain_quant.append(('package_id', '=', package_id))
-        quants_groupby = self.env['stock.quant']._read_group(domain_quant, ['product_id'], ['quantity:sum'])
+        quants_groupby = self.env['stock.quant']._read_group(domain_quant, ['product_id'], ['quantity:sum', 'reserved_quantity:sum'])
 
         # check if we need include zero values in result
         include_zero = op(0.0, value)
 
         processed_product_ids = set()
-        for product, quantity_sum in quants_groupby:
+        for product, quantity_sum, reserved_sum in quants_groupby:
             product_id = product.id
+            field_sum = quantity_sum - reserved_sum if field == "free_qty" else quantity_sum
             if include_zero:
                 processed_product_ids.add(product_id)
-            if op(quantity_sum, value):
+            if op(field_sum, value):
                 product_ids.add(product_id)
 
         if include_zero:
@@ -533,9 +573,9 @@ class ProductProduct(models.Model):
             product.reordering_min_qty = product_min_qty_sum
             product.reordering_max_qty = product_max_qty_sum
 
-    @api.onchange('tracking')
+    @api.onchange('tracking', 'store_by')
     def _onchange_tracking(self):
-        if any(product.tracking in ['lot', 'serial'] and product.qty_available > 0 for product in self):
+        if any(product.store_by in ('lot', 'serial') and product.qty_available > 0 for product in self):
             return {
                 'warning': {
                     'title': _('Warning!'),
@@ -612,7 +652,7 @@ class ProductProduct(models.Model):
         domain = [
             '|',
                 ('product_id', '=', self.id),
-                ('category_id', '=', self.product_tmpl_id.categ_id.id),
+                ('category_id', 'parent_of', self.product_tmpl_id.categ_id.id),
         ]
         return self.env['product.template']._get_action_view_related_putaway_rules(domain)
 
@@ -679,14 +719,18 @@ class ProductProduct(models.Model):
 
     def action_product_forecast_report(self):
         self.ensure_one()
-        if not self.env.user._get_default_warehouse_id():
+        warehouse = self.env.user._get_default_warehouse_id()
+        if not warehouse:
+            # If more than one company is selected, we also display their warehouse so check these as well.
+            warehouse = self.env['stock.warehouse'].search([('company_id', 'in', self.env.context.get('allowed_company_ids', []))], limit=1)
+        if not warehouse:
             self.env['stock.warehouse']._warehouse_redirect_warning()
         action = self.env["ir.actions.actions"]._for_xml_id("stock.stock_forecasted_product_product_action")
         return action
 
     def write(self, vals):
         if 'active' in vals:
-            self.filtered(lambda p: p.active != vals['active']).with_context(active_test=False).orderpoint_ids.write({
+            self.filtered(lambda p: p.active != vals['active']).sudo().with_context(active_test=False).orderpoint_ids.write({
                 'active': vals['active']
             })
         return super().write(vals)
@@ -715,7 +759,16 @@ class ProductProduct(models.Model):
 
     def _get_dates_info(self, date, location, route_ids=False):
         rules = self._get_rules_from_location(location, route_ids=route_ids)
-        delays, _ = rules._get_lead_days(self, bypass_delay_description=True)
+        values = {}
+        supplier_id = self.env.context.get('orderpoint_supplier_id')
+        qty_to_order = self.env.context.get('orderpoint_qty_to_order')
+        if supplier_id:
+            values['supplierinfo'] = self.env['product.supplierinfo'].browse(supplier_id)
+        elif qty_to_order and self:
+            supplierinfo = self._select_seller(quantity=qty_to_order).get('supplierinfo')
+            if supplierinfo:
+                values['supplierinfo'] = supplierinfo
+        delays, _ = rules._get_lead_days(self, bypass_delay_description=True, **values)
         return {
             'date_planned': date,
             'date_order': date - relativedelta(days=delays['purchase_delay']),
@@ -816,18 +869,26 @@ class ProductTemplate(models.Model):
         help="This user will be responsible of the next activities related to logistic operations for this product.")
     property_stock_production = fields.Many2one(
         'stock.location', "Production",
-        company_dependent=True, check_company=True, domain="[('usage', '=', 'production'), '|', ('company_id', '=', False), ('company_id', '=', allowed_company_ids[0])]",
+        company_dependent=True, check_company=True, ui_domain="[('usage', '=', 'production'), '|', ('company_id', '=', False), ('company_id', '=', allowed_company_ids[0])]",
         help="This location will be used as the source location for stock moves generated by a manufacturing order.")
     property_stock_inventory = fields.Many2one(
         'stock.location', "Inventory Adjustment",
-        company_dependent=True, check_company=True, domain="[('usage', '=', 'inventory'), '|', ('company_id', '=', False), ('company_id', '=', allowed_company_ids[0])]",
+        company_dependent=True, check_company=True, ui_domain="[('usage', '=', 'inventory'), '|', ('company_id', '=', False), ('company_id', '=', allowed_company_ids[0])]",
         help="This location will be used as the source location for stock moves generated by an inventory adjustment.")
     tracking = fields.Selection([
-        ('none', 'By Quantity'),
         ('lot', 'By Lots'),
         ('serial', 'By Unique Serial Number')],
-        string="Tracking",
+        string="Tracking Method",
         compute='_compute_tracking', inverse='_set_tracking', store=True, readonly=False, precompute=True,
+        help="Technical field holding the tracking method. "
+        "False on a storable product means it's tracked by quantity only.")
+    store_by = fields.Selection([
+        ('untracked', 'None'),
+        ('quantity', 'By Quantity'),
+        ('lot', 'By Lots'),
+        ('serial', 'By Unique Serial Number')],
+        string="Tracking", required=True,
+        compute='_compute_store_by', inverse='_set_store_by', search='_search_store_by',
         help="Ensure the traceability of a storable product in your warehouse.")
     lot_sequence_id = fields.Many2one(
         'ir.sequence', 'Serial/Lot Numbers Sequence', default=lambda self: self.env.ref('stock.sequence_production_lots', raise_if_not_found=False),
@@ -892,15 +953,20 @@ class ProductTemplate(models.Model):
             else:
                 template.lot_sequence_id = self.env.ref('stock.sequence_production_lots', raise_if_not_found=False)
 
+    @api.depends_context('complete_next_serial')
     @api.depends('lot_sequence_id.number_next_actual')
     def _compute_next_serial(self):
         for template in self:
-            if template.lot_sequence_id:
-                template.next_serial = '{:0{}d}{}'.format(
-                    template.lot_sequence_id.number_next_actual,
-                    template.lot_sequence_id.padding,
-                    template.lot_sequence_id.suffix or ""
-                )
+            sequence = template.lot_sequence_id
+            if sequence:
+                if self.env.context.get('complete_next_serial'):
+                    template.next_serial = sequence.get_next_char(sequence.number_next_actual)
+                else:
+                    template.next_serial = '{:0{}d}{}'.format(
+                        sequence.number_next_actual,
+                        sequence.padding,
+                        sequence.suffix or ""
+                    )
             else:
                 template.next_serial = '0000001'
 
@@ -914,12 +980,12 @@ class ProductTemplate(models.Model):
     def _compute_has_available_route_ids(self):
         self.has_available_route_ids = self.env['stock.route'].search_count([('product_selectable', '=', True)])
 
-    @api.depends('product_variant_count', 'tracking')
+    @api.depends('product_variant_count', 'tracking', 'store_by')
     def _compute_show_qty_update_button(self):
         for product in self:
             product.show_qty_update_button = (
-                product._should_open_product_quants()
-                or product.product_variant_count > 1
+                product.product_variant_count > 1
+                or product._should_open_product_quants()
             )
 
     @api.depends(
@@ -1016,22 +1082,42 @@ class ProductTemplate(models.Model):
             template.reordering_min_qty = res[template.id]['reordering_min_qty']
             template.reordering_max_qty = res[template.id]['reordering_max_qty']
 
-    @api.onchange('tracking')
+    @api.onchange('tracking', 'store_by')
     def _onchange_tracking(self):
         return self.mapped('product_variant_ids')._onchange_tracking()
 
     @api.depends('is_storable')
     def _compute_tracking(self):
         for template in self:
-            if not template.is_storable:
-                template.tracking = False
-            elif not template.tracking:
-                # Default to 'none' for storable products if tracking is not set
-                template.tracking = 'none'
+            template.tracking = template.is_storable and template.tracking
 
     def _set_tracking(self):
+        self.filtered(lambda t: t.tracking and t.type == 'consu').write({'is_storable': True})
+
+    @api.depends('is_storable', 'tracking')
+    def _compute_store_by(self):
         for template in self:
-            template.write({'is_storable': bool(template.tracking) and template.type == 'consu'})
+            template.store_by = (template.tracking or 'quantity') if template.is_storable else 'untracked'
+
+    def _set_store_by(self):
+        for (store_by, product_type), templates in self.grouped(lambda t: (t.store_by, t.type)).items():
+            is_storable = store_by not in ('untracked', False) and product_type == 'consu'
+            templates.write({
+                'is_storable': is_storable,
+                'tracking': is_storable and store_by in ('lot', 'serial') and store_by,
+            })
+
+    def _search_store_by(self, operator, value):
+        if operator != 'in':
+            return NotImplemented
+        storable = Domain('is_storable', '=', True)
+        domains = {
+            'untracked': Domain('is_storable', '=', False),
+            'quantity': storable & Domain('tracking', '=', False),
+            'lot': storable & Domain('tracking', '=', 'lot'),
+            'serial': storable & Domain('tracking', '=', 'serial'),
+        }
+        return Domain.OR(domains.get(v, Domain.FALSE) for v in value)
 
     @api.onchange('type')
     def _onchange_type(self):
@@ -1060,7 +1146,7 @@ class ProductTemplate(models.Model):
 
         if any(product_tmpl_quantities):
             for product_tmpl, qty in zip(product_templates, product_tmpl_quantities):
-                if qty > 0 and product_tmpl.tracking == 'none':
+                if qty > 0 and product_tmpl.is_storable and not product_tmpl.tracking:
                     product_tmpl.product_variant_id.qty_available = qty
         return product_templates
 
@@ -1162,10 +1248,20 @@ class ProductTemplate(models.Model):
             'stock.group_tracking_owner',
             'stock.group_tracking_lot',
         ]
-        return (
-            any(self.env.user.has_group(g) for g in advanced_option_groups)
-            or self.tracking != "none"
-        )
+        if bool(self.tracking) or any(self.env.user.has_group(g) for g in advanced_option_groups) or self.store_by in ['lot', 'serial']:
+            return True
+        return bool(self.env['stock.quant'].search_count([
+            ('quantity', '!=', 0),
+            ('product_id', 'in', self.product_variant_ids.ids),
+            ('location_id.usage', '=', 'internal'),
+            '|',
+                ('lot_id', '!=', False),
+            '|',
+                ('package_id', '!=', False),
+            '|',
+                ('owner_id', '!=', False),
+                ('location_id', '!=', self.env.user._get_default_warehouse_id().lot_stock_id.id),
+        ], limit=1))
 
     # Be aware that the exact same function exists in product.product
     def action_open_quants(self):
@@ -1178,7 +1274,7 @@ class ProductTemplate(models.Model):
         domain = [
             '|',
                 ('product_id.product_tmpl_id', '=', self.id),
-                ('category_id', '=', self.categ_id.id),
+                ('category_id', 'parent_of', self.categ_id.id),
         ]
         return self._get_action_view_related_putaway_rules(domain)
 
@@ -1232,7 +1328,11 @@ class ProductTemplate(models.Model):
 
     def action_product_tmpl_forecast_report(self):
         self.ensure_one()
-        if not self.env.user._get_default_warehouse_id():
+        warehouse = self.env.user._get_default_warehouse_id()
+        if not warehouse:
+            # If more than one company is selected, we also display their warehouse so check these as well.
+            warehouse = self.env['stock.warehouse'].search([('company_id', 'in', self.env.context.get('allowed_company_ids', []))], limit=1)
+        if not warehouse:
             self.env['stock.warehouse']._warehouse_redirect_warning()
         action = self.env["ir.actions.actions"]._for_xml_id('stock.stock_forecasted_product_template_action')
         return action

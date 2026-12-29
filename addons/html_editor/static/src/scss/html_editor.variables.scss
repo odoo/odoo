@@ -24,10 +24,7 @@ $o-we-color-success: #00ff9e !default;
 $o-we-color-info: #6999a8 !default;
 $o-we-color-accent: #01bad2 !default;
 $o-we-color-global: #dbfe5c !default;
-$o-we-color-primary: $o-brand-primary !default;
 
-$o-we-bg: $o-we-bg-light !default;
-$o-we-color: $o-we-fg-light !default;
 $o-we-font-size: 12px !default;
 $o-we-font-size-sm: 11px !default;
 $o-we-font-size-xs: 10px !default;
@@ -36,7 +33,6 @@ $o-we-font-family: "-apple-system", "Roboto", $o-font-family-sans-serif !default
 $o-we-font-monospace: "Fira_Mono", $o-font-family-monospace !default;
 
 $o-we-border-width: 1px !default;
-$o-we-border-color: $o-we-bg-light !default;
 
 // Translations
 $o-we-content-to-translate-color: rgba(255, 255, 90, 0.5) !default;
@@ -44,51 +40,7 @@ $o-we-translated-content-color: rgba(120, 215, 110, 0.5) !default;
 
 $o-we-item-spacing: 8px !default;
 $o-we-item-border-width: 1px !default;
-$o-we-item-border-color: $o-we-bg-darker !default;
 $o-we-item-border-radius: 4px !default;
-$o-we-item-clickable-bg: $o-we-bg-lightest!default;
-$o-we-item-clickable-color: $o-we-fg-light!default;
-$o-we-item-clickable-hover-bg: $o-we-bg-lighter!default;
-$o-we-item-pressed-bg: $o-we-bg-light !default;
-$o-we-item-pressed-color: $o-we-fg-lighter !default;
-
-//------------------------------------------------------------------------------
-// Preview component Mixins
-//------------------------------------------------------------------------------
-
-@mixin o-we-preview-box($color-text: white) {
-    border-top: 1px solid black;
-    border-bottom: 1px solid white;
-    background-image: linear-gradient(-150deg, $o-we-bg-light, $o-we-bg-dark);
-
-    color:  $color-text;
-}
-
-// ------------------------------------------------------------------
-// Selection wrapper
-// ------------------------------------------------------------------
-
-@mixin o-we-active-wrapper($icon: 'check', $top: auto, $right: auto, $bottom: auto, $left: auto) {
-    box-shadow: 0 0 0 3px $o-brand-primary;
-
-    &:not(.oi) {
-        border: 3px solid $o-brand-primary;
-        box-shadow: none;
-        &:before {
-            content: $icon;
-            @include o-position-absolute($top, $right, $bottom, $left);
-            width: 19px;
-            height: 19px;
-            background-color: $o-brand-primary;
-            font-family: 'Material Symbols Outlined';
-            color: white;
-            border-radius: 50%;
-            text-align: center;
-            z-index: 1;
-            box-shadow: $box-shadow;
-        }
-    }
-}
 
 //------------------------------------------------------------------------------
 // Edited content
@@ -236,33 +188,8 @@ $o-color-combinations-preset-number: 1;
 // system until a better solution is found.
 $o-color-extras-nesting-selector: '&, .o_colored_level &';
 
-// Function which returns if a color has contrast enough in comparaison to
-// another given color.
-@function has-enough-contrast($color1, $color2, $threshold: 500) {
-    $r: (max(red($color1), red($color2))) - (min(red($color1), red($color2)));
-    $g: (max(green($color1), green($color2))) - (min(green($color1), green($color2)));
-    $b: (max(blue($color1), blue($color2))) - (min(blue($color1), blue($color2)));
-    $sum-rgb: $r + $g + $b;
-    @return ($sum-rgb >= $threshold);
-}
+//------------------------------------------------------------------------------
+// Embedded components
+//------------------------------------------------------------------------------
 
-// Function which transforms a color to increase its contrast in comparison to
-// another given color.
-@function increase-contrast($color1, $color2) {
-    @if not $color1 or not $color2 {
-        @return null;
-    }
-    $luma-c1: luma($color1);
-    $luma-c2: luma($color2);
-    $lightness-c1: lightness($color1);
-    $lightness-inc: if($luma-c1 < $luma-c2, -1%, 1%);
-    $i: 0;
-    // Max 25% lightness change even if not contrasted enough
-    @while ($lightness-c1 > 0.1% and $lightness-c1 < 99.9% and $i < 25 and not has-enough-contrast($color1, $color2)) {
-        $color1: adjust-color($color1, $lightness: $lightness-inc);
-        $lightness-c1: $lightness-c1 + $lightness-inc;
-        $i: $i + 1;
-    }
-    @return $color1;
-}
-
+$embedded-toc-bg--active: #1ba1e4;

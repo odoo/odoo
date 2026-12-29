@@ -1,12 +1,13 @@
-import { Component, proxy, t, useProps } from "@odoo/owl";
+import { Component, proxy, t, useProps, useScope } from "@odoo/owl";
 import { PropertiesGroupByItem } from "@web/search/properties_group_by_item/properties_group_by_item";
 import { SearchBarDropdown } from "../search_bar_dropdown";
 import { dropdownProps } from "@web/core/dropdown/dropdown";
+import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { registry } from "@web/core/registry";
 import { sortBy } from "@web/core/utils/arrays";
-import { useBus, useService } from "@web/core/utils/hooks";
-import { browser } from "@web/core/browser/browser";
+import { useService } from "@web/core/utils/hooks";
+import { location } from "@web/core/browser/browser";
 import { useCommand } from "@web/core/commands/command_hook";
 import { AccordionItem } from "@web/core/dropdown/accordion_item";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
@@ -14,9 +15,9 @@ import { CustomGroupByItem } from "@web/search/custom_group_by_item/custom_group
 import { CheckboxItem } from "@web/core/dropdown/checkbox_item";
 import { FACET_ICONS, GROUPABLE_TYPES } from "@web/search/utils/misc";
 import { _t } from "@web/core/l10n/translation";
-import { render } from "@web/owl2/utils";
 import { condition } from "@web/core/tree_editor/condition_tree";
 import { domainFromTree } from "@web/core/tree_editor/domain_from_tree";
+import { constructDateRange } from "@web/search/utils/dates";
 
 const favoriteMenuRegistry = registry.category("favoriteMenu");
 
@@ -35,8 +36,11 @@ export class SearchBarMenu extends Component {
         popoverWillCloseOnClickAway: t.function().optional(() => () => true),
     });
 
+    scope = useScope();
+
     setup() {
         this.facet_icons = FACET_ICONS;
+        this.dropdownState = this.props.dropdownState ?? useDropdownState();
         // Filter
         this.actionService = useService("action");
         // GroupBy
@@ -49,9 +53,22 @@ export class SearchBarMenu extends Component {
         this.fields = sortBy(fields, "string");
         // Favorite
         this.state = proxy({ sharedFavoritesExpanded: false });
-        useBus(this.env.searchModel, "update", () => render(this));
         this.dialogService = useService("dialog");
         this.notificationService = useService("notification");
+        useCommand(
+            _t("Toggle search panel"),
+            () => {
+                if (this.dropdownState.isOpen) {
+                    this.dropdownState.close();
+                } else {
+                    this.dropdownState.open();
+                }
+            },
+            {
+                hotkey: "alt+shift+q",
+                hotkeyOptions: { bypassEditableProtection: true },
+            }
+        );
 
         // Add Share command
         if (this.env.config.actionId && !this.env.inDialog) {
@@ -94,8 +111,26 @@ export class SearchBarMenu extends Component {
     }
 
     /** Opens a domain editor dialog for the given item, default to "is in" "today" option */
-    onAddCustomDateFilterClick({ fieldName, fieldType }) {
-        const domain = domainFromTree(condition(fieldName, "in range", [fieldType, "today"]));
+    onAddCustomDateFilterClick(item) {
+        const { fieldName, fieldType, endFieldName, endFieldType } = item;
+        let domain;
+        if (endFieldName) {
+            // The value editors of the dialog cannot read smart dates back
+            // ("today +1d"), so the range is prefilled with the bounds of the
+            // current day instead of with the relative "today" option.
+            const range = constructDateRange({
+                referenceMoment: this.env.searchModel.referenceMoment,
+                fieldName,
+                fieldType,
+                endFieldName,
+                endFieldType,
+                granularity: "day",
+                setParam: {},
+            });
+            domain = range.domain.toString();
+        } else {
+            domain = domainFromTree(condition(fieldName, "in range", [fieldType, "today"]));
+        }
         this.env.searchModel.spawnCustomFilterDialog({ domain });
     }
 
@@ -120,16 +155,14 @@ export class SearchBarMenu extends Component {
         return item.isActive || (relativeItem?.options?.some((o) => o.isActive) ?? false);
     }
 
-    async onToggle({ itemId, optionsParams }) {
+    onToggle({ itemId, optionsParams }) {
         if (optionsParams.toBeLoaded) {
-            await this.env.searchModel.loadLazyParentFilter(itemId);
-            render(this);
+            return this.env.searchModel.loadLazyParentFilter(itemId);
         }
     }
 
-    async onLoadMoreOptions({ itemId }) {
-        await this.env.searchModel.loadMoreOptions(itemId);
-        render(this);
+    onLoadMoreOptions({ itemId }) {
+        return this.env.searchModel.loadMoreOptions(itemId);
     }
 
     // GroupBy Panel
@@ -157,6 +190,9 @@ export class SearchBarMenu extends Component {
      */
     validateField(fieldName, field) {
         const { groupable, type } = field;
+        if (this.env.searchModel.hideDateSearchItems && ["date", "datetime"].includes(type)) {
+            return false;
+        }
         return groupable && fieldName !== "id" && GROUPABLE_TYPES.includes(type);
     }
 
@@ -203,7 +239,7 @@ export class SearchBarMenu extends Component {
     get otherItems() {
         const registryMenus = [];
         for (const item of favoriteMenuRegistry.getAll()) {
-            if ("isDisplayed" in item ? item.isDisplayed(this.env) : true) {
+            if ("isDisplayed" in item ? this.scope.run(() => item.isDisplayed()) : true) {
                 registryMenus.push({
                     Component: item.Component,
                     groupNumber: item.groupNumber,
@@ -231,21 +267,41 @@ export class SearchBarMenu extends Component {
     }
 
     /**
+     * Encodes search model parameters (domain, groupBys & orderBy) into query string
+     * @return {string} eg. "domain=...,&orderBy=...". Can be empty and never start with "?".
+     */
+    generateQueryString() {
+        const { domain, groupBys, orderBy } = this.env.searchModel.getPreFavoriteValues();
+
+        const queryParts = [];
+        if (domain !== "[]") {
+            queryParts.push(`domain=${encodeURIComponent(domain)}`);
+        }
+        if (groupBys.length > 0) {
+            queryParts.push(`groupBy=${encodeURIComponent(JSON.stringify(groupBys))}`);
+        }
+        if (orderBy.length > 0) {
+            queryParts.push(`orderBy=${encodeURIComponent(JSON.stringify(orderBy))}`);
+        }
+        return queryParts.join("&");
+    }
+
+    /**
      * Adds encoded active filters to the current url and copies it to the user's
      * clipboard if possible. This url is parsed to reactivate filters if in route.
      */
     async shareViewUrl() {
-        let shareUrl = browser.location.href;
-        const extra = this.env.searchModel.generateQueryString();
+        let shareUrl = location.href;
+        const extra = this.generateQueryString();
         if (extra) {
-            const [base, hash = ""] = browser.location.href.split("#");
+            const [base, hash = ""] = location.href.split("#");
             shareUrl = base + (base.includes("?") ? "&" : "?") + extra + (hash ? "#" + hash : "");
         }
 
         try {
             await navigator.clipboard.writeText(shareUrl);
         } catch {
-            // Can fail in some context like if the browser is unsafe.
+            // Can fail if the clipboard permission is denied or the document is not focused.
             this.dialogService.add(AlertDialog, {
                 title: _t("Share the current view"),
                 body: _t(

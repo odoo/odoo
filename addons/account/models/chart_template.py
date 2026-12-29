@@ -35,6 +35,24 @@ TAX_TAG_DELIMITER = '||'
 SYSCOHADA_LIST = ['BJ', 'BF', 'CM', 'CF', 'KM', 'CG', 'CI', 'GA', 'GN', 'GW', 'GQ', 'ML', 'NE',
                   'CD', 'SN', 'TD', 'TG']
 
+# Territories that don't have their own fiscal localization and whose
+# chart of accounts should default to their parent country's template.
+# French DROM-COM territories all use the French PCG.
+CHART_TEMPLATE_COUNTRY_FALLBACK = {
+    'gp': 'fr',
+    'mq': 'fr',
+    're': 'fr',
+    'gf': 'fr',
+    'yt': 'fr',
+    'bl': 'fr',
+    'mf': 'fr',
+    'pm': 'fr',
+    'pf': 'fr',
+    'wf': 'fr',
+    'tf': 'fr',
+    'nc': 'fr',
+}
+
 
 def get_python_translation(module, lang, value):
     value_translated = code_translations.get_python_translations(module, lang).get(value)
@@ -115,14 +133,15 @@ class AccountChartTemplate(models.AbstractModel):
         # This function is called many times. Avoid doing a search every time by using the ORM's cache.
         # We assume that the field is always computed for all the modules at once (by this function)
         modules = self.env['ir.module.module'].sudo()
-        modules = (
-            modules.browse(modules._fields['account_templates']._get_cache(self.env))
-            or modules.search([('state', '!=', 'uninstallable')])
+        mappings = (
+            # Read the cached values as mapped() deep-copies the Json value of every module
+            modules._fields['account_templates']._get_cache(self.env).values()
+            or modules.search([('state', '!=', 'uninstallable')]).mapped('account_templates')
         )
 
         return {
             name: template
-            for mapping in modules.mapped('account_templates')
+            for mapping in mappings
             if mapping
             for name, template in mapping.items()
             if get_all or template['visible']
@@ -131,6 +150,10 @@ class AccountChartTemplate(models.AbstractModel):
     def _select_chart_template(self, country=None):
         """Get the available templates in a format suited for Selection fields."""
         country = country if country is not None else self.env.company.country_id
+        if country and country.code:
+            fallback_code = CHART_TEMPLATE_COUNTRY_FALLBACK.get(country.code.lower())
+            if fallback_code:
+                country = self.env.ref(f'base.{fallback_code}', raise_if_not_found=False) or country
         chart_template_mapping = self._get_chart_template_mapping()
         return [
             (template_code, template['name'])
@@ -191,12 +214,14 @@ class AccountChartTemplate(models.AbstractModel):
             chart template.
         """
         # Ensure that the context is the correct one, even if not called by try_loading
-        if not self.env.is_system():
+        if not (self.env.su or self.env.user._is_system()):
             raise AccessError(_("Only administrators can install chart templates"))
         self = self.sudo()  # noqa: PLW0642
         chart_template_mapping = self._get_chart_template_mapping()[template_code]
         if not company.country_id:
             company.country_id = chart_template_mapping.get('country_id')
+            # Writing the country calls `install_l10n_modules`, which builds a new registry when it installs modules
+            self = self.env()['account.chart.template']  # noqa: PLW0642
 
         module_name = chart_template_mapping.get('module')
         module = self.env['ir.module.module'].search([('name', '=', module_name), ('state', '=', 'uninstalled')])
@@ -246,6 +271,7 @@ class AccountChartTemplate(models.AbstractModel):
         self._load_data(data)
         self._post_load_data(template_code, company, template_data)
         self._load_translations(companies=company)
+        self.env.cr.cache.pop('account_product_accounts', None)
 
         # Install the demo data when the first localization is instanciated on the company
         if install_demo and not reload_template:
@@ -373,10 +399,6 @@ class AccountChartTemplate(models.AbstractModel):
                     if xmlid not in xmlid2tax_group and not force_create:
                         skip_update.add((model_name, xmlid))
                         continue
-                    if xmlid in xmlid2tax_group:
-                        for field_name in ["tax_payable_account_id", "tax_receivable_account_id"]:
-                            if field_name in values and self.ref(values[field_name], raise_if_not_found=False):
-                                values.pop(field_name, None)
 
                 elif model_name == 'account.tax':
                     if xmlid not in xmlid2tax and 'name' not in values:
@@ -474,6 +496,24 @@ class AccountChartTemplate(models.AbstractModel):
                 ('module', '=', 'account'),
             ]).unlink()
 
+        if not force_update:
+            # Keep the en_US value of translatable fields of existing records,
+            # so that user changes survive a reload of the chart.
+            translatable_model_fields_map = self._get_translatable_template_model_fields()
+            for model_name, records in data.items():
+                translatable_model_fields = set(translatable_model_fields_map.get(model_name, []))
+                for xmlid, values in records.items():
+                    translatable_fields = translatable_model_fields & set(values)
+                    if translatable_fields:
+                        if isinstance(xmlid, int):
+                            rec = self.env[model_name].browse(xmlid).exists()
+                        else:
+                            rec = self.ref(xmlid, raise_if_not_found=False)
+                        if rec:
+                            for fname in translatable_fields:
+                                if rec[fname]:
+                                    values.pop(fname)
+
         for model_name, records in data.items():
             _fields = self.env[model_name]._fields
             for xmlid, values in records.items():
@@ -502,6 +542,9 @@ class AccountChartTemplate(models.AbstractModel):
         e.g. the account codes' width must be standardized to the code_digits applied.
         The fiscal country code must be put in place before taxes are generated.
         """
+        if company.parent_id:
+            # Branches follow the fiscal country of their parent, not the one of the template
+            data.get('res.company', {}).get(company.id, {}).pop('account_fiscal_country_id', None)
         if 'account_fiscal_country_id' in data.get('res.company', {}).get(company.id, {}):
             fiscal_country = self.ref(data['res.company'][company.id]['account_fiscal_country_id'])
         else:
@@ -716,8 +759,10 @@ class AccountChartTemplate(models.AbstractModel):
                     if '@' in key or key == '__translation_module__':
                         del record_vals[key]
 
-                # Manage ids given as database id or xml_id
-                if isinstance(xml_id, str) and (record := self.ref(xml_id, raise_if_not_found=False)):
+                # _load_records matches own xml_ids, only a branch can fall back to its root's
+                if isinstance(xml_id, str) and self.env.company.parent_id and (
+                    record := self.ref(xml_id, raise_if_not_found=False)
+                ):
                     xml_id = record.id
 
                 if isinstance(xml_id, int):
@@ -767,11 +812,11 @@ class AccountChartTemplate(models.AbstractModel):
         if not company.account_sale_tax_id:
             company.account_sale_tax_id = self.env['account.tax'].search([
                 *self.env['account.tax']._check_company_domain(company),
-                ('type_tax_use', 'in', ('sale', 'all'))], limit=1).id
+                ('type_tax_use', '=', 'sale')], limit=1).id
         if not company.account_purchase_tax_id:
             company.account_purchase_tax_id = self.env['account.tax'].search([
                 *self.env['account.tax']._check_company_domain(company),
-                ('type_tax_use', 'in', ('purchase', 'all'))], limit=1).id
+                ('type_tax_use', '=', 'purchase')], limit=1).id
         # Set default taxes on products (only on products having already a tax set in another company, as some flows require no tax at all (e.g TIPS in PoS))
         # We need to browse the product in sudo to check for the taxes_id and supplier_taxes_id fields regardless of the companies record rules
         # that would, otherwise, just look empty all the time for the current user/company
@@ -795,8 +840,12 @@ class AccountChartTemplate(models.AbstractModel):
             )
             sudoed_products_purchase._force_default_purchase_tax(company)
 
-        # Display caba fields if there are caba taxes
-        if not company.parent_id and self.env['account.tax'].search_count([('tax_exigibility', '=', 'on_payment')], limit=1):
+        # Enable cash basis if the company has cash basis taxes
+        # The chart is loaded in sudo, so the search must be restricted to the company
+        if not company.parent_id and self.env['account.tax'].search_count([
+            *self.env['account.tax']._check_company_domain(company),
+            ('tax_exigibility', '=', 'on_payment'),
+        ], limit=1):
             company.tax_exigibility = True
 
         # Set default transfer account on the internal transfer reconciliation model
@@ -981,6 +1030,16 @@ class AccountChartTemplate(models.AbstractModel):
         ])
 
     @api.model
+    def _create_foreign_account(self, company, existing_account, additional_label, reconcilable=False):
+        return self.env['account.account'].create({
+            'name': f"{existing_account.name} - {additional_label}",
+            'code': self.env['account.account'].with_company(company)._search_new_account_code(existing_account.code),
+            'account_type': existing_account.account_type,
+            'reconcile': reconcilable or existing_account.reconcile,
+            'non_trade': existing_account.non_trade,
+            'company_ids': [Command.link(company.id)],
+        })
+
     def _instantiate_foreign_taxes(self, country, company):
         """Create and configure foreign taxes from the provided country.
 
@@ -1003,42 +1062,11 @@ class AccountChartTemplate(models.AbstractModel):
         if taxes_in_country:
             return
 
-        def create_foreign_tax_account(existing_account, additional_label, reconcilable=False):
-            new_code = self.env['account.account'].with_company(company)._search_new_account_code(existing_account.code)
-            return self.env['account.account'].create({
-                'name': f"{existing_account.name} - {additional_label}",
-                'code': new_code,
-                'account_type': existing_account.account_type,
-                'reconcile': reconcilable or existing_account.reconcile,
-                'non_trade': existing_account.non_trade,
-                'company_ids': [Command.link(company.id)],
-            })
-
         existing_accounts = {'': None, None: None}  # keeps tracks of the created account by foreign xml_id
         default_company_taxes = company.account_sale_tax_id + company.account_purchase_tax_id
         chart_template_code = self._guess_chart_template(country=country)
         tax_group_data = self._get_chart_template_data(chart_template_code)['account.tax.group']
         tax_data = self._get_chart_template_data(chart_template_code)['account.tax']
-
-        # Populate foreign accounts mapping
-        # Try to create tax group accounts if not mapped
-        field_and_names = (
-            ('tax_payable_account_id', _("Foreign tax account payable (%s)", country.code)),
-            ('tax_receivable_account_id', _("Foreign tax account receivable (%s)", country.code)),
-            ('advance_tax_payment_account_id', _("Foreign tax account advance payment (%s)", country.code)),
-        )
-        for field, account_name in field_and_names:
-            for tax_group in tax_group_data.values():
-                account_template_xml_id = tax_group.get(field)
-                if account_template_xml_id in existing_accounts:
-                    continue
-                local_tax_group = self.env["account.tax.group"].search([
-                    *self.env['account.tax.group']._check_company_domain(company),
-                    ('country_id', '=', company.account_fiscal_country_id.id),
-                    (field, '!=', False),
-                ], limit=1)
-                if local_tax_group:
-                    existing_accounts[account_template_xml_id] = create_foreign_tax_account(local_tax_group[field], account_name).id
 
         # Try to create repartition lines account if not mapped
         for tax_template in tax_data.values():
@@ -1071,7 +1099,7 @@ class AccountChartTemplate(models.AbstractModel):
 
                     if similar_repartition_line:
                         local_tax_account = similar_repartition_line.account_id
-                        similar_account_id = create_foreign_tax_account(local_tax_account, _("Foreign tax account (%s)", country.code))
+                        similar_account_id = self._create_foreign_account(company, local_tax_account, _("Foreign tax account (%s)", country.code))
                         existing_accounts[account_template_xml_id] = similar_account_id.id
 
         # Try to create cash basis account if not mapped
@@ -1089,26 +1117,22 @@ class AccountChartTemplate(models.AbstractModel):
                 account_xml_id = tax_template.get('cash_basis_transition_account_id')
                 if account_xml_id not in existing_accounts:
                     if local_cash_basis_tax:
-                        existing_accounts[account_xml_id] = create_foreign_tax_account(
+                        existing_accounts[account_xml_id] = self._create_foreign_account(
+                            company,
                             local_cash_basis_tax.cash_basis_transition_account_id,
                             _("Cash basis transition account"),
                             reconcilable=True,
                         ).id
 
-                    elif account_ids := [rep_line['account_id'] for _command, _id, rep_line in tax_template.get('repartition_line_ids', []) if rep_line.get('account_id')]:
+                    elif (account_ids := [rep_line['account_id'] for _command, _id, rep_line in tax_template.get('repartition_line_ids', []) if rep_line.get('account_id')]) and existing_accounts.get(account_ids[0]):
                         local_account = self.env['account.account'].browse(existing_accounts[account_ids[0]])
-                        existing_accounts[account_xml_id] = create_foreign_tax_account(local_account, _("Cash basis transition account"), reconcilable=True).id
+                        existing_accounts[account_xml_id] = self._create_foreign_account(company, local_account, _("Cash basis transition account"), reconcilable=True).id
 
                     else:
                         existing_accounts[account_xml_id] = None
 
         if has_cash_basis:
             company.tax_exigibility = True
-
-        # Assign the account based on the map
-        for field, _account_name in field_and_names:
-            for tax_group in tax_group_data.values():
-                tax_group[field] = existing_accounts.get(tax_group.get(field))
 
         for tax_template in tax_data.values():
             # This is required because the country isn't provided directly by the template
@@ -1126,7 +1150,7 @@ class AccountChartTemplate(models.AbstractModel):
 
             account_xml_id = tax_template.get('cash_basis_transition_account_id')
             if account_xml_id:
-                tax_template['cash_basis_transition_account_id'] = existing_accounts[account_xml_id]
+                tax_template['cash_basis_transition_account_id'] = existing_accounts.get(account_xml_id)
 
         data = {
             'account.tax.group': tax_group_data,
@@ -1148,7 +1172,7 @@ class AccountChartTemplate(models.AbstractModel):
                 for idx, child_tax in enumerate(children_taxes):
                     children_taxes[idx] = f"{chart_template_code}_{child_tax}"
                 tax_data['children_tax_ids'] = ','.join(children_taxes)
-        return self._load_data(data)
+        return self.with_context(chart_template_load=True)._load_data(data)
 
     # --------------------------------------------------------------------------------
     # Root template functions
@@ -1195,7 +1219,7 @@ class AccountChartTemplate(models.AbstractModel):
                 'name': _('Miscellaneous Operations'),
                 'type': 'general',
                 'code': _('MISC'),
-                'show_on_dashboard': False,
+                'show_on_dashboard': True,
                 'sequence': 9,
             },
             "exch": {
@@ -1209,12 +1233,22 @@ class AccountChartTemplate(models.AbstractModel):
                 'type': 'general',
                 'code': _('CABA'),
                 'show_on_dashboard': False,
+                # Unarchived when cash basis is enabled
+                'active': False,
             },
             "bank": {
                 'name': _('Bank'),
                 'type': 'bank',
                 'show_on_dashboard': True,
                 'sequence': 7,
+            },
+        }
+
+    @template(model='res.company')
+    def _get_account_res_company(self, template_code):
+        return {
+            self.env.company.id: {
+                'account_stock_journal_id': 'general',
             },
         }
 
@@ -1258,7 +1292,7 @@ class AccountChartTemplate(models.AbstractModel):
     def ref(self, xmlid, raise_if_not_found=True):
         return (
             self.env.ref(self.company_xmlid(xmlid), raise_if_not_found=False)
-            or self.env.ref(self.company_xmlid(xmlid, self.env.company.parent_ids[0]), raise_if_not_found)
+            or self.env.ref(self.company_xmlid(xmlid, self.env.company.root_id), raise_if_not_found)
         )
 
     def _get_parent_template(self, code):
@@ -1383,7 +1417,12 @@ class AccountChartTemplate(models.AbstractModel):
         return res
 
     def _load_pre_defined_data(self, spec):
-        for company in self.env['res.company'].search([('chart_template', '!=', False)], order="parent_path"):
+        available_template_codes = list(self._get_chart_template_mapping())
+        companies = self.env['res.company'].search(
+            [('chart_template', 'in', available_template_codes)],
+            order="parent_path",
+        )
+        for company in companies:
             ChartTemplate = self.with_company(company)
             pre_defined_data = {
                 model: {

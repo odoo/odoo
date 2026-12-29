@@ -24,7 +24,6 @@ const messagingMenuPatch = {
             },
             { newWindow: options?.isMiddleClick }
         );
-        this.close?.();
     },
     getFailureNotificationName(failure) {
         if (failure.type === "snail") {

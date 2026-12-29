@@ -1,5 +1,5 @@
 import { OdooViewsDataSource } from "@spreadsheet/data_sources/odoo_views_data_source";
-import { EvaluationError } from "@odoo/o-spreadsheet";
+
 import { _t } from "@web/core/l10n/translation";
 import {
     formatDateTime,
@@ -9,12 +9,12 @@ import {
 } from "@web/core/l10n/dates";
 import { orderByToString } from "@web/search/utils/order_by";
 
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { EvaluationError, constants, helpers } from "@odoo/o-spreadsheet";
 import { LOADING_ERROR } from "@spreadsheet/data_sources/data_source";
 import { getFullFieldStringFromPath } from "../data_sources/data_source";
 
-const { toNumber, deepEquals } = spreadsheet.helpers;
-const { DEFAULT_LOCALE } = spreadsheet.constants;
+const { toNumber, deepEquals } = helpers;
+const { DEFAULT_LOCALE } = constants;
 
 /**
  * @typedef {import("@spreadsheet").OdooFields} OdooFields
@@ -176,6 +176,7 @@ export class ListDataSource extends OdooViewsDataSource {
             case "many2one":
             case "many2many":
             case "one2many":
+            case "reference":
                 spec[field.name] = {
                     fields: {
                         display_name: {},
@@ -350,8 +351,13 @@ export class ListDataSource extends OdooViewsDataSource {
         }
         const lastField = fieldPath.split(".").at(-1);
         if (Array.isArray(record)) {
+            if (record.length === 1) {
+                // avoid stringifying the value if there is only one record
+                return this._parseServerValue(field, record[0][lastField]);
+            }
+            // stringify to csv
+            // known limitation: the values are not localized.
             // remove duplicates?
-            // needs to be formatted...
             return record.map((r) => this._parseServerValue(field, r[lastField])).join(", ");
         }
         return this._parseServerValue(field, record[lastField]);
@@ -360,6 +366,7 @@ export class ListDataSource extends OdooViewsDataSource {
     _parseServerValue(field, value) {
         switch (field.type) {
             case "many2one":
+            case "reference":
                 return value.display_name ?? "";
             case "one2many":
             case "many2many": {
@@ -432,9 +439,7 @@ export class ListDataSource extends OdooViewsDataSource {
      */
     getListCurrency(position, fieldPath, currencyFieldName) {
         this.assertIsValid();
-        const currency = this._getRecordFromRelation(this.data[position], fieldPath)?.[
-            currencyFieldName
-        ];
+        const currency = this._getCurrency(position, fieldPath, currencyFieldName);
         if (!currency) {
             return undefined;
         }
@@ -453,6 +458,27 @@ export class ListDataSource extends OdooViewsDataSource {
     //--------------------------------------------------------------------------
     // Private
     //--------------------------------------------------------------------------
+
+    /**
+     * @param {object | object[]} recordOrRecords
+     * @param {string} currencyFieldName
+     * @returns {import("@spreadsheet/currency/currency_data_source").Currency | undefined}
+     */
+    _getCurrency(position, fieldPath, currencyFieldName) {
+        const recordOrRecords = this._getRecordFromRelation(this.data[position], fieldPath);
+        if (Array.isArray(recordOrRecords)) {
+            const currencyIds = new Set(
+                recordOrRecords.map((r) => r[currencyFieldName] && r[currencyFieldName].id)
+            );
+            if (currencyIds.size > 1) {
+                // if there are multiple currencies,
+                // we cannot know which one to use, so we return undefined
+                return undefined;
+            }
+            return recordOrRecords[0]?.[currencyFieldName];
+        }
+        return recordOrRecords?.[currencyFieldName];
+    }
 
     _formatDateTime(dateValue) {
         const date = deserializeDateTime(dateValue);
@@ -493,7 +519,7 @@ export class ListDataSource extends OdooViewsDataSource {
         return {
             resModel: data.resModel,
             type: "list",
-            fields: data.columns,
+            fields: [...this.fieldPathsToFetch],
             groupby: undefined,
             domain: this._searchParams.domain,
         };

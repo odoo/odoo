@@ -1,8 +1,10 @@
 from unittest.mock import patch
+from odoo import fields
 
 from freezegun import freeze_time
+from lxml import etree
 
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 from odoo.tools.misc import file_open
 
 from odoo.addons.account_edi_ubl_cii.tests.common import TestUblBis3Common, TestUblCiiBECommon
@@ -32,13 +34,13 @@ class TestUblImportBis3InvoiceBE(TestUblBis3Common, TestUblCiiBECommon):
                 {
                     'quantity': 150.0,
                     'price_unit': 0.53073,
-                    'discount': 11.996055747115614,
+                    'discount': 11.996055747115609,
                     'tax_ids': tax_21.ids,
                 },
                 {
                     'quantity': 200.0,
                     'price_unit': 0.6369,
-                    'discount': 12.00345423143351,
+                    'discount': 12.003454231433505,
                     'tax_ids': tax_21.ids,
                 },
             ],
@@ -53,6 +55,26 @@ class TestUblImportBis3InvoiceBE(TestUblBis3Common, TestUblCiiBECommon):
                 },
             ],
         )
+
+    @freeze_time('2020-01-01')
+    def test_import_unrounded_discount_then_edit(self):
+        """ Test that editing a bill imported with a discount more precise than the
+            decimal accuracy doesn't change its amounts
+        """
+        self.env.user.group_ids += self.env.ref('analytic.group_analytic_accounting')
+        self.percent_tax(6.0, type_tax_use='purchase')
+        analytic_plan = self.env['account.analytic.plan'].create({'name': 'Plan'})
+        analytic_account = self.env['account.analytic.account'].create({'name': 'Account', 'plan_id': analytic_plan.id})
+
+        invoice = self._import_invoice_as_attachment_on(test_name='test_import_unrounded_discount_edit')
+        expected_amounts = [{'amount_untaxed': 2000.01, 'amount_tax': 120.0, 'amount_total': 2120.01}]
+        self.assertRecordValues(invoice, expected_amounts)
+
+        self.env.invalidate_all()
+        with Form(invoice) as invoice_form:
+            with invoice_form.invoice_line_ids.edit(0) as line_form:
+                line_form.analytic_distribution = {str(analytic_account.id): 100}
+        self.assertRecordValues(invoice, expected_amounts)
 
     @freeze_time('2020-01-01')
     def test_import_lot_of_decimals_in_quantities(self):
@@ -122,7 +144,7 @@ class TestUblImportBis3InvoiceBE(TestUblBis3Common, TestUblCiiBECommon):
         self.assertTrue(bill)
 
         # Ensure the created move has 2 attachments: the original XML and a generated PDF
-        self.assertTrue(bill.ubl_cii_xml_id)  # Original XML
+        self.assertTrue(bill.ubl_cii_xml_file)  # Original XML
         self.assertEqual(len(bill.attachment_ids), 1)  # Generated PDF
         self.assertTrue(any('pdf' in attachment.mimetype for attachment in bill.attachment_ids))
 
@@ -196,3 +218,100 @@ class TestUblImportBis3InvoiceBE(TestUblBis3Common, TestUblCiiBECommon):
         self.assertEqual(bill.message_main_attachment_id.mimetype, "application/pdf", "The main attachment should be a pdf")
         self.assertEqual(bill.message_main_attachment_id.res_id, bill.id, "The main attachment res_id should be the invoice id")
         self.assertEqual(len(bill.message_ids.mapped('attachment_ids')), 4, "All nested attachments should be attached to a chatter message")
+
+    def test_import_empty_embedded_document(self):
+        """
+        Importing an xml with an empty embedded document (self-closing EmbeddedDocumentBinaryObject) should skip it instead of failing the import
+        """
+        _filename, file_content = self._import_file_content('test_import_embedded_pdf', 'xml')
+        xml_tree = etree.fromstring(file_content)
+
+        # Keep a single additional document, without any content
+        additional_doc, *other_docs = xml_tree.findall('./{*}AdditionalDocumentReference')
+        for doc in other_docs:
+            xml_tree.remove(doc)
+        additional_doc.find('./{*}Attachment/{*}EmbeddedDocumentBinaryObject').text = None
+        xml_attachment = self.env['ir.attachment'].create({
+            'mimetype': 'application/xml',
+            'name': 'test_invoice.xml',
+            'raw': etree.tostring(xml_tree),
+        })
+
+        bill = self._import_invoice_as_attachment_on(attachment=xml_attachment)
+        self.assertRecordValues(bill.invoice_line_ids, [{'quantity': 1.0, 'price_unit': 657.0}])
+        self.assertFalse(bill.attachment_ids.filtered(lambda att: att.mimetype == 'application/pdf'))
+
+    def test_import_credit_note_payment_due_date(self):
+        """ Test that the due date are imported correctly from the credit note """
+        credit_note = self._import_invoice_as_attachment_on(
+            test_name='test_partial_import_credit_note_payment_due_date',
+            journal=self.company_data['default_journal_purchase'],
+        )
+        self.assertRecordValues(credit_note, [{
+            'move_type': 'in_refund',
+            'partner_id': self.partner_be.id,
+            'invoice_date': fields.Date.from_string('2027-01-01'),
+            'invoice_date_due': fields.Date.from_string('2027-01-31'),
+        }])
+
+    def test_import_document_charge_without_reason(self):
+        """Document-level charge without a reason should get a default name."""
+        _filename, file_content = self._import_file_content(
+            'test_import_document_charge_tax_alignment',
+            'xml',
+        )
+        xml_tree = self.with_applied_xpath(
+            self.get_xml_tree_from_string(file_content),
+            """
+            <xpath expr="//*[local-name()='AllowanceChargeReason']" position="replace"/>
+            """,
+        )
+        attachment = self.env['ir.attachment'].create({
+            'name': 'test_import_document_charge_without_reason.xml',
+            'raw': etree.tostring(xml_tree),
+            'mimetype': 'application/xml',
+        })
+        bill = self._import_invoice_as_attachment_on(
+            attachment=attachment,
+        )
+        self.assertIn('Charge', bill.invoice_line_ids.mapped('name'))
+        self.assertTrue(
+            all(bill.invoice_line_ids.mapped('name')),
+            "All invoice lines should have a name",
+        )
+
+    def test_import_tax_split_allowance(self):
+        """Ensure a net-zero charge and allowance do not reduce imported VAT when goods use a separate tax at the same rate."""
+        service_tax = self.percent_tax(20, type_tax_use='purchase', sequence=1)
+        goods_tax = service_tax.copy({'name': 'Goods 20%', 'sequence': 2})
+
+        def predict_goods_tax(_self, collected_values):
+            for line_values in collected_values['lines_collected_values']:
+                line_values['predicted_vals'] = {'tax_ids': goods_tax}
+
+        self.patch(
+            self.env.registry['account.edi.xml.ubl_bis3'],
+            '_import_invoice_predict_values',
+            predict_goods_tax,
+        )
+
+        def retrieve_tax(_self, search_plan, company, tax_values_list):
+            for tax_values in tax_values_list:
+                tax_values['tax'] = tax_values.get('predicted_tax_ids') or service_tax
+
+        self.patch(self.env.registry['account.tax'], '_import_retrieve_tax', retrieve_tax)
+        invoice = self._import_invoice_as_attachment_on(
+            test_name='test_import_tax_split_allowance',
+        )
+        goods_line = invoice.invoice_line_ids.filtered(lambda line: 'Tax split goods' in line.name)
+        self.assertEqual(goods_line.tax_ids, goods_tax)
+        self.assertEqual((invoice.invoice_line_ids - goods_line).tax_ids, service_tax)
+        self.assertRecordValues(invoice.line_ids.filtered('tax_line_id'), [{
+            'tax_line_id': goods_tax.id,
+            'amount_currency': 7.16,
+        }])
+        self.assertRecordValues(invoice, [{
+            'amount_untaxed': 35.79,
+            'amount_tax': 7.16,
+            'amount_total': 42.95,
+        }])

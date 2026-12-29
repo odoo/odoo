@@ -16,11 +16,15 @@ from . import test_fonts
 from . import test_fuzzy
 from . import test_get_current_website
 from . import test_grid_layout
+from . import test_header_layouts
+from . import test_header_search
 from . import test_http_endpoint
 from . import test_iap
+from . import test_import
 from . import test_import_files
 from . import test_ir_asset
 from . import test_lang_url
+from . import test_lcp_eager_loading
 from . import test_menu
 from . import test_multi_website
 from . import test_page
@@ -34,6 +38,7 @@ from . import test_sitemap
 from . import test_skip_website_configurator
 from . import test_snippets
 from . import test_theme
+from . import test_tools
 from . import test_ui
 from . import test_unsplash_beacon
 from . import test_views

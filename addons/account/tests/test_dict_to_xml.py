@@ -17,6 +17,14 @@ class TestDictToXml(TransactionCase):
         element = dict_to_xml(node={}, tag='Node', render_empty_nodes=True)
         self.assertXmlEqual(element, etree.fromstring('<Node/>'))
 
+    def test_12_render_single_empty_node(self):
+        element = dict_to_xml(node={'_empty': True}, tag='Node')
+        self.assertXmlEqual(element, etree.fromstring('<Node/>'))
+
+    def test_13_force_not_render_empty_node(self):
+        element = dict_to_xml(node={'_empty': False}, tag='Node', render_empty_nodes=True)
+        self.assertIsNone(element)
+
     def test_21_simple_node(self):
         node = {
             '_tag': 'Node',
@@ -47,6 +55,22 @@ class TestDictToXml(TransactionCase):
             '<ns1:Node xmlns="urn:ns0" xmlns:ns1="urn:ns1" xmlns:ns2="urn:ns2" attribute1="value1" ns2:attribute2="value2">'
             'content</ns1:Node>'
         ))
+
+    def test_23_default_namespace(self):
+        namespace = 'urn:example'
+        element = dict_to_xml({
+            '_tag': 'Root',
+            'id': 'root',
+            'Child': {
+                '_text': 'content',
+                'id': 'child',
+            },
+        }, nsmap={None: namespace})
+
+        self.assertEqual(etree.QName(element).namespace, namespace)
+        self.assertEqual(etree.QName(element[0]).namespace, namespace)
+        self.assertEqual(element.attrib, {'id': 'root'})
+        self.assertEqual(element[0].attrib, {'id': 'child'})
 
     def test_31_compound_node(self):
         node = {

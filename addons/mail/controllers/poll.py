@@ -1,7 +1,9 @@
 from datetime import timedelta
 
 from odoo import fields
+from odoo.exceptions import UserError
 from odoo.addons.mail.controllers.thread import ThreadController
+from odoo.addons.mail.models.mail_poll import PollValues
 from odoo.addons.mail.tools.discuss import mail_route, Store
 from odoo.fields import Command, Domain
 
@@ -10,23 +12,29 @@ class PollController(ThreadController):
     @mail_route("/mail/poll/create", type="jsonrpc", auth="user", methods=["POST"])
     def poll_create(
         self,
-        duration,
         options,
         question,
         thread_id,
         thread_model,
         allow_multiple_options=False,
+        duration=None,
+        end_dt=None,
     ):
+        """Create a poll ending either after ``duration`` minutes, or at the exact
+        ``end_dt`` (UTC datetime string) when given."""
         if not self.env.user._is_internal():
             return
         thread = self._get_thread_with_access_for_post(thread_model, thread_id)
         if not thread:
             return
-        message = thread.message_post(
-            body="", message_type="comment", subtype_xmlid="mail.mt_comment",
-        )
-        end_dt = fields.Datetime.now() + timedelta(minutes=duration)
-        poll_values = {
+        now = fields.Datetime.now()
+        if end_dt:
+            end_dt = fields.Datetime.to_datetime(end_dt)
+            if end_dt <= now:
+                raise UserError(self.env._("The end time must be in the future."))
+        else:
+            end_dt = now + timedelta(minutes=duration)
+        poll_values = PollValues({
             "allow_multiple_options": allow_multiple_options,
             "option_ids": [
                 Command.create({"option_emoji": option.get("emoji"), "option_label": option["label"]})
@@ -34,10 +42,12 @@ class PollController(ThreadController):
             ],
             "poll_end_dt": end_dt,
             "poll_question": question,
-            "start_message_id": message.id,
-        }
-        # sudo - mail.poll: internal user can create poll on an accessible thread.
-        poll = self.env["mail.poll"].sudo().create(poll_values)
+        })
+        message = thread.with_context(mail_create_poll_values=poll_values).message_post(
+            body="", message_type="comment", subtype_xmlid="mail.mt_comment",
+        )
+        # sudo - mail.poll: can access the poll we just created.
+        poll = message.sudo().started_poll_ids
         self.env.ref("mail.ir_cron_mail_end_polls")._trigger(end_dt)
         Store(*thread._store_target()).add(poll, "_store_poll_fields")
         return poll.id
@@ -81,9 +91,18 @@ class PollController(ThreadController):
             ]
         )
         self_bus_channel = guest if self.env.user._is_public() else self.env.user
-        Store(bus_channel=self_bus_channel).add(options_sudo, ["selected_by_self"])
+        Store(bus_channel=self_bus_channel).add(
+            options_sudo,
+            lambda res: res.attr("selected_by_self", version=False),
+        )
         store = Store(*thread._store_target())
-        store.add(options_sudo.poll_id.option_ids, ["number_of_votes", "vote_percentage"])
+        store.add(
+            options_sudo.poll_id.option_ids,
+            lambda res: (
+                res.attr("number_of_votes", version=False),
+                res.attr("vote_percentage", version=False),
+            ),
+        )
         store.add(vote, "_store_vote_fields")
 
     @mail_route("/mail/poll/remove_vote", type="jsonrpc", auth="public", methods=["POST"])
@@ -97,17 +116,29 @@ class PollController(ThreadController):
             # user is allowed.
             poll_sudo = self.env["mail.poll"].sudo().search_fetch([("id", "=", poll_id)])
             store = Store(bus_channel=user or guest)
-            store.add(poll_sudo.option_ids, ["selected_by_self"])
+            store.add(
+                poll_sudo.option_ids,
+                lambda res: res.attr("selected_by_self", version=False),
+            )
             return
         options_sudo = votes_sudo.option_id
         poll_sudo = votes_sudo.option_id.poll_id
         votes_sudo.unlink()
-        Store(bus_channel=user or guest).add(options_sudo, ["selected_by_self"])
+        Store(bus_channel=user or guest).add(
+            options_sudo,
+            lambda res: res.attr("selected_by_self", version=False),
+        )
         thread = self.env[options_sudo.poll_id.start_message_id.model].browse(
             options_sudo.poll_id.start_message_id.res_id
         )
         store = Store(*thread._store_target())
-        store.add(poll_sudo.option_ids, ["number_of_votes", "vote_percentage"])
+        store.add(
+            poll_sudo.option_ids,
+            lambda res: (
+                res.attr("number_of_votes", version=False),
+                res.attr("vote_percentage", version=False),
+            ),
+        )
         store.add(
             options_sudo,
             lambda res: res.many("vote_ids", [], mode="DELETE", value=votes_sudo),

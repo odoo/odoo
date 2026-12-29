@@ -11,7 +11,9 @@
     'depends': [
         'account_qr_code_emv',
         'l10n_account_withholding_tax',
+        'account',
     ],
+    'auto_install': ['account'],
     'data': [
         'data/form_t7001.xml',
         'data/form_wt003.xml',

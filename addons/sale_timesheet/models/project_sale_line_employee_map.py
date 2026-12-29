@@ -22,12 +22,12 @@ class ProjectSaleLineEmployeeMap(models.Model):
         return domain
 
     project_id = fields.Many2one('project.project', "Project", domain=[('is_template', '=', False)], required=True, index=True)
-    employee_id = fields.Many2one('hr.employee', "Employee", required=True, index=True, domain="[('id', 'not in', existing_employee_ids)]")
+    employee_id = fields.Many2one('hr.employee', "Employee", required=True, index=True, ui_domain="[('id', 'not in', existing_employee_ids)]")
     existing_employee_ids = fields.Many2many('hr.employee', compute="_compute_existing_employee_ids", export_string_translation=False, compute_sudo=True)
     sale_line_id = fields.Many2one(
         'sale.order.line', "Sales Order Item",
         compute="_compute_sale_line_id", store=True, index='btree_not_null', readonly=False,
-        domain=lambda self: str(self._domain_sale_line_id())
+        ui_domain=lambda self: str(self._domain_sale_line_id())
     )
     sale_order_id = fields.Many2one(related="project_id.sale_order_id", export_string_translation=False)
     company_id = fields.Many2one('res.company', string='Company', related='project_id.company_id', export_string_translation=False)
@@ -130,6 +130,9 @@ class ProjectSaleLineEmployeeMap(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         maps = super().create(vals_list)
+        for project, employee_maps in maps.grouped('project_id').items():
+            if not project.sale_line_id and not project.partner_id and (partner := employee_maps[:1].sale_line_id.order_partner_id):
+                project.partner_id = partner
         maps._update_project_timesheet()
         return maps
 
@@ -139,4 +142,4 @@ class ProjectSaleLineEmployeeMap(models.Model):
         return res
 
     def _update_project_timesheet(self):
-        self.filtered(lambda l: l.sale_line_id).project_id._update_timesheets_sale_line_id()
+        self.project_id._update_timesheets_sale_line_id()

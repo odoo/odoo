@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import json
 from unittest.mock import patch
 
 from odoo.tests import tagged
@@ -57,6 +58,25 @@ class TestInStoreDeliveryController(PaymentHttpCommon, ClickAndCollectCommon):
                 product_id=self.storable_product.id
             )
         self.assertEqual(self.cart.carrier_id, self.in_store_dm)
+
+    def test_selecting_store_converts_delivery_price_to_order_currency(self):
+        self.dm_product.list_price = 5.0
+        currency = self.setup_other_currency("GBP", rates=[("2000-01-01", 2.0)])
+        order = self._create_in_store_delivery_order(
+            pricelist_id=self._create_pricelist(currency_id=currency.id).id, carrier_id=False
+        )
+        wh_partner = self.warehouse.partner_id
+        with self.mock_request(sale_order_id=order.id):
+            self.InStoreController.shop_set_click_and_collect_location(
+                json.dumps({
+                    "id": self.warehouse.id,
+                    "street": wh_partner.street,
+                    "city": wh_partner.city,
+                    "zip_code": wh_partner.zip,
+                    "country_code": wh_partner.country_code,
+                })
+            )
+        self.assertEqual(order.order_line.filtered("is_delivery").price_unit, 10.0)
 
     def test_no_need_to_edit_the_pickup_location_address(self):
         """Ensure checkout proceeds when the shipping address is a pickup location

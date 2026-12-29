@@ -6,7 +6,6 @@ import markupsafe
 from lxml import etree
 from unittest.mock import patch
 
-from odoo.tests import tagged
 from odoo.tests.common import BaseCase, TransactionCase
 from odoo.addons.base.tests.common import TransactionCaseWithUserDemo
 from odoo.addons.base.models.ir_qweb import QWebError, render as mock_render
@@ -17,16 +16,16 @@ from odoo.exceptions import UserError, MissingError
 unsafe_eval = eval
 
 
-@tagged('post_install', '-at_install')
 class TestQWebTField(TransactionCase):
-    def setUp(self):
-        super(TestQWebTField, self).setUp()
-        self.env_branding = self.env(context={'inherit_branding': True})
-        self.engine = self.env_branding['ir.qweb']
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env_branding = cls.env(context={'inherit_branding': True})
+        cls.engine = cls.env_branding['ir.qweb']
 
     def test_trivial(self):
         field = etree.Element('span', {'t-field': 'company.name'})
-        company = self.env['res.company'].create({'name': "My Test Company"})
+        company = self.add_company('base.test_company', {'name': "My Test Company"})
 
         result = self.engine._render(field, {'company': company})
         self.assertEqual(
@@ -42,7 +41,7 @@ class TestQWebTField(TransactionCase):
     def test_i18n(self):
         field = etree.Element('span', {'t-field': 'company.name'})
         s = "Testing «ταБЬℓσ»: 1<2 & 4+1>3, now 20% off!"
-        company = self.env['res.company'].create({'name': s})
+        company = self.add_company('base.test_company', {'name': s})
 
         result = self.engine._render(field, {'company': company})
         self.assertEqual(
@@ -76,7 +75,7 @@ class TestQWebTField(TransactionCase):
             """
         })
         text = etree.fromstring(self.env['ir.qweb']._render(view1.id)).find('span').text
-        self.assertEqual(text, '5.0000')
+        self.assertEqual(text, '5')
 
     def test_xss_breakout(self):
         view = self.env['ir.ui.view'].create({
@@ -187,7 +186,6 @@ class TestQWebTField(TransactionCase):
         self.assertEqual(str(rendered.strip()), result.strip())
 
 
-@tagged('post_install', '-at_install')
 class TestQWebNS(TransactionCase):
     def test_render_static_xml_with_namespace(self):
         """ Test the rendering on a namespaced view with no static content. The resulting string should be untouched.
@@ -727,7 +725,6 @@ class TestQWebNS(TransactionCase):
         self.assertEqual(etree.fromstring(rendering), etree.fromstring(expected_result))
 
 
-@tagged('post_install', '-at_install')
 class TestQWebBasic(TransactionCase):
     def test_compile_expr(self):
         tests = [
@@ -1036,6 +1033,38 @@ class TestQWebBasic(TransactionCase):
             """
         rendered = self.env['ir.qweb']._render(t.id)
         self.assertEqual(etree.fromstring(rendered), etree.fromstring(result))
+
+    def test_att_direct_output(self):
+        """ The attributes whose post-processing cannot change anything are
+        output without calling `_post_processing_att`, as they would be
+        output after it. """
+        t = self.env['ir.ui.view'].create({
+            'name': 'test',
+            'type': 'qweb',
+            'arch_db': '''<t t-name="bibi">
+                <div class="a" t-att-class="cls" id="x" t-attf-data-x="{{ val }}-{{ 1 }}" t-att-data-x="val"/>
+                <span t-att-empty="''" t-att-none="None" t-att-false="False" t-att-zero="0" t-att-true="True" t-out="val"/>
+                <p t-foreach="[1, 2]" t-as="v" t-att-data-v="v" t-att-data-markup="markup"/>
+                <a t-att-href="url"/>
+                <div t-att="{'data-dict': val}"/>
+            </t>'''
+        })
+        result = """
+                <div class="b" id="x" data-x="&lt;v&gt;"></div>
+                <span empty="" true="True">&lt;v&gt;</span>
+                <p data-v="1" data-markup="&lt;b&gt;"></p><p data-v="2" data-markup="&lt;b&gt;"></p>
+                <a href=""></a>
+                <div data-dict="&lt;v&gt;"></div>
+            """
+        IrQweb = self.registry['ir.qweb']
+        values = {'cls': 'b', 'val': '<v>', 'markup': markupsafe.Markup('<b>'), 'url': 'javascript:alert(1)'}
+        with patch.object(IrQweb, '_post_processing_att', autospec=True, side_effect=IrQweb._post_processing_att) as post_processing:
+            rendered = self.env['ir.qweb']._render(t.id, values)
+        self.assertEqual(rendered.strip(), result.strip())
+        self.assertEqual(
+            [call.args[1] for call in post_processing.call_args_list], ['a', 'div'],
+            "only the href (checked for malicious schemes) and the unknown attributes are post-processed",
+        )
 
     def test_set_1(self):
         t = self.env['ir.ui.view'].create({
@@ -2148,7 +2177,7 @@ class TestQWebBasic(TransactionCase):
         })
 
         rendered = self.env['ir.qweb'].with_context(lang=current_lang)._render(view2.id).strip()
-        self.assertEqual(rendered, '9/000/000*00')
+        self.assertEqual(rendered, '9/000/000')
 
     def test_render_barcode(self):
         partner = self.env['res.partner'].create({
@@ -2476,7 +2505,6 @@ class TestQWebBasic(TransactionCase):
         self.assertEqual(str(rendered), result)
 
 
-@tagged('post_install', '-at_install')
 class TestQwebPerformance(TransactionCaseWithUserDemo):
     @classmethod
     def setUpClass(cls):

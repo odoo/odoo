@@ -25,20 +25,17 @@ from xmlrpc import client as xmlrpclib
 
 from lxml import etree, html
 from markupsafe import Markup, escape
-from requests import Session
 from werkzeug import urls
 
 from odoo import _, api, Command, exceptions, fields, models, modules, tools
+from odoo.addons.mail.models.mail_message import SHARE_DOMAIN
+from odoo.addons.mail.models.mail_poll import PollValues
 from odoo.addons.mail.tools.discuss import Store
-from odoo.addons.mail.tools.web_push import (
-    push_to_end_point, DeviceUnreachableError,
-    ENCRYPTION_BLOCK_OVERHEAD, ENCRYPTION_HEADER_SIZE, MAX_PAYLOAD_SIZE
-)
 from odoo.exceptions import MissingError, AccessError
 from odoo.fields import Domain
 from odoo.tools import (
     BinaryBytes,
-    is_html_empty, html_escape, html2plaintext,
+    is_html_empty, html2plaintext,
     clean_context, split_every, SQL,
     OrderedSet, is_list_of,
 )
@@ -52,12 +49,14 @@ from odoo.tools.mail import (
 )
 
 if typing.TYPE_CHECKING:
+    from odoo.addons.base.models.ir_ui_view import IrUiView
+    from odoo.addons.mail.models.mail_mail import MailMail
+    from odoo.addons.mail.models.mail_message import MailMessage
     from odoo.api import ValuesType
     from odoo.models import BaseModel
 
 
-MAX_DIRECT_PUSH = 5
-BAD_CONTENT_TYPES = ('binary/octet-stream', '*/*', 'bin/plain')  # replaced by application/octet-stream
+BAD_CONTENT_TYPES = ('binary/octet-stream', '*/*', 'bin/plain', 'drawing/x-dwf')  # replaced by application/octet-stream
 
 _logger = logging.getLogger(__name__)
 
@@ -274,11 +273,12 @@ class MailThread(models.AbstractModel):
 
     def _compute_message_needaction(self):
         res = dict.fromkeys(self.ids, 0)
-        if self.ids:
+        # public is never notified (and has no access on messages)
+        if self.ids and not self.env.user._is_public():
             # search for unread messages, directly in SQL to improve performances
             self.env.cr.execute(""" SELECT msg.res_id FROM mail_message msg
                                  RIGHT JOIN mail_notification rel
-                                 ON rel.mail_message_id = msg.id AND rel.res_partner_id = %s AND (rel.is_read = false OR rel.is_read IS NULL)
+                                 ON rel.mail_message_id = msg.id AND rel.res_partner_id = %s AND rel.read_date IS NULL
                                  WHERE msg.model = %s AND msg.res_id in %s AND msg.message_type != 'user_notification'""",
                              (self.env.user.partner_id.id, self._name, tuple(self.ids),))
             for result in self.env.cr.fetchall():
@@ -290,7 +290,12 @@ class MailThread(models.AbstractModel):
 
     @api.model
     def _search_message_needaction(self, operator, operand):
-        return [('message_ids.needaction', operator, operand)]
+        if operator in Domain.NEGATIVE_OPERATORS:
+            return NotImplemented
+        domain = Domain('message_ids.needaction', operator, operand)
+        if operator == 'in' and False in operand:  # relation may be falsy
+            domain |= Domain('message_ids', '=', False)
+        return domain
 
     def _compute_message_has_error(self):
         res = {}
@@ -372,18 +377,19 @@ class MailThread(models.AbstractModel):
 
         # automatic logging unless asked not to (mainly for various testing purpose)
         if not self.env.context.get('mail_create_nolog'):
-            threads_no_subtype = self.env[self._name]
+            threads_no_subtype_ids = []
             for thread in threads:
                 subtype = thread._creation_subtype()
                 if not subtype:
-                    threads_no_subtype += thread
+                    threads_no_subtype_ids.append(thread.id)
                     continue
                 # if we have a subtype, post message to notify users from _message_auto_subscribe
                 thread.sudo().message_post(
                     subtype_id=subtype.id, author_id=self.env.user.partner_id.id,
                     body=Markup('<div><p>%s</p></div>') % thread._creation_message()
                 )
-            if threads_no_subtype:
+            if threads_no_subtype_ids:
+                threads_no_subtype = threads.browse(threads_no_subtype_ids).with_prefetch(threads._prefetch_ids)
                 bodies = dict(
                     (thread.id, thread._creation_message())
                     for thread in threads_no_subtype)
@@ -412,73 +418,11 @@ class MailThread(models.AbstractModel):
 
         return result
 
-    def unlink(self):
-        """ Override unlink to delete (scheduled) messages and followers. This cannot be
-        cascaded, because link is done through (res_model, res_id). """
-        if not self:
-            return True
+    @api.ondelete(at_uninstall=False)
+    def _delete_track_discard(self):
         # discard pending tracking
         # TDE to check: fire tracking depending on those records (e.g. _track_record) ?
         self._track_discard()
-        self.env['mail.message'].sudo().search([('model', '=', self._name), ('res_id', 'in', self.ids)]).unlink()
-        res = super(MailThread, self).unlink()
-        self.env['mail.followers'].sudo().search(
-            [('res_model', '=', self._name), ('res_id', 'in', self.ids)]
-        ).unlink()
-        self.env['mail.scheduled.message'].sudo().search([('model', '=', self._name), ('res_id', 'in', self.ids)]).unlink()
-        return res
-
-    @api.model
-    def get_empty_list_help(self, help_message):
-        """ Override of BaseModel.get_empty_list_help() to generate an help message
-        that adds alias information. """
-        model = self.env.context.get('empty_list_help_model')
-        res_id = self.env.context.get('empty_list_help_id')
-        document_name = self.env.context.get('empty_list_help_document_name', _('document'))
-        nothing_here = is_html_empty(help_message)
-        alias = None
-
-        # specific res_id -> find its alias (i.e. section_id specified)
-        if model and res_id:
-            record = self.env[model].sudo().browse(res_id)
-            # check that the alias effectively creates new records
-            if ('alias_id' in record and record.alias_id and
-                record.alias_id.alias_name and record.alias_id.alias_domain and
-                record.alias_id.alias_model_id.model == self._name and
-                record.alias_id.alias_force_thread_id == 0):
-                alias = record.alias_id
-        # no res_id or res_id not linked to an alias -> generic help message, take a generic alias of the model
-        if not alias and model and self.env.company.alias_domain_id:
-            aliases = self.env['mail.alias'].search([
-                ("alias_domain_id", "=", self.env.company.alias_domain_id.id),
-                ("alias_parent_model_id.model", "=", model),
-                ("alias_name", "!=", False),
-                ('alias_force_thread_id', '=', False),
-                ('alias_parent_thread_id', '=', False)], order='id ASC')
-            if aliases and len(aliases) == 1:
-                alias = aliases[0]
-
-        if alias:
-            email_link = Markup("<a href='mailto:%s'>%s</a>") % (alias.display_name, alias.display_name)
-            if nothing_here:
-                dyn_help = _("Add a new %(document)s or send an email to %(email_link)s",
-                             document=html_escape(document_name),
-                             email_link=email_link,
-                            )
-                return super().get_empty_list_help(f"<p class='o_view_nocontent_smiling_face'>{dyn_help}</p>")
-            # do not add alias two times if it was added previously
-            if "oe_view_nocontent_alias" not in help_message:
-                dyn_help = _("Create new %(document)s by sending an email to %(email_link)s",
-                             document=html_escape(document_name),
-                             email_link=email_link,
-                            )
-                return super().get_empty_list_help(f"{help_message}<p class='oe_view_nocontent_alias'>{dyn_help}</p>")
-
-        if nothing_here:
-            dyn_help = _("Create new %(document)s", document=html_escape(document_name))
-            return super().get_empty_list_help(f"<p class='o_view_nocontent_smiling_face'>{dyn_help}</p>")
-
-        return super().get_empty_list_help(help_message)
 
     @api.model
     def get_views(self, views, options=None):
@@ -1402,11 +1346,17 @@ class MailThread(models.AbstractModel):
             # email gateway become a follower of all inbound messages
             ModelCtx = Model
             if alias:
-                if self.env.is_system():
+                if self.env.su or self.env.user._is_system():
                     ModelCtx = Model.with_user(related_user)
                 ModelCtx = ModelCtx.sudo()
             if thread_id and hasattr(ModelCtx, 'message_update'):
                 thread = ModelCtx.browse(thread_id)
+                for domain, operation in thread._mail_get_operation_for_mail_message_operation('create'):
+                    if thread.sudo().filtered_domain(domain):
+                        thread.check_access(operation)
+                        break
+                else:
+                    raise AccessError(_("You cannot post on this record."))
                 thread.message_update(message_dict)
             else:
                 # if a new thread is created, parent is irrelevant
@@ -1713,12 +1663,26 @@ class MailThread(models.AbstractModel):
 
                 filename = part.get_filename()  # I may not properly handle all charsets
 
-                mimetype, _, content_type_params = part.get('Content-Type').partition(';')
+                content_type = part.get('Content-Type')
+                if not content_type:
+                    _logger.warning(
+                        "Message %r has no Content-Type, assuming 'application/octet-stream'",
+                        message.get('Message-ID'),
+                    )
+                    content_type = 'application/octet-stream'
+                    part['Content-Type'] = content_type
+                mimetype, _, content_type_params = content_type.partition(';')
                 if not all(mimetype.partition('/')) or mimetype in BAD_CONTENT_TYPES:
-                    _logger.warning("Message containing an unexpected Content-Type %r, assuming 'application/octet-stream'", mimetype)
+                    _logger.warning(
+                        "Message %r containing an unexpected Content-Type %r, assuming 'application/octet-stream'",
+                        message.get('Message-ID'), mimetype,
+                    )
                     part.replace_header('Content-Type', f'application/octet-stream;{content_type_params}')
                 elif mimetype.startswith('pdf'):
-                    _logger.warning("Message containing an unexpected Content-Type %r, assuming 'application/pdf'", mimetype)
+                    _logger.warning(
+                        "Message %r containing an unexpected Content-Type %r, assuming 'application/pdf'",
+                        message.get('Message-ID'), mimetype,
+                    )
                     part.replace_header('Content-Type', f'application/pdf;{content_type_params}')
 
                 if part.get_content_type().startswith('text/') and not part.get_param('charset'):
@@ -1727,7 +1691,13 @@ class MailThread(models.AbstractModel):
                     part.set_charset('utf-8')
                 encoding = part.get_content_charset()  # None if attachment
 
-                content = part.get_content()
+                is_attachment = bool(filename) or part.get('content-disposition', '').strip().startswith('attachment')
+                content = None
+                if is_attachment:
+                    content = part.get_payload(decode=True)
+                if content is None:
+                    # Parts holding a message, such as a forwarded eml, decode to no payload
+                    content = part.get_content()
                 info = {'encoding': encoding}
                 # 0) Inline Attachments -> attachments, with a third part in the tuple to match cid / attachment
                 if filename and part.get('content-id'):
@@ -1735,7 +1705,7 @@ class MailThread(models.AbstractModel):
                     attachments.append(self._Attachment(filename, content, info))
                     continue
                 # 1) Explicit Attachments -> attachments
-                if filename or part.get('content-disposition', '').strip().startswith('attachment'):
+                if is_attachment:
                     attachments.append(self._Attachment(filename or 'attachment', content, info))
                     continue
                 # 2) text/plain -> <pre/>
@@ -2301,7 +2271,7 @@ class MailThread(models.AbstractModel):
         # preliminary value safety check
         self._raise_for_invalid_parameters(
             set(kwargs.keys()),
-            forbidden_names={'model', 'res_id', 'subtype'}
+            forbidden_names={'model', 'res_id', 'subtype'},
         )
         if self._name == 'mail.thread' or not self.id:
             raise ValueError(_("Posting a message should be done on a business document. Use message_notify to send a notification to an user."))
@@ -2443,7 +2413,12 @@ class MailThread(models.AbstractModel):
         """ Hook to add custom behavior after having posted the message. Both
         message and computed value are given, to try to lessen query count by
         using already-computed values instead of having to rebrowse things. """
-        return
+        if isinstance(poll_values := self.env.context.get("mail_create_poll_values"), PollValues):
+            # sudo: mail.poll - can create a poll on an accessible thread.
+            self.env["mail.poll"].sudo().create({**poll_values, "start_message_id": message.id})
+        elif poll := self.env.context.get("mail_end_poll"):
+            # sudo: mail.poll - can close a poll on an accessible thread.
+            poll.sudo().end_message_id = message.id
 
     def _message_mail_after_hook(self, mails):
         """ Hook to add custom behavior after having sent an mass mailing.
@@ -2617,10 +2592,11 @@ class MailThread(models.AbstractModel):
     # ------------------------------------------------------------
 
     def message_mail_with_source(
-        self, source_ref, *,
-        render_values=None, message_type='notification', auto_commit=False,
+        self, source_ref: str | IrUiView, *,
+        render_values: dict | None = None, message_type: str = 'notification',
+        auto_commit: bool = False,
         **kwargs,
-    ):
+    ) -> MailMail:
         """ Send a mass mail on self, using an external source to render part
         of the content. It can be either a 'mail.template', either a view used
         to render the body using QWeb.
@@ -2634,7 +2610,7 @@ class MailThread(models.AbstractModel):
 
         * subtype_id: will be False, forced by composer in mass mode;
 
-        :param record/str source_ref: reference to a source for rendering.
+        :param str | IrUiView source_ref: reference to a source for rendering.
           It can be one of
 
           * a MailTemplate record. It will be used to render the various
@@ -2644,7 +2620,7 @@ class MailThread(models.AbstractModel):
             (body). Other fields are left to the caller and/or default values
             computation;
           * an XmlID of a MailTemplate or of an IrUiView: see above;
-        :param dict render_values: additional rendering values for qweb context;
+        :param dict | None render_values: additional rendering values for qweb context;
 
         :param str message_type: one of 'notification' or 'comment';
         :param bool auto_commit: auto commit after each batch of emails sent
@@ -2655,6 +2631,10 @@ class MailThread(models.AbstractModel):
         :return: created mail.mail records, as sudo
         """
         template, view = self._get_source_from_ref(source_ref)
+        render_values, kwargs = self._get_message_parameters_updated_for_rendering(
+            source_ref, source_template=template, source_view=view,
+            render_values=render_values, **kwargs
+        )
 
         # preliminary value safety check
         self._raise_for_invalid_parameters(
@@ -2703,10 +2683,11 @@ class MailThread(models.AbstractModel):
         return mails_su
 
     def message_post_with_source(
-        self, source_ref, *,
-        render_values=None, message_type='notification', subtype_xmlid=False, subtype_id=False,
+        self, source_ref: str | IrUiView, *,
+        render_values: dict | None = None, message_type: str = 'notification',
+        subtype_xmlid: str = False, subtype_id: int = False,
         **kwargs,
-    ):
+    ) -> MailMessage:
         """ Post a message on each record of self, using a view to render the
         body using QWeb.
 
@@ -2715,7 +2696,7 @@ class MailThread(models.AbstractModel):
         * subtype_id: if not given, fallback on ``note`` to be consistent
           with what message_post does;
 
-        :param record/str source_ref: reference to a source for rendering.
+        :param str | IrUiView source_ref: reference to a source for rendering.
           It can be one of
 
           * a MailTemplate record. It will be used to render the various
@@ -2725,7 +2706,7 @@ class MailThread(models.AbstractModel):
             (body). Other fields are left to the caller and/or default values
             computation;
           * an XmlID of a MailTemplate or of an IrUiView: see above
-        :param dict render_values: additional rendering values for qweb context;
+        :param dict | None render_values: additional rendering values for qweb context;
 
         :param str message_type: one of 'notification' or 'comment';
         :param str subtype_xmlid: optional xml id of a mail.message.subtype to
@@ -2738,6 +2719,10 @@ class MailThread(models.AbstractModel):
         :return: posted mail.message records
         """
         template, view = self._get_source_from_ref(source_ref)
+        render_values, kwargs = self._get_message_parameters_updated_for_rendering(
+            source_ref, source_template=template, source_view=view,
+            render_values=render_values, **kwargs
+        )
 
         # preliminary value safety check
         self._raise_for_invalid_parameters(
@@ -2764,12 +2749,13 @@ class MailThread(models.AbstractModel):
             subtype_id = self.env['ir.model.data']._xmlid_to_res_id('mail.mt_note')
 
         messages_all = self.env['mail.message']
-        for record in self:
+        # message_post (aka no template) does not support batch
+        for subset in [self] if template else self:
             if template:
                 composer = self.env['mail.compose.message'].with_context(
                     default_composition_mode='comment',
                     default_model=self._name,
-                    default_res_ids=record.ids,
+                    default_res_ids=subset.ids,
                     default_template_id=template.id,
                 ).create({
                     'message_type': message_type,
@@ -2779,8 +2765,8 @@ class MailThread(models.AbstractModel):
                 _mails_as_sudo, messages = composer._action_send_mail()
                 messages_all += messages
             else:
-                messages_all += record.message_post(
-                    body=bodies[record.id],
+                messages_all += subset.message_post(
+                    body=bodies[subset.id],
                     message_type=message_type,
                     subtype_id=subtype_id,
                     **kwargs
@@ -2944,10 +2930,15 @@ class MailThread(models.AbstractModel):
                 'body', 'bodies', 'incoming_email_cc', 'incoming_email_to', 'outgoing_email_to',
             }
         )
+        _template, view = self._get_source_from_ref(view_ref)
+        render_values, kwargs = self._get_message_parameters_updated_for_rendering(
+            view_ref, source_template=False, source_view=view,
+            render_values=render_values, **kwargs
+        )
 
         # with a view, render bodies in batch (template is managed by composer)
         bodies = self.env['mail.render.mixin']._render_template_qweb_view(
-            view_ref,
+            view,
             self._name,
             self.ids,
             add_context=render_values,
@@ -2966,7 +2957,8 @@ class MailThread(models.AbstractModel):
                      message_type='notification',
                      partner_ids=False,
                      attachment_ids=False,
-                     tracking_values=False):
+                     tracking_values=False,
+                     **kwargs):
         """ Shortcut allowing to post note on a document. See ``_message_log_batch``
         for more details. """
         self.ensure_one()
@@ -2978,6 +2970,7 @@ class MailThread(models.AbstractModel):
             partner_ids={self.id: partner_ids},
             attachment_ids={self.id: attachment_ids},
             tracking_values={self.id: tracking_values},
+            **kwargs,
         )
 
     def _message_log_batch(self, bodies, subject=False,
@@ -2985,7 +2978,8 @@ class MailThread(models.AbstractModel):
                            message_type='notification',
                            partner_ids=False,
                            attachment_ids=False,
-                           tracking_values=False):
+                           tracking_values=False,
+                           **kwargs):
         """ Shortcut allowing to post notes on a batch of documents. It does not
         perform any notification and pre-computes some values to have a short code
         as optimized as possible. This method is private as it does not check
@@ -3011,6 +3005,10 @@ class MailThread(models.AbstractModel):
             raise ValueError(_('Batch log cannot support tracking values that is not a per-document dict'))
         if message_type != 'tracking' and tracking_values and any(vals for vals in tracking_values.values()):
             raise ValueError(_('Posting with tracking should be done using tracking message type'))
+        # protect against undesired values from kwargs
+        self._raise_for_invalid_parameters(
+            kwargs.keys(), restricting_names=self._get_log_valid_parameters(),
+        )
 
         author_id, email_from = self._message_compute_author(author_id, email_from)
 
@@ -3031,6 +3029,8 @@ class MailThread(models.AbstractModel):
             'email_add_signature': False,  # False as no notification -> no need to compute signature
             'message_id': generate_tracking_message_id('message-notify'),  # why? this is all but a notify
             'reply_to': self.env['mail.thread']._notify_get_reply_to(default=email_from, author_id=author_id)[False],
+            # other parameters
+            **kwargs,
         }
         values_list = [dict(
             base_message_values,
@@ -3064,14 +3064,14 @@ class MailThread(models.AbstractModel):
         )
         if not message:
             return False
-        message.invalidate_recordset(["pinned_at"])
-        # Use SQL because by calling write method, write_date is going to be updated, but we don't
-        # want pin/unpin a message to change the write_date.
-        self.env.cr.execute(
-            "UPDATE mail_message SET pinned_at=%(pinned_at)s WHERE id=%(id)s",
-            {"pinned_at": fields.Datetime.now() if pinned else None, "id": message.id},
+        # sudo: mail.message - a user who can read the message can (un)pin it
+        message.sudo().pinned_at = fields.Datetime.now() if pinned else False
+        Store(bus_channel=message).add(message, ["pinned_at"]).add(
+            self,
+            "_store_pinned_messages_fields",
+            as_thread=True,
+            fields_params={"request_list": ["pinned_message_count"]},
         )
-        Store(bus_channel=message).add(message, ["pinned_at"])
         return True
 
     # ------------------------------------------------------------
@@ -3247,6 +3247,13 @@ class MailThread(models.AbstractModel):
         _message_post_after_hook, which also receives message values."""
         return {'tracking_values'}
 
+    def _get_message_parameters_updated_for_rendering(
+        self, source_ref, source_template=False, source_view=False,
+        render_values=None, **kwargs,
+    ):
+        """Ease custom behavior when posting from a source by enabling inheritance"""
+        return render_values, kwargs
+
     def _get_source_from_ref(self, source_ref):
         """ From a source_reference, return either a mail template, either
         an ir ui view.
@@ -3288,7 +3295,7 @@ class MailThread(models.AbstractModel):
             if res_model == 'mail.template':
                 template = self.env['mail.template'].browse(res_id)
             elif res_model == 'ir.ui.view':
-                view = self.env['ir.ui.view'].browse(res_id)
+                view = self.env['ir.ui.view'].sudo().browse(res_id)  # sudo: read access on 'model_ir_ui_view' restricted to admins by default
             else:
                 raise ValueError(
                     _('Invalid template or view source reference %(svalue)s, is %(model)s instead',
@@ -3302,6 +3309,12 @@ class MailThread(models.AbstractModel):
                   stype=type(source_ref),
                 ))
         return template, view
+
+    def _get_log_valid_parameters(self):
+        """ Some fields should not be given when creating a mail.message from
+        logging shortcut (in addition to some API specific check). Those fields
+        are generally dedicated to post / notify, not logs. """
+        return set()
 
     def _get_notify_valid_parameters(self):
         """ Several parameters exist for notification methods as business
@@ -3358,6 +3371,7 @@ class MailThread(models.AbstractModel):
         :param set restricting_names: set of parameters restricting given
           parameter_names, parameters not belonging to this list are rejected;
         """
+        conflicting_names = []
         if forbidden_names:
             conflicting_names = parameter_names & forbidden_names
         elif restricting_names:
@@ -3443,7 +3457,7 @@ class MailThread(models.AbstractModel):
 
         recipients_data = self._notify_get_recipients(message, **kwargs)
         # cache data fetched by manual query to avoid extra queries when reading user.partner_id
-        uid2pid = {r['uid']: r['id'] for r in recipients_data if r['id'] and r['uid']}
+        uid2pid = {uid: r['id'] for r in recipients_data if r['id'] for uid in r['uids']}
         users = self.env['res.users'].browse(uid2pid)
         users._fields['partner_id']._insert_cache(users, uid2pid.values())
 
@@ -3484,7 +3498,7 @@ class MailThread(models.AbstractModel):
           ``MailThread._notify_get_recipients()``;
         """
         inbox_pids_uids = sorted(
-            [(r["id"], r["uid"]) for r in recipients_data if r["id"] and r["notif"] == "inbox"]
+            [(r["id"], r["uids"]) for r in recipients_data if r["id"] and r["notif"] == "inbox"]
         )
         if inbox_pids_uids:
             notif_create_values = [
@@ -3499,7 +3513,7 @@ class MailThread(models.AbstractModel):
             ]
             # sudo: mail.notification - creating notifications is the purpose of notify methods
             self.env["mail.notification"].sudo().create(notif_create_values)
-            users = self.env["res.users"].browse(i[1] for i in inbox_pids_uids if i[1])
+            users = self.env["res.users"].browse(uid for _pid, uids in inbox_pids_uids for uid in uids)
             followers = Store.LazyValue(
                 lambda: (
                     self.env["mail.followers"]
@@ -3615,7 +3629,7 @@ class MailThread(models.AbstractModel):
             # If a chunk only contains canceled notifications, no MailMail is created
             # to avoid pointless work.
             email_to_deduplicated_recipient_id = {
-                email_address: recipient_id for recipient_id, email_address in reversed(recipients_to_emails.items())
+                email_address: recipient_id for recipient_id, email_address in sorted(recipients_to_emails.items(), reverse=True)
                 if recipient_id
             }
             deduplicated_recipient_ids = set(email_to_deduplicated_recipient_id.values())
@@ -3942,7 +3956,7 @@ class MailThread(models.AbstractModel):
         if not mail_body:
             _logger.warning('QWeb template %s not found or is empty when sending notification emails. Sending without layouting.', template_xmlid)
             mail_body = message.body
-        return mail_body
+        return self.env['mail.render.mixin']._replace_local_links(mail_body, self.get_base_url())
 
     def _notify_by_email_get_base_mail_values(self, message, recipients_data, additional_values=None):
         """ Return model-specific and message-related values to be used when
@@ -3970,14 +3984,16 @@ class MailThread(models.AbstractModel):
         # have a fallback in case replies mess with Messsage-Id in the In-Reply-To (e.g. amazon
         # SES SMTP may replace Message-Id and In-Reply-To refers an internal ID not stored in Odoo)
         message_sudo = message.sudo()
-        ancestors = self.env['mail.message'].sudo().search(
-            [
-                ('model', '=', message_sudo.model), ('res_id', '=', message_sudo.res_id),
-                ('id', '!=', message_sudo.id),
-                ('subtype_id', '!=', False),  # filters out logs
-                ('message_id', '!=', False),  # ignore records that somehow don't have a message_id (non ORM created)
-            ], limit=32, order='id DESC',  # take 32 last, hoping to find public discussions in it
-        )
+        ancestors = self.env['mail.message'].sudo()
+        if message_sudo.model and message_sudo.res_id:
+            ancestors = ancestors.search(
+                [
+                    ('model', '=', message_sudo.model), ('res_id', '=', message_sudo.res_id),
+                    ('id', '!=', message_sudo.id),
+                    ('subtype_id', '!=', False),  # filters out logs
+                    ('message_id', '!=', False),  # ignore records that somehow don't have a message_id (non ORM created)
+                ], limit=32, order='id DESC',  # take 32 last, hoping to find public discussions in it
+            )
 
         # filter out internal messages, to fetch 'public discussion' first
         outgoing_types = ('comment', 'auto_comment', 'email', 'email_outgoing')
@@ -4054,7 +4070,6 @@ class MailThread(models.AbstractModel):
     def _notify_by_email_get_base_notification_values(self, message):
         return {
             'author_id': message.author_id.id,
-            'is_read': True,  # discard Inbox notification
             'mail_message_id': message.id,
             'notification_status': 'ready',
             'notification_type': 'email',
@@ -4070,125 +4085,105 @@ class MailThread(models.AbstractModel):
           records formatted like a list of dicts containing information. See
           ``MailThread._notify_get_recipients()``;
         """
-        partner_ids = self._notify_get_recipients_for_extra_notifications(message, recipients_data)
-        devices, private_key, public_key = self._web_push_get_partners_parameters(partner_ids)
+        partner_ids = self._notify_get_recipients_for_push(message, recipients_data)
+        devices, private_key, public_key = self.env["mail.push.device"]._web_push_get_partners_parameters(partner_ids)
         if not devices:
             return
-        payload = self._web_push_truncate_payload(
+        payload = devices._web_push_truncate_payload(
             self._notify_by_web_push_prepare_payload(
                 message, force_record_name=kwargs.get('force_record_name'),
             )
         )
-        self._web_push_send_notification(devices, private_key, public_key, payload=payload)
+        devices._web_push_send_notification(private_key, public_key, payload=payload)
 
-    def _web_push_get_partners_parameters(self, partner_ids):
-        """
-        :param partner_ids: IDs of the res.partners
-        :returns: the `mail.push.device` records, the vapid private key and the vapid public key
-        """
-        devices_su = self.env["mail.push.device"].sudo()
-        if not partner_ids:
-            return devices_su, None, None
-        vapid_private_key = self.env["ir.config_parameter"].sudo().get_str("mail.web_push_vapid_private_key")
-        vapid_public_key = self.env["ir.config_parameter"].sudo().get_str("mail.web_push_vapid_public_key")
-        if not vapid_private_key or not vapid_public_key:
-            return devices_su, None, None
-        return devices_su.search([("partner_id", "in", partner_ids)]), vapid_private_key, vapid_public_key
+    def _notify_by_push_get_title(self, message, force_record_name=False):
+        return force_record_name or message.record_name or message.subject
 
-    def _web_push_send_notification(self, devices, private_key, public_key, payload_by_lang=None, payload=None, force_direct_send=False):
-        """Send a push notification to the given devices.
-
-        :param payload: JSON serializable dict following the notification API specs (https://notifications.spec.whatwg.org/#api)
-        :param payload_by_lang: a dict mapping payload by lang, either this or payload must be provided
-        :param force_direct_send: push to the endpoints from the current request
-          instead of queuing ``mail.push`` records for the cron once more than
-          ``MAX_DIRECT_PUSH`` devices are targeted. Endpoints are then contacted
-          one after the other, hence only for notifications that cannot wait for
-          the cron (e.g. an incoming call) and on few devices.
-        """
-        if len(devices) < MAX_DIRECT_PUSH or force_direct_send:
-            session = Session()
-            devices_to_unlink = set()
-            for device in devices:
-                try:
-                    push_to_end_point(
-                        base_url=self.get_base_url(),
-                        device={
-                            'id': device.id,
-                            'endpoint': device.endpoint,
-                            'keys': device.keys
-                        },
-                        payload=json.dumps(payload_by_lang and payload_by_lang[device.partner_id.lang] or payload),
-                        vapid_private_key=private_key,
-                        vapid_public_key=public_key,
-                        session=session,
-                    )
-                except DeviceUnreachableError:
-                    devices_to_unlink.add(device.id)
-                except Exception as e:  # pylint: disable=broad-except
-                    # Avoid blocking the whole request just for a notification
-                    _logger.error('An error occurred while contacting the endpoint: %s', e)
-
-            # clean up obsolete devices
-            if devices_to_unlink:
-                devices_list = list(devices_to_unlink)
-                self.env['mail.push.device'].sudo().browse(devices_list).unlink()
-
-        else:
-            self.env['mail.push'].sudo().create([{
-                'mail_push_device_id': device.id,
-                'payload': json.dumps(payload_by_lang and payload_by_lang[device.partner_id.lang] or payload),
-            } for device in devices])
-            self.env.ref('mail.ir_cron_web_push_notification')._trigger()
-
-    def _notify_by_web_push_prepare_payload(self, message, force_record_name=False):
-        """ Returns dictionary containing message information for a browser device.
-        This info will be delivered to a browser device via its recorded endpoint.
-        REM: It is having a limit of 4000 bytes (4kb)
-
-        :param str force_record_name: record_name to use instead of being
-          related record's display_name;
-        """
-        title = force_record_name or message.record_name
+    def _notify_by_push_get_body(self, message):
+        """ Plaintext body of the push notification, shared by all push channels.
+        Messages without text (polls, attachments) get a descriptive fallback. """
         body = message.body
         if message.message_type == 'tracking':
             body = "\n%s\n%s" % (message.subtype_id.description, body)
 
-        if message.author_id:
-            title = "%s: %s" % (message.author_id.name, title)
-            icon = "/web/image/res.partner/%d/avatar_128" % message.author_id.id
-        else:
-            icon = '/web/static/img/odoo-icon-192x192.png'
-
-        if tools.is_html_empty(body) and message.attachment_ids:
-            total_attachments = len(message.attachment_ids)
-            # sudo: ir.attachment - access voice_ids linked to an attachment, if present.
-            attachments = message.attachment_ids.sudo()
-
-            def get_attachment_label(attachment):
-                return self.env._("Voice Message") if attachment.voice_ids else attachment.name
-
-            if total_attachments == 1:
-                body = get_attachment_label(attachments[0])
-            elif total_attachments == 2:
+        if tools.is_html_empty(body):
+            # sudo - mail.poll: accessing polls of a message we just posted is acceptable.
+            if ended_poll := message.sudo().ended_poll_ids:
+                if winning_option := ended_poll.winning_option_id:
+                    body = self.env._(
+                        '%(author)s\'s poll "%(question)s" has closed. Winning answer: "%(answer)s".',
+                        author=ended_poll.start_message_id.author_id.name,
+                        question=ended_poll.poll_question,
+                        answer=winning_option.option_label,
+                    )
+                else:
+                    body = self.env._(
+                        '%(author)s\'s poll "%(question)s" has closed.',
+                        author=ended_poll.start_message_id.author_id.name,
+                        question=ended_poll.poll_question,
+                    )
+            elif started_poll := message.sudo().started_poll_ids:
                 body = self.env._(
-                    "%(file1)s and %(file2)s",
-                    file1=get_attachment_label(attachments[0]),
-                    file2=get_attachment_label(attachments[1]),
+                    '%(author)s started a poll: "%(question)s".',
+                    author=message.author_id.name,
+                    question=started_poll.poll_question,
                 )
-            else:
-                body = self.env._(
-                    "%(file1)s and %(count)d other attachments",
-                    file1=get_attachment_label(attachments[0]),
-                    count=total_attachments - 1,
-                )
+            elif message.attachment_ids:
+                attachments = message.attachment_ids
+                total_attachments = len(attachments)
+                symbol, first_name = attachments[0]._get_preview_symbol_and_name()
+                if total_attachments == 1:
+                    label = first_name
+                elif total_attachments == 2:
+                    _, second_name = attachments[1]._get_preview_symbol_and_name()
+                    label = self.env._(
+                        "%(first_attachment)s and %(second_attachment)s",
+                        first_attachment=first_name,
+                        second_attachment=second_name,
+                    )
+                else:
+                    label = self.env._(
+                        "%(first_attachment)s and %(count)d other attachments",
+                        count=total_attachments - 1,
+                        first_attachment=first_name,
+                    )
+                body = f"{symbol}\N{NO-BREAK SPACE}\N{NO-BREAK SPACE}{label}"
 
+        body = html2plaintext(body, include_references=False)
+        if prefix := self._notify_by_push_get_body_prefix(message):
+            body = f"{prefix}{body}"
+        return body
+
+    def _notify_by_push_get_body_prefix(self, message):
+        """ Author prefix for the notification body, when the title does not already name them. """
+        # sudo - mail.poll: accessing polls of a received message is acceptable.
+        if message.sudo().started_poll_ids or message.sudo().ended_poll_ids:
+            return ""
+        author = message.author_id or message.author_guest_id
+        if name := author.name or message.email_from:
+            return f"{name}: "
+        return ""
+
+    def _notify_by_push_get_icon(self, message):
+        if module := self._original_module:
+            return modules.module.get_module_icon(module)
+        return '/web/static/img/odoo-icon-192x192.png'
+
+    def _notify_by_web_push_prepare_payload(self, message, force_record_name=False):
+        """ Return a dictionary containing the message information for a browser.
+        The encrypted payload is limited to 4096 bytes:
+        see ``mail.push.device._web_push_truncate_payload``.
+
+        :param str force_record_name: record name to use instead of the
+          related record's display_name;
+        """
         return {
-            'title': title,
+            'title': self._notify_by_push_get_title(message, force_record_name=force_record_name),
             'options': {
-                'body': html2plaintext(body, include_references=False),
-                'icon': icon,
+                'body': self._notify_by_push_get_body(message),
+                'icon': self._notify_by_push_get_icon(message),
                 'data': {
+                    "message_id": message.id,
                     'model': message.model or '',
                     'res_id': message.res_id or '',
                 }
@@ -4240,6 +4235,7 @@ class MailThread(models.AbstractModel):
                     'type': partner usage ('customer', 'portal', 'user');
                     'uid': user ID (in case of multiple users, internal then first found
                         by ID);)
+                    'uids': IDs of all active users (internal first, then by ID);
                     'ushare': are users shared (if users, all users are shared);
                 }, {...}]
 
@@ -4308,6 +4304,7 @@ class MailThread(models.AbstractModel):
                 'share': True,
                 'type': 'customer',
                 'uid': False,
+                'uids': [],
                 'ushare': False,
             } for name, email in outgoing_email_to_lst
         ]
@@ -4499,7 +4496,7 @@ class MailThread(models.AbstractModel):
             if group_data['recipients_data']
         ]
 
-    def _notify_get_recipients_for_extra_notifications(self, message, recipients_data):
+    def _notify_get_recipients_for_push(self, message, recipients_data):
         """ Never send to author and to people outside Odoo (email) except comments """
         notif_pids = []
         notif_pids_notinbox = []
@@ -4690,79 +4687,6 @@ class MailThread(models.AbstractModel):
             raise ValueError(_('At this point lang should be correctly set'))
         return self.env['ir.model']._get(model_name).display_name  # one query for display name
 
-    @api.model
-    def _web_push_truncate_payload(self, payload):
-        r"""Check the payload limit of ~3990 bytes to avoid 413 error return code.
-
-        See `_truncate_payload_get_max_payload_length` for the exact limit.
-
-        When sending a push notification, the entire encrypted json payload should be no more than 4096 bytes in length.
-        To ensure this, when possible, the body contents of the notification are truncated in such a way that the end
-        result will not exceed that limit.
-
-        Example Truncation:
-            We know there is an encryption overhead of 10 bytes, and a total limit of 50 bytes.
-            The payload is `{"messageId": "5291", "body": "A very long text"}`
-            So we have an effective payload length of (50 - 10) = 40.
-            Our full payload is 49 bytes, of which 16 bytes are text we are willing to truncate.
-            We must remove 9 bytes, such that the payload becomes effectively
-            `{"messageId": "5291", "body": "A very "}`
-
-        There are some considerations with this approach. Notably we must consider the full encoded length in bytes.
-        While we encode the payload in utf-8, it is actually transformed into json with `ensure_ascii=True` first.
-        This means this payload, as a python dictionary: {"body": "BØDY"}; Becomes {"body": "B\\u00d8DY"}.
-        Where `00d8` is the unicode codepoint for "Ø", and "\\u" is a json escape sequence.
-
-        In that case we must ensure that the truncated body does not suddenly contain invalid unicode escape sequences.
-        Similarly to how one should not cut an encoded string in the middle of a utf-8 character.
-
-        Example Unicode Truncation:
-            Assume {"body": "BØDY"} needs to be truncated of 3 bytes
-            It should not become {"body": "B\\u00d"}
-            Instead it should become {"body": "B"}
-
-        :param dict payload: Current payload to truncate.
-        :return: The truncated payload;
-        """
-        payload_length = len(json.dumps(payload).encode())
-        # json.dumps defaults to translating unicode to hex codepoints (ensure_ascii=True)
-        # hence we need to check the length the body takes up in that format
-        # json string quotes are removed and the body is not encoded as it's already all ASCII
-        body = json.dumps(payload['options']['body'])[1:-1]
-        body_length = len(body)
-
-        max_length = self._truncate_payload_get_max_payload_length()
-        if payload_length > max_length:
-            body_max_length = max(0, max_length - payload_length + body_length)
-            # truncate to max length and try to loads again
-            # if there's any error, it will be a unicode error
-            # the error position gives us the start of the codepoint
-            # remove everything after that + the preceding escape marker (\u)
-            try:
-                # remove trailing '\' as the error for that is unhelpful
-                truncated_body = body[:body_max_length].rstrip('\\')
-                truncated_body = json.loads(f'"{truncated_body}"')
-            except json.decoder.JSONDecodeError as json_error:
-                truncated_body = json.loads(f'"{body[:json_error.pos - 2]}"')
-            payload['options']['body'] = truncated_body
-        return payload
-
-    @staticmethod
-    def _truncate_payload_get_max_payload_length():
-        """Define the maximum length we want for the payload.
-
-        This limit is derived from:
-
-            - the maximum encrypted payload size we may send to web push servers.
-            - the header required using AES128GCM encryption.
-            - the overhead of encrypting one block. Payload will not exceed 1 block as the point
-              here is to keep everything within the default (and max) block size.
-
-        For details about encryption overhead sizes, see variable definition in web_push.
-        Currently all of these values are payload-independent.
-        """
-        return MAX_PAYLOAD_SIZE - ENCRYPTION_HEADER_SIZE - ENCRYPTION_BLOCK_OVERHEAD
-
     # ------------------------------------------------------
     # FOLLOWERS API
     # ------------------------------------------------------
@@ -4788,6 +4712,8 @@ class MailThread(models.AbstractModel):
         adding_current = set(partner_ids) == set([self.env.user.partner_id.id])
         customer_ids = [] if adding_current else None
 
+        if adding_current and self.env.user._is_public():
+            return False
         if partner_ids and adding_current:
             try:
                 self.check_access('read')
@@ -4991,22 +4917,11 @@ class MailThread(models.AbstractModel):
 
         return True
 
-    @api.readonly
-    def message_get_followers(self, after=None, limit=100, filter_recipients=False):
-        return Store().add(
-            self,
-            "_store_message_followers_fields",
-            fields_params={"after": after, "limit": limit, "filter_recipients": filter_recipients},
-            as_thread=True,
-        )
-
     def _store_message_followers_fields(
         self,
         res: Store.FieldList,
-        after=None,
         limit=100,
         filter_recipients=False,
-        reset=False,
     ):
         def followers_by_thread(thread):
             # Not batched by simplicity as it is always called on a single thread.
@@ -5017,15 +4932,14 @@ class MailThread(models.AbstractModel):
                 mt_comment_id = thread.env["ir.model.data"]._xmlid_to_res_id("mail.mt_comment")
                 domain &= Domain("subtype_ids", "=", mt_comment_id)
                 domain &= Domain("partner_id.active", "=", True)
-            if after:
-                domain &= Domain("id", ">", after)
             return thread.env["mail.followers"].search_fetch(domain, limit=limit, order="id ASC")
 
         res.many(
             "recipients" if filter_recipients else "followers",
             "_store_follower_fields",
             value=followers_by_thread,
-            mode="REPLACE" if reset else "ADD",
+            mode="REPLACE",
+            version=False,
         )
 
     # ------------------------------------------------------
@@ -5054,8 +4968,7 @@ class MailThread(models.AbstractModel):
             ('res_id', '=', self.id),
             ('message_type', '!=', 'user_notification'),
         ])
-        non_generic_messages = messages.filtered(lambda m: m.subtype_id.res_model)
-        generic_messages = messages - non_generic_messages
+        non_generic_messages, generic_messages = messages.partitioned(lambda m: m.subtype_id.res_model)
 
         # update the messages
         msg_vals = {"res_id": new_thread.id, "model": new_thread._name}
@@ -5114,22 +5027,31 @@ class MailThread(models.AbstractModel):
         if body is not None:
             if body or not message._filter_empty():
                 tree = html.fragment_fromstring(escape(body), create_parent="div")
+                for edited_span in tree.xpath('.//span[@class="o-mail-Message-edited"]'):
+                    edited_span.drop_tree()
                 children = tree.getchildren()
                 if len(children) > 0:  # body is a valid html
                     # If the last element is a div or p, add the edited span inside it to avoid the edit markup
                     # to be on its own line. Otherwise, append it to the end of the last element.
+                    target_index = -2 if not message.email_add_signature and len(children) >= 2 else -1
                     last_div_element = (
-                        children[-1] if children[-1].tag in ["div", "p"] else tree
+                        children[target_index] if children[target_index].tag in ["div", "p"] else tree
                     )
-                    last_div_element.text = (last_div_element.text or '') + (' ' if last_div_element.text else '')
+                    if len(last_div_element):
+                        last_child = last_div_element[-1]
+                        if last_child.tail and not last_child.tail.endswith(" "):
+                            last_child.tail += " "
+                    elif last_div_element.text and not last_div_element.text.endswith(" "):
+                        last_div_element.text += " "
                     etree.SubElement(last_div_element, "span", attrib={"class": "o-mail-Message-edited", "data-o-datetime": fields.Datetime.to_string(fields.Datetime.now())})
                     msg_values["body"] = (
                         # markup: it is considered safe, as coming from html.fragment_fromstring
                         (tree.text or "") + Markup("".join(etree.tostring(child, encoding="unicode") for child in tree))
                     )
                 else:  # body is plain text
-                    # keep html if already Markup, otherwise escape
-                    msg_values["body"] = escape(body) + Markup("<span class='o-mail-Message-edited' data-o-datetime='%s'/>") % fields.Datetime.to_string(fields.Datetime.now())
+                    msg_values["body"] = escape(tree.text or "") + Markup(
+                        "<span class='o-mail-Message-edited' data-o-datetime='%s'/>"
+                    ) % fields.Datetime.to_string(fields.Datetime.now())
             else:
                 msg_values["body"] = ""
         if attachment_ids is not None:  # None means "no update"
@@ -5184,7 +5106,12 @@ class MailThread(models.AbstractModel):
                 res.attr("write_date"),
                 res.from_method("_store_linked_messages_fields"),
                 self._store_message_update_extra_fields(res),
-                res.attr("translationValue", False, predicate=lambda m: m.body is not None),
+                res.attr(
+                    "translationValue",
+                    False,
+                    predicate=lambda m: m.body is not None,
+                    version=False,
+                ),
             ),
         )
 
@@ -5193,14 +5120,45 @@ class MailThread(models.AbstractModel):
 
     def _store_message_update_extra_fields(self, res: Store.FieldList):
         pass
+
     # ------------------------------------------------------
     # STORE
     # ------------------------------------------------------
 
+    def _store_pinned_messages_fields(self, res: Store.FieldList, *, request_list):
+        pinned_domain = (
+            Domain("model", "=", self._name)
+            & Domain("res_id", "in", self.ids)
+            & Domain("pinned_at", "!=", False)
+        )
+        if "pinnedMessages" in request_list:
+            messages_by_tid = defaultdict(
+                self.env["mail.message"].browse,
+                self.env["mail.message"].search_fetch(pinned_domain).grouped("res_id"),
+            )
+            # only_data: the client derives the list from the versioned pinned_at of the messages
+            res.many(
+                "pinnedMessages",
+                "_store_message_fields",
+                only_data=True,
+                value=lambda t: messages_by_tid[t.id],
+            )
+            res.attr("pinnedMessageIds", lambda t: messages_by_tid[t.id].ids, version=False)
+        if "pinned_message_count" in request_list:
+            pinned_count_by_tid = dict(
+                self.env["mail.message"]._read_group(pinned_domain, ["res_id"], ["__count"]),
+            )
+            res.attr(
+                "pinned_message_count",
+                lambda t: pinned_count_by_tid.get(t.id, 0),
+                version=False,
+            )
+
     def _store_thread_fields(self, res: Store.FieldList, *, request_list, **kwargs):
         if res.is_for_current_user():
-            res.attr("hasReadAccess", lambda t: t.sudo(False).has_access("read"))
-            res.attr("hasWriteAccess", lambda t: t.sudo(False).has_access("write"))
+            # Access rights: no write_date reflects them.
+            res.attr("hasReadAccess", lambda t: t.sudo(False).has_access("read"), version=False)
+            res.attr("hasWriteAccess", lambda t: t.sudo(False).has_access("write"), version=False)
             # sudo: mail.thread - can read thread to build _mail_get_operation_for_mail_message_operation
             operation_list = self.sudo()._mail_get_operation_for_mail_message_operation("create")
 
@@ -5211,7 +5169,7 @@ class MailThread(models.AbstractModel):
                         return True
                 return False
 
-            res.attr("canPostOnReadonly", can_post_on_readonly_by_thread)
+            res.attr("canPostOnReadonly", can_post_on_readonly_by_thread, version=False)
         if "activities" in request_list and isinstance(self, self.env.registry["mail.activity.mixin"]):
             res.many(
                 "activities",
@@ -5222,22 +5180,27 @@ class MailThread(models.AbstractModel):
             res.many(
                 "attachments",
                 "_store_attachment_fields",
+                dynamic_fields=lambda res, thread: res.from_method(
+                    "_store_thread_message_fields", thread=thread,
+                ),
                 value=lambda t: t._get_mail_thread_data_attachments(),
                 fields_params={"chatter_fields": kwargs.get("chatter_fields", False)},
             )
             res.append({"areAttachmentsLoaded": True, "isLoadingAttachments": False})
         if "contact_fields" in request_list:
-            res.attr("primary_email_field", lambda t: t._mail_get_primary_email_field())
-            res.attr("partner_fields", lambda t: t._mail_get_partner_fields())
+            res.attr(
+                "primary_email_field", lambda t: t._mail_get_primary_email_field(), version=False,
+            )
+            res.attr("partner_fields", lambda t: t._mail_get_partner_fields(), version=False)
         if "defaultSubject" in request_list:
-            res.attr("defaultSubject", lambda t: t._message_compute_subject())
+            res.attr("defaultSubject", lambda t: t._message_compute_subject(), version=False)
         if "followers" in request_list:
             count_by_tid = {"groupby": ["res_id"], "aggregates": ["__count"]}
             domain = Domain("res_id", "in", self.ids) & Domain("res_model", "=", self._name)
             # follower count
             follower_count = self.env["mail.followers"]._read_group(domain, **count_by_tid)
             follower_count_by_tid = defaultdict(int, follower_count)
-            res.attr("followersCount", lambda t: follower_count_by_tid[t.id])
+            res.attr("followersCount", lambda t: follower_count_by_tid[t.id], version=False)
             # follower of current user
             self_partner_domain = Domain("partner_id", "=", self.env.user.partner_id.id)
             self_followers = self.env["mail.followers"].search_fetch(domain & self_partner_domain)
@@ -5249,9 +5212,10 @@ class MailThread(models.AbstractModel):
                 "selfFollower",
                 "_store_follower_fields",
                 value=lambda t: self_follower_by_tid[t.id],
+                version=False,
             )
             # follower list with limit
-            self._store_message_followers_fields(res, reset=True)
+            self._store_message_followers_fields(res)
             # recipient count
             mt_comment_id = self.env["ir.model.data"]._xmlid_to_res_id("mail.mt_comment")
             recipient_count = self.env["mail.followers"]._read_group(
@@ -5262,33 +5226,10 @@ class MailThread(models.AbstractModel):
                 **count_by_tid,
             )
             recipient_count_by_tid = defaultdict(int, recipient_count)
-            res.attr("recipientsCount", lambda t: recipient_count_by_tid[t.id])
+            res.attr("recipientsCount", lambda t: recipient_count_by_tid[t.id], version=False)
             # recipient list with limit
-            self._store_message_followers_fields(res, filter_recipients=True, reset=True)
-        if "display_name" in request_list:
-            res.attr("display_name")
-        pinned_domain = (
-            Domain("res_id", "in", self.ids)
-            & Domain("model", "=", self._name)
-            & Domain("pinned_at", "!=", False)
-        )
-        if res.is_for_internal_users() and "has_pinned_messages" in request_list:
-            pinned_count_by_tid = defaultdict(
-                int,
-                self.env["mail.message"]._read_group(pinned_domain, ["res_id"], ["__count"]),
-            )
-            res.attr("has_pinned_messages", lambda t: pinned_count_by_tid[t.id] > 0)
-        if res.is_for_internal_users() and "pinned_messages" in request_list:
-            messages_by_tid = defaultdict(
-                self.env["mail.message"].browse,
-                self.env["mail.message"].search_fetch(pinned_domain).grouped("res_id"),
-            )
-            res.many(
-                "pinned_messages",
-                "_store_message_fields",
-                only_data=True,
-                value=lambda t: messages_by_tid[t.id],
-            )
+            self._store_message_followers_fields(res, filter_recipients=True)
+        self._store_pinned_messages_fields(res, request_list=request_list)
         if "scheduledMessages" in request_list:
             domain = Domain("model", "=", self._name) & Domain("res_id", "in", self.ids)
             scheduled_messages = self.env["mail.scheduled.message"].search_fetch(domain)
@@ -5308,6 +5249,7 @@ class MailThread(models.AbstractModel):
                     reply_discussion=True,
                     no_create=True,
                 ),
+                version=False,
             )
 
     def _get_mail_thread_data_attachments(self):
@@ -5316,8 +5258,7 @@ class MailThread(models.AbstractModel):
         if 'original_id' in self.env['ir.attachment']._fields:
             # If the image is SVG: We take the png version if exist otherwise we take the svg
             # If the image is not SVG: We take the original one if exist otherwise we take it
-            svg_ids = res.filtered(lambda attachment: attachment.mimetype == 'image/svg+xml')
-            non_svg_ids = res - svg_ids
+            svg_ids, non_svg_ids = res.partitioned(lambda attachment: attachment.mimetype == 'image/svg+xml')
             original_ids = res.mapped('original_id')
             res = res.filtered(lambda attachment: (attachment in svg_ids and attachment not in original_ids) or (attachment in non_svg_ids and attachment.original_id not in non_svg_ids))
         return res
@@ -5358,3 +5299,6 @@ class MailThread(models.AbstractModel):
         """Return a list of message types visible in a shared context.
         Override this method to customize visibility for specific models."""
         return ["auto_comment", "comment", "email", "email_outgoing"]
+
+    def _get_share_message_domain(self):
+        return SHARE_DOMAIN

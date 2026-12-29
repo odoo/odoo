@@ -16,7 +16,6 @@ registry.category("web_tour.tours").add('purchase_matrix_tour', {
     trigger: '.o_required_modifier[name=partner_id] input',
     run: "edit Agrolait",
 }, {
-    isActive: ["auto"],
     trigger: '.ui-menu-item > a:contains("Agrolait")',
     run: "click",
 }, {
@@ -26,7 +25,7 @@ registry.category("web_tour.tours").add('purchase_matrix_tour', {
     trigger: 'div[name="product_template_id"] input',
     run: "edit Matrix",
 }, {
-    trigger: 'ul.ui-autocomplete a:contains("Matrix")',
+    trigger: '.o-autocomplete--dropdown-menu a:contains("Matrix")',
     run: "click",
 }, {
     trigger: '.modal .o_matrix_input_table',
@@ -90,7 +89,7 @@ registry.category("web_tour.tours").add('purchase_matrix_tour', {
     trigger: 'div[name="product_template_id"] input',
     run: "edit Matrix",
 }, {
-    trigger: 'ul.ui-autocomplete a:contains("Matrix")',
+    trigger: '.o-autocomplete--dropdown-menu a:contains("Matrix")',
     run: "click",
 }, {
     trigger: 'input[value="4"]',

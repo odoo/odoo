@@ -12,9 +12,14 @@ class AccountPayment(models.Model):
         relation='l10n_latam_check_account_payment_rel',
         column1="payment_id",
         column2="check_id",
-        required=True,
+        ui_required=True,
         copy=False,
         string="Checks Operations"
+    )
+    l10n_latam_checks_amount = fields.Monetary(
+        string="Checks Amount",
+        currency_field='currency_id',
+        compute='_compute_l10n_latam_checks_amount',
     )
     # Warning message in case of unlogical third party check operations
     l10n_latam_check_warning_msg = fields.Text(compute='_compute_l10n_latam_check_warning_msg')
@@ -22,6 +27,7 @@ class AccountPayment(models.Model):
 
     @api.constrains('state', 'move_id')
     def _check_move_id(self):
+        super()._check_move_id()
         for payment in self:
             if (
                 not payment.move_id and
@@ -30,12 +36,20 @@ class AccountPayment(models.Model):
             ):
                 raise ValidationError(_("A payment with any Third Party Check or Own Check payment methods needs an outstanding account"))
 
-    @api.depends('l10n_latam_move_check_ids.amount', 'l10n_latam_new_check_ids.amount', 'payment_method_code')
+    @api.depends('l10n_latam_new_check_ids.amount', 'l10n_latam_move_check_ids.amount', 'payment_method_code')
+    def _compute_l10n_latam_checks_amount(self):
+        for payment in self:
+            if payment._is_latam_check_payment(check_subtype='new_check'):
+                payment.l10n_latam_checks_amount = sum(payment.l10n_latam_new_check_ids.mapped('amount'))
+            elif payment._is_latam_check_payment(check_subtype='move_check'):
+                payment.l10n_latam_checks_amount = sum(payment.l10n_latam_move_check_ids.mapped('amount'))
+            else:
+                payment.l10n_latam_checks_amount = 0.0
+
+    @api.depends('l10n_latam_checks_amount')
     def _compute_amount(self):
-        for rec in self:
-            checks = rec.l10n_latam_new_check_ids if rec._is_latam_check_payment(check_subtype='new_check') else rec.l10n_latam_move_check_ids
-            if checks:
-                rec.amount = sum(checks.mapped('amount'))
+        for payment in self.filtered(lambda r: r._is_latam_check_payment()):
+            payment.amount = payment.l10n_latam_checks_amount
 
     def _is_latam_check_payment(self, check_subtype=False):
         if check_subtype == 'move_check':
@@ -59,6 +73,12 @@ class AccountPayment(models.Model):
         if msgs:
             error_msg = "\n".join(f"* {msg}" for msg in msgs)
             raise ValidationError(error_msg)
+        # resetting to draft unlinks the own checks from their liquidity lines: rebuild them to link them back
+        to_relink = self.filtered(lambda payment:
+            payment.state == 'draft' and payment.move_id and payment.payment_method_code == 'own_checks'
+            and any(not check.outstanding_line_id for check in payment.l10n_latam_new_check_ids)
+        )
+        to_relink._synchronize_to_moves({'l10n_latam_new_check_ids'})
         super().action_post()
 
     def _get_latam_checks(self):
@@ -210,21 +230,23 @@ class AccountPayment(models.Model):
             return super()._prepare_move_liquidity_lines(default_vals)
 
         liquidity_vals = []
-        payment_currency = self.currency_id
         check_suffix = ''.join([item[1] for item in self._get_aml_default_display_name_list()])
         line_common_vals = {
             'currency_id': self.currency_id.id,
             'partner_id': self.partner_id.id,
             'account_id': self.outstanding_account_id.id,
         }
+        # Each check takes its share of the liquidity balance, like the counterpart line, and the rounding difference
+        # goes to the biggest check.
+        checks_amount = sum(l10n_latam_checks.mapped('amount'))
+        check_balances = {
+            check: self.company_currency_id.round(default_vals['balance'] * check.amount / checks_amount)
+            for check in l10n_latam_checks
+        }
+        biggest_check = max(l10n_latam_checks, key=lambda check: check.amount)
+        check_balances[biggest_check] += default_vals['balance'] - sum(check_balances.values())
         for check in l10n_latam_checks:
             liquidity_amount = check.amount if self.payment_type == 'inbound' else -check.amount
-            balance = payment_currency._convert(
-                liquidity_amount,
-                self.company_id.currency_id,
-                self.company_id,
-                check.payment_date,
-            )
             liquidity_vals.append({
                 'name': _(
                     "Check %(check_number)s - %(suffix)s",
@@ -233,7 +255,7 @@ class AccountPayment(models.Model):
                 ),
                 'date_maturity': check.payment_date,
                 'amount_currency': liquidity_amount,
-                'balance': balance,
+                'balance': self.company_currency_id.round(check_balances[check]),
                 'l10n_latam_check_ids': [Command.set(check.ids)] if is_own_check_payment else [],
                 **line_common_vals,
             })

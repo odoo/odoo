@@ -4,19 +4,17 @@ import {
     loadImageInfo,
 } from "@html_editor/utils/image_processing";
 import { registry } from "@web/core/registry";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { searchSupportedParentLinkEl } from "./replace_media_option";
 import { getMimetype } from "@html_editor/utils/image";
 import { computeMaxDisplayWidth } from "@html_builder/plugins/image/image_format_option";
 import { BuilderAction } from "@html_builder/core/builder_action";
-import { ClassAction } from "@html_builder/core/core_builder_action_plugin";
 import { selectElements } from "@html_editor/utils/dom_traversal";
 import { isCSSColor } from "@web/core/utils/colors";
 import { getCSSVariableValue, getHtmlStyle } from "@html_editor/utils/formatting";
 import { isImageSupportedForProcessing } from "@html_editor/main/media/image_post_process_plugin";
-import { setHrefUrl } from "../utils";
 
-const IMAGE_LINK_ALIGN_CLASSES = ["mx-auto", "ms-auto", "me-auto"];
+export const IMAGE_LINK_ALIGN_CLASSES = ["mx-auto", "ms-auto", "me-auto"];
 
 /**
  * @typedef {(() => boolean)[]} should_optimize_image_predicates
@@ -32,11 +30,10 @@ export class ImageToolOptionPlugin extends Plugin {
         "media",
         "builderOptions",
     ];
-    static shared = ["getCSSColorValue"];
+    static shared = shared(["getCSSColorValue"]);
     /** @type {import("plugins").BuilderResources} */
     resources = {
         builder_actions: {
-            ImageAlignClassAction,
             CropImageAction,
             ResetCropAction,
             ReplaceMediaAction,
@@ -198,34 +195,6 @@ export class SetLinkAction extends BuilderAction {
     }
 }
 
-export class ImageAlignClassAction extends ClassAction {
-    static id = "imageAlignClassAction";
-    apply(context) {
-        super.apply(context);
-        this.syncLinkAlignment(context.editingElement);
-    }
-    syncLinkAlignment(editingElement) {
-        const linkEl = editingElement.parentElement;
-        if (
-            !linkEl ||
-            linkEl.tagName !== "A" ||
-            linkEl.firstElementChild !== editingElement ||
-            linkEl.childElementCount !== 1 ||
-            linkEl.textContent.replace(/\u200B/g, "").trim() // ignore ZWSP
-        ) {
-            return;
-        }
-        // Mirror image alignment classes on the wrapping <a> (only when it
-        // wraps just this image) so flex layouts stay consistent.
-        const alignClasses = IMAGE_LINK_ALIGN_CLASSES.filter((cls) =>
-            editingElement.classList.contains(cls)
-        );
-        for (const className of IMAGE_LINK_ALIGN_CLASSES) {
-            linkEl.classList.toggle(className, alignClasses.includes(className));
-        }
-    }
-}
-
 export class SetUrlAction extends BuilderAction {
     static id = "setUrl";
     setup() {
@@ -233,7 +202,12 @@ export class SetUrlAction extends BuilderAction {
     }
     apply({ editingElement, value }) {
         const linkEl = searchSupportedParentLinkEl(editingElement);
-        setHrefUrl(linkEl, value);
+        if (!value) {
+            // As long as there is no URL, the image is not considered a link.
+            linkEl.removeAttribute("href");
+            return;
+        }
+        linkEl.setAttribute("href", value);
     }
     getValue({ editingElement }) {
         const linkEl = searchSupportedParentLinkEl(editingElement);

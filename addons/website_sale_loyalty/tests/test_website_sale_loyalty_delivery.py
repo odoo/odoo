@@ -5,7 +5,6 @@ from odoo.fields import Command
 from odoo.tests import HttpCase, tagged
 
 from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
-from odoo.addons.payment import utils as payment_utils
 from odoo.addons.website_sale.tests.common import WebsiteSaleCommon
 from odoo.addons.website_sale_loyalty.controllers.cart import Cart
 from odoo.addons.website_sale_loyalty.controllers.delivery import WebsiteSaleLoyaltyDelivery
@@ -14,12 +13,12 @@ from odoo.addons.website_sale_loyalty.controllers.delivery import WebsiteSaleLoy
 @tagged("post_install", "-at_install")
 class TestWebsiteSaleDelivery(HttpCase, WebsiteSaleCommon):
     _test_user_groups = (
-        'base.group_user',
-        'product.group_product_manager',
-        'sales_team.group_sale_manager',  # FIXME: use sales_team.group_sale_salesman
+        "base.group_user",
+        "product.group_product_manager",
+        "sales_team.group_sale_manager",  # FIXME: use sales_team.group_sale_salesman
     )
 
-    _test_user_name = 'Test Sales & Product Manager'
+    _test_user_name = "Test Sales & Product Manager"
 
     @classmethod
     def setUpClass(cls):
@@ -83,9 +82,9 @@ class TestWebsiteSaleDelivery(HttpCase, WebsiteSaleCommon):
         # Create a gift card to be used
         cls.gift_card = cls.env["loyalty.card"].create({
             "program_id": gift_card_program.id,
-            "points": 50000,
             "code": "123456",
         })
+        cls.gift_card._adjust_points({cls.gift_card: 50000}, "Initial balance")
 
         # Create a 50% discount on order code
         cls.promo_discount_code = cls.env["loyalty.program"].create({
@@ -122,8 +121,8 @@ class TestWebsiteSaleDelivery(HttpCase, WebsiteSaleCommon):
         cls.ewallet = cls.env["loyalty.card"].create({
             "program_id": ewallet_program.id,
             "partner_id": cls.partner_admin.id,
-            "points": 1000000,
         })
+        cls.ewallet._adjust_points({cls.ewallet: 1000000}, "Initial balance")
 
         delivery_product1, delivery_product2 = cls.env["product.product"].create([
             {"name": "Delivery 1", "invoice_policy": "order", "type": "service"},
@@ -134,14 +133,14 @@ class TestWebsiteSaleDelivery(HttpCase, WebsiteSaleCommon):
             {
                 "name": "delivery1",
                 "fixed_price": 5,
-                "delivery_type": "fixed",
+                "delivery_type": "in_house",
                 "website_published": True,
                 "product_id": delivery_product1.id,
             },
             {
                 "name": "delivery2",
                 "fixed_price": 10,
-                "delivery_type": "fixed",
+                "delivery_type": "in_house",
                 "website_published": True,
                 "product_id": delivery_product2.id,
             },
@@ -239,7 +238,7 @@ class TestWebsiteSaleDelivery(HttpCase, WebsiteSaleCommon):
                 ],
             })
         )
-        amount_without_delivery = payment_utils.to_minor_currency_units(
+        amount_without_delivery = self.env["payment.provider"]._to_minor_currency_units(
             self.cart.amount_total, self.cart.currency_id
         )
         self.cart.set_delivery_line(self.normal_delivery, self.normal_delivery.fixed_price)

@@ -64,7 +64,7 @@
             <field name="inherit_id" ref="product.product_template_form_view"/>
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='company_id']" position="after">
-                    <field name="fiscal_country_codes" invisible="1"/>
+                    <field name="fiscal_country_codes" invisible="1"/> <!-- feeds "'XX' not in fiscal_country_codes" modifiers added by l10n modules (e.g. l10n_gr_edi, l10n_hu_edi) -->
                 </xpath>
                 <page name="inventory" position="after">
                     <page string="Accounting" name="invoicing" groups="account.group_account_readonly">
@@ -91,8 +91,6 @@
                             context="{
                                 'default_type_tax_use': 'sale',
                                 'search_default_sale': 1,
-                                'search_default_service': type == 'service',
-                                'search_default_goods': type == 'consu',
                                 'search_default_domestictax': 1,
                                 'append_fields': ['company_id'],
                             }"
@@ -107,8 +105,6 @@
                         context="{
                             'default_type_tax_use':'purchase',
                             'search_default_purchase': 1,
-                            'search_default_service': type == 'service',
-                            'search_default_goods': type == 'consu',
                             'search_default_domestictax': 1,
                             'append_fields': ['company_id'],
                         }"
@@ -124,10 +120,18 @@
             <field name="arch" type="xml">
                 <notebook position="inside">
                     <page name="accounting" string="Accounting" groups="account.group_account_readonly">
-                        <group>
-                            <group name="properties">
+                        <group name="accounting_groups">
+                            <group name="properties" string="Product Accounts">
                                 <field name="property_account_income_categ_id"/>
                                 <field name="property_account_expense_categ_id"/>
+                            </group>
+                            <group name="stock_properties" string="Inventory Valuation">
+                                <field name="property_valuation"/>
+                                <field name="property_cost_method" required="True"/>
+                                <field name="property_stock_valuation_account_id" string="Stock Account" options="{'no_create': True}" decoration-muted="not property_stock_valuation_account_active"/>
+                                <field name="account_stock_variation_id" string="Stock Variation" options="{'no_create': True}" decoration-muted="not account_stock_variation_active" groups="account.group_account_manager"/>
+                                <field name="account_stock_variation_id" string="Stock Variation" readonly="1" decoration-muted="not account_stock_variation_active" groups="!account.group_account_manager"/>
+                                <field name="property_price_difference_account_id" options="{'no_create': True}" invisible="not (property_cost_method == 'standard' and property_valuation == 'real_time')" decoration-muted="not property_price_difference_account_active"/>
                             </group>
                         </group>
                     </page>

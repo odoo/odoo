@@ -12,27 +12,27 @@ class ResourceCalendarAttendance(models.Model):
 
     work_entry_type_id = fields.Many2one(
         'hr.work.entry.type', 'Time Type', groups="hr.group_hr_user", index='btree_not_null',
-        domain="[('id', 'in', allowed_work_entry_type_ids)]")
+        ui_domain="[('id', 'in', allowed_work_entry_type_ids)]")
     allowed_work_entry_type_ids = fields.Many2many(
         'hr.work.entry.type', compute='_compute_allowed_work_entry_type_ids')
     display_code = fields.Char(related='work_entry_type_id.display_code')
     color = fields.Integer(related='work_entry_type_id.color')
 
-    @api.depends('calendar_id.company_id')
+    @api.depends('calendar_id.country_id')
     def _compute_allowed_work_entry_type_ids(self):
+        work_entry_types_by_country = dict(self.env['hr.work.entry.type']._read_group(
+            domain=[('country_id', 'in', self.calendar_id.sudo().country_id.ids + [False])],
+            groupby=['country_id'],
+            aggregates=['id:recordset'],
+        ))
         for attendance in self:
-            country = attendance.calendar_id.company_id.sudo().country_id
-            if not country or not self.env['hr.work.entry.type'].search_count([('country_id', '=', country.id)], limit=1):
-                domain = [('country_id', '=', False)]
-            else:
-                domain = [('country_id', '=', country.id)]
-            attendance.allowed_work_entry_type_ids = self.env['hr.work.entry.type'].search(domain)
+            country = attendance.calendar_id.sudo().country_id
+            attendance.allowed_work_entry_type_ids = work_entry_types_by_country.get(country, self.env['hr.work.entry.type'])
 
     def _compute_display_name(self):
+        attendances_without_type = self.env['resource.calendar.attendance']
         for attendance in self:
-            if not attendance.work_entry_type_id:
-                super()._compute_display_name()
-            else:
+            if attendance.work_entry_type_id:
                 duration = format_duration(attendance.duration_hours)
                 work_entry = attendance.work_entry_type_id.display_code or attendance.work_entry_type_id.display_name
                 if attendance.duration_based:
@@ -45,6 +45,10 @@ class ResourceCalendarAttendance(models.Model):
                                                         hour_to=format_time(self.env, float_to_time(attendance.hour_to), time_format="short"),
                                                         duration=duration,
                                                         work_entry_type=work_entry)
+            else:
+                attendances_without_type |= attendance
+        if attendances_without_type:
+            super(ResourceCalendarAttendance, attendances_without_type)._compute_display_name()
 
     @classmethod
     def _to_dict_fields(cls):
@@ -54,14 +58,17 @@ class ResourceCalendarAttendance(models.Model):
     def _check_work_entry_type_id(self):
         for calendar, attendances in self.grouped('calendar_id').items():
             work_entry_types_countries = attendances.work_entry_type_id.country_id
-            calendar_country = calendar.country_id
-            if not calendar.company_id and work_entry_types_countries:
-                raise ValidationError(self.env._("A working schedule not linked to a company cannot have a country defined on one of its work entry types."))
-
-            if work_entry_types_countries - calendar_country:
-                raise ValidationError(self.env._("The country of the work entry types linked to the attendances must be the same as the company's country."))
+            if work_entry_types_countries - calendar.country_id:
+                raise ValidationError(self.env._("The country of the work entry types linked to the attendances must be the same as the working schedule's country."))
 
     def _is_work_period(self):
+        """Tell whether this attendance counts as working time.
+
+        An attendance whose work entry type counts as ``absence`` (e.g. a partial incapacity
+        slot) is not working time, though it stays in the schedule.
+
+        :rtype: bool
+        """
         self.ensure_one()
         work_entry_type_sudo = self.sudo().work_entry_type_id
         return ((not work_entry_type_sudo) or work_entry_type_sudo.count_as == 'working_time') and super()._is_work_period()

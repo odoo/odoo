@@ -1,6 +1,5 @@
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
-import { parseFloat } from "@web/views/fields/parsers";
 import { Component, onWillStart, proxy, useProps, t } from "@odoo/owl";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { CashMoveListPopup } from "@point_of_sale/app/components/popups/cash_move_popup/cash_move_list_popup/cash_move_list_popup";
@@ -34,7 +33,7 @@ export class CashMovePopup extends Component {
             cashMoves: [],
         });
         this.confirm = useAsyncLockedMethod(this.confirm.bind(this));
-        this.ui = useService("ui");
+        this.ui = this.pos.ui;
         onWillStart(() => {
             this.loadCashMoves();
         });
@@ -54,8 +53,12 @@ export class CashMovePopup extends Component {
         }
     }
 
+    getMessage(formattedAmount) {
+        return `${_t("Cash")} ${_t(this.state.type)} - ${_t("Amount")}: ${formattedAmount}`;
+    }
+
     async confirm() {
-        const amount = parseFloat(this.state.amount);
+        const amount = this.pos.parseCurrency(this.state.amount);
         const formattedAmount = this.pos.formatCurrency(amount);
         if (!amount) {
             this.notification.add(_t("Cash in/out of %s is ignored.", formattedAmount));
@@ -63,20 +66,16 @@ export class CashMovePopup extends Component {
         }
 
         const type = this.state.type;
-        const translatedType = _t(type);
         const reason = this.state.reason.trim();
 
         await this.pos.data.call(
             "pos.session",
             "try_cash_in_out",
             this._prepareTryCashInOutPayload(type, amount, reason, this.partnerId),
-            {},
+            this._getCashInOutExtraParams(),
             true
         );
-        await this.pos.logEmployeeMessage(
-            `${_t("Cash")} ${translatedType} - ${_t("Amount")}: ${formattedAmount}`,
-            "CASH_DRAWER_ACTION"
-        );
+        await this.pos.logEmployeeMessage(this.getMessage(formattedAmount), "CASH_DRAWER_ACTION");
         const order = this.pos.models["pos.order"].create({
             session_id: this.pos.session,
             company_id: this.pos.company,
@@ -89,28 +88,37 @@ export class CashMovePopup extends Component {
             state: "cancel", // transient receipt-only order, must never reach IndexedDB
         });
         await this.pos.ticketPrinter.printCashMoveReceipt({
-            reason,
-            translatedType,
-            order: order,
-            formattedAmount,
+            ...this.getMoveReceiptProps(formattedAmount),
+            order,
         });
         this.pos.models["pos.order"].delete(order);
-
         this.props.close();
         this.notification.add(
             _t("Successfully made a cash %s of %s.", type, formattedAmount),
             3000
         );
     }
+    getMoveReceiptProps(formattedAmount) {
+        return {
+            reason: this.state.reason.trim(),
+            translatedType: _t(this.state.type),
+            formattedAmount,
+        };
+    }
     onClickButton(type) {
         this.state.type = type;
         this.inputRef?.()?.focus();
     }
     format(value) {
-        return this.pos.isValidFloat(value) ? this.pos.formatCurrency(parseFloat(value)) : "";
+        return this.pos.isValidFloat(value)
+            ? this.pos.formatCurrency(this.pos.parseCurrency(value))
+            : "";
     }
     _prepareTryCashInOutPayload(type, amount, reason, partnerId) {
         return [[this.pos.session.id], type, amount, reason, partnerId];
+    }
+    _getCashInOutExtraParams() {
+        return {};
     }
     isValidCashMove() {
         return this.pos.isValidFloat(this.state.amount) && this.state.reason.trim() !== "";
@@ -128,7 +136,7 @@ export class CashMovePopup extends Component {
         });
     }
     async openNumpadDialog() {
-        if (!this.ui.isSmall) {
+        if (!this.ui.isSmall()) {
             return;
         }
 
@@ -142,6 +150,10 @@ export class CashMovePopup extends Component {
         }
     }
     handleAmountBlur() {
-        this.state.amount = this.pos.formatCurrency(parseFloat(this.state.amount));
+        this.state.amount = this.pos.formatCurrency(
+            this.pos.parseCurrency(this.state.amount),
+            this.pos.config.currency_id.id,
+            { noSymbol: true }
+        );
     }
 }

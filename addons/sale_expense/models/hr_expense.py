@@ -16,7 +16,7 @@ class HrExpense(models.Model):
         tracking=True,
         # NOTE: only confirmed SO can be selected, but this domain in activated throught the name search with the `sale_expense_all_order`
         # context key. So, this domain is not the one applied.
-        domain="[('state', '=', 'sale')]",
+        ui_domain="[('state', '=', 'sale')]",
         check_company=True,
         help="If the category has an expense policy, it will be reinvoiced on this sales order")
     sale_order_line_id = fields.Many2one(
@@ -46,9 +46,7 @@ class HrExpense(models.Model):
 
     @api.onchange('sale_order_id')
     def _onchange_sale_order_id(self):
-        to_reset = self.filtered(lambda line: not self.env.is_protected(self._fields['analytic_distribution'], line))
-        to_reset.invalidate_recordset(['analytic_distribution'])
-        self.env.add_to_compute(self._fields['analytic_distribution'], to_reset)
+        self.mark_to_compute(['analytic_distribution'])
 
     def _sale_expense_reset_sol_quantities(self):
         """
@@ -72,28 +70,40 @@ class HrExpense(models.Model):
             split_value['sale_order_id'] = self.sale_order_id.id
         return vals
 
-    def _prepare_post_wizard_vals(self):
-        vals = super()._prepare_post_wizard_vals()
-        reinvoiced_expenses = self.filtered('sale_order_id')
-        vals.update({
-            'show_attach_receipts_to_invoice': bool(reinvoiced_expenses),
-            'attach_receipts_to_invoice': bool(reinvoiced_expenses) and all(
-                expense.product_id.reinvoice_policy == 'cost'
-                for expense in reinvoiced_expenses
-            ),
-        })
-        return vals
-
-    def action_post(self):
+    def _do_approve(self):
         # EXTENDS hr_expense
         # When posting expense, we need the analytic entries to be generated, because reinvoicing uses analytic accounts.
         # We then ensure the proper analytic acocunt is given in the distribution and if not,
         # we create an account and set the distribution to it.
-        for expense in self:
-            if expense.sale_order_id and not expense.analytic_distribution:
-                analytic_account = self.env['account.analytic.account'].create(expense.sale_order_id._prepare_analytic_account_data())
-                expense.analytic_distribution = {analytic_account.id: 100}
-        return super().action_post()
+        expenses_without_distribution = self.filtered(lambda expense: expense.sale_order_id and not expense.analytic_distribution)
+        for sale_order, expenses in expenses_without_distribution.grouped('sale_order_id').items():
+            # Sudo as approvers may neither read the sale orders nor create analytic accounts
+            analytic_account_sudo = self.env['account.analytic.account'].sudo().create(sale_order.sudo()._prepare_analytic_account_data())
+            expenses.analytic_distribution = {analytic_account_sudo.id: 100}
+        return super()._do_approve()
+
+    def _create_reinvoice_sale_order_line(self):
+        expenses = self.filtered(lambda e: e.sale_order_id and not e.sale_order_line_id)
+        virtual_lines = self.env['account.move.line']
+        for expense in expenses:
+            virtual_lines |= self.env['account.move.line'].new({
+                'move_id': expense.account_move_id.id,
+                'name': expense._get_move_line_name(),
+                'product_id': expense.product_id.id,
+                'product_uom_id': expense.product_uom_id.id,
+                'quantity': 1.0,
+                'balance': expense.untaxed_amount,
+                'analytic_distribution': expense.analytic_distribution,
+                'expense_id': expense.id,
+            })
+        analytic_line_vals = []
+        for move_line in virtual_lines:
+            analytic_line_vals += move_line._prepare_analytic_lines()
+        if analytic_line_vals:
+            self.check_access('write')
+            self.env['account.analytic.line'].sudo().with_context(
+                skip_analytic_sync=True
+            ).create(analytic_line_vals)
 
     def action_open_sale_order(self):
         self.ensure_one()

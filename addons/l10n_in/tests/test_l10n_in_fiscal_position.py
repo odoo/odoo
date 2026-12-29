@@ -89,7 +89,13 @@ class TestFiscal(L10nInTestInvoicingCommon):
             state_id=self.partner_b.state_id.id,  # Setting Partner B state will be now Intra State for branch 1
             account_fiscal_country_id=self.country_in.id,
         )
-        with self._set_env_company(self.outside_in_company):
+        outside_in_company = self.add_company('base.test_company_template2', {
+            'name': 'Outside India Company',
+            'country_id': self.country_us.id,
+            'currency_id': self.default_company.currency_id.id,
+        })
+        self.assertNotEqual(outside_in_company, self.default_company)
+        with self._set_env_company(outside_in_company):
             branch_2 = self.env['res.company'].create({
                 'name': 'Branch 2',
                 'parent_id': self.default_company.id,
@@ -118,6 +124,22 @@ class TestFiscal(L10nInTestInvoicingCommon):
                 partner=self.partner_foreign,
                 taxes=self.igst_sale_18,
             )
+
+    def test_l10n_in_fiscal_tax_mapping(self):
+        """ The intra-state fiscal position keeps the SGST tax and the inter-state one maps it to IGST,
+        for the parent company and for a branch, which has its own fiscal positions. """
+        branch = self._create_company(name='Branch', parent_id=self.default_company.id)
+        for company in self.default_company + branch:
+            with self.subTest(company=company.name):
+                ChartTemplate = self.env['account.chart.template'].with_company(company)
+                self.assertEqual(
+                    ChartTemplate.ref('fiscal_position_in_intra_state').map_tax(self.sgst_sale_18),
+                    self.sgst_sale_18,
+                )
+                self.assertEqual(
+                    ChartTemplate.ref('fiscal_position_in_inter_state').map_tax(self.sgst_sale_18),
+                    self.igst_sale_18,
+                )
 
     def test_l10n_in_fiscal_in_bill_to_ship_to(self):
         with self._set_env_company(self.default_company):

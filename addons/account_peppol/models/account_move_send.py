@@ -4,7 +4,7 @@ from datetime import timedelta
 from odoo import api, fields, models, _
 from odoo.tools import BinaryBytes
 
-from odoo.addons.account.models.company import PEPPOL_DEFAULT_COUNTRIES, PEPPOL_LIST
+from odoo.addons.account.models.res_company import PEPPOL_DEFAULT_COUNTRIES, PEPPOL_LIST
 from odoo.addons.account_edi_proxy_client.models.account_edi_proxy_user import AccountEdiProxyError
 from odoo.addons.account_peppol.exceptions import get_peppol_error_message
 
@@ -15,17 +15,17 @@ class AccountMoveSend(models.AbstractModel):
     _inherit = 'account.move.send'
 
     @api.model
-    def _get_default_sending_methods(self, move) -> set:
-        """ By default, we use the sending method set on the partner or email and peppol. """
+    def _get_default_sending_methods(self, move) -> list:
+        """ By default, we use the sending method set on the partner or peppol. """
         # EXTENDS 'account'
-        default_sending_methods = super()._get_default_sending_methods(move)
+        partner = move.commercial_partner_id.with_company(move.company_id)
         if (
-            self._is_applicable_to_move('peppol', move)
+            not partner.invoice_sending_method
+            and self._is_applicable_to_move('peppol', move)
             and any(country in PEPPOL_DEFAULT_COUNTRIES for country in move.commercial_partner_id.mapped('country_id.code'))
-            and 'peppol' not in default_sending_methods
         ):
-            default_sending_methods.append('peppol')
-        return default_sending_methods
+            return ['peppol']
+        return super()._get_default_sending_methods(move)
 
     @api.model
     def _generate_and_send_invoices(self, moves, from_cron=False, allow_raising=True, allow_fallback_pdf=False, **custom_settings):
@@ -49,8 +49,8 @@ class AccountMoveSend(models.AbstractModel):
             if not pdp_info['is_installed']:
                 install_pdp_action = pdp_info['action']
         else:
-            name = self.env._("Why should I use PEPPOL ?")
-            action_text = self.env._("Why should you use it ?")
+            name = self.env._("Why should I use Peppol?")
+            action_text = self.env._("Why should you use it?")
 
         if install_pdp_action:
             action = install_pdp_action
@@ -106,7 +106,7 @@ class AccountMoveSend(models.AbstractModel):
                 'action': invalid_partners._get_records_action(name=_("Check Partner(s)")),
             }
         not_peppol_moves = moves.filtered(lambda m: 'peppol' not in moves_data[m]['sending_methods'])
-        info_always_on_countries = {'BE', 'FI', 'LU', 'LV', 'NL', 'NO', 'SE', 'FR'}
+        info_always_on_countries = {'BE', 'FI', 'LU', 'LV', 'NL', 'NO', 'SE', 'SK', 'FR'}
         moves_not_sent_peppol = moves.filtered(lambda m: not m.peppol_is_sent)
         any_moves_not_sent_peppol = bool(moves_not_sent_peppol)
         what_is_peppol_alert = self._get_peppol_what_is_peppol_alert(moves, moves_data, moves_not_sent_peppol)
@@ -126,7 +126,7 @@ class AccountMoveSend(models.AbstractModel):
         elif all((
             (peppol_not_selected_partners := filter_peppol_state(not_peppol_moves, ['valid'])),
             any_moves_not_sent_peppol,
-            any(code in PEPPOL_DEFAULT_COUNTRIES for code in peppol_partner(moves).mapped('country_id.code')),
+            any(code in PEPPOL_DEFAULT_COUNTRIES for code in peppol_not_selected_partners.mapped('country_id.code')),
             len(peppol_not_selected_partners) == 1,  # Check for not peppol partners that are on the network
         )):
             alerts['account_peppol_partner_want_peppol'] = {
@@ -157,9 +157,9 @@ class AccountMoveSend(models.AbstractModel):
         if invoice_data.get('ubl_cii_xml_attachment_values'):
             xml_file = BinaryBytes(invoice_data['ubl_cii_xml_attachment_values']['raw'])
             filename = invoice_data['ubl_cii_xml_attachment_values']['name']
-        elif invoice.ubl_cii_xml_id and not invoice.peppol_is_sent:
-            xml_file = invoice.ubl_cii_xml_id.raw
-            filename = invoice.ubl_cii_xml_id.name
+        elif invoice.ubl_cii_xml_file and not invoice.peppol_is_sent:
+            xml_file = invoice.ubl_cii_xml_file
+            filename = invoice.ubl_cii_xml_file.filename
         else:
             invoice.peppol_move_state = 'error'
             builder = invoice.partner_id.commercial_partner_id._get_edi_builder(invoice_data['invoice_edi_format'])
@@ -169,13 +169,17 @@ class AccountMoveSend(models.AbstractModel):
             )
             return None, None
 
-        if invoice.invoice_pdf_report_id and self._needs_ubl_postprocessing(invoice_data):
+        if invoice.invoice_pdf_report_file and self._needs_ubl_postprocessing(invoice_data):
             self._postprocess_invoice_ubl_xml(invoice, invoice_data)
             xml_file = BinaryBytes(invoice_data['ubl_cii_xml_attachment_values']['raw'])
             filename = invoice_data['ubl_cii_xml_attachment_values']['name']
 
         if xml_file.size > 64000000:
-            invoice_data['error'] = self.env._("Invoice %s exceeds the size limit of 64 MB to be sent via Peppol.", invoice.name)
+            invoice_data['error'] = self.env._(
+                "Invoice %(invoice_name)s exceeds the size limit of 64 MB to be sent via %(network_name)s.",
+                invoice_name=invoice.name,
+                network_name=invoice.company_id._get_einvoicing_network_name(),
+            )
             return None, None
 
         receiver_identification = partner.routing_identifier
@@ -219,14 +223,28 @@ class AccountMoveSend(models.AbstractModel):
         if method == 'peppol':
             partner = move.partner_id.commercial_partner_id.with_company(move.company_id)
             invoice_edi_format = move_data.get('invoice_edi_format') or partner._get_peppol_edi_format()
+
             if partner.peppol_verification_state == 'not_verified':
                 partner.button_account_peppol_check_partner_endpoint(company=move.company_id)
+
+            if partner.peppol_verification_state != 'valid' and partner.routing_endpoint and partner.routing_scheme in ('0208', '9925'):
+                # only for BE participants
+                inverse_scheme = '9925' if partner.routing_scheme == '0208' else '0208'
+                inverse_endpoint = f'BE{partner.routing_endpoint}' if partner.routing_scheme == '0208' else partner.routing_endpoint.removeprefix('BE')
+                inverse_identifier = f'{inverse_scheme}:{inverse_endpoint}'
+                if partner._get_peppol_verification_state(inverse_identifier, invoice_edi_format) == 'valid':
+                    partner.write({
+                        'routing_scheme': inverse_scheme,
+                        'routing_endpoint': inverse_endpoint,
+                    })
+                    partner.button_account_peppol_check_partner_endpoint(company=move.company_id)
+
             return all([
                 partner.country_code in PEPPOL_LIST,
                 self._is_applicable_to_company(method, move.company_id),
                 partner.peppol_verification_state == 'valid',
                 move.company_id.account_peppol_proxy_state != 'rejected',
-                move._need_ubl_cii_xml(invoice_edi_format) or move.ubl_cii_xml_id and not move.peppol_is_sent,
+                move._need_ubl_cii_xml(invoice_edi_format) or move.ubl_cii_xml_file and not move.peppol_is_sent,
             ])
         else:
             return super()._is_applicable_to_move(method, move, **move_data)

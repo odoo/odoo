@@ -252,57 +252,58 @@ class TestAttendee(common.SlidesCase):
 @tagged('-at_install', 'post_install')
 class TestAttendeeCase(HttpCaseWithUserPortal):
 
-    def setUp(self):
-        super(TestAttendeeCase, self).setUp()
-        self.user_admin = self.env.ref('base.user_admin')
-        self.user_admin.write({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.user_admin = cls.env.ref('base.user_admin')
+        cls.user_admin.write({
             'email': 'mitchell.admin@example.com',
         })
-        self.user_emp = mail_new_test_user(
-            self.env,
+        cls.user_emp = mail_new_test_user(
+            cls.env,
             email='employee@example.com',
             groups='base.group_user',
             login='user_emp',
             name='Eglantine Employee',
             notification_type='email',
         )
-        self.user_public = mail_new_test_user(
-            self.env, login="user_public", name="User Public", groups="base.group_public"
+        cls.user_public = mail_new_test_user(
+            cls.env, login="user_public", name="User Public", groups="base.group_public"
         )
-        self.channel = self.env['slide.channel'].with_user(self.user_admin).create({
+        cls.channel = cls.env['slide.channel'].with_user(cls.user_admin).create({
             'name': 'All about attendee status - Attendees only',
             'channel_type': 'training',
             'enroll': 'public',
             'visibility': 'public',
             'is_published': True,
         })
-        self.channel_connect, self.channel_members, self.channel_link = self.env['slide.channel'].with_user(self.user_admin).create([{
+        cls.channel_connect, cls.channel_members, cls.channel_link = cls.env['slide.channel'].with_user(cls.user_admin).create([{
             'name': f'Channel {visibility}',
             'visibility': visibility,
             'is_published': True,
             'enroll': 'invite' if visibility == 'members' else 'public',
         } for visibility in ['connected', 'members', 'link']])
-        self.available_channels = self.channel_connect | self.channel_members | self.channel_link | self.channel
-        self.slide = self.env['slide.slide'].with_user(self.user_admin).create({
+        cls.available_channels = cls.channel_connect | cls.channel_members | cls.channel_link | cls.channel
+        cls.slide = cls.env['slide.slide'].with_user(cls.user_admin).create({
             'name': 'How to understand membership',
-            'channel_id': self.channel.id,
+            'channel_id': cls.channel.id,
             'slide_type': 'article',
             'is_published': True,
             'completion_time': 2.0,
             'sequence': 1,
         })
-        self.partner_no_user = self.env['res.partner'].create({
-            'country_id': self.env.ref('base.be').id,
+        cls.partner_no_user = cls.env['res.partner'].create({
+            'country_id': cls.env.ref('base.be').id,
             'email': 'partner_no_user@example.com',
             'name': 'Partner Without User',
         })
         # Enrolled by default
-        self.channel_partner_emp, self.channel_partner_no_user = self.env['slide.channel.partner'].create([{
-            'channel_id': self.channel.id,
-            'partner_id': self.user_emp.partner_id.id
+        cls.channel_partner_emp, cls.channel_partner_no_user = cls.env['slide.channel.partner'].create([{
+            'channel_id': cls.channel.id,
+            'partner_id': cls.user_emp.partner_id.id
         }, {
-            'channel_id': self.channel.id,
-            'partner_id': self.partner_no_user.id
+            'channel_id': cls.channel.id,
+            'partner_id': cls.partner_no_user.id
         }])
 
     def test_direct_enroll_link_redirection(self):

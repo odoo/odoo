@@ -1,0 +1,95 @@
+.o_searchview {
+    --SearchBar-background-color: var(--o-bs-input-focus-bg);
+
+    background-color: var(--SearchBar-background-color);
+    border: var(--border-width) solid var(--o-border-color, var(--o-bs-input-border-color));
+
+    &:focus-within {
+        border-color: var(--o-bs-input-focus-border-color);
+        color: var(--body-color);
+    }
+
+    .o_searchview_input {
+        appearance: none;
+    }
+
+    .btn {
+        --gradient:none;
+    }
+}
+
+.o_search_options {
+    flex-wrap: wrap;
+    margin: auto 0;
+    flex-grow: 1;
+}
+
+.o_web_client .o_mobile_search {
+    align-items: normal;
+    background-color: var(--mobileSearch-bg, var(--o-white));
+    border: none;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    left: 0;
+    overflow: auto;
+    padding: 0;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: var(--o-bs-zindex-modal);
+
+    .o_mobile_search_header {
+        background-color: var(--mobileSearch__header-bg, var(--o-brand-odoo));
+        display: flex;
+        min-height: var(--o-navbar-height);
+        justify-content: space-between;
+        width: 100%;
+
+        .o_mobile_search_button {
+            color: white;
+
+            &:active {
+                background-color: hsl(from var(--o-brand-primary) h s calc(l - 10));
+            }
+        }
+    }
+
+    .o_mobile_search_content {
+        flex: auto;
+        height: auto;
+        overflow-y: auto;
+        width: 100%;
+
+        .o_searchview_input_container {
+            display: flex;
+            padding: 15px 20px 0 20px;
+            position: relative;
+
+            .o_searchview_input {
+                border-bottom: 1px solid var(--o-brand-secondary);
+                margin-bottom: 15px;
+                width: 100%;
+                background-color: var(--o-input-background-color, var(--o-bs-input-bg));
+            }
+
+            .o_searchview_facet {
+                border-radius: 10px;
+                display: inline-flex;
+                order: 1;
+
+                .o_searchview_facet_label {
+                    border-radius: 2em 0em 0em 2em;
+                }
+            }
+
+            .o_searchview_autocomplete {
+                top: 100%;
+
+                > li {
+                    margin: 5px 0px;
+                }
+            }
+        }
+    }
+}

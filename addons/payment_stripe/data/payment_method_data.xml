@@ -17,6 +17,29 @@
         <field name="supported_currency_ids" eval="[Command.set([ref('base.USD')])]"/>
     </record>
 
+    <record id="payment_method_acss_direct_debit" model="payment.method">
+        <field name="name">ACSS direct debit</field>
+        <field name="code">acss_direct_debit</field>
+        <field name="provider_id" ref="payment.payment_provider_stripe"/>
+        <field name="active">False</field>
+        <field name="image" type="bytes" file="payment_custom/static/img/wire_transfer.png"/>
+        <field name="support_tokenization">True</field>
+        <field name="support_express_checkout">False</field>
+        <field name="support_manual_capture">none</field>
+        <field name="support_refund">partial</field>
+        <field name="supported_country_ids"
+               eval="[Command.set([
+                         ref('base.ca'),
+                     ])]"
+        />
+        <field name="supported_currency_ids"
+               eval="[Command.set([
+                         ref('base.CAD'),
+                         ref('base.USD'),
+                     ])]"
+        />
+    </record>
+
     <record id="payment_method_affirm" model="payment.method">
         <field name="name">Affirm</field>
         <field name="code">affirm</field>
@@ -364,7 +387,7 @@
     </record>
 
     <record id="payment_method_paypal" model="payment.method">
-        <field name="name">Paypal</field>
+        <field name="name">PayPal</field>
         <field name="code">paypal</field>
         <field name="sequence">20</field>
         <field name="provider_id" ref="payment.payment_provider_stripe"/>
@@ -567,18 +590,6 @@
         <field name="supported_currency_ids" eval="[Command.set([ref('base.INR')])]"/>
     </record>
 
-    <!-- Generic payment method representing an unknown payment method -->
-    <record id="payment_method_unknown" model="payment.method">
-        <field name="name">Express Checkout</field>
-        <field name="code">unknown</field>
-        <field name="provider_id" ref="payment.payment_provider_stripe"/>
-        <field name="image" type="bytes" file="payment/static/img/unknown.png"/>
-        <field name="support_tokenization">True</field>
-        <field name="support_express_checkout">True</field>
-        <field name="support_manual_capture">partial</field>
-        <field name="support_refund">partial</field>
-    </record>
-
     <record id="payment_method_wechat_pay" model="payment.method">
         <field name="name">WeChat Pay</field>
         <field name="code">wechat_pay</field>
@@ -629,14 +640,6 @@
         <field name="image" type="bytes" file="payment/static/img/amex.png"/>
     </record>
 
-    <record id="payment_method_apple_pay" model="payment.method">
-        <field name="name">Apple Pay</field>
-        <field name="code">apple_pay</field>
-        <field name="primary_payment_method_id" eval="ref('payment_stripe.payment_method_card')"/>
-        <field name="provider_id" ref="payment.payment_provider_stripe"/>
-        <field name="image" type="bytes" file="payment/static/img/apple_pay.png"/>
-    </record>
-
     <record id="payment_method_cartes_bancaires" model="payment.method">
         <field name="name">Cartes Bancaires</field>
         <field name="code">cartes_bancaires</field>
@@ -659,14 +662,6 @@
         <field name="primary_payment_method_id" eval="ref('payment_stripe.payment_method_card')"/>
         <field name="provider_id" ref="payment.payment_provider_stripe"/>
         <field name="image" type="bytes" file="payment/static/img/discover.png"/>
-    </record>
-
-    <record id="payment_method_google_pay" model="payment.method">
-        <field name="name">Google Pay</field>
-        <field name="code">google_pay</field>
-        <field name="primary_payment_method_id" eval="ref('payment_stripe.payment_method_card')"/>
-        <field name="provider_id" ref="payment.payment_provider_stripe"/>
-        <field name="image" type="bytes" file="payment/static/img/google_pay.png"/>
     </record>
 
     <record id="payment_method_ideal_brand" model="payment.method">

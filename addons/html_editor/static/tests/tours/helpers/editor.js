@@ -11,6 +11,13 @@ if (editorModule) {
             editorsWeakMap.set(editable.ownerDocument, this);
             return super.attachTo(...arguments);
         },
+        destroy() {
+            // The document outlives the editor
+            if (editorsWeakMap.get(this.document) === this) {
+                editorsWeakMap.delete(this.document);
+            }
+            return super.destroy(...arguments);
+        },
     });
 }
 

@@ -1,5 +1,5 @@
 import { after, expect, test } from "@odoo/hoot";
-import { Component, signal, useProps, xml } from "@odoo/owl";
+import { Component, signal, xml } from "@odoo/owl";
 import { mountWithCleanup, patchTranslations } from "@web/../tests/web_test_helpers";
 import { registerTemplate, registerTemplateExtension, setUrlFilters } from "@web/core/templates";
 
@@ -57,7 +57,6 @@ function registerTemplates(...templates) {
 
 async function mountTestComponentWithTemplate(name) {
     class TestComponent extends Component {
-        props = useProps();
         static template = xml`<div t-ref="this.rootRef"><t t-call="${name}"/></div>`;
         rootRef = signal.ref();
     }
@@ -467,4 +466,39 @@ test("translation-context: wrappers around texts do not affect xpaths (1)", asyn
             Hello (addon_A) World (addon_B)  Jamie (addon_C)
         </div>
     `);
+});
+
+test("template extensions: ignore properties added on Array.prototype", async () => {
+    after(setUrlFilters([]));
+    registerTemplates(
+        {
+            name: "temp",
+            content: `
+                <div class="o_test_component">
+                    Hello
+                </div>
+            `,
+        },
+        {
+            name: "ext",
+            content: `
+                <xpath expr="div" position="inside">
+                    World
+                </xpath>`,
+            inheritFrom: "temp",
+            inheritMode: "extension",
+        }
+    );
+
+    Array.prototype.pollution = function () {};
+    try {
+        const el = await mountTestComponentWithTemplate("temp");
+        expect(el).toHaveInnerHTML(`
+            <div class="o_test_component">
+                Hello (addon_temp) World (addon_ext)
+            </div>
+        `);
+    } finally {
+        delete Array.prototype.pollution;
+    }
 });

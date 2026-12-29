@@ -2,10 +2,13 @@
 
 from collections import defaultdict
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools import SetDefinitions
+from odoo.tools import SetDefinitions, SQL
+
+
+REGULAR_VALUE = object()
 
 
 class ResGroups(models.Model):
@@ -15,7 +18,7 @@ class ResGroups(models.Model):
     _allow_sudo_commands = False
     _order = 'privilege_id, sequence, name, id'
     _clear_cache_name = 'groups'
-    _clear_cache_on_fields = {'implied_ids', 'implied_by_ids'}
+    _clear_cache_on_fields = {'implied_ids', 'implied_by_ids', 'name', 'comment', 'privilege_id', 'sequence'}
     name = fields.Char(required=True, translate=True)
     user_ids = fields.Many2many('res.users', 'res_groups_users_rel', 'gid', 'uid', help='Users explicitly in this group')
     all_user_ids = fields.Many2many('res.users', string='Users and implied users',
@@ -25,9 +28,12 @@ class ResGroups(models.Model):
         compute='_compute_all_users_count', compute_sudo=True)
 
     access_ids = fields.One2many('ir.access', 'group_id', string="Access Rules", copy=True)
-    access_count = fields.Integer(
-        compute="_compute_access_count"
-    )
+    all_access_count = fields.Integer('# Implied Rights', compute='_compute_all_access_count',
+        help="Number of access rights granted by this group and the groups it implies")
+    all_menu_count = fields.Integer('# Implied Menus', compute='_compute_all_menu_count',
+        help="Number of menus restricted to this group or the groups it implies")
+    all_view_count = fields.Integer('# Implied Views', compute='_compute_all_view_count',
+        help="Number of views restricted to this group or the groups it implies")
     menu_access = fields.Many2many('ir.ui.menu', 'ir_ui_menu_group_rel', 'gid', 'menu_id', string='Access Menu')
     view_access = fields.Many2many('ir.ui.view', 'ir_ui_view_group_rel', 'group_id', 'view_id', string='Views')
     comment = fields.Text(string='Notes', translate=True)
@@ -71,14 +77,13 @@ class ResGroups(models.Model):
     """
     implied_ids = fields.Many2many('res.groups', 'res_groups_implied_rel', 'gid', 'hid',
         string='Implied Groups', help='Users in the current group are implicitly part of the implied groups')
-    implied_count = fields.Integer(compute="_compute_implied_count"
-    )
     all_implied_ids = fields.Many2many('res.groups', string='Transitively Implied Groups', recursive=True,
         compute='_compute_all_implied_ids', compute_sudo=True, search='_search_all_implied_ids',
         help="The group itself with all its implied groups.")
+    all_implied_count = fields.Integer('# Implied Groups', compute='_compute_all_implied_count',
+        help="Number of groups implied by this group, directly or indirectly")
     implied_by_ids = fields.Many2many('res.groups', 'res_groups_implied_rel', 'hid', 'gid',
         string='Implying Groups', help="Users in implying groups are implicitly part of the current group")
-    implied_by_count = fields.Integer(compute="_compute_implied_by_count")
     all_implied_by_ids = fields.Many2many('res.groups', string='Transitively Implying Groups', recursive=True,
         compute='_compute_all_implied_by_ids', compute_sudo=True, search='_search_all_implied_by_ids')
     disjoint_ids = fields.Many2many('res.groups', string='Disjoint Groups',
@@ -137,16 +142,32 @@ class ResGroups(models.Model):
                 # as 'group' does not imply any of the user type groups, no user
                 # with 'group' may end up having two disjoint groups
                 continue
-            domain = (
-                # user is active
-                Domain('active', '=', True)
-                # and user has 'group', and thus also has 'user_type_group'
-                & Domain('group_ids', 'in', group.all_implied_by_ids.ids)
-                # and user has another user type group
-                & Domain('group_ids', 'in', (user_type_groups - user_type_group).all_implied_by_ids.ids)
-            )
-            user = self.env['res.users'].search(domain, order='id', limit=1)
-            if user:
+
+            group_ids = group.all_implied_by_ids.ids
+            disjoint_group_ids = (user_type_groups - user_type_group).all_implied_by_ids.ids
+
+            user_ids = self.env.execute_query(SQL(
+                """
+                SELECT group_rel.uid
+                  FROM res_groups_users_rel AS group_rel
+                  JOIN res_groups_users_rel AS disjoint_rel
+                    ON disjoint_rel.uid = group_rel.uid
+                  JOIN res_users
+                    ON res_users.id = group_rel.uid
+                   AND res_users.active
+                 WHERE group_rel.gid = ANY(%s)
+                   AND disjoint_rel.gid = ANY(%s)
+                 LIMIT 1
+                """,
+                disjoint_group_ids,
+                group_ids,
+                to_flush=(
+                    self._fields['user_ids'],
+                    self.env['res.users']._fields['active'],
+                ),
+            ))
+            if user_ids:
+                user = self.env['res.users'].browse(user_ids[0][0])
                 disjoint_groups = user.all_group_ids & user_type_groups
                 raise ValidationError(self.env._(
                     "User %(user)s cannot be at the same time in exclusive groups %(groups)s.",
@@ -154,9 +175,20 @@ class ResGroups(models.Model):
                     groups=", ".join(repr(g.display_name) for g in disjoint_groups),
                 ))
 
+    @api.constrains('user_ids')
+    def _check_at_least_one_administrator(self):
+        # same check as on res.users, when users are removed from the group side
+        self.env['res.users']._check_at_least_one_administrator()
+
     @api.ondelete(at_uninstall=False)
     def _unlink_except_settings_group(self):
-        classified = self.env['res.config.settings']._get_classified_fields()
+        settings = self.env['res.config.settings']
+        # skip settings of uninstalled modules, they are deleted along with their groups
+        fnames = [
+            name for name, field in settings._fields.items()
+            if field._module not in self.pool.uninstalling_modules
+        ]
+        classified = settings._get_classified_fields(fnames)
         for _name, _groups, implied_group in classified['group']:
             if implied_group.id in self.ids:
                 raise ValidationError(self.env._('You cannot delete a group linked with a settings field.'))
@@ -223,11 +255,7 @@ class ResGroups(models.Model):
             if any(n_.startswith('-') for n_ in names):
                 raise UserError(self.env._('The name of the group can not start with "-"'))
 
-        # invalidate caches before updating groups, since the recomputation of
-        # field 'share' depends on method has_group()
-        # DLE P139
-        if any(self._ids):
-            self.env['ir.access']._clear_caches()
+        internal_group_ids = self._get_internal_group_ids()
 
         if 'user_ids' in vals:
             old_user_ids = {group.id: group.user_ids.ids for group in self.sudo()}
@@ -252,11 +280,44 @@ class ResGroups(models.Model):
                 old_group_ids[user_id] = (current_groups - changes['added']) | changes['removed']
             users._log_group_changes(vals, old_group_ids, self.ids)
 
-        # invalidate caches after the write (if not su) because we check access
-        # when writing
-        if any(self._ids) and not self.env.su:
-            self.env['ir.access']._clear_caches()
+        # Clear cached group memberships and permissions so later checks use the updated groups.
+        # Do this after `write`, since checking permission to write can fill these caches.
+        if any(self._ids):
+            # A user may no longer be allowed to read field values already in cache.
+            self.env.invalidate_all()
+            # Group changes can invalidate earlier decisions to allow or deny access to a record.
+            self.env.transaction.invalidate_access_cache()
+            # Cached group checks and access filters may now allow or deny the wrong records.
+            self.env.transaction.invalidate_ormcache()
+
+        if self.env.context.get('apply_regular_group') is not REGULAR_VALUE:
+            self._apply_group_regular()
+
+        # If the group implications linked to group_user are modified,
+        # `res.users.share` / `res.partner.partner_share` are recomputed.
+        if internal_group_ids != self._get_internal_group_ids():
+            self.env['res.users']._recompute_user_share()
+
         return res
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        internal_group_ids = self._get_internal_group_ids()
+        res = super().create(vals_list)
+        self._apply_group_regular()
+        if internal_group_ids != self._get_internal_group_ids():
+            self.env['res.users']._recompute_user_share()
+        return res
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_recompute_user_share(self):
+        internal_group_ids = self._get_internal_group_ids()
+
+        def apply_groups():
+            self._apply_group_regular()
+            if internal_group_ids != self._get_internal_group_ids():
+                self.env['res.users']._recompute_user_share()
+        return apply_groups
 
     def _ensure_xml_id(self):
         """Return the groups external identifiers, creating the external identifier for groups missing one"""
@@ -298,12 +359,9 @@ class ResGroups(models.Model):
                 ))
 
     def _search_all_user_ids(self, operator, value):
-        return [('all_implied_by_ids.user_ids', operator, value)]
-
-    @api.depends('implied_ids')
-    def _compute_implied_count(self):
-        for group in self:
-            group.implied_count = len(group.implied_ids)
+        if operator in Domain.NEGATIVE_OPERATORS:
+            return NotImplemented
+        return Domain('all_implied_by_ids.user_ids', operator, value)
 
     @api.depends('implied_ids.all_implied_ids')
     def _compute_all_implied_ids(self):
@@ -312,6 +370,11 @@ class ResGroups(models.Model):
         for g in self:
             g.all_implied_ids = g.ids + group_definitions.get_superset_ids(g.ids)
 
+    @api.depends('all_implied_ids')
+    def _compute_all_implied_count(self):
+        for group in self:
+            group.all_implied_count = len(group.all_implied_ids - group)
+
     def _search_all_implied_ids(self, operator, value):
         """ Compute the search on the reflexive transitive closure of implied_ids. """
         if operator not in ('in', 'not in'):
@@ -319,11 +382,6 @@ class ResGroups(models.Model):
         group_definitions = self._get_group_definitions()
         ids = [*value, *group_definitions.get_subset_ids(value)]
         return [('id', operator, ids)]
-
-    @api.depends('implied_by_ids')
-    def _compute_implied_by_count(self):
-        for group in self:
-            group.implied_by_count = len(group.implied_by_ids)
 
     @api.depends('implied_by_ids.all_implied_by_ids')
     def _compute_all_implied_by_ids(self):
@@ -377,6 +435,111 @@ class ResGroups(models.Model):
         groups = self.all_implied_ids.filtered(lambda g: implied_group in g.implied_ids)
         groups.write({'implied_ids': [Command.unlink(implied_group.id)]})
 
+    @api.model
+    def _get_internal_group_ids(self):
+        """ Return the ids of the groups whose members are internal users, i.e.
+        ``base.group_user`` and every group implying it. """
+        group_definitions = self._get_group_definitions()
+        group_user_id = group_definitions.get_id('base.group_user')
+        return (group_user_id, *group_definitions.get_subset_ids([group_user_id]))
+
+    def _get_light_group_xmlids(self):
+        """List of XML IDs of groups considered light
+
+        Addons that declare light groups extend this method to append their
+        own XML IDs (see e.g. ``hr_holidays``, ``point_of_sale``).
+        """
+        return (
+            'base.group_user',
+            'base.group_portal',
+            'base.group_public',
+            'base.group_everyone',
+            'base.group_no_one',
+            'base.group_multi_currency',
+            'base.default_user_group',
+            'base.group_multi_company',
+        )
+
+    def _apply_group_regular(self):
+        group_definitions = self._get_group_definitions()
+        group_user_regular_id = group_definitions.get_id('base.group_user_regular')
+        if not group_user_regular_id:
+            return
+
+        # All groups not marked as light are regular
+
+        light_group_ids = {gid for xid in self._get_light_group_xmlids() if (gid := group_definitions.get_id(xid))}
+        all_group_ids = group_definitions.get_all_ids()
+        regular_group_ids = set(all_group_ids) - light_group_ids - {group_user_regular_id}
+        # ``base.default_user_group`` is a container of the groups granted to new
+        # users, not a functional access group held for its own rights.
+        if default_user_group_id := group_definitions.get_id('base.default_user_group'):
+            regular_group_ids.discard(default_user_group_id)
+
+        # The group is only applied to groups with the fewest rights for each privilege.
+
+        data_privileges = self._get_view_group_hierarchy()['privileges']
+        data_groups = self._get_view_group_hierarchy()['groups']
+
+        regular_sorted_ids = sorted(regular_group_ids, key=lambda gid: (pid := data_groups[gid]['privilege_id']) and data_privileges[pid]['group_ids'].index(gid))
+
+        privilege_ids = set()
+        ids = []
+        for gid in regular_sorted_ids:
+            if not (pid := data_groups[gid]['privilege_id']) or not (set(data_groups[gid]['implied_ids']) & regular_group_ids):
+                ids.append(gid)
+            elif pid not in privilege_ids:
+                ids.append(gid)
+                privilege_ids.add(pid)
+
+        # save
+
+        group_user_regular = self.browse(group_user_regular_id)
+        if set(ids) != set(group_user_regular.implied_by_ids.ids):
+            group_user_regular.with_context(apply_regular_group=REGULAR_VALUE).implied_by_ids = [Command.set(ids)]
+
+    def _is_light_groups(self):
+        """Check if the set of groups provided is light or not"""
+        group_definitions = self._get_group_definitions()
+        light_groups = {group_definitions.get_id(xid) for xid in self._get_light_group_xmlids()}
+        return set(self.ids) <= light_groups
+
+    def _reduce_to_light_groups(self):
+        """ Reduce the group recordset to its light-group equivalents.
+
+        Groups in `self` that are already light groups (or implied by them) are
+        retained. Non-light groups are mapped to their closest implied light group
+        belonging to the same privilege hierarchy.
+
+        see: `_get_light_group_xmlids`
+
+        :return: A recordset containing only the mapped light groups.
+        :rtype: res.groups
+        """
+        group_definitions = self._get_group_definitions()
+        light_groups = self.browse(gid for xid in self._get_light_group_xmlids() if (gid := group_definitions.get_id(xid)))
+
+        data_privileges = self._get_view_group_hierarchy()['privileges']
+        data_groups = self._get_view_group_hierarchy()['groups']
+
+        # Keep only the light groups.
+        # We then add the light groups according to the privilege hierarchy
+        result = self & light_groups
+
+        for group in self - light_groups:
+            privilege_id = data_groups[group.id]['privilege_id']
+            if not privilege_id:
+                continue
+            sorted_intermediates = (
+                # The intermediaries who are light are ordered to have the valid group with the most rights.
+                (group.all_implied_ids & light_groups)
+                .filtered(lambda g: data_groups[g.id]['privilege_id'] == privilege_id)
+                .sorted(lambda g: data_privileges[data_groups[g.id]['privilege_id']]['group_ids'].index(g.id))
+            )
+            result |= sorted_intermediates[:1]
+
+        return result
+
     def _compute_view_group_hierarchy(self):
         self.view_group_hierarchy = self._get_view_group_hierarchy()
 
@@ -401,6 +564,7 @@ class ResGroups(models.Model):
                 privilege.id: {
                     'id': privilege.id,
                     'name': privilege.name,
+                    'sequence': privilege.sequence,
                     'category_id': privilege.category_id.id,
                     'description': privilege.description,
                     'placeholder': privilege.placeholder,
@@ -442,49 +606,71 @@ class ResGroups(models.Model):
         for group in self:
             group.all_users_count = len(group.all_user_ids)
 
-    @api.depends('access_ids')
-    def _compute_access_count(self):
+    # The records of the implied groups are unioned, so that a record linked to
+    # several of them is counted once.
+    @api.depends('all_implied_ids.access_ids')
+    def _compute_all_access_count(self):
         for group in self:
-            group.access_count = len(group.access_ids)
+            group.all_access_count = len(group.all_implied_ids.access_ids)
+
+    @api.depends('all_implied_ids.menu_access')
+    def _compute_all_menu_count(self):
+        for group in self:
+            group.all_menu_count = len(group.all_implied_ids.menu_access)
+
+    @api.depends('all_implied_ids.view_access')
+    def _compute_all_view_count(self):
+        for group in self:
+            group.all_view_count = len(group.all_implied_ids.view_access)
 
     def action_show_all_users(self):
         self.ensure_one()
         return {
             'name': self.env._('Users and implied users of %(group)s', group=self.display_name),
-            'view_mode': 'list,form',
             'res_model': 'res.users',
             'type': 'ir.actions.act_window',
-            'context': {'create': False, 'delete': False, 'form_view_ref': 'base.view_users_form'},
+            'views': [(False, 'list'), (self.env.ref('base.view_users_form').id, 'form')],
+            'context': {'create': False, 'delete': False},
             'domain': [('all_group_ids', 'in', self.ids)],
             'target': 'current',
         }
 
-    def action_view_implied_ids(self):
+    def action_view_all_implied_ids(self):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _("Implying Groups"),
+            'name': self.env._("Groups implied by %(group)s", group=self.display_name),
             'res_model': 'res.groups',
             'views': [[False, 'list'], [False, 'form']],
-            'domain': [('implied_by_ids', 'in', self.ids)],
+            'domain': [('id', 'in', (self.all_implied_ids - self).ids)],
         }
 
-    def action_view_implied_by_ids(self):
+    def action_view_all_access_ids(self):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _("Implied Groups"),
-            'res_model': 'res.groups',
-            'views': [[False, 'list'], [False, 'form']],
-            'domain': [('implied_ids', 'in', self.ids)],
-        }
-
-    def action_view_access_ids(self):
-        self.ensure_one()
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _("Access Rules"),
+            'name': self.env._("Access rights implied by %(group)s", group=self.display_name),
             'res_model': 'ir.access',
             'views': [[False, 'list'], [False, 'kanban'], [False, 'form']],
-            'domain': [('group_id', 'in', self.ids)],
+            'domain': [('group_id', 'in', self.all_implied_ids.ids)],
+        }
+
+    def action_view_all_menu_ids(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._("Menus implied by %(group)s", group=self.display_name),
+            'res_model': 'ir.ui.menu',
+            'views': [[False, 'list'], [False, 'form']],
+            'domain': [('group_ids', 'in', self.all_implied_ids.ids)],
+        }
+
+    def action_view_all_view_ids(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._("Views implied by %(group)s", group=self.display_name),
+            'res_model': 'ir.ui.view',
+            'views': [[False, 'list'], [False, 'form']],
+            'domain': [('group_ids', 'in', self.all_implied_ids.ids)],
         }

@@ -279,10 +279,6 @@ class TestUi(TestPointOfSaleHttpCommon, OnlinePaymentCommon):
 
         self.assertEqual(order.state, 'draft')
 
-    def test_errors_tour(self):
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('OnlinePaymentErrorsTour', login="pos_op_user")
-
     def test_refuse_online_payment_without_accounting_payment(self):
         """
         Test that a an order can not be paid through an online payment method from the backend
@@ -351,7 +347,6 @@ class TestUi(TestPointOfSaleHttpCommon, OnlinePaymentCommon):
             loaded_data = self.pos_config.current_session_id.load_data({'only_records': True})
             config_online_pm_data = [record.get('_customer_required') for record in loaded_data['pos.payment.method'] if record['id'] == online_pm.id]
             self.assertTrue(all(config_online_pm_data))
-            self.start_pos_tour('test_payment_method_customer_required')
 
     def test_online_payment_with_cash_rounding_only_cash_method(self):
         """ With cash rounding only for cash payment methods, the online payment
@@ -441,6 +436,26 @@ class TestUi(TestPointOfSaleHttpCommon, OnlinePaymentCommon):
         current_session.close_session_from_ui({cash_pm.id: total_cash_payment})
         self.assertEqual(current_session.state, 'closed', 'Session was not properly closed')
         self.assertEqual(order.state, 'done')
+
+    def test_no_second_online_payment_before_post_processing(self):
+        order = self._open_session_fake_cashier_unpaid_order()
+        payment_context = self._fake_open_pos_order_pay_page(order.id, order.access_token)
+        route_values = {
+            'amount': payment_context['amount'],
+            'access_token': payment_context['access_token'],
+            'landing_route': payment_context['landing_route'],
+            'provider_id': self.provider.id,
+            'payment_method_id': self.payment_method_id,
+            'token_id': None,
+            'flow': 'direct',
+            'tokenization_requested': False,
+        }
+        processing_values = self._fake_request_pos_order_pay_transaction_page(order.id, route_values)
+        self._update_transaction(self._get_tx(processing_values['reference']), state='done')
+
+        result = self._fake_request_pos_order_pay_transaction_page(order.id, route_values)
+        self.assertTrue(result.get('pos_online_payment_nothing_to_pay'))
+        self.assertEqual(self.env['payment.transaction'].search_count([('pos_order_id', '=', order.id)]), 1)
 
     @classmethod
     def tearDownClass(cls):

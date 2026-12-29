@@ -9,8 +9,9 @@ import { session } from "@web/session";
 import { Interaction } from "@web/public/interaction";
 import { findSlide, insertHtmlContent } from "@website_slides/js/utils";
 import { markup } from "@odoo/owl";
-import { unhideConditionalElements } from "@website/utils/misc";
+import { unhideConditionalElements } from "@website/js/content/visibility";
 import { TextHighlight } from "@website/interactions/text_highlights";
+import { exprToBoolean } from "@web/core/utils/strings";
 
 // The interactions in this file are only used in fullscreen mode
 
@@ -74,6 +75,11 @@ export class WebsiteSlidesFullscreenYoutubePlayer extends Interaction {
                 origin: window.location.origin,
             },
             events: {
+                // The API replaces the iframe title with the YouTube video
+                // title, put the (translated) slide name back.
+                onReady: (event) => {
+                    event.target.getIframe().title = this.slide.name;
+                },
                 onStateChange: this.onPlayerStateChange.bind(this),
             },
         });
@@ -614,7 +620,10 @@ export class WebsiteSlidesFullscreen extends WebsiteSlidesCommon {
                 embedCode: data.embedCode && markup(data.embedCode),
                 canSelfMarkCompleted: !!data.canSelfMarkCompleted,
                 canSelfMarkUncompleted: !!data.canSelfMarkUncompleted,
-                emailSharing: !!data.emailSharing,
+                emailSharing:
+                    typeof data.emailSharing === "string"
+                        ? exprToBoolean(data.emailSharing)
+                        : Boolean(data.emailSharing),
                 websiteShareUrl: data.websiteShareUrl,
                 ...this.getAdditionalSlidesData(data),
             });

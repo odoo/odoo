@@ -29,7 +29,7 @@
         .s_rating_bar {
             display: flex;
             height: $progress-height;
-            background-color: $gray-300;
+            background-color: var(--gray-300);
             &:before {
                 content: "";
                 display: flex;
@@ -38,7 +38,7 @@
                 @include transition($progress-bar-transition);
                 @include gradient-striped();
                 background-size: $progress-height $progress-height;
-                background-color: map-get($theme-colors, 'primary');
+                background-color: var(--primary);
                 animation: progress-bar-stripes $progress-bar-animation-timing;
             }
         }
@@ -50,7 +50,7 @@
             }
         }
     }
-    > .s_rating_1x { .oi { @include font-size(1em); }; }
-    > .s_rating_2x { .oi { @include font-size(2em); }; }
-    > .s_rating_3x { .oi { @include font-size(3em); }; }
+    > .s_rating_1x { .oi { font-size: 1em; }; }
+    > .s_rating_2x { .oi { font-size: 2em; }; }
+    > .s_rating_3x { .oi { font-size: 3em; }; }
 }

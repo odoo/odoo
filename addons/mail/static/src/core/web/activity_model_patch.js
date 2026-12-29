@@ -25,7 +25,7 @@ patch(Activity.prototype, {
     },
     async edit() {
         await new Promise((resolve) =>
-            this.store.env.services.action.doAction(
+            this.store.action.doAction(
                 {
                     type: "ir.actions.act_window",
                     name: _t("Schedule Activity"),
@@ -48,7 +48,7 @@ patch(Activity.prototype, {
     },
     /** @param {number[]} attachmentIds */
     async markAsDone(attachmentIds = []) {
-        await this.store.env.services.orm.call("mail.activity", "action_feedback", [[this.id]], {
+        await this.store.orm.call("mail.activity", "action_feedback", [[this.id]], {
             attachment_ids: attachmentIds,
             feedback: this.feedback,
         });
@@ -57,9 +57,9 @@ patch(Activity.prototype, {
             payload: { id: this.res_id, model: this.res_model },
         });
     },
-    /** @returns {Promise<import("@web/webclient/actions/action_service").ActionDescription>} */
+    /** @returns {Promise<import("@web/webclient/actions/action_plugin").ActionDescription>} */
     async markAsDoneAndScheduleNext() {
-        const action = await this.store.env.services.orm.call(
+        const action = await this.store.orm.call(
             "mail.activity",
             "action_feedback_schedule_next",
             [[this.id]],

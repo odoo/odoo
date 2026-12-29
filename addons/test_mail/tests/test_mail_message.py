@@ -1,9 +1,13 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import contextlib
+from datetime import datetime
+from unittest.mock import patch
 
+from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
 
+from odoo import Command
 from odoo.addons.base.models.ir_mail_server import MailDeliveryException
 from odoo.addons.mail.tests.common import mail_new_test_user, MailCommon
 from odoo.addons.mail.tools.discuss import Store
@@ -111,9 +115,9 @@ class TestMessageHelpersRobustness(MailCommon, HttpCase):
     def test_message_fetch(self):
         # set notifications to unread, so that we can simulate inbox usage
         p2_notifications = self.env['mail.notification'].search([('res_partner_id', '=', self.partner_employee_2.id)])
-        p2_notifications.is_read = False
+        p2_notifications.read_date = False
         self.authenticate(self.user_employee_2.login, self.user_employee_2.login)
-        data = self.make_jsonrpc_request("/mail/store", {"fetch_params": [["/mail/messaging_menu/mail.message/load_more", {"tab_id": "notification", "filter_id": "notification_unread", "limit": 20}]]})
+        data = self.make_jsonrpc_request("/mail/store", {"fetch_params": [["/mail/messaging_menu/mail.message/load_more", {"tab_id": "notification", "filter_ids": ["notification_unread"], "limit": 20}]]})
         self.assertEqual(
             {r["thread"]["id"] for r in data["mail.message"]},
             set(self.test_records_simple.ids),
@@ -167,6 +171,7 @@ class TestMessageValues(MailCommon):
         Check _update_content behavior when voiding messages (cleanup side
         records: stars, notifications).
         """
+        self.env = self.env(context={**self.env.context, 'lang': 'en_US'})
         note_subtype = self.env.ref('mail.mt_note')
         _attach_1 = self.env['ir.attachment'].with_user(self.user_employee).create({
             'name': 'Attach1',
@@ -241,7 +246,7 @@ class TestMessageValues(MailCommon):
         User that doesn't have access to a record should still be able to fetch
         the record_name inside message.
         """
-        company_2 = self.env['res.company'].create({'name': 'Second Test Company'})
+        company_2 = self.add_company('base.test_company', {'name': 'Second Test Company'})
         record1 = self.env['mail.test.multi.company'].create({
             'name': 'Test1',
             'company_id': company_2.id,
@@ -252,13 +257,13 @@ class TestMessageValues(MailCommon):
         self.env.flush_all()
         self.env.invalidate_all()
         store_1 = Store().add(message.with_user(self.user_employee), "_store_message_fields")
-        self.assertEqual(store_1._build_result()["mail.message"][0].get("record_name"), "Test1")
+        self.assertEqual(store_1._build_result()["mail.message"][0].get("record_name"), "Restricted record")
 
         record1.write({"name": "Test2"})
         self.env.flush_all()
         self.env.invalidate_all()
         store_2 = Store().add(message.with_user(self.user_employee), "_store_message_fields")
-        self.assertEqual(store_2._build_result()["mail.message"][0].get('record_name'), 'Test2')
+        self.assertEqual(store_2._build_result()["mail.message"][0].get('record_name'), "Restricted record")
 
         # check model not inheriting from mail.thread -> should not crash
         record_nothread = self.env['mail.test.nothread'].create({'name': 'NoThread'})
@@ -268,6 +273,33 @@ class TestMessageValues(MailCommon):
         })
         formatted = Store().add(message, "_store_message_fields")._build_result()["mail.message"][0]
         self.assertEqual(formatted['record_name'], record_nothread.name)
+
+    def test_message_fetch_search_attachment_name(self):
+        """ Searching messages of a thread by attachment name matches the
+        attachments linked to the thread or to one of its messages, and not
+        the ones linked to another record. """
+        record, other_record = self.env["mail.test.simple"].create([{"name": "Searched"}, {"name": "Other"}])
+        msg_on_thread, msg_on_message, msg_on_other = (
+            record.message_post(body=f"Message {idx}", message_type="comment") for idx in range(3)
+        )
+        attachments = self.env["ir.attachment"].create([
+            {
+                "raw": b"hello",
+                "name": f"report_{res_model}.pdf",
+                "res_id": res_id,
+                "res_model": res_model,
+            }
+            for res_model, res_id in [
+                (record._name, record.id),
+                (msg_on_message._name, msg_on_message.id),
+                (other_record._name, other_record.id),
+            ]
+        ])
+        for message, attachment in zip(msg_on_thread + msg_on_message + msg_on_other, attachments):
+            message.attachment_ids = [Command.link(attachment.id)]
+
+        res = self.Message._message_fetch(domain=None, thread=record, search_term="report")
+        self.assertEqual(res["messages"], msg_on_thread + msg_on_message)
 
     def test_records_by_message(self):
         record1 = self.env["mail.test.simple"].create({"name": "Test1"})
@@ -475,3 +507,83 @@ class TestMessageValues(MailCommon):
         msg = self.env['mail.message'].create({'model': self.alias_record._name, 'res_id': self.alias_record.id})
         self.assertEqual(msg.message_type, 'comment', 'Message should be comments by default')
 
+    def test_mail_message_write_invalidate_documents(self):
+        """ Writing on messages of several documents invalidates the messages
+        cache of all those documents, not only the first one. """
+        records = self.env['mail.test.simple'].with_context(self._test_context).create([
+            {'name': f'Test {idx}'} for idx in range(3)
+        ])
+        messages = self.env['mail.message'].create([
+            {'body': f'Message {idx}', 'message_type': 'comment', 'model': record._name, 'res_id': record.id}
+            for idx, record in enumerate(records[:2])
+        ])
+        for record, message in zip(records[:2], messages):
+            self.assertEqual(record.message_ids, message)
+
+        messages.write({'res_id': records[2].id})
+        for record in records[:2]:
+            self.assertFalse(record.message_ids)
+        self.assertEqual(records[2].message_ids, messages)
+
+
+@tagged("mail_message", "mail_gc")
+class TestMailNotification(MailCommon):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._create_portal_user()
+
+    def test_gc_notifications(self):
+        """ Read notifications of internal users with a final status are removed
+        'max_age_days' after being read, by batches. Read dates come from the
+        transaction (cr.now), hence the use of mock_datetime_and_now. """
+        now = datetime(2025, 6, 1, 10, 0, 0)
+        old_dt, recent_dt = now - relativedelta(days=120), now - relativedelta(days=30)
+        record = self.env['mail.test.simple'].create({'name': 'Test'})
+        notifications = {}
+        # (date, mark as done by employee, [(name, partner, type, status)])
+        for msg_dt, mark_done, cases in [
+            (old_dt, True, [
+                ('old_inbox_read', self.partner_employee, 'inbox', 'sent'),
+                ('old_email', self.partner_admin, 'email', 'sent'),
+                ('old_email_portal', self.partner_portal, 'email', 'sent'),
+            ]),
+            (old_dt, False, [
+                ('old_inbox_unread', self.partner_employee, 'inbox', 'sent'),
+                ('old_email_exception', self.partner_admin, 'email', 'exception'),
+            ]),
+            (recent_dt, True, [
+                ('recent_inbox_read', self.partner_employee, 'inbox', 'sent'),
+                ('recent_email', self.partner_admin, 'email', 'sent'),
+            ]),
+        ]:
+            with self.mock_datetime_and_now(msg_dt):
+                message = self.env['mail.message'].create({
+                    'body': 'Test', 'model': record._name, 'res_id': record.id,
+                })
+                for name, partner, notification_type, status in cases:
+                    notifications[name] = self.env['mail.notification'].create({
+                        'mail_message_id': message.id,
+                        'notification_status': status,
+                        'notification_type': notification_type,
+                        'res_partner_id': partner.id,
+                    })
+                if mark_done:
+                    message.with_user(self.user_employee).set_message_done()
+
+        # email notifications are read at creation, inbox ones when marked as done
+        for name, notification in notifications.items():
+            with self.subTest(notification=name):
+                if name == 'old_inbox_unread':
+                    self.assertFalse(notification.read_date)
+                else:
+                    self.assertEqual(notification.read_date, recent_dt if name.startswith('recent') else old_dt)
+
+        # not the default 180 days, as nothing would be removed; limit to check batches
+        with self.mock_datetime_and_now(now), \
+             patch('odoo.addons.mail.models.mail_notification.GC_UNLINK_LIMIT', 1):
+            results = [self.env['mail.notification']._gc_notifications(max_age_days=90) for _i in range(3)]
+        self.assertEqual(results, [(1, True), (1, True), (0, False)])
+        removed = {name for name, notification in notifications.items() if not notification.exists()}
+        self.assertEqual(removed, {'old_inbox_read', 'old_email'})

@@ -538,10 +538,10 @@ class TestUpdateRecurrentEvents(TestRecurrentEvents):
         self.assertTrue(self.recurrence.wed)
 
     def test_rrule_x_params_no_rrule_prefix(self):
-        self.recurrence.rrule = 'X-EVOLUTION-ENDDATE=20371102T114500Z:FREQ=WEEKLY;COUNT=720;BYDAY=MO'
+        self.recurrence.rrule = 'X-EVOLUTION-ENDDATE=20371102T114500Z:FREQ=WEEKLY;COUNT=730;BYDAY=MO'
         self.assertFalse(self.recurrence.tue)
         self.assertTrue(self.recurrence.mon)
-        self.assertEqual(self.recurrence.count, 720)
+        self.assertEqual(self.recurrence.count, 730)
         self.assertEqual(self.recurrence.rrule_type, 'weekly')
 
     def test_shift_all_base_inactive(self):
@@ -757,56 +757,22 @@ class TestUpdateRecurrentEvents(TestRecurrentEvents):
         self.assertEqual(self.events.exists(), self.events[0])
 
     def test_unlink_recurrence_wizard_next(self):
-        """ Test unlinking the next recurrent event using the delete wizard. """
-        # Retrieve the recurring event to delete the next event occurrence.
-        event = self.events[1]
-
-        # Step 1: Use the popover delete wizard to delete the next occurrence of the event.
-        wizard = self.env['calendar.popover.delete.wizard'].with_context(
-            form_view_ref='calendar.calendar_popover_delete_view').create({'calendar_event_id': event.id})
+        """ Test unlinking the next recurrent event using the unlink wizard. """
+        wizard = self.env['calendar.event.archive.or.unlink.wizard'].create({'calendar_event_id': self.events[1].id})
         form = Form(wizard)
-        form.delete = 'next'
+        form.recurrence_choice = 'future_events'
         form.save()
-        wizard.close()
-
-        # Step 2: Use another delete wizard to handle the deletion of the next occurrence.
-        wizard_delete = self.env['calendar.popover.delete.wizard'].with_context(
-            form_view_ref='calendar.view_event_delete_wizard_form',
-            default_recurrence='next'
-        ).create({'calendar_event_id': event.id})
-        form_delete = Form(wizard_delete)
-        form_delete.save()
-
-        # Step 3: Send cancellation notifications and delete the next occurrence.
-        # Ensure that the recurrence still exists but the next event occurrence is deleted.
-        wizard_delete.action_send_mail_and_delete()
+        wizard.action_unlink()
         self.assertTrue(self.recurrence)
         self.assertEqual(self.events.exists(), self.events[0])
 
     def test_unlink_recurrence_wizard_all(self):
-        """ Test unlinking all recurrences using the delete wizard. """
-        # Step 0: Retrieve the recurring event to be deleted.
-        event = self.events[1]
-
-        # Step 1: Use the popover delete wizard to delete all occurrences of the event.
-        wizard = self.env['calendar.popover.delete.wizard'].with_context(
-            form_view_ref='calendar.calendar_popover_delete_view').create({'calendar_event_id': event.id})
+        """ Test unlinking all recurrences using the unlink wizard. """
+        wizard = self.env['calendar.event.archive.or.unlink.wizard'].create({'calendar_event_id': self.events[1].id})
         form = Form(wizard)
-        form.delete = 'all'
+        form.recurrence_choice = 'all_events'
         form.save()
-        wizard.close()
-
-        # Step 2: Use another delete wizard to handle the deletion of the event recurrence.
-        wizard_delete = self.env['calendar.popover.delete.wizard'].with_context(
-            form_view_ref='calendar.view_event_delete_wizard_form',
-            default_recurrence='all'
-        ).create({'calendar_event_id': event.id})
-        form_delete = Form(wizard_delete)
-        form_delete.save()
-
-        # Step 3: Send cancellation notifications and delete all recurrences.
-        # Ensure that the recurrence and all related events have been deleted.
-        wizard_delete.action_send_mail_and_delete()
+        wizard.action_unlink()
         self.assertFalse(self.recurrence.exists())
         self.assertFalse(self.events.exists())
 
@@ -852,6 +818,16 @@ class TestUpdateRecurrentEvents(TestRecurrentEvents):
             (datetime(2019, 10, 30, 1, 0), datetime(2019, 10, 30, 2, 0)),
             (datetime(2019, 11, 6, 1, 0), datetime(2019, 11, 6, 2, 0)),
         ])
+
+    def test_edit_recurrence_field_on_empty_recordset(self):
+        """ Test that editing a recurrence field on an empty recordset does not raise an error in order to allow write method override"""
+        write_values = {
+            'recurrency': False,
+            'recurrence_update': 'future_events',
+            'rrule_type': False,
+        }
+        empty_recordset = self.env['calendar.event']
+        self.assertTrue(empty_recordset.write(write_values))
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install

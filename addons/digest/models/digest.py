@@ -27,12 +27,12 @@ class DigestDigest(models.Model):
 
     # Digest description
     name = fields.Char(string='Name', required=True, translate=True)
-    user_ids = fields.Many2many('res.users', string='Recipients', domain="[('share', '=', False)]")
+    user_ids = fields.Many2many('res.users', string='Recipients', ui_domain="[('share', '=', False)]")
     periodicity = fields.Selection([('daily', 'Daily'),
                                     ('weekly', 'Weekly'),
                                     ('monthly', 'Monthly'),
                                     ('quarterly', 'Quarterly')],
-                                   string='Periodicity', default='daily', required=True)
+                                   string='Frequency', default='daily', required=True)
     next_run_date = fields.Date(string='Next Mailing Date')
     currency_id = fields.Many2one(related="company_id.currency_id", string='Currency', readonly=False)
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company.id)
@@ -310,12 +310,13 @@ class DigestDigest(models.Model):
         module_by_digest_field.update(kpi_settings_module)
         icon_by_digest_field = {
             field_name: f"{ODOO_ICONS_CDN_URL}{OVERRIDDEN_ICON_BY_MODULE.get(module_name)
-                                               or modules.module.get_module_icon(module_name)}"
+                                               or (module_name and modules.module.get_module_icon(module_name))
+                                               or '/base/static/description/icon.png'}"
             for field_name, module_name in module_by_digest_field.items()
         }
         # Sort by kpi sequence defined in _get_kpi_custom_settings (and then by module name if not defined)
         digest_fields = sorted(digest_fields, key=lambda field_name: (kpi_settings_sequence.get(field_name, 10000000),
-                                                                      module_by_digest_field.get(field_name)))
+                                                                      module_by_digest_field.get(field_name) or ''))
         invalid_fields = []
         kpis = [
             dict(kpi_name=field_name,

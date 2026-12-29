@@ -13,11 +13,12 @@
                     <attribute name="editable">bottom</attribute>
                 </xpath>
                 <xpath expr="//list" position="inside">
-                    <field name="company_id" column_invisible="True"/>
+                    <field name="company_id" column_invisible="True"/> <!-- loaded for check_company on product_id/partner_id below; later reintroduced as an optional="hide" column -->
                 </xpath>
                 <xpath expr="//field[@name='company_id']" position="attributes">
                     <attribute name="readonly">0</attribute>
                     <attribute name="optional">hide</attribute>
+                    <attribute name="options">{'no_create': True, 'no_quick_create': True}</attribute>
                 </xpath>
                 <xpath expr="//field[@name='partner_id']" position="attributes">
                     <attribute name="readonly">0</attribute>
@@ -82,6 +83,13 @@
                                    nolabel="1" colspan="2"/>
                         </group>
                     </group>
+                </group>
+                <group name="group_general" position="inside">
+                    <label id="forecasted_qty_no_stock" for="virtual_available" invisible="type != 'consu' or not is_storable"/>
+                    <div name="forecasted_qty_no_stock" class="o_row w-100" invisible="type != 'consu' or not is_storable">
+                        <field name="virtual_available" style="max-width: fit-content;" readonly="True" help="Quantity on hand minus outgoing quantity from Sales Orders plus incoming quantity from Purchase Orders"/>
+                        <field name="uom_name" class="ms-2 oe_inline" groups="uom.group_uom"/>
+                    </div>
                 </group>
             </field>
         </record>
@@ -194,6 +202,27 @@
         </record>
 
         <!-- Product catalog -->
+        <record id="product_view_help_catalog_purchase" model="ir.ui.view">
+            <field name="name">product.view.help.catalog.purchase</field>
+            <field name="model">product.product</field>
+            <field name="arch" type="xml">
+                <help>
+                    <p class="o_view_nocontent_smiling_face">
+                        No Products for the selected Vendor.
+                    </p>
+                    <p>
+                        Try removing the top filter to broaden your search
+                        <br/>
+                        <!-- the created product is supplied by the vendor of the catalog -->
+                        <button name="%(product.product_product_action_catalog_create)d" type="action" class="btn-primary mt-2"
+                                context="{'default_seller_ids': [(0, 0, {'partner_id': context.get('partner_id')})]}">
+                            Create a product
+                        </button>
+                    </p>
+                </help>
+            </field>
+        </record>
+
         <record id="product_view_kanban_catalog_purchase_only" model="ir.ui.view">
             <field name="name">product.view.kanban.catalog.purchase</field>
             <field name="model">product.product</field>
@@ -202,13 +231,25 @@
             <field name="arch" type="xml">
                 <xpath expr="//kanban" position="attributes">
                     <attribute name="js_class">purchase_product_kanban_catalog</attribute>
+                    <attribute name="help_id">%(purchase.product_view_help_catalog_purchase)d</attribute>
                     <attribute name="sample">1</attribute>
                 </xpath>
             </field>
         </record>
 
-        <record id="product_view_search_catalog" model="ir.ui.view">
+        <record id="product_view_search_catalog_inherit" model="ir.ui.view">
             <field name="name">product.view.search.catalog.inherit.purchase</field>
+            <field name="model">product.product</field>
+            <field name="inherit_id" ref="product.product_view_search_catalog"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='seller_ids']" position="replace">
+                    <field name="sold_by_vendor_id" string="Vendor" invisible="not context.get('is_purchase_document', False)"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="product_view_search_catalog" model="ir.ui.view">
+            <field name="name">product.view.search.catalog.purchase</field>
             <field name="model">product.product</field>
             <field name="mode">primary</field>
             <field name="inherit_id" ref="product.product_view_search_catalog"/>
@@ -219,6 +260,42 @@
                             name="products_in_purchase_order"
                             domain="[('catalog_is_in_order', '=', True)]"/>
                 </xpath>
+            </field>
+        </record>
+
+    <record id="product_product_purchase_tree_view" model="ir.ui.view">
+        <field name="name">product.product.purchase.list</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_product_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="qty_available" position="after">
+                <field name="virtual_available" string="Forecasted" invisible="not is_storable" decoration-danger="virtual_available &lt; 0" optional="show" decoration-bf="1" sum="Total Forecasted" readonly="1"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="product_template_purchase_tree_view" model="ir.ui.view">
+        <field name="name">product.template.purchase.list</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="qty_available" position="after">
+                <field name="virtual_available" string="Forecasted" invisible="not is_storable" decoration-danger="virtual_available &lt; 0" optional="show" decoration-bf="1" sum="Total Forecasted" readonly="1"/>
+            </field>
+        </field>
+    </record>
+
+        <record id="view_category_property_form" model="ir.ui.view">
+            <field name="name">product.category.property.form.inherit.purchase</field>
+            <field name="model">product.category</field>
+            <field name="inherit_id" ref="account.view_category_property_form"/>
+            <field name="arch" type="xml">
+                <group name="stock_properties" position="after">
+                    <group name="purchase_accruals" string="Purchase Accruals">
+                        <field name="property_account_bills_to_receive_id" options="{'no_create': True}" decoration-muted="not property_account_bills_to_receive_active"/>
+                        <field name="property_account_billed_not_received_id" options="{'no_create': True}" decoration-muted="not property_account_billed_not_received_active"/>
+                    </group>
+                </group>
             </field>
         </record>
 

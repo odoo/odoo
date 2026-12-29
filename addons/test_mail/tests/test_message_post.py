@@ -1,23 +1,27 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from datetime import datetime, timedelta
-from freezegun import freeze_time
 from itertools import product
-from markupsafe import escape, Markup
 from unittest.mock import patch
 
-from odoo import tools
+from freezegun import freeze_time
+from markupsafe import Markup, escape
+
+from odoo import Command, fields, tools
+from odoo.exceptions import AccessError
+from odoo.fields import Domain
+from odoo.service.model import call_kw
+from odoo.tests import tagged
+from odoo.tests.common import users
+from odoo.tools import email_normalize, formataddr, mute_logger
+
 from odoo.addons.base.tests.test_ir_cron import CronMixinCase
-from odoo.addons.mail.tests.common import mail_new_test_user, MailCommon
+from odoo.addons.bus.tests.common import BusResult
+from odoo.addons.mail.tests.common import MailCommon, mail_new_test_user
+from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.test_mail.data.test_mail_data import MAIL_TEMPLATE_PLAINTEXT
 from odoo.addons.test_mail.models.test_mail_models import MailTestSimple
 from odoo.addons.test_mail.tests.common import TestRecipients
-from odoo.service.model import call_kw
-from odoo.exceptions import AccessError
-from odoo.fields import Domain
-from odoo.tests import tagged
-from odoo.tools import email_normalize, formataddr, mute_logger
-from odoo.tests.common import users
 
 
 class TestMessagePostCommon(MailCommon, TestRecipients):
@@ -76,10 +80,8 @@ class TestMessagePostCommon(MailCommon, TestRecipients):
         })
         cls.user_admin.write({'notification_type': 'email'})
 
-    def setUp(self):
-        super().setUp()
         # patch registry to simulate a ready environment; see ``_message_auto_subscribe_notify``
-        self.patch(self.env.registry, 'ready', True)
+        cls.classPatch(cls.env.registry, 'ready', True)
 
 
 @tagged('mail_post', 'mail_notify')
@@ -638,6 +640,36 @@ class TestMessageNotify(TestMessagePostCommon):
             }],
         )
 
+    @users('employee')
+    @mute_logger('odoo.addons.mail.models.mail_mail')
+    def test_notify_thread_references(self):
+        """ Notifying on ``mail.thread`` has no document: other messages
+        without document must not be used as ancestors in references. """
+        with self.mock_mail_gateway():
+            # unrelated previous message
+            previous = self.env['mail.thread'].message_notify(
+                body=Markup('<p>Unrelated notification</p>'),
+                partner_ids=self.partner_1.ids,
+                subject='Unrelated',
+            )
+            new_notification = self.env['mail.thread'].message_notify(
+                body=Markup('<p>You have received a notification</p>'),
+                partner_ids=self.partner_1.ids,
+                subject='Related to nothing',
+            )
+        self.assertFalse(previous.model)
+        self.assertFalse(new_notification.model)
+        self.assertNotEqual(previous.message_id, new_notification.message_id)
+        self.assertMailMail(
+            self.partner_1,
+            'sent',
+            author=self.partner_employee,
+            mail_message=new_notification,
+            fields_values={
+                'references': new_notification.message_id,
+            },
+        )
+
 
 @tagged('mail_post')
 class TestMessageLog(TestMessagePostCommon):
@@ -720,6 +752,7 @@ class TestMessageLog(TestMessagePostCommon):
 
     @users('employee')
     def test_message_log_with_view(self):
+        view_data = self.env.ref('test_mail.mail_template_simple_test')
         test_records = self.test_records.with_env(self.env)
         test_records.message_subscribe(self.partner_employee_2.ids)
 
@@ -745,6 +778,8 @@ class TestMessageLog(TestMessagePostCommon):
                         'partner_ids': self.partner_admin,  # using '_message_log', recipients are for log only - no notification
                         'reply_to': formataddr((self.partner_employee.name, f'{self.alias_catchall}@{self.alias_domain}')),
                         'res_id': test_record.id,
+                        'source_template_id': self.env['mail.template'],
+                        'source_view_id': view_data,
                     },
                     'notif': [],
                     'subtype': 'mail.mt_note',
@@ -761,10 +796,9 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
         self.assertFalse(self.test_record.message_follower_ids)
         self.assertFalse(self.test_record.message_partner_ids)
 
-    @mute_logger('odoo.addons.mail.models.mail_mail')
     def test_manual_send_user_notification_email_from_queue(self):
         """ Test sending a mail from the queue that is not related to the admin user sending it.
-        Will throw a security error not having access to the mail."""
+        Admin has no write access on the user notification, but sending is allowed."""
 
         with self.mock_mail_gateway():
             new_notification = self.test_record.message_notify(
@@ -776,11 +810,12 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
             )
 
         self.assertNotIn(self.user_admin.partner_id, new_notification.mail_ids.partner_ids, "Our admin user should not be within the partner_ids")
+        self.assertFalse(new_notification.with_user(self.user_admin).has_access('write'))
 
         with self.mock_mail_gateway():
             new_notification.mail_ids.with_user(self.user_admin).send()
 
-        self.assertEqual(new_notification.mail_ids.state, 'exception', 'Email will be sent but with exception state - write access denied')
+        self.assertEqual(new_notification.mail_ids.state, 'sent')
 
     @mute_logger('odoo.addons.mail.models.mail_mail', 'odoo.models.unlink')
     @users('employee')
@@ -1268,6 +1303,35 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
                     email_to=expected_to,
                 )
 
+    def test_message_post_recipients_several_users(self):
+        """ Test a mentioned partner is notified on each of its active users. """
+        partner = self.env["res.partner"].create({"name": "Two Users"})
+        group_ids = [Command.set([self.env.ref("base.group_user").id])]
+        first_user, second_user = self.env["res.users"].create([
+            {
+                "group_ids": group_ids,
+                "login": "two_users_a",
+                "notification_type": "inbox",
+                "partner_id": partner.id,
+            },
+            {
+                "group_ids": group_ids,
+                "login": "two_users_b",
+                "notification_type": "inbox",
+                "partner_id": partner.id,
+            },
+        ])
+        with self.assertBus([
+            BusResult(first_user, "mail.message/notification"),
+            BusResult(second_user, "mail.message/notification"),
+        ]):
+            self.test_record.with_user(self.user_employee).message_post(
+                body="Test",
+                message_type="comment",
+                partner_ids=partner.ids,
+                subtype_xmlid="mail.mt_comment",
+            )
+
     @users('employee')
     def test_message_post_recipients_to_email_address(self):
         """ Test support of posting with emails, not only partners. """
@@ -1346,6 +1410,11 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
         schedules = self.env['mail.message.schedule'].sudo().search([('mail_message_id', 'in', messages.ids)])
         self.assertEqual(len(schedules), 3, msg='Should have one scheduled record / message to post')
         self.assertEqual(schedules.mapped('scheduled_datetime'), [scheduled_datetime] * 3)
+        messages_data = Store().add(messages, "_store_message_fields")._build_result()["mail.message"]
+        self.assertEqual(
+            [message_data["scheduledDatetime"] for message_data in messages_data],
+            [fields.Datetime.to_string(scheduled_datetime)] * 3,
+        )
 
         # trigger cron now -> should not sent as in future
         with self.mock_datetime_and_now(now):
@@ -1922,22 +1991,40 @@ class TestMessagePostHelpers(TestMessagePostCommon):
         computation. """
         test_records = self.test_records.with_env(self.env)
         template = self.test_template.with_env(self.env)
-        view = self.env.ref('test_mail.mail_template_simple_test')
+        template_data = self.env.ref('test_mail.mail_test_ticket_tracking_tpl')
+        view_data = self.env.ref('test_mail.mail_template_simple_test')
 
-        for source_ref in ('test_mail.mail_test_ticket_tracking_tpl', template,
-                           'test_mail.mail_template_simple_test', view):
+        for source_ref, exp_template, exp_view in [
+            ('test_mail.mail_test_ticket_tracking_tpl', template_data, self.env['ir.ui.view']),
+            (template, template, self.env['ir.ui.view']),
+            ('test_mail.mail_template_simple_test', self.env['mail.template'], view_data),
+            (view_data, self.env['mail.template'], view_data),
+        ]:
             with self.subTest(source_ref=source_ref), self.mock_mail_gateway():
-                _new_mails = test_records.with_user(self.user_employee).message_mail_with_source(
+                new_mails = test_records.with_user(self.user_employee).message_mail_with_source(
                     source_ref,
                     render_values={'partner': self.user_employee.partner_id},
                     subtype_id=self.env['ir.model.data']._xmlid_to_res_id('mail.mt_note'),
                 )
+                for new_mail in new_mails:
+                    self.assertEqual(new_mail.message_type, 'email_outgoing')
+                    self.assertEqual(new_mail.source_template_id, exp_template)
+                    self.assertEqual(new_mail.source_view_id, exp_view)
 
-                _new_messages = test_records.with_user(self.user_employee).message_post_with_source(
+                new_messages = test_records.with_user(self.user_employee).message_post_with_source(
                     source_ref,
                     render_values={'partner': self.user_employee.partner_id},
                     subtype_id=self.env['ir.model.data']._xmlid_to_res_id('mail.mt_note'),
                 )
+                # ensure technical details are audited (see 'mail_tracking' module)
+                for new_message, record in zip(new_messages, test_records, strict=True):
+                    self.assertMessageFields(
+                        new_message, {
+                            'message_type': 'notification',  # should default to 'notification'
+                            'source_template_id': exp_template,
+                            'source_view_id': exp_view,
+                        }
+                    )
 
     @users('employee')
     @mute_logger('odoo.addons.mail.models.mail_mail')
@@ -1983,6 +2070,8 @@ class TestMessagePostHelpers(TestMessagePostCommon):
                     'message_type': 'email_outgoing',
                     'model': test_record._name,
                     'notified_partner_ids': all_partners,
+                    'source_template_id': template,
+                    'source_view_id': self.env['ir.ui.view'],
                     'subtype_id': self.env['mail.message.subtype'],
                     'reply_to': formataddr((self.partner_employee.name, f'{self.alias_catchall}@{self.alias_domain}')),
                     'res_id': test_record.id,
@@ -1993,6 +2082,7 @@ class TestMessagePostHelpers(TestMessagePostCommon):
     @mute_logger('odoo.addons.mail.models.mail_mail')
     def test_message_mail_with_view(self):
         """ Test sending a mass mailing on documents based on a view """
+        view_data = self.env.ref('test_mail.mail_template_simple_test')
         test_records = self.test_records.with_env(self.env)
         for test_record in test_records:
             test_record.message_subscribe(test_record.customer_id.ids)
@@ -2026,6 +2116,8 @@ class TestMessagePostHelpers(TestMessagePostCommon):
                     'model': test_record._name,
                     'notified_partner_ids': test_record.customer_id,
                     'recipient_ids': test_record.customer_id,
+                    'source_template_id': self.env['mail.template'],
+                    'source_view_id': view_data,
                     'subtype_id': self.env['mail.message.subtype'],
                     'reply_to': formataddr((self.partner_employee.name, f'{self.alias_catchall}@{self.alias_domain}')),
                     'res_id': test_record.id,
@@ -2077,6 +2169,8 @@ class TestMessagePostHelpers(TestMessagePostCommon):
                     'model': test_record._name,
                     'reply_to': formataddr((self.partner_employee.name, f'{self.alias_catchall}@{self.alias_domain}')),
                     'res_id': test_record.id,
+                    'source_template_id': test_template,
+                    'source_view_id': self.env['ir.ui.view'],
                 },
                 'notif': [
                     {'partner': self.partner_1, 'type': 'email'},
@@ -2117,6 +2211,8 @@ class TestMessagePostHelpers(TestMessagePostCommon):
                 'model': test_record._name,
                 'reply_to': formataddr((self.partner_employee.name, f'{self.alias_catchall}@{self.alias_domain}')),
                 'res_id': test_record.id,
+                'source_template_id': test_template,
+                'source_view_id': self.env['ir.ui.view'],
              },
             'notif': [
                 {'partner': self.partner_1, 'type': 'email'},
@@ -2426,6 +2522,7 @@ class TestMessagePostLang(MailCommon, TestRecipients):
             test_records.message_post_with_source(
                 test_template,
                 email_layout_xmlid='mail.test_layout',
+                force_send=True,  # force immediate sending, allowing to check emails, not default for batch posting
                 message_type='comment',
                 subtype_id=self.env['ir.model.data']._xmlid_to_res_id('mail.mt_comment'),
             )

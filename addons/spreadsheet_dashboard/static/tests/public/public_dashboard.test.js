@@ -1,9 +1,4 @@
-import {
-    contains,
-    getMockEnv,
-    mockService,
-    mountWithCleanup,
-} from "@web/../tests/web_test_helpers";
+import { contains, mockService, mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { defineSpreadsheetModels } from "@spreadsheet/../tests/helpers/data";
 import { animationFrame, expect, getFixture, test } from "@odoo/hoot";
 
@@ -20,8 +15,6 @@ defineSpreadsheetModels();
  * @returns {Promise<HTMLElement>}
  */
 async function mountPublicDashboard(dataUrl) {
-    const env = getMockEnv();
-    env.isFrozenSpreadsheet = () => true;
     const component = await mountWithCleanup(PublicDashboard, {
         props: {
             dataUrl,

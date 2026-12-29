@@ -8,10 +8,25 @@ from odoo import SUPERUSER_ID, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 from odoo.http import request
+from odoo.tools.misc import hmac
 
 
 class Website(models.Model):
     _inherit = 'website'
+
+    @api.model
+    def _get_website_form_signature(self, model_name, values):
+        signed_fields = self._get_website_form_signature_fields(model_name)
+        field_values = tuple((name, str(values[name])) for name in sorted(signed_fields) if values.get(name))
+        if not field_values:
+            return None
+        return hmac(self.sudo().env, 'website_form_signature', str((model_name, field_values)))
+
+    @api.model
+    def _get_website_form_signature_fields(self, model_name):
+        if model_name == 'mail.mail':
+            return ('email_to', 'email_cc', 'email_bcc')
+        return ()
 
     def _website_form_last_record(self):
         if request and request.session.get('form_builder_model_model'):
@@ -23,7 +38,7 @@ class IrModel(models.Model):
     _inherit = 'ir.model'
 
     website_form_access = fields.Boolean('Allowed to use in forms', help='Enable the form builder feature for this model.')
-    website_form_default_field_id = fields.Many2one('ir.model.fields', 'Field for custom form data', domain="[('model', '=', model), ('ttype', '=', 'text')]", help="Specify the field which will contain meta and custom form fields datas.")
+    website_form_default_field_id = fields.Many2one('ir.model.fields', 'Field for custom form data', ui_domain="[('model', '=', model), ('ttype', '=', 'text')]", help="Specify the field which will contain meta and custom form fields datas.")
     website_form_label = fields.Char("Label for form action", help="Form action label. Ex: crm.lead could be 'Send an e-mail' and project.issue could be 'Create an Issue'.", translate=True)
     website_form_key = fields.Char(help='Used in FormBuilder Registry')
 
@@ -55,7 +70,7 @@ class IrModel(models.Model):
         model = self.env[model_name]
         fields_get = model.fields_get(attributes=[
             'required', 'domain', 'readonly', 'type', 'relation', 'manual',
-            'definition_record', 'definition_record_field', 'string', 'selection',
+            'definition_record', 'definition_record_field', 'string', 'selection', 'currency_field',
         ])
 
         field_details_translated = {}
@@ -72,6 +87,17 @@ class IrModel(models.Model):
         for field in [f for f in fields_get if f in default_values]:
             fields_get[field]['required'] = False
 
+        dummy_record = model.sudo().new({})
+
+        def set_currency_info(field_description):
+            currency_field_name = field_description.get('currency_field')
+            currency_field = fields_get.get(currency_field_name)
+            readonly = not currency_field or currency_field.get('readonly')
+            field_description['currency_field_readonly'] = readonly
+            if readonly:
+                currency = currency_field_name in model._fields and dummy_record[currency_field_name]
+                field_description['default_currency_id'] = (currency or self.env.company.currency_id).id
+
         # Remove readonly, JSON, and magic fields
         # Remove string domains which are supposed to be evaluated
         # (e.g. "[('product_id', '=', product_id)]")
@@ -83,8 +109,10 @@ class IrModel(models.Model):
                     fields_get[field]['selection'] = field_translations.get('selection')
             if 'domain' in fields_get[field] and isinstance(fields_get[field]['domain'], str):
                 del fields_get[field]['domain']
+            if not fields_get[field].get('readonly') and fields_get[field].get('type') == 'monetary':
+                set_currency_info(fields_get[field])
             if fields_get[field].get('readonly') or field in models.MAGIC_COLUMNS or \
-                    fields_get[field]['type'] in ('many2one_reference', 'json', 'reference'):
+                    fields_get[field]['type'] in ('many2one_reference', 'json', 'reference', 'serialized'):
                 del fields_get[field]
             elif fields_get[field]['type'] == 'properties':
                 property_field = fields_get[field]
@@ -104,13 +132,18 @@ class IrModel(models.Model):
                             # Do not fail on malformed forms.
                             continue
                         definition_record = definition_model.browse(int(property_origins[definition_record]))
+                        if not definition_record.exists():
+                            continue
                         properties_definitions = definition_record[definition_record_field]
                     else:
                         # If the properties field does not depend on a parent record
                         # (e.g. res.partner and mailing.contact), In that case
                         # property definitions must be taken from properties.base.definition,
                         # which stores property definitions for models without a parent.
-                        properties_definitions = self.env['properties.base.definition'] \
+                        # Only admins can read the base definition, we use sudo
+                        # after checking that the user can read the model
+                        model.check_access('read')
+                        properties_definitions = self.env['properties.base.definition'].sudo() \
                             ._get_definition_for_property_field(model_name, field) \
                             .properties_definition
                     for property_definition in properties_definitions:
@@ -136,6 +169,9 @@ class IrModel(models.Model):
                                 property_definition['domain'] = list(Domain(property_definition['domain']))
                             except ValueError:
                                 continue
+                        if not property_definition.get('readonly') and property_definition.get('type') == 'monetary':
+                            set_currency_info(property_definition)
+
                         fields_get[property_definition.get('name')] = property_definition
 
         return fields_get
@@ -242,7 +278,7 @@ class IrModelFields(models.Model):
         self.env.cr.execute(
             "UPDATE ir_model_fields"
             " SET website_form_blacklisted=false"
-            " WHERE model=%s AND name in %s", (model, tuple(fields)))
+            " WHERE model=%s AND name in %s AND website_form_blacklisted", (model, tuple(fields)))
         return True
 
     website_form_blacklisted = fields.Boolean(

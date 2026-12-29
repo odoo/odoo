@@ -8,12 +8,15 @@ class DashboardDataRoute(Controller):
         ['/spreadsheet/dashboard/data/<model("spreadsheet.dashboard"):dashboard>'],
         type='http',
         auth='user',
-        readonly=True,
+        replica=True,
     )
     def get_dashboard_data(self, dashboard):
         dashboard = dashboard.exists()
         if not dashboard:
             raise request.not_found()
+        cids_str = request.cookies.get('cids', str(request.env.user.company_id.id))
+        cids = [int(cid) for cid in cids_str.split('-')]
+        dashboard = dashboard.with_context(allowed_company_ids=cids)
         if dashboard.sample_dashboard_file_path and dashboard._dashboard_is_empty():
             sample_data = dashboard._get_sample_dashboard()
             if sample_data:

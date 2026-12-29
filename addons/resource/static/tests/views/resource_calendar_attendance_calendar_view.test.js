@@ -1,5 +1,6 @@
 import { contains, findComponent, onRpc } from "@web/../tests/web_test_helpers";
 import {
+    advanceTime,
     animationFrame,
     beforeEach,
     click,
@@ -12,6 +13,9 @@ import { disableAnimations } from "@odoo/hoot-mock";
 import { editSelectMenu, mountView } from "@web/../tests/_framework/view_test_helpers";
 import {
     clickEvent,
+    findEvent,
+    findTimeGridColumn,
+    findTimeRow,
     moveEventToTime,
     resizeEventToTime,
     selectTimeRange,
@@ -19,7 +23,7 @@ import {
 import { CalendarController } from "@web/views/calendar/calendar_controller";
 import { defineResourceModels } from "../resource_test_helpers";
 import { ResourceCalendarAttendance } from "../mock_server/mock_models/resource_calendar_attendance";
-import { waitFor } from "@odoo/hoot-dom";
+import { hover, queryFirst, queryRect, waitFor } from "@odoo/hoot-dom";
 
 defineResourceModels();
 beforeEach(async () => {
@@ -46,8 +50,8 @@ test(`resource calendar week multi select creation`, async () => {
         context: { default_calendar_id: 1 },
     });
     await animationFrame();
-    const { drop, moveTo } = await drag(".fc-day[data-date='2025-01-01'] .fc-daygrid-day-events");
-    await moveTo(".fc-day[data-date='2025-01-03'] .fc-daygrid-day-events");
+    const { drop, moveTo } = await drag(".o_calendar_day[data-date='2025-01-01'] .o_calendar_day_events");
+    await moveTo(".o_calendar_day[data-date='2025-01-03'] .o_calendar_day_events");
     await animationFrame();
     await drop();
     await animationFrame();
@@ -88,8 +92,8 @@ test(`resource calendar multi create strips recurrency_until and uses per-day da
         context: { default_calendar_id: 1 },
     });
     await animationFrame();
-    const { drop, moveTo } = await drag(".fc-day[data-date='2025-01-01'] .fc-daygrid-day-events");
-    await moveTo(".fc-day[data-date='2025-01-03'] .fc-daygrid-day-events");
+    const { drop, moveTo } = await drag(".o_calendar_day[data-date='2025-01-01'] .o_calendar_day_events");
+    await moveTo(".o_calendar_day[data-date='2025-01-03'] .o_calendar_day_events");
     await animationFrame();
     await drop();
     await animationFrame();
@@ -135,10 +139,10 @@ test(`resource calendar week daygrid to timegrid`, async () => {
         resModel: "resource.calendar.attendance",
         type: "calendar",
     });
-    expect(".fc-timegrid-event").toHaveCount(0, {
+    expect(".o_calendar_column_event").toHaveCount(0, {
         message: "No not duration_based attendance exists at mount time",
     });
-    expect(".fc-daygrid-event").toHaveCount(1, {
+    expect(".o_calendar_row_event").toHaveCount(1, {
         message: "The preloaded duration_based attendance should appear in daygrid",
     });
 
@@ -177,10 +181,10 @@ test(`resource calendar week timegrid to daygrid`, async () => {
         resModel: "resource.calendar.attendance",
         type: "calendar",
     });
-    expect(".fc-timegrid-event").toHaveCount(1, {
+    expect(".o_calendar_column_event").toHaveCount(1, {
         message: "The preloaded time-based attendance should appear in timegrid",
     });
-    expect(".fc-daygrid-event").toHaveCount(0, {
+    expect(".o_calendar_row_event").toHaveCount(0, {
         message: "No duration_based attendance exists at mount time",
     });
 
@@ -208,9 +212,14 @@ test(`resource calendar week simple click on empty slot in timegrid`, async () =
         type: "calendar",
     });
     await animationFrame();
-    await click(".fc-timegrid-slot-lane[data-time='10:00:00']");
+    // the time slots are below the day columns, which receive the pointer events
+    const slotRect = queryRect(".o_calendar_time_slot[data-time='10:00:00']");
+    const columnRect = queryRect(".o_calendar_lane:eq(0)");
+    await click(".o_calendar_lane:eq(0)", {
+        position: { x: columnRect.x + columnRect.width / 2, y: slotRect.y + slotRect.height / 2 },
+    });
     await animationFrame();
-    await waitFor(".o_cw_popover");
+    await waitFor(".o_calendar_popover");
     expect("div[name=hour_from] input").toHaveValue(10, { message: "Click origin" });
     expect("div[name=hour_to] input").toHaveValue(11, {
         message: "It should create a record of 1 hour by default",
@@ -282,7 +291,7 @@ test(`resource calendar week move recurrent event opens popover with multiple sa
     await animationFrame();
     await moveEventToTime(1, "2025-01-01 14:00:00");
     await animationFrame();
-    await waitFor(".o_cw_popover");
+    await waitFor(".o_calendar_popover");
     expect(".popover-footer .o-dropdown-caret:contains('Save')").toHaveCount(1, {
         message: "Save should be a dropdown (multiple options) for a recurrent record",
     });
@@ -330,7 +339,7 @@ test(`resource calendar move recurrent occurrence "This event" sends original da
     await animationFrame();
     await moveEventToTime(1, "2025-01-02 14:00:00");
     await animationFrame();
-    await waitFor(".o_cw_popover");
+    await waitFor(".o_calendar_popover");
     await click(".popover-footer .o-dropdown-caret:contains('Save')");
     await animationFrame();
     await click(".o-dropdown-item:contains('This event')");
@@ -376,7 +385,7 @@ test(`resource calendar move recurrent occurrence "This and following" sends ori
     await animationFrame();
     await moveEventToTime(1, "2025-01-03 14:00:00");
     await animationFrame();
-    await waitFor(".o_cw_popover");
+    await waitFor(".o_calendar_popover");
     await click(".popover-footer .o-dropdown-caret:contains('Save')");
     await animationFrame();
     await click(".o-dropdown-item:contains('This and following events')");
@@ -421,7 +430,7 @@ test(`resource calendar click virtual recurrent occurrence (no drag) "This event
     });
     await animationFrame();
     await clickEvent(1);
-    await waitFor(".o_cw_popover");
+    await waitFor(".o_calendar_popover");
     await click(".popover-footer .o-dropdown-caret:contains('Save')");
     await animationFrame();
     await click(".o-dropdown-item:contains('This event')");
@@ -466,7 +475,7 @@ test(`resource calendar click virtual recurrent occurrence (no drag) "This and f
     });
     await animationFrame();
     await clickEvent(1);
-    await waitFor(".o_cw_popover");
+    await waitFor(".o_calendar_popover");
     await click(".popover-footer .o-dropdown-caret:contains('Save')");
     await animationFrame();
     await click(".o-dropdown-item:contains('This and following events')");
@@ -504,7 +513,7 @@ test(`resource calendar drag source recurrent event "All events" writes the move
     await animationFrame();
     await moveEventToTime(1, "2025-01-02 14:00:00");
     await animationFrame();
-    await waitFor(".o_cw_popover");
+    await waitFor(".o_calendar_popover");
     await click(".popover-footer .o-dropdown-caret:contains('Save')");
     await animationFrame();
     await click(".o-dropdown-item:contains('All events')");
@@ -549,7 +558,7 @@ test(`resource calendar modify virtual occurrence (no drag) "All events" does no
     });
     await animationFrame();
     await clickEvent(1);
-    await waitFor(".o_cw_popover");
+    await waitFor(".o_calendar_popover");
     await contains("div[name=hour_from] input").edit(9);
     await animationFrame();
     await click(".popover-footer .o-dropdown-caret:contains('Save')");
@@ -583,7 +592,7 @@ test(`resource calendar week resize recurrent event opens popover with multiple 
     await animationFrame();
     await resizeEventToTime(1, "2025-01-01 16:00:00");
     await animationFrame();
-    await waitFor(".o_cw_popover");
+    await waitFor(".o_calendar_popover");
     expect(".popover-footer .o-dropdown-caret:contains('Save')").toHaveCount(1, {
         message: "Save should be a dropdown (multiple options) for a recurrent record",
     });
@@ -608,9 +617,62 @@ test(`resource calendar week select in timegrid`, async () => {
     await animationFrame();
     await selectTimeRange("2025-01-01 10:00:00", "2025-01-01 12:00:00");
     await animationFrame();
-    await waitFor(".o_cw_popover");
+    await waitFor(".o_calendar_popover");
     expect("div[name=hour_from] input").toHaveValue(10);
     expect("div[name=hour_to] input").toHaveValue(12);
     await click(".popover-footer .btn:contains('Discard')");
     await animationFrame();
+});
+
+async function resizeEventStartToTime(eventId, dateTime) {
+    const eventEl = findEvent(eventId);
+    await hover(".o_calendar_event_main:first", { root: eventEl });
+    await animationFrame();
+    const resizer = queryFirst(".o_calendar_resizer_start", { root: eventEl });
+    Object.assign(resizer.style, { display: "block", height: "1px", top: "0" });
+    const [date, time] = dateTime.split(" ");
+    const column = findTimeGridColumn(date);
+    const columnRect = queryRect(column);
+    const rowRect = queryRect(findTimeRow(time));
+    const { drop } = await drag(resizer);
+    await drop(column, {
+        position: { x: columnRect.x + columnRect.width / 2, y: rowRect.y + 1 },
+    });
+    await advanceTime(500);
+}
+
+test.tags("desktop");
+test(`resource calendar resize recurrent event from the start keeps its end`, async () => {
+    ResourceCalendarAttendance._records = [
+        {
+            id: 1,
+            calendar_id: 1,
+            date: "2025-01-01",
+            hour_from: 8,
+            hour_to: 16,
+            duration_hours: 8,
+            duration_based: false,
+            recurrency: true,
+            recurrency_interval: 1,
+            recurrency_type: "weeks",
+            recurrency_end_type: "forever",
+        },
+    ];
+    onRpc("resource.calendar.attendance", "web_save", ({ args }) => {
+        const [, values] = args;
+        expect.step(`web_save ${values.hour_from} ${values.hour_to}`);
+    });
+    await mountView({
+        resModel: "resource.calendar.attendance",
+        type: "calendar",
+    });
+    await animationFrame();
+    await resizeEventStartToTime(1, "2025-01-01 07:00:00");
+    await animationFrame();
+    await waitFor(".o_calendar_popover");
+    await click(".popover-footer .o-dropdown-caret:contains('Save')");
+    await animationFrame();
+    await click(".o-dropdown-item:contains('All events')");
+    await animationFrame();
+    expect.verifySteps(["web_save 7 16"]);
 });

@@ -28,7 +28,7 @@ class TestEmailParsing(MailCommon):
 
     def test_message_parse_and_replace_bad_content_type(self):
         """Incoming emails with unsupported attachment Content-Types should not crash parsing."""
-        for content_type in ('binary/octet-stream', '*/*', 'bin/plain'):
+        for content_type in ('binary/octet-stream', '*/*', 'bin/plain', 'drawing/x-dwf'):
             with self.subTest(content_type=content_type):
                 received_mail = self.format(test_mail_data.MAIL_PDF_MIME_TEMPLATE, pdf_mime=content_type)
                 self.assertIn(f"Content-Type: {content_type}", received_mail, f"{content_type} content-type not found")
@@ -37,11 +37,11 @@ class TestEmailParsing(MailCommon):
 
                 self.assertEqual(len(extracted_mail['attachments']), 1)
                 attachment = extracted_mail['attachments'][0]
+                message_id = extracted_mail['message_id']
                 self.assertEqual(attachment.fname, 'scan_soraya.lernout_1691652648.pdf')
                 self.assertEqual(attachment.content, test_mail_data.PDF_PARSED)
                 self.assertEqual(capture.output, [
-                    ("WARNING:odoo.addons.mail.models.mail_thread:Message containing an unexpected "
-                    f"Content-Type '{content_type}', assuming 'application/octet-stream'"),
+                    Like(f"...Message {message_id!r} containing an unexpected Content-Type '{content_type}', assuming 'application/octet-stream'..."),
                 ])
 
     def test_message_parse_body(self):
@@ -100,8 +100,9 @@ class TestEmailParsing(MailCommon):
         mail_with_aliased_mime = self.format(test_mail_data.MAIL_PDF_MIME_TEMPLATE, pdf_mime="pdf")
         with self.assertLogs('odoo.addons.mail.models.mail_thread') as log_catcher:
             res_alias = self.env['mail.thread'].message_parse(self.from_string(mail_with_aliased_mime))
+        message_id = res_alias['message_id']
         self.assertEqual(log_catcher.output, [
-                    Like("...Message containing an unexpected Content-Type 'pdf', assuming 'application/octet-stream'..."),
+                    Like(f"...Message {message_id!r} containing an unexpected Content-Type 'pdf', assuming 'application/octet-stream'..."),
                 ])
         self.assertEqual(res_alias['attachments'][0].content, test_mail_data.PDF_PARSED, "Attachment with aliased Content-Type: pdf must parse without error")
 
@@ -127,12 +128,13 @@ class TestEmailParsing(MailCommon):
                     res = self.env['mail.thread'].message_parse(received_mail)
 
                 [attachment] = res['attachments']
+                message_id = res['message_id']
                 self.assertEqual(
                     attachment.content, test_mail_data.PDF_PARSED,
                     f"Attachment with Content-Type: {mime_type} must not be corrupted",
                 )
                 self.assertEqual(log_catcher.output, [
-                    Like(f"...Message containing an unexpected Content-Type '{mime_type}', assuming 'application/octet-stream'..."),
+                    Like(f"...Message {message_id!r} containing an unexpected Content-Type '{mime_type}', assuming 'application/octet-stream'..."),
                 ])
 
     def test_message_parse_bugs(self):
@@ -195,6 +197,24 @@ class TestEmailParsing(MailCommon):
         mail = self.format(test_mail_data.MAIL_TEMPLATE_PLAINTEXT, email_from='"Sylvie Lelitre" <test.sylvie.lelitre@agrolait.com>', to=f'generic@{self.alias_domain}')
         res = self.env['mail.thread'].message_parse(self.from_string(mail))
         self.assertIn('<pre>\nPlease call me as soon as possible this afternoon!\n\n--\nSylvie\n</pre>', res['body'])
+
+    def test_message_parse_without_content_type(self):
+        received_mail = self.from_string(
+            self.format(
+                test_mail_data.MAIL_TEMPLATE_WITHOUT_CONTENT_TYPE,
+                email_from='"Sylvie Lelitre" <test.sylvie.lelitre@agrolait.com>',
+                to=f'generic@{self.alias_domain}',
+            ),
+        )
+        with self.assertLogs("odoo.addons.mail.models.mail_thread", level="WARNING") as log_catcher:
+            res = self.env['mail.thread'].message_parse(received_mail)
+
+        [attachment] = res['attachments']
+        message_id = res['message_id']
+        self.assertEqual(attachment.content, test_mail_data.PDF_PARSED)
+        self.assertEqual(log_catcher.output, [
+            Like(f"...Message {message_id!r} has no Content-Type, assuming 'application/octet-stream'"),
+        ])
 
     def test_message_parse_xhtml(self):
         # Test that the parsing of XHTML mails does not fail
@@ -307,6 +327,28 @@ class TestMailgateway(MailGatewayCommon):
         self.assertIn('Please call me as soon as possible this afternoon!', msg.body)
         self.assertEqual(msg.message_type, 'email')
         self.assertEqual(msg.subtype_id, self.env.ref('mail.mt_comment'))
+
+    @mute_logger('odoo.addons.mail.models.mail_thread')
+    def test_message_process_attachment_charset(self):
+        """Attachment bytes must be stored unchanged, whatever charset the part declares."""
+        test_cases = [
+            ('Período', 'utf-8', 'us-ascii'),
+            ('Período', 'utf-8', 'iso-8859-1'),
+            ('Período', 'utf-8', 'utf-8'),
+            ('請求書', 'shift_jis', 'utf-8'),
+        ]
+        for content_string, content_charset, charset in test_cases:
+            with self.subTest(content_charset=content_charset, charset=charset):
+                content = f'<?xml version="1.0" encoding="{content_charset}"?><r>{content_string}</r>'.encode(content_charset)
+                record = self.format_and_process(
+                    test_mail_data.MAIL_ATTACHMENT_CHARSET_TEMPLATE, self.email_from,
+                    f'groups@{self.alias_domain}', subject=f'Charset {content_charset} as {charset}', charset=charset,
+                    content=base64.b64encode(content).decode('ascii'),
+                )
+                self.assertEqual(
+                    record.message_ids.attachment_ids.raw.content, content,
+                    'The attachment must keep the bytes that were sent',
+                )
 
     @mute_logger('odoo.addons.mail.models.mail_thread')
     def test_message_process_cid(self):
@@ -712,15 +754,6 @@ class TestMailgateway(MailGatewayCommon):
         self.assertFalse(record.custom_field)
         self.assertEqual(self.alias.alias_status, 'valid')
 
-    @mute_logger('odoo.addons.mail.models.mail_thread', 'odoo.models')
-    def test_message_process_alias_everyone(self):
-        """ Incoming email: everyone: new record + message_new """
-        self.alias.write({'alias_contact': 'everyone'})
-
-        record = self.format_and_process(MAIL_TEMPLATE, self.email_from, f'groups@{self.alias_domain}', subject='Specific')
-        self.assertEqual(len(record), 1)
-        self.assertEqual(len(record.message_ids), 1)
-
     @mute_logger('odoo.addons.mail.models.mail_thread', 'odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
     def test_message_process_alias_partners_bounce(self):
         """ Incoming email from an unknown partner on a Partners only alias -> bounce + test bounce email """
@@ -939,8 +972,9 @@ class TestMailgateway(MailGatewayCommon):
             )
 
     @mute_logger('odoo.addons.mail.models.mail_thread', 'odoo.models')
-    def test_message_route_alias_forward_bypass_reply_first(self):
-        """ Incoming email: write to two "new thread" alias, one as a reply, one being another model -> consider as a forward """
+    def test_message_route_alias_forward_bypass_reply(self):
+        """ Incoming email: write to two "new thread" alias, one as a reply, one being another model
+        -> consider as a forward, whatever their order """
         self.assertEqual(len(self.test_record.message_ids), 1)
 
         # test@.. will cause the creation of new mail.test
@@ -950,47 +984,31 @@ class TestMailgateway(MailGatewayCommon):
             'alias_model_id': self.env['ir.model']._get('mail.test.container').id,
             'alias_contact': 'everyone',
         })
-        new_rec = self.format_and_process(
-            MAIL_TEMPLATE, self.partner_1.email_formatted,
+        for email_to in [
             f'{new_alias_2.display_name}, {self.alias.display_name}',
-            subject='Test Subject',
-            extra=f'In-Reply-To:\r\n\t{self.fake_email.message_id}\n',
-            target_model=new_alias_2.alias_model_id.model
-        )
-        # Forward created a new record in mail.test
-        self.assertEqual(len(new_rec), 1, 'message_process: a new mail.test should have been created')
-        self.assertEqual(new_rec._name, new_alias_2.alias_model_id.model)
-        # No new post on test_record, no new record in mail.test.simple either
-        self.assertEqual(len(self.test_record.message_ids), 1, 'message_process: should not post on replied record as forward should bypass it')
-        new_simple = self.env['mail.test.simple'].search([('name', '=', 'Test Subject')])
-        self.assertEqual(len(new_simple), 0, 'message_process: a new mail.test should not have been created')
-
-    @mute_logger('odoo.addons.mail.models.mail_thread', 'odoo.models')
-    def test_message_route_alias_forward_bypass_reply_second(self):
-        """ Incoming email: write to two "new thread" alias, one as a reply, one being another model -> consider as a forward """
-        self.assertEqual(len(self.test_record.message_ids), 1)
-
-        # test@.. will cause the creation of new mail.test
-        new_alias_2 = self.env['mail.alias'].create({
-            'alias_domain_id': self.mail_alias_domain.id,
-            'alias_name': 'test',
-            'alias_model_id': self.env['ir.model']._get('mail.test.container').id,
-            'alias_contact': 'everyone',
-        })
-        new_rec = self.format_and_process(
-            MAIL_TEMPLATE, self.partner_1.email_formatted,
             f'{self.alias.display_name}, {new_alias_2.display_name}',
-            subject='Test Subject',
-            extra=f'In-Reply-To:\r\n\t{self.fake_email.message_id}\n',
-            target_model=new_alias_2.alias_model_id.model
-        )
-        # Forward created a new record in mail.test
-        self.assertEqual(len(new_rec), 1, 'message_process: a new mail.test should have been created')
-        self.assertEqual(new_rec._name, new_alias_2.alias_model_id.model)
-        # No new post on test_record, no new record in mail.test.simple either
-        self.assertEqual(len(self.test_record.message_ids), 1, 'message_process: should not post on replied record as forward should bypass it')
-        new_simple = self.env['mail.test.simple'].search([('name', '=', 'Test Subject')])
-        self.assertEqual(len(new_simple), 0, 'message_process: a new mail.test should not have been created')
+        ]:
+            with self.subTest(email_to=email_to):
+                subject = f'Test Subject: {email_to}'
+                new_rec = self.format_and_process(
+                    MAIL_TEMPLATE, self.partner_1.email_formatted, email_to,
+                    subject=subject,
+                    extra=f'In-Reply-To:\r\n\t{self.fake_email.message_id}\n',
+                    target_model=new_alias_2.alias_model_id.model,
+                )
+                # Forward created a new record in mail.test
+                self.assertEqual(len(new_rec), 1, 'message_process: a new mail.test should have been created')
+                self.assertEqual(new_rec._name, new_alias_2.alias_model_id.model)
+                # No new post on test_record, no new record in mail.test.gateway either
+                self.assertEqual(
+                    len(self.test_record.message_ids), 1,
+                    'message_process: should not post on replied record as forward should bypass it',
+                )
+                new_gateway = self.env['mail.test.gateway'].search([('name', '=', subject)])
+                self.assertEqual(
+                    len(new_gateway), 0,
+                    'message_process: a new mail.test.gateway should not have been created',
+                )
 
     @mute_logger('odoo.addons.mail.models.mail_thread', 'odoo.models')
     def test_message_route_alias_forward_bypass_update_alias(self):
@@ -1097,15 +1115,18 @@ class TestMailgateway(MailGatewayCommon):
 
     @mute_logger('odoo.addons.mail.models.mail_thread', 'odoo.models')
     def test_message_route_bounce(self):
-        """Incoming email: bounce  using bounce alias: no record creation """
-        with self.mock_mail_gateway():
-            new_recs = self.format_and_process(
-                MAIL_TEMPLATE, self.partner_1.email_formatted,
-                f'{self.alias_bounce}@{self.alias_domain}',
-                subject='Should bounce',
-            )
-        self.assertFalse(new_recs)
-        self.assertNotSentEmail()
+        """Incoming email: bounce using bounce alias: no record creation, even if not first recipient """
+        for email_to in [
+            f'{self.alias_bounce}@{self.alias_domain}',
+            f'{self.alias.alias_name}@{self.alias_domain}, {self.alias_bounce}@{self.alias_domain}',
+        ]:
+            with self.subTest(email_to=email_to), self.mock_mail_gateway():
+                new_recs = self.format_and_process(
+                    MAIL_TEMPLATE, self.partner_1.email_formatted, email_to,
+                    subject=f'Should bounce: {email_to}',
+                )
+                self.assertFalse(new_recs)
+                self.assertNotSentEmail()
 
     @mute_logger('odoo.addons.mail.models.mail_thread', 'odoo.models')
     def test_message_route_bounce_multi_company_alias_domain(self):
@@ -1122,18 +1143,6 @@ class TestMailgateway(MailGatewayCommon):
             ['whatever-2a840@postmaster.twitter.com'],
             subject='Re: Test multi-company routing alias'
         )
-
-    @mute_logger('odoo.addons.mail.models.mail_thread', 'odoo.models')
-    def test_message_route_bounce_other_recipients(self):
-        """Incoming email: bounce processing: bounce should be computed even if not first recipient """
-        with self.mock_mail_gateway():
-            new_recs = self.format_and_process(
-                MAIL_TEMPLATE, self.partner_1.email_formatted,
-                f'{self.alias.alias_name}@{self.alias_domain}, {self.alias_bounce}@{self.alias_domain}',
-                subject='Should bounce',
-            )
-        self.assertFalse(new_recs)
-        self.assertNotSentEmail()
 
     @mute_logger('odoo.addons.mail.models.mail_thread', 'odoo.addons.mail.models.mail_mail', 'odoo.models.unlink')
     def test_message_route_write_to_catchall(self):
@@ -1152,34 +1161,19 @@ class TestMailgateway(MailGatewayCommon):
         )
 
     @mute_logger('odoo.addons.mail.models.mail_thread', 'odoo.models')
-    def test_message_route_write_to_catchall_other_recipients_first(self):
-        """ Writing directly to catchall and a valid alias should take alias """
-        # Test: no group created, email bounced
-        with self.mock_mail_gateway():
-            record = self.format_and_process(
-                MAIL_TEMPLATE, self.partner_1.email_formatted,
-                f'{self.alias_catchall}@{self.alias_domain}, {self.alias.alias_name}@{self.alias_domain}',
-                subject='Catchall Not Blocking'
-            )
-        # Test: one group created
-        self.assertEqual(len(record), 1, 'message_process: a new mail.test should have been created')
-        # No bounce email
-        self.assertNotSentEmail()
-
-    @mute_logger('odoo.addons.mail.models.mail_thread', 'odoo.models')
-    def test_message_route_write_to_catchall_other_recipients_second(self):
-        """ Writing directly to catchall and a valid alias should take alias """
-        # Test: no group created, email bounced
-        with self.mock_mail_gateway():
-            record = self.format_and_process(
-                MAIL_TEMPLATE, self.partner_1.email_formatted,
-                f'{self.alias.alias_name}@{self.alias_domain}, {self.alias_catchall}@{self.alias_domain}',
-                subject='Catchall Not Blocking'
-            )
-        # Test: one group created
-        self.assertEqual(len(record), 1, 'message_process: a new mail.test should have been created')
-        # No bounce email
-        self.assertNotSentEmail()
+    def test_message_route_write_to_catchall_other_recipients(self):
+        """ Writing directly to catchall and a valid alias should take alias, whatever their order """
+        for email_to in [
+            f'{self.alias_catchall}@{self.alias_domain}, {self.alias.alias_name}@{self.alias_domain}',
+            f'{self.alias.alias_name}@{self.alias_domain}, {self.alias_catchall}@{self.alias_domain}',
+        ]:
+            with self.subTest(email_to=email_to), self.mock_mail_gateway():
+                record = self.format_and_process(
+                    MAIL_TEMPLATE, self.partner_1.email_formatted, email_to,
+                    subject=f'Catchall Not Blocking: {email_to}',
+                )
+                self.assertEqual(len(record), 1)
+                self.assertNotSentEmail()
 
     @mute_logger('odoo.addons.mail.models.mail_thread', 'odoo.addons.mail.models.mail_mail', 'odoo.models.unlink')
     def test_message_route_write_to_catchall_other_recipients_invalid(self):
@@ -1323,54 +1317,6 @@ class TestMailgateway(MailGatewayCommon):
         self.assertFalse(record)
         self.assertEqual(self.partner_1.message_bounce, 0)
         self.assertEqual(self.test_record.message_bounce, 2)
-
-    @mute_logger('odoo.addons.mail.models.mail_thread', 'odoo.models.unlink')
-    def test_message_process_bounce_records_channel(self):
-        """ Test blacklist allow to multi-bounce and auto update of discuss.channel """
-        other_record = self.env['mail.test.gateway'].create({
-            'email_from': f'Another name <{self.partner_1.email}>'
-        })
-        yet_other_record = self.env['mail.test.gateway'].create({
-            'email_from': f'Yet Another name <{self.partner_1.email.upper()}>'
-        })
-        test_channel = self.env['discuss.channel'].create({
-            'name': 'Test',
-            'channel_partner_ids': [(4, self.partner_1.id)],
-            'group_public_id': None,
-        })
-        self.fake_email.write({
-            'model': 'discuss.channel',
-            'res_id': test_channel.id,
-        })
-        self.assertIn(self.partner_1, test_channel.channel_partner_ids)
-        self.assertEqual(self.partner_1.message_bounce, 0)
-        self.assertEqual(other_record.message_bounce, 0)
-        self.assertEqual(yet_other_record.message_bounce, 0)
-
-        extra = self.fake_email.message_id
-        for _i in range(10):
-            record = self.format_and_process(
-                test_mail_data.MAIL_BOUNCE, f'A third name <{self.partner_1.email}>',
-                f'groups@{self.alias_domain}',
-                subject='Undelivered Mail Returned to Sender',
-                extra=extra)
-            self.assertFalse(record)
-        self.assertEqual(self.partner_1.message_bounce, 10)
-        self.assertEqual(self.test_record.message_bounce, 0)
-        self.assertEqual(other_record.message_bounce, 10)
-        self.assertEqual(yet_other_record.message_bounce, 10)
-        # MAX_BOUNCE_LIMIT in discuss_channel is set to 10,
-        # If this partner exceeds the limit, remove them from the channel.
-        self.assertNotIn(self.partner_1, test_channel.channel_partner_ids)
-
-        # On a new successful incoming email, the partner bounce counter should be reset.
-        self.format_and_process(
-            MAIL_TEMPLATE, self.partner_1.email_formatted,
-            f'groups@{self.alias_domain}',
-            subject='Test Working Email Subject',
-            extra=f'In-Reply-To:\r\n\t{self.fake_email.message_id}\n',
-        )
-        self.assertEqual(self.partner_1.message_bounce, 0)
 
     @mute_logger('odoo.addons.mail.models.mail_thread')
     def test_message_process_bounce_records_partner(self):
@@ -1806,50 +1752,29 @@ class TestMailgateway(MailGatewayCommon):
 
     @mute_logger('odoo.addons.mail.models.mail_thread', 'odoo.models')
     def test_gateway_values_base64_image(self):
-        """New record with mail that contains base64 inline image."""
+        """New record with mail that contains base64 inline image, with or without
+        default values coming from alias."""
         target_model = "mail.test.field.type"
         alias = self.env["mail.alias"].create({
             'alias_domain_id': self.mail_alias_domain.id,
             "alias_name": "base64-lover",
             "alias_model_id": self.env["ir.model"]._get(target_model).id,
-            "alias_defaults": "{}",
             "alias_contact": "everyone",
         })
-        record = self.format_and_process(
-            test_mail_data.MAIL_TEMPLATE_EXTRA_HTML, self.email_from,
-            f'{alias.alias_name}@{self.alias_domain}',
-            subject='base64 image to alias',
-            target_model=target_model,
-            extra_html='<img src="data:image/png;base64,iV/+OkI=">',
-        )
-        self.assertEqual(record.type, "first")
-        self.assertEqual(len(record.message_ids[0].attachment_ids), 1)
-        self.assertEqual(record.message_ids[0].attachment_ids[0].name, "image0")
-        self.assertEqual(record.message_ids[0].attachment_ids[0].type, "binary")
-
-    @mute_logger('odoo.addons.mail.models.mail_thread', 'odoo.models')
-    def test_gateway_values_base64_image_walias(self):
-        """New record with mail that contains base64 inline image + default values
-        coming from alias."""
-        target_model = "mail.test.field.type"
-        alias = self.env["mail.alias"].create({
-            'alias_domain_id': self.mail_alias_domain.id,
-            "alias_name": "base64-lover",
-            "alias_model_id": self.env["ir.model"]._get(target_model).id,
-            "alias_defaults": "{'type': 'second'}",
-            "alias_contact": "everyone",
-        })
-        record = self.format_and_process(
-            test_mail_data.MAIL_TEMPLATE_EXTRA_HTML, self.email_from,
-            f'{alias.alias_name}@{self.alias_domain}',
-            subject='base64 image to alias',
-            target_model=target_model,
-            extra_html='<img src="data:image/png;base64,iV/+OkI=">',
-        )
-        self.assertEqual(record.type, "second")
-        self.assertEqual(len(record.message_ids[0].attachment_ids), 1)
-        self.assertEqual(record.message_ids[0].attachment_ids[0].name, "image0")
-        self.assertEqual(record.message_ids[0].attachment_ids[0].type, "binary")
+        for alias_defaults, expected_type in [("{}", "first"), ("{'type': 'second'}", "second")]:
+            with self.subTest(alias_defaults=alias_defaults):
+                alias.alias_defaults = alias_defaults
+                record = self.format_and_process(
+                    test_mail_data.MAIL_TEMPLATE_EXTRA_HTML, self.email_from,
+                    f'{alias.alias_name}@{self.alias_domain}',
+                    subject=f'base64 image to alias {expected_type}',
+                    target_model=target_model,
+                    extra_html='<img src="data:image/png;base64,iV/+OkI=">',
+                )
+                self.assertEqual(record.type, expected_type)
+                self.assertEqual(len(record.message_ids[0].attachment_ids), 1)
+                self.assertEqual(record.message_ids[0].attachment_ids[0].name, "image0")
+                self.assertEqual(record.message_ids[0].attachment_ids[0].type, "binary")
 
     # --------------------------------------------------
     # Thread formation: mail gateway corner cases
@@ -1995,46 +1920,31 @@ class TestMailgateway(MailGatewayCommon):
         record = self.format_and_process(test_mail_data.MAIL_MULTIPART_INVALID_ENCODING, self.email_from, f'groups@{self.alias_domain}')
 
         self.assertEqual(record.message_ids.attachment_ids.name, 'bis3_with_error_encoding_address.xml')
-        # NB: the xml received by email contains b"Chauss\xef\xbf\xbd\xef\xbf\xbde" with "\xef\xbf\xbd" being the
-        # replacement character � in UTF-8.
-        # When calling `_message_parse_extract_payload`, `part.get_content()` will be called on the attachment part of
-        # the email, triggering the decoding of the base64 attachment, so b"Chauss\xef\xbf\xbd\xef\xbf\xbde" is
-        # first retrieved. Then, `get_text_content` in `email` tries to decode this using the charset of the email
-        # part, i.e: `content.decode('us-ascii', errors='replace')`. So the errors are replaced using the Unicode
-        # replacement marker and the string "Chauss������e" is used to create the attachment.
-        # This explains the multiple "�" in the attachment.
-        self.assertIn("Chauss������e de Bruxelles", record.message_ids.attachment_ids.raw.decode())
+        # The sender already built a broken file, its xml holds b"Chauss\xef\xbf\xbd\xef\xbf\xbde" where
+        # "\xef\xbf\xbd" is the replacement character � in UTF-8, and the attachment keeps those bytes.
+        self.assertIn("Chauss��e de Bruxelles", record.message_ids.attachment_ids.raw.decode())
 
     @mute_logger('odoo.addons.mail.models.mail_thread')
-    def test_message_process_file_omitted_charset_xml(self):
-        """ For incoming email containing an xml attachment with omitted charset and containing an UTF8 payload we
-        should parse the attachment using UTF-8.
-        """
-        record = self.format_and_process(test_mail_data.MAIL_MULTIPART_OMITTED_CHARSET_XML, self.email_from, f'groups@{self.alias_domain}')
-        self.assertEqual(record.message_ids.attachment_ids.name, 'bis3.xml')
-        self.assertEqual("<Invoice>Chaussée de Bruxelles</Invoice>", record.message_ids.attachment_ids.raw.decode())
-
-    @mute_logger('odoo.addons.mail.models.mail_thread')
-    def test_message_process_file_omitted_charset_csv(self):
-        """ For incoming email containing a csv attachment with omitted charset and containing an UTF8 payload we
-        should parse the attachment using UTF-8.
-        """
-        record = self.format_and_process(test_mail_data.MAIL_MULTIPART_OMITTED_CHARSET_CSV, self.email_from, f'groups@{self.alias_domain}')
-        self.assertEqual(record.message_ids.attachment_ids.name, 'bis3.csv')
-        self.assertEqual("\ufeffAuftraggeber;LieferadresseStraße;", record.message_ids.attachment_ids.raw.decode())
-
-    @mute_logger('odoo.addons.mail.models.mail_thread')
-    def test_message_process_file_omitted_charset_txt(self):
-        """ For incoming email containing a txt attachment with omitted charset and containing an UTF8 payload we
-        should parse the attachment using UTF-8.
+    def test_message_process_file_omitted_charset(self):
+        """ For incoming email containing an xml, csv or txt attachment with omitted charset and containing an UTF8
+        payload we should parse the attachment using UTF-8.
         """
         test_string = ("Äpfel und Birnen sind Früchte, die im Herbst geerntet werden. In der Nähe des Flusses steht ein großes, "
             "altes Schloss. Über den Dächern sieht man oft Vögel fliegen. Müller und Schröder sind typische deutsche Nachnamen. "
             "Die Straße, in der ich wohne, heißt „Bachstraße“ und ist sehr ruhig. Überall im Wald wachsen Bäume mit kräftigen Ästen. "
             "Können wir uns über die Pläne für das nächste Wochenende unterhalten?")
-        record = self.format_and_process(test_mail_data.MAIL_MULTIPART_OMITTED_CHARSET_TXT, self.email_from, f'groups@{self.alias_domain}')
-        self.assertEqual(record.message_ids.attachment_ids.name, 'bis3.txt')
-        self.assertEqual(test_string, record.message_ids.attachment_ids.raw.decode())
+        for template, attachment_name, content in [
+            (test_mail_data.MAIL_MULTIPART_OMITTED_CHARSET_XML, 'bis3.xml', "<Invoice>Chaussée de Bruxelles</Invoice>"),
+            (test_mail_data.MAIL_MULTIPART_OMITTED_CHARSET_CSV, 'bis3.csv', "\ufeffAuftraggeber;LieferadresseStraße;"),
+            (test_mail_data.MAIL_MULTIPART_OMITTED_CHARSET_TXT, 'bis3.txt', test_string),
+        ]:
+            with self.subTest(attachment_name=attachment_name):
+                record = self.format_and_process(
+                    template, self.email_from, f'groups@{self.alias_domain}',
+                    subject=f'Omitted charset {attachment_name}',
+                )
+                self.assertEqual(record.message_ids.attachment_ids.name, attachment_name)
+                self.assertEqual(content, record.message_ids.attachment_ids.raw.decode())
 
     @mute_logger('odoo.addons.mail.models.mail_thread')
     def test_message_route_reply_model_none(self):
@@ -2113,7 +2023,7 @@ class TestMailGatewayLoops(MailGatewayCommon):
         ])
 
     @mute_logger('odoo.addons.mail.models.mail_mail', 'odoo.addons.mail.models.mail_thread')
-    @patch.object(Cursor, 'now', lambda *args, **kwargs: datetime(2022, 1, 1, 10, 0, 0))
+    @patch.object(Cursor, 'now', lambda *args, **kwargs: datetime(2022, 1, 1, 10, 0, 0))  # FIXME use mock_datetime_and_now
     def test_routing_loop_alias_create(self):
         """Test the limit on the number of record we can create by alias."""
         # Send an email 2 hours ago, should not have an impact on more recent emails

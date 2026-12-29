@@ -2,6 +2,7 @@
 
 from freezegun import freeze_time
 from unittest.mock import patch
+from datetime import timedelta
 
 from odoo import fields
 from odoo.fields import Command
@@ -255,6 +256,11 @@ class TestTimesheet(TestCommonTimesheet):
 
         # since both projects linked to the same analytic account are empty (no task), it can be removed
         tracked_project.account_id.unlink()
+        self.assertFalse((tracked_project | analytic_project).filtered('allow_timesheets'), "Deleting the analytic account should disable timesheets on its projects")
+
+    def test_remove_analytic_account_disables_timesheets(self):
+        self.project_customer.account_id = False
+        self.assertFalse(self.project_customer.allow_timesheets, "Removing the analytic account should disable timesheets")
 
     def test_transfert_project(self):
         """ Transfert task with timesheet to another project. """
@@ -446,8 +452,8 @@ class TestTimesheet(TestCommonTimesheet):
     def test_create_timesheet_employee_not_in_company(self):
         ''' ts.employee_id only if the user has an employee in the company or one employee for all companies.
         '''
-        company_2 = self.env['res.company'].create({'name': 'Company 2'})
-        company_3 = self.env['res.company'].create({'name': 'Company 3'})
+        company_2 = self.add_company('base.test_company')
+        company_3 = self.add_company('base.test_company_template')
 
         analytic_plan = self.env['account.analytic.plan'].create({
             'name': 'Plan Test',
@@ -495,7 +501,7 @@ class TestTimesheet(TestCommonTimesheet):
 
     def test_create_timesheet_with_multi_company(self):
         """ Always set the current company in the timesheet, not the employee company """
-        company_4 = self.env['res.company'].create({'name': 'Company 4'})
+        company_4 = self.add_company('base.test_company')
         empl_employee, archived_employee = self.env['hr.employee'].with_company(company_4).create([
             {'name': 'Employee 3'},
             {'name': 'Employee 4', 'active': False},
@@ -752,10 +758,7 @@ class TestTimesheet(TestCommonTimesheet):
             'employee_id': self.empl_employee.id,
         })
         self.assertEqual(timesheet.user_id, self.empl_employee.user_id)
-        new_user = self.env['res.users'].create({
-            'name': 'Test user',
-            'login': 'test',
-        })
+        new_user = self.env.ref('base.test_user')
         self.empl_employee.user_id = new_user
         self.assertEqual(timesheet.user_id, new_user)
 
@@ -1054,7 +1057,7 @@ class TestTimesheet(TestCommonTimesheet):
         self.assertEqual(line.amount, -5)  # the line is split in 2
 
     def test_log_timesheet_with_user_has_two_employees_from_different_companies(self):
-        company_2 = self.env['res.company'].create({'name': 'Company 2'})
+        company_2 = self.add_company('base.test_company')
         self.env['hr.employee'].with_company(company_2).create({
             'name': 'Employee 2',
             'user_id': self.user_manager.id,
@@ -1221,3 +1224,117 @@ class TestTimesheet(TestCommonTimesheet):
         self.timesheet.write({'project_id': self.project_customer.id})
         self.assertFalse(self.timesheet.task_id)
         self.assertEqual(self.timesheet.project_id, self.project_customer)
+
+    def test_archive_employee_timesheet_handling(self):
+        """ Test how registering departure via wizard affects employee timesheets based on departure date. """
+        Timesheet = self.env['account.analytic.line']
+        today = fields.Date.today()
+        yesterday = today - timedelta(days=1)
+        two_days_ago = today - timedelta(days=2)
+        tomorrow = today + timedelta(days=1)
+        self.empl_employee.version_ids.sudo().write({
+                    'date_version': today - timedelta(days=10),
+                    'contract_date_start': today - timedelta(days=10),
+                })
+        employee_no_wizard = self.env['hr.employee'].create({'name': 'Test Employee No Wizard'})
+
+        timesheets = Timesheet.create([{
+            'project_id': self.project_customer.id,
+            'task_id': self.task1.id,
+            'name': 'Past Timesheet (Before Departure)',
+            'unit_amount': 2,
+            'employee_id': self.empl_employee.id,
+            'date': two_days_ago,
+        }, {
+            'project_id': self.project_customer.id,
+            'task_id': self.task1.id,
+            'name': 'Departure Day Timesheet',
+            'unit_amount': 2,
+            'employee_id': self.empl_employee.id,
+            'date': yesterday,
+        }, {
+            'project_id': self.project_customer.id,
+            'task_id': self.task1.id,
+            'name': 'Today Timesheet (After Departure)',
+            'unit_amount': 2,
+            'employee_id': self.empl_employee.id,
+            'date': today,
+        }, {
+            'project_id': self.project_customer.id,
+            'task_id': self.task1.id,
+            'name': 'Future Timesheet',
+            'unit_amount': 2,
+            'employee_id': self.empl_employee.id,
+            'date': tomorrow,
+        }, {
+            'project_id': self.project_customer.id,
+            'task_id': self.task1.id,
+            'name': 'Future Timesheet (Archived Manually)',
+            'unit_amount': 2,
+            'employee_id': employee_no_wizard.id,
+            'date': tomorrow,
+        }])
+
+        past_timesheet, departure_day_timesheet, today_timesheet, future_timesheet, future_timesheet_no_wizard = timesheets
+        self.env['hr.employee.departure'].with_context(employee_termination=True).create({
+            'employee_id': self.empl_employee.id,
+            'departure_date': yesterday,
+            'dismissal_date': yesterday,
+        }).action_register()
+        employee_no_wizard.action_archive()
+
+        self.assertFalse(self.empl_employee.active, "The first employee should be archived.")
+        self.assertTrue(past_timesheet.exists(), "Timesheets before departure should not be deleted.")
+        self.assertTrue(departure_day_timesheet.exists(), "Timesheets on the day of departure should not be deleted.")
+        self.assertFalse(today_timesheet.exists(), "Timesheets strictly after the departure date must be deleted.")
+        self.assertFalse(future_timesheet.exists(), "Future timesheets must be deleted when an employee with a departure date is archived.")
+        self.assertFalse(employee_no_wizard.active, "The second employee should be archived.")
+        self.assertTrue(future_timesheet_no_wizard.exists(), "Future timesheets must NOT be deleted when an employee is archived without the departure wizard.")
+
+    def test_timesheet_manager_follows_employee_manager(self):
+        manager_1, manager_2 = self.env['hr.employee'].create([{'name': 'Manager 1'}, {'name': 'Manager 2'}])
+        self.empl_employee.version_ids.sudo().write({'date_version': fields.Date.today() - timedelta(days=10)})
+        self.empl_employee.parent_id = manager_1
+        timesheet = self.env['account.analytic.line'].create({
+            'name': 'Timesheet',
+            'project_id': self.project_customer.id,
+            'task_id': self.task1.id,
+            'unit_amount': 1,
+            'employee_id': self.empl_employee.id,
+        })
+        self.assertEqual(timesheet.manager_id, manager_1)
+
+        self.empl_employee.parent_id = manager_2
+        self.assertEqual(timesheet.manager_id, manager_2, "Changing the manager of the employee updates the timesheets")
+
+        new_version = self.empl_employee.version_id.copy({
+            'employee_id': self.empl_employee.id,
+            'date_version': fields.Date.today() - timedelta(days=1),
+            'parent_id': manager_1.id,
+        })
+        self.assertEqual(self.empl_employee.current_version_id, new_version)
+        self.assertEqual(timesheet.manager_id, manager_1, "A new current version updates the timesheets")
+
+
+@tagged('at_install', '-post_install')
+class TestTimesheetPortal(TestCommonTimesheet):
+
+    def test_portal_timesheets_with_analytic_accounting(self):
+        """
+        Check that the portal of a user with analytic accounting lists the timesheets but not the other analytic lines.
+        """
+        user = new_test_user(self.env, login='analytic_user', groups='hr_timesheet.group_hr_timesheet_user,analytic.group_analytic_accounting')
+        timesheet, analytic_line = self.env['account.analytic.line'].create([{
+            'name': 'Timesheet',
+            'project_id': self.project_customer.id,
+            'employee_id': self.empl_employee.id,
+            'unit_amount': 1,
+        }, {
+            'name': 'Vendor bill line',
+            'account_id': self.analytic_account.id,
+            'amount': -100,
+        }])
+        portal_domain = self.env['account.analytic.line'].with_user(user)._timesheet_get_portal_domain()
+        self.assertRecordValues((timesheet | analytic_line).filtered_domain(portal_domain), [
+            {'name': 'Timesheet', 'project_id': self.project_customer.id},
+        ])

@@ -9,9 +9,10 @@ from odoo.tests.common import tagged
 @tagged('post_install', '-at_install')
 class TestAuthSignupFlowWith2faEnforced(HttpCaseWithUserPortal, HttpCaseWithUserDemo):
 
-    def setUp(self):
-        super().setUp()
-        self.env['res.config.settings'].create(
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env['res.config.settings'].create(
             {
                 # Activate free signup
                 'auth_signup_uninvited': 'b2c',

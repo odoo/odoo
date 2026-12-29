@@ -31,7 +31,7 @@ class MailComposerMixin(models.AbstractModel):
         'Body content is the same as the template',
         compute='_compute_body_has_template_value',
     )
-    template_id = fields.Many2one('mail.template', 'Mail Template', domain="[('model', '=', render_model)]")
+    template_id = fields.Many2one('mail.template', 'Mail Template', ui_domain="[('model', '=', render_model)]")
     # Language: override mail.render.mixin field, copy template value
     lang = fields.Char(compute='_compute_lang', precompute=True, readonly=False, store=True, compute_sudo=False)
     # Access
@@ -70,7 +70,7 @@ class MailComposerMixin(models.AbstractModel):
                 template_value = composer_mixin.template_id.body_html
                 # matching email_outgoing sanitize level
                 sanitize_vals = {
-                    'output_method': 'xml',
+                    'output_method': 'html',
                     'sanitize_attributes': False,
                     'sanitize_conditional_comments': False,
                     'sanitize_form': True,
@@ -99,7 +99,7 @@ class MailComposerMixin(models.AbstractModel):
 
     @api.depends_context('uid')
     def _compute_is_mail_template_editor(self):
-        is_mail_template_editor = self.env.is_admin() or self.env.user.has_group('mail.group_mail_template_editor')
+        is_mail_template_editor = self.env.su or self.env.user._is_admin() or self.env.user.has_group('mail.group_mail_template_editor')
         for record in self:
             record.is_mail_template_editor = is_mail_template_editor
 

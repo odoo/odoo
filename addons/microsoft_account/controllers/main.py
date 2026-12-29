@@ -2,11 +2,12 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import json
-from urllib.parse import urlencode
+
 from werkzeug.exceptions import BadRequest
 
 from odoo import http
 from odoo.http import request
+from odoo.tools.urls import query_update
 
 
 class MicrosoftAuth(http.Controller):
@@ -28,8 +29,13 @@ class MicrosoftAuth(http.Controller):
                 redirect_uri=f'{base_url}/microsoft_account/authentication'
             )
             request.env.user._set_microsoft_auth_tokens(access_token, refresh_token, ttl)
-            return request.redirect("%s?%s" % (url_return, urlencode({"auth_success": "True"})))
+            self._post_microsoft_auth_success_hook()
+            return request.redirect(query_update(url_return, {"auth_success": "True"}))
         elif kw.get('error'):
-            return request.redirect("%s%s%s" % (url_return, "?error=", kw['error']))
+            return request.redirect(query_update(url_return, {"error": kw['error']}))
         else:
-            return request.redirect("%s%s" % (url_return, "?error=Unknown_error"))
+            return request.redirect(query_update(url_return, {"error": "Unknown_error"}))
+
+    def _post_microsoft_auth_success_hook(self):
+        """ This hook can be overridden to run logic after the user has been successfully authenticated with Microsoft """
+        return

@@ -2,6 +2,7 @@ import { describe, expect, runAllTimers, test } from "@odoo/hoot";
 import {
     click,
     dblclick,
+    manuallyDispatchProgrammaticEvent,
     queryAll,
     queryAllTexts,
     queryOne,
@@ -328,6 +329,17 @@ test("select text inside t-field", async () => {
         '<p data-selection-placeholder=""><br></p>' +
             `<div>[<t t-field="test" data-oe-t-inline="true" data-oe-protected="true" contenteditable="false">Hello</t>]</div>` +
             '<p data-selection-placeholder=""><br></p>'
+    );
+});
+
+test("triple click on a line starting with a t-out selects the whole line", async () => {
+    const { el } = await setupEditor(`<p><t t-out="test">Hello</t> wor[]ld</p>`, { config });
+    const p = el.querySelector("p");
+    manuallyDispatchProgrammaticEvent(p, "mousedown", { detail: 3 });
+    manuallyDispatchProgrammaticEvent(p, "click", { detail: 3 });
+    await animationFrame();
+    expect(getContent(el)).toBe(
+        `<p><t t-out="test" data-oe-t-inline="true" data-oe-protected="true" contenteditable="false">[Hello</t> world]</p>`
     );
 });
 

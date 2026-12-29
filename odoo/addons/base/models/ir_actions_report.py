@@ -17,12 +17,13 @@ from PIL import Image, ImageFile
 from odoo import _, api, fields, models, modules, tools
 from odoo.exceptions import AccessError, RedirectWarning, UserError, ValidationError
 from odoo.fields import Domain
-from odoo.tools import is_html_empty
+from odoo.tools import frozendict, is_html_empty
 from odoo.tools.barcode import (
     check_barcode_encoding,
     createBarcodeDrawing,
     get_barcode_font,
 )
+from odoo.tools.lru import LRU
 from odoo.tools.pdf import PdfFileReader, PdfFileWriter, PdfReadError
 from odoo.tools.safe_eval import safe_eval, time
 
@@ -30,6 +31,9 @@ from odoo.tools.safe_eval import safe_eval, time
 ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 _logger = logging.getLogger(__name__)
+
+# margin top, header spacing and margin bottom of the A4 and US Letter paperformats
+DEFAULT_PAPERFORMAT_MARGINS = (40, 40, 22)
 
 
 class IrActionsReport(models.Model):
@@ -62,7 +66,7 @@ class IrActionsReport(models.Model):
     print_report_name = fields.Char('Printed Report Name', translate=True,
                                     help="This is the filename of the report going to download. Keep empty to not change the report filename. You can use a python expression with the 'object' and 'time' variables.")
     save_as_attachment = fields.Boolean(help='Whether the report is saved as attachment when it is printed')
-    attachment_use = fields.Boolean(string='Generate new file each time the report is printed',
+    attachment_use = fields.Boolean(string='Reload from attachment',
                                     help='If enabled, then the second time the user prints with same attachment name, it returns the previous report.')
     attachment = fields.Char(string='Attachment Name',
                              help='This is the filename of the attachment used to store the printing result. Keep empty to not save the printed reports. You can use a python expression with the object and time variables.')
@@ -90,10 +94,9 @@ class IrActionsReport(models.Model):
 
     @api.onchange('name')
     def _onchange_name(self):
-        for action in self:
-            if action.name:
-                name = re.sub(r'[^a-z0-9_]', '', action.name.replace(' ', '_').lower())
-                action.report_name = "report_name." + name
+        for action in self.filtered(lambda a: not a._origin and a.name):
+            name = re.sub(r'[^a-z0-9_]', '', action.name.replace(' ', '_').lower())
+            action.report_name = "report_name." + name
 
     def _search_model_id(self, operator, value):
         if operator in Domain.NEGATIVE_OPERATORS:
@@ -151,20 +154,28 @@ class IrActionsReport(models.Model):
     # Main report methods
     #--------------------------------------------------------------------------
 
-    def retrieve_attachment(self, record):
-        '''Retrieve an attachment for a specific record.
+    def retrieve_attachments(self, records):
+        '''Retrieve the saved attachments of the records, with one search.
 
-        :param record: The record owning of the attachment.
-        :return: A recordset of length <=1 or None
+        :param records: The records owning the attachments.
+        :return: A dict {res_id: attachment}, the newest attachment of each record.
         '''
-        attachment_name = safe_eval(self.attachment, {'object': record, 'time': time}) if self.attachment else ''
-        if not attachment_name:
-            return None
-        return self.env['ir.attachment'].search([
-                ('name', '=', attachment_name),
-                ('res_model', '=', self.model),
-                ('res_id', '=', record.id)
-        ], limit=1)
+        if not self.attachment:
+            return {}
+        names = {
+            record.id: safe_eval(self.attachment, {'object': record, 'time': time})
+            for record in records
+        }
+        found = records.env['ir.attachment'].search_fetch([
+            ('res_model', '=', self.model),
+            ('res_id', 'in', records.ids),
+        ], ['name', 'res_id'], order='id')
+        # the search is ordered newest last
+        return {
+            attachment.res_id: attachment
+            for attachment in found
+            if names.get(attachment.res_id) == attachment.name
+        }
 
     @api.model
     def get_pdf_engine_state(self, engine_name) -> typing.Literal['ok', 'upgrade', 'workers', 'broken', 'install']:
@@ -253,12 +264,7 @@ class IrActionsReport(models.Model):
             body = ''.join(lxml.html.tostring(c, encoding='unicode') for c in body_parent.getchildren())
             bodies.append(body)
 
-        # Get paperformat arguments set in the root html tag. They are prioritized over
-        # paperformat-record arguments.
-        specific_paperformat_args = {}
-        for attribute in root.items():
-            if attribute[0].startswith('data-report-'):
-                specific_paperformat_args[attribute[0]] = attribute[1]
+        specific_paperformat_args = self._get_specific_paperformat_args(header_node, root)
 
         header = self.env['ir.qweb']._render(layout.id, {
             'subst': True,
@@ -266,16 +272,40 @@ class IrActionsReport(models.Model):
             'base_url': base_url,
             'report_xml_id': self.xml_id,
             'debug': self.env.context.get("debug"),
-        })
+        }) if len(header_node) else None
         footer = self.env['ir.qweb']._render(layout.id, {
             'subst': True,
             'body': Markup(lxml.html.tostring(footer_node, encoding='unicode')),
             'base_url': base_url,
             'report_xml_id': self.xml_id,
             'debug': self.env.context.get("debug"),
-        })
+        }) if len(footer_node) else None
 
         return bodies, res_ids, header, footer, specific_paperformat_args
+
+    def _get_specific_paperformat_args(self, headers, root):
+        '''Get the margins set in the headers, and the paperformat arguments set on the root html
+        tag. They are prioritized over paperformat-record arguments.
+
+        A margin can be set on the header by the external layout, or on an element inside it by
+        the content that replaces the layout's own, such as a localized header.
+
+        The headers only replace the default margins of the paperformat, so margins that were
+        customized are kept. Documents printed together share their margins, so the largest one
+        from the headers is kept, and the root html tag wins over all of them.
+        '''
+        specific_paperformat_args = {}
+        paperformat = self.get_paperformat()
+        if (paperformat.margin_top, paperformat.header_spacing, paperformat.margin_bottom) == DEFAULT_PAPERFORMAT_MARGINS:
+            for header in headers:
+                for node in header.iter(etree.Element):
+                    for name in ('data-report-margin-top', 'data-report-header-spacing', 'data-report-margin-bottom'):
+                        if value := node.get(name):
+                            specific_paperformat_args[name] = max(value, specific_paperformat_args.get(name, value), key=float)
+        for name, value in root.items():
+            if name.startswith('data-report-'):
+                specific_paperformat_args[name] = value
+        return specific_paperformat_args
 
     @api.model
     def _get_report_from_name(self, report_name):
@@ -363,17 +393,19 @@ class IrActionsReport(models.Model):
             barcode_type = 'Code128'
 
         try:
-            barcode = createBarcodeDrawing(barcode_type, value=value, format='png', **kwargs)
-
-            # If a mask is asked and it is available, call its function to
-            # post-process the generated QR-code image
+            mask_to_apply = None
             if kwargs['mask']:
                 available_masks = self.get_available_barcode_masks()
                 mask_to_apply = available_masks.get(kwargs['mask'])
+            frozen_kwargs = frozendict(kwargs)
+            cache = self.env.cr.cache.setdefault('ir_actions_report_barcode', LRU(256))
+            cache_key = (barcode_type, value, frozen_kwargs, mask_to_apply)
+            if cache_key not in cache:
+                barcode = createBarcodeDrawing(barcode_type, value=value, format='png', **frozen_kwargs)
                 if mask_to_apply:
-                    mask_to_apply(kwargs['width'], kwargs['height'], barcode)
-
-            return barcode.asString('png')
+                    mask_to_apply(frozen_kwargs['width'], frozen_kwargs['height'], barcode)
+                cache[cache_key] = barcode.asString('png')
+            return cache[cache_key]
         except (ValueError, AttributeError):
             if barcode_type == 'Code128':
                 raise ValueError("Cannot convert into barcode.")
@@ -457,27 +489,29 @@ class IrActionsReport(models.Model):
         # Reload the stream from the attachment in case of 'attachment_use'.
         if res_ids:
             records = self.env[report_sudo.model].browse(res_ids)
+            if not has_duplicated_ids and report_sudo.attachment and not self.env.context.get("report_pdf_no_attachment"):
+                id2attachment = report_sudo.retrieve_attachments(records)
+            else:
+                id2attachment = {}
             for record in records:
                 res_id = record.id
                 if res_id in collected_streams:
                     continue
 
                 stream = None
-                attachment = None
-                if not has_duplicated_ids and report_sudo.attachment and not self.env.context.get("report_pdf_no_attachment"):
-                    attachment = report_sudo.retrieve_attachment(record)
+                attachment = id2attachment.get(res_id)
 
-                    # Extract the stream from the attachment.
-                    if attachment and report_sudo.attachment_use:
-                        stream = io.BytesIO(attachment.raw)
+                # Extract the stream from the attachment.
+                if attachment and report_sudo.attachment_use:
+                    stream = io.BytesIO(attachment.raw)
 
-                        # Ensure the stream can be saved in Image.
-                        if attachment.mimetype.startswith('image'):
-                            img = Image.open(stream)
-                            new_stream = io.BytesIO()
-                            img.convert("RGB").save(new_stream, format="pdf")
-                            stream.close()
-                            stream = new_stream
+                    # Ensure the stream can be saved in Image.
+                    if attachment.mimetype.startswith('image'):
+                        img = Image.open(stream)
+                        new_stream = io.BytesIO()
+                        img.convert("RGB").save(new_stream, format="pdf")
+                        stream.close()
+                        stream = new_stream
 
                 collected_streams[res_id] = {
                     'stream': stream,
@@ -886,7 +920,7 @@ class IrActionsReport(models.Model):
         }
 
         discard_logo_check = self.env.context.get('discard_logo_check')
-        if self.env.is_admin() and not self.env.company.external_report_layout_id and config and not discard_logo_check:
+        if (self.env.su or self.env.user._is_admin()) and not self.env.company.external_report_layout_id and config and not discard_logo_check:
             return self._action_configure_external_report_layout(report_action)
 
         return report_action

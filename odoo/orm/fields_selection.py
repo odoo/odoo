@@ -5,7 +5,8 @@ from collections import defaultdict
 
 from odoo.tools.misc import SENTINEL, Sentinel, merge_sequences
 
-from .fields import Field, _logger, determine, resolve_mro
+from .fields import Field, determine, resolve_mro
+from .utils import RegistrySetupError, setup_warning
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable
@@ -16,7 +17,7 @@ if typing.TYPE_CHECKING:
     OnDeletePolicy = str | Callable[[BaseModel], None]
 
 
-class Selection(Field[str | typing.Literal[False]]):
+class Selection(Field[str | typing.Literal[False], str]):
     """ Encapsulates an exclusive choice between different values.
 
     :param selection: specifies the possible values for this field.
@@ -62,6 +63,7 @@ class Selection(Field[str | typing.Literal[False]]):
     _column_type = ('varchar', 'varchar')
 
     selection: list[SelectValue] | str | Callable[[BaseModel], list[SelectValue]] | None = None  # [(value, string), ...], function or method name
+    order_by_key: bool = False  # whether to order by the selection order
     validate: bool = True       # whether validating upon write
     ondelete: dict[str, OnDeletePolicy] | None = None  # {value: policy} (what to do when value is deleted)
 
@@ -72,16 +74,16 @@ class Selection(Field[str | typing.Literal[False]]):
             selection = tuple(selection)
         super().__init__(selection=selection, string=string, **kwargs)
 
-    def setup_nonrelated(self, model):
-        super().setup_nonrelated(model)
-        assert self.selection is not None, "Field %s without selection" % self
-
-    def setup_related(self, model):
-        super().setup_related(model)
-        # selection must be computed on related field
-        field = self.related_field
-        self.selection = lambda model: field._description_selection(model.env)
-        self._selection = None
+    def _setup(self, model):
+        super()._setup(model)
+        if not self.related:
+            if self.selection is None:
+                raise RegistrySetupError(f"{self}.selection is missing")
+        else:
+            # selection must be computed on related field
+            field = self.related_field
+            self.selection = lambda model: field._description_selection(model.env)
+            self._selection = None
 
     def _get_attrs(self, model_class, name):
         attrs = super()._get_attrs(model_class, name)
@@ -104,12 +106,12 @@ class Selection(Field[str | typing.Literal[False]]):
             # because those attributes are overridden by ``_setup_attrs__``.
             if 'selection' in field._args__:
                 if self.related:
-                    _logger.warning("%s: selection attribute will be ignored as the field is related", self)
+                    setup_warning(self, "selection attribute will be ignored as the field is related")
                     continue
                 selection = field._args__['selection']
                 if isinstance(selection, (list, tuple)):
                     if values is not None and list(values) != [kv[0] for kv in selection]:
-                        _logger.warning("%s: selection=%r overrides existing selection; use selection_add instead", self, selection)
+                        setup_warning(self, f"selection={selection!r} overrides existing selection; use selection_add instead")
                     values = dict(selection)
                     self.ondelete = {}
                 elif callable(selection) or isinstance(selection, str):
@@ -117,17 +119,17 @@ class Selection(Field[str | typing.Literal[False]]):
                     self.selection = selection
                     values = None
                 else:
-                    raise ValueError(f"{self!r}: selection={selection!r} should be a list, a callable or a method name")
+                    raise RegistrySetupError(f"{self}: selection={selection!r} should be a list, a callable or a method name")
 
             if self._base_fields__ and 'selection_add' in field._args__:
                 if self.related:
-                    _logger.warning("%s: selection_add attribute will be ignored as the field is related", self)
+                    setup_warning(self, "selection_add attribute will be ignored as the field is related")
                     continue
                 selection_add = field._args__['selection_add']
-                assert isinstance(selection_add, (list, tuple)), \
-                    "%s: selection_add=%r must be a list or tuple" % (self, selection_add)
-                assert values is not None, \
-                    "%s: selection_add=%r on non-list selection %r" % (self, selection_add, self.selection)
+                if not isinstance(selection_add, (list, tuple)):
+                    raise RegistrySetupError(f"{self}: selection_add={selection_add!r} must be a list or tuple")
+                if values is None:
+                    raise RegistrySetupError(f"{self}: selection_add={selection_add!r} on non-list selection {self.selection}")
 
                 values_add = {kv[0]: (kv[1] if len(kv) > 1 else values[kv[0]]) for kv in selection_add}
                 ondelete = field._args__.get('ondelete') or {}
@@ -135,7 +137,7 @@ class Selection(Field[str | typing.Literal[False]]):
                 for key in new_values:
                     ondelete.setdefault(key, 'set null')
                 if self.required and new_values and 'set null' in ondelete.values():
-                    raise ValueError(
+                    raise RegistrySetupError(
                         "%r: required selection fields must define an ondelete policy that "
                         "implements the proper cleanup of the corresponding records upon "
                         "module uninstallation. Please use one or more of the following "
@@ -149,18 +151,22 @@ class Selection(Field[str | typing.Literal[False]]):
                     if callable(val) or val in ('set null', 'cascade'):
                         continue
                     if val == 'set default':
-                        assert self.default is not None, (
+                        if self.default is not None:
+                            continue
+                        raise RegistrySetupError(
                             "%r: ondelete policy of type 'set default' is invalid for this field "
                             "as it does not define a default! Either define one in the base "
                             "field, or change the chosen ondelete policy" % self
                         )
-                    elif val.startswith('set '):
-                        assert val[4:] in values, (
+                    if val.startswith('set '):
+                        if val[4:] in values:
+                            continue
+                        raise RegistrySetupError((
                             "%s: ondelete policy of type 'set %%' must be either 'set null', "
                             "'set default', or 'set value' where value is a valid selection value."
-                        ) % self
+                        ) % self)
                     else:
-                        raise ValueError(
+                        raise RegistrySetupError(
                             "%r: ondelete policy %r for selection value %r is not a valid ondelete"
                             " policy, please choose one of 'set null', 'set default', "
                             "'set [value]', 'cascade' or a callable" % (self, val, key)
@@ -174,8 +180,8 @@ class Selection(Field[str | typing.Literal[False]]):
 
         if values is not None:
             self.selection = tuple(values.items())
-            assert all(isinstance(key, str) and isinstance(val, str) for key, val in values.items()), \
-                "Field %s with non-str key or value in selection" % self
+            if not all(isinstance(key, str) and isinstance(val, str) for key, val in values.items()):
+                raise RegistrySetupError(f"{self} with non-str key or value in selection")
 
         self._selection = values
 
@@ -222,7 +228,7 @@ class Selection(Field[str | typing.Literal[False]]):
             selection = determine(selection, env[self.model_name].with_context(lang=None))
         return [str(value) for value, _ in selection]
 
-    def convert_to_column(self, value, record, values=None, validate=True):
+    def convert_to_column(self, value, record, values=None, validate=True) -> str | None:
         return self.convert_to_cache(value, record, validate=validate)
 
     def convert_to_cache(self, value, records, validate=True):
@@ -237,3 +243,6 @@ class Selection(Field[str | typing.Literal[False]]):
             if item[0] == value:
                 return item[1]
         return value or ''
+
+    def convert_to_write(self, value, record) -> str | typing.Literal[False]:
+        return self.convert_to_cache(value, record, validate=False) or False

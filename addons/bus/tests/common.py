@@ -27,9 +27,14 @@ from odoo.tests.common import (
     _registry_test_lock,
 )
 
-from odoo.addons.bus.bus_dispatcher import BusDispatcher
+from odoo.addons.bus.bus_dispatcher import BusDispatcher, DispatchState, dispatch
 from odoo.addons.bus.models.bus import channel_with_db, json_dump
-from odoo.addons.bus.websocket import CloseCode, WebsocketConnectionHandler
+from odoo.addons.bus.websocket import (
+    PING_PONG_MESSAGE,
+    CloseCode,
+    Opcode,
+    WebsocketConnectionHandler,
+)
 
 
 @contextlib.contextmanager
@@ -83,14 +88,60 @@ if websocket:
                 return super().close(*args, **kwargs)
 
 
+def pop_store_version(source: dict | list | None):
+    """Deep pop of the versioning from a store payload: either the source itself or a dict
+    containing the store payload alongside other data.
+    """
+    if not source:
+        return source
+
+    def _recursive_pop(value):
+        if isinstance(value, dict):
+            had_version = "__version__" in value or "__field_versions__" in value
+            value.pop("__version__", None)
+            value.pop("__field_versions__", None)
+            if had_version and set(value) == {"id"}:
+                return value["id"]
+            for key in list(value):
+                value[key] = _recursive_pop(value[key])
+            return value
+        if isinstance(value, (list, tuple)):
+            is_replace = (
+                len(value) == 1
+                and isinstance(value[0], (list, tuple))
+                and value[0]
+                and value[0][0] == "REPLACE"
+            )
+            if is_replace:
+                return _recursive_pop(list(value[0][1]))
+            if isinstance(value, tuple):
+                return tuple(_recursive_pop(item) for item in value)
+            for index, item in enumerate(value):
+                value[index] = _recursive_pop(item)
+            return value
+        return value
+
+    if isinstance(source, list):
+        return _recursive_pop(source)
+    store_data = source.get("store_data", source)
+    for records in store_data.values():
+        for record in records if isinstance(records, list) else [records]:
+            if isinstance(record, dict):
+                record.pop("__version__", None)
+                record.pop("__field_versions__", None)
+                for field, val in record.items():
+                    record[field] = _recursive_pop(val)
+    return source
+
+
 class BusResult:
     """Descriptor for an expected bus notification.
     :param channel: the bus channel
     :param str type: the notification type
     :param payload: the notification payload
-    When a payload dict is provided, only the specified keys and values are
-    checked against the actual notification; extra keys in the actual payload
-    are ignored.
+    When a payload is provided, it must be equal to the whole payload of the
+    actual notification (the `__store_version__` keys aside, unless
+    `show_store_versioning` is set). Without payload, any payload matches.
     """
 
     def __init__(self, channel, type=None, payload=None):
@@ -155,16 +206,8 @@ class BusResult:
     def to_tuple(self, *, show_store_versioning):
         payload = json.loads(json_dump(self.payload)) if self.payload is not None else None
         if not show_store_versioning:
-            BusResult._pop_store_version(payload)
+            pop_store_version(payload)
         return (self._normalized_channel(), self.type, payload)
-
-    @staticmethod
-    def _pop_store_version(data):
-        if not isinstance(data, dict):
-            return
-        data.pop("__store_version__", False)
-        for value in data.values():
-            BusResult._pop_store_version(value)
 
     def _normalized_channel(self):
         if isinstance(self.channel, str):
@@ -178,7 +221,7 @@ class BusResult:
         if self.payload is not None:
             message["payload"] = self.payload
             if not show_store_versioning:
-                BusResult._pop_store_version(message["payload"])
+                pop_store_version(message["payload"])
         return json.loads(json_dump(message)) if message else None
 
 
@@ -206,6 +249,7 @@ class BusCase(BaseCase):
         those forms.
         """
         self._reset_bus()
+        self.env.invalidate_all()  # Mimic the old behavior, necessary for test_60_rtc_sync_sessions_should_gc_and_return_outdated_and_active_sessions
         yield
         self._assertBusNotifications(notifications, show_store_versioning=show_store_versioning)
 
@@ -325,7 +369,9 @@ class WebsocketCase(HttpCase, BusCase):
         for ws in self._websockets:
             if ws.connected:
                 ws.close(CloseCode.CLEAN)
+            ws.shutdown()
         self.wait_remaining_websocket_connections()
+        self.wait_remaining_dispatches()
 
     def assertCanOpenTestCursor(self):
         # As the lock is always unlocked during WebsocketCases we have a whitelist of
@@ -372,6 +418,8 @@ class WebsocketCase(HttpCase, BusCase):
             known notification.
         :param wait_for_dispatch: Whether to wait for the notification
             dispatching trigerred by the subscription.
+        :return: The server side ``Websocket`` of the subscription, once it is
+            done (always the case when ``wait_for_dispatch`` is set).
         """
         # A dispatch can be triggered by something unrelated to this subscription (e.g. a
         # NOTIFY for a channel we were already subscribed to) so we must wait for the
@@ -410,7 +458,24 @@ class WebsocketCase(HttpCase, BusCase):
                 sub['data']['last'] = last
             websocket.send(json.dumps(sub))
             if wait_for_dispatch:
-                self.wait_for_event(dispatch_bus_notification_done)
+                self.assertTrue(
+                    self.wait_for_event(dispatch_bus_notification_done),
+                    "No dispatch after the subscription: use wait_for_dispatch=False",
+                )
+                self.wait_remaining_dispatches()
+        return subscribing_websocket
+
+    def get_subscribed_channels(self, server_websocket):
+        """Return the channels the server side ``server_websocket`` is subscribed to."""
+        return {topic._channel for topic in dispatch._topics_by_websocket.get(server_websocket, ())}
+
+    def wait_for_messages_processed(self, websocket):
+        """Wait for the server to process the messages sent on ``websocket``: it handles
+        them in order, so the answer to a connection check comes after them.
+        """
+        websocket.send_binary(PING_PONG_MESSAGE)
+        opcode, frame = websocket.recv_data_frame()
+        self.assertEqual((opcode, frame.data), (Opcode.BINARY, PING_PONG_MESSAGE))
 
     def trigger_notification_dispatching(self):
         self.env.cr.precommit.run()  # Trigger the creation of bus.bus records
@@ -431,6 +496,25 @@ class WebsocketCase(HttpCase, BusCase):
         with _released_registry_lock():
             for event in self._websocket_events:
                 event.wait(5)
+
+    def wait_remaining_dispatches(self):
+        """Wait for the dispatch workers to be done with the topics of this database."""
+        dbname = self.env.cr.dbname
+        with _released_registry_lock():
+            for _ in range(6000):
+                with dispatch._lock_for_db(dbname):
+                    busy_topics = [
+                        topic
+                        for topic in dispatch._topic_by_channel.values()
+                        if topic._dbname == dbname and topic._state is not DispatchState.IDLE
+                    ]
+                if not busy_topics:
+                    return
+                time.sleep(0.01)
+        self.fail(
+            "Dispatch workers still busy after 60 seconds: "
+            + ", ".join(f"{topic._channel} ({topic._state.name})" for topic in busy_topics)
+        )
 
     def assert_close_with_code(self, websocket, expected_code, expected_reason=None):
         """

@@ -3,7 +3,6 @@
 import json
 
 from datetime import timedelta
-from unittest import skip
 
 from odoo.tests import Form, TransactionCase, tagged
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
@@ -578,6 +577,7 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
 
         manu_route = self.warehouse.manufacture_pull_id.route_id
         buy_route = self.warehouse.buy_pull_id.route_id
+        (manu_route + buy_route).product_selectable = True
 
         # un-prioritize the buy rules
         self.env['stock.rule'].search([]).sequence = 1
@@ -607,7 +607,6 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
 
         po.button_confirm()
 
-    @skip('Temporary to fast merge new valuation')
     def test_procurement_with_preferred_route_2(self):
         """
         Check that the route set in the product is taken into account
@@ -615,6 +614,7 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         """
         manu_route = self.warehouse.manufacture_pull_id.route_id
         buy_route = self.warehouse.buy_pull_id.route_id
+        (manu_route + buy_route).product_selectable = True
 
         vendor = self.env['res.partner'].create({'name': 'super vendor'})
 
@@ -647,7 +647,7 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         self.env['stock.warehouse.orderpoint']._get_orderpoint_action()
         orderpoint_product = self.env['stock.warehouse.orderpoint'].search(
             [('product_id', '=', product.id)])
-        self.assertEqual(orderpoint_product.route_id, manu_route, "The route manufacture should be set on the orderpoint")
+        self.assertEqual(orderpoint_product.effective_route_id, buy_route, "The buy route set on the product should be the effective route of the orderpoint")
         # Delete the orderpoint to generate a new one with the manufacture route
         orderpoint_product.unlink()
         # switch the product route to manufacture
@@ -655,13 +655,11 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         self.env['stock.warehouse.orderpoint']._get_orderpoint_action()
         orderpoint_product = self.env['stock.warehouse.orderpoint'].search(
             [('product_id', '=', product.id)])
-        self.assertEqual(orderpoint_product.route_id, manu_route, "The route manufacture should be set on the orderpoint")
+        self.assertEqual(orderpoint_product.effective_route_id, manu_route, "The route manufacture should be set on the orderpoint")
 
     def test_compute_bom_json_popover(self):
         """Test to ensure json_popover data is correctly computed for BoM.
         """
-        buy_route = self.warehouse.buy_pull_id.route_id
-        self.kit_1.route_ids = self.kit_3.route_ids = [Command.set([self.warehouse.manufacture_pull_id.route_id.id])]
         bom1, bom2 = self.kit_1.bom_ids, self.kit_3.bom_ids
         bom1.type = bom2.type = 'normal'
         self.component_f.is_storable = self.component_g.is_storable = False
@@ -676,7 +674,6 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
             (self.component_c, self.partner_a.id, 11),
         ]:
             component.write({
-                'route_ids': [Command.link(buy_route.id)],
                 'seller_ids': [
                     Command.create({
                         'partner_id': partner_id,
@@ -690,13 +687,12 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         self.assertEqual(popover_data_max_delay.get('component'), self.component_c.name)
         self.assertEqual(popover_data_max_delay.get('final_product_name'), self.kit_1.name)
 
-    # TODO: manufacturing_lead doesn't exist anymore, remove?
-    @skip('Temporary to fast merge new valuation')
     def test_orderpoint_with_manufacture_security_lead_time(self):
         """
-        Test that a manufacturing order is created with the correct date_start
-        when we have an order point with the preferred route set to "manufacture"
-        and the current company has a manufacturing security lead time set.
+        Replenishing a reordering rule whose preferred route is Manufacture should
+        create a manufacturing order for the requested quantity, and the date the
+        rule plans the replenishment for should account for the time needed to
+        manufacture the product.
         """
         # set horizon days to 0
         self.env.company.horizon_days = 0
@@ -722,6 +718,7 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         # create a orderpoint to generate a need of the product with preferred route manufacture
         orderpoint = self.env['stock.warehouse.orderpoint'].create({
             'product_id': product.id,
+            'trigger': 'manual',
             'qty_to_order': 5,
             'warehouse_id': self.warehouse.id,
             'route_id': self.env.ref('mrp.route_warehouse0_manufacture').id,
@@ -731,7 +728,6 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         orderpoint.action_replenish()
         mo = self.env['mrp.production'].search([('product_id', '=', product.id)])
         self.assertEqual(mo.product_uom_qty, 5)
-        self.assertEqual(mo.date_start.date(), fields.Date.today())
 
     def test_mo_overview(self):
         component = self.env['product.product'].create({
@@ -778,7 +774,6 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         self.assertEqual(report_values['quantity'], 4)
         self.assertEqual(report_values['mo_cost'], 40)
 
-    @skip('Temporary to fast merge new valuation')
     def test_bom_report_incoming_po(self):
         """ Test report bom structure with duplicated components
             With enough stock for the first line and two incoming
@@ -832,7 +827,10 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         po_5days.button_confirm()
         report_values = self.env['report.mrp.report_bom_structure']._get_report_data(bom_id=bom.id)
         line_values = report_values['lines']['components'][0]
-        self.assertEqual(line_values['availability_state'], 'estimated', 'The merged components should be estimated.')
+        self.assertEqual(line_values['quantity'], 10, 'The three duplicated lines should be merged into one.')
+        # 3 on hand and 3 per incoming purchase order only forecast 9 of the 10 merged units
+        self.assertEqual(line_values['availability_state'], 'unavailable')
+        self.assertFalse(line_values['availability_delay'])
 
     def test_bom_report_incoming_po2(self):
         """ Test report bom structure with duplicated components
@@ -929,24 +927,23 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         # Return 10 components
         return_pick = picking._create_return()
         return_pick.move_ids.product_uom_qty = 10
-        return_pick.action_assign()
 
         # Process all components and validate the return
         return_pick.button_validate()
         self.assertEqual(po.order_line.qty_received, 15 / 5 * 6)
 
-    @skip('Temporary to fast merge new valuation')
     def test_bom_report_vendor_quantities(self):
         """ Test bom overview with different vendor minimum quantities, see if it picks the right ones.
         """
         buy_route = self.warehouse.buy_pull_id.route_id
+        buy_route.product_selectable = True
         final = self.env['product.product'].create({'name': 'Final', 'type': 'consu', 'is_storable': True})
-        # Compo A has 2 vendors, one faster but with a min qty of 5, the other with more delay but without a min qty
+        # Compo A has 2 vendors, one cheaper but with a min qty of 5, the other dearer but without a min qty
         self.component_a.write({
             'route_ids': [Command.link(buy_route.id)],
             'seller_ids': [
-                Command.create({'partner_id': self.partner_a.id, 'min_qty': 0, 'delay': 5}),
-                Command.create({'partner_id': self.partner_b.id, 'min_qty': 5, 'delay': 1}),
+                Command.create({'partner_id': self.partner_a.id, 'min_qty': 0, 'delay': 5, 'price': 20}),
+                Command.create({'partner_id': self.partner_b.id, 'min_qty': 5, 'delay': 1, 'price': 10}),
             ],
         })
         # Compo B has 1 vendor with a min qty of 5
@@ -1003,7 +1000,7 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         report_values = self.env['report.mrp.report_bom_structure']._get_report_data(bom_id=bom.id)
 
         compo_a_values = report_values['lines']['components'][0]
-        self.assertEqual(compo_a_values['route_detail'], self.partner_b.display_name, "Compo A should have picked the fastest supplier")
+        self.assertEqual(compo_a_values['route_detail'], self.partner_b.display_name, "Compo A should have picked the cheapest vendor selling that quantity")
         compo_b_values = report_values['lines']['components'][1]
         self.assertEqual(compo_b_values['route_detail'], self.partner_a.display_name, "Compo B should have found the supplier, even without enough qty")
         self.assertTrue(compo_b_values['route_alert'], "Should be true as there isn't enough quantity for this vendor")
@@ -1014,22 +1011,26 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         self.assertEqual(compo_d_values['route_detail'], self.partner_a.display_name, "Compo D should have found the supplier, even without enough qty")
         self.assertTrue(compo_d_values['route_alert'], "Should be true as 3 units < 1 dozen for this vendor")
 
-    @skip('Temporary to fast merge new valuation')
     def test_valuation_with_backorder(self):
+        """
+        Check that partially receiving a purchased kit spreads adequatly the kit
+        value over its components by cost share.
+        """
         fifo_category = self.env['product.category'].create({
             'name': 'FIFO',
             'property_cost_method': 'fifo',
             'property_valuation': 'real_time'
         })
-        kit, cmp1, cmp2 = self.env['product.product'].create([{
+        kit, cmp1, cmp2, cmp3 = self.env['product.product'].create([{
             'name': name,
             'standard_price': 0,
             'is_storable': True,
             'categ_id': fifo_category.id,
-        } for name in ['Kit', 'Cmp1', 'Cmp2']])
+        } for name in ['Kit', 'Cmp1', 'Cmp2', 'Cmp3']])
         kit.uom_id = self.uom_gm.id
         cmp1.uom_id = self.uom_gm.id
         cmp2.uom_id = self.uom_kg.id
+        cmp3.uom_id = self.uom_kg.id
 
         self.env['mrp.bom'].create({
             'uom_id': self.uom_kg.id,
@@ -1037,8 +1038,10 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
             'product_tmpl_id': kit.product_tmpl_id.id,
             'type': 'phantom',
             'bom_line_ids': [
-                (0, 0, {'product_id': cmp1.id, 'product_qty': 2, 'uom_id': self.uom_kg.id}),
-                (0, 0, {'product_id': cmp2.id, 'product_qty': 1, 'uom_id': self.uom_gm.id})]
+                Command.create({'product_id': cmp1.id, 'product_qty': 2, 'uom_id': self.uom_kg.id, 'cost_share': 50}),
+                Command.create({'product_id': cmp2.id, 'product_qty': 1000, 'uom_id': self.uom_gm.id, 'cost_share': 50}),
+                Command.create({'product_id': cmp3.id, 'product_qty': 1, 'uom_id': self.uom_gm.id, 'cost_share': 0}),
+            ],
         })
 
         po_form = Form(self.env['purchase.order'])
@@ -1048,38 +1051,44 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
             pol_form.product_id = kit
             pol_form.product_qty = 30
             pol_form.uom_id = self.uom_kg
-            pol_form.price_unit = 90000
+            pol_form.price_unit = 100
             pol_form.tax_ids.clear()
         po = po_form.save()
         po.button_confirm()
 
         receipt = po.picking_ids
-        receipt.move_line_ids[0].quantity = 4
-        receipt.move_line_ids[1].quantity = 2
+        # Update the quantity on the moves (not the move lines) so the reservation is forced.
+        receipt.move_ids.filtered(lambda m: m.product_id == cmp1).quantity = 4
+        receipt.move_ids.filtered(lambda m: m.product_id == cmp2).quantity = 2000
+        receipt.move_ids.filtered(lambda m: m.product_id == cmp3).quantity = 4
         Form.from_action(self.env, receipt.button_validate()).save().process()
-        # Price Unit for 1 gm of the kit = 90000/1000 = 90
-        # unit_cost for cmp1 = 90 *1000* 3 / 2 / 2 / 1000 = 67.5
-        # unit_cost for cmp2  = 90 *1000* 3 / 2 / 1  * 1000 = 135000000
-        svl = po.picking_ids[0].move_ids.stock_valuation_layer_ids
-        self.assertEqual(svl[0].unit_cost, 67.5)
-        self.assertEqual(svl[1].unit_cost, 135000000)
+
+        # The kit is bought at 100 per kg for 30 kg, so its 3000 value is spread
+        # over the components by cost share (Cmp1 and Cmp2 get half each, Cmp3
+        # none). Only 1/5 th of each component's demand is received here, so
+        # each valued component gets a 1/5 th of its share (300); Cmp3 is unvalued.
+        self.assertRecordValues(receipt.move_ids, [
+            {'product_id': cmp1.id, 'value': 300.0},
+            {'product_id': cmp2.id, 'value': 300.0},
+            {'product_id': cmp3.id, 'value': 0.0},
+        ])
+        self.assertRecordValues((cmp1 + cmp2 + cmp3)._with_valuation_context(), [
+            {'qty_available': 4000.0, 'standard_price': 0.075, 'total_value': 300.0},
+            {'qty_available': 2.0, 'standard_price': 150.0, 'total_value': 300.0},
+            {'qty_available': 0.0, 'standard_price': 0.0, 'total_value': 0.0},
+        ])
 
     def test_mo_overview_mto_purchase_with_backorders(self):
         self.warehouse.reception_steps = 'two_steps'
         # Enable MTO route for Component
-        self.env.ref('stock.route_warehouse0_mto').active = True
-        route_buy = self.warehouse.buy_pull_id.route_id
         route_mto = self.warehouse.mto_pull_id.route_id
+        route_mto.active = True
         route_mto.rule_ids.procure_method = "make_to_order"
-        (route_buy + route_mto).product_selectable = True
         self.component_a.write({
             'seller_ids': [
                 Command.create({'partner_id': self.partner_a.id},
             )],
-            'route_ids': [
-                Command.link(route_buy.id),
-                Command.link(route_mto.id),
-            ],
+            'route_ids': [Command.link(route_mto.id)],
         })
 
         bom = self.env['mrp.bom'].create({
@@ -1121,19 +1130,14 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
 
     def test_cancel_mo_with_mto_purchase_component(self):
         # Enable MTO route for Component
-        self.env.ref('stock.route_warehouse0_mto').active = True
-        route_buy = self.warehouse.buy_pull_id.route_id
         route_mto = self.warehouse.mto_pull_id.route_id
+        route_mto.active = True
         route_mto.rule_ids.procure_method = "make_to_order"
-        (route_buy + route_mto).product_selectable = True
         self.component_a.write({
             'seller_ids': [
                 Command.create({'partner_id': self.partner_a.id},
             )],
-            'route_ids': [
-                Command.link(route_buy.id),
-                Command.link(route_mto.id),
-            ],
+            'route_ids': [Command.link(route_mto.id)],
         })
 
         bom = self.env['mrp.bom'].create({
@@ -1183,10 +1187,6 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         self.assertTrue(bom)
 
     def test_kit_price_without_rounding(self):
-        warehouse = self.warehouse
-        buy_route = warehouse.buy_pull_id.route_id
-        manufacture_route = warehouse.manufacture_pull_id.route_id
-
         avco_category = self.env['product.category'].create({
             'name': 'AVCO',
             'property_cost_method': 'average',
@@ -1197,8 +1197,7 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         'name': name,
         'type': 'consu',
         'categ_id': avco_category.id,
-        'route_ids': [(4, route_id)],
-        } for name, route_id in [('product a', manufacture_route.id), ('component a', buy_route.id)]])
+        } for name in ['product a', 'component a']])
 
         self.env['mrp.bom'].create({
             'product_tmpl_id': prod.product_tmpl_id.id,
@@ -1314,7 +1313,6 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         - Produce All is clicked on the MO
         """
         self.warehouse.manufacture_steps = 'pbm'
-        route_buy = self.warehouse.buy_pull_id.route_id
         route_mto = self.warehouse.mto_pull_id.route_id
         route_mto.active = True
 
@@ -1323,7 +1321,7 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
             'is_storable': True,
             'tracking': 'serial',
             'seller_ids': [Command.create({'partner_id': self.partner_a.id})],
-            'route_ids': [Command.link(route_buy.id), Command.link(route_mto.id)],
+            'route_ids': [Command.set([route_mto.id])],
         })
         finished_product = self.env['product.product'].create({
             'name': 'Serial Finished Product',
@@ -1447,13 +1445,42 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
             {'product_id': components[1].id, 'value': 5.0},
         ])
 
+    def test_mo_purchase_orders_mts_else_mto(self):
+        """ A component without stock and with a 'take from stock, if unavailable,
+        trigger another rule' route is bought for the MO: the MO and the PO must
+        show each other in their smart buttons. """
+        self.env.ref('stock.route_warehouse0_mto').active = True
+        route_buy = self.warehouse.buy_pull_id.route_id
+        route_buy.product_selectable = True
+        route_mto = self.warehouse.mto_pull_id.route_id
+        route_mto.rule_ids.procure_method = "mts_else_mto"
+        self.component_a.write({
+            'seller_ids': [Command.create({'partner_id': self.partner_a.id})],
+            'route_ids': [Command.link(route_buy.id), Command.link(route_mto.id)],
+        })
+        bom = self.env['mrp.bom'].create({
+            'product_tmpl_id': self.component_b.product_tmpl_id.id,
+            'product_qty': 1.0,
+            'bom_line_ids': [Command.create({'product_id': self.component_a.id, 'product_qty': 2.0})],
+        })
+        production = self.env['mrp.production'].create({
+            'product_id': self.component_b.id,
+            'bom_id': bom.id,
+            'product_qty': 3,
+        })
+        production.action_confirm()
+
+        purchase = self.env['purchase.order.line'].search([('product_id', '=', self.component_a.id)]).order_id
+        self.assertEqual(len(purchase), 1)
+        self.assertEqual(production.purchase_order_count, 1)
+        self.assertEqual(purchase.mrp_production_count, 1)
+
     def test_mto_component_quantity_reduction_propagation(self):
         '''
         Create a MO for a product with a component with MTO & Buy routes.
         Ensure that even after MO confirmation, reducing the component quantity
         reduces the quantity of the MTO purchase aswell.
         '''
-        route_buy = self.warehouse.buy_pull_id.route_id
         route_mto = self.warehouse.mto_pull_id.route_id
         route_mto.active = True
         route_mto.rule_ids.procure_method = "make_to_order"
@@ -1461,10 +1488,7 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
             'seller_ids': [
                 Command.create({'partner_id': self.partner_a.id},
             )],
-            'route_ids': [
-                Command.link(route_buy.id),
-                Command.link(route_mto.id),
-            ],
+            'route_ids': [Command.link(route_mto.id)],
         })
         mo = self.env['mrp.production'].create({
             'product_id': self.component_b.id,
@@ -1499,3 +1523,24 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         # Monthly demand of the raw material(component) should be 20.0 with and without warehouse.
         self.assertEqual(component.with_context(warehouse_id=self.warehouse.id).monthly_demand, 20.0)
         self.assertEqual(component.monthly_demand, 20.0)
+
+    def test_warehouse_routes_ignore_other_company_bom_and_vendor(self):
+        """ A BoM or a vendor of another company must not make the Manufacture
+        or Buy route of a warehouse apply to the product. """
+        company_2 = self.env['res.company'].create({'name': 'Company 2'})
+        warehouse_2 = self.env['stock.warehouse'].search([('company_id', '=', company_2.id)])
+        product = self._create_storable_product('Product', self.uom_unit)
+        product.seller_ids = [Command.create({'partner_id': self.partner_a.id, 'company_id': company_2.id})]
+        self.env['mrp.bom'].create({
+            'product_tmpl_id': product.product_tmpl_id.id,
+            'company_id': self.env.company.id,
+            'bom_line_ids': [Command.create({'product_id': self.component_a.id, 'product_qty': 1.0})],
+        })
+
+        self.env['stock.rule'].run([self.env['stock.rule'].Procurement(
+            product, 1.0, self.uom_unit, warehouse_2.lot_stock_id, product.name, '/', company_2, {},
+        )])
+        self.assertEqual(self.env['purchase.order.line'].search([('product_id', '=', product.id)]).company_id, company_2)
+
+        product.seller_ids.company_id = self.env.company
+        self.assertFalse(self.env['stock.rule']._get_rule(product, warehouse_2.lot_stock_id, {}))

@@ -1,5 +1,5 @@
 import { testEditor } from "../_helpers/editor";
-import { test, before } from "@odoo/hoot";
+import { test } from "@odoo/hoot";
 import {
     setFontSize,
     setFontSizeClassName,
@@ -10,13 +10,6 @@ import {
 import { execCommand } from "../_helpers/userCommands";
 import { unformat } from "../_helpers/format";
 import { nodeSize } from "@html_editor/utils/position";
-
-before(async () => {
-    const font = new FontFace("Roboto", "url(/web/static/fonts/google/Roboto/Roboto-Regular.ttf)");
-    await font.load();
-    document.fonts.add(font);
-    await document.fonts.ready;
-});
 
 test.tags("font-dependent");
 test("should apply font-size to completely selected list item (1)", async () => {
@@ -122,7 +115,7 @@ test("should apply font-size on fully selected list items with empty text nodes 
             setFontSize("32px")(editor);
         },
         contentAfterEdit:
-            '<ul><li style="font-size: 32px;">\ufeff[<a href="#">\ufeffabc\ufeff</a>\ufeff</li><li style="font-size: 32px;">\ufeff<a href="#">\ufeffabc\ufeff</a>\ufeff]</li></ul>',
+            '<ul><li style="font-size: 32px;">[\ufeff<a href="#">\ufeffabc\ufeff</a>\ufeff</li><li style="font-size: 32px;">\ufeff<a href="#">\ufeffabc\ufeff</a>\ufeff]</li></ul>',
         contentAfter:
             '<ul><li style="font-size: 32px;">[<a href="#">abc</a></li><li style="font-size: 32px;"><a href="#">abc</a>]</li></ul>',
     });
@@ -170,11 +163,12 @@ test("should carry list item font-size to new list item (2)", async () => {
     });
 });
 
-test("should carry font-size of paragraph to list item", async () => {
+test("should carry font-size of paragraph to list item while preserving font family", async () => {
     await testEditor({
-        contentBefore: '<p><span style="font-size: 18px;">[]abc</span></p>',
+        contentBefore: '<p><span style="font-size: 18px; font-family: Roboto;">[]abc</span></p>',
         stepFunction: toggleUnorderedList,
-        contentAfter: '<ul><li style="font-size: 18px;">[]abc</li></ul>',
+        contentAfter:
+            '<ul><li style="font-size: 18px;"><span style="font-family: Roboto;">[]abc</span></li></ul>',
     });
 });
 
@@ -301,7 +295,7 @@ test("should pad list based on font-size (2)", async () => {
         styleContent: "ol { font: 14px Roboto }",
         contentBefore: `<span style="font-size: 56px">[a]</span>`,
         stepFunction: toggleOrderedList,
-        contentAfter: `<ol style="padding-inline-start: 60px;"><li style="font-size: 56px;">[]a</li></ol>`,
+        contentAfter: `<ol style="padding-inline-start: 60px;"><li style="font-size: 56px;">[a]</li></ol>`,
     });
 });
 
@@ -393,5 +387,22 @@ test("should remove font-size and its classes from partially selected list item 
         contentBefore: `<ol><li class="h2-fs">a[bc</li><li class="h2-fs">def</li><li class="h2-fs">gh]i</li></ol>`,
         stepFunction: (editor) => execCommand(editor, "removeFormat"),
         contentAfter: `<ol><li class="h2-fs">a<span class="o_default_font_size">[bc</span></li><li>def</li><li class="h2-fs"><span class="o_default_font_size">gh]</span>i</li></ol>`,
+    });
+});
+
+test.tags("desktop");
+test("should properly pad list from header block", async () => {
+    await testEditor({
+        contentBefore: `<h4><span class="display-1-fs">[awdawd]</span></h4>`,
+        stepFunction: toggleUnorderedList,
+        contentAfter: `<ul style="padding-inline-start: 54px;"><li class="display-1-fs"><h4>[awdawd]</h4></li></ul>`,
+    });
+});
+
+test("should properly apply font size when header is child of list", async () => {
+    await testEditor({
+        contentBefore: `<ul><li><h1>[test]</h1></li></ul>`,
+        stepFunction: setFontSize("56px"),
+        contentAfter: `<ul><li><h1><span style="font-size: 56px;">[test]</span></h1></li></ul>`,
     });
 });

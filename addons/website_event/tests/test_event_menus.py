@@ -142,8 +142,14 @@ class TestEventMenus(OnlineEventCase, HttpCase):
         })
         self._assert_website_menus(event, ['Home', 'Practical'], menus_out=['Rooms'])
 
+        # simulate menu edition via the editor
+        home_menu = event.menu_id.child_id.filtered(lambda menu: menu.name == 'Home')
+        event_home_menu = self.env['website.event.menu'].search([('menu_id', '=', home_menu.id)])
+        replacement = '<div class="oe_structure" id="oe_structure_website_event_intro_2">hello</div>'
+        event_home_menu.view_id.save(replacement, xpath='/t[1]/t[1]/div[3]')
+
         # simulate menu removal from frontend: aka unlinking a menu
-        event.menu_id.child_id.filtered(lambda menu: menu.name == 'Home').unlink()
+        home_menu.unlink()
 
         self.assertTrue(event.website_menu)
         self._assert_website_menus(event, ['Practical'], menus_out=['Home', 'Rooms'])
@@ -151,6 +157,20 @@ class TestEventMenus(OnlineEventCase, HttpCase):
         # re-created from backend
         event.introduction_menu = True
         self._assert_website_menus(event, ['Home', 'Practical'], menus_out=['Rooms'])
+
+    @users('user_event_web_manager')
+    def test_menu_url_prefix(self):
+        event = self.env['event.event'].create({'name': 'TestEvent', 'website_menu': True})
+        website = self.env.ref('base.default_website')
+        url = f'{event.website_url}/page/my-page'
+
+        tree = self.env['website.menu'].get_tree(website.id, event.menu_id.id)
+        self.assertEqual(tree['url_prefix'], f'{event.website_url}/page/')
+
+        self.env['website.menu'].save(website.id, {'data': [
+            {'id': 'menu_new', 'name': 'My Page', 'url': url, 'parent_id': event.menu_id.id},
+        ]})
+        self.assertEqual(event.menu_id.child_id.filtered(lambda menu: menu.name == 'My Page').url, url)
 
     def test_submenu_url(self):
         """ Test that the different URL of a submenu page of an event are accessible """
@@ -235,3 +255,43 @@ class TestEventMenus(OnlineEventCase, HttpCase):
                 IrUiView.search_count([("key", "=", "website_event.%s" % end_url_2)]),
                 1,
             )
+
+
+@tagged('-at_install', 'post_install')
+class TestEventMenusPageNotFound(OnlineEventCase, HttpCase):
+
+    def test_new_menu_without_page(self):
+        event = self.env['event.event'].create({
+            'name': 'TestEvent',
+            'date_begin': fields.Datetime.to_string(datetime.today() + timedelta(days=1)),
+            'date_end': fields.Datetime.to_string(datetime.today() + timedelta(days=15)),
+            'website_menu': True,
+            'is_published': True,
+        })
+        website = self.env.ref('base.default_website')
+
+        def add_menu(name):
+            self.env['website.menu'].save(website.id, {'data': [{
+                'id': 'new-1', 'name': name, 'url': '/agenda', 'parent_id': event.menu_id.id,
+            }]})
+            return event.menu_id.child_id.filtered(lambda m: m.name == name).url
+
+        url = add_menu('Agenda')
+        self.assertEqual(url, f"{event.website_url}/page/agenda")
+
+        self.authenticate('admin', 'admin')
+        check_link = '/website/check_existing_link'
+        self.assertFalse(self.make_jsonrpc_request(check_link, {'link': url}))
+        self.assertTrue(self.make_jsonrpc_request(check_link, {'link': event.introduction_menu_ids.menu_id.url}))
+        res = self.url_open(url)
+        self.assertEqual(res.status_code, 404)
+        self.assertIn('data-view-xmlid="website.page_404"', res.text)
+
+        website.new_page(url.lstrip('/'))
+        self.assertTrue(self.make_jsonrpc_request(check_link, {'link': url}))
+        self.assertEqual(self.url_open(url).status_code, 200)
+
+        event.name = 'Renamed'
+        other_url = add_menu('Other Agenda')
+        self.assertEqual(other_url, f"{event.website_url}/page/agenda-1")
+        self.assertFalse(self.make_jsonrpc_request(check_link, {'link': other_url}))

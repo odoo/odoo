@@ -25,7 +25,6 @@ import {
     MockServer,
     models,
     onRpc,
-    patchWithCleanup,
     webModels,
 } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
@@ -44,9 +43,12 @@ import {
     waitForEndOfOperation,
 } from "@html_builder/../tests/helpers";
 import { setSelection } from "@html_editor/../tests/_helpers/selection";
+import { currencies } from "@web/core/currency";
 
 class HrJob extends models.Model {
     _name = "hr.job";
+    name = fields.Char();
+    _records = [{ id: 42, name: "Test job" }];
 }
 defineModels([HrJob]);
 
@@ -80,8 +82,7 @@ patch(webModels.IrModel.prototype, {
 
 defineWebsiteModels();
 
-test("change action of form changes available options", async () => {
-    onRpc("get_authorized_fields", () => ({}));
+describe("Form action options", () => {
     // reduced version of form_editor_actions
     function withIframeRegistry(registry) {
         registry
@@ -96,24 +97,114 @@ test("change action of form changes available options", async () => {
                 successPage: "/job-thank-you",
             })
             .add("create_customer", {
-                formFields: [{ type: "char", name: "name", fillWith: "name", string: "Your Name" }],
+                formFields: [
+                    { type: "char", name: "name", fillWith: "name", string: "Your Name" },
+                    { type: "many2many", name: "job_ids", relation: "hr.job", string: "Jobs" },
+                ],
+                fields: [
+                    {
+                        name: "job_id",
+                        type: "many2one",
+                        relation: "hr.job",
+                        string: "Preferred Job",
+                        required: true,
+                    },
+                    { name: "ref", type: "char", string: "Reference" },
+                ],
             });
     }
-    await setupWebsiteBuilderWithSnippet("s_website_form", { withIframeRegistry });
 
-    await contains(":iframe section").click();
-    await contains(".hb-row[data-label='Action'] button").click();
-    await contains("div.o-dropdown-item:contains('Apply for a Job')").click();
+    test("change action of form changes available options", async () => {
+        onRpc("get_authorized_fields", () => ({}));
+        await setupWebsiteBuilderWithSnippet("s_website_form", { withIframeRegistry });
 
-    await animationFrame();
-    expect("span:contains('Applied Job')").toHaveCount(1);
-    expect(".hb-row[data-label='URL'] input").toHaveValue("/job-thank-you");
+        await contains(":iframe section").click();
+        await contains("[data-label='Action'] button:contains('Send an E-mail')").click();
+        await contains("div.o-dropdown-item:contains('Apply for a Job')").click();
 
-    await contains(".hb-row[data-label='Action'] button").click();
-    await contains("div.o-dropdown-item:contains('Create a Customer')").click();
+        await animationFrame();
+        expect("span:contains('Applied Job')").toHaveCount(1);
+        expect("[data-label='URL'] input").toHaveValue("/job-thank-you");
 
-    expect("span:contains('Applied Job')").toHaveCount(0);
-    expect(".hb-row[data-label='URL'] input").toHaveValue("/contactus-thank-you");
+        await contains("[data-label='Action'] button:contains('Apply for a Job')").click();
+        await contains("div.o-dropdown-item:contains('Create a Customer')").click();
+
+        expect("span:contains('Applied Job')").toHaveCount(0);
+        expect("[data-label='URL'] input").toHaveValue("/contactus-thank-you");
+    });
+
+    test("selecting a form action field record doesn't prefetch all records", async () => {
+        onRpc("hr.job", "search_read", () => {
+            expect.step("search_read"); // shouldn't be called.
+        });
+        onRpc("hr.job", "name_search", ({ kwargs }) => {
+            expect.step(`name_search: limit ${kwargs.limit}`);
+        });
+        onRpc("get_authorized_fields", () => ({}));
+
+        await setupWebsiteBuilderWithSnippet("s_website_form", { withIframeRegistry });
+
+        await contains(":iframe section").click();
+        await contains("[data-label='Action'] button:contains('Send an E-mail')").click();
+        await contains("div.o-dropdown-item:contains('Apply for a Job')").click();
+
+        await contains("[data-label='Applied Job'] button:contains('Choose a record...')").click();
+        expect.verifySteps([`name_search: limit 6`]);
+        await contains("span.o-dropdown-item:contains('Test job')").click();
+        expect(":iframe form .s_website_form_field.s_website_form_dnone").toHaveCount(1);
+        expect(":iframe form .s_website_form_field.s_website_form_dnone input").toHaveAttribute(
+            "name",
+            "job_id"
+        );
+        expect(":iframe form .s_website_form_field.s_website_form_dnone input").toHaveValue("42");
+
+        await contains("[data-label='Applied Job'] button[aria-label='Unselect']").click();
+        expect(":iframe form .s_website_form_field.s_website_form_dnone").toHaveCount(0);
+    });
+
+    test("relational form fields of a form action are rendered with their records", async () => {
+        onRpc("get_authorized_fields", () => ({}));
+        await setupWebsiteBuilderWithSnippet("s_website_form", { withIframeRegistry });
+
+        await contains(":iframe section").click();
+        await contains("[data-label='Action'] button:contains('Send an E-mail')").click();
+        await contains("div.o-dropdown-item:contains('Create a Customer')").click();
+
+        expect(":iframe form [data-name='job_ids'] input[type='checkbox']").toHaveCount(1);
+        expect(":iframe form [data-name='job_ids'] input[type='checkbox']").toHaveAttribute(
+            "value",
+            "42"
+        );
+    });
+
+    test("required form action field can't be unselected", async () => {
+        onRpc("get_authorized_fields", () => ({}));
+        await setupWebsiteBuilderWithSnippet("s_website_form", { withIframeRegistry });
+
+        await contains(":iframe section").click();
+        await contains("[data-label='Action'] button:contains('Send an E-mail')").click();
+        await contains("div.o-dropdown-item:contains('Create a Customer')").click();
+
+        await contains(
+            "[data-label='Preferred Job'] button:contains('Choose a record...')"
+        ).click();
+        await contains("span.o-dropdown-item:contains('Test job')").click();
+        expect(":iframe form .s_website_form_dnone input[name='job_id']").toHaveValue("42");
+        expect("[data-label='Preferred Job'] button[aria-label='Unselect']").toHaveCount(0);
+    });
+
+    test("char form action field keeps its raw value", async () => {
+        onRpc("get_authorized_fields", () => ({}));
+        await setupWebsiteBuilderWithSnippet("s_website_form", { withIframeRegistry });
+
+        await contains(":iframe section").click();
+        await contains("[data-label='Action'] button:contains('Send an E-mail')").click();
+        await contains("div.o-dropdown-item:contains('Create a Customer')").click();
+
+        await contains("[data-label='Reference'] input").edit("REF-1");
+        expect(":iframe form .s_website_form_dnone input[name='ref']").toHaveValue("REF-1");
+        expect("[data-label='Reference'] input").toHaveValue("REF-1");
+    });
 });
 
 test("'Author' field's type stays selected when you modify the option list", async () => {
@@ -133,7 +224,7 @@ test("'Author' field's type stays selected when you modify the option list", asy
                     <div data-name="Field" class="s_website_form_field s_website_form_required" data-type="many2one">
                         <div class="row">
                             <label class="s_website_form_label" for="oyeqnysxh10b">
-                                <span class="s_website_form_label_content">Author</span>
+                                <span class="s_website_form_label_content o_not_translate_inline">Author</span>
                             </label>
                         <select class="form-select s_website_form_input" required="" id="oyeqnysxh10b" name="author_id" />
                         </div>
@@ -145,13 +236,13 @@ test("'Author' field's type stays selected when you modify the option list", asy
     );
 
     await contains(":iframe section span:contains(Author)").click();
-    await contains(".hb-row[data-label='Type'] button.o-dropdown-caret:contains('Author')").click();
-    expect(".o_popover [data-action-value='author_id']").toHaveClass("active");
-    await contains(".o_select_menu button.o-hb-selectMany2X-toggle:contains('Add')").click();
+    await contains(".o_hb_row[data-label='Type'] button:contains('Author')").click();
+    expect(".o_popover [data-choice-index]:contains('Author')").toHaveClass("selected");
+    await contains(".o_select_menu button.o_hb_selectMany2X_toggle:contains('Add')").click();
     await contains(".o_select_menu_menu .o-dropdown-item").click();
     // check that the author is still marked as selected
-    await contains(".hb-row[data-label='Type'] button.o-dropdown-caret:contains('Author')").click();
-    expect(".o_popover [data-action-value='author_id']").toHaveClass("active");
+    await contains(".o_hb_row[data-label='Type'] button:contains('Author')").click();
+    expect(".o_popover [data-choice-index]:contains('Author')").toHaveClass("selected");
 });
 
 test("undo redo add form field", async () => {
@@ -163,7 +254,8 @@ test("undo redo add form field", async () => {
                 <div class="s_website_form_label"/>
                 <a>Submit</a>
             </div>
-        </form></section>`
+        </form></section>`,
+        { loadIframeBuilderTemplates: true }
     );
     const editor = getEditor();
 
@@ -176,8 +268,7 @@ test("undo redo add form field", async () => {
     expect(":iframe span.s_website_form_label_content").toHaveCount(1);
 
     await contains(":iframe span.s_website_form_label_content").click();
-    await contains("button[title='Add some content after this field']").click();
-    await contains("span.o-dropdown-item:contains('Field')").click();
+    await contains("button[title='Add a new field after this one']").click();
 
     expect(":iframe span.s_website_form_label_content").toHaveCount(2);
     undo(editor);
@@ -192,7 +283,7 @@ test("empty placeholder selection input for selection field", async () => {
             <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom" data-type="many2one">
                 <div class="row s_col_no_resize s_col_no_bgcolor">
                     <label class="col-form-label col-sm-auto s_website_form_label" for="ozp7022vqhe">
-                        <span class="s_website_form_label_content">Selection Field</span>
+                        <span class="s_website_form_label_content o_not_translate_inline">Selection Field</span>
                     </label>
                     <div class="col-sm">
                         <select class="form-select s_website_form_input" name="Phone Number" id="ozp7022vqhe">
@@ -207,7 +298,8 @@ test("empty placeholder selection input for selection field", async () => {
                 <div class="s_website_form_label"/>
                 <a>Submit</a>
             </div>
-        </form></section>`
+        </form></section>`,
+        { loadIframeBuilderTemplates: true }
     );
     getEditor();
     expect(":iframe select option").toHaveCount(3);
@@ -229,7 +321,7 @@ test("selection field discards empty entries", async () => {
             <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom" data-type="many2one">
                 <div class="row s_col_no_resize s_col_no_bgcolor">
                     <label class="col-form-label col-sm-auto s_website_form_label" for="ozp7022vqhe">
-                        <span class="s_website_form_label_content">Selection Field</span>
+                        <span class="s_website_form_label_content o_not_translate_inline">Selection Field</span>
                     </label>
                     <div class="col-sm">
                         <select class="form-select s_website_form_input" name="Phone Number" id="ozp7022vqhe">
@@ -243,7 +335,8 @@ test("selection field discards empty entries", async () => {
                 <div class="s_website_form_label"/>
                 <a>Submit</a>
             </div>
-        </form></section>`
+        </form></section>`,
+        { loadIframeBuilderTemplates: true }
     );
     getEditor();
     await contains(":iframe .s_website_form_field[data-type='many2one']").click();
@@ -262,18 +355,55 @@ test("selection field discards empty entries", async () => {
 
 test("Set 'Message' as form success action and show/hide the message preview", async () => {
     onRpc("get_authorized_fields", () => ({}));
-    await setupWebsiteBuilderWithSnippet("s_website_form");
+    await setupWebsiteBuilderWithSnippet("s_website_form", { loadIframeBuilderTemplates: true });
     await contains(":iframe section.s_website_form").click();
-    expect(".options-container[data-container-title='Form']").toHaveCount(1);
+    expect(".o_hb_options_container[data-container-title='Form']").toHaveCount(1);
 
-    await contains(".options-container [data-label='On Success'] button").click();
+    await contains(".o_hb_options_container [data-label='On Success'] button").click();
     await contains("div[data-action-id='onSuccess'][data-action-value='message']").click();
     expect(":iframe .s_website_form_end_message.d-none").toHaveCount(1);
 
-    await contains(".options-container [data-action-id='toggleEndMessage']").click();
+    await contains(".o_hb_options_container [data-action-id='toggleEndMessage']").click();
     expect(":iframe .o_show_form_success_message").toHaveCount(2);
-    await contains(".options-container [data-action-id='toggleEndMessage']").click();
+    await contains(".o_hb_options_container [data-action-id='toggleEndMessage']").click();
     expect(":iframe .o_show_form_success_message").toHaveCount(0);
+});
+
+test("Undo/redo change of default value of a text field", async () => {
+    onRpc("get_authorized_fields", () => ({}));
+    const builder = await setupWebsiteBuilderWithSnippet("s_website_form");
+
+    const questionInputSelector = ":iframe .s_website_form_field:contains(Your Question) textarea";
+    expect(questionInputSelector).toHaveProperty("value", "");
+    expect(questionInputSelector).toHaveProperty("textContent", "");
+    await contains(questionInputSelector).click();
+    await contains('[data-label="Default Value"] input').fill("hello");
+    expect(questionInputSelector).toHaveProperty("value", "hello");
+    expect(questionInputSelector).toHaveProperty("textContent", "hello");
+    undo(builder.getEditor());
+    expect(questionInputSelector).toHaveProperty("value", "");
+    expect(questionInputSelector).toHaveProperty("textContent", "");
+
+    redo(builder.getEditor());
+    expect(questionInputSelector).toHaveProperty("value", "hello");
+    expect(questionInputSelector).toHaveProperty("textContent", "hello");
+    undo(builder.getEditor());
+    expect(questionInputSelector).toHaveProperty("value", "");
+    expect(questionInputSelector).toHaveProperty("textContent", "");
+
+    const subjectInputSelector = ":iframe .s_website_form_field:contains(Subject) input";
+    expect(subjectInputSelector).toHaveProperty("value", "");
+    expect(subjectInputSelector).not.toHaveAttribute("value");
+    await contains(subjectInputSelector).click();
+    await contains('[data-label="Default Value"] input').fill("hello");
+    expect(subjectInputSelector).toHaveProperty("value", "hello");
+    expect(subjectInputSelector).toHaveAttribute("value", "hello");
+    undo(builder.getEditor());
+    expect(subjectInputSelector).toHaveProperty("value", "");
+    expect(subjectInputSelector).not.toHaveAttribute("value");
+    redo(builder.getEditor());
+    expect(subjectInputSelector).toHaveProperty("value", "hello");
+    expect(subjectInputSelector).toHaveAttribute("value", "hello");
 });
 
 const formWithCondition = `
@@ -281,7 +411,7 @@ const formWithCondition = `
      <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom" data-type="char">
          <div class="row s_col_no_resize s_col_no_bgcolor">
              <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="first">
-                 <span class="s_website_form_label_content">a</span>
+                 <span class="s_website_form_label_content o_not_translate_inline">a</span>
              </label>
              <div class="col-sm">
                  <input class="form-control s_website_form_input" type="text" name="a" id="first"/>
@@ -291,7 +421,7 @@ const formWithCondition = `
      <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom s_website_form_field_hidden_if d-none" data-type="char" data-visibility-dependency="a" data-visibility-comparator="set">
          <div class="row s_col_no_resize s_col_no_bgcolor">
              <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="second">
-                 <span class="s_website_form_label_content">b</span>
+                 <span class="s_website_form_label_content o_not_translate_inline">b</span>
              </label>
              <div class="col-sm">
                  <input class="form-control s_website_form_input" type="text" name="b" id="second"/>
@@ -338,7 +468,7 @@ const formWithConditionOnChexbox = `
     <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom" data-type="one2many">
         <div class="row s_col_no_resize s_col_no_bgcolor">
             <label class="col-sm-auto s_website_form_label" style="width: 200px" for="ofwe8fyqws37">
-                <span class="s_website_form_label_content">Custom Text</span>
+                <span class="s_website_form_label_content o_not_translate_inline">Custom Text</span>
             </label>
             <div class="col-sm">
                 <div class="row s_col_no_resize s_col_no_bgcolor s_website_form_multiple" data-name="Custom Text" data-display="horizontal">
@@ -367,7 +497,7 @@ const formWithConditionOnChexbox = `
      <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom s_website_form_field_hidden_if d-none" data-type="char" data-visibility-dependency="Custom Text" data-visibility-condition="Option 1" data-visibility-comparator="selected">
          <div class="row s_col_no_resize s_col_no_bgcolor">
              <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="second">
-                 <span class="s_website_form_label_content">b</span>
+                 <span class="s_website_form_label_content o_not_translate_inline">b</span>
              </label>
              <div class="col-sm">
                  <input class="form-control s_website_form_input" type="text" name="b" id="second"/>
@@ -386,7 +516,7 @@ const changeFieldAndCheckDependency = async (
     fieldDependencyName = "Option 1"
 ) => {
     onRpc("get_authorized_fields", () => ({}));
-    await setupWebsiteBuilder(formWithConditionOnChexbox);
+    await setupWebsiteBuilder(formWithConditionOnChexbox, { loadIframeBuilderTemplates: true });
     await contains(":iframe input[value='Option 2']").click();
     await changeFieldAction();
     await contains(":iframe input[name='b']").click();
@@ -428,7 +558,7 @@ test("Visibility dependency on radio field with 'Add other' option", async (fiel
     <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom" data-type="one2many">
         <div class="row s_col_no_resize s_col_no_bgcolor">
             <label class="col-sm-auto s_website_form_label" style="width: 200px" for="oradio01">
-                <span class="s_website_form_label_content">Custom Text</span>
+                <span class="s_website_form_label_content o_not_translate_inline">Custom Text</span>
             </label>
             <div class="col-sm">
                 <div class="row s_col_no_resize s_col_no_bgcolor s_website_form_multiple" data-name="Custom Text" data-display="horizontal">
@@ -458,7 +588,7 @@ test("Visibility dependency on radio field with 'Add other' option", async (fiel
     <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom s_website_form_field_hidden_if d-none" data-type="char" data-visibility-dependency="Custom Text" data-visibility-comparator="selected">
         <div class="row s_col_no_resize s_col_no_bgcolor">
             <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="second">
-                <span class="s_website_form_label_content">b</span>
+                <span class="s_website_form_label_content o_not_translate_inline">b</span>
             </label>
             <div class="col-sm">
                 <input class="form-control s_website_form_input" type="text" name="b" id="second"/>
@@ -482,7 +612,7 @@ test("Changing max files number option updates file input 'multiple' attribute",
             <div class="s_website_form_rows">
                 <div data-name="Field" class="s_website_form_field s_website_form_custom" data-type="binary">
                     <label class="s_website_form_label" for="o3xe8o85w0ct">
-                        <span class="s_website_form_label_content">File Upload</span>
+                        <span class="s_website_form_label_content o_not_translate_inline">File Upload</span>
                     </label>
                     <input type="file" class="form-control s_website_form_input"
                         name="File Upload" required id="o3xe8o85w0ct"
@@ -495,11 +625,15 @@ test("Changing max files number option updates file input 'multiple' attribute",
     expect(":iframe input[type=file]").toHaveAttribute("data-max-files-number", "1");
     expect(":iframe input[type=file]").not.toHaveAttribute("multiple");
     await contains(":iframe .s_website_form_input").click();
-    await contains(".options-container div[data-action-id='setMultipleFiles'] input").edit("2");
+    await contains(".o_hb_options_container div[data-action-id='setMultipleFiles'] input").edit(
+        "2"
+    );
     expect(":iframe input[type=file]").toHaveAttribute("data-max-files-number", "2");
     expect(":iframe input[type=file]").toHaveAttribute("multiple");
     await contains(":iframe .s_website_form_input").click();
-    await contains(".options-container div[data-action-id='setMultipleFiles'] input").edit("1");
+    await contains(".o_hb_options_container div[data-action-id='setMultipleFiles'] input").edit(
+        "1"
+    );
     expect(":iframe input[type=file]").toHaveAttribute("data-max-files-number", "1");
     expect(":iframe input[type=file]").not.toHaveAttribute("multiple");
 });
@@ -515,11 +649,12 @@ test("Form using the Outgoing Mails model includes hidden email_to field", async
                     <a>Submit</a>
                 </div>
             </form>
-        </section>`
+        </section>`,
+        { loadIframeBuilderTemplates: true }
     );
 
     await contains(":iframe section").click();
-    await contains(".hb-row[data-label='Action'] button").click();
+    await contains(".o_hb_row[data-label='Action'] button").click();
     await contains("div.o-dropdown-item:contains('Send an E-mail')").click();
 
     expect(":iframe input[type='hidden'][name='email_to']").toHaveCount(1);
@@ -545,22 +680,23 @@ test("Saving outgoing mail form without company email uses editor email fallback
                     <a>Submit</a>
                 </div>
             </form>
-        </section>`
+        </section>`,
+        { loadIframeBuilderTemplates: true }
     );
 
     await contains(":iframe section").click();
-    await contains(".hb-row[data-label='Action'] button").click();
+    await contains(".o_hb_row[data-label='Action'] button").click();
     await contains("div.o-dropdown-item:contains('Send an E-mail')").click();
 
     expect(":iframe input[type='hidden'][name='email_to']").toHaveValue("user@mail.com");
 
-    await contains(".o-snippets-top-actions button:contains(Save)").click();
+    await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
 });
 
 test("dropping a snippet containing a form applies the default recipient email", async () => {
     onRpc("get_authorized_fields", () => ({}));
     onRpc("res.company", "read", () => [{ email: "company@mail.com" }]);
-    await setupWebsiteBuilder("");
+    await setupWebsiteBuilder("", { loadIframeBuilderTemplates: true });
 
     await contains("[data-snippet-group='contact_and_forms'] .o_snippet_thumbnail_area").click();
     await confirmAddSnippet("s_website_form_info");
@@ -569,19 +705,20 @@ test("dropping a snippet containing a form applies the default recipient email",
     await contains(":iframe .s_website_form_info .s_website_form").click();
 
     expect(":iframe .s_website_form_info input[name='email_to']").toHaveValue("company@mail.com");
-    expect(".hb-row[data-label='Recipient Emails'] input").toHaveValue("company@mail.com");
+    expect(".o_hb_row[data-label='Recipient Emails'] input").toHaveValue("company@mail.com");
 });
 
 test("Last list entry cannot be removed", async () => {
     onRpc("get_authorized_fields", () => ({}));
-    await setupWebsiteBuilder(`
+    await setupWebsiteBuilder(
+        `
 <section class="s_website_form" data-vcss="001" data-snippet="s_website_form" data-name="Form">
     <form data-model_name="mail.mail">
         <div class="s_website_form_rows">
 			<div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom" data-type="one2many">
 			    <div class="row s_col_no_resize s_col_no_bgcolor">
 			        <label class="col-sm-auto s_website_form_label" style="width: 200px" for="ofwe8fyqws37">
-			            <span class="s_website_form_label_content">Custom Text</span>
+			            <span class="s_website_form_label_content o_not_translate_inline">Custom Text</span>
 			        </label>
 			        <div class="col-sm">
 			            <div class="row s_col_no_resize s_col_no_bgcolor s_website_form_multiple" data-name="Custom Text" data-display="horizontal">
@@ -610,19 +747,21 @@ test("Last list entry cannot be removed", async () => {
 	    </div>
     </form>
 </section>
-        `);
+        `,
+        { loadIframeBuilderTemplates: true }
+    );
     await contains(":iframe .s_website_form_field").click();
-    expect(".options-container .builder_list_remove_item").toHaveCount(3);
+    expect(".o_hb_options_container .builder_list_remove_item").toHaveCount(3);
     await contains(
-        ".options-container .o_row_draggable:has(input[data-id='0']) .builder_list_remove_item"
+        ".o_hb_options_container .o_row_draggable:has(input[data-id='0']) .builder_list_remove_item"
     ).click();
-    expect(".options-container .builder_list_remove_item").toHaveCount(2);
+    expect(".o_hb_options_container .builder_list_remove_item").toHaveCount(2);
     await contains(
-        ".options-container .o_row_draggable:has(input[data-id='1']) .builder_list_remove_item"
+        ".o_hb_options_container .o_row_draggable:has(input[data-id='1']) .builder_list_remove_item"
     ).click();
-    expect(".options-container .builder_list_remove_item").toHaveCount(0);
-    await contains(".options-container .builder_list_add_item").click();
-    expect(".options-container .builder_list_remove_item").toHaveCount(2);
+    expect(".o_hb_options_container .builder_list_remove_item").toHaveCount(0);
+    await contains(".o_hb_options_container .builder_list_add_item").click();
+    expect(".o_hb_options_container .builder_list_remove_item").toHaveCount(2);
 });
 
 class ResCountryState extends models.Model {
@@ -655,7 +794,7 @@ test("Can link states to a country", async () => {
             <div data-name="Country" class="s_website_form_field" data-type="many2one">
                 <div>
                     <label class="s_website_form_label" for="country">
-                        <span class="s_website_form_label_content">Country</span>
+                        <span class="s_website_form_label_content o_not_translate_inline">Country</span>
                     </label>
                     <div>
                         <select class="form-select s_website_form_input" name="country_id" id="country">
@@ -669,7 +808,7 @@ test("Can link states to a country", async () => {
             <div data-name="State" class="s_website_form_field" data-type="many2one">
                 <div>
                     <label class="s_website_form_label" for="state">
-                        <span class="s_website_form_label_content">State</span>
+                        <span class="s_website_form_label_content o_not_translate_inline">State</span>
                     </label>
                     <div>
                         <select class="form-select s_website_form_input" name="state_id" id="state">
@@ -680,21 +819,26 @@ test("Can link states to a country", async () => {
                     </div>
                 </div>
             </div>
-        </form></section>`
+        </form></section>`,
+        { loadIframeBuilderTemplates: true }
     );
     await contains(":iframe select[name='state_id']").click();
-    expect(".options-container .hb-row [data-action-id='linkStateToCountry']").toHaveCount(1);
+    expect(".o_hb_options_container .o_hb_row [data-action-id='linkStateToCountry']").toHaveCount(
+        1
+    );
     expect(
-        ".options-container .hb-row [data-action-id='linkStateToCountry'] input"
+        ".o_hb_options_container .o_hb_row [data-action-id='linkStateToCountry'] input"
     ).not.toBeChecked();
-    expect(".options-container .hb-row p:contains('Option List')").toHaveCount(1);
+    expect(".o_hb_options_container .o_hb_row p:contains('Option List')").toHaveCount(1);
 
     await contains(
-        ".options-container .hb-row [data-action-id='linkStateToCountry'] input"
+        ".o_hb_options_container .o_hb_row [data-action-id='linkStateToCountry'] input"
     ).click();
 
-    expect(".options-container .hb-row [data-action-id='linkStateToCountry'] input").toBeChecked();
-    expect(".options-container .hb-row :contains('Option List')").toHaveCount(0);
+    expect(
+        ".o_hb_options_container .o_hb_row [data-action-id='linkStateToCountry'] input"
+    ).toBeChecked();
+    expect(".o_hb_options_container .o_hb_row :contains('Option List')").toHaveCount(0);
     expect(":iframe select[name='state_id']").toHaveAttribute("data-link-state-to-country", "true");
 });
 
@@ -706,7 +850,7 @@ test("Shouldn't have the 'Link to country' option if there's no country field", 
             <div data-name="State" class="s_website_form_field" data-type="many2one">
                 <div>
                     <label class="s_website_form_label" for="state">
-                        <span class="s_website_form_label_content">State</span>
+                        <span class="s_website_form_label_content o_not_translate_inline">State</span>
                     </label>
                     <div>
                         <select class="form-select s_website_form_input" name="state_id" id="state">
@@ -720,7 +864,7 @@ test("Shouldn't have the 'Link to country' option if there's no country field", 
         </form></section>`
     );
     await contains(":iframe select[name='state_id']").click();
-    expect(".options-container .hb-row[data-action-id='linkStateToCountry']").toHaveCount(0);
+    expect(".o_hb_options_container .o_hb_row[data-action-id='linkStateToCountry']").toHaveCount(0);
 });
 
 test("Min and max character limits should not contradict one another.", async () => {
@@ -733,8 +877,8 @@ test("Min and max character limits should not contradict one another.", async ()
                     <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom s_website_form_required" data-type="char">
                         <div class="row s_col_no_resize s_col_no_bgcolor">
                             <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="ok0ney2v8rwf">
-                                <span class="s_website_form_label_content">name</span>
-                                <span class="s_website_form_mark"> *</span>
+                                <span class="s_website_form_label_content o_not_translate_inline">name</span>
+                                <span class="s_website_form_mark o_not_translate_inline"> *</span>
                             </label>
                             <div class="col-sm">
                                 <input class="form-control s_website_form_input" type="text" name="name" required="" value="" placeholder="" id="ok0ney2v8rwf" data-fill-with="name">
@@ -778,7 +922,7 @@ test("Only state fields have data-link-state-to-country attr", async () => {
             <div data-name="Country" class="s_website_form_field" data-type="many2one">
                 <div>
                     <label class="s_website_form_label" for="country">
-                        <span class="s_website_form_label_content">Country</span>
+                        <span class="s_website_form_label_content o_not_translate_inline">Country</span>
                     </label>
                     <div>
                         <select class="form-select s_website_form_input" name="country_id" id="country">
@@ -790,7 +934,7 @@ test("Only state fields have data-link-state-to-country attr", async () => {
             <div data-name="State" class="s_website_form_field" data-type="many2one">
                 <div>
                     <label class="s_website_form_label" for="state">
-                        <span class="s_website_form_label_content">State</span>
+                        <span class="s_website_form_label_content o_not_translate_inline">State</span>
                     </label>
                     <div>
                         <select class="form-select s_website_form_input" name="state_id" id="state">
@@ -799,18 +943,19 @@ test("Only state fields have data-link-state-to-country attr", async () => {
                     </div>
                 </div>
             </div>
-        </form></section>`
+        </form></section>`,
+        { loadIframeBuilderTemplates: true }
     );
     await contains(":iframe select[name='state_id']").click();
     await contains(
-        ".options-container .hb-row [data-action-id='linkStateToCountry'] input"
+        ".o_hb_options_container .o_hb_row [data-action-id='linkStateToCountry'] input"
     ).click();
     expect(":iframe select[name='state_id']").toHaveAttribute("data-link-state-to-country", "true");
 
     // Other 'select' elements shouldn't have this attribute
-    await contains(".options-container .btn[title='Add some content after this field']").click();
-    await contains(".hb-row[data-label='Type'] .dropdown-toggle").click();
-    await contains(".o-hb-select-dropdown-item:contains('Selection')").click();
+    await contains(".o_hb_options_container .btn[title='Add a new field after this one']").click();
+    await contains(".o_hb_row[data-label='Type'] .dropdown-toggle").click();
+    await contains(".o_popover [data-choice-index]:contains('Selection')").click();
     expect(":iframe .s_website_form_field:last-child select").not.toHaveAttribute(
         "data-link-state-to-country"
     );
@@ -825,7 +970,7 @@ test("Checkbox default value option stays visible when changing label position",
                     <div class="s_website_form_rows">
                         <div data-name="Field" class="s_website_form_field s_website_form_custom" data-type="boolean">
                             <label class="s_website_form_label" for="opftfejmju">
-                                <span class="s_website_form_label_content">My Field</span>
+                                <span class="s_website_form_label_content o_not_translate_inline">My Field</span>
                             </label>
                             <div class="form-check">
                                 <input type="checkbox" value="Yes" class="s_website_form_input form-check-input" name="My field" id="opftfejmju">
@@ -844,6 +989,59 @@ test("Checkbox default value option stays visible when changing label position",
     expect("[data-attribute-action='checked']").toHaveCount(1);
 });
 
+test("Hidden description stays unchecked after reselecting the field", async () => {
+    onRpc("get_authorized_fields", () => ({}));
+    await setupWebsiteBuilderWithSnippet("s_website_form", { loadIframeBuilderTemplates: true });
+    const descriptionCheckbox = "[data-action-id='setDescription'] input";
+
+    await contains(":iframe span:contains('Your Name')").click();
+    await contains(descriptionCheckbox).click();
+    await contains(descriptionCheckbox).click();
+    expect(":iframe .s_website_form_field_description").toHaveClass("d-none");
+
+    await contains(":iframe span:contains('Phone Number')").click();
+    await contains(":iframe span:contains('Your Name')").click();
+    expect(descriptionCheckbox).not.toBeChecked();
+});
+
+test("Checkbox description position none persists after multiple clicks", async () => {
+    onRpc("get_authorized_fields", () => ({}));
+    await setupWebsiteBuilder(
+        `<section class="s_website_form" data-snippet="s_website_form" data-name="Form">
+            <div class="container-fluid">
+                <form action="/website/form/" method="post" class="o_mark_required" data-model_name="mail.mail">
+                    <div class="s_website_form_rows">
+                        <div data-name="Field" class="s_website_form_field s_website_form_custom" data-type="boolean">
+                            <label class="s_website_form_label" for="opftfejmju">
+                                <span class="s_website_form_label_content">My Field</span>
+                            </label>
+                            <div class="form-check">
+                                <input type="checkbox" value="Yes" class="s_website_form_input form-check-input" name="My field" id="opftfejmju">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>`,
+        { loadIframeBuilderTemplates: true }
+    );
+
+    await contains(":iframe section span:contains('My Field')").click();
+    expect("[data-label='Description'] button").toHaveText("None");
+    await contains("[data-label='Description'] button").click();
+    await contains("[data-action-value='none']").click();
+    expect("[data-label='Description'] button").toHaveText("None");
+    await contains("[data-label='Description'] button").click();
+    await contains("[data-action-value='stacked']").click();
+    expect("[data-label='Description'] button").toHaveText("Stacked");
+    await contains("[data-label='Description'] button").click();
+    await contains("[data-action-value='none']").click();
+    expect("[data-label='Description'] button").toHaveText("None");
+    await contains("[data-label='Description'] button").click();
+    await contains("[data-action-value='none']").click();
+    expect("[data-label='Description'] button").toHaveText("None");
+});
+
 test("multiple conditional visibility value for 'contains'", async () => {
     onRpc("get_authorized_fields", () => ({}));
     await setupWebsiteBuilder(
@@ -852,7 +1050,7 @@ test("multiple conditional visibility value for 'contains'", async () => {
                 <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom" data-type="one2many">
                     <div class="row s_col_no_resize s_col_no_bgcolor">
                         <label class="col-sm-auto s_website_form_label" style="width: 200px" for="ofwe8fyqws37">
-                            <span class="s_website_form_label_content">Custom Text</span>
+                            <span class="s_website_form_label_content o_not_translate_inline">Custom Text</span>
                         </label>
                         <div class="col-sm">
                             <div class="row s_col_no_resize s_col_no_bgcolor s_website_form_multiple" data-name="Custom Text" data-display="horizontal">
@@ -881,7 +1079,7 @@ test("multiple conditional visibility value for 'contains'", async () => {
                 <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom d-none" data-type="char">
                     <div class="row s_col_no_resize s_col_no_bgcolor">
                         <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="second">
-                            <span class="s_website_form_label_content">b</span>
+                            <span class="s_website_form_label_content o_not_translate_inline">b</span>
                         </label>
                         <div class="col-sm">
                             <input class="form-control s_website_form_input" type="text" name="b" id="second"/>
@@ -927,7 +1125,7 @@ test("contains conditional visibility value for 'record' field", async () => {
                 <div class="col-12 mb-0 py-2 s_website_form_field s_website_form_dnone" data-type="record" data-model="hr.job">
                     <div class="row s_col_no_resize s_col_no_bgcolor">
                         <label class="col-4 col-sm-auto s_website_form_label" style="width: 200px" for="recruitment7">
-                            <span class="s_website_form_label_content">Job</span>
+                            <span class="s_website_form_label_content o_not_translate_inline">Job</span>
                         </label>
                         <div class="col-sm">
                             <input id="recruitment7" type="hidden" class="form-control s_website_form_input" name="id" value="3">
@@ -937,7 +1135,7 @@ test("contains conditional visibility value for 'record' field", async () => {
                 <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom d-none" data-type="char">
                     <div class="row s_col_no_resize s_col_no_bgcolor">
                         <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="second">
-                            <span class="s_website_form_label_content">b</span>
+                            <span class="s_website_form_label_content o_not_translate_inline">b</span>
                         </label>
                         <div class="col-sm">
                             <input class="form-control s_website_form_input" type="text" name="b" id="second"/>
@@ -964,7 +1162,7 @@ test("contains conditional visibility value for 'record' field", async () => {
 
 describe("Many2one Field", () => {
     const addRecordButtonSelector =
-        ".we-bg-options-container .o_select_menu button.o-hb-selectMany2X-toggle";
+        ".o_hb_bg_options_container [title='Add a record to the list'] button.o_hb_selectMany2X_toggle";
     let records;
 
     beforeEach(async () => {
@@ -976,7 +1174,8 @@ describe("Many2one Field", () => {
                 type: "many2one",
             },
         }));
-        await setupWebsiteBuilder(`
+        await setupWebsiteBuilder(
+            `
             <section class="s_website_form" data-snippet="s_website_form" data-name="Form">
                 <div class="container-fluid">
                     <form action="/website/form/" method="post" class="o_mark_required" data-model_name="res.partner">
@@ -984,7 +1183,7 @@ describe("Many2one Field", () => {
                             <div data-name="Field" class="s_website_form_field s_website_form_required" data-type="many2one">
                                 <div class="row">
                                     <label class="s_website_form_label" for="oyeqnysxh10b">
-                                        <span class="s_website_form_label_content">Country</span>
+                                        <span class="s_website_form_label_content o_not_translate_inline">Country</span>
                                     </label>
                                     <select class="form-select s_website_form_input" required="" id="oyeqnysxh10b" name="country_id" >
                                         <option selected="selected" id="oyeqnysxh10b0" value="1">Belgium</option>
@@ -995,7 +1194,9 @@ describe("Many2one Field", () => {
                     </form>
                 </div>
             </section>
-        `);
+        `,
+            { loadIframeBuilderTemplates: true }
+        );
         const env = MockServer.env;
         records = [
             env["res.country"].create({ name: "Belgium" }),
@@ -1055,14 +1256,12 @@ describe("Many2one Field", () => {
         await contains(addRecordButtonSelector).click();
         await contains(".o_select_menu_menu .o-dropdown-item:first").click();
 
-        expect(".o_we_table_wrapper table tr:first input[name=display_name]").toHaveValue(
-            "Belgium"
-        );
+        expect(".o_we_table_wrapper table tr:first .o_hb_list_readonly_item").toHaveText("Belgium");
         expect(".o_we_table_wrapper table tr:first input[type=checkbox]").toBeChecked();
-        expect(".o_we_table_wrapper table tr:nth-of-type(2) input[name=display_name]").toHaveValue(
+        expect(".o_we_table_wrapper table tr:nth-of-type(2) .o_hb_list_readonly_item").toHaveText(
             "India"
         );
-        expect(".o_we_table_wrapper table tr:nth-of-type(3) input[name=display_name]").toHaveValue(
+        expect(".o_we_table_wrapper table tr:nth-of-type(3) .o_hb_list_readonly_item").toHaveText(
             "Brazil"
         );
 
@@ -1073,13 +1272,13 @@ describe("Many2one Field", () => {
     });
 
     test("Update button", async () => {
-        await contains(".we-bg-options-container [data-icon='refresh']").click();
+        await contains(".o_hb_bg_options_container [data-icon='content_copy']").click();
         expect(addRecordButtonSelector).toHaveProperty("disabled", true, {
             message: "Add button should be disabled when all records are included",
         });
         expect(".o_we_table_wrapper table tr").toHaveCount(records.length);
         expect(".o_we_table_wrapper table tr:first input[type=checkbox]").toBeChecked();
-        expect(".o_we_table_wrapper table tr:nth-of-type(2) input[name=display_name]").toHaveValue(
+        expect(".o_we_table_wrapper table tr:nth-of-type(2) .o_hb_list_readonly_item").toHaveText(
             "Brazil",
             {
                 message:
@@ -1092,7 +1291,7 @@ describe("Many2one Field", () => {
     });
 
     describe("Dialog", () => {
-        const dialogButtonSelector = ".we-bg-options-container [data-icon='settings']";
+        const dialogButtonSelector = ".o_hb_bg_options_container [data-icon='settings']";
 
         test("Add all and remove all", async () => {
             await contains(dialogButtonSelector).click();
@@ -1111,7 +1310,7 @@ describe("Many2one Field", () => {
             await contains(".modal-dialog .o_left_panel .o_list_item").click();
             await contains(".modal-dialog .btn-primary").click();
             expect(".o_we_table_wrapper table tr").toHaveCount(1);
-            expect(".o_we_table_wrapper table tr input[name=display_name]").toHaveValue("Belgium", {
+            expect(".o_we_table_wrapper table tr .o_hb_list_readonly_item").toHaveText("Belgium", {
                 message: "Belgium should be the first record of the dialog and the only one added",
             });
 
@@ -1140,7 +1339,7 @@ describe("Many2one Field", () => {
             });
             await contains(".modal-dialog .btn-primary").click();
             expect(".o_we_table_wrapper table tr").toHaveCount(4);
-            expect(".o_we_table_wrapper table tr:last-child input[name=display_name]").toHaveValue(
+            expect(".o_we_table_wrapper table tr:last-child .o_hb_list_readonly_item").toHaveText(
                 "Kenya"
             );
 
@@ -1176,22 +1375,22 @@ describe("Many2one Field", () => {
 
 test("other option attributes are preserved when switching between radio and select, removed for other field types", async () => {
     onRpc("get_authorized_fields", () => ({}));
-    await setupWebsiteBuilder(formSelectXml);
+    await setupWebsiteBuilder(formSelectXml, { loadIframeBuilderTemplates: true });
     await contains(":iframe .s_website_form_field").click();
     expect(":iframe .s_website_form_field").toHaveAttribute("data-other-option-allowed", "true");
     expect(":iframe .s_website_form_field").toHaveAttribute("data-other-option-label");
     expect(":iframe .s_website_form_field").toHaveAttribute("data-other-option-placeholder");
 
-    await contains("button[id='type_opt']").click();
-    await contains("[data-action-value='selection']").click();
+    await contains(".o_hb_row[data-label='Type'] .dropdown-toggle").click();
+    await contains(".o_popover [data-choice-index]:contains('Selection')").click();
     expect(":iframe .s_website_form_field").toHaveAttribute("data-other-option-allowed", "true");
     expect(":iframe .s_website_form_field").toHaveAttribute("data-other-option-label");
     expect(":iframe .s_website_form_field").toHaveAttribute("data-other-option-placeholder");
 
-    await contains("button[id='type_opt']").click();
-    await contains("[data-action-value='selection']").click();
-    await contains(".options-container [data-label='Type'] button").click();
-    await contains(".o_popover [data-action-value='one2many']").click();
+    await contains(".o_hb_row[data-label='Type'] .dropdown-toggle").click();
+    await contains(".o_popover [data-choice-index]:contains('Selection')").click();
+    await contains(".o_hb_options_container [data-label='Type'] button").click();
+    await contains(".o_popover [data-choice-index]:contains('Multiple Checkboxes')").click();
     expect(":iframe .s_website_form_field").not.toHaveAttribute("data-other-option-allowed");
     expect(":iframe .s_website_form_field").not.toHaveAttribute("data-other-option-label");
     expect(":iframe .s_website_form_field").not.toHaveAttribute("data-other-option-placeholder");
@@ -1199,7 +1398,9 @@ test("other option attributes are preserved when switching between radio and sel
 
 test("label's markup is preserved when switching between field's type", async () => {
     onRpc("get_authorized_fields", () => ({}));
-    const { getEditor } = await setupWebsiteBuilderWithSnippet("s_website_form");
+    const { getEditor } = await setupWebsiteBuilderWithSnippet("s_website_form", {
+        loadIframeBuilderTemplates: true,
+    });
     setSelectionOnNodeContent(
         queryOne(":iframe .s_website_form_label_content:contains(Your Name)")
     );
@@ -1209,7 +1410,7 @@ test("label's markup is preserved when switching between field's type", async ()
     );
 
     await contains(":iframe .s_website_form_field:contains(Your Name)").click();
-    await contains("button[id='type_opt']").click();
+    await contains(".o_hb_row[data-label='Type'] .dropdown-toggle").click();
     await contains("[data-action-value='selection']").click();
 
     expect(":iframe .s_website_form_label_content:contains(Your Name)").toHaveInnerHTML(
@@ -1266,17 +1467,17 @@ test("img in label should not have the option for link of click", async () => {
 
 test("builderList re-renders when the field type changes (custom fields)", async () => {
     onRpc("get_authorized_fields", () => ({}));
-    patchWithCleanup(BuilderList.prototype, {
+    patch(BuilderList.prototype, {
         setup() {
             super.setup();
             expect.step("setup");
         },
     });
-    await setupWebsiteBuilder(formSelectXml);
+    await setupWebsiteBuilder(formSelectXml, { loadIframeBuilderTemplates: true });
 
     await contains(":iframe .s_website_form_field").click();
     expect.verifySteps(["setup", "setup"]);
-    await contains(".options-container [data-label='Type'] button").click();
+    await contains(".o_hb_options_container [data-label='Type'] button").click();
     await contains(".o_popover [data-action-value='one2many']").click();
     expect.verifySteps(["setup"]);
 });
@@ -1307,7 +1508,7 @@ test("builderList re-renders when the field type changes (existing fields)", asy
             type: "many2one",
         },
     }));
-    patchWithCleanup(BuilderList.prototype, {
+    patch(BuilderList.prototype, {
         setup() {
             super.setup();
             expect.step("setup");
@@ -1321,7 +1522,7 @@ test("builderList re-renders when the field type changes (existing fields)", asy
                     <div data-name="Field" class="s_website_form_field s_website_form_required" data-type="many2one">
                         <div class="row">
                             <label class="s_website_form_label" for="oyeqnysxh10b">
-                                <span class="s_website_form_label_content">Author</span>
+                                <span class="s_website_form_label_content o_not_translate_inline">Author</span>
                             </label>
                         <select class="form-select s_website_form_input" required="" id="oyeqnysxh10b" name="author_id" />
                         </div>
@@ -1329,12 +1530,13 @@ test("builderList re-renders when the field type changes (existing fields)", asy
                 </div>
             </form>
             </div>
-        </section>`
+        </section>`,
+        { loadIframeBuilderTemplates: true }
     );
 
     await contains(":iframe .s_website_form_field").click();
     expect.verifySteps(["setup", "setup"]);
-    await contains(".options-container [data-label='Type'] button").click();
+    await contains(".o_hb_options_container [data-label='Type'] button").click();
     await contains(".o_popover [data-action-value='country_id']").click();
     expect.verifySteps(["setup"]);
 });
@@ -1402,7 +1604,7 @@ test("default for label when user deletes its content, and use it on save", asyn
         expect(args[1]).toMatch("Custom Field");
         return true;
     });
-    await contains(".o-snippets-top-actions button:contains(Save)").click();
+    await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
     expect.verifySteps(["save"]);
 });
 
@@ -1416,34 +1618,68 @@ test("Changing field type removes data-fill-with attribute", async () => {
         },
     }));
 
-    await setupWebsiteBuilder(`
+    await setupWebsiteBuilder(
+        `
         <form data-model_name="mail.mail">
             <div class="s_website_form_field" data-type="char">
                 <label class="s_website_form_label" for="field">
-                    <span class="s_website_form_label_content">Company</span>
+                    <span class="s_website_form_label_content o_not_translate_inline">Company</span>
                 </label>
                 <input id="field" class="s_website_form_input" type="text" data-fill-with="commercial_company_name"/>
             </div>
             <div class="s_website_form_field" data-type="char">
                 <label class="s_website_form_label" for="field1">
-                    <span class="s_website_form_label_content">Phone Number</span>
+                    <span class="s_website_form_label_content o_not_translate_inline">Phone Number</span>
                 </label>
                 <input id="field1" class="s_website_form_input" type="tel" data-fill-with="phone"/>
             </div>
         </form>
-    `);
+    `,
+        { loadIframeBuilderTemplates: true }
+    );
 
     // Change the field type to custom field.
     await contains(":iframe input[type='text'][data-fill-with='commercial_company_name']").click();
-    await contains(".hb-row[data-label='Type'] button.o-hb-select-toggle").click();
+    await contains(".o_hb_options_container [data-label='Type'] button").click();
     await contains(".o_popover [data-action-value='email']").click();
     expect(":iframe input[type='email']").not.toHaveAttribute("data-fill-with");
 
     // Change the field type to existing field.
     await contains(":iframe input[type='tel'][data-fill-with='phone']").click();
-    await contains(".hb-row[data-label='Type'] button.o-hb-select-toggle").click();
+    await contains(".o_hb_options_container [data-label='Type'] button").click();
     await contains(".o_popover [data-action-value='cc']").click();
     expect(":iframe input[name='cc']").not.toHaveAttribute("data-fill-with");
+});
+
+test("Changing field type to existing field removes custom label", async () => {
+    onRpc("get_authorized_fields", () => ({
+        cc: {
+            name: "cc",
+            relation: "res.partner",
+            string: "CC",
+            type: "char",
+        },
+    }));
+
+    await setupWebsiteBuilder(
+        `
+        <form data-model_name="mail.mail">
+            <div class="s_website_form_field" data-type="char">
+                <label class="s_website_form_label" for="field">
+                    <span class="s_website_form_label_content o_not_translate_inline">Company</span>
+                </label>
+                <input id="field" class="s_website_form_input" type="text"/>
+            </div>
+        </form>
+        `,
+        { loadIframeBuilderTemplates: true }
+    );
+
+    // Change the field type to custom field.
+    await contains(":iframe input[type='text']").click();
+    await contains(".o_hb_options_container [data-label='Type'] button").click();
+    await contains(".o_popover [data-action-value='cc']").click();
+    expect(":iframe label").toHaveText("CC");
 });
 
 test("incomplete field requirements are discarded on save", async () => {
@@ -1469,11 +1705,47 @@ test("incomplete field requirements are discarded on save", async () => {
     `);
 
     queryOne(":iframe .s_website_form").classList.add("o_dirty");
-    await contains(".o-snippets-top-actions button:contains(Save)").click();
+    await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
+});
+
+test("only known model fields are whitelisted on save", async () => {
+    // The save pipeline may fire the whitelist RPC more than once: assert on
+    // the sent names, not on the call count.
+    const whitelistCalls = [];
+    onRpc("get_authorized_fields", () => ({
+        email_from: { name: "email_from", string: "Email", type: "char" },
+    }));
+    onRpc("formbuilder_whitelist", ({ args }) => {
+        whitelistCalls.push(args[1]);
+        return true;
+    });
+    onRpc("ir.ui.view", "save", () => true);
+    await setupWebsiteBuilder(`
+        <section class="s_website_form">
+            <form data-model_name="mail.mail">
+                <div class="s_website_form_field">
+                    <input class="s_website_form_input" type="email" name="email_from"/>
+                </div>
+                <div class="s_website_form_field">
+                    <input class="s_website_form_input" type="text" name="unknown_field_1"/>
+                </div>
+                <div class="s_website_form_field">
+                    <input class="s_website_form_input" type="text" name=""/>
+                </div>
+            </form>
+        </section>
+    `);
+
+    queryOne(":iframe .s_website_form").classList.add("o_dirty");
+    await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
+    expect(whitelistCalls.length).toBeGreaterThan(0);
+    for (const names of whitelistCalls) {
+        expect(names).toEqual(["email_from"]);
+    }
 });
 
 test("change action of form to a model without registered fields adds the model's required fields", async () => {
-    patchWithCleanup(webModels.IrModel.prototype, {
+    patch(webModels.IrModel.prototype, {
         get_compatible_form_models() {
             return [
                 {
@@ -1505,11 +1777,12 @@ test("change action of form to a model without registered fields adds the model'
                     <a>Submit</a>
                 </div>
             </form>
-        </section>`
+        </section>`,
+        { loadIframeBuilderTemplates: true }
     );
 
     await contains(":iframe section").click();
-    await contains(".hb-row[data-label='Action'] button").click();
+    await contains(".o_hb_row[data-label='Action'] button").click();
     await contains("div.o-dropdown-item:contains('Create a Custom Record')").click();
 
     expect(":iframe form").toHaveAttribute("data-model_name", "x_custom.model");
@@ -1553,7 +1826,7 @@ test("single-choice field is displayed as a dropdown when it has more than five 
                     <div data-name="Field" class="s_website_form_field" data-type="many2one">
                         <div class="row">
                             <label class="s_website_form_label" for="oyeqnysxh10b">
-                                <span class="s_website_form_label_content">Author</span>
+                                <span class="s_website_form_label_content o_not_translate_inline">Author</span>
                             </label>
                         <select class="form-select s_website_form_input" id="oyeqnysxh10b" name="author_id" />
                         </div>
@@ -1561,20 +1834,21 @@ test("single-choice field is displayed as a dropdown when it has more than five 
                 </div>
             </form>
             </div>
-        </section>`
+        </section>`,
+        { loadIframeBuilderTemplates: true }
     );
 
     await contains(":iframe .s_website_form_field").click();
 
     // Five options or less: the selection keeps its radio buttons.
-    await contains(".options-container [data-label='Type'] button").click();
+    await contains(".o_hb_options_container [data-label='Type'] button").click();
     await contains(".o_popover [data-action-value='short_selection']").click();
     expect(":iframe .s_website_form_field").toHaveAttribute("data-type", "selection");
     expect(":iframe input[type='radio'][name='short_selection']").toHaveCount(5);
     expect(":iframe select").toHaveCount(0);
 
     // More than five options: the selection is turned into a dropdown.
-    await contains(".options-container [data-label='Type'] button").click();
+    await contains(".o_hb_options_container [data-label='Type'] button").click();
     await contains(".o_popover [data-action-value='long_selection']").click();
     expect(":iframe .s_website_form_field").toHaveAttribute("data-type", "many2one");
     expect(":iframe input[type='radio']").toHaveCount(0);
@@ -1616,7 +1890,7 @@ test("field added by the form action is displayed as a dropdown when it has more
     );
 
     await contains(":iframe section").click();
-    await contains(".hb-row[data-label='Action'] button").click();
+    await contains(".o_hb_row[data-label='Action'] button").click();
     await contains("div.o-dropdown-item:contains('Apply for a Job')").click();
 
     // Five options or less: the selection keeps its radio buttons.
@@ -1625,4 +1899,227 @@ test("field added by the form action is displayed as a dropdown when it has more
     // More than five options: the selection is turned into a dropdown.
     expect(":iframe .s_website_form_field[data-type='many2one']").toHaveCount(1);
     expect(":iframe select[name='long_selection'] option").toHaveCount(6);
+});
+
+test("Changing field type from date to datetime removes value property (and attribute)", async () => {
+    onRpc("get_authorized_fields", () => ({}));
+
+    await setupWebsiteBuilder(
+        `<form class="s_website_form" data-model_name="mail.mail">
+            <div class="s_website_form_field" data-type="date">
+                <label class="s_website_form_label" for="field">
+                    <span class="s_website_form_label_content o_not_translate_inline">Date</span>
+                </label>
+                <div class="s_website_form_date">
+                    <input id="field" class="datetimepicker-input s_website_form_input" type="text"/>
+                </div>
+            </div>
+        </form>`,
+        { loadIframeBuilderTemplates: true }
+    );
+
+    // Set a default date.
+    await contains(":iframe input#field").click();
+    await contains(".o_hb_row[data-label='Default Value'] input").fill("08/20/2026");
+
+    expect(":iframe input#field").toHaveAttribute("value", "1787180400");
+    expect(":iframe input#field").toHaveProperty("value", "08/20/2026");
+
+    await contains(".o_hb_options_container [data-label='Type'] button").click();
+    await contains(".o_popover [data-action-value='datetime']").click();
+
+    expect(":iframe input#field").toHaveAttribute("value", "");
+    expect(":iframe input#field").toHaveProperty("value", "");
+});
+
+test("Don't crash when current form model is not allowed", async () => {
+    onRpc("get_authorized_fields", () => ({}));
+
+    // Set one form model to still see the dropdown while not being the default
+    // current form model.
+    patch(webModels.IrModel.prototype, {
+        get_compatible_form_models() {
+            return [
+                {
+                    id: 687,
+                    model: "hr.applicant",
+                    name: "Applicant",
+                    website_form_label: "Apply for a Job",
+                    website_form_key: "apply_job",
+                },
+            ];
+        },
+    });
+
+    await setupWebsiteBuilderWithSnippet("s_website_form");
+    await contains(":iframe section").click();
+    await contains("[data-label='Action'] button:contains('None')").click();
+    await contains("[data-action-id='selectAction']:contains('Apply for a Job')").click();
+});
+
+test("No 'Labels Position' option when the form has no field", async () => {
+    onRpc("get_authorized_fields", () => ({}));
+    function withIframeRegistry(registry) {
+        registry.category("website.form_editor_actions").add("create_customer", { formFields: [] });
+    }
+    await setupWebsiteBuilderWithSnippet("s_website_form", { withIframeRegistry });
+
+    await contains(":iframe section").click();
+    expect(".o_hb_row[data-label='Labels Position']").toHaveCount(1);
+
+    await contains(".o_hb_row[data-label='Action'] button").click();
+    await contains("div.o-dropdown-item:contains('Create a Customer')").click();
+    await animationFrame();
+
+    expect(":iframe form .s_website_form_field").toHaveCount(0);
+    expect(".o_hb_row[data-label='Labels Position']").toHaveCount(0);
+});
+
+describe("Monetary fields", () => {
+    async function addField(name) {
+        await contains(":iframe section").click();
+        await contains("button:contains('+ Field')").click();
+        await contains("[data-label='Type'] button").click();
+        await contains(`[role='menuitem']:contains('${name}')`).click();
+    }
+    async function toggleDisplayCurrency(name) {
+        await contains(`:iframe input[name='${name}']`).click();
+        await contains(".o_hb_row[data-label='Display Currency'] .o-checkbox").click();
+    }
+    const mockedCurrencies = {
+        1: { name: "USD", symbol: "$", position: "before" },
+        2: { name: "EUR", symbol: "€", position: "after" },
+        3: { name: "GBP", symbol: "£", position: "before" },
+    };
+    patch(currencies, mockedCurrencies);
+
+    onRpc("get_authorized_fields", () => ({
+        normal_currency_field: {
+            name: "normal_currency_field",
+            string: "Normal Currency Field",
+            type: "monetary",
+            currency_field: "currency_field",
+        },
+        currency_field: {
+            name: "currency_field",
+            string: "Currency",
+            type: "many2one",
+            relation: "res.currency",
+        },
+        computed_currency_field: {
+            name: "computed_currency_field",
+            string: "Computed Currency Field",
+            type: "monetary",
+            currency_field: "company_currency",
+            currency_field_readonly: true,
+            default_currency_id: 2,
+        },
+        "38cc7a29ae55db57": {
+            name: "38cc7a29ae55db57",
+            type: "monetary",
+            string: "Monetary Property",
+            default: 0,
+            currency_field: "currency_id",
+            _property: {
+                field: "properties",
+            },
+            required: false,
+            currency_field_readonly: true,
+            default_currency_id: 2,
+        },
+    }));
+
+    beforeEach(async () => {
+        await setupWebsiteBuilderWithSnippet("s_website_form", {
+            loadIframeBuilderTemplates: true,
+        });
+    });
+
+    test("normal monetary fields can display currency", async () => {
+        await addField("Normal Currency Field");
+        await toggleDisplayCurrency("normal_currency_field");
+
+        // Modify currency
+        await contains(".o_hb_row[data-label='Currency'] button").click();
+        for (const currencyId of Object.keys(mockedCurrencies)) {
+            const currency = mockedCurrencies[currencyId];
+            await contains(":iframe input[name='normal_currency_field']").click();
+            await contains(".o_hb_row[data-label='Currency'] button").click();
+            await contains(`[role='menuitem']:contains('${currency.name}')`).click();
+
+            expect(
+                ":iframe .s_website_form_field:has(input[name='normal_currency_field']) .o_currency_display"
+            ).toHaveText(currency.name);
+            expect(":iframe input[name='currency_field']").toHaveValue(currencyId);
+        }
+
+        await toggleDisplayCurrency("normal_currency_field");
+        expect(
+            ":iframe .s_website_form_field:has(input[name='normal_currency_field']) .o_currency_display"
+        ).toHaveCount(0);
+        expect(":iframe input[name='currency_field']").toHaveCount(0);
+    });
+
+    test("monetary field with computed currency field (readonly) can display currency", async () => {
+        await addField("Computed Currency Field");
+        await toggleDisplayCurrency("computed_currency_field");
+
+        expect(
+            ":iframe .s_website_form_field:has(input[name='computed_currency_field']) .o_currency_display"
+        ).toHaveText("EUR");
+
+        // It is not posssible to modify currency because it is readonly
+        expect(".o_hb_row[data-label='Currency'] button").toHaveCount(0);
+
+        await toggleDisplayCurrency("computed_currency_field");
+        expect(
+            ":iframe .s_website_form_field:has(input[name='computed_currency_field']) .o_currency_display"
+        ).toHaveCount(0);
+    });
+
+    test("monetary field with properties (readonly currency_field) can display currency", async () => {
+        await addField("Monetary Property");
+        await toggleDisplayCurrency("38cc7a29ae55db57");
+
+        expect(
+            ":iframe .s_website_form_field:has(input[name='38cc7a29ae55db57']) .o_currency_display"
+        ).toHaveText("EUR");
+
+        // It is not posssible to modify currency because it is readonly
+        expect(".o_hb_row[data-label='Currency'] button").toHaveCount(0);
+
+        await toggleDisplayCurrency("38cc7a29ae55db57");
+        expect(
+            ":iframe .s_website_form_field:has(input[name='38cc7a29ae55db57']) .o_currency_display"
+        ).toHaveCount(0);
+    });
+
+    test("toggling another field option keeps the displayed currency", async () => {
+        await addField("Normal Currency Field");
+        await toggleDisplayCurrency("normal_currency_field");
+        await contains(".o_hb_row[data-label='Currency'] button").click();
+        await contains("[role='menuitem']:contains('GBP')").click();
+
+        await contains(":iframe input[name='normal_currency_field']").click();
+        await contains(".o_hb_row[data-label='Description'] .o-checkbox").click();
+
+        expect(
+            ":iframe .s_website_form_field:has(input[name='normal_currency_field']) .s_website_form_field_description"
+        ).toHaveCount(1);
+        expect(
+            ":iframe .s_website_form_field:has(input[name='normal_currency_field']) .o_currency_display"
+        ).toHaveText("GBP");
+        expect(":iframe input[name='currency_field']").toHaveValue("3");
+        expect(".o_hb_row[data-label='Display Currency'] input").toBeChecked();
+    });
+
+    test("currency field of a monetary field is whitelisted on save", async () => {
+        let whitelisted = [];
+        onRpc("formbuilder_whitelist", ({ args }) => (whitelisted = args[1]));
+        onRpc("ir.ui.view", "save", () => true);
+        await addField("Normal Currency Field");
+        await toggleDisplayCurrency("normal_currency_field");
+        await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
+        expect(whitelisted).toInclude("currency_field");
+    });
 });

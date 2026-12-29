@@ -4,8 +4,8 @@ import {
     onMounted,
     onWillDestroy,
     signal,
-    status,
     t,
+    untrack,
     useEffect,
     useProps,
     xml,
@@ -18,6 +18,7 @@ import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { useNavigation } from "@web/core/navigation/navigation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { mergeClasses } from "@web/core/utils/classname";
+import { uniqueId } from "@web/core/utils/functions";
 import { useService } from "@web/core/utils/hooks";
 import { deepMerge } from "@web/core/utils/objects";
 import { useLayoutEffect } from "@web/owl2/utils";
@@ -70,6 +71,7 @@ export const dropdownProps = {
         .optional(),
 
     disabled: t.boolean().optional(false),
+    closeParents: t.boolean().optional(true),
     holdOnHover: t.boolean().optional(false),
     focusToggleOnClosed: t.boolean().optional(true),
 
@@ -112,12 +114,16 @@ export class Dropdown extends Component {
 
     setup() {
         this.state = this.props.state || useDropdownState();
-        this.nesting = useDropdownNesting(this.state);
+        this.menuId = uniqueId("o-dropdown-menu-");
+        this.nesting = useDropdownNesting(this.state, {
+            shouldCloseParents: () => this.props.closeParents,
+        });
         this.group = useDropdownGroup(this.state);
 
         this.navigation = useNavigation(this.menuRef, {
             shouldRegisterHotkeys: false,
-            isNavigationAvailable: () => this.state.isOpen,
+            isNavigationAvailable: () =>
+                this.state.isOpen && this.activeEl === this.uiService.activeElement,
             getItems: () => {
                 if (this.state.isOpen && this.menuRef()) {
                     return this.menuRef().querySelectorAll(
@@ -141,13 +147,13 @@ export class Dropdown extends Component {
             closeOnEscape: false, // Handled via navigation and prevents closing root of nested dropdown
             holdOnHover: this.props.holdOnHover,
             onClose: () => this.state.close(),
-            onPositioned: (el, { direction }) => this.setTargetDirectionClass(direction),
+            onPositioned: (el, solution) => this.onPositioned(el, solution),
             popoverClass: mergeClasses(
                 "o-dropdown--menu dropdown-menu mx-0",
                 { "o-dropdown--menu-submenu": this.hasParent },
                 this.props.menuClass
             ),
-            role: "menu",
+            role: this.menuRole,
             get position() {
                 return getPosition();
             },
@@ -164,20 +170,23 @@ export class Dropdown extends Component {
         }
         this.popover = usePopover(DropdownPopover, options);
 
-        let mounted = false;
+        this.isMounted = false;
         onMounted(() => {
-            mounted = true;
+            this.isMounted = true;
             this.onStateChanged(this.state);
         });
         onWillDestroy(
             immediateEffect(() => {
-                if (!mounted) {
+                if (!this.isMounted) {
                     this.state.isOpen; // subscribe to signal
                     return;
                 }
                 this.onStateChanged(this.state);
             })
         );
+        onWillDestroy(() => {
+            this.isMounted = false;
+        });
 
         useLayoutEffect(
             (target) => this.setTargetElement(target),
@@ -203,9 +212,22 @@ export class Dropdown extends Component {
         return this.nesting.hasParent;
     }
 
+    /** @type {string|undefined} */
+    get menuRole() {
+        return "menu";
+    }
+
+    /**
+     * Id of the element the toggler controls while the menu is open.
+     * @type {string}
+     */
+    get controlledId() {
+        return this.menuRef().id;
+    }
+
     /** @type {HTMLElement|null} */
     get target() {
-        if (status(this) !== "mounted") {
+        if (!this.isMounted) {
             return null;
         }
         const target = getFirstElementOfNode(this.__owl__.bdom);
@@ -281,6 +303,9 @@ export class Dropdown extends Component {
         }
 
         target.ariaExpanded = false;
+        if (!target.hasAttribute("aria-haspopup")) {
+            target.ariaHasPopup = "menu";
+        }
         const optionalClasses = [];
         const requiredClasses = [];
         optionalClasses.push("o-dropdown");
@@ -327,6 +352,10 @@ export class Dropdown extends Component {
         }
     }
 
+    onPositioned(el, { direction }) {
+        this.setTargetDirectionClass(direction);
+    }
+
     setTargetDirectionClass(direction) {
         if (!this.target || this.props.noClasses) {
             return;
@@ -342,7 +371,7 @@ export class Dropdown extends Component {
     }
 
     openPopover() {
-        if (this.popover.isOpen || status(this) !== "mounted") {
+        if (untrack(this.popover.isOpen) || !this.isMounted) {
             return;
         }
         if (!this.target || !this.target.isConnected) {
@@ -356,13 +385,14 @@ export class Dropdown extends Component {
             onClosed: () => this.onClosed(),
             items: this.props.items,
             slots: this.props.slots,
+            nesting: this.nesting.current,
         };
         this.popover.open(this.target, props);
     }
 
     closePopover() {
         this.popover.close();
-        if (this.props.focusToggleOnClosed && !this.group.isInGroup) {
+        if (this.props.focusToggleOnClosed && !this.isBottomSheet && !this.group.isInGroup) {
             this._focusedElBeforeOpen?.focus();
             this._focusedElBeforeOpen = undefined;
         }
@@ -383,6 +413,8 @@ export class Dropdown extends Component {
 
         const menuEl = this.menuRef();
         if (menuEl) {
+            menuEl.id ||= this.menuId;
+            this.target?.setAttribute("aria-controls", this.controlledId);
             this.observer = new MutationObserver(() => this.navigation.update());
             this.observer.observe(menuEl, {
                 childList: true,
@@ -399,6 +431,7 @@ export class Dropdown extends Component {
 
         if (this.target) {
             this.target.ariaExpanded = false;
+            this.target.removeAttribute("aria-controls");
             this.target.classList.remove("show");
             this.setTargetDirectionClass(this.defaultDirection);
         }

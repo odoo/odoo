@@ -25,22 +25,24 @@ export class OrdersHistoryPage extends Component {
         return line.displayPrice;
     }
 
+    // Do not display service fee lines in the cart lines (see `getServiceFeePrice`)
+    getLinesToDisplay(order) {
+        return order.getOrderlines().filter((line) => !line.isServiceFeeLine());
+    }
+
+    getServiceFeePrice(order) {
+        return order.serviceFeeLines.reduce((sum, line) => sum + this.getPrice(line), 0);
+    }
+
     getOrderState(state) {
         return state === "draft" ? _t("Current") : state;
     }
 
     getNameAndDescription(line) {
-        const fullName = line.full_product_name;
-        const regex = /\(([^()]+)\)[^(]*$/;
-        const matches = fullName.match(regex);
-
-        if (matches && matches.length > 1) {
-            const attributes = matches[matches.length - 1].trim();
-            const productName = fullName.replace(matches[0], "").trim();
-            return { productName, attributes };
-        }
-
-        return { productName: fullName, attributes: "" };
+        return {
+            productName: line.constructFullProductName({ attributes: false }),
+            attributes: line.constructAttributeString(),
+        };
     }
 
     editOrder(order) {

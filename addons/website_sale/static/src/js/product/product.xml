@@ -2,13 +2,17 @@
 <templates xml:space="preserve">
     <t t-inherit="sale.Product" t-inherit-mode="extension">
         <QuantityButtons position="attributes">
-            <attribute name="t-if" add="this.props.can_be_sold" separator=" &amp;&amp; "/>
+            <attribute name="t-if" add="this.props.can_be_sold &amp;&amp; !this.isOutOfStock()" separator=" &amp;&amp; "/>
+            <attribute name="isPlusButtonDisabled">
+                !this.env.isQuantityAllowed(this.props, this.props.quantity + 1)
+            </attribute>
         </QuantityButtons>
         <QuantityButtons position="after">
             <t t-call="website_sale.not_for_sale"/>
+            <t t-call="website_sale.out_of_stock"/>
         </QuantityButtons>
         <button name="sale_product_configurator_add_button" position="attributes">
-            <attribute name="t-if">this.props.can_be_sold</attribute>
+            <attribute name="t-if">this.props.can_be_sold &amp;&amp; !this.isOutOfStock()</attribute>
             <attribute name="class" remove="btn-secondary" add="btn-outline-primary text-nowrap" separator=" "/>
         </button>
         <span name="add_button" position="replace">
@@ -17,6 +21,7 @@
 
         <button name="sale_product_configurator_add_button" position="after">
             <t t-call="website_sale.not_for_sale"/>
+            <t t-call="website_sale.out_of_stock"/>
         </button>
         <t name="sale_product_configurator_price" position="after">
             <t t-call="website_sale.product_prices"/>
@@ -24,11 +29,26 @@
         <t name="sale_product_configurator_optional_price" position="after">
             <t t-call="website_sale.product_prices"/>
         </t>
+        <!-- The attributes chosen on the product page are summarized under the name -->
+        <div name="o_sale_product_configurator_name" position="attributes">
+            <attribute name="class" remove="mb-lg-3" separator=" "/>
+            <attribute name="t-att-class">
+                {'mb-lg-3': this.env.isMainProductConfigurable || !this.isMainProduct}
+            </attribute>
+        </div>
         <xpath
             expr="//div[@name='o_sale_product_configurator_name']//span[hasclass('h5')]"
             position="attributes"
         >
             <attribute name="class" remove="h5" add="h6" separator=" "/>
+        </xpath>
+    </t>
+
+    <t t-inherit="sale.uom_selector" t-inherit-mode="extension">
+        <xpath expr="./div" position="attributes">
+            <attribute name="t-att-class">
+                {'mt-lg-3': !this.env.isMainProductConfigurable &amp;&amp; this.isMainProduct}
+            </attribute>
         </xpath>
     </t>
 
@@ -43,7 +63,7 @@
             t-if="!this.props.can_be_sold"
             class="text-muted fst-italic"
         >
-            <i class="oi me-1" data-icon="close"/>
+            <i class="oi me-1" data-icon="close" role="img" aria-hidden="true"/>
             Not available for sale
         </div>
     </t>
@@ -61,6 +81,16 @@
             (<span t-out="this.getFormattedPrice(this.props.base_unit_price)"/>
             /
             <span t-out="this.props.base_unit_name"/>)
+        </div>
+    </t>
+
+    <t t-name="website_sale.out_of_stock">
+        <div
+            t-if="this.isOutOfStock()"
+            class="badge text-bg-danger"
+        >
+            <i class="oi oi-filled me-2 text-danger" data-icon="circle" role="img" aria-hidden="true"/>
+            Out of stock
         </div>
     </t>
 </templates>

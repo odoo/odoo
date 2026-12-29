@@ -18,17 +18,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-06-20 07:37+0000\n"
+"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"PO-Revision-Date: 2026-08-31 20:44+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Vietnamese <https://translate.odoo.com/projects/odoo-master/"
-"hr/vi/>\n"
+"Language-Team: Vietnamese <https://translate.odoo.com/projects/odoo-s19-4/hr/"
+"vi/>\n"
 "Language: vi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #. module: hr
 #. odoo-python
@@ -810,7 +810,6 @@ msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__additional_note
-#: model:ir.model.fields,field_description:hr.field_hr_version__additional_note
 #: model:ir.model.fields,field_description:hr.field_res_users__additional_note
 msgid "Additional Note"
 msgstr "Ghi chú bổ sung"
@@ -1345,12 +1344,6 @@ msgstr ""
 #: model:ir.actions.act_window,name:hr.res_users_action_my
 msgid "Change my Preferences"
 msgstr "Thay đổi tùy chọn của tôi"
-
-#. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/components/employee_chat/employee_chat.xml:0
-msgid "Chat"
-msgstr "Nhắn tin"
 
 #. module: hr
 #: model:hr.job,name:hr.job_cto
@@ -2131,12 +2124,6 @@ msgid "Discover our products."
 msgstr "Khám phá sản phẩm của chúng tôi."
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/components/employee_chat/employee_chat.xml:0
-msgid "Discuss"
-msgstr ""
-
-#. module: hr
 #: model:ir.model,name:hr.model_discuss_channel
 msgid "Discussion Channel"
 msgstr "Kênh thảo luận"
@@ -2173,6 +2160,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_mail_activity_plan_template__display_name
 #: model:ir.model.fields,field_description:hr.field_mail_activity_schedule__display_name
 #: model:ir.model.fields,field_description:hr.field_mail_alias__display_name
+#: model:ir.model.fields,field_description:hr.field_publisher_warranty_contract__display_name
 #: model:ir.model.fields,field_description:hr.field_res_company__display_name
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:hr.field_res_partner__display_name
@@ -3161,6 +3149,7 @@ msgstr "Trưởng bộ phận nhân sự"
 #: model:ir.model.fields,field_description:hr.field_mail_activity_plan_template__id
 #: model:ir.model.fields,field_description:hr.field_mail_activity_schedule__id
 #: model:ir.model.fields,field_description:hr.field_mail_alias__id
+#: model:ir.model.fields,field_description:hr.field_publisher_warranty_contract__id
 #: model:ir.model.fields,field_description:hr.field_res_company__id
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__id
 #: model:ir.model.fields,field_description:hr.field_res_partner__id
@@ -4079,7 +4068,6 @@ msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__note
-#: model_terms:ir.ui.view,arch_db:hr.hr_version_list_view
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Note"
 msgstr "Ghi chú"
@@ -4779,7 +4767,7 @@ msgstr "Thành tích đổi mới đã được chứng minh"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
-msgid "Provide additional information about this version..."
+msgid "Provide additional information about this employee..."
 msgstr ""
 
 #. module: hr
@@ -4797,6 +4785,11 @@ msgstr "Ngày sinh công khai"
 #: model:ir.model,name:hr.model_hr_employee_public
 msgid "Public Employee"
 msgstr "Nhân viên chung"
+
+#. module: hr
+#: model:ir.model,name:hr.model_publisher_warranty_contract
+msgid "Publisher Warranty Contract"
+msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
@@ -5921,6 +5914,7 @@ msgstr "Tin nhắn chưa đọc"
 #: code:addons/hr/static/src/components/hr_presence_status/hr_presence_status.js:0
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Unspecified"
 msgstr ""
 
@@ -6065,6 +6059,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__user_partner_id
 msgid "User's partner"
 msgstr "Đối tác người dùng"
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
+msgid "Usual Work Location"
+msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_job_view_kanban
@@ -6795,26 +6794,5 @@ msgstr "công việc"
 msgid "work_permit_name"
 msgstr "work_permit_name"
 
-#~ msgid "%s (copy)"
-#~ msgstr "%s (sao chép)"
-
-#~ msgid "Create User"
-#~ msgstr "Người tạo"
-
-#~ msgid "More..."
-#~ msgstr "Thêm..."
-
-#~ msgid "This employee already has an user."
-#~ msgstr "Nhân viên này đã có một người dùng."
-
-#~ msgid "User Creation Notification"
-#~ msgstr "Thông báo tạo người dùng"
-
-#~ msgid ""
-#~ "You're about to invite new users. %s users will be created with the "
-#~ "default user template's rights. Adding new users may increase your "
-#~ "subscription cost. Do you wish to continue?"
-#~ msgstr ""
-#~ "Bạn sắp mời người dùng mới. %s người dùng sẽ được tạo với quyền mặc định "
-#~ "từ mẫu người dùng. Việc thêm người dùng mới có thể làm tăng chi phí đăng "
-#~ "ký của bạn. Bạn có muốn tiếp tục không?"
+#~ msgid "Chat"
+#~ msgstr "Nhắn tin"

@@ -39,7 +39,7 @@
             selector="section.s_features_grid, section.s_process_steps, section.s_splash_intro"
             applyTo=":scope > *:has(> .row), :scope > .s_allow_columns"/>
         <vertical_alignment_option
-            selector=".s_text_image, .s_image_text, .s_three_columns, .s_showcase, .s_numbers, .s_faq_collapse, .s_references, .s_references_lite, .s_accordion_image, .s_shape_image, .s_reviews_wall, .s_key_images, .s_cards_soft, .s_cards_grid, .s_features_image, .s_image_features, .s_hero_minimalist, .s_features_cards"
+            selector=".s_text_image, .s_image_text, .s_three_columns, .s_showcase, .s_numbers, .s_faq_collapse, .s_references, .s_references_lite, .s_accordion_image, .s_shape_image, .s_reviews_wall, .s_key_images, .s_cards_soft, .s_cards_grid, .s_features_image, .s_image_features, .s_hero_minimalist, .s_features_cards, .s_text_chart, .s_chart_text, .s_hero_404_ghost"
             applyTo=".row"/>
         <vertical_alignment_option
             selector=".s_pricelist_cafe"
@@ -83,14 +83,14 @@
             <replace_media_option
                 t-att-selector="replaceMediaOptionSelector"
                 t-attf-exclude="{{replaceMediaOptionExclude}}"/>
-            <font_awesome_option selector="span.oi, i.oi, .social_media_img" exclude="[data-oe-xpath]"/>
+            <icon_option selector="span.oi, i.oi, .social_media_img" exclude="[data-oe-xpath]"/>
+            <video_media_option template="html_builder.VideoMediaOption" selector=".media_iframe_video"/>
             <video_size_option selector=".media_iframe_video"/>
-            <image_tool_option selector="img" exclude="[data-oe-type='image'] > img:not([data-attachment-id])"/>
-            <image_pop_up_option selector="img" exclude="a img, header img, footer img, .s_image_gallery img, *:has(> a.stretched-link) img, .o_product_detail_img_wrapper img"/>
-            <image_and_fa_option
-                template="html_builder.ImageAndFaOption"
+            <image_tool_option selector="img" exclude="[data-oe-type='image'] > img:not([data-attachment-id]), .s_references_carousel_item img"/>
+            <image_pop_up_option selector="img" exclude="a img, header img, footer img, .s_image_gallery img, *:has(> a.stretched-link) img, .o_product_detail_img_wrapper img, .s_references_carousel_item img"/>
+            <image_and_icon_option
                 selector="span.oi, i.oi, img"
-                t-attf-exclude="[data-oe-type='image'] > img, [data-oe-xpath], {{socialMediaElementsSelector}}"/>
+                t-attf-exclude="[data-oe-type='image'] > img, [data-oe-xpath], {{socialMediaElementsSelector}}, .s_references_carousel_item img"/>
             <dynamic_svg_option t-att-selector="this.dynamicSVGSelector"/>
             <grid_image_option selector="img"/>
         </t>
@@ -108,7 +108,7 @@
         <content_width_option
             template="website.ContentWidthOption"
             selector="section, .s_carousel .carousel-item, .s_carousel_intro_item"
-            exclude="[data-snippet] :not(.oe_structure) > [data-snippet],#footer > *,#o_wblog_post_content *, .s_bento_banner section[data-name='Card'],.s_floating_blocks .s_floating_blocks_block, .s_bento_block_card, .o_no_content_width_option"
+            exclude="[data-snippet] :not(.oe_structure) > [data-snippet],#footer > *, .s_bento_banner section[data-name='Card'], .s_floating_blocks .s_floating_blocks_block, .s_bento_block_card, .o_no_content_width_option"
             applyTo=":scope > .container, :scope > .container-fluid, :scope > .o_container_small"/>
         <vertical_justify_option
             template="html_builder.VerticalJustifyOption"
@@ -117,13 +117,13 @@
 
         <animate_option
             selector=".o_animable, section .row > div, img, .oi, .btn, .s_card"
-            t-attf-exclude="[data-oe-xpath], .o_not-animable, .s_col_no_resize.row > div, .s_col_no_resize, .s_social_media i.oi, .s_share i.oi, .s_website_form_submit, {{socialMediaElementsSelector}}, {{this.specialBlockquoteSelector}}, div:is({{this.cardParentHandlers}}) > .s_card"/>
+            t-attf-exclude="[data-oe-xpath], .o_not-animable, .s_col_no_resize.row > div, .s_col_no_resize, .s_social_media i.oi, .s_share i.oi, .s_website_form_submit, {{socialMediaElementsSelector}}, {{this.specialBlockquoteSelector}}, div:is({{this.cardParentHandlers}}) > .s_card, .s_references_carousel_item img"/>
         <animate_option selector=".s_social_media, .s_share" t-att-applyTo="socialMediaElementsSelector"/>
         <visibility_option selector="section, .s_hr"/>
         <device_visibility_option
             template="website.DeviceVisibilityOption"
             t-att-selector="this.deviceVisibilityOptionSelector"
-            exclude=".s_col_no_resize.row > div, .s_masonry_block .s_col_no_resize, .s_website_form_submit"/>
+            exclude=".s_col_no_resize.row > div, .s_masonry_block .s_col_no_resize, .s_website_form_submit, .s_website_form_field"/>
         <!-- Final hook for options that must appear after Animation / Visibility. -->
         <t id="bottom_options_hook"/>
     </div>

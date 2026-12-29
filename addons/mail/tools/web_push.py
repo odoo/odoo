@@ -55,10 +55,6 @@ class DeviceUnreachableError(Exception):
 # Web Push
 # ------------------------------------------------------------
 
-def _iv(base, counter):
-    mask = int.from_bytes(base[4:], 'big')
-    return base[:4] + (counter ^ mask).to_bytes(8, 'big')
-
 def _derive_key(salt, private_key, device):
     # browser keys
     device_keys = json.loads(device["keys"])

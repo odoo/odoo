@@ -2,6 +2,7 @@ import { Thread } from "@mail/core/common/thread_model";
 import "@mail/discuss/core/common/thread_model_patch";
 import { generateEmojisOnHtml } from "@mail/utils/common/format";
 
+import { rpc } from "@web/core/network/rpc";
 import { patch } from "@web/core/utils/patch";
 
 patch(Thread.prototype, {
@@ -17,7 +18,15 @@ patch(Thread.prototype, {
          */
         this.readyToSwapPromise = promise;
         this.resolveReadyToSwap = resolve;
-        this._prevComposerDisabled = false;
+        this.onChange(
+            () => [this.composerDisabled],
+            function onChangeComposerDisabled(composerDisabled) {
+                if (!composerDisabled && this._prevComposerDisabled) {
+                    this.composer.autofocus++;
+                }
+                this._prevComposerDisabled = composerDisabled;
+            }
+        );
     },
     /** @returns {Promise<import("models").Message} */
     async post(body, postData, extraData = {}) {
@@ -44,12 +53,12 @@ patch(Thread.prototype, {
                 author_guest_id: authorModelName === "mail.guest" ? this.store.self : undefined,
                 body: await generateEmojisOnHtml(body, { allowEmojiLoading: false }),
                 id: this.store.getNextTemporaryId(),
-                model: "discuss.channel",
-                res_id: this.id,
                 thread: this,
             });
             this.messages.push(temporaryMsg);
-            this.channel.chatbot?._simulateTyping(2 ** 31 - 1);
+            if (this.channel.chatbot?.currentStep?.step_type !== "free_input_multi") {
+                this.channel.chatbot?._simulateTyping(2 ** 31 - 1);
+            }
             const channel = await this.store.env.services["im_livechat.livechat"].persist(this);
             if (this.store.self_partner) {
                 temporaryMsg.author_id = this.store.self_partner; // Might have been created after persist.
@@ -63,7 +72,13 @@ patch(Thread.prototype, {
             return channel.post(...arguments).then(() => channel.resolveReadyToSwap());
         }
         const message = await super.post(...arguments);
-        await this.channel?.chatbot?.processAnswer(message);
+        if (this.channel?.chatbot?.currentStep?.step_type === "free_input_multi") {
+            // Multi-line answers are processed after a debounce delay: do not wait to swap
+            // temporary thread with persisted one.
+            this.channel.chatbot.processAnswer(message);
+        } else {
+            await this.channel?.chatbot?.processAnswer(message);
+        }
         return message;
     },
 
@@ -75,28 +90,68 @@ patch(Thread.prototype, {
             return false;
         }
         const step = this.channel?.chatbot?.currentStep;
-        return (
+        return Boolean(
             this.channel?.chatbot?.isProcessingAnswer ||
-            (step &&
-                !step.operatorFoundEver &&
-                (step.completed || !step.expectAnswer || step.answer_ids.length > 0))
+                (step &&
+                    !step.operatorFoundEver &&
+                    (step.completed || !step.expectAnswer || step.answer_ids.length > 0))
         );
     },
-
-    composerDisabledonUpdate() {
-        if (!this.composerDisabled && this._prevComposerDisabled) {
-            this.composer.autofocus++;
-        }
-        this._prevComposerDisabled = this.composerDisabled;
-    },
     get shouldTranslateNewMessages() {
-        if (
-            this.channel?.channel_type === "livechat" &&
-            this.channel.self_member_id?.livechat_member_type === "visitor" &&
-            this.store.hasMessageTranslationFeature
-        ) {
+        if (this.hasVisitorTranslation()) {
             return this.autoTranslateEnabled === undefined ? true : this.autoTranslateEnabled;
         }
         return super.shouldTranslateNewMessages;
+    },
+    hasVisitorTranslation() {
+        return (
+            this.channel?.channel_type === "livechat" &&
+            this.channel.self_member_id?.livechat_member_type === "visitor" &&
+            this.store.hasMessageTranslationFeature
+        );
+    },
+    /** @param {string} lang */
+    async selectTranslationLang(lang) {
+        if (lang !== this.translationTargetLang()) {
+            for (const message of this.messages) {
+                message.showTranslation = false;
+                message.translationErrors = undefined;
+                message.translationSource = undefined;
+                message.translationValue = undefined;
+            }
+        }
+        this.autoTranslateEnabled = true;
+        this.livechatTranslationLang = lang;
+        const messages = this.messages.filter(
+            (m) => m.isTranslatable && !m.isBodyEmpty && !m.isNotification
+        );
+        const messageIds = messages.filter((m) => !m.translationValue).map((m) => m.id);
+        const translations = messageIds.length
+            ? rpc("/mail/message/translate", { message_ids: messageIds, target_lang: lang })
+            : Promise.resolve({});
+        await Promise.all(
+            messages.map((m) => m.translate(translations.then((result) => result?.[m.id])))
+        );
+    },
+    showOriginalMessages() {
+        this.autoTranslateEnabled = false;
+        for (const message of this.messages) {
+            message.showTranslation = false;
+            message.translationKeepLast.add(Promise.resolve());
+        }
+    },
+    translationTargetLangName() {
+        const lang = this.translationTargetLang();
+        return this.store.translationLanguages.find(([code]) => code === lang)?.[1];
+    },
+    translationTargetLang() {
+        if (!this.hasVisitorTranslation()) {
+            return super.translationTargetLang();
+        }
+        return this.store.translationLanguages.some(
+            ([code]) => code === this.livechatTranslationLang
+        )
+            ? this.livechatTranslationLang
+            : this.store.translationDefaultLang;
     },
 });

@@ -1,22 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="mail.ActivityMarkAsDone">
-        <div class="o-mail-ActivityMarkAsDone">
-            <h6 t-if="this.hasHeader" class="p-2 fw-bolder bg-200 border-bottom">Mark Done</h6>
-            <div class="py-2 px-3">
-                <textarea class="form-control" style="min-height: 70px" rows="3" placeholder="Write Feedback" t-model.proxy="this.activity().feedback" t-ref="this.textArea"/>
-                <div class="mt-2">
-                    <button type="button" class="btn btn-sm btn-primary" aria-label="Done and Schedule Next" t-on-click="this.onClickDoneAndScheduleNext">
-                        Done &amp; Schedule Next
-                    </button>
-                    <button type="button" class="btn btn-sm btn-primary mx-2" aria-label="Done" t-on-click="this.onClickDone" t-att-disabled="this.disableDoneButton()">
-                        Done
-                    </button>
-                    <button type="button" class="btn btn-sm btn-link" t-on-click="this.close">
-                        Discard
-                    </button>
-                </div>
+        <PopoverCard class="'o-mail-ActivityMarkAsDone'" darkerInDarkTheme="true" hasHeader="this.props.hasHeader">
+            <t t-set-slot="header">
+                <h6 class="fw-bolder">Mark Done</h6>
+            </t>
+            <textarea class="form-control" style="min-height: 70px" rows="3" placeholder="Write Feedback" t-model.proxy="this.props.activity().feedback" t-ref="this.textArea"/>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <button type="button" class="btn btn-sm btn-primary" aria-label="Done and Schedule Next" t-on-click="this.onClickDoneAndScheduleNext">
+                    Done &amp; Schedule Next
+                </button>
+                <button type="button" class="btn btn-sm btn-primary" aria-label="Done" t-on-click="this.onClickDone" t-att-disabled="this.disableDoneButton()">
+                    Done
+                </button>
             </div>
-        </div>
+        </PopoverCard>
     </t>
 </templates>

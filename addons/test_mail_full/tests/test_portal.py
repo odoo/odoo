@@ -1,34 +1,40 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from werkzeug.urls import url_parse, url_decode, url_encode
+from unittest.mock import patch
+from urllib.parse import parse_qsl, urlsplit
 
+from werkzeug.urls import url_encode
+
+from odoo import Command
 from odoo.addons.auth_signup.models.res_partner import ResPartner
 from odoo.addons.mail.tests.common import MailCommon
 from odoo.addons.test_mail_full.tests.common import TestMailFullCommon
 from odoo.addons.test_mail_sms.tests.common import TestSMSRecipients
 from odoo.exceptions import AccessError
 from odoo.tests import tagged, users
-from odoo.tests.common import HttpCase
+from odoo.tests.common import HttpCase, RecordCapturer
 from odoo.tools import html_escape, mute_logger
 
 
 @tagged('portal')
 class TestPortal(TestMailFullCommon, TestSMSRecipients):
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.record_portal = self.env['mail.test.portal'].create({
-            'partner_id': self.partner_1.id,
+        cls.record_portal = cls.env['mail.test.portal'].create({
+            'partner_id': cls.partner_1.id,
             'name': 'Test Portal Record',
         })
-        self.record_portal._portal_ensure_token()
+        cls.record_portal._portal_ensure_token()
 
 
 @tagged('-at_install', 'post_install', 'portal', 'mail_controller')
 class TestPortalControllers(TestPortal):
 
+    @mute_logger('odoo.http')
     def test_portal_share_comment(self):
         """ Test posting through portal controller allowing to use a hash to
         post wihtout access rights. """
@@ -36,29 +42,69 @@ class TestPortalControllers(TestPortal):
         post_url = f"{self.record_portal.get_base_url()}/mail/message/post"
 
         # test as not logged
-        self.url_open(
-            url=post_url,
-            json={
-                'params': {
-                    'thread_model': self.record_portal._name,
-                    'thread_id': self.record_portal.id,
-                    'post_data': {'body': "Test"},
-                    'token': self.record_portal.access_token,
-                    'hash': self.record_portal._sign_token(self.partner_2.id),
-                    'pid': self.partner_2.id,
+        with RecordCapturer(self.env['mail.message']) as capture:
+            self.url_open(
+                url=post_url,
+                json={
+                    'params': {
+                        'thread_model': self.record_portal._name,
+                        'thread_id': self.record_portal.id,
+                        'post_data': {'body': "Test"},
+                        'token': self.record_portal.access_token,
+                        'hash': self.record_portal._sign_token(self.partner_2.id),
+                        'pid': self.partner_2.id,
+                    },
                 },
-            },
-        )
-        # Only messages from the current user not OdooBot
-        messages = self.record_portal.message_ids.filtered(lambda msg: msg.author_id == self.partner_2)
+            )
+        self.assertEqual(len(capture.records), 1)
+        self.assertEqual(capture.records.author_id, self.partner_2)
+        self.assertIn('Test', capture.records.body)
 
-        self.assertIn('Test', messages[0].body)
+        # no token, no signature: a hash signed over an empty token would be useless
+        record_notoken = self.env['mail.test.portal'].create({
+            'partner_id': self.partner_2.id,
+            'name': 'Test Portal Record (no token)',
+        })
+        # e.g. on some projects, access_token is void
+        with patch.object(self.registry['mail.test.portal'], '_portal_ensure_token', return_value=''):
+            groups = record_notoken._notify_get_recipients_groups(self.env['mail.message'], False)
+            share_url = record_notoken._get_share_url(redirect=True, pid=self.partner_2.id, include_token=False)
+        self.assertTrue(record_notoken.access_token is False, 'Assert falsy value being False instead of a void string')
+
+        notify_url = next(gdata['button_access']['url'] for gname, _gfunc, gdata in groups if gname == 'portal_customer')
+        for url in notify_url, share_url:
+            params = dict(parse_qsl(urlsplit(url).query))
+            self.assertEqual(params['model'], record_notoken._name)
+            self.assertEqual(params['res_id'], str(record_notoken.id))
+            # signup params depend on auth_signup_uninvited
+            self.assertEqual(set(params) - {'auth_signup_token', 'auth_login'}, {'model', 'res_id'})
+
+        # hash signed over an empty token (people using old email notification links)
+        # should not crash
+        for empty in (False, ''):
+            empty_token_hash = self.env['mail.thread']._build_sign_token((self.env.cr.dbname, empty, self.partner_2.id))
+            with RecordCapturer(self.env['mail.message']) as capture:
+                res = self.url_open(
+                    url=post_url,
+                    json={
+                        'params': {
+                            'thread_model': record_notoken._name,
+                            'thread_id': record_notoken.id,
+                            'post_data': {'body': "Test"},
+                            'hash': empty_token_hash,
+                            'pid': self.partner_2.id,
+                        },
+                    },
+                )
+                self.assertEqual(res.json()["error"]["code"], 404, "Should receive a NotFound, not a token comparison crash")
+            self.assertFalse(capture.records)
 
     def test_portal_message_fetch(self):
-        """Test that portal message fetch result includes share-only messages."""
         msg_custom, msg_comment, msg_note = self.env["mail.message"].create(
             [
                 {
+                    "attachment_ids": [Command.create({"name": "file.txt"})],
+                    "author_id": self.record_portal.partner_id.id,
                     "body": "Test",
                     "message_type": "comment",
                     "model": self.record_portal._name,
@@ -72,28 +118,46 @@ class TestPortalControllers(TestPortal):
                 )
             ]
         )
-        self.authenticate(None, None)
         chatter_fetch_params = {
             "access_params": {"token": self.record_portal.access_token},
             "thread_id": self.record_portal.id,
             "thread_model": self.record_portal._name,
         }
+        for login in (None, self._create_portal_user().login, self.user_employee.login):
+            with self.subTest(login=login):
+                self.authenticate(login, login)
+                result = self.make_jsonrpc_request(
+                    "/mail/store",
+                    {"fetch_params": [["/mail/chatter_fetch", chatter_fetch_params]]},
+                )
+                fetched_ids = [msg["id"] for msg in result["mail.message"]]
+                self.assertIn(
+                    msg_custom.id,
+                    fetched_ids,
+                    "Non-internal non-comment subtype should be included.",
+                )
+                self.assertIn(
+                    msg_comment.id,
+                    fetched_ids,
+                    "Non-internal comment subtype should be included.",
+                )
+                self.assertNotIn(msg_note.id, fetched_ids, "Internal subtype should be excluded.")
+                message_data = next(data for data in result["mail.message"] if data["id"] == msg_comment.id)
+                if login:
+                    self.assertNotIn("ownership_token", message_data["attachment_ids"][0])
+                else:
+                    self.assertEqual(
+                        message_data["attachment_ids"][0]["ownership_token"],
+                        msg_comment.attachment_ids._get_ownership_token(),
+                    )
+
+        # chatter of mail.thread documents only, other models are ignored instead of crashing
+        nothread = self.env["mail.test.nothread"].create({"name": "NoThread"})
         result = self.make_jsonrpc_request(
             "/mail/store",
-            {"fetch_params": [["/mail/chatter_fetch", chatter_fetch_params]]},
+            {"fetch_params": [["/mail/chatter_fetch", {"thread_model": nothread._name, "thread_id": nothread.id}]]},
         )
-        fetched_ids = [msg["id"] for msg in result["mail.message"]]
-        self.assertIn(
-            msg_custom.id,
-            fetched_ids,
-            "Non-internal non-comment subtype should be included.",
-        )
-        self.assertIn(
-            msg_comment.id,
-            fetched_ids,
-            "Non-internal comment subtype should be included.",
-        )
-        self.assertNotIn(msg_note.id, fetched_ids, "Internal subtype should be excluded.")
+        self.assertFalse(result.get("mail.message"))
 
 
 @tagged('-at_install', 'post_install', 'portal', 'mail_controller')
@@ -182,17 +246,17 @@ class TestPortalFlow(MailCommon, HttpCase):
         else:
             raise AssertionError('Record access URL not found')
         # build altered access_token URL for testing security
-        parsed_url = url_parse(cls.record_portal_url_auth)
-        query_params = url_decode(parsed_url.query)
+        parsed_url = urlsplit(cls.record_portal_url_auth)
+        query_params = dict(reversed(parse_qsl(parsed_url.query, keep_blank_values=True)))
         cls.record_portal_hash = query_params['hash']
-        cls.record_portal_url_auth_wrong_token = parsed_url.replace(
+        cls.record_portal_url_auth_wrong_token = parsed_url._replace(
             query=url_encode({
                 **query_params,
                 'access_token': query_params['access_token'].translate(
                     str.maketrans('0123456789abcdef', '9876543210fedcba')
                 )
             }, sort=True)
-        ).to_url()
+        ).geturl()
 
         # prepare result URLs on self to ease tests
         # ------------------------------------------------------------
@@ -225,9 +289,9 @@ class TestPortalFlow(MailCommon, HttpCase):
             self.record_portal_url_auth, self.record_portal_url_auth_wrong_token,
         ):
             with self.subTest(url=url):
-                parsed = url_parse(url)
+                parsed = urlsplit(url)
                 self.assertEqual(parsed.path, '/mail/view')
-                params = url_decode(parsed.query)
+                params = dict(reversed(parse_qsl(parsed.query, keep_blank_values=True)))
                 url_params.append(params)
                 # Note that pid, hash and auth_signup_token are not tested by this test but may be present in the URL (config).
                 self.assertEqual(params.get('model'), 'mail.test.portal')
@@ -394,24 +458,11 @@ class TestPortalFlow(MailCommon, HttpCase):
                 '/mail/view?model=%s&res_id=%s' % (model, res_id),
                 timeout=15
             )
-            path = url_parse(response.url).path
+            path = urlsplit(response.url).path
             self.assertEqual(
                 path, '/web/login',
                 'Failed with %s - %s' % (model, res_id)
             )
-
-    def assert_URL(self, url, expected_path, expected_fragment_params=None, expected_query=None):
-        """Asserts that the URL has the expected path and if set, the expected fragment parameters and query."""
-        parsed_url = url_parse(url)
-        fragment_params = url_decode(parsed_url.fragment)
-        self.assertEqual(parsed_url.path, expected_path)
-        if expected_fragment_params:
-            for key, expected_value in expected_fragment_params.items():
-                self.assertEqual(fragment_params.get(key), expected_value,
-                                 f'Expected: "{key}={expected_value}" (for path: {expected_path})')
-        if expected_query:
-            self.assertEqual(expected_query, parsed_url.query,
-                             f'Expected: query="{expected_query}" (for path: {expected_path})')
 
     @users('employee')
     def test_send_message_to_customer(self):
@@ -456,6 +507,37 @@ class TestPortalFlow(MailCommon, HttpCase):
         self.assertEqual(len(self._mails), 1)
         self.assertIn(f'"{html_escape(self.record_portal_url_auth)}"', self._mails[0].get('body'))
         self.assertEqual(f'Your quotation "{self.record_portal.name}"', self._mails[0].get('subject'))  # Check that the template is used
+
+    def test_redirect_to_user_lang_page(self):
+        """Check that users are redirected to a page in their language or in the backend if they have access."""
+        lang_fr = self.env['res.lang']._activate_lang('fr_FR')
+        lang_es = self.env['res.lang']._activate_lang('es_ES')
+        # _get_frontend is patched to test the behavior without website installed
+        get_frontend_installed_langs = self.env['res.lang'].with_context(web_force_installed_langs=True)._get_frontend
+        with patch.object(self.env['res.lang'].__class__, '_get_frontend', get_frontend_installed_langs):
+            # Using url_code: it's short/full code depending on active lang (e.g. "fr_FR" if fr_BE was active before)
+            lang_url_prefix_list = [('en_US', ''), ('fr_FR', f'/{lang_fr.url_code}'), ('es_ES', f'/{lang_es.url_code}')]
+            # Not logged: redirect to the portal page in the customer language.
+            for lang_code, expected_url_prefix in lang_url_prefix_list:
+                self.customer.lang = lang_code
+                res = self.url_open(self.record_portal_url_auth)
+                self.assertEqual(urlsplit(res.url).path,
+                                 f"{expected_url_prefix}/my/test_portal/{self.record_portal.id}")
+                self.opener.cookies.clear()
+            # Logged: redirect to the backend if the user has access to the record otherwise to the portal page.
+            for (user, has_record_backend_access) in ((self.user_portal, False), (self.user_employee, True)):
+                self.authenticate(user.login, user.login)
+                for lang_code, expected_url_prefix in lang_url_prefix_list:
+                    with self.subTest(user=user.name, lang_code=lang_code):
+                        self.customer.lang = lang_code
+                        res = self.url_open(self.record_portal_url_auth)
+                        url_path = urlsplit(res.url).path
+                        if has_record_backend_access:
+                            self.assertEqual(url_path, f'/odoo/mail.test.portal/{self.record_portal.id}')
+                        else:
+                            self.assertEqual(url_path, f"{expected_url_prefix}/my/test_portal/{self.record_portal.id}")
+                self.logout()
+                self.opener.cookies.clear()
 
 
 @tagged('portal')

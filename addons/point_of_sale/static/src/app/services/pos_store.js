@@ -1,3 +1,4 @@
+import { SoundEffectsPlugin } from "@mail/core/common/sound_effects_plugin";
 import { proxy, usePlugin } from "@odoo/owl";
 import { Mutex } from "@web/core/utils/concurrency";
 import { registry } from "@web/core/registry";
@@ -6,12 +7,13 @@ import {
     random5Chars,
     uuidv4,
     Counter,
-    orderUsageUTCtoLocalUtil,
     getTimeUtil,
     generateQRCodeDataUrl,
     getColorScheme,
+    compareProductsByFavoriteAndSequence,
 } from "@point_of_sale/utils";
 import { ConnectionLostError, RPCError } from "@web/core/network/rpc";
+import { location } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
 import { OpeningControlPopup } from "@point_of_sale/app/components/popups/opening_control_popup/opening_control_popup";
 import { OrderDetailsDialog } from "@point_of_sale/app/screens/ticket_screen/order_details_dialog/order_details_dialog";
@@ -23,54 +25,62 @@ import {
     makeActionAwaitable,
 } from "@point_of_sale/app/utils/make_awaitable_dialog";
 import { PartnerList } from "../screens/partner_list/partner_list";
-import { computeComboItems } from "../models/utils/compute_combo_items";
 import { QRPopup } from "@point_of_sale/app/components/popups/qr_code_popup/qr_code_popup";
 import { CashMovePopup } from "@point_of_sale/app/components/popups/cash_move_popup/cash_move_popup";
 import { ClosePosPopup } from "@point_of_sale/app/components/popups/closing_popup/closing_popup";
 import { SelectionPopup } from "../components/popups/selection_popup/selection_popup";
 import { user } from "@web/core/user";
-import { localeCompare, normalize } from "@web/core/l10n/utils";
+import { normalize } from "@web/core/l10n/utils";
 import { WithLazyGetterTrap } from "@point_of_sale/lazy_getter";
 import { debounce } from "@web/core/utils/timing";
 import DevicesSynchronisation from "../utils/devices_synchronisation";
 import { formatDate, serializeDateTime } from "@web/core/l10n/dates";
+import { downloadFile } from "@web/core/network/download";
 import { ProductInfoPopup } from "@point_of_sale/app/components/popups/product_info_popup/product_info_popup";
 import { PresetSlotsPopup } from "@point_of_sale/app/components/popups/preset_slots_popup/preset_slots_popup";
 import { DebugWidget } from "../utils/debug/debug_widget";
 import OrderPaymentValidation from "../utils/order_payment_validation";
 import { logPosMessage } from "../utils/pretty_console_log";
 import { initLNA } from "../utils/init_lna";
-import { SnoozeTracker } from "@point_of_sale/app/models/utils/snooze_tracker";
 import { ScaleScreen } from "@point_of_sale/app/screens/scale_screen/scale_screen";
 import { Domain } from "@web/core/domain";
 import { PosOrderAccounting } from "@point_of_sale/app/models/accounting/pos_order_accounting";
 import { PosOrderlineAccounting } from "@point_of_sale/app/models/accounting/pos_order_line_accounting";
 import { GeneratePrinterData } from "../utils/printer/generate_printer_data";
 import { ComboSuggestion } from "../models/utils/combo_suggestion";
+import { compareCategories } from "../models/pos_category";
+import { BarcodeReaderPlugin } from "@point_of_sale/app/plugins/barcode_reader_plugin";
 import { PosRouterPlugin } from "@point_of_sale/app/plugins/pos_router_plugin";
 import { CustomerDisplayTerminalPlugin } from "@point_of_sale/app/plugins/customer_display_terminal_plugin";
-import { SIZES } from "@web/core/ui/ui_utils";
-import { SnoozeDialog } from "@point_of_sale/app/components/popups/product_info_popup/snooze_dialog/snooze_dialog";
+import { PosAccessRightPlugin } from "@point_of_sale/app/plugins/access_right_plugin";
 import { formatCurrency } from "@web/core/currency";
 import { parseFloat } from "@web/views/fields/parsers";
 import { localization } from "@web/core/l10n/localization";
 import { escapeRegExp } from "@web/core/utils/strings";
 import { formatFloat } from "@web/core/utils/numbers";
 import { PosDataPlugin } from "../plugins/pos_data_plugin";
+import { PosUiPlugin } from "@point_of_sale/app/plugins/pos_ui_plugin";
 import { PosTicketPrinterPlugin } from "../plugins/pos_ticket_printer_plugin";
+import { PosPaymentMethodPlugin } from "../plugins/pos_payment_method_plugin";
 import { PosAlertPlugin } from "../plugins/pos_alert_plugin";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buffer_plugin";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
+import { clearLocalStorage } from "../utils/devices_identifier_sequence";
+import { IntervalPlugin } from "@point_of_sale/app/plugins/interval_plugin";
 
 const { DateTime } = luxon;
 export const CONSOLE_COLOR = "#F5B427";
 
 export class PosStore extends WithLazyGetterTrap {
-    loadingSkipButtonIsShown = false;
-    mainScreen = { name: null, component: null };
     feedbackScreenAutoSkipDelay = 1500;
+    _customerDisplayQrData = null;
     router = usePlugin(PosRouterPlugin);
     customerDisplay = usePlugin(CustomerDisplayTerminalPlugin);
+    accessRight = usePlugin(PosAccessRightPlugin);
+    ui = usePlugin(PosUiPlugin);
+    dialog = usePlugin(DialogPlugin);
+    interval = usePlugin(IntervalPlugin);
 
     static excludedLazyGetters = [
         "defaultPage",
@@ -84,15 +94,7 @@ export class PosStore extends WithLazyGetterTrap {
         "showSaveOrderButton",
     ];
 
-    static serviceDependencies = [
-        "bus_service",
-        "barcode_reader",
-        "ui",
-        "dialog",
-        "notification",
-        "action",
-        "mail.sound_effects",
-    ];
+    static serviceDependencies = ["bus_service", "notification", "action"];
 
     constructor() {
         super({});
@@ -103,24 +105,20 @@ export class PosStore extends WithLazyGetterTrap {
      * @param {import("@web/env").OdooEnv} env
      * @param {import("services").ServiceFactories} services
      */
-    async setup(
-        env,
-        { number_buffer, barcode_reader, ui, dialog, notification, bus_service, action }
-    ) {
+    async setup(env, { notification, bus_service, action }) {
         this.data = usePlugin(PosDataPlugin);
         this.alert = usePlugin(PosAlertPlugin);
         this.ticketPrinter = usePlugin(PosTicketPrinterPlugin);
         this.ticketPrinter.init(env);
+        this.paymentMethods = usePlugin(PosPaymentMethodPlugin);
         const debugMode = usePlugin(DebugModePlugin);
 
         this.env = env;
         this.numberBuffer = usePlugin(PosNumberBufferPlugin);
-        this.barcodeReader = barcode_reader;
-        this.ui = ui;
-        this.dialog = dialog;
+        this.barcodeReader = usePlugin(BarcodeReaderPlugin);
         this.bus = bus_service;
         this.action = action;
-        this.sound = env.services["mail.sound_effects"];
+        this.soundEffects = usePlugin(SoundEffectsPlugin);
         this.notification = notification;
         this.pushOrderMutex = new Mutex();
         this.router.popStateCallback = this.handleUrlParams.bind(this);
@@ -130,8 +128,6 @@ export class PosStore extends WithLazyGetterTrap {
         // validation (order paid then sent to the backend).
         this.validated_orders_name_server_id_map = {};
         this.numpadMode = "quantity";
-        this.mobile_pane = "right";
-        this.ticket_screen_mobile_pane = "left";
 
         this.loadingOrderState = false; // used to prevent orders fetched to be put in the update set during the reactive change
         this.screenState = {
@@ -164,6 +160,7 @@ export class PosStore extends WithLazyGetterTrap {
         this.debounceUpdateCustomerDisplay = debounce(() => this.sendOrderToCustomerDisplay(), 100);
 
         this.syncingOrders = new Set();
+        this.deletingOrders = new Set();
         await this.initServerData();
 
         this.closeOtherTabs();
@@ -237,7 +234,6 @@ export class PosStore extends WithLazyGetterTrap {
                 }
             }
         });
-        this.checkAccessRight();
         await this.initCustomerDisplay();
     }
     formatCurrency(amount, currencyId = this.config.currency_id.id, opts = {}) {
@@ -247,6 +243,9 @@ export class PosStore extends WithLazyGetterTrap {
          * to be able to use it in templates.
          */
         return formatCurrency(amount, currencyId, opts);
+    }
+    parseCurrency(value, currency = this.currency) {
+        return parseFloat(value, { digits: [69, currency.decimal_places] });
     }
     isValidFloat(inputValue) {
         let floatRegex;
@@ -299,14 +298,11 @@ export class PosStore extends WithLazyGetterTrap {
         if (!searchProductWord?.length) {
             return;
         }
-        this.searchProductDBState = this.searchProductDBState || {};
-        if (searchProductWord !== this.searchProductDBState.query) {
-            this.searchProductDBState = {
-                query: searchProductWord,
-            };
+        if (searchProductWord !== this.searchProductDBState?.query) {
+            this.searchProductDBState = { query: searchProductWord };
         }
-        const { query = "", previousQuery = "" } = this.searchProductDBState;
-        const { offset = 0 } = this.searchProductDBState;
+        const currentSearchState = this.searchProductDBState;
+        const { query, previousQuery = "", offset = 0 } = currentSearchState;
         this.setSelectedCategory(0);
         const domain = this.searchProductsFromDBDomain(query);
         const { limit_categories, iface_available_categ_ids } = this.config;
@@ -315,14 +311,14 @@ export class PosStore extends WithLazyGetterTrap {
             domain.push(["pos_categ_ids", "in", categIds]);
         }
         const loadResult = await this.loadNewProducts(domain, offset, 30);
-        const result = loadResult["product.product"];
-        if (previousQuery === query) {
-            this.searchProductDBState.offset += result.length;
-        } else {
-            this.searchProductDBState.previousQuery = query;
-            this.searchProductDBState.offset = result.length;
+        if (this.searchProductDBState !== currentSearchState) {
+            return;
         }
-        if (result.length === 0) {
+        const result = loadResult["product.product"];
+        currentSearchState.offset =
+            previousQuery === query ? offset + result.length : result.length;
+        currentSearchState.previousQuery = query;
+        if (!result.length) {
             this.notification.add(_t('No other products found for "%s".', query), 3000);
         }
     }
@@ -349,9 +345,10 @@ export class PosStore extends WithLazyGetterTrap {
         const pageParams = registry.category("pos_pages").get(routeName);
         const component = pageParams.component;
 
-        if (routeParams.orderUuid) {
+        if (routeParams.orderUuid && routeParams.autoSelectOrder !== false) {
             this.selectedOrderUuid = routeParams.orderUuid;
         }
+        delete routeParams.autoSelectOrder;
 
         if (component.storeOnOrder ?? true) {
             this.getOrder()?.setScreenData({ name: routeName, props: routeParams });
@@ -367,14 +364,32 @@ export class PosStore extends WithLazyGetterTrap {
         this.navigate(page.page, page.params);
     }
 
+    async openExistingOrder(order) {
+        if (this.isOrderSyncing(order)) {
+            return false;
+        }
+        if (this.config.isShareable) {
+            await this.syncAllOrders();
+        }
+        this.setOrder(order);
+        this.navigateToOrderScreen(order);
+        return true;
+    }
+
     navigateToOrderScreen(order) {
         const orderPage = order.getScreenData();
         const page = orderPage?.name || "ProductScreen";
         const params = orderPage?.props || {
             orderUuid: order.uuid,
         };
-        this.ticket_screen_mobile_pane = "left";
+        this.ui.setTicketScreenMobileDisplayMode("order");
         this.navigate(page, params);
+    }
+
+    get configFastPaymentMethod() {
+        const resolve = (pm) => this.paymentMethods.getDefault(pm.payment_provider) || pm;
+        const fast = this.config.paymentMethods.filter((pm) => pm.type !== "pay_later");
+        return (fast.length ? fast : this.config.paymentMethods).map(resolve);
     }
 
     get defaultPage() {
@@ -397,20 +412,26 @@ export class PosStore extends WithLazyGetterTrap {
                 this.setCashier(this.user);
             }
         } else {
-            this.resetCashier();
+            this.accessRight.resetCashier();
         }
 
-        return !this.cashier ? { page: "LoginScreen", params: {} } : this.defaultPage;
+        return !this.accessRight.cashier ? { page: "LoginScreen", params: {} } : this.defaultPage;
     }
 
     get idleTimeout() {
         return [
             {
                 timeout: 180000, // 3 minutes
-                action: () =>
-                    this.router.currentScreen() !== "PaymentScreen" &&
-                    this.saveIfOrder() &&
-                    this.navigate("SaverScreen"),
+                action: () => {
+                    if (this.router.currentScreen() === "PaymentScreen") {
+                        return false;
+                    }
+                    if (!this.saveIfOrder()) {
+                        return false;
+                    }
+                    this.accessRight.resetCashier();
+                    return this.navigate("SaverScreen");
+                },
             },
             {
                 timeout: 120000, // 2 minutes
@@ -430,13 +451,42 @@ export class PosStore extends WithLazyGetterTrap {
         }?access_token=${this.config.access_token}&theme=${getColorScheme()}`;
     }
 
+    async exportLocalData() {
+        const data = await this.data.synchronizeLocalDataInIndexedDB();
+        const date = serializeDateTime(DateTime.now()).replace(/:|\s/gi, "-");
+        downloadFile(JSON.stringify(data), `pos_data${date}.json`, "application/json");
+    }
+
     async reloadData(showWarning = false) {
+        try {
+            await this.syncAllOrders();
+        } catch (error) {
+            logPosMessage("Store", "reloadData", "Failed to sync orders", CONSOLE_COLOR, [error]);
+        }
+        // Reloading wipes the local orders, a paid order must never be lost that way
+        if (
+            this.models["pos.order"].some(
+                (o) => o.isUnsyncedPaid && o.state !== "cancel" && this.shouldCreatePendingOrder(o)
+            )
+        ) {
+            const exportData = await ask(this.dialog, {
+                title: _t("Reload Data"),
+                body: _t(
+                    "Some paid orders have not been synced to the server yet. Closing or reloading now may cause data loss."
+                ),
+                confirmLabel: _t("Export data"),
+            });
+            if (!exportData) {
+                return;
+            }
+            await this.exportLocalData();
+        }
         const reloadData = async () => {
             const orders = this.models["pos.order"].getAll();
             this.device.saveUnusedNumber(orders);
             await this.data.resetIndexedDB();
             sessionStorage.clear();
-            localStorage.clear();
+            clearLocalStorage();
             window.location.reload();
         };
         if (showWarning) {
@@ -460,46 +510,9 @@ export class PosStore extends WithLazyGetterTrap {
     }
 
     async showLoginScreen() {
-        this.resetCashier();
+        this.accessRight.resetCashier();
         this.navigate("LoginScreen");
         this.dialog.closeAll();
-    }
-
-    resetCashier() {
-        this.cashier = false;
-        this._resetConnectedCashier();
-    }
-
-    checkPreviousLoggedCashier() {
-        const savedCashier = this._getConnectedCashier();
-        if (savedCashier) {
-            this.setCashier(savedCashier);
-        }
-    }
-
-    setCashier(user) {
-        if (!user) {
-            return;
-        }
-
-        this.cashier = user;
-        this._storeConnectedCashier(user);
-    }
-
-    _getConnectedCashier() {
-        const cashier_id = Number(sessionStorage.getItem(`connected_cashier_${this.config.id}`));
-        if (cashier_id && this.models["res.users"].get(cashier_id)) {
-            return this.models["res.users"].get(cashier_id);
-        }
-        return false;
-    }
-
-    _storeConnectedCashier(user) {
-        sessionStorage.setItem(`connected_cashier_${this.config.id}`, user.id);
-    }
-
-    _resetConnectedCashier() {
-        sessionStorage.removeItem(`connected_cashier_${this.config.id}`);
     }
 
     async initServerData() {
@@ -531,24 +544,23 @@ export class PosStore extends WithLazyGetterTrap {
             return;
         }
 
+        let dialogProps = {
+            title: _t("Closing Session"),
+            body: _t("The session is being closed by another user. Reload this page to continue."),
+        };
         try {
             const paidOrderNotSynced = this.models["pos.order"].filter(
-                (order) => order.state === "paid" && !order.isSynced
+                (order) => order.state === "paid" && order.isUnsyncedPaid
             );
             this.addPendingOrder(paidOrderNotSynced.map((o) => o.id));
             await this.syncAllOrders({ throw: true });
-
-            this.dialog.add(AlertDialog, {
-                title: _t("Closing Session"),
-                body: _t("The session is being closed by another user. The page will be reloaded."),
-            });
         } catch {
-            this.dialog.add(AlertDialog, {
+            dialogProps = {
                 title: _t("Oh snap !"),
                 body: _t(
-                    "An error occurred while closing the session. But don't worry, unsynced orders will be available in the next session.\nThe page will now, be reloaded."
+                    "An error occurred while closing the session. But don't worry, unsynced orders will be available in the next session.\nReload this page to continue."
                 ),
-            });
+            };
         } finally {
             // All orders saved on the server should be cancelled by the device that closes
             // the session. If some orders are not cancelled, we need to cancel them here.
@@ -559,11 +571,30 @@ export class PosStore extends WithLazyGetterTrap {
                 }
             }
             this.session.state = "closed";
+            // Reloading every device at once makes them race to open the next session,
+            // so the reload is left to the user and happens however the dialog is closed.
+            this.dialog.add(
+                AlertDialog,
+                { ...dialogProps, confirmLabel: _t("Reload") },
+                { onClose: () => location.reload() }
+            );
+        }
+    }
+
+    checkPreviousLoggedCashier() {
+        const savedCashier = this.accessRight._getConnectedCashier();
+        if (savedCashier) {
+            this.setCashier(savedCashier);
+        }
+    }
+
+    setCashier(user) {
+        if (!user) {
+            return;
         }
 
-        setTimeout(() => {
-            window.location.reload();
-        }, 3000);
+        this.accessRight.cashier = user;
+        sessionStorage.setItem(`connected_cashier_${this.config.id}`, user.id);
     }
 
     get session() {
@@ -589,7 +620,7 @@ export class PosStore extends WithLazyGetterTrap {
         this.currency = this.config.currency_id;
         this.models = this.data.models;
         this.screenState.partnerList.offsetBySearch = {
-            "": this.models["res.partner"].length,
+            "": this.config._limited_partner_count,
         };
 
         const models = Object.keys(this.models);
@@ -606,12 +637,7 @@ export class PosStore extends WithLazyGetterTrap {
         this.checkPreviousLoggedCashier();
 
         // Add Payment Interface to Payment Method
-        for (const pm of this.config.payment_method_ids) {
-            const PaymentInterface = registry
-                .category("pos_payment_providers")
-                .get(pm.payment_provider, null);
-            pm.payment_interface = PaymentInterface ? new PaymentInterface(this, pm) : null;
-        }
+        this.paymentMethods.init(this);
 
         // Add Scale
         for (const ScaleInterface of registry.category("electronic_scales").getAll()) {
@@ -649,17 +675,21 @@ export class PosStore extends WithLazyGetterTrap {
             this.company,
             this.config
         );
-        await this.initSnoozedProducts();
+        if (this.data.dataLoadedFromCache()) {
+            await this.removeSnoozesDeletedOnServer();
+        }
     }
-    cashMove() {
-        this.openCashbox(_t("Cash in / out"));
+
+    async cashMove() {
+        await this.openCashbox(_t("Cash in / out"));
         return makeAwaitable(this.dialog, CashMovePopup);
     }
     get canOpenCashdrawer() {
-        return (
-            this.config.receipt_printer_ids.length &&
-            this.ticketPrinter?.defaultPrinter?.use_cashdrawer
-        );
+        const defaultPrinter = this.ticketPrinter?.defaultPrinter;
+        if (defaultPrinter) {
+            return defaultPrinter.use_cashdrawer;
+        }
+        return this.config.receipt_printer_ids.some((printer) => printer.use_cashdrawer);
     }
     async openCashbox(action = undefined) {
         if (this.canOpenCashdrawer) {
@@ -761,32 +791,57 @@ export class PosStore extends WithLazyGetterTrap {
         return true;
     }
     async onDeleteOrder(order) {
+        if (this.isOrderDeleting(order)) {
+            return false;
+        }
         const canDelete = await this.beforeDeleteOrder(order);
-        if (!canDelete) {
+        if (!canDelete || this.isOrderDeleting(order)) {
             return false;
         }
-        const refundedOrderLines = order.lines
-            .filter((line) => line.refunded_orderline_id?.order_id)
-            .map((line) => ({
-                order: line.refunded_orderline_id.order_id,
-                uuid: line.refunded_orderline_id.uuid,
-            }));
+        if (this.isOrderSyncing(order, false)) {
+            this.notification.add(
+                _t("This order is currently syncing, please wait a moment before cancelling it.")
+            );
+            return false;
+        }
+        this.deletingOrders.add(order.uuid);
+        try {
+            this.onDeleteOrderConfirmed(order);
+            const refundedOrderLines = order.lines
+                .filter((line) => line.refunded_orderline_id?.order_id)
+                .map((line) => ({
+                    order: line.refunded_orderline_id.order_id,
+                    uuid: line.refunded_orderline_id.uuid,
+                }));
 
-        const orderIsDeleted = await this.deleteOrders([order]);
-        if (!orderIsDeleted) {
-            return false;
-        }
-        // Delete refunded lines linked to the current order
-        for (const refundedLine of refundedOrderLines) {
-            delete refundedLine.order?.uiState?.lineToRefund[refundedLine.uuid];
+            const orderIsDeleted = await this.deleteOrders([order]);
+            if (!orderIsDeleted) {
+                return false;
+            }
+            // Delete refunded lines linked to the current order
+            for (const refundedLine of refundedOrderLines) {
+                delete refundedLine.order?.uiState?.lineToRefund[refundedLine.uuid];
+            }
+        } finally {
+            this.deletingOrders.delete(order.uuid);
         }
 
         await this.afterOrderDeletion();
         return true;
     }
+
+    // Overrided inside "pos_restaurant"
+    onDeleteOrderConfirmed(_) {
+        return;
+    }
+
     async afterOrderDeletion() {
         if (!this.config.module_pos_restaurant) {
-            this.setOrder(this.getOpenOrders().at(-1) || this.addNewOrder());
+            const newOrder = this.getOpenOrders().at(-1) || this.addNewOrder();
+            this.setOrder(newOrder);
+            if (this.router.currentScreen() === "ProductScreen") {
+                this.navigate("ProductScreen", { orderUuid: newOrder.uuid });
+            }
         }
     }
 
@@ -830,6 +885,9 @@ export class PosStore extends WithLazyGetterTrap {
                 await actionPosOrderCancelCall([
                     ...new Set(serverIds.filter((id) => typeof id === "number")),
                 ]);
+                for (const id of serverIds) {
+                    this.pendingOrder.delete.delete(id);
+                }
             }
         } finally {
             // Remove orders locally at the end to avoid reactivity during the async process
@@ -870,13 +928,10 @@ export class PosStore extends WithLazyGetterTrap {
             "product.template": limit,
         };
         const result = await this.data.loadRecordsFromPos(
-            ["product.template"],
+            this.data.getModelsLoadedWith("product.template"),
             modelDomain,
             modelOffset,
-            modelLimit,
-            {
-                active_test: false,
-            }
+            modelLimit
         );
         this.productAttributesExclusion = this.computeProductAttributesExclusion(
             result["product.template.attribute.value"]
@@ -888,7 +943,13 @@ export class PosStore extends WithLazyGetterTrap {
         const orderPathUuid = this.router.currentScreenParams().orderUuid;
         const order = this.models["pos.order"].find((order) => order.uuid === orderPathUuid);
         if (orderPathUuid && !order) {
-            await this.data.loadServerOrders([["uuid", "=", orderPathUuid]]);
+            try {
+                await this.data.loadServerOrders([["uuid", "=", orderPathUuid]]);
+            } catch (error) {
+                if (!(error instanceof ConnectionLostError)) {
+                    throw error;
+                }
+            }
             const order = this.models["pos.order"].find((order) => order.uuid === orderPathUuid);
             if (order) {
                 this.setOrder(order);
@@ -903,9 +964,10 @@ export class PosStore extends WithLazyGetterTrap {
 
     async afterProcessServerData() {
         // Adding the not synced paid orders to the pending orders
-        const paidUnsyncedOrderIds = this.models["pos.order"]
-            .filter((order) => order.isUnsyncedPaid)
-            .map((order) => order.id);
+        const paidUnsyncedOrders = this.models["pos.order"].filter((order) => order.isUnsyncedPaid);
+        // Orders known by the server aren't dirty after a reload, they would be skipped by the sync
+        paidUnsyncedOrders.forEach((order) => order.markDirty());
+        const paidUnsyncedOrderIds = paidUnsyncedOrders.map((order) => order.id);
 
         if (paidUnsyncedOrderIds.length > 0) {
             this.addPendingOrder(paidUnsyncedOrderIds);
@@ -928,7 +990,7 @@ export class PosStore extends WithLazyGetterTrap {
     }
 
     get productViewMode() {
-        const viewMode = this.productListView && this.ui.isSmall ? this.productListView : "grid";
+        const viewMode = this.productListView && this.ui.isSmall() ? this.productListView : "grid";
         if (viewMode === "grid") {
             return "flex-column";
         } else {
@@ -936,13 +998,26 @@ export class PosStore extends WithLazyGetterTrap {
         }
     }
     async onProductInfoClick(productTemplate, productProduct = false) {
-        const info = await this.getProductInfo(productTemplate, 1, 0, productProduct);
-        this.dialog.add(ProductInfoPopup, { info: info, productTemplate: productTemplate });
+        if (this.productInfoOpened) {
+            return;
+        }
+        this.productInfoOpened = true;
+        try {
+            const info = await this.getProductInfo(productTemplate, 1, 0, productProduct);
+            this.dialog.add(
+                ProductInfoPopup,
+                { info: info, productTemplate: productTemplate },
+                { onClose: () => (this.productInfoOpened = false) }
+            );
+        } catch (error) {
+            this.productInfoOpened = false;
+            throw error;
+        }
     }
     async openConfigurator(pTemplate, opts = {}) {
         const attrById = this.models["product.attribute"].getAllBy("id");
         const attributeLines = pTemplate.attribute_line_ids.filter(
-            (attr) => attr.attribute_id?.id in attrById
+            (attr) => attr.active !== false && attr.attribute_id?.id in attrById
         );
         let attributeLinesValues = attributeLines.map((attr) => attr.product_template_value_ids);
         let variantProduct = null;
@@ -991,13 +1066,16 @@ export class PosStore extends WithLazyGetterTrap {
                 hideAlwaysVariants: opts.hideAlwaysVariants,
                 forceVariantValue,
                 line: opts.line,
+                comboItem: opts.comboItem,
             });
         }
         return {
             attribute_value_ids: attributeLinesValues.map((values) => values[0].id),
             attribute_custom_values: [],
+            // Only no_variant extras have to be carried by the line: the extras of
+            // variant-creating attributes are already part of the variant lst_price.
             price_extra: attributeLinesValues
-                .filter((attr) => attr[0].attribute_id.create_variant !== "always")
+                .filter((attr) => attr[0].attribute_id.create_variant === "no_variant")
                 .reduce((acc, values) => acc + values[0].price_extra, 0),
             quantity: 1,
         };
@@ -1023,33 +1101,37 @@ export class PosStore extends WithLazyGetterTrap {
     }
 
     async setTip(tip, type = "fixed", value = false) {
-        const currentOrder = this.getOrder();
+        return this.setTipOnOrder(this.getOrder(), tip, type, value);
+    }
+
+    async setTipOnOrder(order, tip, type = "fixed", value = false) {
         const tipProduct = this.config.tip_product_id;
-        let line = currentOrder.lines.find((line) => line.product_id.id === tipProduct.id);
+        let line = order.lines.find((line) => line.product_id.id === tipProduct.id);
 
         // Delete tip
         if (line && !tip) {
             line.delete();
-            currentOrder.setTip(false);
+            order.setTip(false);
         }
 
         // Update tip
         else if (line) {
             line.setUnitPrice(tip);
-            currentOrder.setTip(tip, type, value);
+            order.setTip(tip, type, value);
         }
 
         // Add tip
         else if (tip) {
-            line = await this.addLineToCurrentOrder(
-                {
-                    product_id: tipProduct,
-                    price_unit: tip,
-                    product_tmpl_id: tipProduct.product_tmpl_id,
-                },
-                {}
-            );
-            currentOrder.setTip(tip, type, value);
+            const vals = {
+                product_id: tipProduct,
+                price_unit: tip,
+                product_tmpl_id: tipProduct.product_tmpl_id,
+            };
+            line =
+                order === this.getOrder()
+                    ? await this.addLineToCurrentOrder(vals, {})
+                    : await this.addLineToOrder(vals, order, {}, false);
+            order.setTip(tip, type, value);
         }
         return line;
     }
@@ -1193,7 +1275,7 @@ export class PosStore extends WithLazyGetterTrap {
     }
 
     weighProduct() {
-        return makeAwaitable(this.env.services.dialog, ScaleScreen);
+        return makeAwaitable(this.dialog, ScaleScreen);
     }
 
     async handleWeighableProduct(values, order, configure) {
@@ -1319,14 +1401,10 @@ export class PosStore extends WithLazyGetterTrap {
 
             // Product template of combo should not have more than 1 variant.
             const [childLineConf, comboExtraLines] = payload;
-            const comboPrices = computeComboItems(
-                values.product_tmpl_id.product_variant_ids[0],
+            const comboPrices = values.product_tmpl_id.product_variant_ids[0].getComboPrice(
                 childLineConf,
-                order.pricelist_id,
-                this.data.models["decimal.precision"].getAll(),
-                this.data.models["product.template.attribute.value"].getAllBy("id"),
                 comboExtraLines,
-                this.currency
+                order.pricelist_id
             );
 
             compleValue(comboPrices);
@@ -1354,24 +1432,11 @@ export class PosStore extends WithLazyGetterTrap {
                 // Find candidate based on instantly created variants.
                 const attributeValues = this.models["product.template.attribute.value"]
                     .readMany(payload.attribute_value_ids)
-                    .filter((value) => value.attribute_id.create_variant !== "no_variant")
-                    .map((value) => value.id);
+                    .filter((value) => value.attribute_id.create_variant !== "no_variant");
 
-                let candidate = productTemplate.product_variant_ids.find((variant) => {
-                    const attributeIds = variant.product_template_attribute_value_ids.map(
-                        (value) => value.id
-                    );
-                    return (
-                        attributeValues.every((id) => attributeIds.includes(id)) &&
-                        attributeValues.length
-                    );
-                });
+                let candidate = productTemplate.getVariantForCombination(attributeValues);
 
-                const isDynamic = productTemplate.attribute_line_ids.some(
-                    (line) => line.attribute_id.create_variant === "dynamic"
-                );
-
-                if (!candidate && isDynamic) {
+                if (!candidate && productTemplate.hasDynamicAttributes()) {
                     // Need to create the new product.
                     const result = await this.data.callRelated(
                         "product.template",
@@ -1379,6 +1444,14 @@ export class PosStore extends WithLazyGetterTrap {
                         [productTemplate.id, payload.attribute_value_ids, this.config.id]
                     );
                     candidate = result["product.product"][0];
+                }
+
+                if (!candidate && attributeValues.length) {
+                    this.dialog.add(AlertDialog, {
+                        title: _t("Variant does not exist"),
+                        body: _t("This option or combination of options is not available"),
+                    });
+                    return false;
                 }
 
                 Object.assign(values, {
@@ -1451,7 +1524,7 @@ export class PosStore extends WithLazyGetterTrap {
             if (values.product_id.product_template_variant_value_ids.length > 0) {
                 // Verify price extra of variant products
                 const priceExtra = values.product_id.product_template_variant_value_ids
-                    .filter((attr) => attr.attribute_id.create_variant !== "always" && !opts.code)
+                    .filter((attr) => attr.attribute_id.create_variant === "no_variant")
                     .reduce((acc, attr) => acc + attr.price_extra, 0);
 
                 values.price_extra += priceExtra;
@@ -1517,20 +1590,6 @@ export class PosStore extends WithLazyGetterTrap {
         this.device.saveUnusedNumber([order]);
         return this.data.localDeleteCascade(order);
     }
-
-    /**
-     * Return the current cashier (in this case, the user)
-     * @returns {name: string, id: int, role: string}
-     */
-    getCashier() {
-        return this.user;
-    }
-    getCashierUserId() {
-        return this.user?.id;
-    }
-    cashierHasPriceControlRights() {
-        return !this.config.restrict_price_control || this.getCashier()._role == "manager";
-    }
     get showCashMoveButton() {
         return Boolean(this.config.cash_control && this.config._has_cash_move_perm);
     }
@@ -1578,14 +1637,15 @@ export class PosStore extends WithLazyGetterTrap {
         const order = this.createOrderIfNeeded(data);
         this.selectedOrderUuid = order.uuid;
         this.searchProductWord = "";
-        this.mobile_pane = "right";
+        this.ui.setProductScreenMobileDisplayMode("product");
         return order;
     }
-    createOrderIfNeeded(data) {
+    createOrderIfNeeded(data = {}) {
         return this.createNewOrder(data);
     }
     setNextOrderRefs(order) {
         const deviceIdentifier = this.device.identifier;
+        this.device.removeUsedNumbers(this.models["pos.order"].getAll());
         const number = `${this.device.useNext()}`.padStart(6, "0");
         const configId = this.config.id;
         const year2Digits = DateTime.now().year.toString().slice(-2);
@@ -1595,14 +1655,6 @@ export class PosStore extends WithLazyGetterTrap {
         order.tracking_number = deviceIdentifier + `${parseInt(number) % 1000}`.padStart(3, "0");
     }
 
-    selectNextOrder() {
-        const orders = this.models["pos.order"].filter((order) => !order.finalized);
-        if (orders.length > 0) {
-            this.selectedOrderUuid = orders[0].uuid;
-        } else {
-            return this.addNewOrder();
-        }
-    }
     get openOrder() {
         return this.models["pos.order"].find((o) => o.state === "draft") || this.addNewOrder();
     }
@@ -1727,13 +1779,24 @@ export class PosStore extends WithLazyGetterTrap {
         const orderIdsToDelete = this.getOrderIdsToDelete();
 
         let orders = options.orders || [...orderToCreate, ...orderToUpdate];
+        // Skip an order being deleted, unless the caller asked to sync it explicitely (`options.orders`)
+        const isBackgroundSync = !options.orders;
         orders = orders.filter(
-            (order) => !this.syncingOrders.has(order.uuid) && (order.isDirty() || options.force)
+            (order) =>
+                !this.syncingOrders.has(order.uuid) &&
+                !(isBackgroundSync && this.deletingOrders.has(order.uuid)) &&
+                (order.isDirty() || options.force)
         );
 
         // Delete orders first
         if (orderIdsToDelete.length > 0) {
-            await this.deleteOrders([], orderIdsToDelete);
+            try {
+                await this.deleteOrders([], orderIdsToDelete);
+            } catch (error) {
+                if (options.throw || !(error instanceof ConnectionLostError)) {
+                    throw error;
+                }
+            }
         }
 
         // Allow us to force the sync of the orders In the case of
@@ -1781,6 +1844,7 @@ export class PosStore extends WithLazyGetterTrap {
                     }
                 }
 
+                this.device.removeUsedNumbers(newData["pos.order"]);
                 await this.postSyncAllOrders(newData["pos.order"]);
                 this.removePendingOrder(order);
                 syncedOrders.push(...newData["pos.order"]);
@@ -1790,6 +1854,7 @@ export class PosStore extends WithLazyGetterTrap {
                 }
 
                 if (error instanceof ConnectionLostError) {
+                    this.addPendingOrder([order.id]);
                     logPosMessage(
                         "Store",
                         "syncAllOrders",
@@ -1823,7 +1888,7 @@ export class PosStore extends WithLazyGetterTrap {
         if (!currentOrder.canPay()) {
             return;
         }
-        this.mobile_pane = "right";
+        this.ui.setProductScreenMobileDisplayMode("product");
         this.navigate("PaymentScreen", {
             orderUuid: this.selectedOrderUuid,
         });
@@ -1837,6 +1902,34 @@ export class PosStore extends WithLazyGetterTrap {
             ["config_id", "in", [...this.config.raw.trusted_config_ids, this.config.id]],
             ["state", "=", "draft"],
         ]);
+    }
+    getScannedOrderUuid(code) {
+        if (!/^https?:\/\//.test(code || "")) {
+            return null;
+        }
+        const params = new URL(code).searchParams;
+        return params.get("oscan_order") === "true" ? params.get("order_uuid") : null;
+    }
+    async loadScannedOrder(uuid) {
+        try {
+            // Always try to fetch the order from the server first in case of
+            // modification on another device.
+            const [order] = await this.data.loadServerOrders([
+                ["uuid", "=", uuid],
+                ["config_id", "in", [...this.config.raw.trusted_config_ids, this.config.id]],
+            ]);
+            return order;
+        } catch (error) {
+            if (error instanceof ConnectionLostError) {
+                // If the connection is lost, try to get the order from the local cache.
+                const order = this.models["pos.order"].getBy("uuid", uuid);
+                if (order) {
+                    return order;
+                }
+            }
+
+            throw error;
+        }
     }
     async getProductInfo(productTemplate, quantity, priceExtra = 0, productProduct = false) {
         const order = this.getOrder();
@@ -1855,12 +1948,23 @@ export class PosStore extends WithLazyGetterTrap {
             { context: { fiscal_position_id: order.fiscal_position_id?.id ?? false } }
         );
 
-        const productTaxDetails = productTemplate.getTaxDetails({
-            overridedValues: {
-                pricelist: order.pricelist_id,
-                fiscalPosition: order.fiscal_position_id,
-            },
-        });
+        let productTaxDetails = null;
+        if (productTemplate.type === "combo") {
+            productTaxDetails = productTemplate.getComboTaxDetails({
+                overridedValues: {
+                    pricelist: order.pricelist_id,
+                    fiscalPosition: order.fiscal_position_id,
+                },
+            });
+        } else {
+            productTaxDetails = productTemplate.getTaxDetails({
+                overridedValues: {
+                    pricelist: order.pricelist_id,
+                    fiscalPosition: order.fiscal_position_id,
+                },
+            });
+        }
+
         const priceWithoutTax = productTaxDetails.total_excluded;
         const margin = priceWithoutTax - productTemplate.standard_price;
         const orderPriceWithoutTax = order.priceExcl;
@@ -1904,6 +2008,7 @@ export class PosStore extends WithLazyGetterTrap {
             orderTaxTotalCurrency,
             orderPriceWithTaxCurrency,
             productInfo,
+            productTaxDetails,
         };
     }
     async getClosePosInfo() {
@@ -1929,6 +2034,10 @@ export class PosStore extends WithLazyGetterTrap {
     // return the list of unpaid orders
     getOpenOrders() {
         return this.models["pos.order"].filter((o) => !o.finalized);
+    }
+
+    get disableForSelfOrder() {
+        return this.getOrder()?.isSelfOrder;
     }
 
     // To be used in the context of closing the POS
@@ -2009,13 +2118,6 @@ export class PosStore extends WithLazyGetterTrap {
         return false;
     }
 
-    switchPane() {
-        this.mobile_pane = this.mobile_pane === "left" ? "right" : "left";
-    }
-    switchPaneTicketScreen() {
-        this.ticket_screen_mobile_pane =
-            this.ticket_screen_mobile_pane === "left" ? "right" : "left";
-    }
     async logEmployeeMessage(action, message) {
         await this.data.call(
             "pos.session",
@@ -2092,7 +2194,19 @@ export class PosStore extends WithLazyGetterTrap {
         await this.checkPreparationStateAndSentOrderInPreparation(o, opts);
     }
 
+    isOrderDeleting(order, notify = true) {
+        const isDeleting = !!order && this.deletingOrders.has(order.uuid);
+        if (isDeleting && notify) {
+            this.notification.add(_t("This order is being cancelled, please wait a moment."));
+        }
+        return isDeleting;
+    }
+
     isOrderSyncing(order, notify = true) {
+        // An order being deleted is considered as syncing
+        if (this.isOrderDeleting(order, notify)) {
+            return true;
+        }
         const isSyncing = !!order && this.syncingOrders.has(order?.uuid);
         if (isSyncing && notify) {
             this.notification.add(
@@ -2151,6 +2265,9 @@ export class PosStore extends WithLazyGetterTrap {
                     buttonDialogTemplate: "point_of_sale.ProductQuickCreateDialogButtons",
                     onSave: async (record, params) => {
                         await this.loadNewProducts([["id", "=", record.evalContext.id]]);
+                        if (this.selectedCategory?.id && !this.productsToDisplay.length) {
+                            this.setSelectedCategory(0);
+                        }
                         this.action.doAction({
                             type: "ir.actions.act_window_close",
                         });
@@ -2190,14 +2307,6 @@ export class PosStore extends WithLazyGetterTrap {
         await this.reloadData();
     }
 
-    async checkAccessRight() {
-        this.canUserCreateProduct = await user.checkAccessRight("product.product", "create");
-    }
-
-    get hasProductCreationAccess() {
-        return this.canUserCreateProduct;
-    }
-
     editPayment(order) {
         this.setOrder(order);
         this.navigate("PaymentScreen", {
@@ -2230,7 +2339,7 @@ export class PosStore extends WithLazyGetterTrap {
         });
     }
     async closePos() {
-        this._resetConnectedCashier();
+        this.accessRight.resetCashier();
         // If pos is not properly loaded, we just go back to /web without
         // doing anything in the order data.
         if (!this) {
@@ -2315,50 +2424,48 @@ export class PosStore extends WithLazyGetterTrap {
                           size: "md",
                           bodyClass: "pb-4",
                       });
+            // Keep the existing preset if the user cancels the selection popup.
+            if (!preset && order.preset_id) {
+                return;
+            }
         }
+        preset ??= this.config.default_preset_id;
+        order.setPreset(preset);
 
-        if (preset) {
-            order.setPreset(preset);
-
-            if (preset.needsPartner) {
-                const partner = order.partner_id || (await this.selectPartner(order));
-                if (!partner) {
+        if (preset.needsPartner) {
+            const partner = order.partner_id || (await this.selectPartner(order));
+            if (!partner) {
+                return;
+            }
+            if (!(partner.street || partner.street2)) {
+                this.notification.add(_t("Customer address is required"), { type: "warning" });
+                await this.editPartner(partner);
+                if (!(partner.street || partner.street2)) {
                     return;
                 }
-                if (!(partner.street || partner.street2)) {
-                    this.notification.add(_t("Customer address is required"), { type: "warning" });
-                    await this.editPartner(partner);
-                    if (!(partner.street || partner.street2)) {
-                        return;
-                    }
-                }
-            }
-
-            if (preset.identification === "name") {
-                await this.handleSelectNamePreset(order);
-                // re-set the order in case an order was selected from the current orders list in the EditOrderNamePopup
-                order = this.getOrder();
-            }
-
-            if (preset.use_timing && !order.preset_time) {
-                await this.openPresetTiming(order);
-                if (!order.preset_time) {
-                    await this.syncPresetSlotAvaibility(preset);
-                    order.preset_time = preset.nextSlot?.datetime || false;
-                }
-            } else if (!preset.use_timing) {
-                order.preset_time = false;
             }
         }
-    }
-    orderUsageUTCtoLocal(data) {
-        return orderUsageUTCtoLocalUtil(data);
+
+        if (preset.identification === "name") {
+            await this.handleSelectNamePreset(order);
+            // re-set the order in case an order was selected from the current orders list in the EditOrderNamePopup
+            order = this.getOrder();
+        }
+
+        if (preset.use_timing && !order.preset_time) {
+            await this.openPresetTiming(order);
+            if (!order.preset_time) {
+                await this.syncPresetSlotAvaibility(preset);
+                order.preset_time = preset.nextSlot?.datetime || false;
+            }
+        } else if (!preset.use_timing) {
+            order.preset_time = false;
+        }
     }
     async syncPresetSlotAvaibility(preset) {
         try {
             const result = await this.data.call("pos.preset", "get_available_slots", [preset.id]);
-            const localUsage = this.orderUsageUTCtoLocal(result.usage_utc);
-            preset.computeAvailabilities(localUsage);
+            preset.computeAvailabilities(result.usage_utc);
         } catch {
             // Compute locally if the server is not reachable
             preset.computeAvailabilities();
@@ -2387,6 +2494,10 @@ export class PosStore extends WithLazyGetterTrap {
         const payload = await makeAwaitable(this.dialog, PartnerList, {
             partner: currentPartner,
         });
+
+        if (payload === undefined) {
+            return currentPartner;
+        }
 
         this.setPartnerToCurrentOrder(payload || false);
 
@@ -2447,28 +2558,29 @@ export class PosStore extends WithLazyGetterTrap {
 
     showBackButton() {
         return (
-            this.ui.isSmall &&
+            this.ui.isSmall() &&
             this.numpadMode !== "table" &&
-            (this.router.currentScreen() !== "ProductScreen" || this.mobile_pane === "left")
+            (this.router.currentScreen() !== "ProductScreen" || this.ui.isProductScreenOnCart)
         );
     }
     async onClickBackButton() {
         if (this.router.currentScreen() === "TicketScreen") {
-            if (this.ticket_screen_mobile_pane == "left") {
+            if (this.ui.isTicketScreenOnOrder) {
                 const next = this.defaultPage;
                 this.navigate(next.page, next.params);
             } else {
-                this.ticket_screen_mobile_pane = "left";
+                this.ui.setTicketScreenMobileDisplayMode("order");
             }
         } else if (
-            this.mobile_pane == "left" ||
+            this.ui.isProductScreenOnCart ||
             ["PaymentScreen", "ActionScreen"].includes(this.router.currentScreen())
         ) {
             if (this.router.currentScreen() === "ProductScreen") {
                 this.getOrder().deselectOrderline();
             }
 
-            this.mobile_pane = this.router.currentScreen() === "PaymentScreen" ? "left" : "right";
+            const newState = this.router.currentScreen() === "PaymentScreen" ? "cart" : "product";
+            this.ui.setProductScreenMobileDisplayMode(newState);
             this.navigate("ProductScreen", {
                 orderUuid: this.getOrder().uuid,
             });
@@ -2477,9 +2589,13 @@ export class PosStore extends WithLazyGetterTrap {
 
     showSearchButton() {
         if (this.router.currentScreen() === "ProductScreen") {
-            return this.ui.isSmall ? this.mobile_pane === "right" : true;
+            return this.ui.isSmall() ? this.ui.isProductScreenOnProduct : true;
         }
         return false;
+    }
+
+    getQRCodeValueContext(_payment) {
+        return {};
     }
 
     async showQR(payment) {
@@ -2490,14 +2606,19 @@ export class PosStore extends WithLazyGetterTrap {
         payment.setPaymentStatus("waiting");
         let qrCodeValue;
         try {
-            qrCodeValue = await this.data.call("pos.payment.method", "get_qr_code_value", [
-                [payment.payment_method_id.id],
-                payment.amount,
-                payment.pos_order_id.name + " " + payment.pos_order_id.tracking_number,
-                "",
-                this.currency.id,
-                payment.pos_order_id.partner_id?.id,
-            ]);
+            qrCodeValue = await this.data.call(
+                "pos.payment.method",
+                "get_qr_code_value",
+                [
+                    [payment.payment_method_id.id],
+                    payment.amount,
+                    payment.pos_order_id.name + " " + payment.pos_order_id.tracking_number,
+                    "",
+                    this.currency.id,
+                    payment.pos_order_id.partner_id?.id,
+                ],
+                { context: this.getQRCodeValueContext(payment) }
+            );
         } catch (error) {
             qrCodeValue = payment.payment_method_id.default_qr;
             if (!qrCodeValue) {
@@ -2509,22 +2630,18 @@ export class PosStore extends WithLazyGetterTrap {
                 } else {
                     message = error.data.message;
                 }
-                this.env.services.dialog.add(AlertDialog, {
+                this.dialog.add(AlertDialog, {
                     title: _t("Failure to generate Payment QR Code"),
                     body: message,
                 });
                 return false;
             }
         }
-        payment.updateCustomerDisplayQrCode(generateQRCodeDataUrl(qrCodeValue));
         payment.qr_code = generateQRCodeDataUrl(qrCodeValue, { useThemeQr: true });
-        return await ask(this.env.services.dialog, payment.getQrPopupProps(), {}, QRPopup).then(
-            (result) => {
-                payment.updateCustomerDisplayQrCode(null);
-                payment.qr_code = false;
-                return result;
-            }
-        );
+        return await ask(this.dialog, payment.getQrPopupProps(), {}, QRPopup).then((result) => {
+            payment.qr_code = false;
+            return result;
+        });
     }
 
     displayQrCode(paymentline) {
@@ -2574,14 +2691,7 @@ export class PosStore extends WithLazyGetterTrap {
         const isSearchByWord = searchWord !== "";
         return isSearchByWord
             ? products.sort((a, b) => b.is_favorite - a.is_favorite)
-            : products.sort((a, b) => {
-                  if (b.is_favorite !== a.is_favorite) {
-                      return b.is_favorite - a.is_favorite;
-                  } else if (a.pos_sequence !== b.pos_sequence) {
-                      return a.pos_sequence - b.pos_sequence;
-                  }
-                  return localeCompare(a.name, b.name);
-              });
+            : products.sort(compareProductsByFavoriteAndSequence);
     }
 
     get productsToDisplay() {
@@ -2638,17 +2748,21 @@ export class PosStore extends WithLazyGetterTrap {
                 continue;
             }
 
-            if (
-                availableCateg.size &&
-                !this.config._pos_special_display_products_ids?.includes(p.id) &&
-                !p.pos_categ_ids.some((c) => availableCateg.has(c.id))
-            ) {
+            if (this.isProductExcludedByCategory(p, availableCateg)) {
                 continue;
             }
 
             filteredList.push(p);
         }
         return filteredList;
+    }
+
+    isProductExcludedByCategory(product, availableCateg) {
+        return (
+            availableCateg.size &&
+            !this.config._pos_special_display_products_ids?.includes(product.id) &&
+            !product.pos_categ_ids.some((c) => availableCateg.has(c.id))
+        );
     }
 
     get productToDisplayByCateg() {
@@ -2660,24 +2774,12 @@ export class PosStore extends WithLazyGetterTrap {
         const results = [];
         const searchWord = this.searchProductWord.trim();
         const byCateg = this.models["product.template"].toRaw().getAllBy("pos_categ_ids");
-        const selectedCategoryIds = !this.selectedCategory
-            ? this.models["pos.category"].map((c) => c.id)
-            : this.selectedCategory.getAllChildren().map((c) => c.id);
-
-        // Sorting in place the categories according to their sequence in the database
-        selectedCategoryIds.sort((a, b) => {
-            const categA = this.models["pos.category"].get(a);
-            const categB = this.models["pos.category"].get(b);
-
-            // All category with a parent will be at the end
-            if (categA.parent_id && !categB.parent_id) {
-                return 1;
-            } else if (!categA.parent_id && categB.parent_id) {
-                return -1;
-            }
-
-            return categA.sequence - categB.sequence;
-        });
+        const topCategories = this.selectedCategory
+            ? [this.selectedCategory]
+            : this.models["pos.category"].filter((c) => !c.parent_id).sort(compareCategories);
+        const selectedCategoryIds = topCategories.flatMap((c) =>
+            c.getAllChildren().map((child) => child.id)
+        );
 
         if (!this.selectedCategory) {
             // In case of no category selected, we want to display products without category in
@@ -2762,20 +2864,21 @@ export class PosStore extends WithLazyGetterTrap {
         return getTimeUtil(date);
     }
 
-    orderDone(order) {
-        order.setScreenData({ name: "" });
-        this.searchProductWord = "";
-        const { page, params } = this.defaultPage;
-        this.navigate(
-            page,
-            page === "ProductScreen" ? { orderUuid: this.getEmptyOrder().uuid } : params
-        );
-    }
-
     async isSessionDeleted() {
         return (
             (await this.data.orm.searchCount("pos.session", [["id", "=", this.session.id]])) === 0
         );
+    }
+
+    async reloadIfSessionDeleted(error) {
+        if (
+            error instanceof RPCError &&
+            error.data.name === "odoo.exceptions.MissingError" &&
+            (await this.isSessionDeleted())
+        ) {
+            return location.reload();
+        }
+        throw error;
     }
 
     // -------- Order Validation -------- //
@@ -2796,7 +2899,7 @@ export class PosStore extends WithLazyGetterTrap {
                 paymentLines[0].payment_method_id.type === "pay_later" &&
                 this.currency.isNegative(paymentLines[0].amount))
         ) {
-            opts.fastPaymentMethod = this.config.payment_method_ids[0];
+            opts.fastPaymentMethod = this.configFastPaymentMethod[0];
         }
         return opts;
     }
@@ -2821,23 +2924,48 @@ export class PosStore extends WithLazyGetterTrap {
     }
 
     async validateOrderFast(paymentMethod) {
+        const order = this.getOrder();
+        if (!order.canPay()) {
+            return;
+        }
+        if (!this.currency.isZero(order.change)) {
+            await this.pay();
+            return;
+        }
         const validation = new OrderPaymentValidation({
             pos: this,
-            orderUuid: this.getOrder().uuid,
+            orderUuid: order.uuid,
             fastPaymentMethod: paymentMethod,
         });
+        if (paymentMethod.payment_method_type === "bank_qr_code") {
+            const qrPaymentLines = order.payment_ids.filter(
+                (l) => l.payment_method_id.id === paymentMethod.id
+            );
+            if (!qrPaymentLines.length) {
+                return;
+            }
+            const line = qrPaymentLines[qrPaymentLines.length - 1];
+            const resp = await this.showQR(line);
+            if (!line.handlePaymentResponse(resp)) {
+                order.removePaymentline(line);
+                return;
+            }
+        }
         await validation.validateOrder(false);
     }
 
     clickSaveOrder() {
-        this.syncAllOrders({ orders: [this.getOrder()] });
+        const order = this.getOrder();
+        const promise = this.syncAllOrders({ orders: [order] });
         this.notification.add(_t("Order saved for later"), { type: "success" });
-        this.setOrder(this.getEmptyOrder());
-        this.mobile_pane = "right";
-    }
-
-    get isSmallProductScreen() {
-        return this.ui.size < SIZES.MD;
+        const newOrder = this.getEmptyOrder();
+        this.setOrder(newOrder);
+        this.navigate("ProductScreen", { orderUuid: newOrder.uuid });
+        this.ui.setProductScreenMobileDisplayMode("product");
+        if (this.config.iface_printbill) {
+            this.ticketPrinter.printOrderReceipt({ order, printBillActionTriggered: true });
+        }
+        return promise;
     }
 
     getAvailableCategories() {
@@ -2852,7 +2980,33 @@ export class PosStore extends WithLazyGetterTrap {
     get rootCategories() {
         const available = this.getAvailableCategories();
         const availableIds = new Set(available.map((c) => c.id));
-        return available.filter((c) => !c.parent_id || !availableIds.has(c.parent_id.id));
+        return available
+            .filter((c) => !c.parent_id || !availableIds.has(c.parent_id.id))
+            .sort(compareCategories);
+    }
+
+    async ensureRefundedOrderLoaded(order) {
+        if (!order?.isRefund || order.refunded_order_id || this.data.network.offline) {
+            return order;
+        }
+
+        const refundedOrderId = order.raw.refunded_order_id;
+        if (!refundedOrderId) {
+            return order;
+        }
+
+        try {
+            await this.data.loadServerOrders([["id", "=", refundedOrderId]]);
+        } catch (error) {
+            logPosMessage(
+                "Store",
+                "ensureRefundedOrderLoaded",
+                `Could not load refunded order ${refundedOrderId}`,
+                CONSOLE_COLOR,
+                [error]
+            );
+        }
+        return order;
     }
 
     get isSelectedLineCombo() {
@@ -2918,14 +3072,10 @@ export class PosStore extends WithLazyGetterTrap {
                 break;
             }
 
-            const comboPrices = computeComboItems(
-                productTmpl.product_variant_ids[0],
+            const comboPrices = productTmpl.getComboPrice(
                 payload[0],
-                order.pricelist_id,
-                this.data.models["decimal.precision"].getAll(),
-                this.data.models["product.template.attribute.value"].getAllBy("id"),
                 payload[1],
-                this.currency
+                order.pricelist_id
             );
 
             comboLine = await this.addLineToCurrentOrder(
@@ -3030,65 +3180,42 @@ export class PosStore extends WithLazyGetterTrap {
         }
     }
 
-    async initSnoozedProducts() {
-        this.snoozeTracker = new SnoozeTracker(this.config.pos_snooze_ids);
-        this.models["pos.config"].addEventListener("update", (data) => {
-            if (data.fields?.includes("pos_snooze_ids")) {
-                this.snoozeTracker.setSnoozes(this.config.pos_snooze_ids);
-            }
-        });
-        if (this.data.dataLoadedFromCache()) {
-            try {
-                const snoozes = await this.data.searchRead("pos.snooze", [
-                    ["pos_config_id", "=", this.config.id],
-                ]);
-                const snoozedIds = new Set(snoozes.map((s) => s.id));
-                const snoozeModel = this.models["pos.snooze"];
-                const snoozetoDelete = snoozeModel
-                    .getAll()
-                    .filter((snooze) => !snoozedIds.has(snooze.id));
-                snoozeModel.deleteMany(snoozetoDelete);
-            } catch (error) {
-                logPosMessage(
-                    "Store",
-                    "initSnoozedProducts",
-                    `Error reading snoozes from server: ${error.message}`,
-                    CONSOLE_COLOR,
-                    [error]
-                );
-            }
+    async removeSnoozesDeletedOnServer() {
+        try {
+            const snoozes = await this.data.searchRead("pos.snooze", [
+                ["pos_config_id", "=", this.config.id],
+            ]);
+            const snoozedIds = new Set(snoozes.map((s) => s.id));
+            const snoozeModel = this.models["pos.snooze"];
+            const snoozesToDelete = snoozeModel
+                .getAll()
+                .filter((snooze) => !snoozedIds.has(snooze.id));
+            snoozeModel.deleteMany(snoozesToDelete);
+        } catch (error) {
+            logPosMessage(
+                "Store",
+                "removeSnoozesDeletedOnServer",
+                `Error reading snoozes from server: ${error.message}`,
+                CONSOLE_COLOR,
+                [error]
+            );
         }
-    }
-
-    getActiveSnooze(type, data) {
-        return this.snoozeTracker.getActiveSnooze(type, data);
-    }
-
-    isProductSnoozed(product) {
-        return this.snoozeTracker.isProductSnoozed(product);
     }
 
     async canAddProductToCurrentOrder(product) {
-        if (!this.isProductSnoozed(product)) {
+        if (!this.getOrder().isSnoozedForOrder(product)) {
             return true;
         }
-        const alreadyAdded = this.getOrder().lines.some(
-            (line) => line.product_id.product_tmpl_id.id === product.id
-        );
-
-        if (alreadyAdded) {
-            return true;
-        }
-
-        return new Promise((resolve) => {
-            this.dialog.add(AlertDialog, {
+        return ask(
+            this.dialog,
+            {
                 title: _t("Warning"),
                 body: _t("You are trying to add a snoozed product. Would you like to continue?"),
                 confirmLabel: _t("Continue"),
-                confirm: () => resolve(true),
-                cancel: () => resolve(false),
-            });
-        });
+            },
+            {},
+            AlertDialog
+        );
     }
 
     async initCustomerDisplay() {
@@ -3100,6 +3227,7 @@ export class PosStore extends WithLazyGetterTrap {
             models: this.models,
             scale: this.scale,
             bus: this.bus,
+            getQrData: () => this.customerDisplayQrData,
         });
         // model-event map that should trigger a customer display update.
         const customerDisplayEventListeners = {
@@ -3127,54 +3255,49 @@ export class PosStore extends WithLazyGetterTrap {
         }
     }
 
-    getSnoozeCountdown(activeSnooze) {
-        // This function will calculate and return [countdown, activeSoozeRecord]
-        const now = DateTime.now();
-        const endTime = activeSnooze.end_time;
-        if (!endTime) {
-            return [_t("Next session"), activeSnooze];
-        }
-        const diff = endTime.diff(now, ["hours", "minutes", "seconds"]);
-        if (diff.as("seconds") <= 0) {
-            return ["", undefined];
-        }
-        return [diff.toFormat("hh:mm:ss"), activeSnooze];
+    /**
+     * Sets (or clears, when `qrCode` is falsy) the QR code shown on the customer
+     * display, standing in for any payment-line QR that would otherwise be shown.
+     */
+    updateCustomerDisplayQrData(
+        qrCode,
+        { title = _t("Scan the QR for payment"), payment, extra = {} } = {}
+    ) {
+        this._customerDisplayQrData = qrCode
+            ? {
+                  title,
+                  ...(payment ? payment.getQrPopupProps() : {}),
+                  ...extra,
+                  qrCode,
+              }
+            : null;
+        this.debounceUpdateCustomerDisplay();
     }
-    snoozeItem(serviceType, onCreation, extraPayload = {}) {
-        this.dialog.add(SnoozeDialog, {
-            name: serviceType,
-            onSave: async (hours) => {
-                const start_time = DateTime.now();
-                const end_time = hours
-                    ? serializeDateTime(start_time.plus({ hours: hours }))
-                    : null;
-                const payload = {
-                    start_time: serializeDateTime(start_time),
-                    end_time: end_time,
-                    pos_config_id: this.config.id,
-                    type: serviceType,
-                    ...extraPayload,
-                };
-                const snoozedRecord = (await this.data.create("pos.snooze", [payload]))[0];
-                await onCreation?.(snoozedRecord);
-            },
-        });
+
+    get customerDisplayQrData() {
+        if (this._customerDisplayQrData) {
+            return this._customerDisplayQrData;
+        }
+        // No QR was explicitly pushed: default to the selected payment line's own
+        // QR code while it's mid-processing (e.g. a terminal waiting to be scanned).
+        const payment = this.getOrder()?.getSelectedPaymentline();
+        return payment?.isProcessing() && payment.qr_code
+            ? { title: _t("Scan the QR for payment"), ...payment.getQrPopupProps() }
+            : null;
     }
-    unSnoozeItem(snoozedItem, onUnsnooze) {
-        this.dialog.add(ConfirmationDialog, {
-            title: _t("Stop Snooze"),
-            body: _t(
-                "Do you want to stop the snooze early and make the %s available again immediately?",
-                snoozedItem.type
-            ),
-            confirmLabel: _t("Yes"),
-            confirm: async () => {
-                this.data.delete("pos.snooze", [snoozedItem.id]);
-                await onUnsnooze?.();
-            },
-            cancelLabel: _t("Cancel"),
-            cancel: () => {},
-        });
+
+    toggleScanning() {
+        if (!this.ui.isCameraScanActive()) {
+            const screenName = this.router.currentScreen();
+            if (["ProductScreen", "TicketScreen"].includes(screenName)) {
+                const params =
+                    screenName === "ProductScreen" ? { orderUuid: this.getOrder().uuid } : {};
+                this.navigate(screenName, params);
+            }
+        }
+        this.ui.setTicketScreenMobileDisplayMode(this.ui.isCameraScanActive() ? "order" : "cart");
+        this.ui.setProductScreenMobileDisplayMode("product");
+        this.ui.toggleCameraScan();
     }
 }
 

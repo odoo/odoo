@@ -99,13 +99,18 @@ class StockForecasted_Product_Product(models.AbstractModel):
         """Return a dictionary with product lead times."""
         products = self._get_products(product_template_ids, product_ids)
         location = self._get_warehouse().lot_stock_id
+        values = {}
+        if supplier_id := self.env.context.get('forecast_supplier_id'):
+            values['supplierinfo'] = self.env['product.supplierinfo'].browse(supplier_id)
         for product in products:
             rule = product._get_rules_from_location(location)
-            leadtime = rule._get_lead_days(product)
+            # without the horizon, the description ends on the expected arrival date
+            leadtime = rule.with_context(bypass_global_horizon_days=True)._get_lead_days(product, **values)
             if not leadtime:
                 leadtime = [{'total_delay': 0}, {}]
             res['product'][product.id]['leadtime'] = {
                 'total_delay': leadtime[0].get('total_delay', 0),
+                'is_production': 'manufacture_delay' in leadtime[0],
                 'details': leadtime[1]
             }
 
@@ -158,10 +163,9 @@ class StockForecasted_Product_Product(models.AbstractModel):
         res = {}
 
         warehouse = self._get_warehouse()
-        wh_location_ids = [loc['id'] for loc in self.env['stock.location'].search_read(
+        wh_location_ids = self.env['stock.location'].search(
             [('id', 'child_of', warehouse.view_location_id.id)],
-            ['id'],
-        )]
+        ).ids
         # any quantities in this location will be considered free stock, others are free stock in transit
         wh_stock_location = warehouse.lot_stock_id
 
@@ -171,7 +175,26 @@ class StockForecasted_Product_Product(models.AbstractModel):
         res['user_can_edit_pickings'] = self.env.user.has_group('stock.group_stock_user')
         return res
 
+    def _prepare_forecast_availability_line(self, quantity, move_out, move_in, replenishment_filled, product=False):
+        """Report line holding only the values needed to compute an availability.
+
+        Everything a full line adds for display purposes (source documents, display
+        names, formatted dates, reservation data) is left out.
+        """
+        product = product or move_out.product_id
+        return {
+            'quantity': product.uom_id.round(quantity),
+            'replenishment_filled': replenishment_filled,
+            'move_out': move_out,
+            'move_in': move_in,
+        }
+
     def _prepare_report_line(self, quantity, move_out=None, move_in=None, replenishment_filled=True, product=False, reserved_move=False, in_transit=False, read=True):
+        wanted_out_ids = self.env.context.get('forecast_availability_move_ids')
+        if wanted_out_ids is not None:
+            if move_out and move_out.id in wanted_out_ids:
+                return self._prepare_forecast_availability_line(quantity, move_out, move_in, replenishment_filled, product)
+            return {}
         product = product or (move_out.product_id if move_out else move_in.product_id)
         is_late = move_out.date < move_in.date if (move_out and move_in) else False
         delivery_late = move_out.state != 'done' and move_out.date < datetime.now() if move_out else False
@@ -231,7 +254,7 @@ class StockForecasted_Product_Product(models.AbstractModel):
         return line
 
     def _get_report_moves_fields(self):
-        return ['id', 'date']
+        return ['id', 'date', 'move_orig_ids']
 
     def _get_quant_domain(self, location_ids, products):
         return [('location_id', 'in', location_ids), ('quantity', '>', 0), ('product_id', 'in', products.ids)]
@@ -282,9 +305,9 @@ class StockForecasted_Product_Product(models.AbstractModel):
                     continue
                 # check available qty for move if chained, move available is what was move by orig moves
                 if move.move_orig_ids:
-                    move_in_qty = sum(move.move_orig_ids.filtered(lambda m: m.state == 'done').mapped('quantity'))
+                    move_in_qty = sum(move.move_orig_ids.filtered(lambda m: m.state == 'done').move_line_ids.mapped('quantity_product_uom'))
                     sibling_moves = (move.move_orig_ids.move_dest_ids - move)
-                    move_out_qty = sum(sibling_moves.filtered(lambda m: m.state == 'done').mapped('quantity'))
+                    move_out_qty = sum(sibling_moves.filtered(lambda m: m.state == 'done').move_line_ids.mapped('quantity_product_uom'))
                     move_available_qty = move_in_qty - move_out_qty - reserved
                 else:
                     move_available_qty = currents[(out.product_id.id, move.location_id.id)]
@@ -344,10 +367,20 @@ class StockForecasted_Product_Product(models.AbstractModel):
 
         linked_moves_per_out = {}
         ins_ids = set(ins._ids)
+
+        outs_per_product = defaultdict(list)
         for out in outs:
-            # stop the rollup at the in moves: what feeds them is still outside the warehouse
-            linked_move_ids = out._rollup_move_origs(seen=OrderedSet(ins._ids)) - ins_ids
+            linked_move_ids = OrderedSet()
+            # Nodes to visit.
+            to_visit = out
+            while to_visit:
+                # Get Ids for all nodes to visit, Don't include in moves
+                move_ids = [move_id for move_id in to_visit._ids if move_id not in linked_move_ids and move_id not in ins_ids]
+                linked_move_ids.update(move_ids)
+                # Get parent/source nodes
+                to_visit = self.env['stock.move'].browse(move_ids).move_orig_ids
             linked_moves_per_out[out] = self.env['stock.move'].browse(linked_move_ids)
+            outs_per_product[out.product_id.id].append(out)
 
         # Gather all linked moves
         all_linked_move_ids = {
@@ -356,7 +389,7 @@ class StockForecasted_Product_Product(models.AbstractModel):
         all_linked_moves = self.env['stock.move'].browse(all_linked_move_ids)
 
         # Prewarm cache with sibling move's state/quantity
-        all_linked_moves.fetch(['move_orig_ids'])
+        all_linked_moves.fetch(['move_orig_ids', 'state', 'uom_id', 'quantity', 'product_id', 'product_qty', 'location_id'])
         all_linked_moves.move_orig_ids.fetch(['move_dest_ids'])
         all_linked_moves.move_orig_ids.move_dest_ids.fetch(['state', 'quantity'])
 
@@ -365,10 +398,6 @@ class StockForecasted_Product_Product(models.AbstractModel):
             linked_moves_per_out[out] = linked_moves.with_prefetch(
                 all_linked_moves._prefetch_ids
             )
-
-        outs_per_product = defaultdict(list)
-        for out in outs:
-            outs_per_product[out.product_id.id].append(out)
 
         dest_ids_to_in_ids, in_id_to_in_data = defaultdict(OrderedSet), {}
         ins_per_product = defaultdict(OrderedSet)
@@ -466,6 +495,11 @@ class StockForecasted_Product_Product(models.AbstractModel):
                 if not product.uom_id.is_zero(demand):
                     # Not reconciled
                     lines.append(self._prepare_report_line(demand, move_out=out, replenishment_filled=False, read=read))
+
+            # No `move_out` would be assigned further down and would be ignored later on, so skip it.
+            if self.env.context.get('forecast_availability_move_ids') is not None:
+                continue
+
             # Stock in transit
             if not product.uom_id.is_zero(transit_stock):
                 lines.append(self._prepare_report_line(transit_stock, product=product, in_transit=True, read=read))
@@ -480,6 +514,8 @@ class StockForecasted_Product_Product(models.AbstractModel):
                 if product.uom_id.is_zero(in_data['qty']):
                     continue
                 lines.append(self._prepare_report_line(in_data['qty'], move_in=in_data['move'], read=read))
+        if self.env.context.get('forecast_availability_move_ids') is not None:
+            lines = [line for line in lines if line]
         return lines
 
     def _free_stock_lines(self, product, free_stock, moves_data, wh_location_ids, read):

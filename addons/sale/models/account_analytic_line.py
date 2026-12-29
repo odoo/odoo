@@ -24,7 +24,7 @@ class AccountAnalyticLine(models.Model):
         readonly=False,
         init_storage=lambda model: None,
         index="btree_not_null",
-        domain=lambda self: str(self._domain_so_line()),
+        ui_domain=lambda self: str(self._domain_so_line()),
     )
     order_id = fields.Many2one(
         string="Customer Order",
@@ -215,7 +215,8 @@ class AccountAnalyticLine(models.Model):
         of the `qty_delivered` field on the linked so lines .
         """
         for line in self.filtered(lambda line: line.so_line):
-            if not line.so_line._is_analytic_reinvoice_line():
+            # Users who can delete the analytic line can't necessarily read its sale order line
+            if not line.so_line.sudo()._is_analytic_reinvoice_line():
                 continue
             if (
                 line.product_id.reinvoice_policy == "cost"
@@ -243,7 +244,7 @@ class AccountAnalyticLine(models.Model):
             return
 
         plan_id = self.env["account.analytic.plan"].browse(
-            self.env["ir.config_parameter"].get_int("sale.analytic_plan_sale_orders")
+            self.env["ir.config_parameter"].sudo().get_int("sale.analytic_plan_sale_orders")
         )
         if not plan_id:
             plan_id, _other_plans = self.env["account.analytic.plan"]._get_all_plans()

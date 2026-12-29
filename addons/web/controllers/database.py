@@ -40,21 +40,24 @@ def list_db_incompatible(databases: Iterable[str]) -> list[str]:
     incompatible_databases = []
     for database_name in databases:
         with db_connect(database_name, readonly=True).cursor() as cr:
+            incompatible = False
             if odoo.tools.sql.table_exists(cr, 'ir_module_module'):
                 cr.execute("SELECT latest_version FROM ir_module_module WHERE name=%s", ('base',))
                 base_version = cr.fetchone()
                 if not base_version or not base_version[0]:
-                    incompatible_databases.append(database_name)
+                    incompatible = True
                 else:
                     # e.g. 19.1.1.3 -> 19.1
                     local_version = '.'.join(base_version[0].split('.')[:2])
                     if local_version != release.serie:
-                        incompatible_databases.append(database_name)
+                        incompatible = True
             else:
+                incompatible = True
+            # don't put the connection back in the pool as we may check many
+            # different databases
+            if incompatible:
                 incompatible_databases.append(database_name)
-    for database_name in incompatible_databases:
-        # don't fill the pool with connections to incompatible databases
-        odoo.sql_db.close_db(database_name)
+                cr._cnx.close()
     return incompatible_databases
 
 
@@ -209,6 +212,25 @@ class Database(Controller):
             odoo.modules.db.drop(name)
             if request.session.db == name:
                 logout(request.session)
+            return request.redirect('/web/database/manager')
+        except Exception as e:
+            e.error_response = _render_exception(e)
+            raise
+
+    @route('/web/database/rename', type='http', auth="none", methods=['POST'], csrf=False)
+    def rename(self, master_pwd, name, new_name):
+        if not odoo.modules.db.DB_NAME_RE.fullmatch(name):
+            e = _("Houston, we have a database naming issue! Make sure you only use letters, numbers, underscores, hyphens, or dots in the database name, and you'll be golden.")
+            res = Response(_render_template(error=e), UnprocessableEntity.code)
+            raise UnprocessableEntity(response=res)
+        try:
+            verify_access(master_pwd)
+            odoo.modules.db.rename(
+                name,
+                new_name,
+            )
+            if request.db == name:
+                request.env.cr.close()  # Renaming a database leads to an unusable cursor
             return request.redirect('/web/database/manager')
         except Exception as e:
             e.error_response = _render_exception(e)

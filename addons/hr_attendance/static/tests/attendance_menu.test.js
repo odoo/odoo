@@ -4,30 +4,48 @@ import { defineMailModels } from "@mail/../tests/mail_test_helpers";
 import {
     allowTranslations,
     contains,
+    defineActions,
     defineModels,
     fields,
+    getService,
     models,
-    mockService,
     mountWithCleanup,
     onRpc,
     patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
 import { localization } from "@web/core/l10n/localization";
+import { utils as uiUtils } from "@web/core/ui/ui_utils";
+import { LazySessionPlugin } from "@web/webclient/lazy_session_plugin";
+import { WebClient } from "@web/webclient/webclient";
 import { ActivityMenu } from "@hr_attendance/components/attendance_menu/attendance_menu";
 
 class HrAttendance extends models.Model {
     _name = "hr.attendance";
 
-    check_in = fields.Datetime();
+    check_in = fields.Datetime({ required: true });
     check_out = fields.Datetime();
     break_duration = fields.Float();
     can_edit = fields.Boolean();
     in_location = fields.Char();
     out_location = fields.Char();
+
+    _views = {
+        list: `<list><field name="check_in"/></list>`,
+    };
 }
 
 defineModels([HrAttendance]);
 defineMailModels();
+defineActions([
+    {
+        id: 1,
+        xml_id: "hr_attendance.hr_attendance_my_action",
+        name: "My Attendances",
+        res_model: "hr.attendance",
+        type: "ir.actions.act_window",
+        views: [[false, "list"]],
+    },
+]);
 
 beforeEach(() => {
     allowTranslations();
@@ -39,7 +57,7 @@ beforeEach(() => {
 });
 
 test("the attendance review keeps its dropdown open when using a datetime field", async () => {
-    mockService("lazy_session", () => ({
+    patchWithCleanup(LazySessionPlugin.prototype, {
         getValue(key, callback) {
             if (key === "attendance_check_in_ability") {
                 callback(true);
@@ -49,13 +67,12 @@ test("the attendance review keeps its dropdown open when using a datetime field"
                 callback(false);
             }
         },
-    }));
+    });
     onRpc("/hr_attendance/attendance_user_data", () => ({
         id: 7,
         name: "Test Employee",
         attendance_state: "checked_in",
         last_attendance_worked_hours: 7,
-        break_today: 1,
         today_attendance_ids: [{
             id: 42,
             check_in: "2026-08-27 09:00:00",
@@ -71,11 +88,129 @@ test("the attendance review keeps its dropdown open when using a datetime field"
     await mountWithCleanup(ActivityMenu);
 
     await contains("button:has(i[aria-label='Attendance'])").click();
+    await waitFor(".o_att_today_wrap .list-group-item");
+    expect(".o_att_today_wrap [data-field]").toHaveCount(0, {
+        message: "the attendances are folded when the review is opened",
+    });
+
+    await contains(".o_att_today_wrap .list-group-item .cursor-pointer").click();
     await waitFor(".o_att_today_wrap [data-field]");
     expect(".o_att_today_wrap [data-field]").toHaveCount(2);
+    expect(".o_att_today_wrap .o_field_widget[name='check_in']").toHaveClass(
+        "o_required_modifier",
+        { message: "the check in cannot be removed from an attendance" }
+    );
+    expect(".o_att_today_wrap button:contains(Save)").toHaveCount(1, {
+        message: "the save button shows up without waiting for a change",
+    });
     await contains(".o_att_today_wrap [data-field='check_in']").click();
     await waitFor(".o_datetime_picker");
     expect(".o_att_today_wrap").toHaveCount(1);
+});
+
+function mockCheckedOutEmployee(todayAttendances) {
+    patchWithCleanup(LazySessionPlugin.prototype, {
+        getValue(key, callback) {
+            if (key === "attendance_check_in_ability" || key === "attendance_break_management") {
+                callback(true);
+            } else if (key === "attendance_state") {
+                callback("checked_out");
+            } else {
+                callback(false);
+            }
+        },
+    });
+    onRpc("/hr_attendance/attendance_user_data", () => ({
+        id: 7,
+        name: "Test Employee",
+        attendance_state: "checked_out",
+        last_attendance_worked_hours: 0,
+        today_attendance_ids: todayAttendances,
+    }));
+}
+
+test.tags("desktop");
+test("on desktop, the Attendances app of a user opens their attendances", async () => {
+    mockCheckedOutEmployee([]);
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction({
+        type: "ir.actions.client",
+        tag: "hr_attendance_my_attendance",
+    });
+    await waitFor(".o_list_view");
+    expect(".o_breadcrumb").toHaveText("My Attendances");
+    expect(".att_container").toHaveCount(0, { message: "the check in panel stays closed" });
+});
+
+test.tags("desktop");
+test("on small screens, the Attendances app of a user opens the check in panel over the current screen", async () => {
+    // a small window without touch: the panel opens as a dropdown rather than a bottom sheet
+    patchWithCleanup(uiUtils, { isSmall: () => true });
+    mockCheckedOutEmployee([]);
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction("hr_attendance.hr_attendance_my_action");
+    expect(".att_container").toHaveCount(0);
+
+    await getService("action").doAction({
+        type: "ir.actions.client",
+        tag: "hr_attendance_my_attendance",
+    });
+    await waitFor(".att_container button[name='my_attendances']");
+    expect(".o_breadcrumb").toHaveText("My Attendances", {
+        message: "no screen is opened behind the panel",
+    });
+});
+
+const morningAttendance = {
+    id: 42,
+    check_in: "2026-08-27 09:00:00",
+    check_out: "2026-08-27 12:00:00",
+    worked_hours: 3,
+    break_duration: 0,
+    can_edit: true,
+};
+const afternoonAttendance = {
+    id: 43,
+    check_in: "2026-08-27 13:00:00",
+    check_out: "2026-08-27 17:00:00",
+    worked_hours: 4,
+    break_duration: 0,
+    can_edit: true,
+};
+
+test("the totals of the reviewed attendances are displayed next to the check in", async () => {
+    mockCheckedOutEmployee([morningAttendance, afternoonAttendance]);
+
+    await mountWithCleanup(ActivityMenu);
+
+    await contains("button:has(i[aria-label='Attendance'])").click();
+    await waitFor(".o_wrap_btn_sign_out [name='attendance_totals']");
+    expect(".o_wrap_btn_sign_out [name='attendance_totals']").toHaveText("Worked\n7:00", {
+        message: "a break of 0 hour is not displayed in the totals",
+    });
+});
+
+test("the totals display the break of the day once there is one", async () => {
+    mockCheckedOutEmployee([
+        { ...morningAttendance, break_duration: 0.25 },
+        { ...afternoonAttendance, break_duration: 0.25 },
+    ]);
+
+    await mountWithCleanup(ActivityMenu);
+
+    await contains("button:has(i[aria-label='Attendance'])").click();
+    await waitFor(".o_wrap_btn_sign_out [name='attendance_totals']");
+    expect(".o_wrap_btn_sign_out [name='attendance_totals']").toHaveText("Worked\n7:00\nBreak: 0:30");
+});
+
+test("the totals are hidden when a single attendance is reviewed", async () => {
+    mockCheckedOutEmployee([morningAttendance]);
+
+    await mountWithCleanup(ActivityMenu);
+
+    await contains("button:has(i[aria-label='Attendance'])").click();
+    await waitFor(".o_att_today_wrap .list-group-item");
+    expect("[name='attendance_totals']").toHaveCount(0);
 });
 
 test("the displayed total sums the rounded attendance durations", () => {
@@ -110,6 +245,13 @@ test("the displayed total sums the rounded attendance durations", () => {
 
 test("the displayed break total sums the reviewed attendance breaks", () => {
     const attendanceMenu = Object.create(ActivityMenu.prototype);
+    const nightShift = {
+        id: 41,
+        check_in: "2026-07-12 22:00:00",
+        check_out: "2026-07-13 06:00:00",
+        break_duration: 1,
+        worked_hours: 7,
+    };
     const attendance = {
         id: 42,
         check_in: "2026-07-13 14:00:00",
@@ -121,34 +263,42 @@ test("the displayed break total sums the reviewed attendance breaks", () => {
         activeAttendance: attendance,
         employee: {
             break_management_enabled: true,
-            break_today: 2,
             last_attendance_worked_hours: 0,
         },
-        attendances: [attendance],
+        attendances: [nightShift, attendance],
     };
     const details = attendanceMenu.attendanceDetails;
 
-    expect(details.breakDisplay).toBe("2:00");
+    expect(details.breakDisplay).toBe("3:00", {
+        message: "the total is the sum of the breaks of the listed attendances",
+    });
     expect(details.breakDurationLabel).toBe("2:00");
 });
 
-test("opening the systray only edits the latest attendance from today", async () => {
+test("opening the systray reviews the latest attendance from today, folded", async () => {
     const attendanceMenu = Object.create(ActivityMenu.prototype);
     attendanceMenu.state = {
         employee: null,
         attendances: [],
         activeAttendance: null,
+        attendanceReviewExpanded: true,
+        editingAttendanceId: 41,
     };
     attendanceMenu.setStreamAvailable = () => {};
     attendanceMenu.searchReadEmployee = async () => {
-        attendanceMenu.state.attendances = [{ id: 42, can_edit: true }];
+        attendanceMenu.state.attendances = [
+            { id: 41, can_edit: true },
+            { id: 42, can_edit: true },
+        ];
     };
     attendanceMenu.startInlineEdit = (attendance) => expect.step(`edit ${attendance.id}`);
 
     await attendanceMenu.beforeDropdownOpen();
 
     expect(attendanceMenu.state.activeAttendance.id).toBe(42);
-    expect.verifySteps(["edit 42"]);
+    expect(attendanceMenu.state.attendanceReviewExpanded).toBe(false);
+    expect(attendanceMenu.state.editingAttendanceId).toBe(null);
+    expect.verifySteps([]);
 });
 
 test("opening the timesheet systray does not wait for attendance review data", async () => {
@@ -279,6 +429,40 @@ test("a rejected attendance record save reports the error", async () => {
     expect.verifySteps(["notified"]);
 });
 
+test("saving the reviewed attendance folds it back", async () => {
+    const attendanceMenu = Object.create(ActivityMenu.prototype);
+    attendanceMenu.state = { attendanceReviewExpanded: true, editingAttendanceId: 42 };
+    attendanceMenu.saveAttendanceRecord = async () => true;
+
+    await attendanceMenu.saveReviewedAttendance();
+
+    expect(attendanceMenu.state.attendanceReviewExpanded).toBe(false);
+    expect(attendanceMenu.state.editingAttendanceId).toBe(null);
+});
+
+test("a refused save leaves the reviewed attendance unfolded", async () => {
+    const attendanceMenu = Object.create(ActivityMenu.prototype);
+    attendanceMenu.state = { attendanceReviewExpanded: true, editingAttendanceId: 42 };
+    attendanceMenu.saveAttendanceRecord = async () => false;
+
+    await attendanceMenu.saveReviewedAttendance();
+
+    expect(attendanceMenu.state.attendanceReviewExpanded).toBe(true);
+    expect(attendanceMenu.state.editingAttendanceId).toBe(42);
+});
+
+test("discarding the reviewed attendance folds it back", async () => {
+    const attendanceMenu = Object.create(ActivityMenu.prototype);
+    attendanceMenu.state = { attendanceReviewExpanded: true, editingAttendanceId: 42 };
+    attendanceMenu.discardAttendanceRecord = async () => expect.step("discard");
+
+    await attendanceMenu.discardReviewedAttendance();
+
+    expect(attendanceMenu.state.attendanceReviewExpanded).toBe(false);
+    expect(attendanceMenu.state.editingAttendanceId).toBe(null);
+    expect.verifySteps(["discard"]);
+});
+
 test("check-out saves pending attendance changes", async () => {
     const attendanceMenu = Object.create(ActivityMenu.prototype);
     attendanceMenu.state = {
@@ -317,7 +501,7 @@ test("check-out is not toggled again when editing already closed the attendance"
     await attendanceMenu.signInOut();
 
     expect.verifySteps(["save attendance", "close"]);
-    expect(attendanceMenu._attendanceInProgress).toBe(false);
+    expect(attendanceMenu.state.gettingPosition).toBe(false);
 });
 
 test("a failed attendance save re-enables check-in/out", async () => {
@@ -333,5 +517,5 @@ test("a failed attendance save re-enables check-in/out", async () => {
     await attendanceMenu.signInOut();
 
     expect.verifySteps([]);
-    expect(attendanceMenu._attendanceInProgress).toBe(false);
+    expect(attendanceMenu.state.gettingPosition).toBe(false);
 });

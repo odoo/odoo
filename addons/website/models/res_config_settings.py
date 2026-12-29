@@ -1,17 +1,20 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 
+from urllib.parse import parse_qs, urlsplit
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.translate import _
-
-from werkzeug import urls
 
 
 class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
     def _default_website(self):
+        website = self.env.website or self.env['website'].browse(self.env.context.get('host_id'))
+        if website:
+            return website
         return self.env['website'].search([('company_id', '=', self.env.company.id)], limit=1)
 
     website_id = fields.Many2one(
@@ -144,8 +147,8 @@ class ResConfigSettings(models.TransientModel):
             value = config.plausible_shared_key
             if value and value.startswith('http'):
                 try:
-                    url = urls.url_parse(value)
-                    config.plausible_shared_key = urls.url_decode(url.query).get('auth', '')
+                    url = urlsplit(value)
+                    config.plausible_shared_key = parse_qs(url.query, keep_blank_values=True).get('auth', [''])[0]
                     config.plausible_site = url.path.split('/')[-1]
                 except Exception:  # noqa
                     pass

@@ -16,7 +16,7 @@ const formatterRegistry = registry.category("formatters");
 const viewRegistry = registry.category("views");
 const fieldRegistry = registry.category("fields");
 
-const validFieldTypes = {
+export const validFieldTypes = {
     binary: { availableOffline: false },
     boolean: { availableOffline: true },
     json: { availableOffline: true },
@@ -342,6 +342,9 @@ export class Field extends Component {
         if (["many2one", "many2one_reference"].includes(fields[name].type)) {
             let relatedFields = fieldInfo.field.relatedFields;
             if (relatedFields) {
+                if (relatedFields instanceof Function) {
+                    relatedFields = relatedFields(fieldInfo);
+                }
                 relatedFields = Object.fromEntries(relatedFields.map((f) => [f.name, f]));
                 fieldInfo.viewMode = "default";
                 fieldInfo.views = {
@@ -416,7 +419,7 @@ export class Field extends Component {
             this.props.readonly ||
             (this.offlinePlugin.isOffline() &&
                 !validFieldTypes[this.props.record.fields[this.props.name].type]
-                    .availableOffline) ||
+                    ?.availableOffline) ||
             false;
 
         let propsFromNode = {};
@@ -488,11 +491,5 @@ export class Field extends Component {
             }
         }
         return false;
-    }
-    onFieldFocus(isActive) {
-        const formLabelSelector = `.o_cell:has(+ .o_cell .o_field_widget[name=${this.props.name}]) .o_form_label`;
-        document
-            .querySelector(`label[for=${this.fieldComponentProps.id}], ${formLabelSelector}`)
-            ?.classList.toggle("o_label_active", isActive);
     }
 }

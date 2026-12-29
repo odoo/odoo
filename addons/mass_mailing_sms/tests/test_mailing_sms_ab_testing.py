@@ -10,17 +10,18 @@ from odoo.tests import tagged
 
 @tagged('post_install', '-at_install')
 class TestMailingSMSABTesting(MassSMSCommon, TestMailingABTestingCommon):
-    def setUp(self):
-        super().setUp()
-        self.ab_testing_mailing_sms_1 = self.env['mailing.mailing'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.ab_testing_mailing_sms_1 = cls.env['mailing.mailing'].create({
             'subject': 'A/B Testing SMS V1',
-            'contact_list_ids': self.mailing_list.ids,
+            'contact_list_ids': cls.mailing_list.ids,
             'ab_testing_enabled': True,
             'ab_testing_pc': 10,
             'ab_testing_schedule_datetime': datetime.now(),
             'mailing_type': 'sms'
         })
-        self.ab_testing_mailing_sms_2 = self.ab_testing_mailing_sms_1.copy({
+        cls.ab_testing_mailing_sms_2 = cls.ab_testing_mailing_sms_1.copy({
             'subject': 'A/B Testing SMS V2',
             'ab_testing_pc': 20,
         })

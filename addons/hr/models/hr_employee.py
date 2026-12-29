@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import logging
 import re
 from collections import defaultdict
 from datetime import UTC, date, datetime, time, timedelta
@@ -8,12 +9,13 @@ from string import digits
 from zoneinfo import ZoneInfo
 
 from dateutil.relativedelta import relativedelta
+from dateutil.rrule import rrule, DAILY
 from markupsafe import Markup
 
 from odoo import api, Command, fields, models, tools
 from odoo.exceptions import AccessError, RedirectWarning, UserError, ValidationError
 from odoo.fields import Domain
-from odoo.models import Query
+from odoo.models import Query, parse_read_group_spec
 from odoo.tools import SQL, convert, format_date, format_time
 from odoo.tools.float_utils import float_is_zero
 from odoo.tools.intervals import Intervals
@@ -23,8 +25,9 @@ from odoo.addons.hr.models.hr_version import format_date_abbr
 from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.resource.models.utils import extract_comodel_domain, filter_map_domain
 
-
 from .hr_employee_location import DAYS
+
+_logger = logging.getLogger(__name__)
 
 # This sentinel object, when in the context, provides read access to the
 # model 'hr.employee' in certain situations, like when setting a many2many
@@ -42,7 +45,7 @@ class HrEmployee(models.Model):
     """
     _name = 'hr.employee'
     _description = "Employee"
-    _order = 'name'
+    _order = 'name, id'
     _inherit = ['mail.thread.main.attachment', 'mail.thread.phone', 'mail.activity.mixin', 'resource.mixin', 'avatar.mixin']
     _mail_post_access = 'read'
     _mailing_enabled = True
@@ -57,7 +60,7 @@ class HrEmployee(models.Model):
         compute='_compute_version_id',
         search='_search_version_id',
         compute_sql='_compute_sql_version_id',
-        ondelete='cascade',
+        ondelete='cascade',  # FIXME: cascade but not store to avoid Error => "Field definition for _inherits ..."
         required=True,
         store=False,
         compute_sudo=True,
@@ -80,20 +83,28 @@ class HrEmployee(models.Model):
         'employee_id',
         string='Employee Records',
         groups="hr.group_hr_user",
-        required=True
+        ui_required=True
     )
     versions_count = fields.Integer(string="Employee Records Count", compute='_compute_versions_count', groups="hr.group_hr_user")
+    version_company_ids = fields.Many2many(
+        'res.company',
+        string="Employee Records Companies",
+        compute='_compute_version_company_ids',
+        search='_search_version_company_ids',
+        # also on hr.employee.public: readable by every internal user (the companies of the employee's records)
+        compute_sudo=True,
+    )
     version_revision = fields.Char(compute="_compute_version_revision", groups="hr.group_hr_user")
 
     contract_template_id = fields.Many2one(
         'hr.version',
-        groups="hr.group_hr_user,hr_payroll.group_hr_payroll_user",
+        groups="hr.group_hr_user",
     )
 
     def _get_hr_responsible_domain(self):
         return "[('share', '=', False), ('company_ids', 'in', company_id), ('all_group_ids', 'in', %s)]" % self.env.ref('hr.group_hr_user').id
 
-    hr_responsible_id = fields.Many2one(related='version_id.hr_responsible_id', readonly=False, inherited=True, domain=_get_hr_responsible_domain, groups="hr.group_hr_user")
+    hr_responsible_id = fields.Many2one(related='version_id.hr_responsible_id', readonly=False, inherited=True, ui_domain=lambda self: self.env['hr.version']._get_hr_responsible_domain(), groups="hr.group_hr_user")
 
     @api.model
     def _lang_get(self):
@@ -109,7 +120,14 @@ class HrEmployee(models.Model):
         inherited=True,
         index=False,
         store=False,
-        domain="['|', ('company_id', '=', False), ('company_id.id', 'parent_of', company_id)]")
+        ui_domain="""['&',
+            '|',
+                ('company_id', '=', False),
+                ('company_id.id', 'parent_of', company_id),
+            '|',
+                ('country_id', '=', False),
+                ('country_id', '=', company_country_id)
+        ]""")
     user_id = fields.Many2one(
         'res.users', 'User',
         related='resource_id.user_id',
@@ -173,6 +191,10 @@ class HrEmployee(models.Model):
     place_of_birth = fields.Char('Place of Birth', groups="hr.group_hr_user", tracking=True)
     country_of_birth = fields.Many2one('res.country', string="Country of Birth", groups="hr.group_hr_user", tracking=True)
     birthday = fields.Date('Birthday', groups="hr.group_hr_user", tracking=True)
+    sex = fields.Selection([
+        ('male', 'Male'),
+        ('female', 'Female'),
+    ], groups="hr.group_hr_user", tracking=True, help="This is the legal sex as recognized by the state, used for official and statutory purposes.")
     birthday_public_display = fields.Boolean('Show Birthday To Employees', groups="hr.group_hr_user", default=False)
     birthday_public_display_string = fields.Char("Public Date of Birth", compute="_compute_birthday_public_display_string", default="hidden")
     age = fields.Integer('Age', groups='hr.group_hr_user', compute='_compute_age')
@@ -205,13 +227,14 @@ class HrEmployee(models.Model):
         relation='employee_bank_account_rel',
         column1='employee_id',
         column2='bank_account_id',
-        domain="[('partner_id', '=', work_contact_id), '|', ('company_id', '=', False), ('company_id', '=', company_id)]",
+        ui_domain="[('partner_id', '=', work_contact_id), '|', ('company_id', '=', False), ('company_id', '=', company_id)]",
         groups="hr.group_hr_user",
         copy=False,
         tracking=True,
         string='Bank Accounts',
         help='Employee bank accounts to pay salaries')
-    is_trusted_bank_account = fields.Boolean(compute="_compute_is_trusted_bank_account", groups="hr.group_hr_user")
+    is_trusted_bank_account = fields.Boolean(compute="_compute_is_trusted_bank_account", inverse="_inverse_is_trusted_bank_account", groups="hr.group_hr_user")
+    can_trust_bank_account = fields.Boolean(compute="_compute_can_trust_bank_account", groups="hr.group_hr_user")
     primary_bank_account_id = fields.Many2one('res.partner.bank', compute="_compute_primary_bank_account_id", groups="hr.group_hr_user")
     has_multiple_bank_accounts = fields.Boolean(compute="_compute_has_multiple_bank_accounts", default=False, groups="hr.group_hr_user")
     salary_distribution = fields.Json(string="Salary Distribution", compute='_sync_salary_distribution', groups='hr.group_hr_user', store=True, readonly=False)
@@ -230,6 +253,11 @@ class HrEmployee(models.Model):
     visa_expire = fields.Date('Visa Expiration Date', groups="hr.group_hr_user", tracking=True)
     work_permit_expiration_date = fields.Date('Work Permit Expiration Date', groups="hr.group_hr_user", tracking=True)
     has_work_permit = fields.Binary(string="Work Permit", groups="hr.group_hr_user")
+    show_visa_work_permit = fields.Boolean(
+        compute='_compute_show_visa_work_permit', groups="hr.group_hr_user",
+        help="Whether the visa and work permit of the employee are relevant: not when their nationality is "
+             "the country of their company. Shows the \"Visa & Work Permit\" section of the form and triggers "
+             "the reminder of the expiring work permit.")
     work_permit_scheduled_activity = fields.Boolean(default=False, groups="hr.group_hr_user")
     work_permit_name = fields.Char('work_permit_name', compute='_compute_work_permit_name', groups="hr.group_hr_user")
     certificate = fields.Selection(selection='_get_certificate_selection', string='Certificate Level', groups="hr.group_hr_user", tracking=True)
@@ -240,6 +268,7 @@ class HrEmployee(models.Model):
     # (see _compute_restricted_phone_companion_fields) to keep the group invariant.
     emergency_phone_sanitized = fields.Char(compute='_compute_restricted_phone_companion_fields', store=False, export_string_translation=False, groups='hr.group_hr_user')
     emergency_phone_formatted = fields.Char(compute='_compute_restricted_phone_companion_fields', store=False, export_string_translation=False, groups='hr.group_hr_user')
+    additional_note = fields.Text(string='Additional Note', groups="hr.group_hr_user", tracking=True)
     work_location_name = fields.Char("Work Location Name", compute="_compute_work_location_name")
     work_location_type = fields.Selection([
         ("home", "Home"),
@@ -272,7 +301,6 @@ class HrEmployee(models.Model):
     is_past = fields.Boolean(related='version_id.is_past', inherited=True, groups="hr.group_hr_user")
     is_future = fields.Boolean(related='version_id.is_future', inherited=True, groups="hr.group_hr_user")
     is_in_contract = fields.Boolean(related='version_id.is_in_contract', inherited=True, groups="hr.group_hr_user")
-    structure_type_id = fields.Many2one(readonly=False, related='version_id.structure_type_id', inherited=True, groups="hr.group_hr_manager")
     employee_type_id = fields.Many2one(readonly=False, related='version_id.employee_type_id', inherited=True, groups="hr.group_hr_manager")
     hourly_cost = fields.Monetary('Hourly Cost', groups="hr.group_hr_user", tracking=True)
     nationality_country_code = fields.Char(
@@ -280,10 +308,24 @@ class HrEmployee(models.Model):
         related='version_id.country_id.code',
         groups="hr.group_hr_user"
     )
+    approval_backup_ids = fields.Many2many(
+        'res.users',
+        string="Approval Backups",
+        help="Users who can see and approve the requests (time off, attendances, timesheets) that this employee approves, in their place",
+        tracking=True,
+        groups="hr.group_hr_user",
+        ui_domain="[('id', '!=', user_id), ('share', '=', False)]",
+    )
+    is_approver = fields.Boolean(
+        compute='_compute_is_approver',
+        groups="hr.group_hr_user",
+        help="Whether the user of this employee approves at least one employee",
+    )
     # Direct subordinates
-    parent_id = fields.Many2one('hr.employee', 'Manager', tracking=True, index=True,
-                                domain="['|', ('company_id', '=', False), ('company_id', 'in', allowed_company_ids)]")
-    child_ids = fields.One2many('hr.employee', 'parent_id', string='Direct subordinates', domain=[('active', '=', True)])
+    parent_id = fields.Many2one(readonly=False, related='version_id.parent_id', inherited=True, tracking=True)
+    managed_version_ids = fields.One2many('hr.version', 'parent_id', groups="hr.group_hr_user")
+    child_ids = fields.One2many('hr.employee', string='Direct subordinates', compute='_compute_child_ids',
+        search='_search_child_ids')
     child_count = fields.Integer('Direct Subordinates Count', compute='_compute_child_count',
         recursive=True, compute_sudo=True)
 
@@ -295,18 +337,12 @@ class HrEmployee(models.Model):
         store=False, compute_sudo=True)
     department_color = fields.Integer("Department Color", related="department_id.color")
 
-    coach_id = fields.Many2one(
-        'hr.employee', 'Coach', compute='_compute_coach', store=True, readonly=False,
-        domain="['|', ('company_id', '=', False), ('company_id', 'in', allowed_company_ids)]",
-        help='Select the "Employee" who is the coach of this employee.\n'
-             'The "Coach" has no specific rights or responsibilities by default.')
+    coach_id = fields.Many2one(readonly=False, related='version_id.coach_id', inherited=True)
     category_ids = fields.Many2many(
         'hr.employee.category', 'employee_category_rel',
         'employee_id', 'category_id', groups="hr.group_hr_user",
         string='Tags')
     tz = fields.Selection(readonly=False, related="version_id.tz", inherited=True, tracking=True)
-    hours_per_week = fields.Float(readonly=False, related="version_id.hours_per_week", inherited=True)
-    hours_per_day = fields.Float(readonly=False, related="version_id.hours_per_day", inherited=True)
     # misc
     color = fields.Integer('Color Index', default=0)
     barcode = fields.Char(string="Badge ID", help="ID used for employee identification.", groups="hr.group_hr_user", copy=False)
@@ -365,13 +401,13 @@ class HrEmployee(models.Model):
     message_has_error_counter = fields.Integer(groups="hr.group_hr_user")
     message_attachment_count = fields.Integer(groups="hr.group_hr_user")
 
-    monday_location_id = fields.Many2one('hr.work.location', string='Monday')
-    tuesday_location_id = fields.Many2one('hr.work.location', string='Tuesday')
-    wednesday_location_id = fields.Many2one('hr.work.location', string='Wednesday')
-    thursday_location_id = fields.Many2one('hr.work.location', string='Thursday')
-    friday_location_id = fields.Many2one('hr.work.location', string='Friday')
-    saturday_location_id = fields.Many2one('hr.work.location', string='Saturday')
-    sunday_location_id = fields.Many2one('hr.work.location', string='Sunday')
+    monday_location_id = fields.Many2one('hr.work.location', string='Monday', index='btree_not_null')
+    tuesday_location_id = fields.Many2one('hr.work.location', string='Tuesday', index='btree_not_null')
+    wednesday_location_id = fields.Many2one('hr.work.location', string='Wednesday', index='btree_not_null')
+    thursday_location_id = fields.Many2one('hr.work.location', string='Thursday', index='btree_not_null')
+    friday_location_id = fields.Many2one('hr.work.location', string='Friday', index='btree_not_null')
+    saturday_location_id = fields.Many2one('hr.work.location', string='Saturday', index='btree_not_null')
+    sunday_location_id = fields.Many2one('hr.work.location', string='Sunday', index='btree_not_null')
     exceptional_location_id = fields.Many2one(
         'hr.work.location', string='Current',
         compute='_compute_exceptional_location_id',
@@ -383,6 +419,16 @@ class HrEmployee(models.Model):
     # by writing the computed res.users.state directly.
     user_state = fields.Selection(related='user_id.state', string="User Status", groups="hr.group_hr_user")
 
+    # skills and resume
+    resume_line_ids = fields.One2many('hr.resume.line', 'employee_id', string="Resume lines")
+    employee_skill_ids = fields.One2many('hr.employee.skill', 'employee_id', string="Skills",
+        domain=[('skill_type_id.active', '=', True), ('is_company_visible', '=', True)])
+    current_employee_skill_ids = fields.One2many('hr.employee.skill',
+        compute='_compute_current_employee_skill_ids', readonly=False)
+    skill_ids = fields.Many2many('hr.skill', compute='_compute_skill_ids', store=True, groups="hr.group_hr_user")
+    certification_ids = fields.One2many('hr.employee.skill', compute='_compute_certification_ids', readonly=False)
+    display_certification_page = fields.Boolean(compute="_compute_display_certification_page")
+
     _barcode_uniq = models.Constraint(
         'unique (barcode)',
         'The Badge ID must be unique, this one is already assigned to another employee.',
@@ -391,12 +437,28 @@ class HrEmployee(models.Model):
         'unique (user_id, company_id)',
         'A user cannot be linked to multiple employees in the same company.',
     )
+    _check_hourly_cost_positive = models.Constraint(
+        'CHECK(hourly_cost >= 0)',
+        'The Hourly Cost must be non negative.',
+    )
 
     @api.model
     def _get_current_day_location_field(self):
+        """Return the name of today's weekly work location field, e.g. ``'monday_location_id'``.
+
+        "Today" is evaluated in the user's timezone (``fields.Date.context_today``).
+
+        :rtype: str
+        """
         return DAYS[fields.Date.context_today(self).weekday()]
 
     def _prepare_create_values(self, vals_list):
+        """Drop the values of inherited ``hr.version`` fields the current user cannot write.
+
+        Default values of version fields restricted to other groups (e.g. ``wage``
+        for non-managers) would otherwise make the creation of the delegated
+        version raise an ``AccessError``. Values of employee fields are kept as is.
+        """
         result = super()._prepare_create_values(vals_list)
         new_vals_list = []
         Version = self.env['hr.version']
@@ -416,10 +478,50 @@ class HrEmployee(models.Model):
             })
         return new_vals_list
 
+    @api.depends('user_id')
+    def _compute_is_approver(self):
+        users = self.user_id
+        approvers = self.env['res.users']
+        for field in self._get_approver_fields():
+            approvers |= self._get_approvers(field, users - approvers)
+        for employee in self:
+            employee.is_approver = bool(employee.user_id) and employee.user_id in approvers
+
+    @api.depends('employee_skill_ids', 'company_id', 'employee_skill_ids.skill_type_id.company_id')
+    def _compute_current_employee_skill_ids(self):
+        current_employee_skill_by_employee = self.employee_skill_ids._filter_company_visible().get_current_skills_by_employee()
+        for employee in self:
+            employee.current_employee_skill_ids = current_employee_skill_by_employee[employee.id]
+
+    @api.depends('employee_skill_ids.skill_id', 'company_id', 'employee_skill_ids.skill_type_id.company_id')
+    def _compute_skill_ids(self):
+        for employee in self:
+            employee.skill_ids = employee.employee_skill_ids._filter_company_visible().skill_id
+
+    @api.depends('employee_skill_ids', 'company_id', 'employee_skill_ids.skill_type_id.company_id')
+    def _compute_certification_ids(self):
+        for employee in self:
+            employee.certification_ids = employee.employee_skill_ids._filter_company_visible().filtered('is_certification')
+
+    def _compute_display_certification_page(self):
+        self.display_certification_page = bool(self.env['hr.skill.type'].search_count([('is_certification', '=', True)], limit=1))
+
     @api.depends('bank_account_ids.allow_out_payment')
     def _compute_is_trusted_bank_account(self):
         for employee in self:
             employee.is_trusted_bank_account = employee.primary_bank_account_id.allow_out_payment
+
+    def _inverse_is_trusted_bank_account(self):
+        for employee in self:
+            bank_account = employee.primary_bank_account_id
+            if bank_account and bank_account.allow_out_payment != employee.is_trusted_bank_account:
+                bank_account.allow_out_payment = employee.is_trusted_bank_account
+
+    @api.depends('primary_bank_account_id')
+    @api.depends_context('uid')
+    def _compute_can_trust_bank_account(self):
+        for employee in self:
+            employee.can_trust_bank_account = bool(employee.primary_bank_account_id) and employee.primary_bank_account_id._user_can_trust()
 
     @api.depends('bank_account_ids')
     def _compute_has_multiple_bank_accounts(self):
@@ -455,6 +557,10 @@ class HrEmployee(models.Model):
                 first_id = str(ordered[0][0])
                 if new_salary_distribution[first_id]['amount_is_percentage']:
                     new_salary_distribution[first_id]['amount'] += removed_percentage
+                elif len(ordered) > 1 and not added_ids:
+                    # Only fixed amounts are left: the last account of the Salary Allocation gets the rest of the salary.
+                    last_id = str(max(ordered, key=lambda x: x[1].get('sequence', 0))[0])
+                    new_salary_distribution[last_id] = dict(new_salary_distribution[last_id], amount=100.0, amount_is_percentage=True)
 
             # Add new entries with remaining %
             total_allocated = sum(d['amount'] for d in new_salary_distribution.values() if d['amount_is_percentage'])
@@ -488,15 +594,25 @@ class HrEmployee(models.Model):
                 is_percentage = ba_values.get('amount_is_percentage', True)
                 if is_percentage and (not isinstance(amount, (float, int)) or not (0 <= amount <= 100)):
                     raise ValidationError(self.env._("Each amount percentage must be a number between 0 and 100."))
+                if not is_percentage and (not isinstance(amount, (float, int)) or amount <= 0):
+                    raise ValidationError(self.env._("Each fixed amount must be greater than 0."))
                 if is_percentage:
                     check_total = True
                     total += amount
 
             if check_total and not float_is_zero(total - 100.0, precision_digits=4):
                 raise ValidationError(self.env._("Total salary distribution on bank accounts must be exactly 100%."))
+            if len(dist) > 1 and not check_total:
+                raise ValidationError(self.env._("At least one bank account must receive a percentage of the remaining salary."))
 
     @api.model
     def _create(self, data_list):
+        """Insert the employees, then link the version created by ``_inherits`` back to them.
+
+        The ORM creates the delegated ``hr.version`` before the employee, so its
+        ``employee_id`` can only be set (together with the inherited values) once
+        the employee row exists.
+        """
         versions = [vals['stored'].pop('version_id', None) for vals in data_list]
         result = super()._create(data_list)
         for (employee, version_id, vals) in zip(result, versions, data_list):
@@ -517,6 +633,14 @@ class HrEmployee(models.Model):
         )
 
     def check_no_existing_contract(self, date):
+        """Raise if the employee is already in contract on ``date``.
+
+        Call it before :meth:`create_contract`. Single employee only.
+
+        :param date: the date to check
+        :type date: datetime.date or str
+        :raise ValidationError: if a contract (of any active version) covers ``date``
+        """
         if isinstance(date, str):
             date = fields.Date.from_string(date)
         if self._is_in_contract(date):
@@ -549,13 +673,58 @@ class HrEmployee(models.Model):
             ):
                 version.fixed_term = True
 
+    @api.model
+    def default_get(self, fields):
+        defaults = super().default_get(fields)
+        # a department or job given by the context (e.g. New from a department) brings its company, not the current one
+        if 'company_id' in fields and 'default_company_id' not in self.env.context:
+            for field_name in ('department_id', 'job_id'):
+                company = self.env[self._fields[field_name].comodel_name].browse(defaults.get(field_name)).company_id
+                if company in self.env.companies:
+                    defaults['company_id'] = company.id
+                    break
+        return defaults
+
+    @api.onchange('department_id')
+    def _onchange_department_id(self):
+        if not self.company_id and self.department_id.company_id:
+            self.company_id = self.department_id.company_id
+        if self.department_id and self.job_id.department_id and self.job_id.department_id != self.department_id:
+            self.job_id = False
+
+    @api.onchange('company_id')
+    def _onchange_company_id_department_job(self):
+        if self.company_id:
+            for field_name in ('department_id', 'job_id'):
+                if self[field_name].company_id and self[field_name].company_id != self.company_id:
+                    self[field_name] = False
+
+    @api.onchange('job_id')
+    def _onchange_job_id(self):
+        if not self.department_id and self.job_id.department_id:
+            self.department_id = self.job_id.department_id
+        if not self.company_id and self.job_id.company_id:
+            self.company_id = self.job_id.company_id
+
     @api.onchange("private_state_id")
     def _onchange_private_state_id(self):
         if self.private_state_id:
             self.private_country_id = self.private_state_id.country_id
 
+    @api.onchange("private_country_id")
+    def _onchange_private_country_id_reset_state(self):
+        if self.private_state_id.country_id != self.private_country_id:
+            self.private_state_id = False
+
     @api.model
     def _get_new_hire_field(self):
+        """Return the name of the date(time) field used to compute ``newly_hired``.
+
+        An employee is newly hired when this field is less than 90 days old.
+        Override to use another field (default: ``'create_date'``).
+
+        :rtype: str
+        """
         return 'create_date'
 
     def _compute_newly_hired(self):
@@ -569,20 +738,23 @@ class HrEmployee(models.Model):
             else:
                 employee.newly_hired = employee[new_hire_field] > new_hire_date
 
-    @api.depends(*DAYS, 'exceptional_location_id', 'resource_calendar_id', 'hr_presence_state')
+    @api.depends('work_location_type', 'resource_calendar_id', 'hr_presence_state')
     def _compute_presence_icon(self):
+        """Compute ``hr_icon_display`` and ``show_hr_icon_display`` (presence icon of kanban/avatar cards).
+
+        Today's work location (exceptional location, else the weekday location)
+        wins and gives ``presence_home``/``presence_office``/``presence_other``.
+        Custom location types use ``presence_other``.
+        Otherwise the icon is ``'presence_' + hr_presence_state``, shown only for
+        employees linked to a user. Overridden by e.g. ``hr_holidays`` and
+        ``hr_attendance`` to add time off / attendance based icons.
         """
-        This method compute the state defining the display icon in the kanban view.
-        It can be overriden to add other possibilities, like time off or attendances recordings.
-        """
-        dayfield = self._get_current_day_location_field()
         for employee in self:
-            today_employee_location_id = employee.sudo().exceptional_location_id or employee[dayfield]
-            if not today_employee_location_id:
+            if not employee.work_location_type:
                 employee.hr_icon_display = 'presence_' + employee.hr_presence_state
                 employee.show_hr_icon_display = bool(employee.user_id)
             else:
-                employee.hr_icon_display = f'presence_{today_employee_location_id.location_type}'
+                employee.hr_icon_display = f'presence_{employee.work_location_type}'
                 employee.show_hr_icon_display = True
 
     @api.depends('birthday')
@@ -611,53 +783,73 @@ class HrEmployee(models.Model):
             employee.first_contract_date = employee._get_first_contract_date()
 
     def _get_first_versions(self, date_limit=date.max):
+        """Return the active versions of the employee starting on or before ``date_limit``.
+
+        :param datetime.date date_limit: upper bound on the versions ``date_start``
+        :return: versions ordered by ``date_version``
+        :rtype: hr.version
+        """
         self.ensure_one()
         return self.version_ids.filtered(lambda c: c.date_start <= date_limit)
 
     def _get_last_consecutive_versions(self, date_limit=date.max):
-        """
-        Returns the latest range of consecutive versions of self that is before
-        the passed `date_limit` date.
-        e.g. (with `date_limit` >= 20/11/2025):
-            If self has
-            - 3 consecutive versions from 01/01/2025 to 31/07/2025
-            - 2 consecutive versions from 01/08/2025 to 20/11/2025
-            Then this function returns the two last versions
+        """Return the last uninterrupted block of versions starting on or before ``date_limit``.
+
+        Starting from the latest version, earlier versions are included as long
+        as there are no working hours (according to the earlier version's
+        calendar) between the end of a version and the start of the next one
+        (see :meth:`hr.version._has_work_hours_between_versions`). A gap of
+        non-working days only (e.g. a weekend) does not break the block.
+
+        Example: with versions 01/01-31/07 (3 versions, consecutive), then a
+        working-days gap, then 01/09-20/11 (2 versions), only the last 2 are
+        returned.
+
+        Restricted to HR officers (or superuser). Single employee only.
+
+        :param datetime.date date_limit: upper bound on the versions ``date_start``
+        :return: versions ordered by ``date_start``
+        :rtype: hr.version
+        :raise AccessError: if the user is not an HR officer
         """
         self.ensure_one()
         if not self.env.su and not self.env.user.has_group("hr.group_hr_user"):
             raise AccessError(self.env._("Only HR users can access first version date on an employee."))
-
-        def has_work_hours_between_versions(version_from, version_to):
-            # we consider two versions to be consecutive if no work hours are
-            # in the period between the two versions
-            tz = ZoneInfo(version_from._get_tz())
-            date_from = datetime.combine(version_from.date_end, time.max, tz) if version_from.date_end else date.max
-            date_to = datetime.combine(version_to.date_start, time.min, tz)
-            calendar_id = version_from.resource_calendar_id
-            if not calendar_id:
-                return False
-            elif version_from.date_end and version_from.date_end + relativedelta(days=1) == version_to.date_start:
-                # fast path: back-to-back versions cannot have work hours between them.
-                # We can bypass the expensive calendar lookup
-                return False
-            return bool(calendar_id.get_work_hours_count(date_from, date_to, compute_leaves=False))
 
         versions = self._get_first_versions(date_limit).sorted('date_start')
         # index of the earliest consecutive version
         first_version_index = len(versions) - 1
 
         while first_version_index > 0:
-            if has_work_hours_between_versions(versions[first_version_index - 1], versions[first_version_index]):
+            if versions[first_version_index - 1]._has_work_hours_between_versions(versions[first_version_index]):
                 break  # version_before is not consecutive with first_version
             first_version_index -= 1
         return versions[first_version_index:]
 
     def _get_first_version_date(self, date_limit=date.max):
+        """Return the start date of the last uninterrupted block of versions.
+
+        See :meth:`_get_last_consecutive_versions`.
+
+        :param datetime.date date_limit: only consider versions starting on or before this date
+        :return: the smallest ``date_start`` of the block, or ``False`` if no version
+        :rtype: datetime.date or bool
+        """
         versions = self._get_last_consecutive_versions(date_limit)
         return min(versions.mapped('date_start')) if versions else False
 
     def _get_first_contract_date(self, date_limit=date.max):
+        """Return the first contract start date of the last uninterrupted block of versions.
+
+        This is the value of the stored ``first_contract_date`` field (computed
+        with the default ``date_limit``): the seniority start date, ignoring
+        older contracts separated from the current ones by a gap with working
+        days. See :meth:`_get_last_consecutive_versions`.
+
+        :param datetime.date date_limit: only consider versions starting on or before this date
+        :return: the smallest ``contract_date_start`` of the block, or ``False``
+        :rtype: datetime.date or bool
+        """
         versions = self._get_last_consecutive_versions(date_limit).filtered(lambda x: x.contract_date_start)
         return min(versions.mapped('contract_date_start')) if versions else False
 
@@ -669,6 +861,12 @@ class HrEmployee(models.Model):
 
     @api.model
     def _get_splitting_legal_name_countries(self):
+        """Return the company country codes for which the legal name is split into first/last name.
+
+        Hook for localizations (e.g. ``l10n_be_hr_payroll``); drives ``split_legal_name``.
+
+        :rtype: list[str]
+        """
         return []
 
     def _compute_split_legal_name(self):
@@ -677,18 +875,82 @@ class HrEmployee(models.Model):
             employee.split_legal_name = employee.company_country_code in splitting_country_codes
 
     @api.depends('current_version_id')
-    @api.depends_context('version_id')
+    @api.depends_context('version_id', 'allowed_company_ids')
     def _compute_version_id(self):
+        """Compute ``version_id``, the version that the inherited (``_inherits``) fields read and write.
+
+        It is ``current_version_id``, unless the context key ``version_id``
+        holds the id of a version of the employee: the employee then reads and
+        writes that version (this is how the form view displays and edits a
+        past or future version)::
+
+            employee.with_context(version_id=old_version.id).wage
+
+        When the context restricts the companies (``allowed_company_ids``, as
+        in the web client) and the current version belongs to another company
+        (e.g. the employee moved to another company), it is the version that
+        would be current among the versions of the allowed companies. Searching
+        on inherited fields still uses ``current_version_id``
+        (:meth:`_compute_sql_version_id`).
+        """
         context_version_id = self.env.context.get('version_id', False)
         context_version = self.env['hr.version'].browse(context_version_id).exists() if context_version_id else self.env['hr.version']
+        allowed_company_ids = self.env.context.get('allowed_company_ids')
+        today = fields.Date.context_today(self)
 
         for employee in self:
-            if context_version.employee_id == self:
+            if context_version.employee_id == employee:
                 version = context_version
             else:
                 version = employee.current_version_id
+                if allowed_company_ids and version.company_id and version.company_id.id not in allowed_company_ids:
+                    company_versions = employee.version_ids.filtered(lambda v: v.company_id.id in allowed_company_ids)
+                    past_versions = company_versions.filtered(lambda v: v.date_version <= today)
+                    if past_versions:
+                        version = max(past_versions, key=lambda v: v.date_version)
+                    elif company_versions:
+                        version = min(company_versions, key=lambda v: v.date_version)
             employee.version_id = version
 
+    @api.depends('version_ids.company_id')
+    def _compute_version_company_ids(self):
+        for employee in self:
+            employee.version_company_ids = employee.version_ids.company_id
+
+    def _search_version_company_ids(self, operator, value):
+        if operator != 'in':
+            return NotImplemented
+        return Domain('id', 'in', self.env['hr.version']._search(
+            Domain('company_id', 'in', value),
+        ).select(SQL('employee_id')))
+
+    @api.depends_context('uid', 'allowed_company_ids')
+    @api.depends('managed_version_ids', 'managed_version_ids.employee_id.active', 'managed_version_ids.employee_id.current_version_id')
+    def _compute_child_ids(self):
+        children_per_parent = dict(self._read_group(
+            [('parent_id', 'in', self.ids), ('active', '=', True)],
+            ['parent_id'],
+            ['id:recordset'],
+        ))
+        for employee in self:
+            employee.child_ids = children_per_parent.get(employee._origin, self.browse())
+
+    def _search_child_ids(self, operator, value):
+        if operator not in ('in', 'any'):
+            return NotImplemented
+        # Only active employees are direct subordinates (as in _compute_child_ids), whatever
+        # the context: a many2one ``any`` (e.g. from hr.version) searches with active_test=False.
+        Employee = self.env['hr.employee'].with_context(active_test=True)
+        if operator == 'any':
+            return [('id', 'in', Employee.search(value).parent_id.ids)]
+        domain = Domain.FALSE
+        if child_ids := [child_id for child_id in value if child_id]:
+            domain |= Domain('id', 'in', Employee.search([('id', 'in', child_ids)]).parent_id.ids)
+        if False in value:
+            domain |= Domain('id', 'not in', Employee.search([('parent_id', '!=', False)]).parent_id.ids)
+        return domain
+
+    @api.depends('managed_version_ids', 'managed_version_ids.employee_id.active', 'managed_version_ids.employee_id.current_version_id')
     def _compute_child_count(self):
         employee_read_group = self._read_group(
             [('parent_id', 'in', self.ids)],
@@ -700,7 +962,7 @@ class HrEmployee(models.Model):
             employee.child_count = child_count_per_parent_id.get(employee._origin, 0)
 
     @api.depends_context('uid', 'company')
-    @api.depends('parent_id')
+    @api.depends('version_id.parent_id')
     def _compute_is_subordinate(self):
         subordinates = self.env.user.employee_id.subordinate_ids
         if not subordinates:
@@ -709,6 +971,13 @@ class HrEmployee(models.Model):
             for employee in self:
                 employee.is_subordinate = employee in subordinates
 
+    @api.depends('country_id', 'company_id.country_id')
+    def _compute_show_visa_work_permit(self):
+        for employee in self:
+            employee.show_visa_work_permit = (
+                not employee.country_id or employee.country_id != employee.company_id.country_id
+            )
+
     def _search_is_subordinate(self, operator, value):
         if operator != 'in':
             return NotImplemented
@@ -716,12 +985,16 @@ class HrEmployee(models.Model):
         return [('id', 'in', subordinates.ids)]
 
     def _get_subordinates(self, parents=None):
-        """
-        Helper function to compute subordinates_ids.
-        Get all subordinates (direct and indirect) of an employee.
-        An employee can be a manager of his own manager (recursive hierarchy; e.g. the CEO is manager of everyone but is also
-        member of the RD department, managed by the CTO itself managed by the CEO).
-        In that case, the manager in not counted as a subordinate if it's in the 'parents' set.
+        """Return all direct and indirect subordinates (via ``child_ids``) of the employees in ``self``.
+
+        Cycles in the hierarchy are supported (e.g. the CEO manages the CTO who
+        manages the R&D department the CEO belongs to): employees already in
+        ``parents`` or ``self`` are never returned. Only active subordinates are
+        followed (``child_ids`` domain).
+
+        :param parents: employees already visited, used by the recursion
+        :type parents: hr.employee or None
+        :rtype: hr.employee
         """
         if not parents:
             parents = self.env[self._name]
@@ -746,37 +1019,127 @@ class HrEmployee(models.Model):
             current_location = employee.exceptional_location_id or employee[dayfield]
             employee.work_location_name = current_location.name
 
-    @api.depends(*DAYS, "exceptional_location_id", "version_id.work_location_id.location_type")
+    @api.depends(*(f'{day}.location_type' for day in DAYS), 'exceptional_location_id', 'version_id.work_location_id.location_type')
     def _compute_work_location_type(self):
         dayfield = self.env['hr.employee']._get_current_day_location_field()
         for employee in self:
-            current_location = employee.exceptional_location_id or employee[dayfield]
-            employee.work_location_type = current_location.location_type
+            # The displayed location is public, but exceptional_location_id is HR-only.
+            current_location = employee.sudo().exceptional_location_id or employee[dayfield]
+            location_type = current_location.location_type
+            if location_type and location_type not in ('home', 'office'):
+                location_type = 'other'
+            employee.work_location_type = location_type
 
-    @api.depends('version_ids.date_version', 'version_ids.active')
+    @api.depends('version_ids.date_version', 'version_ids.active', 'version_ids.company_id')
     def _compute_current_version_id(self):
+        """Compute the stored ``current_version_id``.
+
+        The current version is the active version with the latest
+        ``date_version`` on or before today (user's timezone); if all versions
+        are in the future, the first one. Contract dates are not considered:
+        the current version may be out of contract. Since "today" changes, the
+        value is refreshed daily by :meth:`_cron_update_current_version_id`.
+
+        When the current version is replaced by a version with another
+        timezone, the timezone of the employee's user follows
+        (:meth:`_sync_user_tz`). The company of the employee is the one of
+        its current version (:meth:`_sync_company`).
+        """
         today = fields.Date.context_today(self)
+        current_version_per_employee = {}
+        for version in self.env['hr.version'].search_fetch(
+            [
+                ('employee_id', 'in', self.ids),
+                ('date_version', '<=', today),
+                ('active', '=', True),
+            ],
+            ['employee_id'],
+            order='employee_id, date_version desc',
+        ):
+            current_version_per_employee.setdefault(version.employee_id.id, version)
+        employees_tz_changed = self.env['hr.employee']
         for employee in self:
-            version = self.env['hr.version'].search(
-                [
-                    ('employee_id', 'in', employee.ids),
-                    ('date_version', '<=', today),
-                    ('active', '=', True),
-                ],
-                order='date_version desc',
-                limit=1,
-            )
             new_current_version = False
-            if version:
+            if version := current_version_per_employee.get(employee.id):
                 new_current_version = version
             elif employee.version_ids:
                 new_current_version = employee.version_ids[0]
             # To not trigger computed properties if still the same version
-            if employee.current_version_id != new_current_version:
+            previous_version = employee.current_version_id
+            if previous_version != new_current_version:
+                # Not for the first version: its default timezone must not override the one of the user
+                if previous_version and new_current_version and previous_version.tz != new_current_version.tz:
+                    employees_tz_changed |= employee
                 employee.current_version_id = new_current_version
+        employees_tz_changed._sync_user_tz()
+        self.filtered(
+            lambda e: e.current_version_id.company_id and e.company_id != e.current_version_id.company_id,
+        )._sync_company()
+
+    def _sync_company(self):
+        """Write the company of the current version of the employees on them (through their resource).
+
+        Only done when it differs, not to recompute the fields depending on the company of the employee.
+        """
+        for employee in self:
+            company = employee.current_version_id.company_id
+            if employee._get_company_user_conflict(company):
+                # never break the computation of the current versions (daily cron) for a single employee
+                _logger.warning(
+                    "Employee %s not moved to company %s: its user is already linked to an employee there.",
+                    employee.id, company.id)
+                continue
+            employee.resource_id.sudo().company_id = company
+
+    def _get_company_user_conflict(self, company):
+        """Return the other employee of the user of the employee in ``company`` (an employee can't be moved
+        there: a user is linked to one employee per company). Single employee only.
+
+        :param company: the new company
+        :type company: res.company
+        :rtype: hr.employee
+        """
+        self.ensure_one()
+        if not self.user_id:
+            return self.browse()
+        return self.sudo().with_context(active_test=False).search([
+            ('user_id', '=', self.user_id.id),
+            ('company_id', '=', company.id),
+            ('id', '!=', self.id),
+        ], limit=1)
+
+    def _check_company_move(self, company):
+        """Raise if the employees can't be moved to ``company`` (see :meth:`_get_company_user_conflict`)."""
+        for employee in self:
+            if employee._get_company_user_conflict(company):
+                raise ValidationError(self.env._(
+                    "%(employee)s can't be moved to %(company)s: the user %(user)s is already linked to another "
+                    "employee in this company.",
+                    employee=employee.name, company=company.name, user=employee.user_id.name))
+
+    def _sync_user_tz(self):
+        """Write the timezone of the current version of the employees on their user (same company)."""
+        for tz, employees in self.grouped(lambda employee: employee.current_version_id.tz).items():
+            users = employees.filtered(
+                lambda employee: employee.company_id == employee.user_id.company_id and employee.user_id.tz != tz
+            ).user_id
+            if tz and users:
+                users.write({'tz': tz})
 
     def _cron_update_current_version_id(self):
-        self.search([])._compute_current_version_id()
+        """Recompute ``current_version_id`` of all active employees (daily cron).
+
+        Needed because the current version depends on today's date: a future
+        version only becomes current when this cron runs on or after its
+        ``date_version``. The calendar and timezone of the employee's
+        ``resource_id`` follow the new current version (computed fields), as
+        well as the timezone of the employee's user. The approvers of the new
+        current versions get their groups (:meth:`_grant_approver_groups`).
+        """
+        employees = self.search([])
+        previous_versions = {employee: employee.current_version_id for employee in employees}
+        employees._compute_current_version_id()
+        employees.filtered(lambda e: e.current_version_id != previous_versions[e])._grant_approver_groups()
 
     def _search_version_id(self, operator, value):
         if operator in ('any', 'any!'):
@@ -789,19 +1152,57 @@ class HrEmployee(models.Model):
         # (could be a CASE WHEN with the version_id from the content for the current user)
         return table.current_version_id
 
-    def _get_version(self, date=fields.Date.today()):
-        """
-        Return the version that should be used for the given date.
-        If no valid version is found, we return the very first version of the employee.
+    def _get_version(self, date=None):
+        """Return the version in effect on ``date``.
+
+        This is the active version with the latest ``date_version`` on or before
+        ``date``. If ``date`` is before all versions, the first version is
+        returned. Archived versions are only used when the employee has no
+        active version. Contract dates are ignored: the result may be out of
+        contract (check ``version._is_in_contract(date)`` if needed).
+        Single employee only.
+
+        :param date: the reference date, today (user's timezone) by default
+        :type date: datetime.date or None
+        :return: a single version, or an empty recordset if the employee has none
+        :rtype: hr.version
         """
         self.ensure_one()
+        if date is None:
+            date = fields.Date.context_today(self)
         versions = self.version_ids.filtered(lambda v: v.active) or self.with_context(active_test=False).version_ids
         if not versions:
             return self.env['hr.version']
         filtered_versions = versions.filtered_domain([('date_version', '<=', date)])
         return max(filtered_versions, key=lambda v: v.date_version) if filtered_versions else versions[0]
 
+    def _get_version_to_copy(self, date_version):
+        self.ensure_one()
+        return self._get_version(date_version) or self.env['hr.version'].search(
+            [('employee_id', '=', self.id), ('active', '=', True)], limit=1)
+
     def create_version(self, values):
+        """Create a new version of the employee, effective from ``values['date_version']``.
+
+        The new version is a copy of the version in effect on that date (see
+        :meth:`_get_version`) on which ``values`` are written. If ``values``
+        does not specify them, the contract dates are those of the contract
+        running on that date (``(False, False)`` if none). If a
+        ``contract_date_end`` different from the running contract's end is
+        given (with the same start), the end date is propagated to all versions
+        of that contract. A ``contract_template_id`` in ``values`` is applied
+        on the new version. Single employee only.
+
+        Pitfall: if a version already exists with exactly this ``date_version``,
+        it is returned **unchanged** (``values`` are not written).
+
+        :param dict values: ``hr.version`` values; ``date_version`` (date,
+            datetime or string) is mandatory
+        :return: the new (or already existing) version
+        :rtype: hr.version
+        :raise ValueError: if ``date_version`` is missing
+        :raise AccessError: if the user cannot write on the employee and the copied version
+        """
         self.ensure_one()
 
         date = values.get('date_version', False)
@@ -813,12 +1214,7 @@ class HrEmployee(models.Model):
         elif isinstance(date, datetime):
             date = date.date()
 
-        version_to_copy = self._get_version(date)
-        if not version_to_copy:
-            version_to_copy = self.env['hr.version'].search([
-                ('employee_id', '=', self.id),
-                ('active', '=', True),
-            ], limit=1)
+        version_to_copy = self._get_version_to_copy(date)
         if version_to_copy.date_version == date:
             return version_to_copy
 
@@ -868,9 +1264,12 @@ class HrEmployee(models.Model):
             for k, v in version_to_copy.sudo().copy_data()[0].items()
             if not (k in new_version_vals and version_fields[k].type in ['one2many', 'many2many'])
         } | copy_vals
-        new_version = self.env['hr.version'].sudo().create(copy_vals).sudo(False)
+        new_version = self.env['hr.version'].sudo().create(copy_vals).sudo(self.env.su)
         with self.env.protecting([f for f_name, f in version_fields.items() if f_name not in new_version_vals and f.copy], new_version):
             new_version.write(new_version_vals)
+        # Force recompute of fields possibly left stale by protecting() above (e.g. final_yearly_costs)
+        with self.env.protecting([f for f_name, f in version_fields.items() if f_name in new_version_vals and f.compute and not f.readonly], new_version):
+            new_version.modified(list(new_version_vals.keys()))
         if template_id := values.get('contract_template_id'):
             template = self.env['hr.version'].browse(template_id)
             template_vals = new_version.get_values_from_contract_template(template)
@@ -879,61 +1278,101 @@ class HrEmployee(models.Model):
         return new_version
 
     def create_contract(self, date):
+        """Start a new contract on ``date`` and return the version carrying it.
+
+        The contract starts on ``date`` and ends the day before the next future
+        contract, or is open-ended (``contract_date_end = False``) if there is
+        none. If a version already exists on ``date``, its contract dates are
+        overwritten; otherwise a new version is created with
+        :meth:`create_version` (copying the version in effect on ``date``).
+        The caller must make sure the employee is not already in contract on
+        ``date`` (see :meth:`check_no_existing_contract`). Single employee only.
+
+        :param date: contract start date
+        :type date: datetime.date or str
+        :rtype: hr.version
+        """
         # Here we can assume that there is no existing contract on the date given
         self.ensure_one()
         if date and isinstance(date, str):
             date = fields.Date.to_date(date)
 
-        contracts = self._get_contract_versions(date)[self.id]
-        future_contract_dates = [d for d in list(contracts.keys()) if d > date]
-        new_contract_date_end = min(future_contract_dates) + relativedelta(days=-1) if future_contract_dates else False
-
         # There is already a version but with no contract defined on it so we simply write on it the dates
         if version_same_date := self.version_ids.filtered(lambda v: v.date_version == date):
             version_same_date.write({
                 'contract_date_start': date,
-                'contract_date_end': new_contract_date_end
+                'contract_date_end': self._get_new_contract_max_end_date(date, version_same_date),
             })
             return version_same_date
 
         return self.create_version({
             'date_version': date,
             'contract_date_start': date,
-            'contract_date_end': new_contract_date_end
+            'contract_date_end': self._get_new_contract_max_end_date(date, self._get_version_to_copy(date)),
         })
 
+    def _get_new_contract_max_end_date(self, start_date, to_copy_version):
+        """ Returns the contract max end date for a version with `date_version` set to `start_date`
+            and which would be a copy of `to_copy_version`
+        """
+        self.ensure_one()
+        contracts = self._get_contract_versions(start_date)[self.id]
+        future_contract_dates = [d for d in list(contracts.keys()) if d > start_date]
+        return min(future_contract_dates) + relativedelta(days=-1) if future_contract_dates else False
+
     def _is_in_contract(self, date):
+        """Return whether a contract of the employee covers ``date``.
+
+        Based on the contract ranges (:meth:`_get_contract_dates`), not on a
+        single version: unlike :meth:`hr.version._is_in_contract`, it answers
+        ``True`` whatever the version in effect on ``date``. Single employee only.
+
+        :param datetime.date date: the date to check
+        :rtype: bool
+        """
         return self._get_contract_dates(date) != (False, False)
 
-    def _get_contracts(self, date_start=None, date_end=None, use_latest_version=True, domain=None):
+    def _is_flexible(self, date=None):
+        """Return whether the working schedule in effect on ``date`` is flexible.
+
+        :param date: reference date (today by default), see :meth:`_get_version`
+        :type date: datetime.date or None
+        :rtype: bool
         """
-        Retrieve the contracts for employees within a specified date range and based
-        on specified criteria, such as domain filtering and version selection.
+        calendar = self._get_version(date).resource_calendar_id
+        return bool(calendar) and calendar._is_flexible()
 
-        This method is used to collect and organize employee contracts based on their
-        versions, date ranges, and other specified options. The resulting contracts are
-        grouped by employee, and their selection logic depends on whether the latest
-        version should be used or not. It supports flexibility in contract retrieval by
-        allowing optional filters for date range and domain.
+    def _is_fully_flexible(self, date=None):
+        """Return whether the working schedule in effect on ``date`` is fully flexible.
 
-        Args:
-            date_start (Optional[datetime.date]): The start date to filter the contracts
-                by. If provided, only contract versions <= this date are considered
-                based on the selection logic.
-            date_end (Optional[datetime.date]): The end date to filter the contracts by.
-                Only contract versions within the range will be retrieved. Defaults to
-                None if not specified.
-            domain (Optional[dict]): A dictionary representing additional filters or
-                constraints to apply to the contract versions retrieved. Defaults to
-                None.
-            use_latest_version (bool): Indicates whether to retrieve the version
-            effective at the end of the contract (or before the date_end) for each employee (True) or
-            at the start of the contract (before the date_start) (False). Defaults to True.
+        :param date: reference date (today by default), see :meth:`_get_version`
+        :type date: datetime.date or None
+        :rtype: bool
+        """
+        calendar = self._get_version(date).resource_calendar_id
+        return bool(calendar) and calendar._is_fully_flexible()
 
-        Returns:
-            collections.defaultdict: A dictionary mapping each employee's identifier
-            (employee.id) to a set of their corresponding contracts. Each set contains
-            version records retrieved and filtered based on the specified criteria.
+    def _get_contracts(self, date_start=None, date_end=None, use_latest_version=True, domain=None):
+        """Return one representative version per contract overlapping the period, per employee.
+
+        Contracts are found with :meth:`_get_contract_versions`. For each
+        contract, a single version is kept: with ``use_latest_version``, the
+        version in effect on ``date_end`` (the last version of the contract if
+        ``date_end`` is not given); otherwise the version in effect on
+        ``date_start`` (the first version if not given). If no version of the
+        contract has started yet on that date, its first version is used.
+
+        :param date_start: start of the period (inclusive), unbounded if ``None``
+        :type date_start: datetime.date or None
+        :param date_end: end of the period (inclusive), unbounded if ``None``
+        :type date_end: datetime.date or None
+        :param bool use_latest_version: pick the version in effect at the end
+            (``True``) or at the start (``False``) of the period
+        :param domain: extra ``hr.version`` domain
+        :type domain: list or Domain or None
+        :return: ``{employee_id: hr.version}`` (one record per contract),
+            a ``defaultdict`` returning an empty recordset for unknown ids
+        :rtype: dict[int, hr.version]
         """
         contract_versions_by_employee = self._get_contract_versions(date_start, date_end, domain)
         contracts_by_employee = defaultdict(lambda: self.env["hr.version"])
@@ -948,22 +1387,25 @@ class HrEmployee(models.Model):
         return contracts_by_employee
 
     def _get_contract_versions(self, date_start=None, date_end=None, domain=None):
-        """
-        Retrieves contract versions for employees within the specified date range and
-        domain. The function constructs a dynamic domain to filter contracts based on
-        the provided arguments and retrieves grouped results. The grouping ensures
-        organization by employee and date, and the results are stored in a structured
-        format for ease of use.
+        """Return the versions of the contracts overlapping the period, grouped by employee and contract.
 
-        Args:
-            date_start (datetime.date | None): The start date for filtering contracts.
-            date_end (datetime.date | None): The end date for filtering contracts.
-            domain (list | None): Additional domain constraints for filtering.
+        A contract is the set of active versions of an employee sharing the same
+        ``contract_date_start``. A contract overlaps the period if
+        ``contract_date_start <= date_end`` and its ``contract_date_end`` is
+        empty or ``>= date_start``; all its versions are returned, even those
+        whose own ``date_start``/``date_end`` lie outside the period.
 
-        Returns:
-            dict: A dictionary where keys are employee IDs and values are lists of
-                  contract version records organized by contract date start and date
-                  range.
+        Pitfall: on an empty recordset, versions of **all** employees are returned.
+
+        :param date_start: start of the period (inclusive), unbounded if ``None``
+        :type date_start: datetime.date or None
+        :param date_end: end of the period (inclusive), unbounded if ``None``
+        :type date_end: datetime.date or None
+        :param domain: extra ``hr.version`` domain
+        :type domain: list or Domain or None
+        :return: ``{employee_id: {contract_date_start: hr.version}}``, versions
+            ordered by ``date_version`` (nested ``defaultdict``)
+        :rtype: dict[int, dict[datetime.date, hr.version]]
         """
         version_domain = Domain('contract_date_start', '!=', False)
         if self.ids:
@@ -988,9 +1430,14 @@ class HrEmployee(models.Model):
         return contract_versions_by_employee
 
     def _get_all_contract_dates(self):
-        """
-        Return a list of intervals (date_from, date_to) where the employee is in contract.
-        For a permanent contract, the interval is (date_from, False).
+        """Return the contract periods of the employee, ordered by start date.
+
+        One tuple per distinct ``(contract_date_start, contract_date_end)`` among
+        the active versions. Single employee only.
+
+        :return: ``[(date_from, date_to), ...]`` with inclusive dates;
+            ``date_to`` is ``False`` for an open-ended contract
+        :rtype: list[tuple[datetime.date, datetime.date | bool]]
         """
         self.ensure_one()
         return self.env['hr.version']._read_group(
@@ -999,9 +1446,14 @@ class HrEmployee(models.Model):
             order="contract_date_start:day")
 
     def _get_contract_dates(self, date):
-        """
-        Return a tuple (date_from, date_to) of the contract at the date given.
-        (False, False) if the employee is not in contract at that date.
+        """Return the period of the contract covering ``date``.
+
+        Single employee only.
+
+        :param datetime.date date: the date to check
+        :return: ``(date_from, date_to)`` (``date_to`` is ``False`` if open-ended),
+            or ``(False, False)`` if not in contract on ``date``
+        :rtype: tuple
         """
         self.ensure_one()
         for date_from, date_to in self._get_all_contract_dates():
@@ -1035,6 +1487,13 @@ class HrEmployee(models.Model):
         return [('id', operator, new_hires.ids)]
 
     def _create_work_contacts(self):
+        """Create and link a work contact (``res.partner``) for each employee.
+
+        The partner gets the employee's name, work email/phone, image and company.
+        Called on employee creation for employees without ``work_contact_id``.
+
+        :raise UserError: if an employee already has a work contact
+        """
         if any(employee.work_contact_id for employee in self):
             raise UserError(self.env._('Some employee already has a work contact'))
         work_contacts = self.env['res.partner'].create([{
@@ -1047,16 +1506,6 @@ class HrEmployee(models.Model):
         for employee, work_contact in zip(self, work_contacts):
             employee.work_contact_id = work_contact
 
-    @api.depends('parent_id')
-    def _compute_coach(self):
-        for version in self:
-            manager = version.parent_id
-            previous_manager = version._origin.parent_id
-            if manager and (version.coach_id == previous_manager or not version.coach_id):
-                version.coach_id = manager
-            elif not version.coach_id:
-                version.coach_id = False
-
     @api.depends('work_contact_id', 'work_contact_id.phone', 'work_contact_id.email')
     def _compute_work_contact_details(self):
         for employee in self:
@@ -1066,16 +1515,30 @@ class HrEmployee(models.Model):
                     employee.work_email = employee.work_contact_id.email
 
     def _inverse_work_contact_details(self):
+        """Propagate ``work_email``/``work_phone`` to the work contact, creating it if missing.
+
+        The partner is only updated when it is the work contact of this employee
+        alone (the same partner can be shared by employees of several companies).
+        Conversely, ``_compute_work_contact_details`` reads them from the partner.
+        """
         employees_without_work_contact = self.env['hr.employee']
         for employee in self:
             if not employee.work_contact_id:
                 employees_without_work_contact += employee
             else:
                 if len(employee.work_contact_id.employee_ids) <= 1:
-                    employee.work_contact_id.sudo().write({
-                        'email': employee.work_email or employee.private_email,
-                        'phone': employee.work_phone,
-                    })
+                    partner = employee.work_contact_id
+                    vals = {
+                        fname: value for fname, value in [('email', employee.work_email or employee.private_email), ('phone', employee.work_phone)]
+                        if partner[fname] != value
+                    }
+                    if not vals or (not employee.user_id and partner.user_ids):
+                        # The partner of a user unlinked from the employee is kept (expenses, bank accounts)
+                        # but is the user's: its contact details are not the employee's to change
+                        continue
+                    if not employee.user_id:
+                        partner = partner.sudo()
+                    partner.write(vals)
         if employees_without_work_contact:
             employees_without_work_contact.sudo()._create_work_contacts()
 
@@ -1096,8 +1559,16 @@ class HrEmployee(models.Model):
 
     @api.model
     def _get_employee_working_now(self):
-        """ Sudo needed to get resource_calendar_id as its normally only accessible by hr_users on version model
-        (accessible on employee by inherits)."""
+        """Return the ids of the employees of ``self`` expected to work now.
+
+        An employee is "working now" when their current working schedule has
+        work intervals within the next hour (in the employee's timezone).
+        Intervals are computed per calendar, so only company-wide leaves are
+        considered, not the employee's own time off. Employees without
+        calendar are never returned. Despite ``@api.model``, it works on ``self``.
+
+        :rtype: list[int]
+        """
         working_now = []
         # We loop over all the employee tz and the resource calendar_id to detect working hours in batch.
         for tz_info, employee_ids in self.filtered('resource_calendar_id').grouped('tz').items():
@@ -1117,9 +1588,14 @@ class HrEmployee(models.Model):
 
     @api.depends('user_id.im_status')
     def _compute_presence_state(self):
-        """
-        This method is overritten in several other modules which add additional
-        presence criterions. e.g. hr_attendance, hr_holidays
+        """Compute ``hr_presence_state`` (``present``, ``absent`` or ``out_of_working_hour``).
+
+        In ``hr``, only the login-based presence control is implemented (company
+        setting ``hr_presence_control_login``): out of contract today gives
+        ``out_of_working_hour``; an online user gives ``present``; an offline
+        user expected to work now (:meth:`_get_employee_working_now`) gives
+        ``absent``. Without the setting, the state is always
+        ``out_of_working_hour``. Extended by ``hr_attendance``, ``hr_holidays``, ...
         """
         # sudo: res.users - can access presence of accessible user
         employee_to_check_working = self.filtered(
@@ -1242,6 +1718,13 @@ class HrEmployee(models.Model):
         self.related_partners_count = len(self._get_related_partners())
 
     def _get_related_partners(self):
+        """Return the partners related to the employees (work contacts and users' partners).
+
+        Hook extended by other modules (e.g. ``hr_recruitment`` adds the
+        applicants' partners); used by the "Related Contacts" smart button.
+
+        :rtype: res.partner
+        """
         return self.work_contact_id | self.user_id.partner_id
 
     def action_related_contacts(self):
@@ -1302,8 +1785,14 @@ class HrEmployee(models.Model):
         if not self.user_id:
             raise UserError(self.env._("This employee has no user."))
         self.user_id.active = not self.user_id.active
-        if not self.user_id.active and self.is_in_contract:
-            return self.action_new_departure()
+
+    def action_deactivate_user_and_depart(self):
+        self.ensure_one()
+        if not self.user_id:
+            raise UserError(self.env._("This employee has no user."))
+        action = self.action_new_departure()
+        self.user_id.active = False
+        return action
 
     def _compute_display_name(self):
         if self.browse().has_access('read'):
@@ -1320,6 +1809,17 @@ class HrEmployee(models.Model):
 
     @api.model
     def search_fetch(self, domain, field_names=None, offset=0, limit=None, order=None):
+        """Search and fetch, through ``hr.employee.public`` for users without read access.
+
+        Users without access to ``hr.employee`` (e.g. regular internal users)
+        still get an ``hr.employee`` recordset: the search runs on
+        ``hr.employee.public`` (conditions on ``version_id``/``current_version_id``
+        are mapped or dropped) and the public values are copied into the cache
+        of the ``hr.employee`` records.
+
+        :raise AccessError: if ``field_names`` or ``domain`` contain fields not
+            available on ``hr.employee.public``
+        """
         if self.has_access('read'):
             return super().search_fetch(domain, field_names, offset, limit, order)
 
@@ -1346,12 +1846,25 @@ class HrEmployee(models.Model):
         # employee, we thus need to map it to avoid getting errors
         domain = filter_map_domain(domain, map_condition_to_public_employee)
 
-        public = self.env['hr.employee.public'].search_fetch(domain, field_names, offset, limit, order)
+        try:
+            public = self.env['hr.employee.public'].search_fetch(domain, field_names, offset, limit, order)
+        except (ValueError, KeyError) as e:
+            # the domain uses fields not available on hr.employee.public (as in _search)
+            raise AccessError(self.env._('You do not have access to this document.')) from e
         employees = self.browse(public._ids)
         employees._copy_cache_from(public, field_names)
         return employees
 
     def fetch(self, field_names=None):
+        """Fetch fields, reading them from ``hr.employee.public`` for users without read access.
+
+        This is what makes ``employee.name`` work for a regular internal user:
+        the public values are copied into the ``hr.employee`` cache; reading a
+        non-public field raises an ``AccessError``.
+
+        :raise AccessError: if ``field_names`` contains fields not available on
+            ``hr.employee.public``
+        """
         if self.browse().has_access('read'):
             return super().fetch(field_names)
 
@@ -1374,7 +1887,29 @@ class HrEmployee(models.Model):
                 public.mapped(field_name)
         self._copy_cache_from(public, field_names)
 
+    def _compute_field_value(self, field):
+        """Read the non-stored fields inherited from ``hr.version`` from ``hr.employee.public``
+        for users without read access.
+
+        Those fields (e.g. ``department_id``) are computed from
+        ``version_id``, that such users cannot read: like in :meth:`fetch`, their
+        public values are copied into the cache (an ``AccessError`` is raised for
+        the fields not available on ``hr.employee.public``).
+        """
+        if field.inherited and all(self._ids) and not self.browse().has_access('read'):
+            # HACK: fill the cache of the employee with the values of hr.employee.public
+            self.fetch([field.name])
+            return
+        super()._compute_field_value(field)
+
     def _access_domain(self, operation):
+        """Grant read access to all employees when the ``hr.mixin`` context marker is set.
+
+        Models inheriting ``hr.mixin`` set the private context key
+        ``_allow_read_hr_employee`` during ``create``/``write`` so that users
+        without access to ``hr.employee`` can still assign many2many fields
+        targeting employees.
+        """
         # This method override provides read access to 'hr.employee' in some
         # situations, like setting a many2many field to comodel 'hr.employee'.
         # Since Odoo 19, one must have read access to the comodel to modify the
@@ -1386,13 +1921,22 @@ class HrEmployee(models.Model):
         return super()._access_domain(operation)
 
     def _check_private_fields(self, field_names):
-        """ Check whether ``field_names`` contain private fields. """
+        """Raise if ``field_names`` contains fields not available on ``hr.employee.public``.
+
+        :param list[str] field_names: field names to check
+        :raise AccessError: if any field is private
+        """
         public_fields = self.env['hr.employee.public']._fields
         private_fields = [fname for fname in field_names if fname not in public_fields]
         if private_fields:
             raise AccessError(self.env._('The fields “%s”, which you are trying to read, are not available for employee public profiles.', ','.join(private_fields)))
 
     def _copy_cache_from(self, public, field_names):
+        """Copy the cached values of ``field_names`` from ``public`` (``hr.employee.public``) to ``self``.
+
+        ``self`` and ``public`` must be aligned (same ids, same order). Values
+        missing from the public cache are left missing.
+        """
         # HACK: retrieve publicly available values from hr.employee.public and
         # copy them to the cache of self; non-public data will be missing from
         # cache, and interpreted as an access error
@@ -1411,6 +1955,18 @@ class HrEmployee(models.Model):
 
     @api.model
     def notify_expiring_contract_work_permit(self):
+        """Schedule "to do" activities for expiring contracts and work permits (daily cron).
+
+        For each company, targets employees whose current ``contract_date_end``
+        (resp. ``work_permit_expiration_date``) falls within the company's
+        ``contract_expiration_notice_period`` (resp.
+        ``work_permit_expiration_notice_period``) days from today. The activity
+        is assigned to the HR responsible (or the current user), with the
+        expiration date as deadline; existing identical activities are not
+        duplicated.
+
+        :return: ``True``
+        """
         companies = self.env['res.company'].search([])
         employees_contract_expiring = self.env['hr.employee']
         employees_work_permit_expiring = self.env['hr.employee']
@@ -1426,13 +1982,13 @@ class HrEmployee(models.Model):
                 ('contract_date_end', '<=', today + relativedelta(days=company.contract_expiration_notice_period)),
             ])
 
-            # Employees with work permits expiring soon
+            # Employees with work permits expiring soon, among those whose form shows the work permit
             employees_work_permit_expiring += self.env['hr.employee'].search([
                 ('company_id', '=', company.id),
                 ('work_permit_expiration_date', '!=', False),
                 ('work_permit_expiration_date', '>=', today),
                 ('work_permit_expiration_date', '<=', today + relativedelta(days=company.work_permit_expiration_notice_period)),
-            ])
+            ]).filtered('show_visa_work_permit')
 
         todo_type = self.env.ref('mail.mail_activity_data_todo')
 
@@ -1481,12 +2037,22 @@ class HrEmployee(models.Model):
 
     @api.model
     def get_view(self, view_id=None, view_type='form', **options):
+        """Return the ``hr.employee.public`` view for users without read access to ``hr.employee``."""
         if self.browse().has_access('read'):
             return super().get_view(view_id, view_type, **options)
         return self.env['hr.employee.public'].get_view(view_id, view_type, **options)
 
     @api.model
     def get_views(self, views, options=None):
+        """Return the views, replacing the "today's location" placeholders by today's weekday field.
+
+        In the search and list archs, ``today_location_name`` and
+        ``work_location_name`` are replaced by e.g. ``monday_location_id`` (see
+        :meth:`_get_current_day_location_field`).
+
+        :raise RedirectWarning: for users without read access to ``hr.employee``,
+            redirecting them to the public employees action
+        """
         if self.browse().has_access('read'):
             res = super().get_views(views, options)
             # hack to allow groupby on today's location. Since there are 7 different fields, we have to use a placeholder
@@ -1511,13 +2077,17 @@ class HrEmployee(models.Model):
 
     @api.model
     def _search(self, domain, offset=0, limit=None, order=None, *, bypass_access=False, **kwargs):
-        """
-            We override the _search because it is the method that checks the access rights
-            This is correct to override the _search. That way we enforce the fact that calling
-            search on an hr.employee returns a hr.employee recordset, even if you don't have access
-            to this model, as the result of _search (the ids of the public employees) is to be
-            browsed on the hr.employee model. This can be trusted as the ids of the public
-            employees exactly match the ids of the related hr.employee.
+        """Search employees, through ``hr.employee.public`` for users without read access.
+
+        ``_search`` is where access rights are checked, so overriding it makes
+        ``env['hr.employee'].search(...)`` return an ``hr.employee`` recordset
+        even for users without access to the model: the domain is evaluated on
+        ``hr.employee.public``, whose ids are the employee ids. Conditions on
+        ``current_version_id`` (produced by the optimization of inherited
+        fields) are converted to conditions on ``id``.
+
+        :raise AccessError: if the domain uses fields not available on
+            ``hr.employee.public``
         """
         if self.browse().has_access('read') or bypass_access:
             return super()._search(domain, offset, limit, order, bypass_access=bypass_access, **kwargs)
@@ -1544,8 +2114,22 @@ class HrEmployee(models.Model):
             ids = self.env['hr.employee.public']._search(domain, offset, limit, order, **kwargs)
         except (ValueError, KeyError) as e:
             raise AccessError(self.env._('You do not have access to this document.')) from e
-        # the result is expected from this table, so we should link tables
-        return super(HrEmployee, self.sudo())._search([('id', 'in', ids)], order=order)
+        # the result is expected from this table, so we should link tables;
+        # the query must not be bound to a sudo env: read_group builds its SQL
+        # from it and would skip the field access checks
+        return super()._search([('id', 'in', ids)], order=order, bypass_access=True)
+
+    def _read_group_groupby(self, table, groupby_spec):
+        """Restrict grouping to the fields of ``hr.employee.public`` for users without read access."""
+        if not self.browse().has_access('read'):
+            self._check_private_fields([parse_read_group_spec(groupby_spec)[0]])
+        return super()._read_group_groupby(table, groupby_spec)
+
+    def _read_group_select(self, table, aggregate_spec):
+        """Restrict aggregates to the fields of ``hr.employee.public`` for users without read access."""
+        if aggregate_spec != '__count' and not self.browse().has_access('read'):
+            self._check_private_fields([parse_read_group_spec(aggregate_spec)[0]])
+        return super()._read_group_select(table, aggregate_spec)
 
     @api.model
     def is_onboarding(self, company_ids):
@@ -1556,13 +2140,23 @@ class HrEmployee(models.Model):
         )
 
     @api.model
+    def get_help_data(self, domain):
+        # used by the help view (see `hr_employee_view_help`)
+        return {'is_onboarding': self.is_onboarding(self.env.companies.ids)}
+
     def load_demo_data(self):
         if not self.has_access('create'):
             raise UserError(self.env._("You do not have the rights to load the Employees sample data."))
         convert.convert_file(env=self.sudo().env, module='hr', filename='data/scenarios/hr_scenario.xml', idref=None, mode='init')
 
     def get_formview_id(self, access_uid=None):
-        """ Override this method in order to redirect many2one towards the right model depending on access_uid """
+        """Return the public employee form view for users who are not HR officers.
+
+        Used when opening a many2one to ``hr.employee``.
+
+        :param int access_uid: the user to check instead of the current user
+        :rtype: int
+        """
         user = self.env.user
         if access_uid:
             user = self.env['res.users'].browse(access_uid).sudo()
@@ -1573,7 +2167,14 @@ class HrEmployee(models.Model):
         return self.env.ref('hr.hr_employee_public_view_form').id
 
     def get_record_default_action(self, access_uid=None):
-        """ Override this method in order to redirect many2one towards the right model depending on access_uid """
+        """Return the default action of the record, on ``hr.employee.public`` when needed.
+
+        The action targets ``hr.employee.public`` if the user is not an HR
+        officer or cannot read this employee.
+
+        :param int access_uid: the user to check instead of the current user
+        :rtype: dict
+        """
         res = super().get_record_default_action(access_uid=access_uid)
         user = self.env.user
         if access_uid:
@@ -1594,8 +2195,10 @@ class HrEmployee(models.Model):
     def _verify_barcode(self):
         for employee in self:
             if employee.barcode:
-                if not (re.match(r'^[A-Za-z0-9]+$', employee.barcode) and len(employee.barcode) <= 18):
-                    raise ValidationError(self.env._("The Badge ID must be alphanumeric without any accents and no longer than 18 characters."))
+                # [!-~] matches every printable ASCII character except the space,
+                # which is excluded because leading or trailing spaces are invisible
+                if not re.fullmatch(r'[!-~]{1,18}', employee.barcode):
+                    raise ValidationError(self.env._("The Badge ID must contain only printable ASCII characters, without spaces, and be no longer than 18 characters."))
 
     @api.onchange('user_id')
     def _onchange_user(self):
@@ -1603,13 +2206,37 @@ class HrEmployee(models.Model):
         if not self.name:
             self.name = self.user_id.name
 
+    @api.onchange('work_email')
+    def _onchange_work_email_link_user(self):
+        # link the internal (light or regular) user of that email, unless it is already an employee of the company
+        emails = tools.mail.email_normalize_all(self.work_email)
+        if self.user_id or not emails:
+            return
+        user = self.env['res.users'].search([
+            ('share', '=', False),
+            ('company_ids', 'in', self.company_id.ids),
+            '|', ('login', '=', emails[0]), ('email_normalized', '=', emails[0]),
+        ], limit=1)
+        if user and not user.employee_ids.filtered(lambda employee: employee.company_id == self.company_id):
+            self.update(self._sync_user(user, bool(self.image_1920)))
+
     @api.onchange('company_id')
     def _onchange_timezone(self):
         if self.company_id and not self.tz:
             self.tz = self.company_id.tz
 
     def _remove_work_contact_id(self, user, employee_company):
-        """ Remove work_contact_id for previous employee if the user is assigned to a new employee """
+        """Unlink ``user``'s partner as work contact of other user-less employees of the company.
+
+        Called when ``user`` gets linked to ``self`` (create/write of
+        ``user_id``), so that the user's partner remains the work contact of a
+        single employee per company.
+
+        :param user: the user being linked
+        :type user: res.users
+        :param employee_company: company id to consider, ``self.company_id`` by default
+        :type employee_company: int or None
+        """
         employee_company = employee_company or self.company_id.id
         # For employees with a user_id, the constraint (user can't be linked to multiple employees) is triggered
         old_partner_employee_ids = user.partner_id.employee_ids.filtered(lambda e:
@@ -1620,6 +2247,20 @@ class HrEmployee(models.Model):
         old_partner_employee_ids.work_contact_id = None
 
     def _sync_user(self, user, employee_has_image=False):
+        """Return the employee values to write when linking ``user`` to the employee.
+
+        The user's partner becomes the work contact, and the user's image
+        (unless the employee has one) and timezone (if set) are copied. Used
+        by :meth:`create`, :meth:`write`, the ``user_id`` onchange and
+        ``res.users.action_create_employee``. Does not write anything itself.
+
+        :param user: the user to link (may be empty)
+        :type user: res.users
+        :param bool employee_has_image: if ``True``, keep the employee's image
+        :return: values for ``hr.employee.write``/``create`` (``work_contact_id``,
+            ``user_id``, optionally ``image_1920`` and ``tz``)
+        :rtype: dict
+        """
         vals = dict(
             work_contact_id=user.partner_id.id if user else self.work_contact_id.id,
             user_id=user.id,
@@ -1631,13 +2272,21 @@ class HrEmployee(models.Model):
         return vals
 
     def _get_or_create_light_user(self, invite=False):
-        """Resolve or create the light user for an employee.
+        """Return a user for the employee, creating a light (less billable) internal user if needed.
 
-        Called while building an employee's create values so the employee is
-        born already linked to its user (keeping the active/user_id constraint
-        satisfied without a mid-create flush). Reuses, in order, the resource's
-        user, the work contact's user, or an existing user matching the work
-        email; otherwise creates a light (less-billable) user.
+        Reuses, in order: the resource's user, the work contact's user, or an
+        existing active internal user whose login/email matches the work email.
+        Otherwise creates a user restricted to the light groups, in the
+        employee's company. Does not link the user: the caller assigns
+        ``user_id`` (see :meth:`action_send_invitation`). Single employee only.
+
+        :param bool invite: send the signup/reset password e-mail to the reused
+            user; refuses to reuse a user only matched by e-mail
+        :rtype: res.users
+        :raise ValidationError: if no e-mail is available to build the login
+        :raise UserError: if the matching user is archived, a portal user,
+            already has an employee in the company, or (with ``invite``) was
+            only matched by e-mail
         """
         self.ensure_one()
         ResUsers = self.env['res.users'].sudo()
@@ -1680,7 +2329,7 @@ class HrEmployee(models.Model):
                     raise UserError(self.env._('A user already exist with the following login: %(login)s. '
                                                'User Name: %(user_name)s. Please link the user instead before sending invitation.', login=login, user_name=user.name))
                 return user
-        groups = ResUsers._default_groups(group='user')
+        groups = ResUsers._default_groups()._reduce_to_light_groups()
         return ResUsers.create({
             'name': self.name,
             'login': login,
@@ -1693,6 +2342,16 @@ class HrEmployee(models.Model):
         })
 
     def _prepare_resource_values(self, vals, tz):
+        """Return the values of the ``resource.resource`` created with the employee.
+
+        Extends ``resource.mixin`` with ``user_id`` and ``active``. Pops
+        ``name`` and ``user_id`` from ``vals`` (they are related to the
+        resource) to avoid a useless write after creation.
+
+        :param dict vals: employee creation values (modified in place)
+        :param str tz: timezone of the resource
+        :rtype: dict
+        """
         resource_vals = super()._prepare_resource_values(vals, tz)
         vals.pop('name', False)  # Already considered by super call but no popped
         # We need to pop it to avoid useless resource update (& write) call
@@ -1707,6 +2366,11 @@ class HrEmployee(models.Model):
 
     @api.model
     def new(self, values=None, origin=None, ref=None):
+        """Create a new (in-memory) employee along with its in-memory version.
+
+        Inherited ``hr.version`` values are put on a new version linked to the
+        new employee, keeping only the fields the user can read.
+        """
         if not values:
             values = {}
         new_vals = values.copy()
@@ -1722,66 +2386,119 @@ class HrEmployee(models.Model):
         return employee
 
     @api.model
-    def cycles_in_hierarchy_read(self, domain):
-        """
-        Detect cycles in a parent-child hierarchy using Floyd's Tortoise and Hare algorithm.
-        The algorithm works iff each child in the hierarchy has at most one parent.
+    def _pop_employee_skill_commands(self, vals):
+        """ Gather the commands written on any of the skill fields of the employee, as they all target
+        `employee_skill_ids` and must go through `hr.employee.skill._get_transformed_commands`. """
+        return vals.pop('current_employee_skill_ids', []) + vals.pop('certification_ids', []) \
+            + vals.get('employee_skill_ids', [])
 
-        :param domain: A domain used to search for records in the hierarchy.
-        :type domain: list
+    def _get_current_skills_summary(self):
+        """ Snapshot of the current skills of the employees, see `_log_skill_changes`. """
+        return {
+            employee: {
+                skill.id: {
+                    'skill_id': skill.skill_id.id,
+                    'skill_name': skill.skill_id.name,
+                    'level_name': skill.skill_level_id.name,
+                    'is_certification': skill.is_certification,
+                    'label': skill._get_chatter_label(),
+                }
+                for skill in employee.current_employee_skill_ids
+            }
+            for employee in self
+        }
 
-        :return: List of record IDs that are part of a cycle in a model.
-        :rtype: list[int]
-        """
-        records = self.search_fetch(domain=domain, field_names=['parent_id'])
-        parent_map = defaultdict(
-            lambda: None,
-            {
-                record.id: record.parent_id.id if record.parent_id else None
-                for record in records
-            },
-        )
-        visited = set()
-        in_cycle = set()
-
-        for record in records:
-            record_id = record.id
-            if record in visited:
-                continue
-
-            # Floyd's Tortoise and Hare cycle detection
-            parent = record_id
-            grand_parent = record_id
-
-            while True:
-                parent = parent_map.get(parent)
-                grand_parent = parent_map.get(parent_map.get(grand_parent))
-
-                if parent is None or grand_parent is None:
-                    break
-
-                if parent == grand_parent or parent in in_cycle or grand_parent in in_cycle:
-                    cycle_node = record_id
-                    while cycle_node not in in_cycle:
-                        in_cycle.add(cycle_node)
-                        visited.add(cycle_node)
-                        cycle_node = parent_map.get(cycle_node)
-                    break
-
-                if parent in visited or grand_parent in visited:
-                    break
-
-            # Mark the current traversal as visited
-            current = record_id
-            while current is not None and current not in visited:
-                visited.add(current)
-                current = parent_map.get(current)
-        return list(in_cycle)
+    def _log_skill_changes(self, previous_skills_summary):
+        """ Log in the chatter of the employees the difference between the given summary of their
+        previous skills and their current ones. A regular skill whose level changed is logged as
+        a single update. """
+        # the validity of the skills is not part of the dependencies of the compute
+        self.invalidate_recordset(['current_employee_skill_ids'])
+        for employee, current_skills in self._get_current_skills_summary().items():
+            previous_skills = previous_skills_summary.get(employee, {})
+            removed_skills = {
+                skill_id: skill for skill_id, skill in previous_skills.items() if skill_id not in current_skills
+            }
+            removed_regular_skill_id_per_skill = {
+                skill['skill_id']: skill_id for skill_id, skill in removed_skills.items() if not skill['is_certification']
+            }
+            lines = []
+            for skill_id, skill in current_skills.items():
+                if skill_id in previous_skills:
+                    continue
+                previous_skill_id = not skill['is_certification'] and removed_regular_skill_id_per_skill.get(skill['skill_id'])
+                if previous_skill_id:
+                    lines.append(self.env._(
+                        "Updated: %(skill)s: %(previous_level)s → %(level)s",
+                        skill=skill['skill_name'],
+                        previous_level=removed_skills.pop(previous_skill_id)['level_name'],
+                        level=skill['level_name'],
+                    ))
+                else:
+                    lines.append(self.env._("Added: %(skill)s", skill=skill['label']))
+            lines += [self.env._("Removed: %(skill)s", skill=skill['label']) for skill in removed_skills.values()]
+            if lines:
+                employee._message_log(body=Markup("%(title)s<ul>%(lines)s</ul>") % {
+                    'title': self.env._("Skills updated"),
+                    'lines': Markup().join(Markup("<li>%s</li>") % line for line in lines),
+                })
 
     @api.model_create_multi
     def create(self, vals_list):
+        """Create employees, each with its resource, first version and work contact.
+
+        Values of inherited ``hr.version`` fields (``date_version``,
+        ``contract_date_start``, ``wage``, ``job_id``, ``resource_calendar_id``,
+        ...) go to the first version, created through ``_inherits``; creation
+        is done per company so that the version gets the right company. The
+        values of a ``contract_template_id`` are applied to the first version
+        (explicit values have priority). If ``user_id`` is given, the user's partner, image and timezone are used
+        (:meth:`_sync_user`). A work contact is created for employees without
+        one, an avatar is generated if there is no image, department channels
+        are subscribed and an onboarding note is logged.
+
+        Example::
+
+            env['hr.employee'].create({
+                'name': 'John Doe',
+                'job_id': job.id,
+                'date_version': date(2026, 1, 1),
+                'contract_date_start': date(2026, 1, 1),
+                'wage': 3000,
+            })
+        """
+        primary_xml_ids = {}
+        if self.env.context.get('import_file'):
+            today = fields.Date.context_today(self)
+            for idx, vals in enumerate(vals_list):
+                if 'version_ids' in vals:
+                    cmds = vals['version_ids']
+                    create_cmds = [c for c in cmds if isinstance(c, (tuple, list)) and len(c) == 3 and c[0] == 0]
+                    if create_cmds:
+                        past_or_current = [c for c in create_cmds if c[2].get('date_version') and fields.Date.to_date(c[2]['date_version']) <= today]
+                        primary_cmd = max(past_or_current, key=lambda c: fields.Date.to_date(c[2]['date_version'])) if past_or_current else min(create_cmds, key=lambda c: fields.Date.to_date(c[2]['date_version']) if c[2].get('date_version') else date.max)
+
+                        cmd_vals = primary_cmd[2]
+                        for k, v in cmd_vals.items():
+                            if k == 'id':
+                                primary_xml_ids[idx] = v
+                            elif k not in vals:
+                                vals[k] = v
+
+                        if 'date_version' in cmd_vals:
+                            vals.setdefault('date_version', cmd_vals['date_version'])
+
+                        cmds.remove(primary_cmd)
         vals_per_company = defaultdict(list)
+        Version = self.env['hr.version']
         for idx, vals in enumerate(vals_list):
+            if vals.get('contract_template_id'):
+                # the template is stored on the employee, not on the version: apply it
+                # here, explicit values having priority (as in hr.version create)
+                template_vals = Version.get_values_from_contract_template(Version.browse(vals['contract_template_id']))
+                vals.update({**template_vals, **vals})
+            if skill_commands := self._pop_employee_skill_commands(vals):
+                vals['employee_skill_ids'] = self.env['hr.employee.skill']._get_transformed_commands(skill_commands, self)
             if vals.get('user_id'):
                 user = self.env['res.users'].browse(vals['user_id'])
                 vals.update(self._sync_user(user, bool(vals.get('image_1920'))))
@@ -1797,12 +2514,38 @@ class HrEmployee(models.Model):
             new_employees = super(HrEmployee, self.with_company(company)).create(vals_list)
             index_per_employee.update(dict(zip(new_employees, idxs)))
             employees |= new_employees
+        # version_id.resource_calendar_id's own inverse (_inverse_resource_calendar_id) runs
+        # while the version's employee_id back-link isn't set yet, so it can't sync the resource's
+        # calendar at that point; do it explicitly now that every link is in place
+        for employee in employees:
+            if employee.resource_id.calendar_id != employee.version_id.resource_calendar_id:
+                employee.resource_id.calendar_id = employee.version_id.resource_calendar_id
         # As we do a custom batch by company, we must reorder the records to respect the original order.
         employees = employees.sorted(key=lambda employee: index_per_employee[employee])
+
+        if primary_xml_ids:
+            imd_data = []
+            for emp in employees:
+                idx = index_per_employee[emp]
+                if idx in primary_xml_ids:
+                    xml_id = primary_xml_ids[idx]
+                    if '.' not in xml_id:
+                        xml_id = f"__import__.{xml_id}"
+                    imd_data.append({
+                        'xml_id': xml_id,
+                        'record': emp.version_id,
+                        'noupdate': False,
+                    })
+            if imd_data:
+                self.env['ir.model.data']._update_xmlids(imd_data)
+
         # Sudo in case HR officer doesn't have the Contact Creation group
         employees.filtered(lambda e: not e.work_contact_id).sudo()._create_work_contacts()
         if self.env.context.get('salary_simulation'):
             return employees
+        if any('bank_account_ids' in vals for vals in vals_list):
+            for employee in employees:
+                employee.bank_account_ids._check_employee_bank_accounts(employee)
         for employee_sudo in employees.sudo():
             # creating 'svg/xml' attachments requires specific rights
             if not employee_sudo.image_1920 and self.env['ir.ui.view'].sudo(False).has_access('write'):
@@ -1829,10 +2572,33 @@ class HrEmployee(models.Model):
             }
             onboarding_notes_bodies[employee.id] = message
         employees._message_log_batch(onboarding_notes_bodies)
+        employees._grant_approver_groups()
         employees.invalidate_recordset()
         return employees
 
     def write(self, vals):
+        """Write on employees, sending inherited fields to their ``version_id`` in a single write.
+
+        Values of inherited ``hr.version`` fields are written on ``version_id``,
+        i.e. the current version, or the version given by the ``version_id``
+        context key (see :meth:`_compute_version_id`). To change data from a
+        given date on, create a version instead (:meth:`create_version`).
+        Writing on versions also sets ``last_modified_date/uid`` and logs an
+        "As of <date>" tracking message.
+
+        Side effects: ``user_id`` syncs work contact/image/timezone
+        (:meth:`_sync_user`); changing ``work_contact_id`` moves the bank
+        accounts to the new partner (and untrusts them);
+        ``resource_calendar_id`` updates the resource's calendar when the
+        written version is the current one;
+        ``current_version_id`` always copies the new version's calendar onto
+        the resource; ``department_id``/``user_id`` subscribe the
+        user to the department's auto-subscription channels.
+        """
+        previous_skills_summary = {}
+        if skill_commands := self._pop_employee_skill_commands(vals):
+            previous_skills_summary = self._get_current_skills_summary()
+            vals['employee_skill_ids'] = self.env['hr.employee.skill']._get_transformed_commands(skill_commands, self)
         if 'work_contact_id' in vals:
             self.message_unsubscribe(self.work_contact_id.ids)
         if 'user_id' in vals:
@@ -1842,22 +2608,31 @@ class HrEmployee(models.Model):
             self._remove_work_contact_id(user, vals.get('company_id'))
         if 'work_permit_expiration_date' in vals:
             vals['work_permit_scheduled_activity'] = False
-        if vals.get('tz'):
-            users_to_update = self.env['res.users']
-            for employee in self:
-                if employee.user_id and employee.company_id == employee.user_id.company_id and vals['tz'] != employee.user_id.tz:
-                    users_to_update |= employee.user_id
-            if users_to_update:
-                users_to_update.write({'tz': vals['tz']})
         if vals.get('departure_description'):
             for employee in self:
                 employee.message_post(body=self.env._(
                     'Additional Information: \n %(description)s',
                     description=vals.get('departure_description')))
+        if 'company_id' in vals:
+            # without payslips, the employee is moved with all its versions (see hr.version._get_company_change_date);
+            # the company dependent values written with it take precedence on the reset ones
+            vals = dict(vals)
+            company = self.env['res.company'].browse(self._fields['company_id'].convert_to_cache(vals.pop('company_id'), self))
+            self._check_company_move(company)
+            for version in self.version_ids.filtered(lambda v: v.company_id != company):
+                version.write(version._get_company_change_values(company))
+            self._share_work_contact(company)
         # Only one write call for all the fields from hr.version
         new_vals = vals.copy()
         version_vals = {val: new_vals.pop(val) for val in vals if val in self._fields and self._fields[val].inherited}
+        # only the added accounts: an older refused account must not block the fix of the employee
+        previous_bank_accounts = {employee: employee.bank_account_ids for employee in self} if 'bank_account_ids' in vals else {}
         res = super().write(new_vals)
+
+        for employee, bank_accounts in previous_bank_accounts.items():
+            (employee.bank_account_ids - bank_accounts)._check_employee_bank_accounts(employee)
+        if previous_skills_summary:
+            self._log_skill_changes(previous_skills_summary)
         if 'work_contact_id' in vals:
             account_ids = self.bank_account_ids.ids
             if account_ids:
@@ -1874,58 +2649,185 @@ class HrEmployee(models.Model):
         if version_vals:
             version_vals['last_modified_date'] = fields.Datetime.now()
             version_vals['last_modified_uid'] = self.env.uid
-            self.version_id.write(version_vals)
+            # The changes are already tracked by the employee itself
+            self.version_id.with_context(skip_employee_tracking=True).write(version_vals)
 
             for employee in self:
-                multi_update_version_ids = self.env.context.get('multi_update_version_ids')
-                if multi_update_version_ids:
-                    first_version_sudo = employee.version_ids.filtered(lambda v: v.id == multi_update_version_ids[0]).sudo()
-                    last_version_sudo = employee.version_ids.filtered(lambda v: v.id == multi_update_version_ids[-1]).sudo()
-                else:
-                    first_version_sudo = employee.version_id.sudo()
-                    last_version_sudo = first_version_sudo
-                start = format_date_abbr(self.env, first_version_sudo.date_start) if first_version_sudo.date_start else False
-                end = format_date_abbr(self.env, last_version_sudo.date_end) if last_version_sudo.date_end else False
-                if start and end:
-                    msg = self.env._("As of %(start)s to %(end)s") % {'start': start, 'end': end}
-                elif start:
-                    msg = self.env._("As of %s") % (start)
-                else:
-                    msg = self.env._("As of")
-                employee._track_set_log_message(Markup("<b>%s</b>") % msg)
+                version_sudo = employee.version_id.sudo()
+                employee._track_set_log_message(self.env['hr.version']._get_version_update_log_message(version_sudo, version_sudo))
         if vals.get('department_id') or vals.get('user_id'):
             department_id = vals['department_id'] if vals.get('department_id') else self[:1].department_id.id
             # When added to a department or changing user, subscribe to the channels auto-subscribed by department
             self.env['discuss.channel'].sudo().search([
                 ('subscription_department_ids', 'in', department_id)
             ])._subscribe_users_automatically()
-        if res and ('resource_calendar_id' in vals or 'hours_per_week' in vals or 'hours_per_day' in vals):
+        if res and 'resource_calendar_id' in vals:
             resources = self.env['resource.resource']
             for employee in self:
                 if employee.version_id == employee.current_version_id:
                     resources |= employee.resource_id
-            resource_vals = {}
-            if 'resource_calendar_id' in vals:
-                resource_vals['calendar_id'] = vals.get('resource_calendar_id')
-            if 'hours_per_week' in vals:
-                resource_vals['hours_per_week'] = vals.get('hours_per_week')
-            if 'hours_per_day' in vals:
-                resource_vals['hours_per_day'] = vals.get('hours_per_day')
-            resources.write(resource_vals)
+            resources.write({'calendar_id': vals.get('resource_calendar_id')})
+        # approver fields also change through their computes on parent_id
+        if vals.keys() & {'approval_backup_ids', 'parent_id', 'user_id', *self._get_approver_fields()}:
+            self._grant_approver_groups()
         return res
 
     def unlink(self):
+        """Delete the employees, their versions and their ``resource.resource``.
+
+        The versions are deleted in cascade (``hr.version.employee_id`` has
+        ``ondelete='cascade'``). The ``hr.version`` check that an employee keeps
+        at least one version is skipped for the deleted employees, through the
+        ``hr_unlink_employee_ids`` context key.
+        """
         resources = self.mapped('resource_id')
-        super().unlink()
+        super(HrEmployee, self.with_context(hr_unlink_employee_ids=self.ids)).unlink()
         return resources.unlink()
 
+    def _get_approver_fields(self):
+        """Return the ``hr.employee`` many2one fields (to ``res.users``) designating an approver.
+
+        Hook for the approval backups (e.g. ``hr_holidays`` adds the time off approver
+        ``leave_manager_id``): the approval backups of an approver can act as that approver
+        (see :meth:`_is_acting_approver`) and are given the approver's group, if any.
+
+        :return: the approver group xmlid by field name, ``False`` when the approvers and their
+            backups must already have their group, which is then not granted
+        :rtype: dict[str, str | Literal[False]]
+        """
+        return {}
+
+    @api.model
+    def _get_approvers(self, approver_field, users):
+        """Return the subset of ``users`` set as ``approver_field`` on at least one active employee.
+
+        :param str approver_field: a field of :meth:`_get_approver_fields`
+        :type users: res.users
+        :rtype: res.users
+        """
+        if not users:
+            return self.env['res.users']
+        # sudo: approver fields may be restricted to groups the reader does not have
+        groups = self.env['hr.employee'].sudo()._read_group([(approver_field, 'in', users.ids)], [approver_field])
+        return self.env['res.users'].union(user for [user] in groups)
+
+    def _is_acting_approver(self, approver_field):
+        """Return whether the current user can act as the ``approver_field`` of the employee.
+
+        This is the approver itself, or one of its approval backups, unless the backup is
+        the employee (nobody approves their own requests as a backup). Nobody is the approver
+        of no employee: ``False`` for an empty ``self``.
+
+        :param str approver_field: a field of :meth:`_get_approver_fields`
+        :rtype: bool
+        """
+        if not self:
+            return False
+        self.ensure_one()
+        user = self.env.user
+        # sudo: approver fields may be restricted to groups the reader does not have
+        employee_sudo = self.sudo()
+        approver = employee_sudo[approver_field]
+        if not approver:
+            return False
+        return approver == user or (
+            employee_sudo.user_id != user and user in approver.all_employee_ids.approval_backup_ids
+        )
+
+    @api.model
+    def _get_acting_approver_domain(self, approver_path, user_path):
+        """Return the domain matching the records the current user can act as approver of.
+
+        Domain counterpart of :meth:`_is_acting_approver`, e.g.
+        ``_get_acting_approver_domain('employee_id.leave_manager_id', 'employee_id.user_id')``
+        on ``hr.leave``.
+
+        :param str approver_path: path to the approver (``res.users``)
+        :param str user_path: path to the user of the employee
+        :rtype: Domain
+        """
+        uid = self.env.uid
+        return Domain(approver_path, '=', uid) | (
+            Domain(f'{approver_path}.approval_backup_ids', 'in', [uid]) & Domain(user_path, '!=', uid)
+        )
+
+    def _grant_approver_groups(self):
+        """Give their approver groups to the approvers of ``self``, and to the approval backups
+        of these approvers and of the users of ``self``.
+
+        Called when the approvers or the approval backups of ``self`` may have changed. Any
+        internal user can be an approver or a backup of the fields with a group (see
+        :meth:`_get_approver_fields`): as the approver groups are not light
+        groups, this makes light users regular ones. The groups are not removed when a user
+        stops being an approval backup.
+
+        This is the only place granting the approver groups. Only the approvers of the current
+        versions get them: an approver set on a future version gets its group when that version
+        becomes current (:meth:`_cron_update_current_version_id`).
+        """
+        approver_fields = self._get_approver_fields()
+        if not approver_fields:
+            return
+        # sudo: the approver groups are granted on behalf of the writer
+        employees = self.sudo()
+        approvers = self.env['res.users'].union(employees[field] for field in approver_fields)
+        if approvers:
+            employees |= self.env['hr.employee'].sudo().search([('user_id', 'in', approvers.ids)])
+        candidates = approvers | employees.user_id
+        for field, group_xmlid in approver_fields.items():
+            group = group_xmlid and self.env.ref(group_xmlid, raise_if_not_found=False)
+            if not group:
+                continue
+            field_approvers = self._get_approvers(field, candidates)
+            backups = employees.filtered(lambda employee: employee.user_id in field_approvers).approval_backup_ids
+            users = (field_approvers | backups).filtered(lambda user: not user.has_group(group_xmlid))
+            if users:
+                group.sudo().write({'user_ids': [Command.link(user.id) for user in users]})
+
+    @api.model
+    def _get_backups_of_approvers(self, approver_field, users):
+        """Return the subset of ``users`` that are approval backups of an ``approver_field``.
+
+        Used to keep the approver group of these users when they stop being approvers themselves.
+
+        :param str approver_field: a field of :meth:`_get_approver_fields`
+        :type users: res.users
+        :rtype: res.users
+        """
+        if not users:
+            return self.env['res.users']
+        employees = self.env['hr.employee'].sudo().search([('approval_backup_ids', 'in', users.ids)])
+        approvers = self._get_approvers(approver_field, employees.user_id)
+        return employees.filtered(lambda employee: employee.user_id in approvers).approval_backup_ids & users
+
     def _get_employee_m2o_to_empty_on_archived_employees(self):
+        """Return the ``hr.employee`` many2one fields (to ``hr.employee``) emptied when the target is archived.
+
+        Hook for :meth:`action_archive`, e.g. a manager or coach who is archived
+        is removed from their subordinates.
+
+        :rtype: list[str]
+        """
         return ['parent_id', 'coach_id']
 
     def _get_user_m2o_to_empty_on_archived_employees(self):
+        """Return the ``hr.employee`` many2one fields (to ``res.users``) emptied when the target's employee is archived.
+
+        Hook for :meth:`action_archive` (e.g. ``hr_holidays`` adds the time off
+        approver ``leave_manager_id``).
+
+        :rtype: list[str]
+        """
         return []
 
     def action_archive(self):
+        """Archive the employees and clear the references other employees have to them.
+
+        The fields listed by :meth:`_get_employee_m2o_to_empty_on_archived_employees`
+        and :meth:`_get_user_m2o_to_empty_on_archived_employees` are emptied on
+        the employees pointing to the archived ones (or their users). Archiving
+        an employee also archives its resource (``active`` is related).
+        """
         archived_employees = self.filtered('active')
         res = super().action_archive()
         if archived_employees:
@@ -1934,7 +2836,9 @@ class HrEmployee(models.Model):
             user_fields_to_empty = self._get_user_m2o_to_empty_on_archived_employees()
             employee_domain = Domain.OR(Domain(field, 'in', archived_employees.ids) for field in employee_fields_to_empty)
             user_domain = Domain.OR(Domain(field, 'in', archived_employees.user_id.ids) for field in user_fields_to_empty)
-            employees = self.env['hr.employee'].search(employee_domain | user_domain)
+            # sudo: the references are emptied on all the employees, also on the fields restricted to some groups
+            # (e.g. the attendance approver) and in the companies the user does not access
+            employees = self.env['hr.employee'].sudo().search(employee_domain | user_domain)
             for employee in employees:
                 for field in employee_fields_to_empty:
                     if employee[field] in archived_employees:
@@ -1942,16 +2846,96 @@ class HrEmployee(models.Model):
                 for field in user_fields_to_empty:
                     if employee[field] in archived_employees.user_id:
                         employee[field] = False
+            # The versioned fields are also emptied on the future versions, the past ones keep the history
+            version_employee_fields_to_empty = [field for field in employee_fields_to_empty if self._fields[field].inherited]
+            version_user_fields_to_empty = [field for field in user_fields_to_empty if self._fields[field].inherited]
+            versions = self.env['hr.version'].sudo().search(
+                Domain.OR(Domain(field, 'in', archived_employees.ids) for field in version_employee_fields_to_empty)
+                | Domain.OR(Domain(field, 'in', archived_employees.user_id.ids) for field in version_user_fields_to_empty),
+            ).filtered(lambda v: not v.employee_id or v.date_version >= v.employee_id.current_version_id.date_version)
+            for field in version_employee_fields_to_empty:
+                versions.filtered(lambda v: v[field] in archived_employees).write({field: False})
+            for field in version_user_fields_to_empty:
+                versions.filtered(lambda v: v[field] in archived_employees.user_id).write({field: False})
         return res
 
-    @api.onchange('company_id')
-    def _onchange_company_id(self):
-        if self._origin:
-            return {'warning': {
-                'title': self.env._("Warning"),
-                'message': self.env._("To avoid multi company issues (losing the access to your previous contracts, leaves, ...), you should create another employee in the new company instead.")
-            }}
-        return None
+    def action_change_company(self, company_id):
+        """Return the action moving the employee to the company ``company_id``, or ``False`` if the company can
+        directly be changed on the employee (with all its versions).
+
+        Called by the company field of the employee form when another company is selected: once versions are
+        covered by payslips (see :meth:`hr.version._get_company_change_date`), the employee can only be moved to
+        another company from an effective date after them (see :meth:`_move_to_company`). Single employee only.
+
+        :param int company_id: the new company
+        :rtype: dict or bool
+        """
+        self.ensure_one()
+        self.check_access('write')
+        if not any(version._get_company_change_date() for version in self.version_ids):
+            return False
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._("Move employee to a new company"),
+            'res_model': 'hr.employee.company.change.wizard',
+            'views': [(False, 'form')],
+            'target': 'new',
+            'context': {
+                'default_version_id': self.version_id.id,
+                'default_company_id': company_id,
+                'dialog_size': 'medium',
+            },
+        }
+
+    def _move_to_company(self, company, date):
+        """Move the employee to ``company`` from ``date``.
+
+        A new open-ended contract starts on ``date`` on a version belonging to ``company`` (see
+        :meth:`hr.version._get_company_change_values`); the contract running on ``date`` ends the day before.
+        Between two companies of the same legal employer (same root company, e.g. branches), the contract goes on:
+        only a new version of ``company`` starts on ``date``, without ending the contract (no new contract, so the
+        same seniority and no exit declaration). The employee belongs to ``company`` once that version is the
+        current one. Single employee only.
+
+        :param company: the new company
+        :type company: res.company
+        :param datetime.date date: the effective date of the move
+        :return: the version starting on ``date``
+        :rtype: hr.version
+        """
+        self.ensure_one()
+        self._check_company_move(company)
+        same_employer = self._get_version(date).company_id.root_id == company.root_id
+        contract_date_start = self.sudo()._get_contract_dates(date)[0]
+        if same_employer:
+            # the contract goes on: only the company of the versions changes from the effective date
+            contract_values = {}
+        else:
+            if contract_date_start and contract_date_start < date:
+                self._get_version(date).contract_date_end = date - relativedelta(days=1)
+            contract_values = {'contract_date_start': date, 'contract_date_end': False}
+        if version := self.version_ids.filtered(lambda v: v.date_version == date):
+            version.write(contract_values)
+        else:
+            version = self.create_version({'date_version': date, **contract_values})
+        version.write(version._get_company_change_values(company))
+        self._share_work_contact(company)
+        return version
+
+    def _share_work_contact(self, company):
+        """Share the work contact of the employees between their companies when they are moved to ``company``.
+
+        Without it, the new company could not read the work contact (and the partner of the bank accounts) of
+        the employees created in the old company, while the old company still needs it for its documents (e.g.
+        payslips, journal items). The work contacts of users are left untouched.
+
+        :param company: the new company
+        :type company: res.company
+        """
+        for employee in self:
+            contact = employee.work_contact_id
+            if contact.company_id and contact.company_id not in company.parent_ids and not contact.user_ids:
+                contact.sudo().company_id = False
 
     def _load_scenario(self):
         demo_tag = self.env.ref('hr.employee_category_demo', raise_if_not_found=False)
@@ -1963,11 +2947,163 @@ class HrEmployee(models.Model):
     # Business Methods
     # ---------------------------------------------------------
 
+    @api.model
+    def _add_certification_activity_to_employees(self):
+        today = fields.Date.today()
+        three_months_later = today + relativedelta(months=3)
+        return_val = self.env["mail.activity"]
+
+        jobs_with_certification = self.env["hr.job"].search([("job_skill_ids.is_certification", "=", True)])
+        if not jobs_with_certification:
+            return return_val
+
+        job_skill_level_mapping = defaultdict(dict)
+
+        for job in jobs_with_certification:
+            for cert in job.job_skill_ids.filtered(lambda s: s.is_certification):
+                key = (cert.skill_id, cert.skill_level_id)
+                summary = f"{cert.skill_id.name}: {cert.skill_level_id.name}"
+                job_skill_level_mapping[job][key] = summary
+
+        if not job_skill_level_mapping:
+            return return_val
+
+        employee_domain = Domain.AND(
+            [
+                Domain("job_id", "in", jobs_with_certification.ids),
+                Domain.OR(
+                    [
+                        Domain("user_id", "!=", False),
+                        Domain("parent_id.user_id", "!=", False),
+                        Domain("job_id.recruiter_id.user_id", "!=", False),
+                    ],
+                ),
+            ],
+        )
+        employees = self.env["hr.employee"].search(employee_domain)
+        if not employees:
+            return return_val
+
+        emp_skills = self.env["hr.employee.skill"].search(
+            Domain.AND(
+                [Domain("employee_id", "in", employees.ids), Domain("is_certification", "=", True)],
+            ),
+            # the same skill and level can appear several times, order so the one expiring last is kept in employee_cert_data
+            order="valid_to asc nulls last",
+        )
+
+        employee_cert_data = defaultdict(dict)
+        for es in emp_skills:
+            key = (es.skill_id, es.skill_level_id)
+            employee_cert_data[es.employee_id][key] = es.valid_to
+
+        existing_activities = self.env["mail.activity"].search(
+            Domain.AND(
+                [
+                    Domain("active", "=", True),
+                    Domain("activity_category", "=", "upload_file"),
+                    Domain("res_model", "=", "hr.employee"),
+                    Domain("res_id", "in", employees.ids),
+                ],
+            ),
+        )
+        existing_activity_keys = {(act.res_id, act.summary) for act in existing_activities}
+
+        for employee in employees:
+            job_id = employee.job_id
+            responsible = employee.user_id or employee.parent_id.user_id or job_id.recruiter_id.user_id
+            if job_id not in job_skill_level_mapping or not responsible:
+                continue
+
+            for skill_level_key, summary in job_skill_level_mapping[job_id].items():
+                if (employee.id, summary) in existing_activity_keys:
+                    continue
+
+                valid_to_date = employee_cert_data.get(employee, {}).get(skill_level_key)
+                if valid_to_date is not None and (valid_to_date is False or valid_to_date > three_months_later):
+                    continue
+
+                activity = employee.activity_schedule(
+                    act_type_xmlid="mail.mail_activity_data_upload_document",
+                    summary=summary or self.env._("Upload a document for a missing certification"),
+                    note="Certification missing or expiring soon",
+                    date_deadline=valid_to_date or today,
+                    user_id=responsible.id,
+                )
+                return_val += activity
+
+        return return_val
+
+    @api.model
+    def get_internal_resume_lines(self, res_id, res_model):
+        if not res_id:
+            return []
+        if res_model == 'res.users':
+            res_id = self.env['res.users'].browse(res_id).employee_id.id
+        if not self.env['hr.employee.public'].browse(res_id).has_access('read'):
+            raise AccessError(self.env._("You cannot access the resume of this employee."))
+        res = []
+        employee_versions = self.env['hr.employee'].sudo().browse(res_id).version_ids
+        if not employee_versions:
+            return res
+        interval_date_start = False
+        for i in range(len(employee_versions) - 1):
+            current_version = employee_versions[i]
+            next_version = employee_versions[i + 1]
+            current_date_start = current_version.date_start
+            current_date_end = current_version.date_end
+            if not current_version.job_id:
+                if interval_date_start:
+                    previous_version = employee_versions[i - 1]
+                    res.append({
+                        'id': previous_version.id,
+                        'job_title': previous_version.job_id.name,
+                        'date_start': interval_date_start,
+                        'date_end': current_date_start + relativedelta(days=-1),
+                    })
+                    interval_date_start = False
+            elif current_version.job_id != next_version.job_id or current_date_end + relativedelta(days=1) != next_version.date_version:
+                res.append({
+                    'id': current_version.id,
+                    'job_title': current_version.job_id.name,
+                    'date_start': interval_date_start or current_date_start,
+                    'date_end': current_date_end,
+                })
+                interval_date_start = False
+            else:
+                interval_date_start = interval_date_start or current_date_start
+
+        last_version = employee_versions[-1]
+        if last_version.job_id:
+            current_date_start = last_version.date_start
+            res.append({
+                'id': last_version.id,
+                'job_title': last_version.job_id.name,
+                'date_start': interval_date_start or current_date_start,
+                'date_end': last_version.date_end,
+            })
+        elif interval_date_start:
+            previous_version = employee_versions[-2]
+            res.append({
+                'id': previous_version.id,
+                'job_title': previous_version.job_id.name,
+                'date_start': interval_date_start,
+                'date_end': current_date_start + relativedelta(days=-1),
+            })
+        return res[::-1]
+
     def generate_random_barcode(self):
         for employee in self:
             employee.barcode = '041'+"".join(choice(digits) for i in range(9))
 
     def _get_resources_per_tz(self, date=None):
+        """Group the employees' resources by timezone, as expected by ``resource.calendar`` batch methods.
+
+        :param date: reference date for the timezone (see :meth:`_get_tz`)
+        :type date: datetime.date or datetime.datetime or None
+        :return: ``{ZoneInfo: resource.resource}``
+        :rtype: dict
+        """
         employee_per_tz = self.grouped(lambda e: ZoneInfo(e._get_tz(date=date)))
         return {
             tz: employees.resource_id
@@ -1975,6 +3111,17 @@ class HrEmployee(models.Model):
         }
 
     def _get_tz(self, date=None):
+        """Return the timezone name of the employee, on ``date`` if given.
+
+        The timezone is stored on the version: without ``date``, the one of
+        ``version_id`` (current version) is used, otherwise the one of the
+        version in effect on ``date``. Falls back on the user's partner
+        timezone, the company timezone, then ``'UTC'``. Single employee only.
+
+        :param date: reference date
+        :type date: datetime.date or datetime.datetime or str or None
+        :rtype: str
+        """
         self.ensure_one()
         tz = self.tz
         if date:
@@ -1983,87 +3130,129 @@ class HrEmployee(models.Model):
         return tz or self.user_partner_id.tz or self.company_id.tz or 'UTC'
 
     def _get_tz_batch(self, date=None):
+        """Return the timezone name of each employee, see :meth:`_get_tz`.
+
+        :return: ``{employee_id: tz_name}``
+        :rtype: dict[int, str]
+        """
         # Finds the first valid timezone in his tz, his partner tz or UTC
         # Returns a dict {employee_id: tz}
         return {emp.id: emp._get_tz(date=date) for emp in self}
 
+    def _get_first_contract_version_at(self, date):
+        """Return, per employee in contract on ``date``, the version of that contract in effect on ``date``.
+
+        Among the versions whose contract covers ``date``: the latest one with
+        ``date_version <= date``, or the first one of the contract if none has
+        started yet. Employees not in contract on ``date`` are absent from the
+        result.
+
+        :param datetime.date date: the reference date
+        :return: ``{employee_id: hr.version}`` (sudoed versions)
+        :rtype: dict[int, hr.version]
+        """
+        # called for each day of each work entry generation: no domain to build and optimize
+        versions = self.sudo().version_ids.filtered(lambda v: (
+            v.contract_date_start and v.contract_date_start <= date
+            and (not v.contract_date_end or v.contract_date_end >= date)
+        ))
+        res = {}
+        for employee, employee_versions in versions.grouped('employee_id').items():
+            started_versions = employee_versions.filtered(lambda v: v.date_version <= date)
+            if started_versions:
+                res[employee.id] = max(started_versions, key=lambda v: v.date_version)
+            else:
+                res[employee.id] = min(employee_versions, key=lambda v: v.date_version)
+        return res
+
     def _get_calendars(self, date_from=None):
+        """Return the working schedule of each employee, on ``date_from`` if given.
+
+        Without ``date_from``, the calendar of the current version. With
+        ``date_from``, employees in contract on that date get the calendar of
+        the version in effect (:meth:`_get_first_contract_version_at`); the
+        others keep the current version's calendar.
+
+        :param date_from: reference date (a datetime is truncated to its date)
+        :type date_from: datetime.date or datetime.datetime or None
+        :return: ``{employee_id: resource.calendar}``
+        :rtype: dict[int, resource.calendar]
+        """
         res = super()._get_calendars(date_from=date_from)
         if not date_from:
             return res
 
         date_from = fields.Date.to_date(date_from)
-        versions_by_employee = self.env['hr.version'].sudo()._read_group(
-            domain=[
-                ('employee_id', 'in', self.ids),
-                ('contract_date_start', '!=', False),
-                ('contract_date_start', '<=', date_from),
-                '|',
-                    ('contract_date_end', '=', False),
-                    ('contract_date_end', '>=', date_from),
-            ],
-            groupby=['employee_id'],
-            aggregates=['id:recordset'],
-        )
-        for employee, versions in versions_by_employee:
-            if versions:
-                res[employee.id] = versions[0].resource_calendar_id.sudo(self.env.su)
+        for employee_id, version in self._get_first_contract_version_at(date_from).items():
+            res[employee_id] = version.resource_calendar_id.sudo(self.env.su)
         return res
 
     def _get_hours_per_week_batch(self, date_from=None):
+        """Return the ``hours_per_week`` of each employee's calendar, see :meth:`_get_calendars`.
+
+        :return: ``{employee_id: float}``
+        :rtype: dict[int, float]
+        """
         res = super()._get_hours_per_week_batch(date_from=date_from)
         if not date_from:
             return res
 
         date_from = fields.Date.to_date(date_from)
-        versions_by_employee = self.env['hr.version'].sudo()._read_group(
-            domain=[
-                ('employee_id', 'in', self.ids),
-                ('contract_date_start', '!=', False),
-                ('contract_date_start', '<=', date_from),
-                '|',
-                    ('contract_date_end', '=', False),
-                    ('contract_date_end', '>=', date_from),
-            ],
-            groupby=['employee_id'],
-            aggregates=['id:recordset'],
-        )
-        for employee, versions in versions_by_employee:
-            if versions:
-                res[employee.id] = versions[0].hours_per_week
+        for employee_id, version in self._get_first_contract_version_at(date_from).items():
+            res[employee_id] = version.resource_calendar_id.hours_per_week
         return res
 
     def _get_hours_per_day_batch(self, date_from=None):
+        """Return the ``hours_per_day`` of each employee's calendar, see :meth:`_get_calendars`.
+
+        :return: ``{employee_id: float}``
+        :rtype: dict[int, float]
+        """
         res = super()._get_hours_per_day_batch(date_from=date_from)
         if not date_from:
             return res
 
         date_from = fields.Date.to_date(date_from)
-        versions_by_employee = self.env['hr.version'].sudo()._read_group(
-            domain=[
-                ('employee_id', 'in', self.ids),
-                ('contract_date_start', '!=', False),
-                ('contract_date_start', '<=', date_from),
-                '|',
-                    ('contract_date_end', '=', False),
-                    ('contract_date_end', '>=', date_from),
-            ],
-            groupby=['employee_id'],
-            aggregates=['id:recordset'],
-        )
-        for employee, versions in versions_by_employee:
-            if versions:
-                res[employee.id] = versions[0].hours_per_day
+        for employee_id, version in self._get_first_contract_version_at(date_from).items():
+            res[employee_id] = (
+                version.resource_calendar_id.hours_per_day
+                or version._get_reference_calendar(date_from).hours_per_day
+            )
         return res
 
     def _get_version_periods(self, start, stop, field=None, check_contract=False):
+        """Split ``[start, stop]`` into the periods covered by each version, per employee.
+
+        Each period is the intersection of ``[start, stop]`` with the version's
+        ``[date_start, date_end]`` (an open-ended version is clipped at
+        ``stop``). Days not covered by any version (e.g. before the first
+        version) are simply absent. Works in batch.
+
+        Example::
+
+            employee._get_version_periods(date(2026, 1, 1), date(2026, 12, 31), 'wage')
+            # {hr.employee(23,): [(date(2026, 1, 1), date(2026, 5, 31), 3000.0),
+            #                     (date(2026, 6, 1), date(2026, 12, 31), 3500.0)]}
+
+        :param datetime.date start: start of the period (inclusive)
+        :param datetime.date stop: end of the period (inclusive)
+        :param field: ``hr.version`` field name to map on each period, or a list
+            of field names (values are then tuples); the version itself if empty
+        :type field: str or list[str] or None
+        :param bool check_contract: only consider the versions in contract
+            during the period (:meth:`_get_versions_with_contract_overlap_with_period`)
+        :return: ``{employee record: [(date_from, date_to, value), ...]}`` with
+            inclusive dates, ordered by date (``defaultdict(list)``)
+        :rtype: dict
+        :raise UserError: if a field does not exist
         """
-        :param date start: the start of the period
-        :param date stop: the stop of the period
-        :param string field: the field mapped over the periods. Returns the versions if left empty
-        :param boolean check_contract: true means that we restrict valid versions only to contract periods
-        """
-        if field and field not in self:
+        if isinstance(field, list):
+            if any(f not in self for f in field):
+                raise UserError(self.env._(
+                    "Some of these fields %(field_name)s don't exist on this model (hr.version).",
+                    field_name=field,
+                ))
+        elif field and field not in self:
             raise UserError(self.env._(
                 "This field %(field_name)s doesn't exist on this model (hr.version).",
                 field_name=field,
@@ -2084,56 +3273,249 @@ class HrEmployee(models.Model):
             if date_end < start or date_start > stop or date_start > date_end:
                 # not overlapping, this can happen if we check contract versions
                 continue
-            version_periods_by_employee[version.employee_id].append(
-                (date_start, date_end, version[field] if field else version),
-            )
+            if isinstance(field, list):
+                version_periods_by_employee[version.employee_id].append(
+                    (date_start, date_end, tuple(version[f] for f in field)),
+                )
+            else:
+                version_periods_by_employee[version.employee_id].append(
+                    (date_start, date_end, version[field] if field else version),
+                )
         return version_periods_by_employee
 
     def _get_calendar_periods(self, start, stop, check_contract=True):
-        """
-        :param date start: the start of the period
-        :param date stop: the stop of the period
-        :param boolean check_contract: true means that we restrict valid versions only to contract periods
+        """Return the working schedule periods of the employees within ``[start, stop]``.
+
+        Shortcut for ``_get_version_periods(start, stop, 'resource_calendar_id',
+        check_contract)`` in sudo; note that ``check_contract`` defaults to
+        ``True`` here, so periods out of contract are excluded.
+
+        :param datetime.date start: start of the period (inclusive)
+        :param datetime.date stop: end of the period (inclusive)
+        :param bool check_contract: only consider the versions in contract
+        :return: ``{employee record: [(date_from, date_to, resource.calendar), ...]}``
+        :rtype: dict
         """
         return self.sudo()._get_version_periods(start, stop, 'resource_calendar_id', check_contract)
 
+    def _adjust_leaves(self, leave_intervals):
+        """Hook to alter the leave intervals subtracted from duration-based work intervals.
+
+        Used by :meth:`_get_employee_unavailable_intervals`; overridden in
+        ``hr_holidays``. Returns ``leave_intervals`` unchanged by default.
+
+        :param Intervals leave_intervals: leave intervals of one employee
+        :rtype: Intervals
+        """
+        return leave_intervals
+
+    def _get_schedule_work_intervals(self, start_dt, stop_dt, calendar_periods_by_employee, leave_domain=None):
+        """Return raw schedule availability for the periods selected by the caller.
+
+        ``calendar_periods_by_employee`` maps employees to ``(start_date, stop_date,
+        (calendar, timezone))`` periods. The result maps each employee to a
+        list of ``(timezone, Intervals)`` pairs, before display conversion.
+        Duration-based attendances cover whole local days; flexible schedules
+        cover nothing. The leaves counted as working time (e.g. a training) are
+        available too.
+
+        :param list leave_domain: domain on ``resource.calendar.leaves`` of the leaves that make the
+            employee unavailable (``None``: all the absences, see ``_leave_intervals_batch``)
+        """
+        resources_per_calendar = defaultdict(self.env['resource.resource'].sudo)
+        for employee, calendar_periods in calendar_periods_by_employee.items():
+            for _start, _stop, (calendar, tz) in calendar_periods:
+                resources_per_calendar[calendar, tz] |= employee.resource_id
+
+        work_intervals_per_calendar = {}
+        leave_intervals_per_calendar = {}
+        working_time_per_calendar = {}
+        for (calendar, tz), resources in resources_per_calendar.items():
+            resources_per_tz = {ZoneInfo(tz): resources}
+            working_time_per_calendar[calendar, tz] = calendar._leave_intervals_batch(
+                start_dt, stop_dt, resources_per_tz=resources_per_tz, domain=[('count_as', '=', 'working_time')],
+            )
+            if calendar._is_flexible():
+                continue
+            if not any(calendar.attendance_ids.mapped('duration_based')):
+                work_intervals_per_calendar[calendar, tz] = calendar._work_intervals_batch(
+                    start_dt, stop_dt, resources_per_tz=resources_per_tz, domain=leave_domain,
+                )
+                continue
+
+            # Duration-based calendars extend attendances before subtracting adjusted leaves.
+            leave_intervals_per_calendar[calendar, tz] = calendar._leave_intervals_batch(
+                start_dt, stop_dt, resources_per_tz=resources_per_tz, domain=leave_domain,
+            )
+            attendance_intervals = calendar._attendance_intervals_batch(
+                start_dt, stop_dt, resources_per_tz=resources_per_tz,
+            )
+            for resource_id, intervals in attendance_intervals.items():
+                extended_intervals = []
+                for start, stop, attendance in intervals:
+                    if attendance.duration_based:
+                        start = datetime.combine(start.date(), time.min, ZoneInfo(tz))
+                        stop = datetime.combine(stop.date() + timedelta(days=1), time.min, ZoneInfo(tz))
+                    extended_intervals.append((start, stop, attendance))
+                attendance_intervals[resource_id] = Intervals(extended_intervals)
+            work_intervals_per_calendar[calendar, tz] = attendance_intervals
+
+        result = defaultdict(list)
+        for employee, calendar_periods in calendar_periods_by_employee.items():
+            resource_id = employee.resource_id.id
+            for period_start, period_stop, (calendar, tz) in calendar_periods:
+                period_interval = Intervals([(
+                    datetime.combine(period_start, time.min, ZoneInfo(tz)),
+                    datetime.combine(period_stop + timedelta(days=1), time.min, ZoneInfo(tz)),
+                    calendar,
+                )])
+                if calendar._is_flexible():
+                    intervals = Intervals()
+                else:
+                    intervals = period_interval & work_intervals_per_calendar[calendar, tz][resource_id]
+                    if (calendar, tz) in leave_intervals_per_calendar:
+                        intervals -= employee._adjust_leaves(leave_intervals_per_calendar[calendar, tz][resource_id])
+                intervals |= period_interval & working_time_per_calendar[calendar, tz][resource_id]
+                result[employee].append((tz, intervals))
+        return result
+
+    def _get_employee_unavailable_intervals(self, start, stop, leave_domain=None):
+        """Return the unavailability intervals of each employee within ``[start, stop]`` (Gantt views).
+
+        The available time is computed per version in contract (calendar and
+        timezone of each version): work intervals for regular calendars, whole
+        attendance days for duration-based calendars, nothing for flexible
+        calendars, plus the leaves counted as working time. Unavailability is the complement within
+        ``[start, stop]``; an employee without contract in the period is
+        unavailable the whole period.
+
+        :param datetime.datetime start: timezone-aware start
+        :param datetime.datetime stop: timezone-aware end
+        :param list leave_domain: domain on ``resource.calendar.leaves`` of the leaves that make the
+            employee unavailable (``None``: all the absences, see ``_leave_intervals_batch``)
+        :return: ``{employee_id: [{'start': datetime, 'stop': datetime}, ...]}``
+            with UTC-aware datetimes
+        :rtype: dict[int, list[dict]]
+        """
+        unavailability_mapping = defaultdict(list)
+        start_dt = start.astimezone(UTC)
+        stop_dt = stop.astimezone(UTC)
+        full_interval = Intervals([(start_dt, stop_dt, self.env['resource.calendar.attendance'])])
+        calendar_tz_periods_per_employee = self.sudo()._get_version_periods(
+            (start_dt - relativedelta(days=1)).date(),
+            (stop_dt + relativedelta(days=1)).date(),
+            ['resource_calendar_id', 'tz'],
+            check_contract=True,
+        )
+
+        work_intervals = self._get_schedule_work_intervals(
+            start_dt, stop_dt, calendar_tz_periods_per_employee, leave_domain=leave_domain)
+        for employee, period_intervals in work_intervals.items():
+            employee_work_intervals = []
+            for tz, intervals in period_intervals:
+                for interval_start, interval_stop, interval_calendar in intervals:
+                    employee_work_intervals += Intervals([(
+                        interval_start.astimezone(ZoneInfo(tz)).replace(tzinfo=self.env.tz),
+                        interval_stop.astimezone(ZoneInfo(tz)).replace(tzinfo=self.env.tz),
+                        interval_calendar
+                    )])
+            unavailability_mapping[employee.resource_id.id] = full_interval - employee_work_intervals
+
+        result = {}
+        for employee in self:
+            if employee not in calendar_tz_periods_per_employee:
+                result[employee.id] = [{'start': start_dt, 'stop': stop_dt}]
+                continue
+            result[employee.id] = [{'start': interval[0].astimezone(UTC), 'stop': interval[1].astimezone(UTC)} for interval in unavailability_mapping.get(employee.resource_id.id, [])]
+
+        return result
+
     @api.model
     def _get_all_versions_with_contract_overlap_with_period(self, date_from, date_to):
+        """Return the versions of all employees in contract during ``[date_from, date_to]``.
+
+        Model-level variant of :meth:`_get_versions_with_contract_overlap_with_period`
+        (searches the employees accessible to the user, active ones only).
+
+        :param datetime.date date_from: start of the period (inclusive)
+        :param datetime.date date_to: end of the period (inclusive)
+        :return: versions ordered by ``date_version``
+        :rtype: hr.version
         """
-        Returns the versions of all employees between date_from and date_to
-        that have at least 1 day in contract during that period
-        """
-        return self.search([])._get_versions_with_contract_overlap_with_period(date_from, date_to)
+        return self.search([
+            ('version_ids', 'any', [
+                ('contract_date_start', '!=', False),
+                ('contract_date_start', '<=', date_to),
+                '|',
+                    ('contract_date_end', '=', False),
+                    ('contract_date_end', '>=', date_from),
+            ]),
+        ])._get_versions_with_contract_overlap_with_period(date_from, date_to)
 
     def _get_unusual_days(self, date_from, date_to=None):
+        """Return, for each day of the period, whether it is an "unusual" (non-working) day.
+
+        Used by the calendar widgets to grey out days. Each day covered by a
+        version in contract is evaluated with that version's calendar
+        (``resource.calendar._get_unusual_days``, including public holidays
+        of the company); days between contract periods are unusual. If no
+        version is in contract during the period, all days are returned as
+        **not** unusual. Single employee (or empty recordset).
+
+        :param str date_from: start, formatted ``'%Y-%m-%d %H:%M:%S'``
+        :param str date_to: end, same format; ``None`` means ``date_from``
+            (a single day)
+        :return: ``{'YYYY-MM-DD': bool}``, ``True`` for unusual days, both bounds included
+        :rtype: dict[str, bool]
+        """
+        def _generate_unusual_days(date_from, date_to, value=True):
+            return {
+                day.strftime('%Y-%m-%d'): value
+                for day in rrule(DAILY, date_from, until=date_to - relativedelta(days=1))
+            }
+
+        if self:
+            self.ensure_one()
         date_from_date = datetime.strptime(date_from, '%Y-%m-%d %H:%M:%S').date()
-        date_to_date = datetime.strptime(date_to, '%Y-%m-%d %H:%M:%S').date() if date_to else None
+        date_to_date = datetime.strptime(date_to, '%Y-%m-%d %H:%M:%S').date() if date_to else date_from_date
         employee_versions = self.env['hr.version'].sudo().search([
             ('employee_id', '=', self.id),
             ('active', '=', True),
         ]).filtered(
             lambda v: v._is_overlapping_period(date_from_date, date_to_date))
         if not employee_versions:
-            # Checking the calendar directly allows to not grey out the leaves taken
-            # by the employee or fallback to the company calendar
-            return (self.resource_calendar_id or self.env.company.resource_calendar_id)._get_unusual_days(
-                datetime.combine(fields.Date.from_string(date_from), time.min, tzinfo=UTC),
-                datetime.combine(fields.Date.from_string(date_to), time.max, tzinfo=UTC),
-                self.company_id or self.env.company,
-            )
+            return _generate_unusual_days(date_from_date, date_to_date + timedelta(days=1), value=False)
         unusual_days = {}
+        next_date_to_generate = date_from_date
         for version in employee_versions:
             tmp_date_from = max(date_from_date, version.date_start)
             tmp_date_to = min(date_to_date, version.date_end) if version.date_end else date_to_date
+            if tmp_date_from > next_date_to_generate:
+                unusual_days.update(_generate_unusual_days(next_date_to_generate, tmp_date_from))
             unusual_days.update(version.resource_calendar_id.sudo(False)._get_unusual_days(
-                datetime.combine(fields.Date.from_string(tmp_date_from), time.min, tzinfo=UTC),
-                datetime.combine(fields.Date.from_string(tmp_date_to), time.max, tzinfo=UTC),
+                datetime.combine(tmp_date_from, time.min, tzinfo=UTC),
+                datetime.combine(tmp_date_to, time.max, tzinfo=UTC),
                 self.company_id,
                 self.resource_id,
             ))
+            next_date_to_generate = tmp_date_to + timedelta(days=1)
+
+        if date_to_date and next_date_to_generate <= date_to_date:
+            unusual_days.update(_generate_unusual_days(next_date_to_generate, date_to_date + timedelta(days=1)))
         return unusual_days
 
     def formatted_employee_attendance_intervals(self, start, stop):
+        """Return the expected attendances between two days, serialized for the web client.
+
+        Whole days from ``start`` to ``stop`` are considered, in the employee's
+        timezone. See :meth:`_get_expected_attendances`. Single employee only.
+
+        :param start: first day (string or datetime, only the date part is used)
+        :param stop: last day (string or datetime, only the date part is used)
+        :return: ``[{'start': datetime, 'stop': datetime, 'attendance': [dict]}, ...]``
+            where ``attendance`` is the ``read()`` of the ``resource.calendar.attendance``
+        :rtype: list[dict]
+        """
         self.ensure_one()
         employee_tz = ZoneInfo(self.tz) if self.tz else UTC
         date_start = datetime.combine(fields.Datetime.to_datetime(start), time.min, employee_tz)
@@ -2142,57 +3524,110 @@ class HrEmployee(models.Model):
         return [{'start': i[0], 'stop': i[1], 'attendance': i[2].read()} for i in employee_attendance_intervals]
 
     def _get_expected_attendances(self, date_from, date_to):
+        """Return the work intervals the employee is expected to attend between two datetimes.
+
+        Single employee only, see :meth:`_get_expected_attendances_batch`.
+
+        :param datetime.datetime date_from: timezone-aware start
+        :param datetime.datetime date_to: timezone-aware end
+        :return: intervals of ``(start, stop, resource.calendar.attendance)``
+            with aware datetimes
+        :rtype: Intervals
+        """
         self.ensure_one()
-        valid_versions = self.sudo()._get_versions_with_contract_overlap_with_period(date_from.date(), date_to.date())
-        employee_tz = ZoneInfo(self.tz) if self.tz else None
-        if not valid_versions:
-            calendar = self.resource_calendar_id or self.company_id.resource_calendar_id
-            resources_per_tz = self._get_resources_per_tz(date_from)
-            calendar_intervals = calendar._work_intervals_batch(
-                date_from,
-                date_to,
-                resources_per_tz=resources_per_tz,
-                compute_leaves=True,
-                domain=[('company_id', 'in', [False, self.company_id.id])])[self.resource_id.id]
-            return calendar_intervals
-        duration_data = Intervals()
-        version_prev = datetime.combine(valid_versions[0].date_start, time.min, employee_tz)
-        for version in valid_versions:
-            version_start = datetime.combine(version.date_start, time.min, employee_tz)
-            contract_start = datetime.combine(version.contract_date_start, time.min, employee_tz)
-            version_end = datetime.combine(version.date_end or date.max, time.max, employee_tz)
-            calendar = version.resource_calendar_id or version.company_id.resource_calendar_id
-            start_date = version_start if version_prev < version_start else contract_start
-            resources_per_tz = version._get_resources_per_tz()
-            version_intervals = calendar._work_intervals_batch(
-                                    max(date_from, start_date),
-                                    min(date_to, version_end),
-                                    resources_per_tz=resources_per_tz,
-                                    compute_leaves=True,
-                                    domain=[('company_id', 'in', [False, self.company_id.id]), ('count_as', '=', 'absence')])[self.resource_id.id]
-            duration_data = duration_data | version_intervals
-        return duration_data
+        return self._get_expected_attendances_batch(date_from, date_to)[self.id]
+
+    def _get_expected_attendances_batch(self, date_from, date_to):
+        """Return the work intervals each employee is expected to attend between two datetimes.
+
+        Computed per version in contract during the period, each with its own
+        calendar and timezone, minus the leaves, absence or working time (a resource
+        only gets the public holidays of its company). The first version starts
+        at the start of the contract. Without any version in contract, the
+        current calendar is used for the whole period. The employees sharing a
+        calendar and a timezone are computed together, over the union of their
+        periods, then cut on each period. A fully flexible calendar expects
+        nothing: the employee works whenever they want. A flexible calendar
+        with hours targets expects its average day on the first days of each
+        week (from Monday) until the hours per week are reached.
+
+        :param datetime.datetime date_from: timezone-aware start
+        :param datetime.datetime date_to: timezone-aware end
+        :return: ``{employee_id: Intervals}``, intervals of
+            ``(start, stop, resource.calendar.attendance)`` with aware datetimes
+        :rtype: dict
+        """
+        versions_per_employee = self.sudo()._get_versions_with_contract_overlap_with_period(
+            date_from.date(), date_to.date()).grouped('employee_id')
+        periods_per_key = defaultdict(list)  # {(calendar, tz): [(employee, start, stop)]}
+        for employee in self:
+            versions = versions_per_employee.get(employee)
+            if not versions:
+                key = (employee.resource_calendar_id, ZoneInfo(employee._get_tz(date_from)))
+                periods_per_key[key].append((employee, date_from, date_to))
+                continue
+            for version in versions:
+                tz = ZoneInfo(version._get_tz())
+                start = datetime.combine(version.contract_date_start if version == versions[0] else version.date_start, time.min, tz)
+                stop = datetime.combine(version.date_end or date.max, time.max, tz)
+                start, stop = max(date_from, start), min(date_to, stop)
+                if start < stop:
+                    periods_per_key[version.resource_calendar_id, tz].append((employee, start, stop))
+
+        result = defaultdict(Intervals)
+        dummy = self.env['resource.calendar.attendance']
+        for (calendar, tz), periods in periods_per_key.items():
+            if calendar._is_fully_flexible():
+                continue
+            start = min(start for _employee, start, _stop in periods)
+            if calendar._is_flexible():
+                # the average days of a flexible schedule fill each 7 days from the start: start on a
+                # Monday, so that they are the first days of the week, whatever the period asked
+                local_start = start.astimezone(tz)
+                start = datetime.combine(local_start.date() - timedelta(days=local_start.weekday()), time.min, tz)
+            intervals_per_resource = calendar._work_intervals_batch(
+                start,
+                max(stop for _employee, _start, stop in periods),
+                resources_per_tz={tz: self.env['resource.resource'].union(employee.resource_id for employee, *_ in periods)},
+                domain=[],
+            )
+            for employee, start, stop in periods:
+                result[employee.id] |= intervals_per_resource[employee.resource_id.id] & Intervals([(start, stop, dummy)])
+        return {employee.id: result[employee.id] for employee in self}
 
     def _get_calendar_attendances(self, date_from, date_to):
+        """Return the working time (days and hours) between two datetimes, per the calendars in contract.
+
+        Sums ``resource.calendar.get_work_duration_data`` over the versions in
+        contract during the period (each with its calendar; the leaves counted
+        as absence of the version's company or without company are deduced).
+        Without any version in contract, the current calendar
+        is used for the whole period. Single employee only.
+
+        :param datetime.datetime date_from: start (timezone-aware if the employee has a timezone)
+        :param datetime.datetime date_to: end (same remark)
+        :return: ``{'days': float, 'hours': float}``
+        :rtype: dict
+        """
         self.ensure_one()
         valid_versions = self.sudo()._get_versions_with_contract_overlap_with_period(date_from.date(), date_to.date())
-        employee_tz = ZoneInfo(self.tz) if self.tz else None
+        employee_tz = ZoneInfo(self._get_tz(date_from))
         if not valid_versions:
-            calendar = self.resource_calendar_id or self.company_id.resource_calendar_id
+            calendar = self.resource_calendar_id
             return calendar.get_work_duration_data(
-                date_from,
-                date_to,
-                domain=[('company_id', 'in', [False, self.company_id.id])])
+                date_from.astimezone(employee_tz),
+                date_to.astimezone(employee_tz),
+                domain=[('company_id', 'in', [False, self.company_id.id]), ('count_as', '=', 'absence')])
         duration_data = {'days': 0, 'hours': 0}
         for version in valid_versions:
             version_start = datetime.combine(version.date_start, time.min, employee_tz)
             version_end = datetime.combine(version.date_end or date.max, time.max, employee_tz)
-            calendar = version.resource_calendar_id or version.company_id.resource_calendar_id
+            calendar = version.resource_calendar_id
             version_duration_data = calendar\
                 .get_work_duration_data(
-                    max(date_from, version_start),
-                    min(date_to, version_end),
-                    domain=[('company_id', 'in', [False, version.company_id.id])])
+                    max(date_from, version_start).astimezone(employee_tz),
+                    min(date_to, version_end).astimezone(employee_tz),
+                    domain=[('company_id', 'in', [False, version.company_id.id]), ('count_as', '=', 'absence')])
             duration_data['days'] += version_duration_data['days']
             duration_data['hours'] += version_duration_data['hours']
         return duration_data
@@ -2205,18 +3640,34 @@ class HrEmployee(models.Model):
         }]
 
     def _get_age(self, target_date=None):
+        """Return the age of the employee in full years on ``target_date`` (today by default), 0 without birthday.
+
+        :param target_date: reference date
+        :type target_date: datetime.date or None
+        :rtype: int
+        """
         self.ensure_one()
         if target_date is None:
             target_date = fields.Date.context_today(self.env.user)
         return relativedelta(target_date, self.birthday).years if self.birthday else 0
 
     def _get_versions_with_contract_overlap_with_period(self, date_from, date_to):
-        """
-        Returns the versions of the employee between date_from and date_to
-        that have at least 1 day in contract during that period and were not fully ammended
-        during the period (example : a contract ammended on 1st march and retrieving it in april period.
+        """Return the active versions in effect, and in contract, at least one day of ``[date_from, date_to]``.
+
+        Within a contract, a version is effective from its ``date_version``
+        (the first version from the contract start) until the day before the
+        next version of the same contract (the last one until the contract
+        end). Versions of an overlapping contract that were superseded before
+        the period (e.g. replaced on 1 March when asking for April) are
+        excluded. Works in batch.
+
+        :param datetime.date date_from: start of the period (inclusive)
+        :param datetime.date date_to: end of the period (inclusive)
+        :return: versions ordered by ``date_version``
+        :rtype: hr.version
         """
         candidate_versions = self.version_ids.filtered_domain([
+            ('active', '=', True),
             ('contract_date_start', '!=', False), ('contract_date_start', '<=', date_to),
             '|', ('contract_date_end', '>=', date_from), ('contract_date_end', '=', False),
         ])
@@ -2235,7 +3686,8 @@ class HrEmployee(models.Model):
                     eff_end = versions[index + 1].date_version - relativedelta(days=1)
                 else:
                     eff_end = contract_end or date.max
-                if eff_start <= date_to and eff_end >= date_from:
+                # a version starting after its contract end (the contract was shortened) is in effect on no day
+                if eff_start <= min(eff_end, date_to) and eff_end >= date_from:
                     result += version
         return result.sorted('date_version')
 
@@ -2266,27 +3718,21 @@ class HrEmployee(models.Model):
         }
 
     def _store_avatar_card_fields(self, res: Store.FieldList):
-        res.one("department_id", ["name"])
-        res.attr("resource_id", "_store_avatar_card_fields")
+        # Current version field: changes without writing the employee.
+        res.one("job_id", ["name"], version=False)
+        res.one("resource_id", "_store_avatar_card_fields")
         res.one("user_id", "_store_avatar_card_fields")
-        res.one("work_location_id", ["location_type", "name"])
-        res.extend([
-            "active",
-            "company_id",
-            "hr_icon_display",
-            "job_title",
-            "name",
-            "show_hr_icon_display",
-        ])
+        res.many("employee_skill_ids", ["color", "display_name"])
+        res.extend(["active", "company_id", "name"])
+        # Presence and current version: they change without writing the employee.
+        res.attr("hr_icon_display", version=False)
+        res.attr("show_hr_icon_display", version=False)
         res.extend(["work_email", "work_phone"])
 
     def _store_im_status_fields(self, res: Store.FieldList):
         res.one("user_id", "_store_im_status_fields")
-        res.extend([
-            "active",
-            "company_id",
-            "work_location_type",
-        ])
+        res.extend(["active", "company_id"])
+        res.attr("work_location_type", version=False)
 
     @api.depends('bank_account_ids')
     def _compute_primary_bank_account_id(self):
@@ -2301,16 +3747,35 @@ class HrEmployee(models.Model):
                 employee.primary_bank_account_id = False
 
     def get_accounts_with_fixed_allocations(self):
+        """Return the bank accounts receiving a fixed amount (not a percentage) of the salary, in their Salary Allocation order.
+
+        Based on ``salary_distribution`` (``{str(bank_account_id): {'sequence',
+        'amount', 'amount_is_percentage'}}``); accounts absent from it count as
+        percentage-based. Single employee only.
+
+        :rtype: res.partner.bank
+        """
         self.ensure_one()
         return self.bank_account_ids.filtered(
             lambda a: not self.salary_distribution.get(str(a.id), {}).get('amount_is_percentage', True)
-        )
+        ).sorted(lambda a: self.salary_distribution[str(a.id)].get('sequence', float('inf')))
 
     def get_bank_account_salary_allocation(self, account_id):
+        """Return the salary allocation of a bank account from ``salary_distribution``.
+
+        :param int account_id: ``res.partner.bank`` id
+        :return: ``(amount, amount_is_percentage)``; ``(0, None)`` if the account
+            has no allocation
+        :rtype: tuple
+        """
         ba_info = self.salary_distribution.get(str(account_id), {})
         return ba_info.get('amount', 0), ba_info.get('amount_is_percentage')
 
     def get_remaining_percentage(self):
+        """Return the salary percentage not yet allocated to a bank account (never below 0).
+
+        :rtype: float
+        """
         self.ensure_one()
         distribution = self.salary_distribution or {}
         allocated = 0.0
@@ -2336,15 +3801,24 @@ class HrEmployee(models.Model):
             'target': 'new',
         }
 
-    def action_toggle_primary_bank_account_trust(self):
-        self.ensure_one()
-        current_val = self.primary_bank_account_id.allow_out_payment
-        self.primary_bank_account_id.allow_out_payment = not current_val
-
     def action_new_departure(self):
+        """Open the "End of collaboration" wizard (``hr.employee.departure``) for the employee.
+
+        If a departure is already planned (not applied), returns a client action
+        asking to cancel it first.
+
+        :raise UserError: if the employee is not on its latest version, or if the employee has already
+            departed. A contract already ended is ended on its end date by default.
+        """
         self.ensure_one()
-        if not self.is_in_contract:
-            raise UserError(self.env._("You can't end the collaboration of an employee without contract, archive it instead."))
+        latest_version = self.employee_id.version_ids.sorted("date_version", reverse=True)[0]
+        if self.version_id != latest_version:
+            raise UserError(self.env._("You can only end the collaboration from the latest version of the employee."))
+        # A contract already ended (end date set to bound the last payslip) is still ended through a departure,
+        # on its end date by default
+        ended_contract_date = latest_version.contract_date_start and latest_version.contract_date_end
+        if ended_contract_date and ended_contract_date >= fields.Date.context_today(self):
+            ended_contract_date = False
         if self.departure_id:
             if self.departure_id.apply_date:
                 raise UserError(self.env._("You can't modify the departure of an employee that has already departed."))
@@ -2369,33 +3843,44 @@ class HrEmployee(models.Model):
             'target': 'new',
             'context': {
                 'default_employee_id': self.id,
+                **({'default_dismissal_date': ended_contract_date} if ended_contract_date else {}),
             },
         }
 
     def action_cancel_departure(self):
+        """Cancel the employee's departure: unarchive, restore the contract end date and delete the departure.
+
+        The contract end date saved on the departure (``last_contract_date_end``)
+        is restored on the contract that was ended. Versions deleted when the
+        departure was applied are not restored.
+        """
         self.ensure_one()
         self.action_unarchive()
+        version = self._get_version(self.departure_id.departure_date)
+        version.contract_date_end = self.departure_id.last_contract_date_end
+        self.departure_id._track_in_employee_chatter(is_cancellation=True)
         self.departure_id.unlink()
 
     def _get_working_periods_by_field(self, start, stop, field_key):
-        """
-        Compute working periods for employees grouped by a related field.
+        """Return the contract periods of the employees overlapping ``[start, stop]``, keyed by ``field_key``.
 
-        This method builds a mapping of working periods for each employee,
-        grouped by the provided ``field_key`` (e.g. resource_id, user_id).
-        It considers employee contracts and falls back to the full period
-        if no contract exists.
+        Used by Gantt views of non-employee models (keyed by e.g. resource or
+        user). Each contract overlapping the period gives one entry (not
+        clipped to the period); an employee without any contract gets the
+        whole ``[start, stop]`` period.
 
-        :param start: Start datetime of the period (string or datetime).
-        :param stop: End datetime of the period (string or datetime).
-        :param field_key: Name of the relational field on hr.employee used
-                        to group working periods.
-                          Example values:
-                            - 'resource_id'
-                            - 'user_id'
-                            - any Many2one field usable in views
-                          This allows the result to align with views that
-                          operate on non-employee models.
+        :param start: start of the period (string or naive UTC datetime)
+        :param stop: end of the period (string or naive UTC datetime)
+        :param str field_key: many2one field of ``hr.employee`` used as key,
+            e.g. ``'resource_id'`` or ``'user_id'``
+        :return: ``{field_key id: [{'start': ..., 'end': ...}, ...]}``. For
+            contracts, ``start`` is the contract start date as a datetime string
+            (midnight, not timezone-converted) and ``end`` is the end of the
+            contract's last day in the user's timezone, as a naive UTC datetime
+            string, or ``False`` if open-ended. For employees without contract,
+            a single entry whose ``start``/``end`` are the given bounds as
+            ``datetime`` objects (not strings).
+        :rtype: dict[int, list[dict]]
         """
 
         working_periods = {employee[field_key].id: [] for employee in self}
@@ -2403,36 +3888,27 @@ class HrEmployee(models.Model):
         if self.ids:
             start, stop = fields.Datetime.from_string(start), fields.Datetime.from_string(stop)
 
-            # Fetch employees that have at least one version with a contract
-            employees_with_contract = self.env["hr.version"].sudo().search_fetch(
+            # Fetch the contracts (one row per contract, not per version) of the employees
+            contracts = self.env["hr.version"].sudo()._read_group(
                 domain=[
                     ("employee_id", "in", self.ids),
                     ('contract_date_start', '!=', False),
                 ],
-                field_names=["employee_id"],
-            ).employee_id
+                groupby=['employee_id', 'contract_date_start:day', 'contract_date_end:day'],
+            )
 
-            # Directly search for overlapping contracts to optimize performance
-            contracts = self.env["hr.version"].sudo().search([
-                ('employee_id', 'in', employees_with_contract.ids),
-                ('contract_date_start', '!=', False),
-                ('contract_date_start', '<=', stop.date()),
-                '|',
-                ('contract_date_end', '>=', start.date()),
-                ('contract_date_end', '=', False),
-            ])
-
-            employees_with_contract_in_current_scale = []
-            for contract in contracts:
-                employee = contract.employee_id
+            employees_with_contract = self.env['hr.employee']
+            for employee, contract_date_start, contract_date_end in contracts:
+                employees_with_contract |= employee
+                if contract_date_start > stop.date() or (contract_date_end and contract_date_end < start.date()):
+                    continue
                 field_key_id = employee[field_key].id
-                end_datetime = contract.contract_date_end and contract.contract_date_end + relativedelta(hour=23, minute=59, second=59)
+                end_datetime = contract_date_end and contract_date_end + relativedelta(hour=23, minute=59, second=59)
                 if end_datetime:
                     end_datetime = end_datetime.replace(tzinfo=self.env.tz).astimezone(UTC).replace(tzinfo=None)
                     end_datetime = fields.Datetime.to_string(end_datetime)
-                employees_with_contract_in_current_scale.append(employee.id)
                 working_periods[field_key_id].append({
-                    "start": fields.Datetime.to_string(contract.contract_date_start),
+                    "start": fields.Datetime.to_string(contract_date_start),
                     "end": end_datetime,
                 })
             for employee in self - employees_with_contract:
@@ -2443,16 +3919,23 @@ class HrEmployee(models.Model):
         return working_periods
 
     def get_multi_version_changes(self, version_changes):
+        """Return a human-readable preview of changes to apply on several versions (web client).
+
+        :param dict version_changes: ``{field_name: new_value}`` (ids for
+            relational fields)
+        :return: ``{'(Field label)': (old_value, new_value)}`` with values
+            formatted as in tracking messages, old values read on ``self``
+        :rtype: dict
+        """
         version_changes_to_display = {}
         for field_name in version_changes:
             new_value = version_changes[field_name]
-            field = self.env['ir.model.fields'].search([('model', '=', 'hr.version'), ('name', '=', field_name)])
-            if field['relation']:
-                new_value = self.env[field['relation']].search([('id', 'in', new_value)])
+            field = self.env['hr.version']._fields[field_name]
+            if field.relational:
+                new_value = self.env[field.comodel_name].search([('id', 'in', new_value)])
             tracking_values = self._create_mail_tracking_values(
                 self[field_name], new_value,
                 field_name, self._track_get_fields_info([field_name])[field_name],
             )
-            display_field_name = '(' + tracking_values['field_label'] + ')'
-            version_changes_to_display[display_field_name] = (tracking_values['old_value'], tracking_values['new_value'])
+            version_changes_to_display[field_name] = (tracking_values['old_value'], tracking_values['new_value'])
         return version_changes_to_display

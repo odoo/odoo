@@ -109,6 +109,7 @@
                             <t t-if="din5008_document_title">
                                 <t t-out="din5008_document_title"/>
                             </t>
+                            <t t-elif="layout_document_title" t-out="layout_document_title"/>
                             <span t-elif="'name' in o" t-field="o.name"/>
                         </span>
                     </h2>
@@ -202,20 +203,20 @@
                     <div class="information_block" t-if="o and o._name=='account.move'" t-attf-class="information_block #{'snailmail' if env.context.get('snailmail_layout') else ''}">
                         <table>
                             <tr t-if="o.name">
-                                <td>Invoice No.</td>
+                                <td>No.</td>
                                 <td><t t-out="o.name"/></td>
                             </tr>
                             <tr t-if="o.invoice_date">
-                                <td>Invoice Date</td>
-                                <td><t t-out="o.invoice_date" t-options="{'widget': 'date', 'format': 'dd.MM.yyyy'}"/></td>
+                                <td>Date</td>
+                                <td><t t-out="o.invoice_date" t-options="{'widget': 'date'}"/></td>
                             </tr>
                             <tr t-if="o.invoice_date_due">
-                                <td>Invoice Due Date</td>
-                                <td><t t-out="o.invoice_date_due" t-options="{'widget': 'date', 'format': 'dd.MM.yyyy'}"/></td>
+                                <td>Due Date</td>
+                                <td><t t-out="o.invoice_date_due" t-options="{'widget': 'date'}"/></td>
                             </tr>
                             <tr t-if="o.delivery_date">
                                 <td>Delivery Date</td>
-                                <td><t t-out="o.delivery_date" t-options="{'widget': 'date', 'format': 'dd.MM.yyyy'}"/></td>
+                                <td><t t-out="o.delivery_date" t-options="{'widget': 'date'}"/></td>
                             </tr>
                             <tr t-if="o.invoice_incoterm_id">
                                 <td>Incoterm</td>
@@ -235,8 +236,7 @@
                             <div t-if="o.partner_id">
                                 <tr><td colspan="2" style="height:20px;"></td></tr>
                                 <tr t-if="o.partner_id.commercial_partner_id == o.partner_id and o.partner_id.commercial_partner_id.vat">
-                                    <td>VAT</td>
-                                    <td><t t-out="o.partner_id.commercial_partner_id.vat"/></td>
+                                    <td><t t-out="o._get_document_partner_ident_line()" id='inv_tax_id_label'/></td>
                                 </tr>
                             </div>
                         </table>
@@ -262,8 +262,7 @@
                                     <span class="fw-bold">Beneficiary:</span>
                                     <address class="mb-0" t-out="o.commercial_partner_id" t-options='{"widget": "contact", "fields": ["address", "name", "phone"], "no_marker": True}'/>
                                     <div t-if="o.commercial_partner_id.vat">
-                                        <t t-if="o.commercial_partner_id.company_id.account_fiscal_country_id.vat_label" t-out="o.commercial_partner_id.company_id.account_fiscal_country_id.vat_label" id="inv_tax_id_label"/>
-                                        <t t-else="">Tax ID</t>: <span t-field="o.commercial_partner_id.vat"/>
+                                        <t t-out="o._get_document_partner_ident_line()" id='inv_tax_id_label'/>
                                     </div>
                                 </td>
                             </t>

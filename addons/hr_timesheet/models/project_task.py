@@ -7,6 +7,7 @@ from collections import defaultdict
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, RedirectWarning
 from odoo.tools import SQL
+from odoo.fields import Domain
 from odoo.addons.rating.models.rating_data import OPERATOR_MAPPING, OPMAP
 
 PROJECT_TASK_READABLE_FIELDS = {
@@ -22,7 +23,6 @@ PROJECT_TASK_READABLE_FIELDS = {
     'subtask_effective_hours',
     'subtask_allocated_hours',
     'show_portal_timesheets',
-    'timesheet_ids',
     'total_hours_spent',
 }
 
@@ -30,7 +30,11 @@ PROJECT_TASK_READABLE_FIELDS = {
 class ProjectTask(models.Model):
     _inherit = "project.task"
 
-    project_id = fields.Many2one(domain="['|', ('company_id', '=', False), ('company_id', '=?',  company_id), ('is_internal_project', '=', False), ('is_template', 'in', [is_template, False])]")
+    @api.model
+    def _get_portal_timesheet_domain(self):
+        return Domain('project_id', '!=', False)
+
+    project_id = fields.Many2one(ui_domain="['|', ('company_id', '=', False), ('company_id', '=?',  company_id), ('is_internal_project', '=', False), ('is_template', 'in', [is_template, False])]")
     analytic_account_active = fields.Boolean("Active Analytic Account", related='project_id.analytic_account_active', export_string_translation=False)
     allow_timesheets = fields.Boolean(
         "Allow timesheets",
@@ -44,7 +48,7 @@ class ProjectTask(models.Model):
     overtime = fields.Float(compute='_compute_progress_hours', store=True)
     subtask_effective_hours = fields.Float("Time Spent on Sub-tasks", compute='_compute_subtask_effective_hours', recursive=True, store=True, help="Time spent on the sub-tasks (and their own sub-tasks) of this task.")
     timesheet_ids = fields.One2many('account.analytic.line', 'task_id', 'Timesheets', export_string_translation=False)
-    portal_timesheet_ids = fields.One2many('account.analytic.line', 'task_id', export_string_translation=False)
+    portal_timesheet_ids = fields.One2many('account.analytic.line', 'task_id', domain=lambda self: self._get_portal_timesheet_domain(), export_string_translation=False)
     encode_uom_in_days = fields.Boolean(compute='_compute_encode_uom_in_days', default=lambda self: self._uom_in_days(), export_string_translation=False)
     display_name = fields.Char(help="""Use these keywords in the title to set new tasks:\n
         30h Allocate 30 hours to the task
@@ -116,6 +120,20 @@ class ProjectTask(models.Model):
             else:
                 task.progress = 0.0
                 task.overtime = 0
+
+    def _read_group_select(self, table, aggregate_spec):
+        if aggregate_spec == 'progress:avg':
+            allocated = table.allocated_hours
+            spent = table.total_hours_spent
+            return SQL(
+                """CASE WHEN SUM(%(allocated)s) FILTER (WHERE %(allocated)s > 0) > 0
+                        THEN SUM(%(spent)s) FILTER (WHERE %(allocated)s > 0)
+                             / SUM(%(allocated)s) FILTER (WHERE %(allocated)s > 0)
+                        ELSE 0.0
+                   END""",
+                allocated=allocated, spent=spent,
+            )
+        return super()._read_group_select(table, aggregate_spec)
 
     @api.depends('allocated_hours', 'remaining_hours')
     def _compute_remaining_hours_percentage(self):
@@ -216,6 +234,19 @@ class ProjectTask(models.Model):
         })
         return action
 
+    def action_print_timesheets(self):
+        if not self.timesheet_ids:
+            return {
+                'type': 'ir.actions.client',
+                'tag': 'display_notification',
+                'params': {
+                    'message': self.env._('There are no timesheets to print for this task'),
+                    'type': 'warning',
+                    'sticky': False,
+                }
+            }
+        return self.env.ref('hr_timesheet.timesheet_report_task').report_action(self)
+
     def _get_timesheet(self):
         # Is override in sale_timesheet
         return self.timesheet_ids
@@ -250,6 +281,11 @@ class ProjectTask(models.Model):
                         task.display_name = f"{task.display_name} \t --{hours_left}--"
                     else:
                         task.display_name = task.display_name + "\u00A0" + hours_left
+                if task.parent_id and task.parent_id.has_access('read'):
+                    if self.env.context.get('formatted_display_name'):
+                        task.display_name = f"{task.display_name} \t --{task.parent_id.name}--"
+                    else:
+                        task.display_name = task.display_name + "\u00A0" + task.parent_id.name
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_contains_entries(self):

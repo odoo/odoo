@@ -1,32 +1,43 @@
-import { onExternalClick } from "@mail/utils/common/hooks";
+import { Tab, Tabs } from "@mail/core/common/tabs";
+import { useDialogCloseOnClickAway } from "@mail/utils/common/hooks";
 
-import { Component, onMounted, signal, t, untrack, useEffect, useListener, useProps } from "@odoo/owl";
+import {
+    Component,
+    onMounted,
+    signal,
+    t,
+    untrack,
+    useEffect,
+    useListener,
+    usePlugin,
+    useProps,
+} from "@odoo/owl";
 
 import { Dialog } from "@web/core/dialog/dialog";
 import { emojiLoader, useLoadEmoji } from "@web/core/emoji_picker/emoji_loader";
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
-import { TabHeader, TabPanel, Tabs } from "./tabs";
 
 export class MessageReactionMenu extends Component {
-    static components = { Dialog, Tabs, TabHeader, TabPanel };
+    static components = { Dialog, Tabs, Tab };
     static template = "mail.MessageReactionMenu";
 
     setup() {
         super.setup();
-        this.tabsRef = signal.ref();
+        this.modalRef = signal.ref();
         this.store = useService("mail.store");
         this.props = useProps({
             close: t.function([]),
             initialReaction: t.instanceOf(this.store.MessageReactions).optional(),
             message: t.instanceOf(this.store["mail.message"]),
         });
-        this.ui = useService("ui");
+        this.ui = usePlugin(UIPlugin);
         useEffect(() => {
             const closeFn = this.props.message.reactions.length === 0 ? this.props.close : null;
             untrack(() => closeFn?.());
         });
         useListener(document, "keydown", (ev) => this.onKeydown(ev));
-        onExternalClick(this.tabsRef, () => this.props.close());
+        useDialogCloseOnClickAway(this.modalRef, () => this.props.close());
         onMounted(useLoadEmoji());
     }
 
@@ -44,7 +55,7 @@ export class MessageReactionMenu extends Component {
     }
 
     getEmojiShortcode(reaction) {
-        return emojiLoader.getShortCode(reaction.content);
+        return emojiLoader.map.get(reaction.content)?.shortcodes?.[0] ?? reaction.content;
     }
 
     get contentClass() {

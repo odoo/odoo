@@ -19,12 +19,12 @@ Also:
     'website': 'https://www.odoo.com/documentation/latest/applications/finance/fiscal_localizations.html',
     'depends': [
         'account',
+        'account_edi_ubl_cii',
     ],
     'auto_install': ['account'],
     'data': [
         'data/account_tax_report_data.xml',
         'data/res_currency_data.xml',
-        'views/report_invoice.xml',
     ],
     'demo': [
         'demo/demo_company.xml',

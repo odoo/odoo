@@ -1,16 +1,19 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import re
 
-from markupsafe import Markup
 from collections import defaultdict
-from datetime import datetime
 
-from odoo import api, fields, models, tools
+from odoo import Command, api, fields, models, tools
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import SQL, clean_context
 from odoo.tools.misc import unquote
 from odoo.tools.translate import _
+
+# The profile name of a LinkedIn URL: the path segment after "/in/", without query string nor fragment, lowercased.
+# A too short or missing one (e.g. "linkedin.com/in/", often typed in the website form) identifies nobody.
+LINKEDIN_PROFILE_NAME_REGEX = re.compile(r'(?:^|/)in/([^/?#&\s]+)')
+LINKEDIN_PROFILE_NAME_MIN_LENGTH = 3
 
 
 AVAILABLE_PRIORITIES = [
@@ -80,6 +83,7 @@ class HrApplicant(models.Model):
         string="Sanitized Phone Number", compute='_compute_partner_phone_sanitized', store=True, index='btree_not_null'
     )
     linkedin_profile = fields.Char('LinkedIn Profile', tracking=True, index='btree_not_null')
+    linkedin_profile_name = fields.Char('LinkedIn Profile Name', store=True, compute='_compute_linkedin_profile_name', index='btree_not_null')
     type_id = fields.Many2one('hr.recruitment.degree', "Degree", tracking=True)
     availability = fields.Date("Availability", help="The date at which the applicant will be available to start working", tracking=True)
     color = fields.Integer("Color Index", default=0)
@@ -91,7 +95,7 @@ class HrApplicant(models.Model):
     create_date = fields.Datetime("Applied on", readonly=True)
     stage_id = fields.Many2one('hr.recruitment.stage', 'Stage', ondelete='restrict', tracking=True,
                                compute='_compute_stage', store=True, readonly=False,
-                               domain="['&', '|', ('job_ids', '=', False), ('job_ids', '=', job_id), '|', ('company_id', '=', False), ('company_id', '=', company_id)]",
+                               ui_domain="['&', '|', ('job_ids', '=', False), ('job_ids', '=', job_id), '|', ('company_id', '=', False), ('company_id', '=', company_id)]",
                                copy=False, index=True,
                                group_expand='_read_group_stage_ids')
     last_stage_id = fields.Many2one('hr.recruitment.stage', "Last Stage",
@@ -99,17 +103,17 @@ class HrApplicant(models.Model):
     categ_ids = fields.Many2many('hr.applicant.category', string="Tags", tracking=True)
     currency_id = fields.Many2one('res.currency', string='Currency', related='company_id.currency_id')
     company_id = fields.Many2one('res.company', "Company", compute='_compute_company', store=True, index=True, readonly=False, tracking=True, domain=lambda self: [('id', 'in', self.env.companies.ids)])
-    recruiter_id = fields.Many2one('hr.employee', "Recruiter", compute='_compute_recruiter', domain=lambda self: str(self._recruiter_domain()),
+    recruiter_id = fields.Many2one('hr.employee', "Recruiter", compute='_compute_recruiter', ui_domain=lambda self: str(self._recruiter_domain()),
         tracking=True, store=True, index=True, readonly=False)
     date_closed = fields.Datetime("Hire Date", compute='_compute_date_closed', store=True, readonly=False, tracking=True, copy=False)
     date_open = fields.Datetime("Assigned", readonly=True)
     date_last_stage_update = fields.Datetime("Last Stage Update", index=True, default=fields.Datetime.now)
     priority = fields.Selection(AVAILABLE_PRIORITIES, "Evaluation", default='0')
     salary_proposed = fields.Monetary("Proposed", aggregator="avg", currency_field='currency_id', help="Salary Proposed by the Organisation", groups="hr_recruitment.group_hr_recruitment_user")
-    job_id = fields.Many2one('hr.job', "Job Position", domain="company_id and [('company_id', '=', company_id)] or []", tracking=True, index=True, copy=False)
-    salary_proposed_extra = fields.Char("Proposed Salary Extra", help="Salary Proposed by the Organisation, extra advantages", groups="hr_recruitment.group_hr_recruitment_user")
+    job_id = fields.Many2one('hr.job', "Job Position", ui_domain="company_id and [('company_id', '=', company_id)] or []", tracking=True, index=True, copy=False)
+    salary_proposed_extra = fields.Char("Proposed Salary Extra", help="Salary Proposed by the Organisation, extra benefits", groups="hr_recruitment.group_hr_recruitment_user")
     salary_expected = fields.Monetary("Expected", aggregator="avg", currency_field='currency_id', help="Salary Expected by Applicant", groups="hr_recruitment.group_hr_recruitment_user")
-    salary_expected_extra = fields.Char("Expected Salary Extra", help="Salary Expected by Applicant, extra advantages", groups="hr_recruitment.group_hr_recruitment_user")
+    salary_expected_extra = fields.Char("Expected Salary Extra", help="Salary Expected by Applicant, extra benefits", groups="hr_recruitment.group_hr_recruitment_user")
     schedule_pay = fields.Selection([
         ('hourly', 'Hour'),
         ('daily', 'Day'),
@@ -120,7 +124,7 @@ class HrApplicant(models.Model):
     ], string='Schedule Pay', default='monthly', required=True, groups="hr_recruitment.group_hr_recruitment_user")
     department_id = fields.Many2one(
         'hr.department', "Department", compute='_compute_department', store=True, readonly=False,
-        domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]", tracking=True)
+        ui_domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]", tracking=True)
     day_open = fields.Float(compute='_compute_day', string="Days to Open", compute_sudo=True)
     day_close = fields.Float(compute='_compute_day', string="Days to Close", compute_sudo=True)
     delay_close = fields.Float(compute="_compute_delay", string='Delay to Close', readonly=True, aggregator="avg", help="Number of days to close", store=True)
@@ -142,8 +146,8 @@ class HrApplicant(models.Model):
     medium_id = fields.Many2one(ondelete='set null', help="This displays how the applicant has reached out, e.g. via Email, LinkedIn, Website, etc.")
     source_id = fields.Many2one(ondelete='set null')
     interviewer_ids = fields.Many2many('res.users', 'hr_applicant_res_users_interviewers_rel',
-        string='Interviewers', index=True, tracking=True, copy=False,
-        domain="[('share', '=', False), ('company_ids', 'in', company_id)]")
+        string='Interviewers', tracking=True, copy=False,
+        ui_domain="[('share', '=', False), ('company_ids', 'in', company_id)]")
     application_status = fields.Selection([
         ('ongoing', 'Ongoing'),
         ('hired', 'Hired'),
@@ -162,8 +166,45 @@ class HrApplicant(models.Model):
         compute="_compute_is_applicant_in_pool", search="_search_is_applicant_in_pool"
     )
     talent_pool_count = fields.Integer(compute="_compute_talent_pool_count")
+    has_parallel_applications = fields.Boolean(compute="_compute_has_parallel_applications")
+    applicant_skill_ids = fields.One2many(
+        "hr.applicant.skill", "applicant_id", string="Skills", copy=True
+    )
+    current_applicant_skill_ids = fields.One2many(
+        comodel_name="hr.applicant.skill",
+        inverse_name="applicant_id",
+        compute="_compute_current_applicant_skill_ids",
+        readonly=False,
+    )
+    skill_ids = fields.Many2many("hr.skill", compute="_compute_skill_ids", store=True)
+    matching_skill_ids = fields.Many2many(
+        comodel_name="hr.skill",
+        string="Matching Factors",
+        compute="_compute_matching_skill_ids",
+    )
+    missing_skill_ids = fields.Many2many(
+        comodel_name="hr.skill",
+        string="Missing Factors",
+        compute="_compute_matching_skill_ids",
+    )
+    matching_score = fields.Integer(string="Matching Score", compute="_compute_matching_score", store=True)
+    degree_score = fields.Integer(string="Degree Score", compute="_compute_matching_score", store=True)
+    skills_score = fields.Integer(string="Skills Score", compute="_compute_matching_score", store=True)
+    experience_score = fields.Integer(string="Experience Score", compute="_compute_matching_score", store=True)
+    is_degree_score_matching = fields.Boolean(string="Degree Score Matching",
+        compute="_compute_matching_skill_ids")
+    job_expected_degree = fields.Many2one('hr.recruitment.degree', related='job_id.expected_degree',
+        string='Job Degree', readonly=True)
+    experience = fields.Integer(string="Experience", help="Years of experience of the applicant")
+    is_experience_score_matching = fields.Boolean(string="Experience Score Matching",
+        compute="_compute_matching_skill_ids")
+    job_expected_experience = fields.Integer(related='job_id.expected_experience', string='Job Experience')
 
     _job_id_stage_id_idx = models.Index("(job_id, stage_id) WHERE active IS TRUE")
+    _experience_positive = models.Constraint(
+        'CHECK(experience >= 0)',
+        'The experience of an applicant cannot be negative.',
+    )
 
     @api.constrains("talent_pool_ids", "pool_applicant_id")
     def _check_talent_pool_required(self):
@@ -177,7 +218,36 @@ class HrApplicant(models.Model):
             return super()._get_model_description(model_name)
         return self.env._("Application")
 
-    @api.depends("email_normalized", "partner_phone_sanitized", "linkedin_profile", "pool_applicant_id.talent_pool_ids")
+    @api.depends("partner_id", "email_normalized", "partner_phone_sanitized", "linkedin_profile_name", "pool_applicant_id", "job_id", "application_status")
+    def _compute_has_parallel_applications(self):
+        """
+        This method determines whether the current application has any parallel
+        applications.
+
+        An application is considered parallel if another application:
+        - Shares the same contact, email, phone number, LinkedIn profile or pool applicant.
+        - Has a job position assigned.
+        - Has an ongoing application status.
+
+        Note: The current application itself is excluded from the comparison.
+        """
+        self.has_parallel_applications = False
+        # the talents and the closed applications never show the flag: no need to look for their parallel applications
+        ongoing_applications = self.filtered(lambda a: a.job_id and a.application_status == 'ongoing')
+        if not ongoing_applications:
+            return
+        domain = ongoing_applications._get_similar_applicants_domain() & Domain([
+            ("job_id", "!=", False), ("application_status", "=", "ongoing"),
+        ])
+        related_applicants_map = ongoing_applications._get_similar_applicants_map(domain)
+        for applicant in ongoing_applications:
+            applicant.has_parallel_applications = bool(related_applicants_map[applicant.id] - {applicant.id})
+
+    def _check_phone_validity(self):
+        self.ensure_one()
+        return self.partner_phone_sanitized and len(self.partner_phone_sanitized) > 5
+
+    @api.depends("partner_id", "email_normalized", "partner_phone_sanitized", "linkedin_profile_name", "pool_applicant_id.talent_pool_ids")
     def _compute_talent_pool_count(self):
         """
         This method will find the amount of talent pools the current application is associated with.
@@ -191,40 +261,44 @@ class HrApplicant(models.Model):
         if not pool_applicants:
             return
 
-        directly_linked = pool_applicants.filtered("pool_applicant_id")
+        directly_linked, indirectly_linked = pool_applicants.partitioned("pool_applicant_id")
         for applicant in directly_linked:
             # All talents(applications with talent_pool_ids set) have a pool_applicant_id set to
             # themselves which is the reason we only look for that instead of searching for all
             # applications with talent_pool_ids and all applications with pool_applicant_id seperately
             applicant.talent_pool_count = len(applicant.pool_applicant_id.talent_pool_ids)
 
-        indirectly_linked = pool_applicants - directly_linked
         if not indirectly_linked:
             return
 
         domain = self._get_similar_applicants_domain() & Domain(["|", ("talent_pool_ids", "!=", False), ("pool_applicant_id", "!=", False)])
         in_pool_applicants = self.env["hr.applicant"].with_context(active_test=False).search(domain)
 
+        in_pool_partners = defaultdict(int)
         in_pool_emails = defaultdict(int)
         in_pool_phones = defaultdict(int)
         in_pool_linkedins = defaultdict(int)
 
         for applicant in in_pool_applicants:
             talent_pool_count = len(applicant.pool_applicant_id.talent_pool_ids)
+            if applicant.partner_id:
+                in_pool_partners[applicant.partner_id.id] = talent_pool_count
             if applicant.email_normalized:
                 in_pool_emails[applicant.email_normalized] = talent_pool_count
-            if applicant.partner_phone_sanitized:
+            if applicant._check_phone_validity():
                 in_pool_phones[applicant.partner_phone_sanitized] = talent_pool_count
-            if applicant.linkedin_profile:
-                in_pool_linkedins[applicant.linkedin_profile] = talent_pool_count
+            if applicant.linkedin_profile_name:
+                in_pool_linkedins[applicant.linkedin_profile_name] = talent_pool_count
 
         for applicant in indirectly_linked:
-            if applicant.email_from and in_pool_emails[applicant.email_normalized]:
+            if applicant.partner_id and in_pool_partners[applicant.partner_id.id]:
+                applicant.talent_pool_count = in_pool_partners[applicant.partner_id.id]
+            elif applicant.email_from and in_pool_emails[applicant.email_normalized]:
                 applicant.talent_pool_count = in_pool_emails[applicant.email_normalized]
             elif applicant.partner_phone_sanitized and in_pool_phones[applicant.partner_phone_sanitized]:
                 applicant.talent_pool_count = in_pool_phones[applicant.partner_phone_sanitized]
-            elif applicant.linkedin_profile and in_pool_linkedins[applicant.linkedin_profile]:
-                applicant.talent_pool_count = in_pool_linkedins[applicant.linkedin_profile]
+            elif applicant.linkedin_profile_name and in_pool_linkedins[applicant.linkedin_profile_name]:
+                applicant.talent_pool_count = in_pool_linkedins[applicant.linkedin_profile_name]
             else:
                 applicant.talent_pool_count = 0
 
@@ -253,18 +327,54 @@ class HrApplicant(models.Model):
                 if not applicant.partner_name:
                     raise UserError(_("You must define a Contact Name for this applicant."))
                 applicant.partner_id = applicant._partner_find_from_emails_single(
-                    [applicant.email_from], no_create=False,
+                    [applicant.email_from], no_create=not self.env.context.get('auto_create_partner'),
                     additional_values={
-                        email_normalized: {'lang': self.env.lang}
+                        email_normalized: {
+                            'lang': self.env.lang,
+                            'name': applicant.partner_name,
+                            'phone': applicant.partner_phone,
+                        },
                     },
                 )
-                applicant._track_record(applicant.partner_id, ['name', 'email', 'phone'], body="Contact has been updated")
+                continue
+            applicant._track_record(applicant.partner_id, ['name', 'email', 'phone'], body="Contact has been updated")
             if applicant.partner_name and applicant.partner_name != applicant.partner_id.name:
                 applicant.partner_id.name = applicant.partner_name
             if email_normalized and email_normalized != applicant.partner_id.email:
                 applicant.partner_id.email = applicant.email_from
             if applicant.partner_phone and applicant.partner_phone != applicant.partner_id.phone:
                 applicant.partner_id.phone = applicant.partner_phone
+
+    def _find_or_create_partner(self):
+        """ Link the applicants without contact to one, when the next step needs it (email, meeting,
+        survey, signature, employee): the contact of their email if it exists, else a new one.
+        Setting the email of an applicant doesn't create a contact anymore.
+
+        :return: the contacts of the applicants
+        :rtype: res.partner
+        """
+        for applicant in self.filtered(lambda a: not a.partner_id):
+            if not applicant.partner_name:
+                raise UserError(_("You must define a Contact Name for this applicant."))
+            email_normalized = tools.email_normalize(applicant.email_from or '')
+            if email_normalized:
+                applicant.partner_id = applicant._partner_find_from_emails_single(
+                    [applicant.email_from], no_create=False,
+                    additional_values={
+                        email_normalized: {
+                            'lang': self.env.lang,
+                            'name': applicant.partner_name,
+                            'phone': applicant.partner_phone,
+                        },
+                    },
+                )
+            else:
+                applicant.partner_id = self.env['res.partner'].create({
+                    'name': applicant.partner_name,
+                    'email': applicant.email_from,
+                    'phone': applicant.partner_phone,
+                })
+        return self.partner_id
 
     @api.depends("email_normalized", "partner_phone_sanitized", "linkedin_profile")
     def _compute_application_count(self):
@@ -281,34 +391,10 @@ class HrApplicant(models.Model):
         this method will include self in the returned count
         """
         domain = self._get_similar_applicants_domain(ignore_talent=True)
-        matching_applicants = self.env["hr.applicant"].with_context(active_test=False).search(domain)
-
-        email_map = defaultdict(set)
-        phone_map = defaultdict(set)
-        linkedin_map = defaultdict(set)
-        pool_applicant_map = defaultdict(set)
-        for app in matching_applicants:
-            if app.email_normalized:
-                email_map[app.email_normalized].add(app.id)
-            if app.partner_phone_sanitized:
-                phone_map[app.partner_phone_sanitized].add(app.id)
-            if app.linkedin_profile:
-                linkedin_map[app.linkedin_profile].add(app.id)
-            if app.pool_applicant_id:
-                pool_applicant_map[app.pool_applicant_id].add(app.id)
+        related_applicants_map = self._get_similar_applicants_map(domain)
 
         for applicant in self:
-            related_ids = set()
-            if applicant.email_normalized:
-                related_ids.update(email_map.get(applicant.email_normalized, set()))
-            if applicant.partner_phone_sanitized:
-                related_ids.update(phone_map.get(applicant.partner_phone_sanitized, set()))
-            if applicant.linkedin_profile:
-                related_ids.update(linkedin_map.get(applicant.linkedin_profile, set()))
-            if applicant.pool_applicant_id:
-                related_ids.update(pool_applicant_map.get(applicant.pool_applicant_id, set()))
-
-            applicant.application_count = len(related_ids)
+            applicant.application_count = len(related_applicants_map.get(applicant.id, set()))
 
     @api.depends("talent_pool_ids")
     def _compute_is_pool(self):
@@ -322,28 +408,88 @@ class HrApplicant(models.Model):
         Thus, search on the domain will return the current applicant as well
         if any of the following fields are filled.
 
+        A talent is an applicant without job position (it may be in no talent pool), an
+        application has one.
+
         Args:
-            ignore_talent: if you want the domain to only include applicants not belonging to a talent pool
-            only_talent: if you want the domain to only include applicants belonging to a talent pool
+            ignore_talent: if you want the domain to only include applications (with a job position)
+            only_talent: if you want the domain to only include talents (without job position)
 
         Returns:
             Domain()
         """
         domain = Domain.OR([
             Domain("id", "in", self.ids),
+            Domain("partner_id", "in", self.partner_id.ids),
             Domain("email_normalized", "in", [email for email in self.mapped("email_normalized") if email]),
-            Domain("partner_phone_sanitized", "in", [phone for phone in self.mapped("partner_phone_sanitized") if phone]),
-            Domain("linkedin_profile", "in", [linkedin_profile for linkedin_profile in self.mapped("linkedin_profile") if linkedin_profile]),
+            Domain("partner_phone_sanitized", "in", [phone for phone in self.mapped("partner_phone_sanitized") if phone and len(phone) > 5]),
+            Domain("linkedin_profile_name", "in", [linkedin_profile_name for linkedin_profile_name in self.mapped("linkedin_profile_name") if linkedin_profile_name]),
             Domain("pool_applicant_id", "in", [pool_applicant.id for pool_applicant in self.mapped("pool_applicant_id") if pool_applicant]),
         ])
         if ignore_talent:
-            domain &= Domain("talent_pool_ids", "=", False)
+            domain &= Domain("job_id", "!=", False)
         if only_talent:
-            domain &= Domain("talent_pool_ids", "!=", False)
+            domain &= Domain("job_id", "=", False)
         return domain
 
+    def _get_similar_applicants_map(self, domain):
+        """
+        This method returns a mapping of applicant IDs to sets of related applicant
+        IDs that are either directly or indirectly linked to the current application(s)
+        - An application is considered directly linked if it shares the same
+          pool_applicant_id
+        - An application is considered indirectly_linked if it has the same
+          value as the current application(s) in any of the following field:
+          contact, email, phone number (longer than a country code) or LinkedIn profile name
+
+        An applicant is considered related if it shares the same value in any of
+        the above fields with the current applicant.
+
+        Args:
+            domain: Domain to filter the applicants considered for matching.
+
+        Returns:
+            A dictionary mapping each applicant ID to a set of related applicant IDs.
+        """
+
+        matching_applicants = self.env["hr.applicant"].with_context(active_test=False).search(domain)
+        partner_map = defaultdict(set)
+        email_map = defaultdict(set)
+        phone_map = defaultdict(set)
+        linkedin_map = defaultdict(set)
+        pool_applicant_map = defaultdict(set)
+        for app in matching_applicants:
+            if app.partner_id:
+                partner_map[app.partner_id].add(app.id)
+            if app.email_normalized:
+                email_map[app.email_normalized].add(app.id)
+            if app._check_phone_validity():
+                phone_map[app.partner_phone_sanitized].add(app.id)
+            if app.linkedin_profile_name:
+                linkedin_map[app.linkedin_profile_name].add(app.id)
+            if app.pool_applicant_id:
+                pool_applicant_map[app.pool_applicant_id].add(app.id)
+
+        related_applicants_map = defaultdict(set)
+        for applicant in self:
+            related_ids = set()
+            if applicant.partner_id:
+                related_ids.update(partner_map.get(applicant.partner_id, set()))
+            if applicant.email_normalized:
+                related_ids.update(email_map.get(applicant.email_normalized, set()))
+            if applicant.partner_phone_sanitized:
+                related_ids.update(phone_map.get(applicant.partner_phone_sanitized, set()))
+            if applicant.linkedin_profile_name:
+                related_ids.update(linkedin_map.get(applicant.linkedin_profile_name, set()))
+            if applicant.pool_applicant_id:
+                related_ids.update(pool_applicant_map.get(applicant.pool_applicant_id, set()))
+
+            related_applicants_map[applicant.id] = related_ids
+
+        return related_applicants_map
+
     @api.depends(
-        "talent_pool_ids", "pool_applicant_id", "email_normalized", "partner_phone_sanitized", "linkedin_profile"
+        "talent_pool_ids", "pool_applicant_id", "partner_id", "email_normalized", "partner_phone_sanitized", "linkedin_profile_name"
     )
     def _compute_is_applicant_in_pool(self):
         """
@@ -372,21 +518,24 @@ class HrApplicant(models.Model):
 
         domain = self._get_similar_applicants_domain() & Domain(["|", ("talent_pool_ids", "!=", False), ("pool_applicant_id", "!=", False)])
         in_pool_applicants = self.env["hr.applicant"].with_context(active_test=False).search(domain)
-        in_pool_data = {"emails": set(), "phones": set(), "linkedins": set()}
+        in_pool_data = {"partner_ids": set(), "emails": set(), "phones": set(), "linkedins": set()}
 
         for applicant in in_pool_applicants:
+            if applicant.partner_id:
+                in_pool_data["partner_ids"].add(applicant.partner_id.id)
             if applicant.email_normalized:
                 in_pool_data["emails"].add(applicant.email_normalized)
-            if applicant.partner_phone_sanitized:
+            if applicant._check_phone_validity():
                 in_pool_data["phones"].add(applicant.partner_phone_sanitized)
-            if applicant.linkedin_profile:
-                in_pool_data["linkedins"].add(applicant.linkedin_profile)
+            if applicant.linkedin_profile_name:
+                in_pool_data["linkedins"].add(applicant.linkedin_profile_name)
 
         for applicant in indirect:
             applicant.is_applicant_in_pool = (
-                applicant.email_normalized in in_pool_data["emails"]
+                applicant.partner_id.id in in_pool_data["partner_ids"]
+                or applicant.email_normalized in in_pool_data["emails"]
                 or applicant.partner_phone_sanitized in in_pool_data["phones"]
-                or applicant.linkedin_profile in in_pool_data["linkedins"]
+                or applicant.linkedin_profile_name in in_pool_data["linkedins"]
             )
 
     def _search_is_applicant_in_pool(self, operator, value):
@@ -407,9 +556,10 @@ class HrApplicant(models.Model):
                 WITH talent_pool_applicants AS (
                     SELECT
                            a.id as id,
+                           partner_id,
                            email_normalized,
                            partner_phone_sanitized,
-                           linkedin_profile
+                           linkedin_profile_name
                       FROM hr_applicant a
                  LEFT JOIN hr_applicant_hr_talent_pool_rel rel
                         ON a.id = rel.hr_applicant_id
@@ -425,6 +575,13 @@ class HrApplicant(models.Model):
                         from talent_pool_applicants
                     ))
                     OR
+                    -- Check if partner matches any talent pool applicant
+                    (a.partner_id IN (
+                        SELECT DISTINCT partner_id
+                        FROM talent_pool_applicants
+                        WHERE partner_id IS NOT NULL
+                    ))
+                    OR
                     -- Check if email matches any talent pool applicant
                     (a.email_normalized IN (
                         SELECT DISTINCT email_normalized
@@ -437,13 +594,14 @@ class HrApplicant(models.Model):
                         SELECT DISTINCT partner_phone_sanitized
                         FROM talent_pool_applicants
                         WHERE partner_phone_sanitized IS NOT NULL
+                            AND LENGTH(partner_phone_sanitized) > 5
                     ))
                     OR
                     -- Check if LinkedIn profile matches any talent pool applicant
-                    (a.linkedin_profile IN (
-                        SELECT DISTINCT linkedin_profile
+                    (a.linkedin_profile_name IN (
+                        SELECT DISTINCT linkedin_profile_name
                         FROM talent_pool_applicants
-                        WHERE linkedin_profile IS NOT NULL
+                        WHERE linkedin_profile_name IS NOT NULL
                     ))
         """))]
 
@@ -607,6 +765,15 @@ class HrApplicant(models.Model):
         for applicant in self:
             applicant.recruiter_id = applicant.job_id.recruiter_id.id
 
+    @api.depends('linkedin_profile')
+    def _compute_linkedin_profile_name(self):
+        for applicant in self:
+            match = LINKEDIN_PROFILE_NAME_REGEX.search((applicant.linkedin_profile or '').strip().lower())
+            profile_name = match and match.group(1)
+            applicant.linkedin_profile_name = (
+                profile_name if profile_name and len(profile_name) >= LINKEDIN_PROFILE_NAME_MIN_LENGTH else False
+            )
+
     def _phone_get_number_fields(self):
         """ This method returns the fields to use to find the number to use to
         send an SMS on a record. """
@@ -619,6 +786,94 @@ class HrApplicant(models.Model):
                 applicant.date_closed = fields.Datetime.now()
             if not applicant.stage_id.hired_stage:
                 applicant.date_closed = False
+
+    @api.depends("applicant_skill_ids", "company_id", "applicant_skill_ids.skill_type_id.company_id")
+    def _compute_current_applicant_skill_ids(self):
+        current_applicant_skill_by_applicant = self.applicant_skill_ids._filter_company_visible()._get_current_skills_by_applicant()
+        for applicant in self:
+            applicant.current_applicant_skill_ids = current_applicant_skill_by_applicant[applicant.id]
+
+    @api.depends("applicant_skill_ids.skill_id", "company_id", "applicant_skill_ids.skill_type_id.company_id")
+    def _compute_skill_ids(self):
+        for applicant in self:
+            applicant.skill_ids = applicant.applicant_skill_ids._filter_company_visible().skill_id
+
+    @api.depends_context("matching_job_id")
+    @api.depends(
+        "current_applicant_skill_ids", "type_id", "experience",
+        "job_id", "job_id.job_skill_ids", "job_id.company_id", "job_id.job_skill_ids.skill_type_id.company_id",
+        "job_id.expected_degree", "job_id.expected_experience",
+    )
+    def _compute_matching_skill_ids(self):
+        matching_job_id = self.env.context.get("matching_job_id")
+        matching_job = self.env["hr.job"].browse(matching_job_id)
+        for applicant in self:
+            job = matching_job or applicant.job_id
+            job_skills = job.job_skill_ids._filter_company_visible()
+            if not job or not (job_skills or job.expected_degree or job.expected_experience):
+                applicant.matching_skill_ids = False
+                applicant.missing_skill_ids = False
+                applicant.is_degree_score_matching = False
+                applicant.is_experience_score_matching = False
+                continue
+            job_skill_map = {js.skill_id: js.level_progress for js in job_skills}
+            matching_applicant_skills = applicant.current_applicant_skill_ids.filtered(
+                lambda a: a.skill_id in job_skill_map,
+            )
+            applicant.matching_skill_ids = matching_applicant_skills.mapped("skill_id")
+            applicant.missing_skill_ids = job_skills.mapped("skill_id") - matching_applicant_skills.mapped("skill_id")
+            applicant.is_degree_score_matching = bool(job.expected_degree) and applicant.type_id.score >= job.expected_degree.sudo().score
+            applicant.is_experience_score_matching = bool(job.expected_experience) and applicant.experience >= job.expected_experience
+
+    @api.depends(
+        "current_applicant_skill_ids", "type_id", "experience",
+        "job_id", "job_id.job_skill_ids", "job_id.company_id", "job_id.job_skill_ids.skill_type_id.company_id",
+        "job_id.expected_degree", "job_id.expected_experience",
+    )
+    def _compute_matching_score(self):
+        matching_job = self.env["hr.job"].browse(self.env.context.get('matching_job_id'))[:1]
+        for applicant in self:
+            job = matching_job or applicant.job_id
+            applicant.update(applicant._get_matching_scores(job))
+
+    def _get_matching_scores(self, job):
+        self.ensure_one()
+        scores = dict.fromkeys(("degree_score", "skills_score", "experience_score", "matching_score"), 0)
+        job_skills = job.job_skill_ids._filter_company_visible()
+        if not job or not (job_skills or job.expected_degree or job.expected_experience):
+            return scores
+
+        job_degree = job.expected_degree.sudo().score * 100
+        # The expected experience weighs as much as a degree: all or nothing
+        job_experience = 100 if job.expected_experience else 0
+        job_total = sum(job_skills.mapped("level_progress")) + job_degree + job_experience
+
+        if not job_total:
+            return scores
+
+        job_skill_map = {js.skill_id: js.level_progress for js in job_skills}
+        matching_skills = self.current_applicant_skill_ids.filtered(
+            lambda a: a.skill_id in job_skill_map,
+        )
+        applicant_degree = self.type_id.score * 100 if job_degree > 1 else 0
+        skills_total = sum(
+            min(skill.level_progress, job_skill_map[skill.skill_id] * 2)
+            for skill in matching_skills
+        )
+
+        applicant_experience = job_experience if self.experience >= job.expected_experience else 0
+        scores["degree_score"] = round((100 * applicant_degree) / job_total)
+        scores["skills_score"] = round((100 * skills_total) / job_total)
+        scores["experience_score"] = round((100 * applicant_experience) / job_total)
+        scores["matching_score"] = scores["degree_score"] + scores["skills_score"] + scores["experience_score"]
+        return scores
+
+    @api.model
+    def mail_allowed_qweb_expressions(self):
+        return (
+            *super().mail_allowed_qweb_expressions(),
+            "object.job_id.name",
+        )
 
     def copy_data(self, default=None):
         vals_list = super().copy_data(default=default)
@@ -634,6 +889,9 @@ class HrApplicant(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            # This is required for the talent pool mechanism to work. Duplicating an hr.applicant record without this
+            # will cause the skills to not be duplicated or disappear randomly.
+            vals["applicant_skill_ids"] = vals.pop("current_applicant_skill_ids", []) + vals.get("applicant_skill_ids", [])
             if vals.get('recruiter_id'):
                 vals['date_open'] = fields.Datetime.now()
             if vals.get('email_from'):
@@ -670,7 +928,63 @@ class HrApplicant(models.Model):
     def _get_sync_fields(self):
         return ('partner_name', 'email_from', 'partner_phone', 'linkedin_profile', 'categ_ids', 'type_id', 'availability')
 
+    def _map_applicant_skill_ids_to_other_applicant_skill_ids(self, other_applicant, vals):
+        """
+        The applicant_skills_ids contains a list of ORM tuples i.e (command, record ID, {values})
+        The challenge lies in the uniqueness of the record ID in this tuple. Each skill (e.g., 'arabic')
+        has a distinct ID per applicant, i.e arabic in applicant 1 will have a different id from arabic in
+        applicant 2. This means the content of applicant_skills_ids is unique for each record and attempting
+        to pass it directly (e.g., applicant.pool_applicant_id.write(vals)) won't yield results so we must
+        update each tuple to have the correct command and record ID for the other applicant
+
+        :param other_applicant: the other @hr.applicant the skill_ids will be mapped to
+        :param vals: list of CREATE, WRITE or UNLINK commands with skill_ids relevant to the applicant
+        :return: list of CREATE, WRITE or UNLINK commands with skill_ids relevant to the other applicant
+        """
+        applicant_skills = {a.id: a.skill_id.id for a in self.applicant_skill_ids}
+        applicant_skills_type = {a.id: a.skill_type_id.id for a in self.applicant_skill_ids}
+        other_applicant_skills = {a.skill_id.id: a.id for a in other_applicant.applicant_skill_ids}
+        mapped_commands = []
+        for command in vals.get("applicant_skill_ids"):
+            command_number = command[0]
+            record_id = command[1]
+            if command_number == Command.UPDATE:
+                values = command[2]
+                if applicant_skills[record_id] in other_applicant_skills:
+                    mapped_command = Command.update(other_applicant_skills[applicant_skills[record_id]], values)
+                    mapped_commands.append(mapped_command)
+                else:
+                    mapped_command = Command.create(
+                        {
+                            "skill_id": applicant_skills[record_id],
+                            "skill_type_id": applicant_skills_type[record_id],
+                            "skill_level_id": values["skill_level_id"],
+                        },
+                    )
+                    mapped_commands.append(mapped_command)
+            elif command_number == Command.DELETE:
+                if applicant_skills[record_id] in other_applicant_skills:
+                    mapped_command = Command.delete(other_applicant_skills[applicant_skills[record_id]])
+                    mapped_commands.append(mapped_command)
+            else:
+                mapped_commands.append(command)
+        return mapped_commands
+
     def write(self, vals):
+        if "current_applicant_skill_ids" in vals or "applicant_skill_ids" in vals:
+            skills = vals.pop("current_applicant_skill_ids", []) + vals.get("applicant_skill_ids", [])
+            original_vals = vals.copy()
+            original_vals["applicant_skill_ids"] = skills
+            vals["applicant_skill_ids"] = self.env["hr.applicant.skill"]._get_transformed_commands(skills, self)
+            if not self.env.context.get('skills_synced'):
+                for pool_applicant, current_applicants in self.grouped('pool_applicant_id').items():
+                    # Modify the skill values for the remaining applicants in the talent pool
+                    source_applicant = current_applicants[0]
+                    # sudo: the user (e.g. an interviewer) may not have access to the talent and its other applications
+                    other_applicants = pool_applicant.sudo().linked_applicant_ids - current_applicants
+                    for applicant in other_applicants:
+                        mapped_skills = source_applicant._map_applicant_skill_ids_to_other_applicant_skill_ids(applicant, original_vals)
+                        applicant.with_context(skills_synced=True).write({"applicant_skill_ids": mapped_skills})
         # recruiter change: update date_open
         if vals.get('recruiter_id'):
             vals['date_open'] = fields.Datetime.now()
@@ -693,9 +1007,11 @@ class HrApplicant(models.Model):
             vals['date_last_stage_update'] = fields.Datetime.now()
         res = super().write(vals)
 
-        if not self.env.context.get('fields_synced', False):
-            sync_fields_in_vals = {field: vals[field] for field in self._get_sync_fields() if field in vals}
-            (self.pool_applicant_id.linked_applicant_ids - self).with_context(fields_synced=True).write(sync_fields_in_vals)
+        sync_fields_in_vals = {field: vals[field] for field in self._get_sync_fields() if field in vals}
+        if sync_fields_in_vals and not self.env.context.get('fields_synced', False):
+            # sudo: the user (e.g. an interviewer) may not have access to the talent and its other applications
+            linked_applicants = self.sudo().pool_applicant_id.linked_applicant_ids - self
+            linked_applicants.with_context(fields_synced=True).write(sync_fields_in_vals)
 
         if 'interviewer_ids' in vals:
             interviewers_to_clean = old_interviewers - self.interviewer_ids
@@ -726,27 +1042,16 @@ class HrApplicant(models.Model):
         return super().copy(default=default)
 
     @api.model
-    def get_empty_list_help(self, help_message):
-        if 'active_id' in self.env.context and self.env.context.get('active_model') == 'hr.job':
-            hr_job = self.env['hr.job'].browse(self.env.context['active_id'])
-        elif self.env.context.get('default_job_id'):
-            hr_job = self.env['hr.job'].browse(self.env.context['default_job_id'])
+    def get_help_data(self, domain):
+        # used by the help view (see `hr_applicant_view_help`)
+        context = self.env.context
+        if 'active_id' in context and context.get('active_model') == 'hr.job':
+            hr_job = self.env['hr.job'].browse(context['active_id'])
+        elif context.get('default_job_id'):
+            hr_job = self.env['hr.job'].browse(context['default_job_id'])
         else:
             hr_job = self.env['hr.job']
-
-        nocontent_body = Markup("""
-<p class="o_view_nocontent_smiling_face">%(help_title)s</p>
-""") % {
-            'help_title': _("No applications found."),
-        }
-
-        if hr_job.alias_email:
-            nocontent_body += Markup('<p class="o_copy_paste_email oe_view_nocontent_alias">%(helper_email)s <a href="mailto:%(email)s">%(email)s</a></p>') % {
-                'helper_email': _("Send applications to"),
-                'email': hr_job.alias_email,
-            }
-
-        return super().get_empty_list_help(nocontent_body)
+        return {'alias_email': hr_job.alias_email}
 
     @api.model
     def get_view(self, view_id=None, view_type='form', **options):
@@ -760,15 +1065,7 @@ class HrApplicant(models.Model):
             @return: Dictionary value for created Meeting view
         """
         self.ensure_one()
-        if not self.partner_id:
-            if not self.partner_name:
-                raise UserError(_('You must define a Contact Name for this applicant.'))
-            self.partner_id = self.env['res.partner'].create({
-                'name': self.partner_name,
-                'email': self.email_from,
-            })
-
-        partners = self.partner_id | self.department_id.manager_id.user_id.partner_id
+        partners = self._find_or_create_partner() | self.department_id.manager_id.user_id.partner_id
         if self.env.user.has_group('hr_recruitment.group_hr_recruitment_interviewer') and not self.env.user.has_group('hr_recruitment.group_hr_recruitment_user'):
             partners |= self.env.user.partner_id
         else:
@@ -855,8 +1152,11 @@ class HrApplicant(models.Model):
         }
 
     def link_applicant_to_talent(self):
-        talent = self.env["hr.applicant"].search(domain=self._get_similar_applicants_domain(only_talent=True))
-        self.pool_applicant_id = talent
+        talents = self.env["hr.applicant"].search(
+            domain=self._get_similar_applicants_domain(only_talent=True) & Domain("id", "not in", self.ids),
+        )
+        # the talents of a pool first: they are the ones the stat button is shown for
+        self.pool_applicant_id = talents.sorted(lambda talent: not talent.talent_pool_ids)[:1]
 
     def action_talent_pool_add_applicants(self):
         return {
@@ -878,7 +1178,7 @@ class HrApplicant(models.Model):
         }
 
     def action_job_add_applicants(self):
-        return {
+        action = {
             "name": _("Apply to Jobs"),
             "type": "ir.actions.act_window",
             "res_model": "job.add.applicants",
@@ -886,10 +1186,20 @@ class HrApplicant(models.Model):
             "views": [[self.env.ref('hr_recruitment.job_add_applicants_view_form').id, "form"]],
             "context": {
                 "is_modal": True,
-                "default_applicant_ids": self.ids
-                or self.env.context.get("default_applicant_ids"),
+                "default_applicant_ids": self.ids or self.env.context.get("default_applicant_ids"),
             },
         }
+        if len(self) == 1:
+            action["context"]["active_applicant_skill_ids"] = self.skill_ids.ids
+            action["context"]["active_applicant_id"] = self.id
+            applicant_job_ids = self.job_id
+            if self.pool_applicant_id:
+                applicant_job_ids += self.pool_applicant_id.linked_applicant_ids.job_id
+            else:
+                domain = self._get_similar_applicants_domain()
+                applicant_job_ids += self.env["hr.applicant"].search(domain).job_id
+            action["context"]["active_applicant_job_ids"] = applicant_job_ids.ids
+        return action
 
     def _track_template_parameters(self, tracked_fields):
         res = super()._track_template_parameters(tracked_fields)
@@ -898,7 +1208,6 @@ class HrApplicant(models.Model):
         # don't post automated message related to the stage change.
         if 'stage_id' in tracked_fields and applicant.exists()\
             and applicant.stage_id.template_id\
-            and not applicant.env.context.get('just_moved')\
             and not applicant.env.context.get('just_unarchived'):
             res['stage_id'] = (applicant.stage_id.template_id, {
                 'auto_delete_keep_log': False,
@@ -945,9 +1254,30 @@ class HrApplicant(models.Model):
     @api.depends_context('show_partner_name')
     def _compute_display_name(self):
         if not self.env.context.get('show_partner_name'):
-            return super()._compute_display_name()
-        for applicant in self:
-            applicant.display_name = applicant.partner_name
+            super()._compute_display_name()
+        else:
+            for applicant in self:
+                applicant.display_name = applicant.partner_name
+        if self.env.context.get("show_matching_score_in_name", False):
+            job = self.env["hr.job"].browse(self.env.context.get('matching_job_id'))[:1]
+            for applicant in self:
+                score = applicant._get_matching_scores(job)["matching_score"] if job else applicant.matching_score
+                if score:
+                    name = f"{applicant.display_name or applicant.name} \t --{score:.0f}%--"
+                    applicant.display_name = name.strip()
+
+    @api.model
+    def name_search(self, name='', domain=None, operator='ilike', limit=100):
+        show_matching_score_in_name = self.env.context.get('show_matching_score_in_name', False)
+        if show_matching_score_in_name:
+            job = self.env["hr.job"].browse(self.env.context.get('matching_job_id'))[:1]
+            search_domain = ([('display_name', operator, name)] if name else []) + (domain or [])
+            records = self.search(search_domain).sorted(
+                key=lambda a: a._get_matching_scores(job)["matching_score"] if job else a.matching_score,
+                reverse=True,
+            )[:limit].with_prefetch()
+            return [(r.id, r.display_name) for r in records]
+        return super().name_search(name=name, domain=domain if domain else None, operator=operator, limit=limit)
 
     @api.model
     def message_new(self, msg_dict, custom_values=None):
@@ -1000,30 +1330,24 @@ class HrApplicant(models.Model):
                     new_partner[0].write({
                         'name': self.partner_name or self.email_from,
                     })
+                # The emails are compared normalized: the email of the applicant may differ in case
                 if new_partner[0].email_normalized:
-                    email_domain = ('email_from', 'in', [new_partner[0].email, new_partner[0].email_normalized])
+                    email_domain = ('email_normalized', '=', new_partner[0].email_normalized)
                 else:
                     email_domain = ('email_from', '=', new_partner[0].email)
-                self.search([
+                (self | self.search([
                     ('partner_id', '=', False), email_domain, ('stage_id.fold', '=', False)
-                ]).write({'partner_id': new_partner[0].id})
+                ])).filtered(lambda applicant: not applicant.partner_id).write({'partner_id': new_partner[0].id})
         return super()._message_post_after_hook(message)
 
     def create_employee_from_applicant(self):
         """ Create an employee from applicant """
         self.ensure_one()
         self._check_interviewer_access()
-
-        if not self.partner_id:
-            if not self.partner_name:
-                raise UserError(_('Please provide an applicant name.'))
-            self.partner_id = self.env['res.partner'].create({
-                'name': self.partner_name,
-                'email': self.email_from,
-            })
+        self._find_or_create_partner()
 
         action = self.env['ir.actions.act_window']._for_xml_id('hr.open_view_employee_list')
-        employee = self.env['hr.employee'].with_context(clean_context(self.env.context)).create(self._get_employee_create_vals())
+        employee = self.env['hr.employee'].with_context(clean_context(self.env.context)).with_company(self.company_id).create(self._get_employee_create_vals())
         action['res_id'] = employee.id
         employee_attachments = self.env['ir.attachment'].search([('res_model', '=','hr.employee'), ('res_id', '=', employee.id)])
         unique_attachments = self.attachment_ids.filtered(
@@ -1032,7 +1356,6 @@ class HrApplicant(models.Model):
         unique_attachments.copy({'res_model': 'hr.employee', 'res_id': employee.id})
         employee.write({
             'job_id': self.job_id.id,
-            'job_title': self.job_id.name,
             'department_id': self.department_id.id,
             'work_phone': self.department_id.company_id.phone,
         })
@@ -1046,7 +1369,6 @@ class HrApplicant(models.Model):
             'name': self.partner_name or self.partner_id.display_name,
             'work_contact_id': self.partner_id.id,
             'job_id': self.job_id.id,
-            'job_title': self.job_id.name,
             'private_street': address_sudo.street,
             'private_street2': address_sudo.street2,
             'private_city': address_sudo.city,
@@ -1060,7 +1382,15 @@ class HrApplicant(models.Model):
             'address_id': self.company_id.partner_id.id,
             'work_phone': self.department_id.company_id.phone,
             'applicant_ids': self.ids,
-            'phone': self.partner_phone
+            'phone': self.partner_phone,
+            'employee_skill_ids': [
+                Command.create({
+                    'skill_id': applicant_skill.skill_id.id,
+                    'skill_level_id': applicant_skill.skill_level_id.id,
+                    'skill_type_id': applicant_skill.skill_type_id.id,
+                })
+                for applicant_skill in self.applicant_skill_ids
+            ],
         }
 
     def _check_interviewer_access(self):
@@ -1077,7 +1407,6 @@ class HrApplicant(models.Model):
                 'target': 'new',
                 'context': {
                     'default_applicant_ids': self.ids,
-                    'active_test': False,
                     'hide_mail_template_management_options': True,
                 },
                 'views': [[False, 'form']],
@@ -1090,7 +1419,6 @@ class HrApplicant(models.Model):
             'target': 'new',
             'context': {
                 'default_applicant_ids': self.ids,
-                'active_test': False,
                 'hide_mail_template_management_options': True,
             },
             'views': [[False, 'form']]
@@ -1119,14 +1447,6 @@ class HrApplicant(models.Model):
         res = super(HrApplicant, self.with_context(just_unarchived=True)).action_unarchive()
         self.reset_applicant()
         return res
-
-    def _get_duration_from_tracking(self, trackings):
-        json = super()._get_duration_from_tracking(trackings)
-        now = datetime.now()
-        for applicant in self:
-            if applicant.refuse_reason_id and applicant.refuse_date:
-                json[applicant.stage_id.id] -= (now - applicant.refuse_date).total_seconds()
-        return json
 
     def _creation_message(self):
         self.ensure_one()

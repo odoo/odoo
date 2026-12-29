@@ -258,8 +258,10 @@ class TestAccountInvoiceImportMixin:
         # if account_edi_ubl_cii is installed and used as decoder, an attachment is linked to the imported bill with res_field = ubl_cii_xml_file
         # Therefore it is not detected in the attachment_capturer (because res_field is not specified in domain used to search, see `_search` method override in ir.attachment)
         # So we need to catch it as some tests check that it has been created
-        if 'ubl_cii_xml_id' in moves._fields:
-            attachments_created |= moves.ubl_cii_xml_id
+        if 'ubl_cii_xml_file' in moves._fields:
+            attachments_created |= self.env['ir.attachment'].browse([
+                xml.attachment_id for xml in moves.mapped('ubl_cii_xml_file') if xml
+            ])
         return attachments_created, message_capturer.records, moves
 
     def _get_raw_mail_message_str(self, attachments_vals, email_to, message_id=None):
@@ -368,6 +370,41 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
         self.assertEqual(message_ids.body, '<p>Vendor Bill Created</p>', 'Only the invoice creation should be posted')
 
         self.assertRegex(invoice.name_placeholder, r'BILL/\d{4}/\d{2}/0001')
+
+    def test_supplier_invoice_mailed_shared_email_in_other_company(self):
+        """ The sender address exists on external partners in several
+        companies. It must resolve to the partner in the journal's company,
+        otherwise account.move.partner_id's check_company bounces the mail. """
+        company = self.company_data['company']
+        other_company = self.env['res.company'].create({'name': 'Other Company'})
+        shared_email = 'shared@supplier.example.com'
+        # Created in the other company first so it has the lower id: that is
+        # the partner the matcher returns when nothing disambiguates by company.
+        self.env['res.partner'].create({
+            'name': 'Shared Supplier (other company)',
+            'email': shared_email,
+            'company_id': other_company.id,
+        })
+        supplier = self.env['res.partner'].create({
+            'name': 'Shared Supplier',
+            'email': shared_email,
+            'company_id': company.id,
+        })
+        message_parsed = {
+            'message_id': 'message-id-dead-beef',
+            'message_type': 'email',
+            'subject': 'Incoming bill',
+            'from': '%s <%s>' % (supplier.name, shared_email),
+            'to': '%s@%s' % (self.journal.alias_id.alias_name, self.journal.alias_id.alias_domain),
+            'body': "You know, that thing that you bought.",
+            'attachments': [b'Hello, invoice'],
+        }
+
+        # sudo() mirrors the mail gateway (ModelCtx.sudo()), so the other
+        # company's partner is a candidate regardless of allowed companies.
+        invoice = self.env['account.move'].sudo().message_new(
+            message_parsed, {'move_type': 'in_invoice', 'journal_id': self.journal.id})
+        self.assertEqual(invoice.partner_id, supplier)
 
     def test_supplier_invoice_forwarded_by_internal_user_without_supplier(self):
         """ In this test, the bill was forwarded by an employee,
@@ -658,8 +695,8 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
                 1: {
                     'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True},
                     'invoice2.pdf': {'on_invoice': True, 'on_message': True},
-                    'gif1.gif': {'on_message': True},
-                    'gif2.gif': {'on_message': True},
+                    'gif1.gif': {'on_invoice': True, 'on_message': True},
+                    'gif2.gif': {'on_invoice': True, 'on_message': True},
                 },
             },
         )
@@ -988,8 +1025,8 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             expected_invoices={
                 1: {
                     'invoice2.docx': {'on_invoice': True, 'on_message': True},
-                    'gif1.gif': {'on_message': True},
-                    'gif2.gif': {'on_message': True},
+                    'gif1.gif': {'on_invoice': True, 'on_message': True},
+                    'gif2.gif': {'on_invoice': True, 'on_message': True},
                     'invoice1.pdf': {'on_invoice': True, 'on_message': True},
                     'invoice2.pdf': {'on_invoice': True, 'on_message': True},
                     'invoice3.pdf': {'on_invoice': True, 'on_message': True},
@@ -1113,7 +1150,7 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
 
         with (
             self._patch_import_methods(),
-            patch('odoo.addons.account.models.partner.ResPartner.search', side_effect=ValueError('We want to test an unexpected error')),
+            patch('odoo.addons.account.models.res_partner.ResPartner.search', side_effect=ValueError('We want to test an unexpected error')),
             mute_logger('odoo.addons.account.models.account_document_import_mixin'),
         ):
             move_id = self.journal.create_document_from_attachment(attachment.ids).get('res_id')

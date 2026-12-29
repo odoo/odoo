@@ -2,7 +2,7 @@
 
 import contextlib
 
-from odoo.tests import HttpCase, tagged
+from odoo.tests import HttpCase, loaded_demo_data, tagged
 
 
 @tagged('post_install', '-at_install')
@@ -10,17 +10,20 @@ class TestOnboardingTours(HttpCase):
 
     tour_names = [
         'event_tour', 'discuss_channel_tour',
-        'sale_tour', 'purchase_tour', 'mass_mailing_tour',
+        'purchase_tour', 'mass_mailing_tour',
         'frontdesk_tour', 'hr_expense_extract_tour', 'appointment_tour',
-        'sale_subscription_tour', 'project_tour', 'helpdesk_tour',
-        'crm_tour', 'account_tour', 'point_of_sale_tour',
+        'sale_subscription_tour',
+        'rental_tour', 'web_studio_new_app_tour', 'question_tour',
+        'point_of_sale_tour',
+        'website_sale.onboarding_tour',
     ]
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
         # Company and admin emails are always set on a configured instance
-        self.env.ref('base.main_company').email = 'company@example.com'
-        self.env.ref('base.user_admin').email = 'admin@example.com'
+        cls.env.ref('base.main_company').email = 'company@example.com'
+        cls.env.ref('base.user_admin').email = 'admin@example.com'
 
     def _get_tours(self, exclude=()):
         names = [n for n in self.tour_names if n not in exclude]
@@ -32,6 +35,8 @@ class TestOnboardingTours(HttpCase):
         return tours
 
     def test_onboarding_tours(self):
+        if loaded_demo_data(self.env):
+            self.skipTest("Onboarding tours are meant to run on a database without demo data")
         for tour in self._get_tours():
             with self.subTest(tour_name=tour.name), contextlib.closing(self.env.cr.savepoint()):
                 code = f"odoo.startTour({tour.name!r}, {{'mode': 'manual', 'robot': true}})"

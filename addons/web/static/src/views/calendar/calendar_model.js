@@ -17,7 +17,9 @@ import { KeepLast } from "@web/core/utils/concurrency";
 import { formatFloat } from "@web/core/utils/numbers";
 import { useDebounced } from "@web/core/utils/timing";
 import { Model } from "@web/model/model";
+import { getFieldsSpec } from "@web/model/relational_model/utils";
 import { computeAggregatedValue } from "@web/views/utils";
+import { getBadgeColorClass } from "@web/views/calendar/utils";
 
 const { DateTime } = luxon;
 
@@ -59,17 +61,7 @@ export class CalendarModel extends Model {
         );
     }
     async load(params = {}) {
-        Object.assign(this.meta, params);
-        if (!this.meta.date) {
-            this.meta.date =
-                params.context && params.context.initial_date
-                    ? deserializeDateTime(params.context.initial_date).startOf("day")
-                    : DateTime.local().startOf("day");
-        }
-        // Prevent picking a scale that is not supported by the view
-        if (!this.meta.scales.includes(this.meta.scale)) {
-            this.meta.scale = this.meta.scales[0];
-        }
+        Object.assign(this.meta, this.computeNextMeta(params));
         browser.localStorage.setItem(this.storageKey, this.meta.scale);
         const data = { ...this.data };
         if (params.date) {
@@ -136,6 +128,9 @@ export class CalendarModel extends Model {
             this.meta.fieldMapping.all_day ||
             this.meta.fields[this.meta.fieldMapping.date_start].type === "date"
         );
+    }
+    get hasBadgeColors() {
+        return this.meta.fields[this.meta.fieldMapping.color]?.type === "integer";
     }
     get hasEditDialog() {
         return this.meta.hasEditDialog;
@@ -500,10 +495,29 @@ export class CalendarModel extends Model {
     //--------------------------------------------------------------------------
 
     /**
+     * @param {Object} params params of a load
+     * @returns {Object} the meta of the model after a load with these params
+     */
+    computeNextMeta(params) {
+        const meta = { ...this.meta, ...params };
+        if (!meta.date) {
+            meta.date =
+                params.context && params.context.initial_date
+                    ? deserializeDateTime(params.context.initial_date).startOf("day")
+                    : DateTime.local().startOf("day");
+        }
+        // Prevent picking a scale that is not supported by the view
+        if (!meta.scales.includes(meta.scale)) {
+            meta.scale = meta.scales[0];
+        }
+        return meta;
+    }
+
+    /**
      * @protected
      */
-    computeRange() {
-        const { scale, date, firstDayOfWeek } = this.meta;
+    computeRange(meta = this.meta) {
+        const { scale, date, firstDayOfWeek } = meta;
         let start = date;
         let end = date;
 
@@ -684,11 +698,12 @@ export class CalendarModel extends Model {
     async fetchEventsToSchedule(params) {
         const { data, limit } = params;
         const domain = this.computeEventsToScheduleDomain(data);
+        const { activeFields, fields } = this.meta.schedulecard;
         const result = await this.orm.webSearchRead(
             this.resModel,
             domain.toList(this.meta.context),
             {
-                specification: { display_name: {} },
+                specification: getFieldsSpec(activeFields, fields),
                 limit: limit || 20,
             }
         );
@@ -833,6 +848,7 @@ export class CalendarModel extends Model {
 
         const colorValue = rawRecord[fieldMapping.color];
         const colorIndex = Array.isArray(colorValue) ? colorValue[0] : colorValue;
+        const badgeColorClass = this.hasBadgeColors ? getBadgeColorClass(colorIndex) : "";
 
         const title = rawRecord[fieldMapping.create_name_field || "display_name"];
 
@@ -846,6 +862,7 @@ export class CalendarModel extends Model {
             endType,
             duration,
             colorIndex,
+            badgeColorClass,
             isHatched: rawRecord["is_hatched"] || false,
             isStriked: rawRecord["is_striked"] || false,
             isTimeHidden: isTimeHidden || !showTime,
@@ -929,6 +946,7 @@ export class CalendarModel extends Model {
 
         return {
             label: filterInfo.label,
+            resModel: filterInfo.resModel,
             fieldName,
             filters,
             avatar: {
@@ -1094,6 +1112,7 @@ export class CalendarModel extends Model {
             active: previousFilter ? previousFilter.active : true,
             canRemove: false,
             colorIndex,
+            badgeColorClass: this.hasBadgeColors ? getBadgeColorClass(colorIndex) : "",
             hasAvatar: !!value,
         };
     }
@@ -1135,6 +1154,7 @@ export class CalendarModel extends Model {
             active,
             canRemove: true,
             colorIndex,
+            badgeColorClass: this.hasBadgeColors ? getBadgeColorClass(colorIndex) : "",
             hasAvatar: !!value,
         };
     }
@@ -1147,10 +1167,13 @@ export class CalendarModel extends Model {
         const value = user[userFieldName];
 
         let colorIndex = value;
+        // The id of the user is no index of the color list: no badge tones
+        let badgeColorClass = "";
         const rawRecord = rawRecords.find((r) => r[filterInfo.writeFieldName][0] === value);
         if (filterInfo.colorFieldName && rawRecord) {
             const colorValue = rawRecord[filterInfo.colorFieldName];
             colorIndex = Array.isArray(colorValue) ? colorValue[0] : colorValue;
+            badgeColorClass = this.hasBadgeColors ? getBadgeColorClass(colorIndex) : "";
         }
 
         return {
@@ -1161,6 +1184,7 @@ export class CalendarModel extends Model {
             active: previousFilter ? previousFilter.active : true,
             canRemove: false,
             colorIndex,
+            badgeColorClass,
             hasAvatar: !!value,
         };
     }

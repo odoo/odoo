@@ -1,4 +1,4 @@
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { isEditorTab, isEmptyBlock, isProtected } from "@html_editor/utils/dom_info";
 import { removeClass } from "@html_editor/utils/dom";
 import {
@@ -13,8 +13,6 @@ import { debounce } from "@web/core/utils/timing";
 /**
  * @typedef {import("@html_editor/editor").EditorContext} EditorContext
  * @typedef {import("@html_editor/core/selection_plugin").SelectionData} SelectionData
- * @typedef {import("plugins").CSSSelector} CSSSelector
- * @typedef {import("plugins").LazyTranslatedString} LazyTranslatedString
  */
 
 /**
@@ -22,16 +20,17 @@ import { debounce } from "@web/core/utils/timing";
  *   selectionData: SelectionData,
  *   editable: EditorContext["editable"]
  * ) => HTMLElement[] | NodeList)[]} hint_targets_providers
- * @typedef {{ selector: CSSSelector; text: LazyTranslatedString; }[]} hints
  */
 
 export class HintPlugin extends Plugin {
     static id = "hint";
-    static dependencies = ["history", "selection"];
+    static dependencies = ["history", "selection", "properties"];
+    static shared = shared(["updateHints"]);
     /** @type {import("plugins").EditorResources} */
     resources = {
         /** Handlers */
         on_selectionchange_handlers: this.triggerDebouncedUpdateHints.bind(this),
+        on_selection_enter_handlers: this.updateHints.bind(this),
         on_remote_history_commits_applied_handlers: () => {
             this.clearHints();
             this.updateHints();
@@ -39,11 +38,10 @@ export class HintPlugin extends Plugin {
         on_pending_mutations_staged_handlers: this.updateHints.bind(this),
         on_content_updated_handlers: this.updateHints.bind(this),
 
-        /** Predicates */
-        should_show_power_buttons_predicates: ({ anchorNode }) => {
-            if (!closestElement(anchorNode, ".o-we-hint")) {
-                return false;
-            }
+        /** Properties */
+        properties: {
+            predicate: (node) => closestElement(node, ".o-we-hint"),
+            powerButtons: true,
         },
 
         /** Processors */
@@ -96,7 +94,13 @@ export class HintPlugin extends Plugin {
 
     triggerDebouncedUpdateHints(selectionData = this.dependencies.selection.getSelectionData()) {
         if (selectionData.documentSelectionIsInEditable) {
-            this.clearHints();
+            // Keep the selected block's hint to avoid a blink until the update.
+            const anchorBlock = closestBlock(selectionData.documentSelection.anchorNode);
+            for (const el of selectElements(this.editable, ".o-we-hint")) {
+                if (el !== anchorBlock) {
+                    this.removeHint(el);
+                }
+            }
         }
         this.debouncedUpdateHints();
     }
@@ -109,12 +113,13 @@ export class HintPlugin extends Plugin {
         const editableSelection = selectionData.editableSelection;
         this.clearHints();
         if (editableSelection.isCollapsed) {
-            const hints = this.getResource("hints");
             for (const provideTargets of this.getResource("hint_targets_providers")) {
                 for (const target of provideTargets(selectionData, this.editable)) {
-                    const nodeHint = hints.find((h) => target.matches(h.selector))?.text;
-                    if (target && nodeHint && this.shouldDisplayHint(target)) {
-                        this.makeHint(target, nodeHint);
+                    const nodeHint = this.dependencies.properties.get(target, "hint");
+                    // A function gives a hint whose text can change over time.
+                    const text = typeof nodeHint === "function" ? nodeHint() : nodeHint;
+                    if (target && text && this.shouldDisplayHint(target)) {
+                        this.makeHint(target, text);
                     }
                 }
             }

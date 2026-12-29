@@ -41,25 +41,40 @@ class MailMessage(models.Model):
     def _store_message_fields(self, res: Store.FieldList, **kwargs):
         super()._store_message_fields(res, **kwargs)
         # sudo: mail.message - guest and portal user can receive rating of accessible message
-        res.one("rating_id", "_store_rating_fields", sudo=True)
+        res.one("rating_id", "_store_rating_fields", sudo=True, version=False)
         records_by_model = self._records_by_model_name()
         r_stats = {}
 
         def has_rating_access(records):
+            # aggregates are either published (e.g. courses, products), or restricted like
+            # 'rating_avg'; records follow the messages env, often sudo (e.g. post, public):
+            # check as the user
             return (
                 records
                 and issubclass(self.pool[records._name], self.pool["rating.mixin"])
-                and records.has_field_access(records._fields["rating_avg"], "read")
+                and (
+                    records._allow_publish_rating_stats()
+                    or records.sudo(False).has_field_access(records._fields["rating_avg"], "read")
+                )
             )
 
         for records in records_by_model.values():
             if has_rating_access(records) and records._allow_publish_rating_stats():
-                r_stats.update(records._rating_get_stats_per_record())
+                # sudo: rating.rating - published stats
+                r_stats.update(records.sudo()._rating_get_stats_per_record())
+        # Aggregates of the thread ratings: no write_date reflects them.
+        # sudo: rating.mixin - aggregates are published or readable, see 'has_rating_access'
         res.many(
             "records",
             lambda res: (
-                res.extend(["rating_avg", "rating_count"]),
-                res.attr("rating_stats", lambda t: r_stats[t], predicate=lambda t: t in r_stats),
+                res.attr("rating_avg", sudo=True, version=False),
+                res.attr("rating_count", sudo=True, version=False),
+                res.attr(
+                    "rating_stats",
+                    lambda t: r_stats[t],
+                    predicate=lambda t: t in r_stats,
+                    version=False,
+                ),
             ),
             as_thread=True,
             only_data=True,

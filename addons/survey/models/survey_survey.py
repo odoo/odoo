@@ -128,7 +128,7 @@ class SurveySurvey(models.Model):
                                    readonly=False, store=True, precompute=True)
     certification_mail_template_id = fields.Many2one(
         'mail.template', 'Certified Email Template',
-        domain="[('model', '=', 'survey.user_input')]",
+        ui_domain="[('model', '=', 'survey.user_input')]",
         help="Automated email sent to the user when they succeed the certification, containing their certification document.")
     certification_report_layout = fields.Selection([
         ('modern_company', 'Modern'),
@@ -403,13 +403,13 @@ class SurveySurvey(models.Model):
     @api.onchange('survey_type')
     def _onchange_survey_type(self):
         if self.survey_type == 'survey':
-            self.write({
+            self.update({
                 'certification': False,
                 'is_time_limited': False,
                 'scoring_type': 'no_scoring',
             })
         elif self.survey_type == 'live_session':
-            self.write({
+            self.update({
                 'access_mode': 'public',
                 'is_attempts_limited': False,
                 'is_time_limited': False,
@@ -420,7 +420,7 @@ class SurveySurvey(models.Model):
                 'users_can_go_back': False,
             })
         elif self.survey_type == 'assessment':
-            self.write({
+            self.update({
                 'access_mode': 'token',
                 'scoring_type': 'scoring_with_answers',
             })
@@ -613,15 +613,6 @@ class SurveySurvey(models.Model):
         if not test_entry:
             if not self.active:
                 raise exceptions.UserError(_('Creating token for closed/archived surveys is not allowed.'))
-            if self.access_mode == 'authentication':
-                # signup possible -> should have at least a partner to create an account
-                if self.users_can_signup and not user and not partner:
-                    raise exceptions.UserError(_('Creating token for external people is not allowed for surveys requesting authentication.'))
-                # no signup possible -> should be a not public user (employee or portal users)
-                if not self.users_can_signup and (not user or user._is_public()):
-                    raise exceptions.UserError(_('Creating token for external people is not allowed for surveys requesting authentication.'))
-            if self.access_mode == 'internal' and (not user or not user._is_internal()):
-                raise exceptions.UserError(_('Creating token for anybody else than employees is not allowed for internal surveys.'))
             if check_attempts and not self._has_attempts_left(partner or (user and user.partner_id), email, invite_token):
                 raise exceptions.UserError(_('No attempts left.'))
 
@@ -669,7 +660,7 @@ class SurveySurvey(models.Model):
             return False
         if self.page_ids and page_or_question == self.page_ids[0]:
             return False
-        return self.questions_layout == 'page_per_section' or page_or_question != answer.predefined_question_ids[0]
+        return self.questions_layout == 'page_per_section' or page_or_question != answer.predefined_question_ids[:1]
 
     def _has_attempts_left(self, partner, email, invite_token):
         self.ensure_one()
@@ -995,13 +986,13 @@ class SurveySurvey(models.Model):
         if leaderboard and self.session_state == 'in_progress' and \
            any(answer.answer_score for answer in self.session_question_id.suggested_answer_ids):
             question_scores = {}
-            input_lines = self.env['survey.user_input.line'].search_read(
+            input_lines = self.env['survey.user_input.line'].search_fetch(
                     [('user_input_id', 'in', [score['id'] for score in leaderboard]),
                         ('question_id', '=', self.session_question_id.id)],
                     ['user_input_id', 'answer_score'])
             for input_line in input_lines:
-                question_scores[input_line['user_input_id'][0]] = \
-                    question_scores.get(input_line['user_input_id'][0], 0) + input_line['answer_score']
+                question_scores[input_line.user_input_id.id] = \
+                    question_scores.get(input_line.user_input_id.id, 0) + input_line.answer_score
 
             score_position = 0
             max_question_score = sum(
@@ -1306,11 +1297,11 @@ class SurveySurvey(models.Model):
 
         session_codes = set()
         excluded_codes = excluded_codes or set()
-        existing_codes = self.sudo().search_read(
+        existing_codes = self.sudo().search_fetch(
             [('session_code', '!=', False)],
             ['session_code']
         )
-        unavailable_codes = excluded_codes | {existing_code['session_code'] for existing_code in existing_codes}
+        unavailable_codes = excluded_codes | {existing_code.session_code for existing_code in existing_codes}
         for digits_count in range(4, 10):
             range_lower_bound = 10 ** (digits_count - 1)
             range_upper_bound = (range_lower_bound * 10) - 1

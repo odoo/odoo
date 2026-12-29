@@ -5,7 +5,7 @@ from dateutil.relativedelta import relativedelta
 from unittest.mock import patch
 
 from odoo.addons.google_calendar.utils.google_event import GoogleEvent
-from odoo.addons.google_calendar.utils.google_calendar import GoogleCalendarService
+from odoo.addons.google_calendar.utils.google_calendar_service import GoogleCalendarService
 from odoo.addons.google_calendar.models.res_users import ResUsers
 from odoo.addons.google_calendar.tests.test_sync_common import TestSyncGoogle, patch_api
 from odoo.tests.common import users, warmup
@@ -21,6 +21,7 @@ class TestSyncOdoo2GoogleCommon(TestSyncGoogle):
     def setUpClass(cls):
         super().setUpClass()
         cls.env.user.partner_id.tz = "Europe/Brussels"
+        cls.env.user.primary_calendar_id.google_id = "primary_calendar_id"
         cls.google_service = GoogleCalendarService(cls.env['google.service'])
         cls.partner_jean_luc = cls.env["res.partner"].create({
             "name": "Jean-Luc",
@@ -93,7 +94,7 @@ class TestSyncOdoo2Google(TestSyncOdoo2GoogleCommon):
         })
         partner_model = self.env.ref('base.model_res_partner')
         partner = self.env['res.partner'].search([], limit=1)
-        with self.assertQueryCount(__system__=526):
+        with self.assertQueryCount(__system__=26):
             events = self.env['calendar.event'].create([{
                 'name': "Event %s" % (i),
                 'start': datetime(2020, 1, 15, 8, 0),
@@ -108,7 +109,7 @@ class TestSyncOdoo2Google(TestSyncOdoo2GoogleCommon):
 
             events._sync_odoo2google(self.google_service)
 
-        with self.assertQueryCount(__system__=24):
+        with self.assertQueryCount(__system__=32):
             events.unlink()
 
     @patch_api
@@ -122,7 +123,7 @@ class TestSyncOdoo2Google(TestSyncOdoo2GoogleCommon):
             'duration': 18,
         })
         partner_model = self.env.ref('base.model_res_partner')
-        with self.assertQueryCount(__system__=105):
+        with self.assertQueryCount(__system__=88):
             event = self.env['calendar.event'].create({
                 'name': "Event",
                 'start': datetime(2020, 1, 15, 8, 0),
@@ -139,7 +140,7 @@ class TestSyncOdoo2Google(TestSyncOdoo2GoogleCommon):
                 'res_id': self.partner_jean_luc.id,
             })
 
-        with self.assertQueryCount(__system__=29):
+        with self.assertQueryCount(__system__=34):
             event.unlink()
 
     def test_event_without_user(self):
@@ -365,9 +366,10 @@ class TestSyncOdoo2Google(TestSyncOdoo2GoogleCommon):
 
     @patch_api
     def test_stop_synchronization(self):
+        self.env['res.users.settings']._find_or_create_for_user(self.env.user)
         self.env.user.stop_google_synchronization()
         self.assertTrue(self.env.user.google_synchronization_stopped, "The google synchronization flag should be switched on")
-        self.assertFalse(self.env.user._sync_google_calendar(self.google_service), "The google synchronization should be stopped")
+        self.assertFalse(self.env.user._sync_google_events(self.google_service), "The google synchronization should be stopped")
 
         # If synchronization stopped, creating a new event should not call _google_insert.
         self.env['calendar.event'].create({
@@ -757,6 +759,28 @@ class TestSyncOdoo2Google(TestSyncOdoo2GoogleCommon):
         self.assertGoogleEventNotDeleted()
 
     @patch_api
+    def test_draft_event_synced_only_once_confirmed(self):
+        """ Draft events must not be sent to Google (attendees would be invited), neither
+        at creation nor by the synchronization cron. They must be inserted once confirmed. """
+        event = self.env['calendar.event'].create({
+            'name': "Draft Event",
+            'start': datetime(2020, 1, 15, 8, 0),
+            'stop': datetime(2020, 1, 15, 18, 0),
+            'partner_ids': [(4, self.partner_jean_luc.id)],
+            'is_draft': True,
+        })
+        self.assertGoogleEventNotInserted()
+        event._sync_odoo2google(self.google_service)
+        self.assertGoogleEventNotInserted()
+
+        event.action_confirm()
+        self.assertGoogleEventInserted({
+            'id': False,
+            'summary': 'Draft Event',
+            'attendees': [{'email': 'jean-luc@opoo.com', 'responseStatus': 'needsAction'}],
+        }, timeout=3)
+
+    @patch_api
     def test_event_available_privacy(self):
         """ Create an event with "Available" value for 'show_as' and assert value is properly sync in google calendar. """
         event = self.env['calendar.event'].create({
@@ -823,14 +847,10 @@ class TestSyncOdoo2Google(TestSyncOdoo2GoogleCommon):
         })
 
         # Define mock return values for the '_sync_request' method.
-        mock_sync_request.return_value = {
-            'events': GoogleEvent([]),
-            'default_reminders': (),
-            'full_sync': False,
-        }
+        mock_sync_request.return_value = (GoogleEvent([]), (), False)
 
         # With the synchronization paused, manually call the synchronization to simulate the page refresh.
-        self.organizer_user.sudo()._sync_google_calendar(self.google_service)
+        self.organizer_user.sudo()._sync_google_events(self.google_service)
         self.assertFalse(self.organizer_user.google_synchronization_stopped, "Synchronization should not be stopped, only paused.")
         self.assertEqual(self.organizer_user._get_google_sync_status(), "sync_paused", "Synchronization must be paused since it wasn't resumed yet.")
         self.assertTrue(record.need_sync, "Record must have its 'need_sync' variable as true for it to be synchronized when the synchronization is resumed.")
@@ -838,7 +858,7 @@ class TestSyncOdoo2Google(TestSyncOdoo2GoogleCommon):
 
         # Unpause the synchronization and call the calendar synchronization. Ensure the event was inserted in Google side.
         self.organizer_user.sudo().unpause_google_synchronization()
-        self.organizer_user.with_user(self.organizer_user).sudo()._sync_google_calendar(self.google_service)
+        self.organizer_user.with_user(self.organizer_user).sudo()._sync_google_events(self.google_service)
         self.assertGoogleEventInserted({
             'id': False,
             'start': {'dateTime': '2023-01-15T08:00:00+00:00', 'date': None},
@@ -856,6 +876,26 @@ class TestSyncOdoo2Google(TestSyncOdoo2GoogleCommon):
                          ],
             'extendedProperties': {'shared': {'%s_odoo_id' % self.env.cr.dbname: record.id}},
         })
+
+    @patch.object(ResUsers, '_sync_request')
+    def test_full_sync_does_not_send_updates(self, mock_sync_request):
+        """ During a full synchronization (e.g. the first one), the Odoo events sent to Google must not
+        notify their attendees, as it would mail them about all their existing events. """
+        mock_sync_request.return_value = (GoogleEvent([]), (), True)
+        with self.mock_datetime_and_now("2023-01-10"):
+            self.env.cr.postcommit.clear()
+            event = self.env['calendar.event'].with_user(self.organizer_user).create({
+                'name': "Future Event",
+                'start': datetime(2023, 1, 20, 8, 0),
+                'stop': datetime(2023, 1, 20, 9, 0),
+                'partner_ids': [(4, self.organizer_user.partner_id.id), (4, self.attendee_user.partner_id.id)],
+                'need_sync': False,
+            })
+            with self.mock_google_service():
+                self.organizer_user.with_user(self.organizer_user).sudo()._sync_google_events(self.google_service)
+                self.call_post_commit_hooks()
+            self.assertFalse(event._is_event_over(), "Future event should not be considered over")
+            self.assertGoogleEventSendUpdates('none')
 
     @patch_api
     def test_allday_duplicated_first_event_in_recurrence(self):
@@ -921,19 +961,15 @@ class TestSyncOdoo2Google(TestSyncOdoo2GoogleCommon):
             self.assertGoogleEventNotInserted()
 
             # Define mock return values for the '_sync_request' method.
-            mock_sync_request.return_value = {
-                'events': GoogleEvent([]),
-                'default_reminders': (),
-                'full_sync': False,
-            }
+            mock_sync_request.return_value = (GoogleEvent([]), (), False)
 
             # Synchronize the attendee, and ensure that the event was not inserted after it.
-            self.attendee_user.with_user(self.attendee_user).sudo()._sync_google_calendar(self.google_service)
+            self.attendee_user.with_user(self.attendee_user).sudo()._sync_google_events(self.google_service)
             self.assertGoogleAPINotCalled()
 
             # Now, we synchronize the organizer and make sure the event got inserted by him.
             self.organizer_user.with_user(self.organizer_user).restart_google_synchronization()
-            self.organizer_user.with_user(self.organizer_user).sudo()._sync_google_calendar(self.google_service)
+            self.organizer_user.with_user(self.organizer_user).sudo()._sync_google_events(self.google_service)
             self.assertGoogleEventInserted({
                 'id': False,
                 'start': {'dateTime': '2023-01-15T08:00:00+00:00', 'date': None},
@@ -976,16 +1012,17 @@ class TestSyncOdoo2Google(TestSyncOdoo2GoogleCommon):
             'location': '',
             'guestsCanModify': True,
             'organizer': {'email': self.organizer_user.email, 'self': True},
-            'attendees': [
-                            {'email': self.attendee_user.email, 'responseStatus': 'needsAction'},
-                            {'email': self.organizer_user.email, 'responseStatus': 'accepted'}
-                         ],
+
             'reminders': {'overrides': [{'method': 'popup', 'minutes': 20}], 'useDefault': False},
             'transparency': 'opaque',
         }
         self.assertGoogleEventInsertedMultiTime({
             **event_response_data,
             'extendedProperties': {'shared': {'%s_odoo_id' % self.env.cr.dbname: event.id}},
+            'attendees': [
+                {'email': self.attendee_user.email, 'responseStatus': 'needsAction'},
+                {'email': self.organizer_user.email, 'responseStatus': 'accepted'}
+            ],
         })
 
         event2 = event.copy()
@@ -994,7 +1031,8 @@ class TestSyncOdoo2Google(TestSyncOdoo2GoogleCommon):
         self.assertGoogleEventInsertedMultiTime({
             **event_response_data,
             'extendedProperties': {'shared': {'%s_odoo_id' % self.env.cr.dbname: event2.id}},
-        })
+            'attendees': [],  # Attendees are added on an update, not on creation.
+        }, timeout=3)
 
     def test_event_over_send_updates(self):
         """Test that events that are over don't sent updates to attendees."""
@@ -1123,7 +1161,7 @@ class TestSyncOdoo2Google(TestSyncOdoo2GoogleCommon):
             'attendees': [{'email': 'a.a@example.com', 'responseStatus': 'accepted'}, {'email': 'o.o@example.com', 'responseStatus': 'needsAction'}],
             'extendedProperties': {'shared': {'%s_odoo_id' % self.env.cr.dbname: event.id}},
             'transparency': 'opaque',
-        }, timeout=3)
+        })
 
 
 @patch.object(ResUsers, '_get_google_calendar_token', lambda user: 'dummy-token')

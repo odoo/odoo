@@ -33,12 +33,17 @@ keep-shell-rc
 ignore private-cache
 whitelist ${HOME}/.cache/ibus
 
+# keyring might be used on some systems
+blacklist ${RUNUSER}/keyring
+
 # Support for AI agents -- they can be run in the integrated terminal
 # Claude
 mkdir ${HOME}/.cache/claude
 mkdir ${HOME}/.cache/claude-cli-nodejs
 mkdir ${HOME}/.claude
 mkdir ${HOME}/.local/state/claude
+noblacklist ${HOME}/.claude
+noblacklist ${HOME}/.claude.json
 whitelist ${HOME}/.cache/claude
 whitelist ${HOME}/.cache/claude-cli-nodejs
 whitelist ${HOME}/.claude
@@ -57,3 +62,7 @@ whitelist ${HOME}/.local/state/claude
 #whitelist ${HOME}/.config/opencode
 #whitelist ${HOME}/.local/share/opencode
 #whitelist ${HOME}/.opencode
+
+# Remove env variables
+rmenv SSH_AUTH_SOCK
+rmenv GPG_AGENT_INFO

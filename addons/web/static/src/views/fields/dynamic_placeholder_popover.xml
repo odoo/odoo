@@ -6,7 +6,7 @@
             <div class="o_model_field_selector_popover" t-on-keydown="this.onInputKeydown" tabindex="-1">
                 <div class="border-bottom p-2">
                     <div class="d-flex justify-content-between align-items-center text-dark fw-bolder">
-                        <i class="btn btn-link oi me-n2 text-dark"
+                        <i class="btn btn-hover-dark oi me-n2"
                            data-icon="arrow_back"
                            title="Back"
                            role="img"
@@ -14,7 +14,7 @@
                            t-on-click="this.onBack"
                         />
                         <div class="o_model_field_selector_popover_title">Enter a default value</div>
-                        <i class="o_model_field_selector_popover_close btn btn-link oi me-n2 text-dark"
+                        <i class="o_model_field_selector_popover_close btn btn-hover-dark oi me-n2"
                            data-icon="close"
                            title="Close"
                            role="img"
@@ -36,8 +36,8 @@
                             t-ref="this.autofocusRef"/>
                     </div>
                 </div>
-                <div class="o_model_field_selector_popover_footer border-top py-1 my-2 px-2">
-                    <input type="text" class="o_input o_model_field_selector_debug"
+                <div class="border-top py-1 my-2 px-2">
+                    <input type="text" class="o_input"
                         disabled="disabled" t-att-value="this.state.path" />
                 </div>
                 <div class="d-flex flex-row justify-content-around py-2">

@@ -4,6 +4,7 @@ import logging
 import math
 from collections.abc import Iterable
 from datetime import date
+from decimal import Decimal, ROUND_HALF_UP
 
 from odoo import api, fields, models, tools
 from odoo.exceptions import UserError, ValidationError
@@ -34,7 +35,7 @@ def _num2words_currency_amount(number, lang, currency_code, subunit, fallback_la
     # (lang, currency) pair: it knows the grammatical gender and plural forms of
     # amounts that a single translated label can't express.
     converter = NUM2WORDS_CONVERTER_CLASSES.get(lang) or NUM2WORDS_CONVERTER_CLASSES.get(lang[:2])
-    forms = converter and converter.CURRENCY_FORMS.get(currency_code)
+    forms = converter and getattr(converter, 'CURRENCY_FORMS', {}).get(currency_code)
     if not forms:
         return _num2words_plain_cardinal(number, lang), fallback_label
     label_forms = forms[1] if subunit else forms[0]
@@ -56,7 +57,10 @@ class ResCurrency(models.CachedModel):
     _order = 'active desc, name'
     # invalidate cache for get_all_currencies
     _cached_data_domain = [('active', '=', True)]
-    _cached_data_fields = ('name', 'symbol', 'position', 'decimal_places', 'active')
+    _cached_data_fields = (
+        'name', 'symbol', 'position', 'decimal_places', 'active', 'rounding', 'full_name',
+        'iso_numeric', 'currency_unit_label', 'currency_subunit_label',
+    )
 
     # Note: 'code' column was removed as of v6.0, the 'name' should now hold the ISO code.
     name = fields.Char(string='Currency', size=3, required=True, help="Currency Code (ISO 4217)")
@@ -96,10 +100,9 @@ class ResCurrency(models.CachedModel):
         self._toggle_group_multi_currency()
         return res
 
-    def unlink(self):
-        res = super().unlink()
-        self._toggle_group_multi_currency()
-        return res
+    @api.ondelete(at_uninstall=False)
+    def _unlink_toggle_multi_currency(self):
+        return self._toggle_group_multi_currency
 
     def write(self, vals):
         res = super().write(vals)
@@ -203,7 +206,7 @@ class ResCurrency(models.CachedModel):
             currency_id: (rate or 1.0, rate_date)
             for currency_id, rate, rate_date in self.env.execute_query(currency_query.select(
                 SQL.identifier('res_currency', 'id'),
-                SQL('COALESCE("before_rate"."rate", "after_rate"."rate", 1.0) AS "rate"'),
+                SQL('COALESCE("before_rate"."rate", "after_rate"."rate", 1.0)::float AS "rate"'),
                 SQL('COALESCE("before_rate"."name", "after_rate"."name") AS "name"'),
             ))
         }
@@ -286,10 +289,22 @@ class ResCurrency(models.CachedModel):
     def round(self, amount):
         """Return ``amount`` rounded  according to ``self``'s rounding rules.
 
-           :param float amount: the amount to round
-           :return: rounded float
+           :param float or Decimal amount: the amount to round
+           :return: rounded float or Decimal amount
         """
         self.ensure_one()
+
+        if isinstance(amount, Decimal):
+            # quantize() can't express rounding steps; it only rounds to a number of decimal places.
+            step = Decimal(repr(self.rounding))
+            decimal_step = Decimal(1).scaleb(-self.decimal_places)
+
+            # Most currencies round to a power of ten (e.g. 0.01): one quantize is enough, and this path is hot.
+            if step == decimal_step:
+                return amount.quantize(decimal_step, rounding=ROUND_HALF_UP)
+
+            return (amount / step).quantize(Decimal(1), rounding=ROUND_HALF_UP) * step
+
         return tools.float_round(amount, precision_rounding=self.rounding)
 
     def compare_amounts(self, amount1, amount2):
@@ -323,11 +338,15 @@ class ResCurrency(models.CachedModel):
            computing the difference, while the latter will round before, giving
            different results for e.g. 0.006 and 0.002 at 2 digits precision.
 
-           :param float amount: amount to compare with currency's zero
+           :param float or Decimal amount: amount to compare with currency's zero
 
            With the new API, call it like: ``currency.is_zero(amount)``.
         """
         self.ensure_one()
+
+        if isinstance(amount, Decimal):
+            return self.round(amount).is_zero()
+
         return tools.float_is_zero(amount, precision_rounding=self.rounding)
 
     @api.model

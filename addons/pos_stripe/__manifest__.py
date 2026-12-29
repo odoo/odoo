@@ -5,7 +5,9 @@
     'sequence': 6,
     'summary': 'Integrate your POS with a Stripe payment terminal',
     'data': [
+        'security/ir.access.csv',
         'views/pos_payment_method_views.xml',
+        'wizard/pos_stripe_reader_wizard_views.xml',
     ],
     'depends': ['point_of_sale', 'payment_stripe'],
     'assets': {
@@ -17,7 +19,7 @@
             'pos_stripe/static/src/overrides/models/pos_payment.js',
         ],
         'web.assets_unit_tests': [
-            'pos_stripe/static/tests/unit/data/**/*'
+            'pos_stripe/static/tests/unit/**/*',
         ],
     },
     'author': 'Odoo S.A.',

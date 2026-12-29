@@ -645,6 +645,61 @@ test("period and relative options of a date filter are mutually exclusive", asyn
     expect(getFacetTexts()).toEqual(["Date: March 2017"]);
 });
 
+test("filter by a date range matches the records overlapping the period", async () => {
+    mockDate("2017-03-22T01:00:00"); // Wednesday
+
+    const searchBar = await mountWithSearch(SearchBar, {
+        resModel: "foo",
+        searchViewId: false,
+        searchMenuTypes: ["filter"],
+        searchViewArch: `
+            <search>
+                <filter string="Date" name="date_field" date="date_field" end_date="date_field_end"/>
+            </search>
+        `,
+    });
+    await toggleSearchBarMenu();
+    await toggleMenuItem("Date");
+
+    // A record without an end date ends when it starts.
+    await toggleMenuItemOption("Date", "March");
+    expect(getFacetTexts()).toEqual(["Date: March 2017"]);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["date_field", "<=", "2017-03-31"],
+        "|",
+        ["date_field_end", ">=", "2017-03-01"],
+        "&",
+        ["date_field_end", "=", false],
+        ["date_field", ">=", "2017-03-01"],
+    ]);
+
+    await toggleMenuItemOption("Date", "This Week");
+    expect(getFacetTexts()).toEqual(["Date: Week 12, Mar 19 - Mar 25"]);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["date_field", "<", "today =week_start +1w"],
+        "|",
+        ["date_field_end", ">=", "today =week_start"],
+        "&",
+        ["date_field_end", "=", false],
+        ["date_field", ">=", "today =week_start"],
+    ]);
+
+    // The relative option can still be shifted from its facet.
+    await contains(`.o_searchview_facet [aria-label="Previous period"]`).click();
+    expect(getFacetTexts()).toEqual(["Date: Week 11, Mar 12 - Mar 18"]);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["date_field", "<", "today =week_start"],
+        "|",
+        ["date_field_end", ">=", "today =week_start -1w"],
+        "&",
+        ["date_field_end", "=", false],
+        ["date_field", ">=", "today =week_start -1w"],
+    ]);
+});
+
 test("Inner filter: toggle", async () => {
     const searchBarMenu = await mountWithSearch(SearchBarMenu, {
         resModel: "foo",
@@ -875,17 +930,17 @@ test("Add a custom filter", async () => {
     await clickOnButtonAddBranch(-1);
     await clickOnButtonAddRule(-1);
     await contains(".modal footer button").click();
-    expect(getFacetTexts()).toEqual(["Filter", "Id = 1", "Id = 1", "Id = 1"]);
+    expect(getFacetTexts()).toEqual(["Filter", "Id = ( )", "Id = ( )", "Id = ( )"]);
     expect(searchBar.env.searchModel.domain).toEqual([
         "&",
         ["foo", "=", "abc"],
         "&",
-        ["id", "=", 1],
+        ["id", "in", []],
         "&",
-        ["id", "=", 1],
+        ["id", "in", []],
         "|",
-        ["id", "=", 1],
-        ["id", "=", 1],
+        ["id", "in", []],
+        ["id", "in", []],
     ]);
 
     // open again the search menu -> the custom filter should not be displayed
@@ -920,6 +975,7 @@ test("Add a custom filter containing an expression", async () => {
 
 test("Add a custom filter containing a between operator", async () => {
     serverState.debug = "1";
+    Foo._fields.int = fields.Integer({ string: "Int" });
 
     onRpc("/web/domain/validate", () => true);
     const searchBar = await mountWithSearch(SearchBar, {
@@ -934,11 +990,11 @@ test("Add a custom filter containing a between operator", async () => {
     await toggleSearchBarMenu();
     await openAddCustomFilterDialog();
     await contains(`.o_domain_selector_debug_container textarea`).edit(
-        `[("id", "between", [0, 10])]`
+        `[("int", "between", [0, 10])]`
     );
     await contains(".modal footer button").click();
-    expect(getFacetTexts()).toEqual([`Id between 0 and 10`]);
-    expect(searchBar.env.searchModel.domain).toEqual(["&", ["id", ">=", 0], ["id", "<=", 10]]);
+    expect(getFacetTexts()).toEqual([`Int between 0 and 10`]);
+    expect(searchBar.env.searchModel.domain).toEqual(["&", ["int", ">=", 0], ["int", "<=", 10]]);
 });
 
 test("consistent display of ! in debug mode", async () => {
@@ -959,7 +1015,7 @@ test("consistent display of ! in debug mode", async () => {
     expect(SELECTORS.connectorValue).toHaveText("none");
 
     await contains(".modal footer button").click();
-    expect(getFacetTexts()).toEqual([`! ( Foo = 1 or Id = 2 )`]);
+    expect(getFacetTexts()).toEqual([`! ( Foo = 1 or Id = Missing record )`]);
     expect(searchBar.env.searchModel.domain).toEqual(["!", "|", ["foo", "=", 1], ["id", "=", 2]]);
 });
 
@@ -1007,7 +1063,7 @@ test("relative date and datetime fields facets display", async () => {
     await toggleSearchBarMenu();
     await openAddCustomFilterDialog();
     await openModelFieldSelectorPopover();
-    await contains(".o_model_field_selector_popover_item_name:contains(create_date)").click();
+    await contains(".o_model_field_selector_popover_item_name:contains(Created on)").click();
     await selectValue("relativeRange");
 
     // First test -5 months labels
@@ -1066,6 +1122,8 @@ test("display names in facets", async () => {
         { id: 1, name: "John" },
         { id: 2, name: "David" },
     ];
+    Foo._rec_name = "foo";
+    Foo._records = [{ id: 2, foo: "Paul" }];
 
     onRpc("/web/domain/validate", () => true);
     const searchBar = await mountWithSearch(SearchBar, {
@@ -1085,7 +1143,7 @@ test("display names in facets", async () => {
         "Bar = John",
         "Bar = David or Missing record",
         `Bar ${label("set")}`,
-        "Id = 2",
+        "Id = Paul",
     ]);
     expect(searchBar.env.searchModel.domain).toEqual([
         "&",
@@ -1193,7 +1251,7 @@ test("group by properties", async () => {
     // definition is fetched only when we open the properties menu
     expect.verifySteps([]);
 
-    await contains(".o_searchview_dropdown_toggler").click();
+    await contains(".o_searchview_input").click();
     // definition is fetched only when we open the properties menu
     expect.verifySteps([]);
     expect(queryAllTexts`.o_menu_item`).toEqual(["Properties"]);
@@ -1246,7 +1304,9 @@ test("shorten descriptions of long lists", async function () {
         `[("id", "in", [${values}])]`
     );
     await contains(".modal footer button").click();
-    expect(getFacetTexts()).toEqual([`Id = ${values.slice(0, 4).join(" or ")} or ...`]);
+    expect(getFacetTexts()).toEqual([
+        "Id = Missing record or Missing record or Missing record or Missing record or ...",
+    ]);
     expect(searchBar.env.searchModel.domain).toEqual([["id", "in", values]]);
 });
 
@@ -1423,6 +1483,34 @@ test("Date filters have 'Custom Date...' option, that opens prefilled domain edi
     expect(getCurrentPath()).toBe("Date");
     expect(getCurrentOperator()).toBe("is in");
     expect(getCurrentValue()).toBe("Today");
+});
+
+test("'Custom Date...' of a date range filter is prefilled with today's bounds", async () => {
+    mockDate("2017-03-22T01:00:00");
+
+    await mountWithSearch(SearchBarMenu, {
+        resModel: "foo",
+        searchMenuTypes: ["filter"],
+        searchViewId: false,
+        searchViewArch: `
+            <search>
+                <filter string="Date" name="date" date="date_field" end_date="date_field_end"/>
+            </search>
+        `,
+    });
+
+    await toggleSearchBarMenu();
+    await toggleMenuItem("Date");
+    await contains(".o_accordion_values .o_add_custom_filter").click();
+
+    // The overlap cannot be expressed with the relative "is in" operator, which
+    // works on a single field: the dialog gets the bounds of the current day,
+    // as actual dates the value editors can read back.
+    expect(".modal .o_domain_selector").toHaveCount(1);
+    expect(getCurrentPath(0)).toBe("Date");
+    expect(getCurrentValue(0)).toBe("03/22/2017");
+    expect(getCurrentPath(1)).toBe("End Date");
+    expect(getCurrentValue(1)).toBe("03/22/2017");
 });
 
 test("lazy many2one filter with multiple domains", async () => {

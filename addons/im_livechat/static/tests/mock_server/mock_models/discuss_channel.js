@@ -2,6 +2,7 @@ import { mailModels } from "@mail/../tests/mail_test_helpers";
 import { Store } from "@mail/../tests/mock_server/store";
 
 import { fields, getKwArgs, makeKwArgs, serverState } from "@web/../tests/web_test_helpers";
+import { Domain } from "@web/core/domain";
 import { serializeDate, serializeDateTime } from "@web/core/l10n/dates";
 import { ensureArray } from "@web/core/utils/arrays";
 
@@ -14,11 +15,25 @@ export class DiscussChannel extends mailModels.DiscussChannel {
     });
     livechat_note = fields.Html({ sanitize: true });
     livechat_status = fields.Selection({
-        selection: [("in_progress", "In progress"), ("need_help", "Looking for help")],
+        selection: [
+            ["in_progress", "In progress"],
+            ["need_help", "Looking for help"],
+        ],
     });
     livechat_expertise_ids = fields.Many2many({
         relation: "im_livechat.expertise",
     });
+
+    create() {
+        const idOrIds = super.create(...arguments);
+        // members can be created before the channel type is set: compute their role afterwards
+        this.env["discuss.channel.member"]._compute_channel_role(
+            this.browse(idOrIds)
+                .filter(isLivechatChannel)
+                .flatMap((channel) => channel.channel_member_ids)
+        );
+        return idOrIds;
+    }
 
     action_unfollow(idOrIds) {
         /** @type {import("mock_models").BusBus} */
@@ -73,7 +88,60 @@ export class DiscussChannel extends mailModels.DiscussChannel {
         ];
     }
 
-    _store_livechat_extra_fields(res) {}
+    _store_livechat_extra_fields(res) {
+        /** @type {import("mock_models").ChatbotMessage} */
+        const ChatbotMessage = this.env["chatbot.message"];
+
+        // sudo - chatbot.message: can access chatbot answers of accessible channels.
+        res.many("chatbot_message_ids", "_store_chatbot_message_fields", {
+            predicate: isLivechatChannel,
+            sudo: true,
+            value: (channel) =>
+                ChatbotMessage.browse(
+                    ChatbotMessage.search([["discuss_channel_id", "=", channel.id]]).filter(
+                        (id) => {
+                            const [message] = ChatbotMessage.browse(id);
+                            return message.user_script_answer_id || message.user_raw_answer;
+                        }
+                    )
+                ),
+        });
+    }
+
+    /** @param {number[]} ids */
+    _get_same_visitor_domain(ids) {
+        /** @type {import("mock_models").LivechatChannelMemberHistory} */
+        const LivechatChannelMemberHistory = this.env["im_livechat.channel.member.history"];
+
+        const [channel] = this.browse(ids);
+        const sourceHistories = LivechatChannelMemberHistory.browse(
+            channel.livechat_channel_member_history_ids
+        ).filter((history) => history.livechat_member_type === "visitor");
+        const candidateHistoryIds = LivechatChannelMemberHistory.search([
+            ["livechat_member_type", "=", "visitor"],
+            "|",
+            ["partner_id", "in", sourceHistories.map((h) => h.partner_id).filter(Boolean)],
+            ["guest_id", "in", sourceHistories.map((h) => h.guest_id).filter(Boolean)],
+        ]);
+        return new Domain([["livechat_channel_member_history_ids", "in", candidateHistoryIds]]);
+    }
+
+    /** @param {number[]} ids */
+    _get_recent_channels_domain(ids) {
+        const [channel] = this.browse(ids);
+        return Domain.and([
+            [
+                ["id", "!=", channel.id],
+                ["channel_type", "=", "livechat"],
+                [
+                    "last_interest_dt",
+                    ">=",
+                    serializeDateTime(luxon.DateTime.now().minus({ days: 7 })),
+                ],
+            ],
+            this._get_same_visitor_domain(ids),
+        ]);
+    }
 
     _store_channel_fields(res) {
         super._store_channel_fields(res);

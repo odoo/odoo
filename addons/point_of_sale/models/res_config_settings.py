@@ -38,6 +38,10 @@ class ResConfigSettings(models.TransientModel):
     module_pos_pine_labs = fields.Boolean(string="Pine Labs Payment Terminal", help="The transactions are processed by Pine Labs. Set your Pine Labs credentials on the related payment method.")
     module_pos_qfpay = fields.Boolean(string="QFPay Payment Terminal", help="The transactions are processed by QFPay. Set your QFPay credentials on the related payment method.")
     module_pos_dpopay = fields.Boolean(string="DPO Pay Payment Terminal", help="The transactions are processed by DPO Pay. Set your DPO Pay credentials on the related payment method.")
+    module_pos_sumup = fields.Boolean(string="Sumup Payment Terminal", help="The transactions are processed by SumUp. Set your SumUp credentials on the related payment method.")
+    module_pos_mollie = fields.Boolean(string="Mollie Payment Terminal", help="The transactions are processed by Mollie. Set up your terminal on the related payment method.")
+    module_pos_safaricom = fields.Boolean(string="M-Pesa Payment Terminal", help="The transactions are processed by Safaricom M-Pesa. Set your M-Pesa credentials on the related payment method.")
+    module_pos_worldline = fields.Boolean(string="Worldline API Payment Terminal", help="The transactions are processed by Worldline through the Worldline Terminal API. Set your Worldline credentials on the related payment method.")
     module_pos_pricer = fields.Boolean(string="Pricer electronic price tags", help="Display the price of your products through electronic price tags")
     barcode_nomenclature_id = fields.Many2one('barcode.nomenclature', related='company_id.nomenclature_id', readonly=False)
     use_kiosk_mode = fields.Boolean(string="Is Kiosk Mode", default=False)
@@ -55,8 +59,9 @@ class ResConfigSettings(models.TransientModel):
     pos_module_pos_restaurant = fields.Boolean(related='pos_config_id.module_pos_restaurant', readonly=False)
     pos_module_pos_appointment = fields.Boolean(related="pos_config_id.module_pos_appointment", readonly=False)
     pos_module_pos_avatax = fields.Boolean(related='pos_config_id.module_pos_avatax', readonly=False)
-    pos_receipt_printer_ids = fields.Many2many(related='pos_config_id.receipt_printer_ids', domain="[('use_type', '=', 'receipt')]", readonly=False)
-    pos_preparation_printer_ids = fields.Many2many(related='pos_config_id.preparation_printer_ids', domain="[('use_type', '=', 'preparation')]", readonly=False)
+    pos_module_pos_deposit = fields.Boolean(related='pos_config_id.module_pos_deposit', readonly=False)
+    pos_receipt_printer_ids = fields.Many2many(related='pos_config_id.receipt_printer_ids', ui_domain="[('use_type', '=', 'receipt')]", readonly=False)
+    pos_preparation_printer_ids = fields.Many2many(related='pos_config_id.preparation_printer_ids', ui_domain="[('use_type', '=', 'preparation')]", readonly=False)
     pos_use_custom_receipt_info = fields.Boolean(related='pos_config_id.use_custom_receipt_info', readonly=False)
     pos_custom_logo = fields.Image(related='pos_config_id.custom_logo', readonly=False)
     pos_custom_logo_name = fields.Char(related='pos_config_id.custom_logo_name', readonly=False)
@@ -89,11 +94,10 @@ class ResConfigSettings(models.TransientModel):
     pos_use_header_or_footer = fields.Boolean(related='pos_config_id.use_header_or_footer', readonly=False)
     pos_is_margins_costs_accessible_to_every_user = fields.Boolean(related='pos_config_id.is_margins_costs_accessible_to_every_user', readonly=False)
     pos_journal_id = fields.Many2one(related='pos_config_id.journal_id', readonly=False)
+    pos_closing_journal_id = fields.Many2one(related='pos_config_id.closing_journal_id', readonly=False)
     pos_limit_categories = fields.Boolean(related='pos_config_id.limit_categories', readonly=False)
     pos_manual_discount = fields.Boolean(related='pos_config_id.manual_discount', readonly=False)
     pos_only_round_cash_method = fields.Boolean(related='pos_config_id.only_round_cash_method', readonly=False)
-    pos_other_devices = fields.Boolean(related='pos_config_id.other_devices', readonly=False)
-    pos_preparation_devices = fields.Boolean(related='pos_config_id.preparation_devices', readonly=False)
     pos_payment_method_ids = fields.Many2many(related='pos_config_id.payment_method_ids', readonly=False)
     pos_pricelist_id = fields.Many2one('product.pricelist', string='Default Pricelist', compute='_compute_pos_pricelist_id', readonly=False, store=True)
     pos_receipt_footer = fields.Text(string='Receipt Footer', compute='_compute_pos_receipt_header_footer', readonly=False, store=True)
@@ -111,7 +115,7 @@ class ResConfigSettings(models.TransientModel):
     pos_use_pricelist = fields.Boolean(related='pos_config_id.use_pricelist', readonly=False)
     point_of_sale_use_ticket_qr_code = fields.Boolean(related='company_id.point_of_sale_use_ticket_qr_code', readonly=False)
     pos_auto_validate_electronic_payment = fields.Boolean(related='pos_config_id.auto_validate_electronic_payment', readonly=False, string="Automatically validates orders paid with an electronic payment (terminals, qr codes, ...).")
-    pos_trusted_config_ids = fields.Many2many(related='pos_config_id.trusted_config_ids', readonly=False, domain="[('id', '!=', pos_config_id), ('module_pos_restaurant', '=', False)]")
+    pos_trusted_config_ids = fields.Many2many(related='pos_config_id.trusted_config_ids', readonly=False, ui_domain="[('id', '!=', pos_config_id), ('module_pos_restaurant', '=', False)]")
     point_of_sale_ticket_unique_code = fields.Boolean(related='company_id.point_of_sale_ticket_unique_code', readonly=False)
     pos_show_product_images = fields.Boolean(related='pos_config_id.show_product_images', readonly=False)
     pos_show_category_images = fields.Boolean(related='pos_config_id.show_category_images', readonly=False)
@@ -120,12 +124,12 @@ class ResConfigSettings(models.TransientModel):
     pos_module_pos_sms = fields.Boolean(related="pos_config_id.module_pos_sms", readonly=False)
     pos_use_closing_entry_by_product = fields.Boolean(related='pos_config_id.use_closing_entry_by_product', readonly=False)
     pos_basic_receipt = fields.Boolean(related='pos_config_id.basic_receipt', readonly=False)
-    pos_fallback_nomenclature_id = fields.Many2one(related='pos_config_id.fallback_nomenclature_id', domain="[('id', '!=', barcode_nomenclature_id)]", readonly=False)
-    group_pos_preset = fields.Boolean(string="Presets", implied_group="point_of_sale.group_pos_preset", help="Hide or show the Presets menu in the Point of Sale configuration.")
+    pos_fallback_nomenclature_id = fields.Many2one(related='pos_config_id.fallback_nomenclature_id', ui_domain="[('id', '!=', barcode_nomenclature_id)]", readonly=False)
     pos_use_fast_payment = fields.Boolean(related='pos_config_id.use_fast_payment', readonly=False)
     pos_fast_payment_method_ids = fields.Many2many(related='pos_config_id.fast_payment_method_ids', readonly=False)
     pos_iface_printbill = fields.Boolean(related='pos_config_id.iface_printbill', readonly=False)
     pos_use_download_invoice = fields.Boolean(related='pos_config_id.use_download_invoice', readonly=False)
+    pos_welcome_message = fields.Char(related='pos_config_id.welcome_message', readonly=False)
 
     def action_launch_cron_generate_invoice_period(self):
         self.env['pos.session']._launch_cron_generate_invoice_period()
@@ -145,6 +149,20 @@ class ResConfigSettings(models.TransientModel):
                 'default_name': f"Bank {self.env.context.get('provider_name', False)}",
             }
         }
+
+    @api.onchange('barcode_nomenclature_id')
+    def _onchange_barcode_nomenclature_id(self):
+        for res_config in self:
+            if res_config.barcode_nomenclature_id and res_config.pos_fallback_nomenclature_id == res_config.barcode_nomenclature_id:
+                # company_id and pos_config_id still hold the saved values
+                saved_nomenclature = res_config.company_id.nomenclature_id
+                saved_fallback = res_config.pos_config_id.fallback_nomenclature_id
+                if saved_nomenclature != res_config.barcode_nomenclature_id:
+                    res_config.pos_fallback_nomenclature_id = saved_nomenclature
+                elif saved_fallback != res_config.barcode_nomenclature_id:
+                    res_config.pos_fallback_nomenclature_id = saved_fallback
+                else:
+                    res_config.pos_fallback_nomenclature_id = False
 
     @api.onchange('pos_iface_tipproduct')
     def _onchange_iface_tipproduct(self):
@@ -172,9 +190,6 @@ class ResConfigSettings(models.TransientModel):
 
                 if vals.get('pos_use_pricelist'):
                     vals['group_product_pricelist'] = True
-
-                if vals.get('pos_use_presets') is not None:
-                    vals["group_pos_preset"] = bool(self.env["pos.config"].search_count([("use_presets", "=", True), ("id", "!=", pos_config_id)])) or vals['pos_use_presets']
 
                 for field in self._fields.values():
                     if field.name == 'pos_config_id':
@@ -227,15 +242,6 @@ class ResConfigSettings(models.TransientModel):
             'target': 'new',
             'res_id': False,
             'context': {'pos_config_open_modal': True, 'pos_config_create_mode': True},
-        }
-
-    def action_pos_printer_dialog(self):
-        return {
-            'view_mode': 'form',
-            'res_model': 'pos.printer',
-            'type': 'ir.actions.act_window',
-            'target': 'new',
-            'res_id': False,
         }
 
     def pos_close_ui(self):

@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import base64
 import contextlib
+import errno
 import hashlib
 import io
 import os
@@ -12,7 +13,8 @@ from PIL import Image
 
 from odoo.api import SUPERUSER_ID
 from odoo.exceptions import AccessError, ValidationError
-from odoo.tests import tagged
+from odoo.fields import Domain
+from odoo.tests import Form, TransactionCase, new_test_user, tagged
 from odoo.tools import BinaryBytes, file_open, file_path, mute_logger
 from odoo.tools.image import image_apply_opt
 
@@ -35,21 +37,22 @@ def measure_peak_memory(func):
 
 @tagged('at_install', '-post_install')
 class TestIrAttachment(TransactionCaseWithUserDemo):
-    def setUp(self):
-        super().setUp()
-        self.Attachment = self.env['ir.attachment']
-        self.filestore = self.Attachment._filestore()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Attachment = cls.env['ir.attachment']
+        cls.filestore = cls.Attachment._filestore()
 
         # Blob1
-        self.blob1 = b'blob1'
-        self.blob1_v = BinaryBytes(self.blob1)
-        self.blob1_hash = hashlib.sha1(self.blob1).hexdigest()
-        self.blob1_fname = self.blob1_hash[:HASH_SPLIT] + '/' + self.blob1_hash
+        cls.blob1 = b'blob1'
+        cls.blob1_v = BinaryBytes(cls.blob1)
+        cls.blob1_hash = hashlib.sha1(cls.blob1).hexdigest()
+        cls.blob1_fname = cls.blob1_hash[:HASH_SPLIT] + '/' + cls.blob1_hash
 
         # Blob2
-        self.blob2 = b'blob2'
-        self.blob2_v = BinaryBytes(self.blob2)
-        self.blob2_b64 = base64.b64encode(self.blob2)
+        cls.blob2 = b'blob2'
+        cls.blob2_v = BinaryBytes(cls.blob2)
+        cls.blob2_b64 = base64.b64encode(cls.blob2)
 
     def assertApproximately(self, value, expectedSize, delta=1):
         value = value.content
@@ -100,6 +103,19 @@ class TestIrAttachment(TransactionCaseWithUserDemo):
 
         a2_fn = os.path.join(self.filestore, a2_store_fname2)
         self.assertTrue(os.path.isfile(a2_fn))
+
+    def test_06_create_with_reused_values(self):
+        vals_list = [
+            {'name': 'blob1', 'raw': self.blob1_v},
+            {'name': 'blob2', 'raw': self.blob2_v},
+        ]
+
+        for _ in range(2):
+            attachments = self.Attachment.create(vals_list)
+            self.assertEqual(
+                [attachment.raw.content for attachment in attachments],
+                [self.blob1, self.blob2],
+            )
 
     def test_07_write_mimetype(self):
         """
@@ -285,6 +301,46 @@ class TestIrAttachment(TransactionCaseWithUserDemo):
             )
             self.assertTrue(a.raw.size, "No bytes written")
 
+    def test_16_upload_stream_without_hardlink(self):
+        """ A stream without a path is copied to the filestore when the file-system doesn't
+        support hardlinks: the copy must have the content of the stream, not be empty. """
+        data = b'\xff\xd8\xff' + b'a' * 4096
+        with (
+            patch(
+                "odoo.addons.base.models.ir_attachment.IrAttachment._index",
+                new=lambda *args, **kwargs: None,
+            ),
+            patch(
+                "odoo.addons.base.models.ir_attachment.os.link",
+                side_effect=OSError(errno.ENOTSUP, "no hardlinks"),
+            ),
+        ):
+            attachment = self.env['ir.attachment']._upload_file(io.BytesIO(data), {'name': 'stream.bin'})
+        self.assertEqual(attachment.raw.content, data)
+
+    def test_16_create_unique_only_reuses_writable_attachments(self):
+        """ create_unique() must not return an attachment the current user cannot write, as
+        callers link new attachments to it (e.g. the resized variants of an uploaded image).
+        """
+        user_other = new_test_user(self.env, login='other_user', groups='base.group_user')
+        vals = {'name': 'image.webp', 'raw': self.blob1_v, 'mimetype': 'image/webp'}
+        # attachment of another user, not linked to any record (like an image variant)
+        attachment_other = self.Attachment.with_user(user_other).create({**vals, 'public': True})
+
+        Attachment = self.Attachment.with_user(self.user_demo)
+        attachments = Attachment.create_unique([vals])
+        self.assertNotIn(attachment_other, attachments)
+        # a variant can be linked to the returned attachment, as the image field does
+        Attachment.create({
+            'name': 'image.jpg',
+            'raw': self.blob2_v,
+            'mimetype': 'image/jpeg',
+            'res_model': 'ir.attachment',
+            'res_id': attachments[0].id,
+        })
+        # the attachments of the current user are still reused
+        self.assertEqual(Attachment.create_unique([vals]), attachments)
+
     def test_16_from_file_takes_little_memory(self):
         # The biggest file we reliably have is "i18n/base.pot" which is
         # only 1.3MiB. We use tracemalloc to make sure _upload_file uses
@@ -348,28 +404,29 @@ class TestIrAttachment(TransactionCaseWithUserDemo):
             "new text index must be more memory efficient")
 
 
-@tagged('at_install', '-post_install')  # LEGACY at_install
+@tagged('at_install', '-post_install')
 class TestPermissions(TransactionCaseWithUserDemo):
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
         # replace self.env(uid=1) with an actual user environment so rules apply
-        self.env = self.env(user=self.user_demo)
-        self.Attachments = self.env['ir.attachment']
+        cls.env = cls.env(user=cls.user_demo)
+        cls.Attachments = cls.env['ir.attachment']
 
         # create a record with an attachment and a rule allowing Read access
         # but preventing Create, Update, or Delete
-        record = self.Attachments.create({'name': 'record1'})
-        self.vals = {'name': 'attach', 'res_id': record.id, 'res_model': record._name}
-        a = self.attachment = self.Attachments.create(self.vals)
+        record = cls.Attachments.create({'name': 'record1'})
+        cls.vals = {'name': 'attach', 'res_id': record.id, 'res_model': record._name}
+        a = cls.attachment = cls.Attachments.create(cls.vals)
 
         # prevent create, write and unlink accesses on record
-        self.rule = self.env['ir.access'].sudo().create({
+        cls.rule = cls.env['ir.access'].sudo().create({
             'name': 'remove access to record %d' % record.id,
-            'model_id': self.env['ir.model']._get_id(record._name),
+            'model_id': cls.env['ir.model']._get_id(record._name),
             'operation': 'cud',
             'domain': "[('id', '!=', %s)]" % record.id,
         })
-        self.env.flush_all()
+        cls.env.flush_all()
         a.invalidate_recordset()
 
     def test_read_permission(self):
@@ -409,6 +466,32 @@ class TestPermissions(TransactionCaseWithUserDemo):
         # Safety assert that base.user_admin is not the superuser, otherwise the test is useless
         self.assertNotEqual(SUPERUSER_ID, admin_user.id)
         attachment_admin.with_user(admin_user).raw
+
+    def test_search_without_res_model(self):
+        """A search without res_model returns the attachments the user may read,
+        including the ones granted by an extra access rule."""
+        Admin = self.Attachments.with_user(SUPERUSER_ID)
+        own = self.Attachments.create({'name': 'search_own'})
+        public = Admin.create({'name': 'search_public', 'public': True})
+        Admin.create({'name': 'search_foreign'})
+        token = Admin.create({'name': 'search_token', 'access_token': 'search-token'})
+        linked = Admin.create({'name': 'search_linked', 'res_model': self.attachment._name, 'res_id': self.attachment.id})
+        domain = [('name', '=like', 'search_%')]
+        readable = (own + public + linked).sorted('id')
+
+        self.assertEqual(self.Attachments.search(domain, order='id'), readable)
+        self.assertEqual(self.Attachments.search_count(domain), 3)
+        self.assertEqual(self.Attachments.search(domain, order='id', offset=1), readable[1:])
+        self.assertEqual(self.Attachments.search(domain, order='id', limit=2), readable[:2])
+
+        self.env['ir.access'].sudo().create({
+            'name': 'read attachments with a token',
+            'model_id': self.env['ir.model']._get_id('ir.attachment'),
+            'group_id': self.env.ref('base.group_user').id,
+            'operation': 'r',
+            'domain': "[('access_token', '!=', False)]",
+        })
+        self.assertEqual(self.Attachments.search(domain, order='id'), (readable + token).sorted('id'))
 
     @mute_logger("odoo.addons.base.models.ir_access", "odoo.models")
     def test_field_read_permission(self):
@@ -465,6 +548,25 @@ class TestPermissions(TransactionCaseWithUserDemo):
         # Assert the attachment related to the field can't be read
         with self.assertRaises(AccessError):
             attachment.raw
+
+    def test_search_res_access(self):
+        self.rule.for_read = True
+        self.attachment.invalidate_recordset()
+        assert not self.attachment.has_access('read')
+
+        # prevent search access on record
+        assert self.attachment.sudo().name == 'attach'
+        self.assertFalse(self.attachment.search([('name', '=', 'attach'), ('id', '>=', self.attachment.id)]))
+        self.assertEqual(self.attachment.sudo().search([('name', '=', 'attach'), ('id', '>=', self.attachment.id)]), self.attachment)
+
+        # need to patch it to inject a search_domain and avoid getting all records
+        res_access_orig = self.registry['ir.attachment']._search_res_access
+
+        def res_access_mock(model, *a):
+            return res_access_orig(model.with_context(search_domain=Domain('id', '=', self.attachment.id)), *a)
+
+        with patch.object(self.registry['ir.attachment'], '_search_res_access', res_access_mock):
+            self.assertFalse(self.attachment.sudo().search([('name', '=', 'attach'), ('id', '>=', self.attachment.id), ('res_access_read', '=', True)]))
 
     def test_with_write_permissions(self):
         """With write permissions to the linked record, attachment can be
@@ -523,6 +625,15 @@ class TestPermissions(TransactionCaseWithUserDemo):
         with patch.object(IrAttachment, '_full_path', lambda self, path: '/proc/dummy_test'), self.assertRaises(OSError):
             self.env['ir.attachment']._file_write('test', io.BytesIO(b'test'))
 
+    def test_write_chmod_permission_error(self):
+        # On filesystems such as CIFS/SMB mounts, fchmod/chmod can raise PermissionError
+        # (operation not permitted) when ownership is fixed at mount time.
+        # Ensure _file_write gracefully continues without failing.
+        with patch('os.fchmod', side_effect=PermissionError(1, 'Operation not permitted')), \
+             patch('os.chmod', side_effect=PermissionError(1, 'Operation not permitted')):
+            attachment = self.env['ir.attachment'].create({'name': 'cifs_test.txt', 'raw': b'test cifs content'})
+            self.assertEqual(attachment.raw.content, b'test cifs content')
+
     def test_write_create_url_binary_attachment(self):
         with self.assertRaisesRegex(ValidationError, r"Sorry, you are not allowed to write on this document"):
             self.Attachments.create({'name': 'Py', 'url': '/blabla.js', 'raw': b'Something'})
@@ -552,3 +663,38 @@ class TestPermissions(TransactionCaseWithUserDemo):
                 'res_model': 'ir.attachment',
                 'res_id': document.id
             })
+
+
+class TestIrAttachmentForm(TransactionCase):
+
+    def test_attachment_form_upload_raw(self):
+        """Uploading a file into `raw` in `base.view_attachment_form` (which also
+        updates `name`) must preserve the uploaded content on save and download.
+        """
+        content = b'hello attachment raw'
+        with Form(self.env['ir.attachment'], view='base.view_attachment_form') as form:
+            form.raw = base64.b64encode(content).decode()
+            form.name = 'hello.txt'
+        attachment = form.record
+
+        self.assertEqual(attachment.file_size, len(content))
+        self.assertEqual(attachment.raw.content, content)
+        self.assertEqual(attachment.raw.filename, 'hello.txt')
+
+        updated_content = b'updated attachment raw'
+        with Form(attachment, view='base.view_attachment_form') as form:
+            form.raw = base64.b64encode(updated_content).decode()
+            form.name = 'updated.txt'
+
+        self.assertEqual(attachment.file_size, len(updated_content))
+        self.assertEqual(attachment.raw.content, updated_content)
+
+        attachment.write({'name': 'renamed.txt'})
+        self.assertEqual(attachment.raw.filename, 'renamed.txt')
+
+        stream = self.env['ir.binary']._get_stream_from(
+            attachment, 'raw', filename_field='name',
+        )
+        self.assertEqual(stream.size, len(updated_content))
+        self.assertEqual(stream.download_name, 'renamed.txt')
+        self.assertEqual(stream.read(), updated_content)

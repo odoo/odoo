@@ -18,7 +18,7 @@
         <field name="model">digest.digest</field>
         <field name="arch" type="xml">
             <form string="KPI Digest">
-                <field name="is_subscribed" invisible="1"/>
+                <field name="is_subscribed" invisible="1"/> <!-- loads compute so the record's subscription status is available client-side -->
                 <header>
                     <button type="object" name="action_activate" string="Activate"
                         class="oe_highlight"
@@ -41,7 +41,7 @@
                     <group>
                         <group>
                             <field name="periodicity" widget="radio" options="{'horizontal': true}"/>
-                            <field name="company_id" options="{'no_create': True}" invisible="1"/>
+                            <field name="company_id" options="{'no_create': True}" invisible="1"/> <!-- kept for onchange/compute of currency_id (related company_id.currency_id) -->
                         </group>
                         <group>
                             <field name="next_run_date" groups="base.group_system"/>
@@ -58,7 +58,14 @@
                                 <group name="custom" string="Custom" groups="base.group_system">
                                     <div colspan="2">
                                         <p>Want to add your own KPIs?<br />
-                                        <widget name="documentation_link" path="/applications/general/digest_emails.html#custom-digest-emails" icon="east" label=" Check our Documentation"/></p>
+                                        <a
+                                            href="/web/documentation/applications/general/digest_emails.html#custom-digest-emails"
+                                            class="o_doc_link"
+                                            target="_blank"
+                                            aria-label="Check our Documentation">
+                                            Check our Documentation
+                                            <i class="oi ps-1" data-icon="east" aria-hidden="true" />
+                                        </a></p>
                                     </div>
                                 </group>
                             </group>
@@ -86,7 +93,7 @@
                 <filter name="filter_activated" string="Activated" domain="[('state', '=', 'activated')]"/>
                 <filter name="filter_deactivated" string="Deactivated" domain="[('state', '=', 'deactivated')]"/>
                 <group>
-                    <filter string="Periodicity" name="periodicity" context="{'group_by': 'periodicity'}"/>
+                    <filter string="Frequency" name="periodicity" context="{'group_by': 'periodicity'}"/>
                 </group>
             </search>
         </field>

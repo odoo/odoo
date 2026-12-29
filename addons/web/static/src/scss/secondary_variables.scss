@@ -1,7 +1,11 @@
 $o-webclient-background-color: $o-gray-100 !default;
 
+// The navbar button variant (.o_btn_navbar) reads them; web_enterprise
+// overrides them after the primary variables
+$o-navbar-background: $o-brand-odoo !default;
+$o-navbar-entry-color: rgba($o-white, .9) !default;
+
 $o-list-footer-color: null !default;
-$o-list-group-header-color: lighten($o-brand-lightsecondary, 10%) !default;
 
 $o-colors-secondary: #aa4b6b, #30C381, #97743a, #F7CD1F, #4285F4, #8E24AA,
                      #D6145F, #173e43, #348F50, #AA3A38, #795548, #5e0231,
@@ -18,24 +22,7 @@ $o-colors-complete: join(
     $o-colors-secondary
 )!default;
 
-$o-sheet-cancel-hpadding: $o-horizontal-padding !default;
-$o-sheet-cancel-bpadding: $o-horizontal-padding !default;
-
-// Computation of the total height of a single line,
-// useful to visually center elements eg. in a list view.
-$o-line-size: $o-line-height-base * $o-font-size-base !default;
-
-// Form
-
-// Safest for the next value would be map-get($container-max-widths, lg) as it
-// is the minimal width of the default form view design for md/lg sizes
-$o-form-sheet-min-width: 990px !default;
-$o-form-separator-color: invert($o-view-background-color, 10%) !default;
-
 $o-caret-down: url("data:image/svg+xml," +
 "<svg xmlns='http://www.w3.org/2000/svg' width='7' height='4' viewBox='0 0 7 4'>" +
     "<polygon fill='%23#{str-slice(#{$o-main-text-color}, 2)}' points='3.5 4 7 0 0 0'/>" +
 "</svg>");
-
-$o-bubble-color-size: $o-font-size-base;
-$o-bubble-color-size-xl: $o-font-size-base * 1.36;

@@ -7,7 +7,6 @@ from collections import defaultdict
 from datetime import UTC, timedelta
 from zoneinfo import ZoneInfo
 
-import babel.dates
 from werkzeug.exceptions import Forbidden, NotFound
 
 from odoo import _, fields, http, tools
@@ -15,7 +14,7 @@ from odoo.fields import Domain
 from odoo.http import request
 from odoo.http.stream import content_disposition
 from odoo.tools import BinaryBytes, is_html_empty, plaintext2html
-from odoo.tools.misc import babel_locale_parse
+from odoo.tools.misc import format_time, get_lang
 
 
 class EventTrackController(http.Controller):
@@ -55,7 +54,7 @@ class EventTrackController(http.Controller):
     @http.route([
         '''/event/<model("event.event"):event>/track''',
         '''/event/<model("event.event"):event>/track/tag/<model("event.track.tag"):tag>'''
-    ], type='http', auth="public", website=True, sitemap=False, readonly=True)
+    ], type='http', auth="public", website=True, sitemap=False, replica=True)
     def event_tracks(self, event, tag=None, **searches):
         """ Main route
 
@@ -131,8 +130,7 @@ class EventTrackController(http.Controller):
             tracks_sudo = tracks_sudo.filtered(lambda track: track.is_reminder_on)
 
         # organize categories for display: announced, live, soon and day-based
-        tracks_announced = tracks_sudo.filtered(lambda track: not track.date)
-        tracks_wdate = tracks_sudo - tracks_announced
+        tracks_announced, tracks_wdate = tracks_sudo.partitioned(lambda track: not track.date)
         date_begin_tz_all = list(set(
             dt.date()
             for dt in self._get_dt_in_event_tz(tracks_wdate.mapped('date'), event)
@@ -211,7 +209,7 @@ class EventTrackController(http.Controller):
         number of rows (15 min slots). """
         event = event.with_context(tz=event.date_tz or 'UTC')
         local_tz = ZoneInfo(event.date_tz or 'UTC')
-        lang_code = request.env.context.get('lang')
+        lang = get_lang(request.env)
 
         base_track_domain = Domain.AND([
             self._get_event_tracks_agenda_domain(event),
@@ -243,8 +241,8 @@ class EventTrackController(http.Controller):
             for time_slot, duration in time_slots.items():
                 tracks_by_rounded_times[time_slot][track.location_id][track] = {
                     'rowspan': duration,  # rowspan
-                    'start_date': self._get_locale_time(start_date, lang_code),
-                    'end_date': self._get_locale_time(end_date, lang_code),
+                    'start_date': format_time(self.env, start_date.time(), tz=local_tz, time_format='short', lang_code=lang.code),
+                    'end_date': format_time(self.env, end_date.time(), tz=local_tz, time_format='short', lang_code=lang.code),
                     'occupied_cells': self._get_occupied_cells(track, duration, locations, local_tz)
                 }
 
@@ -264,7 +262,7 @@ class EventTrackController(http.Controller):
             current_time_slot = start_time_slot
             for _i in range(0, time_slots_count + 1):
                 global_time_slots_by_day[day][current_time_slot] = tracks_by_rounded_times.get(current_time_slot, {})
-                global_time_slots_by_day[day][current_time_slot]['formatted_time'] = self._get_locale_time(current_time_slot, lang_code)
+                global_time_slots_by_day[day][current_time_slot]['formatted_time'] = format_time(self.env, current_time_slot.time(), time_format='short', lang_code=lang.code)
                 current_time_slot = current_time_slot + timedelta(minutes=15)
 
         # count the number of tracks by days
@@ -286,15 +284,6 @@ class EventTrackController(http.Controller):
             'time_slots': global_time_slots_by_day,
             'locations': locations  # TODO: clean me in master, kept for retro-compatibility
         }
-
-    def _get_locale_time(self, dt_time, lang_code):
-        """ Get locale time from datetime object
-
-            :param dt_time: datetime object
-            :param lang_code: language code (eg. en_US)
-        """
-        locale = babel_locale_parse(lang_code)
-        return babel.dates.format_time(dt_time, format='short', locale=locale)
 
     def time_slot_rounder(self, time, rounded_minutes):
         """ Rounds to nearest hour by adding a timedelta hour if minute >= rounded_minutes
@@ -358,7 +347,7 @@ class EventTrackController(http.Controller):
     # ------------------------------------------------------------
 
     @http.route('''/event/<model("event.event", "[('website_track', '=', True)]"):event>/track/<model("event.track", "[('event_id', '=', event.id)]"):track>''',
-                type='http', auth="public", website=True, sitemap=True, readonly=True)
+                type='http', auth="public", website=True, sitemap=True, replica=True)
     def event_track_page(self, event, track, **options):
         track = self._fetch_track(track.id, allow_sudo=False)
 
@@ -467,7 +456,7 @@ class EventTrackController(http.Controller):
 
     @http.route(['''/event/<model("event.event"):event>/track_proposal/post'''], type='http', auth="public", methods=['POST'], website=True)
     def event_track_proposal_post(self, event, **post):
-        if event.website_id and event.website_id.id != self.env.context['website_id']:
+        if (event.website_id and event.website_id.id != self.env.context['website_id']) or not event.website_track_proposal:
             return json.dumps({'error': 'forbidden'})
 
         # Only accept existing tag indices. Use search instead of browse + exists:

@@ -447,6 +447,32 @@ class TestWarehouse(TestStockCommon):
         # Ensure there still no quants in distribution warehouse
         self.assertEqual(sum(self.env['stock.quant']._gather(product, warehouse_distribution_wavre.lot_stock_id).mapped('quantity')), 0)
 
+    def test_replenish_resupplied_warehouses_with_different_partner_addresses(self):
+        """
+        Replenishing several orderpoints at once should keep their transfers separate when they have different partners.
+        """
+        warehouse_2, warehouse_3 = self.env['stock.warehouse'].create([{
+            'name': f'Warehouse {i}',
+            'code': f'WH{i}',
+            'resupply_wh_ids': [Command.set(self.warehouse_1.ids)],
+        } for i in (2, 3)])
+        warehouse_2.resupply_route_ids.rule_ids.filtered(lambda r: r.location_src_id == self.stock_location).partner_address_id = self.partner
+        warehouse_3.resupply_route_ids.rule_ids.filtered(lambda r: r.location_src_id == self.stock_location).partner_address_id = self.partner_1
+        orderpoints = self.env['stock.warehouse.orderpoint'].create([{
+            'product_id': self.productA.id,
+            'location_id': warehouse.lot_stock_id.id,
+            'route_id': warehouse.resupply_route_ids.id,
+            'trigger': 'manual',
+            'qty_to_order': 1,
+        } for warehouse in (warehouse_2, warehouse_3)])
+        orderpoints.action_replenish()
+
+        delivery_moves = self.env['stock.move'].search([('picking_type_id', '=', self.picking_type_out.id), ('product_id', '=', self.productA.id)])
+        delivery_wh2 = delivery_moves.filtered(lambda m: m.move_dest_ids.location_dest_id == warehouse_2.lot_stock_id).picking_id
+        delivery_wh3 = delivery_moves.filtered(lambda m: m.move_dest_ids.location_dest_id == warehouse_3.lot_stock_id).picking_id
+        self.assertEqual(delivery_wh2.partner_id, self.partner)
+        self.assertEqual(delivery_wh3.partner_id, self.partner_1)
+
     def test_add_resupply_warehouse_one_by_one(self):
         """ Checks that selecting a warehouse as a resupply warehouse one after another correctly sets the routes as well.
         """
@@ -551,8 +577,7 @@ class TestWarehouse(TestStockCommon):
         self.assertEqual(self.env['stock.quant']._get_available_quantity(self.product_3, warehouse_B.lot_stock_id), 1)
 
     def test_change_delivery_step_resupply_warehouse(self):
-        """ Verifies that when changing the delivery steps of a warehouse, it correctly adds/removes the extra rule
-        that is required to resupply the Output location.
+        """ Verifies that when changing the delivery steps of a warehouse, it correctly edits the rules to initiate the resupply.
         """
         warehouse_A = self.env['stock.warehouse'].sudo().create({
             'name': 'Warehouse X',
@@ -564,35 +589,27 @@ class TestWarehouse(TestStockCommon):
             'resupply_wh_ids': [Command.link(warehouse_A.id)],
         })
         resupply_rules = warehouse_B.resupply_route_ids.rule_ids
-        self.assertEqual(len(resupply_rules), 2)
-        stock_A_to_transit = resupply_rules.filtered(lambda r: r.location_dest_id == self.env.company.internal_transit_location_id)
+        self.assertEqual(len(resupply_rules), 3)
+        stock_A_to_transit = resupply_rules.filtered(lambda r: r.location_dest_id == self.env.company.internal_transit_location_id and r.action == 'pull')
         self.assertEqual(stock_A_to_transit.location_src_id, warehouse_A.lot_stock_id)
+        self.assertEqual(stock_A_to_transit.picking_type_id, warehouse_A.out_type_id)
 
-        # Set Warehouse A to 3 steps, a new rule should be created to resupply Output.
+        # Set Warehouse A to 3 steps, the picking type should be updated to use PICK
         warehouse_A.delivery_steps = 'pick_pack_ship'
-        new_resupply_rules = warehouse_B.resupply_route_ids.rule_ids
-        self.assertEqual(len(new_resupply_rules), 3)
-        self.assertEqual(stock_A_to_transit.location_src_id, warehouse_A.wh_output_stock_loc_id)
-        stock_to_output = new_resupply_rules - resupply_rules
-        self.assertEqual(stock_to_output.location_src_id, warehouse_A.lot_stock_id)
-        self.assertEqual(stock_to_output.location_dest_id, warehouse_A.wh_output_stock_loc_id)
+        self.assertEqual(len(warehouse_B.resupply_route_ids.rule_ids), 3)
+        self.assertEqual(stock_A_to_transit.location_src_id, warehouse_A.lot_stock_id)
+        self.assertEqual(stock_A_to_transit.picking_type_id, warehouse_A.pick_type_id)
 
         # Set Warehouse A to 2 steps, no change should have been made.
         warehouse_A.delivery_steps = 'pick_ship'
-        self.assertEqual(warehouse_B.resupply_route_ids.rule_ids, new_resupply_rules)
-        self.assertEqual(stock_A_to_transit.location_src_id, warehouse_A.wh_output_stock_loc_id)
-        self.assertEqual(stock_to_output.location_dest_id, warehouse_A.wh_output_stock_loc_id)
-
-        # Set Warehouse A to 1 step, the rule to resupply Output should be archived.
-        warehouse_A.delivery_steps = 'ship_only'
-        self.assertEqual(warehouse_B.resupply_route_ids.rule_ids, resupply_rules)
+        self.assertEqual(len(warehouse_B.resupply_route_ids.rule_ids), 3)
         self.assertEqual(stock_A_to_transit.location_src_id, warehouse_A.lot_stock_id)
-        self.assertFalse(stock_to_output.active, "The intermediate rule should have been archived.")
+        self.assertEqual(stock_A_to_transit.picking_type_id, warehouse_A.pick_type_id)
 
-        # Set Warehouse A back to 2 steps, the rule to resupply Output should be unarchived.
-        warehouse_A.delivery_steps = 'pick_ship'
-        self.assertTrue(stock_to_output.active, "The intermediate rule should have been unarchived.")
-        self.assertEqual(warehouse_B.resupply_route_ids.rule_ids, new_resupply_rules, "No new rule should have been created.")
+        # Set Warehouse A to 1 step, the picking type should be updated back to OUT
+        warehouse_A.delivery_steps = 'ship_only'
+        self.assertEqual(stock_A_to_transit.location_src_id, warehouse_A.lot_stock_id)
+        self.assertEqual(stock_A_to_transit.picking_type_id, warehouse_A.out_type_id)
 
     def test_noleak(self):
         # non-regression test to avoid company_id leaking to other warehouses (see blame)
@@ -619,6 +636,24 @@ class TestWarehouse(TestStockCommon):
         companies_after = wh.mapped(lambda w: (w.id, w.company_id))
 
         self.assertEqual(companies_after, companies_before)
+
+    def test_storage_locations_warning_multi_company(self):
+        """If the company does not have any warehouse yet, the storage locations activation
+        warning should not be shown when creating its first warehouse.
+        """
+        self.group_user.implied_ids = [Command.unlink(self.ref('stock.group_stock_multi_locations'))]
+        Warehouse = self.env['stock.warehouse']
+        main_company = self.env.ref('base.test_company_template')
+        self.env.user.company_ids |= main_company
+
+        # Both companies already have a warehouse: warning should be raised.
+        self.assertTrue(Warehouse.new()._onchange_company_id())
+        self.assertTrue(Warehouse.new({'company_id': main_company.id})._onchange_company_id())
+
+        # The main company has no warehouse anymore: no warning should be raised.
+        Warehouse.with_company(main_company).search([('company_id', '=', main_company.id)], limit=1).action_archive()
+        self.assertTrue(Warehouse.new()._onchange_company_id())
+        self.assertFalse(Warehouse.new({'company_id': main_company.id})._onchange_company_id())
 
     def test_toggle_active_warehouse_1(self):
         """ Basic test that create a warehouse with classic configuration.
@@ -772,9 +807,20 @@ class TestWarehouse(TestStockCommon):
 
         wh = Form(warehouse)
         wh.code = 'CH'
-        wh.save()
+        warehouse = wh.save()
         self.assertEqual(warehouse.int_type_id.barcode, 'CHINT')
         self.assertEqual(warehouse.int_type_id.sequence_id.prefix, 'CH/INT/')
+
+        previous_address = warehouse.partner_id
+        warehouse.resupply_wh_ids = [Command.set([self.warehouse_1.id])]
+        rule_to_wh = warehouse.resupply_route_ids.rule_ids.filtered(lambda r: r.action == 'pull_push')
+        self.assertIn(f'("partner_id", "in", [{warehouse.partner_id.id}])', rule_to_wh.push_domain)
+        self.assertEqual(rule_to_wh.partner_address_id, self.warehouse_1.partner_id)
+        # Updating warehouse partner should also update resupply rule push_domain
+        warehouse.partner_id = self.partner_1
+        self.assertIn(f'("partner_id", "in", [{self.partner_1.id}])', rule_to_wh.push_domain)
+        self.warehouse_1.partner_id = previous_address
+        self.assertEqual(rule_to_wh.partner_address_id, previous_address)
 
     def test_location_warehouse(self):
         """ Check that the closest warehouse is selected

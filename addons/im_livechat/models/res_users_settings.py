@@ -10,6 +10,7 @@ class ResUsersSettings(models.Model):
 
     livechat_username = fields.Char("Livechat Username", help="This username will be used as your name in the livechat channels.")
     livechat_lang_ids = fields.Many2many(comodel_name='res.lang', string='Livechat languages',
+                            context={'active_test': False},
                             help="These languages, in addition to your main language, will be used to assign you to Live Chat sessions.")
     livechat_expertise_ids = fields.Many2many(
         "im_livechat.expertise",

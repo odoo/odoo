@@ -1,4 +1,4 @@
-import { Plugin } from "../plugin";
+import { Plugin, shared } from "../plugin";
 import { isProtecting, isUnprotecting } from "../utils/dom_info";
 import { childNodes } from "../utils/dom_traversal";
 import { withSequence } from "@html_editor/utils/resource";
@@ -7,14 +7,9 @@ import { NATIVE_MUTATION_TYPES } from "./dom_observer_plugin";
 const PROTECTED_SELECTOR = `[data-oe-protected="true"],[data-oe-protected=""]`;
 const UNPROTECTED_SELECTOR = `[data-oe-protected="false"]`;
 
-/**
- * @typedef { Object } ProtectedNodeShared
- * @property { ProtectedNodePlugin['setProtectingNode'] } setProtectingNode
- */
-
 export class ProtectedNodePlugin extends Plugin {
     static id = "protectedNode";
-    static shared = ["setProtectingNode"];
+    static shared = shared(["setProtectingNode"]);
     /** @type {import("plugins").EditorResources} */
     resources = {
         /** Handlers */
@@ -25,19 +20,11 @@ export class ProtectedNodePlugin extends Plugin {
         normalize_processors: withSequence(0, this.normalize.bind(this)),
 
         /** Predicates */
-        is_node_splittable_predicates: [
-            (node) => {
-                // avoid merge
-                if (isProtecting(node)) {
-                    return false;
-                }
-            },
-            (node) => {
-                if (isUnprotecting(node)) {
-                    return false;
-                }
-            },
-        ],
+        properties: {
+            // avoid merge
+            predicate: (node) => isProtecting(node) || isUnprotecting(node),
+            splittable: false,
+        },
         is_mutation_savable_predicates: this.isMutationSavable.bind(this),
 
         /** Providers */

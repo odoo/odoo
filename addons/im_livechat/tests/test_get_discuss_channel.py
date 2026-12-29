@@ -5,6 +5,7 @@ from freezegun import freeze_time
 from unittest.mock import patch, PropertyMock
 
 from odoo import fields
+from odoo.addons.bus.tests.common import pop_store_version
 from odoo.addons.im_livechat.tests.common import TestImLivechatCommon
 from odoo.addons.mail.tests.common import MailCommon
 from odoo.tests import new_test_user
@@ -39,6 +40,7 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
                     "channel_id": self.livechat_channel.id,
                 },
             )["store_data"]
+        pop_store_version(data)
         channel_info = data["discuss.channel"][0]
         self.assertEqual(channel_info["name"], "Visitor Michel Operator")
         self.assertEqual(channel_info["country_id"], belgium.id)
@@ -104,6 +106,7 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
             'previous_operator_id': operator.partner_id.id,
             'channel_id': self.livechat_channel.id,
         })["store_data"]
+        pop_store_version(data)
         channel_info = data["discuss.channel"][0]
         self.assertEqual(channel_info["name"], "Roger Michel Operator")
         self.assertEqual(channel_info["country_id"], belgium.id)
@@ -125,7 +128,7 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
                     "active": False,
                     "agent_ids": [],
                     "avatar_128_access_token": self.partner_root._get_avatar_128_access_token(),
-                    "email": "odoobot@example.com",
+                    "email_normalized": "odoobot@example.com",
                     "id": self.user_root.partner_id.id,
                     "is_company": False,
                     "main_user_id": self.user_root.id,
@@ -146,6 +149,7 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
                     "mention_token": test_user.partner_id._get_mention_token(),
                     "name": "Roger",
                     "email": test_user.partner_id.email,
+                    "email_normalized": test_user.partner_id.email_normalized,
                     "tz": False,
                     "user_ids": test_user.ids,
                     "user_livechat_username": False,
@@ -174,6 +178,7 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
                     "id": self.user_root.id,
                     "partner_id": self.partner_root.id,
                     "share": False,
+                    "status_message": False,
                 },
                 {
                     "all_employee_ids": [],
@@ -189,6 +194,7 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
                     "res_users_settings_id": test_user.res_users_settings_id.id,
                     "signature": ["markup", str(test_user.signature)],
                     "share": False,
+                    "status_message": False,
                 },
                 {
                     "all_employee_ids": [],
@@ -212,7 +218,7 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
                     "partner_id": operator.partner_id.id,
                     "seen_message_id": False,
                     "channel_id": channel_info["id"],
-                    "channel_role": False,
+                    "channel_role": "owner",
                 },
                 {
                     "create_date": fields.Datetime.to_string(visitor_member.create_date),
@@ -243,6 +249,7 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
             'previous_operator_id': operator.partner_id.id,
             'channel_id': self.livechat_channel.id,
         })["store_data"]
+        pop_store_version(data)
         channel_info = data["discuss.channel"][0]
         operator_member_domain = [
             ('channel_id', '=', channel_info['id']),
@@ -258,7 +265,7 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
                     "active": False,
                     "agent_ids": [],
                     "avatar_128_access_token": self.partner_root._get_avatar_128_access_token(),
-                    "email": "odoobot@example.com",
+                    "email_normalized": "odoobot@example.com",
                     "id": self.user_root.partner_id.id,
                     "is_company": False,
                     "main_user_id": self.user_root.id,
@@ -306,7 +313,7 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
                     "seen_message_id": False,
                     "unpin_dt": fields.Datetime.to_string(operator_member.unpin_dt),
                     "channel_id": channel_info["id"],
-                    "channel_role": False,
+                    "channel_role": "owner",
                 },
             ],
         )
@@ -319,6 +326,7 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
                     "id": self.user_root.id,
                     "partner_id": self.partner_root.id,
                     "share": False,
+                    "status_message": False,
                 },
                 {
                     "all_employee_ids": [],
@@ -333,6 +341,7 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
                     "res_users_settings_id": operator.res_users_settings_id.id,
                     "share": False,
                     "signature": ["markup", str(operator.signature)],
+                    "status_message": False,
                 },
             ),
         )
@@ -348,6 +357,26 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
                 }
             ],
         )
+
+    def test_channel_get_livechat_agent_languages(self):
+        operator = self.operators[0]
+
+        def get_agent_lang_codes():
+            data = self.make_jsonrpc_request(
+                "/im_livechat/get_session",
+                {
+                    "previous_operator_id": operator.partner_id.id,
+                    "channel_id": self.livechat_channel.id,
+                },
+            )["store_data"]
+            histories = data["im_livechat.channel.member.history"]
+            [agent_history] = [h for h in histories if h["livechat_member_type"] == "agent"]
+            return agent_history["livechat_lang_codes"]
+
+        self.assertEqual(get_agent_lang_codes(), [])
+        operator.lang = "en_US"
+        operator.livechat_lang_ids = self.env["res.lang"]._activate_lang("nb_NO")
+        self.assertEqual(get_agent_lang_codes(), ["en", "no"], "the languages are given by their Google Translate code")
 
     def _open_livechat_discuss_channel(self):
         discuss_channels = []
@@ -390,9 +419,48 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
         channel.message_post(body="cc", message_type="comment")
         self.assertTrue(member.is_pinned, "channel should be pinned for operator after visitor sent a message")
         self.authenticate(operator.login, self.password)
-        data = self.make_jsonrpc_request("/mail/store", {"fetch_params": ["channels_as_member"]})
+        data = self.make_jsonrpc_request(
+            "/mail/store",
+            {
+                "fetch_params": [
+                    ["/mail/messaging_menu/discuss.channel/load_more", {"tab_id": "livechat", "limit": 30}]
+                ]
+            },
+        )
         channel_ids = [channel["id"] for channel in data["discuss.channel"]]
-        self.assertIn(channel.id, channel_ids, "channel should be fetched by operator on new page")
+        self.assertIn(
+            channel.id, channel_ids, "channel should be fetched by operator in messaging menu"
+        )
+
+    def test_messaging_menu_fetches_chats_looking_for_help_first(self):
+        self.env["discuss.channel"].search([("livechat_status", "=", "need_help")]).unlink()
+        operator, other_operator = self.operators[:2]
+        channels = self.env["discuss.channel"]
+        for agent in (other_operator, operator):
+            data = self.make_jsonrpc_request(
+                "/im_livechat/get_session",
+                {
+                    "channel_id": self.livechat_channel.id,
+                    "previous_operator_id": agent.partner_id.id,
+                },
+            )
+            channels += self.env["discuss.channel"].browse(data["channel_id"])
+        need_help_channel, own_channel = channels
+        own_channel.message_post(body="Hello", message_type="comment")
+        need_help_channel.livechat_status = "need_help"
+        need_help_channel.last_interest_dt = own_channel.last_interest_dt - timedelta(hours=1)
+        self.authenticate(operator.login, self.password)
+        data = self.make_jsonrpc_request(
+            "/mail/store",
+            {
+                "fetch_params": [
+                    ["/mail/messaging_menu/discuss.channel/load_more", {"tab_id": "livechat", "limit": 1}]
+                ]
+            },
+        )
+        channel_ids = [channel["id"] for channel in data["discuss.channel"]]
+        self.assertIn(need_help_channel.id, channel_ids, "the older chat looking for help comes first")
+        self.assertNotIn(own_channel.id, channel_ids)
 
     def test_read_channel_unpined_for_operator_after_one_day(self):
         data = self.make_jsonrpc_request(

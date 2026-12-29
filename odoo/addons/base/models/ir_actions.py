@@ -16,7 +16,7 @@ from odoo import api, fields, models, tools
 from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
 from odoo.fields import Command, Domain
 from odoo.http import request
-from odoo.tools import BinaryBytes, _, frozendict, get_lang
+from odoo.tools import BinaryBytes, SQL, _, frozendict, get_lang
 from odoo.tools.float_utils import float_compare
 from odoo.tools.misc import get_diff, unquote
 from odoo.tools.safe_eval import expr_eval, safe_eval, test_python_expr
@@ -108,18 +108,20 @@ class IrActionsActions(models.Model):
         for record in self:
             record.xml_id = res.get(record.id)
 
-    def unlink(self):
-        """unlink ir.action.todo/ir.filters which are related to actions which will be deleted.
-           NOTE: ondelete cascade will not work on ir.actions.actions so we will need to do it manually."""
-        todos = self.env['ir.actions.todo'].search([('action_id', 'in', self.ids)])
-        todos.unlink()
-        filters = self.env['ir.filters'].with_context(active_test=False).search([('action_id', 'in', self.ids)])
-        filters.unlink()
-        return super().unlink()
+    @api.ondelete(at_uninstall=True)
+    def _unlink_reset_todo_open_menu(self):
+        try:
+            todo_open_menu = self.env.ref('base.open_menu').sudo()
+            todo_default_action = self.env.ref('base.action_client_base_menu')
+            todo_default_action_id = todo_default_action.id  # different model, same id
+        except ValueError:
+            return
+        if todo_open_menu.action_id.id in self.ids:
+            todo_open_menu.action_id = todo_default_action_id
 
     @api.ondelete(at_uninstall=True)
     def _unlink_check_home_action(self):
-        self.env['res.users'].with_context(active_test=False).search([('action_id', 'in', self.ids)]).sudo().write({'action_id': None})
+        self.env['res.users'].sudo().with_context(active_test=False).search([('action_id', 'in', self.ids)]).write({'action_id': None})
 
     @api.model
     def _get_eval_context(self, action=None):
@@ -279,6 +281,32 @@ class IrActionsAct_Window(models.Model):
                 views.extend([(False, mode) for mode in missing_modes])
             act.views = views
 
+    @api.depends('help_view_id', 'res_model')
+    @api.depends_context('uid', 'lang')
+    def _compute_help_view_arch(self):
+        """ Postprocessed arch of the help view, for the current user (groups
+        are applied). The web client uses it in the views of the action that
+        don't reference their own help view (see `help_id`).
+        """
+        for action in self:
+            arch = False
+            if action.help_view_id and action.res_model in self.env:
+                try:
+                    arch = self.env[action.res_model].get_view(action.help_view_id.id, 'help')['arch']
+                except AccessError:
+                    pass
+            action.help_view_arch = arch
+
+    @api.constrains('help_view_id', 'res_model')
+    def _check_help_view_id(self):
+        for action in self:
+            help_view = action.help_view_id
+            if help_view and (help_view.type != 'help' or help_view.model != action.res_model):
+                raise ValidationError(_(
+                    'The help view of action “%(action)s” must be a help view on model %(model)s.',
+                    action=action.name, model=action.res_model,
+                ))
+
     @api.constrains('view_mode')
     def _check_view_mode(self):
         for rec in self:
@@ -297,6 +325,7 @@ class IrActionsAct_Window(models.Model):
     res_id = fields.Integer(string='Record ID', help="Database ID of record to open in form view, when ``view_mode`` is set to 'form' only")
     res_model = fields.Char(string='Destination Model', required=True,
                             help="Model name of the object to open in the view window")
+    can_expand = fields.Boolean(compute="_compute_can_expand", help="Whether or not the destination model allows the form to be expanded when opened in a dialog")
     target = fields.Selection([('current', 'Current Window'), ('new', 'New Window'), ('fullscreen', 'Full Screen'), ('main', 'Main action of Current Window')], default="current", string='Target Window')
     view_mode = fields.Char(required=True, default='list,form',
                             help="Comma-separated list of allowed view modes, such as 'form', 'list', 'calendar', etc. (Default: list,form)")
@@ -313,6 +342,12 @@ class IrActionsAct_Window(models.Model):
     group_ids = fields.Many2many('res.groups', 'ir_act_window_group_rel',
                                  'act_id', 'gid', string='Groups')
     search_view_id = fields.Many2one('ir.ui.view', string='Search View Ref.')
+    help_view_id = fields.Many2one(
+        'ir.ui.view', string='Help View', ui_domain="[('type', '=', 'help')]", ondelete='set null',
+        help="Help displayed by the views of this action when they have no record to display, "
+             "unless they reference their own help view (help_id attribute). Takes precedence "
+             "over the action's description.")
+    help_view_arch = fields.Text(compute='_compute_help_view_arch')
     embedded_action_ids = fields.One2many('ir.embedded.actions', compute="_compute_embedded_actions")
     filter = fields.Boolean()
     cache = fields.Boolean(string="Data Caching", default=True, help="If enabled, this action will cache the related data used in list, Kanban and form views with the aim to increase the loading speed")
@@ -322,21 +357,11 @@ class IrActionsAct_Window(models.Model):
         for action in self:
             action.embedded_action_ids = embedded_actions.filtered(lambda rec: rec.parent_action_id == action)
 
-    def read(self, fields=None, load='_classic_read'):
-        """ call the method get_empty_list_help of the model and set the window action help message
-        """
-        result = super().read(fields, load=load)
-        if not fields or 'help' in fields:
-            for values in result:
-                model = values.get('res_model')
-                if model in self.env:
-                    eval_ctx = dict(self.env.context)
-                    try:
-                        ctx = safe_eval(values.get('context', '{}'), eval_ctx)
-                    except Exception:  # noqa: BLE001
-                        ctx = {}
-                    values['help'] = self.with_context(**ctx).env[model].get_empty_list_help(values.get('help', ''))
-        return result
+    @api.depends("res_model")
+    def _compute_can_expand(self):
+        for action in self:
+            model = self.env.get(action.res_model)
+            action.can_expand = model is not None and not model.is_transient()
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -353,15 +378,17 @@ class IrActionsAct_Window(models.Model):
     @api.model
     @api.ormcache()
     def _existing(self):
-        self.env.cr.execute("SELECT id FROM %s" % self._table)
-        return {row[0] for row in self.env.cr.fetchall()}
+        return {row[0] for row in self.env.execute_query(SQL("SELECT id FROM %s", self._table_sql))}
 
     def _get_readable_fields(self):
         return super()._get_readable_fields() | {
             "context", "cache", "mobile_view_mode", "domain", "filter", "group_ids", "limit",
             "res_id", "res_model", "search_view_id", "target", "view_id", "view_mode", "views", "embedded_action_ids",
+            "help_view_arch",
             # this is used by frontend, with the document layout wizard before send and print
             "close_on_report_download",
+            # this is used by the frontend to identify wizards
+            "can_expand",
         }
 
     def _get_action_dict(self):
@@ -457,7 +484,7 @@ class ServerActionHistoryWizard(models.TransientModel):
     code_diff = fields.Html(compute='_compute_code_diff', sanitize_tags=False)
     current_code = fields.Text(related='action_id.code', readonly=True)
     revision = fields.Many2one("ir.actions.server.history",
-        domain="[('action_id', '=', action_id), ('code', '!=', current_code)]",
+        ui_domain="[('action_id', '=', action_id), ('code', '!=', current_code)]",
         default=_default_revision,
         required=True,
     )
@@ -625,7 +652,7 @@ class IrActionsServer(models.Model):
     show_code_history = fields.Boolean(compute='_compute_show_code_history')
     # Multi
     parent_id = fields.Many2one('ir.actions.server', string='Parent Action', index=True, ondelete='cascade')
-    child_ids = fields.One2many('ir.actions.server', 'parent_id', copy=True, domain=lambda self: str(self._get_children_domain()),
+    child_ids = fields.One2many('ir.actions.server', 'parent_id', copy=True, ui_domain=lambda self: str(self._get_children_domain()),
                                  string='Child Actions', help='Child server actions that will be executed. Note that the last return returned action value will be used as global return value.')
     # Create
     crud_model_id = fields.Many2one(
@@ -670,7 +697,7 @@ class IrActionsServer(models.Model):
     resource_ref = fields.Reference(
         string='Record', selection='_selection_target_model', inverse='_set_resource_ref')
     selection_value = fields.Many2one('ir.model.fields.selection', string="Custom Value", ondelete='cascade',
-                                      domain='[("field_id", "=", update_field_id)]', inverse='_set_selection_value')
+                                      ui_domain='[("field_id", "=", update_field_id)]', inverse='_set_selection_value')
     property_selection = fields.Char()
 
     value_field_to_show = fields.Selection([
@@ -945,15 +972,15 @@ class IrActionsServer(models.Model):
                 continue
             payload = {
                 '_id': 1,
-                '_model': self.model_id.model,
+                '_model': action.model_id.model,
                 '_action': f'{action.name}(#{action.id})',
             }
-            if self.model_id:
-                sample_record = self.env[self.model_id.model].with_context(active_test=False).search([], limit=1)
+            if action.model_id:
+                sample_record = self.env[action.model_id.model].with_context(active_test=False).search([], limit=1)
                 for field in action.webhook_field_ids:
                     if sample_record:
                         payload['_id'] = sample_record.id
-                        payload.update(sample_record.read(self.webhook_field_ids.mapped('name'), load=None)[0])
+                        payload.update(sample_record.read(action.webhook_field_ids.mapped('name'), load=None)[0])
                     else:
                         payload[field.name] = WEBHOOK_SAMPLE_VALUES[field.ttype] if field.ttype in WEBHOOK_SAMPLE_VALUES else WEBHOOK_SAMPLE_VALUES[None]
             payload = stringify_keys(payload)
@@ -1020,8 +1047,9 @@ class IrActionsServer(models.Model):
 
     def _run_action_multi(self, eval_context=None):
         res = False
+        env = eval_context['env'] if eval_context else self.env
         for act in self.child_ids.sorted():
-            res = act.run() or res
+            res = act.with_env(env).run() or res
         return res
 
     def _run_action_object_write(self, eval_context=None):
@@ -1036,24 +1064,27 @@ class IrActionsServer(models.Model):
         elif self.update_path:
             starting_record = self.env[self.model_id.model].browse(self.env.context.get('active_id'))
             path = self.update_path.split('.')
-            target_records = reduce(getitem, path[:-1], starting_record)
-            if self.update_property and starting_record.get_property_definition(self.update_field_id.name + "." + self.update_property):
-                value = vals[self.id]
-                property_value = starting_record._fields[self.update_field_id.name].convert_to_export(target_records, starting_record) or {}
-                if self.value_field_to_show == 'x2many':
-                    value = property_value.get(self.update_property) or []
-                    command = vals[self.id][0]
-                    if command[0] == Command.LINK:
-                        value.append(command[1])
-                    elif command[0] == Command.UNLINK:
-                        value = list(filter(lambda e: e != command[1], value))
-                    elif command[0] == Command.SET:
-                        value = command[2]
-                    value = [] if command[0] == Command.CLEAR else value
-                res[self.update_field_id.name] = {**property_value, self.update_property: value}
-                starting_record.write(res)
+            if self.update_property:
+                # the path ends with "<properties field>.<property>": move to
+                # the record holding the properties field
+                target_records = reduce(getitem, path[:-2], starting_record)
+                if target_records.get_property_definition(self.update_field_id.name + "." + self.update_property):
+                    value = vals[self.id]
+                    property_value = target_records._fields[self.update_field_id.name].convert_to_export(target_records[path[-2]], target_records) or {}
+                    if self.value_field_to_show == 'x2many':
+                        value = property_value.get(self.update_property) or []
+                        command = vals[self.id][0]
+                        if command[0] == Command.LINK:
+                            value.append(command[1])
+                        elif command[0] == Command.UNLINK:
+                            value = list(filter(lambda e: e != command[1], value))
+                        elif command[0] == Command.SET:
+                            value = command[2]
+                        value = [] if command[0] == Command.CLEAR else value
+                    res[self.update_field_id.name] = {**property_value, self.update_property: value}
             else:
-                target_records.write(res)
+                target_records = reduce(getitem, path[:-1], starting_record)
+            target_records.write(res)
 
     def _run_action_webhook(self, eval_context=None):
         """Send a post request with a read of the selected field on active_id."""
@@ -1180,7 +1211,8 @@ class IrActionsServer(models.Model):
         active_id
             id of the current object (single mode)
         active_model
-            current model that should equal the action's model
+            model of the records in the calling context; when it differs from
+            the action's model, only Python and multi actions run
         active_ids (optional)
            ids of the current records (mass mode). If ``active_ids`` and
            ``active_id`` are present, ``active_ids`` is given precedence.
@@ -1194,7 +1226,19 @@ class IrActionsServer(models.Model):
             records = eval_context.get('record') or eval_context['model']
             records |= eval_context.get('records') or eval_context['model']
             action._can_execute_action_on_records(records)
-            res = action.sudo()._run(records, eval_context)
+
+            action_sudo = action.sudo()
+            active_model = self.env.context.get('active_model')
+            context_ids = self.env.context.get('active_id') or self.env.context.get('active_ids')
+            if active_model != action_sudo.model_name and context_ids and action_sudo.state not in ('code', 'multi'):
+                # Python and multi actions do not use the context records directly
+                _logger.warning(
+                    "Server action %r ignored: the active records are not %s records; got %s.",
+                    action_sudo.name, action_sudo.model_name, active_model,
+                )
+                continue
+
+            res = action_sudo._run(records, eval_context)
         return res
 
     def _run(self, records, eval_context):
@@ -1391,7 +1435,7 @@ class IrActionsTodo(models.Model):
     _order = "sequence, id"
     _allow_sudo_commands = False
 
-    action_id = fields.Many2one('ir.actions.actions', string='Action', required=True, index=True)
+    action_id = fields.Many2one('ir.actions.actions', string='Action', required=True, index=True, ondelete='cascade')
     sequence = fields.Integer(default=10)
     state = fields.Selection([('open', 'To Do'), ('done', 'Done')], string='Status', default='open', required=True)
     name = fields.Char()

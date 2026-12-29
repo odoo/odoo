@@ -1,13 +1,19 @@
 import { getLocalYearAndWeek } from "@web/core/l10n/dates";
 import { localization } from "@web/core/l10n/localization";
-import { convertRecordToEvent, getColor } from "@web/views/calendar/utils";
+import {
+    convertRecordToEvent,
+    getColor,
+    getPaletteColor,
+    getFullCalendarTimeZone,
+    joinClasses,
+} from "@web/views/calendar/utils";
 import { useCalendarPopover } from "@web/views/calendar/hooks/calendar_popover_hook";
 import { useFullCalendar } from "@web/views/calendar/hooks/full_calendar_hook";
 import { makeWeekColumn } from "@web/views/calendar/calendar_common/calendar_common_week_column";
 import { CalendarYearPopover } from "@web/views/calendar/calendar_year/calendar_year_popover";
 import { TOUCH_SELECTION_THRESHOLD } from "@web/views/utils";
 
-import { Component, onMounted, onPatched, signal, t, useProps } from "@odoo/owl";
+import { Component, signal, t, useProps } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 
 const { DateTime } = luxon;
@@ -22,6 +28,17 @@ export const calendarYearRendererProps = {
     isWeekendVisible: t.boolean().optional(),
 };
 
+/**
+ * Defined at module level: FullCalendar keeps it in a cache that outlives
+ * the renderer.
+ *
+ * @param {Date} date
+ * @returns {number} the week number of the date, in the user's locale
+ */
+function getWeekNumber(date) {
+    return getLocalYearAndWeek(date).week;
+}
+
 export class CalendarYearRenderer extends Component {
     static components = {
         Popover: CalendarYearPopover,
@@ -29,20 +46,15 @@ export class CalendarYearRenderer extends Component {
     static template = "web.CalendarYearRenderer";
     props = useProps(calendarYearRendererProps);
 
-    setup() {
-        this.months = luxon.Info.months();
-        this.fcs = {};
-        this.fcRefs = {};
-        for (const month of this.months) {
-            this.fcRefs[month] = signal.ref();
-            this.fcs[month] = useFullCalendar(this.fcRefs[month], this.getOptionsForMonth(month));
-        }
-        this.popover = useCalendarPopover(this.constructor.components.Popover);
-        this.rootRef = signal.ref();
-        this.uiService = useService("ui");
+    fcRef = signal.ref();
 
-        onMounted(() => this.updateSize());
-        onPatched(() => this.updateSize());
+    setup() {
+        this.fc = useFullCalendar(
+            this.fcRef,
+            this.props.isDisabled ? this.disabledOptions : this.interactiveOptions
+        );
+        this.popover = useCalendarPopover(this.constructor.components.Popover);
+        this.uiService = useService("ui");
     }
 
     get disabledOptions() {
@@ -63,8 +75,8 @@ export class CalendarYearRenderer extends Component {
             dayMaxEventRows: this.props.model.eventLimit,
             droppable: true,
             editable: this.props.model.canEdit,
-            eventClassNames: this.eventClassNames.bind(this),
-            eventDidMount: this.onEventDidMount.bind(this),
+            backgroundEventClass: (info) => joinClasses(this.eventClassNames(info)),
+            backgroundEventDidMount: this.onEventDidMount.bind(this),
             eventReceive: this.onEventScheduled.bind(this),
             eventResizableFromStart: true,
             longPressDelay: TOUCH_SELECTION_THRESHOLD,
@@ -73,32 +85,37 @@ export class CalendarYearRenderer extends Component {
             selectMirror: true,
             selectable: this.props.model.canCreate,
             unselectAuto: false,
-            windowResize: this.onWindowResize.bind(this),
-            eventContent: this.onEventContent.bind(this),
+            backgroundEventContent: "",
             weekends: this.props.isWeekendVisible,
         };
     }
 
     get options() {
         return {
-            dayHeaderFormat: "EEEEE",
-            dayCellClassNames: this.getDayCellClassNames.bind(this),
+            dayHeaderAlign: "center",
+            dayHeaderFormat: { weekday: "narrow" },
+            dayCellClass: (info) => joinClasses(this.getDayCellClassNames(info)),
             initialDate: this.props.initialDate.toISO(),
-            initialView: "dayGridMonth",
+            initialView: "multiMonthYear",
             direction: localization.direction,
             events: (_, successCb) => successCb(this.mapRecordsToEvents()),
             firstDay: this.props.model.firstDayOfWeek,
-            headerToolbar: { start: false, center: "title", end: false },
-            height: "auto",
+            headerToolbar: false,
+            height: "100%",
             locale: luxon.Settings.defaultLocale,
             navLinks: false,
             nowIndicator: true,
             showNonCurrentDates: false,
-            timeZone: luxon.Settings.defaultZone.name,
-            titleFormat: { month: "long", year: "numeric" },
+            timeZone: getFullCalendarTimeZone(),
+            multiMonthMaxColumns: 12,
+            singleMonthMinWidth: 352,
+            singleMonthTitleFormat: { month: "long", year: "numeric" },
+            viewClass: (info) => this.hasWeekColumn(info.view) && "o_calendar_week_column",
             viewDidMount: this.viewDidMount.bind(this),
-            weekNumberCalculation: (date) => getLocalYearAndWeek(date).week,
+            weekNumberCalculation: getWeekNumber,
             weekNumbers: false,
+            // the week column replaces the week numbers rendered in the days
+            inlineWeekNumberClass: !this.customOptions.weekNumbersWithinDays && "d-none",
             weekNumberFormat: { week: "numeric" },
             fixedWeekCount: false,
         };
@@ -110,12 +127,13 @@ export class CalendarYearRenderer extends Component {
         };
     }
 
+    hasWeekColumn(view) {
+        return view.calendar.getOption("weekNumbers") && !this.customOptions.weekNumbersWithinDays;
+    }
+
     viewDidMount({ el, view }) {
-        const showWeek = view.calendar.currentData.options.weekNumbers;
-        const weekText = view.calendar.currentData.options.weekText;
-        const weekColumn = !this.customOptions.weekNumbersWithinDays;
-        if (showWeek && weekColumn) {
-            makeWeekColumn({ el, weekText });
+        if (this.hasWeekColumn(view)) {
+            makeWeekColumn({ el, weekText: view.calendar.getOption("weekTextShort") });
         }
     }
     mapRecordsToEvents() {
@@ -126,16 +144,6 @@ export class CalendarYearRenderer extends Component {
         return {
             ...convertRecordToEvent(record, true),
             display: "background",
-        };
-    }
-    getDateWithMonth(month) {
-        return this.props.initialDate.set({ month: this.months.indexOf(month) + 1 }).toISO();
-    }
-    getOptionsForMonth(month) {
-        const options = this.props.isDisabled ? this.disabledOptions : this.interactiveOptions;
-        return {
-            ...options,
-            initialDate: this.getDateWithMonth(month),
         };
     }
     getPopoverProps(date, records) {
@@ -149,24 +157,18 @@ export class CalendarYearRenderer extends Component {
         };
     }
     handleDateClick(info) {
-        if (!info.jsEvent || info.jsEvent.defaultPrevented) {
-            // The event might be fired after a touch pointerup without any jsEvent
+        // The event might be fired after a touch pointerup without any jsEvent, or after a touch
+        // taken over by another gesture (e.g. the swiper)
+        if (!info.jsEvent || info.jsEvent.defaultPrevented || info.jsEvent.type === "touchcancel") {
             return;
         }
         this.onDateClick(info);
     }
     openPopover(target, date, records) {
-        this.popover.open(target, this.getPopoverProps(date, records), "o_cw_popover");
+        this.popover.open(target, this.getPopoverProps(date, records), "o_calendar_popover");
     }
     unselect() {
-        for (const fc of Object.values(this.fcs)) {
-            fc().unselect();
-        }
-    }
-    updateSize() {
-        const rootEl = this.rootRef();
-        const height = window.innerHeight - rootEl.getBoundingClientRect().top;
-        rootEl.style.height = `${height}px`;
+        this.fc().unselect();
     }
 
     onDateClick(info) {
@@ -203,16 +205,22 @@ export class CalendarYearRenderer extends Component {
         }
         return [];
     }
-    eventClassNames({ event }) {
+    eventClassNames({ event, isStart, isEnd }) {
         const classesToAdd = [];
         classesToAdd.push("o_event");
+        if (isStart) {
+            classesToAdd.push("o_calendar_event_start");
+        }
+        if (isEnd) {
+            classesToAdd.push("o_calendar_event_end");
+        }
         const record = this.props.model.records[event.id];
         if (record) {
-            const color = getColor(record.colorIndex);
-            if (typeof color === "number") {
-                classesToAdd.push(`o_calendar_color_${color}`);
-            } else if (typeof color !== "string") {
-                classesToAdd.push("o_calendar_color_0");
+            if (typeof getColor(record.colorIndex) !== "string") {
+                classesToAdd.push("o_calendar_color");
+            }
+            if (record.badgeColorClass) {
+                classesToAdd.push(record.badgeColorClass);
             }
 
             if (record.isHatched) {
@@ -224,15 +232,11 @@ export class CalendarYearRenderer extends Component {
         }
         return classesToAdd;
     }
-    onEventDidMount(info) {
-        const { el, event } = info;
+    onEventDidMount({ el, event }) {
         el.dataset.eventId = event.id;
         const record = this.props.model.records[event.id];
         if (record) {
-            const color = getColor(record.colorIndex);
-            if (typeof color === "string") {
-                el.style.backgroundColor = color;
-            }
+            el.style.setProperty("--o-calendar-color", getPaletteColor(record.colorIndex));
         }
     }
     async onEventScheduled(info) {
@@ -251,15 +255,5 @@ export class CalendarYearRenderer extends Component {
             isAllDay: true,
         });
         this.unselect();
-    }
-    onWindowResize() {
-        this.updateSize();
-    }
-
-    onEventContent(info) {
-        // Remove the title on the background event like in FCv4
-        if (info.event.display?.includes("background")) {
-            return null;
-        }
     }
 }

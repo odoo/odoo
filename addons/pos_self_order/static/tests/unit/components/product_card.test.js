@@ -1,7 +1,7 @@
 import { test, expect } from "@odoo/hoot";
 import { animationFrame, click } from "@odoo/hoot-dom";
 import { Component, proxy, xml } from "@odoo/owl";
-import { findComponent, mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { findComponent, mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { ProductCard } from "@pos_self_order/app/components/product_card/product_card";
 import { setupSelfPosEnv } from "../utils";
 import { definePosSelfModels } from "../data/generate_model_definitions";
@@ -75,7 +75,12 @@ test("card content", async () => {
 test("a snoozed product is dimmed and cannot be added to the cart", async () => {
     const store = await setupSelfPosEnv();
     const product = store.models["product.template"].get(5);
-    patchWithCleanup(store, { isProductSnoozed: () => true });
+    store.models["pos.snooze"].create({
+        product_template_id: product,
+        pos_config_id: store.config,
+        type: "product",
+        start_time: luxon.DateTime.now(),
+    });
     await mountProductCard(store, { product });
 
     expect(".o_self_product_card").toHaveClass("opacity-25");

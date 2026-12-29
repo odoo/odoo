@@ -33,7 +33,6 @@
                 menuRef="this.menuRef"
                 position="this.props.position"
                 beforeOpen.bind="this.onBeforeOpen"
-                focusToggleOnClosed="!this.isBottomSheet"
                 onStateChanged.bind="this.onStateChanged"
                 navigationOptions="this.navigationOptions"
                 state="this.dropdownState"
@@ -54,7 +53,7 @@
                     </div>
                 </t>
                 <t t-else="">
-                    <button type="button" t-attf-class="o_select_menu_toggler d-flex border btn btn-light w-100 bg-light {{ this.props.togglerClass }}" t-att-disabled="this.props.disabled">
+                    <button type="button" t-attf-class="o_select_menu_toggler d-flex border btn btn-light w-100 bg-light {{ this.props.togglerClass }}" t-att-disabled="this.props.disabled" t-att-id="this.props.id" t-att-name="this.props.name">
                         <span class="o_select_menu_toggler_slot text-start text-truncate">
                             <span t-if="this.props.placeholder and !this.props.value" class="text-muted" t-out="this.props.placeholder"/>
                             <t t-call-slot="default" />
@@ -62,7 +61,7 @@
                         <span t-if="this.canDeselect" t-on-click.stop="this.onInputClear" class="o_select_menu_toggler_clear position-absolute top-50 end-0 me-3">
                             <i class="oi" data-icon="close"></i>
                         </span>
-                        <span class="o_select_menu_caret align-self-center" />
+                        <span class="o_select_menu_caret o_caret_down align-self-center" />
                     </button>
                 </t>
                 <t t-set-slot="content">
@@ -74,7 +73,7 @@
                             <t t-call="web.SelectMenu.search" />
                         </t>
                     </div>
-                    <div class="overflow-auto position-relative o_select_menu-choices" style="scrollbar-width: thin;" t-ref="this.choicesRef">
+                    <div class="overflow-auto position-relative o_select_menu-choices scrollbar-width-thin" t-ref="this.choicesRef">
                         <t t-if="this.state.choices.length === 0">
                             <p class="py-2 text-center text-muted fst-italic">No results</p>
                         </t>
@@ -103,7 +102,7 @@
             closingMode="choice.enabled ? 'all' : 'none'"
             onSelected="() => choice.enabled and this.onItemSelected(choice.value)"
             class="this.getItemClass(choice)"
-            attrs="{ 'data-choice-index': choice_index }"
+            attrs="{ 'data-choice-index': choice_index, ...choice.attrs }"
         >
             <t t-if="this.props.slots and this.props.slots.choice" t-call-slot="choice" data="choice"/>
             <t t-else="">

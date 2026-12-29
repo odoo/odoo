@@ -129,8 +129,8 @@
                         type="action"
                         class="btn-secondary"/>
                 </header>
-                <field name="message_needaction" column_invisible="True"/>
-                <field name="currency_id" column_invisible="True"/>
+                <field name="message_needaction" column_invisible="True"/> <!-- Kept as a technical field so the needaction is tracked for the record's activity/messaging status -->
+                <field name="currency_id" column_invisible="True"/> <!-- Needed by monetary widgets in this list to display the currency symbol -->
 
                 <field name="name" string="Number" readonly="1" decoration-bf="1"/>
                 <field name="date_order" optional="show" readonly="state in ['cancel', 'sale']"/>
@@ -138,10 +138,18 @@
                     decoration-muted="not commitment_date"
                     decoration-danger="(commitment_date and (expected_date &lt; commitment_date or commitment_date &lt; context_today().strftime('%Y-%m-%d'))) and state in ['draft', 'sent']"/>
                 <field name="commitment_date" readonly="1" optional="show"/>
+                <field
+                    name="delivery_status"
+                    decoration-success="delivery_status == 'full'"
+                    decoration-warning="delivery_status == 'partial'"
+                    decoration-info="delivery_status in ['pending', 'started']"
+                    widget="badge"
+                    optional="hide"
+                />
                 <field name="partner_id" widget="many2one_avatar" readonly="1"/>
                 <field name="user_id" widget="many2one_avatar_user" optional="hide"/>
                 <field name="team_id" optional="hide"/>
-                <field name="company_id" groups="!base.group_multi_company" column_invisible="True"/>
+                <field name="company_id" groups="!base.group_multi_company" column_invisible="True"/> <!-- Kept so the field is fetched even in single-company mode, where the visible duplicate below is hidden by groups -->
                 <field name="company_id"
                        groups="base.group_multi_company"
                        optional="hide"
@@ -160,6 +168,7 @@
                        decoration-bf="1"
                        decoration-info="invoice_status == 'to invoice'"
                        optional="show"/>
+                <field name="amount_to_invoice" widget="monetary" optional="hide"/>
                 <field name="tag_ids"
                       widget="many2many_tags"
                       options="{'color_field': 'color', 'on_tag_click': 'edit_color'}"
@@ -187,30 +196,11 @@
         </field>
     </record>
 
-    <record id="view_order_tree" model="ir.ui.view">
-        <field name="name">sale.order.list (orders)</field>
-        <field name="model">sale.order</field>
-        <field name="inherit_id" ref="sale_order_tree"/>
-        <field name="mode">primary</field>
-        <field name="priority">2</field>
-        <field name="arch" type="xml">
-            <field name="invoice_status" position="before">
-                <field
-                    name="delivery_status"
-                    decoration-success="delivery_status == 'full'"
-                    decoration-warning="delivery_status == 'partial'"
-                    decoration-info="delivery_status in ['pending', 'started']"
-                    widget="badge"
-                    optional="hide"/>
-            </field>
-        </field>
-    </record>
-
     <!-- TODO Remove me and merge upload list & dashboard ? -->
     <record id="sale_order_list_upload" model="ir.ui.view">
         <field name="name">sale.order.tree.upload (orders)</field>
         <field name="model">sale.order</field>
-        <field name="inherit_id" ref="view_order_tree"/>
+        <field name="inherit_id" ref="sale_order_tree"/>
         <field name="mode">primary</field>
         <field name="priority">32</field>
         <field name="arch" type="xml">
@@ -233,6 +223,21 @@
         </field>
     </record>
 
+    <record id="sale_order_view_help" model="ir.ui.view">
+        <field name="name">sale.order.help</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <help>
+                <div class="container">
+                    <widget name="video" title="Sale"
+                            preview="/sale/static/src/img/sales_quotation_thumbnail.webp"
+                            url="https://www.youtube.com/embed/N4zw-2t6spk?autoplay=1"/>
+                    <t t-out="action_help"/>
+                </div>
+            </help>
+        </field>
+    </record>
+
     <record id="view_quotation_tree_with_onboarding" model="ir.ui.view">
         <field name="name">sale.order.list</field>
         <field name="model">sale.order</field>
@@ -241,6 +246,7 @@
         <field name="arch" type="xml">
             <list position="attributes">
                 <attribute name="js_class">sale_onboarding_list</attribute>
+                <attribute name="help_id">%(sale.sale_order_view_help)d</attribute>
             </list>
         </field>
     </record>
@@ -253,6 +259,7 @@
         <field name="arch" type="xml">
             <kanban position="attributes">
                 <attribute name="js_class">sale_onboarding_kanban</attribute>
+                <attribute name="help_id">%(sale.sale_order_view_help)d</attribute>
             </kanban>
         </field>
     </record>
@@ -261,21 +268,14 @@
         <field name="name">sale.order.form</field>
         <field name="model">sale.order</field>
         <field name="arch" type="xml">
-            <form string="Sales Order" class="o_sale_order">
+            <form string="Sales Order" class="o_sale_order" js_class="sale_order_form">
             <header>
                 <button
-                    string="Capture Transaction"
+                    string="Capture Payment"
                     name="payment_action_capture"
                     type="object"
                     data-hotkey="shift+g"
                     class="oe_highlight"
-                    invisible="not has_authorized_transaction_ids"/>
-                <button
-                    string="Void Transaction"
-                    name="payment_action_void"
-                    type="object"
-                    data-hotkey="shift+v"
-                    confirm="Are you sure you want to void the authorized transaction? This action can't be undone."
                     invisible="not has_authorized_transaction_ids"/>
                 <button
                     string="Create Invoice"
@@ -287,10 +287,10 @@
                     invisible="invoice_status != 'to invoice' and not (has_overages and invoice_status == 'upselling')"/>
                 <button
                     string="Create Invoice"
-                    id="create_invoice_percentage"
+                    id="create_invoice_downpayment"
                     name="%(sale.action_view_sale_advance_payment_inv)d"
                     type="action"
-                    context="{'default_advance_payment_method': 'percentage'}"
+                    context="{'default_advance_payment_method': 'downpayment'}"
                     data-hotkey="q"
                     invisible="invoice_status != 'no' or state != 'sale'"/>
                 <button
@@ -440,6 +440,7 @@
                         type="object"
                         class="oe_stat_button"
                         icon="payments"
+                        invisible="not transaction_count"
                         groups="account.group_account_invoice,base.group_no_one">
                         <field name="transaction_count" widget="statinfo" string="Payments"/>
                     </button>
@@ -460,17 +461,17 @@
                     <group name="partner_details">
                         <field name="partner_id"
                                widget="res_partner_many2one"
-                               context="{'res_partner_search_mode': 'customer', 'show_address': 1, 'show_vat': True}"
+                               context="{'res_partner_search_mode': 'customer', 'show_address': 1, 'show_identifier': True}"
                                placeholder="Type to find a customer..." readonly="state in ['cancel', 'sale']"/>
                         <field name="partner_invoice_id"
                               groups="account.group_delivery_invoice_address"
                               options="{'no_quick_create': True}"
-                              context="{'default_type': 'invoice', 'show_address': False, 'show_vat': False, 'default_parent_id': partner_id}"
+                              context="{'default_type': 'invoice', 'show_address': False, 'show_identifier': False, 'default_parent_id': partner_id}"
                               readonly="state == 'cancel' or locked"/>
                         <field name="partner_shipping_id"
                               groups="account.group_delivery_invoice_address"
                               options="{'no_quick_create': True}"
-                              context="{'default_type': 'delivery', 'show_address': False, 'show_vat': False, 'default_parent_id': partner_id}"
+                              context="{'default_type': 'delivery', 'show_address': False, 'show_identifier': False, 'default_parent_id': partner_id}"
                               readonly="state == 'cancel' or locked"/>
                     </group>
                     <group name="order_details">
@@ -503,12 +504,26 @@
                                 options="{'no_open': True, 'no_create': True}"
                                 readonly="state in ['cancel', 'sale']"/>
                         </div>
-                        <field name="currency_id" invisible="1"/>
+                        <label
+                            for="currency_id"
+                            groups="base.group_multi_currency,!product.group_product_pricelist"
+                        />
+                        <div
+                            class="o_row"
+                            groups="base.group_multi_currency,!product.group_product_pricelist"
+                        >
+                            <field
+                                name="currency_id"
+                                options="{'no_open': True, 'no_create': True}"
+                                readonly="state in ['cancel', 'sale']"
+                            />
+                        </div>
+                        <field name="currency_id" invisible="1"/> <!-- Needed by monetary widgets on this order to display the currency symbol -->
                         <field
                             name="pricelist_id"
                             invisible="1"
                             readonly="state in ['cancel', 'sale']"
-                            groups="!product.group_product_pricelist"/>
+                            groups="!product.group_product_pricelist"/> <!-- Kept so pricelist_id is saved when the pricelist group is disabled, mirroring the visible field above -->
                         <field
                             name="payment_term_id"
                             placeholder="Immediate"
@@ -541,19 +556,20 @@
                             name="order_line"
                             widget="sol_o2m"
                             mode="list,kanban"
+                            class="o_sale_order_line_o2m"
                             readonly="state == 'cancel' or locked"
                             aggregated_fields="price_subtotal,price_total"
                             options="{'hide_composition': True, 'hide_prices': True, 'subsections': True}"
                         >
                             <form>
-                                <field name="technical_price_unit" invisible="1"/>
+                                <field name="technical_price_unit" invisible="1"/> <!-- Kept for onchange/compute of price_unit, read internally without being shown -->
                                 <!--
                                     We need the sequence field to be here for new lines to be added at the correct position.
                                     TODO: at some point we want to fix this in the framework so that an invisible field is not required.
                                 -->
                                 <field name="sequence" invisible="1"/>
                                 <!-- Display_type must be specified as non readonly (which would be the case with the default field added by ORM) -->
-                                <field name="display_type" invisible="1"/>
+                                <field name="display_type" invisible="1"/> <!-- Drives the invisible of the surrounding groups/labels in this sub-form (e.g. invisible="display_type") -->
                                 <group>
                                     <group invisible="display_type">
                                         <label for="product_id"/>
@@ -573,6 +589,7 @@
                                                 widget="many2one_barcode"
                                             />
                                         </div>
+                                        <field name="name"/>
                                         <label for="product_uom_qty"/>
                                         <div class="o_row" name="ordered_qty">
                                             <field name="product_uom_qty"/>
@@ -601,16 +618,14 @@
                                             options="{'no_create': True}"
                                             context="{'search_view_ref': 'account.account_tax_view_search'}"
                                             readonly="qty_invoiced &gt; 0"/>
-                                        <t groups="sale.group_discount_per_so_line">
-                                            <label for="discount"/>
-                                            <div name="discount">
-                                                <field name="discount" class="oe_inline"/> %
-                                            </div>
-                                        </t>
+                                        <label for="discount"/>
+                                        <div name="discount" class="d-flex d-md-block justify-content-between align-items-baseline gap-1">
+                                            <field name="discount" class="oe_inline"/> %
+                                        </div>
                                     </group>
                                     <group invisible="display_type">
                                         <label for="customer_lead"/>
-                                        <div name="lead">
+                                        <div name="lead" class="d-flex d-md-block justify-content-between align-items-baseline gap-1">
                                             <field name="customer_lead" class="oe_inline" readonly="product_type != 'consu'"/> days
                                         </div>
                                         <field name="analytic_distribution" widget="analytic_distribution"
@@ -618,33 +633,30 @@
                                            options="{'product_field': 'product_id', 'business_domain': 'sale_order'}"/>
                                     </group>
                                 </group>
-                                <label for="name" string="Description" invisible="display_type"/>
                                 <label for="name" string="Section Name (eg. Products, Services)" invisible="display_type != 'line_section'"/>
                                 <label for="name" string="Subsection Name" invisible="display_type != 'line_subsection'"/>
                                 <label for="name" string="Note" invisible="display_type != 'line_note'"/>
-                                <field name="name"/>
+                                <field name="name" invisible="not display_type"/>
                                 <group>
                                     <field
                                         name="collapse_composition"
+                                        string="Hide Composition"
                                         invisible="display_type not in ['line_section', 'line_subsection']"
                                         readonly="1"
                                     />
                                     <field
                                         name="collapse_prices"
+                                        string="Hide Prices"
                                         invisible="display_type not in ['line_section', 'line_subsection']"
                                         readonly="1"
                                     />
                                 </group>
-                                <div name="invoice_lines" groups="base.group_no_one" invisible="display_type">
-                                    <label for="invoice_lines"/>
-                                    <field name="invoice_lines"/>
-                                </div>
+                                <field name="invoice_lines" invisible="1"/> <!-- dependency of the qty_invoiced compute displayed above -->
                             </form>
                             <list
                                 name="sol_list"
                                 string="Sales Order Lines"
                                 editable="bottom"
-                                limit="200"
                                 decoration-warning="(state in ['draft', 'sent'] and is_product_archived) or sale_line_warn_msg"
                             >
                                 <control>
@@ -676,25 +688,25 @@
 
                                 <!-- Non readonly invisible fields, must be specified manually, because fields added automatically by the ORM
                                     are readonly, widgets fieldDependencies too -->
-                                <field name="display_type" column_invisible="True"/>
-                                <field name="product_custom_attribute_value_ids" column_invisible="1" >
+                                <field name="display_type" column_invisible="True"/> <!-- Drives invisible/required conditions on sibling columns/widgets in this list (e.g. invisible="display_type") -->
+                                <field name="product_custom_attribute_value_ids" column_invisible="1" ><!-- Read by sale_order_line_field.js and needed for onchange/compute of the line's custom attribute values -->
                                     <list>
                                         <field name="custom_product_template_attribute_value_id" />
                                         <field name="custom_value" />
                                     </list>
                                 </field>
-                                <field name="product_no_variant_attribute_value_ids" column_invisible="1"/>
-                                <field name="technical_price_unit" column_invisible="1"/>
-                                <field name="linked_line_id" column_invisible="1"/>
-                                <field name="combo_item_id" column_invisible="1"/>
-                                <field name="selected_combo_items" column_invisible="1"/>
-                                <field name="virtual_id" column_invisible="1"/>
-                                <field name="linked_virtual_id" column_invisible="1"/>
-                                <field name="collapse_composition" column_invisible="1"/>
-                                <field name="collapse_prices" column_invisible="1"/>
+                                <field name="product_no_variant_attribute_value_ids" column_invisible="1"/> <!-- Kept for onchange/compute of no-variant attribute values used when adding the line's product -->
+                                <field name="technical_price_unit" column_invisible="1"/> <!-- Kept for onchange/compute of price_unit, read internally without being shown as a column -->
+                                <field name="linked_line_id" column_invisible="1"/> <!-- Read by sale_order_line_field.js to resolve combo/linked line relationships -->
+                                <field name="combo_item_id" column_invisible="1"/> <!-- Read by sale_order_line_field.js to detect combo item lines -->
+                                <field name="selected_combo_items" column_invisible="1"/> <!-- Read/updated by sale_order_line_field.js when configuring combo products -->
+                                <field name="virtual_id" column_invisible="1"/> <!-- Read by sale_order_line_field.js to match not-yet-saved combo lines via linked_virtual_id -->
+                                <field name="linked_virtual_id" column_invisible="1"/> <!-- Read by sale_order_line_field.js to resolve combo lines before they are saved -->
+                                <field name="collapse_composition" column_invisible="1"/> <!-- Kept for onchange/compute of composition display on section/subsection lines -->
+                                <field name="collapse_prices" column_invisible="1"/> <!-- Read by sale_order_line_field.js to hide the prices of collapsed sections -->
 
                                 <!-- Currency, needed for monetary widgets to display the currency symbol -->
-                                <field name="currency_id" column_invisible="True"/>
+                                <field name="currency_id" column_invisible="True"/> <!-- Needed by monetary widgets in this list to display the currency symbol -->
 
                                 <!-- Standard fields -->
                                 <field name="sequence" invisible="combo_item_id" widget="handle"/>
@@ -704,39 +716,53 @@
                                     column_invisible="not parent.show_sol_numbers"
                                     width="29px"
                                 />
-                                <field
-                                    name="product_id"
-                                    string="Product Variant"
-                                    readonly="not product_updatable"
-                                    required="mandatory_product and not display_type and not is_downpayment"
-                                    force_save="1"
-                                    context="{
-                                        'default_lst_price': price_unit,
-                                        'default_uom_id': product_uom_id,
-                                        'partner_id': parent.partner_id,
-                                    }"
-                                    optional="hide"
-                                    widget="sol_product_many2one"
-                                />
-                                <field
-                                    name="product_template_id"
-                                    string="Product"
-                                    readonly="id and not product_updatable"
-                                    required="mandatory_product and not display_type and not is_downpayment"
-                                    context="{
-                                        'default_list_price': price_unit,
-                                        'default_uom_id': product_uom_id,
-                                        'partner_id': parent.partner_id,
-                                    }"
-                                    optional="hide"
-                                    widget="sol_product_many2one"
-                                    placeholder="Type to find a product..."
-                                />
-                                <field
-                                    name="name"
-                                    widget="sol_label_text"
-                                    context="{'partner_id': parent.partner_id}"
-                                />
+                                <column name="product_and_description" string="Description">
+                                    <field
+                                        name="product_template_id"
+                                        string="Product"
+                                        readonly="id and not product_updatable"
+                                        required="mandatory_product and not display_type and not is_downpayment"
+                                        context="{
+                                            'default_list_price': price_unit,
+                                            'default_uom_id': product_uom_id,
+                                            'partner_id': parent.partner_id,
+                                        }"
+                                        optional="hide"
+                                        widget="sol_product_many2one"
+                                        placeholder="Type to find a product..."
+                                        invisible="display_type"
+                                    />
+                                    <field
+                                        name="product_id"
+                                        string="Product Variant"
+                                        readonly="not product_updatable"
+                                        required="mandatory_product and not display_type and not is_downpayment"
+                                        force_save="1"
+                                        context="{
+                                            'default_lst_price': price_unit,
+                                            'default_uom_id': product_uom_id,
+                                            'partner_id': parent.partner_id,
+                                        }"
+                                        optional="hide"
+                                        widget="sol_product_many2one"
+                                        placeholder="Type to find a product..."
+                                        invisible="display_type"
+                                    />
+                                    <field
+                                        name="name"
+                                        placeholder="Enter a description..."
+                                        decoration-it="not display_type"
+                                        required="display_type"
+                                        widget="text"
+                                    />
+                                    <field
+                                        name="label"
+                                        widget="sol_label_text"
+                                        context="{'partner_id': parent.partner_id}"
+                                        invisible="display_type"
+                                        required="1"
+                                    />
+                                </column>
                                 <field
                                     name="analytic_distribution"
                                     widget="analytic_distribution"
@@ -758,7 +784,6 @@
                                     <field
                                         name="section_qty"
                                         invisible="display_type not in ('line_section', 'line_subsection')"
-                                        widget="section_qty"
                                         class="fw-normal text-muted"
                                     />
                                 </column>
@@ -777,7 +802,6 @@
                                     <field
                                         name="section_uom_id"
                                         invisible="display_type not in ('line_section', 'line_subsection')"
-                                        widget="section_uom"
                                         options="{'no_open': True, 'no_create': True}"
                                         class="fw-normal text-muted"
                                     />
@@ -816,17 +840,31 @@
                                     width="80px"
                                     readonly="parent.state not in ['draft', 'sent', 'sale'] or is_downpayment or product_type != 'consu'"/>
                                 <!--
-                                    price_unit is wrapped in a column so inheriting modules (e.g.
-                                    sale_margin) can add fields to it via position="inside" instead
-                                    of replacing the price_unit field node. A replace would silently
-                                    discard changes made by lower-priority inherited views and
-                                    require duplicating this definition.
+                                    price_unit is wrapped in a column so inheriting modules can add
+                                    fields to it via position="inside" instead of replacing the
+                                    price_unit field node. A replace would silently discard changes
+                                    made by lower-priority inherited views and require duplicating
+                                    this definition.
                                 -->
                                 <column name="price_unit">
                                     <field
                                         name="price_unit"
                                         invisible="display_type"
                                         readonly="qty_invoiced &gt; 0"
+                                    />
+                                    <field
+                                        name="margin"
+                                        widget="labeled_float_field"
+                                        invisible="display_type"
+                                        readonly="qty_invoiced &gt; 0"
+                                        optional="hide"
+                                    />
+                                    <field
+                                        name="margin_percent"
+                                        widget="labeled_percentage_field"
+                                        readonly="purchase_price == 0 or qty_invoiced &gt; 0"
+                                        invisible="display_type or price_subtotal == 0"
+                                        optional="hide"
                                     />
                                 </column>
                                 <field
@@ -839,9 +877,9 @@
                                 <field
                                     name="discount"
                                     string="Disc.%"
-                                    groups="sale.group_discount_per_so_line"
                                     width="50px"
                                     optional="show"/>
+                                <field name="purchase_price" optional="hide"/>
                                 <column
                                     column_invisible="parent.document_tax_mode == 'tax_included'"
                                 >
@@ -891,17 +929,29 @@
                                 <widget name="section_state"/>
                             </list>
                             <kanban class="o_kanban_mobile">
+                                <field name="product_custom_attribute_value_ids" column_invisible="1" /> <!-- Read by sale_order_line_field.js and needed for onchange/compute of the line's custom attribute values -->
+                                <field name="product_template_id" column_invisible="1"/> <!-- Read by sale_order_line_field.js to render the product of the kanban card -->
+                                <field name="combo_item_id" column_invisible="1"/> <!-- Read by sale_order_line_field.js to detect combo item lines -->
+                                <field name="linked_line_id" column_invisible="1"/> <!-- Read by sale_order_line_field.js to resolve combo/linked line relationships -->
+                                <field name="selected_combo_items" column_invisible="1"/> <!-- Read/updated by sale_order_line_field.js when configuring combo products -->
+                                <field name="virtual_id" column_invisible="1"/> <!-- Read by sale_order_line_field.js to match not-yet-saved combo lines via linked_virtual_id -->
+                                <field name="linked_virtual_id" column_invisible="1"/> <!-- Read by sale_order_line_field.js to resolve combo lines before they are saved -->
+                                <field name="collapse_composition" column_invisible="1"/> <!-- Kept for onchange/compute of composition display on section/subsection lines -->
+                                <field name="collapse_prices" column_invisible="1"/> <!-- Read by sale_order_line_field.js to hide the prices of collapsed sections -->
+                                <field name="product_no_variant_attribute_value_ids" column_invisible="1"/> <!-- Kept for onchange/compute of no-variant attribute values used when adding the line's product -->
+                                <field name="technical_price_unit" column_invisible="1"/> <!-- Kept for onchange/compute of price_unit, read internally without being shown as a column -->
                                 <field name="display_type"/>
                                 <field name="currency_id"/>
+                                <field name="sequence" invisible="combo_item_id" widget="handle"/>
                                 <control>
-                                    <create string="Add Line" name="add_product_control"/>
+                                    <create string="Line" name="add_product_control"/>
                                     <create
-                                        string="Add Section"
+                                        string="Section"
                                         name="add_section_control"
                                         context="{'default_display_type': 'line_section'}"
                                     />
                                     <create
-                                        string="Add Note"
+                                        string="Note"
                                         name="add_note_control"
                                         context="{'default_display_type': 'line_note'}"
                                     />
@@ -915,9 +965,9 @@
                                 <templates>
                                     <t t-name="card" class="row g-0 ps-0 pe-0">
                                         <t t-if="!record.display_type.raw_value">
-                                            <aside t-if="record.product_id.value" class="col-2 p-1">
-                                                <span t-att-title="record.product_id.value">
-                                                    <field name="product_id" widget="image" options="{'preview_image': 'image_128', 'img_class': 'object-fit-contain w-100'}"/>
+                                            <aside t-if="record.product_id.value" class="col-auto p-1 pe-2 d-flex align-items-start">
+                                                <span t-att-title="record.product_id.value" class="d-inline-block flex-shrink-0">
+                                                    <field name="product_id" widget="image" options="{'size': [38, 38], 'preview_image': 'image_128', 'img_class': 'object-fit-contain rounded'}"/>
                                                 </span>
                                             </aside>
                                             <main class="col">
@@ -937,10 +987,6 @@
                                                 <div class="text-muted">
                                                     Quantity:
                                                     <field name="product_uom_qty"/> <field name="product_uom_id"/>
-                                                </div>
-                                                <div class="text-muted">
-                                                    Unit Price:
-                                                    <field name="price_unit"/>
                                                 </div>
                                                 <t t-if="record.discount?.raw_value">
                                                     <div class="text-muted">
@@ -963,31 +1009,37 @@
                                 </templates>
                             </kanban>
                         </field>
-                        <div class="float-end d-flex d-print-none gap-1 mb-2"
-                             name="so_button_below_order_lines">
+                        <div
+                            class="float-md-end d-flex flex-fill d-print-none gap-1 mb-2"
+                            name="so_button_below_order_lines"
+                        >
                             <button
                                 string="Discount"
                                 name="action_open_discount_wizard"
                                 type="object"
-                                class="btn btn-secondary"
-                                groups="sale.group_discount_per_so_line"
+                                class="btn btn-secondary d-none d-md-block"
                                 invisible="locked or state == 'cancel'"
                             />
                             <button
                                 string="Discounts"
                                 name="action_open_discount_wizard"
                                 type="object"
-                                class="btn btn-secondary"
-                                groups="sale.group_discount_per_so_line"
+                                class="btn btn-secondary d-none d-md-block"
                                 disabled="1"
                                 invisible="not (locked or state == 'cancel')"
+                            />
+                            <widget name="combo_menu" class="mb-0 flex-grow-1 d-md-none"/>
+                            <widget
+                                name="discount_menu"
+                                invisible="locked or state == 'cancel'"
+                                class="mb-0 flex-grow-1 d-md-none"
                             />
                         </div>
                         <group name="note_group" col="6" class="mt-2 mt-md-0">
                             <group colspan="4" class="order-1 order-lg-0">
                                 <field  colspan="2" name="note" nolabel="1" placeholder="Terms and conditions..."/>
                             </group>
-                            <group class="oe_subtotal_footer border-top-0 d-flex order-0 order-lg-1 flex-column gap-0 gap-sm-3" colspan="2" name="sale_total">
+                            <group class="oe_subtotal_footer border-top-0 d-flex order-0 order-lg-1 flex-column gap-3" colspan="2" name="sale_total">
                                 <field name="tax_totals" widget="account-tax-totals-field" nolabel="1" readonly="1"/>
                                 <field name="extra_total_fields" widget="sale-extra-totals" nolabel="1" readonly="1"/>
                             </group>
@@ -1028,11 +1080,10 @@
                                     <field name="fiscal_position_id" options="{'no_create': True}"/>
                                 </div>
                                 <field name="preferred_payment_method_line_id"/>
-                                <field name="partner_invoice_id" groups="!account.group_delivery_invoice_address" invisible="1"/>
+                                <field name="partner_invoice_id" groups="!account.group_delivery_invoice_address" invisible="1"/> <!-- Kept so partner_invoice_id is saved when the delivery/invoice address group is disabled, mirroring the visible field above -->
                                 <field name="journal_id" groups="base.group_no_one" readonly="invoice_count != 0 and state == 'sale'"/>
                                 <field name="invoice_status" invisible="state != 'sale'" groups="base.group_no_one"/>
                                 <!-- test_event_configurator -->
-                                <field name="invoice_status" invisible="1" groups="!base.group_no_one"/>
                             </group>
                             <group name="sale_shipping" string="Shipping">
                                 <field name="incoterm" options="{'no_open': True, 'no_create': True}"/>
@@ -1157,6 +1208,55 @@
         </field>
     </record>
 
+    <record id="sale_order_view_banner" model="ir.ui.view">
+        <field name="name">sale.order.banner</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <banner data_method="retrieve_sale_dashboard">
+                <div class="o_website_sale_dashboard container-fluid d-flex flex-column-reverse flex-lg-row justify-content-between align-items-center gap-3 p-3 pt-1">
+                    <!-- Left Section -->
+                    <div class="d-flex justify-content-lg-start justify-content-md-center gap-1 gap-md-3 gap-lg-2 px-md-5 px-lg-0 w-100 w-lg-auto">
+                    <t t-foreach="['to_confirm', 'to_fulfill', 'to_invoice', 'to_upsell']" t-as="key" t-key="key">
+                        <t t-set="color" t-value="{to_confirm: 'orange', to_fulfill: 'purple', to_invoice: 'cyan', to_upsell: 'red'}[key]"/>
+                        <t t-set="cardFilters" t-value="key === 'to_upsell' ? 'to_upsell,sales' : key"/>
+                        <button t-if="key !== 'to_upsell' or data.to_upsell &gt; 0"
+                                t-att-filters="cardFilters" clear="1" t-att-title="data.cards[key].title"
+                                class="o_dashboard_card btn flex-grow-1 d-md-flex d-lg-block align-items-md-baseline justify-content-md-center gap-md-1 py-2 px-4 lh-sm"
+                                t-attf-style="--o-dashboard-card-bg: var(--DashboardCard__{{ color }}-bg-color, var(--o-bs-{{ color }}-100));--o-dashboard-card-bg-active: var(--DashboardCard__{{ color }}-bg-color--active, var(--o-bs-{{ color }}-200));--o-dashboard-card-color: var(--DashboardCard__{{ color }}-color, var(--o-bs-{{ color }}-700));--o-dashboard-card-color-active: var(--DashboardCard__{{ color }}-color--active, var(--o-bs-{{ color }}-800))">
+                            <span class="o_dashboard_card_data fs-4 fw-bolder" t-out="data[key]"/>
+                            <span class="d-block" t-out="data.cards[key].label"/>
+                        </button>
+                    </t>
+                    </div>
+
+                    <!-- Right Section -->
+                    <div class="d-flex flex-column flex-md-row border rounded-3 pb-2 py-md-2 w-100 w-md-auto gap-2 gap-md-0 bg-view">
+                        <div class="o_date_filter_wrapper d-flex align-items-center py-2 px-3 bg-200 bg-opacity-75">
+                            <widget name="sale_date_filter"/>
+                        </div>
+                        <div class="o_cards_container d-flex align-items-center gap-4 border-md-start px-3 px-md-4">
+                        <t t-foreach="['orders', 'sales_amount']" t-as="key" t-key="key">
+                            <t t-set="period" t-value="data[key]"/>
+                            <div class="d-flex flex-column px-1 lh-sm">
+                                <span class="text-body fw-bold" t-out="data.cards[key].label"/>
+                                <div class="d-flex align-items-baseline gap-1">
+                                    <span class="fs-4 fw-bold" t-out="period.total"/>
+                                    <span t-if="period.gain !== null" class="o_dashboard_card_evolution" t-att-class="{'text-success': period.gain &gt; 0, 'text-danger': period.gain &lt; 0, 'text-muted': !period.gain}">
+                                        <t t-out="period.gain"/>%
+                                    </span>
+                                    <span t-else="" class="o_dashboard_card_evolution text-muted">
+                                        N/A
+                                    </span>
+                                </div>
+                            </div>
+                        </t>
+                        </div>
+                    </div>
+                </div>
+            </banner>
+        </field>
+    </record>
+
     <record id="sale_order_list_with_dashboard" model="ir.ui.view">
         <field name="name">sale.order.list.quotation.dashboard</field>
         <field name="model">sale.order</field>
@@ -1164,7 +1264,9 @@
         <field name="inherit_id" ref="sale.view_quotation_tree"/>
         <field name="arch" type="xml">
             <list position="attributes">
-                <attribute name="js_class">sale_dashboard_list</attribute>
+                <attribute name="js_class">sale_file_upload_list</attribute>
+                <attribute name="banner_id">%(sale.sale_order_view_banner)d</attribute>
+                <attribute name="help_id">%(sale.sale_order_view_help)d</attribute>
             </list>
         </field>
     </record>
@@ -1176,7 +1278,9 @@
         <field name="inherit_id" ref="sale.view_sale_order_kanban"/>
         <field name="arch" type="xml">
             <kanban position="attributes">
-                <attribute name="js_class">sale_dashboard_kanban</attribute>
+                <attribute name="js_class">sale_file_upload_kanban</attribute>
+                <attribute name="banner_id">%(sale.sale_order_view_banner)d</attribute>
+                <attribute name="help_id">%(sale.sale_order_view_help)d</attribute>
             </kanban>
         </field>
     </record>
@@ -1291,14 +1395,14 @@
     <record id="action_quotations_tree" model="ir.actions.act_window.view">
         <field name="sequence" eval="1"/>
         <field name="view_mode">list</field>
-        <field name="view_id" ref="sale.view_quotation_tree"/>
+        <field name="view_id" ref="sale.sale_order_list_upload"/>
         <field name="act_window_id" ref="action_quotations"/>
     </record>
 
     <record id="action_quotations_kanban" model="ir.actions.act_window.view">
         <field name="sequence" eval="2"/>
         <field name="view_mode">kanban</field>
-        <field name="view_id" ref="sale.view_sale_order_kanban"/>
+        <field name="view_id" ref="sale.sale_order_kanban_upload"/>
         <field name="act_window_id" ref="action_quotations"/>
     </record>
 

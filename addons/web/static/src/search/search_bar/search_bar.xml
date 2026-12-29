@@ -3,48 +3,79 @@
 
     <t t-name="web.SearchBar.Facets">
         <t t-foreach="this.env.searchModel.facets" t-as="facet" t-key="facet_index">
-            <div class="o_searchview_facet position-relative d-inline-flex rounded-2 bg-100 border border-transparent text-nowrap opacity-trigger-hover mw-100"
-                t-att-class="{o_facet_with_domain: facet.domain }"
-                role="listitem"
-                aria-label="search"
-                tabindex="0"
-                t-on-click="() => this.onFacetLabelClick(facet)"
-            >
-
-                <!-- Special navigation facets for filters with date="..." and relative dates (eg Last Week) -->
-                <t t-if="facet.type === 'relative'" t-call="web.SearchBar.NavigationFacetIcon"/>
-                <t t-else="" t-call="web.SearchBar.NormalFacetIcon"/>
-
-                <div
-                    class="o_facet_values position-relative d-flex flex-wrap align-items-center ps-2 rounded-end-2 text-wrap overflow-hidden"
-                    t-att-class="{'cursor-pointer': facet.type != 'groupBy'}"
-                >
-                    <t t-foreach="facet.values" t-as="facetValue" t-key="facetValue_index">
-                        <em t-if="!facetValue_first" class="o_facet_values_sep small fw-bold mx-1 opacity-50" t-out="facet.separator"/>
-                        <small class="o_facet_value text-truncate" t-out="facetValue" t-att-title="facet.tooltip or facetValue"/>
+            <!-- Special navigation facets for filters with date="..." and relative dates (eg Last Week) -->
+            <t t-if="facet.type === 'relative'">
+                <Dropdown position="'bottom-start'" menuClass="'o_date_period_menu'" noClasses="true">
+                    <t t-call="web.SearchBar.Facet"/>
+                    <t t-set-slot="content">
+                        <t t-call="web.SearchBar.DatePeriodItems"/>
                     </t>
-                    <button class="o_facet_remove oi btn btn-link d-flex align-items-center px-1 py-0 text-danger d-print-none fs-5"
-                        data-icon="close_small"
-                        aria-label="Remove"
-                        title="Remove"
-                        t-on-click.stop="() => this.onFacetRemove(facet)"
-                        tabindex="-1"
-                    />
-                </div>
-            </div>
+                </Dropdown>
+            </t>
+            <t t-else="" t-call="web.SearchBar.Facet"/>
         </t>
+    </t>
+
+    <t t-name="web.SearchBar.Facet">
+        <div class="o_searchview_facet position-relative d-inline-flex rounded-2 bg-100 border border-transparent text-nowrap opacity-trigger-hover mw-100"
+            t-att-class="{o_facet_with_domain: facet.domain }"
+            role="listitem"
+            aria-label="search"
+            t-att-aria-haspopup="facet.type === 'relative' and 'menu'"
+            t-att-style="facet.type === 'relative' and this.getDateFacetStyle(facet)"
+            tabindex="0"
+            t-on-click="() => this.onFacetLabelClick(facet)"
+        >
+            <t t-if="facet.type === 'relative'" t-call="web.SearchBar.NavigationFacetIcon"/>
+            <t t-else="" t-call="web.SearchBar.NormalFacetIcon"/>
+
+            <div
+                class="o_facet_values position-relative d-flex align-items-center ps-2 rounded-end-2 text-wrap overflow-hidden"
+                t-att-class="{
+                    'cursor-pointer': facet.type != 'groupBy',
+                    'flex-wrap': facet.type != 'relative',
+                }"
+            >
+                <t t-foreach="facet.values" t-as="facetValue" t-key="facetValue_index">
+                    <em t-if="!facetValue_first" class="o_facet_values_sep small fw-bold mx-1 opacity-50" t-out="facet.separator"/>
+                    <small class="o_facet_value text-truncate" t-out="facetValue" t-att-data-tooltip="facet.tooltip or facetValue"/>
+                </t>
+                <i t-if="facet.type === 'relative'" class="o_facet_caret oi ps-1 opacity-0 opacity-100-hover" data-icon="keyboard_arrow_down" aria-hidden="true"/>
+                <button class="o_facet_remove oi btn btn-hover-danger d-flex align-items-center px-1 py-0 d-print-none fs-5"
+                    data-icon="close_small"
+                    aria-label="Remove"
+                    title="Remove"
+                    t-on-click.stop="() => this.onFacetRemove(facet)"
+                    tabindex="-1"
+                />
+            </div>
+        </div>
+    </t>
+
+    <t t-name="web.SearchBar.DatePeriodItems">
+        <t t-foreach="this.env.searchModel.getRelativeFilterPeriods(facet.groupId)" t-as="option" t-key="option.id">
+            <CheckboxItem class="{ o_item_option: true, selected: option.isActive }"
+                checked="option.isActive"
+                onSelected="() => this.env.searchModel.setRelativeFilter(facet.groupId, option.id)"
+                t-out="option.description"
+            />
+        </t>
+        <DropdownItem class="'o_date_period_edit text-action'"
+            onSelected="() => this.env.searchModel.editRelativeFilter(facet.groupId)"
+        >Edit filter...</DropdownItem>
     </t>
 
     <t t-name="web.SearchBar.NormalFacetIcon">
         <div class="o_searchview_facet_label d-flex align-items-center position-relative rounded-2 p-1 small"
             t-att-role="facet.domain ? 'button' : 'img'"
+            t-att-aria-label="this.getFacetLabel(facet)"
             t-att-class="{
                 'o_facet_groupby': facet.type == 'groupBy',
                 'bg-primary-subtle text-primary': facet.type == 'field' || facet.type == 'filter',
                 'o_facet_favorite': facet.type == 'favorite'
             }"
             >
-            <i t-if="facet.icon" class="oi oi-fw oi-filled" t-att-data-icon="facet.icon" role="image"/>
+            <i t-if="facet.icon" class="oi oi-fw oi-filled" t-att-data-icon="facet.icon" aria-hidden="true"/>
             <small t-else="" class="px-1 lh-1 fw-bold" t-out="facet.title"/>
 
             <!-- Editable facets' overlay -->
@@ -57,7 +88,7 @@
             >
                 <i class="oi oi-fw oi-filled" data-icon="edit"/>
             </span>
-            <span t-if="this.env.searchModel.canOrderByCount and facet.type === 'groupBy' and !this.env.searchModel.orderByCount"
+            <span t-if="this.env.searchModel.canOrderByCount and facet.type === 'groupBy' and !this.env.searchModel.orderByCount()"
                 class="position-absolute start-0 top-0 bottom-0 end-0 d-flex align-items-center justify-content-center bg-inherit rounded-2 opacity-0 opacity-100-hover"
                 >
                 <i class="oi oi-fw" data-icon="swap_vert"/>
@@ -67,21 +98,23 @@
 
     <t t-name="web.SearchBar.NavigationFacetIcon">
         <!-- :hover overlay -->
-        <div class="position-absolute start-0 top-0 bottom-0 end-0 bg-view border rounded-2 shadow opacity-0 opacity-100-hover"/>
+        <div class="position-absolute start-0 top-0 bottom-0 end-0 border rounded-2 shadow opacity-0 opacity-100-hover"/>
 
-        <button class="o_date_nav_btn o_searchview_facet_label btn btn-primary rounded-start-2 rounded-end-0 p-0 border-0"
+        <button class="o_date_nav_btn o_searchview_facet_label btn btn-outline-primary rounded-start-2 rounded-end-0 p-0 border-0"
             type="button"
             aria-label="Previous period"
-            t-on-click="() => this.onPrevDateFacetClick(facet)"
+            data-tooltip="Previous period"
+            t-on-click.stop="(ev) => this.onDateFacetNavClick(ev, facet, -1)"
         >
-            <i class="oi oi-fw" data-icon="keyboard_arrow_left" role="img"/>
+            <i class="oi oi-fw pe-none" data-icon="keyboard_arrow_left" aria-hidden="true"/>
         </button>
-        <button class="o_date_nav_btn btn btn-primary rounded-0 p-0 border-0"
+        <button class="o_date_nav_btn btn btn-outline-primary rounded-start-0 rounded-end-2 p-0 border-0"
             type="button"
             aria-label="Next period"
-            t-on-click="() => this.onNextDateFacetClick(facet)"
+            data-tooltip="Next period"
+            t-on-click.stop="(ev) => this.onDateFacetNavClick(ev, facet, 1)"
         >
-            <i class="oi oi-fw" data-icon="keyboard_arrow_right" role="img"/>
+            <i class="oi oi-fw pe-none" data-icon="keyboard_arrow_right" aria-hidden="true"/>
         </button>
     </t>
 
@@ -96,9 +129,11 @@
                 <t t-if="item.isParent">
                     <a t-att-class="{ o_expand: true, 'ms-4': item.isFieldProperty}"
                         href="#"
+                        aria-label="Show options"
+                        t-att-aria-expanded="item.isExpanded ? 'true' : 'false'"
                         t-on-click.stop.prevent="() => this.toggleItem(item, !item.isExpanded)"
                         >
-                        <i class="oi" t-attf-data-icon="{{ item.isExpanded ? 'arrow_drop_down' : 'arrow_right' }}"/>
+                        <i class="oi" t-attf-data-icon="{{ item.isExpanded ? 'arrow_drop_down' : 'arrow_right' }}" aria-hidden="true"/>
                     </a>
                 </t>
                 <a href="#" t-on-click.prevent="" t-att-class="{'ps-3 pe-2 text-truncate': item.isFieldProperty }" t-att-title="item.title">
@@ -114,7 +149,7 @@
     </t>
 
     <t t-name="web.SearchBar">
-        <div t-if="this.visibilityState.showSearchBar" class="o_cp_searchview d-flex input-group rounded-pill h-lg-100" role="search" t-ref="this.root">
+        <div t-if="this.visibilityState.showSearchBar" class="o_cp_searchview position-relative d-flex w-100 rounded-pill h-lg-100" role="search" t-ref="this.root">
             <SearchBarDropdown
                 state="this.inputDropdownState"
                 manual="true"
@@ -135,7 +170,7 @@
                         t-on-click="this.onClickSearchIcon"
                     >
                         <i class="o_searchview_icon oi me-2" data-icon="search"
-                            role="img"
+                            aria-hidden="true"
                         />
                     </button>
                     <div class="o_searchview_input_container d-flex flex-grow-1 flex-wrap gap-1 align-items-center mw-100" t-ref="this.facetContainerRef">

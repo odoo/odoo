@@ -1,19 +1,13 @@
 import { usePlugin } from "@odoo/owl";
-import { Plugin } from "@html_editor/plugin";
+import { Plugin, shared } from "@html_editor/plugin";
 import { withSequence } from "@html_editor/utils/resource";
 import { _t } from "@web/core/l10n/translation";
-import { removableNodePredicates as deletePluginPredicates } from "@html_editor/core/delete_plugin";
 import { isUnremovableQWebElement } from "@html_editor/others/qweb_plugin";
 import { isEditable } from "@html_builder/utils/utils";
 import { closestElement, selectElements } from "@html_editor/utils/dom_traversal";
 import { BootstrapInstance } from "@web/core/utils/bootstrap_plugin";
 
 /** @typedef {import("plugins").CSSSelector} CSSSelector */
-
-/**
- * @typedef { Object } RemoveShared
- * @property { RemovePlugin['removeElement'] } removeElement
- */
 
 /**
  * @typedef {((arg: {
@@ -35,7 +29,11 @@ const removableNodePredicates = [
             return false;
         }
     },
-    ...deletePluginPredicates,
+    (node) => {
+        if (node.classList?.contains("oe_unremovable")) {
+            return false;
+        }
+    },
     (node) => {
         if (isUnremovableQWebElement(node)) {
             return false;
@@ -72,7 +70,7 @@ export class RemovePlugin extends Plugin {
             }
         },
     };
-    static shared = ["removeElement"];
+    static shared = shared(["removeElement", "isEmptyAndRemovable"]);
 
     setup() {
         this.bootstrap = usePlugin(BootstrapInstance);

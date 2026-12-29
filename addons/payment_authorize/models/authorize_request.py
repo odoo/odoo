@@ -7,8 +7,12 @@ from uuid import uuid4
 
 import requests
 
+from odoo.exceptions import ValidationError
+from odoo.tools import LazyTranslate
+
 from odoo.addons.payment import utils as payment_utils
 
+_lt = LazyTranslate(__name__)
 _logger = logging.getLogger(__name__)
 
 
@@ -77,12 +81,16 @@ class AuthorizeAPI:
                 "x_response_reason_text": response.get("err_msg"),
             }
         tx_response = response.get("transactionResponse", {})
-        return {
+        result = {
             "x_response_code": tx_response.get("responseCode"),
             "x_trans_id": tx_response.get("transId"),
             "x_type": operation,
             "payment_method_code": tx_response.get("accountType"),
         }
+        errors = tx_response.get("errors")
+        if errors:
+            result["x_response_reason_text"] = "\n".join([e.get("errorText", "") for e in errors])
+        return result
 
     # Customer profiles
     def create_customer_profile(self, partner, transaction_id):
@@ -231,12 +239,7 @@ class AuthorizeAPI:
             "createTransactionRequest",
             self._prepare_authorization_transaction_request("authCaptureTransaction", tx_data, tx),
         )
-
-        result = self._format_response(response, "auth_capture")
-        errors = response.get("transactionResponse", {}).get("errors")
-        if errors:
-            result["x_response_reason_text"] = "\n".join([e.get("errorText") for e in errors])
-        return result
+        return self._format_response(response, "auth_capture")
 
     def _prepare_tx_data(self, token=None, opaque_data=False):
         """
@@ -263,8 +266,13 @@ class AuthorizeAPI:
         :param str transaction_id: transaction id
         :return: a dict containing the transaction details
         :rtype: dict
+        :raise ValidationError: If the request fails due to a network error.
         """
-        return self._make_request("getTransactionDetailsRequest", {"transId": transaction_id})
+        try:
+            return self._make_request("getTransactionDetailsRequest", {"transId": transaction_id})
+        except requests.exceptions.RequestException as error:
+            _logger.warning("Could not retrieve the transaction details: %s", error)
+            raise ValidationError(_lt("Could not retrieve the transaction details.")) from error
 
     def capture(self, transaction_id, amount):
         """Capture a previously authorized payment for the given amount.

@@ -2,10 +2,10 @@
 <templates id="template" xml:space="preserve">
     <t t-name="pos_self_order.ProductPage">
         <t t-set="product" t-value="this.productTemplate"/>
-        <ProductInterface class="'o_self_product_page'" productTemplate="product" goBack.bind="this.goBack">
+        <ProductInterface class="'o_self_product_page'" productTemplate="product" productVariant="this.getSelectedVariant()" goBack.bind="this.goBack">
             <t t-set-slot="content">
                 <!-- Attributes -->
-                <div class="container o_self_container" t-att-class="{'o_self_product_page_attributes': product.showProductImageInSelf}">
+                <div class="container o_self_container o_self_product_page_attributes">
                     <div class="d-flex flex-column z-0">
                         <div class="mt-3 mt-kiosk-p-4 mb-2" t-if="product.public_description" t-out="product.productDescriptionMarkup"/>
                         <AttributeSelection t-if="product.attribute_line_ids.length" productTemplate="product" />
@@ -19,7 +19,7 @@
                 <t t-if="this.hasMissingAttributeValues() and this.shouldShowMissingDetails()" t-call="pos_self_order.MissingRequiredDetails" />
             </t>
             <t t-set-slot="footer">
-                <div  t-if="this.isArchivedCombination()" class="alert alert-warning text-center mb-3">
+                <div  t-if="this.isArchivedCombination() or this.isDeletedCombination()" class="alert alert-warning text-center mb-3">
                     This combination does not exist.
                 </div>
                 <div class="d-flex justify-content-between align-items-center gap-2 gap-md-5">

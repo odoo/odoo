@@ -15,7 +15,7 @@ class StockPicking(models.Model):
         string="Purchase Orders", readonly=True)
 
     days_to_arrive = fields.Datetime(compute='_compute_effective_date', search="_search_days_to_arrive", copy=False)
-    delay_pass = fields.Datetime(compute='_compute_date_order', search="_search_delay_pass", index=True, copy=False)
+    delay_pass = fields.Datetime(compute='_compute_date_order', search="_search_delay_pass", copy=False)
 
     @api.depends('state', 'location_dest_id.usage', 'date_done')
     def _compute_effective_date(self):
@@ -35,7 +35,12 @@ class StockPicking(models.Model):
 
     @api.model
     def _search_delay_pass(self, operator, value):
+        if operator in Domain.NEGATIVE_OPERATORS:
+            return NotImplemented
         return [('purchase_id.date_order', operator, value)]
+
+    def _get_related_account_moves(self):
+        return self.move_ids.purchase_line_id.invoice_lines.move_id or super()._get_related_account_moves()
 
     def _create_return(self):
         picking = super()._create_return()
@@ -52,6 +57,17 @@ class StockPicking(models.Model):
     def _action_done(self):
         self.purchase_id.sudo().action_acknowledge()
         return super()._action_done()
+
+    def action_view_purchase_order(self):
+        self.ensure_one()
+        if self.purchase_id:
+            return {
+                'type': 'ir.actions.act_window',
+                'res_model': 'purchase.order',
+                'res_id': self.purchase_id.id,
+                'view_mode': 'form',
+            }
+        return False
 
     def _log_less_quantities_than_expected(self, moves):
         moves_information = [(k, v) for k, v in moves.items()]
@@ -156,7 +172,7 @@ class StockWarehouseOrderpoint(models.Model):
     show_supplier = fields.Boolean('Show supplier column', compute='_compute_show_supplier')
     supplier_id = fields.Many2one(
         'product.supplierinfo', string='Vendor Pricelist', check_company=True,
-        domain="['|', ('product_id', '=', product_id), '&', ('product_id', '=', False), ('product_tmpl_id', '=', product_tmpl_id)]",
+        ui_domain="['|', ('product_id', '=', product_id), '&', ('product_id', '=', False), ('product_tmpl_id', '=', product_tmpl_id)]",
         inverse='_inverse_supplier_id',
     )
     supplier_id_placeholder = fields.Char(compute='_compute_supplier_id_placeholder')
@@ -204,8 +220,8 @@ class StockWarehouseOrderpoint(models.Model):
     @api.depends('effective_route_id')
     def _compute_show_supplier(self):
         buy_route = []
-        for res in self.env['stock.rule'].search_read([('action', '=', 'buy')], ['route_id']):
-            buy_route.append(res['route_id'][0])
+        for res in self.env['stock.rule'].search_fetch([('action', '=', 'buy')], ['route_id']):
+            buy_route.append(res.route_id.id)
         for orderpoint in self:
             orderpoint.show_supplier = orderpoint.effective_route_id.id in buy_route
 
@@ -217,19 +233,21 @@ class StockWarehouseOrderpoint(models.Model):
     @api.depends('effective_route_id', 'supplier_id', 'rule_ids', 'product_id.seller_ids', 'product_id.seller_ids.delay')
     def _compute_supplier_id_placeholder(self):
         for orderpoint in self:
-            default_supplier = orderpoint._get_default_supplier()
-            orderpoint.supplier_id_placeholder = default_supplier.display_name if default_supplier else ''
+            orderpoint.supplier_id_placeholder = self.env['product.supplierinfo']._get_seller_info_display_name(
+                orderpoint._get_default_supplier())
 
     @api.depends('effective_route_id', 'supplier_id', 'rule_ids', 'product_id.seller_ids', 'product_id.seller_ids.delay')
     def _compute_effective_vendor_id(self):
         for orderpoint in self:
-            orderpoint.effective_vendor_id = (orderpoint.supplier_id if orderpoint.supplier_id else orderpoint._get_default_supplier()).partner_id
+            orderpoint.effective_vendor_id = orderpoint.supplier_id.partner_id or orderpoint._get_default_supplier().get('partner_id')
 
     def _search_effective_vendor_id(self, operator, value):
         target_partners = self.env['res.partner'].search([('id', operator, value)])
-
+        po_product_ids = self._get_po_history_product_ids(target_partners)
         orderpoints = self.env['stock.warehouse.orderpoint'].search([
-            ('vendor_ids.partner_id', 'in', target_partners.ids)
+            '|',
+            ('vendor_ids.partner_id', 'in', target_partners.ids),
+            ('product_id', 'in', list(po_product_ids)),
         ]).filtered(
             lambda op: op.effective_vendor_id in target_partners
         )
@@ -240,13 +258,23 @@ class StockWarehouseOrderpoint(models.Model):
         vendors = self.env['res.partner'].search([('id', operator, value)])
         orderpoints = self.env['stock.warehouse.orderpoint'].search([]).filtered(
             lambda orderpoint: orderpoint.product_id._prepare_sellers().mapped('partner_id') & vendors
+                or orderpoint.effective_vendor_id in vendors
         )
         return [('id', 'in', orderpoints.ids)]
+
+    def _get_po_history_product_ids(self, partners):
+        return set(self.env['purchase.order.line'].sudo().search([
+            ('order_id.partner_id', 'child_of', partners.ids),
+            ('order_id.state', '=', 'purchase'),
+            ('order_id.date_approve', '!=', False),
+            ('order_id.company_id', 'in', self.env.companies.ids),
+        ]).product_id.ids)
 
     def _compute_show_supply_warning(self):
         for orderpoint in self:
             if 'buy' in orderpoint.rule_ids.mapped('action') and not orderpoint.show_supply_warning:
-                orderpoint.show_supply_warning = not orderpoint.vendor_ids
+                orderpoint.show_supply_warning = not orderpoint.vendor_ids \
+                    and not orderpoint.product_id._has_confirmed_purchase(orderpoint.company_id)
                 continue
             super(StockWarehouseOrderpoint, orderpoint)._compute_show_supply_warning()
 
@@ -265,10 +293,17 @@ class StockWarehouseOrderpoint(models.Model):
 
         return result
 
+    def action_product_forecast_report(self):
+        self.ensure_one()
+        action = super().action_product_forecast_report()
+        if supplier := self.supplier_id:
+            action['context']['forecast_supplier_id'] = supplier.id
+        return action
+
     def _get_default_route(self, force_action=False):
         self.ensure_one()
         if not force_action or force_action == 'buy':
-            if self.product_id.seller_ids:
+            if self.product_id.seller_ids or self.product_id._has_confirmed_purchase(self.company_id):
                 route_id = self.rule_ids.filtered(lambda r: r.action == 'buy').route_id
                 if route_id:
                     return route_id[0]
@@ -283,7 +318,7 @@ class StockWarehouseOrderpoint(models.Model):
                 self.company_id, self.product_id, qty=self.qty_to_order, uom=self.uom_id
             )
         else:
-            return self.env['product.supplierinfo']
+            return {}
 
     def _get_lead_days_values(self):
         values = super()._get_lead_days_values()
@@ -315,7 +350,13 @@ class StockWarehouseOrderpoint(models.Model):
         return super()._get_replenishment_order_notification(written_after=written_after)
 
     def _prepare_procurement_values(self, date=False):
-        values = super()._prepare_procurement_values(date=date)
+        values = super(
+            StockWarehouseOrderpoint,
+            self.with_context(
+                orderpoint_qty_to_order=self.qty_to_order,
+                orderpoint_supplier_id=self.supplier_id.id,
+            ),
+        )._prepare_procurement_values(date=date)
         values['supplierinfo_id'] = self.supplier_id
         return values
 
@@ -325,17 +366,17 @@ class StockWarehouseOrderpoint(models.Model):
         if not (self.product_id and any(r.action == 'buy' for r in routes.rule_ids)):
             return super()._get_replenishment_multiple_alternative(qty_to_order)
         planned_date = self._get_orderpoint_procurement_date()
-        global_horizon_days = self.get_horizon_days()
+        global_horizon_days = self.company_id.get_horizon_days()
         if global_horizon_days:
             planned_date -= relativedelta.relativedelta(days=int(global_horizon_days))
         date_deadline = planned_date or fields.Date.today()
         dates_info = self.product_id._get_dates_info(date_deadline, self.location_id, route_ids=self.route_id)
-        supplier = self.supplier_id or self.product_id.with_company(self.company_id)._select_seller(
+        seller_info = self.supplier_id._get_seller_info() or self.product_id.with_company(self.company_id)._select_seller(
             quantity=qty_to_order,
             date=max(dates_info['date_order'].date(), fields.Date.today()),
             uom_id=self.uom_id
         )
-        return supplier.uom_id
+        return seller_info.get('uom_id')
 
     def _quantity_in_progress(self):
         res = super()._quantity_in_progress()
@@ -345,6 +386,17 @@ class StockWarehouseOrderpoint(models.Model):
             product_uom_qty = orderpoint.product_id.uom_id._compute_quantity(product_qty, orderpoint.uom_id, round=False)
             res[orderpoint.id] += product_uom_qty
         return res
+
+    def _order_field_to_sql(self, table, field_expr, direction, nulls):
+        # Override the order by logic for 'supplier_id' to sort by vendor name
+        if field_expr == 'supplier_id':
+            # get partner_id from supplierinfo
+            supplier_table = table._join('supplier_id')
+            # sort by vendor name using 'partner_id'
+            return self.env['product.supplierinfo']._order_field_to_sql(
+                supplier_table, 'partner_id', direction, nulls,
+            )
+        return super()._order_field_to_sql(table, field_expr, direction, nulls)
 
 
 class StockLot(models.Model):

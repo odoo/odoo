@@ -864,6 +864,80 @@ class TestL10nAccountWithholdingTaxesFlows(TestTaxCommon, AnalyticCommon):
         })
         self.assertFalse(payment.display_withholding)
 
+        # A withholding tax of type 'none' is only available as a component of a group matching the payment type.
+        wth_tax = self.percent_tax(-1, type_tax_use='none', is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
+        payment_vals = {'amount': 50.0, 'payment_type': 'inbound', 'partner_type': 'customer'}
+        self.assertFalse(self.env['account.payment'].create(payment_vals).display_withholding)
+        self.group_of_taxes(wth_tax, type_tax_use='sale')
+        self.assertTrue(self.env['account.payment'].create(payment_vals).display_withholding)
+        self.assertFalse(self.env['account.payment'].create({**payment_vals, 'payment_type': 'outbound', 'partner_type': 'supplier'}).display_withholding)
+
+    def test_withholding_tax_in_group(self):
+        """ The withholding lines of a tax of type 'none' used in a group should take the type of the group. """
+        wth_tax = self.percent_tax(-1, type_tax_use='none', is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
+        group_tax = self.group_of_taxes(wth_tax + self.percent_tax(15), type_tax_use='sale')
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_a.id,
+            'invoice_line_ids': [Command.create({
+                'product_id': self.product_a.id,
+                'price_unit': 1000.0,
+                'tax_ids': [Command.set(group_tax.ids)],
+            })],
+        })
+        invoice.action_post()
+
+        payment_register = self.env['account.payment.register']\
+            .with_context(active_model='account.move', active_ids=invoice.ids)\
+            .create({})
+        self.assertRecordValues(payment_register.withholding_line_ids, [{'tax_id': wth_tax.id, 'type_tax_use': 'sale'}])
+
+        payment = payment_register._create_payments()
+        self.assertRecordValues(payment.withholding_line_ids, [{'tax_id': wth_tax.id, 'type_tax_use': 'sale'}])
+        self.assertRecordValues(payment.move_id.line_ids, [
+            # Liquidity line:
+            {'balance': 1140.0},
+            # Receivable line:
+            {'balance': -1150.0},
+            # withholding line:
+            {'balance': 10.0},
+            # base lines:
+            {'balance': 1000.0},
+            {'balance': -1000.0},
+        ])
+
+    def test_withholding_visibility_reset(self):
+        """ Hiding the withholding option on a tax should reset it. """
+        for amount_type in ('group', 'division'):
+            with Form(self.env['account.tax']) as tax_form:
+                tax_form.name = f'Withholding {amount_type}'
+                tax_form.amount = 1.0
+                tax_form.is_withholding_tax = True
+                tax_form.amount_type = amount_type
+                self.assertFalse(tax_form.is_withholding_tax)
+
+        # A draft tax of type 'none' keeps the withholding option, as it may be created from a group.
+        with Form(self.env['account.tax']) as tax_form:
+            tax_form.name = 'Withholding none draft'
+            tax_form.amount = 1.0
+            tax_form.is_withholding_tax = True
+            tax_form.type_tax_use = 'none'
+            self.assertTrue(tax_form.is_withholding_tax)
+
+        # A saved standalone tax of type 'none' cannot be a withholding tax.
+        standalone_tax = self.percent_tax(-1, is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
+        with Form(standalone_tax) as tax_form:
+            tax_form.type_tax_use = 'none'
+            self.assertFalse(tax_form.is_withholding_tax)
+
+        # A child tax of type 'none' can be a withholding tax.
+        wth_tax = self.percent_tax(-1, is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
+        group = self.group_of_taxes(wth_tax, type_tax_use='sale')
+        self.assertEqual(wth_tax.parent_tax_ids, group)
+        with Form(wth_tax) as tax_form:
+            tax_form.type_tax_use = 'none'
+            self.assertTrue(tax_form.is_withholding_tax)
+
     def test_withholding_line_base_amount(self):
         """ Test that a withholding line base amount cannot be less than or equal to 0 """
         self.product_a.taxes_id = self.percent_tax(-1, is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
@@ -1257,6 +1331,50 @@ class TestL10nAccountWithholdingTaxesFlows(TestTaxCommon, AnalyticCommon):
             'withholding_net_residual_amount_currency': 0.00,
         }])
 
+    @freeze_time('2026-01-01')
+    def test_withholding_tax_line_kept_when_resetting_the_payment_entry(self):
+        withholding_tax = self.percent_tax(-10, type_tax_use="purchase", is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
+        bill = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'partner_id': self.partner_a.id,
+            'invoice_date': '2026-01-01',
+            'invoice_line_ids': [Command.create({
+                'product_id': self.product_a.id,
+                'price_unit': 1000.0,
+                'tax_ids': withholding_tax,
+            })],
+        })
+        bill.action_post()
+
+        payment_register = self.env['account.payment.register']\
+            .with_context(active_model='account.move', active_ids=bill.ids)\
+            .create({})
+        self.assertEqual(payment_register.withhold, 'withhold_pay')
+        self.assertTrue(payment_register.withholding_line_ids)
+        payment = payment_register._create_payments()
+        self.assertRecordValues(payment.move_id.line_ids, [
+            {'balance': -900.0, 'tax_ids': [], 'name': 'Manual Payment: BILL/2026/01/0001'},
+            {'balance': 1000.0, 'tax_ids': [], 'name': 'Manual Payment: BILL/2026/01/0001'},
+            {'balance': -100.0, 'tax_ids': [], 'name': 'WH Tax: 0001'},
+            {'balance': -1000.0, 'tax_ids': [], 'name': 'WH Base: 0001'},
+            {'balance': 1000.0, 'tax_ids': withholding_tax.ids, 'name': 'WH Base Counterpart: 0001'},
+        ])
+
+        # account.payment.register polluted the context with `skip_invoice_sync` so we rebrowse like
+        # would be the case through the webclient.
+        payment = self.env['account.payment'].browse(payment.id)
+        payment.action_draft()
+        payment.action_post()
+
+        # Should not change
+        self.assertRecordValues(payment.move_id.line_ids, [
+            {'balance': -900.0, 'tax_ids': [], 'name': 'Manual Payment: BILL/2026/01/0001'},
+            {'balance': 1000.0, 'tax_ids': [], 'name': 'Manual Payment: BILL/2026/01/0001'},
+            {'balance': -100.0, 'tax_ids': [], 'name': 'WH Tax: 0001'},
+            {'balance': -1000.0, 'tax_ids': [], 'name': 'WH Base: 0001'},
+            {'balance': 1000.0, 'tax_ids': withholding_tax.ids, 'name': 'WH Base Counterpart: 0001'},
+        ])
+
     def test_withhold_on_discounted_price(self):
         """ Test that the withholding tax is computed on the discounted price """
         withholding_tax = self.percent_tax(-10, type_tax_use="purchase", is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
@@ -1296,3 +1414,89 @@ class TestL10nAccountWithholdingTaxesFlows(TestTaxCommon, AnalyticCommon):
             'withholding_residual_amount_currency': 0.00,
             'withholding_net_residual_amount_currency': 0.00,
         }])
+
+    def test_withhold_on_base_including_affecting_tax(self):
+        """ Test that the bill withholds on the base the payment uses, whatever the preceding tax """
+        withholding_tax = self.percent_tax(-3, type_tax_use="purchase", sequence=20, is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
+        cases = (
+            (self.percent_tax(18, type_tax_use="purchase", include_base_amount=True), 2000.0, 2360.0, 70.80),
+            (self.percent_tax(21, type_tax_use="purchase", price_include_override='tax_included'), 1210.0, 1000.0, 30.00),
+        )
+        for vat_tax, price_unit, base_amount, amount in cases:
+            with self.subTest(vat_tax=vat_tax.name):
+                bill = self.env['account.move'].create({
+                    'move_type': 'in_invoice',
+                    'partner_id': self.partner_a.id,
+                    'invoice_date': '2026-06-01',
+                    'invoice_line_ids': [Command.create({
+                        'product_id': self.product_a.id,
+                        'price_unit': price_unit,
+                        'tax_ids': [Command.set((vat_tax + withholding_tax).ids)],
+                    })],
+                })
+                bill.action_post()
+                self.assertRecordValues(bill, [{'withholding_total_amount_currency': amount}])
+
+                payment_register = self.env['account.payment.register']\
+                    .with_context(active_model='account.move', active_ids=bill.ids)\
+                    .create({})
+                self.assertRecordValues(payment_register.withholding_line_ids, [{
+                    'base_amount': base_amount,
+                    'amount': amount,
+                }])
+
+    def test_payment_register_with_empty_currency(self):
+        withholding_tax = self.percent_tax(
+            -1,
+            is_withholding_tax=True,
+            withholding_sequence_id=self.withholding_sequence.id
+        )
+
+        invoice = self._create_invoice_one_line(tax_ids=withholding_tax, price_unit=1000.0)
+
+        payment_register = self.env['account.payment.register']\
+            .with_context(active_model='account.move', active_ids=invoice.ids)\
+            .create({})
+
+        payment_register_form = Form(payment_register)
+        payment_register_form.currency_id = self.env['res.currency']
+
+        self.assertEqual(payment_register.withholding_line_ids.original_base_amount, 1000.0)
+
+    def test_deducted_withholding_split_over_counterpart_lines(self):
+        """One withholding entry with a payable line per bill must deduct each bill's share only."""
+        wth_tax = self.percent_tax(-10, type_tax_use='purchase', is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
+        payable_account = self.company_data['default_account_payable']
+        bills = self.env['account.move'].create([{
+            'move_type': 'in_invoice',
+            'partner_id': self.partner_a.id,
+            'invoice_date': '2026-06-01',
+            'invoice_line_ids': [Command.create({
+                'name': 'Product Line',
+                'price_unit': 1000.0,
+                'tax_ids': [Command.set(wth_tax.ids)],
+            })],
+        } for _i in range(2)])
+        bills.action_post()
+        tax_rep_line = wth_tax.invoice_repartition_line_ids.filtered(lambda rep: rep.repartition_type == 'tax')
+        withholding_entry = self.env['account.move'].create({
+            'move_type': 'entry',
+            'date': '2026-06-01',
+            'line_ids': [
+                Command.create({'account_id': payable_account.id, 'partner_id': self.partner_a.id, 'debit': 100.0}),
+                Command.create({'account_id': payable_account.id, 'partner_id': self.partner_a.id, 'debit': 100.0}),
+                Command.create({
+                    'account_id': self.company_data['default_account_tax_purchase'].id,
+                    'tax_repartition_line_id': tax_rep_line.id,
+                    'credit': 200.0,
+                }),
+            ],
+        })
+        withholding_entry.action_post()
+        entry_payable_lines = withholding_entry.line_ids.filtered(lambda line: line.account_id == payable_account)
+        for bill, entry_line in zip(bills, entry_payable_lines):
+            (bill.line_ids.filtered(lambda line: line.account_id == payable_account) + entry_line).reconcile()
+        self.assertRecordValues(bills, [{
+            'withholding_deducted_amount_currency': 100.0,
+            'withholding_residual_amount_currency': 0.0,
+        }] * 2)

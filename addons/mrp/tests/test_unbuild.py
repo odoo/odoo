@@ -345,7 +345,7 @@ class TestUnbuild(TestMrpCommon):
         """ This test creates a MO from 3 different lot on a consumed product (p2).
         The unbuild order should revert the correct quantity for each specific lot.
         """
-        mo, bom, p_final, p1, p2 = self.generate_mo(tracking_final='none', tracking_base_2='lot', tracking_base_1='none')
+        mo, bom, p_final, p1, p2 = self.generate_mo(tracking_final=False, tracking_base_2='lot', tracking_base_1=False)
         self.assertEqual(len(mo), 1, 'MO should have been created')
 
         lot_1 = self.env['stock.lot'].create({
@@ -396,7 +396,7 @@ class TestUnbuild(TestMrpCommon):
     def test_production_links_with_non_tracked_lots(self):
         """ This test produces an MO in two times and checks that the move lines are linked in a correct way
         """
-        mo, bom, p_final, p1, p2 = self.generate_mo(tracking_final='lot', tracking_base_1='none', tracking_base_2='lot')
+        mo, _, p_final, p1, p2 = self.generate_mo(tracking_final='lot', tracking_base_1=False, tracking_base_2='lot')
         # Young Tom
         #    \ Botox - 4 - p1
         #    \ Old Tom - 1 - p2
@@ -925,7 +925,7 @@ class TestUnbuild(TestMrpCommon):
         - 2 x (storable)
         - 4 x (consumable)
         - Create a MO with 4 final products to produce.
-        - Confirm and validate, then unlock the mo and update the qty produced to 10
+        - Confirm and validate, then update the qty produced to 10 through the ORM
         - open the wizard to unbuild > the quantity proposed should be 10
         - unbuild 4 units
         - the move lines should be created with the correct quantity
@@ -941,10 +941,9 @@ class TestUnbuild(TestMrpCommon):
         mo = mo_form.save()
         mo.button_mark_done()
         self.assertEqual(mo.state, 'done', "Production order should be in done state.")
-        # unlock and update the qty produced
+        # Update through the ORM; completed MO quantities are readonly in the UI.
         mo.action_toggle_is_locked()
-        with Form(mo) as mo_form:
-            mo_form.qty_producing = 10
+        mo.qty_producing = 10
         self.assertEqual(mo.qty_producing, 10)
         #unbuild order
         unbuild_form = Form(self.env['mrp.unbuild'])

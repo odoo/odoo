@@ -11,7 +11,7 @@ import time
 import email.utils
 from collections.abc import Buffer
 from email.utils import getaddresses as orig_getaddresses
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit
 from typing import Literal
 import html as htmllib
 
@@ -27,7 +27,6 @@ from lxml.html import (
     defs,
     html_parser,
 )
-from werkzeug import urls
 
 from odoo.tools import misc
 
@@ -68,21 +67,25 @@ else:
 safe_attrs = defs.safe_attrs | frozenset(
     ['style',
      'data-o-mail-quote', 'data-o-mail-quote-node',  # quote detection
+     'data-o-mail-full-composer',  # body composed with the full composer
      'data-oe-model', 'data-oe-id', 'data-oe-field', 'data-oe-type', 'data-oe-expression', 'data-oe-translation-source-sha', 'data-oe-nodeid',
      'data-last-history-commits', 'data-oe-protected', 'data-embedded', 'data-embedded-editable', 'data-embedded-props', 'data-oe-version',
      'data-oe-transient-content', 'data-behavior-props', 'data-prop-name', 'data-width', 'data-height', 'data-scale-x', 'data-scale-y', 'data-x', 'data-y',  # legacy editor
      'data-oe-role', 'data-oe-aria-label', 'data-o-datetime',
      'data-publish', 'data-id', 'data-res_id', 'data-interval', 'data-member_id', 'data-scroll-background-ratio', 'data-view-id',
      'data-class', 'data-mimetype', 'data-original-src', 'data-original-id', 'data-gl-filter', 'data-quality', 'data-resize-width',
-     'data-shape', 'data-shape-colors', 'data-file-name', 'data-original-mimetype',
+     'data-shape', 'data-shape-colors', 'data-file-name', 'data-original-mimetype', 'data-email-image-src', 'data-email-image-checksum',
      'data-attachment-id', 'data-format-mimetype',
      'data-ai-field', 'data-ai-record-id',
      'data-heading-link-id',
      'data-mimetype-before-conversion',
      'data-language-id',
+     'data-oe-zws-empty-inline',
      'data-bs-toggle',  # support nav-tabs
      'data-icon',
      ])
+
+unsafe_attrs = ('data-tooltip-template', 'data-tooltip-info')
 
 defs.link_attrs |= {'xlink:href'}
 
@@ -106,6 +109,7 @@ class _Cleaner(clean.Cleaner):
         'padding', 'padding-top', 'padding-left', 'padding-bottom', 'padding-right',
         'margin', 'margin-top', 'margin-left', 'margin-bottom', 'margin-right',
         'white-space',
+        'list-style',
         # appearance
         'background-image', 'background-position', 'background-size', 'background-repeat', 'background-origin',
         # box model
@@ -126,6 +130,9 @@ class _Cleaner(clean.Cleaner):
 
     def __call__(self, doc):
         super(_Cleaner, self).__call__(doc)
+
+        if self.javascript:
+            etree.strip_attributes(doc, *unsafe_attrs)
 
         # if we keep attributes but still remove classes
         if not getattr(self, 'safe_attrs_only', False) and self.strip_classes:
@@ -377,13 +384,16 @@ def html_normalize(src, filter_callback=None, output_method="html"):
         return src
 
     # html: remove encoding attribute inside tags
-    src = re.sub(r'(<[^>]*\s)(encoding=(["\'][^"\']*?["\']|[^\s\n\r>]+)(\s[^>]*|/)?>)', "", src)
+    src = re.sub(r'(<(?=[^<>]*>)[^<>]*\s)(encoding=(["\'][^"\'<>]*?["\']|[^\s\n\r<>]+)(\s[^<>]*|/)?>)', "", src)
+    # html: remove charset declarations from meta tags, the source is already decoded
+    src = re.sub(r'(<meta\b[^<>]*?)\bcharset\s*=\s*(?:"[^"<>]*"|\'[^\'<>]*\'|[^\s"\'<>;]+)', r'\1', src, flags=re.IGNORECASE)
+
+    # On the specific case of Outlook desktop it adds unnecessary '<o:.*></o:.*>' tags which are parsed
+    # in '<p></p>' which may alter the appearance (eg. spacing) of the mail body
+    src = re.sub(r'</?o:[^<>\n]*?>', '', src)
 
     src = src.replace('--!>', '-->')
     src = re.sub(r'(<!-->|<!--->)', '<!-- -->', src)
-    # On the specific case of Outlook desktop it adds unnecessary '<o:.*></o:.*>' tags which are parsed
-    # in '<p></p>' which may alter the appearance (eg. spacing) of the mail body
-    src = re.sub(r'</?o:.*?>', '', src)
 
     try:
         doc, single_body_element = fromstring(src)
@@ -397,7 +407,10 @@ def html_normalize(src, filter_callback=None, output_method="html"):
     for el in doc.iter(tag=etree.Element):
         tag_quote(el)
 
-    doc = html.fromstring(html.tostring(doc, method=output_method))
+    serialized = html.tostring(doc, encoding='unicode', method=output_method)
+    serialized = serialized.replace('--!>', '-->')
+    serialized = re.sub(r'(<!-->|<!--->)', '<!-- -->', serialized)
+    doc = html.fromstring(serialized)
 
     if filter_callback:
         doc = filter_callback(doc)
@@ -515,7 +528,7 @@ HTML_NEWLINES_REGEX = re.compile('<(div|p|br|tr)[^>]*>|\n')
 
 
 def validate_url(url):
-    if urls.url_parse(url).scheme not in ('http', 'https', 'ftp', 'ftps'):
+    if urlsplit(url).scheme not in ('http', 'https', 'ftp', 'ftps'):
         return 'http://' + url
 
     return url

@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.tools import SQL
 
 
 class AccountMove(models.Model):
@@ -21,6 +22,8 @@ class AccountMove(models.Model):
     )
     withholding_residual_amount_currency = fields.Monetary(
         compute="_compute_residual_withholding_amount",
+        compute_sql='_compute_sql_residual_withholding_amount',
+        compute_sudo=False,
         currency_field='currency_id',
         help="The remaining withholding amount to be deducted."
     )
@@ -40,12 +43,10 @@ class AccountMove(models.Model):
 
             if move.is_invoice(include_receipts=True):
                 for line in move.line_ids.filtered(lambda l: l.tax_ids):
-                    withholding_taxes = line.tax_ids.flatten_taxes_hierarchy().filtered(lambda t: t.is_withholding_tax)
-                    if not withholding_taxes:
+                    if not line.tax_ids.flatten_taxes_hierarchy().filtered(lambda t: t.is_withholding_tax):
                         continue
                     base_line = AccountTax._prepare_base_line_for_taxes_computation(
                         line,
-                        tax_ids=withholding_taxes,
                         price_unit=line.price_unit,
                         quantity=line.quantity,
                         currency_id=move.currency_id,
@@ -76,11 +77,9 @@ class AccountMove(models.Model):
                         ('matched_debit_ids', 'debit_move_id', 'debit_amount_currency')
                     )
                     for counterpart_move, partials in line[partial_fname].grouped(lambda p: p[counterpart_line_fname].move_id).items():
-                        ratio = sum(
-                            partial[amount_fname] / counterpart_amount
-                            for partial in partials
-                            if (counterpart_amount := partial[counterpart_line_fname].amount_currency)
-                        )
+                        # The counterpart's withholdings cover all its lines on this account, not only the matched one
+                        counterpart_amount = sum(counterpart_move.line_ids.filtered(lambda move_line: move_line.account_id == line.account_id).mapped('amount_currency'))
+                        ratio = sum(partials.mapped(amount_fname)) / counterpart_amount if counterpart_amount else 0.0
                         withholding_deducted_currency += sum(
                             wth_line.currency_id._convert(
                                 from_amount=-wth_line.amount_currency * ratio,
@@ -98,6 +97,9 @@ class AccountMove(models.Model):
         for move in self:
             move.withholding_residual_amount_currency = move.withholding_total_amount_currency - move.withholding_deducted_amount_currency
 
+    def _compute_sql_residual_withholding_amount(self, table):
+        return SQL("%s - %s", table.withholding_total_amount_currency, table.withholding_deducted_amount_currency)
+
     @api.depends("amount_residual", "withholding_residual_amount_currency")
     def _compute_withholding_net_residual_amount(self):
         for move in self:
@@ -105,6 +107,16 @@ class AccountMove(models.Model):
                 move.withholding_net_residual_amount_currency = move.amount_residual - move.withholding_residual_amount_currency
             else:
                 move.withholding_net_residual_amount_currency = move.amount_residual
+
+    def _prepare_product_base_line_for_taxes_computation(self, product_line):
+        base_line = super()._prepare_product_base_line_for_taxes_computation(product_line)
+        withholding_taxes = product_line.tax_ids.filtered('is_withholding_tax')
+        if self.origin_payment_id and withholding_taxes:
+            base_line['calculate_withholding_taxes'] = True
+            withholding_tax_line = self.line_ids.filtered(lambda line: line.tax_line_id in withholding_taxes)[:1]
+            if withholding_tax_line.name:
+                base_line['manual_tax_line_name'] = withholding_tax_line.name
+        return base_line
 
     def _prepare_payments_widget_reconciled_info(self, partial_info):
         res = super()._prepare_payments_widget_reconciled_info(partial_info)

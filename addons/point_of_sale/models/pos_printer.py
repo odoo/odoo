@@ -3,7 +3,7 @@
 from base64 import b32encode
 from hashlib import sha256
 
-from odoo import api, fields, models, _
+from odoo import api, fields, models, _, Command
 from odoo.exceptions import ValidationError
 
 
@@ -56,7 +56,12 @@ class PosPrinter(models.Model):
         ('receipt', "Receipt"),
     ], string="Type", default="preparation")
     product_categories_ids = fields.Many2many('pos.category', 'printer_category_rel', 'printer_id', 'category_id', string='Printed Product Categories')
-    pos_config_ids = fields.Many2many('pos.config', 'pos_config_receipt_printer_rel', 'printer_id', 'config_id', string="Point of Sale")
+    receipt_pos_config_ids = fields.Many2many('pos.config', 'pos_config_receipt_printer_rel', 'printer_id', 'config_id')
+    preparation_pos_config_ids = fields.Many2many('pos.config', 'pos_config_printer_rel', 'printer_id', 'config_id')
+    pos_config_ids = fields.Many2many(
+        'pos.config', string="Point of Sale",
+        compute='_compute_pos_config_ids', inverse='_inverse_pos_config_ids',
+    )
     printer_ip = fields.Char(
         string='Printer IP Address',
         help=(
@@ -88,12 +93,46 @@ class PosPrinter(models.Model):
 
             record.paper_size_keys = ",".join(standard_size)
 
+    @api.depends('receipt_pos_config_ids', 'preparation_pos_config_ids')
+    def _compute_pos_config_ids(self):
+        for printer in self:
+            printer.pos_config_ids = printer.receipt_pos_config_ids | printer.preparation_pos_config_ids
+
+    def _inverse_pos_config_ids(self):
+        """Store the linked POS configs in the relation matching the printer type."""
+        for printer in self:
+            if printer.use_type == 'receipt':
+                printer.receipt_pos_config_ids = printer.pos_config_ids
+                printer.preparation_pos_config_ids = [Command.clear()]
+            else:
+                printer.preparation_pos_config_ids = printer.pos_config_ids
+                printer.receipt_pos_config_ids = [Command.clear()]
+
+    def write(self, vals):
+        res = super().write(vals)
+        if 'use_type' in vals and 'pos_config_ids' not in vals:
+            self._inverse_pos_config_ids()
+        return res
+
     @api.onchange('use_type')
     def _onchange_use_type(self):
         """Disable use_cashdrawer when printer type is preparation"""
         for rec in self:
             if rec.use_type == "preparation" and rec.use_cashdrawer:
                 rec.use_cashdrawer = False
+
+    def _can_print_backend_receipt(self):
+        self.ensure_one()
+        return self.printer_type == 'epson_epos' and self.paper_size != 'label'
+
+    def _get_backend_receipt_format(self):
+        self.ensure_one()
+        return 'epos'
+
+    def _get_backend_print_data(self):
+        self.ensure_one()
+        printer_fields = ['name', 'printer_type', 'printer_ip', 'use_lna', 'paper_size', 'timeout']
+        return self.read(printer_fields, load=False)[0]
 
     @api.model
     def _load_pos_data_domain(self, data):

@@ -13,11 +13,6 @@ class TestSelfOrderMobile(SelfOrderCommonTest, OnlinePaymentCommon):
 
     _test_user_groups = None  # FIXME list needed groups
 
-    def _fake_online_payment(self, pos_order_id, access_token, expected_payment_provider_id, exit_route=None, confirmation_page=True):
-        res = super()._fake_online_payment(pos_order_id, access_token, expected_payment_provider_id, exit_route=exit_route, confirmation_page=confirmation_page)
-        self.env.ref('payment.cron_post_process_payment_tx').method_direct_trigger()  # Cron triggered in _handle_notification_data()
-        return res
-
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -52,6 +47,33 @@ class TestSelfOrderMobile(SelfOrderCommonTest, OnlinePaymentCommon):
             'self_ordering_service_mode': 'table',
             'self_order_online_payment_method_id': self.online_payment_method.id,
         })
+        self.pos_config.with_user(self.pos_user).open_ui()
+        self.pos_config.current_session_id.set_opening_control(0, "")
+
+        for preset, table in ((self.out_preset, False), (self.in_preset, self.pos_table_1)):
+            # With pay after meal, a second round is added to the order still open.
+            order = self.process_self_order([{'product': self.cola}], preset=preset, table=table)
+            self.process_self_order(
+                [{'product': self.fanta}], preset=preset, table=table, id=order.id, uuid=order.uuid,
+            )
+            self.assertEqual(order.state, 'draft')
+            self.assertEqual(order.table_id, self.pos_table_1 if table else self.env['restaurant.table'])
+            self.assertEqual(order.lines.product_id, self.cola + self.fanta)
+            self.assertAlmostEqual(order.amount_total, 5.06)
+
+            self._fake_online_payment(order.id, order.access_token, self.payment_provider.id, exit_route="/")
+            self.assertEqual(order.state, 'paid')
+
+    def test_online_payment_self_dynamic_qr(self):
+        """
+        Verify that we can pay online after joining a dynamic_qr order via its order-specific URL.
+        """
+        self.pos_config.write({
+            'self_ordering_mode': 'mobile',
+            'self_ordering_pay_after': 'meal',
+            'self_ordering_service_mode': 'dynamic_qr',
+            'self_order_online_payment_method_id': self.online_payment_method.id,
+        })
         floor = self.env["restaurant.floor"].create({
             "name": 'Main Floor',
             "table_ids": [(0, 0, {
@@ -59,31 +81,24 @@ class TestSelfOrderMobile(SelfOrderCommonTest, OnlinePaymentCommon):
             })],
         })
         self.pos_config.write({
-            'self_ordering_pay_after': 'meal',
-            'self_ordering_mode': 'mobile',
             'floor_ids': [(6, 0, [floor.id])],
         })
         self.pos_config.with_user(self.pos_user).open_ui()
         self.pos_config.current_session_id.set_opening_control(0, "")
-        self_route = self.pos_config._get_self_order_route()
-        self.start_tour(self_route, "self_mobile_online_payment_meal")
-        self_route_table = self.pos_config._get_self_order_route(floor.table_ids[0].id)
-        self.start_tour(self_route_table, "self_mobile_online_payment_meal_table")
 
-    def test_online_payment_kiosk_qr_code(self):
-        """
-        Verify that when making an order from kiosk with online payment, a QR code is generated
-        """
-        self.pos_config.write({
-            'self_ordering_mode': 'kiosk',
-            'self_ordering_service_mode': 'counter',
-            'payment_method_ids': [Command.set(self.online_payment_method.ids)],
-            'use_presets': False,
+        table = floor.table_ids[0]
+        order = self.env['pos.order'].create({
+            'session_id': self.pos_config.current_session_id.id,
+            'table_id': table.id,
+            'preset_id': self.in_preset.id,
+            'amount_total': 0.0,
+            'amount_tax': 0.0,
+            'amount_return': 0.0,
+            'amount_paid': 0.0,
         })
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.pos_config.current_session_id.set_opening_control(0, "")
-        self_route = self.pos_config._get_self_order_route()
-        self.start_tour(self_route, "test_online_payment_kiosk_qr_code")
+        order._ensure_access_token()
+        self_route_order = self.pos_config._get_self_order_route(order=order)
+        self.start_tour(self_route_order, "self_mobile_online_payment_meal_dynamic_qr")
 
     def test_online_payment_mobile_self_order_preparation_changes(self):
         """
@@ -102,8 +117,7 @@ class TestSelfOrderMobile(SelfOrderCommonTest, OnlinePaymentCommon):
         self.pos_config.current_session_id.set_opening_control(0, "")
 
         # create self-order from mobile
-        self.start_tour(self.pos_config._get_self_order_route(), 'test_online_payment_mobile_self_order_preparation_changes')
-        order = self.pos_config.current_session_id.order_ids[0]
+        order = self.process_self_order([{'product': self.cola}, {'product': self.fanta}])
         self.assertEqual(order.state, 'draft')
         self.assertEqual(len(order.lines), 2)
 

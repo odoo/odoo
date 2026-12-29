@@ -16,11 +16,11 @@ from odoo.addons.l10n_ro_edi.models.account_move import HOLDING_DAYS
 
 
 def _patch_request_ciusro_download_answer(company, key_download, session):
-    # raw data is base64 encoded for signature and just XML for invoice
+    # raw data is plain bytes for both the signature and the invoice
     answer_data = {
         '3029027561': {
             'signature': {
-                'attachment_raw': 'Y291Y291',  # coucou
+                'attachment_raw': b'coucou',
                 'key_signature': 'KEY_SIG_1',
                 'key_certificate': 'KEY_CERT_1',
             },
@@ -30,7 +30,7 @@ def _patch_request_ciusro_download_answer(company, key_download, session):
         },
         '3029027562': {
             'signature': {
-                'attachment_raw': 'Y291Y291',
+                'attachment_raw': b'coucou',
                 'key_signature': 'KEY_SIG_2',
                 'key_certificate': 'KEY_CERT_2',
             },
@@ -40,7 +40,7 @@ def _patch_request_ciusro_download_answer(company, key_download, session):
         },
         '3030159318': {
             'signature': {
-                'attachment_raw': 'Y291Y291',
+                'attachment_raw': b'coucou',
                 'key_signature': 'KEY_SIG_3',
                 'key_certificate': 'KEY_CERT_3',
             },
@@ -50,7 +50,7 @@ def _patch_request_ciusro_download_answer(company, key_download, session):
         },
         '3030439533': {
             'signature': {
-                'attachment_raw': 'Y291Y291',
+                'attachment_raw': b'coucou',
                 'key_signature': 'KEY_SIG_4',
                 'key_certificate': 'KEY_CERT_4',
             },
@@ -59,7 +59,7 @@ def _patch_request_ciusro_download_answer(company, key_download, session):
                 'amount_total': '1785.0',
                 'seller_vat': '8001011234567',
                 'date': datetime.date(2017, 1, 1),
-                'attachment_raw': file_open("l10n_ro_edi/tests/test_files/from_odoo/ciusro_in_invoice.xml").read(),
+                'attachment_raw': file_open("l10n_ro_edi/tests/test_files/from_odoo/ciusro_in_invoice.xml").read().encode(),
             },
         },
         '3029027563': {
@@ -224,9 +224,9 @@ class TestUBLROCommon(TestUBLCommon):
         )
 
     def get_attachment(self, move):
-        self.assertTrue(move.ubl_cii_xml_id)
-        self.assertEqual(move.ubl_cii_xml_id.name[-11:], "cius_ro.xml")
-        return move.ubl_cii_xml_id
+        self.assertTrue(move.ubl_cii_xml_file)
+        self.assertEqual(move.ubl_cii_xml_file.filename[-11:], "cius_ro.xml")
+        return move.ubl_cii_xml_file
 
 
 @tagged('post_install_l10n', 'post_install', '-at_install')

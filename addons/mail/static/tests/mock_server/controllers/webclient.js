@@ -13,7 +13,7 @@ registerStoreHandler(
             fields_params: { request_list: params.request_list, chatter_fields: true },
         });
     },
-    { audience: "everyone" }
+    { audience: "internal" }
 );
 
 registerStoreHandler(
@@ -76,12 +76,79 @@ registerStoreHandler(
     { audience: "everyone" }
 );
 
+registerStoreHandler("res.role", function store_get_res_role(store, params) {
+    /** @type {import("mock_models").ResRole} */
+    const ResRole = this.env["res.role"];
+    const [roleId] = ResRole.search([["id", "=", params["id"]]]);
+    store.add(ResRole.browse(roleId), ["active", "name", "user_ids_count"]);
+});
+
+registerStoreHandler("/mail/role/members", function store_get_role_members(store, params) {
+    /** @type {import("mock_models").ResPartner} */
+    const ResPartner = this.env["res.partner"];
+    /** @type {import("mock_models").ResRole} */
+    const ResRole = this.env["res.role"];
+    /** @type {import("mock_models").ResUsers} */
+    const ResUsers = this.env["res.users"];
+    const roleIds = ResRole.search([["id", "=", params.role_id]]);
+    const userIds = ResUsers.search([["role_ids", "in", roleIds]]);
+    const partnerIds = ResPartner.search(
+        [
+            ["id", "in", ResUsers.browse(userIds).map((user) => user.partner_id)],
+            ["active", "in", [true, false]],
+            ["id", "not in", params.exclude_ids ?? []],
+        ],
+        0,
+        params.limit,
+        "name, id"
+    );
+    store.resolve_data_request((r) => {
+        r.one("role", ["name"], { value: ResRole.browse(roleIds) });
+        r.many("partners", ["name", "write_date"], { value: ResPartner.browse(partnerIds) });
+    });
+});
+
 registerStoreHandler("mail.activity", function store_get_mail_activity(store, params) {
     /** @type {import("mock_models").MailActivity} */
     const MailActivity = this.env["mail.activity"];
     const activities = MailActivity._filter([["id", "in", params.ids]], { active_test: false });
     store.add(MailActivity.browse(activities.map((a) => a.id)), "_store_activity_fields");
 });
+
+registerStoreHandler("mail.message", function store_get_mail_message(store, params) {
+    /** @type {import("mock_models").MailMessage} */
+    const MailMessage = this.env["mail.message"];
+    const messages = MailMessage._filter([["id", "in", params.ids]]);
+    store.add(MailMessage.browse(messages.map((m) => m.id)), (res) => {
+        res.extend(["model", "res_id"]);
+        res.one("thread", ["display_name"], { as_thread: true, sudo: true });
+    });
+});
+
+registerStoreHandler("record_link", function store_get_record_link(store, params) {
+    if (!(params.model in this.env)) {
+        return;
+    }
+    const Model = this.env[params.model];
+    store.add(Model.browse(Model.search([["id", "in", params.ids]])), ["display_name"], {
+        as_thread: true,
+    });
+});
+
+registerStoreHandler(
+    "/mail/poll_option/votes",
+    function store_poll_option_votes(store, params) {
+        /** @type {import("mock_models").MailPollOption} */
+        const MailPollOption = this.env["mail.poll.option"];
+        /** @type {import("mock_models").MailPollVote} */
+        const MailPollVote = this.env["mail.poll.vote"];
+        const [option] = MailPollOption.browse(params.poll_option_id);
+        if (option) {
+            store.add(MailPollVote.browse(option.vote_ids), "_store_vote_fields");
+        }
+    },
+    { audience: "everyone" }
+);
 
 registerStoreHandler("failures", function store_get_failures(store) {
     /** @type {import("mock_models").MailMessage} */
