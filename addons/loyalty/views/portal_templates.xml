@@ -1,36 +1,25 @@
 <odoo>
     <template id="loyalty_buttons" inherit_id="portal.side_content">
-        <div name="portal_contact" position="after">
-            <div class='o_loyalty_container'>
-                <div
-                    t-foreach="cards_per_programs"
-                    t-as="program"
-                    class="portal-loyalty-buttons cursor-pointer"
-                >
-                    <div
+        <xpath expr="." position="inside">
+            <t t-foreach="cards_per_programs or {}" t-as="program">
+                <div t-foreach="cards_per_programs[program]" t-as="card" t-att-class="None if in_header else 'col'">
+                    <button
+                        type="button"
                         t-att-data-card_id="card.id"
-                        t-foreach="cards_per_programs[program]"
-                        t-as="card"
-                        class="o_loyalty_card d-flex my-2"
+                        t-attf-class="o_loyalty_card d-flex align-items-center gap-2 w-100 h-100 border-0 rounded-3 #{'p-2 pe-3' if in_header else 'p-2'} bg-light text-start text-reset"
                     >
-                        <span
-                            t-attf-class="o_notification_bar rounded-start"
-                            style="width: 0.5rem; background-color: var(--cyan)"
-                        />
-                        <div class="w-100 py-3 ps-3 pe-5 border border-start-0 rounded-end">
-                            <div class="d-flex flex-column gap-1">
-                                <div>
-                                    <strong t-out="program.display_name"/>
-                                </div>
-                                <p id="card_points" class="m-0 text-600">
-                                    <t t-out="card.points_display"/>
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+                        <span class="o_portal_icon d-flex align-items-center justify-content-center flex-shrink-0 border rounded-3 bg-white text-primary">
+                            <i class="oi" t-att-data-icon="'payments' if program.program_type == 'ewallet' else 'star'" aria-hidden="true"/>
+                        </span>
+                        <span class="d-flex flex-column flex-grow-1 min-w-0 lh-sm">
+                            <span class="small text-muted text-truncate" t-out="program.display_name"/>
+                            <small class="fw-semibold text-truncate" t-out="card.points_display"/>
+                        </span>
+                        <i t-if="not in_header" class="oi opacity-50" data-icon="chevron_forward" aria-hidden="true"/>
+                    </button>
                 </div>
-            </div>
-        </div>
+            </t>
+        </xpath>
     </template>
 
 </odoo>

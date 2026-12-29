@@ -7,7 +7,6 @@
     "depends": ["mail", "portal"],
     "data": [
         "data/portal_entry_data.xml",
-        "views/portal_templates.xml",
     ],
     "auto_install": True,
     "author": "Odoo S.A.",
