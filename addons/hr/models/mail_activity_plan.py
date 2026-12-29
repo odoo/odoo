@@ -26,7 +26,7 @@ class MailActivityPlan(models.Model):
             )
         plan_tocheck = self.filtered(lambda plan: plan.res_model != 'hr.employee')
         failing_templates = plan_tocheck.template_ids.filtered(
-            lambda tpl: tpl.responsible_type in {'coach', 'manager', 'employee'}
+            lambda tpl: tpl.responsible_type in {'manager', 'employee'}
         )
         if failing_templates:
             raise UserError(
