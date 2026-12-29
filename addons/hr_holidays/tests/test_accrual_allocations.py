@@ -3442,3 +3442,274 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             (alloc_tokyo | alloc_la)._process_accrual_plans()
             self.assertEqual(alloc_tokyo.number_of_days, 2.0)
             self.assertEqual(alloc_la.number_of_days, 2.0)
+
+    def test_second_yearly_milestone_future_balance_after_monthly_transition(self):
+        """
+        Accrual plan with:
+        - First milestone: 1.25 days monthly from allocation creation
+        - Second milestone: 30 days yearly on January 1st, after 1 year
+        Allocation start date: 01/08/2025
+
+        After the second milestone becomes active, the prorated yearly accrual must
+        remain in the balance until the next yearly accrual date.
+        """
+        accrual_plan = self.env['hr.leave.accrual.plan'].with_context(tracking_disable=True).create({
+            'name': 'Monthly then Yearly',
+            'transition_mode': 'immediately',
+            'accrued_gain_time': 'start',
+            'carryover_date': 'year_start',
+            'level_ids': [
+                Command.create({
+                    'start_count': 0,
+                    'added_value': 1.25,
+                    'added_value_type': 'day',
+                    'frequency': 'monthly',
+                    'first_day': 1,
+                    'action_with_unused_accruals': 'all',
+                }),
+                Command.create({
+                    'start_count': 1,
+                    'start_type': 'year',
+                    'added_value': 30,
+                    'added_value_type': 'day',
+                    'frequency': 'yearly',
+                    'yearly_month': 'jan',
+                    'yearly_day': '1',
+                    'action_with_unused_accruals': 'all',
+                }),
+            ],
+        })
+        with freeze_time('2025-08-01'):
+            allocation = self.env['hr.leave.allocation'].with_user(self.user_hrmanager_id).with_context(tracking_disable=True).create({
+                'name': 'Accrual allocation',
+                'accrual_plan_id': accrual_plan.id,
+                'employee_id': self.employee_emp.id,
+                'holiday_status_id': self.leave_type.id,
+                'number_of_days': 0,
+                'allocation_type': 'accrual',
+                'date_from': datetime.date(2025, 8, 1),
+            })
+            allocation.action_validate()
+
+        with freeze_time('2026-07-15'):
+            allocation._update_accrual()
+            # 12 months * 1.25 days
+            self.assert_virtual_leaves_equal(self.leave_type, 15, self.employee_emp, datetime.date(2026, 7, 15), digits=2)
+            # + 30 days prorated from 01/08 to 01/01 (153 / 365 days)
+            self.assert_virtual_leaves_equal(self.leave_type, 27.58, self.employee_emp, datetime.date(2026, 8, 1), digits=2)
+            self.assert_virtual_leaves_equal(self.leave_type, 27.58, self.employee_emp, datetime.date(2026, 9, 1), digits=2)
+            self.assert_virtual_leaves_equal(self.leave_type, 27.58, self.employee_emp, datetime.date(2026, 12, 1), digits=2)
+            # + 30 days for 2027
+            self.assert_virtual_leaves_equal(self.leave_type, 57.58, self.employee_emp, datetime.date(2027, 1, 1), digits=2)
+
+    def test_second_yearly_milestone_future_balance_after_monthly_transition_end_of_accrual(self):
+        """
+        Accrual plan with transition at the end of the accrual period:
+        - First milestone: 1.25 days monthly from allocation creation
+        - Second milestone: 30 days yearly on January 1st, after 1 year
+        Allocation start date: 15/07/2025
+
+        The second milestone starts on 01/08/2026, at the end of the last monthly period: its prorated
+        yearly accrual must remain in the balance until the next yearly accrual date.
+        """
+        accrual_plan = self.env['hr.leave.accrual.plan'].with_context(tracking_disable=True).create({
+            'name': 'Monthly then Yearly',
+            'transition_mode': 'end_of_accrual',
+            'accrued_gain_time': 'start',
+            'carryover_date': 'year_start',
+            'level_ids': [
+                Command.create({
+                    'start_count': 0,
+                    'added_value': 1.25,
+                    'added_value_type': 'day',
+                    'frequency': 'monthly',
+                    'first_day': 1,
+                    'action_with_unused_accruals': 'all',
+                }),
+                Command.create({
+                    'start_count': 1,
+                    'start_type': 'year',
+                    'added_value': 30,
+                    'added_value_type': 'day',
+                    'frequency': 'yearly',
+                    'yearly_month': 'jan',
+                    'yearly_day': '1',
+                    'action_with_unused_accruals': 'all',
+                }),
+            ],
+        })
+        with freeze_time('2025-07-15'):
+            allocation = self.env['hr.leave.allocation'].with_user(self.user_hrmanager_id).with_context(tracking_disable=True).create({
+                'name': 'Accrual allocation',
+                'accrual_plan_id': accrual_plan.id,
+                'employee_id': self.employee_emp.id,
+                'holiday_status_id': self.leave_type.id,
+                'number_of_days': 0,
+                'allocation_type': 'accrual',
+                'date_from': datetime.date(2025, 7, 15),
+            })
+            allocation.action_validate()
+
+        with freeze_time('2026-07-15'):
+            allocation._update_accrual()
+            # 12 months * 1.25 days + 1.25 prorated from 15/07 to 01/08 (17 / 31 days)
+            self.assert_virtual_leaves_equal(self.leave_type, 15.69, self.employee_emp, datetime.date(2026, 7, 15), digits=2)
+            # + 30 days prorated from 01/08 to 01/01 (153 / 365 days), the simulated accrual is rounded to 12.58
+            self.assert_virtual_leaves_equal(self.leave_type, 28.27, self.employee_emp, datetime.date(2026, 8, 1), digits=2)
+            self.assert_virtual_leaves_equal(self.leave_type, 28.27, self.employee_emp, datetime.date(2026, 9, 1), digits=2)
+            self.assert_virtual_leaves_equal(self.leave_type, 28.27, self.employee_emp, datetime.date(2026, 12, 1), digits=2)
+            self.assert_virtual_leaves_equal(self.leave_type, 58.27, self.employee_emp, datetime.date(2027, 1, 1), digits=2)
+
+        with freeze_time('2026-08-01'):
+            allocation._update_accrual()
+            self.assert_virtual_leaves_equal(self.leave_type, 28.26, self.employee_emp, datetime.date(2026, 8, 1), digits=2)
+
+        with freeze_time('2026-09-01'):
+            allocation._update_accrual()
+            self.assert_virtual_leaves_equal(self.leave_type, 28.26, self.employee_emp, datetime.date(2026, 9, 1), digits=2)
+
+        with freeze_time('2027-01-01'):
+            allocation._update_accrual()
+            self.assert_virtual_leaves_equal(self.leave_type, 58.26, self.employee_emp, datetime.date(2027, 1, 1), digits=2)
+
+    def test_second_monthly_milestone_future_balance_after_yearly_transition(self):
+        """
+        Accrual plan with:
+        - First milestone: 30 days yearly on January 1st from allocation creation
+        - Second milestone: 1.25 days monthly, after 1 year
+        Allocation start date: 15/08/2025
+
+        The first monthly accrual after the transition on 15/08/2026 must not be skipped.
+        """
+        accrual_plan = self.env['hr.leave.accrual.plan'].with_context(tracking_disable=True).create({
+            'name': 'Yearly then Monthly',
+            'transition_mode': 'immediately',
+            'accrued_gain_time': 'start',
+            'carryover_date': 'year_start',
+            'level_ids': [
+                Command.create({
+                    'start_count': 0,
+                    'added_value': 30,
+                    'added_value_type': 'day',
+                    'frequency': 'yearly',
+                    'action_with_unused_accruals': 'all',
+                    'yearly_month': 'jan',
+                    'yearly_day': '1',
+                }),
+                Command.create({
+                    'start_count': 1,
+                    'start_type': 'year',
+                    'added_value': 1.25,
+                    'added_value_type': 'day',
+                    'frequency': 'monthly',
+                    'action_with_unused_accruals': 'all',
+                }),
+            ],
+        })
+        with freeze_time('2025-08-15'):
+            allocation = self.env['hr.leave.allocation'].with_user(self.user_hrmanager_id).with_context(tracking_disable=True).create({
+                'name': 'Accrual allocation',
+                'accrual_plan_id': accrual_plan.id,
+                'employee_id': self.employee_emp.id,
+                'holiday_status_id': self.leave_type.id,
+                'number_of_days': 0,
+                'allocation_type': 'accrual',
+                'date_from': datetime.date(2025, 8, 15),
+            })
+            allocation.action_validate()
+
+        with freeze_time('2026-08-01'):
+            allocation._update_accrual()
+            # 30 days prorated from 15/08/2025 to 15/08/2026
+            self.assert_virtual_leaves_equal(self.leave_type, 30, self.employee_emp, datetime.date(2026, 8, 1), digits=2)
+            # + 1.25 days prorated from 15/08 to 01/09 (17 / 31 days)
+            self.assert_virtual_leaves_equal(self.leave_type, 30.69, self.employee_emp, datetime.date(2026, 8, 15), digits=2)
+            self.assert_virtual_leaves_equal(self.leave_type, 30.69 + 1.25, self.employee_emp, datetime.date(2026, 9, 1), digits=2)
+            self.assert_virtual_leaves_equal(self.leave_type, 30.69 + 4 * 1.25, self.employee_emp, datetime.date(2026, 12, 1), digits=2)
+
+        with freeze_time('2026-08-15'):
+            allocation._update_accrual()
+            self.assert_virtual_leaves_equal(self.leave_type, 30.69, self.employee_emp, datetime.date(2026, 8, 15), digits=2)
+
+        with freeze_time('2026-09-01'):
+            allocation._update_accrual()
+            self.assert_virtual_leaves_equal(self.leave_type, 30.69 + 1.25, self.employee_emp, datetime.date(2026, 9, 1), digits=2)
+
+    def test_third_monthly_milestone_future_balance_after_short_yearly_milestone(self):
+        """
+        Accrual plan with:
+        - First milestone: 1.25 days monthly from allocation creation
+        - Second milestone: 30 days yearly on January 1st, after 1 year
+        - Third milestone: 2 days monthly, after 14 months
+        Allocation start date: 01/08/2025
+
+        The second milestone ends on 01/10/2026, before its first yearly accrual date:
+        the start of the third milestone must not be skipped.
+        """
+        accrual_plan = self.env['hr.leave.accrual.plan'].with_context(tracking_disable=True).create({
+            'name': 'Monthly then Yearly then Monthly',
+            'transition_mode': 'immediately',
+            'accrued_gain_time': 'start',
+            'carryover_date': 'year_start',
+            'level_ids': [
+                Command.create({
+                    'start_count': 0,
+                    'added_value': 1.25,
+                    'added_value_type': 'day',
+                    'frequency': 'monthly',
+                    'first_day': 1,
+                    'action_with_unused_accruals': 'all',
+                }),
+                Command.create({
+                    'start_count': 1,
+                    'start_type': 'year',
+                    'added_value': 30,
+                    'added_value_type': 'day',
+                    'frequency': 'yearly',
+                    'yearly_month': 'jan',
+                    'yearly_day': '1',
+                    'action_with_unused_accruals': 'all',
+                }),
+                Command.create({
+                    'start_count': 14,
+                    'start_type': 'month',
+                    'added_value': 2,
+                    'added_value_type': 'day',
+                    'frequency': 'monthly',
+                    'first_day': 1,
+                    'action_with_unused_accruals': 'all',
+                }),
+            ],
+        })
+        with freeze_time('2025-08-01'):
+            allocation = self.env['hr.leave.allocation'].with_user(self.user_hrmanager_id).with_context(tracking_disable=True).create({
+                'name': 'Accrual allocation',
+                'accrual_plan_id': accrual_plan.id,
+                'employee_id': self.employee_emp.id,
+                'holiday_status_id': self.leave_type.id,
+                'number_of_days': 0,
+                'allocation_type': 'accrual',
+                'date_from': datetime.date(2025, 8, 1),
+            })
+            allocation.action_validate()
+
+        with freeze_time('2026-07-15'):
+            allocation._update_accrual()
+            # 12 months * 1.25 days
+            self.assert_virtual_leaves_equal(self.leave_type, 15, self.employee_emp, datetime.date(2026, 7, 15), digits=2)
+            # + 30 days prorated from 01/08 to 01/10 (61 / 365 days)
+            self.assert_virtual_leaves_equal(self.leave_type, 20.01, self.employee_emp, datetime.date(2026, 9, 1), digits=2)
+            # + 2 days on the 1st of each month from 01/10
+            self.assert_virtual_leaves_equal(self.leave_type, 22.01, self.employee_emp, datetime.date(2026, 10, 1), digits=2)
+            self.assert_virtual_leaves_equal(self.leave_type, 24.01, self.employee_emp, datetime.date(2026, 11, 1), digits=2)
+            self.assert_virtual_leaves_equal(self.leave_type, 28.01, self.employee_emp, datetime.date(2027, 1, 1), digits=2)
+
+        for test_date, expected_days in [
+            ('2026-08-01', 20.01),
+            ('2026-09-01', 20.01),
+            ('2026-10-01', 22.01),
+            ('2026-11-01', 24.01),
+        ]:
+            with freeze_time(test_date):
+                allocation._update_accrual()
+                self.assert_virtual_leaves_equal(self.leave_type, expected_days, self.employee_emp, test_date, digits=2)
