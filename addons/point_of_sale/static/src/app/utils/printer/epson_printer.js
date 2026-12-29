@@ -133,6 +133,10 @@ export class EpsonPrinter extends BasePrinter {
         return `${protocol}//${this.printer_ip}/cgi-bin/epos/service.cgi?devid=local_printer&timeout=${this.timeout}`;
     }
 
+    getDeviceKey() {
+        return this.printer_ip;
+    }
+
     get STYLE_MAPPING() {
         const base = super.STYLE_MAPPING;
         return {
@@ -149,7 +153,7 @@ export class EpsonPrinter extends BasePrinter {
 
     openCashbox() {
         const pulse = ePOSPrint([createElement("pulse")]);
-        this.sendPrintingJob(pulse);
+        return this.sendPrintingJob(pulse);
     }
 
     /**
