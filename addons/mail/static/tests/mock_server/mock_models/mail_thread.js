@@ -26,7 +26,6 @@ export class MailThread extends models.ServerModel {
             const domain = [
                 ["res_id", "=", thread.id],
                 ["res_model", "=", this._name],
-                ["partner_id", "!=", this.env.user.partner_id],
             ];
             if (filter_recipients) {
                 domain.push([
@@ -603,17 +602,23 @@ export class MailThread extends models.ServerModel {
                     ),
             });
             this.env["mail.thread"]._store_message_followers_fields.call(this, res);
-            res.attr("recipientsCount", (t) =>
-                MailFollowers.search_count([
-                    ["res_id", "=", t.id],
-                    ["res_model", "=", this._name],
-                    ["partner_id", "!=", this.env.user.partner_id],
-                    [
-                        "subtype_ids",
-                        "in",
-                        MailMessageSubtype.search([["subtype_xmlid", "=", "mail.mt_comment"]]),
-                    ],
-                ])
+            const recipientDomain = (t) => [
+                ["res_id", "=", t.id],
+                ["res_model", "=", this._name],
+                [
+                    "subtype_ids",
+                    "in",
+                    MailMessageSubtype.search([["subtype_xmlid", "=", "mail.mt_comment"]]),
+                ],
+            ];
+            res.attr("recipientsCount", (t) => MailFollowers.search_count(recipientDomain(t)));
+            res.attr(
+                "is_self_recipient",
+                (t) =>
+                    MailFollowers.search_count([
+                        ...recipientDomain(t),
+                        ["partner_id", "=", this.env.user.partner_id],
+                    ]) > 0
             );
             this.env["mail.thread"]._store_message_followers_fields.call(this, res, {
                 filter_recipients: true,

@@ -1292,6 +1292,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                     "has_mail_thread": True,
                     "id": partner.id,
                     "isLoadingAttachments": False,
+                    "is_self_recipient": False,
                     "model": "res.partner",
                     "partner_fields": [],
                     "pinned_message_count": 0,
