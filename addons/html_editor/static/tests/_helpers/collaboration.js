@@ -23,6 +23,7 @@ import { localeCompare } from "@web/core/l10n/utils";
  * @property { string } contentBefore
  * @property { string } contentAfter
  * @property { includePlugins[] } includePlugins
+ * @property { import("@html_editor/editor").EditorConfig } [config]
  * @property { (peerInfos: Record<string, PeerInfo>) => Promise<void> } afterCreate
  * @property { (peerInfos: Record<string, PeerInfo>) => Promise<void> } afterCursorInserted
  *
@@ -78,6 +79,7 @@ export const setupMultiEditor = async (spec) => {
                 selection = parseMultipleTextualSelection(editable, peerId);
             },
             config: {
+                ...spec.config,
                 includePlugins: [CollaborationPlugin, ...(spec.includePlugins || [])],
                 collaboration: { peerId },
                 resources: {
