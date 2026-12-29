@@ -861,7 +861,7 @@ def dumpstacks(sig=None, frame=None, thread_idents=None, log_level=logging.INFO)
 
         for frame, _ in traceback.walk_stack(stack):
             self = frame.f_locals.get('self')
-            if not self:
+            if self is None:
                 continue
             if not hasattr(self, 'env'):
                 continue
