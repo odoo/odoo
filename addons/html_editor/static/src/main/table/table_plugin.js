@@ -529,7 +529,7 @@ export class TablePlugin extends Plugin {
         if (!currentTd || !closestTable) {
             return false;
         }
-        const tds = [...closestTable.querySelectorAll("td, th")];
+        const tds = getTableCells(closestTable);
         const cursorDestination = tds[tds.findIndex((td) => currentTd === td) + shiftIndex];
         if (!cursorDestination) {
             return false;

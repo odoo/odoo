@@ -1,7 +1,8 @@
-import { describe, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import { press } from "@odoo/hoot-dom";
-import { testEditor } from "../_helpers/editor";
+import { setupEditor, testEditor } from "../_helpers/editor";
 import { unformat } from "../_helpers/format";
+import { getContent } from "../_helpers/selection";
 
 describe("move selection with tab/shift+tab", () => {
     describe("tab", () => {
@@ -340,5 +341,105 @@ describe("move selection with tab/shift+tab", () => {
                 `),
             });
         });
+    });
+
+    test("should skip the cells of a nested table", async () => {
+        const { el } = await setupEditor(
+            unformat(
+                `<table class="table table-bordered o_table">
+                    <tbody>
+                        <tr>
+                            <td>a[]</td>
+                            <td>
+                                <table class="table table-bordered o_table">
+                                    <tbody>
+                                        <tr>
+                                            <td>b</td>
+                                            <td>c</td>
+                                        </tr>
+                                        <tr>
+                                            <td>d</td>
+                                            <td>e</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p><br></p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>f</td>
+                            <td>g</td>
+                        </tr>
+                    </tbody>
+                </table>`
+            )
+        );
+        await press("Tab");
+        await press("Tab");
+
+        expect(getContent(el)).toBe(
+            unformat(
+                `<table class="table table-bordered o_table">
+                    <tbody>
+                        <tr>
+                            <td>a</td>
+                            <td>
+                                <table class="table table-bordered o_table">
+                                    <tbody>
+                                        <tr>
+                                            <td>b</td>
+                                            <td>c</td>
+                                        </tr>
+                                        <tr>
+                                            <td>d</td>
+                                            <td>e</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p><br></p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>f[]</td>
+                            <td>g</td>
+                        </tr>
+                    </tbody>
+                </table>`
+            )
+        );
+
+        await press(["Shift", "Tab"]);
+        await press(["Shift", "Tab"]);
+
+        expect(getContent(el)).toBe(
+            unformat(
+                `<table class="table table-bordered o_table">
+                    <tbody>
+                        <tr>
+                            <td>a[]</td>
+                            <td>
+                                <table class="table table-bordered o_table">
+                                    <tbody>
+                                        <tr>
+                                            <td>b</td>
+                                            <td>c</td>
+                                        </tr>
+                                        <tr>
+                                            <td>d</td>
+                                            <td>e</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p><br></p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>f</td>
+                            <td>g</td>
+                        </tr>
+                    </tbody>
+                </table>`
+            )
+        );
     });
 });
