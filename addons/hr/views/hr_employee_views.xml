@@ -345,7 +345,8 @@
                                         </div>
                                     </group>
                                     <group name="hr_personal_group">
-                                        <field name="sex"/>
+                                        <field name="allowed_sex_values" invisible="1"/> <!-- whitelist of the sex widget -->
+                                        <field name="sex" widget="filterable_selection" options="{'whitelist_fname': 'allowed_sex_values'}"/>
                                         <field name="has_multiple_bank_accounts" invisible="1"/> <!-- drives invisible of the two bank account blocks below -->
                                         <field name="bank_account_ids" invisible="1"
                                             widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}"/> <!-- target of the label above and drives invisible of the bank account block -->
