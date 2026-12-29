@@ -72,6 +72,6 @@ export class MailCannedResponse extends models.ServerModel {
     }
 
     _store_canned_response_fields(res) {
-        res.extend(["source", "substitution"]);
+        res.extend(["source", "substitution", "last_used"]);
     }
 }
