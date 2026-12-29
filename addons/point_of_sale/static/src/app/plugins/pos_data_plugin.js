@@ -436,11 +436,7 @@ export class PosDataPlugin extends Plugin {
             );
         }
 
-        const results = this.models.loadConnectedData(missing, []);
-
-        await this.checkAndDeleteMissingOrders(results);
-
-        return results;
+        return this.models.loadConnectedData(missing, []);
     }
 
     async getCachedServerDataFromIndexedDB() {
@@ -1181,21 +1177,6 @@ export class PosDataPlugin extends Plugin {
             order.session_id = session;
         }
         return orders;
-    }
-
-    async checkAndDeleteMissingOrders(results) {
-        if (results && results["pos.order"]) {
-            const ids = new Set(results["pos.order"].filter((o) => o.isSynced).map((o) => o.id));
-            if (ids.size) {
-                const orders = await this.loadServerOrders([["id", "in", [...ids]]]);
-                const serverIds = orders.map((r) => r.id);
-                for (const id of [...ids]) {
-                    if (!serverIds.includes(id)) {
-                        this.localDeleteCascade(this.models["pos.order"].get(id));
-                    }
-                }
-            }
-        }
     }
 
     write(model, ids, vals) {

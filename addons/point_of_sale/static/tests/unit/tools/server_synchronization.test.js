@@ -2,6 +2,7 @@ import { describe, expect, test } from "@odoo/hoot";
 import { getFilledOrder, setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { onRpc } from "@web/../tests/web_test_helpers";
+import { Domain } from "@web/core/domain";
 import { tick } from "@odoo/hoot-mock";
 
 definePosModels();
@@ -214,4 +215,30 @@ test("An order synced as draft then paid offline is sent again after a reload", 
 
     await store.afterProcessServerData();
     expect(order.isUnsyncedPaid).toBe(false);
+});
+
+test("Only a full read asks the server for the orders that did not change", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    await store.syncAllOrders();
+
+    let isOrderRead;
+    onRpc("pos.config", "read_config_open_orders", ({ args }) => {
+        isOrderRead = new Domain(args[1]["pos.order"]).contains(order.raw);
+    });
+    await store.deviceSync.readDataFromServer();
+    expect(isOrderRead).toBe(false);
+    await store.deviceSync.readDataFromServer({ fullRead: true });
+    expect(isOrderRead).toBe(true);
+});
+
+test("An order deleted on the server is removed with its lines", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    await store.syncAllOrders();
+    expect(store.models["pos.order.line"].length).toBe(2);
+
+    store.deviceSync.processDeletedRecords({ "pos.order": [order.id] });
+    expect(store.models["pos.order"].length).toBe(0);
+    expect(store.models["pos.order.line"].length).toBe(0);
 });

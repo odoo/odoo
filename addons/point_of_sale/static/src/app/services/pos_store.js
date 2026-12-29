@@ -637,7 +637,8 @@ export class PosStore extends WithLazyGetterTrap {
         this.deviceSync = deviceSync;
         this.data.deviceSync = deviceSync;
 
-        await this.deviceSync.readDataFromServer();
+        // Cached orders may be outdated (paid, cancelled or edited elsewhere): re-read them all
+        await this.deviceSync.readDataFromServer({ fullRead: true });
 
         // Check cashier
         this.checkPreviousLoggedCashier();

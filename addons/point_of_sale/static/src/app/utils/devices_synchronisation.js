@@ -153,10 +153,12 @@ export default class DevicesSynchronisation {
      * Read data from the server.
      * This method will read the data from the server to update the records in the frontend
      * and synchronize the records with other devices.
+     * @param {Object} [options]
+     * @param {Boolean} [options.fullRead] - Also read the known orders that did not change on the
+     *                                       server, to drop their local changes.
      */
-    async readDataFromServer() {
-        const serverOpenOrders = this.pos.getOpenOrders().filter((o) => o.isSynced);
-        const { domain, recordIds } = this.constructOrdersDomain(serverOpenOrders);
+    async readDataFromServer({ fullRead = false } = {}) {
+        const { domain, recordIds } = this.constructOrdersDomain(fullRead);
         let response = {};
         if (this.inSync) {
             // The running read may miss the latest changes, so re-read to be sure
@@ -259,17 +261,23 @@ export default class DevicesSynchronisation {
      */
     processDeletedRecords(deletedRecords) {
         for (const [model, ids] of Object.entries(deletedRecords)) {
-            const records = this.models[model].readMany(ids);
-            this.models[model].deleteMany(records.filter(Boolean), { silent: true });
+            const records = this.models[model].readMany(ids).filter(Boolean);
+            if (model === "pos.order") {
+                // Also delete their lines and payments
+                records.forEach((order) => this.pos.data.localDeleteCascade(order));
+            } else {
+                this.models[model].deleteMany(records, { silent: true });
+            }
         }
     }
 
     /**
      * Get the open orders.
      * This method will get local open orders with a server id.
+     * @param {Boolean} [fullRead] - Whether to include the known orders that did not change.
      * @returns {Array} - Array of domain conditions.
      */
-    constructOrdersDomain() {
+    constructOrdersDomain(fullRead = false) {
         const dynamicModels = this.dynamicModels;
         const recordsToCheck = Array.from(dynamicModels).reduce((acc, model) => {
             acc[model] = this.models[model].filter(
@@ -323,6 +331,7 @@ export default class DevicesSynchronisation {
                         ["state", "=", "draft"],
                         ["config_id", "in", [config.id, ...config.raw.trusted_config_ids]],
                     ]),
+                    ...(fullRead ? [new Domain([["id", "in", ids]])] : []),
                 ]);
 
                 acc[model] = domain.toList();
