@@ -244,7 +244,7 @@ const expectError = (fn, code) => {
     let result = prepareSchema(db);
     check(result.reset && result.previousVersion === 0, `new: ${JSON.stringify(result)}`);
     check(db.selectValue("PRAGMA user_version") === SCHEMA_VERSION, "version not written");
-    check(tables().join() === "meta,outbox,partner_search,product_search", `tables: ${tables()}`);
+    check(tables().join() === "meta,outbox,partner_search,pos_category_products,product_search", `tables: ${tables()}`);
     check(columns("outbox").join() === "uuid,position,date,try,type,model,method,ids,values,args,kwargs,fields,options,queue",
         `outbox: ${columns("outbox")}`);
     // Opened again: nothing changes
@@ -302,7 +302,7 @@ const expectError = (fn, code) => {
     check(db.selectValue("SELECT uuid FROM pos_order") === "order-1", "order lost by a reset");
     check(db.selectValue("SELECT model FROM outbox") === "res.partner", "outbox lost by a reset");
     result = prepareSchema(db);
-    check(result.reset && tables().join() === "meta,outbox,partner_search,pos_order,product_search", `back: ${tables()}`);
+    check(result.reset && tables().join() === "meta,outbox,partner_search,pos_category_products,pos_order,product_search", `back: ${tables()}`);
     check(db.selectValue("SELECT count(*) FROM outbox") === 1, "outbox lost when back");
 
     // A failed reset leaves the database as it was, version included
@@ -314,7 +314,7 @@ const expectError = (fn, code) => {
     }
     check(failed, "a broken table did not fail");
     check(db.selectValue("PRAGMA user_version") === SCHEMA_VERSION, "version changed by a failure");
-    check(tables().join() === "meta,outbox,partner_search,pos_order,product_search", `tables after a failure: ${tables()}`);
+    check(tables().join() === "meta,outbox,partner_search,pos_category_products,pos_order,product_search", `tables after a failure: ${tables()}`);
 
     // "Reload Data": everything goes, at the same version, what waits to be sent included
     result = prepareSchema(db, { clear: true });
@@ -486,6 +486,22 @@ class TestPosStorageInPos(TestPointOfSaleHttpCommon):
             'available_pricelist_ids': [Command.link(pricelist.id)],
         })
         self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextMissingRecordsTour', login='pos_user')
+
+    def test_new_engine_category(self):
+        """ The products of a category are listed from the local database, page by page """
+        self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
+        big, other = self.env['pos.category'].create([{'name': 'Storage Big'}, {'name': 'Storage Other'}])
+        self.env['product.template'].create([{
+            'name': f'Storage Big {number:03}',
+            'available_in_pos': True,
+            'pos_categ_ids': [Command.link(big.id)],
+            'pos_sequence': number,
+        } for number in range(1, 131)] + [{
+            'name': 'Storage Other Product',
+            'available_in_pos': True,
+            'pos_categ_ids': [Command.link(other.id)],
+        }])
+        self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextCategoryTour', login='pos_user')
 
     def test_new_engine_product_search(self):
         """ The products are searched by the worker, and found as in memory """
@@ -964,9 +980,38 @@ const check = (condition, message) => {
     write({}, { "res.partner": [7, 8] });
     check(db.selectValue("SELECT count(*) FROM partner_search") === 0, "deleted customer still indexed");
 
+    // The products of a category, as the product screen lists them
+    const { listProducts } = await import("/pos/storage/worker/catalog.js");
+    model("product.template", { pos_categ_ids: { type: "many2many" }, is_favorite: { type: "boolean" },
+        pos_sequence: { type: "integer" }, active: { type: "boolean" }, available_in_pos: { type: "boolean" } });
+    const listed = (id, name, pos_categ_ids, values) => (
+        { id, name, pos_categ_ids, pos_sequence: 5, active: true, available_in_pos: true, ...values });
+    write({}, { "product.template": [2] });
+    write({ "product.template": [
+        listed(30, "Zoé", [3]), listed(31, "Éclair", [3, 7]), listed(32, "Favorite", [3], { is_favorite: true }),
+        listed(33, "First", [3], { pos_sequence: 1 }), listed(34, "Archived", [3], { active: false }),
+        listed(35, "Other", [7]), listed(36, "Alone", []),
+    ] });
+    const list = (groups, limit = 100, params = {}) => {
+        const result = listProducts(db, { groups, limit, ...params });
+        return result.groups.map(({ ids, hidden, more }) => `${ids}|${hidden}|${more}`).join(" ");
+    };
+    const checkList = (result, expected) => check(result === expected, `listed: ${result} instead of ${expected}`);
+    checkList(list([[3]]), "32,33,34,31,30|34|false");
+    // A product hidden does not count in the limit; one of two categories is listed once
+    checkList(list([[3]], 3), "32,33,34,31|34|true");
+    checkList(list([[3, 7]], 5), "32,33,34,31,35,30|34|false");
+    checkList(list([[7], [99], null], 2), "31,35||false ||false 32,33||true");
+    checkList(list([[3]], 100, { excluded: [33], available: [7], special: [30] }), "32,33,34,31,30|32,33,34|false");
+    check(listProducts(db, { groups: [], limit: 1 }).categories.join() === "3,7", "categories");
+    // The links follow the changes: a category left, a product deleted
+    write({ "product.template": [{ id: 31, pos_categ_ids: [7] }] }, { "product.template": [35] });
+    checkList(list([[3], [7]]), "32,33,34,30|34|false 31||false");
+    write({}, { "product.template": [30, 31, 32, 33, 34, 36] });
+    check(db.selectValue("SELECT count(*) FROM pos_category_products") === 0, "links left");
+
     // The search: the same products, in the same order, as getProductsBySearchWord in memory
     const { searchProducts } = await import("/pos/storage/worker/search.js");
-    write({}, { "product.template": [2] });
     // [id, name, barcode]; their text: the name, then the barcode
     const products = [
         [10, "cafe noir", "4006"],

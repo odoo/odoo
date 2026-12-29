@@ -38,6 +38,7 @@ STORAGE_CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'"
 STORAGE_FILES = [
     'lib/index.mjs',
     'lib/sqlite3.wasm',
+    'worker/catalog.js',
     'worker/db_worker.js',
     'worker/records.js',
     'worker/schema.js',

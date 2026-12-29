@@ -47,6 +47,8 @@ point_of_sale/
     │   │                      offline), the server only sends what changed, and the
     │   │                      records changed in memory (bus, RPC responses) are written
     │   │                      again; the hot set comes later
+    │   ├── catalog.js         products of a category, listed by the worker page by page; those
+    │   │                      missing in memory are loaded before they are shown
     │   ├── orders.js          granular and atomic writes of the orders
     │   ├── outbox.js          durable queue of the operations to send to the server
     │   ├── search.js          product and customer search, by the worker in the
@@ -63,6 +65,8 @@ point_of_sale/
         ├── sqlite.js          opening the database on OPFS ("opfs-sahpool" VFS)
         ├── schema.js          schema version, our own tables, and the tables of the Odoo
         │                      models, built from their fields
+        ├── catalog.js         products of each category (table of links, kept up to date at
+        │                      each write), listed and sorted as the product screen does
         ├── search.js          full-text index of the products and customers (FTS5,
         │                      trigram): the text the PoS searches, computed from the
         │                      tables at each write; searched as the PoS finds and sorts
@@ -111,8 +115,9 @@ The local database is a copy of the server, except what waits to be sent to it.
 - The table of an Odoo model has one column per field, built from the fields the server
   announces, as the ORM does: a new field adds its column, a field gone leaves its column
   unused. A change of the Odoo models never needs a migration.
-- Our own tables (`meta`, the outbox, the full-text tables of the search) are described at
-  the current `SCHEMA_VERSION` of `worker/schema.js`. Any change of them bumps it.
+- Our own tables (`meta`, the outbox, the full-text tables of the search, the products of
+  each category) are described at the current `SCHEMA_VERSION` of `worker/schema.js`. Any
+  change of them bumps it.
 - There are no migration scripts: at another version (older or newer), the copy of the
   server is dropped and created again, and the PoS reloads it from the server. What waits to
   be sent is always kept: the tables keyed by uuid, i.e. the records created by the register

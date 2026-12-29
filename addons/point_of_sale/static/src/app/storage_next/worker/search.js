@@ -19,6 +19,7 @@
  */
 import { StorageError } from "../protocol/errors.js";
 import { normalize } from "../web/normalize.js";
+import { followDeletedProducts, linkCategories } from "./catalog.js";
 import { writeRecords } from "./records.js";
 
 /** SQLite accepts at most 32766 bound values per statement */
@@ -100,6 +101,9 @@ export function prepareSearchIndexes(db) {
             CREATE TRIGGER IF NOT EXISTS ${index}_delete AFTER DELETE ON "${table}"
             BEGIN DELETE FROM ${index} WHERE rowid = old.id; END;
         `);
+        if (table === "product_template") {
+            followDeletedProducts(db);
+        }
         followed.push(table);
     }
     return followed;
@@ -107,8 +111,8 @@ export function prepareSearchIndexes(db) {
 
 /**
  * Indexes these products again, from what the tables keep: the text of
- * ProductTemplate.searchString, and the normalized name. A product gone, or with a text id,
- * leaves the index.
+ * ProductTemplate.searchString, the normalized name, and their categories (see catalog.js). A
+ * product gone, or with a text id, leaves the index.
  */
 function indexProducts(db, templateIds) {
     const templates = rowsWhere(db, "product_template", "id", [...templateIds]);
@@ -162,6 +166,10 @@ function indexProducts(db, templateIds) {
             ],
         });
     }
+    linkCategories(
+        db,
+        templates.filter(({ id }) => Number.isInteger(id))
+    );
 }
 
 /**

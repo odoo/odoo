@@ -107,11 +107,14 @@ registry.category("web_tour.tours").add("StorageNextServerCacheTour", {
 
 /** Drops these records from memory only: the local database does not follow */
 async function dropFromMemory(records) {
-    const cache = posmodel.data.serverCache;
-    await cache.flush();
-    cache._mark = () => {};
+    const { data } = posmodel;
+    await data.serverCache.flush();
+    data.serverCache._mark = () => {};
+    // Nor does the screen ask the worker again: what it lists did not change
+    data.loadingFromCache = true;
     records.forEach((record) => record.delete());
-    delete cache._mark;
+    data.loadingFromCache = false;
+    delete data.serverCache._mark;
 }
 
 /** Drops a product and its pricelist rules from memory only, then has it loaded again */
@@ -194,6 +197,65 @@ registry.category("web_tour.tours").add("StorageNextMissingRecordsTour", {
             ProductScreen.orderLineHas("Storage Packed Product", "6"),
             scan_barcode("042STORAGE"),
             ProductScreen.customerIsSelected("Storage Scanned Partner"),
+        ].flat(),
+});
+
+/** Checks how many products are shown, the first and the last of them */
+function bigCategoryShown(count, last) {
+    return {
+        content: `${count} products are shown, the last one is ${last}`,
+        trigger: `.product-list:has(article.product:nth-child(${count}):last-child .product-name:contains("${last}")) article.product:first-child .product-name:contains("Storage Big 001")`,
+    };
+}
+
+// In the "new" storage engine: a category whose products are only in the local database is
+// shown, page by page, without the server
+registry.category("web_tour.tours").add("StorageNextCategoryTour", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            serverDataKept(),
+            // Listed by the worker from now on: it says which categories have products
+            ProductScreen.clickSubcategory("Storage Other"),
+            ProductScreen.productIsDisplayed("Storage Other Product"),
+            run(async () => {
+                const { models, data } = posmodel;
+                const refuse = () => {
+                    throw new Error("the server was asked");
+                };
+                posmodel.loadNewProducts = refuse;
+                data.callRelated = refuse;
+                for (let wait = 0; !data.productPages._answers.shown; wait += 50) {
+                    if (wait > 5000) {
+                        throw new Error("the worker did not list the products");
+                    }
+                    await new Promise((resolve) => setTimeout(resolve, 50));
+                }
+                const big = models["product.template"].filter((p) =>
+                    p.name.startsWith("Storage Big")
+                );
+                if (big.length !== 130) {
+                    throw new Error(`${big.length} products in memory`);
+                }
+                await dropFromMemory([...big.flatMap((p) => [...p.product_variant_ids]), ...big]);
+                const category = models["pos.category"].find((c) => c.name === "Storage Big");
+                if (category.associatedProducts.length || !category.hasProductsToShow) {
+                    throw new Error("the category must be shown, without a product in memory");
+                }
+            }, "drop the products of a category from memory"),
+            ProductScreen.clickSubcategory("Storage Big"),
+            bigCategoryShown(100, "Storage Big 100"),
+            {
+                content: "scroll to the end of the products",
+                trigger: ".rightpane .overflow-y-auto:has(.product-list)",
+                run: ({ anchor }) => {
+                    anchor.scrollTop = anchor.scrollHeight;
+                },
+            },
+            bigCategoryShown(130, "Storage Big 130"),
+            ProductScreen.clickDisplayedProduct("Storage Big 130"),
+            ProductScreen.orderLineHas("Storage Big 130", "1"),
         ].flat(),
 });
 

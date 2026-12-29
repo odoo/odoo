@@ -11,7 +11,7 @@
 import { proxy } from "@odoo/owl";
 
 /** Searches records through the worker, one search at a time */
-class WorkerSearch {
+export class WorkerSearch {
     /**
      * @param {Object} params
      * @param {Promise<?import("../client/storage_client").StorageClient>} params.storage
@@ -54,9 +54,15 @@ class WorkerSearch {
         }
         const key = JSON.stringify(query);
         if (key !== this._key || this._stale) {
-            this._ask(key, query);
+            // A plain copy: the values of the records are proxies, which cannot be sent
+            this._ask(key, JSON.parse(key));
         }
         return this._shown ? this._shown.result : null;
+    }
+
+    /** The last results received, whatever the search; does not make the screen render again */
+    get shown() {
+        return this._shown?.result;
     }
 
     /** Reads the version of the results: the screen rendering them renders again on a change */

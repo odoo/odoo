@@ -22,6 +22,7 @@ import {
     readOrderData,
 } from "@point_of_sale/app/storage_next/flows/orders";
 import { isServerModel, ServerCache } from "@point_of_sale/app/storage_next/flows/boot";
+import { ProductPages } from "@point_of_sale/app/storage_next/flows/catalog";
 import { afterFailedReplay, Outbox } from "@point_of_sale/app/storage_next/flows/outbox";
 import {
     findMissingRecords,
@@ -33,6 +34,7 @@ import {
     PARTNER_PAGE,
     partnerQuery,
 } from "@point_of_sale/app/storage_next/flows/search";
+import { PosCategory } from "@point_of_sale/app/models/pos_category";
 import { PartnerList } from "@point_of_sale/app/screens/partner_list/partner_list";
 import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
 
@@ -378,12 +380,27 @@ patch(PosDataPlugin.prototype, {
                 records.filter(({ id }) => !this.models[model].get(id)),
             ]);
             if (missing.some(([, records]) => records.length)) {
-                return this.models.connectNewData(Object.fromEntries(missing));
+                return this.loadFromCache(Object.fromEntries(missing));
             }
         } catch (error) {
             console.warn("[PoS storage: new] The missing records could not be read:", error);
         }
         return {};
+    },
+    /**
+     * Loads in memory records of the local database. It does not change: what it was asked
+     * (the searches, the products of a category) is not asked again.
+     *
+     * @param {Object<string, Object[]>} records by model
+     * @returns {Object<string, Object[]>} the records in memory, by model
+     */
+    loadFromCache(records) {
+        this.loadingFromCache = true;
+        try {
+            return this.models.connectNewData(records);
+        } finally {
+            this.loadingFromCache = false;
+        }
     },
     /**
      * Deletes the orders the server lost. Offline, the server cannot say which: checked at
@@ -473,7 +490,7 @@ patch(PosDataPlugin.prototype, {
         }
         // The orders are followed by flows/orders.js, the server records by flows/boot.js
         this.serverCache.follow(this.models);
-        // The products and customers are searched by the worker, in the records the cache
+        // The products and customers are searched, and the products listed, by the worker, in the records the cache
         // keeps: it writes those still noted before each search. In memory while the data of the
         // start is written, and once a write failed: the index lacks records
         const isReady = () => this.serverCache.booted;
@@ -484,8 +501,13 @@ patch(PosDataPlugin.prototype, {
             }
         };
         this.productSearch = createProductSearch({ storage: this.storage, prepare, isReady });
+        this.productPages = new ProductPages({
+            storage: this.storage,
+            prepare,
+            isReady,
+            load: (answer) => this.loadListedProducts(answer),
+        });
         // The customers found but not in memory are loaded from the local database
-        let loadingFound = false;
         const partners = this.models["res.partner"];
         this.partnerSearch = createPartnerSearch({
             storage: this.storage,
@@ -493,25 +515,49 @@ patch(PosDataPlugin.prototype, {
             isReady,
             getRecord: (id) => partners.get(id),
             load: (rows) => {
-                if (!rows.length) {
-                    return;
-                }
-                loadingFound = true;
-                try {
-                    this.models.connectNewData({
+                if (rows.length) {
+                    this.loadFromCache({
                         "res.partner": this.serverCache.toRecords("res.partner", rows),
                     });
-                } finally {
-                    loadingFound = false;
                 }
             },
         });
         for (const event of ["create", "update", "delete"]) {
-            this.models["product.template"].addEventListener(event, () =>
-                this.productSearch.markStale()
+            this.models["product.template"].addEventListener(event, () => {
+                if (!this.loadingFromCache) {
+                    this.productSearch.markStale();
+                    this.productPages.markStale();
+                }
+            });
+            partners.addEventListener(
+                event,
+                () => this.loadingFromCache || this.partnerSearch.markStale()
             );
-            // Not for the customers it just loaded itself: nothing changed in the database
-            partners.addEventListener(event, () => loadingFound || this.partnerSearch.markStale());
+        }
+    },
+    /**
+     * Loads in memory the products the worker listed and the screen shows, with their variants
+     * and prices, and notes which categories have products.
+     *
+     * @param {Object} answer see listProducts of worker/catalog.js
+     * @returns {Promise<void>}
+     */
+    async loadListedProducts({ groups, categories }) {
+        const templates = this.models["product.template"];
+        const hidden = new Set(groups.flatMap((group) => group.hidden));
+        const missing = groups
+            .flatMap((group) => group.ids)
+            .filter((id) => !hidden.has(id) && !templates.get(id));
+        if (missing.length) {
+            await this.loadMissingFromCache({}, [
+                { model: "product.template", field: "id", values: [...new Set(missing)] },
+            ]);
+        }
+        const filled = new Set(categories);
+        for (const category of this.models["pos.category"].getAll()) {
+            if (Boolean(category.hasLocalProducts) !== filled.has(category.id)) {
+                category.hasLocalProducts = filled.has(category.id);
+            }
         }
     },
 });
@@ -543,16 +589,105 @@ patch(PosStore.prototype, {
         return ids.map((id) => given.get(id)).filter(Boolean);
     },
     /**
-     * In "new" mode, once no word is searched, the next word shows the products as they are
-     * until the worker answers.
+     * In "new" mode, without a word searched: the products of the category selected (or all of
+     * them), as the worker lists them, by pages. What is in memory is shown until it answers;
+     * if nothing is, the products shown before stay. With a word, see getProductsBySearchWord.
      *
      * @returns {Object[]} see PosStore
      */
     get productsToDisplay() {
-        if (getStorageEngine() === "new" && !this.searchProductWord.trim()) {
-            this.data.productSearch?.clear();
+        if (getStorageEngine() !== "new" || this.searchProductWord.trim()) {
+            return super.productsToDisplay;
         }
-        return super.productsToDisplay;
+        // The next word shows the products as they are until the worker answers
+        this.data.productSearch?.clear();
+        if (this.config.iface_group_by_categ) {
+            return super.productsToDisplay;
+        }
+        const category = this.selectedCategory;
+        const excluded = this.getExcludedProductIds();
+        const answer = this.listProducts(
+            [category ? category.getAllChildren().map(({ id }) => id) : null],
+            excluded
+        );
+        if (!answer) {
+            return super.productsToDisplay;
+        }
+        if (!answer.current) {
+            const inMemory = super.productsToDisplay;
+            if (inMemory.length) {
+                return inMemory;
+            }
+        }
+        // As filterExcludedProducts, without its limit
+        const available = new Set((this.config.iface_available_categ_ids || []).map((c) => c.id));
+        const templates = this.models["product.template"].toRaw();
+        const products = answer.groups
+            .flatMap(({ ids }) => ids.map((id) => templates.get(id)))
+            .filter(
+                (product) =>
+                    product?.canBeDisplayed &&
+                    !excluded.includes(product.id) &&
+                    !this.isProductExcludedByCategory(product, available)
+            );
+        if (!category && this.areAllProductsSpecial(products)) {
+            return [];
+        }
+        return this.orderProductBySequenceAndFav(products);
+    },
+    /**
+     * In "new" mode, with the products grouped by category: the worker finds the first
+     * products of each category, the PoS then shows them from memory as before.
+     *
+     * @returns {Array<[number|string, Object[]]>} see PosStore
+     */
+    get productToDisplayByCateg() {
+        if (
+            getStorageEngine() === "new" &&
+            this.config.iface_group_by_categ &&
+            !this.searchProductWord.trim()
+        ) {
+            const categories = this.selectedCategory
+                ? [this.selectedCategory]
+                : this.models["pos.category"].filter((category) => !category.parent_id);
+            this.listProducts(
+                categories.flatMap((category) => category.getAllChildren().map(({ id }) => [id]))
+            );
+        }
+        return super.productToDisplayByCateg;
+    },
+    /**
+     * Asks the worker for the products of the category selected (see ProductPages.get).
+     *
+     * @param {Array<?number[]>} groups the categories of each group; null: every product
+     * @param {number[]} [excluded] see getExcludedProductIds
+     * @returns {?Object}
+     */
+    listProducts(groups, excluded = this.getExcludedProductIds()) {
+        return this.data.productPages?.get(this.selectedCategory?.id || 0, {
+            groups,
+            excluded,
+            available: (this.config.iface_available_categ_ids || []).map(({ id }) => id),
+            special: this.config._pos_special_display_products_ids || [],
+        });
+    },
+    /**
+     * In "new" mode, the exclusions between the variants also follow the products loaded later
+     * from the local database, as loadNewProducts does for those of the server.
+     *
+     * @returns {Promise<void>}
+     */
+    async processProductAttributes() {
+        await super.processProductAttributes(...arguments);
+        if (getStorageEngine() !== "new") {
+            return;
+        }
+        const values = this.models["product.template.attribute.value"];
+        values.addEventListener("create", ({ ids }) => {
+            this.productAttributesExclusion = this.computeProductAttributesExclusion(
+                ids.map((id) => values.get(id)).filter(Boolean)
+            );
+        });
     },
 });
 
@@ -634,7 +769,40 @@ const isInMemory = (models, { model, values }) =>
         return record && (model !== "product.uom" || record.product_id);
     });
 
+patch(PosCategory.prototype, {
+    /**
+     * In "new" mode, also a category whose products are only in the local database.
+     *
+     * @returns {boolean}
+     */
+    get hasProductsToShow() {
+        return (
+            super.hasProductsToShow ||
+            this.getAllChildren().some((category) => category.hasLocalProducts)
+        );
+    },
+});
+
 patch(ProductScreen.prototype, {
+    /** In "new" mode, the next page of products once the list is scrolled near its end */
+    setup() {
+        super.setup(...arguments);
+        if (getStorageEngine() !== "new") {
+            return;
+        }
+        const onScroll = this.onScroll;
+        this.onScroll = (event) => {
+            onScroll(event);
+            const { scrollTop, clientHeight, scrollHeight } = event.target;
+            if (
+                !this.searchWord &&
+                !this.pos.config.iface_group_by_categ &&
+                scrollTop + clientHeight >= scrollHeight * 0.8
+            ) {
+                this.pos.data.productPages?.next(this.pos.selectedCategory?.id || 0);
+            }
+        };
+    },
     /**
      * In "new" mode, a product missing in memory is loaded from the local database, if it keeps
      * it: the PoS then finds it in memory, without asking the server.
@@ -650,15 +818,9 @@ patch(ProductScreen.prototype, {
         ) {
             return super._getProductByBarcode(...arguments);
         }
-        return this.pos.data.loadMissingFromCache({}, search).then((loaded) => {
-            const values = loaded["product.template.attribute.value"];
-            if (values) {
-                // As PosStore.loadNewProducts
-                this.pos.productAttributesExclusion =
-                    this.pos.computeProductAttributesExclusion(values);
-            }
-            return super._getProductByBarcode(...arguments);
-        });
+        return this.pos.data
+            .loadMissingFromCache({}, search)
+            .then(() => super._getProductByBarcode(...arguments));
     },
     /**
      * In "new" mode, a customer missing in memory: as _getProductByBarcode.

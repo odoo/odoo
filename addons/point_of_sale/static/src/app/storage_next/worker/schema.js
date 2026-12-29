@@ -7,8 +7,8 @@
  *   fields the server announces, as the ORM does with PostgreSQL. A new field adds its
  *   column, a field gone leaves its column unused: a change of the Odoo models never needs
  *   a migration, nor a new SCHEMA_VERSION.
- * - our own tables (meta, the outbox, the full-text tables of the search): any change of
- *   them bumps SCHEMA_VERSION.
+ * - our own tables (meta, the outbox, the full-text tables of the search, the products of
+ *   each category): any change of them bumps SCHEMA_VERSION.
  *
  * There are no migration scripts: the database is a copy of the server, except what waits
  * to be sent. At another version, the copy of the server is dropped and created again, and
@@ -18,10 +18,11 @@
  * and the outbox keeps the calls in the format of the server.
  */
 import { StorageError } from "../protocol/errors.js";
+import { CATALOG_TABLES } from "./catalog.js";
 import { SEARCH_TABLES } from "./search.js";
 
 /** Bumped on any change of FIXED_TABLES, or of the way the model tables are built */
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 /** Our own tables, at SCHEMA_VERSION */
 const FIXED_TABLES = [
@@ -48,6 +49,8 @@ const FIXED_TABLES = [
     // Full-text search of the products and customers, kept up to date by triggers (see
     // search.js)
     ...SEARCH_TABLES,
+    // The products of each category (see catalog.js)
+    ...CATALOG_TABLES,
 ];
 
 /**
