@@ -1,6 +1,7 @@
 import { Plugin } from "@html_editor/plugin";
 import { selectElements } from "@html_editor/utils/dom_traversal";
 import { registry } from "@web/core/registry";
+import { getClosestSavableArea } from "@html_builder/utils/utils_css";
 
 /** @typedef {import("plugins").CSSSelector} CSSSelector */
 /**
@@ -58,7 +59,7 @@ export class BuilderContentEditablePlugin extends Plugin {
         };
         if (
             contentEditableEl.matches("input, [data-oe-readonly]") ||
-            !contentEditableEl.closest(".o_savable") ||
+            !getClosestSavableArea(contentEditableEl) ||
             isDescendantOfNotEditableNotSnippet(contentEditableEl)
         ) {
             return false;

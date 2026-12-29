@@ -13,6 +13,8 @@ from odoo.fields import Domain
 from odoo.http import request
 from odoo.tools import SQL
 
+import json
+
 _logger = logging.getLogger(__name__)
 
 
@@ -502,7 +504,7 @@ class IrUiView(models.Model):
 
     @api.model
     def extract_embedded_fields(self, arch):
-        return arch.xpath('//*[@data-oe-model != "ir.ui.view"]')
+        return arch.xpath('//*[@data-oe-render-type = "field"]')
 
     @api.model
     def extract_oe_structures(self, arch):
@@ -640,9 +642,17 @@ class IrUiView(models.Model):
         attributes = {k: v for k, v in el.attrib.items()
                            if not k.startswith('data-oe-')}
         attributes['t-field'] = el.get('data-oe-expression')
+        if options_source := el.get('data-oe-options-source'):
+            for key, value in json.loads(options_source).items():
+                attributes[key] = value
+        default_value = el.get('data-oe-default')
 
         out = html.html_parser.makeelement(el.tag, attrib=attributes)
         out.tail = el.tail
+        if default_value:
+            wrapper = etree.fromstring(f'<div>{default_value}</div>')
+            out.text = wrapper.text
+            out.extend(wrapper)
         return out
 
     @api.model
@@ -702,8 +712,6 @@ class IrUiView(models.Model):
             return
 
         for el in view.extract_embedded_fields(arch_section):
-            view.save_embedded_field(el)
-
             # transform embedded field back to t-field
             el.getparent().replace(el, view.to_field_ref(el))
 

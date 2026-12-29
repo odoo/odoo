@@ -4,7 +4,10 @@ import { uniqueId } from "@web/core/utils/functions";
 import { isRemovable } from "./remove_plugin";
 import { getElementsWithOption, isElementInViewport } from "@html_builder/utils/utils";
 import { OptionsContainer } from "@html_builder/sidebar/option_container";
-import { shouldEditableMediaBeEditable } from "@html_builder/utils/utils_css";
+import {
+    getClosestSavableArea,
+    shouldEditableMediaBeEditable,
+} from "@html_builder/utils/utils_css";
 import { scrollTo } from "@html_builder/utils/scrolling";
 import { _t } from "@web/core/l10n/translation";
 import { closestElement } from "@html_editor/utils/dom_traversal";
@@ -237,7 +240,7 @@ export class BuilderOptionsPlugin extends Plugin {
      */
     checkElement(el, { editableOnly = true, exclude = "" }) {
         // Unless specified otherwise, the element should be in an editable.
-        if (editableOnly && !(el.closest(".o_savable") || el.closest(".o_savable_attribute"))) {
+        if (editableOnly && !(getClosestSavableArea(el) || el.closest(".o_savable_attribute"))) {
             return false;
         }
         // Check that the element is not to be excluded.

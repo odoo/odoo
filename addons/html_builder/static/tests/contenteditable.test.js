@@ -33,6 +33,28 @@ test("Do not set contenteditable to true on elements inside o_not_editable", asy
     expect(":iframe .target").not.toHaveAttribute("contenteditable", "true");
 });
 
+test("Do not set contenteditable to true on elements inside a non editable embedded field of an editable view", async () => {
+    // The user can edit the view (`#wrap`) but not the record of the embedded
+    // field: the field is rendered without branding (no `data-oe-model`), only
+    // with `data-oe-expression` and `data-oe-render-type` so that the view can
+    // still be saved.
+    await setupHTMLBuilder(`
+        <section class="view-section">
+            <div class="container"><p>In view</p></div>
+        </section>
+        <div data-oe-expression="record.description" data-oe-render-type="field">
+            <section class="field-section">
+                <div class="container"><p>In field</p></div>
+            </section>
+        </div>
+    `);
+    expect(":iframe #wrap").toHaveClass("o_savable");
+    expect(":iframe .view-section > .container").toHaveAttribute("contenteditable", "true");
+    expect(":iframe [data-oe-render-type='field']").not.toHaveClass("o_savable");
+    expect(":iframe .field-section > .container").toHaveCount(1);
+    expect(":iframe [data-oe-render-type='field'] [contenteditable='true']").toHaveCount(0);
+});
+
 test("Media should not be replaceable if not inside a savable zone", async () => {
     await setupHTMLBuilder("", {
         headerContent: `

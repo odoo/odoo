@@ -497,7 +497,19 @@
     <template id="website_sale.product_title">
         <div
             t-attf-class="o_wsale_product_details_content_section o_wsale_product_details_content_section_title {{'mb-3' if not product.description_ecommerce else ''}}"
+            t-scope-allowed-record-expressions="{'product': 'product.template', 'website': 'website'}"
         >
+            <section>
+                <h1
+                    class="h3"
+                    t-field="product.name"
+                >
+                    Product Name
+                </h1>
+            </section>
+            <section>
+                <p>That's the product: <span t-field="product.name">Product Name</span>, and the rest!</p>
+            </section>
             <h1
                 t-attf-class="h3 {{'mb-3' if not product.description_ecommerce and not is_view_active('website_sale.product_comment') else ''}}"
                 t-field="product.name"
