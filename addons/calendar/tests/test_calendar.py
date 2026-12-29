@@ -621,3 +621,15 @@ class TestCalendar(SavepointCaseWithUserDemo):
         self.assertIn('Organized by', event_single.description)
         self.assertIn('Contact Details', event_single.description)
         self.assertIn('Attendee A', event_single.description)
+
+        # Organizer is the only attendee or there are no attendees: no contact description
+        for partner_ids_vals in ([], [Command.link(organizer.partner_id.id)]):
+            with self.subTest(partner_ids_vals=partner_ids_vals):
+                event_alone = self.env['calendar.event'].with_user(organizer).create({
+                    'name': "Personal Event",
+                    'start': '2026-04-01 12:00:00',
+                    'stop': '2026-04-01 13:00:00',
+                    'user_id': organizer.id,
+                    'partner_ids': partner_ids_vals,
+                })
+                self.assertFalse(event_alone.description, 'Event should have no contact description when organizer is alone (Personal event)')
