@@ -19,6 +19,7 @@ class ReportProjectTaskUser(models.Model):
     date_assign = fields.Datetime(string='Assignment Date', readonly=True)
     date_end = fields.Datetime(string='Ending Date', readonly=True)
     date_deadline = fields.Datetime(string='Deadline', readonly=True)
+    deadline_status = fields.Selection(related='task_id.deadline_status')
     date_last_stage_update = fields.Datetime(string='Last Stage Update', readonly=True)
     display_in_project = fields.Boolean(export_string_translation=False)
     project_id = fields.Many2one('project.project', string='Project', readonly=True)

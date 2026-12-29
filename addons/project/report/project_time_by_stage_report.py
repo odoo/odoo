@@ -16,6 +16,7 @@ class ReportProjectTaskStage(models.Model):
     partner_id = fields.Many2one("res.partner", string="Customer", readonly=True)
     create_date = fields.Datetime("Create Date", readonly=True)
     date_deadline = fields.Datetime(string="Deadline", readonly=True)
+    deadline_status = fields.Selection(related="task_id.deadline_status")
     date_last_stage_update = fields.Datetime(string="Last Stage Update", readonly=True)
     is_closed = fields.Boolean(string="Closed state", readonly=True)
     priority = fields.Selection(

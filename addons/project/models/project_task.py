@@ -60,6 +60,7 @@ PROJECT_TASK_READABLE_FIELDS = {
     'access_token',
     'access_url',
     'date_deadline',
+    'deadline_status',
     'partner_id',
     'parent_id',
     'project_sharing_portal_user_ids'
@@ -180,6 +181,12 @@ class ProjectTask(models.Model):
     date_assign = fields.Datetime(string='Assigning Date', copy=False, readonly=True,
         help="Date on which this task was last assigned (or unassigned). Based on this, you can get statistics on the time it usually takes to assign tasks.")
     date_deadline = fields.Datetime(string='Deadline', index=True, tracking=7, copy=False)
+    deadline_status = fields.Selection([
+        ('pending', 'Pending'),
+        ('late', 'Late'),
+        ('done', 'Done'),
+    ], string='Deadline Status', compute='_compute_deadline_status', compute_sql='_compute_sql_deadline_status',
+        compute_sudo=False)
 
     date_last_stage_update = fields.Datetime(string='Last Stage Update',
         index=True,
@@ -424,6 +431,36 @@ class ProjectTask(models.Model):
         else:
             return NotImplemented
         return [('state', 'in', searched_states)]
+
+    def _get_deadline_late_threshold(self):
+        """ Start of today in the user's timezone, as naive UTC: tasks with a deadline before it are late. """
+        today_start = datetime.combine(fields.Date.context_today(self), time.min, tzinfo=self.env.tz)
+        return today_start.astimezone(UTC).replace(tzinfo=None)
+
+    @api.depends('date_deadline', 'state')
+    @api.depends_context('uid', 'tz')
+    def _compute_deadline_status(self):
+        threshold = self._get_deadline_late_threshold()
+        for task in self:
+            if task.state in CLOSED_STATES:
+                task.deadline_status = 'done'
+            elif task.date_deadline and task.date_deadline < threshold:
+                task.deadline_status = 'late'
+            else:
+                task.deadline_status = 'pending'
+
+    def _compute_sql_deadline_status(self, table):
+        return SQL(
+            """CASE
+                WHEN %(state)s IN %(closed)s THEN 'done'
+                WHEN %(deadline)s < %(threshold)s THEN 'late'
+                ELSE 'pending'
+            END""",
+            state=table.state,
+            closed=tuple(CLOSED_STATES),
+            deadline=table.date_deadline,
+            threshold=self._get_deadline_late_threshold(),
+        )
 
     def _get_rotting_depends_fields(self):
         return super()._get_rotting_depends_fields() + ['is_closed', 'state']
