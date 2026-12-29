@@ -1,7 +1,8 @@
-import { Component, useEffect, onWillRender } from "@odoo/owl";
+import { Component, useEffect, useState, onWillRender, onWillUpdateProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { x2ManyCommands } from "@web/core/orm_service";
 import { registry } from "@web/core/registry";
+import { useService } from "@web/core/utils/hooks";
 import { CharField } from "@web/views/fields/char/char_field";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { ListTextField, TextField } from "@web/views/fields/text/text_field";
@@ -105,6 +106,21 @@ export class SectionAndNoteListRenderer extends ListRenderer {
         onWillRender(() => {
             this.buildParentSectionMap();
         });
+        // Lines of the next pages, only with the fields needed to compute the section totals
+        this.orm = useService("orm");
+        this.nextPagesRecords = useState({});
+        onWillUpdateProps((nextProps) => {
+            if (nextProps.list.id !== this.props.list.id) {
+                // Avoid showing outdated totals while the lines are read again after a save
+                Object.assign(this.nextPagesRecords, this.props.list._cache);
+            }
+        });
+        useEffect(
+            () => {
+                this.loadNextPagesRecords();
+            },
+            () => [this.props.list.id, this.props.list.offset, this.props.list.count]
+        );
     }
 
     get disabledMoveDownItemTooltip() {
@@ -426,9 +442,32 @@ export class SectionAndNoteListRenderer extends ListRenderer {
         return columns;
     }
 
+    get nextPagesIds() {
+        const { currentIds, offset, records } = this.props.list;
+        return currentIds.slice(offset + records.length);
+    }
+
+    async loadNextPagesRecords() {
+        const { list, aggregatedFields } = this.props;
+        const resIds = list._getResIdsToLoad(this.nextPagesIds).filter(
+            (id) => this.nextPagesRecords[id]?.listId !== list.id
+        );
+        const hasSection = list.records.some((record) => this.isSection(record));
+        if (hasSection && aggregatedFields.length && resIds.length) {
+            const fieldNames = ["display_type", ...aggregatedFields];
+            for (const data of await this.orm.read(list.resModel, resIds, fieldNames)) {
+                this.nextPagesRecords[data.id] = { data, listId: list.id };
+            }
+        }
+    }
+
     getFormattedValue(column, record) {
         if (this.isSection(record) && this.props.aggregatedFields.includes(column.name)) {
-            const total = getSectionRecords(this.props.list, record)
+            const { records, _cache } = this.props.list;
+            const nextRecords = this.nextPagesIds
+                .map((id) => _cache[id] || this.nextPagesRecords[id])
+                .filter(Boolean); // not loaded yet
+            const total = getSectionRecords({ records: [...records, ...nextRecords] }, record)
                 .filter((record) => !this.isSection(record))
                 .reduce((total, record) => total + record.data[column.name], 0);
             const formatter = registry.category("formatters").get(column.fieldType, (val) => val);
