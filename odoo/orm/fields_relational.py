@@ -549,6 +549,7 @@ class Many2one(_Relational):
         """ Add a LEFT JOIN to ``query`` by following field ``self``,
         and return the joined table's corresponding model and alias.
         """
+        model._check_field_access(self, 'read')
         comodel = model.env[self.comodel_name]
         coalias = query.make_alias(alias, self.name)
         query.add_join('LEFT JOIN', coalias, comodel._table, SQL(

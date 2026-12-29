@@ -2060,6 +2060,7 @@ class BaseModel(metaclass=MetaModel):
             raise ValueError(f"Granularity set on a no-datetime field or property: {groupby_spec!r}")
 
         elif field.type == 'many2many':
+            self._check_field_access(field, 'read')
             if field.related and not field.store:
                 _model, field, alias = self._traverse_related_sql(alias, field, query)
 
