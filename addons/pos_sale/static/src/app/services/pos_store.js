@@ -166,6 +166,9 @@ patch(PosStore.prototype, {
                         );
                 }
                 const newLine = await this.addLineToCurrentOrder(newLineValues, {}, false);
+                if (!newLine) {
+                    return;
+                }
                 previousProductLine = newLine;
 
                 const converted_line = converted_lines.find((l) => l.id === line.id);
