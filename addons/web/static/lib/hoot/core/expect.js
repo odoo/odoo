@@ -2293,7 +2293,7 @@ export class Matcher {
         assertArguments(args, types);
 
         // Assign flags
-        const options = args[t.length];
+        const options = args[types.length - 1];
         if (options) {
             for (const flag in FLAGS) {
                 if (flag in options) {
