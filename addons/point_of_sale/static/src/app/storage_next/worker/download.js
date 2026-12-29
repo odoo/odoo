@@ -9,30 +9,12 @@
  * The same comparison downloads the catalog the first time, resumes after a cut (each packet is
  * a transaction: what is written is not asked again), and finds what changed.
  */
+import { CATALOG_MODELS } from "../protocol/catalog.js";
 import { StorageError } from "../protocol/errors.js";
 import { writeIndexedRecords } from "./search.js";
 
 /** How many records a packet holds, whatever their models */
 export const PACKET = 500;
-
-/**
- * The models of the catalog, in the order they are downloaded: a product last. Its price rules
- * and packagings point to it, it does not list them: once it is there, so are they, or it would
- * have a wrong price without any error.
- */
-export const CATALOG_MODELS = [
-    "account.tax",
-    "product.attribute",
-    "product.pricelist",
-    "product.pricelist.item",
-    "product.uom",
-    "product.combo",
-    "product.combo.item",
-    "product.template.attribute.line",
-    "product.template.attribute.value",
-    "product.product",
-    "product.template",
-];
 
 /**
  * What a record belongs to, as [model, field]. When it changes, comes or goes, its product or
@@ -319,6 +301,21 @@ function* cutPackets(missing) {
     }
 }
 
+/**
+ * Whether the page may have a record in memory, or need it: one the tables kept before the
+ * download, one that points to a product they kept, or a price rule for every product. The rest
+ * of a first download is not told: the page reads it when it needs it.
+ */
+function concernsPage(kept, model, { id, product_tmpl_id, product_id }) {
+    const isKept = (parent, parentId) => Boolean(kept.get(parent)?.has(parentId));
+    return (
+        isKept(model, id) ||
+        isKept("product.template", product_tmpl_id) ||
+        isKept("product.product", product_id) ||
+        (model === "product.pricelist.item" && !product_tmpl_id && !product_id)
+    );
+}
+
 /** Compares the catalog with the server and downloads what changed, one run at a time */
 export class CatalogDownload {
     /**
@@ -326,9 +323,9 @@ export class CatalogDownload {
      * @param {Object} params.db the open database (an "oo1" DB of SQLite Wasm)
      * @param {(model: string, method: string, args: any[], context: Object) => Promise<any>}
      *     params.callServer see server.js
-     * @param {(changes: Object) => void} params.onChange called after each transaction, with
-     *     the ids `written`, `withdrawn` and `deleted`, by model: the page may have them in
-     *     memory
+     * @param {(changes: Object) => void} params.onChange called after a transaction, with the
+     *     ids `changed` (see concernsPage), `withdrawn` and `deleted`, by model: the page may
+     *     have them in memory
      */
     constructor({ db, callServer, onChange }) {
         this.db = db;
@@ -375,7 +372,7 @@ export class CatalogDownload {
             Object.values(changes).reduce((sum, { length }) => sum + length, 0);
         const total = { written: 0, withdrawn: count(withdrawn), deleted: count(deleted) };
         if (total.withdrawn || total.deleted) {
-            this.onChange({ written: {}, withdrawn, deleted });
+            this.onChange({ changed: {}, withdrawn, deleted });
         }
 
         // The pricelists and the products after what belongs to them: which ones changed is then
@@ -385,8 +382,31 @@ export class CatalogDownload {
             last.set(parent, missing.get(parent) || []);
             missing.delete(parent);
         }
+        const download = async (packet) => {
+            const records = await this.callServer(
+                "pos.session",
+                "load_catalog_records",
+                [[sessionId], packet],
+                context
+            );
+            const written = writePacket(this.db, records, jsonFields);
+            const changed = {};
+            for (const [model, ids] of Object.entries(written)) {
+                total.written += ids.length;
+                const concerned = records[model].filter((record) =>
+                    concernsPage(kept, model, record)
+                );
+                if (concerned.length) {
+                    changed[model] = concerned.map(({ id }) => id);
+                }
+            }
+            if (Object.keys(changed).length) {
+                this.onChange({ changed, withdrawn: {}, deleted: {} });
+            }
+            return records;
+        };
         for (const packet of cutPackets(missing)) {
-            const records = await this._download(sessionId, packet, context, jsonFields, total);
+            const records = await download(packet);
             for (const [model, [parent, field]] of Object.entries(PARENTS)) {
                 const ids = (records[model] || []).map((record) => record[field]);
                 parents.set(parent, new Set([...(parents.get(parent) || []), ...ids]));
@@ -398,22 +418,8 @@ export class CatalogDownload {
             last.set(model, kept.has(model) ? [...new Set([...ids, ...changed])] : []);
         }
         for (const packet of cutPackets(last)) {
-            await this._download(sessionId, packet, context, jsonFields, total);
+            await download(packet);
         }
         return total;
-    }
-
-    /** Downloads a packet and writes it; returns the records the server sent */
-    async _download(sessionId, packet, context, jsonFields, total) {
-        const records = await this.callServer(
-            "pos.session",
-            "load_catalog_records",
-            [[sessionId], packet],
-            context
-        );
-        const written = writePacket(this.db, records, jsonFields);
-        total.written += Object.values(written).reduce((sum, { length }) => sum + length, 0);
-        this.onChange({ written, withdrawn: {}, deleted: {} });
-        return records;
     }
 }

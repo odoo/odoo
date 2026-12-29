@@ -31,32 +31,6 @@ export function isServerModel(model) {
     return !ORDER_MODEL_NAMES.has(model);
 }
 
-/**
- * The records the cache keeps, as the PoS tells the server it has them: write_date as Unix
- * seconds (see getCachedServerIdsFromIndexedDB), now when a record has none.
- *
- * @param {Object<string, Array<[number|string, ?string]>>} rows as read_ids returns them
- * @returns {Object<string, Object<number, number>>} records with a text id left out
- */
-export function toCachedIds(rows) {
-    const now = Date.now() / 1000;
-    return Object.fromEntries(
-        Object.entries(rows).map(([model, records]) => [
-            model,
-            Object.fromEntries(
-                // As the legacy storage: only the records with a numeric id
-                records
-                    .filter(([id]) => typeof id === "number")
-                    .map(([id, writeDate]) => [
-                        id,
-                        // "YYYY-MM-DD HH:MM:SS" in UTC
-                        writeDate ? Date.parse(writeDate.replace(" ", "T") + "Z") / 1000 : now,
-                    ])
-            ),
-        ])
-    );
-}
-
 /** A server record as its table keeps it: its raw values (a many2one is an id...) */
 function serializeServerRecord(record) {
     return Object.fromEntries(
@@ -130,18 +104,31 @@ export class ServerCache {
      * the last change.
      *
      * @param {Object} models the models of the PoS (PosDataPlugin.models), once loaded
+     * @param {() => boolean} [isLoading] true while records of the cache are loaded in memory:
+     *     what they change comes from it, and is not written again
      */
-    follow(models) {
+    follow(models, isLoading = () => false) {
         this._models = models;
         for (const name of Object.keys(this.getRelations() || {})) {
             if (!isServerModel(name) || !models[name]) {
                 continue;
             }
-            models[name].addEventListener("update", ({ id }) =>
-                this._mark(this._changed, this._deleted, name, id)
+            const follow = (event, notes, otherNotes) =>
+                models[name].addEventListener(event, ({ id }) => {
+                    if (!isLoading()) {
+                        this._mark(notes(), otherNotes(), name, id);
+                    }
+                });
+            // The notes are read at each event: a flush replaces them
+            follow(
+                "update",
+                () => this._changed,
+                () => this._deleted
             );
-            models[name].addEventListener("delete", ({ id }) =>
-                this._mark(this._deleted, this._changed, name, id)
+            follow(
+                "delete",
+                () => this._deleted,
+                () => this._changed
             );
         }
         this._writing.then(() => (this.booted = true));
@@ -244,24 +231,6 @@ export class ServerCache {
     }
 
     /**
-     * Which records the cache keeps, for the server to send only what changed.
-     *
-     * @param {string[]} models
-     * @returns {Promise<Object<string, Object<number, number>>>}
-     */
-    async ids(models) {
-        // What is noted or being written counts too: the answer must match what the PoS has
-        // in memory, or the server would not send a record deleted meanwhile
-        await this.flush();
-        const storage = await this.storage;
-        const serverModels = models.filter(isServerModel);
-        if (!storage || !serverModels.length) {
-            return {};
-        }
-        return toCachedIds(await storage.request("read_ids", { models: serverModels }));
-    }
-
-    /**
      * Records received from the server, written in the background, one write at a time.
      *
      * @param {Object<string, Object[]>} serverData records by model; those of the orders and
@@ -281,6 +250,17 @@ export class ServerCache {
      */
     delete(model, ids) {
         return this._send({ deletes: { [model]: ids } });
+    }
+
+    /**
+     * Creates the tables of these models if they are missing, before records are written to them
+     * without the page (see download.js).
+     *
+     * @param {string[]} models those without fields are left out
+     * @returns {Promise<void>} never rejects, a failure is logged
+     */
+    prepareTables(models) {
+        return this._queue((storage) => this._prepareTables(storage, models));
     }
 
     /** Notes a record (as changed or deleted, the last event wins) and delays the write */

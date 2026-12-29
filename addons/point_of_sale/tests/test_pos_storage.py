@@ -423,6 +423,7 @@ const same = (a, b, message) =>
     product(2, "Beta");
     let result = await run();
     same(result, { written: 7, withdrawn: 0, deleted: 0 }, "first download");
+    same(changes, [], "the page has none of them");
     same(calls.map(([method, packet]) => packet ? Object.keys(packet) : method), [
         "load_catalog_inventory",
         ["account.tax", "product.pricelist.item", "product.product"],
@@ -457,10 +458,12 @@ const same = (a, b, message) =>
     result = await run();
     same(result, { written: 1, withdrawn: 4, deleted: 1 }, "withdrawn");
     check(db.selectValue("SELECT item_ids FROM product_pricelist") === "[]", "rules of the pricelist");
-    same(changes.slice(0, 1), [{
-        written: {},
+    same(changes, [{
+        changed: {},
         withdrawn: { "product.product": [1001, 1003], "product.template": [1, 3] },
         deleted: { "product.pricelist.item": [1] },
+    }, {
+        changed: { "product.pricelist": [1] }, withdrawn: {}, deleted: {},
     }], "changes");
     same(names(), ["Alpha 2", "Beta", "Gamma"], "still readable");
     same(listed(), [2], "not listed any more");
@@ -803,6 +806,55 @@ class TestPosStorageInPos(TestPointOfSaleHttpCommon):
             'pos_categ_ids': [Command.link(other.id)],
         }])
         self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextCategoryTour', login='pos_user')
+
+    def test_new_engine_catalog_refresh(self):
+        """ The worker checks the catalog: the products and prices in memory follow, not the order
+        in progress; a product created since is found without the server """
+        self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
+        names = ['Catalog Priced', 'Catalog Other', 'Catalog Unruled', 'Catalog Ruled Later', 'Catalog Gone']
+        products = self.env['product.template'].create([{
+            'name': name, 'available_in_pos': True, 'list_price': 100, 'taxes_id': False, 'is_favorite': True,
+        } for name in names])
+        priced, other, unruled, ruled_later, gone = products
+        gone.barcode = 'CATALOG-GONE'
+
+        def rule(product, price):
+            return {
+                'applied_on': '1_product', 'product_tmpl_id': product.id,
+                'compute_price': 'fixed', 'fixed_price': price,
+            }
+
+        pricelist = self.env['product.pricelist'].create({
+            'name': 'Catalog List',
+            'item_ids': [Command.create(rule(priced, 10)), Command.create(rule(other, 20)), Command.create(rule(unruled, 30))],
+        })
+        self.main_pos_config.write({
+            'use_pricelist': True,
+            'available_pricelist_ids': [Command.set(pricelist.ids)],
+            'pricelist_id': pricelist.id,
+        })
+        # The write_date of the server changes to the second
+        self.env.cr.execute("UPDATE product_template SET write_date = write_date - interval '1 hour'")
+        self.env.cr.execute("UPDATE product_product SET write_date = write_date - interval '1 hour'")
+        self.env.cr.execute("UPDATE product_pricelist_item SET write_date = write_date - interval '1 hour'")
+        self.env.invalidate_all()
+
+        def storage_test_change_catalog(configs):
+            env = configs.sudo().env
+            pricelist.with_env(env).item_ids.filtered(lambda r: r.product_tmpl_id == priced).fixed_price = 15
+            pricelist.with_env(env).item_ids.filtered(lambda r: r.product_tmpl_id == unruled).unlink()
+            pricelist.with_env(env).item_ids = [Command.create(rule(ruled_later, 7))]
+            gone.with_env(env).available_in_pos = False
+            env['product.template'].create({
+                'name': 'Catalog Created', 'available_in_pos': True, 'list_price': 33, 'taxes_id': False,
+            })
+            return True
+
+        # Called by the tour, as the changes come once the PoS is open
+        config_class = self.env.registry['pos.config']
+        config_class.storage_test_change_catalog = storage_test_change_catalog
+        self.addCleanup(delattr, config_class, 'storage_test_change_catalog')
+        self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextCatalogRefreshTour', login='pos_user')
 
     def test_new_engine_product_search(self):
         """ The products are searched by the worker, and found as in memory """

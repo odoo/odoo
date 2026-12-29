@@ -659,14 +659,9 @@ export class PosStore extends WithLazyGetterTrap {
             };
         }
 
-        this.models["product.pricelist.item"].addEventListener("create", () => {
-            const order = this.getOrder();
-            if (!order) {
-                return;
-            }
-            const currentPricelistId = order.pricelist_id?.id;
-            order.setPricelist(this.models["product.pricelist"].get(currentPricelistId));
-        });
+        this.models["product.pricelist.item"].addEventListener("create", () =>
+            this.applyNewPricelistRules()
+        );
 
         await this.processProductAttributes();
         this.comboSuggestion = new ComboSuggestion(
@@ -678,6 +673,16 @@ export class PosStore extends WithLazyGetterTrap {
         if (this.data.dataLoadedFromCache()) {
             await this.removeSnoozesDeletedOnServer();
         }
+    }
+
+    /** Computes the prices of the current order again, once new pricelist rules are loaded. */
+    applyNewPricelistRules() {
+        const order = this.getOrder();
+        if (!order) {
+            return;
+        }
+        const currentPricelistId = order.pricelist_id?.id;
+        order.setPricelist(this.models["product.pricelist"].get(currentPricelistId));
     }
 
     async cashMove() {

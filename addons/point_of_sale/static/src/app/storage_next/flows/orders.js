@@ -69,6 +69,18 @@ const JSON_TYPES = new Set(["many2many", "one2many", "json", "properties"]);
 const X2MANY_TYPES = new Set(["many2many", "one2many"]);
 
 /**
+ * The fields of a model whose values are kept as JSON, so a text must be encoded too.
+ *
+ * @param {Object<string, { type: string }>} [fields] of the model (PosDataPlugin.relations)
+ * @returns {string[]}
+ */
+export function getJsonFields(fields) {
+    return Object.entries(fields || {})
+        .filter(([, { type }]) => JSON_TYPES.has(type))
+        .map(([field]) => field);
+}
+
+/**
  * Records ready to be written: the text a json field holds (e.g. the receipt of a payment
  * terminal) is written as JSON too, or it could not be told from JSON once read back.
  *
@@ -84,9 +96,7 @@ export function encodeJsonTexts(writes, relations) {
     };
     return Object.fromEntries(
         Object.entries(writes).map(([model, records]) => {
-            const fields = Object.entries(relations?.[model] || {})
-                .filter(([, { type }]) => JSON_TYPES.has(type))
-                .map(([field]) => field);
+            const fields = getJsonFields(relations?.[model]);
             return [model, records.map((record) => encode(record, fields))];
         })
     );

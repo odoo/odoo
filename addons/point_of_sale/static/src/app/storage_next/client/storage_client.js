@@ -47,6 +47,16 @@ export class StorageClient {
         return this._endpoint.request(op, data);
     }
 
+    /**
+     * Receives an event of the worker, once ready (e.g. "catalog_changed").
+     *
+     * @param {string} op one handler per op
+     * @param {(data: any) => void} handler
+     */
+    on(op, handler) {
+        this._endpoint.handle(op, handler);
+    }
+
     /** Ends the worker, which releases the database for another tab */
     stop() {
         this._endpoint.close();

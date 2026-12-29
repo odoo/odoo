@@ -32,6 +32,7 @@ point_of_sale/
     ├── protocol/          shared by the page and the worker. Imports nothing out of this
     │   │                  folder: the page loads it as an Odoo module, the worker as a
     │   │                  native ES module
+    │   ├── catalog.js         the models of the catalog, in the order they are downloaded
     │   ├── endpoint.js        one side of the dialogue: requests, replies, events
     │   └── errors.js          StorageError, and its form across postMessage
     ├── client/            page side:
@@ -49,6 +50,8 @@ point_of_sale/
     │   │                      again; the hot set comes later
     │   ├── catalog.js         products of a category, listed by the worker page by page; those
     │   │                      missing in memory are loaded before they are shown
+    │   ├── download.js        the catalog the worker keeps whole: starts its check with the
+    │   │                      server, brings what changed in memory. Not started by the PoS yet
     │   ├── orders.js          granular and atomic writes of the orders
     │   ├── outbox.js          durable queue of the operations to send to the server
     │   ├── search.js          product and customer search, by the worker in the
@@ -70,8 +73,7 @@ point_of_sale/
         │                      each write), listed and sorted as the product screen does
         ├── download.js        the whole catalog, kept in the local database: compared with the
         │                      inventory of the server, downloaded by packets; what left it
-        │                      is withdrawn, then deleted once no order uses it. Not started
-        │                      by the page yet
+        │                      is withdrawn, then deleted once no order uses it
         ├── server.js          the calls of the worker to the Odoo server
         ├── search.js          full-text index of the products and customers (FTS5,
         │                      trigram): the text the PoS searches, computed from the

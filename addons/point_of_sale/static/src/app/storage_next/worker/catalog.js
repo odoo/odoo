@@ -62,6 +62,50 @@ export function linkCategories(db, templates) {
     }
 }
 
+/** The condition of the products `t` linked to one of the categories of a parameter (a list) */
+const inCategories = (parameter) =>
+    `t.id IN (SELECT product_id FROM pos_category_products
+              WHERE category_id IN (SELECT value FROM json_each(${parameter})))`;
+
+/**
+ * The condition of the products `t` the screen shows: ?1 the excluded ones, ?2 the only
+ * categories of the register (empty: all of them), ?3 the products shown whatever their
+ * categories.
+ */
+const IS_SHOWN = `t.active = 1 AND t.available_in_pos = 1
+    AND t.id NOT IN (SELECT value FROM json_each(?1))
+    AND (json_array_length(?2) = 0 OR ${inCategories("?2")}
+         OR t.id IN (SELECT value FROM json_each(?3)))`;
+
+/**
+ * The first products of a list that the screen shows (e.g. those of a word searched): those the
+ * page needs in memory.
+ *
+ * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
+ * @param {number[]} ids in the order they are shown
+ * @param {Object} params see listProducts
+ * @param {number} params.limit
+ * @param {?number[]} [params.categories] only the products of these; null: every product
+ * @returns {number[]}
+ */
+export function firstShownProducts(
+    db,
+    ids,
+    { limit, categories = null, excluded = [], available = [], special = [] }
+) {
+    return db.selectValues(
+        `SELECT t.id FROM json_each(?5) j JOIN product_template t ON t.id = j.value
+         WHERE ${IS_SHOWN} AND (?4 IS NULL OR ${inCategories("?4")})
+         ORDER BY j.key LIMIT ?6`,
+        [
+            ...[excluded, available, special, categories, ids].map(
+                (value) => value && JSON.stringify(value)
+            ),
+            limit,
+        ]
+    );
+}
+
 /**
  * The first products of each group, sorted as compareProductsByFavoriteAndSequence: the
  * favorites, then by sequence, then by name (normalized: the page, which knows the language,
@@ -89,20 +133,13 @@ export function listProducts(
     if (!Array.isArray(groups) || !Number.isInteger(limit)) {
         throw new StorageError("bad_request", "list_products expects groups and a limit");
     }
-    const inCategories = (parameter) =>
-        `t.id IN (SELECT product_id FROM pos_category_products
-                  WHERE category_id IN (SELECT value FROM json_each(${parameter})))`;
     const list = (categories) => {
         const ids = [];
         const hidden = [];
         let shown = 0;
         let more = false;
         db.exec({
-            sql: `SELECT t.id,
-                      t.active = 1 AND t.available_in_pos = 1
-                      AND t.id NOT IN (SELECT value FROM json_each(?1))
-                      AND (json_array_length(?2) = 0 OR ${inCategories("?2")}
-                           OR t.id IN (SELECT value FROM json_each(?3)))
+            sql: `SELECT t.id, ${IS_SHOWN}
                   FROM product_template t
                   JOIN product_search s ON s.rowid = t.id
                   WHERE ?4 IS NULL OR ${inCategories("?4")}

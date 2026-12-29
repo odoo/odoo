@@ -12,6 +12,7 @@
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { normalize } from "@web/core/l10n/utils";
+import { user } from "@web/core/user";
 import { PosDataPlugin } from "@point_of_sale/app/plugins/pos_data_plugin";
 import { PosStore } from "@point_of_sale/app/services/pos_store";
 import { getStorageEngine } from "@point_of_sale/app/storage_next/engine";
@@ -22,7 +23,8 @@ import {
     readOrderData,
 } from "@point_of_sale/app/storage_next/flows/orders";
 import { isServerModel, ServerCache } from "@point_of_sale/app/storage_next/flows/boot";
-import { ProductPages } from "@point_of_sale/app/storage_next/flows/catalog";
+import { PRODUCT_PAGE, ProductPages } from "@point_of_sale/app/storage_next/flows/catalog";
+import { CatalogDownload } from "@point_of_sale/app/storage_next/flows/download";
 import { afterFailedReplay, Outbox } from "@point_of_sale/app/storage_next/flows/outbox";
 import {
     describeLoaded,
@@ -478,7 +480,8 @@ patch(PosDataPlugin.prototype, {
     },
     /**
      * Which records the PoS has already, for the server to send only what changed: at boot
-     * from the data just read (cachedData), on demand from the cache itself.
+     * from the data just read (cachedData), on demand those in memory. Not those of the local
+     * database: the server would not send a record that is only there, and nothing would load it.
      *
      * @param {string[]} [models] all the models of the PoS when empty
      * @param {Object<string, Object[]>} [cachedData] records already read
@@ -490,24 +493,15 @@ patch(PosDataPlugin.prototype, {
             return super.getCachedServerIdsFromIndexedDB(...arguments);
         }
         const names = models.length ? models : Object.keys(this.relations || {});
-        if (!this.serverCache.booted) {
-            // The cache is still being written: the same records, as they are in memory
-            const inMemory = names
-                .filter((name) => isServerModel(name) && this.models[name])
-                .map((name) => [
-                    name,
-                    this.models[name]
-                        .getAll()
-                        .map(({ id, raw }) => ({ id, write_date: raw.write_date })),
-                ]);
-            return super.getCachedServerIdsFromIndexedDB(names, Object.fromEntries(inMemory));
-        }
-        try {
-            return await this.serverCache.ids(names);
-        } catch (error) {
-            console.warn("[PoS storage: new] The records kept locally could not be listed:", error);
-            return {};
-        }
+        const inMemory = names
+            .filter((name) => isServerModel(name) && this.models[name])
+            .map((name) => [
+                name,
+                this.models[name]
+                    .getAll()
+                    .map(({ id, raw }) => ({ id, write_date: raw.write_date })),
+            ]);
+        return super.getCachedServerIdsFromIndexedDB(names, Object.fromEntries(inMemory));
     },
     /**
      * Records received from the server (boot, on demand, write): kept locally, in the
@@ -531,7 +525,7 @@ patch(PosDataPlugin.prototype, {
             return super.initListeners(...arguments);
         }
         // The orders are followed by flows/orders.js, the server records by flows/boot.js
-        this.serverCache.follow(this.models);
+        this.serverCache.follow(this.models, () => this.loadingFromCache);
         // The products and customers are searched, and the products listed, by the worker, in the records the cache
         // keeps: it writes those still noted before each search. In memory while the data of the
         // start is written, and once a write failed: the index lacks records
@@ -542,7 +536,12 @@ patch(PosDataPlugin.prototype, {
                 throw new Error("the local database lacks records");
             }
         };
-        this.productSearch = createProductSearch({ storage: this.storage, prepare, isReady });
+        this.productSearch = createProductSearch({
+            storage: this.storage,
+            prepare,
+            isReady,
+            load: (ids) => this.loadProductsFromCache(ids),
+        });
         this.productPages = new ProductPages({
             storage: this.storage,
             prepare,
@@ -577,6 +576,18 @@ patch(PosDataPlugin.prototype, {
                 }
             },
         });
+        this.catalogDownload = new CatalogDownload({
+            storage: this.storage,
+            cache: this.serverCache,
+            models: this.models,
+            getRelations: () => this.relations,
+            load: (records) => this.loadChangedCatalog(records),
+            remove: (model, ids) => this.removeFromMemory(model, ids),
+            onChange: () => {
+                this.productSearch.markStale();
+                this.productPages.markStale();
+            },
+        });
         for (const event of ["create", "update", "delete"]) {
             this.models["product.template"].addEventListener(event, () => {
                 if (!this.loadingFromCache) {
@@ -593,6 +604,69 @@ patch(PosDataPlugin.prototype, {
         }
     },
     /**
+     * Loads in memory the products the local database keeps, with their variants and prices.
+     *
+     * @param {number[]} ids those in memory already are left as they are
+     * @returns {Promise<void>}
+     */
+    async loadProductsFromCache(ids) {
+        const templates = this.models["product.template"];
+        const missing = [...new Set(ids)].filter((id) => !templates.get(id));
+        if (missing.length) {
+            await this.loadMissingFromCache({}, [
+                { model: "product.template", field: "id", values: missing },
+            ]);
+        }
+    },
+    /**
+     * Loads in memory records the worker changed in the local database (see flows/download.js),
+     * with those they need.
+     *
+     * @param {Object<string, Object[]>} records by model
+     * @returns {Promise<void>}
+     */
+    async loadChangedCatalog(records) {
+        const needed = await this.findInCache(records);
+        const all = { ...records };
+        for (const [model, found] of Object.entries(needed)) {
+            all[model] = (all[model] || []).concat(found);
+        }
+        this.loadFromCache(all);
+    },
+    /**
+     * Takes records out of memory: the local database does not keep them any more.
+     *
+     * @param {string} model
+     * @param {number[]} ids
+     */
+    removeFromMemory(model, ids) {
+        const records = ids.map((id) => this.models[model].get(id));
+        const pricelists = new Set(records.map((record) => record.pricelist_id).filter(Boolean));
+        this.loadingFromCache = true;
+        try {
+            this.models[model].deleteMany(records);
+        } finally {
+            this.loadingFromCache = false;
+        }
+        // Their rules are indexed again, without those deleted
+        pricelists.forEach((pricelist) => pricelist.setup());
+    },
+    /**
+     * Compares the catalog of the local database with the server, and downloads what changed, in
+     * the background (see flows/download.js).
+     *
+     * @returns {Promise<?Object>} see CatalogDownload.run; null in legacy mode
+     */
+    async refreshCatalog() {
+        if (getStorageEngine() !== "new" || !this.catalogDownload) {
+            return null;
+        }
+        return this.catalogDownload.run({
+            sessionId: odoo.pos_session_id,
+            context: user.context,
+        });
+    },
+    /**
      * Loads in memory the products the worker listed and the screen shows, with their variants
      * and prices, and notes which categories have products.
      *
@@ -600,16 +674,10 @@ patch(PosDataPlugin.prototype, {
      * @returns {Promise<void>}
      */
     async loadListedProducts({ groups, categories }) {
-        const templates = this.models["product.template"];
         const hidden = new Set(groups.flatMap((group) => group.hidden));
-        const missing = groups
-            .flatMap((group) => group.ids)
-            .filter((id) => !hidden.has(id) && !templates.get(id));
-        if (missing.length) {
-            await this.loadMissingFromCache({}, [
-                { model: "product.template", field: "id", values: [...new Set(missing)] },
-            ]);
-        }
+        await this.loadProductsFromCache(
+            groups.flatMap((group) => group.ids).filter((id) => !hidden.has(id))
+        );
         const filled = new Set(categories);
         for (const category of this.models["pos.category"].getAll()) {
             if (Boolean(category.hasLocalProducts) !== filled.has(category.id)) {
@@ -632,7 +700,14 @@ patch(PosStore.prototype, {
      */
     getProductsBySearchWord(searchWord, products) {
         const search = getStorageEngine() === "new" && this.data.productSearch;
-        const ids = search ? search.results(normalize(searchWord)) : undefined;
+        const ids = search
+            ? search.results({
+                  word: normalize(searchWord),
+                  limit: PRODUCT_PAGE,
+                  categories: this.selectedCategory?.getAllChildren().map(({ id }) => id) || null,
+                  ...this.shownProductsParams,
+              })
+            : undefined;
         if (ids === undefined) {
             return super.getProductsBySearchWord(...arguments);
         }
@@ -644,6 +719,24 @@ patch(PosStore.prototype, {
             given.set(product.id, product);
         }
         return ids.map((id) => given.get(id)).filter(Boolean);
+    },
+    /**
+     * In "new" mode, the price rules that come from the local database leave the order in
+     * progress as it is: they come with a product just searched, or from the check of the
+     * catalog (see flows/download.js), and no price changes under the eyes of the cashier.
+     */
+    applyNewPricelistRules() {
+        if (!this.data.loadingFromCache) {
+            super.applyNewPricelistRules(...arguments);
+        }
+    },
+    /** Which products the screen shows, as the worker expects it (see worker/catalog.js) */
+    get shownProductsParams() {
+        return {
+            excluded: this.getExcludedProductIds(),
+            available: (this.config.iface_available_categ_ids || []).map(({ id }) => id),
+            special: this.config._pos_special_display_products_ids || [],
+        };
     },
     /**
      * In "new" mode, without a word searched: the products of the category selected (or all of
@@ -663,10 +756,9 @@ patch(PosStore.prototype, {
         }
         const category = this.selectedCategory;
         const excluded = this.getExcludedProductIds();
-        const answer = this.listProducts(
-            [category ? category.getAllChildren().map(({ id }) => id) : null],
-            excluded
-        );
+        const answer = this.listProducts([
+            category ? category.getAllChildren().map(({ id }) => id) : null,
+        ]);
         if (!answer) {
             return super.productsToDisplay;
         }
@@ -717,15 +809,12 @@ patch(PosStore.prototype, {
      * Asks the worker for the products of the category selected (see ProductPages.get).
      *
      * @param {Array<?number[]>} groups the categories of each group; null: every product
-     * @param {number[]} [excluded] see getExcludedProductIds
      * @returns {?Object}
      */
-    listProducts(groups, excluded = this.getExcludedProductIds()) {
+    listProducts(groups) {
         return this.data.productPages?.get(this.selectedCategory?.id || 0, {
             groups,
-            excluded,
-            available: (this.config.iface_available_categ_ids || []).map(({ id }) => id),
-            special: this.config._pos_special_display_products_ids || [],
+            ...this.shownProductsParams,
         });
     },
     /**
@@ -846,8 +935,7 @@ patch(PartnerList.prototype, {
         if (!listed || this.state.query?.trim() || !content) {
             return false;
         }
-        const isNearEnd =
-            content.scrollTop + content.offsetHeight >= content.scrollHeight * 0.8;
+        const isNearEnd = content.scrollTop + content.offsetHeight >= content.scrollHeight * 0.8;
         if (this.state.loading || !isNearEnd) {
             return true;
         }

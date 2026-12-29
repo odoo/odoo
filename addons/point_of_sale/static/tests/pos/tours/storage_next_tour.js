@@ -460,7 +460,11 @@ registry.category("web_tour.tours").add("StorageNextProductSearchTour", {
             // The field waits 500 ms before searching, then the worker answers
             run(async () => {
                 const search = posmodel.data.productSearch;
-                for (let wait = 0; search._shown?.key !== '"desk org"'; wait += 50) {
+                for (
+                    let wait = 0;
+                    JSON.parse(search._shown?.key || "{}").word !== "desk org";
+                    wait += 50
+                ) {
                     if (wait > 5000) {
                         throw new Error(
                             `not searched by the worker: ${JSON.stringify(search._shown)}`
@@ -524,5 +528,77 @@ registry.category("web_tour.tours").add("StorageNextPartnerSearchTour", {
             PartnerList.checkCustomerNotShown("Storage Search Beta"),
             PartnerList.clickPartner("Storage Search Alpha"),
             ProductScreen.customerIsSelected("Storage Search Alpha"),
+        ].flat(),
+});
+
+/** Checks a condition of the PoS, with a message when it does not hold */
+const check = (condition, message) => {
+    if (!condition) {
+        throw new Error(message);
+    }
+};
+
+const findTemplate = (name) => posmodel.models["product.template"].find((p) => p.name === name);
+
+/** The price of a product for the pricelist of the tour */
+function catalogPrice(name) {
+    const pricelist = posmodel.models["product.pricelist"].find((p) => p.name === "Catalog List");
+    const template = findTemplate(name);
+    return template.getPrice(pricelist, 1, 0, false, template.product_variant_ids[0]);
+}
+
+// In the "new" storage engine: the worker checks the catalog with the server, and the PoS
+// follows, but for the order in progress
+registry.category("web_tour.tours").add("StorageNextCatalogRefreshTour", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            serverDataKept(),
+            ProductScreen.clickDisplayedProduct("Catalog Priced"),
+            ProductScreen.orderLineHas("Catalog Priced", "1", "10"),
+            run(async () => {
+                const { data } = posmodel;
+                check(catalogPrice("Catalog Priced") === 10, "first price");
+                check(catalogPrice("Catalog Other") === 20, "first price of the other product");
+                // On the server: a rule changed, one deleted, one created, a product gone, one
+                // created. The PoS gets no notification
+                await data.orm.call("pos.config", "storage_test_change_catalog", [[]]);
+                const result = await data.refreshCatalog();
+                check(result?.written && result.withdrawn && result.deleted, "nothing changed");
+
+                check(
+                    catalogPrice("Catalog Priced") === 15,
+                    `price ${catalogPrice("Catalog Priced")}`
+                );
+                // Its pricelist was loaded again, not its rule
+                check(
+                    catalogPrice("Catalog Other") === 20,
+                    `other ${catalogPrice("Catalog Other")}`
+                );
+                check(catalogPrice("Catalog Unruled") === 100, "deleted rule");
+                check(catalogPrice("Catalog Ruled Later") === 7, "created rule");
+                check(!findTemplate("Catalog Gone").canBeDisplayed, "gone, still shown");
+                check(!findTemplate("Catalog Created"), "loaded before it is needed");
+                check(
+                    !posmodel.models["product.product"].getBy("barcode", "CATALOG-GONE"),
+                    "gone, still scanned"
+                );
+                const again = await data.refreshCatalog();
+                check(!again.written && !again.withdrawn && !again.deleted, JSON.stringify(again));
+                // From now on, without the server
+                posmodel.loadNewProducts = data.callRelated = () => {
+                    throw new Error("the server was asked");
+                };
+            }, "the PoS follows the changes of the server"),
+            // The order in progress keeps its price
+            ProductScreen.orderLineHas("Catalog Priced", "1", "10"),
+            ProductScreen.searchProduct("Catalog"),
+            {
+                content: "found in the local database, loaded, shown",
+                trigger: `.product-list:not(:has(.product-name:contains("Catalog Gone"))) .product-name:contains("Catalog Created")`,
+            },
+            ProductScreen.clickDisplayedProduct("Catalog Created"),
+            ProductScreen.orderLineHas("Catalog Created", "1", "33"),
         ].flat(),
 });

@@ -110,15 +110,26 @@ export class WorkerSearch {
 
 /**
  * The search of the products: the ids of the products whose text contains the word, sorted
- * as the PoS sorts them in memory.
+ * as the PoS sorts them in memory. Those the screen shows are loaded first.
  *
  * @param {Object} params see WorkerSearch
- * @returns {WorkerSearch} its query: the word, normalized as the PoS normalizes the text
+ * @param {(ids: number[]) => Promise<void>} params.load loads in memory the products that are
+ *     not there yet
+ * @returns {WorkerSearch} its query: { word, ...params }, the word normalized as the PoS
+ *     normalizes the text, and what the screen shows (see firstShownProducts of
+ *     worker/catalog.js)
  */
-export function createProductSearch(params) {
+export function createProductSearch({ load, ...params }) {
     return new WorkerSearch({
         ...params,
-        request: (storage, word) => storage.request("search_products", { query: word }),
+        request: async (storage, { word, ...shownParams }) => {
+            const { ids, shown } = await storage.request("search_products", {
+                query: word,
+                ...shownParams,
+            });
+            await load(shown);
+            return ids;
+        },
     });
 }
 

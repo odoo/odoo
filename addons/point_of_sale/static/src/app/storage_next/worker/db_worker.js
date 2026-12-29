@@ -24,7 +24,7 @@
  */
 import { Endpoint } from "../protocol/endpoint.js";
 import { serializeError, StorageError } from "../protocol/errors.js";
-import { listProducts } from "./catalog.js";
+import { firstShownProducts, listProducts } from "./catalog.js";
 import { CatalogDownload, purgeWithdrawn } from "./download.js";
 import { countPending, findRecords, readIds, readRecords } from "./records.js";
 import { prepareSchema, syncModelTable } from "./schema.js";
@@ -107,8 +107,12 @@ function handleRequests({ db, pool }, directory) {
     endpoint.handle("pending", () => countPending(db));
     // Drops everything, also what waits to be sent (the "Reload Data" of the PoS)
     endpoint.handle("clear", () => prepareSchema(db, { clear: true }));
-    // The products whose text contains a word, sorted as the PoS sorts them (see search.js)
-    endpoint.handle("search_products", (params) => searchProducts(db, params));
+    // The products whose text contains a word, sorted as the PoS sorts them (see search.js), and
+    // the first ones the screen shows (see catalog.js)
+    endpoint.handle("search_products", ({ query, ...params }) => {
+        const ids = searchProducts(db, { query });
+        return { ids, shown: params.limit ? firstShownProducts(db, ids, params) : [] };
+    });
     // The customers of a word, as the customer list finds them (see search.js)
     endpoint.handle("search_partners", (params) => searchPartners(db, params));
     // The customers of the list, without a word (see search.js)

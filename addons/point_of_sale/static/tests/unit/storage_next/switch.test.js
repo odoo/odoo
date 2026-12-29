@@ -57,7 +57,10 @@ test("the start waits for the storage, but not more than BOOT_STORAGE_TIMEOUT", 
 /** The product search of the store, in "new" mode, with the results the worker gave */
 function searchInStore(results, products) {
     patch(odoo, { storage_engine: "new" });
-    const store = { data: { productSearch: { results: (word) => results(word) } } };
+    const store = {
+        data: { productSearch: { results: ({ word }) => results(word) } },
+        shownProductsParams: {},
+    };
     return PosStore.prototype.getProductsBySearchWord.call(store, "Café", products);
 }
 
