@@ -9,6 +9,7 @@
  * here (see switch.js). During the session, the records changed or deleted in memory (bus,
  * answers of the server) are noted, and written by batches (see follow).
  */
+import { uuidv4 } from "@point_of_sale/utils";
 import {
     deserializeRecord,
     encodeJsonTexts,
@@ -111,6 +112,8 @@ export class ServerCache {
         this.delay = delay;
         // Whether the data the PoS started with is written: long with a big catalog
         this.booted = false;
+        // Whether the PoS started from records kept here: only what changed is left to write
+        this.warm = false;
         // Whether a write failed: the cache may lack records the PoS has in memory
         this.incomplete = false;
         this._tables = new Set(); // models whose table is up to date with their fields
@@ -186,6 +189,7 @@ export class ServerCache {
             return {};
         }
         const rows = await storage.request("read_records", { models });
+        this.warm = Object.values(rows).some((records) => records.length);
         return Object.fromEntries(
             Object.entries(rows).map(([model, records]) => {
                 // The key always comes back, as it is (a number or a text), even for a model
@@ -212,6 +216,14 @@ export class ServerCache {
     }
 
     /**
+     * Whether the cache can be read instead of asking the server: not when a write failed, nor
+     * while a whole catalog is written at the first start, which is long.
+     */
+    get isReliable() {
+        return !this.incomplete && (this.booted || this.warm);
+    }
+
+    /**
      * Some of the records kept (see flows/records.js).
      *
      * @param {Array<{ model: string, field: string, values: number[] }>} requests the records
@@ -220,14 +232,13 @@ export class ServerCache {
      * @returns {Promise<Object[][]>} the records of each request
      */
     async find(requests, storage = this.storage) {
-        if (this.booted) {
-            // A record deleted meanwhile must not come back
-            await this.flush();
-        }
         storage = await storage;
         if (!storage) {
             return requests.map(() => []);
         }
+        // What is noted or being written first: a record changed meanwhile must be up to date,
+        // a record deleted must not come back
+        await this.flush();
         const answers = await storage.request("find_records", { requests });
         return answers.map((rows, index) => this.toRecords(requests[index].model, rows));
     }
@@ -293,10 +304,13 @@ export class ServerCache {
             Object.entries(changes).filter(
                 ([model, records]) => isServerModel(model) && records?.length
             );
-        const pendingWrites = keep(writes).map(([model, records]) => [
-            model,
-            records.map(toPlainRecord),
-        ]);
+        const pendingWrites = keep(writes).map(([model, records]) => {
+            // The receipt templates (ir.ui.view) come without an id. The models of the PoS give
+            // one to such a record, on the values themselves: here first, or it depends on
+            // which comes first, the write or the loading in memory
+            records.filter((record) => !record.id).forEach((record) => (record.id = uuidv4()));
+            return [model, records.map(toPlainRecord)];
+        });
         const pendingDeletes = keep(deletes);
         if (!pendingWrites.length && !pendingDeletes.length) {
             return this._writing;

@@ -25,6 +25,7 @@ import { isServerModel, ServerCache } from "@point_of_sale/app/storage_next/flow
 import { ProductPages } from "@point_of_sale/app/storage_next/flows/catalog";
 import { afterFailedReplay, Outbox } from "@point_of_sale/app/storage_next/flows/outbox";
 import {
+    describeLoaded,
     findMissingRecords,
     productBarcodeSearch,
 } from "@point_of_sale/app/storage_next/flows/records";
@@ -361,19 +362,8 @@ patch(PosDataPlugin.prototype, {
      *     rejects: the server is asked instead
      */
     async loadMissingFromCache(recordMap, search = []) {
-        const cache = this.serverCache;
-        // Online, the server is safer than a cache still being written, or that lacks a write
-        if (!cache || (!this.network.offline && (!cache.booted || cache.incomplete))) {
-            return {};
-        }
         try {
-            const found = await findMissingRecords(recordMap, {
-                models: this.models,
-                relations: this.relations,
-                opts: this.opts,
-                find: (requests) => cache.find(requests, this.bootStorage),
-                search,
-            });
+            const found = await this.findInCache(recordMap, { search });
             // Received from the server meanwhile: more recent
             const missing = Object.entries(found).map(([model, records]) => [
                 model,
@@ -386,6 +376,56 @@ patch(PosDataPlugin.prototype, {
             console.warn("[PoS storage: new] The missing records could not be read:", error);
         }
         return {};
+    },
+    /**
+     * The records these ones need and the local database keeps, without loading them.
+     *
+     * @param {Object<string, Object[]>} recordMap records by model
+     * @param {Object} [params] see findMissingRecords
+     * @returns {Promise<Object<string, Object[]>>} none when the server is safer
+     */
+    async findInCache(recordMap, params = {}) {
+        const cache = this.serverCache;
+        if (!cache || (!this.network.offline && !cache.isReliable)) {
+            return {};
+        }
+        return findMissingRecords(recordMap, {
+            models: this.models,
+            relations: this.relations,
+            opts: this.opts,
+            find: (requests) => cache.find(requests, this.bootStorage),
+            ...params,
+        });
+    },
+    /**
+     * The data the PoS starts with. The server sends the open orders with it, but not their
+     * products when it knows the local database keeps them: those not among the data are
+     * added, as the PoS loads these orders without looking for what they miss.
+     *
+     * @returns {Promise<Object<string, Object[]>>} records by model
+     */
+    async loadInitialData() {
+        if (getStorageEngine() !== "new") {
+            return super.loadInitialData(...arguments);
+        }
+        const data = await super.loadInitialData(...arguments);
+        if (!data) {
+            return data;
+        }
+        const orders = Object.fromEntries(
+            Object.entries(data).filter(([model]) => !isServerModel(model))
+        );
+        try {
+            const missing = await this.findInCache(orders, {
+                models: describeLoaded(data, Object.keys(this.relations || {})),
+            });
+            for (const [model, records] of Object.entries(missing)) {
+                data[model] = (data[model] || []).concat(records);
+            }
+        } catch (error) {
+            console.warn("[PoS storage: new] The missing records could not be read:", error);
+        }
+        return data;
     },
     /**
      * Loads in memory records of the local database. It does not change: what it was asked

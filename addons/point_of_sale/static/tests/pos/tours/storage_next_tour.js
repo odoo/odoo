@@ -7,6 +7,7 @@ import * as PartnerList from "@point_of_sale/../tests/pos/tours/utils/partner_li
 import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_screen_util";
 import { refresh, run, scan_barcode } from "@point_of_sale/../tests/generic_helpers/utils";
 import { registry } from "@web/core/registry";
+import { patch } from "@web/core/utils/patch";
 
 // In the "new" storage engine (storage_next): an order in progress survives a reload of the page
 registry.category("web_tour.tours").add("StorageNextOrderSurvivesReloadTour", {
@@ -197,6 +198,82 @@ registry.category("web_tour.tours").add("StorageNextMissingRecordsTour", {
             ProductScreen.orderLineHas("Storage Packed Product", "6"),
             scan_barcode("042STORAGE"),
             ProductScreen.customerIsSelected("Storage Scanned Partner"),
+        ].flat(),
+});
+
+const STARTS_WITHOUT = "pos.tests.starts_without_product";
+const withoutProduct = sessionStorage.getItem(STARTS_WITHOUT);
+// This file also runs in pages without the PoS
+const posData = odoo.loader.modules.get("@point_of_sale/app/plugins/pos_data_plugin");
+if (withoutProduct && posData) {
+    // The PoS starts without this product in memory, though the local database keeps it; what
+    // it asks to the server afterwards is noted
+    window.storageLoads = [];
+    patch(posData.PosDataPlugin.prototype, {
+        async syncInitialData(data, localData) {
+            await super.syncInitialData(...arguments);
+            const templates = localData["product.template"];
+            const dropped = templates.find(({ name }) => name === withoutProduct);
+            window.storageDropped = dropped.id;
+            localData["product.template"] = templates.filter((t) => t !== dropped);
+            localData["product.product"] = localData["product.product"].filter(
+                (variant) => variant.product_tmpl_id !== dropped.id
+            );
+        },
+        callRelated(model, method) {
+            if (method === "load_data") {
+                window.storageLoads.push(JSON.stringify(arguments[2]));
+            }
+            return super.callRelated(...arguments);
+        },
+    });
+}
+
+/** Checks the product of the order came from the local database, not from the server */
+function checkReopened(order) {
+    const product = order?.lines[0]?.product_id;
+    if (product?.product_tmpl_id?.name !== "Storage Reopened Product") {
+        throw new Error(`the order lost its product: ${order?.lines.length} lines`);
+    }
+    if (!window.storageDropped || window.storageLoads.length) {
+        throw new Error(`asked to the server: ${window.storageLoads}`);
+    }
+}
+
+// In the "new" storage engine: an order reloaded with the page, or opened from the server, whose
+// product is not in memory: the product comes from the local database
+registry.category("web_tour.tours").add("StorageNextReopenedOrderTour", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            ProductScreen.clickDisplayedProduct("Storage Reopened Product"),
+            ProductScreen.orderLineHas("Storage Reopened Product", "1"),
+            serverDataKept(),
+            run(async () => {
+                await posmodel.syncAllOrders({ orders: [posmodel.getOrder()] });
+                await posmodel.data.synchronizeLocalDataInIndexedDB();
+                sessionStorage.setItem(STARTS_WITHOUT, "Storage Reopened Product");
+            }, "the order is on the server; the next start lacks its product"),
+            refresh(),
+            ProductScreen.orderLineHas("Storage Reopened Product", "1"),
+            run(async () => {
+                sessionStorage.removeItem(STARTS_WITHOUT);
+                const order = posmodel.getOrder();
+                checkReopened(order);
+
+                // Now from the server, as an order of another device
+                const { uuid } = order;
+                const template = order.lines[0].product_id.product_tmpl_id;
+                posmodel.addNewOrder();
+                const lines = [...order.lines];
+                await dropFromMemory([...lines, order, ...template.product_variant_ids, template]);
+                if (posmodel.models["pos.order"].find((o) => o.uuid === uuid)) {
+                    throw new Error("the order is still in memory");
+                }
+                const [reopened] = await posmodel.data.loadServerOrders([["uuid", "=", uuid]]);
+                checkReopened(reopened);
+            }, "its product came from the local database, also when it is opened again"),
         ].flat(),
 });
 

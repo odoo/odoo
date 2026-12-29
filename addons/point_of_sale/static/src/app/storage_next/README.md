@@ -56,7 +56,7 @@ point_of_sale/
     │   │                      the worker answers; customers found are loaded from the
     │   │                      local database
     │   └── records.js         records missing from memory, also those of a scanned
-    │                          barcode: read locally first, with what they need and the
+    │                          barcode or of the orders the PoS starts with: read locally first, with what they need and the
     │                          pricelist rules of the products, then asked to the server
     └── worker/            runs in the dedicated worker only, as native ES modules
         │                  (removed from the PoS bundle, `// @odoo-module ignore`):

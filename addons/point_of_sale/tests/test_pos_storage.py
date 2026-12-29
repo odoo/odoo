@@ -487,6 +487,16 @@ class TestPosStorageInPos(TestPointOfSaleHttpCommon):
         })
         self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextMissingRecordsTour', login='pos_user')
 
+    def test_new_engine_reopened_order(self):
+        """ The product of an order reloaded or reopened comes from the local database """
+        self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
+        self.env['product.template'].create({
+            'name': 'Storage Reopened Product',
+            'available_in_pos': True,
+            'is_favorite': True,
+        })
+        self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextReopenedOrderTour', login='pos_user')
+
     def test_new_engine_category(self):
         """ The products of a category are listed from the local database, page by page """
         self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')

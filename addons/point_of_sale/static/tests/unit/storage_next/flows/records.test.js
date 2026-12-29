@@ -1,5 +1,6 @@
 import { describe, expect, test } from "@odoo/hoot";
 import {
+    describeLoaded,
     findMissingRecords,
     productBarcodeSearch,
 } from "@point_of_sale/app/storage_next/flows/records";
@@ -144,4 +145,15 @@ test("the barcode of a packaging gives its product, with all it needs", async ()
         "product.template": [TEMPLATE],
         "product.pricelist.item": RULES,
     });
+});
+
+test("records not loaded yet are seen as the models of the PoS", () => {
+    const models = describeLoaded({ "product.product": [VARIANT] }, [
+        "product.product",
+        "product.template",
+    ]);
+    expect(models["product.product"].get(10)).toBe(VARIANT);
+    expect(models["product.product"].get(11)).toBe(undefined);
+    expect(models["product.template"].get(1)).toBe(undefined);
+    expect(models["res.partner"]).toBe(undefined);
 });

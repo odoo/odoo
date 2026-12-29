@@ -101,6 +101,27 @@ export async function findMissingRecords(
 }
 
 /**
+ * Records not loaded in memory yet, seen as the models of the PoS (see findMissingRecords).
+ *
+ * @param {Object<string, Object[]>} data raw records by model
+ * @param {string[]} models the models that can be loaded
+ * @returns {Object<string, { get: (id: number) => ?Object }>}
+ */
+export function describeLoaded(data, models) {
+    const describe = (model) => {
+        // Only the models asked for are gone through
+        let byId;
+        return {
+            get(id) {
+                byId ||= new Map((data[model] || []).map((record) => [record.id, record]));
+                return byId.get(id);
+            },
+        };
+    };
+    return Object.fromEntries(models.map((model) => [model, describe(model)]));
+}
+
+/**
  * What to look for when a barcode is scanned: a product, by its barcode or the one of its
  * packaging.
  *

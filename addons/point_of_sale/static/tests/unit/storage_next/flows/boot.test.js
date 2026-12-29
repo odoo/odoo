@@ -335,3 +335,58 @@ test("the cache knows it lacks records once a write failed", async () => {
     await cache.write({ "product.product": [{ id: 1, name: "Desk" }] });
     expect(cache.incomplete).toBe(true);
 });
+
+test("the cache is reliable once written, or from the start when it kept records", async () => {
+    let write;
+    const createCache = (rows) =>
+        new ServerCache({
+            storage: Promise.resolve(
+                fakeStorage({
+                    read_records: () => ({ "product.product": rows }),
+                    write_records: () => new Promise((resolve) => (write = resolve)),
+                    find_records: ({ requests }) => {
+                        expect.step("find_records");
+                        return requests.map(() => [{ id: 1, name: "Desk" }]);
+                    },
+                })
+            ),
+            getRelations: () => PRODUCT_FIELDS,
+        });
+    const params = { "product.product": { relations: PRODUCT_FIELDS["product.product"] } };
+
+    // First start: a whole catalog to write
+    const cold = createCache([]);
+    await cold.read(params);
+    expect(cold.isReliable).toBe(false);
+    cold.booted = true;
+    expect(cold.isReliable).toBe(true);
+    cold.incomplete = true;
+    expect(cold.isReliable).toBe(false);
+
+    // Next start: only what changed is written, then the records are found
+    const warm = createCache([{ id: 1, name: "Desk" }]);
+    await warm.read(params);
+    expect(warm.isReliable).toBe(true);
+    warm.write({ "product.product": [{ id: 1, name: "Desk" }] });
+    const found = warm.find([{ model: "product.product", field: "id", values: [1] }]);
+    await tick();
+    expect.verifySteps([]);
+    write({});
+    expect(await found).toEqual([[{ id: 1, name: "Desk" }]]);
+    expect.verifySteps(["find_records"]);
+});
+
+test("a record the server sends without an id gets one, the same in memory", async () => {
+    const storage = fakeStorage();
+    const cache = new ServerCache({
+        storage: Promise.resolve(storage),
+        getRelations: () => ({ "ir.ui.view": { key: { type: "char" } } }),
+    });
+    const template = { key: "point_of_sale.pos_order_receipt" };
+    const written = cache.write({ "ir.ui.view": [template] });
+    // At once: the PoS loads this record in memory right after
+    expect(typeof template.id).toBe("string");
+    await written;
+    const [, { writes }] = storage.requests.find(([type]) => type === "write_records");
+    expect(writes["ir.ui.view"][0].id).toBe(template.id);
+});
