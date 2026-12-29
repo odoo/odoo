@@ -109,15 +109,20 @@ class PosSelfOrderController(http.Controller):
         if not delivery_product:
             return
 
-        non_delivery_lines = order.lines.filtered(
-            lambda l: l.product_id != delivery_product
+        applicable_lines = order.lines.filtered(
+            lambda l: l.product_id not in (delivery_product, preset.service_fee_product_id)
         )
         tax_included = order.config_id.iface_tax_included == 'total'
         total_field = 'price_subtotal_incl' if tax_included else 'price_subtotal'
-        non_delivery_total = sum(non_delivery_lines.mapped(total_field))
+        applicable_total = sum(applicable_lines.mapped(total_field))
 
+        price = preset.delivery_product_price or order.pricelist_id._get_product_price(
+            delivery_product, 1.0, currency=order.currency_id
+        )
         free_min = preset.free_delivery_min_amount
-        delivery_is_free = bool(free_min) and non_delivery_total >= free_min
+        delivery_is_free = order.currency_id.is_zero(price) or (
+            bool(free_min) and order.currency_id.compare_amounts(applicable_total, free_min) >= 0
+        )
 
         existing_delivery_lines = order.lines.filtered(
             lambda l: l.product_id == delivery_product

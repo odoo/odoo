@@ -25,13 +25,21 @@ export class OrdersHistoryPage extends Component {
         return line.displayPrice;
     }
 
-    // Do not display service fee lines in the cart lines (see `getServiceFeePrice`)
+    // Service and delivery fees are shown above the total (see `getServiceFeePrice` and `getDeliveryFeePrice`)
     getLinesToDisplay(order) {
-        return order.getOrderlines().filter((line) => !line.isServiceFeeLine());
+        return order
+            .getOrderlines()
+            .filter((line) => !line.isServiceFeeLine() && !line.isDeliveryLine);
     }
 
     getServiceFeePrice(order) {
         return order.serviceFeeLines.reduce((sum, line) => sum + this.getPrice(line), 0);
+    }
+
+    getDeliveryFeePrice(order) {
+        return order.lines
+            .filter((line) => line.isDeliveryLine)
+            .reduce((sum, line) => sum + this.getPrice(line), 0);
     }
 
     getOrderState(state) {

@@ -69,6 +69,11 @@
                                                 <th class="pt-2 pb-0 pe-0 fw-normal">Service fee:</th>
                                                 <th class="pt-2 pb-0 pe-0 fw-normal o-so-tabular-nums" t-if="!this.selfOrder.priceLoading" t-out="this.selfOrder.formatMonetary(service_fee)"/>
                                             </tr>
+                                            <t t-set="delivery_fee" t-value="this.getDeliveryFeePrice(order)"/>
+                                            <tr t-if="delivery_fee" class="o_self_delivery_fee text-end text-muted">
+                                                <th class="pt-2 pb-0 pe-0 fw-normal">Delivery fee:</th>
+                                                <th class="pt-2 pb-0 pe-0 fw-normal o-so-tabular-nums" t-if="!this.selfOrder.priceLoading" t-out="this.selfOrder.formatMonetary(delivery_fee)"/>
+                                            </tr>
                                             <tr class="text-end">
                                                 <th class="pt-2 pb-0 pe-0">Total:</th>
                                                 <th class="pt-2 pb-0 pe-0 o-so-tabular-nums" t-if="!this.selfOrder.priceLoading" t-out="this.selfOrder.formatMonetary(order.amount_total)"/>
