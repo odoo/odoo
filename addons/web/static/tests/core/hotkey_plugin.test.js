@@ -21,6 +21,8 @@ import {
     mountWithCleanup,
     patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
+import { Dialog } from "@web/core/dialog/dialog";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
 import { useActiveElement } from "@web/core/ui/ui_plugin";
@@ -1128,4 +1130,61 @@ test("Support '<' and '>' in hotkeys", async () => {
 
     await press(["<"]);
     expect.verifySteps(["<"]);
+});
+
+test("[data-hotkey] does not click when blur opens a dialog or changes active element", async () => {
+    class TestDialog extends Component {
+        static components = { Dialog };
+        static template = xml`<Dialog title="'Confirm'"><button>Ok</button></Dialog>`;
+    }
+
+    let onBlurAction = () => {};
+    class MyComponent extends Component {
+        static components = { MainComponentsContainer };
+        static template = xml`
+            <div>
+                <MainComponentsContainer/>
+                <input class="myInput" t-on-blur="this.onBlur"/>
+                <button class="myButton" data-hotkey="s" t-on-click="this.onClick">Save</button>
+                <div class="myOverlay"/>
+            </div>
+        `;
+        onBlur() {
+            expect.step("blur");
+            onBlurAction();
+        }
+        onClick() {
+            expect.step("click");
+        }
+    }
+
+    await mountWithCleanup(MyComponent);
+    const dialog = getService(DialogPlugin);
+    const ui = getService("ui");
+    const overlay = queryOne(".myOverlay");
+
+    await contains(".myInput").focus();
+    await press(["alt", "s"]);
+    await tick();
+    expect.verifySteps(["blur", "click"]);
+
+    let closeDialog;
+    onBlurAction = () => {
+        closeDialog = dialog.add(TestDialog);
+    };
+    await contains(".myInput").focus();
+    await press(["alt", "s"]);
+    await tick();
+    expect.verifySteps(["blur"]);
+    await animationFrame();
+    expect(".modal").toHaveCount(1);
+    await closeDialog();
+    await animationFrame();
+
+    onBlurAction = () => ui.activateElement(overlay);
+    await contains(".myInput").focus();
+    await press(["alt", "s"]);
+    await tick();
+    expect.verifySteps(["blur"]);
+    ui.deactivateElement(overlay);
 });
