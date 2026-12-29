@@ -4434,3 +4434,63 @@ class TestStockValuation(TestStockValuationBase):
         self.assertEqual(delivery.move_ids.product_qty, 0.01)
         self.assertEqual(delivery.move_ids.stock_valuation_layer_ids.quantity, -0.01)
         self.assertEqual(self.product1.qty_available, 0.00)
+
+    def test_remove_picking_owner(self):
+        """ Removing the owner of a transfer before its validation makes the company the owner of
+        the received goods: there should be a valuation layer and its journal entry. """
+        def return_picking(picking):
+            wizard = self.env['stock.return.picking'].create({'picking_id': picking.id})
+            wizard.product_return_moves.quantity = 1.0
+            return self.env['stock.picking'].browse(wizard.action_create_returns()['res_id'])
+
+        self.product1.categ_id.property_cost_method = 'fifo'
+        self.product1.standard_price = 100.0
+        picking_type_in = self.env.ref('stock.picking_type_in')
+        # Returns of receipts are receipts too: their code is 'incoming' but they reserve stock
+        picking_type_in.return_picking_type_id = False
+        receipt = self.env['stock.picking'].create({
+            'picking_type_id': picking_type_in.id,
+            'location_id': self.supplier_location.id,
+            'location_dest_id': self.stock_location.id,
+            'owner_id': self.owner1.id,
+            'move_ids': [Command.create({
+                'name': self.product1.name,
+                'product_id': self.product1.id,
+                'product_uom_qty': 1.0,
+                'product_uom': self.product1.uom_id.id,
+                'location_id': self.supplier_location.id,
+                'location_dest_id': self.stock_location.id,
+            })],
+        })
+        receipt.action_confirm()
+        receipt.button_validate()
+        # Consigned goods are not valued
+        self.assertFalse(receipt.move_ids.stock_valuation_layer_ids)
+
+        # Goods leaving the stock: the line reserves the goods of the owner, it should keep it
+        delivery = return_picking(receipt)
+        delivery.owner_id = False
+        self.assertEqual(delivery.move_line_ids.owner_id, self.owner1)
+        delivery.owner_id = self.owner1
+        delivery.button_validate()
+        self.assertFalse(delivery.move_ids.stock_valuation_layer_ids)
+
+        # Goods entering the stock: return with an owner on its line, and duplicated receipt whose
+        # owner is changed before being removed
+        receipt_return = return_picking(delivery)
+        self.assertEqual(receipt_return.move_line_ids.owner_id, self.owner1)
+        # Another owner set manually on the line should be kept
+        receipt_return.move_line_ids.owner_id = self.partner
+        receipt_return.owner_id = False
+        self.assertEqual(receipt_return.move_line_ids.owner_id, self.partner)
+        receipt_return.owner_id = self.partner
+        receipt_copy = receipt.copy()
+        for picking in (receipt_return, receipt_copy):
+            picking.owner_id = False
+            picking.button_validate()
+            # The owner should be removed from the lines and the moves
+            self.assertFalse(picking.move_line_ids.owner_id)
+            self.assertFalse(picking.move_ids.restrict_partner_id)
+            layer = picking.move_ids.stock_valuation_layer_ids
+            self.assertRecordValues(layer, [{'value': 100.0}])
+            self.assertEqual(layer.account_move_id.state, 'posted')
