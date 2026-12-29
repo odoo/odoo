@@ -13,6 +13,7 @@ from odoo.tests.common import MockHTTPClient
 from odoo.tools.misc import mute_logger, submap
 from odoo.addons.website.controllers.main import Website
 from odoo.addons.website.controllers.backend import WebsiteBackend
+from odoo.addons.website.tests.common import set_url_code
 from odoo.addons.http_routing.tests.common import MockRequest
 
 
@@ -83,6 +84,7 @@ class TestControllers(tests.HttpCase):
 
     def test_suggested_links_translated(self):
         self.env['res.lang']._activate_lang('fr_FR')
+        set_url_code(self.env.ref('base.lang_fr'))
         self.env.ref('base.default_website').language_ids |= self.env.ref('base.lang_fr')
         self.authenticate('admin', 'admin')
         self.opener.cookies.set('frontend_lang', 'fr_FR')
