@@ -9,8 +9,8 @@
                     </p>
                     <div class="d-flex flex-column gap-2 flex-nowrap">
                         <OnboardingIconCard label.translate="Hiring" iconPath="'/hr_recruitment/static/description/icon.png'"/>
-                        <OnboardingIconCard label.translate="Sign" iconPath="'/sign/static/description/icon.png'"/>
-                        <OnboardingIconCard label.translate="Referral" iconPath="'/hr_referral/static/description/icon.png'"/>
+                        <OnboardingIconCard label.translate="Sign" iconPath="this.getEnterpriseIcon('sign', '/base/static/img/icons/sign.png')"/>
+                        <OnboardingIconCard label.translate="Referral" iconPath="this.getEnterpriseIcon('hr_referral')"/>
                     </div>
                 </div>
                 <div class="col-auto justify-content-center mb-4 mx-2">
@@ -19,12 +19,12 @@
                     </p>
                     <div class="d-flex flex-row flex-nowrap">
                         <div class="d-flex flex-column gap-2 flex-nowrap me-4">
-                            <OnboardingIconCard label.translate="AI" iconPath="'/ai/static/description/icon.png'"/>
-                            <OnboardingIconCard label.translate="Planning" iconPath="'/planning/static/description/icon.png'"/>
+                            <OnboardingIconCard label.translate="AI" iconPath="this.getEnterpriseIcon('ai')"/>
+                            <OnboardingIconCard label.translate="Planning" iconPath="this.getEnterpriseIcon('planning', '/base/static/img/icons/planning.png')"/>
                             <OnboardingIconCard label.translate="Fleet" iconPath="'/fleet/static/description/icon.png'"/>
                         </div>
                         <div class="d-flex flex-column gap-2 flex-nowrap">
-                            <OnboardingIconCard label.translate="Payroll" iconPath="'/hr_payroll/static/description/icon.png'"/>
+                            <OnboardingIconCard label.translate="Payroll" iconPath="this.getEnterpriseIcon('hr_payroll')"/>
                             <OnboardingIconCard label.translate="Leaves" iconPath="'/hr_holidays/static/description/icon.png'"/>
                             <OnboardingIconCard label.translate="Lunch" iconPath="'/lunch/static/description/icon.png'"/>
                         </div>
@@ -36,9 +36,9 @@
                     </p>
                     <div class="d-flex flex-row flex-nowrap">
                         <div class="d-flex flex-column gap-2 flex-nowrap me-3">
-                            <OnboardingIconCard label.translate="Performance" iconPath="'/hr_appraisal/static/description/icon.png'"/>
+                            <OnboardingIconCard label.translate="Performance" iconPath="this.getEnterpriseIcon('hr_appraisal', '/base/static/img/icons/hr_appraisal.png')"/>
                             <OnboardingIconCard label.translate="eLearning" iconPath="'/website_slides/static/description/icon.png'"/>
-                            <OnboardingIconCard label.translate="Documents" iconPath="'/documents/static/description/icon.png'"/>
+                            <OnboardingIconCard label.translate="Documents" iconPath="this.getEnterpriseIcon('documents')"/>
                         </div>
                         <div class="d-flex flex-column gap-2 flex-nowrap">
                             <OnboardingIconCard label.translate="Talent" iconPath="'/hr_skills/static/description/icon.png'"/>

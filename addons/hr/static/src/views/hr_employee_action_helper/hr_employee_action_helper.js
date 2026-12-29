@@ -16,6 +16,10 @@ class OnboardingIconCard extends Component {
 class OnboardingHelperBlocks extends Component {
     static template = "hr.OnboardingHelperBlocks";
     static components = { OnboardingIconCard };
+
+    getEnterpriseIcon(module, fallback = "/base/static/description/icon.png") {
+        return odoo.info?.isEnterprise ? `/${module}/static/description/icon.png` : fallback;
+    }
 }
 
 export class HrEmployeeActionHelper extends ActionHelper {
