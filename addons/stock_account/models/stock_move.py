@@ -1,11 +1,12 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from collections import defaultdict
-from datetime import timedelta
+from datetime import datetime, timedelta
+from typing import NamedTuple
 
 from odoo import api, fields, models, _, Command
 from odoo.fields import Domain
-from odoo.tools import OrderedSet
+from odoo.tools import OrderedSet, split_every
 from odoo.tools.misc import clean_context
 from odoo.tools.sql import SQL
 from odoo.exceptions import UserError, ValidationError
@@ -15,6 +16,18 @@ VALUATION_DICT = {
     'quantity': 0,
     'description': False,
 }
+
+
+class ValuedMove(NamedTuple):
+    """ The data of a done move needed to replay a valuation. """
+    id: int
+    product_id: int
+    date: datetime
+    is_in: bool
+    is_out: bool
+    value: float
+    qty: float  # `_get_valued_qty()`
+    qty_by_lot: dict[int, float]  # `_get_valued_qty(lot)` by lot id
 
 
 class StockMove(models.Model):
@@ -675,6 +688,60 @@ class StockMove(models.Model):
                 return sum(self.move_line_ids.filtered(lambda ml: ml.lot_id == lot).mapped('quantity_product_uom'))
             return self.uom_id._compute_quantity(self.quantity, self.product_id.uom_id)
         return 0
+
+    def _iter_valued_moves(self, by_lot=False):
+        """ Yield a `ValuedMove` for each move of `self`, in the same order.
+
+        This is the batch counterpart of `_get_valued_qty()` for the moves that are done and
+        valued. It doesn't load any record in the cache, as replaying a valuation can require
+        to go through millions of moves.
+
+        :param by_lot: also give the valued quantity of each lot of the moves
+        """
+        # Same conditions as `_should_be_valued()` and `_should_exclude_for_valuation()`
+        company = self.env.company
+        valued_locations = self.env['stock.location'].with_context(active_test=False)._search([
+            ('company_id', '=', company.id),
+            ('usage', 'in', ['internal', 'transit']),
+        ], bypass_access=True).subselect()
+
+        # Limit the memory usage since it's possible to have millions of stock.move
+        for move_ids in split_every(50000, self._ids):
+            line_query = self.env['stock.move.line']._search([('move_id', 'in', move_ids)], bypass_access=True)
+            line = line_query.table
+            from_valued = SQL("%s IN %s", line.location_id, valued_locations)
+            to_valued = SQL("%s IN %s", line.location_dest_id, valued_locations)
+            is_counted = SQL("%s IS TRUE AND (%s IS NULL OR %s = %s)", line.picked, line.owner_id, line.owner_id, company.partner_id.id)
+            line_query.groupby = SQL("%s, %s", line.move_id, line.lot_id) if by_lot else line.move_id
+            lines = self.env.execute_query(line_query.select(
+                line.move_id,
+                line.lot_id if by_lot else SQL("NULL"),
+                SQL("COALESCE(SUM(%s) FILTER (WHERE %s AND %s AND NOT %s), 0)", line.quantity_product_uom, is_counted, to_valued, from_valued),
+                SQL("COALESCE(SUM(%s) FILTER (WHERE %s AND %s AND NOT %s), 0)", line.quantity_product_uom, is_counted, from_valued, to_valued),
+            ))
+            quantities_by_move = defaultdict(list)
+            for move_id, lot_id, in_qty, out_qty in lines:
+                quantities_by_move[move_id].append((lot_id, in_qty, out_qty))
+
+            query = self._search([('id', 'in', move_ids)], active_test=False, bypass_access=True)
+            move = query.table
+            rows = {row[0]: row for row in self.env.execute_query(query.select(
+                move.id, move.product_id, move.date, move.is_in, move.is_out, move.value,
+            ))}
+            for move_id in move_ids:
+                __, product_id, date, is_in, is_out, value = rows[move_id]
+                qty_by_lot = {
+                    lot_id: in_qty if is_in else out_qty
+                    for lot_id, in_qty, out_qty in quantities_by_move[move_id]
+                }
+                yield ValuedMove(move_id, product_id, date, is_in, is_out, value or 0.0, sum(qty_by_lot.values()), qty_by_lot)
+
+    def _set_replayed_values(self, value_by_move_id):
+        """ Write the values found by a replay of the valuation, with their accounting entries. """
+        moves = self.browse(value_by_move_id)
+        for move in moves:
+            move.value = value_by_move_id[move.id]
+        moves._update_accounting_entries()
 
     def _get_manual_value(self, quantity):
         valuation_data = dict(VALUATION_DICT)

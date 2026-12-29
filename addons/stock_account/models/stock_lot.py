@@ -33,28 +33,36 @@ class StockLot(models.Model):
         for company in self.env.companies:
             lots = lots.with_company(company.id).with_context(allowed_company_ids=company.ids)
 
-            for lot in lots:
+            qty_by_lot = {}
+            lot_ids_by_cost_method = defaultdict(list)
+            total_values = {}
+            for lot, whole_company_lot in zip(lots, lots.with_context(warehouse_id=False)):
                 if not lot.lot_valuated:
                     continue
-                valuated_product = lot.product_id.with_context(at_date=at_date, lot_id=lot.id)
+                product = lot.product_id
                 qty_valued = lot.product_qty
-                qty_available = lot.with_context(warehouse_id=False).product_qty
-                if valuated_product.uom_id.is_zero(qty_valued):
+                qty_available = whole_company_lot.product_qty
+                if product.uom_id.is_zero(qty_valued):
                     continue
-                elif valuated_product.cost_method == 'standard' or valuated_product.uom_id.is_zero(qty_available):
-                    total_value = lot.standard_price * qty_valued
-                    total_value_by_lot_id[lot.id] += company.currency_id._convert(total_value, self.env.company.currency_id)
-                    valued_quantity_by_lot_id[lot.id] += qty_valued
-                elif valuated_product.cost_method == 'average':
-                    avco_result = valuated_product.with_context(warehouse_id=False)._run_avco(at_date=at_date, lot=lot.with_context(warehouse_id=False), force_recompute=True)
-                    total_value = avco_result[1][valuated_product.id] * qty_valued / qty_available
-                    total_value_by_lot_id[lot.id] += company.currency_id._convert(total_value, self.env.company.currency_id)
-                    valued_quantity_by_lot_id[lot.id] += qty_valued
+                qty_by_lot[lot.id] = qty_valued
+                if product.cost_method == 'standard' or product.uom_id.is_zero(qty_available):
+                    total_values[lot.id] = lot.standard_price * qty_valued
                 else:
-                    fifo_value = valuated_product.with_context(warehouse_id=False)._run_fifo(at_date=at_date, lot=lot.with_context(warehouse_id=False))
-                    total_value = fifo_value[1].get(valuated_product.id, 0) * qty_valued / qty_available
-                    total_value_by_lot_id[lot.id] += company.currency_id._convert(total_value, self.env.company.currency_id)
-                    valued_quantity_by_lot_id[lot.id] += qty_valued
+                    lot_ids_by_cost_method[product.cost_method].append(lot.id)
+
+            for cost_method, lot_ids in lot_ids_by_cost_method.items():
+                lots_to_value = lots.browse(lot_ids).with_context(warehouse_id=False)
+                products = lots_to_value.product_id
+                if cost_method == 'average':
+                    values = products._replay_avco(lots=lots_to_value, at_date=at_date)[1]
+                else:
+                    values = products._replay_fifo(lots=lots_to_value, at_date=at_date)[1]
+                for lot in lots_to_value:
+                    total_values[lot.id] = values.get(lot.id, 0) * qty_by_lot[lot.id] / lot.product_qty
+
+            for lot_id, total_value in total_values.items():
+                total_value_by_lot_id[lot_id] += company.currency_id._convert(total_value, self.env.company.currency_id)
+                valued_quantity_by_lot_id[lot_id] += qty_by_lot[lot_id]
 
         for lot in self:
             lot.total_value = total_value_by_lot_id[lot.id]
@@ -82,19 +90,21 @@ class StockLot(models.Model):
 
     def _update_standard_price(self):
         # TODO: Add extra value and extra quantity kwargs to avoid total recomputation
-        lots = self.with_context(owners=[False, self.env.company.partner_id.id])
-        for lot in lots:
-            lot = lot.with_context(disable_auto_revaluation=True)
-            if not lot.product_id.lot_valuated:
+        lots = self.with_context(owners=[False, self.env.company.partner_id.id], disable_auto_revaluation=True)
+        lots = lots.filtered(lambda lot: lot.product_id.lot_valuated)
+        for cost_method, lots_to_update in lots.grouped(lambda lot: lot.product_id.cost_method).items():
+            if cost_method == 'standard':
+                for lot in lots_to_update:
+                    if not lot.standard_price:
+                        lot.standard_price = lot.product_id.standard_price
                 continue
-            if lot.product_id.cost_method == 'standard':
-                if not lot.standard_price:
-                    lot.standard_price = lot.product_id.standard_price
-                continue
-            elif lot.product_id.cost_method == 'average':
-                lot.standard_price = lot.product_id._run_avco(lot=lot, force_recompute=True)[0][lot.product_id.id]
+            products = lots_to_update.product_id
+            if cost_method == 'average':
+                std_prices = products._replay_avco(lots=lots_to_update)[0]
             else:
-                lot.standard_price = lot.product_id._run_fifo(lot=lot)[0].get(lot.product_id.id, lot.standard_price)
+                std_prices = products._replay_fifo(lots=lots_to_update)[0]
+            for lot in lots_to_update:
+                lot.standard_price = std_prices.get(lot.id, 0)
 
     def _change_standard_price(self, old_price):
         """Helper to create the stock valuation layers and the account moves
