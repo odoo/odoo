@@ -15,6 +15,9 @@
                 </div>
             </t>
             <t t-set-slot="name-after"/>
+            <t t-set-slot="body-icon">
+                <img t-if="this.appIconSrc" class="o-mail-MessagingMenuItem-appIcon me-1 rounded-1 object-fit-contain" t-att-src="this.appIconSrc" alt=""/>
+            </t>
             <t t-set-slot="body"><span class="o-mail-MessagingMenuItem-body" t-out="this.itemPreviewText"/></t>
             <t t-set-slot="icon"/>
             <t t-set-slot="counterSideContent">

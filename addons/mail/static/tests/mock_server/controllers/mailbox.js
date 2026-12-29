@@ -5,7 +5,7 @@ import { Command } from "@web/../tests/web_test_helpers";
 
 // Mirrors the store handlers of `mail/controllers/mailbox.py` (MailboxController).
 
-function _send_bookmark_update(store, messageIds) {
+function _send_bookmark_update(store, messageIds, bookmarked = false) {
     /** @type {import("mock_models").BusBus} */
     const BusBus = this.env["bus.bus"];
     /** @type {import("mock_models").MailMessage} */
@@ -18,6 +18,12 @@ function _send_bookmark_update(store, messageIds) {
     const bus_store = new Store();
     for (const cur_store of [store, bus_store]) {
         for (const message_id of messageIds) {
+            if (bookmarked) {
+                cur_store.add(MailMessage.browse(message_id), "_store_message_fields", {
+                    fields_params: { inbox_fields: true },
+                });
+                continue;
+            }
             cur_store.add(MailMessage.browse(message_id), (r) =>
                 r.attr("is_bookmarked", (m) =>
                     Boolean(m.bookmarked_partner_ids?.includes(this.env.user?.partner_id))
@@ -38,7 +44,7 @@ registerStoreHandler(
         MailMessage.write(message.id, {
             bookmarked_partner_ids: [Command.link(this.env.user.partner_id)],
         });
-        _send_bookmark_update.call(this, store, [message.id]);
+        _send_bookmark_update.call(this, store, [message.id], true);
     },
     { readonly: false }
 );

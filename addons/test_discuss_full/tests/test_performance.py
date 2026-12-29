@@ -1297,6 +1297,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                     "id": partner.id,
                     "isLoadingAttachments": False,
                     "model": "res.partner",
+                    "module_icon": "/base/static/description/icon.png",
                     "partner_fields": [],
                     "pinned_message_count": 0,
                     "primary_email_field": "email",

@@ -17,15 +17,24 @@ class MailboxController(WebclientController):
             # sudo: mail.message - users can bookmark messages they can read
             message.sudo().bookmarked_partner_ids = [command(request.env.user.partner_id.id)]
             bookmark_messages |= message
-        cls._send_bookmark_update(store, bookmark_messages)
+        cls._send_bookmark_update(store, bookmark_messages, bookmarked=bookmarked)
 
     @classmethod
-    def _send_bookmark_update(cls, store, messages):
+    def _send_bookmark_update(cls, store, messages, bookmarked=False):
         if not messages:
             return
         bus_store = Store(bus_channel=request.env.user)
         for cur_store in [store, bus_store]:
-            cur_store.add(messages, lambda res: res.attr("is_bookmarked", version=False))
+            if bookmarked:
+                # the message joins the bookmark tab: it needs the inbox fields (e.g. module icon),
+                # that are not loaded with the messages of a chatter
+                cur_store.add(
+                    messages,
+                    "_store_message_fields",
+                    fields_params={"inbox_fields": True},
+                )
+            else:
+                cur_store.add(messages, lambda res: res.attr("is_bookmarked", version=False))
 
     @store_handler("add_bookmark", readonly=False)
     def store_add_bookmark(self, store: Store, message_id):

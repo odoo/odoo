@@ -8,3 +8,22 @@
         height: 40px;
     }
 }
+
+.o-mail-MessagingMenuItem-appIcon {
+    height: 1.2em;
+    aspect-ratio: 1;
+    vertical-align: text-bottom;
+}
+
+/* the text is faded, not the app icon before it */
+.o-mail-NotificationItem-text:has(.o-mail-MessagingMenuItem-appIcon) {
+    &, &.o-muted {
+        opacity: 1;
+    }
+    .o-mail-MessagingMenuItem-body {
+        opacity: var(--mail-NotificationItem-textOpacity, .75);
+    }
+    &.o-muted .o-mail-MessagingMenuItem-body {
+        opacity: var(--mail-NotificationItem-textMutedOpacity, .5);
+    }
+}
