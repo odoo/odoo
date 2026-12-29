@@ -241,6 +241,19 @@ class TestSanitizer(BaseCase):
         for ext in test_mail_examples.QUOTE_YAHOO_HTML_OUT:
             self.assertIn(ext, html)
 
+    def test_quote_next_to_comment(self):
+        """ Check that an email is kept, and what follows its quote is folded,
+        when there is an html comment after the quote """
+        for quote in (
+            '<hr id="stopSpelling" data-o-mail-quote="1">',
+            '<div class="yahoo_quoted" data-o-mail-quote="1">Old message</div>',
+        ):
+            with self.subTest(quote=quote):
+                self.assertEqual(
+                    html_sanitize('<p>Hello</p>%s<!-- note --><p>Bye</p>' % quote.replace(' data-o-mail-quote="1"', '')),
+                    '<p>Hello</p>%s<!-- note --><p data-o-mail-quote="1">Bye</p>' % quote,
+                )
+
     def test_quote_basic_text(self):
         test_data = [
             (

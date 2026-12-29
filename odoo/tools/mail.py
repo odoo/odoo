@@ -167,7 +167,7 @@ def tag_quote(el):
        'yahoo_quoted' in el_class:
         # Quote all elements after this one
         el.set('data-o-mail-quote', '1')
-        for sibling in el.itersiblings(preceding=False):
+        for sibling in el.itersiblings(tag=etree.Element, preceding=False):
             sibling.set('data-o-mail-quote', '1')
 
     # odoo, gmail and outlook automatic signature wrapper
