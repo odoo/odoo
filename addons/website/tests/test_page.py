@@ -156,6 +156,7 @@ class TestPage(common.TransactionCase):
         total_pages = Page.search_count([])
         total_menus = Menu.search_count([])
         total_views = View.search_count([])
+        self.page_1.publish_on = '2050-01-01 00:00:00'
         self.page_1.write({'arch': '<div>modified base content</div>'})
         self.assertEqual(total_pages, Page.search_count([]))
         self.assertEqual(total_menus, Menu.search_count([]))
@@ -181,6 +182,7 @@ class TestPage(common.TransactionCase):
         self.assertEqual(new_page.website_id.id, website_id)
         self.assertEqual(new_page.view_id.inherit_children_ids[0].website_id.id, website_id)
         self.assertEqual(new_page.arch, '<div>website 1 content</div>')
+        self.assertEqual(new_page.publish_on, self.page_1.publish_on)
 
     def test_cow_extension_view(self):
         ''' test cow on extension view itself (like web_editor would do in the frontend) '''
