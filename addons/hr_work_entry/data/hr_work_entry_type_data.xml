@@ -328,12 +328,22 @@
         <field name="country_id" ref="base.al"/>
     </record>
 
-    <!-- Paid care of a dependent child: 12 days a year, 15 for a sick child under 3 (Labour Code, art. 132(1)) -->
+    <!-- Paid necessary care of a dependent child: 12 days a year (Labour Code, art. 132(1)) -->
     <record id="al_work_entry_type_child_care_leave" model="hr.work.entry.type">
         <field name="name">Child Care Leave</field>
         <field name="color">5</field>
-        <field name="display_code">SCL</field>
+        <field name="display_code">CCL</field>
         <field name="code">ALLEAVE150</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.al"/>
+    </record>
+
+    <!-- Paid leave for a sick child under 3 on a medical report, up to 15 days (Labour Code, art. 132(1)) -->
+    <record id="al_work_entry_type_sick_child_leave" model="hr.work.entry.type">
+        <field name="name">Sick Child Leave</field>
+        <field name="color">5</field>
+        <field name="display_code">SCL</field>
+        <field name="code">ALLEAVE180</field>
         <field name="count_as">absence</field>
         <field name="country_id" ref="base.al"/>
     </record>
