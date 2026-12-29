@@ -98,6 +98,7 @@ class ResCompany(models.Model):
         compute='_compute_peppol_parent_company_id',
         compute_sudo=True,
     )
+    peppol_cbe_next_retry = fields.Datetime(readonly=True)
 
     # -------------------------------------------------------------------------
     # HELPER METHODS

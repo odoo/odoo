@@ -22,6 +22,7 @@ class ResConfigSettings(models.TransientModel):
     peppol_purchase_journal_required = fields.Boolean(compute='_compute_peppol_purchase_journal_required')
     peppol_use_parent_company = fields.Boolean(compute='_compute_peppol_use_parent_company')
     peppol_parent_company_name = fields.Char(compute='_compute_peppol_use_parent_company')
+    peppol_cbe_next_retry = fields.Datetime(related='company_id.peppol_cbe_next_retry', readonly=True)
 
     # -------------------------------------------------------------------------
     # COMPUTE METHODS
