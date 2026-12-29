@@ -235,12 +235,15 @@ export class SplitPlugin extends Plugin {
         /** @type {HTMLElement} **/
         const secondPart = element.cloneNode();
         const children = childNodes(element);
+        // Insert the second part before filling it: the mutations of a detached
+        // node are not observed. Without them, a later undo and redo, or a
+        // conflict in collaboration, can lose the moved children.
+        cursor.update(callbacksForCursorUpdate.after(element, secondPart));
+        element.after(secondPart);
         for (const node of children.slice(offset)) {
             cursor.update(callbacksForCursorUpdate.append(secondPart, node));
             secondPart.appendChild(node);
         }
-        cursor.update(callbacksForCursorUpdate.after(element, secondPart));
-        element.after(secondPart);
         this.dispatchTo("after_split_element_handlers", { element, secondPart });
         cursor.restore();
         return [element, secondPart];

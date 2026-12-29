@@ -37,6 +37,7 @@ import {
     deleteForward,
     ensureDistinctHistoryStep,
     redo,
+    splitBlock,
     undo,
 } from "./_helpers/user_actions";
 import { execCommand } from "./_helpers/userCommands";
@@ -190,6 +191,37 @@ test("should not revert the step of another peer", async () => {
         },
     });
 });
+
+describe("split", () => {
+    test("should keep the text after a split, undo and redo", async () => {
+        const peerInfos = await setupMultiEditor({
+            peerIds: ["c1", "c2"],
+            contentBefore: "<p>ab[c1}{c1]cd</p><p>ef[c2}{c2]</p>",
+        });
+        const { editor } = peerInfos.c1;
+        for (const action of [splitBlock, undo, redo]) {
+            action(editor);
+            // Let the mutation observer run, as between two actions of a user.
+            await ensureDistinctHistoryStep();
+            mergePeersSteps(peerInfos);
+        }
+        validateContent(peerInfos, "<p>ab</p><p>cd</p><p>ef</p>");
+    });
+
+    test("should keep the text when 2 peers split 2 different paragraphs", async () => {
+        const peerInfos = await setupMultiEditor({
+            peerIds: ["c1", "c2"],
+            contentBefore: "<p>ab[c1}{c1]cd</p><p>ef[c2}{c2]gh</p>",
+        });
+        splitBlock(peerInfos.c1.editor);
+        await ensureDistinctHistoryStep();
+        splitBlock(peerInfos.c2.editor);
+        await ensureDistinctHistoryStep();
+        mergePeersSteps(peerInfos);
+        validateContent(peerInfos, "<p>ab</p><p>cd</p><p>ef</p><p>gh</p>");
+    });
+});
+
 describe("collaborative makeSavePoint", () => {
     test("After a savePoint, local steps should be discarded in collaboration and external steps should not", async () => {
         const peerInfos = await setupMultiEditor({
