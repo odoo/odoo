@@ -1348,6 +1348,7 @@ class ChromeBrowser:
             'Removing chrome user profile "%s"',
             self.user_data_dir,
         )
+        self.cleanup.callback(self._save_crash_dumps)
         self.chrome_log_level = logging.RUNBOT
         self.cleanup.callback(
             lambda: save_test_file(
@@ -1461,6 +1462,18 @@ class ChromeBrowser:
         self.throttling_factor = factor
         self._websocket_request('Emulation.setCPUThrottlingRate', params={'rate': factor})
 
+    def _save_crash_dumps(self):
+        for dump in pathlib.Path(self.user_data_dir, "crash_dumps").rglob("*.dmp"):
+            save_test_file(
+                self.test_case._testMethodName,
+                dump.read_bytes(),
+                prefix="chrome_crash_",
+                extension="dmp",
+                document_type="Chrome crash dump",
+                logger=self._logger,
+                directory="chrome_logs",
+            )
+
     def stop(self):
         self.cleanup.close()
 
@@ -1478,7 +1491,11 @@ class ChromeBrowser:
             cmd,
             stderr=subprocess.DEVNULL,
             preexec_fn=_preexec,
-            env={**os.environ, 'TMPDIR': self.user_data_dir},
+            env={
+                **os.environ,
+                "BREAKPAD_DUMP_LOCATION": os.path.join(self.user_data_dir, "crash_dumps"),
+                "TMPDIR": self.user_data_dir,
+            },
         )  # noqa: PLW1509
 
         port_file = pathlib.Path(self.user_data_dir, 'DevToolsActivePort')
