@@ -389,7 +389,6 @@ class SaleOrder(models.Model):
     show_sol_numbers = fields.Boolean(related="company_id.show_sol_numbers")
 
     # Payment fields
-    transaction_count = fields.Integer(compute="_compute_transaction_count")
     transaction_ids = fields.Many2many(
         comodel_name="payment.transaction",
         relation="sale_order_transaction_rel",
@@ -413,10 +412,16 @@ class SaleOrder(models.Model):
         compute="_compute_authorized_transaction_ids",
         compute_sudo=True,
     )
+    payment_ids = fields.One2many(
+        string="Payments",
+        comodel_name="account.payment",
+        inverse_name="sale_order_id",
+        groups="account.group_account_invoice",
+    )
     amount_paid = fields.Float(
-        string="Payment Transactions Amount",
-        help="Sum of transactions made in through the online payment form that are in the state"
-        " 'done' or 'authorized' and linked to this order.",
+        string="Amount Paid",
+        help="Sum of the online payments in the state 'done' or 'authorized', and of the payments"
+        " registered on this order.",
         compute="_compute_amount_paid",
         compute_sudo=True,
     )
@@ -820,14 +825,6 @@ class SaleOrder(models.Model):
             order.invoice_ids = invoices
             order.invoice_count = len(invoices)
 
-    @api.depends("transaction_ids")
-    def _compute_transaction_count(self):
-        if not self.env.user.has_group("account.group_account_invoice"):
-            self.transaction_count = 0
-            return
-        for order in self:
-            order.transaction_count = len(order.transaction_ids)
-
     def _search_invoice_ids(self, operator, value):
         if operator in Domain.NEGATIVE_OPERATORS:
             return NotImplemented
@@ -847,7 +844,13 @@ class SaleOrder(models.Model):
                     (
                         "order_line",
                         "not any",
-                        [("invoice_lines.move_id.move_type", "in", ("out_invoice", "out_refund", "out_receipt"))],
+                        [
+                            (
+                                "invoice_lines.move_id.move_type",
+                                "in",
+                                ("out_invoice", "out_refund", "out_receipt"),
+                            )
+                        ],
                     )
                 ]
                 if len(value) == 1:
@@ -943,20 +946,35 @@ class SaleOrder(models.Model):
             )
             trans.has_authorized_transaction_ids = bool(trans.authorized_transaction_ids)
 
-    @api.depends("transaction_ids.state", "transaction_ids.amount")
+    @api.depends(
+        "transaction_ids.state",
+        "transaction_ids.amount",
+        "payment_ids.state",
+        "payment_ids.payment_transaction_id.state",
+    )
     def _compute_amount_paid(self):
-        """Sum of the amount paid through all transactions for this SO."""
+        """Sum of the online transactions and of the payments registered on the order."""
         for order in self:
-            order.amount_paid = sum(
-                tx.amount for tx in order.transaction_ids if tx.state in ("authorized", "done")
+            order.amount_paid = order.currency_id.round(
+                sum(tx.amount for tx in order.transaction_ids if tx.state in ("authorized", "done"))
+                + sum(
+                    payment.currency_id._convert(
+                        payment.amount,
+                        order.currency_id,
+                        company=order.company_id,
+                        date=payment.date,
+                    )
+                    for payment in order.payment_ids._filtered_collected()
+                )
             )
 
     @api.depends("amount_total", "amount_paid", "amount_invoiced", "transaction_ids.invoice_ids")
     def _compute_amount_unpaid(self):
         for order in self:
-            online_payments_invoices = order.transaction_ids.filtered(
+            online_transactions = order.transaction_ids.filtered(
                 lambda tx: tx.state in {"authorized", "done"}
-            ).invoice_ids
+            )
+            online_payments_invoices = online_transactions.invoice_ids
             offline_invoice_lines = order.order_line.invoice_lines.filtered(
                 lambda line: (
                     line.parent_state in {"draft", "posted"}
@@ -966,9 +984,15 @@ class SaleOrder(models.Model):
             offline_invoice_amount = sum(
                 math.copysign(line.price_total, -line.balance) for line in offline_invoice_lines
             )
-
+            # The payments registered on the order pay its invoices, so they're only deducted once
+            registered_amount = order.amount_paid - sum(online_transactions.mapped("amount"))
+            used_registered_amount = min(registered_amount, max(offline_invoice_amount, 0))
             order.amount_unpaid = max(
-                order.amount_total - order.amount_paid - offline_invoice_amount, 0
+                order.amount_total
+                - order.amount_paid
+                - offline_invoice_amount
+                + used_registered_amount,
+                0,
             )
 
     def _get_advantages(self):
@@ -1705,14 +1729,14 @@ class SaleOrder(models.Model):
         return True
 
     def _action_confirm_demo(self):
-        """ Reset already-confirmed demo SOs (and remove their demo invoices) before
-        confirming so reinstallation of downstream modules cleanly regenerates demo data. """
-        orders_to_reset = self.filtered(lambda so: so.state not in ('draft', 'sent'))
+        """Reset already-confirmed demo SOs (and remove their demo invoices) before
+        confirming so reinstallation of downstream modules cleanly regenerates demo data."""
+        orders_to_reset = self.filtered(lambda so: so.state not in ("draft", "sent"))
         if orders_to_reset:
             if invoices := orders_to_reset.invoice_ids:
-                invoices.filtered(lambda m: m.state == 'posted').button_draft()
+                invoices.filtered(lambda m: m.state == "posted").button_draft()
                 invoices.with_context(force_delete=True).unlink()
-            orders_to_reset.with_context(tracking_disable=True).write({'state': 'draft'})
+            orders_to_reset.with_context(tracking_disable=True).write({"state": "draft"})
         return self.action_confirm()
 
     def _should_be_locked(self):
@@ -1787,7 +1811,7 @@ class SaleOrder(models.Model):
         cron_enabled = cron and cron.sudo().active
         if async_send and cron_enabled and allow_deferred_sending:
             if self.pending_email_template_id and mail_template == self.env.ref(
-                'sale.mail_template_sale_payment_executed', raise_if_not_found=False
+                "sale.mail_template_sale_payment_executed", raise_if_not_found=False
             ):
                 # Only one email can wait, and the waiting one is what the customer expects.
                 return
@@ -1998,15 +2022,20 @@ class SaleOrder(models.Model):
         action["context"] = context
         return action
 
-    def action_view_payment_transaction(self):
-        action = self.env["ir.actions.act_window"]._for_xml_id("payment.action_payment_transaction")
-        if len(self.transaction_ids) == 1:
-            action["view_mode"] = "form"
-            action["res_id"] = self.transaction_ids.id
-            action["views"] = []
-        else:
-            action["domain"] = [("id", "in", self.transaction_ids.ids)]
-        return action
+    def action_view_payments(self):
+        if payments := self._get_payments():
+            return payments._get_records_action(name=self.env._("Payments"), context={})
+        # An authorized amount is paid, but has no payment until it's captured
+        return self.transaction_ids._get_records_action(
+            name=self.env._("Payment Transactions"), context={}
+        )
+
+    def _get_payments(self):
+        # Partial captures are paid by child transactions, which aren't linked to the order
+        captures = self.transaction_ids.child_transaction_ids.filtered(
+            lambda tx: tx.operation != "refund"
+        )
+        return self.payment_ids | (self.transaction_ids | captures).payment_id
 
     def _get_invoice_grouping_keys(self):
         return [
@@ -2387,6 +2416,30 @@ class SaleOrder(models.Model):
             .transaction_ids.with_context(suggested_amount=self.amount_total)
             .action_capture()
         )
+
+    def action_register_payment(self):
+        self.ensure_one()
+        amount = self.amount_unpaid
+        if self.state in ("draft", "sent") and self.prepayment_percent:
+            amount = max(self._get_prepayment_required_amount() - self.amount_paid, 0)
+        context = {
+            "default_company_id": self.company_id.id,
+            "default_partner_id": self.partner_invoice_id.id,
+            "default_amount": amount,
+            "default_memo": self.name,
+            "default_sale_order_id": self.id,
+        }
+        if payment_method_line := self.preferred_payment_method_line_id:
+            context["default_journal_id"] = payment_method_line.journal_id.id
+            context["default_payment_method_line_id"] = payment_method_line.id
+        return {
+            "name": self.env._("Mark as Paid"),
+            "type": "ir.actions.act_window",
+            "res_model": "account.payment",
+            "views": [(self.env.ref("sale.account_payment_view_form_mark_as_paid").id, "form")],
+            "target": "new",
+            "context": context,
+        }
 
     def get_portal_last_transaction(self):
         self.ensure_one()
@@ -2897,10 +2950,22 @@ class SaleOrder(models.Model):
             "to_confirm": 0,
             "to_invoice": 0,
             "cards": {
-                "to_confirm": {"label": self.env._("To Confirm"), "title": self.env._("Orders to Confirm")},
-                "to_fulfill": {"label": self.env._("To Deliver"), "title": self.env._("Orders to Deliver")},
-                "to_invoice": {"label": self.env._("To Invoice"), "title": self.env._("Orders to Invoice")},
-                "to_upsell": {"label": self.env._("To Upsell"), "title": self.env._("Orders to Upsell")},
+                "to_confirm": {
+                    "label": self.env._("To Confirm"),
+                    "title": self.env._("Orders to Confirm"),
+                },
+                "to_fulfill": {
+                    "label": self.env._("To Deliver"),
+                    "title": self.env._("Orders to Deliver"),
+                },
+                "to_invoice": {
+                    "label": self.env._("To Invoice"),
+                    "title": self.env._("Orders to Invoice"),
+                },
+                "to_upsell": {
+                    "label": self.env._("To Upsell"),
+                    "title": self.env._("Orders to Upsell"),
+                },
                 "orders": {"label": self.env._("Sales Orders")},
                 "sales_amount": {"label": self.env._("Sales Revenue")},
             },
@@ -2913,7 +2978,7 @@ class SaleOrder(models.Model):
 
         self._fill_dashboard_gains(dashboard_data, current_totals, previous_totals)
         dashboard_data["sales_amount"]["total"] = format_amount(
-            self.env, dashboard_data["sales_amount"]["total"], self.env.company.currency_id,
+            self.env, dashboard_data["sales_amount"]["total"], self.env.company.currency_id
         )
 
         dashboard_data.update({
