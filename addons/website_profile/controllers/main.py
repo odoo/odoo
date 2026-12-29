@@ -215,7 +215,7 @@ class WebsiteProfile(http.Controller):
             'group_by': group_by or 'all',
         }
         if search_term:
-            search_domain = Domain('name', 'ilike', search_term) | Domain('partner_id.commercial_company_name', 'ilike', search_term)
+            search_domain = Domain('name', 'ilike', search_term)
 
         full_domain = ranking_domain & search_domain if search_domain else ranking_domain
         user_count = User.sudo().search_count(full_domain)
