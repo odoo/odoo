@@ -53,15 +53,22 @@ class AccountJournal(models.Model):
 
     @api.model
     def _ensure_company_account_journal(self):
-        journal = self.search([
-            ('code', '=', 'POSS'),
-            ('company_id', '=', self.env.company.id),
-        ], limit=1)
-        if not journal:
-            journal = self.create({
-                'name': _('Point of Sale'),
-                'code': 'POSS',
-                'type': 'general',
-                'company_id': self.env.company.id,
-            })
-        return journal
+        journal_by_code = {
+            journal.code: journal
+            for journal in self.with_context(active_test=False).search([
+                ('code', '=like', 'POSS%'),
+                ('company_id', '=', self.env.company.id),
+            ])
+        }
+        # The code is unique per company, archived journals included: skip the
+        # codes taken by an archived journal. One of these codes is free.
+        for code in ['POSS', *(f'POSS{n}' for n in range(1, len(journal_by_code) + 1))]:
+            journal = journal_by_code.get(code)
+            if not journal or journal.active:
+                break
+        return journal or self.create({
+            'name': _('Point of Sale'),
+            'code': code,
+            'type': 'general',
+            'company_id': self.env.company.id,
+        })
