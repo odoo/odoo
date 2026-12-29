@@ -306,7 +306,7 @@ class StockMove(models.Model):
         else:
             debit_acc = self.location_dest_id.valuation_account_id
             credit_acc = self.product_id._get_product_accounts()['stock_valuation']
-        value = self.value if self.is_in else -self.value
+        value = self._get_aml_value()
 
         account_move = self.sudo().account_move_id
         locked = bool(account_move) and bool(account_move.company_id._get_lock_date_violations(
@@ -339,6 +339,10 @@ class StockMove(models.Model):
             else:
                 correction_line_vals.append({**common_vals, 'account_id': account.id, 'balance': balance})
         return correction_line_vals
+
+    def _get_aml_value(self):
+        self.ensure_one()
+        return self.value if self.is_in else -self.value
 
     def _update_accounting_entries(self):
         done_moves = self.filtered(lambda m: m.state == 'done')
