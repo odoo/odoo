@@ -3,10 +3,12 @@
 
 import ast
 
+from lxml import etree
+
 from odoo import SUPERUSER_ID
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
-from odoo.tests.common import TransactionCase, BaseCase
+from odoo.tests.common import TransactionCase, BaseCase, new_test_user
 from odoo.tools import mute_logger
 from odoo.tools.safe_eval import safe_eval, const_eval, expr_eval
 
@@ -655,6 +657,22 @@ class TestGroups(TransactionCase):
 
         groups = all_groups.search([('full_name', 'in', ['Administration / Access Rights','Contact Creation'])])
         self.assertTrue(groups, "did not match search for 'Administration / Access Rights' and 'Contact Creation'")
+
+    def test_res_groups_search_view_without_access_rights(self):
+        """ A user who cannot read applications searches groups from the
+        groups' search view, by their application's name too. """
+        user = new_test_user(self.env, login='group_searcher_test')
+        with self.assertRaises(AccessError):
+            self.env['ir.module.category'].with_user(user).search([])
+
+        Groups = self.env['res.groups'].with_user(user)
+        arch = etree.fromstring(Groups.fields_view_get(view_type='search')['arch'])
+        [group_field] = arch.xpath("//field[@name='name']")
+        domain = safe_eval(group_field.get('filter_domain'), {'self': 'Administration'})
+        self.env['res.groups'].invalidate_cache()
+        groups = Groups.search(domain)
+        self.assertIn(self.env.ref('base.group_erp_manager'), groups)
+        self.assertIn(self.env.ref('base.group_system'), groups)
 
     def test_res_group_recursion(self):
         # four groups with no cycle, check them all together
