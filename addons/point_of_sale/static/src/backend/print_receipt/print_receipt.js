@@ -45,9 +45,12 @@ export class PrintReceipt extends Component {
     async onClick() {
         this.state.isPrinting = true;
         try {
-            const printData = await this.orm.call("pos.order", "get_receipt_print_data", [
-                [this.props.record.resId],
-            ]);
+            const printData = await this.orm.call(
+                "pos.order",
+                "get_receipt_print_data",
+                [[this.props.record.resId]],
+                { context: { browser_tz: luxon.DateTime.local().zoneName } }
+            );
             await this.printReceipt(printData);
         } finally {
             this.state.isPrinting = false;

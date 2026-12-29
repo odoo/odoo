@@ -1,5 +1,6 @@
 import { expect, test, describe } from "@odoo/hoot";
 import { waitFor } from "@odoo/hoot-dom";
+import { mockTimeZone } from "@odoo/hoot-mock";
 import { contains, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { PrintReceipt } from "@point_of_sale/backend/print_receipt/print_receipt";
 import { definePosModels } from "../data/generate_model_definitions";
@@ -45,6 +46,21 @@ async function mountPrintReceiptButton(receiptPrinters) {
 }
 
 describe("PrintReceipt", () => {
+    test("the receipt is rendered in the browser timezone", async () => {
+        mockTimeZone("America/New_York");
+        onRpc("pos.order", "get_receipt_print_data", ({ kwargs }) => {
+            expect.step(kwargs.context.browser_tz);
+            return { config_id: 1, printers: [makePrinter(1, "Receipt Printer")] };
+        });
+        onRpc(PRINTER_URL, () => new Response("<response success='true'/>"));
+        await mountPrintReceiptButton([]);
+
+        await contains("button:contains('Print Receipt')").click();
+        await waitFor(".o_notification:contains('Receipt sent to')");
+
+        expect.verifySteps(["America/New_York", "mark_receipt_as_printed"]);
+    });
+
     test("the browser is offered as a fallback when the printer is unreachable", async () => {
         await mountPrintReceiptButton([makePrinter(1, "Receipt Printer")]);
 
