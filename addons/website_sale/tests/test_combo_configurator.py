@@ -200,3 +200,15 @@ class TestWebsiteSaleComboConfigurator(HttpCase, WebsiteSaleCommon):
 
         combo_item_data = result["combos"][0]["combo_items"][0]
         self.assertAlmostEqual(combo_item_data["extra_price"], 11.0)
+
+        combo.unlink()
+        result = self.make_jsonrpc_request(
+            "/website_sale/combo_configurator/get_data",
+            {
+                "product_tmpl_id": combo_product.product_tmpl_id.id,
+                "quantity": 1,
+                "date": datetime(2026, 1, 1).isoformat(),
+            },
+        )
+        self.assertFalse(result["combos"])
+        self.assertEqual(result["price"], 57.5)
