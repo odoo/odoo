@@ -212,40 +212,51 @@
 	        </BuilderSelect>
 	    </BuilderRow>
     </t>
-    <BuilderRow
-        label.translate="Roundness"
-        t-if="
-                (this.domState.hasImages and !this.isActiveItem('o_wsale_product_page_grid_gap_0')) and
-                !this.isActiveItem('opt_product_page_image_width_hide')
-            "
-        level="this.domState.multipleImages ? 1 : 0"
-    >
-        <BuilderSelect
-            action="'productPageRoundness'"
-            applyTo="'#product_detail'"
+    <t t-if="this.domState.hasImages and !this.isActiveItem('opt_product_page_image_width_hide')">
+        <BuilderRow
+            label.translate="Roundness"
+            t-if="!this.isActiveItem('o_wsale_product_page_grid_gap_0')"
+            level="this.domState.multipleImages ? 1 : 0"
         >
-            <t t-set="noneLabel"><em>None</em></t>
-            <t t-set="smallLabel">Small</t>
-            <t t-set="mediumLabel">Medium</t>
-            <t t-set="bigLabel">Big</t>
+            <BuilderSelect
+                action="'productPageRoundness'"
+                applyTo="'#product_detail'"
+            >
+                <t t-set="defaultLabel">Default</t>
+                <t t-set="noneLabel"><em>None</em></t>
+                <t t-set="smallLabel">Small</t>
+                <t t-set="mediumLabel">Medium</t>
+                <t t-set="bigLabel">Big</t>
 
-            <t t-set="roundnessMap" t-value="[
-                {label: noneLabel, saveValue: 'none', radius: '0'},
-                {label: smallLabel, saveValue: 'small', radius: 'var(--border-radius-sm)'},
-                {label: mediumLabel, saveValue: 'medium', radius: 'var(--border-radius)'},
-                {label: bigLabel, saveValue: 'big', radius: 'var(--border-radius-lg)'},
-            ]"/>
+                <t t-set="roundnessMap" t-value="[
+                    {label: defaultLabel, saveValue: 'default', radius: 'var(--o-wsale-opt-border-radius, 0px)'},
+                    {label: noneLabel, saveValue: 'none', radius: '0'},
+                    {label: smallLabel, saveValue: 'small', radius: 'var(--border-radius-sm)'},
+                    {label: mediumLabel, saveValue: 'medium', radius: 'var(--border-radius)'},
+                    {label: bigLabel, saveValue: 'big', radius: 'var(--border-radius-lg)'},
+                ]"/>
 
-            <t t-foreach="roundnessMap" t-as="roundEntry" t-key="roundEntry.saveValue">
-                <BuilderSelectItem
-                    actionParam="{ previewClass: 'o_wsale_product_page_opt_image_radius_' + roundEntry.saveValue, radius: roundEntry.radius }"
-                    actionValue="roundEntry.saveValue"
-                >
-                    <t t-out="roundEntry.label"/>
-                </BuilderSelectItem>
-            </t>
-        </BuilderSelect>
-    </BuilderRow>
+                <t t-foreach="roundnessMap" t-as="roundEntry" t-key="roundEntry.saveValue">
+                    <BuilderSelectItem
+                        actionParam="{ previewClass: 'o_wsale_product_page_opt_image_radius_' + roundEntry.saveValue, radius: roundEntry.radius }"
+                        actionValue="roundEntry.saveValue"
+                    >
+                        <t t-out="roundEntry.label"/>
+                    </BuilderSelectItem>
+                </t>
+            </BuilderSelect>
+        </BuilderRow>
+        <BuilderRow
+            label.translate="Background"
+            tooltip.translate="Background color behind product images"
+        >
+            <BuilderColorPicker
+                styleAction="'--wsale-product-img-bg'"
+                enabledTabs="['solid', 'custom']"
+                applyTo="'#product_detail'"
+            />
+        </BuilderRow>
+    </t>
     <BuilderRow
         t-if="!this.isActiveItem('opt_product_page_image_width_hide')"
         label.translate="Auto-crop"

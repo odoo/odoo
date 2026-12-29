@@ -130,6 +130,8 @@ class Website(models.Model):
     )
     address_form_label_width = fields.Char()
 
+    shop_opt_products_image_bg = fields.Char(string="Product image background color on the shop")
+
     shop_opt_products_design_classes = fields.Char(
         string="Shop Design Class",
         default=(
@@ -193,9 +195,15 @@ class Website(models.Model):
         default="none",
     )
     product_page_image_roundness = fields.Selection(
-        selection=[("none", "None"), ("small", "Small"), ("medium", "Medium"), ("big", "Big")],
+        selection=[
+            ("default", "Default"),
+            ("none", "None"),
+            ("small", "Small"),
+            ("medium", "Medium"),
+            ("big", "Big"),
+        ],
         required=True,
-        default="none",
+        default="default",
     )
     product_page_image_ratio = fields.Selection(
         selection=[
@@ -326,9 +334,7 @@ class Website(models.Model):
 
     # Session dependant
     pricelist_id = fields.Many2one(
-        comodel_name="product.pricelist",
-        compute="_compute_pricelist_id",
-        compute_sudo=True,
+        comodel_name="product.pricelist", compute="_compute_pricelist_id", compute_sudo=True
     )
     currency_id = fields.Many2one(
         string="Default Currency",
@@ -406,6 +412,7 @@ class Website(models.Model):
             "shop_default_sort",
             "shop_gap",
             "shop_opt_products_design_classes",
+            "shop_opt_products_image_bg",
             "address_form_marked_fields",
             "address_form_label_marker",
             "address_form_label_marker_color",
@@ -461,10 +468,10 @@ class Website(models.Model):
 
     def _get_cta_candidates(self, website_type):
         candidates = super()._get_cta_candidates(website_type)
-        candidates.append((CTA_PRIORITY_SHOP, {
-            'cta_btn_text': self.env._("Shop Now"),
-            'cta_btn_href': '/shop',
-        }))
+        candidates.append((
+            CTA_PRIORITY_SHOP,
+            {"cta_btn_text": self.env._("Shop Now"), "cta_btn_href": "/shop"},
+        ))
         return candidates
 
     def _get_configurator_preview_urls(self):
@@ -688,12 +695,8 @@ class Website(models.Model):
 
         # no GeoIP or no pricelist for this country
         if not pricelists:
-            pricelists = (
-                pricelists
-                .browse(website_pricelist_ids)
-                .filtered(
-                    lambda pl: check_pricelist(pl) and not (country_code and pl.country_group_ids)
-                )
+            pricelists = pricelists.browse(website_pricelist_ids).filtered(
+                lambda pl: check_pricelist(pl) and not (country_code and pl.country_group_ids)
             )
 
         # if logged in, add partner pl (which is `specific_property_product_pricelist`, might not be
@@ -1069,35 +1072,6 @@ class Website(models.Model):
             result.append(self.env["product.template"]._search_get_detail(self, order, options))
         return result
 
-    def _get_product_page_proportions(self):
-        """Return the number of columns (css) that both the images and the product details should
-        take."""
-        self.ensure_one()
-
-        return {"none": (0, 12), "50_pc": (6, 6), "66_pc": (8, 4), "100_pc": (12, 12)}.get(
-            self.product_page_image_width
-        )
-
-    def _get_product_page_grid_image_spacing_classes(self):
-        spacing_map = {"none": "gap-0", "small": "gap-1", "medium": "gap-2", "big": "gap-3"}
-        return spacing_map.get(self.product_page_image_spacing)
-
-    def _get_product_page_image_radius(self):
-        radius_map = {
-            "none": "0",
-            "small": "var(--border-radius-sm)",
-            "medium": "var(--border-radius)",
-            "big": "var(--border-radius-lg)",
-        }
-        return radius_map.get(self.product_page_image_roundness)
-
-    def _get_product_page_container(self):
-        return (
-            self.shop_page_container
-            if self.product_page_container == "unset"
-            else self.product_page_container
-        )
-
     @api.model
     def _cron_send_abandoned_cart_email(self):
         website_domain = Domain([
@@ -1365,6 +1339,36 @@ class Website(models.Model):
 
     # === STYLING METHODS === #
 
+    def _get_product_page_proportions(self):
+        """Return the number of columns (css) that both the images and the product details should
+        take."""
+        self.ensure_one()
+
+        return {"none": (0, 12), "50_pc": (6, 6), "66_pc": (8, 4), "100_pc": (12, 12)}.get(
+            self.product_page_image_width
+        )
+
+    def _get_product_page_grid_image_spacing_classes(self):
+        spacing_map = {"none": "gap-0", "small": "gap-1", "medium": "gap-2", "big": "gap-3"}
+        return spacing_map.get(self.product_page_image_spacing)
+
+    def _get_product_page_image_radius(self):
+        radius_map = {
+            "default": "var(--o-wsale-opt-border-radius, 0px)",
+            "none": "0",
+            "small": "var(--border-radius-sm)",
+            "medium": "var(--border-radius)",
+            "big": "var(--border-radius-lg)",
+        }
+        return radius_map.get(self.product_page_image_roundness)
+
+    def _get_product_page_container(self):
+        return (
+            self.shop_page_container
+            if self.product_page_container == "unset"
+            else self.product_page_container
+        )
+
     def _is_shop_grid_layout(self):
         """Return whether the shop product design uses the catalog layout."""
         return "o_wsale_products_opt_layout_catalog" in (
@@ -1414,10 +1418,11 @@ class Website(models.Model):
             style_variables.append(f"--form-label-width: {self.address_form_label_width}")
         return "; ".join(style_variables)
 
-    def _get_product_image_ratio_style(self):
-        """Return the custom properties giving the product image aspect ratios from the website's
-        design classes, the mobile one only for the designs that have one.
+    def _get_product_style(self):
+        """Return the custom properties of the product images: the aspect ratios from the website's
+        design classes (the mobile one only for the designs that have one) and the background.
         """
+        style = ""
         if design_classes := self.shop_opt_products_design_classes:
             image_ratio_class_regex = r"o_wsale_products_opt_thumb_(\d+)_(\d+)(_mobile)?\b"
             ratios = {
@@ -1431,8 +1436,9 @@ class Website(models.Model):
             )
             if has_mobile_ratio:
                 style += f" --o-wsale-shop-thumb-ratio-mobile: {ratios.get('_mobile', 1)};"
-            return style
-        return ""
+        if self.shop_opt_products_image_bg:
+            style += f" --wsale-product-img-bg: {self.shop_opt_products_image_bg};"
+        return style.strip()
 
     def _get_product_image_ratio_height(self):
         """Return the image height of products images, used in `sale.mail_template_data.xml`."""
@@ -1447,3 +1453,11 @@ class Website(models.Model):
             if class_name in design_classes:
                 return image_height
         return "64px"
+
+    def _get_product_image_roundness_class(self):
+        """Return the shop's configured product image roundness class."""
+        design_classes = (self.shop_opt_products_design_classes or "").split()
+        for class_name in design_classes:
+            if class_name.startswith("o_wsale_products_opt_rounded_"):
+                return class_name
+        return "o_wsale_products_opt_rounded_0"
