@@ -8,11 +8,11 @@ export class WebsiteSlidesNonFullscreen extends WebsiteSlidesCommon {
     setup() {
         super.setup();
         this.bindedOnQuizNextSlide = this.onQuizNextSlide.bind(this);
-        this.slidesService.bus.addEventListener("slide_go_next", this.bindedOnQuizNextSlide);
+        this.websiteSlides.bus.addEventListener("slide_go_next", this.bindedOnQuizNextSlide);
     }
 
     destroy() {
-        this.slidesService.bus.removeEventListener("slide_go_next", this.bindedOnQuizNextSlide);
+        this.websiteSlides.bus.removeEventListener("slide_go_next", this.bindedOnQuizNextSlide);
     }
 
     onQuizNextSlide() {

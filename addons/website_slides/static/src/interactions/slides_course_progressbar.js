@@ -40,10 +40,10 @@ export class WebsiteSlidesProgressBar extends Interaction {
     };
 
     setup() {
-        this.slidesService = usePlugin(WebsiteSlidesPlugin);
-        this.slide = this.slidesService.data.slide;
-        this.channel = this.slidesService.data.channel;
-        this.slidesService.registerAfterTogglingCompletion((slide) => {
+        this.websiteSlides = usePlugin(WebsiteSlidesPlugin);
+        this.slide = this.websiteSlides.data.slide;
+        this.channel = this.websiteSlides.data.channel;
+        this.websiteSlides.registerAfterTogglingCompletion((slide) => {
             this.onSlideCompleted(slide);
         });
         this.progressbarCompletion = parseInt(
@@ -103,9 +103,9 @@ export class WebsiteSlidesProgressBar extends Interaction {
         };
         this.channel.isMember = !!data.isMember;
         if (data.id === this.slide.id) {
-            this.slidesService.setSlide(slide);
+            this.websiteSlides.setSlide(slide);
         }
-        this.slidesService.toggleCompletion(slide, !slide.completed);
+        this.websiteSlides.toggleCompletion(slide, !slide.completed);
     }
 
     /**

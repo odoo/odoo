@@ -3,8 +3,8 @@ import { WebsiteSlidesProgressBar } from "@website_slides/interactions/slides_co
 export class WebsiteSlidesCommon extends WebsiteSlidesProgressBar {
     setup() {
         super.setup();
-        this.quiz = this.slidesService.data.quiz;
-        this.slidesService.registerCollapseNextCategoryCallback((id) => {
+        this.quiz = this.websiteSlides.data.quiz;
+        this.websiteSlides.registerCollapseNextCategoryCallback((id) => {
             this.collapseNextCategory(id);
         });
     }

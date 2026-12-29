@@ -27,9 +27,9 @@ export class WebsiteSlidesFullscreenYoutubePlayer extends Interaction {
     static selector = ".o_wslides_fs_youtube_player";
     setup() {
         this.youtubeUrl = "https://www.youtube.com/iframe_api";
-        this.slidesService = usePlugin(WebsiteSlidesPlugin);
-        this.slide = this.slidesService.data.slide;
-        this.channel = this.slidesService.data.channel;
+        this.websiteSlides = usePlugin(WebsiteSlidesPlugin);
+        this.slide = this.websiteSlides.data.slide;
+        this.channel = this.websiteSlides.data.channel;
         this.player = null;
         this.tid = null;
     }
@@ -124,7 +124,7 @@ export class WebsiteSlidesFullscreenYoutubePlayer extends Interaction {
             }
             this.player = null;
             if (this.slide.hasNext) {
-                this.slidesService.bus.trigger("slide_go_next");
+                this.websiteSlides.bus.trigger("slide_go_next");
             }
         }
     }
@@ -143,9 +143,9 @@ export class WebsiteSlidesFullscreenVimeoPlayer extends Interaction {
     static selector = ".o_wslides_fs_vimeo_player";
     setup() {
         this.vimeoUrl = "https://player.vimeo.com/api/player.js";
-        this.slidesService = usePlugin(WebsiteSlidesPlugin);
-        this.slide = this.slidesService.data.slide;
-        this.channel = this.slidesService.data.channel;
+        this.websiteSlides = usePlugin(WebsiteSlidesPlugin);
+        this.slide = this.websiteSlides.data.slide;
+        this.channel = this.websiteSlides.data.channel;
         this.player = null;
         this.videoDuration = 0;
     }
@@ -189,7 +189,7 @@ export class WebsiteSlidesFullscreenVimeoPlayer extends Interaction {
      */
     onVideoEnded() {
         if (this.slide.hasNext) {
-            this.slidesService.bus.trigger("slide_go_next");
+            this.websiteSlides.bus.trigger("slide_go_next");
         }
     }
 
@@ -257,34 +257,34 @@ export class WebsiteSlidesFullscreen extends WebsiteSlidesCommon {
         super.setup();
         this.dialog = this.services.dialog;
 
-        this.data = this.slidesService.data;
+        this.data = this.websiteSlides.data;
         this.slides = this.data.slides;
 
         this.sidebarHidden = false;
         this.renderSlideRunning = false;
         const slideId = this.getCurrentSlideId();
 
-        this.slidesService.setSlides(this.preprocessSlideData(this.getSlides()));
-        this.slidesService.setChannel(this.extractChannelData());
+        this.websiteSlides.setSlides(this.preprocessSlideData(this.getSlides()));
+        this.websiteSlides.setChannel(this.extractChannelData());
         const urlParams = new URL(window.location).searchParams;
         if (slideId) {
-            this.slidesService.setSlide(
+            this.websiteSlides.setSlide(
                 findSlide(this.slides, {
                     id: slideId,
                     isQuiz: String(urlParams.get("quiz")) === "1",
                 })
             );
         } else {
-            this.slidesService.setSlide(this.slides[0]);
+            this.websiteSlides.setSlide(this.slides[0]);
         }
         this.bindedGoNext = this.goNext.bind(this);
-        this.slidesService.bus.addEventListener("slide_go_next", this.bindedGoNext);
+        this.websiteSlides.bus.addEventListener("slide_go_next", this.bindedGoNext);
         document.querySelector(".o_frontend_to_backend_nav")?.remove();
         this.changeSlide();
     }
 
     destroy() {
-        this.slidesService.bus.removeEventListener("slide_go_next", this.bindedGoNext);
+        this.websiteSlides.bus.removeEventListener("slide_go_next", this.bindedGoNext);
     }
 
     /**
@@ -354,7 +354,7 @@ export class WebsiteSlidesFullscreen extends WebsiteSlidesCommon {
         if (this.slide === slide) {
             return;
         }
-        this.slidesService.setSlide(slide, true);
+        this.websiteSlides.setSlide(slide, true);
         this.el.querySelector(".o_wslides_fs_sidebar_list_item.active").classList.remove("active");
         this.el
             .querySelector(
@@ -527,7 +527,7 @@ export class WebsiteSlidesFullscreen extends WebsiteSlidesCommon {
     async changeSlide() {
         this.pushUrlState();
         await this.waitFor(this.fetchSlideContent());
-        await this.waitFor(this.slidesService.fetchQuiz());
+        await this.waitFor(this.websiteSlides.fetchQuiz());
 
         // render content
         const websiteName = document.title.split(" | ").at(-1); // get the website name from title
@@ -543,18 +543,18 @@ export class WebsiteSlidesFullscreen extends WebsiteSlidesCommon {
                 this.addListener(
                     this.el.querySelector("iframe.o_wslides_iframe_viewer"),
                     "load",
-                    () => this.slidesService.toggleCompletion(this.slide),
+                    () => this.websiteSlides.toggleCompletion(this.slide),
                     { once: true }
                 );
             } else {
-                this.slidesService.toggleCompletion(this.slide);
+                this.websiteSlides.toggleCompletion(this.slide);
             }
         }
     }
 
     onSlideSetCompleted() {
         if (!session.is_public) {
-            this.slidesService.toggleCompletion(this.slide);
+            this.websiteSlides.toggleCompletion(this.slide);
         }
     }
 
@@ -630,7 +630,7 @@ export class WebsiteSlidesFullscreen extends WebsiteSlidesCommon {
             });
 
             if (!channelSet) {
-                this.slidesService.setChannel({
+                this.websiteSlides.setChannel({
                     isMember: !!data.isMember,
                     isMemberOrInvited: !!data.isMemberOrInvited,
                     canUpload: !!data.canUpload,

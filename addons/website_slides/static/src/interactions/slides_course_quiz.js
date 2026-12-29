@@ -33,12 +33,12 @@ export class WebsiteSlidesQuiz extends Interaction {
         this.orm = this.services.orm;
         this.dialog = this.services.dialog;
 
-        this.slidesService = usePlugin(WebsiteSlidesPlugin);
-        this.slide = this.slidesService.data.slide;
-        this.channel = this.slidesService.data.channel;
-        this.quiz = this.slidesService.data.quiz;
-        this.slidesService.registerBeforeJoin(this.saveQuizAnswersToSession.bind(this));
-        this.slidesService.registerAfterJoin(this.afterJoin.bind(this));
+        this.websiteSlides = usePlugin(WebsiteSlidesPlugin);
+        this.slide = this.websiteSlides.data.slide;
+        this.channel = this.websiteSlides.data.channel;
+        this.quiz = this.websiteSlides.data.quiz;
+        this.websiteSlides.registerBeforeJoin(this.saveQuizAnswersToSession.bind(this));
+        this.websiteSlides.registerAfterJoin(this.afterJoin.bind(this));
 
         this.showValidationInfo = false;
         this.showResourceInfo = false;
@@ -71,7 +71,7 @@ export class WebsiteSlidesQuiz extends Interaction {
         this.renderAt(
             "slide.slide.quiz.validation",
             {
-                ...this.slidesService.data,
+                ...this.websiteSlides.data,
                 redirectURL: encodeURIComponent(document.URL),
                 signupAllowed: !!document.querySelector(
                     ".o_wslides_fs_main, .o_wslides_js_lesson_quiz"
@@ -96,7 +96,7 @@ export class WebsiteSlidesQuiz extends Interaction {
         this.renderAt(
             "slide.course.join",
             {
-                ...this.slidesService.data,
+                ...this.websiteSlides.data,
                 joinMessage: _t("Join & Submit"),
                 isPublicUser: session.is_public,
             },
@@ -109,7 +109,7 @@ export class WebsiteSlidesQuiz extends Interaction {
         ) {
             // auto join course if already answered questions
             this.applySessionAnswers();
-            this.slidesService.joinChannel(this.channel.id);
+            this.websiteSlides.joinChannel(this.channel.id);
         }
     }
 
@@ -224,7 +224,7 @@ export class WebsiteSlidesQuiz extends Interaction {
             rankProgress.new_rank.motivational = markup(rankProgress.new_rank.motivational || "");
         }
 
-        this.slidesService.setQuiz({
+        this.websiteSlides.setQuiz({
             answers: data.answers,
             karmaWon: data.quizKarmaWon,
             karmaGain: data.quizKarmaGain,
@@ -281,7 +281,7 @@ export class WebsiteSlidesQuiz extends Interaction {
      */
     onNextClick() {
         if (this.slide.hasNext) {
-            this.slidesService.bus.trigger("slide_go_next");
+            this.websiteSlides.bus.trigger("slide_go_next");
         }
     }
 

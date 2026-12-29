@@ -18,9 +18,9 @@ export class WebsiteSlidesCourseQuizQuestionForm extends Component {
     sequenceRef = signal.ref();
 
     setup() {
-        this.slidesService = usePlugin(WebsiteSlidesPlugin);
-        this.slide = this.slidesService.data.slide;
-        this.bus = this.slidesService.bus;
+        this.websiteSlides = usePlugin(WebsiteSlidesPlugin);
+        this.slide = this.websiteSlides.data.slide;
+        this.bus = this.websiteSlides.bus;
         this.state = proxy({
             answerLines: [],
             error: null,

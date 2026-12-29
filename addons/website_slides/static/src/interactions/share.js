@@ -14,8 +14,8 @@ export class Share extends Interaction {
 
     setup() {
         if (this.isFullscreen()) {
-            this.slidesService = usePlugin(WebsiteSlidesPlugin);
-            this.slide = this.slidesService.data.slide;
+            this.websiteSlides = usePlugin(WebsiteSlidesPlugin);
+            this.slide = this.websiteSlides.data.slide;
         }
     }
 

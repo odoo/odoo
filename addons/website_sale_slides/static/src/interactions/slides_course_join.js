@@ -11,7 +11,7 @@ patch(WebsiteSlidesCourseJoinLink.prototype, {
      */
     async onJoinClick() {
         if (this.channel.enroll === "payment" && !session.is_public) {
-            await this.waitFor(this.slidesService.beforeJoin());
+            await this.waitFor(this.websiteSlides.beforeJoin());
             this.services.cart.add(
                 {
                     // TODO VCR Ensure productTemplateId is always provided to `addToCart`.
