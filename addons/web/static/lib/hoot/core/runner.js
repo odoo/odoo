@@ -977,6 +977,7 @@ export class Runner {
         }
 
         this.state.status = "running";
+        this._startTime ||= $now();
 
         let job = this._nextJob(jobs);
         while (job && this.state.status === "running") {
@@ -1978,7 +1979,6 @@ export class Runner {
     }
 
     async _setupStart() {
-        this._startTime = $now();
         if (this.config.manual) {
             this._canStartDef ||= Promise.withResolvers();
         }

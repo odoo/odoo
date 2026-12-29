@@ -585,7 +585,7 @@ export function makeExpect(params) {
         }
         ensureArguments(arguments, "integer");
         if (expected < 1) {
-            throw new HootError(`expected assertions count should be more than 1`);
+            throw new HootError(`expected assertion count should be greater than 1`);
         }
 
         currentResult.expectedAssertions = expected;
@@ -619,7 +619,7 @@ export function makeExpect(params) {
         if (!resolver) {
             return false;
         }
-        const { errors, options } = resolver;
+        const { label, docLabel, errors, options } = resolver;
         const { currentErrors } = currentResult;
         const pass =
             currentErrors.length === errors.length &&
@@ -637,8 +637,8 @@ export function makeExpect(params) {
                     : "no errors"
                 : "expected the following errors";
             const assertion = {
-                label: "verifyErrors",
-                docLabel: "expect.verifyErrors",
+                label,
+                docLabel,
                 message: options?.message,
                 pass,
                 reportMessage,
@@ -663,7 +663,7 @@ export function makeExpect(params) {
         if (!resolver) {
             return false;
         }
-        const { steps, options } = resolver;
+        const { label, docLabel, steps, options } = resolver;
         const receivedSteps = currentResult.currentSteps;
         const pass = deepEqual(steps, receivedSteps, options);
 
@@ -677,8 +677,8 @@ export function makeExpect(params) {
                     : "no steps"
                 : "expected the following steps";
             const assertion = {
-                label: "verifySteps",
-                docLabel: "expect.verifySteps",
+                label,
+                docLabel,
                 message: options?.message,
                 pass,
                 reportMessage,
@@ -777,7 +777,15 @@ export function makeExpect(params) {
             );
         }
 
-        return checkErrors({ errors, options }, true);
+        return checkErrors(
+            {
+                label: "verifyErrors",
+                docLabel: "expect.verifyErrors",
+                errors,
+                options,
+            },
+            true
+        );
     }
 
     /**
@@ -799,7 +807,15 @@ export function makeExpect(params) {
         }
         ensureArguments(arguments, "any[]", ["object", null]);
 
-        return checkSteps({ steps, options }, true);
+        return checkSteps(
+            {
+                label: "verifySteps",
+                docLabel: "expect.verifySteps",
+                steps,
+                options,
+            },
+            true
+        );
     }
 
     /**
@@ -826,15 +842,21 @@ export function makeExpect(params) {
         // Run check for any current resolver (if any)
         checkErrors(currentResult.errorResolver, true);
 
+        const resolver = {
+            label: "waitForErrors",
+            docLabel: "expect.waitForErrors",
+            errors,
+            options,
+        };
+
         // Run early check if conditions are already met
-        if (checkErrors({ errors, options }, false)) {
+        if (checkErrors(resolver, false)) {
             return true;
         }
 
         currentResult.errorResolver = {
+            ...resolver,
             ...Promise.withResolvers(),
-            errors,
-            options,
             timeout: setTimeout(
                 () => checkErrors(currentResult.errorResolver, true),
                 options?.timeout ?? _getDefaultWaitTimeout()
@@ -867,15 +889,21 @@ export function makeExpect(params) {
         // Run check for any current resolver (if any)
         checkSteps(currentResult.stepResolver, true);
 
+        const resolver = {
+            label: "waitForSteps",
+            docLabel: "expect.waitForSteps",
+            steps,
+            options,
+        };
+
         // Run early check if conditions are already met
-        if (checkSteps({ steps, options }, false)) {
+        if (checkSteps(resolver, false)) {
             return true;
         }
 
         currentResult.stepResolver = {
+            ...resolver,
             ...Promise.withResolvers(),
-            steps,
-            options,
             timeout: setTimeout(
                 () => checkSteps(currentResult.stepResolver, true),
                 options?.timeout ?? _getDefaultWaitTimeout()
