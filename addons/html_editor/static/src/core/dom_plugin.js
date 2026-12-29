@@ -309,6 +309,10 @@ export class DomPlugin extends Plugin {
      * @returns { Node[] }
      */
     insert(content) {
+        if (!content) {
+            // E.g. an empty line in a pasted text.
+            return [];
+        }
         // Pre-process
         const fragment = this.processThrough(
             "fragment_to_insert_processors",
