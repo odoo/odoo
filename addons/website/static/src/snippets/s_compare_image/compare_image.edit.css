@@ -1,3 +1,24 @@
-.s_compare_image .s_compare_image_divider {
-    pointer-events: none;
+.s_compare_image {
+    .s_compare_image_divider {
+        pointer-events: none;
+    }
+
+    /* Shows the whole image being transformed, as its transform handles frame
+       the whole image. */
+    .s_compare_image_frame:has(.o_compare_image_transforming) {
+        .s_compare_image_badges,
+        .s_compare_image_divider {
+            visibility: hidden;
+        }
+
+        /* Hides the after image, or uncovers it fully when it is the one being
+           transformed. */
+        .s_compare_image_after_clip {
+            --s_compare_image-position: 100%;
+
+            &:has(.o_compare_image_transforming) {
+                --s_compare_image-position: 0%;
+            }
+        }
+    }
 }

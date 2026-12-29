@@ -40,6 +40,11 @@
         <BuilderRange styleAction="'--s_compare_image-position'" unit="'%'" withNumberInput="true"/>
     </BuilderRow>
 
+    <BuilderRow label.translate="Portrait mode"
+        tooltip.translate="Shows both images in a 2:3 frame that fits the screen height.">
+        <BuilderCheckbox classAction="'s_compare_image_portrait'"/>
+    </BuilderRow>
+
     <BuilderContext applyTo="'.s_compare_image_frame'">
         <MediaSizeOption/>
     </BuilderContext>

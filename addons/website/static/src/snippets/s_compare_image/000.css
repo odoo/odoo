@@ -78,4 +78,11 @@
             flex-direction: column;
         }
     }
+
+    &.s_compare_image_portrait .s_compare_image_frame {
+        /* Keeps the whole frame on screen, as a 2:3 frame as wide as the page
+           is taller than the screen. */
+        max-width: calc(80vh * 2 / 3);
+        aspect-ratio: 2 / 3;
+    }
 }
