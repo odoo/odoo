@@ -2,7 +2,11 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_repr, float_round, format_list
 
-REASON_REQUIRING_STATUSES = frozenset({'refused', 'suspended'})
+from odoo.addons.l10n_fr_pdp.models.account_peppol_response import (
+    PURCHASE_RESPONSE_STATUSES,
+    REASON_REQUIRING_STATUSES,
+    SALE_RESPONSE_STATUSES,
+)
 
 
 class PdpResponseWizard(models.TransientModel):
@@ -129,9 +133,9 @@ class PdpResponseWizard(models.TransientModel):
                 raise UserError(self.env._("All journal entries must either be purchase or sale documents."))
             category = next(iter(categories))
             if category == 'sale':
-                statuses = ['PD', 'cancelled', 'completed']
+                statuses = SALE_RESPONSE_STATUSES
             else:
-                statuses = ['refused', 'AP', 'suspended']
+                statuses = PURCHASE_RESPONSE_STATUSES
             wizard.available_statuses = ','.join(statuses)
 
     @api.model

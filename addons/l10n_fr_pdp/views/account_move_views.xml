@@ -92,6 +92,9 @@
                         string="Cancel" confirm="Do you really want to cancel this journal entry?"
                         invisible="state != 'posted' or show_reset_to_draft_button or not pdp_is_sent"
                         />
+                <button name="action_pdp_resend_response" type="object" groups="account.group_account_invoice"
+                        string="Resend Response" title="The last response could not be sent to the Approved Platform"
+                        invisible="not pdp_can_resend_response"/>
             </button>
             <label for="peppol_move_state" position="attributes">
                 <attribute name="string">E-Invoicing Status</attribute>
