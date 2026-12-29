@@ -1,6 +1,7 @@
 import { Plugin } from "@html_editor/plugin";
 import { closestBlock, isBlock } from "@html_editor/utils/blocks";
 import {
+    fillEmpty,
     removeClass,
     toggleClass,
     unwrapContents,
@@ -329,6 +330,8 @@ export class ListPlugin extends Plugin {
     }
 
     blockContentsToList(block, mode) {
+        // The list is inserted after the last child: there must be one.
+        fillEmpty(block);
         const cursors = this.dependencies.selection.preserveSelection();
         const list = insertListAfter(this.document, block.lastChild, mode, [[...block.childNodes]]);
         cursors.remapNode(block, list.firstChild).restore();
