@@ -131,6 +131,8 @@ class PaymentTransaction(models.Model):
         """
         ppm_code = self.payment_method_id.primary_payment_method_id.code
         payment_method_type = ppm_code or self.payment_method_code
+        if payment_method_type == "unknown":  # Express checkout
+            payment_method_type = "card"
         payment_intent_payload = {
             "amount": payment_utils.to_minor_currency_units(
                 self.amount,

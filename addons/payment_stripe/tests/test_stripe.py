@@ -40,6 +40,18 @@ class StripeTest(StripeCommon, PaymentHttpCommon):
         )
         self.assertEqual(processing_values["return_url"], return_url)
 
+    def test_express_checkout_payment_intent_uses_card(self):
+        """Test that Stripe receives `card` for the generic express checkout payment method."""
+        tx = self._create_transaction(
+            "direct", payment_method_id=self.env.ref("payment_stripe.payment_method_unknown").id
+        )
+        with patch(
+            "odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_request",
+            return_value={"id": "cus_XXXX"},
+        ):
+            payload = tx._stripe_prepare_payment_intent_payload()
+        self.assertEqual(payload["payment_method_types[]"], "card")
+
     @mute_logger("odoo.addons.payment_stripe.models.payment_transaction")
     def test_tx_state_after_send_capture_request(self):
         self._disable_process_patcher()
