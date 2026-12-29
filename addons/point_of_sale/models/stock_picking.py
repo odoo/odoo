@@ -40,7 +40,9 @@ class StockPicking(models.Model):
 
         if positive_lines:
             location_id = picking_type.default_location_src_id.id
-            positive_picking = self.env['stock.picking'].create({
+            # The picking is a consequence of the paid order: create and validate it
+            # without requiring stock rights from the POS user (lots, quality checks, ...).
+            positive_picking = self.env['stock.picking'].sudo().create({
                 **self._prepare_picking_vals(partner, picking_type, location_id, location_dest_id),
                 'pos_session_id': session_id.id,
             })
@@ -61,7 +63,7 @@ class StockPicking(models.Model):
                 return_picking_type = picking_type
                 return_location_id = picking_type.default_location_src_id.id
 
-            negative_picking = self.env['stock.picking'].create({
+            negative_picking = self.env['stock.picking'].sudo().create({
                 **self._prepare_picking_vals(partner, return_picking_type, location_dest_id, return_location_id),
                 'pos_session_id': session_id.id,
             })

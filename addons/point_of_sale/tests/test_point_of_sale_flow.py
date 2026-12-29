@@ -10,7 +10,7 @@ import odoo
 from odoo import fields, tools
 from odoo.fields import Command
 from odoo.tools import float_compare, mute_logger, test_reports
-from odoo.tests import Form
+from odoo.tests import Form, new_test_user
 from odoo.addons.point_of_sale.tests.common import TestPointOfSaleCommon
 from odoo.addons.point_of_sale.tests.common_setup_methods import setup_product_combo_items
 from odoo.exceptions import UserError, ValidationError
@@ -682,6 +682,55 @@ class TestPointOfSaleFlow(TestPointOfSaleCommon):
         )
         # I close the session to generate the journal entries
         self.pos_config.current_session_id.action_pos_session_closing_control()
+
+    def test_pos_user_sell_serial_product(self):
+        """ A POS user without Inventory rights must be able to sell a
+        serial-tracked product, and the delivery must be validated. """
+        pos_user = new_test_user(
+            self.env, 'pos_only_user',
+            groups='base.group_user,point_of_sale.group_pos_user',
+            company_id=self.env.company.id, company_ids=[self.env.company.id],
+        )
+        product = self.env['product.product'].create({
+            'name': 'Serial Product',
+            'is_storable': True,
+            'tracking': 'serial',
+            'available_in_pos': True,
+        })
+        lot = self.env['stock.lot'].create({'name': 'SN001', 'product_id': product.id})
+        stock_location = self.company_data['default_warehouse'].lot_stock_id
+        self.env['stock.quant']._update_available_quantity(product, stock_location, 1, lot_id=lot)
+
+        self.pos_config.open_ui()
+        self.pos_config.current_session_id.update_stock_at_closing = False
+
+        pos_order = self.PosOrder.with_user(pos_user).create({
+            'company_id': self.env.company.id,
+            'session_id': self.pos_config.current_session_id.id,
+            'lines': [Command.create({
+                'name': 'OL/0001',
+                'product_id': product.id,
+                'price_unit': 10,
+                'qty': 1.0,
+                'tax_ids': [],
+                'price_subtotal': 10,
+                'price_subtotal_incl': 10,
+                'pack_lot_ids': [Command.create({'lot_name': lot.name})],
+            })],
+            'amount_tax': 0,
+            'amount_total': 10,
+            'amount_paid': 0,
+            'amount_return': 0,
+        })
+        pos_order.add_payment({
+            'pos_order_id': pos_order.id,
+            'amount': 10,
+            'payment_method_id': self.cash_payment_method.id,
+        })
+        pos_order._process_saved_order(False)
+
+        self.assertEqual(pos_order.picking_ids.state, 'done')
+        self.assertEqual(pos_order.picking_ids.move_line_ids.lot_id, lot)
 
     def test_order_to_picking02(self):
         """ This test is similar to test_order_to_picking except that this time, there are two products:
