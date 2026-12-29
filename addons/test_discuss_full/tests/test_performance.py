@@ -1124,6 +1124,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             "DataResponse": [
                 {
                     "_resolve": True,
+                    "around": channel.with_user(user_0).self_member_id.new_message_separator,
                     "id": 1,
                     "messages": [self.message_0.id, first_message.id],
                 },
@@ -1131,9 +1132,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             "discuss.channel": [
                 {"id": channel.id, "last_message_fetched": True, "member_count": 5},
             ],
-            "discuss.channel.member": [
-                self._res_for_member(channel, user.partner_id) for user in other_users
-            ],
+            "discuss.channel.member": [self._res_for_member(channel, user.partner_id) for user in other_users],
             "hr.employee": [self._res_for_employee(user.employee_ids) for user in other_users],
             "mail.message": self._filter_messages_fields(
                 {

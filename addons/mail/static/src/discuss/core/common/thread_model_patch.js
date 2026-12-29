@@ -46,6 +46,8 @@ const threadPatch = {
         /** @type {Promise|undefined} like prefetching, but also resolves after PREFETCH_MAX_WAIT */
         this.prefetchingOrTimeout = undefined;
         this.scrollUnread = true;
+        /** @type {Promise|undefined} next messages fetch response, see `fetchForDiscussApp` */
+        this.prefetchedMessagesData = undefined;
     },
     /** @override */
     async checkReadAccess() {
@@ -96,6 +98,15 @@ const threadPatch = {
             (messageId >= oldestId || !this.loadOlder) &&
             (messageId <= newestId || !this.loadNewer)
         );
+    },
+    /** @override */
+    async fetchMessagesData() {
+        const data = this.prefetchedMessagesData;
+        if (data) {
+            this.prefetchedMessagesData = undefined;
+            return data;
+        }
+        return super.fetchMessagesData(...arguments);
     },
     /** @override */
     async loadAround() {
