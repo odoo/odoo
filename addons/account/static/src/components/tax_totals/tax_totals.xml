@@ -47,17 +47,17 @@
     <t t-name="account.TaxTotalsField">
         <t t-set="totals" t-value="this.totals()"/>
         <t t-set="taxGroupWithRoundingAmount" t-value="this.taxGroupWithRoundingAmount()"/>
-        <table t-if="totals" class="float-end text-end">
+        <table t-if="totals" class="o_tax_totals w-100">
             <tbody>
                 <t t-foreach="totals.subtotals" t-as="subtotal" t-key="subtotal_index">
-                    <tr>
+                    <tr class="o_tax_totals_subtotal">
                         <td class="o_td_label">
                             <label class="o_form_label o_tax_total_label" t-out="subtotal.name"/>
                         </td>
 
                         <td class="o_list_monetary">
                             <span t-att-name="subtotal.name"
-                                  style="white-space: nowrap; font-weight: bold;"
+                                  class="text-nowrap fw-bold"
                                   dir="ltr"
                                   t-out="this.formatMonetary(subtotal.base_amount_currency)"/>
                         </td>
@@ -96,7 +96,7 @@
                 </tr>
 
                 <!-- Total amount with all taxes-->
-                <tr>
+                <tr class="o_tax_totals_total">
                     <td class="o_td_label">
                         <i t-if="this.showCashRounding"
                             class="oi oi-filled o_cash_rounding_button me-2"
@@ -110,10 +110,9 @@
                     <td class="o_list_monetary">
                         <span
                             name="amount_total"
-                            t-att-class="{'oe_subtotal_footer_separator': totals.has_tax_groups}"
+                            class="text-nowrap fw-bold"
                             dir="ltr"
                             t-out="this.formatMonetary(totals.total_amount_currency)"
-                            style="font-size: 1.3em; font-weight: bold; white-space: nowrap;"
                         />
                     </td>
                 </tr>

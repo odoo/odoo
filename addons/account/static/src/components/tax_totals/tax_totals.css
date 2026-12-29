@@ -63,3 +63,45 @@
         background-color: var(--o-bs-dropdown-link-hover-bg);
     }
 }
+
+.o_field_account-tax-totals-field {
+    @media screen and (min-width: 768px), print and (min-width: 188mm) {
+        padding: var(--o-bs-spacer-3);
+        border-radius: var(--o-bs-border-radius);
+        background-color: var(--gray-100);
+    }
+}
+
+.o_tax_totals {
+    .o_td_label {
+        width: 100%;
+        text-align: start;
+    }
+
+    .o_list_monetary {
+        padding-left: var(--o-bs-spacer-3);
+    }
+
+    .o_tax_totals_subtotal .o_form_label {
+        font-weight: bold;
+    }
+
+    tr:has(+ .o_tax_totals_total) > td {
+        padding-bottom: var(--o-bs-spacer-2);
+    }
+
+    .o_tax_totals_total {
+        > td {
+            border-top: 1px solid var(--gray-400);
+            padding-top: var(--o-bs-spacer-2);
+        }
+
+        .o_form_label {
+            font-size: var(--o-bs-h2-font-size);
+        }
+
+        [name="amount_total"] {
+            font-size: 1.3em;
+        }
+    }
+}
