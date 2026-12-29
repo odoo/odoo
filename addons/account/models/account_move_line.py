@@ -2216,6 +2216,18 @@ class AccountMoveLine(models.Model):
         lines.filtered(lambda l: l.parent_state == 'draft').analytic_line_ids.with_context(skip_analytic_sync=True).unlink()
         return lines
 
+    def _can_update_posted_taxes(self, vals):
+        """ Whether the applied taxes (``tax_ids``) of this posted journal item may be updated in place,
+        without resetting the entry to draft. Returns ``False`` by default so that changing taxes on a
+        posted item is forbidden; a module may override this for a kind of tax that does not impact the
+        journal entry. It governs ``tax_ids`` only: changing a tax line's originator (``tax_line_id``)
+        stays forbidden regardless of this method.
+
+        This exists because base ``account`` cannot know about such taxes itself: today the only one is
+        the withholding tax, which is informational until payment (see ``l10n_account_withholding_tax``).
+        """
+        return False
+
     def write(self, vals):
         if not vals:
             return True
@@ -2255,7 +2267,15 @@ class AccountMoveLine(models.Model):
                 line_to_write -= line
                 continue
 
-            if line.parent_state == 'posted' and any(self.env['account.move']._field_will_change(line, vals, field_name) for field_name in ('tax_ids', 'tax_line_id')):
+            if line.parent_state == 'posted' and (
+                # Changing a tax line's originator tax is never allowed on a posted entry.
+                self.env['account.move']._field_will_change(line, vals, 'tax_line_id')
+                # Changing the applied taxes is allowed only when a module vouches for it (e.g. withholding).
+                or (
+                    self.env['account.move']._field_will_change(line, vals, 'tax_ids')
+                    and not line._can_update_posted_taxes(vals)
+                )
+            ):
                 raise UserError(_('You cannot modify the taxes related to a posted journal item, you should reset the journal entry to draft to do so.'))
 
             # Check the lock date.

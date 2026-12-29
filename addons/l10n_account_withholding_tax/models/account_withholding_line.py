@@ -170,20 +170,7 @@ class AccountWithholdingLine(models.AbstractModel):
             if not source_curr:
                 rate = 1.0
                 base_amount = line.base_amount
-                if line.tax_id:
-                    base_line = AccountTax._prepare_base_line_for_taxes_computation(
-                        line,
-                        tax_ids=line.tax_id,
-                        price_unit=base_amount,
-                        quantity=1.0,
-                        currency_id=line_curr,
-                        calculate_withholding_taxes=True,
-                    )
-                    AccountTax._add_tax_details_in_base_line(base_line, company)
-                    AccountTax._round_base_lines_tax_details([base_line], company)
-                    tax_amount = -base_line['tax_details']['taxes_data'][0]['tax_amount_currency']
-                else:
-                    tax_amount = 0.0
+                tax_amount = 0.0
             elif source_curr == line_curr:
                 rate = 1.0
                 base_amount = line.source_base_amount_currency
@@ -207,7 +194,25 @@ class AccountWithholdingLine(models.AbstractModel):
                 base_amount = line.source_base_amount
                 tax_amount = line.source_tax_amount
             line.original_base_amount = line_curr.round(base_amount * rate)
-            line.original_tax_amount = line_curr.round(tax_amount * rate)
+            # Calculate tax for manually added lines or if user changes the tax
+            is_new_line = not line.source_tax_id
+            calculate_tax = line.tax_id and (is_new_line or line.source_tax_id != line.tax_id)
+            if calculate_tax:
+                base_line = AccountTax._prepare_base_line_for_taxes_computation(
+                    line,
+                    tax_ids=line.tax_id,
+                    price_unit=line.original_base_amount,
+                    quantity=1.0,
+                    currency_id=line_curr,
+                    calculate_withholding_taxes=True,
+                )
+                AccountTax._add_tax_details_in_base_line(base_line, company)
+                AccountTax._round_base_lines_tax_details([base_line], company)
+                line.original_tax_amount = -base_line['tax_details']['taxes_data'][0]['tax_amount_currency']
+            elif not line.tax_id:
+                line.original_tax_amount = 0.0
+            else:
+                line.original_tax_amount = line_curr.round(tax_amount * rate)
 
     @api.depends('original_base_amount', 'comodel_percentage_paid_factor')
     def _compute_base_amount(self):
