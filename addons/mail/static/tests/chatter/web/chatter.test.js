@@ -329,6 +329,41 @@ test("chatter: drop attachment should refresh thread data with hasParentReloadOn
     await contains(".o-mail-Attachment iframe", { count: 1 });
 });
 
+test("attachment preview is updated when the record cannot be saved", async () => {
+    await patchUiSize({ size: SIZES.XXL });
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ email: "john@example.com", name: false });
+    const pdf1 = new File([new Uint8Array(1)], "first.pdf", { type: "application/pdf" });
+    const pdf2 = new File([new Uint8Array(1)], "second.pdf", { type: "application/pdf" });
+    await start();
+    await openFormView("res.partner", partnerId, {
+        arch: `
+            <form>
+                <sheet>
+                    <field name="name" required="1"/>
+                    <field name="email"/>
+                </sheet>
+                <div class="o_attachment_preview"/>
+                <chatter reload_on_attachment="True"/>
+            </form>`,
+    });
+    await contains("button[aria-label='Attach files']:enabled");
+    await insertText(".o_field_widget[name=email] input", "new@example.com", { replace: true });
+    await dragenterFiles(".o-mail-Chatter", [pdf1]);
+    await dropFiles(".o-Dropzone", [pdf1]);
+    await contains(".o-mail-Attachment iframe");
+    await contains(".o_field_invalid[name=name]");
+    await contains(".o_field_widget[name=email] input:value(new@example.com)");
+    // Removing the previewed attachment falls back on the remaining one.
+    await dragenterFiles(".o-mail-Chatter", [pdf2]);
+    await dropFiles(".o-Dropzone", [pdf2]);
+    await contains(".o-mail-AttachmentContainer:not(.o-isUploading)", { count: 2 });
+    await click(".o-mail-AttachmentContainer:contains('first.pdf') button[title='Remove']");
+    await click(".modal-footer .btn-primary");
+    await contains(".o-mail-AttachmentContainer", { count: 1 });
+    await contains(".o-mail-Attachment iframe");
+});
+
 test("should display subject when subject isn't infered from the record", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Demo" });

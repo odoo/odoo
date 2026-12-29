@@ -123,13 +123,10 @@ patch(Chatter.prototype, {
                                 return;
                             }
                         }
+                        const thread = this.state.thread;
                         Promise.all(
                             files.map((file) => this.attachmentUploader.uploadFile(file))
-                        ).then(() => {
-                            if (this.props.hasParentReloadOnAttachmentsChanged) {
-                                this.reloadParentView();
-                            }
-                        });
+                        ).then(() => this.onAttachmentsChanged(thread));
                         this.state.isAttachmentBoxOpened = true;
                     }
                 },
@@ -340,6 +337,17 @@ patch(Chatter.prototype, {
         }
     },
 
+    /** @param {import("models").Thread} thread */
+    async onAttachmentsChanged(thread) {
+        const reloaded =
+            this.props.hasParentReloadOnAttachmentsChanged && (await this.reloadParentView());
+        if (!reloaded && this.props.hasAttachmentPreview) {
+            // The preview needs the main attachment, which is only known by fetching the thread.
+            // Reloading the form does it, but that is skipped when the record cannot be saved.
+            await this.load(thread, ["attachments"]);
+        }
+    },
+
     onClickAddAttachments() {
         if (this.attachments.length === 0) {
             return;
@@ -418,9 +426,7 @@ patch(Chatter.prototype, {
                     if (!thread.eq(self.state.thread)) {
                         return;
                     }
-                    if (self.props.hasParentReloadOnAttachmentsChanged) {
-                        self.reloadParentView();
-                    }
+                    self.onAttachmentsChanged(thread);
                     self.state.isAttachmentBoxOpened = true;
                     if (self.rootRef.el) {
                         self.rootRef.el.scrollTop = 0;
@@ -434,14 +440,17 @@ patch(Chatter.prototype, {
         return this.uploadHandlers.get(threadLocalId);
     },
 
+    /** @returns {Promise<boolean>} whether the parent record has been reloaded */
     async reloadParentView() {
         if (status(this) === "destroyed") {
-            return;
+            return false;
         }
         const saved = await this.props.saveRecord?.();
         if (this.props.record && saved) {
             await this.props.record.load();
+            return true;
         }
+        return false;
     },
 
     async scheduleActivity() {
@@ -490,10 +499,9 @@ patch(Chatter.prototype, {
     },
 
     async unlinkAttachment(attachment) {
+        const thread = this.state.thread;
         await this.attachmentUploader.unlink(attachment);
-        if (this.props.hasParentReloadOnAttachmentsChanged) {
-            this.reloadParentView();
-        }
+        this.onAttachmentsChanged(thread);
     },
 
     get showsAttachmentPopout() {
