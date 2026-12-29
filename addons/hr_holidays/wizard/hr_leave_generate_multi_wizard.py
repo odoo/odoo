@@ -114,6 +114,26 @@ class HrLeaveGenerateMultiWizard(models.TransientModel):
             ('work_entry_type_id.allow_request_on_top', '=', False),
         ]) if not self.work_entry_type_id.allow_request_on_top else self.env['hr.leave']
 
+        vals_list = self._prepare_employees_holiday_values(employees, date_from_tz, date_to_tz)
+        half_days_to_keep = []
+        if self.work_entry_type_request_unit == 'half_day' and self.date_from == self.date_to and self.request_duration != 'full':
+            def overlap(leave, other):
+                return leave.date_from < other.date_to and leave.date_to > other.date_from
+
+            requests = {vals['employee_id']: self.env['hr.leave'].new(vals) for vals in vals_list}
+            conflicting_leaves = conflicting_leaves.filtered(
+                lambda l: l.employee_id.id in requests and overlap(l, requests[l.employee_id.id]))
+            for leave in conflicting_leaves.filtered(lambda l: l.work_entry_type_request_unit == 'half_day').sudo():
+                vals = leave.with_context(skip_copy_check=True).copy_data({
+                    'request_date_from': self.date_from,
+                    'request_date_to': self.date_to,
+                    'request_duration': 'pm' if self.request_duration == 'am' else 'am',
+                    'state': leave.state,
+                })[0]
+                half_day = self.env['hr.leave'].new(vals)
+                if overlap(half_day, leave) and not overlap(half_day, requests[leave.employee_id.id]):
+                    half_days_to_keep.append(vals)
+
         if conflicting_leaves:
             # YTI: More complex use cases could be managed later
             invalid_time_off = conflicting_leaves.filtered(lambda leave: leave.work_entry_type_request_unit == 'hour')
@@ -123,8 +143,13 @@ class HrLeaveGenerateMultiWizard(models.TransientModel):
             one_day_leaves.check_access('write')
             one_day_leaves.sudo().action_refuse()
             (conflicting_leaves - one_day_leaves)._split_leaves(self.date_from, self.date_to + timedelta(days=1))
+            # after the split, as the working time was covered by the original leaves until now
+            conflicting_leaves.sudo().with_context(
+                leave_skip_state_check=True, no_calendar_sync=True, skip_allocation_check=True,
+            ).create([
+                vals for vals in half_days_to_keep if self.env['hr.leave'].new(vals).number_of_days
+            ]).filtered(lambda l: l.state == 'validate')._validate_leave_request()
 
-        vals_list = self._prepare_employees_holiday_values(employees, date_from_tz, date_to_tz)
         leaves = self.env['hr.leave'].with_context(
             tracking_disable=True,
             mail_activity_automation_skip=True,
