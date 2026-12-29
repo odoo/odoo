@@ -26,6 +26,9 @@
             <xpath expr="//page/field[@name='order_line']/list/field[@name='product_qty']" position="after">
                 <field invisible="not order_too_big_warning" name="order_too_big_warning" widget="warning_widget" class="d-contents" nolabel="1"/>
             </xpath>
+            <xpath expr="//page/field[@name='order_line']" position="attributes">
+                <attribute name="widget">purchase_product_label_section_and_note_field_o2m</attribute>
+            </xpath>
         </field>
     </record>
 
