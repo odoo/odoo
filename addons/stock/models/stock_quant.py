@@ -391,14 +391,25 @@ class StockQuant(models.Model):
 
     def write(self, vals):
         """ Override to handle the "inventory mode" and create the inventory move. """
-        forbidden_fields = self._get_forbidden_fields_write()
-        if self._is_inventory_mode() and any(field for field in forbidden_fields if field in vals.keys()):
+        restricted_fields = vals.keys() & set(self._get_forbidden_fields_write())
+        if self._is_inventory_mode() and restricted_fields:
             if any(quant.location_id.usage == 'inventory' for quant in self):
                 # Do nothing when user tries to modify manually a inventory loss
                 return
+            # Allow setting a lot on placeholder quants (no lot, 0 on hand).
+            if restricted_fields == {'lot_id'} and vals['lot_id'] and all(
+                    quant.tracking in ('lot', 'serial')
+                    and not quant.lot_id
+                    and quant.uom_id.is_zero(quant.quantity)
+                    for quant in self
+                    ):
+                lot = self.env['stock.lot'].browse(vals['lot_id'])
+                if any(q._gather(q.product_id, q.location_id, lot, q.package_id, q.owner_id, strict=True).lot_id for q in self):
+                    raise UserError(self.env._("This lot/serial number already has a line in this location. Update that line instead."))
+                return super().write(vals)
             self = self.sudo()
-            raise UserError(_("Quant's editing is restricted, you can't do this operation."))
-        return super(StockQuant, self).write(vals)
+            raise UserError(self.env._("Quant's editing is restricted, you can't do this operation."))
+        return super().write(vals)
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_wrong_permission(self):
