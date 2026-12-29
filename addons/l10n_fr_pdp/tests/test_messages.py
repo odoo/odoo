@@ -47,8 +47,40 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
             'vat': 'DK12345674',
         }])
 
+        cls.posted_invoice = cls._create_french_invoice()
+        move = cls._create_french_invoice()
+        invoice = cls._create_french_invoice()
+        (cls.posted_invoice + move + invoice).action_post()
+
+        with cls._mock_send():
+            send_wizard = cls._create_account_move_send_wizard_single(move)
+            send_wizard.action_send_and_print()
+            cls.env['account_edi_proxy_client.user']._cron_peppol_get_message_status()
+        cls.sent_invoice = move
+
+        cls._register_payment(invoice, payment_date='2020-01-02')
+
+        cls.env['account.move.reversal'].with_company(cls.company).create(
+            {
+                'move_ids': [Command.set((invoice.id,))],
+                'date': cls.fakenow.date(),
+                'journal_id': invoice.journal_id.id,
+            },
+        ).reverse_moves()
+        move = invoice.reversal_move_ids
+        move.action_post()
+
+        with cls._mock_send():
+            send_wizard = cls._create_account_move_send_wizard_single(move)
+            send_wizard.action_send_and_print()
+            cls.env['account_edi_proxy_client.user']._cron_peppol_get_message_status()
+        cls.sent_credit_note = move
+
+        cls.partner_a.peppol_verification_state = 'not_verified'
+
+    @staticmethod
     @contextmanager
-    def _mock_send(self, error=False):
+    def _mock_send(error=False):
         with (
             mock_pdp_annuaire_lookup(PDP_IDENTIFIER),
             mock_pdp_send_document(),
@@ -57,23 +89,23 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
             yield
 
     def test_pdp_attachment_placeholders(self):
-        move = self._create_french_invoice()
-        move.action_post()
+        move = self.posted_invoice
 
         with mock_pdp_annuaire_lookup(PDP_IDENTIFIER):
             wizard = self.create_send_and_print(move, sending_methods=['email', 'peppol'])
         self.assertEqual(wizard.invoice_edi_format, 'ubl_21_fr')
 
+        filename = move.name.replace('/', '_')
         # the ubl xml placeholder should be generated
         self._assert_mail_attachments_widget(wizard, [
             {
                 'mimetype': 'application/pdf',
-                'name': 'INV_2017_00001.pdf',
+                'name': f'{filename}.pdf',
                 'placeholder': True,
             },
             {
                 'mimetype': 'application/xml',
-                'name': 'INV_2017_00001_ubl_21_fr.xml',
+                'name': f'{filename}_ubl_21_fr.xml',
                 'placeholder': True,
             },
         ])
@@ -85,10 +117,9 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
 
     def test_send_pdp_not_receiver(self):
         self.env.company.account_peppol_proxy_state = False
-        move = self._create_french_invoice()
+        move = self.posted_invoice
         with mock_pdp_annuaire_lookup(PDP_IDENTIFIER):
             move.partner_id.button_account_peppol_check_partner_endpoint()
-        move.action_post()
         wizard = self.env['account.move.send.wizard'].create({
             'move_id': move.id,
         })
@@ -97,8 +128,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         self.assertTrue('peppol' not in wizard.sending_methods)  # peppol is not checked by default
 
     def test_send_pdp_not_valid_format(self):
-        move = self._create_french_invoice()
-        move.action_post()
+        move = self.posted_invoice
         move.partner_id.invoice_edi_format = 'xrechnung'
         move.partner_id.button_account_peppol_check_partner_endpoint()
         wizard = self.env['account.move.send.wizard'].create({
@@ -134,8 +164,9 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         self.partner_a.invoice_sending_method = 'email'
         with mock_pdp_annuaire_lookup(PDP_IDENTIFIER):
             self.partner_a.button_account_peppol_check_partner_endpoint()
-        moves = self._create_french_invoice() + self._create_french_invoice()
-        moves.action_post()
+        other_move = self._create_french_invoice()
+        other_move.action_post()
+        moves = self.posted_invoice + other_move
         wizard = self.env['account.move.send.batch.wizard'].create({
             'move_ids': [Command.set(moves.ids)],
         })
@@ -148,8 +179,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         checkbox (the customer is valid on Peppol).
         """
         self.proxy_user.edi_mode = 'prod'  # addendum_mode == ''
-        move = self._create_french_invoice()
-        move.action_post()
+        move = self.posted_invoice
         move.partner_id.peppol_verification_state = 'valid'
 
         wizard = self.env['account.move.send.wizard'].create({'move_id': move.id})
@@ -161,8 +191,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
 
     def test_resend_error_pdp_message(self):
         # should be able to resend error invoices
-        move = self._create_french_invoice()
-        move.action_post()
+        move = self.posted_invoice
 
         with self._mock_send(error=True):
             wizard = self.create_send_and_print(move, default=True)
@@ -189,8 +218,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         # should be able to send valid invoices correctly
         # attachment should be generated
         # peppol_move_state should be set to done
-        move = self._create_french_invoice()
-        move.action_post()
+        move = self.posted_invoice
 
         with self._mock_send():
             wizard = self.create_send_and_print(move, default=True)
@@ -242,8 +270,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         self.assertTrue(bool(move.ubl_cii_xml_file))
 
     def test_pdp_einvoicing_chatter_keeps_last_status_in_fetch(self):
-        move = self._create_french_invoice()
-        move.action_post()
+        move = self.posted_invoice
         move.peppol_message_uuid = FAKE_UUID[0]
         move.peppol_move_state = 'done'
         self.assertEqual(move.pdp_ppf_move_state, 'in_progress')
@@ -265,8 +292,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         self.assertIn('Second lifecycle detail', body)
 
     def test_pdp_message_status_logs_once_per_updated_move(self):
-        move = self._create_french_invoice()
-        move.action_post()
+        move = self.posted_invoice
         move.peppol_message_uuid = FAKE_UUID[0]
         move.peppol_move_state = 'done'
         responses = self.env['account.peppol.response'].create([
@@ -308,8 +334,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         self.assertIn('E-Invoicing Status Update', move.message_ids[0].body)
 
     def test_pdp_einvoicing_chatter_error_keeps_status_update(self):
-        move = self._create_french_invoice()
-        move.action_post()
+        move = self.posted_invoice
         move.peppol_message_uuid = FAKE_UUID[0]
         move.peppol_move_state = 'done'
         self.assertEqual(move.pdp_ppf_move_state, 'in_progress')
@@ -332,8 +357,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         self.assertIn('PA Status:</strong> Done', move.message_ids[1].body)
 
     def test_pdp_einvoicing_chatter_keeps_distinct_errors(self):
-        move = self._create_french_invoice()
-        move.action_post()
+        move = self.posted_invoice
         proxy_user = self.proxy_user.with_context(pdp_einvoicing_chatter_messages={})
 
         message_count = len(move.message_ids)
@@ -357,8 +381,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         self.assertIn('The detailed PA error message', move.message_ids[1].body)
 
     def test_pdp_einvoicing_chatter_empty_error_keeps_source(self):
-        move = self._create_french_invoice()
-        move.action_post()
+        move = self.posted_invoice
 
         self.proxy_user._pdp_log_einvoicing_chatter(
             move,
@@ -370,8 +393,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         self.assertIn('PA Lifecycle:', move.message_ids[0].body)
 
     def test_pdp_einvoicing_pa_error_does_not_start_ppf(self):
-        move = self._create_french_invoice()
-        move.action_post()
+        move = self.posted_invoice
         move.peppol_message_uuid = FAKE_UUID[0]
         move.peppol_move_state = 'error'
 
@@ -389,8 +411,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         self.assertNotIn('Tax Extraction Error', body)
 
     def test_pdp_einvoicing_ppf_invoice_error(self):
-        move = self._create_french_invoice()
-        move.action_post()
+        move = self.posted_invoice
         move.peppol_message_uuid = FAKE_UUID[0]
         move.peppol_move_state = 'done'
 
@@ -409,8 +430,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         self.assertIn('The detailed PPF error message', body)
 
     def test_pdp_einvoicing_ppf_lifecycle_error(self):
-        move = self._create_french_invoice()
-        move.action_post()
+        move = self.posted_invoice
         move.peppol_message_uuid = FAKE_UUID[0]
         move.peppol_move_state = 'done'
         response = self.env['account.peppol.response'].create({
@@ -434,8 +454,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         self.assertIn('The detailed lifecycle error message', body)
 
     def test_pdp_einvoicing_refused_lifecycle_is_detail(self):
-        move = self._create_french_invoice()
-        move.action_post()
+        move = self.posted_invoice
         move.peppol_message_uuid = FAKE_UUID[0]
         move.peppol_move_state = 'done'
         response_info = {
@@ -472,8 +491,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
             '220', '221', '224', '225', '226', '227', '228',
         ]
         ppf_codes = ['250', '251', '300', '301', '400', '401', '500', '501', '601']
-        move = self._create_french_invoice()
-        move.action_post()
+        move = self.posted_invoice
         move.peppol_message_uuid = FAKE_UUID[0]
         move.peppol_move_state = 'done'
         proxy_model = self.env.registry[self.proxy_user._name]
@@ -509,8 +527,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
                 self.assertNotIn('PA Status:</strong> Error', move.message_ids[0].body)
 
     def test_pdp_ppf_responses_do_not_set_pa_status(self):
-        move = self._create_french_invoice()
-        move.action_post()
+        move = self.posted_invoice
         move.peppol_message_uuid = FAKE_UUID[0]
         move.peppol_move_state = 'done'
 
@@ -534,8 +551,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         # an invalid edi user should not be able to send invoices via pdp
         self.env.company.account_peppol_proxy_state = 'rejected'
 
-        move = self._create_french_invoice()
-        move.action_post()
+        move = self.posted_invoice
 
         with mock_pdp_annuaire_lookup(PDP_IDENTIFIER):
             wizard = self.create_send_and_print(move, default=True)
@@ -629,9 +645,9 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
             return {'test_error_key': 'test_error_description'}
 
         self.partner_a.invoice_edi_format = 'ubl_21_fr'
-        move_1 = self._create_french_invoice()
+        move_1 = self.posted_invoice
         move_2 = self._create_french_invoice()
-        (move_1 + move_2).action_post()
+        move_2.action_post()
 
         with mock_pdp_annuaire_lookup(PDP_IDENTIFIER):
             wizard = self.create_send_and_print(move_1 + move_2, default=True)
@@ -665,13 +681,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         (st_suspense_lines + liquidity_lines).reconcile()
 
     def test_paid_lifecycle_credit_note_without_payment(self):
-        move = self._create_french_invoice()
-        move.action_post()
-
-        with self._mock_send():
-            send_wizard = self.create_send_and_print(move, default=True)
-            send_wizard.action_send_and_print()
-            self.env['account_edi_proxy_client.user']._cron_peppol_get_message_status()
+        move = self.sent_invoice
         self.assertEqual(move.peppol_move_state, 'done')
         move.pdp_ppf_move_state = 'sent'
 
@@ -718,13 +728,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
             # The 'in_payment' state does not exist; and it is just 'paid'
             self.skipTest('Accounting not installed')
 
-        move = self._create_french_invoice()
-        move.action_post()
-
-        with self._mock_send():
-            send_wizard = self.create_send_and_print(move, default=True)
-            send_wizard.action_send_and_print()
-            self.env['account_edi_proxy_client.user']._cron_peppol_get_message_status()
+        move = self.sent_invoice
         self.assertEqual(move.peppol_move_state, 'done')
         move.pdp_ppf_move_state = 'sent'
 
@@ -746,13 +750,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
             wizard.button_send()
 
     def test_paid_lifecycle_fully_paid(self):
-        move = self._create_french_invoice()
-        move.action_post()
-
-        with self._mock_send():
-            send_wizard = self.create_send_and_print(move, default=True)
-            send_wizard.action_send_and_print()
-            self.env['account_edi_proxy_client.user']._cron_peppol_get_message_status()
+        move = self.sent_invoice
         self.assertEqual(move.peppol_move_state, 'done')
         move.pdp_ppf_move_state = 'sent'
 
@@ -783,25 +781,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         self.assertFalse(move.pdp_lifecycle_residual)
 
     def test_paid_lifecycle_fully_paid_credit_note(self):
-        invoice = self._create_french_invoice()
-        invoice.action_post()
-
-        self._pay(invoice)
-
-        self.env['account.move.reversal'].with_company(self.company).create(
-            {
-                'move_ids': [Command.set((invoice.id,))],
-                'date': self.fakenow.date(),
-                'journal_id': invoice.journal_id.id,
-            },
-        ).reverse_moves()
-        move = invoice.reversal_move_ids
-        move.action_post()
-
-        with self._mock_send():
-            send_wizard = self.create_send_and_print(move, default=True)
-            send_wizard.action_send_and_print()
-            self.env['account_edi_proxy_client.user']._cron_peppol_get_message_status()
+        move = self.sent_credit_note
         self.assertEqual(move.peppol_move_state, 'done')
         move.pdp_ppf_move_state = 'sent'
 
@@ -834,13 +814,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         self.assertFalse(move.pdp_lifecycle_residual)
 
     def test_paid_lifecycle_partially_paid(self):
-        move = self._create_french_invoice()
-        move.action_post()
-
-        with self._mock_send():
-            send_wizard = self.create_send_and_print(move, default=True)
-            send_wizard.action_send_and_print()
-            self.env['account_edi_proxy_client.user']._cron_peppol_get_message_status()
+        move = self.sent_invoice
         self.assertEqual(move.peppol_move_state, 'done')
         move.pdp_ppf_move_state = 'sent'
 
@@ -954,24 +928,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         self.assertFalse(move.pdp_lifecycle_residual)
 
     def test_paid_lifecycle_partially_paid_credit_note(self):
-        invoice = self._create_french_invoice()
-        invoice.action_post()
-        self._pay(invoice)
-
-        self.env['account.move.reversal'].with_company(self.company).create(
-            {
-                'move_ids': [Command.set((invoice.id,))],
-                'date': self.fakenow.date(),
-                'journal_id': invoice.journal_id.id,
-            },
-        ).reverse_moves()
-        move = invoice.reversal_move_ids
-        move.action_post()
-
-        with self._mock_send():
-            send_wizard = self.create_send_and_print(move, default=True)
-            send_wizard.action_send_and_print()
-            self.env['account_edi_proxy_client.user']._cron_peppol_get_message_status()
+        move = self.sent_credit_note
         self.assertEqual(move.peppol_move_state, 'done')
         move.pdp_ppf_move_state = 'sent'
 
@@ -1085,13 +1042,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         self.assertFalse(move.pdp_lifecycle_residual)
 
     def test_paid_lifecycle_fully_paid_partially_by_credit_note(self):
-        move = self._create_french_invoice()
-        move.action_post()
-
-        with self._mock_send():
-            send_wizard = self.create_send_and_print(move, default=True)
-            send_wizard.action_send_and_print()
-            self.env['account_edi_proxy_client.user']._cron_peppol_get_message_status()
+        move = self.sent_invoice
         self.assertEqual(move.peppol_move_state, 'done')
         move.pdp_ppf_move_state = 'sent'
 
@@ -1147,13 +1098,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         self.assertEqual(move._pdp_get_paid_lifecycle_total_amount(), 1000)
 
     def test_paid_lifecycle_cron(self):
-        move = self._create_french_invoice()
-        move.action_post()
-
-        with self._mock_send():
-            send_wizard = self.create_send_and_print(move, default=True)
-            send_wizard.action_send_and_print()
-            self.env['account_edi_proxy_client.user']._cron_peppol_get_message_status()
+        move = self.sent_invoice
         self.assertEqual(move.peppol_move_state, 'done')
 
         self.assertFalse(move.pdp_lifecycle_residual)
@@ -1188,13 +1133,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
             # Do not do anything; i.e. do not create responses
             return None
 
-        move = self._create_french_invoice()
-        move.action_post()
-
-        with self._mock_send():
-            send_wizard = self.create_send_and_print(move, default=True)
-            send_wizard.action_send_and_print()
-            self.env['account_edi_proxy_client.user']._cron_peppol_get_message_status()
+        move = self.sent_invoice
         self.assertEqual(move.peppol_move_state, 'done')
         self._pay(move)
         # We only sent the payment lifecycle automatically in case the Flow 1 succeeded
@@ -1235,13 +1174,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         def mocked_button_send_raises(self):
             raise Exception("test")
 
-        move = self._create_french_invoice()
-        move.action_post()
-
-        with self._mock_send():
-            send_wizard = self.create_send_and_print(move, default=True)
-            send_wizard.action_send_and_print()
-            self.env['account_edi_proxy_client.user']._cron_peppol_get_message_status()
+        move = self.sent_invoice
         self.assertEqual(move.peppol_move_state, 'done')
         self._pay(move)
         # We only sent the payment lifecycle automatically in case the Flow 1 succeeded

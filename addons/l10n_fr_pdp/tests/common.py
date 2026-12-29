@@ -268,27 +268,28 @@ class TestL10nFrPdpCommon(TestUblCiiCommon, TestAccountMoveSendCommon):
     # ACCOUNTING HELPERS
     # -------------------------------------------------------------------------
 
-    def _create_french_invoice(self, move_type='out_invoice', **kwargs):
-        tax_1 = self.env['account.chart.template'].ref('tva_acq_normale')
-        tax_2 = self.env['account.chart.template'].ref('tva_acq_specifique')
-        return self.env["account.move"].create({
+    @classmethod
+    def _create_french_invoice(cls, move_type='out_invoice', **kwargs):
+        tax_1 = cls.env['account.chart.template'].ref('tva_acq_normale')
+        tax_2 = cls.env['account.chart.template'].ref('tva_acq_specifique')
+        return cls.env["account.move"].create({
             'move_type': move_type,
-            'partner_id': self.partner_a.id,
-            'partner_bank_id': self.env.company.partner_id.bank_ids[:1].id,
-            'invoice_payment_term_id': self.pay_terms_b.id,
+            'partner_id': cls.partner_a.id,
+            'partner_bank_id': cls.env.company.partner_id.bank_ids[:1].id,
+            'invoice_payment_term_id': cls.pay_terms_b.id,
             'invoice_date': '2017-01-01',
             'date': '2017-01-01',
             'narration': 'test narration',
             'ref': 'ref_move',
             'invoice_line_ids': [
                 Command.create({
-                    'product_id': self.product_a.id,
+                    'product_id': cls.product_a.id,
                     'quantity': 1.0,
                     'price_unit': 500.0,
                     'tax_ids': [Command.set(tax_1.ids)],
                 }),
                 Command.create({
-                    'product_id': self.product_b.id,
+                    'product_id': cls.product_b.id,
                     'quantity': 1.0,
                     'price_unit': 1000.0,
                     'tax_ids': [Command.set(tax_2.ids)],
