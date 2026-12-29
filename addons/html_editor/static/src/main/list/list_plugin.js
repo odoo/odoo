@@ -476,6 +476,8 @@ export class ListPlugin extends Plugin {
     }
 
     blockContentsToList(block, mode) {
+        // The list is inserted after the last child: there must be one.
+        fillEmpty(block);
         const cursors = this.dependencies.selection.preserveSelection();
         const list = insertListAfter(
             this.document,
