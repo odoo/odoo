@@ -1,7 +1,10 @@
 import {
     click,
     defineMailModels,
+    dragenterFiles,
+    dropFiles,
     inputFiles,
+    mailModels,
     onRpcBefore,
     openDiscuss,
     openFormView,
@@ -44,9 +47,10 @@ test("simplest layout", async () => {
     await waitFor(".o-mail-AttachmentCard-image:count(1)");
     expect(".o-mail-AttachmentCard-image:first").toHaveClass("o_image"); // required for mimetype.scss style
     expect(".o-mail-AttachmentCard-image:first").toHaveAttribute("data-mimetype", "text/plain"); // required for mimetype.scss style
-    await waitFor(".o-mail-AttachmentButtons button:count(2)");
-    await waitFor(".o-mail-Attachment-unlink:count(1)");
-    await waitFor(".o-mail-AttachmentButtons button[title='Download']:count(1)");
+    await contains(".o-mail-AttachmentContainer [title='Actions']:count(1)").click();
+    await waitFor(".dropdown-item:count(2)");
+    await waitFor(".dropdown-item:text('Remove'):count(1)");
+    await waitFor(".dropdown-item:text('Download'):count(1)");
 });
 
 test("layout with card details and filename and extension", async () => {
@@ -96,21 +100,36 @@ test("link-type attachment should have open button instead of download button", 
         res_id: channelId,
         message_type: "comment",
     });
+    pyEnv["mail.message"].create({
+        attachment_ids: [
+            pyEnv["ir.attachment"].create({
+                name: "single.example",
+                mimetype: "text/plain",
+                type: "url",
+                url: "https://www.example.com",
+            }),
+        ],
+        model: "discuss.channel",
+        res_id: channelId,
+        message_type: "comment",
+    });
+    patch(window, {
+        open: (url, target) => expect.step(`open ${url} in ${target}`),
+    });
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-AttachmentCard:count(2)");
+    await waitFor(".o-mail-AttachmentCard:count(3)");
     await waitFor(".o-mail-AttachmentCard:eq(0):text('url.example'):count(1)");
     await waitFor(".o-mail-AttachmentCard:eq(1):text('test.txt'):count(1)");
-    await waitFor(
-        ".o-mail-AttachmentContainer:eq(0) .o-mail-AttachmentButtons a[title='Open Link']:count(1)"
-    );
-    await waitForNone(
-        ".o-mail-AttachmentContainer:eq(0) .o-mail-AttachmentButtons button[title='Download']"
-    );
-    await waitFor(
-        ".o-mail-AttachmentContainer:eq(1) .o-mail-AttachmentButtons button[title='Download']:count(1)"
-    );
-    await waitFor(`.o-mail-AttachmentButtons a[title='Open Link'][target='_blank']:count(1)`);
+    await contains(".o-mail-AttachmentContainer:eq(1) [title='Actions']:count(1)").click();
+    await waitFor(".dropdown-item:text('Download'):count(1)");
+    await contains(".o-mail-AttachmentContainer:eq(0) [title='Actions']:count(1)").click();
+    await waitFor(".dropdown-item:text('Open Link'):count(1)");
+    await waitForNone(".dropdown-item:text('Download')");
+    await contains("a.dropdown-item[href='https://www.odoo.com']:count(1)").click();
+    await expect.waitForSteps(["open https://www.odoo.com in _blank"]);
+    await contains("a[title='Open Link'][href='https://www.example.com']:count(1)").click();
+    await expect.waitForSteps(["open https://www.example.com in _blank"]);
 });
 
 test("clicking on the delete attachment button multiple times should do the rpc only once", async () => {
@@ -133,11 +152,12 @@ test("clicking on the delete attachment button multiple times should do the rpc 
     onRpcBefore("/mail/attachment/delete", () => expect.step("attachment_unlink"));
     await start();
     await openDiscuss(channelId);
-    await click(".o-mail-Attachment-unlink");
+    await contains(".o-mail-AttachmentContainer [title='Actions']:count(1)").click();
+    await contains(".dropdown-item:text('Remove'):count(1)").click();
     await click(".modal-footer .btn-primary");
     await click(".modal-footer .btn-primary");
     await click(".modal-footer .btn-primary");
-    await waitForNone(".o-mail-Attachment-unlink");
+    await waitForNone(".o-mail-AttachmentContainer");
     await expect.waitForSteps(["attachment_unlink"]); // The unlink method must be called once
 });
 
@@ -162,11 +182,15 @@ test("clicking on the delete attachment button multiple times in composer should
     await waitFor(
         ".o-mail-Composer-footer .o-mail-AttachmentList .o-mail-AttachmentContainer:not(.o-isUploading):contains(text.txt):count(1)"
     );
-    await click(".o-mail-Attachment-unlink");
-    await click(".o-mail-Attachment-unlink");
+    await contains(
+        ".o-mail-Composer .o-mail-AttachmentContainer [title='Remove']:count(1)"
+    ).click();
+    await contains(
+        ".o-mail-Composer .o-mail-AttachmentContainer [title='Remove']:count(1)"
+    ).click();
     resolveDelete();
     // Let the pending deletion settle, so any extra rpc has been registered.
-    await waitForNone(".o-mail-Attachment-unlink");
+    await waitForNone(".o-mail-Composer .o-mail-AttachmentContainer");
     await expect.waitForSteps(["attachment_unlink"]); // The unlink method must be called once
 });
 
@@ -197,7 +221,8 @@ test("deleting an attachment keeps it on access error and drops it when not foun
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-mail-AttachmentCard:text('test.txt'):count(1)");
-    await contains(".o-mail-Attachment-unlink:count(1)").click();
+    await contains(".o-mail-AttachmentContainer [title='Actions']:count(1)").click();
+    await contains(".dropdown-item:text('Remove'):count(1)").click();
     await contains(".o_dialog button:text('Delete Attachment'):count(1)").click();
     await expect.waitForErrors(["RPC_ERROR: You are not allowed to delete this attachment."]);
     await waitFor(
@@ -208,7 +233,8 @@ test("deleting an attachment keeps it on access error and drops it when not foun
     await waitForNone(".o_error_dialog");
 
     throwAccessError = false;
-    await contains(".o-mail-Attachment-unlink:count(1)").click();
+    await contains(".o-mail-AttachmentContainer [title='Actions']:count(1)").click();
+    await contains(".dropdown-item:text('Remove'):count(1)").click();
     await contains(".o_dialog button:text('Delete Attachment'):count(1)").click();
     await waitFor(
         ".o_notification:has(.o_notification_bar.bg-danger):text('Attachment not found'):count(1)"
@@ -239,14 +265,22 @@ test("delete button on another author's attachment follows write access on the r
             res_id: partnerId,
         });
     }
+    patch(mailModels.ResPartner.prototype, { _mail_post_access: "read" });
+    onRpc("/mail/attachment/upload", () => new Promise(() => {}));
     await start();
     await openFormView("res.partner", writablePartnerId);
     await waitFor(".o-mail-AttachmentContainer[title='writable.txt']:count(1)");
-    expect(".o-mail-Attachment-unlink").toHaveCount(1);
+    await contains(".o-mail-AttachmentContainer [title='Actions']:count(1)").click();
+    await waitFor(".dropdown-item:text('Remove'):count(1)");
     await openFormView("res.partner", readonlyPartnerId);
     await waitFor(".o-mail-AttachmentContainer[title='readonly.txt']:count(1)");
-    expect(".o-mail-AttachmentButtons button[title='Download']").toHaveCount(1);
-    await waitForNone(".o-mail-Attachment-unlink");
+    expect(".o-mail-AttachmentContainer [title='Download']").toHaveCount(1);
+    await waitForNone(".o-mail-AttachmentContainer [title='Actions']");
+    const text = new File(["hello, world"], "text.txt", { type: "text/plain" });
+    await dragenterFiles(".o-mail-Chatter", [text]);
+    await dropFiles(".o-Dropzone", [text]);
+    await waitFor(".o-mail-AttachmentContainer.o-isUploading:count(1)");
+    await waitForNone(".o-mail-AttachmentContainer.o-isUploading [title='Actions']");
 });
 
 test("triggers GET on download attachment from the file viewer", async () => {
@@ -544,8 +578,6 @@ test("download url of non-viewable binary file", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor("[data-icon='download']:count(1)");
-
     patch(downloadFile, {
         _download: (data) => {
             expect(data).toBe(
@@ -553,7 +585,8 @@ test("download url of non-viewable binary file", async () => {
             );
         },
     });
-    await click("[data-icon='download']");
+    await contains(".o-mail-AttachmentContainer [title='Actions']:count(1)").click();
+    await contains(".dropdown-item:text('Download'):count(1)").click();
 });
 
 test("check actions in mobile view", async () => {

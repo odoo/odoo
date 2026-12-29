@@ -16,7 +16,7 @@ import { describe, expect, setInputFiles, test } from "@odoo/hoot";
 import { press, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { mockDate } from "@odoo/hoot-mock";
 
-import { Command, getService, serverState } from "@web/../tests/web_test_helpers";
+import { Command, contains, getService, serverState } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
 
 describe.current.tags("desktop");
@@ -163,7 +163,10 @@ test("Remove attachment from message", async () => {
     await openDiscuss(channelId, { target: env1 });
     await openDiscuss(channelId, { target: env2 });
     await waitFor(`${env1.selector} .o-mail-AttachmentCard:has(:text('test.txt')):count(1)`);
-    await click(`${env2.selector} .o-mail-Attachment-unlink`);
+    await contains(
+        `${env2.selector} .o-mail-AttachmentContainer [title='Actions']:count(1)`
+    ).click();
+    await contains(`${env2.selector} .dropdown-item:text('Remove'):count(1)`).click();
     await click(`${env2.selector} .modal-footer .btn:text('Delete Attachment')`);
     await waitForNone(`${env1.selector} .o-mail-AttachmentCard:has(:text('test.txt'))`);
 });

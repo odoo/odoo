@@ -12,8 +12,9 @@
             <div class="d-flex flex-wrap gap-2" t-att-class="{'justify-content-end': this.isInChatWindowAndIsAlignedRight and !this.ancestors.inComposer}" role="menu" >
                 <t t-foreach="this.props.attachmentGroups" t-as="group" t-key="group.attachment.id">
                     <t t-set="attachment" t-value="group.attachment" />
+                    <t t-set="actions" t-value="this.getActions(attachment, group.duplicates)" />
                     <div t-att-aria-label="attachment.name"
-                        class="o-mail-AttachmentContainer d-flex border position-relative rounded-3"
+                        class="o-mail-AttachmentContainer d-flex border position-relative rounded-3 opacity-trigger-hover"
                         t-att-title="attachment.name ? attachment.name : undefined"
                         t-att-class="{
                         'o-inMessage': this.ancestors.inMessage,
@@ -114,41 +115,8 @@
                                         <t t-out="Math.round(attachment.file_size / 1024, 4)" /> KB </span>
                                 </div>
                             </t>
-                            <!-- buttons on hover -->
-                            <div t-if="!this.props.isSelecting"
-                                class="o-mail-AttachmentButtons btn-group position-absolute top-0 end-0 p-2">
-                                <a t-if="!attachment.isImage and attachment.type === 'url'"
-                                    class="btn btn-secondary" t-att-href="attachment.url"
-                                    target='_blank' title="Open Link">
-                                    <i class="oi" data-icon="open_in_new" role="img"
-                                        aria-label="Open Link" />
-                                </a>
-                                <button t-elif="this.canDownload(attachment)"
-                                    class="btn btn-secondary"
-                                    t-on-click.stop="() => this.onClickDownload(attachment)"
-                                    title="Download">
-                                    <i class="oi" data-icon="download" role="img"
-                                        aria-label="Download" />
-                                </button>
-                                <button t-if="this.canShowInConversation(attachment) and group.duplicates.length === 1"
-                                    class="btn btn-secondary"
-                                    t-on-click.stop="() => this.onClickShowInConversation(attachment)"
-                                    t-att-title="this.showInConversationTooltip">
-                                    <i class="oi oi-filled" data-icon="chat_paste_go_2" role="img"
-                                        aria-label="Show in Conversation" />
-                                </button>
-                                <button t-if="this.showDelete(attachment)"
-                                    class="o-mail-Attachment-unlink btn btn-secondary"
-                                    t-att-class="{ 'o-inComposer': this.ancestors.inComposer }"
-                                    t-on-click.stop="() => this.onClickUnlink(attachment, group.duplicates)"
-                                    title="Remove">
-                                    <i class="oi oi-filled" data-icon="delete" role="img"
-                                        aria-label="Remove" />
-                                </button>
-                            </div>
                         </div>
-                        <!-- dropdown (for mobile view only) -->
-                        <Actions t-elif="!this.props.isSelecting" actions="this.getActions(attachment, group.duplicates)" />
+                        <Actions t-if="!this.props.isSelecting and actions.length" actions="actions" showOnHover="!this.isMobileOS and !attachment.voice" />
                         <!-- same button as below, minus the dropdown: selecting toggles the whole group -->
                         <button t-if="group.duplicates.length > 1 and this.props.isSelecting"
                             class="o-mail-Attachment-duplicateCounter btn btn-primary btn-sm rounded-pill position-absolute bottom-0 end-0 m-1 py-0 px-2 pe-none"
@@ -203,17 +171,17 @@
     </t>
 
     <t t-name="mail.Actions">
-        <div class="position-absolute end-0 p-1">
-            <button t-if="this.props.actions.length === 1" class="btn btn-sm btn-light rounded px-1 py-0" tabindex="0" t-att-aria-label="this.props.actions[0].label" t-att-title="this.props.actions[0].label" role="menuitem" t-on-click.stop="this.props.actions[0].onSelect">
-                <i class="oi oi-fw" t-att-data-icon="this.props.actions[0].icon"/>
-            </button>
+        <div class="position-absolute top-0 end-0 z-3 p-1" t-att-class="{ 'o-opacity-hoverable opacity-100-hover opacity-0': this.props.showOnHover and !this.actionsMenuState.isOpen }">
+            <t t-if="this.props.actions.length === 1" t-tag="this.props.actions[0].attrs?.href ? 'a' : 'button'" class="btn btn-sm btn-secondary rounded px-1 py-0" tabindex="0" t-att-aria-label="this.props.actions[0].label" t-att-title="this.props.actions[0].label" role="menuitem" t-att="this.props.actions[0].attrs" t-on-click.prevent.stop="this.props.actions[0].onSelect">
+                <i class="oi oi-fw" t-att-data-icon="this.props.actions[0].icon" t-att-class="this.props.actions[0].iconClass" role="img" aria-hidden="true"/>
+            </t>
             <Dropdown t-else="" menuClass="'d-flex flex-column'" state="this.actionsMenuState" position="'right-start'">
-                <button class="btn btn-sm btn-light rounded px-1 py-0" tabindex="0" aria-label="Actions" title="Actions" role="menuitem">
-                    <i class="oi" data-icon="keyboard_arrow_down"/>
+                <button class="btn btn-sm btn-secondary rounded px-1 py-0" tabindex="0" aria-label="Actions" title="Actions" role="menuitem">
+                    <i class="oi" data-icon="keyboard_arrow_down" role="img" aria-hidden="true"/>
                 </button>
                 <t t-set-slot="content">
-                    <DropdownItem t-foreach="this.props.actions" t-as="action" t-key="action_index" class="'px-2 py-1 d-flex align-items-center'" onSelected="action.onSelect">
-                        <i class="oi oi-fw" t-att-data-icon="action.icon" t-att-class="action.iconClass"/>
+                    <DropdownItem t-foreach="this.sortedActions()" t-as="action" t-key="action_index" class="{ 'px-2 py-1 d-flex align-items-center': true, [action.class]: !!action.class }" attrs="action.attrs" onSelected="action.onSelect">
+                        <i class="oi oi-fw" t-att-data-icon="action.icon" t-att-class="action.iconClass" role="img" aria-hidden="true"/>
                         <span class="mx-2" t-out="action.label"/>
                     </DropdownItem>
                 </t>

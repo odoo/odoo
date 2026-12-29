@@ -1905,7 +1905,7 @@ test("Clear message body and remove attachments should open message delete dialo
     await click(".o-dropdown-item:text('Edit')");
     await insertTextInComposer(".o-mail-Message .o-mail-Composer", "", { replace: true });
     await click(
-        ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('test.txt')) .o-mail-Attachment-unlink"
+        ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('test.txt')) [title='Remove']"
     );
     triggerHotkey("Enter");
     await waitFor(
@@ -1945,9 +1945,9 @@ test("Can remove saved attachments while editing a message", async () => {
     await waitFor(
         ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('morty.txt')):count(1)"
     );
-    await click(
-        ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('rick.txt')) .o-mail-Attachment-unlink"
-    );
+    await contains(
+        ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('rick.txt')) [title='Remove']:count(1)"
+    ).click();
     await waitForNone(
         ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('rick.txt'))"
     );
@@ -2025,7 +2025,8 @@ test("allow attachment delete on authored message", async () => {
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-mail-AttachmentImage:count(1)");
-    await click("button[title='Remove']");
+    await contains(".o-mail-AttachmentContainer [title='Actions']:count(1)").click();
+    await contains(".dropdown-item:text('Remove'):count(1)").click();
     await waitFor(
         ".modal-dialog .modal-body p:text('Are you sure you want to delete \"BLAH\"? This action cannot be undone.'):count(1)"
     );
@@ -2054,7 +2055,7 @@ test("prevent attachment delete on non-authored message in channels", async () =
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-mail-AttachmentImage:count(1)");
-    await waitForNone(".o-mail-AttachmentImage div[title='Remove']");
+    await waitFor(".o-mail-AttachmentContainer [title='Download']:count(1)");
 });
 
 test("Toggle bookmark should update bookmark counter on all tabs", async () => {
@@ -2098,7 +2099,8 @@ test("allow attachment image download on message", async () => {
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-mail-AttachmentImage:count(1)");
-    await waitFor("button[title='Download']:count(1)");
+    await contains(".o-mail-AttachmentContainer [title='Actions']:count(1)").click();
+    await waitFor(".dropdown-item:text('Download'):count(1)");
 });
 
 test("Can download all files of a message", async () => {
@@ -2169,15 +2171,15 @@ test("Can remove files of message individually", async () => {
     await start();
     await openDiscuss(channelId);
     await waitFor(
-        ":nth-child(1 of .o-mail-Message) :nth-child(1 of .o-mail-AttachmentContainer) [title='Remove']"
+        ":nth-child(1 of .o-mail-Message) :nth-child(1 of .o-mail-AttachmentContainer) [title='Actions']"
     );
     await waitFor(
-        ":nth-child(1 of .o-mail-Message) :nth-child(2 of .o-mail-AttachmentContainer) [title='Remove']"
+        ":nth-child(1 of .o-mail-Message) :nth-child(2 of .o-mail-AttachmentContainer) [title='Actions']"
     );
-    await waitForNone(
-        ":nth-child(2 of .o-mail-Message) .o-mail-AttachmentContainer [title='Remove']"
+    await waitFor(
+        ":nth-child(2 of .o-mail-Message) .o-mail-AttachmentContainer [title='Download']"
     );
-    await waitFor(":nth-child(3 of .o-mail-Message) .o-mail-AttachmentContainer [title='Remove']");
+    await waitFor(":nth-child(3 of .o-mail-Message) .o-mail-AttachmentContainer [title='Actions']");
 });
 
 test("avatar card from author should be opened after clicking on their avatar", async () => {
@@ -2496,7 +2498,8 @@ test("delete all attachments of a message with some text content should still ke
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-mail-Message:count(1)");
-    await click(".o-mail-AttachmentContainer button[title='Remove']");
+    await contains(".o-mail-AttachmentContainer [title='Actions']:count(1)").click();
+    await contains(".dropdown-item:text('Remove'):count(1)").click();
     await click(".modal button:text('Delete Attachment')");
     await waitFor(".o-mail-Message:count(1)");
 });
