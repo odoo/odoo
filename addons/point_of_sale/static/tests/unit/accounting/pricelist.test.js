@@ -405,3 +405,24 @@ test("Pricelist: global rules keep the order of item_ids", async () => {
     expect(pricelist.getItemPosition(rule913)).toBe(3);
     expect(pricelist.itemPositionById).not.toBe(cachedMap);
 });
+
+test("A pricelist loaded again keeps its rules", async () => {
+    const store = await setupPosEnv();
+    const product = store.models["product.template"].getFirst();
+    const pricelist = store.models["product.pricelist"].create({ name: "Reloaded" });
+    const rule = store.models["product.pricelist.item"].create({
+        pricelist_id: pricelist,
+        product_tmpl_id: product,
+        compute_price: "fixed",
+        fixed_price: 42,
+        min_quantity: 0,
+    });
+    expect(product.getPrice(pricelist, 1)).toBe(42);
+
+    // As the server sends it when it changed: without its rules
+    const values = { id: pricelist.id, name: "Renamed", item_ids: [rule.id] };
+    store.models.connectNewData({ "product.pricelist": [values] });
+    expect(pricelist.name).toBe("Renamed");
+    expect(product.getPrice(pricelist, 1)).toBe(42);
+    expect(pricelist.getRulesByTmplId(product.id)).toHaveLength(1);
+});

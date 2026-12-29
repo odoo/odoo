@@ -327,3 +327,137 @@ class TestPosDataLoading(CommonPosTest):
         if page1 and page2:
             self.assertNotEqual(page1[0]['id'], page2[0]['id'],
                 "Page 1 and page 2 should return different records")
+
+    # -------------------------------------------------------------------------
+    # Whole catalog, for the local database of the register
+    # -------------------------------------------------------------------------
+
+    def test_catalog_inventory_lists_what_load_data_loads(self):
+        """Under the limit of products, the inventory lists the records load_data loads, with
+        the write_date load_data gives."""
+        pricelist = self.env['product.pricelist'].create({
+            'name': 'Inventory', 'item_ids': [Command.create({'compute_price': 'fixed', 'fixed_price': 1})],
+        })
+        self.pos_config_usd.write({
+            'use_pricelist': True,
+            'available_pricelist_ids': [Command.set(pricelist.ids)],
+            'pricelist_id': pricelist.id,
+        })
+        session = self._get_session()
+        data = session.load_data({'only_records': True})
+        inventory = session.load_catalog_inventory()
+
+        self.assertTrue(inventory['product.template'])
+        self.assertTrue(inventory['product.pricelist'])
+        for model, rows in inventory.items():
+            with self.subTest(model=model):
+                self.assertEqual(
+                    dict(rows),
+                    {
+                        record['id']: int(record['write_date'].replace(microsecond=0).timestamp())
+                        for record in data[model]
+                    },
+                )
+
+    def test_catalog_inventory_ignores_the_limit_of_products(self):
+        """The products beyond limited_product_count are listed too, with their variants, in
+        the order the PoS displays them."""
+        session = self._get_session()
+        templates = self.env['product.template'].create([
+            {'name': f'Catalog {name}', 'available_in_pos': True, 'sequence': 1000}
+            for name in ('C', 'A', 'B')
+        ])
+        self.env['ir.config_parameter'].sudo().set_int('point_of_sale.limited_product_count', 1)
+        loaded = {record['id'] for record in session.load_data({'only_records': True})['product.template']}
+        self.assertFalse(set(templates.ids) <= loaded)
+
+        inventory = session.load_catalog_inventory()
+        listed = [record_id for record_id, _date in inventory['product.template']]
+        self.assertEqual(
+            [record_id for record_id in listed if record_id in templates.ids],
+            templates.sorted('name').ids,
+        )
+        variants = {record_id for record_id, _date in inventory['product.product']}
+        self.assertLessEqual(set(templates.product_variant_ids.ids), variants)
+
+    def test_catalog_inventory_leaves_out_what_left_the_pos(self):
+        """A product archived or no longer available in the PoS is not listed: the register
+        deletes it."""
+        session = self._get_session()
+        archived, unavailable = self.env['product.template'].create([
+            {'name': name, 'available_in_pos': True} for name in ('Archived', 'Unavailable')
+        ])
+        before = {record_id for record_id, _date in session.load_catalog_inventory()['product.template']}
+        self.assertLessEqual({archived.id, unavailable.id}, before)
+
+        archived.active = False
+        unavailable.available_in_pos = False
+        after = {record_id for record_id, _date in session.load_catalog_inventory()['product.template']}
+        self.assertEqual(before - after, {archived.id, unavailable.id})
+
+    def test_catalog_records_same_values_as_load_data(self):
+        """Whatever way a record comes, the register gets the same values."""
+        attribute = self.env['product.attribute'].create({
+            'name': 'Size', 'value_ids': [Command.create({'name': name}) for name in ('S', 'M')],
+        })
+        product, choice = self.env['product.template'].create([{
+            'name': 'With variants',
+            'available_in_pos': True,
+            'attribute_line_ids': [Command.create({
+                'attribute_id': attribute.id, 'value_ids': attribute.value_ids.ids,
+            })],
+        }, {
+            'name': 'With a code', 'default_code': 'CODE', 'available_in_pos': True,
+        }])
+        self.env['product.uom'].create({
+            'product_id': choice.product_variant_id.id,
+            'uom_id': self.env.ref('uom.product_uom_dozen').id,
+            'barcode': 'PACK-OF-12',
+        })
+        self.env['product.template'].create({
+            'name': 'Combo',
+            'type': 'combo',
+            'available_in_pos': True,
+            'combo_ids': [Command.create({
+                'name': 'Choices',
+                'combo_item_ids': [Command.create({'product_id': choice.product_variant_id.id})],
+            })],
+        })
+        pricelist = self.env['product.pricelist'].create({
+            'name': 'Catalog',
+            'item_ids': [Command.create({
+                'applied_on': '1_product', 'product_tmpl_id': product.id,
+                'compute_price': 'fixed', 'fixed_price': 1,
+            })],
+        })
+        self.pos_config_usd.write({
+            'use_pricelist': True,
+            'available_pricelist_ids': [Command.set(pricelist.ids)],
+            'pricelist_id': pricelist.id,
+        })
+        session = self._get_session()
+        data = session.load_data({'only_records': True})
+        inventory = session.load_catalog_inventory()
+        records = session.load_catalog_records({
+            model: [record_id for record_id, _date in rows] for model, rows in inventory.items()
+        })
+
+        for model, values in records.items():
+            with self.subTest(model=model):
+                self.assertTrue(values)
+                self.assertEqual(
+                    {record['id']: record for record in values},
+                    {record['id']: record for record in data[model]},
+                )
+
+    def test_catalog_records_deleted_or_unknown(self):
+        """A record deleted since the inventory is left out; only the catalog can be asked."""
+        session = self._get_session()
+        kept, deleted = self.env['product.template'].create([{'name': 'Kept'}, {'name': 'Deleted'}])
+        ids = [kept.id, deleted.id]
+        deleted.unlink()
+
+        records = session.load_catalog_records({'product.template': ids})
+        self.assertEqual([record['id'] for record in records['product.template']], kept.ids)
+        with self.assertRaises(ValueError):
+            session.load_catalog_records({'res.partner': self.partner_moda.ids})

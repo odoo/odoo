@@ -32,6 +32,13 @@ class PosLoadMixin(models.AbstractModel):
         return records or []
 
     @api.model
+    def _load_pos_data_from_ids(self, ids, config):
+        """ Read records by id, as ``load_data`` reads them: those deleted meanwhile, or that
+        the user cannot read, are left out.
+        """
+        return self._load_pos_data_read(self.browse(ids).exists(), config)
+
+    @api.model
     def _load_pos_data_dependencies(self):
         return []
 

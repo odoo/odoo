@@ -7,6 +7,9 @@ from odoo.tools.translate import adapt_translated_field_value
 from datetime import date
 from odoo.fields import Domain
 
+# Products a register keeps at most in its local database (see pos.session.load_catalog_inventory)
+MAX_CATALOG_PRODUCTS = 100_000
+
 
 class ProductTemplate(models.Model):
     _name = 'product.template'
@@ -147,11 +150,14 @@ class ProductTemplate(models.Model):
     def _load_pos_metadata(self, data, search_params={}):
         result = self._load_pos_data_domain_and_dependencies(data)
         config = data['pos.config']['records'][0]
-        limit_count = config._get_limited_product_count()
-        query = self._search(search_params.get('domain', False) or result['domain'], bypass_access=True)
-        sql = self._get_load_product_template_sql(query, limit_count)
-        product_tmpl_ids = [r[0] for r in self.env.execute_query(sql)]
-        products = self._load_product_with_domain([('id', 'in', product_tmpl_ids)])
+        if search_params.get('whole_catalog'):
+            products = self._load_product_with_domain(result['domain'], limit=MAX_CATALOG_PRODUCTS)
+        else:
+            limit_count = config._get_limited_product_count()
+            query = self._search(search_params.get('domain', False) or result['domain'], bypass_access=True)
+            sql = self._get_load_product_template_sql(query, limit_count)
+            product_tmpl_ids = [r[0] for r in self.env.execute_query(sql)]
+            products = self._load_product_with_domain([('id', 'in', product_tmpl_ids)])
 
         product_combo = products.filtered(lambda p: p['type'] == 'combo')
         products |= product_combo.combo_ids.combo_item_ids.product_id.product_tmpl_id
@@ -184,9 +190,19 @@ class ProductTemplate(models.Model):
         self._process_pos_ui_product_product(read_records, config)
         return read_records
 
+    @api.model
+    def _load_pos_data_from_ids(self, ids, config):
+        # The names without their default code, as _load_product_with_domain sets it
+        return super(ProductTemplate, self._with_load_context())._load_pos_data_from_ids(ids, config)
+
+    def _with_load_context(self, load_archived=False):
+        """ The context the products are read with for the PoS """
+        return self.with_context({
+            'display_default_code': False, 'active_test': not load_archived, 'bin_size': True, **self.env.context,
+        })
+
     def _load_product_with_domain(self, domain, load_archived=False, offset=0, limit=None):
-        context = {'display_default_code': False, 'active_test': not load_archived, 'bin_size': True, **self.env.context}
-        return self.with_context(context).search(
+        return self._with_load_context(load_archived).search(
             domain,
             order='sequence,default_code,name',
             offset=offset,

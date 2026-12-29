@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import logging
 from datetime import timedelta
+from math import floor
 
 from markupsafe import Markup
 
@@ -236,6 +237,57 @@ class PosSession(models.Model):
             del d['records']
             data[model].update(d)
         return data
+
+    @api.model
+    def _load_pos_catalog_models(self):
+        """ The products and what comes with them: what a register keeps whole in its local
+        database, and compares with the server through :meth:`load_catalog_inventory`.
+        """
+        return [
+            'product.template', 'product.product', 'product.pricelist', 'product.pricelist.item',
+            'account.tax', 'product.attribute', 'product.template.attribute.line',
+            'product.template.attribute.value', 'product.uom', 'product.combo', 'product.combo.item',
+        ]
+
+    @api.readonly
+    def load_catalog_inventory(self):
+        """ List every record of the catalog this register should have, whatever the limit of
+        products loaded at its start (at most ``MAX_CATALOG_PRODUCTS``). The register compares
+        it with its local database: it asks for the records it lacks or that changed
+        (:meth:`load_catalog_records`), and deletes those not listed.
+
+        The records are those ``load_data`` would load, with those the modules add.
+
+        :return: ``{model: [[id, write_date], ...]}``, write_date in Unix seconds (0 if none)
+        """
+        self.ensure_one()
+        metadata = self._load_metadata(
+            self._load_pos_data_models(self.config_id),
+            {'product.template': {'whole_catalog': True}},
+        )
+        return {
+            model: [
+                [record.id, floor(record.write_date.timestamp()) if record.write_date else 0]
+                for record in metadata[model]['records']._filtered_access('read')
+            ]
+            for model in self._load_pos_catalog_models()
+        }
+
+    @api.readonly
+    def load_catalog_records(self, ids_by_model):
+        """ Read records of the catalog, chosen by the register from the inventory.
+
+        :param dict ids_by_model: ``{model: [id, ...]}``, only models of the catalog
+        :return: ``{model: [values, ...]}``, the same values as ``load_data``; a record deleted
+            meanwhile is left out
+        """
+        self.ensure_one()
+        if unknown := set(ids_by_model) - set(self._load_pos_catalog_models()):
+            raise ValueError(f"Not models of the catalog: {', '.join(sorted(unknown))}")
+        return {
+            model: self.env[model]._load_pos_data_from_ids(ids, self.config_id)
+            for model, ids in ids_by_model.items()
+        }
 
     def _load_metadata(self, models, search_params={}):
         records = {}

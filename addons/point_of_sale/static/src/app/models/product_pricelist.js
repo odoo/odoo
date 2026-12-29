@@ -9,6 +9,8 @@ export class ProductPricelist extends Base {
 
     setup() {
         super.setup(...arguments);
+        // Also called when the pricelist is loaded again: its rules are not, most of the time
+        const isUpdate = Boolean(this.rulesByTmplId);
 
         this.rulesByProductId = {};
         this.rulesByTmplId = {};
@@ -26,6 +28,23 @@ export class ProductPricelist extends Base {
         this.itemPositionById = null;
         this.indexedItemIds = null;
         this.indexedItemIdsCount = 0;
+        if (isUpdate) {
+            this.indexLoadedRules();
+        }
+    }
+
+    /**
+     * Indexes the rules in memory, in the order of the pricelist: without them in its indexes,
+     * its products would have their base price.
+     */
+    indexLoadedRules() {
+        const rules = this.models["product.pricelist.item"];
+        for (const id of this[RAW_SYMBOL].item_ids || []) {
+            const rule = rules.get(id);
+            if (rule) {
+                this.addRuleIndex(rule);
+            }
+        }
     }
 
     getItemPosition(item) {
@@ -83,7 +102,10 @@ export class ProductPricelist extends Base {
             if (!this.rulesByProductId[product_id]) {
                 this.rulesByProductId[product_id] = [];
             }
-            this.rulesByProductId[product_id].push(item);
+            // Once only: a rule loaded again is indexed again
+            if (!this.rulesByProductId[product_id].includes(item)) {
+                this.rulesByProductId[product_id].push(item);
+            }
             return;
         }
 
@@ -92,7 +114,9 @@ export class ProductPricelist extends Base {
             if (!this.rulesByTmplId[product_tmpl_id]) {
                 this.rulesByTmplId[product_tmpl_id] = [];
             }
-            this.rulesByTmplId[product_tmpl_id].push(item);
+            if (!this.rulesByTmplId[product_tmpl_id].includes(item)) {
+                this.rulesByTmplId[product_tmpl_id].push(item);
+            }
             return;
         }
 

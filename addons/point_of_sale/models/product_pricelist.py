@@ -28,7 +28,8 @@ class ProductPricelist(models.Model):
         # Bypass the item_ids field: its dotted active domain forces a slow
         # ir.rule subquery. Search pricelist_id directly instead (indexed, no join).
         fields_to_read = [name for name in self._load_pos_data_fields(config) if name != 'item_ids']
-        read_records = records._filtered_access("read").read(fields_to_read, load=False)
+        # write_date as any other model, for the PoS to know when a pricelist changed
+        read_records = records._filtered_access("read").read([*fields_to_read, 'write_date'], load=False)
 
         items = self.env['product.pricelist.item'].search_fetch([('pricelist_id', 'in', records.ids)], ['pricelist_id'])
         item_ids_by_pricelist = defaultdict(list)
