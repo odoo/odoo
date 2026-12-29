@@ -500,6 +500,102 @@ class TestMailMessageAccess(MessageAccessCommon):
                 if msg_vals:
                     msg.write(original_vals)
 
+    def test_access_create_write_parent(self):
+        """The parent of a message is on the same document, and readable for a message out of a thread"""
+        Channel = self.env["mail.channel"]
+        employee_partner = self.user_employee.partner_id
+        channel = Channel.browse(Channel.with_user(self.user_employee).channel_get(employee_partner.ids)["id"])
+        channel_message = channel.with_user(self.user_employee).message_post(body="Hello", message_type="comment")
+        other_channel = Channel.browse(Channel.channel_get(self.user_admin.partner_id.ids)["id"])
+        other_channel_message = other_channel.message_post(body="Other", message_type="comment")
+        forbidden = self.record_admin.message_ids[0]
+        self.assertTrue(self.user_employee.has_group("base.group_user"))
+        self.assertTrue(self.user_portal.has_group("base.group_portal"))
+        for user, thread, message_type, parent in [
+            (self.user_employee, channel, "comment", forbidden),
+            (self.user_employee, channel, "comment", other_channel_message),
+            (self.user_employee, other_channel, "user_notification", other_channel_message),
+            (self.user_portal, other_channel, "user_notification", other_channel_message),
+            (self.user_portal, channel, "user_notification", forbidden),
+        ]:
+            with self.subTest(user=user.name, thread=thread.name, message_type=message_type, parent=parent.body):
+                values = {
+                    "message_type": message_type,
+                    "model": thread._name,
+                    "reply_to": "test@example.com",
+                    "res_id": thread.id,
+                }
+                with self.assertRaises(AccessError):
+                    self.env["mail.message"].with_user(user).create({**values, "parent_id": parent.id})
+                message = self.env["mail.message"].with_user(user).create(values)
+                with self.assertRaises(AccessError):
+                    message.write({"parent_id": parent.id})
+        reply = channel.with_user(self.user_employee).message_post(
+            body="Reply",
+            message_type="comment",
+            parent_id=channel_message.id,
+        )
+        self.assertEqual(reply.parent_id, channel_message)
+        crossing = self.env["mail.message"].create(
+            {
+                "body": "Crossing",
+                "message_type": "comment",
+                "model": self.record_internal._name,
+                "parent_id": self.record_public.message_ids[0].id,
+                "res_id": self.record_internal.id,
+            },
+        )
+        reply = self.record_internal.with_user(self.user_employee).message_post(
+            body="Reply",
+            message_type="comment",
+            parent_id=crossing.id,
+        )
+        self.assertEqual(reply.parent_id, crossing)
+        deeper = self.env["mail.message"].create(
+            {
+                "body": "Deeper",
+                "message_type": "comment",
+                "model": self.record_internal._name,
+                "parent_id": crossing.id,
+                "res_id": self.record_internal.id,
+            },
+        )
+        reply = self.record_internal.with_user(self.user_employee).message_post(
+            body="Reply",
+            message_type="comment",
+            parent_id=deeper.id,
+        )
+        self.assertEqual(reply.parent_id, crossing)
+        group_a, group_b = self.env["mail.test.gateway.groups"].create([{"name": "A"}, {"name": "B"}])
+        group_b_message = group_b.message_post(body="B", message_type="comment")
+        group_a_message = self.env["mail.message"].create(
+            {
+                "body": "A",
+                "message_type": "comment",
+                "model": group_a._name,
+                "parent_id": group_b_message.id,
+                "res_id": group_a.id,
+            },
+        )
+        reply = group_a.with_user(self.user_employee).message_post(
+            body="Reply",
+            message_type="comment",
+            parent_id=group_a_message.id,
+        )
+        self.assertEqual(reply.parent_id, group_a_message)
+        reply = self.record_internal.with_user(self.user_employee).message_post(
+            body="Reply",
+            message_type="comment",
+            parent_id=self.record_public.message_ids[0].id,
+        )
+        self.assertEqual(reply.parent_id, self.record_internal.message_ids[-1])
+        group = Channel.browse(Channel.create_group((employee_partner + self.user_admin.partner_id).ids)["id"])
+        own = group.with_user(self.user_employee).message_post(body="Mine", message_type="comment")
+        group.with_user(self.user_employee).action_unfollow()
+        after_leave = group.message_post(body="After leave", message_type="comment")
+        with self.assertRaises(AccessError):
+            self.env["mail.message"].with_user(self.user_employee).browse(own.id).write({"parent_id": after_leave.id})
+
     # ------------------------------------------------------------
     # UNLINK
     # - Criterion: document-based (write or create), using '_get_mail_message_access'
