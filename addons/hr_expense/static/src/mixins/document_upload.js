@@ -81,7 +81,6 @@ export const ExpenseDocumentUpload = (T) => class ExpenseDocumentUpload extends 
 
         useBus(this.env.bus, "change_file_input", async (ev) => {
             this.fileInput.el.files = ev.detail.files;
-            this.uploadsProcessing++;
             await this.onChangeFileInput();
         });
 
@@ -94,12 +93,12 @@ export const ExpenseDocumentUpload = (T) => class ExpenseDocumentUpload extends 
     }
 
     uploadDocument() {
-        this.uploadsProcessing++;
         this.fileInput.el.click();
     }
 
     async onChangeFileInput() {
         try {
+            this.uploadsProcessing++;
             await this._onChangeFileInput([...this.fileInput.el.files]);
             if (this.uploadsProcessing === 1) {
                 const actionName = _t("Generate Expenses");

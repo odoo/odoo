@@ -18,8 +18,11 @@
     </t>
 
     <t t-name="hr_expense.KanbanView" t-inherit="web.KanbanView" t-inherit-mode="primary">
-        <xpath expr="//button[hasclass('o-kanban-button-new')]" position="before">
+        <xpath expr="//Layout/t[@t-set-slot='control-panel-create-button']" position="before">
             <input type="file" name="ufile" class="d-none" t-ref="fileInput" multiple="1" accept="*" t-on-change="onChangeFileInput" />
+        </xpath>
+
+        <xpath expr="//button[hasclass('o-kanban-button-new')]" position="before">
             <button t-if="!env.isSmall" type="button" class="o_button_upload_expense btn btn-primary" t-on-click.prevent="uploadDocument">
                 Upload
             </button>
