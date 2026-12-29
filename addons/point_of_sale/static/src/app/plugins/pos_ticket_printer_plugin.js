@@ -331,6 +331,7 @@ export class PosTicketPrinterPlugin extends Plugin {
         retryChanges = new Map(),
     }) {
         let isPrinted = false;
+        let orderChanges = null;
         const unsuccessfulPrints = [];
         // Each printer has its own change (filtered on its categories) to print again on retry
         const failedChanges = new Map();
@@ -346,6 +347,12 @@ export class PosTicketPrinterPlugin extends Plugin {
             const tickets = printer.is_split_per_product
                 ? this._splitTicketsPerProduct(changes, generator)
                 : changes;
+<<<<<<< 2af2fb41a0d91608be0ebebaf9e234063a6e6954
+||||||| 4642010fb5200c8c21e39372f26c9b0cd05621bf
+            const orderChanges = changes.length ? changes[0]._rawChange : null;
+=======
+            orderChanges ||= changes[0]?._rawChange;
+>>>>>>> 50effadd54012af13d93e376da4e38babaab3a24
 
             for (const ticket of tickets) {
                 if (ticket.extra_data.reprint && !opts.explicitReprint) {
@@ -381,6 +388,22 @@ export class PosTicketPrinterPlugin extends Plugin {
                     this.displayPrinterWarning(result, printer.name);
                 }
             }
+<<<<<<< 2af2fb41a0d91608be0ebebaf9e234063a6e6954
+||||||| 4642010fb5200c8c21e39372f26c9b0cd05621bf
+
+            if (isPrinted && orderChanges && !opts.prepOrderLines) {
+                order.pushLastPrints(orderChanges);
+            }
+=======
+        }
+
+        const hasPreparationDisplay = Boolean(this.data.models["pos.prep.display"]?.length);
+        const sentToPreparationDisplay = !opts.orderChange && hasPreparationDisplay;
+        const isSuccessful = sentToPreparationDisplay ? !retryChanges.size : isPrinted;
+
+        if (orderChanges && !opts.prepOrderLines && isSuccessful) {
+            order.pushLastPrints(orderChanges);
+>>>>>>> 50effadd54012af13d93e376da4e38babaab3a24
         }
 
         if (unsuccessfulPrints.length) {
