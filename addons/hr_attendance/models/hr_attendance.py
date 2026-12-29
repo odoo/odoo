@@ -465,6 +465,7 @@ class HrAttendance(models.Model):
         if self.env.context.get('skip_time_rules'):
             return
         to_check = self.filtered(lambda attendance: attendance.state != 'refused')
+        to_check.employee_id._lock_for_concurrent_check()
         # one period per group of attendances less than a day apart, so that attendances far
         # apart in time (e.g. 2024 and 2026) don't read all the attendances in between
         periods = []
