@@ -121,21 +121,27 @@ class ResourceCalendarAttendance(models.Model):
         """Serialize concurrent overlap checks on the same calendar.
 
         The recurrence-collision detection below relies on search(), which
-        cannot see rows written by a concurrent transaction that has not
-        committed yet, so two transactions could each pass the check and commit
-        a real overlap. Recurrence collisions cannot be expressed as a SQL
-        EXCLUDE constraint, so instead we take a per-calendar lock: two
-        transactions touching the same calendar can no longer run their checks
-        concurrently. The lock is released at COMMIT, so it must be taken before
-        the search and outlive it. Calendars are locked in a deterministic order
-        to avoid deadlocks when several are involved.
+        cannot see rows committed by another transaction after this one started,
+        so two transactions could each pass the check and commit a real overlap.
+        Recurrence collisions cannot be expressed as a SQL EXCLUDE constraint, so
+        instead each transaction updates the calendar before the search. A lock
+        alone (FOR UPDATE) is not enough: once the other transaction commits, this
+        one would continue and still not see its attendances. With a real UPDATE,
+        it fails with a serialization error instead, and the retry sees them.
+        Calendars are locked in a deterministic order to avoid deadlocks when
+        several are involved.
         """
         calendar_ids = sorted(set(self.calendar_id.ids))
         if not calendar_ids:
             return
         self.env.cr.execute(
-            "SELECT id FROM resource_calendar WHERE id IN %s ORDER BY id FOR NO KEY UPDATE",
+            """
+            UPDATE resource_calendar
+               SET write_date = write_date
+             WHERE id IN (SELECT id FROM resource_calendar WHERE id IN %s ORDER BY id FOR NO KEY UPDATE)
+            """,
             [tuple(calendar_ids)],
+            log_exceptions=False,
         )
 
     def _check_attendances_variable_for_calendar(self, ids_to_check):
