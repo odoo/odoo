@@ -2,6 +2,7 @@ import {
     click,
     contains as mailContains,
     defineMailModels,
+    hover,
     insertText,
     MENU_ACTIVE_IDS,
     onRpcBefore,
@@ -14,8 +15,10 @@ import {
 } from "@mail/../tests/mail_test_helpers";
 import { CONVERSATION_SEARCH_DELAY } from "@mail/discuss/core/public_web/discuss_command_palette";
 
+import { ReadonlySyntaxHighlightingComponent } from "@html_editor/others/embedded_components/core/syntax_highlighting/readonly_syntax_highlighting";
 import { advanceTime, describe, expect, test } from "@odoo/hoot";
 import { animationFrame, click as hootClick, waitFor, waitForNone } from "@odoo/hoot-dom";
+import { onWillDestroy } from "@odoo/owl";
 import {
     contains,
     defineActions,
@@ -24,6 +27,7 @@ import {
     serverState,
 } from "@web/../tests/web_test_helpers";
 import { cookie } from "@web/core/browser/cookie";
+import { patch } from "@web/core/utils/patch";
 import { getOrigin } from "@web/core/utils/urls";
 
 describe.current.tags("desktop");
@@ -144,6 +148,32 @@ test("read more button of an email message shows its icon", async () => {
     await mailContains("blockquote:text(Previous message)", { parent: shadowBody, visible: false });
     await click(".o-mail-ellipsis", { parent: shadowBody });
     await mailContains("blockquote:text(Previous message)", { parent: shadowBody, visible: true });
+});
+
+test("code block of a message is destroyed when editing the message", async () => {
+    patch(ReadonlySyntaxHighlightingComponent.prototype, {
+        setup() {
+            super.setup(...arguments);
+            onWillDestroy(() => expect.step("code block destroyed"));
+        },
+    });
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Jeanne" });
+    pyEnv["mail.message"].create({
+        author_id: serverState.partnerId,
+        body: `<pre data-embedded="readonlySyntaxHighlighting" data-language-id="plaintext">print('hello')</pre>`,
+        message_type: "comment",
+        model: "res.partner",
+        res_id: partnerId,
+    });
+    await start();
+    await openFormView("res.partner", partnerId);
+    await waitFor("pre[data-embedded-mounted]:count(1)");
+    await hover(".o-mail-Message");
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:text('Edit')");
+    await waitFor(".o-mail-Message .o-mail-Composer-html:count(1)");
+    expect.verifySteps(["code block destroyed"]);
 });
 
 test("read more button of an email message keeps its pill in dark theme", async () => {
