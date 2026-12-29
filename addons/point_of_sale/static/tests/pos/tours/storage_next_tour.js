@@ -277,6 +277,72 @@ registry.category("web_tour.tours").add("StorageNextReopenedOrderTour", {
         ].flat(),
 });
 
+/** Checks how many customers are listed, and the last of them */
+function partnersListed(count, last) {
+    return {
+        content: `${count} customers are listed, the last one is ${last}`,
+        trigger: `.partner-list tbody:has(tr:nth-child(${count}):last-child:contains("${last}")) tr:first-child:contains("000 Client 001")`,
+    };
+}
+
+function scrollPartners() {
+    return {
+        content: "scroll to the end of the customers",
+        trigger: ".modal-body.partner-list",
+        run: ({ anchor }) => {
+            anchor.scrollTop = anchor.scrollHeight;
+        },
+    };
+}
+
+// In the "new" storage engine: the customer list without a word shows those of the local
+// database, page by page, then asks the server for others
+registry.category("web_tour.tours").add("StorageNextPartnerListTour", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            serverDataKept(),
+            run(async () => {
+                const { models } = posmodel;
+                const clients = models["res.partner"].filter((p) => p.name?.startsWith("000 "));
+                // The local database keeps these customers only: the list has an end
+                const storage = await posmodel.data.storage;
+                const { "res.partner": kept } = await storage.request("read_ids", {
+                    models: ["res.partner"],
+                });
+                const ids = new Set(clients.map(({ id }) => id));
+                await storage.request("write_records", {
+                    deletes: { "res.partner": kept.map(([id]) => id).filter((id) => !ids.has(id)) },
+                });
+                if (clients.length !== 130) {
+                    throw new Error(`${clients.length} customers in memory`);
+                }
+                await dropFromMemory(clients);
+                window.partnersAsked = 0;
+                posmodel.data.loadRecordsFromPos = async () => {
+                    window.partnersAsked++;
+                    return { "res.partner": [] };
+                };
+            }, "drop the customers from memory"),
+            ProductScreen.clickPartnerButton(),
+            partnersListed(100, "000 Client 100"),
+            scrollPartners(),
+            partnersListed(130, "000 Client 130"),
+            run(() => {
+                if (window.partnersAsked) {
+                    throw new Error("the server was asked before the end of the list");
+                }
+            }, "the server is not asked for them"),
+            scrollPartners(),
+            run(async ({ waitUntil }) => {
+                await waitUntil(() => window.partnersAsked, { timeout: 5000 });
+            }, "at the end of the list, the server is asked for others"),
+            PartnerList.clickPartner("000 Client 130"),
+            ProductScreen.customerIsSelected("000 Client 130"),
+        ].flat(),
+});
+
 /** Checks how many products are shown, the first and the last of them */
 function bigCategoryShown(count, last) {
     return {

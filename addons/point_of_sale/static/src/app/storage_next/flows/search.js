@@ -9,6 +9,7 @@
  * records found. Without the storage, or if it fails, the PoS searches in memory as before.
  */
 import { proxy } from "@odoo/owl";
+import { localeCompare } from "@web/core/l10n/utils";
 
 /** Searches records through the worker, one search at a time */
 export class WorkerSearch {
@@ -161,6 +162,35 @@ export function createPartnerSearch({ load, getRecord, ...params }) {
             const { ids, rows, more } = await storage.request("search_partners", query);
             load(rows.filter((row) => !getRecord(row.id)));
             return { partners: ids.map(getRecord).filter(Boolean), more };
+        },
+    });
+}
+
+/** How many customers the list shows at most without a word, as PartnerList */
+export const MAX_PARTNERS = 1000;
+
+/**
+ * The customers of the list without a word: the first ones of the local database, sorted by
+ * name as PartnerList.sortPartners. Only those shown are loaded in memory.
+ *
+ * @param {Object} params see WorkerSearch
+ * @param {(ids: number[]) => Promise<void>} params.load loads in memory the customers that are
+ *     not there yet
+ * @param {(id: number) => ?Object} params.getRecord the customer in memory
+ * @returns {WorkerSearch} its query: { limit } how many to show; its result: { partners, ids },
+ *     the customers to show, and the ids of all those the list can show
+ */
+export function createPartnerPages({ load, getRecord, ...params }) {
+    return new WorkerSearch({
+        ...params,
+        request: async (storage, { limit }) => {
+            const partners = await storage.request("list_partners", { limit: MAX_PARTNERS });
+            const ids = partners
+                .sort((a, b) => localeCompare(a.name, b.name) || a.id - b.id)
+                .map(({ id }) => id);
+            const shown = ids.slice(0, limit);
+            await load(shown.filter((id) => !getRecord(id)));
+            return { partners: shown.map(getRecord).filter(Boolean), ids };
         },
     });
 }

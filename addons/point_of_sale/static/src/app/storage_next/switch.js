@@ -30,8 +30,10 @@ import {
     productBarcodeSearch,
 } from "@point_of_sale/app/storage_next/flows/records";
 import {
+    createPartnerPages,
     createPartnerSearch,
     createProductSearch,
+    MAX_PARTNERS,
     PARTNER_PAGE,
     partnerQuery,
 } from "@point_of_sale/app/storage_next/flows/search";
@@ -562,6 +564,19 @@ patch(PosDataPlugin.prototype, {
                 }
             },
         });
+        this.partnerPages = createPartnerPages({
+            storage: this.storage,
+            prepare,
+            isReady,
+            getRecord: (id) => partners.get(id),
+            load: async (ids) => {
+                if (ids.length) {
+                    await this.loadMissingFromCache({}, [
+                        { model: "res.partner", field: "id", values: ids },
+                    ]);
+                }
+            },
+        });
         for (const event of ["create", "update", "delete"]) {
             this.models["product.template"].addEventListener(event, () => {
                 if (!this.loadingFromCache) {
@@ -569,10 +584,12 @@ patch(PosDataPlugin.prototype, {
                     this.productPages.markStale();
                 }
             });
-            partners.addEventListener(
-                event,
-                () => this.loadingFromCache || this.partnerSearch.markStale()
-            );
+            partners.addEventListener(event, () => {
+                if (!this.loadingFromCache) {
+                    this.partnerSearch.markStale();
+                    this.partnerPages.markStale();
+                }
+            });
         }
     },
     /**
@@ -731,6 +748,9 @@ patch(PosStore.prototype, {
     },
 });
 
+/** How many more customers the list shows without a word, as PartnerList */
+const PARTNER_LIST_STEP = 100;
+
 patch(PartnerList.prototype, {
     /**
      * In "new" mode, the pages of results shown, for the word they were scrolled for (see
@@ -759,15 +779,19 @@ patch(PartnerList.prototype, {
     /**
      * In "new" mode, with a word typed: one list, the customers the worker finds among all
      * those the local database keeps, sorted as the products, the selected one first; the
-     * customers received from the server (Enter) are in it once kept. The PoS searches in
-     * memory without the storage, and until the worker answered a first time.
+     * customers received from the server (Enter) are in it once kept. Without a word, see
+     * getListedPartners. The PoS searches in memory without the storage, and until the worker
+     * answered a first time.
      *
      * @param {Object[]} partners initialPartners, or the customers received from the server
      * @param {number} [limit] how many to show at most, when the PoS searches in memory
      * @returns {Object[]}
      */
-    getPartners(partners) {
+    getPartners(partners, limit) {
         const worker = this.workerPartnerSearch;
+        if (!worker && partners === this.initialPartners) {
+            return this.getListedPartners(limit) || super.getPartners(...arguments);
+        }
         const result = worker?.search.results(worker.query);
         if (!result) {
             return super.getPartners(...arguments);
@@ -782,13 +806,67 @@ patch(PartnerList.prototype, {
         return [selected, ...result.partners.filter((partner) => partner !== selected)];
     },
     /**
+     * In "new" mode, without a word: the first customers of the local database, sorted by
+     * name, the selected one first. Those received from the server while the list is open stay
+     * after them, as the PoS shows them.
+     *
+     * @param {number} limit how many to show at most
+     * @returns {?Object[]} null: the PoS shows those in memory (a word is typed, no storage, or
+     *     no answer of the worker yet)
+     */
+    getListedPartners(limit) {
+        const pages = getStorageEngine() === "new" ? this.pos.data.partnerPages : undefined;
+        if (!pages || this.state.query?.trim()) {
+            return null;
+        }
+        const result = pages.results({ limit });
+        if (!result) {
+            return null;
+        }
+        const received = new Set(this.state.loadedPartners.map(({ id }) => id));
+        const listed = result.partners.filter(({ id }) => !received.has(id));
+        // The server may send again one of the list
+        result.ids.forEach((id) => received.has(id) || this.loadedPartnerIds.add(id));
+        const selected = this.props.partner;
+        if (!selected || received.has(selected.id) || !result.ids.includes(selected.id)) {
+            return listed;
+        }
+        return [selected, ...listed.filter((partner) => partner !== selected)];
+    },
+    /**
+     * In "new" mode, without a word: the next page of the local database once the list is
+     * scrolled near its end; once all are shown, the server is asked for others, as the PoS
+     * does.
+     *
+     * @returns {boolean} whether the scroll was handled
+     */
+    scrollListedPartners() {
+        const content = this.modalContent();
+        const listed = getStorageEngine() === "new" && this.pos.data.partnerPages?.shown;
+        if (!listed || this.state.query?.trim() || !content) {
+            return false;
+        }
+        const isNearEnd =
+            content.scrollTop + content.offsetHeight >= content.scrollHeight * 0.8;
+        if (this.state.loading || !isNearEnd) {
+            return true;
+        }
+        if (this.state.displayLimit < listed.ids.length) {
+            this.state.displayLimit += PARTNER_LIST_STEP;
+        } else if (listed.ids.length + this.state.loadedPartners.length < MAX_PARTNERS) {
+            this.getNewPartners();
+        }
+        return true;
+    },
+    /**
      * In "new" mode, with a word typed: the next page of results, once the list is scrolled
-     * near its end and the worker found more. Otherwise, the scroll event goes to the PoS.
+     * near its end and the worker found more. Without a word, see scrollListedPartners.
+     * Otherwise, the scroll event goes to the PoS.
      */
     onScroll() {
         const worker = this.workerPartnerSearch;
         if (!worker) {
-            return super.onScroll(...arguments);
+            return this.scrollListedPartners() || super.onScroll(...arguments);
         }
         const content = this.modalContent();
         if (

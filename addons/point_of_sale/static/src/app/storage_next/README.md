@@ -54,7 +54,8 @@ point_of_sale/
     │   ├── search.js          product and customer search, by the worker in the
     │   │                      full-text indexes; the screen shows what it showed until
     │   │                      the worker answers; customers found are loaded from the
-    │   │                      local database
+    │   │                      local database, as those of the list without a word, page
+    │   │                      by page
     │   └── records.js         records missing from memory, also those of a scanned
     │                          barcode or of the orders the PoS starts with: read locally first, with what they need and the
     │                          pricelist rules of the products, then asked to the server

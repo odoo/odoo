@@ -312,6 +312,29 @@ function hiddenPartners(db) {
 }
 
 /**
+ * The first customers the local database keeps, in the order they were first written: the one
+ * of the server, those with the most orders first. The page sorts them by name, as it knows
+ * the language, and reads only those it shows.
+ *
+ * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
+ * @param {Object} [params]
+ * @param {number} params.limit how many customers at most
+ * @returns {Array<{ id: number, name: ?string }>} without those the list never shows
+ */
+export function listPartners(db, { limit } = {}) {
+    if (!Number.isInteger(limit)) {
+        throw new StorageError("bad_request", "list_partners expects a limit");
+    }
+    const hidden = hiddenPartners(db);
+    return db
+        .selectObjects("SELECT id, name FROM res_partner ORDER BY rowid LIMIT ?", [
+            limit + hidden.size,
+        ])
+        .filter(({ id }) => !hidden.has(id))
+        .slice(0, limit);
+}
+
+/**
  * The customers the PoS would find for a word, as the customer list searches them in
  * memory: those whose barcode is the word, if any; else those whose text matches the pattern
  * of the list (a number without its spaces, "%" for anything), sorted as the products (the

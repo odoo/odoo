@@ -1,8 +1,11 @@
 import { describe, expect, test } from "@odoo/hoot";
+import { tick } from "@odoo/hoot-mock";
 import { patch } from "@web/core/utils/patch";
 import {
+    createPartnerPages,
     createPartnerSearch,
     createProductSearch,
+    MAX_PARTNERS,
     partnerQuery,
 } from "@point_of_sale/app/storage_next/flows/search";
 
@@ -202,4 +205,40 @@ test("the PoS searches in memory while the cache is written, and if it lacks rec
     expect(search.results("caf")).toBe(undefined);
     expect(storage.asked).toEqual([]);
     expect.verifySteps(["[PoS storage: new] A search failed, the PoS searches in memory:"]);
+});
+
+test("the customer list is sorted by name, only the customers shown are loaded", async () => {
+    const memory = new Map([[1, { id: 1, name: "Zoe" }]]);
+    const pages = createPartnerPages({
+        storage: Promise.resolve({
+            async request(type, payload) {
+                expect.step(`${type} ${payload.limit}`);
+                return [
+                    { id: 1, name: "Zoe" },
+                    { id: 5, name: null },
+                    { id: 2, name: "Élise" },
+                    { id: 4, name: "charles" },
+                    { id: 3, name: "Elise" },
+                ];
+            },
+        }),
+        getRecord: (id) => memory.get(id),
+        load: async (ids) => {
+            expect.step(`load ${ids}`);
+            ids.forEach((id) => memory.set(id, { id }));
+        },
+    });
+    expect(pages.results({ limit: 2 })).toBe(null);
+    await tick();
+    let result = pages.results({ limit: 2 });
+    expect(result.partners.map(({ id }) => id)).toEqual([4, 3]);
+    expect(result.ids).toEqual([4, 3, 2, 1, 5]);
+    expect.verifySteps([`list_partners ${MAX_PARTNERS}`, "load 4,3"]);
+
+    // More of them: the page before stays meanwhile, only the others are loaded
+    expect(pages.results({ limit: 4 }).partners).toHaveLength(2);
+    await tick();
+    result = pages.results({ limit: 4 });
+    expect(result.partners.map(({ id }) => id)).toEqual([4, 3, 2, 1]);
+    expect.verifySteps([`list_partners ${MAX_PARTNERS}`, "load 2"]);
 });

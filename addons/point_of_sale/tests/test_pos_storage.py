@@ -497,6 +497,13 @@ class TestPosStorageInPos(TestPointOfSaleHttpCommon):
         })
         self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextReopenedOrderTour', login='pos_user')
 
+    def test_new_engine_partner_list(self):
+        """ The customer list without a word comes from the local database, page by page """
+        self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
+        self.env['ir.config_parameter'].sudo().set_int('point_of_sale.limited_customer_count', 5000)
+        self.env['res.partner'].create([{'name': f'000 Client {number:03}'} for number in range(1, 131)])
+        self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextPartnerListTour', login='pos_user')
+
     def test_new_engine_category(self):
         """ The products of a category are listed from the local database, page by page """
         self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
@@ -1049,6 +1056,15 @@ const check = (condition, message) => {
             `"${query}": ${JSON.stringify(ids)} instead of ${JSON.stringify(inMemory(query))}`);
     }
     check(searchProducts(db, { query: "" }).length === 0, "empty query");
+
+    // The customers of the list without a word: as first written, an update keeps the place
+    const { listPartners } = await import("/pos/storage/worker/search.js");
+    write({ "res.partner": [{ id: 42, name: "Zoé" }, { id: 41, name: "Alain" }, { id: 43, name: "Marc" }] });
+    write({ "res.partner": [{ id: 42, name: "Zoé B" }] });
+    const listedPartners = (limit) => listPartners(db, { limit }).map(({ id, name }) => `${id} ${name}`).join();
+    check(listedPartners(2) === "42 Zoé B,41 Alain" && listedPartners(9) === "42 Zoé B,41 Alain,43 Marc",
+        `list: ${listedPartners(9)}`);
+    write({}, { "res.partner": [41, 42, 43] });
 
     // The customers, as the customer list finds them; the page builds the query
     const { searchPartners } = await import("/pos/storage/worker/search.js");

@@ -18,8 +18,8 @@
  *               is open in another tab), "storage_denied" (the browser denies OPFS to the
  *               site, e.g. private browsing), "open_failed" (unexpected)
  * Requests: "status", "sync_models", "write_records", "read_records", "find_records",
- * "read_ids", "pending", "clear", "search_products", "search_partners", "list_products";
- * "selftest" in check mode.
+ * "read_ids", "pending", "clear", "search_products", "search_partners", "list_partners",
+ * "list_products"; "selftest" in check mode.
  */
 import { Endpoint } from "../protocol/endpoint.js";
 import { serializeError, StorageError } from "../protocol/errors.js";
@@ -27,6 +27,7 @@ import { listProducts } from "./catalog.js";
 import { countPending, findRecords, readIds, readRecords } from "./records.js";
 import { prepareSchema, syncModelTable } from "./schema.js";
 import {
+    listPartners,
     prepareSearchIndexes,
     searchPartners,
     searchProducts,
@@ -107,6 +108,8 @@ function handleRequests({ db, pool }, directory) {
     endpoint.handle("search_products", (params) => searchProducts(db, params));
     // The customers of a word, as the customer list finds them (see search.js)
     endpoint.handle("search_partners", (params) => searchPartners(db, params));
+    // The customers of the list, without a word (see search.js)
+    endpoint.handle("list_partners", (params) => listPartners(db, params));
     // The first products of categories, as the product screen shows them (see catalog.js)
     endpoint.handle("list_products", (params) => listProducts(db, params));
     // Creates the tables of Odoo models, or adds the columns of their new fields (see
