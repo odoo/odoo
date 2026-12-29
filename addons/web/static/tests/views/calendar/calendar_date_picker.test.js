@@ -12,6 +12,7 @@ import {
     preloadBundle,
 } from "@web/../tests/web_test_helpers";
 
+import { pickDate } from "./calendar_test_helpers";
 import { CalendarController } from "@web/views/calendar/calendar_controller";
 
 describe.current.tags("desktop");
@@ -132,6 +133,12 @@ test(`First day: 1 = Monday`, async () => {
         "S",
         "S",
     ]);
+
+    await pickDate("2021-08-15");
+    expect(`.o_datetime_picker .o_selected`).toHaveText("15");
+    expect(`.o_view_scale_selector`).toHaveText("Day", {
+        message: "Sunday is in the same week as Saturday, so the scale should not change to week",
+    });
 });
 
 test(`Click on active day should change scale : day -> month`, async () => {

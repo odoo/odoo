@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="web.CalendarMobileDatePicker">
+        <div class="o_datetime_picker o_calendar_mobile_date_picker d-flex flex-column gap-2 w-100 px-0 pb-2 border-bottom user-select-none"
+            style="--DateTimePicker__Day-template-columns: 7"
+            t-on-touchstart="this.onTouchStart"
+            t-on-touchend="this.onTouchEnd">
+            <t t-set="panelItems" t-value="this.items()"/>
+            <t t-call="web.DateTimePicker.DaysPanel"/>
+            <div class="o_calendar_month_strip position-relative d-flex align-items-center gap-2 px-3 overflow-x-auto" t-ref="this.monthStrip">
+                <t t-foreach="this.years()" t-as="year" t-key="year.label">
+                    <span class="px-2 text-muted" t-out="year.label"/>
+                    <button t-foreach="year.months" t-as="month" t-key="month.toISODate()"
+                        class="btn btn-secondary flex-shrink-0"
+                        t-att-class="{ active: this.isFocused(month) }"
+                        t-att-aria-pressed="this.isFocused(month) ? 'true' : 'false'"
+                        t-att-aria-label="month.toFormat('LLLL y')"
+                        t-on-click="() => this.focusMonth(month)"
+                        t-out="month.monthShort"/>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>
