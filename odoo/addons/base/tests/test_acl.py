@@ -93,6 +93,15 @@ class TestACL(TransactionCaseWithUserDemo):
         self.assertNotEqual(view_arch.xpath("//label[@for='decimal_places']"), [],
                              "Label for 'decimal_places' must be found in view definition again")
 
+    def test_field_group_by_restriction(self):
+        """ Grouping by a restricted many2many field should be forbidden. """
+        records = self.env['res.partner'].with_user(self.user_demo)
+        self._set_field_groups(records, 'category_id', self.TEST_GROUP)
+        with self.assertRaises(AccessError):
+            records._read_group([], ['category_id'])
+        self.test_group.users += self.user_demo
+        records._read_group([], ['category_id'])
+
     @mute_logger('odoo.models')
     def test_field_crud_restriction(self):
         "Read/Write RPC access to restricted field should be forbidden"
