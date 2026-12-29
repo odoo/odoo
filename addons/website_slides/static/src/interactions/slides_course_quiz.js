@@ -11,7 +11,6 @@ export class WebsiteSlidesQuiz extends Interaction {
     static selector = ".o_wslides_js_quiz_container";
     dynamicContent = {
         ".o_wslides_js_lesson_quiz_reset": { "t-on-click": this.onResetClick },
-        ".o_wslides_quiz_answer": { "t-on-click.prevent": this.onAnswerClick },
         ".o_wslides_js_lesson_quiz_submit": { "t-on-click": this.onQuizSubmit },
         ".o_wslides_quiz_continue": { "t-on-click": this.onNextClick },
         ".o_wslides_js_lesson_quiz_validation": {
@@ -133,10 +132,7 @@ export class WebsiteSlidesQuiz extends Interaction {
      * Decorate the answers according to state
      */
     disableAnswers() {
-        for (const el of this.el.querySelectorAll(".o_wslides_js_lesson_quiz_question")) {
-            el.classList.add("completed-disabled");
-        }
-        for (const el of this.el.querySelectorAll("input[type='radio'")) {
+        for (const el of this.el.querySelectorAll(".o_wslides_quiz_answer input[type=radio]")) {
             el.disabled = this.slide.completed;
         }
     }
@@ -149,28 +145,22 @@ export class WebsiteSlidesQuiz extends Interaction {
         for (const questionEl of this.el.querySelectorAll(".o_wslides_js_lesson_quiz_question")) {
             const questionId = Number(questionEl.dataset.questionId);
             const isCorrect = this.quiz.answers[questionId].is_correct;
-            for (const answerEl of questionEl.querySelectorAll("a.o_wslides_quiz_answer")) {
-                for (const iconEl of answerEl.querySelectorAll("i.oi")) {
-                    iconEl.classList.add("d-none");
-                }
-                if (answerEl.querySelector("input[type=radio]").checked) {
-                    if (isCorrect) {
-                        answerEl.classList.remove("list-group-item-danger");
-                        answerEl.classList.add("list-group-item-success");
-                        answerEl
-                            .querySelector("i[data-icon='check_circle']")
-                            .classList.remove("d-none");
-                    } else {
-                        answerEl.classList.remove("list-group-item-success");
-                        answerEl.classList.add("list-group-item-danger");
-                        answerEl.querySelector("i[data-icon='cancel']").classList.remove("d-none");
-                        answerEl.querySelector("label input").checked = false;
-                    }
-                } else {
-                    answerEl.classList.remove("list-group-item-danger", "list-group-item-success");
+            for (const answerEl of questionEl.querySelectorAll(".o_wslides_quiz_answer")) {
+                const inputEl = answerEl.querySelector("input[type=radio]");
+                const isRight = inputEl.checked && isCorrect;
+                const isWrong = inputEl.checked && !isCorrect;
+                for (const [state, icon, isActive] of [
+                    ["success", "check", isRight],
+                    ["danger", "close", isWrong],
+                ]) {
+                    answerEl.classList.toggle(`bg-${state}-subtle`, isActive);
+                    answerEl.classList.toggle(`text-${state}-emphasis`, isActive);
                     answerEl
-                        .querySelector("i[data-icon='circle'].oi-filled")
-                        .classList.remove("d-none");
+                        .querySelector(`i[data-icon='${icon}']`)
+                        .classList.toggle("d-none", !isActive);
+                }
+                if (isWrong) {
+                    inputEl.checked = false;
                 }
             }
             const comment = this.quiz.answers[questionId].comment;
@@ -251,18 +241,6 @@ export class WebsiteSlidesQuiz extends Interaction {
     }
 
     /**
-     * When clicking on an answer, this one should be marked as "checked".
-     */
-    onAnswerClick(event) {
-        if (!this.slide.completed) {
-            event.currentTarget.querySelector("input[type=radio]").checked = true;
-        }
-
-        // uncomment this to make answers persistent between reloads
-        // this.saveQuizAnswersToSession();
-    }
-
-    /**
      * Resets the completion of the slide so the user can take
      * the quiz again (Only visible in normal view)
      */
@@ -303,7 +281,7 @@ export class WebsiteSlidesQuiz extends Interaction {
             return;
         }
         for (const questionEl of this.el.querySelectorAll(".o_wslides_js_lesson_quiz_question")) {
-            for (const answerEl of questionEl.querySelectorAll("a.o_wslides_quiz_answer")) {
+            for (const answerEl of questionEl.querySelectorAll(".o_wslides_quiz_answer")) {
                 if (
                     !answerEl.querySelector("input[type=radio]").checked &&
                     this.quiz.sessionAnswers.includes(Number(answerEl.dataset.answerId))

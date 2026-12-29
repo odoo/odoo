@@ -1,45 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="slide.slide.quiz">
-        <div class="o_wslides_js_quiz_container o_wslides_wrap h-100 w-100 overflow-auto pb-5">
-            <div class="container">
-                <div t-if="quiz.descriptionSafe" t-out="quiz.descriptionSafe" class="mt-3" />
-                <div t-foreach="quiz.questions" t-as="question" t-key="question_index"
-                     t-attf-class="o_wslides_js_lesson_quiz_question mt-5 mb-4 #{completed ? 'completed-disabled' : ''}"
-                     t-att-data-question-id="question.id" t-att-data-title="question.question">
-                    <div class="h4">
-                        <small class="text-muted"><span t-out="question_index+1"/>. </small> <span t-out="question.question"/>
-                    </div>
-                    <div class="list-group">
-                        <t t-foreach="question.answer_ids" t-as="answer" t-key="answer_index">
-                            <a t-att-data-answer-id="answer.id" href="#"
-                                t-att-data-text="answer.text_value"
-                                t-attf-class="o_wslides_quiz_answer list-group-item d-flex align-items-center list-group-item-action #{slide.completed  &amp;&amp; answer.is_correct ? 'list-group-item-success' : '' }">
-
-                                <label class="my-0 d-flex align-items-center justify-content-center me-2">
-                                    <input type="radio"
-                                        t-att-name="question.id"
-                                        t-att-value="answer.id"
-                                        class="d-none"/>
-                                    <i t-att-class="'oi oi-filled text-400' + (!(slide.completed &amp;&amp; answer.is_correct) ? '' : ' d-none')" data-icon="circle" role="img" aria-label="Answer not set"></i>
-                                    <i class="oi oi-filled text-danger d-none" data-icon="cancel" role="img" aria-label="Wrong answer"></i>
-                                    <i t-att-class="'oi oi-filled text-success' + (slide.completed &amp;&amp; answer.is_correct ? '' :  ' d-none')" data-icon="check_circle" role="img" aria-label="Correct answer"></i>
-                                </label>
-                                <span t-out="answer.text_value"/>
-                            </a>
-                            <t t-if="slide.completed and answer.is_correct" t-set="correct_answer_comment" t-value="answer.comment"/>
-                        </t>
-                        <div t-attf-class="o_wslides_quiz_answer_info list-group-item list-group-item-info #{correct_answer_comment ? '' : 'd-none'}">
-                            <i class="oi" data-icon="info" role="img" aria-hidden="true"/>
-                            <span class="o_wslides_quiz_answer_comment ms-2">
-                                <t t-if="correct_answer_comment" t-out="correct_answer_comment"/>
-                            </span>
+        <div class="o_wslides_js_quiz_container o_wslides_wrap h-100 w-100 overflow-auto">
+            <div class="container py-4 py-md-5">
+                <div class="row">
+                    <div class="col-12 col-lg-10 offset-lg-1 col-xl-8 offset-xl-2">
+                        <div class="rounded border bg-body">
+                            <div t-if="quiz.description" t-out="quiz.descriptionSafe" class="border-bottom px-4 px-md-5 pt-4 pt-md-5 pb-4"/>
+                            <div class="pt-4 pt-md-5">
+                                <div t-foreach="quiz.questions" t-as="question" t-key="question_index"
+                                     class="o_wslides_js_lesson_quiz_question px-4 px-md-5 pb-4 pb-md-5"
+                                     t-att-data-question-id="question.id" t-att-data-title="question.question">
+                                    <h2 class="h5 text-break" t-out="question.question"/>
+                                    <div class="d-flex flex-column gap-2" role="radiogroup" t-att-aria-label="question.question">
+                                        <t t-foreach="question.answer_ids" t-as="answer" t-key="answer_index">
+                                            <t t-set="isSolution" t-value="slide.completed and answer.is_correct"/>
+                                            <label t-att-data-answer-id="answer.id"
+                                                t-att-data-text="answer.text_value"
+                                                t-attf-class="o_wslides_quiz_answer d-flex align-items-center gap-2 rounded py-2 px-3 #{isSolution ? 'bg-success-subtle text-success-emphasis' : ''}">
+                                                <input type="radio"
+                                                    class="form-check-input flex-shrink-0 position-relative m-0"
+                                                    t-att-name="question.id"
+                                                    t-att-value="answer.id"
+                                                    t-att-checked="isSolution"
+                                                    t-att-disabled="slide.completed"/>
+                                                <span class="text-break" t-out="answer.text_value"/>
+                                                <i t-attf-class="oi ms-auto text-success #{isSolution ? '' : 'd-none'}" data-icon="check" role="img" aria-label="Correct answer"/>
+                                                <i class="oi ms-auto text-danger d-none" data-icon="close" role="img" aria-label="Wrong answer"/>
+                                            </label>
+                                        </t>
+                                    </div>
+                                    <t t-set="solutionComment" t-value="slide.completed and question.answer_ids.find((answer) => answer.is_correct)?.comment"/>
+                                    <div t-attf-class="o_wslides_quiz_answer_info d-flex gap-1 mt-2 text-muted #{solutionComment ? '' : 'd-none'}">
+                                        <i class="oi lh-base" data-icon="info" role="img" aria-hidden="true"/>
+                                        <span class="o_wslides_quiz_answer_comment" t-out="solutionComment or ''"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="o_wslides_js_lesson_quiz_validation border-top px-4 px-md-5 py-4"/>
                         </div>
                     </div>
-                </div>
-                <div t-if="!slide.completed" class="o_wslides_js_lesson_quiz_validation pt-3"/>
-                <div t-else="" class="row">
-                    <div class="o_wslides_js_lesson_quiz_validation col py-2 bg-100 mb-2 border-bottom"/>
                 </div>
             </div>
         </div>
@@ -47,85 +47,64 @@
 
     <t t-name="slide.slide.quiz.validation">
         <div id="validation">
-            <div t-if="!channel.isMember">
-                <div class="o_wslides_join_course alert alert-info d-flex align-items-center justify-content-between">
+            <div t-if="!channel.isMember" class="o_wslides_join_course o_wslides_prerequisite_block d-flex flex-column flex-md-row align-items-md-center gap-3">
+                <div class="me-md-auto">
                     <div t-if="channel.enroll == 'invite' and !channel.isMemberOrInvited">
-                        <b>This course is private.
-                            <span t-if="isPublicUser">
-                                Please
-                                <a t-att-href="'/web/login?redirect=' + redirectURL" class="fw-bold">
-                                    sign in
-                                </a>
-                                to enroll.
+                        This course is private.
+                        <span t-if="isPublicUser">
+                            Please
+                            <a t-att-href="'/web/login?redirect=' + redirectURL">sign in</a>
+                            to enroll.
+                        </span>
+                        <a t-else="" href="#" class="o_wslides_js_channel_enroll"
+                           t-att-data-channel-id="channel.id">
+                            <span t-if="channel.requestedAccess" class="text-success">
+                                Responsible already contacted.
                             </span>
-                            <a t-else="" href="#" class="fw-bold o_wslides_js_channel_enroll"
-                               t-att-data-channel-id="channel.id">
-                                <span t-if="channel.requestedAccess" class="text-success">
-                                    Responsible already contacted.
-                                </span>
-                                <span t-else="">
-                                    Contact the responsible to enroll.
-                                </span>
-                            </a>
-                        </b>
-                        <span class="my-0 h4">
-                            <span title="Succeed and gain karma" aria-label="Succeed and gain karma" class="badge bg-warning fw-bold ms-3">
-                                + <t t-out="quiz.karmaGain"/> XP
+                            <span t-else="">
+                                Contact the responsible to enroll.
                             </span>
+                        </a>
+                    </div>
+                    <div t-else="" class="o_wslides_quiz_join_course_message">
+                        <span t-if="channel.enroll == 'public' or (channel.isMemberOrInvited and channel.enroll == 'invite')">
+                            <t t-if="isPublicUser">
+                                Sign in and join the course to verify your answers!
+                            </t>
+                            <t t-else="">
+                                Join the course to take the quiz and verify your answers!
+                            </t>
                         </span>
                     </div>
-                    <div t-else="" class="w-100">
-                        <b class="h5 mb-0 o_wslides_quiz_join_course_message">
-                            <span t-if="channel.enroll == 'public' or (channel.isMemberOrInvited and channel.enroll == 'invite')">
-                                <t t-if="isPublicUser">
-                                    Sign in and join the course to verify your answers!
-                                </t>
-                                <t t-else="">
-                                    Join the course to take the quiz and verify your answers!
-                                </t>
-                            </span>
-                        </b>
-                        <span class="my-0 h4">
-                            <span title="Succeed and gain karma" aria-label="Succeed and gain karma" class="badge bg-warning fw-bold ms-3">
-                                + <t t-out="quiz.karmaGain"/> XP
-                            </span>
-                        </span>
-                        <div class="o_wslides_join_course_widget float-end"/>
-                    </div>
+                    <small t-if="isPublicUser &amp;&amp; signupAllowed" class="text-muted">
+                        Don't have an account?
+                        <a t-att-href="'/web/signup?redirect=' + redirectURL">Sign Up!</a>
+                    </small>
                 </div>
-                <span t-if="isPublicUser &amp;&amp; signupAllowed" class="d-block mt-2">
-                    <span>Don't have an account?</span>
-                    <a class="fw-bold" t-att-href="'/web/signup?redirect=' + redirectURL">Sign Up!</a>
-                </span>
+                <small class="flex-shrink-0 align-self-center order-1 order-md-0 text-muted" title="Succeed and gain karma">+ <t t-out="quiz.karmaGain"/> XP</small>
+                <div t-if="channel.enroll != 'invite' or channel.isMemberOrInvited" class="o_wslides_join_course_widget flex-shrink-0"/>
             </div>
-            <div t-else="" class="d-md-flex align-items-center justify-content-between">
-                <div t-att-class="'d-flex align-items-center' + (slide.completed ? ' alert alert-success my-0 py-1 px-3' : '')">
-                    <button t-if="!slide.completed" title="Check answers"
-                        class="btn btn-primary text-uppercase fw-bold o_wslides_js_lesson_quiz_submit">Check your answers</button>
-                    <b t-else="" class="my-0 h5">Done!</b>
-                    <span class="my-0 h5" style="line-height: 1">
-                        <span role="button" title="Succeed and gain karma" class="badge bg-warning fw-bold ms-3">
-                            + <t t-if="!slide.completed" t-out="quiz.karmaGain"/><t t-else="" t-out="quiz.karmaWon"/> XP
-                        </span>
-                    </span>
-                    <div class="ms-3 d-none text-danger o_wslides_js_quiz_submit_error">
-                        <i class="oi me-1" data-icon="close" role="img" aria-label="Error"/>
-                        <span class="o_wslides_js_quiz_submit_error_text"></span>
-                    </div>
+            <t t-else="">
+                <div class="o_wslides_js_quiz_submit_error alert alert-danger d-none border-0" role="alert">
+                    <span class="o_wslides_js_quiz_submit_error_text"/>
                 </div>
-                <div class="ms-auto mt-3 mt-md-0">
-                    <button t-if="quiz.attemptsCount > 0 &amp;&amp; channel.canUpload" class="btn btn-light border o_wslides_js_lesson_quiz_reset me-1">
-                        Reset
-                    </button>
-                    <button t-if="slide.completed &amp;&amp; slide.hasNext" class="btn btn-primary o_wslides_quiz_continue">
-                        Continue <i class="oi ms-1" data-icon="chevron_forward" role="img" aria-hidden="true"/>
-                    </button>
+                <div class="d-flex flex-column flex-md-row align-items-center gap-2">
+                    <button t-if="!slide.completed" type="button"
+                        class="o_wslides_js_lesson_quiz_submit btn btn-primary w-100 w-md-auto">Check your answers</button>
+                    <b t-else="">Done!</b>
+                    <small class="ms-md-2 text-muted" title="Succeed and gain karma">
+                        + <t t-out="slide.completed ? quiz.karmaWon : quiz.karmaGain"/> XP
+                    </small>
+                    <button t-if="quiz.attemptsCount > 0 &amp;&amp; channel.canUpload" type="button"
+                        class="o_wslides_js_lesson_quiz_reset btn btn-light w-100 w-md-auto ms-md-auto">Reset</button>
+                    <button t-if="slide.completed &amp;&amp; slide.hasNext" type="button"
+                        t-attf-class="o_wslides_quiz_continue btn btn-primary w-100 w-md-auto #{quiz.attemptsCount > 0 &amp;&amp; channel.canUpload ? '' : 'ms-md-auto'}">Continue</button>
                 </div>
-            </div>
-            <div class="mt-4 o_wslides_js_lesson_quiz_resource_info d-none">
-                <div t-if="quiz.slideResources.length > 0">
+            </t>
+            <div class="o_wslides_js_lesson_quiz_resource_info d-none">
+                <div t-if="quiz.slideResources.length > 0" class="mt-4">
                     <span>Need help? Review related content:</span>
-                    <ul>
+                    <ul class="mb-0">
                         <li t-foreach="quiz.slideResources" t-as="resource" t-key="resource_index">
                             <a t-att-href="resource.link or resource.download_url" t-out="resource.display_name"/>
                         </li>

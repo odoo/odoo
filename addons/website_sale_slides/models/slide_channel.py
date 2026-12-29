@@ -76,6 +76,15 @@ class SlideChannel(models.Model):
         action['domain'] = [('product_id', 'in', self.product_id.ids)]
         return action
 
+    def _search_get_detail(self, website, order, options):
+        search_detail = super()._search_get_detail(website, order, options)
+        price = options.get('price')
+        if price == 'free':
+            search_detail['base_domain'].append([('enroll', '=', 'public')])
+        elif price == 'paid':
+            search_detail['base_domain'].append([('enroll', '=', 'payment')])
+        return search_detail
+
     def _build_course_detail_jsonld_vals(self):
         vals = super()._build_course_detail_jsonld_vals()
         if offer := self._build_course_offer_jsonld_vals():

@@ -173,6 +173,7 @@ class SlideChannel(models.Model):
     # not stored access fields, depending on each user
     completed = fields.Boolean('Done', compute='_compute_user_statistics', compute_sudo=False)
     completion = fields.Integer('Completion', compute='_compute_user_statistics', compute_sudo=False)
+    time_left = fields.Float('Time Left', compute='_compute_time_left', compute_sudo=False)
     can_upload = fields.Boolean('Can Upload', compute='_compute_can_upload', compute_sudo=False)
     has_requested_access = fields.Boolean(string='Access Requested', compute='_compute_has_requested_access', compute_sudo=False)
     is_member = fields.Boolean(
@@ -376,6 +377,17 @@ class SlideChannel(models.Model):
             completed, completed_slides_count = mapped_data.get(record.id, (False, 0))
             record.completed = completed
             record.completion = 100.0 if completed else round(100.0 * completed_slides_count / (record.total_slides or 1))
+
+    @api.depends('slide_partner_ids.completed', 'total_time')
+    @api.depends_context('uid')
+    def _compute_time_left(self):
+        # same contents as total_time, minus what the current user completed
+        completed_time = {channel.id: time for channel, time in self.env['slide.slide'].sudo()._read_group(
+            [('active', '=', True), ('is_published', '=', True), ('channel_id', 'in', self.ids), ('is_category', '=', False),
+             ('slide_partner_ids', 'any', [('partner_id', '=', self.env.user.partner_id.id), ('completed', '=', True)])],
+            ['channel_id'], aggregates=['completion_time:sum'])}
+        for record in self:
+            record.time_left = max(record.total_time - completed_time.get(record.id, 0.0), 0.0)
 
     @api.depends('upload_group_ids', 'user_id')
     @api.depends_context('uid')
@@ -1077,6 +1089,17 @@ class SlideChannel(models.Model):
                 domain.append([('tag_ids', 'in', tags_.ids)])
         if slide_category and 'nbr_%s' % slide_category in self:
             domain.append([('nbr_%s' % slide_category, '>', 0)])
+        if min_rating := options.get('min_rating'):
+            # rating_avg is restricted to employees
+            domain.append([('id', 'in', self.sudo()._search([('rating_avg', '>=', min_rating)]))])
+        if my and (my_filter := options.get('my_filter')):
+            member_status = {'not_started': 'joined', 'in_progress': 'ongoing', 'completed': 'completed'}
+            channel_ids = self.env['slide.channel.partner'].sudo()._read_group([
+                ('partner_id', '=', self.env.user.partner_id.id),
+                ('active', '=', True),
+                ('member_status', 'in', [member_status[status] for status in my_filter]),
+            ], aggregates=['channel_id:array_agg'])[0][0]
+            domain.append([('id', 'in', channel_ids or [])])
         search_fields = ['name', 'tag_ids.name', 'description_short']
         fetch_fields = ['name', 'website_url', 'total_time', 'description_short']
         mapping = {
