@@ -28,14 +28,21 @@ class StockLot(models.Model):
         at_date = fields.Datetime.to_datetime(self.env.context.get('to_date'))
         total_value_by_lot_id = defaultdict(float)
         valued_quantity_by_lot_id = defaultdict(float)
-
         for company in self.env.companies:
             lots = self.with_company(company.id).with_context(allowed_company_ids=company.ids)
             lots = lots._with_valuation_context()
+            avco_lots = lots.filtered(
+                lambda l: l.lot_valuated and l.product_id.cost_method == 'average').with_context(
+                    warehouse_id=False)
+            _, _, _, value_by_lot_id = avco_lots.product_id._run_average_batch_lot(
+                at_date=at_date,
+                force_recompute=True,
+                lots=avco_lots,
+            )
             for lot in lots:
                 if not lot.lot_valuated:
                     continue
-                valuated_product = lot.product_id.with_context(at_date=at_date, lot_id=lot.id)
+                valuated_product = lot.product_id
                 qty_valued = lot.product_qty
                 qty_available = lot.with_context(warehouse_id=False).product_qty
                 if valuated_product.uom_id.is_zero(qty_valued):
@@ -45,8 +52,15 @@ class StockLot(models.Model):
                     total_value_by_lot_id[lot.id] += company.currency_id._convert(total_value, self.env.company.currency_id)
                     valued_quantity_by_lot_id[lot.id] += qty_valued
                 elif valuated_product.cost_method == 'average':
+<<<<<<< 3922f16449af070692533d1cbae84f8e12743e95
                     avco_result = valuated_product.with_context(warehouse_id=False)._run_avco(at_date=at_date, lot=lot.with_context(warehouse_id=False), force_recompute=True)
                     total_value = avco_result[1][valuated_product.id] * qty_valued / qty_available
+||||||| 36cee5b835abdcf37d885e9850ebc0d432e8bb9c
+                    avco_result = valuated_product.with_context(warehouse_id=False)._run_avco(at_date=at_date, lot=lot.with_context(warehouse_id=False))
+                    total_value = avco_result[1] * qty_valued / qty_available
+=======
+                    total_value = value_by_lot_id.get(lot.id, 0.0) * qty_valued / qty_available
+>>>>>>> 07a0754bd9bef30b2d7e1b5ae51dc3a523a2232a
                     total_value_by_lot_id[lot.id] += company.currency_id._convert(total_value, self.env.company.currency_id)
                     valued_quantity_by_lot_id[lot.id] += qty_valued
                 else:
@@ -82,6 +96,13 @@ class StockLot(models.Model):
     def _update_standard_price(self):
         # TODO: Add extra value and extra quantity kwargs to avoid total recomputation
         lots = self.with_context(allowed_company_ids=self.env.company.ids)._with_valuation_context()
+        avco_lots = lots.filtered(
+            lambda l: l.lot_valuated and l.product_id.cost_method == 'average').with_context(
+                warehouse_id=False, disable_auto_revaluation=True)
+        _, _, std_price_by_lot_id, _ = avco_lots.product_id._run_average_batch_lot(
+            lots=avco_lots,
+            force_recompute=True,
+        )
         for lot in lots:
             lot = lot.with_context(disable_auto_revaluation=True)
             if not lot.product_id.lot_valuated:
@@ -91,7 +112,13 @@ class StockLot(models.Model):
                     lot.standard_price = lot.product_id.standard_price
                 continue
             elif lot.product_id.cost_method == 'average':
+<<<<<<< 3922f16449af070692533d1cbae84f8e12743e95
                 lot.standard_price = lot.product_id._run_avco(lot=lot, force_recompute=True)[0][lot.product_id.id]
+||||||| 36cee5b835abdcf37d885e9850ebc0d432e8bb9c
+                lot.standard_price = lot.product_id._run_avco(lot=lot)[0]
+=======
+                lot.standard_price = std_price_by_lot_id.get(lot.id, 0.0)
+>>>>>>> 07a0754bd9bef30b2d7e1b5ae51dc3a523a2232a
             else:
                 lot.standard_price = lot.product_id._run_fifo(lot=lot)[0].get(lot.product_id.id, lot.standard_price)
 

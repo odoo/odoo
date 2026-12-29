@@ -260,7 +260,35 @@ class StockMove(models.Model):
         self.ensure_one()
         return quantity
 
+<<<<<<< 3922f16449af070692533d1cbae84f8e12743e95
     def _get_value_from_quotation(self, quantity):
+||||||| 36cee5b835abdcf37d885e9850ebc0d432e8bb9c
+    def _get_value_from_quotation(self, quantity, at_date=None):
+=======
+    def _get_price_unit_dropshipped(self):
+        """ Value the moves linked to a purchase line at the purchase line's price. """
+        purchase_moves = self.filtered('purchase_line_id')
+        other_moves = self - purchase_moves
+        total_value = 0.0
+        total_qty = 0.0
+        for move in purchase_moves:
+            qty = move.uom_id._compute_quantity(move.quantity, move.product_id.uom_id)
+            if not qty:
+                continue
+            price_unit = move.purchase_line_id.with_context(conversion_date=move.date)._get_stock_move_price_unit()
+            total_value += price_unit * qty
+            total_qty += qty
+        if other_moves:
+            other_qty = sum(
+                move.uom_id._compute_quantity(move.quantity, move.product_id.uom_id)
+                for move in other_moves
+            )
+            total_value += super(StockMove, other_moves)._get_price_unit_dropshipped() * other_qty
+            total_qty += other_qty
+        return total_value / total_qty if total_qty else 0
+
+    def _get_value_from_quotation(self, quantity, at_date=None):
+>>>>>>> 07a0754bd9bef30b2d7e1b5ae51dc3a523a2232a
         # TODO: Start from global value
         if not self.purchase_line_id:
             return super()._get_value_from_quotation(quantity)
