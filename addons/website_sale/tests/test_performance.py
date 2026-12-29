@@ -360,6 +360,10 @@ class TestWebsiteSalePerformanceWithTrackedProducts(TestWebsiteSalePerformanceNo
             res["stock_warehouse"] += 2
             res["stock_move"] += 2
             res["stock_quant"] += 1
+            if self._has_demo_data():
+                # Reading the variants of a storable product loads all its columns, after the
+                # stock fields of the out of stock ribbon check were fetched
+                res["product_template"] += 1
         else:
             res["product_product"] += 1
             res["sale_order_line"] += 1
