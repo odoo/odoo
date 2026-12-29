@@ -44,6 +44,16 @@ class TestCompanyBranch(AccountTestInvoicingCommon):
         self.assertTrue(root_journals)
         self.assertEqual(root_journals, branch_a_journals)
 
+    def test_vat_disabled_propagated_to_branches(self):
+        sub_branch = self.env['res.company'].create({'name': 'Sub-branch A', 'parent_id': self.branch_a.id})
+        branches = self.branch_a + self.branch_b + sub_branch
+
+        self.root_company.vat_disabled = True
+        self.assertEqual(branches.mapped('vat_disabled'), [True, True, True])
+
+        self.root_company.vat_disabled = False
+        self.assertEqual(branches.mapped('vat_disabled'), [False, False, False])
+
     def test_reconciliation(self):
         invoice = self.env['account.move'].create({
             'move_type': 'out_invoice',
