@@ -205,6 +205,27 @@ describe("Conflict resolution", () => {
             contentAfter: "<p>de[c1}{c1]c[c2}{c2]c</p>",
         });
     });
+    // The commit of peer 2 is the most recent: peer 2 reverts it, inserts the
+    // one of peer 1, then applies its own commit again.
+    for (const [commandId, params, contentAfter] of [
+        ["setTagHeading", { level: 1 }, "<p>abe</p><h1>cd</h1>"],
+        ["setTagQuote", undefined, "<p>abe</p><blockquote>cd</blockquote>"],
+        ["toggleListUL", undefined, "<p>abe</p><ul><li>cd</li></ul>"],
+    ]) {
+        test(`should insertText with peer 1 and ${commandId} in another paragraph with peer 2`, async () => {
+            const peerInfos = await setupMultiEditor({
+                peerIds: ["c1", "c2"],
+                contentBefore: "<p>ab[c1}{c1]</p><p>cd[c2}{c2]</p>",
+            });
+            applyConcurrentActions(peerInfos, {
+                c1: (editor) => insert(editor, "e"),
+                c2: (editor) => execCommand(editor, commandId, params),
+            });
+            mergePeersCommits(peerInfos);
+            validateSameHistory(peerInfos);
+            validateContent(peerInfos, contentAfter);
+        });
+    }
 });
 test("should keep the text typed by peer 1 in a paragraph split by a table of peer 2", async () => {
     const peerInfos = await setupMultiEditor({

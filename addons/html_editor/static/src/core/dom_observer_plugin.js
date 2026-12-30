@@ -984,7 +984,7 @@ export class DomObserverPlugin extends Plugin {
                     break;
                 }
                 case EDITOR_MUTATION_TYPES.ADD: {
-                    this.applyAddMutation(mutation);
+                    this.applyAddMutation(mutation, { areReversed });
                     break;
                 }
             }
@@ -1025,13 +1025,23 @@ export class DomObserverPlugin extends Plugin {
      * Take a serialized "add" mutation and apply it in the DOM.
      *
      * @param { SerializedMutation<"add"> } mutation
+     * @param { Object } [options]
+     * @param { boolean } [options.areReversed = false] whether the mutation is
+     *        the reverse of a "remove" mutation
      */
-    applyAddMutation(mutation) {
+    applyAddMutation(mutation, { areReversed = false } = {}) {
         const { nodeId, serializedNode, parentNodeId, nextNodeId, previousNodeId } = mutation;
 
         let toAdd =
             this.dependencies.domReferenceMap.getNodeById(nodeId) ||
             this.dependencies.domReferenceMap.unserializeNode(serializedNode);
+        if (toAdd && !toAdd.isConnected && !areReversed) {
+            // The mutations of a node are not observed while it is out of the
+            // document. A known node may thus have lost its children there,
+            // e.g. when the content of a paragraph was moved to a new heading,
+            // and this change was then reverted to insert a remote commit.
+            this.dependencies.domReferenceMap.restoreChildren(toAdd, serializedNode);
+        }
         toAdd = this.processThrough("add_node_mutation_processors", toAdd);
         if (!toAdd) {
             return;

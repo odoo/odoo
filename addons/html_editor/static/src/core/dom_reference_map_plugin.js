@@ -1,4 +1,5 @@
 import { Plugin, shared } from "@html_editor/plugin";
+import { isProtecting } from "@html_editor/utils/dom_info";
 import { childNodes, descendants } from "@html_editor/utils/dom_traversal";
 
 /**
@@ -50,6 +51,7 @@ export class DomReferenceMapPlugin extends Plugin {
         "getNodeId",
         "serializeTree",
         "unserializeNode",
+        "restoreChildren",
     ]);
     resources = {
         on_will_reset_history_handlers: this.reset.bind(this),
@@ -244,6 +246,40 @@ export class DomReferenceMapPlugin extends Plugin {
             }
         }
         return null;
+    }
+
+    /**
+     * Give a node the children described by its serialized version, at every
+     * level. The nodes that are already known are reused.
+     *
+     * @param { Node } node
+     * @param { SerializedNode } serializedNode
+     */
+    restoreChildren(node, serializedNode) {
+        // The content of a protected node is not serialized: its owner (e.g. an
+        // embedded component) renders it.
+        if (node.nodeType !== Node.ELEMENT_NODE || isProtecting(node)) {
+            return;
+        }
+        const children = [];
+        for (const serializedChild of serializedNode.children) {
+            let child = this.getNodeById(serializedChild.nodeId);
+            if (child) {
+                this.restoreChildren(child, serializedChild);
+            } else {
+                child = this.unserializeNode(serializedChild);
+            }
+            if (child) {
+                children.push(child);
+            }
+        }
+        const currentChildren = childNodes(node);
+        if (
+            children.length !== currentChildren.length ||
+            children.some((child, index) => child !== currentChildren[index])
+        ) {
+            node.replaceChildren(...children);
+        }
     }
 
     /**

@@ -478,7 +478,7 @@ describe("makeSavePoint", () => {
         // `d` was still a draft that got discarded on undo
         expect(getContent(el)).toBe(`<p>[]c</p>`);
     });
-    test.todo("makeSavePoint should correctly revert mutations (2)", async () => {
+    test("makeSavePoint should correctly revert mutations (2)", async () => {
         // TODO @phoenix: ensure that this spec also applies to complete commits (with undo/redo).
         // In the meantime, avoid adding observed DOM nodes to disconnected nodes as this is not fully
         // supported.
