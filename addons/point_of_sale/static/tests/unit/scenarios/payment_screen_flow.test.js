@@ -226,6 +226,8 @@ test("Check flow with multi currency payment lines", async () => {
     expect(await Utils.selectedPaymentLineHasAmount("5.00€")).toBe(true);
     await Utils.deletePaymentline({ name: "Cash", amount: "5.00" });
     await Utils.clickCurrencyWisePaymentMethod("Cash", "EUR", "761.25");
+    await Utils.sendBufferKeys("+10");
+    expect(await Utils.selectedPaymentLineHasAmount("771.25€")).toBe(true);
     await Utils.clickValidatePayment();
     await waitFor(".feedback-screen");
 });
