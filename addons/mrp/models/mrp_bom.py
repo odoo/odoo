@@ -126,6 +126,26 @@ class MrpBom(models.Model):
     @api.constrains('active', 'product_id', 'product_tmpl_id', 'bom_line_ids')
     def _check_bom_cycle(self):
         subcomponents_dict = dict()
+        line_groups = {}
+        components_by_variant = {}
+
+        def _get_applicable_components(bom, product):
+            key = (bom, product)
+            if key in components_by_variant:
+                return components_by_variant[key]
+
+            if bom not in line_groups:
+                lines = bom.bom_line_ids.with_prefetch()
+                groups = lines.grouped('bom_product_template_attribute_value_ids')
+                components = {group[0].id: group.product_id for group in groups.values()}
+                line_groups[bom] = lines.browse(list(components)), components
+
+            lines, components = line_groups[bom]
+            applicable_lines = lines._skip_bom_line(product)
+            components_by_variant[key] = self.env['product.product'].union(
+                *(components[line.id] for line in applicable_lines)
+            )
+            return components_by_variant[key]
 
         def _check_cycle(components, finished_products):
             """
@@ -148,28 +168,29 @@ class MrpBom(models.Model):
             for component in components:
                 if component not in subcomponents_dict:
                     bom = bom_find_result[component]
-                    subcomponents = bom.bom_line_ids.filtered(lambda l: not l._skip_bom_line(component)).product_id
-                    subcomponents_dict[component] = subcomponents
+                    subcomponents_dict[component] = _get_applicable_components(bom, component)
                 subcomponents = subcomponents_dict[component]
                 if subcomponents:
                     _check_cycle(subcomponents, finished_products | component)
 
-        boms_to_check = self
-        if self.bom_line_ids.product_id:
-            boms_to_check |= self.search(OR([
-                self._bom_find_domain(product)
-                for product in self.bom_line_ids.product_id
-            ]))
+        boms_to_check = self.filtered('active')
+        archived_boms = self - boms_to_check
+        # Check possible replacements for archived BoMs.
+        products = boms_to_check.bom_line_ids.product_id.union(*(
+            bom.product_id or bom.product_tmpl_id.product_variant_ids
+            for bom in archived_boms
+        ))
+        if products:
+            boms_to_check |= self.search(self._bom_find_domain(products))
 
         for bom in boms_to_check:
             if not bom.active:
                 continue
             finished_products = bom.product_id or bom.product_tmpl_id.product_variant_ids
             if bom.bom_line_ids.bom_product_template_attribute_value_ids:
-                grouped_by_components = defaultdict(lambda: self.env['product.product'])
-                for finished in finished_products:
-                    components = bom.bom_line_ids.filtered(lambda l: not l._skip_bom_line(finished)).product_id
-                    grouped_by_components[components] |= finished
+                grouped_by_components = finished_products.grouped(
+                    lambda product: _get_applicable_components(bom, product)
+                )
                 for components, finished in grouped_by_components.items():
                     _check_cycle(components, finished)
             else:
@@ -445,7 +466,7 @@ class MrpBom(models.Model):
             current_line, current_product, current_qty, parent_line = bom_lines[0]
             bom_lines = bom_lines[1:]
 
-            if current_line._skip_bom_line(current_product, never_attribute_values):
+            if not current_line._skip_bom_line(current_product, never_attribute_values):
                 continue
 
             line_quantity = current_qty * current_line.product_qty
@@ -728,7 +749,7 @@ class MrpBomLine(models.Model):
         return super(MrpBomLine, self).create(vals_list)
 
     def _skip_bom_line(self, product, never_attribute_values=False):
-        """ Control if a BoM line should be produced, can be inherited to add custom control.
+        """Return applicable BoM lines in their original order.
             cases:
                 - no_variant:
                     1. attribute present on the line
@@ -737,11 +758,20 @@ class MrpBomLine(models.Model):
                         => valid if the line has no attribute value selected for that attribute
                 - always and dynamic: match_all_variant_values()
         """
-        self.ensure_one()
         if not product or product._name == 'product.template':
-            return False
+            return self
 
-        return self.env['mrp.bom']._skip_for_no_variant(product, self.bom_product_template_attribute_value_ids, never_attribute_values)
+        skip_by_values = {}
+
+        def applies(line):
+            values = line.bom_product_template_attribute_value_ids
+            if values not in skip_by_values:
+                skip_by_values[values] = self.env['mrp.bom']._skip_for_no_variant(
+                    product, values, never_attribute_values,
+                )
+            return not skip_by_values[values]
+
+        return self.filtered(applies)
 
     def action_see_attachments(self):
         domain = [
