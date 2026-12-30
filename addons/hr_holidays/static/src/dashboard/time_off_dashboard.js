@@ -3,6 +3,7 @@ import { Component, onWillStart, proxy, types as t, usePlugin, useProps } from "
 import { DateTimeInput } from "@web/core/datetime/datetime_input";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
+import { user } from "@web/core/user";
 import { TimeOffPlugin } from "../views/time_off_plugin";
 import { TimeOffCard } from "./time_off_card";
 
@@ -27,7 +28,13 @@ export class TimeOffDashboard extends Component {
 
         usePlugin(TimeOffPlugin).onUpdateDashboard(() => this.loadDashboardData());
 
-        onWillStart(async () => this.loadDashboardData());
+        onWillStart(async () => {
+            const [canAllocate] = await Promise.all([
+                this.props.employeeId && user.hasGroup("hr_holidays.group_hr_holidays_user"),
+                this.loadDashboardData(),
+            ]);
+            this.canAllocate = canAllocate;
+        });
     }
 
     getContext() {
@@ -51,6 +58,10 @@ export class TimeOffDashboard extends Component {
         );
         this.state.holidays = dashboardData["allocation_data"];
         this.state.allocationsNumber = dashboardData["allocations_number"];
+    }
+
+    openNewAllocation() {
+        this.newAllocRequest({ employeeId: this.props.employeeId });
     }
 
     openPendingAllocations() {
