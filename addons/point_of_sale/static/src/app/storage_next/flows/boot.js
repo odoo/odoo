@@ -39,6 +39,11 @@ function serializeServerRecord(record) {
     );
 }
 
+/** Whether two values are the same once in a table, which keeps false and nothing as NULL */
+function isSameValue(a, b) {
+    return (a ?? false) === (b ?? false) || JSON.stringify(a) === JSON.stringify(b);
+}
+
 /**
  * A record that can cross postMessage. The data plugin also passes the raw values of a record
  * in memory (record.raw, e.g. after a write): a read-only proxy, which cannot be copied. It
@@ -101,6 +106,8 @@ export class ServerCache {
         this._models = null;
         this._changed = new Map(); // model -> ids of the records changed in memory
         this._deleted = new Map(); // model -> ids of the records deleted from memory
+        // model -> id -> the values just written, until the next flush (see _isJustWritten)
+        this._written = new Map();
         this._timer = null;
     }
 
@@ -153,9 +160,13 @@ export class ServerCache {
         const writes = {};
         const deletes = {};
         for (const [model, ids] of this._changed) {
-            const records = [...ids].map((id) => this._models[model].get(id)).filter(Boolean);
+            const records = [...ids]
+                .map((id) => this._models[model].get(id))
+                .filter(Boolean)
+                .map(serializeServerRecord)
+                .filter((record) => !this._isJustWritten(model, record));
             if (records.length) {
-                writes[model] = records.map(serializeServerRecord);
+                writes[model] = records;
             }
         }
         for (const [model, ids] of this._deleted) {
@@ -163,7 +174,36 @@ export class ServerCache {
         }
         this._changed = new Map();
         this._deleted = new Map();
+        this._written = new Map();
         return this._send({ writes, deletes });
+    }
+
+    /**
+     * Whether a record changed in memory only holds what was just written: the server data is
+     * written when it is received, and also changes the records in memory. Any other value, or
+     * a value that was not received, and the record is written again.
+     */
+    _isJustWritten(model, record) {
+        const written = this._written.get(model)?.get(record.id);
+        return (
+            Boolean(written) &&
+            Object.entries(record).every(([field, value]) => isSameValue(value, written[field]))
+        );
+    }
+
+    /** Remembers what is written, for the records in memory, until the next flush */
+    _noteWritten(writes) {
+        for (const [model, records] of writes) {
+            const inMemory = records.filter(({ id }) => this._models?.[model]?.get(id));
+            if (!inMemory.length) {
+                continue;
+            }
+            if (!this._written.has(model)) {
+                this._written.set(model, new Map());
+            }
+            inMemory.forEach((record) => this._written.get(model).set(record.id, record));
+            this._timer ??= setTimeout(() => this.flush(), this.delay);
+        }
     }
 
     /**
@@ -246,7 +286,7 @@ export class ServerCache {
      * @returns {Promise<void>} resolved once written; never rejects, a failure is logged
      */
     write(serverData) {
-        return this._send({ writes: serverData });
+        return this._send({ writes: serverData, isReceived: true });
     }
 
     /**
@@ -287,7 +327,7 @@ export class ServerCache {
      * time. The records of the orders, and those of a model the PoS has no fields for (no
      * table), are left out.
      */
-    _send({ writes = {}, deletes = {} }) {
+    _send({ writes = {}, deletes = {}, isReceived = false }) {
         const keep = (changes) =>
             Object.entries(changes).filter(
                 ([model, records]) => isServerModel(model) && records?.length
@@ -300,6 +340,9 @@ export class ServerCache {
             return [model, records.map(toPlainRecord)];
         });
         const pendingDeletes = keep(deletes);
+        if (isReceived) {
+            this._noteWritten(pendingWrites);
+        }
         if (!pendingWrites.length && !pendingDeletes.length) {
             return this._writing;
         }

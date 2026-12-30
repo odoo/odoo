@@ -252,6 +252,50 @@ test("what comes from the cache is not written again", async () => {
     expect(writes().length).toBe(1);
 });
 
+test("a record received from the server is written once", async () => {
+    const relations = {
+        "product.product": {
+            id: { type: "integer" },
+            name: { type: "char" },
+            tag_ids: { type: "many2many" },
+            note: { type: "char" },
+        },
+    };
+    const { cache, models, trigger, writes } = followedCache(
+        { "product.product": [{ id: 1, name: "Desk", tag_ids: new Set([3]), note: undefined }] },
+        relations
+    );
+    const received = { id: 1, name: "Desk", tag_ids: [3], note: false };
+    // Written, then loaded in memory, which tells it changed; or the other way round
+    await cache.write({ "product.product": [received] });
+    trigger("product.product", "update", { id: 1 });
+    await advanceTime(300);
+    expect(writes().length).toBe(1);
+    trigger("product.product", "update", { id: 1 });
+    await cache.write({ "product.product": [received] });
+    await advanceTime(300);
+    expect(writes().length).toBe(2);
+
+    // Changed since in memory: written again
+    await cache.write({ "product.product": [received] });
+    models["product.product"].byId.get(1).raw.name = "Big desk";
+    trigger("product.product", "update", { id: 1 });
+    await advanceTime(300);
+    expect(writes().at(-1)[1].writes["product.product"][0].name).toBe("Big desk");
+    expect(writes().length).toBe(4);
+
+    // Only a part of the record was received: the rest may have changed too
+    await cache.write({ "product.product": [{ id: 1, name: "Big desk" }] });
+    trigger("product.product", "update", { id: 1 });
+    await advanceTime(300);
+    expect(writes().length).toBe(6);
+
+    // Forgotten after the flush: the same values later are written
+    trigger("product.product", "update", { id: 1 });
+    await advanceTime(300);
+    expect(writes().length).toBe(7);
+});
+
 test("the records of the orders are not followed", async () => {
     const { trigger, writes } = followedCache(
         { "pos.order": [{ id: 1, uuid: "a" }] },
