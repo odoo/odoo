@@ -55,6 +55,8 @@ export class Stripe {
             );
             const paymentStatus = result.payment_status;
             const savedOrder = result.order;
+            order.id = savedOrder.id;
+            order.access_token = savedOrder.access_token;
             await this.connectReader();
             const clientSecret = paymentStatus.client_secret;
             const paymentMethod = await this.collectPaymentMethod(clientSecret);

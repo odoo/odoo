@@ -58,13 +58,17 @@ export class SelfOrderBus {
         this.selfOrder.updateOrdersFromServer([order], [order.access_token]);
     }
 
-    ws_paymentStatus(message) {
-        const payload = message.payload;
+    async ws_paymentStatus({ payload }) {
+        const { id, access_token } = this.selfOrder.currentOrder;
+
+        if (payload.order_id !== id) {
+            return;
+        }
 
         if (payload.payment_result === "Success") {
-            this.selfOrder.updateOrderFromServer(payload.order);
+            await this.selfOrder.getOrdersFromServer();
             this.selfOrder.router.navigate("confirmation", {
-                orderAccessToken: payload.order.access_token,
+                orderAccessToken: access_token,
                 screenMode: "order",
             });
         } else {

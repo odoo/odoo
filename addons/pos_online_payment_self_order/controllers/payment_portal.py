@@ -29,5 +29,5 @@ class PaymentPortalSelfOrder(PaymentPortal):
         if pos_order.config_id.self_ordering_mode == 'kiosk':
             request.env['bus.bus']._sendone(f'pos_config-{pos_order.config_id.access_token}', 'ONLINE_PAYMENT_STATUS', {
                 'status': status, # progress, success, fail
-                'order': pos_order._export_for_self_order(),
+                'order_id': pos_order.id,
             })

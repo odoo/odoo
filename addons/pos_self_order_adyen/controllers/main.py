@@ -48,6 +48,6 @@ class PosSelfAdyenController(PosAdyenController):
         if order.config_id.self_ordering_mode == 'kiosk':
             order.env['bus.bus']._sendone(f'pos_config-{order.config_id.access_token}', 'PAYMENT_STATUS', {
                 'payment_result': payment_result,
-                'order': order._export_for_self_order(),
+                'order_id': order.id,
             })
         return request.make_json_response('[accepted]') # https://docs.adyen.com/point-of-sale/design-your-integration/choose-your-architecture/cloud/#guarantee

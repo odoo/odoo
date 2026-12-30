@@ -349,7 +349,7 @@ class PosConfig(models.Model):
 
         return {
             "pos_config_id": self.id,
-            "pos_session": self.current_session_id.read(["id", "access_token"])[0] if self.current_session_id and self.current_session_id.state == 'opened' else False,
+            "pos_session": self.current_session_id.read(["id"])[0] if self.current_session_id and self.current_session_id.state == 'opened' else False,
             "company": {
                 **self.company_id.read(["name", "email", "website", "vat", "name", "phone", "point_of_sale_use_ticket_qr_code", "point_of_sale_ticket_unique_code"])[0],
                 "partner_id": [None, self.company_id.partner_id.contact_address],
@@ -457,7 +457,6 @@ class PosConfig(models.Model):
             pos_session._ensure_access_token()
             self.env['bus.bus']._sendone(f'pos_config-{self.access_token}', 'STATUS', {
                 'status': 'open',
-                'pos_session': pos_session.read(['id', 'access_token'])[0],
             })
 
         return {
