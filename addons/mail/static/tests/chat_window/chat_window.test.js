@@ -1007,9 +1007,19 @@ test("mark as read when opening chat window", async () => {
         ".o-mail-ChatWindow .o-mail-Thread-empty:has(:text('This is the start of your direct chat with bob')):count(1)"
     );
     // composer is focused by default, we remove that focus
+<<<<<<< 90e21f5598c51b82c4602460fd24a7bc689c96c3
     await waitFor(".o-mail-Composer-html.odoo-editor-editable:focus:count(1)");
     await contains(".o_navbar").click(); // click away
     await waitFor(".o-mail-Composer-html.odoo-editor-editable:not(:focus):count(1)");
+||||||| 506f705f3c09888b2a96d1e6ba3fec67141ee3ca
+    await contains(".o-mail-Composer-input:focus");
+    document.querySelector(".o-mail-Composer-input").blur();
+    await contains(".o-mail-Composer-input:not(:focus");
+=======
+    await contains(".o-mail-Composer-input:focus");
+    document.querySelector(".o-mail-Composer-input").blur();
+    await contains(".o-mail-Composer-input:not(:focus)");
+>>>>>>> b46dc7f19bcd71e7739d71001ce6a195359a0d05
     await withUser(bobUserId, () =>
         rpc("/mail/message/post", {
             post_data: {
