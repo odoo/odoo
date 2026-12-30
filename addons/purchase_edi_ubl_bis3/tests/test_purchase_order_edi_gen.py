@@ -4,7 +4,6 @@ from odoo.tests import tagged
 from odoo.tools import file_open
 
 from lxml import etree
-from datetime import datetime
 
 
 @tagged('post_install', '-at_install')
@@ -35,7 +34,7 @@ class TestPurchaseOrderEDIGen(AccountTestInvoicingCommon):
         generated_xml = etree.fromstring(file_content)
 
         with file_open('purchase_edi_ubl_bis3/tests/data/test_po_edi.xml', 'r') as f:
-            current_date = f'{datetime.today().date()}'
+            current_date = f'{po.create_date.date()}'
             xml_template = f.read().encode().replace(b'create_date_placeholder', current_date.encode())
             expected_xml = etree.fromstring(xml_template)
         self.assertXmlTreeEqual(generated_xml, expected_xml)
