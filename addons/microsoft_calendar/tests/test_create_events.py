@@ -145,6 +145,89 @@ class TestCreateEvents(TestCommon):
         self.assert_odoo_event(new_records, self.expected_odoo_event_from_outlook)
         self.assertEqual(new_records.user_id, self.organizer_user)
 
+    def test_import_attendees_with_alias_and_invalid_email(self):
+        """Keep Graph attendees and response states aligned without creating alias contacts."""
+        jordan = self.attendee_user.partner_id
+        jordan.write({'name': 'Jordan', 'email': 'jordan.piltz@calendar-attendees.example.com'})
+        craig = self.env['res.partner'].create({'name': 'Craig', 'email': 'craig@example.com'})
+        other_alias_partner = self.env['res.partner'].create({
+            'name': 'Other attendee', 'email': 'other@calendar-attendees.example.com',
+        })
+        alias_domain = self.env['mail.alias.domain'].create({'name': 'calendar-attendees.example.com'})
+        self.env['mail.alias'].create([
+            {
+                'alias_name': name,
+                'alias_domain_id': alias_domain.id,
+                'alias_model_id': self.env['ir.model']._get_id('calendar.event'),
+            }
+            for name in ['jordan.piltz', 'other', 'technical']
+        ])
+        attendees = [
+            {
+                'emailAddress': {'address': email, 'name': email},
+                'status': {'response': response},
+                'type': 'required',
+            }
+            for email, response in [
+                ('invalid', 'declined'),
+                (self.organizer_user.email.upper(), 'accepted'),
+                (jordan.email.upper(), 'declined'),
+                (craig.email, 'declined'),
+                (other_alias_partner.email.upper(), 'accepted'),
+                ('technical@calendar-attendees.example.com', 'accepted'),
+            ]
+        ]
+        # Use future events so that invitation checks cannot pass just because
+        # the imported meetings already ended.
+        offset = fields.Datetime.now() + timedelta(days=1) - self.start_date
+        outlook_events = []
+        for event in [self.simple_event_from_outlook_attendee, *self.recurrent_event_from_outlook_organizer]:
+            values = dict(event, attendees=attendees, isOrganizer=False, responseStatus={'response': 'tentativelyAccepted'})
+            for field in ['start', 'end']:
+                values[field] = dict(event[field], dateTime=(datetime.fromisoformat(event[field]['dateTime']) + offset).isoformat())
+            if event.get('recurrence'):
+                values['recurrence'] = dict(event['recurrence'], range=dict(
+                    event['recurrence']['range'],
+                    startDate=(self.start_date + offset).date().isoformat(),
+                    endDate=(self.recurrence_end_date + offset).date().isoformat(),
+                ))
+            outlook_events.append(values)
+        # Exercise the exception conversion as well as inherited master values.
+        outlook_events[-1]['type'] = 'exception'
+        event_model = self.env['calendar.event'].with_user(self.attendee_user).sudo()
+        partner_count = self.env['res.partner'].search_count([])
+        mail_count = self.env['mail.mail'].search_count([])
+        with (
+            patch('odoo.addons.microsoft_calendar.models.microsoft_sync.MicrosoftSync._microsoft_insert') as mock_insert,
+            patch('odoo.addons.microsoft_calendar.models.microsoft_sync.MicrosoftSync._microsoft_patch') as mock_patch,
+            patch('odoo.addons.microsoft_calendar.models.microsoft_sync.MicrosoftSync._microsoft_delete') as mock_delete,
+            patch('odoo.addons.mail.models.mail_mail.MailMail.send', autospec=True) as mock_send,
+        ):
+            events, recurrences = event_model._sync_microsoft2odoo(MicrosoftEvent(outlook_events))
+            events |= recurrences.calendar_event_ids
+            mock_insert.assert_not_called()
+            mock_patch.assert_not_called()
+            mock_delete.assert_not_called()
+            # Notification hooks may still call send() on empty recordsets.
+            for send_call in mock_send.call_args_list:
+                self.assertFalse(send_call.args[0])
+        self.assertEqual(len(recurrences), 1)
+        self.assertEqual(len(events), self.recurrent_events_count + 1)
+        expected_states = {
+            self.organizer_user.partner_id.id: 'accepted',
+            jordan.id: 'tentative',
+            craig.id: 'declined',
+        }
+        for event in events:
+            self.assertEqual(set(event.partner_ids.ids), set(expected_states))
+            self.assertNotIn(other_alias_partner, event.partner_ids)
+            self.assertEqual(len(event.attendee_ids), len(expected_states))
+            self.assertEqual({a.partner_id.id: a.state for a in event.attendee_ids}, expected_states)
+            self.assertFalse(event.need_sync_m)
+        self.assertEqual(self.env['res.partner'].search_count([]), partner_count)
+        self.assertEqual(self.env['mail.mail'].search_count([]), mail_count)
+        self.assertFalse(self.env['mail.thread']._mail_find_partner_from_emails([jordan.email])[0])
+
     @patch.object(MicrosoftCalendarService, 'insert')
     def test_create_recurrent_event_without_sync(self, mock_insert):
         """
