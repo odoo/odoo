@@ -144,9 +144,16 @@ class WebsiteSnippetFilter(models.Model):
                     if product.is_product_variant:
                         res_product.update(product._get_combination_info_variant())
                     elif hide_variants:
-                        res_product.update(product._get_combination_info(only_template=True))
-                        # Re-add product_id since it is set to false and required by some tests
-                        res_product["product_id"] = product.product_variant_id.id
+                        # Pricelist rules may target variants: show the price of the variant the
+                        # product page opens on, but keep the name of the template.
+                        res_product.update({
+                            **product._get_combination_info(),
+                            "display_name": product.with_context(
+                                display_default_code=False,
+                            ).display_name,
+                            # Required by some tests
+                            "product_id": product.product_variant_id.id,
+                        })
                     else:
                         res_product.update(product._get_combination_info())
                     res_product["hide_variants"] = hide_variants

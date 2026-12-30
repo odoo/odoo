@@ -451,6 +451,85 @@ class TestWebsiteSaleProductFilters(WebsiteSaleCommon, TestProductAttributeValue
             dyn_filter, newest_templates.product_variant_id
         )
 
+    def _get_accessory_without_variants(self, accessories, pricelist):
+        """Return the values of the only card of an accessories snippet hiding variants."""
+        self.computer.accessory_product_ids = accessories
+        dyn_filter = self.env.ref("website_sale.dynamic_filter_cross_selling_accessories")
+        with self.mock_request(website_sale_current_pl=pricelist.id):
+            [values] = self.WebsiteSnippetFilter.with_context(
+                dynamic_filter=dyn_filter, hide_variants=True, website_id=self.website.id,
+            )._get_products("accessories", product_template_id=str(self.computer.id))
+        return values
+
+    def test_hidden_variants_price_extra(self):
+        """When hiding variants, show the price of the variant the product page opens on, and the
+        name of the template.
+        """
+        self.computer_case.taxes_id = False
+        self.computer_case._get_first_possible_combination()[0].price_extra = 7.0
+
+        values = self._get_accessory_without_variants(
+            self.computer_case.product_variant_ids, self.env["product.pricelist"],
+        )
+        self.assertEqual(values["price"], self.computer_case.list_price + 7.0)
+        self.assertEqual(values["display_name"], self.computer_case.name)
+
+    def test_hidden_variants_price_with_variant_pricelist_rule(self):
+        """When hiding variants, apply the pricelist rule of the variant the product page opens on."""
+        pricelist = self._enable_pricelists()
+        self.computer_case.taxes_id = False
+        variants = self.computer_case.product_variant_ids
+        default_variant = self.computer_case._get_variant_for_combination(
+            self.computer_case._get_first_possible_combination(),
+        )
+        # Sort another variant first, as `product_variant_id` may not be the default variant
+        (variants - default_variant)[0].default_code = "A"
+        self.computer_case.invalidate_recordset()
+        self.assertNotEqual(self.computer_case.product_variant_id, default_variant)
+        pricelist.item_ids = [
+            Command.create({
+                "applied_on": "0_product_variant",
+                "product_id": variant.id,
+                "compute_price": "fixed",
+                "fixed_price": 80.0 if variant == default_variant else 90.0,
+            })
+            for variant in variants
+        ]
+
+        values = self._get_accessory_without_variants(variants, pricelist)
+        self.assertEqual(values["price"], 80.0)
+
+    def test_hidden_variants_price_missing_default_variant(self):
+        """When the variant the product page opens on is not created yet, show the template price
+        with the extra price of its attribute values, and don't create the variant.
+        """
+        attribute = self.env["product.attribute"].create({
+            "name": "Dynamic",
+            "create_variant": "dynamic",
+            "value_ids": [Command.create({"name": f"Value {i}"}) for i in range(3)],
+        })
+        template = self.env["product.template"].create({
+            "name": "Dynamic Product",
+            "list_price": 100.0,
+            "taxes_id": False,
+            "website_published": True,
+            "attribute_line_ids": [
+                Command.create({
+                    "attribute_id": attribute.id,
+                    "value_ids": [Command.set(attribute.value_ids.ids)],
+                }),
+            ],
+        })
+        default, *others = template.attribute_line_ids.product_template_value_ids
+        variants = self.env["product.product"].concat(
+            template._create_product_variant(value) for value in others
+        )
+        default.price_extra = 7.0
+
+        values = self._get_accessory_without_variants(variants, self.env["product.pricelist"])
+        self.assertEqual(values["price"], 107.0)
+        self.assertEqual(template.product_variant_ids, variants)
+
     def test_shop_attribute_filters_remain_when_changing_page(self):
         self.env["product.attribute"].search([]).write({"visibility": "hidden"})
         self.color_attribute.visibility = "visible"
