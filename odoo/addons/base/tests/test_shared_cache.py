@@ -1,4 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+import pickle
 from collections import OrderedDict, defaultdict
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta
@@ -79,25 +80,18 @@ class TestSharedMemory(BaseCase):
         self.assertEqual(shm.get__(key((0, 258))), b'value a')
 
     def test_not_shareable(self):
-        """ A value that cannot be marshalled, or a key whose repr has an
-        address: an error. """
+        """ A value that can be neither marshalled nor pickled, or whose
+        unpickling needs a global out of PICKLE_GLOBALS, or a key whose repr
+        has an address: an error. """
         shm = SharedMemory(1 << 20)
-        not_marshallable = {
-            'generator': (i for i in ()),
-            'timedelta': timedelta(days=1),
-            'defaultdict': defaultdict(int),
-            'frozendict': frozendict(a=1),
-            'OrderedSet': OrderedSet([1]),
-            'at any depth': ({'a': [OrderedDict()]},),
-            'Decimal': Decimal('0.01'),
-            'date': date(2026, 12, 23),
-            'datetime': datetime(2026, 12, 23, 12),
-            'Markup': Markup('<b>a</b>'),
-            'StoredTranslations': StoredTranslations({'en_US': 'a'}),
-        }
-        for name, value in not_marshallable.items():
-            with self.subTest(name), self.assertRaisesRegex(TypeError, "cannot be marshalled"):
-                shm.set__(key('a'), value)
+        with self.assertRaises(TypeError):
+            shm.set__(key('a'), (i for i in ()))  # a generator
+        with self.assertRaises(TypeError):
+            shm.set__(key('a'), timedelta(days=1))  # datetime.timedelta
+        with self.assertRaises(TypeError):
+            shm.set__(key('a'), defaultdict(OrderedDict))  # collections.OrderedDict
+        with self.assertRaises(TypeError):
+            shm.set__(key('a'), (OrderedSet(), OrderedDict()))  # at any depth
         self.assertIsNone(get(shm, key('a')))
         with self.assertRaisesRegex(TypeError, "not stable between processes"):
             shm.set__(key(object()), 1)  # a key with an address
@@ -118,10 +112,30 @@ class TestSharedMemory(BaseCase):
         self.assertEqual([type(v) for v in shm.get__(key('builtins'))], [type(v) for v in values['builtins']], "same types")
         self.assertIs(shm.get__(key('builtins'))[-1], ..., "a singleton, e.g. INVALID_VALUE of ir.config_parameter")
 
-    def test_no_pickle(self):
-        """ A pickled value (the kind it had once) is not a value. """
-        with patch('os.system') as system, self.assertRaisesRegex(ValueError, "not a value"):
-            deserialize(ord('P'), b"cos\nsystem\n(S'echo forged'\ntR.")
+    def test_pickled_values(self):
+        """ The values that marshal does not support are pickled. """
+        shm = SharedMemory(1 << 20)
+        values = {
+            'frozendict': frozendict(a=frozendict(b=(1, 2)), c=[OrderedSet(['x'])]),
+            'OrderedSet': OrderedSet([3, 1, 2]),
+            'builtins': ({1}, frozenset({2}), 1.5, 10 ** 30, [{'a': (1,)}], defaultdict(dict, a={1: 2}), OrderedSet()),
+            'factories': (defaultdict(int, a=1), defaultdict(list), range(3), slice(1, 2), 1j, bytearray(b'x'), OrderedSet()),
+            'fields': (Decimal('0.01'), date(2026, 12, 23), datetime(2026, 12, 23, 12), Markup('<b>a</b>'),
+                       StoredTranslations({'en_US': 'a', 'fr_FR': 'b'})),
+        }
+        for name, value in values.items():
+            shm.set__(key(name), value)
+        for name, value in values.items():
+            self.assertEqual(shm.get__(key(name)), value)
+        self.assertIsInstance(shm.get__(key('frozendict'))['a'], type(frozendict()), "still a frozendict")
+        self.assertIsInstance(shm.get__(key('OrderedSet')), OrderedSet)
+        self.assertEqual([type(v) for v in shm.get__(key('fields'))], [type(v) for v in values['fields']], "same types")
+
+    def test_forged_pickle(self):
+        """ A pickled value that loads another global: an error, without
+        loading the global. """
+        with patch('os.system') as system, self.assertRaisesRegex(pickle.UnpicklingError, "cannot be unpickled"):
+            deserialize(shared_memory.PICKLE, b"cos\nsystem\n(S'echo forged'\ntR.")
         system.assert_not_called()
 
     def test_code_object(self):
@@ -278,14 +292,14 @@ class TestSharedOrmcache(BaseCase):
 
         def method(self, arg):
             computed.append(arg)
-            return frozendict(arg=arg)  # not marshallable: fine, not shared
+            return timedelta(days=len(arg))  # not serializable: fine, not shared
         cache = ormcache('arg', cache='templates')
         cache(method)
         with self.transaction() as env:
             cache.lookup(env['ir.qweb'], 'a')
         self.cold_worker()
         with self.transaction() as env:
-            self.assertEqual(cache.lookup(env['ir.qweb'], 'a'), frozendict(arg='a'))
+            self.assertEqual(cache.lookup(env['ir.qweb'], 'a'), timedelta(days=1))
         self.assertEqual(computed, ['a', 'a'])
 
     def test_not_in_registry(self):
@@ -307,16 +321,16 @@ class TestSharedOrmcache(BaseCase):
             self.lookup()
         self.assertEqual(len(registry_keys()), 1)
 
-    def test_not_marshallable(self):
+    def test_not_serializable(self):
         """ A value that cannot be shared is an error, even when it would not
         be shared (e.g. in a transaction that wrote). """
         def method(self, arg):
-            return frozendict(arg=arg)
+            return timedelta(days=1)
         cache = sharedcache('arg', cache='templates')
         cache(method)
-        with self.rolled_back() as env, self.assertRaisesRegex(TypeError, "cannot be marshalled"):
+        with self.rolled_back() as env, self.assertRaisesRegex(TypeError, "cannot be serialized"):
             cache.lookup(env['ir.qweb'], 'a')
-        with self.rolled_back() as env, self.assertRaisesRegex(TypeError, "cannot be marshalled"):
+        with self.rolled_back() as env, self.assertRaisesRegex(TypeError, "cannot be serialized"):
             self.write(env)
             cache.lookup(env['ir.qweb'], 'a')
 

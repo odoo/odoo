@@ -350,7 +350,7 @@ class ResCurrency(models.CachedModel):
         return tools.float_is_zero(amount, precision_rounding=self.rounding)
 
     @api.model
-    @api.sharedcache(cache='stable')  # XXX ormcache?
+    @api.ormcache(cache='stable')
     def get_all_currencies(self):
         """Info for all active currencies."""
         currencies = self.sudo().get_all()

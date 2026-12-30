@@ -106,25 +106,28 @@ fails its checks (``written`` passed it, another tail, key or kind), i.e. a
 miss. A lookup never waits for the lock, not even to refresh a value (see LRU).
 
 The ``bytes`` values are kept as they are (``BYTES`` kind), the other
-values are marshalled (``MARSHAL``). No pickle: deserializing a value never
-calls a function nor loads a class. A value that marshal does not support
-(e.g. a ``frozendict``) is not shared: the caller converts it, see
-:class:`odoo.orm.cache.sharedcache`.
+values are marshalled (``MARSHAL``), else pickled (``PICKLE``), e.g. a
+``frozendict`` or an ``OrderedSet``. Unpickling may only load the classes of
+``PICKLE_GLOBALS``: no other function nor class can be called by unpickling
+a value, and a value that needs another one is not shared.
 """
 
 from __future__ import annotations
 
 import ctypes
 import hashlib
+import io
 import logging
 import marshal
 import mmap
 import os
+import pickle
 import struct
 import tempfile
 import threading
 import time
 import typing
+from types import MappingProxyType
 
 from .misc import human_size
 
@@ -163,19 +166,71 @@ REFRESH_RATIO = 0.2             # a value read in the oldest 20% of the ring is 
 # the kind of a value, the byte before it
 BYTES = ord('B')                # bytes, as they are
 MARSHAL = ord('M')              # marshalled
-KINDS = frozenset({BYTES, MARSHAL})
+PICKLE = ord('P')               # pickled
+KINDS = frozenset({BYTES, MARSHAL, PICKLE})
+# the only globals that unpickling a value may load: the classes that marshal
+# does not support (the builtin containers and numbers are pickle opcodes)
+PICKLE_GLOBALS = frozenset({
+    ('odoo.tools.misc', 'frozendict'),
+    ('odoo.tools.misc', 'OrderedSet'),
+    ('odoo.tools.translate', 'StoredTranslations'),
+    ('builtins', 'set'),
+    ('builtins', 'frozenset'),
+    ('builtins', 'int'),
+    ('builtins', 'float'),
+    ('builtins', 'complex'),
+    ('builtins', 'range'),
+    ('builtins', 'slice'),
+    ('builtins', 'bytearray'),
+    ('builtins', 'dict'),
+    ('builtins', 'list'),
+    ('decimal', 'Decimal'),
+    ('datetime', 'date'),
+    ('datetime', 'datetime'),
+    ('markupsafe', 'Markup'),
+})
+
+
+class _Pickler(pickle.Pickler):
+    """ Pickle the ``frozendict`` values (``MappingProxyType``), at any depth. """
+
+    def reducer_override(self, obj):
+        if type(obj) is MappingProxyType:
+            from .misc import frozendict  # noqa: PLC0415
+            return frozendict, (dict(obj),)
+        return NotImplemented
+
+
+class _Unpickler(pickle.Unpickler):
+    """ Unpickle a value that loads the classes of ``PICKLE_GLOBALS`` only. """
+
+    def find_class(self, module, name):
+        if (module, name) not in PICKLE_GLOBALS:
+            raise pickle.UnpicklingError(f"shared memory: {module}.{name} cannot be unpickled")
+        return super().find_class(module, name)
 
 
 def serialize(obj) -> tuple[int, bytes]:
     """ Return the kind and the bytes of the value: ``BYTES`` and the value
-    itself, else ``MARSHAL`` and the marshalled value. Raise ``TypeError`` if
-    the value cannot be marshalled. """
+    itself, else ``MARSHAL`` and the marshalled value, else ``PICKLE`` and
+    the pickled value. Raise ``TypeError`` if the value can be neither
+    marshalled nor pickled, or if unpickling it needs a global out of
+    ``PICKLE_GLOBALS`` (checked here, once per write). """
     if type(obj) in (bytes, bytearray, memoryview):
         return BYTES, bytes(obj)
     try:
         return MARSHAL, marshal.dumps(obj)
-    except ValueError as e:
-        raise TypeError(f"shared memory: the value cannot be marshalled: {e}") from None
+    except ValueError:
+        pass
+    try:
+        buffer = io.BytesIO()
+        _Pickler(buffer, protocol=pickle.HIGHEST_PROTOCOL).dump(obj)
+        data = buffer.getvalue()
+        deserialize(PICKLE, data)  # only the allowed globals
+        return PICKLE, data
+    except Exception as e:  # noqa: BLE001
+        cause = e
+    raise TypeError(f"shared memory: the value cannot be serialized: {cause}")
 
 
 def deserialize(kind: int, data: Buffer):
@@ -185,6 +240,8 @@ def deserialize(kind: int, data: Buffer):
         return bytes(data)
     if kind == MARSHAL:
         return marshal.loads(data)
+    if kind == PICKLE:
+        return _Unpickler(io.BytesIO(data)).load()
     raise ValueError("shared memory: not a value")
 
 

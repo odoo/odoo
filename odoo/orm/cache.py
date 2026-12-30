@@ -28,7 +28,7 @@ _logger_state: typing.Literal['wait', 'abort', 'run'] = 'wait'
 
 class ormcache_counter:
     """ Statistic counters for cache entries. """
-    __slots__ = ['cache_name', 'err', 'gen_time', 'hit', 'miss', 'tx_err', 'tx_hit', 'tx_miss']
+    __slots__ = ['cache_name', 'err', 'gen_time', 'hit', 'miss', 'shared', 'tx_err', 'tx_hit', 'tx_miss']
 
     def __init__(self):
         self.hit: int = 0
@@ -36,6 +36,7 @@ class ormcache_counter:
         self.err: int = 0
         self.gen_time: float = 0.0
         self.cache_name: str = ''
+        self.shared: bool = False
         self.tx_hit: int = 0
         self.tx_miss: int = 0
         self.tx_err: int = 0
@@ -116,6 +117,7 @@ class ormcache:
         tx_first_lookup = tx_key not in tx_lookups
         if tx_first_lookup:
             counter.cache_name = self.cache_name
+            counter.shared = isinstance(self, sharedcache)
             tx_lookups.add(tx_key)
 
         try:
@@ -161,6 +163,7 @@ class ormcache:
         tx_first_lookup = tx_key not in tx_lookups
         if tx_first_lookup:
             counter.cache_name = self.cache_name
+            counter.shared = isinstance(self, sharedcache)
             tx_lookups.add(tx_key)
 
         try:
@@ -219,9 +222,11 @@ class sharedcache(ormcache):
 
     The method must return a value that ``marshal`` supports (``bytes``,
     ``str``, numbers, ``None``, and ``tuple``, ``list``, ``dict``, ``set``,
-    ``frozenset`` of those, or code objects), and the arguments of the key
-    must have a ``repr`` that is the same in every process: otherwise the
-    lookup raises ``TypeError``. A value read from the shared memory is a
+    ``frozenset`` of those, or code objects), or that is pickled with the
+    classes of ``PICKLE_GLOBALS`` only (e.g. ``frozendict``, ``OrderedSet``,
+    ``Decimal``, ``date``, ``Markup``; see :mod:`odoo.tools.shared_memory`),
+    and the arguments of the key must have a ``repr`` that is the same in
+    every process: otherwise the lookup raises ``TypeError``. A value read from the shared memory is a
     copy: like with an :class:`ormcache`, the callers must not modify it.
 
     With shared memory, the values are kept in the transaction (and its
@@ -411,8 +416,8 @@ def log_ormcache_stats(sig=None, frame=None):    # noqa: ARG001 (arguments are t
                         f'{stat.sz_entries_max:12d},'
                     ) if show_size else ''
                     log_msgs.append(
-                        f'{stat.counter.cache_name:>25},'
-                        f'{stat.nb_entries:7d},'
+                        f"{stat.counter.cache_name:>25},"
+                        f'{stat.nb_entries or ('share' if stat.counter.shared else '') or 0!s:>7},'
                         f'{size_data}'
                         f'{stat.counter.hit:6d},'
                         f'{stat.counter.miss:6d},'

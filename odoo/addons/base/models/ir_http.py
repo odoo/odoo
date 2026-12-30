@@ -579,7 +579,7 @@ class IrHttp(models.AbstractModel):
         return lang
 
     @api.model
-    @api.ormcache('frozenset(modules)', 'lang')
+    @api.sharedcache('tuple(sorted(modules))', 'lang', cache='default')
     def _get_web_translations_hash(self, modules, lang):
         translations, lang_params = self._get_translations_for_webclient(modules, lang)
         translation_cache = {

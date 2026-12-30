@@ -49,7 +49,7 @@ class CachedModel(Model):
             for field in map(self._fields.__getitem__, self._cached_data_fields)
         )
 
-    @api.ormcache(cache='stable')  # XXX probably cannot use sharedcache because we have Decimal, dates, StoredTranslations, etc.
+    @api.sharedcache(cache='stable')
     def _cached_data(self) -> frozendict:
         """ Return the cached values for all records that satisfy ``_cached_data_domain``.
         The result is a mapping where keys are field names (including field ``id``)

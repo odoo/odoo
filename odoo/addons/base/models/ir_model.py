@@ -2381,9 +2381,8 @@ class IrModelData(models.Model):
                 except Exception:  # pylint: disable=broad-except
                     xid.display_name = xid.complete_name
 
-    # NEW V8 API
     @api.model
-    @api.ormcache('xmlid')
+    @api.sharedcache('xmlid', cache='default')  # often evicted and costly if the database is not local
     def _xmlid_lookup(self, xmlid: str) -> tuple[str, int]:
         """Low level xmlid lookup
         Return (res_model, res_id) or raise ValueError if not found
