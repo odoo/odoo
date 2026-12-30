@@ -3727,7 +3727,7 @@ class HrEmployee(models.Model):
                 },
             }
         return {
-            'name': self.env._('End of collaboration'),
+            'name': self.env._('End of Collaboration'),
             'res_model': 'hr.employee.departure',
             'type': 'ir.actions.act_window',
             'views': [(self.env.ref('hr.hr_employee_departure_view_form').id, 'form')],

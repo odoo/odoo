@@ -492,10 +492,10 @@
                                         </div>
                                     </group>
                                     <group>
-                                        <field name="departure_description" string="Reason"
-                                               placeholder="Additional information" readonly="1"/>
-                                        <field name="departure_action_date" placeholder="The day after departure"
-                                               string="Archive Employee On" readonly="1"/>
+                                        <field name="departure_description" string="Details" readonly="1"
+                                               invisible="not departure_description"/>
+                                        <field name="departure_action_date" string="Archive Employee On" readonly="1"
+                                               invisible="not departure_action_date"/>
                                     </group>
                                 </group>
                             </page>
