@@ -7,6 +7,28 @@
         <field name="inherit_id" ref="hr.view_employee_filter"/>
     </record>
 
+    <record id="hr_employee_view_form_work_entry_source" model="ir.ui.view">
+        <field name="name">hr.employee.view.form.work.entry.source.inherit.hr_attendance</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr_work_entry.hr_employee_view_form"/>
+        <field name="arch" type="xml">
+            <field name="work_entry_source" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="hr_contract_template_view_form_work_entry_source" model="ir.ui.view">
+        <field name="name">hr.contract.template.view.form.work.entry.source.inherit.hr_attendance</field>
+        <field name="model">hr.version</field>
+        <field name="inherit_id" ref="hr_work_entry.hr_contract_template_view_form"/>
+        <field name="arch" type="xml">
+            <field name="work_entry_source" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </field>
+        </field>
+    </record>
+
     <record id="view_employee_form_inherit_hr_attendance" model="ir.ui.view">
         <field name="name">hr.employee</field>
         <field name="model">hr.employee</field>
