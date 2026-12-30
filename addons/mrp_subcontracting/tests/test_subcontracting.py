@@ -2053,6 +2053,88 @@ class TestSubcontractingPortal(TransactionCase):
         self.assertEqual(mo.move_line_raw_ids[1].quantity, 1)
         self.assertEqual(mo.move_line_raw_ids[1].lot_id, serial3)
         self.assertEqual(mo.move_line_raw_ids[2].quantity, 2)
+
+    def test_portal_moves_consistency(self):
+        """ Check that the moves and move lines of a subcontractor stay consistent
+        with its subcontracting order, and are not modified once done. """
+        self.comp1_sn.tracking = 'none'
+        self.finished_product.tracking = 'none'
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
+        customer = self.env['res.partner'].create({'name': 'Customer'})
+        supplier_location = self.env.ref('stock.stock_location_suppliers')
+        customer_location = self.env.ref('stock.stock_location_customers')
+        receipt, other_receipt, delivery = self.env['stock.picking'].create([{
+            'picking_type_id': picking_type.id,
+            'partner_id': partner.id,
+            'move_ids': [Command.create({
+                'name': product.name,
+                'product_id': product.id,
+                'product_uom_qty': 2,
+                'location_id': location.id,
+                'location_dest_id': location_dest.id,
+            })],
+        } for picking_type, partner, product, location, location_dest in (
+            (warehouse.in_type_id, self.subcontractor_partner1, self.finished_product, supplier_location, warehouse.lot_stock_id),
+            (warehouse.in_type_id, self.subcontractor_partner1, self.finished_product, supplier_location, warehouse.lot_stock_id),
+            (warehouse.out_type_id, customer, self.product_not_in_bom, warehouse.lot_stock_id, customer_location),
+        )])
+        (receipt | other_receipt | delivery).action_confirm()
+        # The delivery address can be different, e.g. for a dropship to a customer
+        receipt.move_ids.partner_id = customer
+        mo = receipt._get_subcontract_production()
+        component_move, other_component_move = (receipt | other_receipt)._get_subcontract_production().move_raw_ids.filtered(
+            lambda m: m.product_id == self.comp2
+        ).sorted(lambda m: m.raw_material_production_id != mo)
+
+        def assert_refused(records, vals):
+            with self.subTest(records=records, vals=vals), self.assertRaises(AccessError):
+                records.with_user(self.portal_user).write(vals)
+
+        # The subcontractor can update its order, but only link it to its own documents
+        component_move.with_user(self.portal_user).quantity = 2
+        component_move.move_line_ids.with_user(self.portal_user).quantity = 3
+        component_move.with_user(self.portal_user).description_picking = 'Description'
+        self.assertEqual(component_move.quantity, 3)
+        receipt.move_ids.with_user(self.portal_user).quantity = 2
+        self.assertEqual(receipt.move_ids.quantity, 2)
+        assert_refused(component_move, {'picking_id': delivery.id})
+        assert_refused(component_move, {'partner_id': customer.id})
+        assert_refused(receipt.move_ids, {'product_uom_qty': 10})
+        assert_refused(receipt.move_ids, {'description_picking': 'Description'})
+        assert_refused(receipt.move_ids, {'state': 'cancel'})
+        assert_refused(component_move.move_line_ids, {'location_id': warehouse.lot_stock_id.id})
+        assert_refused(component_move.move_line_ids, {'picking_id': delivery.id})
+        assert_refused(component_move.move_line_ids, {'move_id': delivery.move_ids.id})
+        assert_refused(mo.move_finished_ids, {'move_dest_ids': [Command.link(delivery.move_ids.id)]})
+
+        # Nothing can be modified once the order is done
+        receipt.move_ids.picked = True
+        receipt.button_validate()
+        for move in receipt.move_ids | mo.move_finished_ids | component_move:
+            self.assertEqual(move.state, 'done')
+            self.assertTrue(move.move_line_ids)
+            assert_refused(move, {'quantity': 10})
+            assert_refused(move, {'state': 'draft'})
+            assert_refused(move.move_line_ids, {'quantity': 10})
+        assert_refused(component_move.move_line_ids, {'move_id': other_component_move.id})
+        PortalMoveLine = self.env['stock.move.line'].with_user(self.portal_user)
+        line_vals = {
+            'move_id': other_component_move.id,
+            'product_id': self.comp2.id,
+            'quantity': 1,
+            'location_id': component_move.location_id.id,
+            'location_dest_id': component_move.location_dest_id.id,
+        }
+        PortalMoveLine.create(line_vals)
+        # The stock of another owner can still be consumed
+        self.env['stock.quant']._update_available_quantity(self.comp2, other_component_move.location_id, 10, owner_id=customer)
+        other_component_move.with_user(self.portal_user).quantity = 4
+        self.assertEqual(other_component_move.move_line_ids.owner_id, customer)
+        for vals in ({'move_id': component_move.id}, {'picking_id': delivery.id}, {'location_id': warehouse.lot_stock_id.id}, {'owner_id': self.env.company.partner_id.id}):
+            with self.subTest(vals=vals), self.assertRaises(AccessError):
+                PortalMoveLine.create({**line_vals, **vals})
+
+
 class TestSubcontractingSerialMassReceipt(TransactionCase):
 
     def setUp(self):

@@ -156,8 +156,8 @@ class StockMove(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        for vals in vals_list:
-            self._check_access_if_subcontractor(vals)
+        if self.env.user._is_portal() and not self.env.su:
+            raise AccessError(_("Portal users cannot create a stock move."))
         return super().create(vals_list)
 
     def action_show_details(self):
@@ -362,10 +362,26 @@ class StockMove(models.Model):
                 }).change_prod_qty()
                 break
 
+    def _get_writeable_fields_portal_user(self):
+        fields_list = ['quantity', 'picked', 'move_line_ids', 'lot_ids', 'state']
+        if all(move.raw_material_production_id for move in self):
+            # The subcontractor manages its components, but not what it has to deliver
+            fields_list += [
+                'name', 'sequence', 'description_picking', 'product_uom_qty', 'product_uom', 'product_packaging_id',
+                'date', 'date_deadline', 'reservation_date', 'manual_consumption', 'propagate_cancel',
+            ]
+        return fields_list
+
     def _check_access_if_subcontractor(self, vals):
-        if self.env.user._is_portal() and not self.env.su:
-            if vals.get('state') == 'done' or self.env.context.get('default_state') == 'done':
-                raise AccessError(_("Portal users cannot create a stock move with a state 'Done' or change the current state to 'Done'."))
+        if not self.env.user._is_portal() or self.env.su:
+            return
+        if vals.get('state') in ('done', 'cancel') or self.env.context.get('default_state') == 'done':
+            raise AccessError(_("Portal users cannot change the state of a stock move to 'Done' or 'Cancelled'."))
+        if 'done' in self.mapped('state'):
+            raise AccessError(_("Portal users cannot modify a stock move that is done."))
+        unauthorized_fields = set(vals) - set(self._get_writeable_fields_portal_user())
+        if unauthorized_fields:
+            raise AccessError(_("You cannot write on fields %s in stock.move.", ', '.join(sorted(unauthorized_fields))))
 
     def _is_subcontract_return(self):
         self.ensure_one()
