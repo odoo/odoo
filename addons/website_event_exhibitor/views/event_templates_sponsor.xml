@@ -28,7 +28,7 @@
     <div class="o_wevent_sponsor_logo position-relative border rounded p-2 pt-3 bg-white">
         <span t-field="sponsor.image_128"
             t-options='{"widget": "image", "class": "img w-100 h-100 object-fit-contain", "filename-field": "partner_name", "alt": ""}'/>
-        <span t-field="sponsor.sudo().sponsor_type_id"
+        <span t-out="sponsor.sudo().sponsor_type_id.name"
             t-att-title="sponsor.sudo().sponsor_type_id.name"
             class="badge position-absolute top-0 start-50 translate-middle fw-medium text-truncate"
             t-attf-style="--badge-bg: #{sponsor.sponsor_type_bg_color}; --badge-color: #{sponsor.sponsor_type_text_color};"/>

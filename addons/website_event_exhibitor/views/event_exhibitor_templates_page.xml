@@ -81,7 +81,7 @@
                 <div class="d-flex flex-column">
                     <div class="d-flex flex-wrap align-items-center column-gap-3">
                         <span t-field="sponsor.name" class="h4 mb-0"/>
-                        <span t-field="sponsor.sponsor_type_id" class="badge text-wrap"
+                        <span t-out="sponsor.sponsor_type_id.name" class="badge text-wrap"
                               t-attf-style="--badge-bg: #{sponsor.sponsor_type_bg_color}; --badge-color: #{sponsor.sponsor_type_text_color};"/>
                     </div>
                     <span t-field="sponsor.subtitle"
