@@ -350,7 +350,7 @@ class StockMove(models.Model):
                         continue
                 if move.product_id.lot_valuated:
                     value = 0.0
-                    for move_line in move.move_line_ids:
+                    for move_line in move._get_out_move_lines():
                         if move_line.lot_id:
                             value += move_line.lot_id.standard_price * move_line.quantity_product_uom
                         else:
