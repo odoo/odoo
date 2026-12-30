@@ -961,7 +961,7 @@ test("mark as read when opening chat window", async () => {
     // composer is focused by default, we remove that focus
     await contains(".o-mail-Composer-input:focus");
     document.querySelector(".o-mail-Composer-input").blur();
-    await contains(".o-mail-Composer-input:not(:focus");
+    await contains(".o-mail-Composer-input:not(:focus)");
     await withUser(bobUserId, () =>
         rpc("/mail/message/post", {
             post_data: {
