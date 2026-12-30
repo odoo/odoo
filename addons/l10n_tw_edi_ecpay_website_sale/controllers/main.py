@@ -23,13 +23,13 @@ class WebsiteSaleL10nTW(WebsiteSale):
         response_data = call_ecpay_api("/CheckBarcode", json_data, order.company_id)
         return response_data.get("RtnCode") == 1 and response_data.get("IsExist") == "Y"
 
-    def _is_valid_tax_id(self, tax_id, order):
+    def _is_valid_tax_id(self, tax_id, company):
         json_data = {
-            "MerchantID": order.company_id.l10n_tw_edi_ecpay_merchant_id,
+            "MerchantID": company.l10n_tw_edi_ecpay_merchant_id,
             "UnifiedBusinessNo": tax_id,
         }
 
-        response_data = call_ecpay_api("/GetCompanyNameByTaxID", json_data, order.company_id)
+        response_data = call_ecpay_api("/GetCompanyNameByTaxID", json_data, company)
         return response_data.get("RtnCode") == 1 and response_data.get("CompanyName")
 
     def _is_valid_love_code(self, love_code, order):
@@ -181,7 +181,8 @@ class WebsiteSaleL10nTW(WebsiteSale):
             if address_values.get('parent_name'):  # B2B customer
                 if not address_values.get('vat'):
                     missing_fields.add('vat')
-                if not self._is_valid_tax_id(address_values.get('vat'), request.cart):
+                company_sudo = self.env.website.sudo().company_id
+                if not self._is_valid_tax_id(address_values.get('vat'), company_sudo):
                     invalid_fields.add('vat')
                     error_messages.append(request.env._("Please enter a valid Tax ID"))
 
@@ -206,6 +207,8 @@ class WebsiteSaleL10nTW(WebsiteSale):
             verify_address_values=verify_address_values,
             **form_data
         )
+        if res.get('invalid_fields'):
+            return partner_sudo, res
 
         address_values, extra_form_data = self._parse_form_data(form_data)
 

@@ -2,7 +2,7 @@
 
 from unittest.mock import patch
 
-from odoo.tests.common import HttpCase, tagged
+from odoo.tests.common import HttpCase, new_test_user, tagged
 from odoo.exceptions import UserError
 
 CALL_API_METHOD = 'odoo.addons.l10n_tw_edi_ecpay_website_sale.controllers.main.call_ecpay_api'
@@ -30,6 +30,28 @@ class TestUi(HttpCase):
         })
         website.company_id.account_fiscal_country_id = website.company_id.country_id = cls.env.ref('base.tw')
         website.company_id.country_id.enforce_cities = False
+
+    def _create_portal_customer(self, **values):
+        user = new_test_user(self.env, login='tw_customer', groups='base.group_portal')
+        user.partner_id.write(values)
+        self.authenticate('tw_customer', 'tw_customer')
+        return user.partner_id
+
+    def _submit_address(self, customer, **values):
+        with patch(CALL_API_METHOD, return_value={'RtnCode': 0, 'CompanyName': False}):
+            return self.url_open('/my/address/submit', data={
+                'partner_id': customer.id,
+                'address_type': 'billing',
+                'name': customer.name,
+                'email': customer.email,
+                'phone': '+886 912 345 678',
+                'street': "Xinyi Road 33",
+                'city': "Taipei",
+                'zip': '10000',
+                'country_id': self.env.ref('base.tw').id,
+                'csrf_token': self.csrf_token(),
+                **values,
+            }).json()
 
     def test_validate_customer_info_error(self):
         with patch(CALL_API_METHOD, new=self._test_validation_mock):
@@ -72,6 +94,11 @@ class TestUi(HttpCase):
             'l10n_tw_edi_carrier_type': "3",
             'l10n_tw_edi_carrier_number': "/1234567",
         }])
+
+    def test_invalid_tax_id_does_not_create_company(self):
+        customer = self._create_portal_customer()
+        self._submit_address(customer, parent_name="Unknown TW Company", vat='23638776')
+        self.assertFalse(self.env['res.partner'].search([('name', '=', "Unknown TW Company")]))
 
     # -------------------------------------------------------------------------
     # Patched methods
