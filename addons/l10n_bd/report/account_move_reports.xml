@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_commercial_invoice">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="lang" t-value="o.partner_id.lang"/>
+                <t t-call="account.report_invoice_document" t-lang="lang" print_with_payments="True"/>
+            </t>
+        </t>
+    </template>
+
+    <!-- The Mushak 6.3 replaces the standard invoice and prints its totals in BDT: this one keeps the currency of the invoice -->
+    <record id="action_report_commercial_invoice" model="ir.actions.report">
+        <field name="name">Commercial Invoice</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_bd.report_commercial_invoice</field>
+        <field name="domain">[('country_code', '=', 'BD'), ('move_type', '=', 'out_invoice')]</field>
+        <field name="is_invoice_report">True</field>
+        <field name="print_report_name">(object._get_report_base_filename())</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_invoice')), Command.link(ref('account.group_account_readonly'))]"/>
+    </record>
+</odoo>

@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_invoice_document_mushak" inherit_id="account.report_invoice_document" primary="True">
+        <xpath expr="//t[@t-set='layout_document_title']" position="replace">
+            <t t-set="mushak" t-value="o._l10n_bd_get_mushak_values()"/>
+            <t name="signatory" t-set="signatory" t-value="{}"/>
+            <!-- Light draws almost no lines and compact enlarges the cells: with them, the tables keep the grid of the NBR form -->
+            <t t-set="table_style" t-value="o.company_id.report_tables_id"/>
+            <t t-set="mushak_grid" t-value="table_style not in ('bold', 'boxed', 'striped', 'bubble', 'column')"/>
+            <t t-set="mushak_table_class" t-value="'o_ignore_layout_styling table-bordered' if mushak_grid else 'table-borderless'"/>
+            <t t-set="currency_options" t-value="{'widget': 'monetary', 'display_currency': o.company_currency_id}"/>
+            <t t-set="amount_options" t-value="{'widget': 'float', 'precision': o.company_currency_id.decimal_places, 'min_precision': o.company_currency_id.decimal_places}"/>
+            <t t-set="mushak_title">
+                <t t-if="o.state == 'draft'">Draft Tax Invoice</t>
+                <t t-elif="o.state == 'cancel'">Cancelled Tax Invoice</t>
+                <t t-elif="proforma">Proforma Tax Invoice</t>
+                <t t-else="">Tax Invoice</t>
+            </t>
+        </xpath>
+        <xpath expr="//t[@t-set='information_block']" position="replace"/>
+        <xpath expr="//div[hasclass('page')]" position="attributes">
+            <attribute name="style">font-size: 0.75em;</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='address']" position="replace"/>
+
+        <xpath expr="//div[@id='informations']" position="replace">
+            <div name="mushak_heading">
+                <table class="o_ignore_layout_styling table-borderless mx-auto" name="mushak_header">
+                    <tr>
+                        <td class="align-middle pe-5">
+                            <img src="/l10n_bd/static/src/img/l10n_bd_government_seal.png" alt="Government Seal of Bangladesh" style="height: 5rem;"/>
+                        </td>
+                        <td class="text-center text-nowrap align-middle">
+                            <div class="fw-bold" style="font-size: 1.3em;">Government of the People's Republic of Bangladesh</div>
+                            <div style="font-size: 1.15em;">National Board of Revenue</div>
+                            <!-- A heading, not a div: a PDF of several invoices is split on its headings -->
+                            <h3 class="fw-bold mb-0 lh-base" style="font-size: 1.15em;" name="invoice_title" t-out="mushak_title"/>
+                            <div><small>As per Para (Ga) and Para (Cha) of Subrule 1 of Rule 40</small></div>
+                        </td>
+                        <td class="align-top text-nowrap ps-5">
+                            <span class="d-inline-block px-2 py-1" style="border: 1px solid #adb5bd;">Mushak - 6.3</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div id="informations" class="row mt-5" name="purchaser_info" style="font-size: 0.85em;">
+                <div class="col-6">
+                    <table class="o_ignore_layout_styling table table-sm table-borderless mb-0">
+                        <tr>
+                            <td class="text-nowrap" style="width: 1%;"><strong>Name of Purchaser</strong></td>
+                            <td class="fw-bold" style="width: 1%;">:</td>
+                            <td><span t-field="o.partner_id.commercial_partner_id.name"/></td>
+                        </tr>
+                        <tr>
+                            <td class="text-nowrap"><strong>Purchaser's BIN</strong></td>
+                            <td class="fw-bold">:</td>
+                            <td><span t-field="o.partner_id.vat"/></td>
+                        </tr>
+                        <tr>
+                            <td class="text-nowrap"><strong>Address of Purchaser</strong></td>
+                            <td class="fw-bold">:</td>
+                            <td><span t-field="o.partner_id" t-options='{"widget": "contact", "fields": ["address"], "no_marker": True, "no_tag_br": True}'/></td>
+                        </tr>
+                        <tr>
+                            <td class="text-nowrap"><strong>Destination of Supply</strong></td>
+                            <td class="fw-bold">:</td>
+                            <td><span t-field="o.partner_shipping_id" t-options='{"widget": "contact", "fields": ["address"], "no_marker": True, "no_tag_br": True}'/></td>
+                        </tr>
+                        <tr>
+                            <td class="text-nowrap"><strong>Nature and Number of Vehicle</strong></td>
+                            <td class="fw-bold">:</td>
+                            <td><span t-field="o.l10n_bd_vehicle_info"/></td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-6" name="invoice_info">
+                    <table class="o_ignore_layout_styling table table-sm table-borderless w-auto float-end mb-0" style="margin-right: 6rem;">
+                        <tr>
+                            <td class="text-nowrap"><strong>Invoice No.</strong></td>
+                            <td class="fw-bold">:</td>
+                            <td><span t-if="o.name and o.name != '/'" t-field="o.name"/></td>
+                        </tr>
+                        <tr>
+                            <td class="text-nowrap"><strong>Date of Issue</strong></td>
+                            <td class="fw-bold">:</td>
+                            <td><t t-out="mushak['issue_date']"/></td>
+                        </tr>
+                        <tr>
+                            <td class="text-nowrap"><strong>Time of Issue</strong></td>
+                            <td class="fw-bold">:</td>
+                            <td><t t-out="mushak['issue_time']"/></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </xpath>
+
+        <xpath expr="//table[@name='invoice_line_table']" position="replace">
+            <table t-attf-class="o_main_table table table-sm {{ mushak_table_class }} mt-3 mb-2 w-100 text-center" name="invoice_line_table" style="font-size: 0.85em; border-color: #adb5bd;">
+                <colgroup>
+                    <col style="width: 3%;"/>
+                    <col style="width: 28%;"/>
+                    <col style="width: 6%;"/>
+                    <col style="width: 6%;"/>
+                    <col style="width: 10%;"/>
+                    <col style="width: 10%;"/>
+                    <col style="width: 4%;"/>
+                    <col style="width: 9%;"/>
+                    <col style="width: 4%;"/>
+                    <col style="width: 9%;"/>
+                    <col style="width: 11%;"/>
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th class="text-center" rowspan="2">SL No.</th>
+                        <th class="text-center" rowspan="2">Description of Goods / Services</th>
+                        <th class="text-center" rowspan="2">Unit of Supply</th>
+                        <th class="text-center" rowspan="2">Quantity</th>
+                        <th class="text-center" rowspan="2">Unit price<sup>*</sup></th>
+                        <th class="text-center" rowspan="2">Total Value</th>
+                        <th class="text-center" colspan="2">Supplementary Duty</th>
+                        <th class="text-center" colspan="2">VAT / Specific Tax</th>
+                        <th class="text-center" rowspan="2">Value including SD and VAT</th>
+                    </tr>
+                    <!-- The boxed and bubble table styles frame the edge cells of a header row: only the first row gets that frame -->
+                    <tr>
+                        <th class="text-center rounded-0 border-start-0 border-top-0">Rate</th>
+                        <th class="text-center border-top-0">Amount</th>
+                        <th class="text-center border-top-0">Rate</th>
+                        <th class="text-center rounded-0 border-top-0">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-foreach="mushak['lines']" t-as="line">
+                        <tr t-if="line['display_type'] in ('line_section', 'line_subsection', 'line_note')"
+                            t-att-class="
+                                'fw-bold o_line_section' if line['display_type'] == 'line_section' else
+                                'fw-bold o_line_subsection' if line['display_type'] == 'line_subsection' else
+                                'fst-italic o_line_note'"
+                            style="page-break-inside: avoid;">
+                            <td class="text-start" colspan="11"><span t-out="line['name']"/></td>
+                        </tr>
+                        <tr t-elif="line['display_type'] == 'adjustment'" class="fst-italic" style="page-break-inside: avoid;">
+                            <td/>
+                            <td class="text-start" colspan="4"><span t-out="line['name']"/></td>
+                            <td class="text-nowrap" t-out="line['total_value']" t-options="amount_options"/>
+                            <td/>
+                            <td class="text-nowrap" t-out="line['sd_amount']" t-options="amount_options"/>
+                            <td/>
+                            <td class="text-nowrap" t-out="line['vat_amount']" t-options="amount_options"/>
+                            <td class="text-nowrap o_price_total" t-out="line['total']" t-options="amount_options"/>
+                        </tr>
+                        <tr t-else="" style="page-break-inside: avoid;">
+                            <td t-out="line['sl_no']"/>
+                            <td><span t-out="line['name']" t-options="{'widget': 'text'}"/></td>
+                            <td><span t-out="line['uom']"/></td>
+                            <td class="text-nowrap" t-out="line['quantity']" t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}"/>
+                            <td class="text-nowrap" t-out="line['price_unit']" t-options="amount_options"/>
+                            <td class="text-nowrap" t-out="line['total_value']" t-options="amount_options"/>
+                            <td t-out="line['sd_rate']"/>
+                            <td class="text-nowrap" t-out="line['sd_amount']" t-options="amount_options"/>
+                            <td t-out="line['vat_rate']"/>
+                            <td class="text-nowrap" t-out="line['vat_amount']" t-options="amount_options"/>
+                            <td class="text-nowrap o_price_total" t-out="line['total']" t-options="amount_options"/>
+                        </tr>
+                    </t>
+                    <tr t-if="mushak_grid" style="page-break-after: avoid;">
+                        <td colspan="11" class="p-0" style="height: 0.6rem; border-left-width: 0; border-right-width: 0;"/>
+                    </tr>
+                    <tr class="fw-bold" name="mushak_total_row" style="page-break-inside: avoid; border-top: 1px solid #ced4da;">
+                        <td class="text-end" colspan="5">Total</td>
+                        <td class="text-nowrap" t-out="mushak['totals']['total_value']" t-options="amount_options"/>
+                        <td/>
+                        <td class="text-nowrap" t-out="mushak['totals']['sd_amount']" t-options="amount_options"/>
+                        <td/>
+                        <td class="text-nowrap" t-out="mushak['totals']['vat_amount']" t-options="amount_options"/>
+                        <td class="text-nowrap o_price_total" t-out="mushak['totals']['total']" t-options="amount_options"/>
+                    </tr>
+                </tbody>
+            </table>
+        </xpath>
+
+        <xpath expr="//div[@id='right-elements']" position="replace">
+            <div name="mushak_notes" style="font-size: 0.85em;">
+                <div><small><sup>*</sup> Value excluding all types of taxes</small></div>
+                <div t-if="mushak['currency_rate']" name="currency_rate"><small>
+                    Amounts in <t t-out="o.company_currency_id.name"/>, converted at
+                    1 <t t-out="o.currency_id.name"/> = <t t-out="mushak['currency_rate']" t-options="{'widget': 'float', 'precision': 4, 'min_precision': 4}"/> <t t-out="o.company_currency_id.name"/>
+                </small></div>
+            </div>
+            <div class="mt-2 pb-4" name="mushak_signature_and_totals" style="font-size: 0.85em; page-break-inside: avoid;">
+                <div style="display: table; width: 100%;">
+                    <div style="display: table-row;">
+                        <div style="display: table-cell; vertical-align: bottom; width: 50%;">
+                            <table name="signatory" class="o_ignore_layout_styling table-borderless w-100">
+                                <tr>
+                                    <td class="text-nowrap align-bottom pe-2" style="width: 1%;">Signature</td>
+                                    <td name="signature" class="align-bottom" style="height: 2.6rem; border-bottom: 1px solid #adb5bd;">
+                                        <img t-if="signatory.get('signature')" t-att-src="image_data_uri(signatory['signature'])" style="display: block; max-height: 2.4rem;" alt="Signature"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-nowrap align-bottom pe-2">Name of Authorised Person</td>
+                                    <td name="signatory_name" class="align-bottom" style="height: 2rem; border-bottom: 1px solid #adb5bd;"><span t-out="signatory.get('name')"/></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-nowrap align-bottom pe-2">Designation</td>
+                                    <td name="signatory_designation" class="align-bottom" style="height: 2rem; border-bottom: 1px solid #adb5bd;"><span t-out="signatory.get('designation')"/></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div id="total" style="display: table-cell; vertical-align: bottom; padding-left: 8%;">
+                            <table t-attf-class="table table-sm {{ mushak_table_class }} mb-0 w-100" name="mushak_totals" style="border-color: #adb5bd;">
+                                <tr class="o_subtotal">
+                                    <td class="fw-bold">Total Value</td>
+                                    <td class="text-end text-nowrap" t-out="mushak['totals']['total_value']" t-options="currency_options"/>
+                                </tr>
+                                <tr class="o_taxes">
+                                    <td class="fw-bold">Supplementary Duty</td>
+                                    <td class="text-end text-nowrap o_price_total" t-out="mushak['totals']['sd_amount']" t-options="currency_options"/>
+                                </tr>
+                                <tr class="o_taxes">
+                                    <td class="fw-bold">VAT Amount</td>
+                                    <td class="text-end text-nowrap o_price_total" t-out="mushak['totals']['vat_amount']" t-options="currency_options"/>
+                                </tr>
+                                <tr class="o_total">
+                                    <td><strong>Value including SD and VAT</strong></td>
+                                    <td class="text-end text-nowrap"><strong t-out="mushak['totals']['total']" t-options="currency_options"/></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="report_invoice" inherit_id="account.report_invoice">
+        <xpath expr="//t[@t-call='account.report_invoice_document']" position="after">
+            <t t-elif="o._get_name_invoice_report() == 'l10n_bd.report_invoice_document_mushak'"
+               t-call="l10n_bd.report_invoice_document_mushak"
+               t-lang="lang"/>
+        </xpath>
+    </template>
+
+    <template id="report_invoice_document_mushak_preview" inherit_id="l10n_bd.report_invoice_document_mushak" primary="True">
+        <!-- The preview renders the layout of the wizard being edited, not the one saved on the company -->
+        <xpath expr="//t[@t-call='web.external_layout']" position="attributes">
+            <attribute name="company">company</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='table_style']" position="attributes">
+            <attribute name="t-value">company.report_tables_id</attribute>
+        </xpath>
+        <xpath expr="//div[@id='qrcode']" position="replace">
+            <t t-if="qr_code" t-call="account.report_invoice_qr_code_preview"/>
+        </xpath>
+        <xpath expr="//p[@name='payment_communication']//t[@t-if='o.partner_bank_id']" position="replace">
+            <t t-if="account_number">
+                <br/> on this account: <span t-out="account_number" class="fw-bold"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- The Document Layout wizard opened from a BD invoice previews the Mushak, as printed -->
+    <template id="report_invoice_wizard_iframe" inherit_id="account.report_invoice_wizard_iframe">
+        <xpath expr="//t[@t-call='account.report_invoice_document_preview']" position="attributes">
+            <attribute name="t-if" add="o._get_name_invoice_report() != 'l10n_bd.report_invoice_document_mushak'" separator=" and "/>
+        </xpath>
+        <xpath expr="//t[@t-call='account.report_invoice_document_preview']" position="after">
+            <t t-elif="o._get_name_invoice_report() == 'l10n_bd.report_invoice_document_mushak'" t-call="l10n_bd.report_invoice_document_mushak_preview"/>
+        </xpath>
+    </template>
+</odoo>
