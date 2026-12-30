@@ -1,5 +1,5 @@
 import { proxy, usePlugin } from "@odoo/owl";
-import { Mutex } from "@web/core/utils/concurrency";
+import { Mutex, delay } from "@web/core/utils/concurrency";
 import { registry } from "@web/core/registry";
 import { AlertDialog, ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import {
@@ -2231,6 +2231,23 @@ export class PosStore extends WithLazyGetterTrap {
         return isSyncing;
     }
 
+    /**
+     * A payment added while the order is being synced is lost with the answer of the server.
+     */
+    async waitForOrderSync(order) {
+        if (!this.isOrderSyncing(order, false)) {
+            return;
+        }
+        this.ui.block();
+        try {
+            while (this.isOrderSyncing(order, false)) {
+                await delay(50);
+            }
+        } finally {
+            this.ui.unblock();
+        }
+    }
+
     editPartnerContext(partner) {
         const context = {};
         if (this.partnerSearchContext) {
@@ -2959,6 +2976,7 @@ export class PosStore extends WithLazyGetterTrap {
     }
 
     async validateOrderFast(paymentMethod) {
+        await this.waitForOrderSync(this.getOrder());
         const order = this.getOrder();
         if (!order.canPay()) {
             return;

@@ -8,7 +8,7 @@ import { PriceFormatter } from "@point_of_sale/app/components/price_formatter/pr
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { ForcePaymentDialog } from "@point_of_sale/app/screens/payment_screen/force_payment_dialog/force_payment_dialog";
 
-import { Component, onMounted, useProps, t, usePlugin } from "@odoo/owl";
+import { Component, onMounted, useEffect, useProps, t, usePlugin } from "@odoo/owl";
 import { Numpad, enhancedButtons } from "@point_of_sale/app/components/numpad/numpad";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { useRouterParamsChecker } from "@point_of_sale/app/hooks/pos_router_hook";
@@ -42,6 +42,13 @@ export class PaymentScreen extends Component {
 
         useRouterParamsChecker(this.constructor.name);
         onMounted(this.onMounted);
+        // A payment added while the order is being synced is lost with the answer of the server
+        useEffect(() => {
+            if (this.pos.isOrderSyncing(this.currentOrder, false)) {
+                this.ui.block();
+                return () => this.ui.unblock();
+            }
+        });
     }
 
     get isForcedToInvoice() {
