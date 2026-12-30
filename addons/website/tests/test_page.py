@@ -9,7 +9,7 @@ from odoo.addons.website.controllers.main import Website
 from odoo.addons.website.tools import MockRequest
 from odoo.fields import Command
 from odoo.http import root
-from odoo.tests import common, HttpCase, tagged
+from odoo.tests import common, Form, HttpCase, tagged
 from odoo.tests.common import HOST
 from odoo.tools import config, mute_logger
 
@@ -447,6 +447,16 @@ class WithContext(HttpCase):
         self.assertEqual(r.status_code, 200)
         self.assertURLEqual(r.url, home_url_full)
         self.assertIn(b"HomepageUrlTest", r.content)
+
+        website.homepage_url = False
+        properties = self.env['website.page.properties'].create({
+            'target_model_id': test_page.id,
+            'website_id': website.id,
+        })
+        with Form(properties) as form:
+            form.is_homepage = True
+            form.url = '/url_changed'
+        self.assertEqual(website.homepage_url, '/url-changed')
 
     def test_06_homepage_url(self):
         # Setup

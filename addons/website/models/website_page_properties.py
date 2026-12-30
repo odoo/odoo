@@ -31,7 +31,7 @@ class PagePropertiesBase(models.TransientModel):
             domain += [('url', '=', self.url)]
         return domain
 
-    @api.depends('url', 'website_id', 'target_model_id')
+    @api.depends('website_id', 'target_model_id')
     def _compute_menu_ids(self):
         for record in self:
             record.menu_ids = self.env['website.menu'].search(record._get_menu_domain())
@@ -57,7 +57,7 @@ class PagePropertiesBase(models.TransientModel):
             # If the page is no longer in menu, that menu has to be removed
             self.menu_ids.unlink()
 
-    @api.depends('url', 'website_id.homepage_url')
+    @api.depends('website_id.homepage_url')
     def _compute_is_homepage(self):
         for record in self:
             url = record.url
@@ -166,7 +166,7 @@ class PageProperties(models.TransientModel):
         required=True,
     )
 
-    @api.depends('url', 'website_id.homepage_url')
+    @api.depends('website_id.homepage_url')
     def _compute_is_homepage(self):
         """
         Don't match is_homepage when url is '/' as this model's url is not the
@@ -185,6 +185,9 @@ class PageProperties(models.TransientModel):
         return records
 
     def write(self, vals):
+        if 'url' in vals:
+            self.target_model_id.url = vals['url']
+            vals['url'] = self.url
         write_result = super().write(vals)
 
         # Once website.page has been written, the url might have been modified.
