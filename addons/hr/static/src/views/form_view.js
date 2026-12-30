@@ -1,6 +1,6 @@
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { serializeDate } from "@web/core/l10n/dates";
+import { deserializeDate, serializeDate } from "@web/core/l10n/dates";
 import { formView } from "@web/views/form/form_view";
 import { FormController } from "@web/views/form/form_controller";
 import { FormRenderer } from "@web/views/form/form_renderer";
@@ -132,10 +132,13 @@ export class EmployeeFormController extends FormController {
         }
 
         if (this.pendingNewContract) {
-            const version_id = await this.orm.call("hr.employee", "create_version", [
-                record.resId,
-                this.pendingNewContract,
-            ]);
+            const newContractDateStart = this.pendingNewContract.contract_date_start;
+            const version_id = await this.orm.call(
+                "hr.employee",
+                "create_version",
+                [record.resId, this.pendingNewContract],
+                { context: { from_contract_end_dialog: true } }
+            );
             this.pendingNewContract = null;
 
             await record.model.load({
@@ -144,6 +147,10 @@ export class EmployeeFormController extends FormController {
                     version_id,
                 },
             });
+            const { root } = record.model;
+            if (newContractDateStart && !root.data.contract_date_start) {
+                root.update({ contract_date_start: deserializeDate(newContractDateStart) });
+            }
         }
     }
 }

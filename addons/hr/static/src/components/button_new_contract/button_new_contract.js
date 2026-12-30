@@ -1,5 +1,5 @@
 import { useDateTimePicker } from "@web/core/datetime/datetime_picker_hook";
-import { serializeDate } from "@web/core/l10n/dates";
+import { deserializeDate, serializeDate } from "@web/core/l10n/dates";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
@@ -52,6 +52,10 @@ export class ButtonNewContractWidget extends Component {
             date,
         ]);
         await this.loadVersion(contract);
+        const { root } = this.props.record.model;
+        if (!root.data.contract_date_start) {
+            await root.update({ contract_date_start: deserializeDate(date) });
+        }
     }
 
     async loadVersion(version_id) {
