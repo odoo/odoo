@@ -160,21 +160,33 @@ export class PartnerList extends Component {
 
         const numberString = searchWord.replace(/[+\s()-]/g, "");
         const isSearchWordNumber = /^[0-9]+$/.test(numberString);
-        const patternBase = isSearchWordNumber ? numberString : searchWord;
-        const regex = new RegExp(
-            patternBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*")
-        );
+        const patternBase = isSearchWordNumber ? numberString : searchWord.replace(/\s+/g, " ");
+        const toRegex = (pattern) =>
+            new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*"));
+        const phraseRegex = toRegex(patternBase);
+        const wordRegexes = patternBase.split(" ").filter(Boolean).map(toRegex);
 
-        const availablePartners = [];
+        // Partners matching the whole phrase come first, then those matching every word
+        const phraseMatches = [];
+        const wordMatches = [];
         for (const partner of partners) {
-            if (regex.test(partner.searchString)) {
-                availablePartners.push(partner);
-                if (availablePartners.length === 50) {
+            if (phraseRegex.test(partner.searchString)) {
+                phraseMatches.push(partner);
+                if (phraseMatches.length === 50) {
                     break;
                 }
+            } else if (
+                wordMatches.length < 50 &&
+                wordRegexes.every((regex) => regex.test(partner.searchString))
+            ) {
+                wordMatches.push(partner);
             }
         }
-        return availablePartners;
+        return [...phraseMatches, ...wordMatches].slice(0, 50);
+    }
+    _getSearchWords(query) {
+        const words = query.trim().split(/\s+/);
+        return words.length > 1 && !/^[\d\s+()\-./]+$/.test(query) ? words : [query];
     }
     _getSearchFields(query) {
         if (query.includes("@")) {
@@ -214,10 +226,10 @@ export class PartnerList extends Component {
         const offset = this.globalState.offsetBySearch[query] || 0;
         if (query) {
             const search_fields = this._getSearchFields(query);
-            domain = [
+            domain = this._getSearchWords(query).flatMap((word) => [
                 ...Array(search_fields.length - 1).fill("|"),
-                ...search_fields.map((field) => [field, "ilike", query]),
-            ];
+                ...search_fields.map((field) => [field, "ilike", word]),
+            ]);
         }
 
         try {
