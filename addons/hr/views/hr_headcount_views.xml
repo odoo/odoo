@@ -43,7 +43,7 @@
                 <field name="name"/>
                 <field name="create_uid" widget="many2one_avatar_user"/>
                 <field name="write_date"/>
-                <field name="employee_count"/>
+                <field name="employee_count" string="Employees"/>
                 <field name="company_id" groups="base.group_multi_company"/>
             </list>
         </field>
@@ -103,10 +103,10 @@
         <field name="target">current</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-            No previous headcounts have been found.
+            No headcount yet
             </p><p>
-            A headcount report will provide you the quantity of running contracts<br/>
-            on a specific period of time, grouped by Department.<br/><br/>
+            A headcount lists the employees under contract on a day or during a period,<br/>
+            by department.
             </p>
         </field>
     </record>
