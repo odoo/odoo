@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <record id="action_open_hr_employee_create_version_wizard" model="ir.actions.act_window">
-        <field name="name">New Employee Records</field>
+        <field name="name">Change from a Date</field>
         <field name="res_model">hr.employee.create.version.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
@@ -14,13 +14,10 @@
         <field name="arch" type="xml">
             <form string="Create Employee Records">
                 <sheet>
-                    <div class="fs-5 me-2" >
-                        <p>
-                            This will create a new employee record for
-                            <field name="employee_count" nolabel="1" readonly="1" class="oe_inline"/>
-                            employees at the selected date.
-                        </p>
-                    </div>
+                    <p>
+                        A new version of the <field name="employee_count" nolabel="1" readonly="1" class="oe_inline"/> selected
+                        employees starts on this date. What you change on it applies from this date only.
+                    </p>
 
                     <group>
                         <field name="date_version" string="Start date" placeholder="Choose a date"/>
