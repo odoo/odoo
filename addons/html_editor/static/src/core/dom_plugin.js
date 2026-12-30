@@ -157,6 +157,9 @@ export class DomPlugin extends Plugin {
             return root;
         },
         clipboard_content_processors: this.removeEmptyClassAndStyleAttributes.bind(this),
+        // The removal of a marker is ignored, so a marker must not be shared.
+        serializable_descendants_processors: (descendants) =>
+            descendants.filter(({ node }) => !node[IS_MARKER]),
         properties: [
             {
                 predicate: (node) => isSelfClosingElement(node) || isEditorTab(node),
