@@ -15,6 +15,21 @@ import { Base } from "./base";
 // redefined or conflict with existing properties.
 const INITIALIZED_CLASSES = new Set();
 
+/** @type {?(record: Base, field: string, relation: string, id: number|string) => void} */
+let missingRecordListener = null;
+
+/**
+ * Follows the links to records that are not in memory, e.g. to help the developers. Such a link
+ * gives nothing, without any error.
+ *
+ * @param {?(record: Base, field: string, relation: string, id: number|string) => void} listener
+ *     called each time such a link is read, with the record, its field, and the model and id of
+ *     the missing record; null: none any more
+ */
+export function setMissingRecordListener(listener) {
+    missingRecordListener = listener;
+}
+
 /**
  * Processes model definitions to dynamically define getter and setter properties
  * on model fields, providing controlled access to the raw data.
@@ -98,6 +113,13 @@ export function processModelClasses(modelDefs, modelClasses = {}) {
                                     if (record) {
                                         //avoid empty records,
                                         result.push(record);
+                                    } else {
+                                        missingRecordListener?.(
+                                            this,
+                                            fieldName,
+                                            relationModel,
+                                            recordID
+                                        );
                                     }
                                 }
                             }
@@ -115,7 +137,11 @@ export function processModelClasses(modelDefs, modelClasses = {}) {
                             if (!id) {
                                 return undefined;
                             }
-                            return this[STORE_SYMBOL].getById(relationModel, id);
+                            const record = this[STORE_SYMBOL].getById(relationModel, id);
+                            if (!record) {
+                                missingRecordListener?.(this, fieldName, relationModel, id);
+                            }
+                            return record;
                         },
                         set: function (newValue) {
                             this.update({ [fieldName]: newValue });

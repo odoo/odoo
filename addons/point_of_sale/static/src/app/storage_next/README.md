@@ -29,6 +29,9 @@ point_of_sale/
     ├── switch.js          the only file that knows both engines: routes the data plugin to
     │                      the new architecture in "new" mode
     │
+    ├── missing_links.js   in debug mode, warns when a link points to a product that is in the
+    │                      local database but not in memory
+    │
     ├── protocol/          shared by the page and the worker. Imports nothing out of this
     │   │                  folder: the page loads it as an Odoo module, the worker as a
     │   │                  native ES module

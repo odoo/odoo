@@ -41,6 +41,8 @@ import {
     PARTNER_PAGE,
     partnerQuery,
 } from "@point_of_sale/app/storage_next/flows/search";
+import { warnMissingLinks } from "@point_of_sale/app/storage_next/missing_links";
+import { setMissingRecordListener } from "@point_of_sale/app/models/related_models/model_classes";
 import { PosCategory } from "@point_of_sale/app/models/pos_category";
 import { PartnerList } from "@point_of_sale/app/screens/partner_list/partner_list";
 import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
@@ -558,6 +560,14 @@ patch(PosDataPlugin.prototype, {
     initListeners() {
         if (getStorageEngine() !== "new") {
             return super.initListeners(...arguments);
+        }
+        if (odoo.debug) {
+            setMissingRecordListener(
+                warnMissingLinks({
+                    models: this.models,
+                    find: (requests) => this.serverCache.find(requests),
+                })
+            );
         }
         // The orders are followed by flows/orders.js, the server records by flows/boot.js
         this.serverCache.follow(this.models, () => this.loadingFromCache);

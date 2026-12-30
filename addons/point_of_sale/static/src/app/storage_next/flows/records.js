@@ -10,7 +10,7 @@ import { isServerModel } from "@point_of_sale/app/storage_next/flows/boot";
  * most of the catalog. The rules come with the product they are for (see POINTING_TO), those for
  * every product with the hot set.
  */
-const NOT_FOLLOWED = { "product.pricelist": ["item_ids"] };
+export const NOT_FOLLOWED = { "product.pricelist": ["item_ids"] };
 
 /** The models of the catalog too big to be all in memory: the others are read whole */
 export const PARTIAL_MODELS = [
