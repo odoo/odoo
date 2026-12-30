@@ -3,10 +3,10 @@
 from odoo.http import request
 from odoo.tools import str2bool
 
-from odoo.addons.website_sale.controllers.main import WebsiteSale
+from odoo.addons.website_sale.controllers import address
 
 
-class L10nArWebsiteSale(WebsiteSale):
+class WebsiteSaleAddress(address.WebsiteSaleAddress):
 
     def _create_or_update_address(
         self, partner_sudo, address_type='billing', use_delivery_as_billing=False, **form_data,

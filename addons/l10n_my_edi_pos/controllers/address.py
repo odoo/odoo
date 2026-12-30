@@ -1,9 +1,9 @@
 from odoo.http import request
 
-from odoo.addons.account.controllers.portal import PortalAccount
+from odoo.addons.account.controllers import address
 
 
-class L10nMYPortalAccount(PortalAccount):
+class AccountAddress(address.AccountAddress):
 
     def _is_malaysian_company(self):
         return self.env.company.account_fiscal_country_id.code == "MY"

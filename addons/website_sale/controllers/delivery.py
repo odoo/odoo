@@ -3,10 +3,11 @@
 from odoo.exceptions import UserError, ValidationError
 from odoo.http import request, route
 
+from odoo.addons.website_sale.controllers.address import WebsiteSaleAddress
 from odoo.addons.website_sale.controllers.main import WebsiteSale
 
 
-class Delivery(WebsiteSale):
+class Delivery(WebsiteSaleAddress, WebsiteSale):
     _express_checkout_delivery_route = "/shop/express/shipping_address_change"
 
     @route("/shop/delivery_methods", type="jsonrpc", auth="public", website=True)

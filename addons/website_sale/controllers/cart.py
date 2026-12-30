@@ -10,7 +10,7 @@ from odoo.tools.image import image_data_uri
 
 from odoo.addons.payment.controllers.portal import PaymentPortal
 from odoo.addons.sale.controllers.portal import CustomerPortal
-from odoo.addons.website_sale.controllers.main import WebsiteSale
+from odoo.addons.website_sale.controllers.address import WebsiteSaleAddress
 from odoo.addons.website_sale.models.website import CART_SESSION_CACHE_KEY
 
 
@@ -351,10 +351,10 @@ class Cart(PaymentPortal):
             ),
             "merchant_name": self.env.website.name,
             "transaction_route": f"/shop/payment/transaction/{order.id}",
-            "express_checkout_route": WebsiteSale._express_checkout_route,
+            "express_checkout_route": WebsiteSaleAddress._express_checkout_route,
             "landing_route": "/shop/payment/validate",
             "shipping_info_required": order._has_deliverable_products(),
-            "shipping_address_update_route": WebsiteSale._express_checkout_delivery_route,
+            "shipping_address_update_route": WebsiteSaleAddress._express_checkout_delivery_route,
         })
         provider_sudo = payment_form_values["providers_sudo"][:1]
         if provider_sudo:

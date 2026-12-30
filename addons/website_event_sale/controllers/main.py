@@ -5,7 +5,7 @@ from collections import defaultdict
 from odoo.http import request, route
 from odoo.tools import float_is_zero
 
-from odoo.addons.portal.controllers.portal import CustomerPortal
+from odoo.addons.portal.controllers.address import Address
 from odoo.addons.website_event.controllers.main import WebsiteEventController
 
 
@@ -93,7 +93,7 @@ class WebsiteEventSaleController(WebsiteEventController):
                 )
                 # Skip pre-creating a partner when signup will create one itself.
                 if order_sudo._is_anonymous_cart() and not signup_required:
-                    booked_by_partner, feedback_dict = CustomerPortal()._create_or_update_address(
+                    booked_by_partner, feedback_dict = Address()._create_or_update_address(
                         request.env['res.partner'].sudo().with_context(partial_address_before_checkout=True),
                         order_sudo=order_sudo,
                         **registrations[0]

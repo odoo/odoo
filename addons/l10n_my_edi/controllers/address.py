@@ -1,10 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from odoo.http import request
 
-from odoo.addons.account.controllers.portal import PortalAccount
+from odoo.addons.account.controllers import address
 
 
-class PortalAccountMy(PortalAccount):
+class AccountAddress(address.AccountAddress):
 
     def _prepare_my_account_rendering_values(self, *args, **kwargs):
         # EXTENDS 'portal'
