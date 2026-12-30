@@ -1,6 +1,4 @@
-import { propComputed, propStatic, usePropsPlus } from "@mail/utils/common/hooks";
-
-import { Component, t } from "@odoo/owl";
+import { Component, t, useProps } from "@odoo/owl";
 
 import { useService } from "@web/core/utils/hooks";
 import { url } from "@web/core/utils/urls";
@@ -18,10 +16,10 @@ export class MessageInReply extends Component {
     setup() {
         super.setup();
         this.store = useService("mail.store");
-        this.props = usePropsPlus({
-            class: propComputed(t.string().optional("")),
-            message: propComputed(t.instanceOf(this.store["mail.message"])),
-            onClick: propStatic(onParentMessageClickType(this.store).optional()),
+        this.props = useProps({
+            class: t.signal(t.string()).optional(""),
+            message: t.signal(t.instanceOf(this.store["mail.message"])),
+            onClick: onParentMessageClickType(this.store).optional().static(),
         });
     }
 

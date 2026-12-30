@@ -1,6 +1,6 @@
-import { propComputed, propStatic, useHover, usePropsPlus } from "@mail/utils/common/hooks";
+import { useHover } from "@mail/utils/common/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
-import { Component, signal, t, usePlugin } from "@odoo/owl";
+import { Component, signal, t, usePlugin, useProps } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { emojiLoader, useLoadEmoji } from "@web/core/emoji_picker/emoji_loader";
@@ -24,10 +24,10 @@ export class MessageReactionList extends Component {
         this.ancestors = useAncestors();
         this.loadEmoji = useLoadEmoji();
         this.store = useService("mail.store");
-        this.props = usePropsPlus({
-            message: propStatic(t.signal(t.instanceOf(this.store["mail.message"]))),
-            openReactionMenu: propStatic(openReactionMenuType(this.store)),
-            reaction: propComputed(t.instanceOf(this.store.MessageReactions)),
+        this.props = useProps({
+            message: t.signal(t.instanceOf(this.store["mail.message"])),
+            openReactionMenu: openReactionMenuType(this.store).static(),
+            reaction: t.signal(t.instanceOf(this.store.MessageReactions)),
         });
         this.ui = usePlugin(UIPlugin);
         this.preview = useDropdownState();

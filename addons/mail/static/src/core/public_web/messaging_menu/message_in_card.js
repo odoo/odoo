@@ -3,9 +3,7 @@ import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { Message } from "@mail/core/common/message";
 import { useMessageActions } from "@mail/core/common/message_actions";
 import { IsolatedDropdown } from "@mail/core/public_web/messaging_menu/isolated_dropdown";
-import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
-
-import { Component, computed, t } from "@odoo/owl";
+import { Component, computed, t, useProps } from "@odoo/owl";
 
 import { useService } from "@web/core/utils/hooks";
 
@@ -19,9 +17,9 @@ export class MessageInCard extends Component {
     setup() {
         super.setup();
         this.store = useService("mail.store");
-        this.props = usePropsPlus({
+        this.props = useProps({
             message: t.instanceOf(this.store["mail.message"]),
-            onOpen: propStatic(t.function()),
+            onOpen: t.function().static(),
         });
         useAncestors({ inMessageCardList: true, inMessagingMenu: true });
         this.messageActions = useMessageActions({
