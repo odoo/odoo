@@ -132,6 +132,7 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         """Standard price set to 10. Get 2 units in stock. Sale order 2@12. Deliver 1, change the
         standard price to 14, deliver one, invoice 2. The amounts used in Stock OUT and COGS should
         be 12*2."""
+        frozen = self.enterContext(freeze_time(fields.Datetime.now()))
         self.product_standard_auto.standard_price = 10
         self._use_inventory_location_accounting()
 
@@ -151,6 +152,7 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         Form.from_action(self.env, sale_order.picking_ids.button_validate()).save().process()
 
         # change the standard price to 14
+        frozen.tick(timedelta(seconds=1))
         self.product_standard_auto.standard_price = 14.0
         self.assertRecordValues(amls, [
             {'account_id': self.account_inventory.id, 'debit': 0.0, 'credit': 28.0},
@@ -158,6 +160,7 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         ])
 
         # deliver the backorder
+        frozen.tick(timedelta(seconds=1))
         sale_order.picking_ids.filtered('backorder_id').move_ids.write({'quantity': 1, 'picked': True})
         sale_order.picking_ids.filtered('backorder_id').button_validate()
 
@@ -170,9 +173,9 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         self.assertEqual(len(amls), 4)
         stock_out_aml = amls.filtered(lambda aml: aml.account_id == self.account_stock_valuation)
         self.assertEqual(stock_out_aml.debit, 0)
-        self.assertEqual(stock_out_aml.credit, 28)
+        self.assertEqual(stock_out_aml.credit, 24)
         cogs_aml = amls.filtered(lambda aml: aml.account_id == self.account_expense)
-        self.assertEqual(cogs_aml.debit, 28)
+        self.assertEqual(cogs_aml.debit, 24)
         self.assertEqual(cogs_aml.credit, 0)
         receivable_aml = amls.filtered(lambda aml: aml.account_id == self.account_receivable)
         self.assertEqual(receivable_aml.debit, 24)
@@ -181,9 +184,12 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         self.assertEqual(income_aml.debit, 0)
         self.assertEqual(income_aml.credit, 24)
 
-        with self.assertRaises(UserError):
-            # Since the amls from the first receipt got updated with the new value, there is nothing to close.
-            self._close()
+        # 28 received - 24 delivered, with nothing left in stock.
+        closing_move = self._close()
+        self.assertRecordValues(closing_move.line_ids, [
+            {'account_id': self.account_stock_variation.id, 'debit': 4.0, 'credit': 0.0},
+            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 4.0},
+        ])
 
     # -------------------------------------------------------------------------
     # Standard Delivered
@@ -209,6 +215,7 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         standard price to 14, deliver one, invoice 2. The amounts used in Stock OUT and COGS should
         be 12*2."""
         self.product_standard_auto.invoice_policy = 'delivery'
+        frozen = self.enterContext(freeze_time(fields.Datetime.now()))
         self.product_standard_auto.standard_price = 10
         self._use_inventory_location_accounting()
 
@@ -228,6 +235,7 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         Form.from_action(self.env, sale_order.picking_ids.button_validate()).save().process()
 
         # change the standard price to 14
+        frozen.tick(timedelta(seconds=1))
         self.product_standard_auto.standard_price = 14.0
         self.assertRecordValues(amls, [
             {'account_id': self.account_inventory.id, 'debit': 0.0, 'credit': 28.0},
@@ -235,6 +243,7 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         ])
 
         # deliver the backorder
+        frozen.tick(timedelta(seconds=1))
         sale_order.picking_ids.filtered('backorder_id').move_ids.write({'quantity': 1, 'picked': True})
         sale_order.picking_ids.filtered('backorder_id').button_validate()
 
@@ -247,9 +256,9 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         self.assertEqual(len(amls), 4)
         stock_out_aml = amls.filtered(lambda aml: aml.account_id == self.account_stock_valuation)
         self.assertEqual(stock_out_aml.debit, 0)
-        self.assertEqual(stock_out_aml.credit, 28)
+        self.assertEqual(stock_out_aml.credit, 24)
         cogs_aml = amls.filtered(lambda aml: aml.account_id == self.account_expense)
-        self.assertEqual(cogs_aml.debit, 28)
+        self.assertEqual(cogs_aml.debit, 24)
         self.assertEqual(cogs_aml.credit, 0)
         receivable_aml = amls.filtered(lambda aml: aml.account_id == self.account_receivable)
         self.assertEqual(receivable_aml.debit, 24)
@@ -258,9 +267,12 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         self.assertEqual(income_aml.debit, 0)
         self.assertEqual(income_aml.credit, 24)
 
-        with self.assertRaises(UserError):
-            # Since the amls from the first receipt got updated with the new value, there is nothing to close.
-            self._close()
+        # 28 received - 24 delivered, with nothing left in stock.
+        closing_move = self._close()
+        self.assertRecordValues(closing_move.line_ids, [
+            {'account_id': self.account_stock_variation.id, 'debit': 4.0, 'credit': 0.0},
+            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 4.0},
+        ])
 
     # -------------------------------------------------------------------------
     # AVCO Ordered
