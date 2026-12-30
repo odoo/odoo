@@ -40,3 +40,15 @@ class ProductAttribute(models.Model):
         if self.create_variant != "always" or self.display_type == "multi":
             self.preview_variants = "hidden"
             self.is_thumbnail_visible = False
+
+    @api.onchange("display_type")
+    def _onchange_clear_parent_values(self):
+        """Clear parent values for range display type as grouping is not supported."""
+        if self.display_type == "range":
+            self.value_ids.parent_id = False
+
+    @api.constrains("display_type")
+    def _check_display_type_parent_values(self):
+        """Re-check parent constraints when display_type changes, since the onchange and the
+        constraint on product.attribute.value don't cover direct writes to display_type."""
+        self.value_ids._check_parent_id()
