@@ -110,15 +110,17 @@ class PaymentTransaction(models.Model):
         return_url = urljoin(base_url, RedsysController._return_url)
         webhook_url = urljoin(base_url, RedsysController._webhook_url)
         emv3ds_payload = {
-            'billAddrCity': self.partner_city,
-            'billAddrCountry': COUNTRY_NUMERIC_CODES.get(self.partner_country_id.code, ''),
-            'billAddrLine1': self.partner_address,
-            'billAddrPostCode': self.partner_zip,
-            'cardholderName': self.partner_name,
-            'email': self.partner_email,
+            "billAddrCity": self.billing_partner_id.city,
+            "billAddrCountry": COUNTRY_NUMERIC_CODES.get(
+                self.billing_partner_id.country_id.code, ""
+            ),
+            "billAddrLine1": self.billing_partner_id.street,
+            "billAddrPostCode": self.billing_partner_id.zip,
+            "cardholderName": self.billing_partner_id.name,
+            "email": self.billing_partner_id.email,
         }
-        if self.partner_state_id.code:
-            emv3ds_payload['billAddrState'] = self.partner_state_id.code
+        if self.billing_partner_id.state_id.code:
+            emv3ds_payload["billAddrState"] = self.billing_partner_id.state_id.code
         merchant_parameters = {
             "DS_MERCHANT_AMOUNT": str(converted_amount),
             "DS_MERCHANT_CURRENCY": self.currency_id.iso_numeric,
