@@ -1249,12 +1249,14 @@ class HrLeave(models.Model):
         contextual employee.
 
         :return: the result of ``hr.employee.get_time_off_dashboard_data``, with the
-            ``employee_id`` added
+            ``employee_id`` added, and ``can_allocate``: whether the user can allocate
+            time off to this employee
         :rtype: dict
         """
         context = self._get_time_off_banner_context()
         data = self.env['hr.employee'].with_context(**context).get_time_off_dashboard_data()
         data['employee_id'] = context.get('employee_id', False)
+        data['can_allocate'] = bool(data['employee_id']) and self.env.user.has_group('hr_holidays.group_hr_holidays_user')
         return data
 
     def action_open_pending_allocations(self):

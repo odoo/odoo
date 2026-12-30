@@ -1,6 +1,7 @@
 import { describe, expect, test } from "@odoo/hoot";
 import { mockDate } from "@odoo/hoot-mock";
 import {
+    contains,
     defineModels,
     fields,
     getService,
@@ -31,7 +32,11 @@ class HrLeave extends models.Model {
                 <field name="name"/>
                 <field name="work_entry_type_id" filters="1" invisible="1" color="color"/>
                 <field name="state" invisible="1"/>
-                <banner data_method="get_time_off_banner_data"/>
+                <banner data_method="get_time_off_banner_data">
+                    <div class="o_timeoff_dashboard">
+                        <widget t-if="data.can_allocate" name="time_off_new_allocation" t-att-employee_id="data.employee_id"/>
+                    </div>
+                </banner>
             </calendar>
         `,
     };
@@ -48,13 +53,21 @@ class HrLeave extends models.Model {
     state = fields.Char();
 }
 
+class HrLeaveAllocation extends models.Model {
+    _views = {
+        form: `<form><field name="employee_id"/></form>`,
+    };
+
+    employee_id = fields.Many2one({ relation: "hr.employee" });
+}
+
 class HrWorkEntryType extends models.Model {
     name = fields.Char();
     color = fields.Integer();
 }
 
 defineHrHolidaysModels();
-defineModels([HrLeave, HrWorkEntryType]);
+defineModels([HrLeave, HrLeaveAllocation, HrWorkEntryType]);
 
 onRpc("hr.leave", "get_time_off_banner_data", () => ({
     allocation_data: [],
@@ -81,6 +94,45 @@ test(`test employee is passed to get_time_off_banner_data`, async () => {
         domain: [["employee_id", "in", [200]]],
     });
     expect.verifySteps([[200]]);
+});
+
+test(`allocate time off from the calendar of an employee without allocation`, async () => {
+    onRpc("hr.leave", "get_time_off_banner_data", () => ({
+        allocation_data: [],
+        allocations_number: 0,
+        employee_id: 200,
+        can_allocate: true,
+    }));
+    onRpc("hr.leave.allocation", "onchange", ({ kwargs }) => {
+        expect.step(kwargs.context.default_employee_id);
+    });
+    await mountWebClient();
+    await getService("action").doAction({
+        id: 1,
+        res_model: "hr.leave",
+        type: "ir.actions.act_window",
+        views: [[false, "calendar"]],
+        context: { employee_id: [200] },
+        domain: [["employee_id", "in", [200]]],
+    });
+    expect(".o_timeoff_card").toHaveCount(0);
+    await contains(".o_timeoff_new_allocation").click();
+    expect(".modal-title").toHaveText("New Allocation");
+    expect.verifySteps([200]);
+});
+
+test(`the users who can't allocate time off don't get the button`, async () => {
+    await mountWebClient();
+    await getService("action").doAction({
+        id: 1,
+        res_model: "hr.leave",
+        type: "ir.actions.act_window",
+        views: [[false, "calendar"]],
+        context: { employee_id: [200] },
+        domain: [["employee_id", "in", [200]]],
+    });
+    expect(".o_timeoff_dashboard").toHaveCount(1);
+    expect(".o_timeoff_new_allocation").toHaveCount(0);
 });
 
 test(`test basic rendering`, async () => {
