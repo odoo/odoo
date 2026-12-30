@@ -235,19 +235,33 @@ class TestDiscussChannelInvite(HttpCase, MailCommon):
         public_channel = self.env["discuss.channel"].create(
             {"name": "Rotation Test Channel", "group_public_id": False},
         )
+        subchannel = public_channel._create_sub_channel(name="Subchannel")
+        archived_subchannel = public_channel._create_sub_channel(name="Archived subchannel")
+        archived_subchannel.active = False
         old_url = public_channel.invitation_url
         old_uuid = public_channel.uuid
         response = self.url_open(old_url)
+        self.assertEqual(response.status_code, 200)
+        old_subchannel_url = subchannel.invitation_url
+        response = self.url_open(old_subchannel_url)
+        self.assertEqual(response.status_code, 200)
+        old_archived_subchannel_url = archived_subchannel.invitation_url
+        response = self.url_open(old_archived_subchannel_url)
         self.assertEqual(response.status_code, 200)
         public_channel.action_reset_invitation_uuid()
         members = public_channel.channel_member_ids
         with self.assertRaises(JsonRpcException), mute_logger("odoo.http"):
             self._join_from_invitation(public_channel, "Alfred", None, invitation_token=old_uuid)
         self.assertEqual(public_channel.channel_member_ids, members)
-        new_url = public_channel.invitation_url
         response = self.url_open(old_url)
         self.assertEqual(response.status_code, 404)
-        response = self.url_open(new_url)
+        response = self.url_open(old_subchannel_url)
+        self.assertEqual(response.status_code, 404)
+        response = self.url_open(old_archived_subchannel_url)
+        self.assertEqual(response.status_code, 404)
+        response = self.url_open(public_channel.invitation_url)
+        self.assertEqual(response.status_code, 200)
+        response = self.url_open(subchannel.invitation_url)
         self.assertEqual(response.status_code, 200)
 
     def test_08_invite_by_email_resent_while_invitation_is_pending(self):
