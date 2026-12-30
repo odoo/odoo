@@ -16,7 +16,6 @@ class AccountUpdateTaxTagsWizard(models.TransientModel):
         readonly=False,
         required=True,
     )
-    display_lock_date_warning = fields.Boolean(compute='_compute_display_lock_date_warning')
 
     # ==== Compute methods ====
     @api.depends('company_id')
@@ -24,12 +23,6 @@ class AccountUpdateTaxTagsWizard(models.TransientModel):
         for wizard in self:
             tax_lock_date = self.company_id.tax_lock_date
             wizard.date_from = tax_lock_date + timedelta(days=1) if tax_lock_date else fields.Date.context_today(self)
-
-    @api.depends('date_from')
-    def _compute_display_lock_date_warning(self):
-        for wizard in self:
-            tax_lock_date = self.company_id.tax_lock_date
-            wizard.display_lock_date_warning = tax_lock_date and wizard.date_from < tax_lock_date
 
     # ==== Business methods ====
     def _modify_tag_to_aml_relation(self, company_id, date_from):
@@ -170,6 +163,19 @@ class AccountUpdateTaxTagsWizard(models.TransientModel):
         return self.env.cr.fetchone()[0]
 
     def update_amls_tax_tags(self):
+        self.ensure_one()
+        violated_lock_dates = self.company_id._get_lock_date_violations(
+            self.date_from,
+            fiscalyear=False,
+            sale=False,
+            purchase=False,
+            tax=True,
+            hard=True,
+        )
+        if violated_lock_dates:
+            raise UserError(_("The operation is refused as it would impact an already issued tax statement. "
+                              "Please change the starting date or the following lock dates to proceed: %(lock_date_info)s.",
+                              lock_date_info=self.env['res.company']._format_lock_dates(violated_lock_dates)))
         parent_taxes = self.env['account.tax'].search([
             ('company_id', '=', self.company_id.id),
             ('children_tax_ids', '!=', False),
