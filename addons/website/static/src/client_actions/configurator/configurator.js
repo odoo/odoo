@@ -1604,4 +1604,4 @@ export class Configurator extends Component {
     }
 }
 
-registry.category("actions").add("website_configurator", Configurator);
+registry.category("lazy_components").add("website.Configurator", Configurator);
