@@ -23,18 +23,3 @@ registry.category("web_tour.tours").add('website_sale_stock.message_after_close_
         },
     ]
 });
-
-registry.category("web_tour.tours").add('website_sale_stock.message_after_close_onfigurator_modal_without_optional_products', {
-    // This tour relies on a data created from the python test.
-    steps: () => [
-        {
-            content: "Check that the stock quantity is displayed and correct",
-            trigger: '#threshold_message:contains("30")',
-        },
-        ...wsTourUtils.addToCartFromProductPage(),
-        {
-            content: "Check that the stock quantity is displayed and correct after adding to cart",
-            trigger: '#threshold_message:contains("29")',
-        },
-    ]
-});

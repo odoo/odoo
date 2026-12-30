@@ -6,6 +6,7 @@ import io
 import logging
 from unittest.mock import Mock, patch
 
+import lxml.html
 import requests
 from PIL import Image
 
@@ -296,17 +297,18 @@ class TestWebsiteSaleEditor(HttpCaseWithWebsiteUser):
         )
         self.start_tour("/shop", "website_sale.category_page_and_products_snippet_use", login=None)
 
-    def test_website_sale_restricted_editor_ui(self):
-        self.env["product.template"].create({
+    def test_restricted_editor_systray_data_on_product_page(self):
+        """A restricted editor with product rights gets what the systray needs to publish a
+        product and edit it in the backend. The systray itself is tested in test_website."""
+        product = self.env["product.template"].create({
             "name": "Test Product",
-            "website_sequence": 0,
             "website_published": True,
         })
-        self.start_tour(
-            self.env["website"].get_client_action_url("/shop"),
-            "website_sale.restricted_editor_ui",
-            login="website_user",
-        )
+        self.authenticate("website_user", "website_user")
+        html = lxml.html.fromstring(self.url_open(product.website_url).content)
+        self.assertEqual(html.get("data-main-object"), repr(product))
+        for attribute in ("data-can-publish", "data-is-published", "data-editable-in-backend"):
+            self.assertEqual(html.get(attribute), "True", attribute)
 
     def test_write_shop_config_empty_shop_ppg_stores_one(self):
         website = self.env.ref("base.default_website")

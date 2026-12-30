@@ -104,12 +104,39 @@ class WebsiteSaleShopPriceListCompareListPriceDispayTests(AccountTestInvoicingHt
         })
 
     def test_compare_list_price_price_list_display(self):
+        """Test that the shop strikes through the price before a pricelist discount, or else the
+        comparison price, and never the price before a fixed price."""
         self.env["res.config.settings"].create({
             "group_product_pricelist": True,
             "group_product_price_comparison": True,
         }).execute()
-        self.start_tour(
-            "/shop?search=test_product",
-            "website_sale.compare_list_price_price_list_display",
-            login=self.env.user.login,
+        products = (
+            self.test_product_default
+            + self.test_product_with_compare_list_price
+            + self.test_product_with_pricelist
+            + self.test_product_with_pricelist_and_compare_list_price
         )
+        website = self.pricelist_default.website_id
+        fiscal_position = self.env["account.fiscal.position"]
+
+        # The price and the price it is struck through from, if any, of each product.
+        for pricelist, expected_prices in (
+            (self.pricelist_default, [(1000, None), (2000, 2500), (2000, None), (4000, 4500)]),
+            (
+                self.pricelist_with_discount,
+                [(1000, None), (2000, 2500), (1500, None), (3500, 4000)],
+            ),
+            (
+                self.pricelist_without_discount,
+                [(1000, None), (2000, 2500), (1500, 2000), (3500, 4000)],
+            ),
+        ):
+            with self.subTest(pricelist=pricelist.name):
+                prices = products._get_sales_prices(pricelist, fiscal_position, website)
+                self.assertEqual(
+                    [
+                        (prices[product.id]["price_reduce"], prices[product.id].get("base_price"))
+                        for product in products
+                    ],
+                    expected_prices,
+                )

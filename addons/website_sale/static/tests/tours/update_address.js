@@ -1,20 +1,9 @@
 import { registry } from "@web/core/registry";
-import * as tourUtils from "@website_sale/js/tours/tour_utils";
 
 registry.category("web_tour.tours").add("website_sale.update_billing_shipping_address", {
     steps: () => [
-        ...tourUtils.addToCart({ productName: "Office Chair Black TEST", expectUnloadPage: true }),
-        tourUtils.goToCart(),
-        tourUtils.goToCheckout(),
-        tourUtils.confirmOrder(),
         {
-            content: "Edit Address",
-            trigger: '#delivery_and_billing a:contains("Edit")',
-            run: "click",
-            expectUnloadPage: true,
-        },
-        {
-            content: "Edit  billing address which is shipping address too",
+            content: "Edit the address used for both delivery and billing",
             trigger: "a.js_edit_address",
             run: "click",
             expectUnloadPage: true,
@@ -30,8 +19,8 @@ registry.category("web_tour.tours").add("website_sale.update_billing_shipping_ad
             run: "click",
         },
         {
-            content: "Check there is a warning for required field.",
-            trigger: ":invalid",
+            content: "Check that the phone is required",
+            trigger: 'input[name="phone"]:invalid',
         },
     ],
 });
