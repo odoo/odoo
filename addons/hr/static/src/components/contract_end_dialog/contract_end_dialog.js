@@ -41,16 +41,17 @@ export class ContractEndDialog extends Component {
     }
 
     async onEndCollaboration() {
+        const dismissalDate = this.state.date ? serializeDate(this.state.date) : false;
         const action = await this.orm.call(
             "hr.employee",
             "action_new_departure",
             [[this.props.record.resId]],
-            { context: this.props.record.context },
+            { context: { ...this.props.record.context, default_dismissal_date: dismissalDate } },
         );
         action.views = [[false, "form"]];
         action.context = {
             ...(action.context || {}),
-            default_dismissal_date: this.state.date ? serializeDate(this.state.date) : false,
+            default_dismissal_date: dismissalDate,
         };
 
         this.props.close({ reason: "end_collaboration", action, date: this.state.date });
