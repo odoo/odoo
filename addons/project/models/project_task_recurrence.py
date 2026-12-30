@@ -72,6 +72,14 @@ class ProjectTaskRecurrence(models.Model):
             )
         }
 
+    def _get_first_tasks_per_recurrence_id(self):
+        ''' Return, for each recurrence, its first task followed by all its subtasks, even the archived ones. '''
+        first_tasks = self.env['project.task'].sudo().browse(self._get_first_task_id_per_recurrence_id().values())
+        return {
+            task.recurrence_id.id: task | task.with_context(active_test=False)._get_subtasks_recursively()
+            for task in first_tasks
+        }
+
     def _get_recurrence_delta(self):
         return relativedelta(**{
             f"{self.repeat_unit}s": self.repeat_interval
@@ -113,31 +121,31 @@ class ProjectTaskRecurrence(models.Model):
 
         if occurrences_from:
             recurrence_by_task = {task: task.recurrence_id.sudo() for task in occurrences_from}
+            first_tasks_per_recurrence_id = occurrences_from.recurrence_id._get_first_tasks_per_recurrence_id()
+
+            # the time off and contracts are fetched once, for the assignees of all the tasks and their subtasks
+            tasks_to_check = occurrences_from | occurrences_from._get_subtasks_recursively()
+            first_tasks = self.env['project.task'].sudo().union(first_tasks_per_recurrence_id.values())
+            deadlines = tasks_to_check.filtered('date_deadline').mapped('date_deadline')
+            # no next deadline is later than the last one postponed by the longest recurrence
+            deadlines += [max(deadlines) + recurrence._get_recurrence_delta() for recurrence in recurrence_by_task.values() if deadlines]
+            leaves_per_resource, calendars_per_resource = self._get_time_off_and_contracts(
+                tasks_to_check.user_ids | first_tasks.user_ids, deadlines)
+
             tasks_copy = self.env['project.task'].sudo().create(
-                self._create_next_occurrences_values(recurrence_by_task)
+                self._create_next_occurrences_values(
+                    recurrence_by_task, first_tasks_per_recurrence_id, leaves_per_resource, calendars_per_resource)
             ).sudo(False)
             occurrences_from._resolve_copied_dependencies(tasks_copy)
         return tasks_copy
 
     @api.model
-    def _create_next_occurrences_values(self, recurrence_by_task):
+    def _create_next_occurrences_values(self, recurrence_by_task, first_tasks_per_recurrence_id, leaves_per_resource, calendars_per_resource, parent_deadline=False):
         tasks = self.env['project.task'].concat(recurrence_by_task.keys())
         list_create_values = []
         list_copy_data = tasks.with_context(copy_project=True, active_test=False).sudo().copy_data()
         list_fields_to_copy = tasks._read_format(self._get_recurring_fields_to_copy())
         list_fields_to_postpone = tasks._read_format(self._get_recurring_fields_to_postpone())
-        first_task_id_per_recurrence_id = tasks.recurrence_id._get_first_task_id_per_recurrence_id()
-
-        # the time off and contracts of the assignees are fetched once, for the deadlines of all the occurrences
-        tasks_with_deadline = tasks.filtered(lambda task: task.recurrence_id and task.date_deadline)
-        first_tasks = self.env['project.task'].sudo().browse([
-            first_task_id_per_recurrence_id[recurrence.id] for recurrence in tasks_with_deadline.recurrence_id
-        ])
-        deadlines = tasks_with_deadline.mapped('date_deadline') + [
-            recurrence_by_task[task]._postpone_value(task.date_deadline, task) for task in tasks_with_deadline
-        ]
-        leaves_per_resource, calendars_per_resource = self._get_time_off_and_contracts(
-            tasks_with_deadline.user_ids | first_tasks.user_ids, deadlines)
 
         for task, copy_data, fields_to_copy, fields_to_postpone in zip(
             tasks,
@@ -147,10 +155,12 @@ class ProjectTaskRecurrence(models.Model):
         ):
             recurrence = recurrence_by_task[task]
             fields_to_postpone.pop('id', None)
+            deadline = task.date_deadline or parent_deadline
             create_values = {
                 'priority': '0',
                 'stage_id': task.sudo().project_id.type_ids[0].id if task.sudo().project_id.type_ids else task.stage_id.id,
-                'child_ids': [Command.create(vals) for vals in self._create_next_occurrences_values({child: recurrence for child in task.child_ids})]
+                'child_ids': [Command.create(vals) for vals in self._create_next_occurrences_values(
+                    {child: recurrence for child in task.child_ids}, first_tasks_per_recurrence_id, leaves_per_resource, calendars_per_resource, deadline)]
             }
             create_values.update({
                 field: value[0] if isinstance(value, tuple) else value
@@ -161,12 +171,15 @@ class ProjectTaskRecurrence(models.Model):
                 for field, value in fields_to_postpone.items()
             })
 
-            if task.recurrence_id and fields_to_postpone.get('date_deadline'):
+            if deadline:
+                # the recurring task is compared to the first one, a subtask to the first subtask with the same name
+                first_tasks = first_tasks_per_recurrence_id[recurrence.id]
+                original_task = first_tasks[0] if task.recurrence_id else first_tasks[1:].filtered(lambda t: t.name == task.name)[:1]
                 copy_data = self._filter_non_working_employees(
                     copy_data,
-                    self.env['project.task'].sudo().browse(first_task_id_per_recurrence_id[recurrence.id]),
+                    original_task,
                     task,
-                    create_values.get('date_deadline'),
+                    [deadline, recurrence._postpone_value(deadline, task)],
                     leaves_per_resource,
                     calendars_per_resource)
 
@@ -175,18 +188,18 @@ class ProjectTaskRecurrence(models.Model):
 
         return list_create_values
 
-    def _filter_non_working_employees(self, data, original_task, last_task, next_task_date_deadline, leaves_per_resource, calendars_per_resource):
+    def _filter_non_working_employees(self, data, original_task, last_task, deadlines, leaves_per_resource, calendars_per_resource):
         '''
         Filters out all users that should not be assigned to this particular recurrent task
         and adds back in the users that should be assigned, if they weren't in the previous task.
 
         :param data: the data used to create this recurrent task
 
-        :param original_task: the task that originally started the recurrence
+        :param original_task: the task that originally started the recurrence, or its subtask with the same name
 
         :param last_task: the previous task that triggered the creation of this task
 
-        :param next_task_date_deadline: the deadline for this task
+        :param deadlines: the deadlines of the previous task and of this task
 
         :param leaves_per_resource: the time off of the users, see `_get_time_off_and_contracts`
 
@@ -196,13 +209,13 @@ class ProjectTaskRecurrence(models.Model):
         '''
         last_unavailable, next_unavailable = self._get_unavailable_users(
             original_task.user_ids | last_task.user_ids,
-            [last_task.date_deadline, next_task_date_deadline],
+            deadlines,
             leaves_per_resource,
             calendars_per_resource)
 
         # add back unavailable users from last task, not the ones removed by hand
         removed_users = (original_task.user_ids - last_task.user_ids) & last_unavailable
-        users_to_add = removed_users - next_unavailable
+        users_to_add = (removed_users - next_unavailable).filtered('active')
 
         # filter out users
         users_to_remove = last_task.user_ids & next_unavailable
