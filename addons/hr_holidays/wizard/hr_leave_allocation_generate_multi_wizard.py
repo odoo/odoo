@@ -100,7 +100,7 @@ class HrLeaveAllocationGenerateMultiWizard(models.TransientModel):
     def _onchange_company_id(self):
         # the allocations of a group request are all in its company, with a time type of its country
         self.employee_ids = self.employee_ids.filtered(lambda employee: employee.company_id == self.company_id)
-        if self.work_entry_type_id not in self.allowed_work_entry_type_ids:
+        if self.work_entry_type_id not in self.allowed_work_entry_type_ids._origin:
             self.work_entry_type_id = False
 
     def action_generate_allocations(self):

@@ -307,6 +307,7 @@ class TestCompanyLeave(TransactionCase):
         self.assertEqual(self.bank_holiday.country_id, self.env.ref('base.us'))
 
         for model in ('hr.leave.generate.multi.wizard', 'hr.leave.allocation.generate.multi.wizard'):
+            self.bank_holiday.requires_allocation = 'allocation' in model
             Wizard = self.env[model].with_context(allowed_company_ids=(self.company + company_fr).ids)
             values = {
                 'company_id': self.company.id,
@@ -318,6 +319,10 @@ class TestCompanyLeave(TransactionCase):
             self.assertIn('<field name="company_id"', Wizard.get_view()['arch'])
             with self.assertRaises(UserError):
                 Wizard.create({**values, 'employee_ids': [Command.set((self.employee + employee_fr).ids)]})
+
+            wizard = Wizard.new(values)
+            wizard._onchange_company_id()
+            self.assertEqual(wizard.work_entry_type_id, self.bank_holiday, "The time type of the company's country is kept")
 
             wizard = Wizard.new({**values, 'employee_ids': [Command.set((self.employee + employee_fr).ids)]})
             wizard.company_id = company_fr
