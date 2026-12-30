@@ -50,7 +50,8 @@ export function useNewAllocationRequest() {
         let size = "md";
         const context = {
             form_view_ref: "hr_holidays.hr_leave_allocation_view_form_dashboard",
-            is_employee_allocation: true,
+            // on the calendar of an employee, the time off is allocated to them, not requested
+            is_employee_allocation: !employeeId,
         };
         if (employeeId || forceLargeDialog) {
             size = "lg";

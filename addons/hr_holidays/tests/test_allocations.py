@@ -171,6 +171,9 @@ class TestAllocations(TestHrHolidaysCommon):
             'allocation_validation_type': 'no_validation',
             'sequence': sequence,
         } for name, employee_requests, sequence in [('Legal Time Off', False, 1), ('Requestable Time Off', True, 2)]])
+        Allocation = self.env['hr.leave.allocation'].with_context(default_employee_id=employee.id)
+        # nothing allocated yet: the first time type, even when the employee can't request it
+        self.assertEqual(Allocation.default_get(['employee_id', 'work_entry_type_id'])['work_entry_type_id'], legal.id)
         self.env['hr.leave.allocation'].create({
             'employee_id': employee.id,
             'work_entry_type_id': legal.id,
@@ -178,7 +181,6 @@ class TestAllocations(TestHrHolidaysCommon):
             'date_from': date(date.today().year, 1, 1),
         }).action_approve()
 
-        Allocation = self.env['hr.leave.allocation'].with_context(default_employee_id=employee.id)
         self.assertEqual(Allocation.default_get(['employee_id', 'work_entry_type_id'])['work_entry_type_id'], legal.id)
         # an allocation requested by the employee is of a time type they can request
         employee_request_defaults = Allocation.with_context(is_employee_allocation=True).default_get(['employee_id', 'work_entry_type_id'])
