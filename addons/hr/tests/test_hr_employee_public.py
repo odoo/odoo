@@ -7,6 +7,7 @@ from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.exceptions import AccessError
 from odoo.tests import tagged
 
+from odoo.addons.hr.models.hr_employee import _ALLOW_READ_HR_EMPLOYEE
 from odoo.addons.hr.tests.common import TestHrCommon
 
 
@@ -38,6 +39,26 @@ class TestHrEmployee(TestHrCommon):
         res = self.env['resource.resource'].with_user(self.res_users_without_hr_right)
         res = res.search([('employee_id.department_id', '=', dep.id)])
         self.assertIn(emp.resource_id, res, "Resource should be found")
+
+    def test_hr_mixin_access_cache(self):
+        """ The read access given by hr.mixin is only cached for its context key. """
+        dep = self.env['hr.department'].create({'name': 'test'})
+        employee = self.env['hr.employee'].create({
+            'department_id': dep.id,
+            'name': 'Joe',
+        }).with_user(self.res_users_without_hr_right)
+        self.env.invalidate_all()
+
+        # hr.mixin sets this key during create() and write(), and the ORM then caches that employees are readable,
+        # both for the records and for the model
+        mixin_employee = employee.with_context(_allow_read_hr_employee=_ALLOW_READ_HR_EMPLOYEE)
+        self.assertTrue(mixin_employee.has_access('read'))
+        self.assertTrue(mixin_employee.browse().has_access('read'))
+
+        # without the key, the user must be denied again, and read the version fields from hr.employee.public
+        self.assertFalse(employee.has_access('read'))
+        self.assertFalse(employee.browse().has_access('read'))
+        self.assertEqual(employee.department_id, dep)
 
     def test_read_group_private_fields(self):
         dep = self.env['hr.department'].create({'name': 'test'})

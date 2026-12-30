@@ -34,6 +34,7 @@ from . import res_partner_bank
 from . import resource
 from . import resource_calendar
 from . import resource_calendar_leaves
+from . import ir_access
 from . import ir_ui_menu
 from . import update
 from . import hr_headcount
