@@ -67,6 +67,10 @@ class SaleOrder(models.Model):
                 )
             )
 
+    @api.depends("order_line.waived_delivery_price")
+    def _compute_extra_total_fields(self):
+        super()._compute_extra_total_fields()
+
     def _get_update_prices_lines(self):
         """Exclude delivery lines from pricelist recomputation based on product instead of
         carrier."""
@@ -99,11 +103,14 @@ class SaleOrder(models.Model):
             )
         to_delete.unlink()
 
-    def set_delivery_line(self, carrier, amount):
+    def set_delivery_line(self, carrier, amount, carrier_price=0.0):
         self._remove_delivery_line()
         for order in self:
             order.carrier_id = carrier.id
-            order._create_delivery_line(carrier, amount)
+            delivery_line = order._create_delivery_line(carrier, amount)
+            waived_price = order._get_waived_delivery_price(amount, carrier_price)
+            if waived_price:
+                delivery_line.waived_delivery_price = waived_price
         return True
 
     def action_open_delivery_wizard(self):
@@ -153,6 +160,10 @@ class SaleOrder(models.Model):
             "target": "new",
             "context": context,
         }
+
+    def _get_waived_delivery_price(self, amount, carrier_price):
+        self.ensure_one()
+        return carrier_price if self.currency_id.is_zero(amount) else 0.0
 
     def _prepare_delivery_line_vals(self, carrier, price_unit):
         context = {}

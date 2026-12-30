@@ -83,11 +83,12 @@ class TestCheckoutAddress(WebsiteSaleCommon):
         Have 1 website 1 which company is B.
         Have admin on company A.
         """
-        self.company_a, self.company_b, self.company_c = self.env["res.company"].sudo().create([
-            {"name": "Company A"},
-            {"name": "Company B"},
-            {"name": "Company C"},
-        ])
+        self.company_a, self.company_b, self.company_c = (
+            self
+            .env["res.company"]
+            .sudo()
+            .create([{"name": "Company A"}, {"name": "Company B"}, {"name": "Company C"}])
+        )
         self.env.user.sudo().company_ids |= self.company_a | self.company_b
         # sudo: assigning the website's company recomputes res.company.website_id
         # (res_company._compute_website_id writes res.company), which the restricted
@@ -189,11 +190,13 @@ class TestCheckoutAddress(WebsiteSaleCommon):
             self.WebsiteSaleController.shop_address_submit(**self.default_address_values)
 
         self.assertEqual(so.partner_id.user_id, self.user_internal)
-        self.assertFalse(self.env["mail.message"].search([
-            ("model", "=", "res.partner"),
-            ("res_id", "=", so.partner_id.id),
-            ("message_type", "=", "user_notification"),
-        ]))
+        self.assertFalse(
+            self.env["mail.message"].search([
+                ("model", "=", "res.partner"),
+                ("res_id", "=", so.partner_id.id),
+                ("message_type", "=", "user_notification"),
+            ])
+        )
 
     def test_03_carrier_rate_on_shipping_address_change(self):
         """Test that when a shipping address is changed the price of delivery is recalculated
@@ -209,7 +212,12 @@ class TestCheckoutAddress(WebsiteSaleCommon):
             self.mock_request(sale_order_id=self.cart.id),
             patch(
                 "odoo.addons.delivery.models.delivery_carrier.DeliveryCarrier.rate_shipment",
-                return_value={"success": True, "price": 10, "warning_message": ""},
+                return_value={
+                    "success": True,
+                    "price": 10,
+                    "carrier_price": 10,
+                    "warning_message": "",
+                },
             ) as rate_shipment_mock,
         ):
             # Change a shipping address of the order in the checkout.
@@ -250,11 +258,16 @@ class TestCheckoutAddress(WebsiteSaleCommon):
     def test_04_pl_reset_on_login(self):
         """Check that after login, the SO pricelist is correctly recomputed."""
         self.pricelist = self._enable_pricelists()
-        test_user = self.env["res.users"].sudo().create({
-            "name": "Toto",
-            "login": "long_enough_password",
-            "password": "long_enough_password",
-        })
+        test_user = (
+            self
+            .env["res.users"]
+            .sudo()
+            .create({
+                "name": "Toto",
+                "login": "long_enough_password",
+                "password": "long_enough_password",
+            })
+        )
         pl_with_code = self.env["product.pricelist"].create({
             "name": "EUR_test",
             "website_id": self.website.id,
@@ -423,36 +436,46 @@ class TestCheckoutAddress(WebsiteSaleCommon):
         ]
 
         # sudo: fiscal positions are account master-data set up as fixtures here.
-        fpos_be, fpos_nl = self.env["account.fiscal.position"].sudo().create([
-            {
-                "sequence": 1,
-                "name": "BE",
-                "auto_apply": True,
-                "country_id": self.env.ref("base.be").id,
-            },
-            {
-                "sequence": 2,
-                "name": "NL",
-                "auto_apply": True,
-                "country_id": self.env.ref("base.nl").id,
-            },
-        ])
+        fpos_be, fpos_nl = (
+            self
+            .env["account.fiscal.position"]
+            .sudo()
+            .create([
+                {
+                    "sequence": 1,
+                    "name": "BE",
+                    "auto_apply": True,
+                    "country_id": self.env.ref("base.be").id,
+                },
+                {
+                    "sequence": 2,
+                    "name": "NL",
+                    "auto_apply": True,
+                    "country_id": self.env.ref("base.nl").id,
+                },
+            ])
+        )
         # sudo: taxes are account master-data set up as fixtures here.
-        tax_10_incl, tax_20_excl, tax_15_incl = self.env["account.tax"].sudo().create([
-            {"name": "Tax 10% incl", "amount": 10, "price_include_override": "tax_included"},
-            {
-                "name": "Tax 20% excl",
-                "amount": 20,
-                "price_include_override": "tax_excluded",
-                "fiscal_position_ids": fpos_be,
-            },
-            {
-                "name": "Tax 15% incl",
-                "amount": 15,
-                "price_include_override": "tax_included",
-                "fiscal_position_ids": fpos_nl,
-            },
-        ])
+        tax_10_incl, tax_20_excl, tax_15_incl = (
+            self
+            .env["account.tax"]
+            .sudo()
+            .create([
+                {"name": "Tax 10% incl", "amount": 10, "price_include_override": "tax_included"},
+                {
+                    "name": "Tax 20% excl",
+                    "amount": 20,
+                    "price_include_override": "tax_excluded",
+                    "fiscal_position_ids": fpos_be,
+                },
+                {
+                    "name": "Tax 15% incl",
+                    "amount": 15,
+                    "price_include_override": "tax_included",
+                    "fiscal_position_ids": fpos_nl,
+                },
+            ])
+        )
         (tax_20_excl | tax_15_incl).original_tax_ids = tax_10_incl
 
         product = self.env["product.product"].create({
@@ -542,12 +565,11 @@ class TestCheckoutAddress(WebsiteSaleCommon):
 
     def test_09_shop_update_address(self):
         self.env["ir.config_parameter"].sudo().set_int("auth_password_policy.minlength", 4)
-        user = self.env.ref('base.test_user')
+        user = self.env.ref("base.test_user")
         user_partner = user.partner_id
-        partner_company = self.env["res.partner"].sudo().create({
-            "name": "My company",
-            "vat": "BE0477472701",
-        })
+        partner_company = (
+            self.env["res.partner"].sudo().create({"name": "My company", "vat": "BE0477472701"})
+        )
         # sudo: re-parenting user_partner triggers res.partner.write ->
         # internal_users.check_access('write') (base/models/res_partner.py) because
         # user_partner is linked to an internal user; this is fixture setup. Done as an
@@ -698,22 +720,32 @@ class TestCheckoutAddress(WebsiteSaleCommon):
 
         dumb_product = self.env["product.product"].create({"name": "test"})
         # SETUP: a posted invoice is needed to lock partner VAT/country editability.
-        invoice = self.env["account.move"].sudo().create({
-            "move_type": "out_invoice",
-            "partner_id": partner_company.id,
-            "invoice_line_ids": [Command.create({"product_id": dumb_product.id})],
-        })
+        invoice = (
+            self
+            .env["account.move"]
+            .sudo()
+            .create({
+                "move_type": "out_invoice",
+                "partner_id": partner_company.id,
+                "invoice_line_ids": [Command.create({"product_id": dumb_product.id})],
+            })
+        )
         invoice.action_post()
 
         self.assertEqual(invoice.state, "posted")
         self.assertTrue(partner_company._has_confirmed_documents())
         self.assertFalse(partner_company._can_edit_country())
         self.assertTrue(all(p._can_edit_country() for p in partner_company.child_ids))
-        invoice = self.env["account.move"].sudo().create({
-            "move_type": "out_invoice",
-            "partner_id": partner_1.id,
-            "invoice_line_ids": [Command.create({"product_id": dumb_product.id})],
-        })
+        invoice = (
+            self
+            .env["account.move"]
+            .sudo()
+            .create({
+                "move_type": "out_invoice",
+                "partner_id": partner_1.id,
+                "invoice_line_ids": [Command.create({"product_id": dumb_product.id})],
+            })
+        )
         invoice.action_post()
         self.assertFalse(partner_1._can_edit_country())
 
@@ -746,20 +778,32 @@ class TestCheckoutAddress(WebsiteSaleCommon):
 
     def test_12_recompute_taxes_on_address_change(self):
         self.env.company.sudo().country_id = self.env.ref("base.us")
-        fpos_be = self.env["account.fiscal.position"].sudo().create({
-            "name": "Fiscal Position BE",
-            "auto_apply": True,
-            "country_id": self.country_id,
-        })
-        tax_15_incl, tax_0 = self.env["account.tax"].sudo().create([
-            {
-                "name": "15% excl",
-                "amount": 15,
-                "price_include_override": "tax_included",
-                "fiscal_position_ids": (fpos_be | self.env.company.domestic_fiscal_position_id).ids,
-            },
-            {"name": "0%", "amount": 0, "fiscal_position_ids": fpos_be.ids},
-        ])
+        fpos_be = (
+            self
+            .env["account.fiscal.position"]
+            .sudo()
+            .create({
+                "name": "Fiscal Position BE",
+                "auto_apply": True,
+                "country_id": self.country_id,
+            })
+        )
+        tax_15_incl, tax_0 = (
+            self
+            .env["account.tax"]
+            .sudo()
+            .create([
+                {
+                    "name": "15% excl",
+                    "amount": 15,
+                    "price_include_override": "tax_included",
+                    "fiscal_position_ids": (
+                        fpos_be | self.env.company.domestic_fiscal_position_id
+                    ).ids,
+                },
+                {"name": "0%", "amount": 0, "fiscal_position_ids": fpos_be.ids},
+            ])
+        )
         tax_0.sudo().original_tax_ids = tax_15_incl
         self.product.taxes_id = [Command.set(tax_15_incl.ids)]
         self.partner.country_id = self.country_id
@@ -814,11 +858,16 @@ class TestCheckoutAddress(WebsiteSaleCommon):
     def test_imported_user_with_trailing_name_can_checkout(self):
         """Ensure that an imported user with trailing spaces in their name can complete checkout
         without error."""
-        imported_user = self.env["res.users"].sudo().create({
-            "name": "Imported User ",  # trailing space
-            "login": "imported_user",
-            "email": "imported@example.com",
-        })
+        imported_user = (
+            self
+            .env["res.users"]
+            .sudo()
+            .create({
+                "name": "Imported User ",  # trailing space
+                "login": "imported_user",
+                "email": "imported@example.com",
+            })
+        )
         imported_partner = imported_user.partner_id
         so = self._create_so(partner_id=imported_partner.id)
 
@@ -889,21 +938,20 @@ class TestCheckoutAddress(WebsiteSaleCommon):
         self.assertEqual(rendering_values["address_type"], "billing")
 
 
-@tagged('post_install', '-at_install')
+@tagged("post_install", "-at_install")
 class TestCheckoutAddressCountryInfo(WebsiteSaleCommon, HttpCase):
-
     def test_country_info_cart_without_address(self):
-        self.env['ir.config_parameter'].sudo().set_bool(
-            'website_sale.require_billing_details_for_services', False
+        self.env["ir.config_parameter"].sudo().set_bool(
+            "website_sale.require_billing_details_for_services", False
         )
         cart = self._create_so(
             partner_id=self.public_partner.id,
-            order_line=[Command.create({'product_id': self.service_product.id})],
+            order_line=[Command.create({"product_id": self.service_product.id})],
         )
         self.assertFalse(cart._needs_customer_address())
 
         self.authenticate(None, None, session_extra={CART_SESSION_CACHE_KEY: cart.id})
         res = self.make_jsonrpc_request(
-            f'/my/address/country_info/{self.country_us.id}', {'address_type': 'billing'}
+            f"/my/address/country_info/{self.country_us.id}", {"address_type": "billing"}
         )
-        self.assertNotIn('street', res['required_fields'])
+        self.assertNotIn("street", res["required_fields"])

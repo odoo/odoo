@@ -12,6 +12,17 @@ class SaleOrderLine(models.Model):
         string="Product Qty", compute="_compute_product_qty", digits="Product Unit"
     )
     recompute_delivery_price = fields.Boolean(related="order_id.recompute_delivery_price")
+    waived_delivery_price = fields.Monetary()
+
+    def _prepare_undiscounted_base_line(self):
+        """Override to price a free delivery line at the carrier price the free shipping threshold
+        waived."""
+        if self.waived_delivery_price and self.currency_id.is_zero(self.price_unit):
+            # The waived price is the whole shipment, whatever the line quantity and discount
+            return self._prepare_base_line_for_taxes_computation(
+                price_unit=self.waived_delivery_price, quantity=1.0, discount=0.0
+            )
+        return super()._prepare_undiscounted_base_line()
 
     def _can_be_invoiced_alone(self):
         return super()._can_be_invoiced_alone() and not self.is_delivery
@@ -35,10 +46,10 @@ class SaleOrderLine(models.Model):
         return self.is_delivery
 
     def _get_accrual_domain(self, date=False):
-        """ Reused by account.accrued.orders.wizard and stock_account's
-        Stock Valuation report. """
+        """Reused by account.accrued.orders.wizard and stock_account's
+        Stock Valuation report."""
         domain = super()._get_accrual_domain(date)
-        domain = Domain.AND([domain, [('is_delivery', '=', False)]])
+        domain = Domain.AND([domain, [("is_delivery", "=", False)]])
         return domain
 
     def _get_invalid_delivery_weight_lines(self):

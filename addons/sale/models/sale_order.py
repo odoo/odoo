@@ -847,7 +847,13 @@ class SaleOrder(models.Model):
                     (
                         "order_line",
                         "not any",
-                        [("invoice_lines.move_id.move_type", "in", ("out_invoice", "out_refund", "out_receipt"))],
+                        [
+                            (
+                                "invoice_lines.move_id.move_type",
+                                "in",
+                                ("out_invoice", "out_refund", "out_receipt"),
+                            )
+                        ],
                     )
                 ]
                 if len(value) == 1:
@@ -995,11 +1001,7 @@ class SaleOrder(models.Model):
         values_per_grouping_key = AccountTax._aggregate_base_lines_aggregated_values(
             base_lines_aggregated_values
         )
-        # Lines without discount, except if negative (=surcharge)
-        base_lines_undiscounted = [
-            line._prepare_base_line_for_taxes_computation(discount=min(line.discount, 0))
-            for line in order_lines
-        ]
+        base_lines_undiscounted = [line._prepare_undiscounted_base_line() for line in order_lines]
         AccountTax._add_tax_details_in_base_lines(base_lines_undiscounted, self.company_id)
         AccountTax._round_base_lines_tax_details(base_lines_undiscounted, self.company_id)
         base_lines_undiscounted_aggregated_values = AccountTax._aggregate_base_lines_tax_details(
@@ -1705,14 +1707,14 @@ class SaleOrder(models.Model):
         return True
 
     def _action_confirm_demo(self):
-        """ Reset already-confirmed demo SOs (and remove their demo invoices) before
-        confirming so reinstallation of downstream modules cleanly regenerates demo data. """
-        orders_to_reset = self.filtered(lambda so: so.state not in ('draft', 'sent'))
+        """Reset already-confirmed demo SOs (and remove their demo invoices) before
+        confirming so reinstallation of downstream modules cleanly regenerates demo data."""
+        orders_to_reset = self.filtered(lambda so: so.state not in ("draft", "sent"))
         if orders_to_reset:
             if invoices := orders_to_reset.invoice_ids:
-                invoices.filtered(lambda m: m.state == 'posted').button_draft()
+                invoices.filtered(lambda m: m.state == "posted").button_draft()
                 invoices.with_context(force_delete=True).unlink()
-            orders_to_reset.with_context(tracking_disable=True).write({'state': 'draft'})
+            orders_to_reset.with_context(tracking_disable=True).write({"state": "draft"})
         return self.action_confirm()
 
     def _should_be_locked(self):
@@ -1787,7 +1789,7 @@ class SaleOrder(models.Model):
         cron_enabled = cron and cron.sudo().active
         if async_send and cron_enabled and allow_deferred_sending:
             if self.pending_email_template_id and mail_template == self.env.ref(
-                'sale.mail_template_sale_payment_executed', raise_if_not_found=False
+                "sale.mail_template_sale_payment_executed", raise_if_not_found=False
             ):
                 # Only one email can wait, and the waiting one is what the customer expects.
                 return
@@ -2897,10 +2899,22 @@ class SaleOrder(models.Model):
             "to_confirm": 0,
             "to_invoice": 0,
             "cards": {
-                "to_confirm": {"label": self.env._("To Confirm"), "title": self.env._("Orders to Confirm")},
-                "to_fulfill": {"label": self.env._("To Deliver"), "title": self.env._("Orders to Deliver")},
-                "to_invoice": {"label": self.env._("To Invoice"), "title": self.env._("Orders to Invoice")},
-                "to_upsell": {"label": self.env._("To Upsell"), "title": self.env._("Orders to Upsell")},
+                "to_confirm": {
+                    "label": self.env._("To Confirm"),
+                    "title": self.env._("Orders to Confirm"),
+                },
+                "to_fulfill": {
+                    "label": self.env._("To Deliver"),
+                    "title": self.env._("Orders to Deliver"),
+                },
+                "to_invoice": {
+                    "label": self.env._("To Invoice"),
+                    "title": self.env._("Orders to Invoice"),
+                },
+                "to_upsell": {
+                    "label": self.env._("To Upsell"),
+                    "title": self.env._("Orders to Upsell"),
+                },
                 "orders": {"label": self.env._("Sales Orders")},
                 "sales_amount": {"label": self.env._("Sales Revenue")},
             },
@@ -2913,7 +2927,7 @@ class SaleOrder(models.Model):
 
         self._fill_dashboard_gains(dashboard_data, current_totals, previous_totals)
         dashboard_data["sales_amount"]["total"] = format_amount(
-            self.env, dashboard_data["sales_amount"]["total"], self.env.company.currency_id,
+            self.env, dashboard_data["sales_amount"]["total"], self.env.company.currency_id
         )
 
         dashboard_data.update({

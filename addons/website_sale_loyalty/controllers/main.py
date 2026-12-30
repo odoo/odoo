@@ -132,7 +132,9 @@ class WebsiteSale(main.WebsiteSale):
             # will call `_update_programs_and_rewards` again, updating applied eWallet/gift cards
             res = order.carrier_id.rate_shipment(order)
             if res.get("success"):
-                order.set_delivery_line(order.carrier_id, res["price"])
+                order.set_delivery_line(
+                    order.carrier_id, res["price"], carrier_price=res["carrier_price"]
+                )
             else:
                 order._remove_delivery_line()
         return {"success": True}

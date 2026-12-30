@@ -16,14 +16,15 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
     """The goal of this method class is to test the address management on
     express checkout.
     """
+
     _test_user_groups = (
-        'base.group_user',
-        'product.group_product_manager',
-        'sales_team.group_sale_manager',  # FIXME: use sales_team.group_sale_salesman
-        'website.group_website_designer',  # website config (salesperson_id)
+        "base.group_user",
+        "product.group_product_manager",
+        "sales_team.group_sale_manager",  # FIXME: use sales_team.group_sale_salesman
+        "website.group_website_designer",  # website config (salesperson_id)
     )
 
-    _test_user_name = 'Test Sales & Product Manager'
+    _test_user_name = "Test Sales & Product Manager"
 
     @classmethod
     def setUpClass(cls):
@@ -96,7 +97,12 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
             "country": cls.user_demo.partner_id.country_id.code,
             "state": cls.user_demo.partner_id.state_id.code,
         }
-        cls.rate_shipment_result = {"success": True, "price": 5.0, "warning_message": ""}
+        cls.rate_shipment_result = {
+            "success": True,
+            "price": 5.0,
+            "carrier_price": 5.0,
+            "warning_message": "",
+        }
 
     def assert_partner_shipping_values(self, partner, shipping_values):
         for key, expected in shipping_values.items():

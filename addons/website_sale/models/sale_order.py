@@ -965,7 +965,12 @@ class SaleOrder(models.Model):
             # Recompute the delivery rate.
             rate = self.carrier_id.rate_shipment(self)
             if rate["success"]:
-                self.order_line.filtered("is_delivery").price_unit = rate["price"]
+                self.order_line.filtered("is_delivery").write({
+                    "price_unit": rate["price"],
+                    "waived_delivery_price": self._get_waived_delivery_price(
+                        rate["price"], rate["carrier_price"]
+                    ),
+                })
             else:
                 self._remove_delivery_line()
 
@@ -1185,7 +1190,9 @@ class SaleOrder(models.Model):
 
         rate = rate or delivery_method.rate_shipment(self)
         if rate.get("success"):
-            self.set_delivery_line(delivery_method, rate["price"])
+            self.set_delivery_line(
+                delivery_method, rate["price"], carrier_price=rate["carrier_price"]
+            )
             self._set_estimated_commitment_date()
 
     def _set_estimated_commitment_date(self):
@@ -1410,7 +1417,9 @@ class SaleOrder(models.Model):
         """Whether the commitment date is still up to date with the carrier constraints."""
         self.ensure_one()
         allowed_commitment_dates = (
-            self.commitment_date and self.carrier_id and self.carrier_id._get_delivery_estimate_dates(order=self)
+            self.commitment_date
+            and self.carrier_id
+            and self.carrier_id._get_delivery_estimate_dates(order=self)
         ) or []
         if (
             not allowed_commitment_dates  # No allowed date means any date is acceptable.
@@ -1481,9 +1490,18 @@ class SaleOrder(models.Model):
             "to_confirm": 0,
             "to_invoice": 0,
             "cards": {
-                "to_confirm": {"label": self.env._("To Confirm"), "title": self.env._("Orders to Confirm")},
-                "to_fulfill": {"label": self.env._("To Fulfill"), "title": self.env._("Orders to Fulfill")},
-                "to_invoice": {"label": self.env._("To Invoice"), "title": self.env._("Orders to Invoice")},
+                "to_confirm": {
+                    "label": self.env._("To Confirm"),
+                    "title": self.env._("Orders to Confirm"),
+                },
+                "to_fulfill": {
+                    "label": self.env._("To Fulfill"),
+                    "title": self.env._("Orders to Fulfill"),
+                },
+                "to_invoice": {
+                    "label": self.env._("To Invoice"),
+                    "title": self.env._("Orders to Invoice"),
+                },
                 "visitors": {"label": self.env._("Visitors")},
                 "orders": {"label": self.env._("Orders")},
                 "sales": {"label": self.env._("Sales")},
@@ -1518,7 +1536,7 @@ class SaleOrder(models.Model):
 
         self._fill_dashboard_gains(dashboard_data, current_period_totals, previous_period_totals)
         dashboard_data["sales"]["total"] = format_amount(
-            self.env, dashboard_data["sales"]["total"], self.env.company.currency_id,
+            self.env, dashboard_data["sales"]["total"], self.env.company.currency_id
         )
 
         dashboard_data.update({
@@ -1690,9 +1708,7 @@ class SaleOrder(models.Model):
         if self.env.website.is_public_user():
             return False
         return bool(
-            self.env["sale.order"]
-            .sudo()
-            .search_count(self._get_order_history_domain(), limit=1),
+            self.env["sale.order"].sudo().search_count(self._get_order_history_domain(), limit=1)
         )
 
     def _get_order_history_data(self) -> dict:
