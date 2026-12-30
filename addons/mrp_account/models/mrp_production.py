@@ -34,7 +34,7 @@ class MrpProduction(models.Model):
                 raise UserError(_("You cannot change the end date of a manufacturing order with associated journal entries."))
         res = super().write(vals)
         for production in self.sudo():
-            if vals.get('date_finished'):
+            if vals.get('date_finished') and production.state == 'done':
                 production._update_date_finished_analytic_lines()
             if vals.get('name'):
                 production.move_raw_ids.analytic_account_line_ids.ref = production.display_name

@@ -5463,6 +5463,7 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         production.button_unplan()
         production.button_plan()
         self.assertGreaterEqual(production.date_start, now)
+        self.assertEqual(production.move_raw_ids.date, production.date_start)
 
     def test_update_component_qty_consumption(self):
         """Ensure that when updating the component's quantity to consume,
