@@ -59,6 +59,9 @@ class HrLeaveAllocation(models.Model):
                 or WorkEntryType.search(domain, limit=1)
         else:
             work_entry_type = WorkEntryType.search(Domain.AND([domain, [('has_valid_allocation', '=', True)]]), limit=1)
+            if not work_entry_type and self.env.context.get('default_employee_id'):
+                # nothing allocated to this employee yet: the first time type
+                work_entry_type = WorkEntryType.search(Domain.AND([domain, [('time_off_selectable', '=', True)]]), limit=1)
         if work_entry_type:
             defaults['work_entry_type_id'] = work_entry_type.id
         return defaults

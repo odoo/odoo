@@ -97,7 +97,7 @@ test(`allocate time off from the calendar of an employee without allocation`, as
         hasGroup: async (group) => group === "hr_holidays.group_hr_holidays_user",
     });
     onRpc("hr.leave.allocation", "onchange", ({ kwargs }) => {
-        expect.step(kwargs.context.default_employee_id);
+        expect.step([kwargs.context.default_employee_id, kwargs.context.is_employee_allocation]);
     });
     await mountWebClient();
     await getService("action").doAction({
@@ -111,7 +111,7 @@ test(`allocate time off from the calendar of an employee without allocation`, as
     expect(".o_timeoff_card").toHaveCount(0);
     await contains(".o_timeoff_new_allocation").click();
     expect(".modal-title").toHaveText("New Allocation");
-    expect.verifySteps([200]);
+    expect.verifySteps([[200, false]]);
 });
 
 test(`the users who can't allocate time off don't get the button`, async () => {
