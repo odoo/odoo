@@ -85,3 +85,41 @@ describe("saleDetails", () => {
         ]);
     });
 });
+
+describe("orderDisplayProductName", () => {
+    test("default product not loaded", async () => {
+        const store = await setupPosEnv();
+        const order = store.addNewOrder();
+        store.config.default_product_id = false;
+
+        const product = store.models["product.template"].get(5);
+        const line = await store.addLineToOrder({ product_tmpl_id: product, qty: 1 }, order);
+
+        expect(line.orderDisplayProductName.name).toBe("TEST");
+    });
+
+    test("default product without sale order line", async () => {
+        const store = await setupPosEnv();
+        const order = store.addNewOrder();
+
+        const product = store.models["product.template"].get(106);
+        const line = await store.addLineToOrder({ product_tmpl_id: product, qty: 1 }, order);
+
+        expect(line.product_id.id).toBe(store.config.default_product_id.id);
+        expect(line.orderDisplayProductName.name).toBe("Default Product (POS)");
+    });
+
+    test("default product with sale order line", async () => {
+        const store = await setupPosEnv();
+        const order = store.addNewOrder();
+
+        const product = store.models["product.template"].get(106);
+        const saleOrderLine = store.models["sale.order.line"].create({ name: "Description only" });
+        const line = await store.addLineToOrder(
+            { product_tmpl_id: product, sale_order_line_id: saleOrderLine, qty: 1 },
+            order
+        );
+
+        expect(line.orderDisplayProductName.name).toBe("Description only");
+    });
+});
