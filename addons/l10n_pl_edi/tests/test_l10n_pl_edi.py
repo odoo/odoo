@@ -145,15 +145,19 @@ class TestL10nPlEdiCommon(AccountTestInvoicingCommon, CronMixinCase):
             ae.args = (ae.args[0] + f"\nFile used for comparison: {filename}", )
             raise
 
-    def _assert_import_invoice(self, filename, expected_values):
+    def _assert_import_invoice(self, filename, move_values=None, line_values=None):
         path = f'l10n_pl_edi/tests/import_xmls/{filename}'
         with tools.file_open(path, mode='rb') as fd:
             invoice = self.env['account.move'].create(self.env['account.move'].l10n_pl_edi_get_ksef_bill_vals_from_xml(fd.read()))
         try:
-            self.assertRecordValues(invoice.invoice_line_ids, expected_values)
+            if move_values:
+                self.assertRecordValues(invoice, [move_values])
+            if line_values:
+                self.assertRecordValues(invoice.invoice_line_ids, line_values)
         except AssertionError as ae:
             ae.args = (ae.args[0] + f"\nFile used for comparison: {filename}", )
             raise
+        return invoice
 
 
 @tagged('post_install', '-at_install', 'post_install_l10n')
@@ -933,8 +937,58 @@ class TestL10nPlEdi(TestL10nPlEdiCommon):
         self.assertTrue(bills.filtered(lambda b: b.l10n_pl_edi_status == 'fetch_failed'))
         self.assertTrue(bills.filtered(lambda b: b.l10n_pl_edi_status == 'fetched'))
 
+    def test_import_correction_invoice_as_credit_note(self):
+        """ A correction invoice (KOR) decreasing the amount is imported as a
+        vendor credit note with positive quantities. """
+        self._assert_import_invoice(
+            '../export_xmls/standerd_fa3_credit_note.xml',
+            {'move_type': 'in_refund', 'amount_total': 1230.0},
+            [{'quantity': 1.0, 'price_unit': 1000.0}],
+        )
+
+    def test_import_correction_invoice_before_after(self):
+        """ A correction invoice (KOR) can list each line twice: as it was
+        before the correction (StanPrzed) and as it is after. Only the
+        difference must be imported, as a credit note. """
+        self._assert_import_invoice('fa3_correction_before_after.xml', {
+            'move_type': 'in_refund',
+            'amount_untaxed': 3264.32,
+            'amount_tax': 750.79,
+            'amount_total': 4015.11,
+        })
+
+    def test_import_period_rebate_from_totals(self):
+        """ A rebate on all the purchases of a period comes without priced lines, only with
+        totals: it is imported as a credit note with one line per VAT rate. """
+        self._assert_import_invoice(
+            'kor_period_rebate.xml',
+            {
+                'move_type': 'in_refund',
+                'amount_untaxed': 40650.41,
+                'amount_tax': 9349.59,
+                'amount_total': 50000.0,
+            },
+            [{
+                'name': 'Rebate for the purchases of the first half of 2026',
+                'quantity': 1.0,
+                'price_unit': 40650.41,
+            }],
+        )
+
+    def test_import_correction_is_linked_to_original_bill(self):
+        """ A correction citing the KSeF number of a bill we already imported is
+        shown as the credit note of that bill. """
+        original = self._assert_import_invoice('kor_linked_original_bill.xml')
+        # imported bills get their KSeF number from the metadata query, not from the XML
+        original.l10n_pl_edi_number = '2342342348-20260115-ABCDEF123456-AB'
+        self._assert_import_invoice('kor_linked_correction.xml', {
+            'move_type': 'in_refund',
+            'reversed_entry_id': original.id,
+            'ref': 'Reversal of: FV/2026/001, Test correction',
+        })
+
     def test_import_invoice_with_net_and_gross_unit_price(self):
-        self._assert_import_invoice('invoice_with_net_and_gross_unit_price.xml', [
+        self._assert_import_invoice('invoice_with_net_and_gross_unit_price.xml', line_values=[
             {
                 'name': '[FURN_0006] Podstawka pod monitor',
                 'price_unit': 3.19,
@@ -956,7 +1010,7 @@ class TestL10nPlEdi(TestL10nPlEdiCommon):
         ])
 
     def test_import_invoice_with_zero_value_line_missing_unit_prices(self):
-        self._assert_import_invoice('invoice_with_zero_value_line_missing_unit_prices.xml', [
+        self._assert_import_invoice('invoice_with_zero_value_line_missing_unit_prices.xml', line_values=[
             {
                 'name': '[FURN_0006] Podstawka pod monitor',
                 'price_unit': 3.19,
@@ -977,7 +1031,7 @@ class TestL10nPlEdi(TestL10nPlEdiCommon):
             'vat': "PL7492091229",
             'country_id': self.env.ref('base.lu').id,
         })
-        self._assert_import_invoice('invoice_from_foreign_country.xml', [{
+        self._assert_import_invoice('invoice_from_foreign_country.xml', line_values=[{
             'partner_id': partner.id,
         }])
 
@@ -1005,7 +1059,7 @@ class TestL10nPlEdi(TestL10nPlEdiCommon):
         self.assertEqual(self._get_xml_value(xml, "//ns:Podmiot2/ns:DaneIdentyfikacyjne/ns:NIP"), '1111111111')
 
     def test_import_invoice_discount_is_correctly_set(self):
-        self._assert_import_invoice('invoice_with_discount.xml', [
+        self._assert_import_invoice('invoice_with_discount.xml', line_values=[
             {
                 "price_unit": 41.37,
                 "price_subtotal": 103.43
