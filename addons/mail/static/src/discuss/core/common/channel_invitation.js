@@ -186,7 +186,7 @@ export class ChannelInvitation extends Component {
         this.dialog.add(ConfirmationDialog, {
             title: _t("Warning"),
             body: _t(
-                "You're about to create a new invite link. The current link will no longer grant guests access to the channel. Do you want to proceed?"
+                "You're about to create a new invite link. The current links to the channel and its threads will no longer grant guests access. Do you want to proceed?"
             ),
             cancel: () => {},
             confirmLabel: _t("Generate"),
