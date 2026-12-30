@@ -304,7 +304,7 @@
             type="'date'"/>
     </BuilderRow>
     <BuilderRow label.translate="Error Message" level="1" t-if="isActiveItem('error_message_opt')">
-        <BuilderTextInput placeholder.translate="Write custom error message" id="'error_message_input_opt'" dataAttributeAction="'errorMessage'"/>
+        <BuilderTextInput placeholder.translate="Write custom error message" id="'error_message_input_opt'" action="'setCustomErrorMessageText'"/>
     </BuilderRow>
     <BuilderRow label.translate="Visibility Rule">
         <BuilderSelect preview="false" action="'setVisibility'">

@@ -35,4 +35,10 @@ html[data-edit_translations="1"] {
     .o_translate_mode_hidden {
         display: none !important;
     }
+
+    // Custom error messages of form fields are hidden until a field is
+    // invalid: show them so that they can be translated.
+    .s_website_form .s_website_form_error_message {
+        display: block !important;
+    }
 }

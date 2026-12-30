@@ -159,6 +159,7 @@ export class FormOptionPlugin extends Plugin {
             PropertyAction, // TODO: remove on master (unused)
             PropertyAndAttributeValueAction,
             SetCustomErrorMessageAction,
+            SetCustomErrorMessageTextAction,
             SetDefaultErrorMessageAction,
             SetRequirementComparatorAction,
             SetMultipleFilesAction,
@@ -798,6 +799,7 @@ export class FormOptionPlugin extends Plugin {
         delete fieldEl.dataset.errorMessage;
         delete fieldEl.dataset.requirementBetween;
         delete fieldEl.dataset.requirementCondition;
+        fieldEl.querySelector(".s_website_form_error_message")?.remove();
     }
 
     /**
@@ -1332,6 +1334,36 @@ export class SetCustomErrorMessageAction extends BuilderAction {
     }
 }
 /**
+ * Sets the error message written by the user. It is stored as the text of a
+ * hidden element rather than in a data attribute so that it is translated like
+ * the rest of the page (the element is shown in translate mode).
+ */
+export class SetCustomErrorMessageTextAction extends BuilderAction {
+    static id = "setCustomErrorMessageText";
+    apply({ editingElement: fieldEl, value }) {
+        let customErrorMessageEl = fieldEl.querySelector(".s_website_form_error_message");
+        // The data attribute holds the default message, or the custom one on
+        // fields saved before the hidden element existed: it is replaced.
+        delete fieldEl.dataset.errorMessage;
+        if (!value) {
+            customErrorMessageEl?.remove();
+            return;
+        }
+        if (!customErrorMessageEl) {
+            customErrorMessageEl = fieldEl.ownerDocument.createElement("div");
+            // Styled as the error shown to visitors, for translate mode.
+            customErrorMessageEl.className =
+                "s_website_form_error_message d-none mt-1 small text-danger";
+            fieldEl.append(customErrorMessageEl);
+        }
+        customErrorMessageEl.textContent = value;
+    }
+    getValue({ editingElement: fieldEl }) {
+        const customErrorMessageEl = fieldEl.querySelector(".s_website_form_error_message");
+        return customErrorMessageEl?.textContent || fieldEl.dataset.errorMessage;
+    }
+}
+/**
  * Sets the default error message based on the requirement comparator,
  * condition and type of form fields.
  */
@@ -1345,6 +1377,9 @@ export class SetDefaultErrorMessageAction extends BuilderAction {
             requirementBetween: between,
             type,
         } = fieldEl.dataset;
+        // As the data attribute, the custom message is reset to the default
+        // one when the requirement changes.
+        fieldEl.querySelector(".s_website_form_error_message")?.remove();
         fieldEl.dataset.errorMessage = this.dependencies.websiteFormOption.defaultMessage(
             comparator,
             condition,

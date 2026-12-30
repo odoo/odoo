@@ -607,11 +607,8 @@ export class Form extends Interaction {
                 ) {
                     return true;
                 } else if (this.requirementFunction(fieldEl) === false) {
-                    // The editor also stores the default message, in its own
-                    // language: only use the stored one if it is custom.
-                    const { customError, errorMessage } = fieldEl.dataset;
                     this.updateStatusInline(
-                        (customError && errorMessage) || this.defaultMessage(fieldEl),
+                        this.getCustomErrorMessage(fieldEl) || this.defaultMessage(fieldEl),
                         inputEl
                     );
                     return true;
@@ -952,6 +949,22 @@ export class Form extends Interaction {
             return true;
         }
         return this.compareTo(comparator, value, condition, between);
+    }
+
+    /**
+     * Returns the error message written by the user for the field, if any. It
+     * is the text of a hidden element, so that it is translated with the page.
+     *
+     * @param {HTMLElement} fieldEl
+     * @returns {string|undefined}
+     */
+    getCustomErrorMessage(fieldEl) {
+        const customErrorMessageEl = fieldEl.querySelector(".s_website_form_error_message");
+        // Fields saved before keep it in their `data-error-message`, which the
+        // editor also fills with the default message, in its own language: the
+        // stored message is only custom if the custom message option is on.
+        const { customError, errorMessage } = fieldEl.dataset;
+        return customErrorMessageEl?.textContent || (customError && errorMessage);
     }
 
     /**

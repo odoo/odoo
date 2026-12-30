@@ -496,6 +496,14 @@ test("requirement error messages", async () => {
                             <input class="form-control s_website_form_input" type="number" name="custom"/>
                         </div>
                     </div>
+                    <div class="s_website_form_field s_website_form_custom" data-type="integer"
+                            data-requirement-comparator="greater" data-requirement-condition="10"
+                            data-custom-error="true">
+                        <div class="col-sm">
+                            <input class="form-control s_website_form_input" type="number" name="translatable"/>
+                        </div>
+                        <div class="s_website_form_error_message d-none">Way too small!</div>
+                    </div>
                     <div class="s_website_form_submit">
                         <span id="s_website_form_result"></span>
                         <a href="#" role="button" class="s_website_form_send">Submit</a>
@@ -506,9 +514,12 @@ test("requirement error messages", async () => {
     `);
     const defaultInputEl = queryOne("input[name=default]");
     const customInputEl = queryOne("input[name=custom]");
+    const translatableInputEl = queryOne("input[name=translatable]");
     await click(defaultInputEl);
     await fill("5");
     await click(customInputEl);
+    await fill("5");
+    await click(translatableInputEl);
     await fill("5");
     await advanceTime(400); // Debounce delay.
     await click("a.s_website_form_send");
@@ -519,6 +530,11 @@ test("requirement error messages", async () => {
         "Invalid: field is not greater than 10."
     );
     expect(customInputEl.closest(".s_website_form_field")).toHaveText("Too small!");
+    // The translatable custom message is the text of a hidden element.
+    checkField(translatableInputEl, true, true);
+    expect(
+        translatableInputEl.closest(".col-sm").querySelector(".s_website_form_custom_error")
+    ).toHaveText("Way too small!");
 });
 
 test("form submit result cleaned but not removed on stop", async () => {
