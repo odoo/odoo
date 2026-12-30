@@ -1,6 +1,5 @@
 import { closestBlock, isBlock } from "./blocks";
 import {
-    isElement,
     isEmptyTextNode,
     isParagraphRelatedElement,
     isProtected,
@@ -309,34 +308,31 @@ export function removeInvisibleWhitespace(el, cursors) {
 }
 
 /**
- * This is used as a replacement for `node.normalize()` which in Safari
- * incorrectly moves the selection to the parent element instead of
- * restoring it to the correct offset in the merged text node.
+ * Merge the given text node with the text nodes right before and after it. The
+ * other ones are not changed: in collaboration, another user can be typing in
+ * them, and that text would be lost. `node.normalize()` is not used, because in
+ * Safari it incorrectly moves the selection to the parent element.
  *
- * @param {HTMLElement} node
+ * @param {Node} node
  * @param {Cursors} cursor
  */
-export function mergeAdjacentTextNodes(node, cursor) {
-    let child = node.firstChild;
-    while (child) {
-        if (isElement(child)) {
-            mergeAdjacentTextNodes(child, cursor);
-        }
-
-        const next = child.nextSibling;
-        if (isTextNode(child) && next && isTextNode(next)) {
-            if (cursor.anchor.node === next) {
-                cursor.anchor.node = child;
-                cursor.anchor.offset = child.textContent.length + cursor.anchor.offset;
+export function mergeSurroundingTextNodes(node, cursor) {
+    if (!isTextNode(node)) {
+        return;
+    }
+    let first = node;
+    while (first.previousSibling && isTextNode(first.previousSibling)) {
+        first = first.previousSibling;
+    }
+    while (first.nextSibling && isTextNode(first.nextSibling)) {
+        const next = first.nextSibling;
+        for (const position of [cursor.anchor, cursor.focus]) {
+            if (position.node === next) {
+                position.node = first;
+                position.offset += first.textContent.length;
             }
-            if (cursor.focus.node === next) {
-                cursor.focus.node = child;
-                cursor.focus.offset = child.textContent.length + cursor.focus.offset;
-            }
-            child.textContent += next.textContent;
-            next.remove();
-        } else {
-            child = next;
         }
+        first.textContent += next.textContent;
+        next.remove();
     }
 }

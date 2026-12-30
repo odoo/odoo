@@ -2055,6 +2055,24 @@ describe("links", () => {
         );
     });
 
+    // A space prepares the conversion of a URL, and a "`" the one of an inline code.
+    for (const char of [" ", "`"]) {
+        test(`should keep the text typed after a link when a peer types "${char}" before it`, async () => {
+            const peerInfos = await setupMultiEditor({
+                peerIds: ["c1", "c2"],
+                contentBefore: `<p>a[c1}{c1] <a href="http://test.test/">link</a> bc[c2}{c2]</p>`,
+            });
+            await insertText(peerInfos.c1.editor, char);
+            await insertText(peerInfos.c2.editor, "d");
+            await ensureDistinctHistoryCommit();
+            mergePeersCommits(peerInfos);
+            validateLinkContent(
+                peerInfos,
+                `<p>a${char} <a href="http://test.test/">link</a> bcd</p>`
+            );
+        });
+    }
+
     test("should share text typed in the FEFF after a link", async () => {
         const { peerInfos, editor, type } = await setupPeers();
         await type(" http://test.test/ ");
