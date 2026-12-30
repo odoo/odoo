@@ -433,7 +433,7 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
         refund_sign = -1 if line.order_id.is_refund else 1
         products.setdefault(key1, {})
         products[key1].setdefault(key2, [0.0, 0.0, 0.0, ''])
-        products[key1][key2][0] = round(products[key1][key2][0] + abs(line.qty), precision)
+        products[key1][key2][0] = round(products[key1][key2][0] + line.qty * refund_sign, precision)
         products[key1][key2][1] += self._get_product_total_amount(line)
         products[key1][key2][2] += line.price_subtotal * refund_sign
 
