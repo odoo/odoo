@@ -277,6 +277,9 @@ class TestGlobalLeaves(TestHrHolidaysCommon):
         self.assertFalse(second_wizard.line_ids)
         self.assertIn('All public holidays for 2026 are already present', second_wizard.warning_message)
 
+        with freeze_time('2026-03-19'):
+            self.assertEqual(wizard_model.create({}).year, 2027, "The next year is proposed once the current one is loaded")
+
     @freeze_time('2026-03-19')
     def test_cron_public_holidays_are_unusual_days(self):
         """

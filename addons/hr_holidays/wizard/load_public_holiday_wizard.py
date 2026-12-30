@@ -14,13 +14,21 @@ class LoadPublicHolidaysWizard(models.TransientModel):
     _name = 'load.public.holiday.wizard'
     _description = 'Public Holiday Preview Wizard'
 
-    year = fields.Integer(required=True, default=lambda self: fields.Date.context_today(self).year)
+    year = fields.Integer(required=True, default=lambda self: self._get_default_year())
     warning_message = fields.Html(compute='_compute_display_message')
     info_message = fields.Html(compute='_compute_display_message')
     line_ids = fields.One2many(
         'load.public.holiday.wizard.line', 'wizard_id',
         string="Public Holidays", compute='_compute_line_ids', store=True, readonly=False,
     )
+
+    @api.model
+    def _get_default_year(self):
+        """The current year, or the next one once all the public holidays of the current year are loaded."""
+        year = fields.Date.context_today(self).year
+        data = self.env['resource.calendar.leaves']._prepare_public_holidays_data(date(year, 1, 1), date(year, 12, 31))
+        is_loaded = data['companies_with_all_existing_holidays'] and not data['prepared_public_holidays']
+        return year + 1 if is_loaded else year
 
     @api.depends('year')
     def _compute_display_message(self):
