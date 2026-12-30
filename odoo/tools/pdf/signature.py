@@ -43,7 +43,8 @@ from odoo.tools.pdf import (
     create_string_object
 )
 
-from .incremental_pdf_merge import IncrementalPdfMerge, IndirectObjectsWrapper, get_page_media_box
+from .incremental_pdf_merge import IncrementalPdfMerge, get_page_media_box
+from .incremental_writer import IncrementalWriter
 from .constants import TrailerKeys as TK, PageAttributes as PG, CatalogDictionary as CD, InteractiveFormDictEntries as IF
 
 _logger = logging.getLogger(__name__)
@@ -535,10 +536,14 @@ class PdfSigner:
     """
 
     def __init__(self, pdf_raw: bytes, company: ResCompany | None = None, signing_time: datetime.datetime | None = None) -> None:
-        self.pdf_raw = pdf_raw
-        self.pdf_reader = PdfFileReader(io.BytesIO(pdf_raw), strict=False)
+        self.writer = IncrementalWriter(pdf_raw)
         self.company = company
         self.signing_time = signing_time or datetime.datetime.now(datetime.timezone.utc)
+
+    @property
+    def pdf_reader(self) -> PdfFileReader:
+        """ The reader of the PDF to sign. The writer opens a new one after each update. """
+        return self.writer.pdf_reader
 
     def pdf_contains_signature(self) -> bool:
         """ Checks if the PDF document contains at least one actively applied digital signature.
@@ -608,23 +613,20 @@ class PdfSigner:
         if field_name is None:
             field_name = f"Odoo Signature {uuid.uuid4()}"
 
-        incremented_objects = {}
-
         # 1. Normalize PDF annotations in case it wasn't signed before
         self._normalize_unsigned_pdf_annotations()
 
         # 2. Prepare the Signature Field Structure
         contents_placeholder, byte_range_placeholder = self._setup_form(
-            self.pdf_reader, field_name, incremented_objects, sig_overlay_pdf, appearance_origin,
+            field_name, sig_overlay_pdf, appearance_origin,
         )
 
         # 3. Write the Incremental Updated PDF, the placeholders record their own offsets while serializing
-        pdf_merger = IncrementalPdfMerge(self.pdf_raw)
-        pdf_merger.write_incremented_pdf(self.pdf_reader, incremented_objects)
+        self.writer.write_incremental_update()
 
         # 4. Fill the /ByteRange and hash the covered bytes
         return self._fill_byte_range_and_hash(
-            pdf_merger.get_output_stream_value(), contents_placeholder, byte_range_placeholder,
+            self.writer.get_output_stream_value(), contents_placeholder, byte_range_placeholder,
         )
 
     @staticmethod
@@ -650,23 +652,29 @@ class PdfSigner:
         """ Prepares an unsigned PDF for sequential digital signing by normalizing annotations.
 
         If the document is already signed, this method safely exits to preserve the
-        existing cryptographic hashes. For unsigned documents, it runs a discrete
-        incremental update to force all page ``/Annots`` arrays into indirect objects.
+        existing cryptographic hashes. For unsigned documents, it forces all page
+        ``/Annots`` arrays into indirect objects.
 
         This structural normalization ensures that when subsequent signatures are
         applied, only the isolated annotation arrays are modified in the XRef table.
         """
-        if not self.pdf_contains_signature():
-            pdf_merger = IncrementalPdfMerge(self.pdf_raw)
-            pdf_merger.normalize_pages_annotations_to_indirect()
-            self.pdf_raw = pdf_merger.get_output_stream_value()
-            self.pdf_reader = PdfFileReader(io.BytesIO(self.pdf_raw), strict=False)
+        if self.pdf_contains_signature():
+            return
+
+        for page in self.pdf_reader.pages:
+            if (page.indirect_reference.idnum, page.indirect_reference.generation) in self.writer.incremented_objects:
+                continue  # some PDFs list the same page twice
+            try:
+                raw_annots = page.raw_get(PG.ANNOTS)
+            except KeyError:
+                raw_annots = ArrayObject()
+            if not isinstance(raw_annots, IndirectObject):
+                page[NameObject(PG.ANNOTS)] = self.writer.add_object(raw_annots)
+                self.writer.update_object(page.indirect_reference, page)
 
     def _setup_form(
             self,
-            pdf_reader: PdfFileReader,
             field_name: str,
-            incremented_objects: dict[tuple[int, int], Any],
             sig_overlay_pdf: PdfFileReader | None = None,
             appearance_origin: tuple[float, float] | None = None,
     ) -> tuple[_SignatureContentsPlaceholder, _ByteRangePlaceholder]:
@@ -678,13 +686,10 @@ class PdfSigner:
         3. **Visual Appearance:** If provided, embeds the ``sig_overlay_pdf`` as a Form XObject widget.
         4. **Signature Value:** A placeholder dictionary (``/Contents`` and ``/ByteRange``) ready for cryptographic injection.
 
-        :param pdf_reader: The reader object holding the current document state.
         :param field_name: The internal name identifier for the signature field.
-        :param incremented_objects: Mapping of modified ``(object_id, generation)`` tuples for the incremental save.
         :param sig_overlay_pdf: An optional pre-rendered PDF containing the visual widget overlay.
         """
-        indirect_obj_wrapper = IndirectObjectsWrapper()  # A temporary Wrapper for new objects, useful for the indirect traverse
-        catalog = pdf_reader.trailer[TK.ROOT]
+        catalog = self.pdf_reader.trailer[TK.ROOT]
 
         # 1. Setup the AcroForm
         acro_form_originally_exist = False
@@ -693,7 +698,7 @@ class PdfSigner:
             acro_form.update({
                 NameObject(IF.SigFlags): NumberObject(3)
             })
-            catalog[NameObject(CD.ACRO_FORM)] = indirect_obj_wrapper.add_object(acro_form)
+            catalog[NameObject(CD.ACRO_FORM)] = self.writer.add_object(acro_form)
         else:
             acro_form_originally_exist = True
             acro_form = catalog[CD.ACRO_FORM].get_object()
@@ -707,7 +712,7 @@ class PdfSigner:
         # 2. Define the signature annotation dictionary
         # We create a Widget Annotation that acts as the signature field.
         # Flags=132 (Print + Locked): Visible when printed, cannot be deleted by user.
-        page = pdf_reader.pages[0]
+        page = self.pdf_reader.pages[0]
         signature_annotation = DictionaryObject()
         signature_annotation.update({
             NameObject("/FT"): NameObject("/Sig"),  # Field Type: Signature
@@ -800,9 +805,8 @@ class PdfSigner:
             NameObject("/M"): create_string_object(self.signing_time.strftime("D:%Y%m%d%H%M%SZ")),
         })
 
-        # Register objects with the temporary wrapper to get references
-        signature_annotation_ref = indirect_obj_wrapper.add_object(signature_annotation)
-        signature_object_ref = indirect_obj_wrapper.add_object(signature_object)
+        signature_annotation_ref = self.writer.add_object(signature_annotation)
+        signature_object_ref = self.writer.add_object(signature_object)
 
         # Link signature value dict to the field dict
         signature_annotation.update({
@@ -819,10 +823,7 @@ class PdfSigner:
         if isinstance(raw_fields, IndirectObject):
             fields_array = raw_fields.get_object()
             fields_array.append(signature_annotation_ref)
-            raw_id = raw_fields.idnum
-            raw_gen = raw_fields.generation
-            incremented_objects.setdefault((raw_id, raw_gen), fields_array)
-            IncrementalPdfMerge.update_cached_indirect_object(pdf_reader, raw_gen, raw_id, fields_array)
+            self.writer.update_object(raw_fields, fields_array)
         else:
             if raw_fields is None:
                 raw_fields = ArrayObject()
@@ -837,31 +838,22 @@ class PdfSigner:
         if isinstance(raw_annots, IndirectObject):
             annots_array = raw_annots.get_object()
             annots_array.append(signature_annotation_ref)
-            raw_id = raw_annots.idnum
-            raw_gen = raw_annots.generation
-            incremented_objects.setdefault((raw_id, raw_gen), annots_array)
-            IncrementalPdfMerge.update_cached_indirect_object(pdf_reader, raw_gen, raw_id, annots_array)
+            self.writer.update_object(raw_annots, annots_array)
         else:
             if raw_annots is None:
                 raw_annots = ArrayObject()
             raw_annots.append(signature_annotation_ref)
             page[NameObject(PG.ANNOTS)] = raw_annots
+            self.writer.update_object(page.indirect_reference, page)
 
-            page_ref_id = page.indirect_reference.idnum
-            page_ref_gen = page.indirect_reference.generation
-            incremented_objects.setdefault((page_ref_id, page_ref_gen), page)
-            IncrementalPdfMerge.update_cached_indirect_object(pdf_reader, page_ref_gen, page_ref_id, page)
-
-        root_entry = pdf_reader.trailer.raw_get(TK.ROOT)
+        root_entry = self.pdf_reader.trailer.raw_get(TK.ROOT)
         if isinstance(root_entry, IndirectObject):
             # If Root is indirect, we must explicitly track it for the incremental update
-            incremented_objects[root_entry.idnum, root_entry.generation] = catalog
-            IncrementalPdfMerge.update_cached_indirect_object(pdf_reader, root_entry.generation, root_entry.idnum, catalog)
+            self.writer.update_object(root_entry, catalog)
 
         acro_ref = catalog.raw_get(CD.ACRO_FORM)
         if acro_form_originally_exist and isinstance(acro_ref, IndirectObject):
-            incremented_objects[acro_ref.idnum, acro_ref.generation] = acro_form
-            IncrementalPdfMerge.update_cached_indirect_object(pdf_reader, acro_ref.generation, acro_ref.idnum, acro_form)
+            self.writer.update_object(acro_ref, acro_form)
 
         return contents_placeholder, byte_range_placeholder
 
