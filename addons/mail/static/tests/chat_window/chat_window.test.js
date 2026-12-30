@@ -1075,8 +1075,10 @@ test("mark as read when opening chat window", async () => {
     await contains(".o-mail-ChatWindow .o-mail-ChatWindow-header", { text: "bob" });
     // composer is focused by default, we remove that focus
     await contains(".o-mail-Composer-input:focus");
+    // focusing the composer marks the thread as read once it is loaded
+    await contains(".o-mail-Thread-empty", { text: "The conversation is empty." });
     document.querySelector(".o-mail-Composer-input").blur();
-    await contains(".o-mail-Composer-input:not(:focus");
+    await contains(".o-mail-Composer-input:not(:focus)");
     await withUser(bobUserId, () =>
         rpc("/mail/message/post", {
             post_data: {
