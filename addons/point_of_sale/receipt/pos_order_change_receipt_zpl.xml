@@ -34,6 +34,10 @@
                         <t t-foreach="group['data']" t-as="line">
 ^FT<t t-out="line['combo_parent_uuid'] ? '80' : '0'"/>,<t t-out="y"/>^A0N,32^FD<t t-out="line['quantity']"/> <t t-out="line['basic_name']"/>^FS
                             <t t-set="y" t-value="y + lh + 5"/>
+                            <t t-if="line.get('packaging_name')">
+^FT80,<t t-out="y"/>^A0N,22^FD- <t t-out="line['packaging_name']"/>^FS
+                                <t t-set="y" t-value="y + slh"/>
+                            </t>
                             <t t-if="line.get('attribute_value_names')">
                                 <t t-foreach="line['attribute_value_names']" t-as="name">
 ^FT80,<t t-out="y"/>^A0N,22^FD- <t t-out="name"/>^FS
@@ -61,6 +65,10 @@
                     <t t-foreach="changes['data']" t-as="line">
 ^FT<t t-out="line['combo_parent_uuid'] ? '80' : '0'"/>,<t t-out="y"/>^A0N,32^FD<t t-out="line['quantity']"/> <t t-out="line['basic_name']"/>^FS
                         <t t-set="y" t-value="y + lh + 5"/>
+                        <t t-if="line.get('packaging_name')">
+^FT80,<t t-out="y"/>^A0N,22^FD- <t t-out="line['packaging_name']"/>^FS
+                            <t t-set="y" t-value="y + slh"/>
+                        </t>
                         <t t-if="line.get('attribute_value_names')">
                             <t t-foreach="line['attribute_value_names']" t-as="name">
 ^FT80,<t t-out="y"/>^A0N,22^FD- <t t-out="name"/>^FS

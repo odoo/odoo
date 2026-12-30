@@ -75,7 +75,8 @@ patch(PosOrderline.prototype, {
                 false,
                 this.product_id,
                 this,
-                related_lines
+                related_lines,
+                this.product_uom_id
             );
             related_lines
                 .filter((line) => line.price_type === "original")

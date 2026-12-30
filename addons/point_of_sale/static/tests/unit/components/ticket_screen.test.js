@@ -493,6 +493,29 @@ const refundOrder = async (comp, order) => {
 const appliedTaxIds = (line) =>
     line.prepareBaseLineForTaxesComputationExtraValues().tax_ids.map((tax) => tax.id);
 
+test("refunding a packaging line to a customer keeps the price paid", async () => {
+    const store = await setupPosEnv();
+    const packOf6 = store.models["uom.uom"].get(2);
+    const order = store.addNewOrder();
+    await store.addLineToOrder(
+        {
+            product_tmpl_id: store.models["product.template"].get(5),
+            product_uom_id: packOf6,
+            price_unit: 450,
+        },
+        order
+    );
+    order.setPartner(store.models["res.partner"].get(3));
+    order.state = "paid";
+
+    const comp = await mountWithCleanup(TicketScreen, { props: {} });
+    const refund = await refundOrder(comp, order);
+
+    expect(refund.getPartner().id).toBe(3);
+    expect(refund.lines[0].product_uom_id.id).toBe(packOf6.id);
+    expect(refund.lines[0].price_unit).toBe(450);
+});
+
 test("refund keeps the fiscal position of the refunded order, not the default preset one", async () => {
     const store = await setupPosEnv();
     const { presetWithFp, presetWithoutFp, mappedFp } = setupPresetFiscalPositions(store);

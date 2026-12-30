@@ -646,6 +646,7 @@ describe("pos_store.js", () => {
             combo_line_ids: [],
             combo_parent_uuid: undefined,
             uom_is_base_unit: true,
+            packaging_name: false,
         });
         expect(newChanges.data[1]).toEqual({
             uuid: order.lines[1].uuid,
@@ -661,6 +662,7 @@ describe("pos_store.js", () => {
             combo_line_ids: [],
             combo_parent_uuid: undefined,
             uom_is_base_unit: true,
+            packaging_name: false,
         });
     });
 

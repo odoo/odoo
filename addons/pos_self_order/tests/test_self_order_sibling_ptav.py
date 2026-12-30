@@ -179,6 +179,7 @@ class TestSelfOrderSiblingPtav(SelfOrderCommonTest):
             "qty": 2,
             "attribute_value_ids": ptav_ids,
             "uuid": line.uuid,
+            "product_uom_id": self.premium_variant.uom_id.id,
         }]], {"id": order.id})
         self.assertEqual(line.attribute_value_ids, self.premium_ptav | extra_ptav,
                          "the archived value stays on the line it was ordered with")
@@ -188,6 +189,28 @@ class TestSelfOrderSiblingPtav(SelfOrderCommonTest):
             response = self._post_lines_json([(self.premium_variant, 1, ptav_ids)])
         self.assertEqual(response["error"]["data"]["message"], "Invalid product attribute",
                          "an archived value cannot be ordered on a new line")
+
+    def test_packaging_uom_must_belong_to_product(self):
+        pack_of_6 = self.env.ref("uom.product_uom_pack_6")
+        self.tiered.uom_ids = pack_of_6
+
+        def post_line(uom):
+            return self._post_commands_json(str(uuid4()), [[0, 0, {
+                "product_id": self.premium_variant.id,
+                "qty": 1,
+                "attribute_value_ids": [self.premium_ptav.id],
+                "uuid": str(uuid4()),
+                "product_uom_id": uom.id,
+            }]])
+
+        response = post_line(pack_of_6)
+        order = self.env["pos.order"].browse(response["result"]["pos.order"][0]["id"])
+        self.assertEqual(order.lines.product_uom_id, pack_of_6)
+        self.assertEqual(order.amount_total, 6000.0)
+
+        with mute_logger("odoo.http"):
+            response = post_line(self.env.ref("uom.product_uom_dozen"))
+        self.assertEqual(response["error"]["data"]["message"], "Invalid product unit of measure")
 
     def test_multiple_no_variant_values_same_attribute_rejected(self):
         size_attribute = self.env["product.attribute"].create({

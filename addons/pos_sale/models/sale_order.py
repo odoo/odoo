@@ -205,11 +205,11 @@ class SaleOrderLine(models.Model):
                     if invoice_line.move_id.state != 'cancel'
                 ), 0)
             invoiced_qties[sale_line] += sum((
-                self._convert_qty(sale_line, pos_line.qty, 'p2s') for pos_line in pos_lines
+                self._convert_qty(sale_line, pos_line._get_qty_in_product_uom(), 'p2s') for pos_line in pos_lines
             ), 0)
             refund_lines = sale_line.sudo().pos_order_line_ids.refund_orderline_ids.filtered(lambda order_line: order_line.order_id.state not in ['cancel', 'draft'])
             invoiced_qties[sale_line] += sum((
-                self._convert_qty(sale_line, pos_line.qty, 'p2s') for pos_line in refund_lines
+                self._convert_qty(sale_line, pos_line._get_qty_in_product_uom(), 'p2s') for pos_line in refund_lines
             ), 0)
         return invoiced_qties
 

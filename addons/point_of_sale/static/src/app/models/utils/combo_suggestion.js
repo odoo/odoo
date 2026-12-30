@@ -264,7 +264,7 @@ export class ComboSuggestion {
     _getProductOrderMap(order) {
         const lines = order.unsentLines || order.lines;
         return lines.reduce((acc, line) => {
-            if (line.isPartOfCombo() || line.qty <= 0) {
+            if (line.isPartOfCombo() || line.qty <= 0 || line.packagingUom) {
                 return acc;
             }
 

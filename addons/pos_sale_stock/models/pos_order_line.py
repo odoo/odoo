@@ -12,7 +12,7 @@ class PosOrderLine(models.Model):
         if not sale_line or self.qty < 0:
             return super()._get_qty_to_move()
         qty_left = sale_line.product_uom_qty - sale_line.qty_delivered
-        return min(self.qty, max(sale_line._convert_qty(sale_line, qty_left, 's2p'), 0))
+        return min(self._get_qty_in_product_uom(), max(sale_line._convert_qty(sale_line, qty_left, 's2p'), 0))
 
     @api.depends('order_id.state', 'order_id.picking_ids', 'order_id.picking_ids.state', 'order_id.picking_ids.move_ids.quantity')
     def _compute_qty_delivered(self):
@@ -31,7 +31,9 @@ class PosOrderLine(models.Model):
                     if not order.shipping_date:
                         # If the order is not delivered later, and in a "paid", "done" or "invoiced"
                         # state, it is considered as delivered
-                        order_line.qty_delivered = order_line._get_qty_to_move()
+                        order_line.qty_delivered = order_line.product_id.uom_id._compute_quantity(
+                            order_line._get_qty_to_move(), order_line.product_uom_id, round=False,
+                        )
                         continue
                     if order_line.product_id.type != 'consu':
                         order_line.qty_delivered = 0
@@ -40,13 +42,17 @@ class PosOrderLine(models.Model):
                     moves = outgoing_pickings.move_ids.filtered(
                         lambda m: m.state == 'done' and m.product_id == order_line.product_id
                     )
+                    line_qty = order_line._get_qty_in_product_uom()
                     qty_left = product_qty_left_to_assign.get(order_line.product_id.id, False)
                     if (qty_left):
-                        order_line.qty_delivered = min(order_line.qty, qty_left)
-                        product_qty_left_to_assign[order_line.product_id.id] -= order_line.qty_delivered
+                        qty_delivered = min(line_qty, qty_left)
+                        product_qty_left_to_assign[order_line.product_id.id] -= qty_delivered
                     else:
-                        order_line.qty_delivered = min(order_line.qty, sum(moves.mapped('quantity')))
-                        product_qty_left_to_assign[order_line.product_id.id] = sum(moves.mapped('quantity')) - order_line.qty_delivered
+                        qty_delivered = min(line_qty, sum(moves.mapped('quantity')))
+                        product_qty_left_to_assign[order_line.product_id.id] = sum(moves.mapped('quantity')) - qty_delivered
+                    order_line.qty_delivered = order_line.product_id.uom_id._compute_quantity(
+                        qty_delivered, order_line.product_uom_id, round=False,
+                    )
 
     def _launch_stock_rule_from_pos_order_lines(self):
         orders = self.mapped('order_id')

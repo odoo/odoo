@@ -102,6 +102,23 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
         self.assertEqual(sum(history.mapped('issued')), 10.0, "The with_code rule should earn its points once the code is applied")
         self.assertEqual(card.points, 10.0)
 
+    def test_unit_rule_counts_packaging_in_product_unit(self):
+        pack_of_6 = self.env.ref('uom.product_uom_pack_6')
+        program = self._create_loyalty_program(rule_vals={
+            'product_ids': self.whiteboard_pen_product.ids,
+            'reward_point_mode': 'unit',
+            'reward_point_amount': 1,
+            'minimum_qty': 6,
+        })
+        card = self.env['loyalty.card'].create({
+            'program_id': program.id,
+            'partner_id': self.partner.id,
+        })
+
+        self._create_order([self._line(self.whiteboard_pen_product, 1, 60, product_uom_id=pack_of_6.id)])
+        card.invalidate_recordset()
+        self.assertEqual(card.points, 6.0)
+
     def test_pricelist_restricted_program_earns_only_with_its_pricelist(self):
         """
         A program restricted to some pricelists generates points only for the orders

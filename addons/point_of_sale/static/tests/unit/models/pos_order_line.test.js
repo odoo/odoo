@@ -332,3 +332,28 @@ describe("Test taxes after fiscal position", () => {
         expect(nonTaxedProductlineValues.tax_ids.length).toBe(0);
     });
 });
+
+test("changing the quantity of a packaging line applies the quantity rules", async () => {
+    const store = await setupPosEnv();
+    const productTemplate = store.models["product.template"].get(5);
+    const pricelist = store.models["product.pricelist"].create({ name: "Qty Pricelist" });
+    const rule = store.models["product.pricelist.item"].create({
+        pricelist_id: pricelist,
+        product_tmpl_id: productTemplate,
+        compute_price: "fixed",
+        fixed_price: 50,
+        min_quantity: 12,
+    });
+    pricelist.update({ item_ids: [rule] });
+    const order = store.addNewOrder();
+    order.setPricelist(pricelist);
+
+    const line = await store.addLineToOrder(
+        { product_tmpl_id: productTemplate, product_uom_id: store.models["uom.uom"].get(2) },
+        order
+    );
+    expect(line.price_unit).toBe(600);
+
+    line.setQuantity(2);
+    expect(line.price_unit).toBe(300);
+});

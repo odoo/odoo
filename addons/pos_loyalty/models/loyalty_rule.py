@@ -136,7 +136,7 @@ class LoyaltyRule(models.Model):
         qualifying = self._qualifying_lines(order, lines)
         if not qualifying:
             return False
-        total_qty = sum(qualifying.mapped('qty'))
+        total_qty = sum(line._get_qty_in_product_uom() for line in qualifying)
         if total_qty < self.minimum_qty:
             return False
         amount = qualifying._get_loyalty_price(tax_included=self.minimum_amount_tax_mode == 'incl')
@@ -176,5 +176,5 @@ class LoyaltyRule(models.Model):
                 rounding_method='DOWN',
             )
         elif self.reward_point_mode == 'unit':
-            return self.reward_point_amount * sum(self._qualifying_lines(order, lines).mapped('qty'))
+            return self.reward_point_amount * sum(line._get_qty_in_product_uom() for line in self._qualifying_lines(order, lines))
         return 0

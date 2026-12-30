@@ -1653,6 +1653,118 @@ class TestPosStockFlow(CommonPosStockTest):
         # No return picking should be created
         self.assertFalse(refund_order.picking_ids)
 
+    def test_packaging_uom_stock_move_quantities(self):
+        pack_of_6 = self.env.ref('uom.product_uom_pack_6')
+        self.ten_dollars_no_tax.write({
+            'is_storable': True,
+            'uom_ids': [(4, pack_of_6.id)],
+        })
+        self.env['stock.quant'].with_context(inventory_mode=True).create({
+            'product_id': self.ten_dollars_no_tax.product_variant_id.id,
+            'inventory_quantity': 100,
+            'location_id': self.company_data['default_warehouse'].lot_stock_id.id,
+        }).action_apply_inventory()
+        self.assertEqual(self.ten_dollars_no_tax.qty_available, 100)
+        order_data = {
+            'line_data': [
+                {'product_id': self.ten_dollars_no_tax.product_variant_id.id, 'qty': 1, 'product_uom_id': self.ten_dollars_no_tax.uom_id.id, 'price_unit': 10},
+                {'product_id': self.ten_dollars_no_tax.product_variant_id.id, 'qty': 1, 'product_uom_id': pack_of_6.id, 'price_unit': 60},
+            ],
+            'payment_data': [
+                {'payment_method_id': self.bank_payment_method.id, 'amount': 70},
+            ],
+        }
+
+        self.pos_config_usd.open_ui()
+
+        order, _ = self.create_backend_pos_order(order_data)
+        self.assertEqual(order.state, 'paid')
+        self.assertEqual(len(order.picking_ids), 1)
+        self.assertEqual(order.picking_ids.state, 'done')
+        self.assertEqual(len(order.picking_ids.move_line_ids), 2)
+        self.assertEqual(order.picking_ids.move_ids[0].product_uom_qty, 1)
+        self.assertEqual(order.picking_ids.move_ids[0].packaging_uom_qty, 1)
+        self.assertEqual(order.picking_ids.move_ids[1].product_uom_qty, 6)
+        self.assertEqual(order.picking_ids.move_ids[1].packaging_uom_qty, 1)
+        self.assertEqual(self.ten_dollars_no_tax.qty_available, 93, "Available quantity should be reduced from 100 to 93 (100 - 1 - 6).")
+
+    def test_packaging_uom_partial_refund_before_delivery(self):
+        pack_of_6 = self.env.ref('uom.product_uom_pack_6')
+        product = self.ten_dollars_no_tax.product_variant_id
+        self.ten_dollars_no_tax.write({
+            'is_storable': True,
+            'uom_ids': [(4, pack_of_6.id)],
+        })
+        stock_location = self.pos_config_usd.picking_type_id.default_location_src_id
+        self.env['stock.quant']._update_available_quantity(product, stock_location, 20.0)
+        self.pos_config_usd.ship_later = True
+
+        order, _ = self.create_backend_pos_order({
+            'order_data': {
+                'partner_id': self.partner.id,
+                'shipping_date': fields.Date.to_string(fields.Date.today() + relativedelta(days=1)),
+            },
+            'line_data': [
+                {'product_id': product.id, 'qty': 1, 'price_unit': 10},
+                {'product_id': product.id, 'qty': 2, 'product_uom_id': pack_of_6.id, 'price_unit': 60},
+            ],
+            'payment_data': [
+                {'payment_method_id': self.bank_payment_method.id, 'amount': 130},
+            ],
+        })
+        picking = order.picking_ids
+        unit_move = picking.move_ids.filtered(lambda m: m.packaging_uom_id == product.uom_id)
+        pack_move = picking.move_ids.filtered(lambda m: m.packaging_uom_id == pack_of_6)
+        self.assertEqual(unit_move.product_uom_qty, 1)
+        self.assertEqual(pack_move.product_uom_qty, 12)
+
+        refund = self.env['pos.order'].browse(order.refund()['res_id'])
+        refund.lines.filtered(lambda l: l.product_uom_id == product.uom_id).unlink()
+        refund.lines.qty = -1
+        refund.lines._onchange_amount_line_all()
+        refund._compute_prices()
+        payment_context = {'active_ids': refund.ids, 'active_id': refund.id}
+        self.env['pos.make.payment'].with_context(**payment_context).create({
+            'payment_method_id': self.bank_payment_method.id,
+            'amount': -60,
+        }).check()
+
+        self.assertEqual(unit_move.product_uom_qty, 1)
+        self.assertEqual(pack_move.product_uom_qty, 6)
+        self.assertEqual(pack_move.packaging_uom_qty, 1)
+
+    def test_ship_later_lot_kept_when_paid_as_public_user(self):
+        product = self.twenty_dollars_no_tax.product_variant_id
+        self.twenty_dollars_no_tax.write({'is_storable': True, 'tracking': 'lot'})
+        stock_location = self.pos_config_usd.picking_type_id.default_location_src_id
+        lot_a, lot_b = self.env['stock.lot'].create([
+            {'name': 'LOT-A', 'product_id': product.id},
+            {'name': 'LOT-B', 'product_id': product.id},
+        ])
+        for lot in lot_a | lot_b:
+            self.env['stock.quant']._update_available_quantity(product, stock_location, 5.0, lot_id=lot)
+        self.pos_config_usd.ship_later = True
+
+        order, _ = self.create_backend_pos_order({
+            'order_data': {
+                'partner_id': self.partner.id,
+                'shipping_date': fields.Date.to_string(fields.Date.today() + relativedelta(days=1)),
+            },
+            'line_data': [
+                {'product_id': product.id, 'qty': 1, 'pack_lot_ids': [Command.create({'lot_name': 'LOT-B'})]},
+            ],
+        })
+        public_env = self.env(user=self.env.ref('base.public_user'), su=True)
+        payment_context = {'active_ids': order.ids, 'active_id': order.id}
+        public_env['pos.make.payment'].with_context(**payment_context).create({
+            'payment_method_id': self.bank_payment_method.id,
+            'amount': 20,
+        }).check()
+
+        self.assertEqual(order.state, 'paid')
+        self.assertEqual(order.picking_ids.move_ids.pos_order_line_ids, order.lines)
+        self.assertEqual(order.picking_ids.move_line_ids.lot_id, lot_b)
+
     def test_intercompany_vendor_with_invoice(self):
         """
         Tests that we do not get an access error while trying to sell a
