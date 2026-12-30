@@ -326,7 +326,8 @@ export class RenderPlugin extends Plugin {
             }
             parentEmailNode.pushReferenceNodes(...emailNode.referenceNodes);
             parentEmailNode.removeChild(emailNode);
-            for (const child of emailNode.children) {
+            const childrenSnapshot = [...emailNode.children];
+            for (const child of childrenSnapshot) {
                 parentEmailNode.appendChild(child);
             }
         }
