@@ -14,7 +14,6 @@ from odoo.tools.pdf import (
     ArrayObject,
     DictionaryObject,
     NameObject,
-    BooleanObject,
     NumberObject,
     RectangleObject,
     TextStringObject,
@@ -223,18 +222,15 @@ class IncrementalPdfMerge:
                 }))
 
                 # Create the Stamp Annotation (Section 12.5.6.12): Create a ``/Stamp`` annotation
-                # dictionary locked via ``/F 196`` (Print, NoZoom, NoRotate, ReadOnly),
-                # ``/Locked``, and ``/LockedContents`` flags. It also injects essential
-                # tracking metadata (``/NM`` UUID, ``/M`` modification date).
+                # dictionary locked via ``/F 708`` (Print, ReadOnly, Locked, LockedContents). Without
+                # LockedContents, users can delete the stamp.
                 annot_dict = DictionaryObject()
                 annot_dict.update({
                     NameObject("/Type"): NameObject("/Annot"),
                     NameObject("/Subtype"): NameObject("/Stamp"),
                     NameObject("/T"): TextStringObject(f"{annotations_title}_page_{page_index}_{region_index}"),
                     NameObject("/Rect"): ArrayObject([NumberObject(coordinate) for coordinate in region]),
-                    NameObject("/F"): NumberObject(196),
-                    NameObject("/Locked"): BooleanObject(True),
-                    NameObject("/LockedContents"): BooleanObject(True),
+                    NameObject("/F"): NumberObject(708),
                     # Appearance Stream (Section 12.5.5): Assigns the Form XObject to the
                     # normal appearance state (``/AP << /N ... >>``) of the annotation.
                     NameObject("/AP"): DictionaryObject({
