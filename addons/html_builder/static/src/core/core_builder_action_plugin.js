@@ -113,6 +113,16 @@ function setStyle(el, styleName, value, { extraClass, force = false, allowImport
     applyAllCSS([...values]);
 
     if (extraClass) {
+        hasUserValue ||= cssProps.some(
+            (cssProp, i) =>
+                cssProp.startsWith("--box-") &&
+                !areCssValuesEqual(
+                    computedStyle.getPropertyValue(cssProp.substring("--box-".length)),
+                    values[i],
+                    cssProp,
+                    computedStyle
+                )
+        );
         el.classList.toggle(extraClass, hasUserValue);
         if (hasUserValue) {
             // Might have changed because of the class.
