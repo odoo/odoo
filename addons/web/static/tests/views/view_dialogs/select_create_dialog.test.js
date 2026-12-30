@@ -30,7 +30,7 @@ import {
 } from "@web/../tests/web_test_helpers";
 
 import { beforeEach, expect, test } from "@odoo/hoot";
-import { click, queryOne } from "@odoo/hoot-dom";
+import { click, queryOne, queryRect } from "@odoo/hoot-dom";
 import { animationFrame, runAllTimers } from "@odoo/hoot-mock";
 
 class Partner extends models.Model {
@@ -165,7 +165,7 @@ test("SelectCreateDialog use domain, group_by and search default on desktop", as
 
 test.tags("mobile");
 test("SelectCreateDialog use domain, group_by and search default on mobile", async () => {
-    expect.assertions(4);
+    expect.assertions(5);
     Partner._views["search"] = /* xml */ `
         <search>
             <field name="foo" filter_domain="[('name','ilike',self), ('foo','ilike',self)]"/>
@@ -233,6 +233,10 @@ test("SelectCreateDialog use domain, group_by and search default on mobile", asy
         },
     });
     await animationFrame();
+    expect(".o_dialog .o_kanban_view").toHaveRect(
+        { height: queryRect(".o_dialog .modal-body").height },
+        { message: "the grouped kanban should fill the dialog" }
+    );
     await removeFacet("Bar");
     await removeFacet("Foo piou");
 });
